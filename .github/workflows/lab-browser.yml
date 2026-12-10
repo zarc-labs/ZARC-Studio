@@ -14,7 +14,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: npm install --ignore-scripts --no-package-lock
+      - run: npm ci --ignore-scripts
+      - run: node tools/licence.mjs --check
       - run: npm install --ignore-scripts --no-save --no-package-lock playwright@1.58.2
       - run: npx playwright install --with-deps chromium
       - run: |
@@ -22,6 +23,7 @@ jobs:
           node --check lab/renderer.mjs
           node --check lab/gltf.mjs
           node --check tools/make-asset.mjs
+          node --check tools/licence.mjs
           npm test
           python tools/verify.py
       - run: |

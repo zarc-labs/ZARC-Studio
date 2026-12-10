@@ -1,0 +1,46 @@
+✔ vendor local-name collision stays namespaced (9.8952ms)
+✔ permissions and executable capabilities rejected (3.6296ms)
+✔ transactional manifest rejection (3.616ms)
+✔ uninstall does not affect unrelated provider (6.1053ms)
+✔ determinism and reset (8.22ms)
+✔ removal preview nonmutating; removed samples unavailable; restore (1.505ms)
+✔ invalid simulation input leaves time unchanged (0.7213ms)
+✔ sample provenance and timestamp (0.6004ms)
+✔ repository fixture parses with metres, geometry, materials and declared anchors (42.7003ms)
+✔ authored materials, alpha mode and double-sided glass survive parsing (3.347ms)
+✔ embedded PNG texture and its UV coordinates are admitted (3.6942ms)
+✔ wheel meshes expose a declared pivot, axle and radius (2.7776ms)
+✔ millimetre assets are converted to metres, including anchors (1.9133ms)
+✔ embedded gltf JSON buffers are admitted without network access (1.363ms)
+✔ external buffers, required extensions and non-triangles are rejected (3.5118ms)
+✔ unsupported units, size and geometry budgets are rejected (10.4963ms)
+✔ malformed containers, versions and accessors are rejected (4.6982ms)
+✔ assets without triangles, POSITION or valid anchors are rejected (2.8404ms)
+✔ materials and textures outside the admitted policy are rejected (4.4752ms)
+✔ admitted limits are published for documentation (0.3437ms)
+✔ twenty valid vehicle architecture fixtures (10.8592ms)
+✔ transitive removal, no preview mutation, reversible transaction (5.3168ms)
+✔ incompatible placement leaves project unchanged (3.6956ms)
+✔ valid reassignment and service version (1.8797ms)
+✔ deterministic scenario and provenance (6.4465ms)
+✔ bounded recording and round trip (1.2101ms)
+✔ invalid input does not advance provider time (0.6108ms)
+✔ vendor namespace packages and rejection (2.7224ms)
+✔ project rejects cyclic dependencies (1.1159ms)
+✔ invalid recording quality rejected (1.0323ms)
+✔ committed lockfile admits every dependency under the licence policy (6.5887ms)
+✔ the generated inventory is reproducible and matches the committed document (2.6828ms)
+✔ unknown, missing and reciprocal licences require review (2.2953ms)
+✔ a review verdict fails the admission check with the offending package named (1.6671ms)
+✔ lockfile entries without a recorded licence are not silently admitted (0.6815ms)
+✔ a lockfile without a package map is rejected (0.7119ms)
+✔ vendor recording preserves namespace, unit, original identity, clock and unavailable samples (11.5893ms)
+✔ unknown vendor, mismatched versions, unknown signals and out of order data rejected (10.2362ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 314.4845

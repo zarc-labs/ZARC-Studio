@@ -20,3 +20,16 @@ Execution: Node v26.13.0, Python 3.14.10, Babylon.js 7.54.3, Playwright 1.58.2. 
 - Screenshots captured by the same run: `build/browser/premium-3d-presentation.png` (imported shell) and `build/browser/premium-3d-procedural.png` (procedural vehicle), plus `build/browser/diagnostics.json`. The browser workflow uploads the same paths as artifacts.
 
 No hardware GPU benchmark, sustained-load or thermal profiling, accessibility audit, XR or independent review was performed. The browser run is an internal smoke test on software rasterization, not render qualification. All 71 product requirements remain DRAFT / NOT RUN for full acceptance; the 0.1 manifest hashes describe the foundation snapshot only.
+
+## Dependency admission and asset fidelity entry — 2026-12-10
+
+Execution: Node v26.13.0, Python 3.14.10, npm 11, Babylon.js 7.54.3, Playwright 1.58.2. Branch `feat/studio-admission`.
+
+- 38 Node tests passed: domain, virtual lab, vendor adapter, asset parser and licence policy (see node-tests-admission.txt).
+- `package-lock.json` was regenerated at lockfile version 3 with the pinned 0.3.0-draft package and committed, so both workflows install with `npm ci --ignore-scripts` instead of `npm install`.
+- `node tools/licence.mjs --check` reported one admitted dependency (babylonjs 7.54.3, Apache-2.0) and a current `docs/licences.md`.
+- `node tools/make-asset.mjs` reproduced `examples/lab-asset.glb` at 73 480 bytes, sha256 `d5c10520228f4f48e5767dad6aaa9a748752c0342aca0b2315c487d929cee18a`: 716 triangles, 18 meshes, six authored PBR materials, one embedded 64×64 PNG and four declared wheels.
+- Every lab module and tool passed `node --check`.
+- `python tools/verify.py` reported 71 unique requirements with a consistent generated publication.
+- `tools/browser-smoke.mjs` (headless Chrome, ANGLE/SwiftShader, every non-local request blocked) imported the fixture and reported "716 triangles · 6 materials · m" in the asset status line and "4 wheels · Fictional OEM demonstrator shell" in the renderer tag; view, camera, layout, anchor, removal/undo, vendor capture, recording, scenario and export steps passed with no page errors and no external requests. Observed rate was 10 fps under software rasterization with the "adaptive (reduced)" tag.
+- A separate local probe read the imported wheel pivots at -14.158 rad after 2.5 s at 70 % throttle, then confirmed they were disposed when "Procedural model" was restored. This probe is exploratory and is not part of the committed smoke test.

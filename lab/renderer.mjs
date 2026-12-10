@@ -59,7 +59,7 @@ export async function makeRenderer(canvas,onPick,onStats){
  const backend=engine.webGLVersion===2?'WebGL2':'WebGL';
  const scene=new B.Scene(engine);scene.clearColor=new B.Color4(.026,.043,.066,1);
  try{scene.environmentTexture=studioEnvironment(B,scene);scene.environmentIntensity=1.15}catch(e){scene.environmentTexture=null}
- const camera=new B.ArcRotateCamera('engineering',-Math.PI/2.5,Math.PI/3.2,6.6,new B.Vector3(0,.7,0),scene);
+ const camera=new B.ArcRotateCamera('engineering',-Math.PI/3.4,1.12,6.0,new B.Vector3(0,.7,0),scene);
  camera.attachControl(canvas,true);camera.lowerRadiusLimit=1.2;camera.upperRadiusLimit=24;camera.wheelDeltaPercentage=.02;
  camera.lowerBetaLimit=.15;camera.upperBetaLimit=Math.PI/2.05;camera.panningSensibility=900;
  const hemi=new B.HemisphericLight('ambient',new B.Vector3(0,1,0),scene);hemi.intensity=.42;hemi.diffuse=new B.Color3(.76,.85,.98);hemi.groundColor=new B.Color3(.07,.09,.12);
@@ -120,16 +120,25 @@ export async function makeRenderer(canvas,onPick,onStats){
   const disc=B.MeshBuilder.CreateCylinder('rim',{diameter:.44,height:.32,tessellation:20},scene);disc.material=rimMat;disc.parent=axle;
   wheelPivots.push(pivot);wheelSpin.push(axle);
  }
- let markers=new Map(),arcs=[],packets=[],snapshot=null,selected=null,view='xray',asset=null,assetRoot=null,assetMaterials=new Map(),explode=0,explodeTarget=0;
+ let markers=new Map(),arcs=[],packets=[],snapshot=null,selected=null,view='xray',asset=null,assetRoot=null,explode=0,explodeTarget=0;
+ const assetSurfaces=new Map(),assetTextures=[],assetWheels=[];
  let qualityMode='auto',scaling=1,flows=true,reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches??false;
  let motionState=null,pitch=0,roll=0,spin=0,degraded=false;
- function materialFor(name){
-  return /wheel|tyre|tire|rim/i.test(name)?rubber:/glass|window|windshield/i.test(name)?glass:/sensor|bumper|trim|pod|sill/i.test(name)?trim:paint;
- }
- function assetMaterial(name){
-  const base=materialFor(name);
-  if(!assetMaterials.has(base.name)){const clone=base.clone('asset '+base.name);clone.backFaceCulling=false;clone.twoSidedLighting=true;clone.alpha=1;clone.transparencyMode=B.Material.MATERIAL_OPAQUE;assetMaterials.set(base.name,clone)}
-  return assetMaterials.get(base.name);
+ function dataUrl(image){let binary='';for(const byte of image.bytes)binary+=String.fromCharCode(byte);return 'data:'+image.mimeType+';base64,'+btoa(binary)}
+ // Authored glTF materials are rendered as declared: base colour, metallic, roughness, texture,
+ // double-sided culling and alpha mode. Nothing is re-guessed from mesh names.
+ function assetMaterial(surface){
+  if(!surface)return null;
+  if(assetSurfaces.has(surface))return assetSurfaces.get(surface).material;
+  const material=new B.PBRMaterial('asset '+surface.name,scene);
+  material.albedoColor=new B.Color3(...surface.baseColor.slice(0,3));
+  material.metallic=surface.metallic;material.roughness=surface.roughness;
+  material.backFaceCulling=!surface.doubleSided;material.twoSidedLighting=surface.doubleSided;
+  if(surface.texture!==null&&assetTextures[surface.texture])material.albedoTexture=assetTextures[surface.texture];
+  const baseAlpha=surface.baseColor[3],translucent=surface.alphaMode==='BLEND'||baseAlpha<1;
+  assetSurfaces.set(surface,{material,baseAlpha,translucent});
+  setAlpha(material,surface.alphaMode==='BLEND'?baseAlpha:1);
+  return material;
  }
  function setAlpha(material,value){
   material.alpha=value;material.transparencyMode=value<1?B.Material.MATERIAL_ALPHABLEND:B.Material.MATERIAL_OPAQUE;
@@ -138,7 +147,7 @@ export async function makeRenderer(canvas,onPick,onStats){
   if(!snapshot)return;
   const solid=view==='solid',alpha=view==='xray'?.24:view==='exploded'?.6:solid?1:view==='isolated'?.2:0,glassAlpha=view==='solid'?.45:view==='exploded'?.38:.18;
   setAlpha(paint,alpha);setAlpha(glass,glassAlpha);
-  for(const [name,material] of assetMaterials)setAlpha(material,name==='oemPaint'?alpha:name==='glass'?glassAlpha:1);
+  for(const surface of assetSurfaces.values())setAlpha(surface.material,Math.min(1,(surface.translucent?glassAlpha:alpha)*surface.baseAlpha));
   const procedural=!asset&&view!=='network'&&view!=='isolated';
   for(const p of parts)p.mesh.setEnabled(procedural);
   for(const w of wheelPivots)w.setEnabled(procedural);
@@ -180,9 +189,11 @@ export async function makeRenderer(canvas,onPick,onStats){
   apply();
  }
  function disposeAsset(){
-  for(const material of assetMaterials.values())material.dispose();assetMaterials=new Map();
+  for(const surface of assetSurfaces.values())surface.material.dispose();assetSurfaces.clear();
+  for(const texture of assetTextures)texture.dispose();assetTextures.length=0;
+  if(assetRoot)for(const mesh of assetRoot.getChildMeshes())mesh.dispose();
+  for(const wheel of assetWheels)wheel.pivot.dispose();assetWheels.length=0;
   if(!assetRoot)return;
-  for(const mesh of assetRoot.getChildMeshes())mesh.dispose();
   assetRoot.dispose();assetRoot=null;asset=null;
  }
  async function loadAsset(file){
@@ -191,15 +202,26 @@ export async function makeRenderer(canvas,onPick,onStats){
   const parsed=parseAsset(new Uint8Array(await file.arrayBuffer()));
   disposeAsset();
   assetRoot=new B.TransformNode('asset',scene);assetRoot.parent=shell;
+  for(const image of parsed.images){const texture=new B.Texture(dataUrl(image),scene,false,false,B.Texture.TRILINEAR_SAMPLINGMODE);texture.gammaSpace=true;assetTextures.push(texture)}
   for(const geometry of parsed.meshes){
    const mesh=new B.Mesh(geometry.name,scene),data=new B.VertexData();
+   // glTF is right-handed and Babylon is left-handed: mirror z, then reverse winding so
+   // declared front faces stay front faces under back-face culling.
    data.positions=geometry.positions.map((v,i)=>i%3===2?-v:v);
-   data.indices=geometry.indices;
    data.normals=geometry.normals.map((v,i)=>i%3===2?-v:v);
+   if(geometry.uvs)data.uvs=geometry.uvs;
+   const indices=geometry.indices.slice();
+   for(let i=0;i<indices.length;i+=3){const swap=indices[i+1];indices[i+1]=indices[i+2];indices[i+2]=swap}
+   data.indices=indices;
    data.applyToMesh(mesh);
-   mesh.material=assetMaterial(geometry.name);mesh.parent=assetRoot;mesh.receiveShadows=true;mesh.isPickable=false;cast(mesh);
+   mesh.material=assetMaterial(geometry.material);mesh.receiveShadows=true;mesh.isPickable=false;cast(mesh);
+   if(geometry.wheel){
+    const [px,py,pz]=geometry.wheel.pivot,pivot=new B.TransformNode('wheel pivot '+geometry.name,scene);
+    pivot.position.set(px,py,-pz);pivot.parent=assetRoot;mesh.parent=pivot;mesh.position.set(-px,-py,pz);
+    assetWheels.push({pivot,axis:geometry.wheel.axle,sign:geometry.wheel.axle==='z'?-1:1,radius:geometry.wheel.radius});
+   }else mesh.parent=assetRoot;
   }
-  asset={title:parsed.title,revision:parsed.revision,units:parsed.units,triangles:parsed.triangles,anchors:parsed.anchors.map(a=>({ecuId:a.ecuId,xyz:[a.xyz[0],a.xyz[1],-a.xyz[2]]}))};
+  asset={title:parsed.title,revision:parsed.revision,units:parsed.units,triangles:parsed.triangles,materials:parsed.materials,images:parsed.images.length,wheels:assetWheels.length,anchors:parsed.anchors.map(a=>({ecuId:a.ecuId,xyz:[a.xyz[0],a.xyz[1],-a.xyz[2]]}))};
   apply();
   report();
   return {...asset};
@@ -214,7 +236,7 @@ export async function makeRenderer(canvas,onPick,onStats){
  function report(fps){
   if(typeof onStats!=='function')return;
   if(fps!==undefined)lastFps=Math.max(0,Math.round(fps));
-  onStats({backend,fps:lastFps,quality:degraded?'reduced':'full',mode:qualityMode,scaling,flows:flows&&!reduced?packets.length:0,links:arcs.length,triangles:asset?.triangles??0,asset:asset?.title??null});
+  onStats({backend,fps:lastFps,quality:degraded?'reduced':'full',mode:qualityMode,scaling,flows:flows&&!reduced?packets.length:0,links:arcs.length,triangles:asset?.triangles??0,materials:asset?.materials??0,wheels:asset?.wheels??0,asset:asset?.title??null});
  }
  let lastFrame=performance.now(),lastFps=0,sinceCheck=0,frameCount=0;
  scene.onBeforeRenderObservable.add(()=>{
@@ -226,9 +248,10 @@ export async function makeRenderer(canvas,onPick,onStats){
    const targetPitch=clamp(-motionState.acceleration*.012,-.05,.05),targetRoll=clamp(-motionState.steering*motionState.speed*.0014,-.07,.07);
    pitch+=(targetPitch-pitch)*Math.min(1,dt*4);roll+=(targetRoll-roll)*Math.min(1,dt*4);
    shell.rotation.x=pitch;shell.rotation.z=roll;root.rotation.y=motionState.heading;
-   spin+=motionState.speed*dt/.36;
+   spin+=motionState.speed*dt/(assetWheels[0]?.radius||.36);
    for(const axle of wheelSpin)axle.rotation.y=spin;
    for(const pivot of wheelPivots)pivot.rotation.y=-motionState.steering*.42;
+   for(const wheel of assetWheels)wheel.pivot.rotation[wheel.axis]=spin*wheel.sign;
   }
   if(flows&&!reduced)for(const packet of packets){
    packet.t=(packet.t+dt*packet.speed)%1;
@@ -262,7 +285,7 @@ export async function makeRenderer(canvas,onPick,onStats){
   setFlows(enabled){flows=Boolean(enabled);apply()},
   setView(v){view=v;apply()},
   setCamera(v){
-   if(v==='engineering'){camera.alpha=-Math.PI/2.5;camera.beta=Math.PI/3.2;camera.radius=6.6;camera.setTarget(new B.Vector3(0,.7,0))}
+   if(v==='engineering'){camera.alpha=-Math.PI/3.4;camera.beta=1.12;camera.radius=6.0;camera.setTarget(new B.Vector3(0,.7,0))}
    else if(v==='chase'){camera.alpha=Math.PI;camera.beta=1.2;camera.radius=6.4;camera.setTarget(new B.Vector3(0,.7,0))}
    else{camera.alpha=0;camera.beta=1.45;camera.radius=1.5;camera.setTarget(new B.Vector3(-.6,1.2,0))}
   },

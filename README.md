@@ -1,6 +1,6 @@
 # ZARC Studio | clean-room foundation
 
-Status: 0.1.0-draft, development candidate; not an approved baseline or a ZARC implementation/conformance claim.
+Status: the root demonstration is frozen at 0.1.0-draft and the virtual lab candidate in `lab/` is 0.3.0-draft. Neither is an approved baseline or a ZARC implementation/conformance claim.
 
 Studio is a vendor-neutral, local-first visual engineering environment for authorized synthetic, recorded and read-only live vehicle information. Product scope is controlled by [register](requirements/register.json) and [authority](requirements/authority.json). Upstream ZARC remains separate. No formal freeze or license change is implied.
 
@@ -13,8 +13,8 @@ Studio is a vendor-neutral, local-first visual engineering environment for autho
 - [Roadmap](docs/roadmap.md), [governance](docs/governance.md), [operations](docs/operations.md), [interoperability](docs/interoperability.md), [risk register](docs/risks.md)
 
 ## Run the initial vertical slice
-Requires Node.js 22+ and Python 3.10+; no npm dependencies. `node --test tests/*.test.mjs` and `python tools/verify.py`. Start `python -m http.server 8760 --bind 127.0.0.1` from this directory, open `http://127.0.0.1:8760/`. Only serve synthetic files; never use this development server for private data or network exposure.
+Requires Node.js 22+ and Python 3.10+. `npm ci --ignore-scripts` installs the single admitted dependency (Babylon.js 7.54.3, Apache-2.0; see [dependency licences](docs/licences.md)). Then `npm test`, `node tools/licence.mjs --check` and `python tools/verify.py`. Start with `npm start` and open `http://127.0.0.1:8760/` for the frozen 0.1 demonstration or `http://127.0.0.1:8760/lab/` for the 0.3 candidate. Only serve synthetic files; never use this development server for private data or network exposure.
 
-The prototype has an illustrative interactive projected 3D schematic, synthetic motion and signals, component selection, removal preview/commit, restore and declarative vendor signal examples. It is not the final Babylon.js product, not physical telemetry, not a validated simulator and not a production plugin sandbox. See verification report. Browser execution has not been independently qualified. No executable vendor code or hardware connection is supported.
+The 0.1 demonstration remains an illustrative Canvas 2D projection with synthetic motion and signals, component selection, removal preview/commit, restore and declarative vendor signal examples. The 0.3 candidate in `lab/` is a locally served Babylon.js WebGL 2 viewport with bounded local glTF/GLB import. Neither is physical telemetry, a validated simulator or a production plugin sandbox. See [verification](docs/verification.md) and [feature status](docs/feature-status.md); browser checks are internal smoke evidence, not independent qualification. No executable vendor code or hardware connection is supported.
 
 [Feature status](docs/feature-status.md) · [Internal verification evidence](evidence/README.md) · [Trace register](requirements/trace.json)
