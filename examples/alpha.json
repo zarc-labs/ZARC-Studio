@@ -1,0 +1,18 @@
+{
+  "apiVersion": 1,
+  "id": "fictional.alpha",
+  "version": "1.0.0",
+  "permissions": [],
+  "dependencies": [],
+  "capabilities": [
+    "signal-definitions"
+  ],
+  "signals": [
+    {
+      "id": "velocity",
+      "type": "number",
+      "unit": "m/s",
+      "schemaVersion": 1
+    }
+  ]
+}

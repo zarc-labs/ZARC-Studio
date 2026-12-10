@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: vendor local-name collision stays namespaced
+ok 1 - vendor local-name collision stays namespaced
+  ---
+  duration_ms: 3.855092
+  type: 'test'
+  ...
+# Subtest: permissions and executable capabilities rejected
+ok 2 - permissions and executable capabilities rejected
+  ---
+  duration_ms: 0.460372
+  type: 'test'
+  ...
+# Subtest: transactional manifest rejection
+ok 3 - transactional manifest rejection
+  ---
+  duration_ms: 0.476487
+  type: 'test'
+  ...
+# Subtest: uninstall does not affect unrelated provider
+ok 4 - uninstall does not affect unrelated provider
+  ---
+  duration_ms: 0.401475
+  type: 'test'
+  ...
+# Subtest: determinism and reset
+ok 5 - determinism and reset
+  ---
+  duration_ms: 2.899713
+  type: 'test'
+  ...
+# Subtest: removal preview nonmutating; removed samples unavailable; restore
+ok 6 - removal preview nonmutating; removed samples unavailable; restore
+  ---
+  duration_ms: 0.616698
+  type: 'test'
+  ...
+# Subtest: invalid simulation input leaves time unchanged
+ok 7 - invalid simulation input leaves time unchanged
+  ---
+  duration_ms: 1.117952
+  type: 'test'
+  ...
+# Subtest: sample provenance and timestamp
+ok 8 - sample provenance and timestamp
+  ---
+  duration_ms: 0.188404
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 105.082562

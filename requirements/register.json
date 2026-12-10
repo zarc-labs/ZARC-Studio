@@ -1,0 +1,716 @@
+{
+  "schema": "studio.requirements/1",
+  "version": "0.1.0-draft",
+  "requirements": [
+    {
+      "id": "STU-GOV-001",
+      "domain": "Governance",
+      "statement": "Studio SHALL maintain separate product requirements and never alter ZARC normative records.",
+      "acceptance": "Review repository separation and verify no ZARC source files are changed.",
+      "verification_id": "V-STU-GOV-001",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-GOV-002",
+      "domain": "Governance",
+      "statement": "Every product requirement SHALL have a stable ID, verification method, and evidence state.",
+      "acceptance": "Validator detects missing, duplicate or dangling IDs.",
+      "verification_id": "V-STU-GOV-002",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-GOV-003",
+      "domain": "Governance",
+      "statement": "Upstream compatibility SHALL identify an exact reviewed ZARC revision and applicable requirement IDs before claiming conformance.",
+      "acceptance": "Review pinned revision, allocation and evidence; reject unpinned claim.",
+      "verification_id": "V-STU-GOV-003",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-GOV-004",
+      "domain": "Governance",
+      "statement": "Publication SHALL derive requirement tables from the machine-readable register.",
+      "acceptance": "Regenerate and compare exact bytes.",
+      "verification_id": "V-STU-GOV-004",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-GOV-005",
+      "domain": "Governance",
+      "statement": "Releases SHALL record approval, scope, hashes, dependency inventory and limitations.",
+      "acceptance": "Inspect immutable release bundle and verify checksums.",
+      "verification_id": "V-STU-GOV-005",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-UX-001",
+      "domain": "Experience",
+      "statement": "Studio SHALL expose Explorer, Student, Engineer, Developer, OEM and Executive workspace presets on the same project.",
+      "acceptance": "Switch each mode and verify project identity and state are preserved.",
+      "verification_id": "V-STU-UX-001",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-UX-002",
+      "domain": "Experience",
+      "statement": "All core workflows SHALL support keyboard navigation and meaningful accessible labels.",
+      "acceptance": "Keyboard-only workflow and accessibility audit.",
+      "verification_id": "V-STU-UX-002",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-UX-003",
+      "domain": "Experience",
+      "statement": "Studio SHALL support scalable text, reduced motion and non-color status indicators.",
+      "acceptance": "Inspect each setting and repeat core workflows.",
+      "verification_id": "V-STU-UX-003",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-UX-004",
+      "domain": "Experience",
+      "statement": "Workspaces SHALL offer configurable docks, search, shortcuts and persistent layouts.",
+      "acceptance": "Save, reload and compare a customized workspace.",
+      "verification_id": "V-STU-UX-004",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-UX-005",
+      "domain": "Experience",
+      "statement": "Studio SHALL disclose whether data are simulated, recorded or live in each relevant view.",
+      "acceptance": "Switch sources; verify labels and mixed-source provenance.",
+      "verification_id": "V-STU-UX-005",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-3D-001",
+      "domain": "Digital twin",
+      "statement": "Studio SHALL render an interactive 3D vehicle with orbit, zoom and component selection.",
+      "acceptance": "Select each reference ECU in the view and verify inspector identity.",
+      "verification_id": "V-STU-3D-001",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-3D-002",
+      "domain": "Digital twin",
+      "statement": "Studio SHALL provide transparent, isolated, exploded and architecture overlay views.",
+      "acceptance": "Toggle each mode and check visibility and unchanged engineering state.",
+      "verification_id": "V-STU-3D-002",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-3D-003",
+      "domain": "Digital twin",
+      "statement": "Studio SHALL import admitted glTF/GLB assets with units and component mappings.",
+      "acceptance": "Import valid asset, reject missing mapping and enforce limits.",
+      "verification_id": "V-STU-3D-003",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-3D-004",
+      "domain": "Digital twin",
+      "statement": "Studio SHALL support vehicle templates including EV, ICE, hybrid and commercial vehicles.",
+      "acceptance": "Open and configure each admitted template.",
+      "verification_id": "V-STU-3D-004",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-3D-005",
+      "domain": "Digital twin",
+      "statement": "Studio SHALL decouple render timing from simulation and telemetry acquisition.",
+      "acceptance": "Vary rendering frame rate; compare deterministic simulation output.",
+      "verification_id": "V-STU-3D-005",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-3D-006",
+      "domain": "Digital twin",
+      "statement": "Studio SHALL support adaptive graphics and a non-3D fallback.",
+      "acceptance": "Exercise both on reference hosts; inspect equivalent component controls.",
+      "verification_id": "V-STU-3D-006",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-3D-007",
+      "domain": "Digital twin",
+      "statement": "Studio SHALL support cockpit, chase and engineering cameras and optional XR.",
+      "acceptance": "Verify camera transitions; qualify XR separately.",
+      "verification_id": "V-STU-3D-007",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-ARC-001",
+      "domain": "Architecture",
+      "statement": "Users SHALL add, remove, replace and reposition virtual ECUs without editing core code.",
+      "acceptance": "Modify a project using declared ECU types; validate resulting graph.",
+      "verification_id": "V-STU-ARC-001",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-ARC-002",
+      "domain": "Architecture",
+      "statement": "Studio SHALL preview affected services and signals before virtual ECU removal.",
+      "acceptance": "Remove candidate ECU; preview must list all mapped affected entities without mutating state.",
+      "verification_id": "V-STU-ARC-002",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-ARC-003",
+      "domain": "Architecture",
+      "statement": "Studio SHALL prevent incompatible service reassignment based on declared capabilities, resources, dependencies and safety constraints.",
+      "acceptance": "Attempt incompatible assignments and confirm rejection; verify a compatible fixture.",
+      "verification_id": "V-STU-ARC-003",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-ARC-004",
+      "domain": "Architecture",
+      "statement": "Studio SHALL represent distributed, domain, zonal, centralized and hybrid configurations.",
+      "acceptance": "Load five fixtures and compare graph semantics.",
+      "verification_id": "V-STU-ARC-004",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-ARC-005",
+      "domain": "Architecture",
+      "statement": "Studio SHALL support reversible transactions and architecture snapshots.",
+      "acceptance": "Apply, undo and redo a valid change; compare exact state.",
+      "verification_id": "V-STU-ARC-005",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-ARC-006",
+      "domain": "Architecture",
+      "statement": "Studio SHALL expose network, electrical and software dependency graphs.",
+      "acceptance": "Select a reference component and inspect declared links.",
+      "verification_id": "V-STU-ARC-006",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-ARC-007",
+      "domain": "Architecture",
+      "statement": "Studio SHALL compare BOM, compute, wiring, energy and cost using explicit assumptions.",
+      "acceptance": "Recalculate a known fixture; show missing assumptions as unknown.",
+      "verification_id": "V-STU-ARC-007",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-SIG-001",
+      "domain": "Signals",
+      "statement": "Studio SHALL preserve vendor namespaces, original IDs, data types, units, schema versions and provenance.",
+      "acceptance": "Load two vendor fixtures with colliding local names; verify independent identities.",
+      "verification_id": "V-STU-SIG-001",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-SIG-002",
+      "domain": "Signals",
+      "statement": "Signal samples SHALL include timestamp, clock domain, source kind and quality.",
+      "acceptance": "Reject samples missing required metadata.",
+      "verification_id": "V-STU-SIG-002",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-SIG-003",
+      "domain": "Signals",
+      "statement": "Studio SHALL distinguish invalid, stale, unavailable and valid data without substituting fabricated values.",
+      "acceptance": "Remove signal source and verify unavailable state and no valid sample.",
+      "verification_id": "V-STU-SIG-003",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-SIG-004",
+      "domain": "Signals",
+      "statement": "Studio SHALL provide synchronized live plots, filtering, search and event markers.",
+      "acceptance": "Replay deterministic dataset and compare expected chart values.",
+      "verification_id": "V-STU-SIG-004",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-SIG-005",
+      "domain": "Signals",
+      "statement": "Studio SHALL provide raw and decoded representations only from authorized definitions.",
+      "acceptance": "Test unknown schema and confirm raw-only or rejected presentation.",
+      "verification_id": "V-STU-SIG-005",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-SIG-006",
+      "domain": "Signals",
+      "statement": "Studio SHALL enforce bounded queues and expose data loss and backpressure counters.",
+      "acceptance": "Stress admitted sample profile and verify bounds and counters.",
+      "verification_id": "V-STU-SIG-006",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-SIG-007",
+      "domain": "Signals",
+      "statement": "Studio SHALL record and replay sessions with timebase and source provenance preserved.",
+      "acceptance": "Record fixture; replay and compare sample order and metadata.",
+      "verification_id": "V-STU-SIG-007",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-SIG-008",
+      "domain": "Signals",
+      "statement": "Studio SHALL support admitted import/export adapters for DBC, ARXML, MDF and other declared formats.",
+      "acceptance": "Run golden fixtures and report unsupported features explicitly.",
+      "verification_id": "V-STU-SIG-008",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-SIG-009",
+      "domain": "Signals",
+      "statement": "Studio SHALL support derived virtual signals using validated typed expressions without arbitrary code execution.",
+      "acceptance": "Test units, invalid expressions and deterministic result.",
+      "verification_id": "V-STU-SIG-009",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-EXT-001",
+      "domain": "Extensions",
+      "statement": "Studio SHALL discover versioned declarative extension manifests without rebuilding core.",
+      "acceptance": "Load two independent vendor packages via documented contract.",
+      "verification_id": "V-STU-EXT-001",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-EXT-002",
+      "domain": "Extensions",
+      "statement": "Manifest SHALL declare namespace, version, API range, permissions, dependencies and provided capabilities.",
+      "acceptance": "Reject malformed, conflicting and incompatible manifests.",
+      "verification_id": "V-STU-EXT-002",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-EXT-003",
+      "domain": "Extensions",
+      "statement": "Studio SHALL support version coexistence and explicit conversion adapters.",
+      "acceptance": "Load two incompatible schemas and demonstrate isolated interpretation.",
+      "verification_id": "V-STU-EXT-003",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-EXT-004",
+      "domain": "Extensions",
+      "statement": "Third-party execution SHALL be disabled by default and isolated behind admitted boundaries.",
+      "acceptance": "Verify default-deny and separate trust tests before executable plugin admission.",
+      "verification_id": "V-STU-EXT-004",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-EXT-005",
+      "domain": "Extensions",
+      "statement": "Studio SHALL support controlled install, disable, uninstall, update and rollback.",
+      "acceptance": "Run lifecycle tests and verify unrelated project state is unaffected.",
+      "verification_id": "V-STU-EXT-005",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-EXT-006",
+      "domain": "Extensions",
+      "statement": "Studio SHALL support authorized proprietary closed-source implementations without requiring internal algorithms.",
+      "acceptance": "Demonstrate documented black-box interface with approved test provider.",
+      "verification_id": "V-STU-EXT-006",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-EXT-007",
+      "domain": "Extensions",
+      "statement": "Studio SHALL support offline local/private package discovery and licensing metadata.",
+      "acceptance": "Install approved local fixture without network access.",
+      "verification_id": "V-STU-EXT-007",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-EXT-008",
+      "domain": "Extensions",
+      "statement": "Extension SDK SHALL provide contracts, examples, compatibility tests and migration guidance.",
+      "acceptance": "Independent developer implements adapter and passes suite.",
+      "verification_id": "V-STU-EXT-008",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-SIM-001",
+      "domain": "Simulation",
+      "statement": "Simulation SHALL use a replaceable provider contract with reset, step, time ownership and fidelity metadata.",
+      "acceptance": "Run identical scenario with two admitted providers.",
+      "verification_id": "V-STU-SIM-001",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-SIM-002",
+      "domain": "Simulation",
+      "statement": "Reference dynamics SHALL model speed, acceleration, steering, braking and position with documented assumptions.",
+      "acceptance": "Compare deterministic outputs against analytic reference cases.",
+      "verification_id": "V-STU-SIM-002",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-SIM-003",
+      "domain": "Simulation",
+      "statement": "Advanced dynamics SHALL support admitted tire, suspension, powertrain, energy and thermal models.",
+      "acceptance": "Run model-specific validation with published limits.",
+      "verification_id": "V-STU-SIM-003",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-SIM-004",
+      "domain": "Simulation",
+      "statement": "Studio SHALL support scenario controls, replay and deterministic fixed-step execution for the reference profile.",
+      "acceptance": "Repeat seed and inputs; compare exact sample sequences.",
+      "verification_id": "V-STU-SIM-004",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-SIM-005",
+      "domain": "Simulation",
+      "statement": "Studio SHALL support admitted co-simulation and explicit clock synchronization.",
+      "acceptance": "Test drift, reset, ordering and timebase conversion.",
+      "verification_id": "V-STU-SIM-005",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-SIM-006",
+      "domain": "Simulation",
+      "statement": "Virtual environments SHALL support roads, traffic, weather, friction and sensor models according to selected fidelity.",
+      "acceptance": "Validate configured scenarios against reference fixtures.",
+      "verification_id": "V-STU-SIM-006",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-SIM-007",
+      "domain": "Simulation",
+      "statement": "All failure injection SHALL remain confined to virtual simulation or independently authorized isolated test fixtures.",
+      "acceptance": "Inspect isolation and demonstrate virtual-only controls.",
+      "verification_id": "V-STU-SIM-007",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-SDV-001",
+      "domain": "Software services",
+      "statement": "Studio SHALL represent service identity, interface, deployment, dependency, health and resource metadata.",
+      "acceptance": "Inspect and compare known service fixtures.",
+      "verification_id": "V-STU-SDV-001",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-SDV-002",
+      "domain": "Software services",
+      "statement": "Studio SHALL support simulated deployment, update, rollback and recovery with versioned configuration.",
+      "acceptance": "Execute virtual lifecycle and compare expected state transitions.",
+      "verification_id": "V-STU-SDV-002",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-SDV-003",
+      "domain": "Software services",
+      "statement": "Studio SHALL visualize service placement and unavailable functions when a virtual ECU is absent.",
+      "acceptance": "Remove source in fixture and inspect graph and signals.",
+      "verification_id": "V-STU-SDV-003",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-SDV-004",
+      "domain": "Software services",
+      "statement": "Studio SHALL support virtual sensors, actuators and cockpit widgets bound to declared signals.",
+      "acceptance": "Bind widgets and verify invalid signals produce unknown state.",
+      "verification_id": "V-STU-SDV-004",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-TEST-001",
+      "domain": "Verification",
+      "statement": "Studio SHALL provide scenarios, assertions, expected results, execution records and traceable test IDs.",
+      "acceptance": "Execute passing and failing tests and inspect report linkage.",
+      "verification_id": "V-STU-TEST-001",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-TEST-002",
+      "domain": "Verification",
+      "statement": "Studio SHALL separate candidate, simulated, physical and independent evidence.",
+      "acceptance": "Review evidence classification and reject unsupported acceptance.",
+      "verification_id": "V-STU-TEST-002",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-TEST-003",
+      "domain": "Verification",
+      "statement": "Studio SHALL provide admitted SIL, MIL and HIL adapter interfaces.",
+      "acceptance": "Qualify each separately using authorized isolated environments.",
+      "verification_id": "V-STU-TEST-003",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-TEST-004",
+      "domain": "Verification",
+      "statement": "Studio SHALL support regression comparison and exportable evidence packages.",
+      "acceptance": "Compare two runs and verify manifest and evidence hashes.",
+      "verification_id": "V-STU-TEST-004",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-DATA-001",
+      "domain": "Projects",
+      "statement": "Studio SHALL save portable versioned projects locally with validation and migration.",
+      "acceptance": "Save/load round trip and reject unsupported versions.",
+      "verification_id": "V-STU-DATA-001",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-DATA-002",
+      "domain": "Projects",
+      "statement": "Studio SHALL preserve data ownership and default-deny external transmission.",
+      "acceptance": "Run offline workflow and inspect network behavior.",
+      "verification_id": "V-STU-DATA-002",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-DATA-003",
+      "domain": "Projects",
+      "statement": "Studio SHALL provide project recovery, snapshots, retention controls and explicit export.",
+      "acceptance": "Test recovery and configured deletion on synthetic data.",
+      "verification_id": "V-STU-DATA-003",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-DATA-004",
+      "domain": "Projects",
+      "statement": "Studio SHALL support authorized collaboration without mandatory cloud accounts.",
+      "acceptance": "Demonstrate local workflow and separately qualify shared workflow.",
+      "verification_id": "V-STU-DATA-004",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-SAFE-001",
+      "domain": "Trust",
+      "statement": "Physical integrations SHALL default to read-only and be excluded from ordinary simulation control paths.",
+      "acceptance": "Review interface separation and negative tests; no physical write in reference implementation.",
+      "verification_id": "V-STU-SAFE-001",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-SAFE-002",
+      "domain": "Trust",
+      "statement": "Studio SHALL NOT claim certified safety, cybersecurity or product acceptance without approved evidence.",
+      "acceptance": "Review release text and evidence links.",
+      "verification_id": "V-STU-SAFE-002",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-SAFE-003",
+      "domain": "Trust",
+      "statement": "Studio SHALL enforce resource budgets, data validation and least privilege for admitted extensions.",
+      "acceptance": "Test invalid and oversized inputs and independent boundary review.",
+      "verification_id": "V-STU-SAFE-003",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-SAFE-004",
+      "domain": "Trust",
+      "statement": "Studio SHALL record security and configuration events without exposing secrets or proprietary payloads unnecessarily.",
+      "acceptance": "Review audit records and redaction fixtures.",
+      "verification_id": "V-STU-SAFE-004",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-SAFE-005",
+      "domain": "Trust",
+      "statement": "AI features SHALL be optional, advisory and explicitly authorized for external data processing.",
+      "acceptance": "Verify disabled default and no action execution from model output.",
+      "verification_id": "V-STU-SAFE-005",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-PERF-001",
+      "domain": "Performance",
+      "statement": "Studio SHALL target 60 FPS on a qualified host and publish actual measurements.",
+      "acceptance": "Run repeatable workload on named host; report frame-time percentiles.",
+      "verification_id": "V-STU-PERF-001",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-PERF-002",
+      "domain": "Performance",
+      "statement": "Telemetry and simulation work SHALL not block normal UI interaction beyond qualified limits.",
+      "acceptance": "Measure latency under admitted load and report dropped samples.",
+      "verification_id": "V-STU-PERF-002",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-PERF-003",
+      "domain": "Performance",
+      "statement": "Studio SHALL publish supported platforms, resource limits and reproducible dependency versions.",
+      "acceptance": "Build clean on qualified host matrix; verify lockfiles and inventory.",
+      "verification_id": "V-STU-PERF-003",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-DOC-001",
+      "domain": "Delivery",
+      "statement": "Studio SHALL provide getting-started, user, developer, vendor, operations and verification documentation.",
+      "acceptance": "Independent walkthrough with recorded results.",
+      "verification_id": "V-STU-DOC-001",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-DOC-002",
+      "domain": "Delivery",
+      "statement": "Studio SHALL provide standalone virtual demo without physical hardware or mandatory cloud.",
+      "acceptance": "Disconnect network after approved local setup and perform demo.",
+      "verification_id": "V-STU-DOC-002",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-DOC-003",
+      "domain": "Delivery",
+      "statement": "Studio SHALL provide feature status labels distinguishing planned, prototype, verified and released.",
+      "acceptance": "Review feature catalog against test evidence.",
+      "verification_id": "V-STU-DOC-003",
+      "method": "test/review",
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
+    }
+  ]
+}

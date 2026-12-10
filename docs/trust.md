@@ -1,0 +1,8 @@
+# Trust
+
+## Trust boundaries
+Local synthetic prototype only. No physical vehicle commands, executable vendor plugins, remote processing or data upload. Validate inputs; prevent arbitrary code evaluation; avoid secrets in logs; default-deny external transfer. Schema validity does not establish package trust. Future native/WASM providers need independent isolation, least privilege, resource quotas, publisher identity, revocation and secure update review.
+## Safety
+No functional safety or cybersecurity certification. Simulation faults are virtual; safety-critical service migrations remain blocked unless separately approved. No autonomous real-world actuation. Distinguish simulated, recorded and physical evidence. Physical monitoring needs owner authorization and read-only admission. Applicable ISO 26262, ISO/SAE 21434, SOTIF and UNECE obligations must be assessed by qualified parties for the selected scope.
+## Privacy and IP
+Only authorized definitions and data; vendor-private namespaces, local processing, explicit sharing, access controls and configurable retention. Never claim encryption or sandbox guarantees before tests. AI optional and advisory only; no external proprietary data transfer without authorization.
