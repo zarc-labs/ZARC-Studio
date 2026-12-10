@@ -1,7 +1,7 @@
 # Decisions
 
 ## ADR-STU-001: rendering (proposed)
-Prefer Babylon.js, WebGPU with WebGL 2 fallback; compare Three.js in a benchmark of 3D picking, overlays, streaming and instancing on Windows/Linux and integrated GPU. Do not introduce engine dependency before license, lockfile, accessibility and performance review. Current prototype uses Canvas 2D perspective projection only; it is deliberately not Babylon.js.
+Prefer Babylon.js, WebGPU with WebGL 2 fallback; compare Three.js in a benchmark of 3D picking, overlays, streaming and instancing on Windows/Linux and integrated GPU. Do not introduce engine dependency before license, lockfile, accessibility and performance review. Status: Babylon.js 7.54.3 is now declared for the virtual lab viewport and runs on WebGL 2; WebGPU is not initialized because the UMD build fetches wasm tooling externally, which the offline candidate must not request. The Three.js comparison, licence inventory, lockfile audit and accessibility review were not completed before that dependency was introduced and remain outstanding. The original 0.1 demonstration at the repository root still uses Canvas 2D perspective projection.
 ## ADR-STU-002: UI and packaging (proposed)
 React + TypeScript; Tauri desktop candidate, browser-first. Validate WebView GPU compatibility. Alternative Electron or browser-only deployment. Evaluate Rust/WASM only for measured CPU bottlenecks. Native adapters isolated from the UI; do not extend upstream C ABI without approval.
 ## ADR-STU-003: asset and simulation (proposed)
