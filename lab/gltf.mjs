@@ -1,0 +1,231 @@
+// Bounded local glTF 2.0 / GLB reader for admitted OEM assets.
+// Declarative only: no external buffers, no scripts, no texture fetch, no KHR extensions.
+// Produces engine-neutral geometry so the domain and browser tests never require a GPU.
+
+export const assetLimits=Object.freeze({bytes:8388608,nodes:256,meshes:64,primitives:128,triangles:300000,anchors:64,chunks:3,buffers:4});
+
+const GLB_MAGIC=0x46546c67,CHUNK_JSON=0x4e4f534a,CHUNK_BIN=0x004e4942;
+const FLOAT=5126,UINT16=5123,UINT32=5125,UINT8=5121;
+const UNITS={m:1,cm:.01,mm:.001};
+const ident=x=>typeof x==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9._/-]{0,95}$/.test(x);
+const fail=message=>{throw new Error(message)};
+
+function container(bytes,limits){
+ if(bytes.byteLength>=12&&new DataView(bytes.buffer,bytes.byteOffset).getUint32(0,true)===GLB_MAGIC){
+  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  if(view.getUint32(4,true)!==2)fail('Unsupported GLB version');
+  if(view.getUint32(8,true)!==bytes.byteLength)fail('Malformed GLB length');
+  let offset=12,json=null,bin=null,count=0;
+  while(offset<bytes.byteLength){
+   if(offset+8>bytes.byteLength)fail('Malformed GLB chunk header');
+   const length=view.getUint32(offset,true),type=view.getUint32(offset+4,true);
+   offset+=8;
+   if(offset+length>bytes.byteLength)fail('Malformed GLB chunk length');
+   if(++count>limits.chunks)fail('Too many GLB chunks');
+   const data=bytes.subarray(offset,offset+length);
+   if(type===CHUNK_JSON){if(json)fail('Duplicate GLB JSON chunk');json=data}
+   else if(type===CHUNK_BIN){if(bin)fail('Duplicate GLB binary chunk');bin=data}
+   else fail('Unsupported GLB chunk type');
+   offset+=length;
+  }
+  if(!json)fail('GLB asset has no JSON chunk');
+  return {json:decodeJson(json),bin};
+ }
+ let text;
+ try{text=new TextDecoder('utf-8',{fatal:true}).decode(bytes)}
+ catch(e){fail('Asset is not valid UTF-8 JSON or GLB')}
+ return {json:decodeJson(new TextEncoder().encode(text)),bin:null};
+}
+
+function decodeJson(bytes){
+ let text=new TextDecoder('utf-8').decode(bytes).trim();
+ if(!text.startsWith('{'))fail('Not a glTF or GLB asset');
+ try{return JSON.parse(text)}catch(e){fail('Invalid glTF JSON')}
+}
+
+function decodeBase64(uri){
+ const match=/^data:[^,]*;base64,([A-Za-z0-9+/=]+)$/.exec(uri);
+ if(!match)fail('Unsupported buffer data URI');
+ let text;
+ try{text=atob(match[1])}catch(e){fail('Invalid base64 buffer')}
+ const out=new Uint8Array(text.length);
+ for(let i=0;i<text.length;i++)out[i]=text.charCodeAt(i);
+ return out;
+}
+
+function buffersOf(gltf,bin){
+ const list=gltf.buffers??[];
+ if(!Array.isArray(list)||list.length>assetLimits.buffers)fail('Unsupported buffer count');
+ return list.map((buffer,index)=>{
+  if(!buffer||typeof buffer!=='object')fail('Invalid buffer');
+  const uri=buffer.uri;
+  if(uri===undefined){
+   if(index===0&&bin)return bin;
+   fail('External or missing buffers are not admitted');
+  }
+  if(typeof uri!=='string'||!uri.startsWith('data:'))fail('External or missing buffers are not admitted');
+  return decodeBase64(uri);
+ });
+}
+
+function accessor(gltf,buffers,index,type,components,allowed){
+ if(!Number.isSafeInteger(index)||index<0||index>=(gltf.accessors??[]).length)fail('Invalid accessor index');
+ const a=gltf.accessors[index],kinds=Array.isArray(allowed)?allowed:[allowed];
+ if(!a||a.type!==type||!kinds.includes(a.componentType)||!Number.isSafeInteger(a.count)||a.count<1||a.count>20000000)fail('Unsupported accessor encoding');
+ if(a.normalized)fail('Normalized accessors are not admitted');
+ if(a.sparse)fail('Sparse accessors are not admitted');
+ const view=(gltf.bufferViews??[])[a.bufferView];
+ if(a.bufferView===undefined||!view)fail('Accessor without buffer view');
+ const buffer=buffers[view.buffer];
+ if(!buffer)fail('Accessor references an unavailable buffer');
+ const byteOffset=view.byteOffset??0,byteLength=view.byteLength;
+ if(!Number.isSafeInteger(byteOffset)||!Number.isSafeInteger(byteLength)||byteOffset+byteLength>buffer.byteLength)fail('Buffer view exceeds its buffer');
+ const stride=view.byteStride??0,elementSize=components*(a.componentType===UINT8?1:a.componentType===UINT16?2:4);
+ if(stride&&stride<elementSize)fail('Invalid buffer view stride');
+ const start=(a.byteOffset??0)+byteOffset;
+ const span=(a.count-1)*(stride||elementSize)+elementSize;
+ if(!Number.isSafeInteger(a.byteOffset??0)||start+span>byteOffset+byteLength)fail('Accessor exceeds its buffer view');
+ const view3=new DataView(buffer.buffer,buffer.byteOffset,buffer.byteLength);
+ const read=a.componentType===FLOAT?(offset=>view3.getFloat32(offset,true)):a.componentType===UINT32?(offset=>view3.getUint32(offset,true)):a.componentType===UINT16?(offset=>view3.getUint16(offset,true)):(offset=>view3.getUint8(offset));
+ const out=new Array(a.count*components);
+ for(let i=0;i<a.count;i++)for(let c=0;c<components;c++)out[i*components+c]=read(start+i*(stride||elementSize)+c*(elementSize/components));
+ return {count:a.count,components,values:out};
+}
+
+function multiply(a,b){
+ const out=new Array(16);
+ for(let row=0;row<4;row++)for(let col=0;col<4;col++){let sum=0;for(let k=0;k<4;k++)sum+=a[k*4+row]*b[col*4+k];out[col*4+row]=sum}
+ return out;
+}
+
+function nodeMatrix(node){
+ if(Array.isArray(node.matrix)&&node.matrix.length===16&&node.matrix.every(v=>Number.isFinite(v)))return node.matrix.slice();
+ const [x,y,z]=Array.isArray(node.translation)&&node.translation.length===3?node.translation:[0,0,0];
+ const q=Array.isArray(node.rotation)&&node.rotation.length===4?node.rotation:[0,0,0,1];
+ const [sx,sy,sz]=Array.isArray(node.scale)&&node.scale.length===3?node.scale:[1,1,1];
+ if(![x,y,z,sx,sy,sz,...q].every(v=>typeof v==='number'&&Number.isFinite(v)))fail('Invalid node transform');
+ const [qx,qy,qz,qw]=q,n=Math.hypot(qx,qy,qz,qw);
+ if(!(n>0))fail('Invalid node rotation');
+ const a=qx/n,b=qy/n,c=qz/n,d=qw/n;
+ const r00=1-2*(b*b+c*c),r01=2*(a*b-c*d),r02=2*(a*c+b*d);
+ const r10=2*(a*b+c*d),r11=1-2*(a*a+c*c),r12=2*(b*c-a*d);
+ const r20=2*(a*c-b*d),r21=2*(b*c+a*d),r22=1-2*(a*a+b*b);
+ return [r00*sx,r10*sx,r20*sx,0,r01*sy,r11*sy,r21*sy,0,r02*sz,r12*sz,r22*sz,0,x,y,z,1];
+}
+
+const applyPoint=(m,p)=>[m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12],m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13],m[2]*p[0]+m[6]*p[1]+m[10]*p[2]+m[14]];
+const applyVector=(m,v)=>[m[0]*v[0]+m[4]*v[1]+m[8]*v[2],m[1]*v[0]+m[5]*v[1]+m[9]*v[2],m[2]*v[0]+m[6]*v[1]+m[10]*v[2]];
+
+function smoothNormals(positions,indices){
+ const normals=new Array(positions.length).fill(0);
+ for(let i=0;i<indices.length;i+=3){
+  const a=indices[i]*3,b=indices[i+1]*3,c=indices[i+2]*3;
+  const ux=positions[b]-positions[a],uy=positions[b+1]-positions[a+1],uz=positions[b+2]-positions[a+2];
+  const vx=positions[c]-positions[a],vy=positions[c+1]-positions[a+1],vz=positions[c+2]-positions[a+2];
+  const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+  for(const o of [a,b,c]){normals[o]+=nx;normals[o+1]+=ny;normals[o+2]+=nz}
+ }
+ for(let i=0;i<normals.length;i+=3){const n=Math.hypot(normals[i],normals[i+1],normals[i+2]);if(n>1e-12){normals[i]/=n;normals[i+1]/=n;normals[i+2]/=n}else{normals[i+1]=1}}
+ return normals;
+}
+
+/**
+ * Parse a local glTF 2.0 or GLB asset into engine-neutral triangle geometry.
+ * Rejects external buffers, unsupported extensions, non-triangle primitives and oversized input.
+ */
+export function parseAsset(input,options={}){
+ const limits={...assetLimits,...options};
+ if(!(input instanceof Uint8Array)&&!(input instanceof ArrayBuffer))fail('Asset must be raw bytes');
+ const bytes=input instanceof Uint8Array?input:new Uint8Array(input);
+ if(bytes.byteLength<20)fail('Asset is too small to be a glTF document');
+ if(bytes.byteLength>limits.bytes)fail('Asset exceeds the admitted size limit');
+ const {json:gltf,bin}=container(bytes,limits);
+ if(!gltf||typeof gltf!=='object'||Array.isArray(gltf))fail('Invalid glTF document');
+ if(!gltf.asset||gltf.asset.version!=='2.0')fail('Asset must declare glTF 2.0');
+ if(gltf.extensionsRequired?.length)fail('Required glTF extensions are not admitted');
+ if(gltf.extensionsUsed?.some(x=>typeof x!=='string'))fail('Invalid glTF extension list');
+ const meta=(gltf.asset.extras&&typeof gltf.asset.extras==='object'?gltf.asset.extras.zarc:null)??(gltf.extras&&typeof gltf.extras==='object'?gltf.extras.zarc:null)??{};
+ if(meta!==null&&typeof meta!=='object')fail('Invalid asset metadata');
+ const unitsKey=typeof meta.units==='string'?meta.units:'m';
+ if(!Object.hasOwn(UNITS,unitsKey))fail('Unsupported asset units');
+ const scale=UNITS[unitsKey];
+ const buffers=buffersOf(gltf,bin);
+ const nodes=gltf.nodes??[];
+ const meshes=gltf.meshes??[];
+ if(!Array.isArray(nodes)||nodes.length>limits.nodes)fail('Too many asset nodes');
+ if(!Array.isArray(meshes)||meshes.length>limits.meshes)fail('Too many asset meshes');
+ const scene=(gltf.scenes??[])[gltf.scene??0];
+ const children=new Map();
+ for(let i=0;i<nodes.length;i++){
+  const node=nodes[i];
+  if(!node||typeof node!=='object')fail('Invalid asset node');
+  if(node.children!==undefined&&(!Array.isArray(node.children)||node.children.length>limits.nodes||node.children.some(c=>!Number.isSafeInteger(c)||c<0||c>=nodes.length)))fail('Invalid node children');
+ }
+ const roots=scene&&Array.isArray(scene.nodes)&&scene.nodes.length?scene.nodes:[];
+ if(scene&&(!Array.isArray(scene.nodes)||scene.nodes.some(n=>!Number.isSafeInteger(n)||n<0||n>=nodes.length)))fail('Invalid scene nodes');
+ const listed=new Set(roots.flatMap(root=>[root]));
+ if(!roots.length){for(let i=0;i<nodes.length;i++)listed.add(i);for(const node of nodes)for(const c of node.children??[])listed.delete(c)}
+ if(![gltf.scene??0].every(n=>Number.isSafeInteger(n)&&n>=0))fail('Invalid scene index');
+ const geometry=[],anchors=[],bounds={min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]};
+ let triangles=0,primitiveCount=0;
+ const visiting=new Set();
+ function visit(index,parent){
+  if(visiting.has(index))fail('Cyclic asset node graph');
+  visiting.add(index);
+  const node=nodes[index],world=multiply(parent,nodeMatrix(node));
+  const anchor=node.extras&&typeof node.extras==='object'?node.extras.zarcEcu:undefined;
+  if(anchor!==undefined){
+   if(!ident(anchor))fail('Invalid component anchor identity');
+   if(anchors.length>=limits.anchors)fail('Too many component anchors');
+   if(!anchors.some(a=>a.ecuId===anchor))anchors.push({ecuId:anchor,xyz:applyPoint(world,[0,0,0]).map(v=>+(v*scale).toFixed(4))});
+  }
+  if(node.mesh!==undefined){
+   const mesh=meshes[node.mesh];
+   if(!mesh||!Array.isArray(mesh.primitives)||!mesh.primitives.length)fail('Invalid asset mesh');
+   mesh.primitives.forEach((primitive,p)=>{
+    if(++primitiveCount>limits.primitives)fail('Too many asset primitives');
+    if(!primitive||typeof primitive!=='object')fail('Invalid asset primitive');
+    if((primitive.mode??4)!==4)fail('Only triangle primitives are admitted');
+    if(primitive.extensions&&Object.keys(primitive.extensions).length)fail('Asset primitive extensions are not admitted');
+    const attributes=primitive.attributes;
+    if(!attributes||!Number.isSafeInteger(attributes.POSITION))fail('Primitive without POSITION accessor');
+    const pos=accessor(gltf,buffers,attributes.POSITION,'VEC3',3,FLOAT);
+    let indices;
+    if(primitive.indices===undefined)indices=Array.from({length:pos.count},(_,i)=>i);
+    else indices=accessor(gltf,buffers,primitive.indices,'SCALAR',1,[UINT8,UINT16,UINT32]).values;
+    if(indices.length<3||indices.length%3)fail('Triangle primitive has an invalid index count');
+    if(indices.some(i=>i>=pos.count))fail('Triangle index exceeds vertex count');
+    const stride=pos.components,positions=new Array(pos.count*3),normals=[];let useNormals=Boolean(attributes.NORMAL!==undefined);
+    for(let i=0;i<pos.count;i++){
+     const p=applyPoint(world,[pos.values[i*stride],pos.values[i*stride+1],pos.values[i*stride+2]]);
+     positions[i*3]=p[0]*scale;positions[i*3+1]=p[1]*scale;positions[i*3+2]=p[2]*scale;
+     for(let axis=0;axis<3;axis++){const v=positions[i*3+axis];if(v<bounds.min[axis])bounds.min[axis]=v;if(v>bounds.max[axis])bounds.max[axis]=v}
+    }
+    if(useNormals){
+     try{
+      const src=accessor(gltf,buffers,attributes.NORMAL,'VEC3',3,FLOAT);
+      if(src.count!==pos.count)throw Error('Normal count mismatch');
+      for(let i=0;i<src.count;i++){
+       const n=applyVector(world,[src.values[i*3],src.values[i*3+1],src.values[i*3+2]]);
+       const len=Math.hypot(n[0],n[1],n[2]);
+       if(!(len>1e-12)){useNormals=false;break}
+       normals.push(n[0]/len,n[1]/len,n[2]/len);
+      }
+     }catch(e){useNormals=false}
+    }
+    triangles+=indices.length/3;
+    if(triangles>limits.triangles)fail('Asset exceeds the admitted triangle budget');
+    if(!useNormals)normals.length=0;
+    geometry.push({name:String(mesh.name??node.name??'mesh')+(mesh.primitives.length>1?' '+p:''),positions,indices:indices.slice(),normals:useNormals?normals:smoothNormals(positions,indices)});
+   });
+  }
+  for(const child of node.children??[])visit(child,world);
+  visiting.delete(index);
+ }
+ const identity=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+ for(const root of listed)visit(root,identity);
+ if(!geometry.length)fail('Asset has no renderable triangle geometry');
+ const title=typeof meta.title==='string'&&meta.title.trim()?meta.title.trim().slice(0,100):typeof gltf.asset.generator==='string'?gltf.asset.generator.slice(0,100):'Local glTF asset';
+ const revision=typeof meta.revision==='string'&&meta.revision.trim()?meta.revision.trim().slice(0,40):'unspecified';
+ return {title,revision,units:unitsKey,scale,byteLength:bytes.byteLength,triangles,meshes:geometry,anchors,bounds:{min:bounds.min.map(v=>+v.toFixed(4)),max:bounds.max.map(v=>+v.toFixed(4))}};
+}

@@ -1,0 +1,36 @@
+Ô£ö vendor local-name collision stays namespaced (7.6923ms)
+Ô£ö permissions and executable capabilities rejected (1.8609ms)
+Ô£ö transactional manifest rejection (1.3362ms)
+Ô£ö uninstall does not affect unrelated provider (2.0574ms)
+Ô£ö determinism and reset (7.5795ms)
+Ô£ö removal preview nonmutating; removed samples unavailable; restore (1.6357ms)
+Ô£ö invalid simulation input leaves time unchanged (0.7054ms)
+Ô£ö sample provenance and timestamp (0.7059ms)
+Ô£ö repository fixture parses with metres, geometry and declared anchors (31.2228ms)
+Ô£ö millimetre assets are converted to metres, including anchors (2.7484ms)
+Ô£ö embedded gltf JSON buffers are admitted without network access (1.5814ms)
+Ô£ö external buffers, required extensions and non-triangles are rejected (2.8132ms)
+Ô£ö unsupported units, size and geometry budgets are rejected (8.3925ms)
+Ô£ö malformed containers, versions and accessors are rejected (1.8905ms)
+Ô£ö assets without triangles, POSITION or valid anchors are rejected (2.03ms)
+Ô£ö admitted limits are published for documentation (0.4039ms)
+Ô£ö twenty valid vehicle architecture fixtures (10.4888ms)
+Ô£ö transitive removal, no preview mutation, reversible transaction (6.2447ms)
+Ô£ö incompatible placement leaves project unchanged (3.7669ms)
+Ô£ö valid reassignment and service version (2.0661ms)
+Ô£ö deterministic scenario and provenance (8.1091ms)
+Ô£ö bounded recording and round trip (2.2063ms)
+Ô£ö invalid input does not advance provider time (0.9018ms)
+Ô£ö vendor namespace packages and rejection (2.5612ms)
+Ô£ö project rejects cyclic dependencies (0.8901ms)
+Ô£ö invalid recording quality rejected (0.6959ms)
+Ô£ö vendor recording preserves namespace, unit, original identity, clock and unavailable samples (9.9673ms)
+Ô£ö unknown vendor, mismatched versions, unknown signals and out of order data rejected (4.3353ms)
+Ôä╣ tests 28
+Ôä╣ suites 0
+Ôä╣ pass 28
+Ôä╣ fail 0
+Ôä╣ cancelled 0
+Ôä╣ skipped 0
+Ôä╣ todo 0
+Ôä╣ duration_ms 275.2552
