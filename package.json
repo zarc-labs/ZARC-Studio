@@ -1,11 +1,13 @@
 {
   "name": "zarc-studio",
   "private": true,
-  "version": "0.2.0-draft",
+  "version": "0.3.0-draft",
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "start": "python -m http.server 8760 --bind 127.0.0.1"
+    "start": "python -m http.server 8760 --bind 127.0.0.1",
+    "asset": "node tools/make-asset.mjs",
+    "smoke": "node tools/browser-smoke.mjs"
   },
   "dependencies": {
     "babylonjs": "7.54.3"

@@ -1,16 +1,26 @@
-# ZARC Studio Virtual Lab — 0.2 development candidate
+# ZARC Studio Virtual Lab — 0.3 development candidate
 
 Run from the root with Node 22+ and Python 3.10+:
 1. `npm install --ignore-scripts` (exact Babylon.js 7.54.3 candidate; dependency admission/lockfile audit still required).
 2. `npm test` and `python tools/verify.py`.
 3. `npm start`; open http://127.0.0.1:8760/lab/ in a supported browser. The original 0.1 demo remains at the root.
 
-The renderer is locally served Babylon.js, not CDN. It attempts WebGPU and falls back to WebGL or the list. Procedural geometry is illustrative, not OEM CAD. All driving, service and ECU operations are virtual. Import examples/lab-vendor.json for declarative supplier signal and ECU type definitions. No proprietary protocol decoder or executable extension is loaded. Projects and recordings are exported/imported as local JSON; the app has no mandatory cloud or hardware interface.
+The renderer is locally served Babylon.js, not CDN, and uses WebGL 2. WebGPU is not initialized because the UMD build fetches wasm tooling externally, which this offline candidate must not request. Procedural geometry is illustrative, not OEM CAD. All driving, service and ECU operations are virtual. Import examples/lab-vendor.json for declarative supplier signal and ECU type definitions. No proprietary protocol decoder or executable extension is loaded. Projects and recordings are exported/imported as local JSON; the app has no mandatory cloud or hardware interface.
 
-Implemented candidates: architecture/vehicle templates; reversible ECU availability and repositioning; declared CPU placement and dependency validation; simulated service updates; namespaced definitions; bounded synthetic capture/replay; search and plotting; scenarios and reports; accessible list selection; visual modes and camera presets. Limitations: no glTF import, no physical dynamics validation, no external simulators, no real telemetry, no plugin execution, no complete user-mode layouts, no qualified GPU benchmarks, no browser/independent evidence yet. Render and provider clocks are separate but the educational provider currently runs in the UI thread.
+## Premium viewport candidate
 
-The authoritative 71-requirement register and foundation manifest are unchanged. Manifest describes the original 0.1 snapshot. Neither this increment nor the original baseline is formal product acceptance. See docs/lab-increment.md.
+PBR paint, glass, rubber and metal with a procedurally generated studio reflection cube; blurred key-light shadows; ACES tone mapping, FXAA and vignette; animated exploded offsets; ECU markers reflecting availability, selection and explosion; body pitch/roll and wheel rotation driven by the synthetic provider state; animated bezier communication paths with at most 16 flow packets and 96 drawn arcs. Graphics modes are Adaptive, High and Low. Adaptive mode measures the observed frame rate every second, raises hardware scaling and disables bloom or live shadows under sustained load, and reports the measured rate, mode and scaling in the viewport tag; degradation is never silent. `prefers-reduced-motion` disables flow packets and the animation checkbox.
 
-## Vendor recordings and browser verification
+Layout presets (Engineering, Architecture, Telemetry, Presentation) hide or emphasise panels; they are presets, not freely dockable panels. Selection, removal preview, undo/redo and every engineering action remain available from the lists when 3D is unavailable.
 
-Install `examples/lab-vendor.json`, then use **Import vendor recording** with `examples/lab-vendor-recording.json`. This authorized, declarative JSON profile retains original ID, namespace, provider/schema version, units and clock domain; missing data is unavailable. Unknown definitions or nonmonotonic timestamps are rejected. This is not a proprietary bus decoder or live connection. The separate browser workflow installs pinned test dependencies and checks the renderer, virtual ECU removal/undo, local vendor capture, recording, scenario and project export with external network requests blocked. Browser and GPU qualification are not inferred from a smoke test.
+## Local OEM asset admission
+
+`Import OEM asset` accepts a local `.glb` or `.gltf` file. `lab/gltf.mjs` validates and converts it before any GPU work: glTF 2.0, triangle primitives, GLB binary chunk or embedded base64 buffer, metres/centimetres/millimetres converted to metres, and optional `extras.zarcEcu` component anchors. External buffers, required extensions, sparse or normalized accessors and assets above 8 MiB, 256 nodes, 64 meshes, 128 primitives or 300 000 triangles are rejected with a message and no partial state. `Apply asset anchors` repositions matching ECUs as a single undoable project edit and reports unmatched anchors; `Procedural model` discards the imported geometry. Authored glTF materials, textures, skins and animation are ignored: geometry is rendered with renderer-assigned materials, two-sided.
+
+`examples/lab-asset.glb` is a fictional demonstrator shell generated by `node tools/make-asset.mjs` (422 triangles, 10 meshes, six anchors). It is synthetic artwork authored for this lab, not licensed OEM data.
+
+## Verification
+
+`node --test` covers the domain, lab, vendor and asset-parser behaviour including rejection cases. The browser workflow installs the declared dependencies and a pinned Playwright Chromium, blocks every non-local request, then checks renderer initialization, measured frame rate, view and layout switching, local GLB import, anchor application, removal/undo, vendor capture, recording, scenario execution and project export. It uploads a screenshot and diagnostics as artifacts. Results are internal smoke evidence on software rasterization; no GPU, accessibility, XR or formal qualification is claimed. See docs/premium-3d.md and evidence/README.md.
+
+The authoritative 71-requirement register and foundation manifest are unchanged. Manifest describes the original 0.1 snapshot. Neither this increment nor the original baseline is formal product acceptance.

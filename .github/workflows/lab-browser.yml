@@ -5,7 +5,7 @@ permissions:
 jobs:
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -14,16 +14,26 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: npm install --ignore-scripts --no-package-lock
       - run: npm install --ignore-scripts --no-save --no-package-lock playwright@1.58.2
       - run: npx playwright install --with-deps chromium
       - run: |
           node --check lab/app.mjs
           node --check lab/renderer.mjs
+          node --check lab/gltf.mjs
+          node --check tools/make-asset.mjs
           npm test
           python tools/verify.py
       - run: |
-          python -m http.server 8760 --bind 127.0.0.1 > /tmp/studio-server.log 2>&1 &
+          mkdir -p build/browser
+          python -m http.server 8760 --bind 127.0.0.1 > build/browser/server.log 2>&1 &
           server=$!
           trap 'kill "$server" || true' EXIT
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8760/lab/ > /dev/null && break; sleep 1; done
           node tools/browser-smoke.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab-browser-evidence
+          path: build/browser
+          if-no-files-found: warn

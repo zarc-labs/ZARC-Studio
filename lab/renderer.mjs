@@ -1,25 +1,274 @@
-// Renderer candidate: only locally installed Babylon.js; never reads physical inputs.
-export async function makeRenderer(canvas,onPick){
+// Renderer candidate: locally installed Babylon.js only; never reads physical inputs.
+// WebGL 2 is used deliberately: WebGPU in the UMD build pulls external wasm, which this offline
+// candidate must not request. Imported assets are parsed by lab/gltf.mjs before any GPU work.
+import {parseAsset} from './gltf.mjs';
+
+const MAX_ARCS=96,MAX_FLOWS=16,MAX_ASSET_BYTES=8388608;
+const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
+
+function studioEnvironment(B,scene){
+ const size=32,faces=[],axes=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+ for(const axis of axes){
+  const face=new Uint8Array(size*size*4);
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+   const u=x/(size-1)*2-1,v=1-y/(size-1)*2,[ax,ay,az]=axis;
+   const d=Math.hypot(ax,ay,az),[dx,dy,dz]=[ax/d,ay/d,az/d];
+   const up=Math.max(0,dy),horizon=Math.exp(-Math.abs(dy)*5),glow=Math.pow(Math.max(0,dx*.55+dy*.7-dz*.2),10);
+   const i=(y*size+x)*4;
+   face[i]=clamp(26+86*up+150*glow+24*horizon+u*3,0,255);
+   face[i+1]=clamp(38+108*up+158*glow+30*horizon,0,255);
+   face[i+2]=clamp(54+138*up+166*glow+38*horizon,0,255);
+   face[i+3]=255;
+  }
+  faces.push(face);
+ }
+ const texture=new B.RawCubeTexture(scene,faces,size,B.Constants.TEXTUREFORMAT_RGBA,B.Constants.TEXTURETYPE_UNSIGNED_BYTE,true,false,B.Constants.TEXTURE_TRILINEAR_SAMPLINGMODE);
+ texture.gammaSpace=true;
+ return texture;
+}
+
+function gridTexture(B,scene){
+ const size=512,texture=new B.DynamicTexture('floor',{width:size,height:size},scene,false),context=texture.getContext();
+ const gradient=context.createRadialGradient(size/2,size/2,size*.08,size/2,size/2,size*.52);
+ gradient.addColorStop(0,'#223447');gradient.addColorStop(.65,'#14202d');gradient.addColorStop(1,'#0a1119');
+ context.fillStyle=gradient;context.fillRect(0,0,size,size);
+ context.strokeStyle='rgba(126,186,214,0.22)';context.lineWidth=2;
+ for(let i=0;i<=4;i++){
+  const p=i*size/4+.5;
+  context.beginPath();context.moveTo(p,0);context.lineTo(p,size);context.stroke();
+  context.beginPath();context.moveTo(0,p);context.lineTo(size,p);context.stroke();
+ }
+ texture.update();texture.wrapU=texture.wrapV=B.Texture.WRAP_ADDRESSMODE;texture.uScale=6;texture.vScale=6;texture.anisotropicFilteringLevel=8;
+ return texture;
+}
+
+function contactShadow(B,scene){
+ const size=256,texture=new B.DynamicTexture('contact',{width:size,height:size},scene,false),context=texture.getContext();
+ const gradient=context.createRadialGradient(size/2,size/2,size*.04,size/2,size/2,size*.5);
+ gradient.addColorStop(0,'rgba(0,0,0,0.9)');gradient.addColorStop(.5,'rgba(0,0,0,0.45)');gradient.addColorStop(1,'rgba(0,0,0,0)');
+ context.fillStyle=gradient;context.fillRect(0,0,size,size);texture.update();
+ const material=new B.StandardMaterial('contact shadow material',scene);material.diffuseColor=B.Color3.Black();material.specularColor=B.Color3.Black();
+ material.disableLighting=true;material.opacityTexture=texture;material.backFaceCulling=false;
+ const plane=B.MeshBuilder.CreateGround('contact shadow',{width:5.4,height:3},scene);plane.position.y=.002;plane.material=material;plane.isPickable=false;
+ return plane;
+}
+
+export async function makeRenderer(canvas,onPick,onStats){
  const B=globalThis.BABYLON;if(!B)throw Error('Local Babylon.js not installed');
- let engine,backend='WebGL';
- if(await B.WebGPUEngine.IsSupportedAsync){try{engine=new B.WebGPUEngine(canvas);await engine.initAsync();backend='WebGPU'}catch(e){engine?.dispose();engine=null}}
- if(!engine)engine=new B.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true});
- const scene=new B.Scene(engine);scene.clearColor=new B.Color4(.04,.07,.11,1);
- const camera=new B.ArcRotateCamera('engineering',-Math.PI/2.5,Math.PI/3,7,new B.Vector3(0,.5,0),scene);camera.attachControl(canvas,true);camera.lowerRadiusLimit=1;camera.upperRadiusLimit=22;
- const light=new B.HemisphericLight('ambient',new B.Vector3(0,1,0),scene);light.intensity=.85;
- const directional=new B.DirectionalLight('key',new B.Vector3(-1,-2,1),scene);directional.intensity=1.3;
- function mat(name,color,alpha=1){const m=new B.StandardMaterial(name,scene);m.diffuseColor=B.Color3.FromHexString(color);m.alpha=alpha;return m}
- const bodyMat=mat('body','#4f9abe',.25),frameMat=mat('frame','#42667b'),wheelMat=mat('rubber','#20252f'),glass=mat('glass','#8ed8eb',.25),active=mat('online','#159d82'),off=mat('removed','#7c4c56'),highlight=mat('selected','#ffcc80');
- const ground=B.MeshBuilder.CreateGround('ground',{width:22,height:22},scene);ground.material=mat('ground','#182838');ground.position.y=-.12;ground.isPickable=false;
- const grid=[];for(let i=-10;i<=10;i++){for(const pair of [[[i,-.1,-10],[i,-.1,10]],[[-10,-.1,i],[10,-.1,i]]]){const m=B.MeshBuilder.CreateLines('grid',{points:pair.map(v=>new B.Vector3(...v))},scene);m.color=new B.Color3(.16,.27,.36);m.isPickable=false;grid.push(m)}}
- const root=new B.TransformNode('vehicle',scene),parts=[],wheels=[];
- function box(name,size,pos,material){const m=B.MeshBuilder.CreateBox(name,{width:size[0],height:size[1],depth:size[2]},scene);m.position.set(...pos);m.material=material;m.parent=root;m.isPickable=false;parts.push(m);return m}
- box('chassis',[4,.22,1.85],[0,.32,0],frameMat);const body=box('body',[4,.72,1.9],[0,.78,0],bodyMat);const cabin=box('cabin',[1.9,.65,1.48],[.2,1.36,0],glass);
- for(const x of [-1.4,1.4])for(const z of [-1.05,1.05]){const w=B.MeshBuilder.CreateCylinder('wheel',{diameter:.67,height:.32,tessellation:32},scene);w.position.set(x,.35,z);w.rotation.x=Math.PI/2;w.parent=root;w.material=wheelMat;w.isPickable=false;wheels.push(w)}
- let nodes=new Map(),edges=[],selected=null,view='xray',snapshot=null;
- function apply(){if(!snapshot)return;bodyMat.alpha=view==='solid'?1:.22;glass.alpha=view==='solid'?.8:.2;const isolated=view==='isolated';for(const part of parts)part.setEnabled(!isolated&&view!=='network');for(const w of wheels)w.setEnabled(!isolated&&view!=='network');body.position.y=view==='exploded'?1.9:.78;cabin.position.y=view==='exploded'?2.9:1.36;for(const e of snapshot.ecus){const m=nodes.get(e.id);m.position.set(e.xyz[0],e.xyz[1]+(view==='exploded'?1:0),e.xyz[2]);m.material=e.id===selected?highlight:e.enabled?active:off;m.setEnabled(!isolated||e.id===selected)}for(const m of edges)m.setEnabled(view==='network'||view==='xray')}
- function sync(p,id){snapshot=p;selected=id;for(const m of nodes.values())m.dispose();nodes=new Map();for(const m of edges)m.dispose();edges=[];for(const e of p.ecus){const m=B.MeshBuilder.CreateBox('ECU '+e.id,{width:.46,height:.2,depth:.37},scene);m.parent=root;m.metadata={ecu:e.id};nodes.set(e.id,m)}for(const l of p.links){const a=p.ecus.find(e=>e.id===l.from),b=p.ecus.find(e=>e.id===l.to);const m=B.MeshBuilder.CreateLines('link',{points:[new B.Vector3(...a.xyz),new B.Vector3(...b.xyz)]},scene);m.parent=root;m.color=a.enabled&&b.enabled?new B.Color3(.2,.9,.7):new B.Color3(.7,.3,.3);m.isPickable=false;edges.push(m)}apply()}
- scene.onPointerObservable.add(info=>{if(info.type===B.PointerEventTypes.POINTERPICK){const id=info.pickInfo?.pickedMesh?.metadata?.ecu;if(id)onPick(id)}});
- engine.runRenderLoop(()=>scene.render());const resize=()=>engine.resize();globalThis.addEventListener('resize',resize);
- return {backend,sync,setView(v){view=v;apply()},setCamera(v){if(v==='engineering'){camera.alpha=-Math.PI/2.5;camera.beta=Math.PI/3;camera.radius=7;camera.setTarget(new B.Vector3(0,.5,0))}else if(v==='chase'){camera.alpha=Math.PI;camera.beta=1.15;camera.radius=6;camera.setTarget(new B.Vector3(0,.6,0))}else{camera.alpha=0;camera.beta=1.45;camera.radius=1.4;camera.setTarget(new B.Vector3(-.6,1.25,0))}},quality(v){engine.setHardwareScalingLevel(v==='low'?2:1)},motion(s){for(const w of wheels)w.rotation.y=s.position/.33;root.rotation.y=s.heading},dispose(){globalThis.removeEventListener('resize',resize);engine.dispose()}}
+ const engine=new B.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true,powerPreference:'high-performance'});
+ const backend=engine.webGLVersion===2?'WebGL2':'WebGL';
+ const scene=new B.Scene(engine);scene.clearColor=new B.Color4(.026,.043,.066,1);
+ try{scene.environmentTexture=studioEnvironment(B,scene);scene.environmentIntensity=1.15}catch(e){scene.environmentTexture=null}
+ const camera=new B.ArcRotateCamera('engineering',-Math.PI/2.5,Math.PI/3.2,6.6,new B.Vector3(0,.7,0),scene);
+ camera.attachControl(canvas,true);camera.lowerRadiusLimit=1.2;camera.upperRadiusLimit=24;camera.wheelDeltaPercentage=.02;
+ camera.lowerBetaLimit=.15;camera.upperBetaLimit=Math.PI/2.05;camera.panningSensibility=900;
+ const hemi=new B.HemisphericLight('ambient',new B.Vector3(0,1,0),scene);hemi.intensity=.42;hemi.diffuse=new B.Color3(.76,.85,.98);hemi.groundColor=new B.Color3(.07,.09,.12);
+ const key=new B.DirectionalLight('key',new B.Vector3(-.45,-1,.7),scene);key.intensity=2.6;key.diffuse=new B.Color3(1,.97,.92);
+ key.position=new B.Vector3(3.6,7.6,-5.4);
+ const rim=new B.DirectionalLight('rim',new B.Vector3(.7,-.35,-.9),scene);rim.intensity=.7;rim.diffuse=new B.Color3(.45,.75,1);
+ const fill=new B.DirectionalLight('fill',new B.Vector3(-.2,-.4,-1),scene);fill.intensity=.4;fill.diffuse=new B.Color3(.75,.82,1);
+ let pipeline=null,shadows=null;
+ try{
+  shadows=new B.ShadowGenerator(1024,key);shadows.useBlurExponentialShadowMap=true;shadows.blurKernel=24;shadows.darkness=.4;
+ }catch(e){shadows=null}
+ try{
+  pipeline=new B.DefaultRenderingPipeline('premium',true,scene,[camera]);
+  pipeline.samples=1;pipeline.fxaaEnabled=true;
+  pipeline.imageProcessing.toneMappingEnabled=true;pipeline.imageProcessing.toneMappingType=B.ImageProcessingConfiguration.TONEMAPPING_ACES;
+  pipeline.imageProcessing.exposure=1.25;pipeline.imageProcessing.contrast=1.12;
+  pipeline.imageProcessing.vignetteEnabled=true;pipeline.imageProcessing.vignetteWeight=1.2;pipeline.imageProcessing.vignetteStretch=.4;
+  pipeline.bloomEnabled=true;pipeline.bloomThreshold=1;pipeline.bloomWeight=.12;pipeline.bloomKernel=48;pipeline.bloomScale=.5;
+ }catch(e){pipeline=null}
+ function pbr(name,hex,options={}){
+  const m=new B.PBRMaterial(name,scene);m.albedoColor=B.Color3.FromHexString(hex);m.metallic=options.metallic??.6;m.roughness=options.roughness??.35;
+  if(options.texture)m.albedoTexture=options.texture;
+  if(options.emissive){m.emissiveColor=B.Color3.FromHexString(options.emissive);m.emissiveIntensity=options.emissiveIntensity??1}
+  if(options.clearCoat){m.clearCoat.isEnabled=true;m.clearCoat.intensity=.75;m.clearCoat.roughness=.08}
+  if(options.alpha!==undefined&&options.alpha<1){m.alpha=options.alpha;m.transparencyMode=B.Material.MATERIAL_ALPHABLEND;m.backFaceCulling=false;m.twoSidedLighting=true}
+  if(options.type==='glass'){m.metallic=.15;m.roughness=.05;m.indexOfRefraction=1.5;m.alpha=options.alpha??.28;m.transparencyMode=B.Material.MATERIAL_ALPHABLEND;m.backFaceCulling=false;m.twoSidedLighting=true}
+  return m;
+ }
+ const paint=pbr('oemPaint','#2a627c',{metallic:.65,roughness:.28,clearCoat:true}),trim=pbr('trim','#1b232c',{metallic:.7,roughness:.38}),
+  glass=pbr('glass','#5ea9c4',{type:'glass',alpha:.24}),rubber=pbr('rubber','#0a0d11',{metallic:.02,roughness:.92}),
+  rimMat=pbr('rim','#aab7c6',{metallic:.95,roughness:.18}),accent=pbr('accent','#65e8c1',{metallic:.1,roughness:.4,emissive:'#2fae8c',emissiveIntensity:1.4}),
+  ringMat=pbr('ring','#1c5f52',{metallic:.1,roughness:.5,emissive:'#2fae8c',emissiveIntensity:.55}),
+  offline=pbr('removed','#8a5560',{metallic:.2,roughness:.6,emissive:'#4a1f27',emissiveIntensity:.7}),
+  selectedMat=pbr('selected','#ffce8a',{metallic:.3,roughness:.3,emissive:'#c48a3c',emissiveIntensity:1.6});
+ const ground=new B.MeshBuilder.CreateGround('ground',{width:26,height:26},scene);
+ ground.material=pbr('ground','#ffffff',{metallic:0,roughness:.94,texture:gridTexture(B,scene)});ground.position.y=-.02;ground.isPickable=false;ground.receiveShadows=true;
+ contactShadow(B,scene);
+ const dais=new B.MeshBuilder.CreateTorus('dais',{diameter:9.4,thickness:.03,tessellation:96},scene);
+ dais.position.y=.005;dais.material=ringMat;dais.isPickable=false;dais.alpha=.4;
+ const root=new B.TransformNode('vehicle',scene),shell=new B.TransformNode('shell',scene);shell.parent=root;
+ const parts=[],wheelPivots=[],wheelSpin=[];
+ function cast(mesh){if(!mesh||!shadows)return;try{shadows.addShadowCaster(mesh)}catch(e){}}
+ function part(name,size,pos,material,explode){
+  const mesh=B.MeshBuilder.CreateBox(name,{width:size[0],height:size[1],depth:size[2]},scene);
+  mesh.position.set(...pos);mesh.material=material;mesh.parent=shell;mesh.receiveShadows=true;mesh.isPickable=false;cast(mesh);
+  parts.push({mesh,base:new B.Vector3(...pos),explode:new B.Vector3(0,explode??0,0)});
+  return mesh;
+ }
+ part('chassis',[4.16,.3,1.94],[0,.35,0],trim,0);
+ part('body',[3.96,.34,1.84],[0,.64,0],paint,1.05);
+ part('cabin',[1.92,.62,1.58],[.16,1.11,0],glass,1.9);
+ part('roof sensor',[.34,.13,.52],[.1,1.5,0],trim,2.45);
+ for(const side of [-1,1])part(side<0?'sill left':'sill right',[4.2,.16,.18],[0,.26,side*1.0],trim,.45);
+ for(const [x,z] of [[1.38,.98],[1.38,-.98],[-1.38,.98],[-1.38,-.98]]){
+  const pivot=new B.TransformNode('wheel pivot',scene);pivot.position.set(x,.36,z);pivot.parent=root;
+  const axle=new B.TransformNode('axle',scene);axle.rotation.x=Math.PI/2;axle.parent=pivot;
+  const tyre=B.MeshBuilder.CreateCylinder('tyre',{diameter:.72,height:.3,tessellation:28},scene);tyre.material=rubber;tyre.parent=axle;tyre.receiveShadows=true;cast(tyre);
+  const disc=B.MeshBuilder.CreateCylinder('rim',{diameter:.44,height:.32,tessellation:20},scene);disc.material=rimMat;disc.parent=axle;
+  wheelPivots.push(pivot);wheelSpin.push(axle);
+ }
+ let markers=new Map(),arcs=[],packets=[],snapshot=null,selected=null,view='xray',asset=null,assetRoot=null,assetMaterials=new Map(),explode=0,explodeTarget=0;
+ let qualityMode='auto',scaling=1,flows=true,reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches??false;
+ let motionState=null,pitch=0,roll=0,spin=0,degraded=false;
+ function materialFor(name){
+  return /wheel|tyre|tire|rim/i.test(name)?rubber:/glass|window|windshield/i.test(name)?glass:/sensor|bumper|trim|pod|sill/i.test(name)?trim:paint;
+ }
+ function assetMaterial(name){
+  const base=materialFor(name);
+  if(!assetMaterials.has(base.name)){const clone=base.clone('asset '+base.name);clone.backFaceCulling=false;clone.twoSidedLighting=true;clone.alpha=1;clone.transparencyMode=B.Material.MATERIAL_OPAQUE;assetMaterials.set(base.name,clone)}
+  return assetMaterials.get(base.name);
+ }
+ function setAlpha(material,value){
+  material.alpha=value;material.transparencyMode=value<1?B.Material.MATERIAL_ALPHABLEND:B.Material.MATERIAL_OPAQUE;
+ }
+ function apply(){
+  if(!snapshot)return;
+  const solid=view==='solid',alpha=view==='xray'?.24:view==='exploded'?.6:solid?1:view==='isolated'?.2:0,glassAlpha=view==='solid'?.45:view==='exploded'?.38:.18;
+  setAlpha(paint,alpha);setAlpha(glass,glassAlpha);
+  for(const [name,material] of assetMaterials)setAlpha(material,name==='oemPaint'?alpha:name==='glass'?glassAlpha:1);
+  const procedural=!asset&&view!=='network'&&view!=='isolated';
+  for(const p of parts)p.mesh.setEnabled(procedural);
+  for(const w of wheelPivots)w.setEnabled(procedural);
+  if(assetRoot)assetRoot.setEnabled(Boolean(asset)&&view!=='network'&&view!=='isolated');
+  explodeTarget=view==='exploded'?1:0;
+  const hideMarkers=view==='solid'||view==='network';
+  for(const [id,marker] of markers)marker.setEnabled(!hideMarkers&&(view!=='isolated'||id===selected));
+  const showArcs=view==='xray'||view==='network';
+  for(const arc of arcs)arc.mesh.setEnabled(showArcs&&snapshot.links.indexOf(arc.link)<MAX_ARCS);
+  for(const packet of packets)packet.mesh.setEnabled(showArcs&&flows&&!reduced);
+  dais.setEnabled(view!=='network');
+ }
+ function sync(p,id){
+  snapshot=p;selected=id;
+  for(const m of markers.values())m.dispose();markers=new Map();
+  for(const arc of arcs)arc.mesh.dispose();arcs=[];
+  for(const packet of packets)packet.mesh.dispose();packets=[];
+  for(const e of p.ecus){
+   const m=B.MeshBuilder.CreateCylinder('ECU '+e.id,{diameter:.34,height:.11,tessellation:24},scene);
+   m.position.set(e.xyz[0],e.xyz[1],e.xyz[2]);m.parent=root;m.metadata={ecu:e.id,y:e.xyz[1]};m.material=e.id===id?selectedMat:e.enabled?accent:offline;m.isPickable=true;cast(m);
+   markers.set(e.id,m);
+  }
+  const limit=Math.min(p.links.length,MAX_ARCS);
+  for(let i=0;i<limit;i++){
+   const link=p.links[i],a=p.ecus.find(e=>e.id===link.from),b=p.ecus.find(e=>e.id===link.to);
+   if(!a||!b)continue;
+   const start=new B.Vector3(...a.xyz),end=new B.Vector3(...b.xyz),mid=B.Vector3.Center(start,end);
+   mid.y+=.28+start.subtract(end).length()*.12;
+   const curve=B.Curve3.CreateQuadraticBezier(start,mid,end,16),points=curve.getPoints();
+   const mesh=B.MeshBuilder.CreateTube('flow',{path:points,radius:.012,tessellation:6,cap:B.Mesh.CAP_NONE},scene);
+   mesh.parent=root;mesh.material=a.enabled&&b.enabled?accent:offline;mesh.isPickable=false;mesh.alpha=.55;
+   arcs.push({link,mesh,points});
+   if(packets.length<MAX_FLOWS){
+    const sphere=B.MeshBuilder.CreateSphere('packet',{diameter:.075,segments:6},scene);
+    sphere.parent=root;sphere.material=a.enabled&&b.enabled?accent:offline;sphere.isPickable=false;
+    packets.push({mesh:sphere,points,t:i/(limit||1),speed:.22+Math.random()*.08});
+   }
+  }
+  apply();
+ }
+ function disposeAsset(){
+  for(const material of assetMaterials.values())material.dispose();assetMaterials=new Map();
+  if(!assetRoot)return;
+  for(const mesh of assetRoot.getChildMeshes())mesh.dispose();
+  assetRoot.dispose();assetRoot=null;asset=null;
+ }
+ async function loadAsset(file){
+  if(!file||typeof file.size!=='number'||typeof file.arrayBuffer!=='function')throw Error('No local asset selected');
+  if(file.size>MAX_ASSET_BYTES)throw Error('Asset exceeds the admitted size limit');
+  const parsed=parseAsset(new Uint8Array(await file.arrayBuffer()));
+  disposeAsset();
+  assetRoot=new B.TransformNode('asset',scene);assetRoot.parent=shell;
+  for(const geometry of parsed.meshes){
+   const mesh=new B.Mesh(geometry.name,scene),data=new B.VertexData();
+   data.positions=geometry.positions.map((v,i)=>i%3===2?-v:v);
+   data.indices=geometry.indices;
+   data.normals=geometry.normals.map((v,i)=>i%3===2?-v:v);
+   data.applyToMesh(mesh);
+   mesh.material=assetMaterial(geometry.name);mesh.parent=assetRoot;mesh.receiveShadows=true;mesh.isPickable=false;cast(mesh);
+  }
+  asset={title:parsed.title,revision:parsed.revision,units:parsed.units,triangles:parsed.triangles,anchors:parsed.anchors.map(a=>({ecuId:a.ecuId,xyz:[a.xyz[0],a.xyz[1],-a.xyz[2]]}))};
+  apply();
+  report();
+  return {...asset};
+ }
+ function setQuality(mode){
+  qualityMode=['auto','high','low'].includes(mode)?mode:'auto';
+  const scalingLevel=qualityMode==='low'?2:1;scaling=scalingLevel;engine.setHardwareScalingLevel(scalingLevel);
+  degraded=qualityMode==='low';
+  if(pipeline)pipeline.bloomEnabled=qualityMode!=='low';
+  if(shadows){try{shadows.getShadowMap().refreshRate=qualityMode==='low'?B.RenderTargetTexture.REFRESHRATE_RENDER_ONCE:B.RenderTargetTexture.REFRESHRATE_RENDER_ONEVERYFRAME}catch(e){}}
+ }
+ function report(fps){
+  if(typeof onStats!=='function')return;
+  if(fps!==undefined)lastFps=Math.max(0,Math.round(fps));
+  onStats({backend,fps:lastFps,quality:degraded?'reduced':'full',mode:qualityMode,scaling,flows:flows&&!reduced?packets.length:0,links:arcs.length,triangles:asset?.triangles??0,asset:asset?.title??null});
+ }
+ let lastFrame=performance.now(),lastFps=0,sinceCheck=0,frameCount=0;
+ scene.onBeforeRenderObservable.add(()=>{
+  const now=performance.now(),raw=Math.max(.0001,(now-lastFrame)/1000),dt=Math.min(.05,raw);lastFrame=now;
+  explode+=(explodeTarget-explode)*Math.min(1,dt*6);
+  for(const p of parts){if(Math.abs(p.explode.y)>0&&p.mesh.isEnabled())p.mesh.position.y=p.base.y+p.explode.y*explode}
+  for(const [id,marker] of markers){marker.position.y=marker.metadata.y+explode*.95;marker.rotation.y+=dt*.6;const pulse=id===selected?1+Math.sin(now/260)*.08:1;marker.scaling.set(pulse,1,pulse)}
+  if(motionState){
+   const targetPitch=clamp(-motionState.acceleration*.012,-.05,.05),targetRoll=clamp(-motionState.steering*motionState.speed*.0014,-.07,.07);
+   pitch+=(targetPitch-pitch)*Math.min(1,dt*4);roll+=(targetRoll-roll)*Math.min(1,dt*4);
+   shell.rotation.x=pitch;shell.rotation.z=roll;root.rotation.y=motionState.heading;
+   spin+=motionState.speed*dt/.36;
+   for(const axle of wheelSpin)axle.rotation.y=spin;
+   for(const pivot of wheelPivots)pivot.rotation.y=-motionState.steering*.42;
+  }
+  if(flows&&!reduced)for(const packet of packets){
+   packet.t=(packet.t+dt*packet.speed)%1;
+   const position=packet.t*(packet.points.length-1),index=Math.min(packet.points.length-2,Math.floor(position)),fraction=position-index;
+   B.Vector3.LerpToRef(packet.points[index],packet.points[index+1],fraction,packet.mesh.position);
+  }
+  frameCount++;sinceCheck+=raw;
+  if(sinceCheck>=1){
+   const fps=frameCount/sinceCheck;frameCount=0;sinceCheck=0;
+   if(qualityMode==='auto'){
+    if(fps<36&&scaling<2.5){scaling=Math.min(2.5,scaling+.5);engine.setHardwareScalingLevel(scaling);degraded=true}
+    else if(fps>56&&scaling>1){scaling=Math.max(1,scaling-.5);engine.setHardwareScalingLevel(scaling);degraded=scaling>1}
+    if(fps<26&&pipeline&&pipeline.bloomEnabled){pipeline.bloomEnabled=false;try{shadows&&(shadows.getShadowMap().refreshRate=B.RenderTargetTexture.REFRESHRATE_RENDER_ONCE)}catch(e){}}
+   }
+   report(fps);
+  }
+ });
+ scene.onPointerObservable.add(info=>{
+  if(info.type!==B.PointerEventTypes.POINTERPICK)return;
+  const id=info.pickInfo?.pickedMesh?.metadata?.ecu;
+  if(id&&typeof onPick==='function')onPick(id);
+ });
+ engine.runRenderLoop(()=>scene.render());
+ const resize=()=>engine.resize();
+ globalThis.addEventListener('resize',resize);
+ return {
+  backend,
+  sync,
+  loadAsset,
+  clearAsset(){disposeAsset();apply();report()},
+  setFlows(enabled){flows=Boolean(enabled);apply()},
+  setView(v){view=v;apply()},
+  setCamera(v){
+   if(v==='engineering'){camera.alpha=-Math.PI/2.5;camera.beta=Math.PI/3.2;camera.radius=6.6;camera.setTarget(new B.Vector3(0,.7,0))}
+   else if(v==='chase'){camera.alpha=Math.PI;camera.beta=1.2;camera.radius=6.4;camera.setTarget(new B.Vector3(0,.7,0))}
+   else{camera.alpha=0;camera.beta=1.45;camera.radius=1.5;camera.setTarget(new B.Vector3(-.6,1.2,0))}
+  },
+  quality:setQuality,
+  motion(state){motionState=state},
+  stats(){return {backend,mode:qualityMode,scaling,degraded,asset:asset?.title??null,triangles:asset?.triangles??0,links:arcs.length,flows:packets.length}},
+  dispose(){globalThis.removeEventListener('resize',resize);disposeAsset();engine.dispose()}
+ };
 }
