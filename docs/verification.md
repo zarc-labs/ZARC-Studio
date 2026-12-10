@@ -1,7 +1,13 @@
 # Verification
 
 ## Evidence policy
-All product requirements are DRAFT/NOT RUN until the complete acceptance criterion has evidence at a pinned source. Unit tests demonstrate narrow prototype behaviors only; do not upgrade broader requirements. Test record includes source hash, environment, input, expected, actual, limitations, reviewer and timestamp. Distinguish internal test, external independent test, physical validation and formal acceptance.
+Every product requirement stays DRAFT until the complete acceptance criterion has evidence at a pinned source. Unit tests demonstrate narrow prototype behaviours only; a record may not borrow evidence from a broader or narrower criterion. Each record in `requirements/evidence.json` names source file hashes, environment, input, expected, actual, limitations, reviewer and timestamp, and `tools/register.py` marks it stale the moment a pinned file changes.
+## Verdict ladder
+- DRAFT — nothing executed; evidence is NOT RUN.
+- TESTED — an internal test, internal review or browser smoke record covers the complete acceptance criterion. This is an internal claim only.
+- ACCEPTED — requires a named owner approval in `requirements/authority.json` with a manifest digest over the accepted records. The coding agent never writes this state, and an unsupported acceptance is rejected by the validator.
+
+Distinguish internal test, external independent test, physical validation and formal acceptance; only the first exists here. `python tools/register.py --self-test` exercises ten negative cases of the ladder.
 ## Gates
 G0 controlled requirements and upstream pin; G1 deterministic offline reference slice and negative tests; G2 qualified renderer and extension contract; G3 admitted signal recording and replay; G4 simulator and architecture validation; G5 independent interoperability and release review. Every gate publishes actual outcomes and unresolved defects. No automatic release on tests alone.
 ## Performance

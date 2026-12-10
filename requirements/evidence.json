@@ -1,0 +1,81 @@
+{
+  "schema": "studio.evidence/1",
+  "note": "One record per executed verification. Source hashes pin the exact files the verdict rests on; editing them makes the record stale until it is re-run.",
+  "records": [
+    {
+      "verification_id": "V-STU-GOV-001",
+      "kind": "internal-review",
+      "state": "TESTED",
+      "source": {
+        "files": {
+          "requirements/authority.json": "47acfc77a6c34ed7ef4fc84f4864aa16de98266f4d51d02f54fc3f812cc23830"
+        },
+        "tree": "1e3ab0b9a18b32eabe4b047257fd267e8d7aeff544cbd47d0c17e6d504de2566"
+      },
+      "environment": "Windows 26H2; git 2.5x; repository github.com/zarc-labs/ZARC-Studio",
+      "input": "git ls-files over the published tree plus requirements/authority.json, which pins the reviewed upstream blobs instead of vendoring them",
+      "expected": "No upstream ZARC normative record is present in this repository, so nothing belonging to ZARC can be altered; the register holds Studio IDs only",
+      "actual": "61 tracked files at review time; no path belongs to an upstream ZARC tree; requirements/authority.json references upstream README and owner-decisions blobs by hash without copying them; all 71 register IDs use the STU- prefix",
+      "limitations": "The upstream repository is not cloned here; separation is verified structurally (no ZARC file, upstream read-only by blob pin) rather than by diffing upstream. Not an independent legal or governance review.",
+      "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
+      "timestamp": "2026-12-10T23:52:08Z"
+    },
+    {
+      "verification_id": "V-STU-GOV-002",
+      "kind": "internal-test",
+      "state": "TESTED",
+      "source": {
+        "files": {
+          "tools/register.py": "9cf3265ba84c566974cf04c43d33d9f04d175b53b3f2028ed20cf2908ba9be51",
+          "tests/requirements.test.mjs": "93162393b935de785e8a9819d11259df8f634481a533aac528d1140a840450a3"
+        },
+        "tree": "5b9f286dca21f904cd8c2c1aacef81e2ba9916e3ec8406c585759d4b20600da1"
+      },
+      "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
+      "input": "python tools/register.py --self-test, which mutates copies of the real register, trace and evidence in memory",
+      "expected": "Each defect is rejected: missing field, duplicate ID, dangling trace, DRAFT with evidence, TESTED without a record, kind mismatch, stale source hash, ACCEPTED without approval, orphan record, unknown status",
+      "actual": "All 10 negative cases rejected; the committed register validates with 71 unique IDs and 71 unique verification IDs",
+      "limitations": "Synthetic mutations of the real register; the validator and its tests are internal artefacts and have not been independently reviewed.",
+      "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
+      "timestamp": "2026-12-10T23:52:08Z"
+    },
+    {
+      "verification_id": "V-STU-GOV-004",
+      "kind": "internal-test",
+      "state": "TESTED",
+      "source": {
+        "files": {
+          "tools/register.py": "9cf3265ba84c566974cf04c43d33d9f04d175b53b3f2028ed20cf2908ba9be51",
+          "docs/requirements.md": "a96ad1864337d20e23c0dc279be1fb13e830a2472dcd86d9c54aac55a9eba697"
+        },
+        "tree": "dda88a9d639a2ccc4788967c57e451d4aae6af1d5fe0e3a88cea63096282ee71"
+      },
+      "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
+      "input": "python tools/register.py --generate followed by a byte comparison, and python tools/register.py on the committed tree",
+      "expected": "Regeneration reproduces docs/requirements.md byte for byte; a hand edit to the publication or an unregenerated register change is reported as drift",
+      "actual": "Regeneration was byte identical (tests/requirements.test.mjs asserts this) and the committed publication validates; drift is reported as \"Publication drift: run python tools/register.py --generate\"",
+      "limitations": "Byte equality is established on one platform; the table is documentation only and confers no acceptance.",
+      "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
+      "timestamp": "2026-12-10T23:52:08Z"
+    },
+    {
+      "verification_id": "V-STU-TEST-002",
+      "kind": "internal-review",
+      "state": "TESTED",
+      "source": {
+        "files": {
+          "tools/register.py": "9cf3265ba84c566974cf04c43d33d9f04d175b53b3f2028ed20cf2908ba9be51",
+          "requirements/authority.json": "47acfc77a6c34ed7ef4fc84f4864aa16de98266f4d51d02f54fc3f812cc23830"
+        },
+        "tree": "5df1d387a31eac2907bb28818dab01028b62522118a5629f00b6e1b3fcd490cc"
+      },
+      "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
+      "input": "The evidence ladder in tools/register.py, the classification text in docs/verification.md, and the self-test case that attempts ACCEPTED without owner approval",
+      "expected": "Candidate internal evidence is separated from owner acceptance; an ACCEPTED verdict without a named owner approval and matching manifest is rejected",
+      "actual": "Four evidence kinds are distinguished (internal test, internal review, browser smoke, none); ACCEPTED without approval is rejected by the validator; authority.json records owner_approval as null, so no requirement is accepted",
+      "limitations": "Classification is enforced by schema, not audited by an independent party; physical-validation and independent-test evidence classes do not exist yet.",
+      "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
+      "timestamp": "2026-12-10T23:52:08Z"
+    }
+  ]
+}

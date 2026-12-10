@@ -19,7 +19,7 @@ Execution: Node v26.13.0, Python 3.14.10, Babylon.js 7.54.3, Playwright 1.58.2. 
 - `tools/browser-smoke.mjs` was executed against headless Chrome (channel `chrome`, ANGLE/SwiftShader software rasterization) on a local server with every non-local request blocked. Result: renderer initialized as WebGL2, frame rate measured and reported, adaptive scaling engaged, view/camera/graphics/workspace switching, local GLB import (422 triangles, metres), component-anchor application through an undoable edit, removal and undo, vendor package and recording capture, scenario run, and project export all passed. No page errors and no external requests were observed. Observed rate was 8–16 fps under software rasterization with the "adaptive (reduced)" tag shown.
 - Screenshots captured by the same run: `build/browser/premium-3d-presentation.png` (imported shell) and `build/browser/premium-3d-procedural.png` (procedural vehicle), plus `build/browser/diagnostics.json`. The browser workflow uploads the same paths as artifacts.
 
-No hardware GPU benchmark, sustained-load or thermal profiling, accessibility audit, XR or independent review was performed. The browser run is an internal smoke test on software rasterization, not render qualification. All 71 product requirements remain DRAFT / NOT RUN for full acceptance; the 0.1 manifest hashes describe the foundation snapshot only.
+No hardware GPU benchmark, sustained-load or thermal profiling, accessibility audit, XR or independent review was performed. The browser run is an internal smoke test on software rasterization, not render qualification. At that run all 71 product requirements were DRAFT / NOT RUN for full acceptance; the 0.1 manifest hashes describe the foundation snapshot only.
 
 ## Dependency admission and asset fidelity entry — 2026-12-10
 
@@ -33,3 +33,13 @@ Execution: Node v26.13.0, Python 3.14.10, npm 11, Babylon.js 7.54.3, Playwright 
 - `python tools/verify.py` reported 71 unique requirements with a consistent generated publication.
 - `tools/browser-smoke.mjs` (headless Chrome, ANGLE/SwiftShader, every non-local request blocked) imported the fixture and reported "716 triangles · 6 materials · m" in the asset status line and "4 wheels · Fictional OEM demonstrator shell" in the renderer tag; view, camera, layout, anchor, removal/undo, vendor capture, recording, scenario and export steps passed with no page errors and no external requests. Observed rate was 10 fps under software rasterization with the "adaptive (reduced)" tag.
 - A separate local probe read the imported wheel pivots at -14.158 rad after 2.5 s at 70 % throttle, then confirmed they were disposed when "Procedural model" was restored. This probe is exploratory and is not part of the committed smoke test.
+
+## Requirements evidence ladder entry — 2026-12-11
+
+Execution: Node v26.13.0, Python 3.14.10, Windows 26H2. Branch `feat/studio-evidence-ladder`.
+
+- `tools/register.py` enforces a three-step verdict ladder: DRAFT (nothing executed), TESTED (a complete record in `requirements/evidence.json`) and ACCEPTED (a named owner approval with a manifest digest in `requirements/authority.json`). `tools/verify.py` delegates to it, so `python tools/verify.py` stays the documented command.
+- Every TESTED record pins sha256 hashes of the files it rests on. Editing any pinned file makes the record stale and fails verification until the evidence is re-run.
+- `python tools/register.py --self-test` rejected ten negative cases: missing field, duplicate ID, dangling trace, DRAFT with evidence, TESTED without a record, evidence kind mismatch, stale source hash, ACCEPTED without approval, orphan record and unknown status.
+- Four requirements moved to TESTED with internal records: STU-GOV-001 (structural separation review), STU-GOV-002 (validator rejects missing, duplicate and dangling IDs), STU-GOV-004 (byte-exact publication regeneration) and STU-TEST-002 (evidence classes separated; unsupported acceptance rejected). The other 67 remain DRAFT / NOT RUN.
+- `python tools/register.py` reported "71 unique requirements; 4 tested; 0 accepted; publication consistent", and `node --test` passed 41 tests including the three new register tests. No owner approval exists, so nothing is accepted and the agent cannot author an ACCEPTED verdict.

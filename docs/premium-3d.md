@@ -1,6 +1,6 @@
 # Premium 3D increment — candidate, 2026-12-10
 
-Authority: `requirements/register.json` remains the source of truth. No requirement evidence verdict is upgraded. The 0.1 manifest hashes describe the foundation snapshot only.
+Authority: `requirements/register.json` remains the source of truth. No requirement evidence verdict was upgraded by this increment. The 0.1 manifest hashes describe the foundation snapshot only.
 
 Branch: `feat/studio-premium-3d` (merged as PR #2). Dependency admission and asset-fidelity follow-up on `feat/studio-admission`.
 
