@@ -13,5 +13,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: npm ci --ignore-scripts
+      - run: node tools/licence.mjs --check
       - run: python tools/verify.py
       - run: node --test tests/*.test.mjs

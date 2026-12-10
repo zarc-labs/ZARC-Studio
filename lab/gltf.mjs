@@ -2,11 +2,13 @@
 // Declarative only: no external buffers, no scripts, no texture fetch, no KHR extensions.
 // Produces engine-neutral geometry so the domain and browser tests never require a GPU.
 
-export const assetLimits=Object.freeze({bytes:8388608,nodes:256,meshes:64,primitives:128,triangles:300000,anchors:64,chunks:3,buffers:4});
+export const assetLimits=Object.freeze({bytes:8388608,nodes:256,meshes:64,primitives:128,triangles:300000,anchors:64,chunks:3,buffers:4,materials:32,images:8,imageBytes:2097152});
 
 const GLB_MAGIC=0x46546c67,CHUNK_JSON=0x4e4f534a,CHUNK_BIN=0x004e4942;
 const FLOAT=5126,UINT16=5123,UINT32=5125,UINT8=5121;
 const UNITS={m:1,cm:.01,mm:.001};
+const IMAGE_MIME=['image/png','image/jpeg'];
+const unit=value=>typeof value==='number'&&Number.isFinite(value)&&value>=0&&value<=1;
 const ident=x=>typeof x==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9._/-]{0,95}$/.test(x);
 const fail=message=>{throw new Error(message)};
 
@@ -51,6 +53,50 @@ function decodeBase64(uri){
  const out=new Uint8Array(text.length);
  for(let i=0;i<text.length;i++)out[i]=text.charCodeAt(i);
  return out;
+}
+
+function imagesOf(gltf,buffers,limits){
+ const list=gltf.images??[];
+ if(!Array.isArray(list)||list.length>limits.images)fail('Unsupported image count');
+ return list.map(image=>{
+  if(!image||typeof image!=='object')fail('Invalid asset image');
+  if(image.bufferView!==undefined){
+   if(!IMAGE_MIME.includes(image.mimeType))fail('Only embedded PNG or JPEG textures are admitted');
+   const view=(gltf.bufferViews??[])[image.bufferView],buffer=view?buffers[view.buffer]:null;
+   if(!view||!buffer)fail('Image without an available buffer view');
+   const start=view.byteOffset??0,length=view.byteLength;
+   if(!Number.isSafeInteger(start)||!Number.isSafeInteger(length)||start+length>buffer.byteLength)fail('Image buffer view exceeds its buffer');
+   if(length>limits.imageBytes)fail('Asset texture exceeds the admitted size limit');
+   return {mimeType:image.mimeType,byteLength:length,bytes:buffer.subarray(start,start+length)};
+  }
+  const uri=image.uri,match=typeof uri==='string'?/^data:(image\/(?:png|jpeg));base64,([A-Za-z0-9+/=]+)$/.exec(uri):null;
+  if(!match)fail('External textures are not admitted');
+  const bytes=decodeBase64(match[2]);
+  if(bytes.length>limits.imageBytes)fail('Asset texture exceeds the admitted size limit');
+  return {mimeType:match[1],byteLength:bytes.length,bytes};
+ });
+}
+
+function materialsOf(gltf,images,limits){
+ const list=gltf.materials??[];
+ if(!Array.isArray(list)||list.length>limits.materials)fail('Unsupported material count');
+ return list.map(material=>{
+  if(!material||typeof material!=='object')fail('Invalid asset material');
+  const pbr=material.pbrMetallicRoughness??{},raw=pbr.baseColorFactor;
+  if(raw!==undefined&&(!Array.isArray(raw)||raw.length!==4||raw.some(value=>!unit(value))))fail('Invalid material base colour');
+  const metallic=pbr.metallicFactor===undefined?1:pbr.metallicFactor,roughness=pbr.roughnessFactor===undefined?1:pbr.roughnessFactor;
+  if(!unit(metallic)||!unit(roughness))fail('Invalid material factors');
+  let texture=null;
+  if(pbr.baseColorTexture!==undefined){
+   const reference=pbr.baseColorTexture;
+   if(!reference||typeof reference!=='object'||reference.extensions)fail('Texture extensions are not admitted');
+   const index=reference.index,source=gltf.textures?.[index]?.source;
+   if(!Number.isSafeInteger(index)||!Number.isSafeInteger(source)||!images[source])fail('Invalid base colour texture reference');
+   texture=source;
+  }
+  const alphaMode=['OPAQUE','MASK','BLEND'].includes(material.alphaMode)?material.alphaMode:'OPAQUE';
+  return {name:String(material.name??'material'),baseColor:raw?raw.slice():[1,1,1,1],metallic,roughness,doubleSided:material.doubleSided===true,texture,alphaMode};
+ });
 }
 
 function buffersOf(gltf,bin){
@@ -150,6 +196,8 @@ export function parseAsset(input,options={}){
  if(!Object.hasOwn(UNITS,unitsKey))fail('Unsupported asset units');
  const scale=UNITS[unitsKey];
  const buffers=buffersOf(gltf,bin);
+ const images=imagesOf(gltf,buffers,limits);
+ const materials=materialsOf(gltf,images,limits);
  const nodes=gltf.nodes??[];
  const meshes=gltf.meshes??[];
  if(!Array.isArray(nodes)||nodes.length>limits.nodes)fail('Too many asset nodes');
@@ -195,6 +243,14 @@ export function parseAsset(input,options={}){
     else indices=accessor(gltf,buffers,primitive.indices,'SCALAR',1,[UINT8,UINT16,UINT32]).values;
     if(indices.length<3||indices.length%3)fail('Triangle primitive has an invalid index count');
     if(indices.some(i=>i>=pos.count))fail('Triangle index exceeds vertex count');
+    if(primitive.material!==undefined&&(!Number.isSafeInteger(primitive.material)||!materials[primitive.material]))fail('Invalid material reference');
+    const surface=primitive.material===undefined?null:materials[primitive.material];
+    let uvs=null;
+    if(attributes.TEXCOORD_0!==undefined){
+     const src=accessor(gltf,buffers,attributes.TEXCOORD_0,'VEC2',2,FLOAT);
+     if(src.count!==pos.count)fail('Texture coordinate count mismatch');
+     uvs=src.values.slice();
+    }
     const stride=pos.components,positions=new Array(pos.count*3),normals=[];let useNormals=Boolean(attributes.NORMAL!==undefined);
     for(let i=0;i<pos.count;i++){
      const p=applyPoint(world,[pos.values[i*stride],pos.values[i*stride+1],pos.values[i*stride+2]]);
@@ -216,7 +272,15 @@ export function parseAsset(input,options={}){
     triangles+=indices.length/3;
     if(triangles>limits.triangles)fail('Asset exceeds the admitted triangle budget');
     if(!useNormals)normals.length=0;
-    geometry.push({name:String(mesh.name??node.name??'mesh')+(mesh.primitives.length>1?' '+p:''),positions,indices:indices.slice(),normals:useNormals?normals:smoothNormals(positions,indices)});
+    const name=String(mesh.name??node.name??'mesh')+(mesh.primitives.length>1?' '+p:'');
+    let wheel=null;
+    if(/wheel|tyre|tire/i.test(name)){
+     const low=[Infinity,Infinity,Infinity],high=[-Infinity,-Infinity,-Infinity];
+     for(let i=0;i<positions.length;i+=3)for(let axis=0;axis<3;axis++){const v=positions[i+axis];if(v<low[axis])low[axis]=v;if(v>high[axis])high[axis]=v}
+     const size=[high[0]-low[0],high[1]-low[1],high[2]-low[2]],axle=size.indexOf(Math.min(...size));
+     wheel={pivot:[0,1,2].map(axis=>+((low[axis]+high[axis])/2).toFixed(4)),axle:'xyz'[axle],radius:+Math.max(...size).toFixed(4)/2};
+    }
+    geometry.push({name,positions,indices:indices.slice(),normals:useNormals?normals:smoothNormals(positions,indices),uvs,material:surface,wheel});
    });
   }
   for(const child of node.children??[])visit(child,world);
@@ -227,5 +291,5 @@ export function parseAsset(input,options={}){
  if(!geometry.length)fail('Asset has no renderable triangle geometry');
  const title=typeof meta.title==='string'&&meta.title.trim()?meta.title.trim().slice(0,100):typeof gltf.asset.generator==='string'?gltf.asset.generator.slice(0,100):'Local glTF asset';
  const revision=typeof meta.revision==='string'&&meta.revision.trim()?meta.revision.trim().slice(0,40):'unspecified';
- return {title,revision,units:unitsKey,scale,byteLength:bytes.byteLength,triangles,meshes:geometry,anchors,bounds:{min:bounds.min.map(v=>+v.toFixed(4)),max:bounds.max.map(v=>+v.toFixed(4))}};
+ return {title,revision,units:unitsKey,scale,byteLength:bytes.byteLength,triangles,meshes:geometry,images,materials:materials.length,anchors,bounds:{min:bounds.min.map(v=>+v.toFixed(4)),max:bounds.max.map(v=>+v.toFixed(4))}};
 }

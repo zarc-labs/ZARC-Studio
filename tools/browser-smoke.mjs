@@ -15,7 +15,10 @@ try{
  await page.locator('#view').selectOption('network');await page.locator('#view').selectOption('xray');
  await page.locator('#asset').setInputFiles('examples/lab-asset.glb');
  await page.waitForFunction(()=>document.querySelector('#assetStatus').textContent.includes('Fictional OEM'),{},{timeout:30000});
- assert.match(await page.locator('#assetStatus').textContent(),/422 triangles · m/);
+ assert.match(await page.locator('#assetStatus').textContent(),/716 triangles · 6 materials · m/);
+ const assetTag=await page.locator('#renderer').textContent();
+ assert.match(assetTag,/Fictional OEM demonstrator shell/,'Imported asset must be reported by the renderer');
+ assert.match(assetTag,/4 wheels/,'Imported wheel identity must reach the renderer');
  await page.locator('#applyAnchors').click();assert.match(await page.locator('#message').textContent(),/component anchors applied/);
  await page.locator('#view').selectOption('solid');await page.locator('#camera').selectOption('engineering');await page.locator('#quality').selectOption('high');
  await page.locator('#workspace').selectOption('presentation');
@@ -35,7 +38,7 @@ try{
  await page.locator('#run').click();await page.locator('#record').click();await page.locator('#test').click();assert.match(await page.locator('#result').textContent(),/"nonnegativeSpeed": true/);
  const exported=page.waitForEvent('download');await page.locator('#save').click();assert.equal((await exported).suggestedFilename(),'zarc-project.json');
  const diagnostics=await page.locator('#renderer').textContent();
- writeFileSync(evidence+'/diagnostics.json',JSON.stringify({renderer:diagnostics,backend,asset:await page.locator('#assetStatus').textContent(),capture:await page.locator('#captureStatus').textContent(),pageErrors:errors,externalRequests:external},null,2));
+ writeFileSync(evidence+'/diagnostics.json',JSON.stringify({renderer:diagnostics,backend,asset:await page.locator('#assetStatus').textContent(),assetRenderer:assetTag,capture:await page.locator('#captureStatus').textContent(),pageErrors:errors,externalRequests:external},null,2));
  assert.match(diagnostics,/fps/,'Renderer diagnostics must report measured frame rate');
  assert.deepEqual(errors,[],'Browser page errors');assert.deepEqual(external,[],'Unexpected external runtime requests');console.log('Virtual Lab browser smoke passed: '+backend+' · '+diagnostics);
 }finally{await browser.close()}
