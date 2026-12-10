@@ -16,3 +16,5 @@ Authority: requirements/register.json remains the source of truth. No requiremen
 | STU-DOC-001/002/003 | Lab usage and explicit limitations | Independent onboarding and offline/browser verification |
 
 All other requirements remain backlog or not assessed. These are candidate mappings, not passing acceptance criteria. No physical commands, vulnerability probing, external cloud upload, arbitrary code execution, or ZARC core modifications.
+
+Additional candidate: STU-SIG-001/002/003/005/007 — authorized recorded vendor JSON mapping with exact package version, original identity, unit and clock; unknown signals rejected, no raw vehicle decoding. Two additional vendor tests and a Chromium software-rendering smoke workflow are included; see actual CI verdicts for the exact commit.

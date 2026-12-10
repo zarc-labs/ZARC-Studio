@@ -1,0 +1,20 @@
+import {Recorder,validatePackage} from './domain.mjs';
+// Authorized vendor supplies a declarative package AND recorded JSON data.
+// No transport acquisition, arbitrary code, reverse engineering or raw bus decoding.
+export function importVendorCapture(packages,data){
+ if(!data||data.version!==1||typeof data.packageId!=='string'||typeof data.packageVersion!=='string'||typeof data.clockDomain!=='string'||!data.clockDomain||data.clockDomain.length>100||!Array.isArray(data.frames)||data.frames.length<1||data.frames.length>10000)throw Error('Invalid vendor recording');
+ const m=packages.find(x=>x.id===data.packageId&&x.version===data.packageVersion);if(!m)throw Error('Install the exact authorized vendor definition first');validatePackage(m);
+ const defs=new Map(m.signals.map(s=>[s.id,s])),r=new Recorder(data.frames.length);let last=-1;
+ for(const frame of data.frames){
+  if(!frame||!Number.isSafeInteger(frame.timestampMs)||frame.timestampMs<0||frame.timestampMs<last||!frame.values||typeof frame.values!=='object'||Array.isArray(frame.values))throw Error('Invalid vendor frame or ordering');
+  last=frame.timestampMs;
+  if(Object.keys(frame.values).some(k=>!defs.has(k)))throw Error('Unknown vendor signal; no inferred decoding');
+  const samples=m.signals.map(s=>{
+   const value=Object.hasOwn(frame.values,s.id)?frame.values[s.id]:null;
+   if(value!==null&&!Number.isFinite(value))throw Error('Non-numeric vendor sample');
+   return {id:m.id+'/v'+s.schemaVersion+'/'+s.id,originalId:s.id,providerVersion:m.version,schemaVersion:s.schemaVersion,source:m.id,unit:s.unit,timestampMs:frame.timestampMs,clockDomain:data.clockDomain,sourceKind:'recorded',quality:value===null?'unavailable':'valid',value}
+  });
+  r.add(samples)
+ }
+ return r
+}
