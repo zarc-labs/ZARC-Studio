@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "packageId": "fictional.supplier",
+  "packageVersion": "1.0.0",
+  "clockDomain": "fictional.bench",
+  "frames": [
+    {
+      "timestampMs": 0,
+      "values": {
+        "wheelSpeed": 0
+      }
+    },
+    {
+      "timestampMs": 100,
+      "values": {
+        "wheelSpeed": 4.2
+      }
+    },
+    {
+      "timestampMs": 200,
+      "values": {}
+    },
+    {
+      "timestampMs": 300,
+      "values": {
+        "wheelSpeed": 5.7
+      }
+    }
+  ]
+}
