@@ -25,7 +25,8 @@ jobs:
           npm test
           python tools/verify.py
       - run: |
-          python -m http.server 8760 --bind 127.0.0.1 > /tmp/studio-server.log 2>&1 &
+          mkdir -p build/browser
+          python -m http.server 8760 --bind 127.0.0.1 > build/browser/server.log 2>&1 &
           server=$!
           trap 'kill "$server" || true' EXIT
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8760/lab/ > /dev/null && break; sleep 1; done
@@ -34,7 +35,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: lab-browser-evidence
-          path: |
-            build/browser
-            /tmp/studio-server.log
+          path: build/browser
           if-no-files-found: warn
