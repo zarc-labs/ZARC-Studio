@@ -1,0 +1,3 @@
+# Virtual engineering lab increment
+
+Development candidate. `domain.mjs` provides independent virtual architecture transactions, four vehicle templates, five E/E architecture templates, explicit simulated dependency degradation, versioned project data, declarative vendor packages, a fixed-step educational reference provider, bounded recording, and repeatable scenarios. No real vehicle connections, vendor execution, or ZARC conformance. See tests/lab.test.mjs. UI integration and renderer qualification are separate work. The baseline manifest describes the original foundation commit, not this increment.
