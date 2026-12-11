@@ -9,7 +9,7 @@ Requirement verdicts stay owned by `requirements/register.json` and the ladder i
 a requirement: a task that claims TESTED must name requirements that are already
 TESTED, and ACCEPTED needs a named owner approval. The agent never signs acceptance.
 
-Progress: 1207 tasks; 4 implemented or better; 4 tested or better; 0 blocked; 1203 not started.
+Progress: 1207 tasks; 40 implemented or better; 40 tested or better; 0 blocked; 1166 not started.
 Blocked and not-applicable tasks are never counted as implemented features.
 
 Sections without task identifiers (definition of done, execution loop, reporting
@@ -41,38 +41,38 @@ not renumbered here; they still gate every task they describe.
 - [ ] EXEC-020 — Maintain an explicit list of external dependencies and unresolved blockers.
 
 ## PHASE 1 — REPOSITORY AUDIT AND RECONCILIATION
-30 tasks, 0 implemented or better, 0 blocked
+30 tasks, 29 implemented or better, 0 blocked
 
-- [ ] REP-001 — Verify access to the ZARC GitHub repository.
-- [ ] REP-002 — Verify the local clone or clone into an approved empty directory.
-- [ ] REP-003 — Inspect Git remotes, branches, tags and current working-tree status.
-- [ ] REP-004 — Identify the latest authoritative main commit.
-- [ ] REP-005 — Inspect all open pull requests.
-- [ ] REP-006 — Inspect all unresolved GitHub issues.
-- [ ] REP-007 — Inspect existing Studio source code.
-- [ ] REP-008 — Inspect runtime and platform source code.
-- [ ] REP-009 — Inspect all existing test suites.
-- [ ] REP-010 — Inspect CI workflows and release pipelines.
-- [ ] REP-011 — Inspect architecture decision records.
-- [ ] REP-012 — Inspect existing requirements and traceability records.
-- [ ] REP-013 — Inspect signed approvals and baseline manifests.
-- [ ] REP-014 — Identify duplicate implementations.
-- [ ] REP-015 — Identify obsolete current-tree files.
-- [ ] REP-016 — Identify incomplete implementations and placeholders.
-- [ ] REP-017 — Identify broken interfaces and dependencies.
-- [ ] REP-018 — Identify historical audit obligations and remaining work.
-- [ ] REP-019 — Reconcile previously deferred file assessments.
-- [ ] REP-020 — Review outstanding corrective pull requests and their dependencies.
-- [ ] REP-021 — Identify unmerged branches containing unique work.
-- [ ] REP-022 — Identify obsolete automation that must remain disabled.
-- [ ] REP-023 — Verify GitHub Pages consistency.
-- [ ] REP-024 — Verify existing license obligations.
-- [ ] REP-025 — Produce a repository health assessment.
-- [ ] REP-026 — Produce an existing-feature inventory.
-- [ ] REP-027 — Produce a missing-feature inventory.
-- [ ] REP-028 — Produce a technical debt register.
-- [ ] REP-029 — Produce a dependency and integration map.
-- [ ] REP-030 — Execute the existing build and test commands and record the baseline results.
+- [x] REP-001 — Verify access to the ZARC GitHub repository. — `TESTED`
+- [x] REP-002 — Verify the local clone or clone into an approved empty directory. — `TESTED`
+- [x] REP-003 — Inspect Git remotes, branches, tags and current working-tree status. — `TESTED`
+- [x] REP-004 — Identify the latest authoritative main commit. — `TESTED`
+- [x] REP-005 — Inspect all open pull requests. — `TESTED`
+- [x] REP-006 — Inspect all unresolved GitHub issues. — `TESTED`
+- [x] REP-007 — Inspect existing Studio source code. — `TESTED`
+- [x] REP-008 — Inspect runtime and platform source code. — `TESTED`
+- [x] REP-009 — Inspect all existing test suites. — `TESTED`
+- [x] REP-010 — Inspect CI workflows and release pipelines. — `TESTED`
+- [x] REP-011 — Inspect architecture decision records. — `TESTED`
+- [x] REP-012 — Inspect existing requirements and traceability records. — `TESTED`
+- [x] REP-013 — Inspect signed approvals and baseline manifests. — `TESTED`
+- [x] REP-014 — Identify duplicate implementations. — `TESTED`
+- [x] REP-015 — Identify obsolete current-tree files. — `TESTED`
+- [x] REP-016 — Identify incomplete implementations and placeholders. — `TESTED`
+- [x] REP-017 — Identify broken interfaces and dependencies. — `TESTED`
+- [x] REP-018 — Identify historical audit obligations and remaining work. — `TESTED`
+- [x] REP-019 — Reconcile previously deferred file assessments. — `TESTED`
+- [x] REP-020 — Review outstanding corrective pull requests and their dependencies. — `TESTED`
+- [x] REP-021 — Identify unmerged branches containing unique work. — `TESTED`
+- [x] REP-022 — Identify obsolete automation that must remain disabled. — `TESTED`
+- [ ] REP-023 — Verify GitHub Pages consistency. — `NOT_APPLICABLE`
+- [x] REP-024 — Verify existing license obligations. — `TESTED`
+- [x] REP-025 — Produce a repository health assessment. — `TESTED`
+- [x] REP-026 — Produce an existing-feature inventory. — `TESTED`
+- [x] REP-027 — Produce a missing-feature inventory. — `TESTED`
+- [x] REP-028 — Produce a technical debt register. — `TESTED`
+- [x] REP-029 — Produce a dependency and integration map. — `TESTED`
+- [x] REP-030 — Execute the existing build and test commands and record the baseline results. — `TESTED`
 
 ## PHASE 2 — REQUIREMENTS BASELINE AND GOVERNANCE
 30 tasks, 0 implemented or better, 0 blocked
@@ -1351,28 +1351,28 @@ not renumbered here; they still gate every task they describe.
 - [ ] REL-034 — Verify the final release can be reproduced from its exact tag.
 
 ## MANDATORY ENGINEERING CONTROL FILES
-25 tasks, 2 implemented or better, 0 blocked
+25 tasks, 9 implemented or better, 0 blocked
 
 - [x] CTL-001 — ZARC_STUDIO_MASTER_TODO.md — `TESTED`
 - [x] CTL-002 — Studio task register. — `TESTED`
-- [ ] CTL-003 — Studio capability matrix.
+- [x] CTL-003 — Studio capability matrix. — `TESTED`
 - [ ] CTL-004 — Studio product-feature specification.
 - [ ] CTL-005 — Requirements traceability matrix.
 - [ ] CTL-006 — Architecture decision register.
-- [ ] CTL-007 — Dependency inventory.
+- [x] CTL-007 — Dependency inventory. — `TESTED`
 - [ ] CTL-008 — License inventory.
 - [ ] CTL-009 — Standards applicability register.
 - [ ] CTL-010 — Interoperability matrix.
 - [ ] CTL-011 — Hardware compatibility matrix.
 - [ ] CTL-012 — Platform support matrix.
-- [ ] CTL-013 — Test inventory.
+- [x] CTL-013 — Test inventory. — `TESTED`
 - [ ] CTL-014 — Verification evidence index.
-- [ ] CTL-015 — Historical assessment reconciliation register.
-- [ ] CTL-016 — Technical debt register.
+- [x] CTL-015 — Historical assessment reconciliation register. — `TESTED`
+- [x] CTL-016 — Technical debt register. — `TESTED`
 - [ ] CTL-017 — Defect register.
 - [ ] CTL-018 — Risk register.
-- [ ] CTL-019 — External dependency register.
-- [ ] CTL-020 — Blocked-task register.
+- [x] CTL-019 — External dependency register. — `TESTED`
+- [x] CTL-020 — Blocked-task register. — `TESTED`
 - [ ] CTL-021 — Performance benchmark register.
 - [ ] CTL-022 — Security control register.
 - [ ] CTL-023 — Safety applicability register.

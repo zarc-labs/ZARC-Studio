@@ -8,22 +8,22 @@ different claims; blocked and not-applicable work is excluded from both.
 | Measure | Count |
 |---|---|
 | Tasks imported from the directive | 1207 |
-| Not started | 1203 |
+| Not started | 1166 |
 | In progress | 0 |
 | Implemented, not yet tested | 0 |
-| Tested | 4 |
+| Tested | 40 |
 | Verified | 0 |
 | Awaiting independent review | 0 |
 | Accepted | 0 |
 | Blocked | 0 |
-| Not applicable | 0 |
+| Not applicable | 1 |
 
 ## By phase
 
 | Phase | Tasks | Implemented or better | Blocked | Not started |
 |---|---|---|---|---|
 | 0. MASTER EXECUTION INSTRUCTIONS | 20 | 2 | 0 | 18 |
-| PHASE 1 — REPOSITORY AUDIT AND RECONCILIATION | 30 | 0 | 0 | 30 |
+| PHASE 1 — REPOSITORY AUDIT AND RECONCILIATION | 30 | 29 | 0 | 0 |
 | PHASE 2 — REQUIREMENTS BASELINE AND GOVERNANCE | 30 | 0 | 0 | 30 |
 | PHASE 3 — GLOBAL COMPETITIVE BENCHMARKING | 30 | 0 | 0 | 30 |
 | PHASE 4 — PLATFORM ARCHITECTURE | 30 | 0 | 0 | 30 |
@@ -60,7 +60,7 @@ different claims; blocked and not-applicable work is excluded from both.
 | PHASE 35 — GLOBAL PRODUCT HARDENING | 34 | 0 | 0 | 34 |
 | PHASE 36 — FINAL END-TO-END ACCEPTANCE | 32 | 0 | 0 | 32 |
 | PHASE 37 — FINAL REPOSITORY SYNCHRONIZATION AND RELEASE | 34 | 0 | 0 | 34 |
-| MANDATORY ENGINEERING CONTROL FILES | 25 | 2 | 0 | 23 |
+| MANDATORY ENGINEERING CONTROL FILES | 25 | 9 | 0 | 16 |
 
 ## Next unblocked tasks
 
