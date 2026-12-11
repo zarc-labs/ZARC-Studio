@@ -86,3 +86,8 @@ test('calibration geometry preserves cell indices, nonuniform coordinates and li
  const s={...d,parameters:[{...d.parameters[0],axes:[],values:[5]}]};
  assert.equal(calibrationGeometry(s,'map').points[0].z,.5);
 });
+
+test('calibration geometry handles extreme finite ranges without nonfinite coordinates',()=>{
+ const d={schema:'zarc-studio.offline-calibration/1',datasetId:'test',revision:1,parameters:[{id:'map',unit:'V',min:-Number.MAX_VALUE,max:Number.MAX_VALUE,axes:[{unit:'s',points:[0,Number.MIN_VALUE]}],values:[-Number.MAX_VALUE,Number.MAX_VALUE]}]};
+ assert.deepEqual(calibrationGeometry(d,'map').points.map(p=>[p.x,p.z]),[[0,0],[1,1]]);
+});

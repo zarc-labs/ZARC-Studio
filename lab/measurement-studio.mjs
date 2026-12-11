@@ -44,7 +44,7 @@ export function mountMeasurementStudio(root){
   const project=p=>{
    if(g.kind!=='surface')return [20+280*p.x,180-160*p.z];
    const x=(p.x-.5)*Math.cos(radians)-(p.y-.5)*Math.sin(radians),y=(p.x-.5)*Math.sin(radians)+(p.y-.5)*Math.cos(radians);
-   return [160+160*x,120+65*y-100*(p.z-.5)];
+   return [160+160*x,100+65*y-100*(p.z-.5)];
   };
   const points=g.points.map(project);
   if(points.length<=4096){

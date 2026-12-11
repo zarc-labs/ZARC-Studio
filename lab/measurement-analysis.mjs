@@ -168,7 +168,7 @@ export function createArchive({maxEvents=100000}={}){
 export function calibrationGeometry(dataset,parameterId){
  const d=validateCalibration(dataset),p=d.parameters.find(x=>x.id===parameterId);
  check(p,'Unknown calibration parameter');
- const normalize=(v,lo,hi)=>{if(lo===hi)return .5;const s=Math.max(Math.abs(lo),Math.abs(hi),1);return (v/s-lo/s)/(hi/s-lo/s);};
+ const normalize=(v,lo,hi)=>{if(lo===hi)return .5;const span=hi-lo;if(Number.isFinite(span))return (v-lo)/span;const s=Math.max(Math.abs(lo),Math.abs(hi));return (v/s-lo/s)/(hi/s-lo/s);};
  const axis=p.axes.map(a=>a.points.map(v=>normalize(v,a.points[0],a.points.at(-1))));
  const points=[],lines=[];
  if(p.axes.length===0)points.push({index:0,x:.5,y:.5,z:normalize(p.values[0],p.min,p.max)});
