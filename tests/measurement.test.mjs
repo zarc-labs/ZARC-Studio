@@ -1,7 +1,10 @@
 /* SPDX-License-Identifier: MIT */
 import {test} from 'node:test';
+import {readFile,mkdir,writeFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
-import {MeasurementSession,signalKey,createSignalCatalog,exportMeasurementJSON,importMeasurementJSON,exportMeasurementCSV,importMeasurementCSV,playback,signalSeries,eventTimeline,correlate,compareRuns,groupSignals,createReferenceMeasurement,importNativeQueueMeasurement,importVendorMeasurement} from '../lab/measurement.mjs';
+import {MeasurementSession,signalKey,createSignalCatalog,exportMeasurementJSON,importMeasurementJSON,exportMeasurementCSV,importMeasurementCSV,playback,signalSeries,eventTimeline,correlate,compareRuns,groupSignals,createReferenceMeasurement,importNativeQueueMeasurement,importVendorMeasurement,importRenodeMeasurement} from '../lab/measurement.mjs';
 import {mountInstrumentation} from '../lab/instruments.mjs';
 import {createReferenceSimulation,REFERENCE_DESCRIPTOR} from '../lab/simulation-reference.mjs';
 
@@ -121,4 +124,72 @@ test('configured reference peripheral measurements retain actual ECU source and 
  const adapter=createReferenceMeasurement(id,engine.snapshot());engine.start();adapter.appendSnapshot(engine.step({ports:{'pwm-test':1000}}));
  const r=adapter.export(),d=r.catalog.find(x=>x.localId==='peripheral.pwm-test');
  assert.equal(d.sourceId,'ecu-0');assert.equal(d.type,'integer');assert.equal(d.max,10000);assert.equal(signalSeries(r,signalKey(d)).points.at(-1).value,1000);engine.close();
+});
+
+
+// Explicit test fixture only, not a native execution report.
+const renodeRoles=['sensor','gateway','body','observer'];
+const renodeIdentity=(run,recorded=false)=>({...identity,sessionId:'renode-'+run,providerId:recorded?'renode-capture':'renode-native',mode:recorded?'recorded':'emulated'});
+const renodeFixture=(recorded=false)=>({version:1,profile:recorded?'renode-capture':'renode-native',mode:recorded?'recorded':'emulated',origin:recorded?'recorded-replay':'fresh-native-firmware-fixture',sourceRevision:'a'.repeat(40),studioRevision:'b'.repeat(40),providerSha256:'c'.repeat(64),acceptance:'NOT RUN',omissionReason:null,frames:(recorded?['recorded']:['a','b']).flatMap((run,r)=>renodeRoles.flatMap((role,i)=>[0,1,2].map(sequence=>({run,role,sequence,device_uptime_ms:1000-i*200+sequence*25+r*3,button:sequence===1,duty:sequence===1?50:0,captureSha256:String(i+r+1).repeat(64)}))))});
+test('Renode measurements preserve independent clocks, captured role identity and distinct runs',()=>{
+ const p=renodeFixture(),a=importRenodeMeasurement(renodeIdentity('a'),p,'1.0.0',{run:'a'}),b=importRenodeMeasurement(renodeIdentity('b'),p,'1.0.0',{run:'b'});
+ assert.equal(a.events.length,48);assert.equal(a.catalog.length,12);assert.equal(a.dropped,0);
+ assert.equal(new Set(a.catalog.map(d=>d.clockDomain)).size,4);
+ assert.equal(a.provenance.artifactSha256,p.providerSha256);assert.notEqual(a.identity.sessionId,b.identity.sessionId);
+ const duty=a.catalog.find(d=>d.clockDomain==='renode.body.device-uptime'&&d.localId==='duty');
+ assert.ok(duty.sourceId.endsWith(p.frames.find(f=>f.role==='body').captureSha256));
+ assert.deepEqual(signalSeries(a,signalKey(duty)).points.map(x=>[x.timestamp.timeMs,x.value,x.quality]),[[600,0,'valid'],[625,50,'valid'],[650,0,'valid']]);
+ assert.equal(eventTimeline(a,duty.clockDomain,{kind:'communication'}).length,0);
+ assert.equal(eventTimeline(a,duty.clockDomain,{kind:'runtime'}).length,3);
+ assert.throws(()=>correlate(a,signalKey(duty),3,2000),/common clock/);
+ assert.deepEqual(importMeasurementJSON(exportMeasurementJSON(a)),a);
+ assert.deepEqual(importMeasurementCSV(exportMeasurementCSV(a)),a);
+ const replay=playback(a);assert.deepEqual(replay.next(),a.events[0]);
+ assert.deepEqual(a.events.map(e=>e.sequence),Array.from({length:48},(_,i)=>i));
+});
+test('Renode measurement rejects tampered populations and refuses inferred or untimed data',()=>{
+ const p=renodeFixture(),id=renodeIdentity('a');
+ for(const mutate of [
+  x=>x.frames.pop(),x=>x.frames[1].device_uptime_ms=x.frames[0].device_uptime_ms,
+  x=>x.frames[1].sequence=2,x=>x.frames[1].duty=101,x=>x.frames[1].captureSha256='f'.repeat(64),
+  x=>x.frames[23].role='other',x=>x.frames[1].path='/private',x=>x.origin='recorded-replay',
+  x=>x.providerSha256='wrong',x=>x.acceptance='PASS',x=>delete x.frames[1].device_uptime_ms
+ ]){const bad=structuredClone(p);mutate(bad);assert.throws(()=>importRenodeMeasurement(id,bad,'1.0.0',{run:'a'}));}
+ assert.throws(()=>importRenodeMeasurement(id,p,'1.0.0',{run:'recorded'}));
+ assert.throws(()=>importRenodeMeasurement({...id,mode:'recorded'},p,'1.0.0',{run:'a'}));
+ const recorded=importRenodeMeasurement(renodeIdentity('recorded',true),renodeFixture(true),'1.0.0',{run:'recorded'});
+ assert.ok(recorded.events.every(e=>e.payload.quality==='unverified'));
+ assert.equal(recorded.events.find(e=>e.type==='signal'&&e.payload.value===50).payload.value,50);
+});
+test('actual retained authorized Renode evidence converts without timestamp or signal invention',{skip:!process.env.ZARC_RENODE_MEASUREMENT_EVIDENCE},async()=>{
+ const root=process.env.ZARC_RENODE_MEASUREMENT_EVIDENCE,dir=join(root,'authorized-renode-native');
+ const providerRaw=await readFile(join(dir,'provider.json')),provider=JSON.parse(providerRaw);
+ const report=JSON.parse(await readFile(join(dir,'projection.json'),'utf8'));
+ const session=JSON.parse(await readFile(join(dir,'session.json'),'utf8'));
+ const hash=createHash('sha256').update(providerRaw).digest('hex');
+ assert.equal(hash,report.providerSha256);assert.equal(hash,session.provider_sha256);
+ assert.equal(report.sourceRevision,process.env.ZARC_COMMIT);assert.equal(session.source_revision,report.sourceRevision);
+ assert.equal(session.state,'COMPLETED');assert.equal(report.studioRevision,session.studio_revision);
+ assert.equal(provider.batch_report.replay.logical_state,'MATCH');
+ for(const run of ['a','b']){
+  const recording=importRenodeMeasurement(renodeIdentity(run),report,'1.0.0',{run});
+  assert.equal(recording.events.length,48);
+  for(const role of renodeRoles){
+   const actual=provider.batch_report.observations[run].nodes[role];
+   assert.equal(provider.batch_report.capture_sha256[run][role],actual.sha256);
+   const frames=report.frames.filter(f=>f.run===run&&f.role===role);
+   assert.deepEqual(frames.map(({run,captureSha256,...event})=>event),actual.events);
+   assert.ok(frames.every(f=>f.captureSha256===actual.sha256));
+   const duty=recording.catalog.find(d=>d.clockDomain==='renode.'+role+'.device-uptime'&&d.localId==='duty');
+   assert.ok(duty.sourceId.endsWith(actual.sha256));
+   assert.deepEqual(signalSeries(recording,signalKey(duty)).points.map(p=>[p.timestamp.timeMs,p.value]),actual.events.map(f=>[f.device_uptime_ms,f.duty]));
+  }
+  assert.deepEqual(importMeasurementJSON(exportMeasurementJSON(recording)),recording);
+  assert.deepEqual(importMeasurementCSV(exportMeasurementCSV(recording)),recording);
+  if(process.env.ZARC_RENODE_MEASUREMENT_OUTPUT){
+   const output=process.env.ZARC_RENODE_MEASUREMENT_OUTPUT;await mkdir(output,{recursive:true});
+   await writeFile(join(output,'renode-'+run+'.json'),exportMeasurementJSON(recording));
+   await writeFile(join(output,'renode-'+run+'.csv'),exportMeasurementCSV(recording));
+  }
+ }
 });
