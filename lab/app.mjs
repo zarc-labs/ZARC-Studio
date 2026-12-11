@@ -6,13 +6,13 @@ import {replayScenario} from './simulation-engine.mjs';
 import {importVendorCapture} from './vendor.mjs';
 const $=id=>document.getElementById(id),el=(tag,txt,cls)=>{const n=document.createElement(tag);n.textContent=txt;if(cls)n.className=cls;return n};
 const MAX_ASSET_BYTES=8388608; // Mirrors lab/renderer.mjs, which still enforces its own bound on the staged adapter.
-let project=new Project(),ledger=createSessionLedger();let hardwareConfig={},engine=createReferenceSimulation(project),simulationKey=projectKey(project.snapshot()),observation=engine.snapshot().model;let selected=project.snapshot().ecus[0].id,preview=null,renderer=null,timer=null,recording=false,rec=new Recorder(),replay=null,trend=new Recorder(180),report=null,seq=0,assetAnchors=[];
+let project=new Project(),ledger=createSessionLedger();let hardwareConfig={},engine=createReferenceSimulation(project),simulationKey=projectKey(project.snapshot()),observation=engine.snapshot().model,pendingFault=null;let selected=project.snapshot().ecus[0].id,preview=null,renderer=null,timer=null,recording=false,rec=new Recorder(),replay=null,trend=new Recorder(180),report=null,seq=0,assetAnchors=[];
 // Only physics-relevant configuration changes invalidate the run. Selection,
  // geometry, package metadata and camera changes cannot change logical time.
 function projectKey(p){return JSON.stringify({parameters:p.parameters,ecus:p.ecus.map(({id,enabled})=>({id,enabled})),services:p.services.map(({id,ecu,signal,unit,requires})=>({id,ecu,signal,unit,requires}))})}
-function replaceEngine(config=hardwareConfig){
- const next=createReferenceSimulation(project,{hardware:config});
+function replaceEngine(config=hardwareConfig,next=createReferenceSimulation(project,{hardware:config})){
  stop();engine.close();engine=next;hardwareConfig=config;simulationKey=projectKey(project.snapshot());observation=engine.snapshot().model;
+ rebuildPortControls();pendingFault=null;
  recording=false;rec=new Recorder();trend=new Recorder(180);$('record').textContent='Start capture';
 }
 function syncEngine(p){if(projectKey(p)===simulationKey)return;
@@ -36,9 +36,9 @@ function renderProject(){
  renderer?.sync(p,selected);renderTelemetry();
 }
 function replaceProject(snapshot,notice){
- const next=new Project(snapshot);
+ const next=new Project(snapshot),nextEngine=createReferenceSimulation(next);
  ledger.commit();
- stop();project=next;replaceEngine({});preview=null;recording=false;rec=new Recorder();replay=null;trend=new Recorder(180);report=null;seq=0;assetAnchors=[];selected=project.snapshot().ecus[0]?.id??null;
+ stop();project=next;replaceEngine({},nextEngine);preview=null;recording=false;rec=new Recorder();replay=null;trend=new Recorder(180);report=null;seq=0;assetAnchors=[];selected=project.snapshot().ecus[0]?.id??null;
  $('impact').textContent='';$('record').textContent='Start capture';$('replay').max=0;$('replay').value=0;$('report').disabled=true;$('result').textContent='No scenario executed.';$('applyAnchors').disabled=true;$('assetStatus').textContent='Procedural model';
  renderer?.clearAsset();clearReplay();
  $('kind').value=project.snapshot().kind;$('architecture').value=project.snapshot().architecture;$('projectName').value=project.snapshot().name;
@@ -63,8 +63,19 @@ function renderTelemetry(){
  $('saveCheckpoint').disabled=!!replay||engine.status==='failed';
 }
 function stop(){if(timer!==null){clearInterval(timer);timer=null}if(['running','paused'].includes(engine.status))engine.stop();$('run').textContent='Run'}
-function simulationInput(){return {throttle:+$('throttle').value/100,brake:+$('brake').value/100,steering:+$('steering').value/100,friction:+$('friction').value,switch:Number($('hwSwitch').checked),button:Number($('hwButton').checked),analogV:+$('hwAnalog').value,pwm:+$('hwPwm').value}}
-function acceptStep(result){observation=result.model;const f=frame();trend.add(f);if(recording)rec.add(f);renderTelemetry()}
+function rebuildPortControls(){
+ const config=observation.hardwareConfig,driven=new Set(config.connections.map(c=>c.to));
+ $('customPorts').replaceChildren(...config.ports.filter(p=>!driven.has(p.id)&&p.kind!=='timer').map(p=>{
+  const label=el('label',p.id+' · '+p.kind+' '),control=document.createElement('input');
+  control.type='number';control.min=0;control.max=p.kind==='counter'?1:({gpio:1,adc:65535,dac:65535,pwm:10000}[p.kind]);control.step=1;control.value=p.kind==='counter'?0:p.initial;control.dataset.port=p.id;label.append(control);return label;
+ }));
+ const targets=[...observation.metadata.components.map(id=>['fixture:shutdown:'+id,'Fixture shutdown: '+id]),...['speed-sensor','temperature-sensor','voltage-sensor'].map(id=>['fixture:stale:'+id,'Fixture stale: '+id]),...observation.metadata.connections.map(c=>['fixture:interruption:'+c.id,'Fixture interruption: '+c.id]),...config.ports.map(p=>['port:shutdown:'+p.id,'Port shutdown: '+p.id]),...config.ports.filter(p=>p.direction==='input').map(p=>['port:stale:'+p.id,'Port stale: '+p.id]),...config.connections.map(c=>['port:interruption:'+c.id,'Port interruption: '+c.id])];
+ options('faultTarget',targets);
+}
+function simulationInput(){const ports=Object.fromEntries([...$('customPorts').querySelectorAll('input[data-port]')].map(e=>[e.dataset.port,+e.value]));
+ const queued=pendingFault?[pendingFault.fault]:[];
+ return {ports,faults:pendingFault?.group==='fixture'?queued:[],peripheralFaults:pendingFault?.group==='port'?queued:[],throttle:+$('throttle').value/100,brake:+$('brake').value/100,steering:+$('steering').value/100,friction:+$('friction').value,switch:Number($('hwSwitch').checked),button:Number($('hwButton').checked),analogV:+$('hwAnalog').value,pwm:+$('hwPwm').value}}
+function acceptStep(result){pendingFault=null;observation=result.model;const f=frame();trend.add(f);if(recording)rec.add(f);renderTelemetry()}
 function tick(){try{acceptStep(engine.step(simulationInput()))}catch(e){stop();message(e.message);renderTelemetry()}}
 options('mode',roles);options('kind',Object.keys(types));options('architecture',architectures);$('architecture').value='zonal';$('mode').value='Engineer';$('projectName').value=project.snapshot().name;
 $('mode').onchange=()=>{$('guide').textContent={Explorer:'Explore components, orbit the vehicle and drive the synthetic model.',Student:'Try removing an ECU and observe downstream dependency effects.',Engineer:'Inspect resources, virtual deployment and time-aligned signals.',Developer:'Import versioned vendor definitions and examine signal provenance.',OEM:'Compare alternative architectures using declared assumptions.',Executive:'Demonstrate architecture consolidation with illustrative costs.'}[$('mode').value]};$('mode').onchange();
@@ -101,10 +112,11 @@ $('load').onchange=async()=>{
 $('run').onclick=()=>action(()=>{if(timer!==null){clearInterval(timer);timer=null;engine.pause();$('run').textContent='Run';renderTelemetry();return}if(replay){message('Return to simulation before running.');return}if(engine.status==='paused')engine.resume();else engine.start();$('run').textContent='Pause';timer=setInterval(tick,100);renderTelemetry()});
 $('simStep').onclick=()=>action(()=>{if(engine.status==='stopped'){engine.start();engine.pause()}acceptStep(engine.singleStep(simulationInput()))});
 $('simStop').onclick=()=>{stop();renderTelemetry()};
+$('queueFault').onclick=()=>action(()=>{const [group,kind,target]=$('faultTarget').value.split(':'),durationTicks=+$('faultTicks').value;if(!Number.isInteger(durationTicks)||durationTicks<1||durationTicks>1000)throw Error('Fault duration must be 1–1000 logical ticks');pendingFault={group,fault:{target,kind,durationTicks}};message('Synthetic fault queued for next logical step: '+kind+' '+target)});
 $('saveCheckpoint').onclick=()=>action(()=>download('zarc-simulation-checkpoint.json',engine.checkpoint()));
-onFile('loadCheckpoint',2000000,data=>{if(engine.status==='running')throw Error('Pause simulation before restoring a checkpoint');const result=engine.restore(data);observation=result.model;clearReplay();recording=false;rec=new Recorder();trend=new Recorder(180);$('record').textContent='Start capture';renderTelemetry();message('Synthetic checkpoint restored; capture and trends restarted.')});
+onFile('loadCheckpoint',2000000,data=>{if(engine.status==='running')throw Error('Pause simulation before restoring a checkpoint');const result=engine.restore(data);observation=result.model;pendingFault=null;clearReplay();recording=false;rec=new Recorder();trend=new Recorder(180);$('record').textContent='Start capture';renderTelemetry();message('Synthetic checkpoint restored; capture and trends restarted.')});
 onFile('loadHardware',250000,data=>{replaceEngine(data);clearReplay();renderTelemetry();message('Declarative synthetic hardware loaded; simulation restarted.')});
-$('reset').onclick=()=>action(()=>{stop();observation=engine.reset().model;trend=new Recorder(180);renderTelemetry()});$('record').onclick=()=>{if(replay){message('Return to simulation before capture.');return}recording=!recording;if(recording)rec=new Recorder();$('record').textContent=recording?'Stop capture':'Start capture';renderTelemetry()};
+$('reset').onclick=()=>action(()=>{stop();observation=engine.reset().model;pendingFault=null;rebuildPortControls();trend=new Recorder(180);renderTelemetry()});$('record').onclick=()=>{if(replay){message('Return to simulation before capture.');return}recording=!recording;if(recording)rec=new Recorder();$('record').textContent=recording?'Stop capture':'Start capture';renderTelemetry()};
 $('export').onclick=()=>download('zarc-recording.json',rec.export());onFile('importRecord',12e6,data=>showReplay(Recorder.import(data)));onFile('vendorCapture',12e6,data=>showReplay(importVendorCapture(project.snapshot().packages,data)));$('live').onclick=()=>{clearReplay();renderTelemetry()};$('replay').oninput=renderTelemetry;$('filter').oninput=renderTelemetry;$('signal').onchange=renderTelemetry;
 $('test').onclick=()=>action(()=>{const kind=$('scenario').value,inputs=Array.from({length:100},(_,i)=>({throttle:kind==='brake'&&i>=50?0:.65,brake:kind==='brake'&&i>=50?.7:0,steering:kind==='wet'?.4:0,friction:kind==='wet'?.3:1}));const candidate=createReferenceSimulation(project,{hardware:hardwareConfig});let out;try{const result=replayScenario(candidate,inputs,{captureLimit:100});const record=new Recorder(100);for(const frame of result.frames)record.add(frame.model.projectSamples);out={provider:result.final.model.metadata.fidelity,final:result.final.model.vehicle,record:record.export()}}finally{candidate.close()}const checks={finiteSpeed:Number.isFinite(out.final.speed),nonnegativeSpeed:out.final.speed>=0,time:out.final.timeMs===10000};report={classification:'internal synthetic candidate; not formal verification',scenario:kind,checks,...out};$('result').textContent=JSON.stringify({provider:out.provider,checks,final:out.final},null,2);$('report').disabled=false});$('report').onclick=()=>download('zarc-scenario-report.json',report);
 $('large').onchange=()=>document.body.classList.toggle('large',$('large').checked);$('view').onchange=()=>renderer?.setView($('view').value);$('camera').onchange=()=>renderer?.setCamera($('camera').value);$('quality').onchange=()=>renderer?.quality($('quality').value);
@@ -143,4 +155,4 @@ $('asset').onchange=async()=>{
 $('applyAnchors').onclick=()=>action(()=>{const known=new Set(project.snapshot().ecus.map(e=>e.id)),mapped=assetAnchors.filter(a=>known.has(a.ecuId));if(!mapped.length)throw Error('No declared anchor matches a project ECU');project.edit(next=>{for(const a of mapped){const e=next.ecus.find(x=>x.id===a.ecuId);e.xyz=[Math.max(-20,Math.min(20,a.xyz[0])),Math.max(.1,Math.min(20,a.xyz[1])),Math.max(-20,Math.min(20,a.xyz[2]))]}});preview=null;renderProject();message(mapped.length+' component anchors applied from local asset metadata; '+(assetAnchors.length-mapped.length)+' unmatched anchors ignored. Undo reverses the mapping.')});
 $('clearAsset').onclick=()=>{ledger.beginRead('asset');renderer?.clearAsset();assetAnchors=[];$('applyAnchors').disabled=true;$('assetStatus').textContent='Procedural model';message('Procedural vehicle restored; imported geometry is not retained.')};
 function onStats(info){$('renderer').textContent=info.backend+' · '+info.fps+' fps · '+(info.mode==='auto'?'adaptive':info.mode)+' ('+info.quality+') · '+info.links+' paths · '+(info.flows?info.flows+' flows':'flows off')+(info.wheels?' · '+info.wheels+' wheels':'')+(info.asset?' · '+info.asset:'');$('renderer').title='Render loop is independent of the simulation clock. Software or reduced graphics is reported here, never silently substituted.'}
-renderProject();try{renderer=await makeRenderer($('scene'),select,onStats);renderer.setFlows($('flows').checked);renderer.quality($('quality').value);$('renderer').textContent=renderer.backend+' · measuring';renderProject()}catch(e){$('renderer').textContent='List fallback';$('scene').hidden=true;$('fallback').hidden=false;message('3D unavailable: '+e.message)}
+rebuildPortControls();renderProject();try{renderer=await makeRenderer($('scene'),select,onStats);renderer.setFlows($('flows').checked);renderer.quality($('quality').value);$('renderer').textContent=renderer.backend+' · measuring';renderProject()}catch(e){$('renderer').textContent='List fallback';$('scene').hidden=true;$('fallback').hidden=false;message('3D unavailable: '+e.message)}

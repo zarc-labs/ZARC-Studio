@@ -97,6 +97,17 @@ try{
  await page.locator('#simStep').click();await page.locator('#loadCheckpoint').setInputFiles({name:'checkpoint.json',mimeType:'application/json',buffer:checkpointBytes});
  await page.waitForFunction(()=>document.querySelector('#simulationStatus').textContent.includes('paused · 100 ms'));
  await page.locator('#hwSwitch').uncheck();await page.locator('#reset').click();
+ await page.locator('#loadHardware').setInputFiles('examples/simulation-hardware.json');
+ await page.waitForFunction(()=>document.querySelector('#customPorts [data-port="command"]'));
+ await page.locator('#customPorts [data-port="command"]').fill('1234');
+ await page.locator('#simStep').click();await page.locator('#simStep').click();
+ const feedback=page.locator('#hardwareSamples .sample').filter({hasText:'peripheral.feedback'});
+ assert.match(await feedback.textContent(),/1234\.00 count/);
+ await page.locator('#faultTarget').selectOption('port:interruption:analog-link');await page.locator('#faultTicks').fill('1');await page.locator('#queueFault').click();await page.locator('#simStep').click();
+ assert.match(await feedback.textContent(),/unavailable/);
+ await page.locator('#simStep').click();assert.match(await feedback.textContent(),/1234\.00 count/);
+ await page.locator('#reset').click();
+
  await page.locator('#record').click();await page.locator('#run').click();await page.waitForFunction(()=>document.querySelector('#captureStatus').textContent.includes('5 frames retained')||Number(document.querySelector('#captureStatus').textContent.match(/(\d+) frames retained/)?.[1])>=5);
  await page.locator('#run').click();await page.locator('#record').click();await page.locator('#test').click();assert.match(await page.locator('#result').textContent(),/"nonnegativeSpeed": true/);
  const reference=await page.locator('#result').textContent();
