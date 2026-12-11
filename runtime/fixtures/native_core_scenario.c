@@ -1,6 +1,5 @@
 /* SPDX-License-Identifier: MIT */
-/* Fixed offline harness for the actual upstream portable ZARC C library.
- * Reused from ZARC Studio PR #20, commit 88be83e8c8292955caa80e7f6da93e8d60bfbb88. */
+/* Fixed offline harness for the actual upstream portable ZARC C library. */
 #include "zarc/core.h"
 #include <stdio.h>
 #include <stdlib.h>

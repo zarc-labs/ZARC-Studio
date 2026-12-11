@@ -10,7 +10,7 @@ import {isDeepStrictEqual} from 'node:util';
 import {createProvider} from '../core/contracts.mjs';
 
 const worker=fileURLToPath(new URL('./bridge.py',import.meta.url));
-const profiles=new Set(['native-service','core-request','native-core','host-guests','host-guest-pair','host-vehicle','host-socket','qemu-vectors','renode-capture','renode-native','qemu-zephyr-native']);
+const profiles=new Set(['native-service','native-core-scenario','native-core','host-guests','host-guest-pair','host-vehicle','host-socket','qemu-vectors','renode-capture','renode-native','qemu-zephyr-native']);
 const LIMIT=8*1024*1024+4096;
 const refusal='This provider does not expose interactive control through the bridge.';
 const failed=error=>({schema:'zarc-studio.runtime-session/1',state:'FAILED',error:String(error).slice(0,2048),acceptance:'NOT RUN'});
@@ -24,7 +24,7 @@ function invocation(config,action){
  if(action==='run'){
   assert(profiles.has(config.profile)&&isAbsolute(config.output),'Fixed profile and trusted absolute output required');
   args.push('--profile',config.profile,'--output',config.output);
-  assert(config.value===undefined||(config.profile==='core-request'&&Number.isInteger(config.value)&&config.value>=0&&config.value<=100),'Batch request value only admitted for core-request (0..100)');
+  assert(config.value===undefined||(config.profile==='native-core-scenario'&&Number.isInteger(config.value)&&config.value>=0&&config.value<=100),'Batch request value only admitted for native-core-scenario (0..100)');
   if(config.value!==undefined)args.push('--value',String(config.value));
   if(config.profile==='qemu-vectors'){
    assert(/^[a-f0-9]{64}$/.test(config.arm??'')&&/^[a-f0-9]{64}$/.test(config.riscv??''),'Pinned emulator digests required');
@@ -71,6 +71,15 @@ export async function verifyCompleted(config,result){
  assert(createHash('sha256').update(evidence).digest('hex')===result.provider_sha256,'Retained provider digest mismatch');
  const session=JSON.parse((await retainedFile(join(config.output,'session.json'))).toString('utf8'));
  assert(isDeepStrictEqual(session,result),'Retained session differs from worker result');
+ if(config.profile==='native-core-scenario'){
+  const record=JSON.parse(evidence.toString('utf8'));
+  const raw=await retainedFile(join(config.output,'native.stdout.jsonl'));
+  const binary=await retainedFile(join(config.output,'native-core-scenario'));
+  assert(createHash('sha256').update(raw).digest('hex')===record.stdout_sha256,'Native capture digest mismatch');
+  assert(createHash('sha256').update(binary).digest('hex')===record.binary_sha256,'Native executable digest mismatch');
+  const actual=raw.toString('utf8').trim().split('\n').map(l=>JSON.parse(l));
+  assert(isDeepStrictEqual(actual,record.frames)&&isDeepStrictEqual(actual,result.observations.frames),'Native observation mismatch');
+ }
  return result;
 }
 function launch(config,action,attach=()=>{}){
@@ -96,7 +105,7 @@ function launch(config,action,attach=()=>{}){
     if(problem)resolve(failed(problem));
     else if(action==='discover'&&code===0&&result.source_revision===config.commit)resolve(result);
     else if(action==='run'&&result.schema==='zarc-studio.runtime-session/1'&&result.acceptance==='NOT RUN'&&code===0&&result.state==='COMPLETED')resolve(await verifyCompleted(config,result));
-    else if(action==='run'&&result.schema==='zarc-studio.runtime-session/1'&&result.acceptance==='NOT RUN'&&((code===130&&result.state==='CANCELLED')||(code===1&&result.state==='FAILED')))resolve(result);
+    else if(action==='run'&&result.schema==='zarc-studio.runtime-session/1'&&result.acceptance==='NOT RUN'&&((code===130&&result.state==='CANCELLED')||(code===1&&['FAILED','TIMED_OUT'].includes(result.state))))resolve(result);
     else resolve(failed('Invalid supervisor result or exit: '+code+'/'+signal));
    }catch(error){resolve(failed(problem??String(error).slice(0,2048)));}
   });
@@ -105,7 +114,7 @@ function launch(config,action,attach=()=>{}){
 export async function discoverRuntime(config){
  const data=await launch({...config},'discover');
  if(!data.providers)return data;
- const descriptors=Object.entries(data.providers).map(([id,p])=>createProvider({id,version:'1.0.0',health:p.health,authorization:{state:'not-requested',grantId:null},capabilities:p.missing.length?[]:[p.mode==='replay'?'import-recorded':'run-batch','observe',...(p.batch_stimulus?['configure-batch-stimulus']:[])],unsupported:[...['step','stimulus','reset','live-control','physical-health'].map(capability=>({capability,reason:refusal})),...(p.missing.length?[{capability:p.mode==='replay'?'import-recorded':'run-batch',reason:'Missing local tools or source: '+p.missing.join(', ')},{capability:'observe',reason:'No admitted execution or import'}]:[])]}));
+ const descriptors=Object.entries(data.providers).map(([id,p])=>createProvider({id,version:'1.0.0',health:p.health,authorization:{state:'not-requested',grantId:null},capabilities:p.missing.length?[]:[p.mode==='replay'?'import-recorded':'run-batch','observe',...(p.batch_stimulus?['batch-stimulus']:[])],unsupported:[...['step','stimulus','reset','live-control','physical-health'].map(capability=>({capability,reason:refusal})),...(p.missing.length?[{capability:p.mode==='replay'?'import-recorded':'run-batch',reason:'Missing local tools or source: '+p.missing.join(', ')},{capability:'observe',reason:'No admitted execution or import'}]:[])]}));
  for(const [id,reason] of Object.entries(data.unavailable??{}))descriptors.push(createProvider({id,version:'1.0.0',health:'unavailable',authorization:{state:'not-requested',grantId:null},capabilities:[],unsupported:[...['run-batch','observe','step','stimulus','reset','live-control','physical-health'].map(capability=>({capability,reason}))]}));
  return {...data,descriptors};
 }

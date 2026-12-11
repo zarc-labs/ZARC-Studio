@@ -159,23 +159,23 @@ test('actual Zephyr QEMU firmware batch',{skip:!firmware,timeout:1860000},async(
 test('actual configurable core request and event queue (two distinct stimuli)',{skip:!enabled,timeout:60000},async()=>{
  const parent=await mkdtemp(join(tmpdir(),'zarc-core-request-'));
  try{
-  for(const value of [17,83]){
+  for(const value of [0,17,73,83,100]){
    const output=join(parent,'request-'+value);
-   const options={...config,profile:'core-request',output,value};
+   const options={...config,profile:'native-core-scenario',output,value};
    const result=await new RuntimeSession(options).start();
    assert.equal(result.state,'COMPLETED',result.error);
-   assert.equal(result.origin,'fresh-native-core-request');
+   assert.equal(result.origin,'fresh-native-core-scenario');
    assert.equal(result.health,'ok');
-   assert.equal(result.observations.events.find(e=>e.event==='request-admitted').value,value);
-   assert.equal(result.observations.events.find(e=>e.event==='queue-delivery').code,42);
-   assert.deepEqual(result.observations.events.map(e=>e.event),['composed','started','request-admitted','request-repeated','queue-delivery','faulted','stopped']);
+   assert.equal(result.observations.frames.find(e=>e.event==='request-admitted').value,value);
+   assert.equal(result.observations.frames.find(e=>e.event==='queue-delivery').code,42);
+   assert.deepEqual(result.observations.frames.map(e=>e.event),['composed','started','request-admitted','request-repeated','queue-delivery','faulted','stopped']);
    const provider=JSON.parse(await readFile(join(output,'provider.json'),'utf8'));
    const raw=await readFile(join(output,'native.stdout.jsonl'));
    assert.equal(createHash('sha256').update(raw).digest('hex'),provider.stdout_sha256);
-   assert.equal(createHash('sha256').update(await readFile(join(output,'native-core-request'))).digest('hex'),provider.build.binary_sha256);
-   assert.deepEqual(raw.toString('utf8').trim().split('\n').map(l=>JSON.parse(l)),result.observations.events);
-   await retain(output,'core-request-'+value,['native-core-request','native.stdout.jsonl']);
+   assert.equal(createHash('sha256').update(await readFile(join(output,'native-core-scenario'))).digest('hex'),provider.binary_sha256);
+   assert.deepEqual(raw.toString('utf8').trim().split('\n').map(l=>JSON.parse(l)),result.observations.frames);
+   await retain(output,'native-core-scenario-'+value,['native-core-scenario','native.stdout.jsonl']);
   }
-  assert.throws(()=>new RuntimeSession({...config,profile:'core-request',output:join(parent,'bad'),value:101}),/Batch request value/);
+  assert.throws(()=>new RuntimeSession({...config,profile:'native-core-scenario',output:join(parent,'bad'),value:101}),/Batch request value/);
  }finally{await rm(parent,{recursive:true,force:true});}
 });
