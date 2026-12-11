@@ -140,6 +140,20 @@ jobs:
         run: |
           test "$ZARC_NATIVE_FIRMWARE" = 1
           node --test --test-name-pattern='actual authorized firmware routing' tests/runtime-host-routing.test.mjs
+      - name: Provision workspace browser
+        run: |
+          npm ci --ignore-scripts
+          npm install --ignore-scripts --no-save --no-package-lock playwright@1.58.2
+          npx playwright install --with-deps chromium
+      - name: Verify authorized firmware execution through actual workspace browser
+        run: |
+          set -euo pipefail
+          test "$ZARC_NATIVE_FIRMWARE" = 1
+          mkdir -p "$RUNNER_TEMP/runtime-evidence"
+          node --test --test-reporter=tap --test-name-pattern='^actual firmware through workspace browser ' tests/runtime-workspace.test.mjs | tee "$RUNNER_TEMP/runtime-evidence/firmware-workspace.tap"
+          grep -Eq '^ok [0-9]+ - actual firmware through workspace browser renode-native$' "$RUNNER_TEMP/runtime-evidence/firmware-workspace.tap"
+          grep -Eq '^ok [0-9]+ - actual firmware through workspace browser qemu-zephyr-native$' "$RUNNER_TEMP/runtime-evidence/firmware-workspace.tap"
+          grep -Fx '# skipped 0' "$RUNNER_TEMP/runtime-evidence/firmware-workspace.tap"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
