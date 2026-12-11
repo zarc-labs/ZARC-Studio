@@ -62,3 +62,76 @@ export function serializeProject(snapshot){
  checkSize(text);
  return text;
 }
+
+/* Portable, bounded collection of validated configuration snapshots. This is
+   a user-exported workspace document, not a native filesystem or live session.
+   All mutations validate the complete candidate before publishing any state. */
+export const WORKSPACE_SCHEMA='zarc-studio.workspace/1';
+export const MAX_WORKSPACE_PROJECTS=8;
+export const MAX_WORKSPACE_BYTES=8000000;
+
+function workspaceText(projects,active){
+ const text=JSON.stringify({schema:WORKSPACE_SCHEMA,active,projects});
+ if(size(text)>MAX_WORKSPACE_BYTES)throw Error('Workspace exceeds the 8,000,000-byte UTF-8 limit');
+ return text;
+}
+function workspaceSnapshot(value){
+ // Round-trip via the authoritative project admission and per-project byte cap.
+ return parseProject(serializeProject(value));
+}
+function workspaceName(project){return project.name.trim().normalize('NFC').toLowerCase()}
+function checkWorkspaceNames(projects){
+ const names=new Set();
+ for(const project of projects){
+  const name=workspaceName(project);
+  if(names.has(name))throw Error('Project name conflicts with an existing workspace snapshot');
+  names.add(name);
+ }
+}
+export function createProjectWorkspace(){
+ let projects=[],active=null;
+ function publish(next,index){
+  if(next.length>MAX_WORKSPACE_PROJECTS)throw Error('Workspace supports at most eight projects');
+  if(next.length===0?index!==null:(!Number.isInteger(index)||index<0||index>=next.length))
+   throw Error('Invalid active workspace project');
+  checkWorkspaceNames(next);
+  workspaceText(next,index);
+  projects=next;active=index;
+ }
+ return Object.freeze({
+  list:()=>projects.map((p,index)=>({index,name:p.name,kind:p.kind,architecture:p.architecture})),
+  selected:()=>active,
+  active:()=>active===null?null:clone(projects[active]),
+  add(text){
+   if(projects.length>=MAX_WORKSPACE_PROJECTS)throw Error('Workspace supports at most eight projects');
+   const next=workspaceSnapshot(parseProject(text));
+   publish([...projects,next],projects.length);
+   return clone(next);
+  },
+  select(index){
+   if(!Number.isInteger(index)||index<0||index>=projects.length)throw Error('Invalid workspace project selection');
+   active=index;return clone(projects[index]);
+  },
+  close(){
+   if(active===null)return null;
+   const next=projects.filter((_,index)=>index!==active);
+   publish(next,next.length?Math.min(active,next.length-1):null);
+   return active===null?null:clone(projects[active]);
+  },
+  exportText:()=>workspaceText(projects,active),
+  restore(text){
+   if(typeof text!=='string')throw Error('Workspace must be JSON text');
+   if(size(text)>MAX_WORKSPACE_BYTES)throw Error('Workspace exceeds the 8,000,000-byte UTF-8 limit');
+   let source;try{source=JSON.parse(text)}catch{throw Error('Malformed workspace JSON')}
+   if(!source||typeof source!=='object'||Array.isArray(source)||
+    Object.keys(source).length!==3||!['schema','active','projects'].every(k=>Object.hasOwn(source,k))||
+    source.schema!==WORKSPACE_SCHEMA||!Array.isArray(source.projects))
+    throw Error('Unsupported or invalid workspace schema');
+   if(source.projects.length>MAX_WORKSPACE_PROJECTS)throw Error('Workspace supports at most eight projects');
+   // Do not change any live collection until every entry has passed.
+   const next=source.projects.map(workspaceSnapshot);
+   publish(next,source.active);
+   return active===null?null:clone(projects[active]);
+  }
+ });
+}
