@@ -1,0 +1,35 @@
+name: Agent 12 synthetic integration
+on:
+  pull_request:
+    paths:
+      - 'core/**'
+      - 'lab/**'
+      - 'tools/measurement-inspect.mjs'
+      - 'tests/integration/agent12-synthetic-exchange.test.mjs'
+      - '.github/workflows/agent12-synthetic-integration.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic-exchange:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify actual synthetic checkpoint and measurement exchange
+        run: |
+          set -euo pipefail
+          node --test --test-reporter=tap tests/integration/agent12-synthetic-exchange.test.mjs | tee "$RUNNER_TEMP/agent12-synthetic-integration.tap"
+          grep -Fx '# pass 1' "$RUNNER_TEMP/agent12-synthetic-integration.tap"
+          grep -Fx '# skipped 0' "$RUNNER_TEMP/agent12-synthetic-integration.tap"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: agent12-synthetic-integration-tap
+          path: ${{ runner.temp }}/agent12-synthetic-integration.tap
+          if-no-files-found: error
