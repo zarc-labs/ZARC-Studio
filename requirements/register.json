@@ -1,6 +1,6 @@
 {
   "schema": "studio.requirements/1",
-  "version": "0.4.0-draft",
+  "version": "0.5.0-draft",
   "requirements": [
     {
       "id": "STU-GOV-001",
@@ -99,8 +99,8 @@
       "acceptance": "Switch sources; verify labels and mixed-source provenance.",
       "verification_id": "V-STU-UX-005",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "BROWSER SMOKE"
     },
     {
       "id": "STU-3D-001",
@@ -489,8 +489,8 @@
       "acceptance": "Inspect and compare known service fixtures.",
       "verification_id": "V-STU-SDV-001",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
     },
     {
       "id": "STU-SDV-002",
@@ -509,8 +509,8 @@
       "acceptance": "Remove source in fixture and inspect graph and signals.",
       "verification_id": "V-STU-SDV-003",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
     },
     {
       "id": "STU-SDV-004",
@@ -619,8 +619,8 @@
       "acceptance": "Review release text and evidence links.",
       "verification_id": "V-STU-SAFE-002",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "INTERNAL REVIEW"
     },
     {
       "id": "STU-SAFE-003",

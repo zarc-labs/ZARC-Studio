@@ -178,6 +178,32 @@ test('project snapshots round trip through JSON and reject unsupported versions'
  assert.throws(()=>new Project({...snapshot,ecus:[]}));
  assert.throws(()=>new Project({...snapshot,kind:'Truck'}));
 });
+test('service fixtures expose identity, interface, deployment, dependency and resource metadata',()=>{
+ const p=new Project(),s=p.snapshot(),av=availability(s);
+ for(const sv of s.services){
+  assert.ok(sv.id&&sv.name&&sv.signal&&sv.unit&&sv.version&&Array.isArray(sv.requires));
+  assert.ok(s.ecus.some(e=>e.id===sv.ecu));
+  assert.ok(Number.isFinite(sv.cpu));
+  assert.equal(typeof av[sv.id],'boolean');
+ }
+ const c=p.compare();
+ assert.deepEqual(c,{activeECUs:3,configuredECUs:3,declaredCpu:60,estimatedCost:360,declaredLinks:2,unavailableServices:0});
+ p.remove('ecu-2');
+ assert.equal(p.compare().unavailableServices,2);
+});
+test('removing a virtual ECU exposes placement and unavailable functions',()=>{
+ const p=new Project(),before=p.snapshot();
+ assert.deepEqual(p.preview('ecu-2').services.sort(),['brake','steer']);
+ p.remove('ecu-2');
+ const s=p.snapshot(),av=availability(s);
+ assert.equal(av.steer,false);assert.equal(av.brake,false);assert.equal(av.drive,true);
+ assert.equal(s.services.find(x=>x.id==='steer').ecu,'ecu-2');
+ const emitted=samples(s,new ReferenceProvider().state);
+ assert.equal(emitted.find(x=>x.id==='steering').quality,'unavailable');
+ assert.equal(emitted.find(x=>x.id==='acceleration').quality,'valid');
+ assert.ok(p.undo());
+ assert.deepEqual(p.snapshot(),before);
+});
 test('lab modules load no executable or remote code path',()=>{
  const files=readdirSync('lab').filter(f=>f.endsWith('.mjs'));
  assert.ok(files.length>=5);

@@ -60,7 +60,7 @@
       "requirement_id": "STU-UX-005",
       "verification_id": "V-STU-UX-005",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "BROWSER SMOKE"
     },
     {
       "requirement_id": "STU-3D-001",
@@ -294,7 +294,7 @@
       "requirement_id": "STU-SDV-001",
       "verification_id": "V-STU-SDV-001",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "INTERNAL TEST"
     },
     {
       "requirement_id": "STU-SDV-002",
@@ -306,7 +306,7 @@
       "requirement_id": "STU-SDV-003",
       "verification_id": "V-STU-SDV-003",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "INTERNAL TEST"
     },
     {
       "requirement_id": "STU-SDV-004",
@@ -372,7 +372,7 @@
       "requirement_id": "STU-SAFE-002",
       "verification_id": "V-STU-SAFE-002",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "INTERNAL REVIEW"
     },
     {
       "requirement_id": "STU-SAFE-003",
