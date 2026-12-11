@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {inspectLegacyFormat} from '../lab/legacy-format-metadata.mjs';
+import {inspectLegacyFormat,parseLdfProfile,exportLdfProfile} from '../lab/legacy-format-metadata.mjs';
 function runLegacyVectors(assert,inspect){
  const mdf=new Uint8Array(64);mdf.set(Array.from("MDF     4.10    ",x=>x.charCodeAt(0)));
  const blf=new Uint8Array(16);blf.set([76,79,71,71,16,0,0,0]);
@@ -20,3 +20,21 @@ function runLegacyVectors(assert,inspect){
  return n;
 }
 test('bounded legacy format header inspection',()=>{assert.equal(runLegacyVectors(assert,inspectLegacyFormat),18);});
+
+function ldfVectors(assert,parse,emit){
+ const fixture=`LIN_description_file;
+LIN_protocol_version = "2.1";
+LIN_language_version = "2.1";
+LIN_speed = 19.2 kbps;
+Nodes { Master: Controller, 5 ms, 0.1 ms; Slaves: Sensor, Actuator; }
+Signals { Sample: 8, 0, Sensor, Controller; Flag: 1, 1, Sensor, Controller, Actuator; }
+Frames { Example: 0x10, Sensor, 2 { Sample, 0; Flag, 8; } }`;
+ let count=0;const check=f=>{f();count++;};
+ check(()=>{const m=parse(fixture);assert.equal(m.frames[0].id,16);assert.equal(m.signals[1].initial,1);assert.deepEqual(parse(emit(m)),m);assert.equal(emit(parse(emit(m))),emit(m));});
+ for(const [a,b] of [['2.1','1.3'],['19.2','21'],['0.1 ms','6 ms'],['Sensor, Actuator;','Sensor, Sensor;'],['Sample: 8, 0','Sample: 8, 256'],['Sample: 8','Sample: 17'],['Sample: 8, 0, Sensor','Sample: 8, 0, Unknown'],['0x10','60'],['Flag, 8','Flag, 7'],['Flag, 8','Flag, 16'],['Example: 0x10, Sensor','Example: 0x10, Actuator'],['Flag, 8;','Sample, 8;'],['Flag, 8;',''],['Sample, 0;','Unknown, 0;']])check(()=>assert.throws(()=>parse(fixture.replace(a,b))));
+ check(()=>assert.throws(()=>parse(fixture+"\nSchedule_tables {}")));
+ check(()=>assert.throws(()=>parse(" ".repeat(262145))));
+ check(()=>assert.throws(()=>emit({...parse(fixture),extra:1})));
+ return count;
+}
+test('LDF definition import export and refusals',()=>{assert.equal(ldfVectors(assert,parseLdfProfile,exportLdfProfile),18);});
