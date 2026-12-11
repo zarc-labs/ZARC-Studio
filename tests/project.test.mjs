@@ -211,7 +211,8 @@ test('workspace export admits configuration only and refuses oversized individua
  const exported=JSON.parse(w.exportText());assert.deepEqual(Object.keys(exported.projects[0]),configKeys);
  assert.equal(exported.projects[0].report,undefined);
  const before=w.exportText(),oversized=createProject({name:'Too big',kind:'EV',architecture:'zonal'});
- oversized.ecus[0].capabilities=Array.from({length:300000},()=> 'longcapability');
+ oversized.ecus[0].capabilities.push(...Array(1000).fill('longcapability'));
+ for(let i=0;i<299;i++)oversized.ecus[0].capabilities.push(...Array(1000).fill('longcapability'));
  assert.throws(()=>w.restore(JSON.stringify({schema:WORKSPACE_SCHEMA,active:0,projects:[oversized]})),/2,000,000-byte/);
  assert.equal(w.exportText(),before);
 });
