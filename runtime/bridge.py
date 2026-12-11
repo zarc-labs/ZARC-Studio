@@ -21,10 +21,12 @@ import uuid
 PIN = "9800eea6666e158f48b291eda43d99078f0bb36e"
 HERE = Path(__file__).resolve().parent
 LIMIT = 16 * 1024 * 1024
+_IN_WORKER = False
 PROVIDERS = {
     "native-core": ("NATIVE_RUNTIME_COMPONENT", ["fixed batch stimulus", "service state", "request admission", "event queue"]),
     "reference-host": ("COMPILED_REFERENCE_FIXTURE", ["21 logical roles", "fixed graph frames"]),
     "reference-socket": ("COMPILED_REFERENCE_FIXTURE", ["21 logical roles", "fixed graph frames", "local datagram transcript"]),
+    "reference-qemu": ("COMPILED_REFERENCE_FIXTURE", ["three target vector verifiers", "validated emulator marker"]),
     "renode-native": ("NATIVE_FIRMWARE_FIXTURE", ["four-role batch", "validated UART observations"]),
     "qemu-native": ("NATIVE_FIRMWARE_FIXTURE", ["single-board batch", "validated UART observations"]),
 }
@@ -55,7 +57,7 @@ def bounded(argv, *, cwd, timeout, env=None, cancel=None, limit=LIMIT):
     deadline = time.monotonic() + timeout
     proc = subprocess.Popen([str(x) for x in argv], cwd=cwd, env=env,
         stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-        start_new_session=True)
+        start_new_session=not _IN_WORKER)
     data = {"stdout":bytearray(), "stderr":bytearray()}
     try:
         with selectors.DefaultSelector() as selector:
@@ -81,7 +83,11 @@ def bounded(argv, *, cwd, timeout, env=None, cancel=None, limit=LIMIT):
     finally:
         # Even when the leader exited, terminate remaining members of its group.
         try:
-            os.killpg(proc.pid,signal.SIGKILL)
+            if _IN_WORKER:
+                if proc.poll() is None:
+                    proc.kill()
+            else:
+                os.killpg(proc.pid,signal.SIGKILL)
         except ProcessLookupError:
             pass
         proc.wait(timeout=5)
@@ -101,10 +107,11 @@ def checkout(root, revision):
 
 def discovery(root,revision):
     root=checkout(root,revision)
-    tools={name:shutil.which(name) for name in ("cc","west","renode-test","qemu-system-arm","qemu-system-riscv32")}
+    tools={name:shutil.which(name) for name in ("cc","clang","ld.lld","west","renode-test","qemu-system-arm","qemu-system-riscv32")}
     out={}
     for name,(origin,supported) in PROVIDERS.items():
         needed={"native-core":["cc"],"reference-host":["cc"],"reference-socket":["cc"],
+            "reference-qemu":["cc","clang","ld.lld","qemu-system-arm","qemu-system-riscv32"],
             "renode-native":["west","renode-test"],"qemu-native":["west"]}[name]
         missing=[x for x in needed if not tools[x]]
         out[name]={"origin":origin,"mode":"batch","supported":supported,
@@ -112,6 +119,7 @@ def discovery(root,revision):
             "missing_tools":missing,"unsupported":[
                 {"capability":x,"reason":"no admitted interactive provider interface"}
                 for x in ("step","pause","live-stimulus","live-ecu-control")],
+            "cancellable":name not in ("renode-native","qemu-native"),
             "execution_verified":False}
     return {"schema":"zarc.studio-runtime-discovery/1","revision":revision,
         "checkout":str(root),"tools":tools,"providers":out,"acceptance":"NOT RUN"}
@@ -169,6 +177,21 @@ def reference_run(provider,root):
         verify_delivery(result["record"]["delivery"],frames)
     return {"observations":frames,"provider_report":result,"scope":"compiled fixture, not production runtime or physical wire"}
 
+def reference_qemu_run(output,config):
+    from engineering.simulation.reference_qemu_campaign import run_qemu_campaign
+    from engineering.simulation.reference_topology import fingerprint
+    require(type(config) is dict and set(config)=={"emulator_sha256"},"exact emulator digest inventory required")
+    result=run_qemu_campaign(output/"targets",config["emulator_sha256"])
+    r=result["record"]
+    require(fingerprint(r)==result["record_sha256"] and r["target_execution"]=="COMPLETED"
+        and r["acceptance"]=="NOT RUN","reference QEMU evidence mismatch")
+    executions=r["executions"]
+    require(set(executions)=={"arm-m3","arm-m4","riscv32"} and
+        all(v["result"]=="PASS" and v["vectors_checked"]==504 for v in executions.values()),
+        "QEMU vector inventory mismatch")
+    return {"observations":executions,"provider_report":result,
+        "scope":"three compiled fixed-vector reference target verifiers; no live firmware control or physical acceptance"}
+
 def firmware_run(provider,root,revision,output,config):
     from engineering.simulation.provider_session import ProviderSession
     session=ProviderSession()
@@ -203,6 +226,8 @@ def worker(request):
         result=core_run(root,request["value"],output)
     elif name in ("reference-host","reference-socket"):
         result=reference_run(name,root)
+    elif name=="reference-qemu":
+        result=reference_qemu_run(output,request["config"])
     else:
         result=firmware_run(name,root,request["revision"],output,request["config"])
     checkout(root,request["revision"])
@@ -213,7 +238,8 @@ def run(provider,source,revision,output,*,value=50,config=None,timeout=120,cance
     require(type(timeout) is int and 1<=timeout<=3600,"timeout must be 1..3600 seconds")
     require(type(value) is int and 0<=value<=100,"invalid batch stimulus")
     require(provider=="native-core" or value==50,"stimulus unavailable for this provider")
-    require(provider in ("renode-native","qemu-native") or config is None,"configuration unavailable for this provider")
+    require(provider in ("renode-native","qemu-native","reference-qemu") or config is None,"configuration unavailable for this provider")
+    require(provider not in ("renode-native","qemu-native") or cancel is None,"provider descendant cancellation not admitted")
     root=checkout(source,revision)
     output=Path(output).resolve()
     require(output!=root and root not in output.parents,"output must be outside source checkout")
@@ -229,7 +255,7 @@ def run(provider,source,revision,output,*,value=50,config=None,timeout=120,cance
         # Worker process group owns execution. Its nested host subprocess calls
         # are individually bounded; upstream emulators may own other groups.
         # Those providers are NOT advertised as cancellable/kill-tree verified.
-        raw,err=bounded([sys.executable,"-I",HERE/"bridge.py","_worker",output/"request.json"],
+        raw,err=bounded([sys.executable,"-I","-B",HERE/"bridge.py","_worker",output/"request.json"],
             cwd=output,timeout=timeout,cancel=cancel)
         result=json.loads(raw)
         require(type(result) is dict and "observations" in result,"missing provider observations")
@@ -249,7 +275,18 @@ def run(provider,source,revision,output,*,value=50,config=None,timeout=120,cance
 def main():
     if len(sys.argv)==3 and sys.argv[1]=="_worker":
         # Internal entry point: trusted operator only, not a network protocol.
-        print(json.dumps(worker(json.loads(Path(sys.argv[2]).read_text())),allow_nan=False))
+        global _IN_WORKER
+        _IN_WORKER=True
+        # Keep provider/compiler stdout out of the result protocol, including child FDs.
+        original=os.dup(1)
+        try:
+            os.dup2(2,1)
+            result=worker(json.loads(Path(sys.argv[2]).read_text()))
+            sys.stdout.flush()
+        finally:
+            os.dup2(original,1)
+            os.close(original)
+        print(json.dumps(result,allow_nan=False))
         return 0
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source",required=True,type=Path)

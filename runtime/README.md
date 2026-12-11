@@ -16,6 +16,19 @@ No network needed after checkout and tool provisioning.
     python runtime/bridge.py --source ../ZARC run reference-socket --timeout 180 --output /tmp/zarc-reference
     ZARC_SOURCE="$(realpath ../ZARC)" python -m unittest discover -s runtime -p 'test_*.py' -v
 
+The headless Studio JavaScript host-tooling adapter is exported from
+`tools/runtime-bridge.mjs`: discoverRuntime and launchRuntime use the existing
+createProvider contract, preserve authorization as not-requested, launch a fixed
+Python entry point, and verify the retained result and native binary/capture
+digests. Renode and Zephyr QEMU remain unavailable in this adapter until cleanup
+and actual execution are verified. No renderer or IPC exposure is added.
+
+For the three QEMU fixed-vector reference targets, the CLI additionally accepts
+`reference-qemu --config /absolute/config.json`, with exactly one key
+`emulator_sha256` mapping arm-m3, arm-m4 and riscv32 to the independently
+selected emulator SHA-256 digests. This is target fixture execution, not
+production firmware or interactive control.
+
 Every output directory must be new and outside the source checkout. A successful
 session.json is a bounded, revision-identified observation envelope; failures
 have no verified observations. The native-core scenario compiles the actual

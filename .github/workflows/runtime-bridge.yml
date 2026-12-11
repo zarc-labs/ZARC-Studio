@@ -27,3 +27,14 @@ jobs:
           ZARC_SOURCE: ${{ github.workspace }}/upstream-zarc
           PYTHONDONTWRITEBYTECODE: '1'
         run: python3 -m unittest discover -s runtime -p 'test_*.py' -v
+      - name: Run Studio JavaScript adapter and retain evidence
+        env:
+          ZARC_SOURCE: ${{ github.workspace }}/upstream-zarc
+          ZARC_RUNTIME_EVIDENCE: ${{ runner.temp }}/zarc-runtime-evidence
+        run: node --test tests/runtime-bridge.test.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: zarc-runtime-evidence
+          path: ${{ runner.temp }}/zarc-runtime-evidence
+          if-no-files-found: warn

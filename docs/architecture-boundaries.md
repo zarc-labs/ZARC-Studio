@@ -15,8 +15,8 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | cli | 0 | core, domain, services | permitted | Command-line entry points that reuse the services and contracts rather than reimplementing them. The admitted module is main.mjs. |
 | desktop | 0 | core, domain, services, ui | permitted | Desktop host: main process, inter-process protocol and IPC adapters. The admitted modules are named one by one: main.mjs, protocol.mjs, ipc.mjs. Only ES modules are classified, so a CommonJS preload under desktop/ is outside this manifest and outside the check; until tools/architecture.py gains a CommonJS-aware resolver, the preload require() graph is unverified and the native boundary must not be called enforced. |
 | legacy | 2 | nothing | refused | The frozen 0.1 Canvas 2D demonstration. Retained as a record; no layer may import it. |
-| tooling | 4 | core, domain, view, app | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. |
-| test | 16 | core, domain, view, app, services, ui, cli, desktop, tooling, legacy | permitted | Node test suite. May observe every layer, including the server-side services and the desktop host it must keep honest, and the legacy demonstration. |
+| tooling | 5 | core, domain, view, app | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. |
+| test | 17 | core, domain, view, app, services, ui, cli, desktop, tooling, legacy | permitted | Node test suite. May observe every layer, including the server-side services and the desktop host it must keep honest, and the legacy demonstration. |
 
 ## Members
 
@@ -71,6 +71,7 @@ No file is classified here yet.
 - `tools/licence-policy.mjs` imports: none
 - `tools/licence.mjs` imports: tools/licence-policy.mjs
 - `tools/make-asset.mjs` imports: none
+- `tools/runtime-bridge.mjs` imports: core/contracts.mjs
 
 ### test
 
@@ -87,6 +88,7 @@ No file is classified here yet.
 - `tests/licence.test.mjs` imports: tools/licence.mjs
 - `tests/project.test.mjs` imports: lab/domain.mjs, lab/project.mjs
 - `tests/requirements.test.mjs` imports: none
+- `tests/runtime-bridge.test.mjs` imports: tools/runtime-bridge.mjs
 - `tests/tasks.test.mjs` imports: none
 - `tests/vehicle-geometry.test.mjs` imports: lab/domain.mjs, lab/vehicle-geometry.mjs
 - `tests/vendor.test.mjs` imports: lab/vendor.mjs
