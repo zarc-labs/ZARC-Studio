@@ -33,6 +33,17 @@ const mark=(root,id,status,extra={})=>editLine(root,id,line=>{
  return next;
 });
 const promote=(root,id,extra={})=>mark(root,id,'TESTED',extra);
+// Readiness tests exercise isolated task states, not the live register's
+// progress. Reset only fixture copies and preserve planning/dependencies.
+const resetReadinessFixture=root=>{
+ for(const id of ['UI-001','UI-002'])editLine(root,id,line=>{
+  const comma=line.trimEnd().endsWith(',');
+  const task=JSON.parse(line.trim().replace(/,\s*$/,''));
+  Object.assign(task,{status:'NOT_STARTED',commit:null,tests:[],evidence:[],blocker:null,approval:null});
+  const fields=Object.entries(task).map(([key,value])=>JSON.stringify(key)+': '+JSON.stringify(value));
+  return '    {'+fields.join(', ')+'}'+(comma?',':'');
+ });
+};
 const pendingId=()=>{
  const text=readFileSync('requirements/tasks.json','utf8');
  const match=text.match(/"id": "([A-Z]{2,4}-\d{3})"(?=[^\n]*"status": "NOT_STARTED")/);
@@ -154,6 +165,7 @@ test('the agent cannot sign acceptance',()=>{
 });
 test('code written but never executed does not unblock a dependant',()=>{
  const root=fixture();
+ resetReadinessFixture(root);
  assert.equal(inRoot(root,'--generate').status,0);
  assert.doesNotMatch(publishedLine(root,'UI-002'),/\(ready:/);
  mark(root,'UI-001','IMPLEMENTED');
@@ -163,6 +175,7 @@ test('code written but never executed does not unblock a dependant',()=>{
 });
 test('a tested prerequisite unblocks its dependant',()=>{
  const root=fixture();
+ resetReadinessFixture(root);
  promote(root,'UI-001',{tests:true,evidence:true});
  assert.equal(inRoot(root,'--generate').status,0);
  assert.match(publishedLine(root,'UI-002'),/\(ready: prerequisites verified\)/);
