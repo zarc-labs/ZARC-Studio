@@ -76,7 +76,9 @@ test('declared peripheral connections and signals are observed without inferring
  try{
   const result=hardwareInspection(engine.singleStep({ports:{'pwm-out':3000}}).model);
   assert.ok(result.connections.some(c=>c.id==='pwm-link'&&c.kind==='peripheral'&&c.status==='available'));
-  assert.ok(result.signals.some(s=>s.id==='peripheral.pwm-in'&&s.value===3000&&s.quality==='valid'));
+  assert.ok(result.signals.some(s=>s.id==='peripheral.pwm-in'&&s.value===0&&s.quality==='valid'));
+  const next=hardwareInspection(engine.singleStep({}).model);
+  assert.ok(next.signals.some(s=>s.id==='peripheral.pwm-in'&&s.value===3000&&s.quality==='valid'));
   assert.throws(()=>engine.singleStep({ports:{'pwm-in':1234}}));
  }finally{engine.close()}
 });
