@@ -7,3 +7,12 @@ This isolated module adds candidate support for MCL-015, MCL-017, MCL-022, MCL-0
 - `validateCalibration(dataset)` accepts a bounded offline scalar, curve (one axis) or map (two axes), with declared units, strictly increasing finite axes, row-major flat values (last axis varies fastest) and explicit inclusive value limits. `editCalibration` produces an independent revision for a changed cell; `compareCalibration` requires matching definitions. Revision numbers are local, not signed approvals, durable history or authorization. No interpolation, deployment, live targets, XCP, A2L, MDF, CDF or ODS implementation is implied.
 
 Run `node --test tests/measurement-analysis.test.mjs`, then the full repository checks. Pure implementation positive/rejection vectors were exercised in an isolated JS environment during authoring; the real session adapters and Node test suite still require hosted CI. Product acceptance NOT RUN. Integration into panels, annotations, long-duration/large-file capture, transport-loss accounting, exchange and authorization gates remain separate work.
+
+## Additional candidate scope
+
+- MCL-018/036: `measurementReport(record, annotations)` preserves source identity, provenance, clock-domain spans, event/sample eviction counts, per-signal quality counts and retained valid numeric extrema. Annotations attach to exact retained event sequences; missing or duplicate references are refused. Notes are not observations or approval decisions.
+- MCL-019/020: `createArchive({maxEvents})` accumulates consecutive canonical retained snapshots from a single session. It refuses missing history, rewritten overlap, clock regression and capacity exhaustion atomically. Pages are explicitly noncanonical and keep source identity. This is bounded in-memory capture (up to 100,000 events), not durable disk-backed recording, unlimited files, or a transport-loss metric.
+- MCL-024/025: `calibrationTable` returns scalar/curve/map coordinates, units and editable cell indices for the admitted row-major layout. It does not claim graphical 3D rendering.
+- Recorded unverified numeric observations remain unverified; they never contribute valid derived values or FFT bins.
+
+Run the additional regression test through the same Node command above. Physical-target writes and external-format conformance remain out of scope for this increment.
