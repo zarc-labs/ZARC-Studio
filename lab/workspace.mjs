@@ -7,18 +7,21 @@ import {createRuntimeClient,runtimeControls} from '../ui/runtime-client.mjs';
 const $=id=>document.getElementById(id);
 const catalog=createPerspectiveCatalog(['architecture','runtime'].map(id=>({owner:'agent-01',requires:[],perspective:{id:'perspective.'+id,name:id,schemaVersion:1,panels:[{id:'panel.'+id,version:1,layout:{region:'center',order:0,visible:true}}],activePanelId:'panel.'+id}})));
 const views=Object.freeze({
- welcome:'Start & help',architecture:'Architecture & 3D',runtime:'Local runtime & evidence',notes:'Engineering notes',project:'Project explorer',split:'Split workspace'
+ welcome:'Start & help',architecture:'Architecture & 3D',runtime:'Local runtime & evidence',notes:'Engineering notes',project:'Project explorer',dashboard:'Dashboard',split:'Split workspace'
 });
 let currentView='architecture';
 function navigate(id){
  if(!Object.hasOwn(views,id))return;
  if(id==='architecture'||id==='runtime')catalog.select('perspective.'+id,[]);
  currentView=id;
- for(const p of ['welcome','architecture','runtime','notes','project'])$(p+'Pane').hidden=p!==id&&!(id==='split'&&['architecture','runtime'].includes(p));
+ for(const p of ['welcome','architecture','runtime','notes','project','dashboard'])$(p+'Pane').hidden=p!==id&&!(id==='split'&&dockPanels().includes(p));
+ $('dockControls').hidden=id!=='split';
+ applyDock();
  for(const p of Object.keys(views))$(p+'Tab').setAttribute('aria-pressed',String(p===id));
  $('workspaceMain').dataset.view=id;
- $('perspectiveStatus').textContent=({welcome:'Start and help · local workspace',architecture:'Architecture · synthetic project',runtime:'Runtime · host-authorized fixed profiles',notes:'Notes · local plain text · no execution',project:'Project explorer · imported synthetic configuration only',split:'Split · separate synthetic project and authorized fixed runtime'})[id];
+ $('perspectiveStatus').textContent=({welcome:'Start and help · local workspace',architecture:'Architecture · synthetic project',runtime:'Runtime · host-authorized fixed profiles',notes:'Notes · local plain text · no execution',project:'Project explorer · imported synthetic configuration only',dashboard:'Dashboard · shell state and observed runtime only',split:'Split · independent panels; no duplicated sessions'})[id];
  recordView(id);
+ if(id==='dashboard')refreshDashboard();
 }
 for(const id of Object.keys(views))$(id+'Tab').onclick=()=>navigate(id);
 const client=createRuntimeClient();let profile=null,descriptor=null,active=null,snapshot=null,busy=false,polling=false,timer=null,lastReport=null,epoch=0;
@@ -139,9 +142,13 @@ controls();
 
 /* Presentation preferences only; never persist credentials or runtime/project state. */
 const preferenceKey='zarc-studio.workspace.display.v1';
-const defaults=Object.freeze({theme:'system',text:'standard',density:'comfortable',reduceMotion:false,startup:'architecture',activity:'left',splitOrder:'architecture',favorites:[],toolbarFavorites:true,language:'en'});
+const defaults=Object.freeze({theme:'system',text:'standard',density:'comfortable',reduceMotion:false,startup:'architecture',activity:'left',splitOrder:'architecture',favorites:[],toolbarFavorites:true,language:'en',dockFirst:'architecture',dockSecond:'runtime',dockArrangement:'columns',dockWidth:'equal',dashboardCards:['project','runtime','notes','notice']});
+const dockIds=Object.freeze(['architecture','runtime','notes','project']);
+const dashboardIds=Object.freeze(['project','runtime','notes','notice']);
 function admittedPreferences(value){
  const v=value&&typeof value==='object'&&!Array.isArray(value)?value:{};
+ const first=dockIds.includes(v.dockFirst)?v.dockFirst:(v.splitOrder==='runtime'?'runtime':'architecture');
+ const second=dockIds.includes(v.dockSecond)&&v.dockSecond!==first?v.dockSecond:dockIds.find(id=>id!==first);
  return {
   theme:['system','dark','light','contrast'].includes(v.theme)?v.theme:defaults.theme,
   text:['standard','large'].includes(v.text)?v.text:defaults.text,
@@ -150,12 +157,16 @@ function admittedPreferences(value){
   startup:Object.hasOwn(views,v.startup)?v.startup:defaults.startup,
   activity:['left','right','hidden'].includes(v.activity)?v.activity:defaults.activity,
   splitOrder:['architecture','runtime'].includes(v.splitOrder)?v.splitOrder:defaults.splitOrder,
-  favorites:Array.isArray(v.favorites)?[...new Set(v.favorites.filter(id=>typeof id==='string'&&Object.hasOwn(views,id)))].slice(0,6):[],
+  favorites:Array.isArray(v.favorites)?[...new Set(v.favorites.filter(id=>typeof id==='string'&&Object.hasOwn(views,id)))].slice(0,7):[],
   toolbarFavorites:v.toolbarFavorites!==false,
-  language:v.language==='de'?'de':'en'
+  language:v.language==='de'?'de':'en',
+  dockFirst:first,dockSecond:second,dockArrangement:v.dockArrangement==='rows'?'rows':'columns',
+  dockWidth:['equal','wide','narrow'].includes(v.dockWidth)?v.dockWidth:'equal',
+  dashboardCards:Array.isArray(v.dashboardCards)?dashboardIds.filter(id=>v.dashboardCards.includes(id)):[...dashboardIds]
  };
 }
 let preferences=defaults;
+let dashboardReady=false;
 try{
  const raw=localStorage.getItem(preferenceKey);
  if(raw&&raw.length<=512)preferences=admittedPreferences(JSON.parse(raw));
@@ -177,7 +188,7 @@ const shellLabels=Object.freeze({
  resetSettings:['Restore defaults','Standard wiederherstellen'],closeSettings:['Done','Fertig'],
  commandsHeading:['Workspace commands','Arbeitsbereichsbefehle'],commandSearchLabel:['Find a command','Befehl suchen'],closeCommands:['Close','Schließen']
 });
-const germanViews=Object.freeze({welcome:'Start & Hilfe',architecture:'Architektur & 3D',runtime:'Lokale Laufzeit & Nachweise',notes:'Technische Notizen',project:'Projektübersicht',split:'Geteilter Arbeitsbereich'});
+const germanViews=Object.freeze({welcome:'Start & Hilfe',architecture:'Architektur & 3D',runtime:'Lokale Laufzeit & Nachweise',notes:'Technische Notizen',project:'Projektübersicht',dashboard:'Übersicht',split:'Geteilter Arbeitsbereich'});
 function shellText(en,de){return preferences.language==='de'?de:en}
 function viewTitle(id){return preferences.language==='de'?germanViews[id]:views[id]}
 function localizedText(node,value){
@@ -208,7 +219,8 @@ function applyPreferences(){
  $('workspaceMain').dataset.splitOrder=preferences.splitOrder;
  $('activityPanel').hidden=preferences.activity==='hidden';$('activityToggle').setAttribute('aria-expanded',String(preferences.activity!=='hidden'));
  localizedText($('activityToggle'),preferences.activity==='hidden'?shellText('Show activity','Aktivität anzeigen'):shellText('Hide activity','Aktivität ausblenden'));
- localizeShell();renderActivity();
+ localizeShell();renderActivity();applyDock();
+ if(dashboardReady)refreshDashboard();
 }
 function savePreferences(next){
  preferences=admittedPreferences(next);applyPreferences();
@@ -235,10 +247,10 @@ function renderActivity(){
  $('recentLinks').replaceChildren(...recentViews.map(viewButton));
 }
 function recordView(id){
- recentViews=[id,...recentViews.filter(v=>v!==id)].slice(0,6);renderActivity();
+ recentViews=[id,...recentViews.filter(v=>v!==id)].slice(0,7);renderActivity();
 }
 for(const id of ['themeSetting','textSetting','densitySetting','motionSetting','startupSetting','activitySetting','splitOrderSetting','toolbarSetting','languageSetting']){
- $(id).addEventListener('change',()=>savePreferences({...preferences,theme:$('themeSetting').value,text:$('textSetting').value,density:$('densitySetting').value,reduceMotion:$('motionSetting').checked,startup:$('startupSetting').value,activity:$('activitySetting').value,splitOrder:$('splitOrderSetting').value,toolbarFavorites:$('toolbarSetting').checked,language:$('languageSetting').value}));
+ $(id).addEventListener('change',()=>savePreferences({...preferences,theme:$('themeSetting').value,text:$('textSetting').value,density:$('densitySetting').value,reduceMotion:$('motionSetting').checked,startup:$('startupSetting').value,activity:$('activitySetting').value,splitOrder:$('splitOrderSetting').value,...(id==='splitOrderSetting'?{dockFirst:$('splitOrderSetting').value,dockSecond:$('splitOrderSetting').value==='runtime'?'architecture':'runtime'}:{}),toolbarFavorites:$('toolbarSetting').checked,language:$('languageSetting').value}));
 }
 $('resetSettings').onclick=()=>savePreferences(defaults);
 $('activityToggle').onclick=()=>savePreferences({...preferences,activity:preferences.activity==='hidden'?'left':'hidden'});
@@ -248,11 +260,13 @@ $('activityRuntimeOpen').onclick=()=>navigate('runtime');
 function renderNotices(){
  $('sessionNotices').replaceChildren(...notices.map(text=>{const li=document.createElement('li');li.textContent=text;return li}));
  $('clearNotices').disabled=!notices.length;
+ if(dashboardReady)refreshDashboard();
 }
 let lastMessage='',lastOperation=$('operation').textContent;
 function refreshActivityStatus(){
  const operation=$('operation').textContent,message=$('message').textContent;
  $('activityRuntime').textContent=operation;
+ if(dashboardReady)refreshDashboard();
  const added=[];
  if(operation!==lastOperation&&operation)added.push('Operation: '+operation.slice(0,512));
  if(message!==lastMessage&&message)added.push('Notice: '+message.slice(0,512));
@@ -270,6 +284,7 @@ const commands=[
  ['Split workspace','Alt+3',()=>navigate('split')],
  ['Engineering notes','Alt+4',()=>navigate('notes')],
  ['Project explorer','Alt+5',()=>navigate('project')],
+ ['Engineering dashboard','Alt+6',()=>navigate('dashboard')],
  ['Toggle activity sidebar','',()=> $('activityToggle').click()],
  ['Display settings','',()=>openDialog('settingsDialog','themeSetting')],
  ['Use system theme','',()=>savePreferences({...preferences,theme:'system'})],
@@ -307,8 +322,8 @@ document.addEventListener('keydown',event=>{
  if((event.ctrlKey||event.metaKey)&&!event.altKey&&!event.shiftKey&&event.key.toLowerCase()==='k'){
   event.preventDefault();openCommands();return;
  }
- if(event.altKey&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&['1','2','3','4','5'].includes(event.key)){
-  event.preventDefault();const id=({'1':'architecture','2':'runtime','3':'split','4':'notes','5':'project'})[event.key];navigate(id);$(id+'Tab').focus();
+ if(event.altKey&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&['1','2','3','4','5','6'].includes(event.key)){
+  event.preventDefault();const id=({'1':'architecture','2':'runtime','3':'split','4':'notes','5':'project','6':'dashboard'})[event.key];navigate(id);$(id+'Tab').focus();
  }
 });
 
@@ -384,6 +399,7 @@ function renderNotes(){
  $('noteUndo').disabled=!primary?.undo.length;$('noteRedo').disabled=!primary?.redo.length;
  $('noteSessionExport').disabled=!notes.length;$('noteNew').disabled=notes.length>=NOTE_COUNT;
  writeRecovery();
+ if(dashboardReady)refreshDashboard();
 }
 function editNote(id,value){
  const note=noteById(id);if(!note)return;
@@ -617,6 +633,7 @@ function renderExplorer(){
  $('explorerPage').textContent=count?'Page '+(explorerPage+1)+' of '+pages+' · '+count+' matches':'0 entries';
  $('explorerPrevious').disabled=explorerPage<=0;$('explorerNext').disabled=explorerPage>=pages-1;
  $('explorerDetail').textContent=selected?JSON.stringify(selected.detail,null,2):'No record selected.';
+ if(dashboardReady)refreshDashboard();
 }
 function inspectProjectText(text){
  const next=parseProject(text);
@@ -641,3 +658,51 @@ $('explorerClear').onclick=()=>{++explorerRequest;inspectedProject=null;explorer
 $('explorerExport').onclick=()=>{if(inspectedProject)download('zarc-inspected-project.json',serializeProject(inspectedProject),'application/json')};
 $('explorerDetail').tabIndex=-1;
 renderExplorer();
+
+/* Dock existing panel nodes with CSS only. Keeping the iframe in place preserves
+   the lab session; no additional native session or browser window is opened. */
+function dockPanels(){return [preferences.dockFirst,preferences.dockSecond]}
+function applyDock(){
+ const [first,second]=dockPanels(),root=$('workspaceMain');
+ root.dataset.dockFirst=first;root.dataset.dockSecond=second;
+ root.dataset.dockArrangement=preferences.dockArrangement;root.dataset.dockWidth=preferences.dockWidth;
+ $('dockFirst').value=first;$('dockSecond').value=second;
+ $('dockArrangement').value=preferences.dockArrangement;$('dockWidth').value=preferences.dockWidth;
+ $('dockWidth').disabled=preferences.dockArrangement==='rows';
+ for(const id of dockIds){
+  $(id+'Pane').dataset.dockPosition=id===first?'first':id===second?'second':'none';
+  if(currentView==='split')$(id+'Pane').hidden=id!==first&&id!==second;
+ }
+ $('dockStatus').textContent=viewTitle(first)+' + '+viewTitle(second)+' · '+(preferences.dockArrangement==='rows'?'stacked':'side by side on wide screens');
+}
+function setDock(first,second){
+ if(!dockIds.includes(first)||!dockIds.includes(second)||first===second){applyDock();return}
+ savePreferences({...preferences,dockFirst:first,dockSecond:second,splitOrder:first==='runtime'?'runtime':'architecture'});
+}
+$('dockFirst').onchange=()=>{
+ const next=$('dockFirst').value;setDock(next,next===preferences.dockSecond?preferences.dockFirst:preferences.dockSecond);
+};
+$('dockSecond').onchange=()=>{
+ const next=$('dockSecond').value;setDock(next===preferences.dockFirst?preferences.dockSecond:preferences.dockFirst,next);
+};
+$('dockSwap').onclick=()=>setDock(preferences.dockSecond,preferences.dockFirst);
+$('dockArrangement').onchange=()=>savePreferences({...preferences,dockArrangement:$('dockArrangement').value});
+$('dockWidth').onchange=()=>savePreferences({...preferences,dockWidth:$('dockWidth').value});
+function refreshDashboard(){
+ if(!dashboardReady)return;
+ for(const id of dashboardIds){
+  const key=id[0].toUpperCase()+id.slice(1),visible=preferences.dashboardCards.includes(id);
+  $('dashboard'+key+'Card').hidden=!visible;$('dashboard'+key+'Toggle').checked=visible;
+ }
+ $('dashboardProjectValue').textContent=inspectedProject?inspectedProject.name+' · '+inspectedProject.ecus.length+' controllers · '+inspectedProject.services.length+' services · imported configuration only':'No imported snapshot.';
+ $('dashboardRuntimeValue').textContent=$('operation').textContent+' · '+$('identity').textContent;
+ $('dashboardNotesValue').textContent=notes.length+' open notes · '+notes.filter(noteDirty).length+' without confirmed export';
+ $('dashboardNoticeValue').textContent=notices.length+' retained session notices';
+}
+for(const id of dashboardIds){
+ const key=id[0].toUpperCase()+id.slice(1);
+ $('dashboard'+key+'Toggle').onchange=()=>savePreferences({...preferences,dashboardCards:dashboardIds.filter(v=>v===id?$('dashboard'+key+'Toggle').checked:preferences.dashboardCards.includes(v))});
+}
+for(const [id,view] of [['Project','project'],['Runtime','runtime'],['Notes','notes']])$('dashboard'+id+'Open').onclick=()=>{navigate(view);$(view+'Tab').focus()};
+$('dashboardNoticeOpen').onclick=()=>{if(preferences.activity==='hidden')savePreferences({...preferences,activity:'left'});$('activityRuntimeOpen').focus()};
+dashboardReady=true;refreshDashboard();

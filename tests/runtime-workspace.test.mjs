@@ -93,6 +93,15 @@ test('workspace browser controls expose fixed provider limits and observed summa
   await page.waitForFunction(()=>document.querySelector('#explorerStatus').textContent.includes('Import refused'));
   assert.equal(await page.locator('#explorerRows tr').count(),1);
   await page.locator('#explorerClear').click();assert.equal(await page.locator('#explorerRows tr').count(),0);
+  await page.locator('#splitTab').click();
+  await page.locator('#dockFirst').selectOption('project');await page.locator('#dockSecond').selectOption('notes');
+  assert.equal(await page.locator('#projectPane').isVisible(),true);assert.equal(await page.locator('#notesPane').isVisible(),true);
+  assert.equal(await page.locator('#runtimePane').isVisible(),false);assert.equal(await page.locator('#architecturePane').isVisible(),false);
+  await page.locator('#dockSwap').click();assert.equal(await page.locator('#workspaceMain').getAttribute('data-dock-first'),'notes');
+  await page.locator('#dockArrangement').selectOption('rows');assert.equal(await page.locator('#dockWidth').isDisabled(),true);
+  await page.locator('#dashboardTab').click();assert.equal(await page.locator('#dashboardRuntimeCard').isVisible(),true);
+  await page.locator('#dashboardRuntimeToggle').uncheck();assert.equal(await page.locator('#dashboardRuntimeCard').isVisible(),false);
+  await page.locator('#dashboardRuntimeToggle').check();
   await page.locator('#notesTab').click();
   await page.locator('#noteName').fill('Review notes');await page.locator('#noteNew').click();
   await page.locator('#primaryNote').fill('first');await page.locator('#primaryNote').fill('second');
