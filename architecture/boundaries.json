@@ -19,6 +19,7 @@
         "lab/gltf.mjs",
         "lab/measurement-analysis.mjs",
         "lab/measurement.mjs",
+        "lab/network-observations.mjs",
         "lab/project.mjs",
         "lab/simulation-engine.mjs",
         "lab/simulation-reference.mjs",
