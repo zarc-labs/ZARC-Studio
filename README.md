@@ -21,4 +21,23 @@ Requires Node.js 22+ and Python 3.10+. `npm ci --ignore-scripts` installs the si
 
 The 0.1 demonstration remains an illustrative Canvas 2D projection with synthetic motion and signals, component selection, removal preview/commit, restore and declarative vendor signal examples. The 0.3 candidate in `lab/` is a locally served Babylon.js WebGL 2 viewport with bounded local glTF/GLB import. Neither is physical telemetry, a validated simulator or a production plugin sandbox. See [verification](docs/verification.md) and [feature status](docs/feature-status.md); browser checks are internal smoke evidence, not independent qualification. No executable vendor code or hardware connection is supported.
 
+
+## Run genuine ZARC software without hardware
+
+The [native runtime bridge](runtime/README.md) is a separate host-side Linux candidate. It invokes revision-pinned upstream ZARC code, not the browser's synthetic vehicle model. It does not expose a production hardware connection or interactive native control through the lab page.
+
+Use separate clean Git checkouts of Studio and ZARC, Node.js 22, Python 3, GCC/Clang, CMake 3.21+ and CTest. On Ubuntu 24.04, from the committed Studio checkout:
+
+```sh
+export ZARC_SOURCE=/absolute/path/to/ZARC
+export ZARC_COMMIT=9800eea6666e158f48b291eda43d99078f0bb36e
+python3 -B runtime/bridge.py discover --source "$ZARC_SOURCE" --commit "$ZARC_COMMIT"
+python3 -B runtime/bridge.py run --source "$ZARC_SOURCE" --commit "$ZARC_COMMIT" --profile native-service --output /tmp/zarc-native-service-new --timeout 120
+node --test tests/runtime-bridge.test.mjs
+```
+
+Check out the specified ZARC revision before running these commands. Choose a new output directory outside both repositories on every execution. The native-service profile exercises actual upstream guest lifecycle and service APIs using a fixed C fixture; the output retains revision and provider evidence. The test suite explicitly skips actual-provider tests if the source and revision variables are absent.
+
+Additional profiles cover native core tests, host guest processes, vehicle and socket reference fixtures, QEMU target vectors, Renode and Zephyr-QEMU firmware batches and recorded Renode captures. See the [runtime setup and profile guide](runtime/README.md) for additional toolchain pins, namespace prerequisites, evidence boundaries and commands. Recorded capture import is not fresh execution; reference fixtures are not physical measurements. All profiles retain product acceptance as NOT RUN. Consult the current [runtime CI results](https://github.com/zarc-labs/ZARC-Studio/actions) for the exact revision and actual test outcomes.
+
 [Feature status](docs/feature-status.md) · [Internal verification evidence](evidence/README.md) · [Trace register](requirements/trace.json)

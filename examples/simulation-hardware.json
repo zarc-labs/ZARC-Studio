@@ -1,0 +1,47 @@
+{
+  "initial": {
+    "soc": 0.7,
+    "temperature": 24,
+    "speed": 0
+  },
+  "roles": {
+    "body-ecu": "ecu-0"
+  },
+  "ports": [
+    {
+      "id": "command",
+      "ecu": "ecu-0",
+      "kind": "dac",
+      "direction": "output",
+      "initial": 0
+    },
+    {
+      "id": "feedback",
+      "ecu": "ecu-1",
+      "kind": "adc",
+      "direction": "input",
+      "initial": 0
+    },
+    {
+      "id": "elapsed",
+      "ecu": "ecu-0",
+      "kind": "timer",
+      "direction": "output",
+      "initial": 0
+    },
+    {
+      "id": "edges",
+      "ecu": "ecu-0",
+      "kind": "counter",
+      "direction": "output",
+      "initial": 0
+    }
+  ],
+  "connections": [
+    {
+      "id": "analog-link",
+      "from": "command",
+      "to": "feedback"
+    }
+  ]
+}

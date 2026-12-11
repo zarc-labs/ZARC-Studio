@@ -48,7 +48,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 
 ### app
 
-- `lab/app.mjs` imports: lab/domain.mjs, lab/project.mjs, lab/renderer.mjs, lab/vendor.mjs
+- `lab/app.mjs` imports: lab/domain.mjs, lab/project.mjs, lab/renderer.mjs, lab/simulation-engine.mjs, lab/simulation-reference.mjs, lab/vendor.mjs
 
 ### services
 
