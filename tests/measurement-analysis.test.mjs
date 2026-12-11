@@ -2,6 +2,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {deriveSeries,frequencySpectrum,deriveMeasurement,measurementSpectrum,validateCalibration,editCalibration,compareCalibration,measurementReport,calibrationTable,createArchive} from '../lab/measurement-analysis.mjs';
+import {mountMeasurementStudio} from '../lab/measurement-studio.mjs';
 import {MeasurementSession,signalKey} from '../lab/measurement.mjs';
 
 function testPure(){
@@ -59,4 +60,16 @@ test('annotation reporting, strict retained archive and offline lookup table',()
  const data={schema:'zarc-studio.offline-calibration/1',datasetId:'test',revision:1,parameters:[{id:'map',unit:'V',min:0,max:10,axes:[{unit:'s',points:[0,1]},{unit:'K',points:[270,280]}],values:[1,2,3,4]}]};
  assert.deepEqual(calibrationTable(data,'map').rows[1].cells.map(c=>c.value),[3,4]);
  assert.throws(()=>calibrationTable(data,'missing'));
+});
+
+test('offline studio mounts and disposes without target or filesystem access',()=>{
+ const ids=new Map();
+ class Element{constructor(){this.children=[];this.value='';this.textContent='';}replaceChildren(...v){this.children=v;}append(...v){this.children.push(...v);}setAttribute(){}}
+ const doc={createElement:()=>new Element(),createElementNS:()=>new Element()};
+ const root={ownerDocument:doc,querySelector(id){if(!ids.has(id))ids.set(id,new Element());return ids.get(id);},querySelectorAll(){return [...ids.values()];}};
+ const studio=mountMeasurementStudio(root);
+ assert.equal(typeof ids.get('#open-record').onclick,'function');
+ assert.equal(typeof ids.get('#edit-cell').onclick,'function');
+ studio.dispose();
+ assert.equal(ids.get('#edit-cell').onclick,null);
 });
