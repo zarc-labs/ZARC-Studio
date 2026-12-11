@@ -1,0 +1,5 @@
+:root{color-scheme:light dark;font:16px/1.5 system-ui,sans-serif}
+body{margin:0}main{max-width:76rem;margin:auto;padding:1.5rem}
+input,select,button{font:inherit;margin:.3rem;padding:.3rem}label{display:block;font-weight:600}output{display:block}
+input[type=range]{width:min(90%,40rem)}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left}
+th,td{border-bottom:1px solid GrayText;padding:.5rem;overflow-wrap:anywhere}#scope{overflow-wrap:anywhere}button:disabled{opacity:.5}
