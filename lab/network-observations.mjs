@@ -40,6 +40,7 @@ export function openRecordedCommunication(record,channels){
  const retention={capacity:r.capacity,retained:r.events.length,dropped:r.dropped,droppedSignals:r.droppedSignals,firstSequence:r.events[0]?.sequence??null,lastSequence:r.events.at(-1)?.sequence??null};
  const describe=()=>copy({schema:'zarc-studio.communication-adapter/1',access:'offline-read-only',identity:r.identity,provenance:r.provenance,retention,observedEvents:observed,unconfiguredEvents:unconfigured,channels:config.map(c=>({...c,observations:groups.get(key(c.channel,c.clockDomain)).length}))});
  function read(channel,clockDomain,position=0,count=100){
+  check(text(channel)&&domain(clockDomain),'Invalid channel selection');
   const events=groups.get(key(channel,clockDomain));
   check(events!==undefined,'Channel and clock domain not declared');
   check(integer(position)&&position<=events.length&&integer(count)&&count>=1&&count<=1000,'Invalid retained channel window');
@@ -60,7 +61,7 @@ export function createVirtualCommunication({identity,provenance,channels,capacit
  let sequence=0;
  function observe(row){
   check(fields(row,['channel','clockDomain','timeMs','sourceId','sender','receiver','eventId','quality','label']),'Invalid virtual observation fields');
-  check(allowed.has(key(row.channel,row.clockDomain))&&integer(row.timeMs)&&QUALITY.includes(row.quality),'Invalid virtual observation channel, time or quality');
+  check(text(row.channel)&&domain(row.clockDomain)&&allowed.has(key(row.channel,row.clockDomain))&&integer(row.timeMs)&&QUALITY.includes(row.quality),'Invalid virtual observation channel, time or quality');
   session.append({version:1,identity:who,sequence,timestamp:{clockDomain:row.clockDomain,timeMs:row.timeMs},type:'diagnostic',payload:{schema:'zarc-studio.observed-event/1',kind:'communication',sourceId:row.sourceId,eventId:row.eventId,quality:row.quality,sender:row.sender,receiver:row.receiver,channel:row.channel,label:row.label}});
   sequence++;
  }
