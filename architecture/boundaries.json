@@ -211,6 +211,13 @@
         "tests/runtime-workspace.test.mjs"
       ],
       "reason": "Optional browser integration fixture test in the existing browser verification environment."
+    },
+    {
+      "specifier": "playwright",
+      "files": [
+        "tools/qa-browser-controls.mjs"
+      ],
+      "reason": "Agent 12 synthetic browser controls and renderer fallback regression runner."
     }
   ]
 }
