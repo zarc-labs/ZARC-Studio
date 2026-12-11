@@ -2,25 +2,38 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {mkdtemp,readFile,rm} from 'node:fs/promises';
+import {mkdtemp,readFile,rm,mkdir,writeFile,copyFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
-import {discoverRuntime,RuntimeSession} from '../runtime/bridge.mjs';
+import {discoverRuntime,RuntimeSession,verifyCompleted} from '../runtime/bridge.mjs';
 
 test('runtime supervisor negative and real process tests',{skip:process.platform!=='linux'},()=>{
  execFileSync('python3',['-B','tests/runtime_bridge_test.py'],{stdio:'inherit',timeout:30000});
 });
 const config={source:process.env.ZARC_SOURCE,commit:process.env.ZARC_COMMIT,timeout:240};
 const enabled=process.platform==='linux'&&!!config.source&&!!config.commit;
+const evidenceRoot=process.env.ZARC_RUNTIME_EVIDENCE;
+async function retain(output,name,extras=[]){
+ if(!evidenceRoot)return;
+ const dest=join(evidenceRoot,name);
+ await mkdir(dest,{recursive:true});
+ for(const path of ['session.json','provider.json',...extras]){
+  const target=join(dest,path);
+  await mkdir(join(target,'..'),{recursive:true});
+  await copyFile(join(output,path),target);
+ }
+}
 test('revision discovery and actual native runtime session',{skip:!enabled,timeout:300000},async()=>{
  const found=await discoverRuntime(config);
  assert.equal(found.source_revision,config.commit);
  const native=found.descriptors.find(p=>p.id==='native-service');
  assert.ok(native.capabilities.includes('run-batch'));
+ assert.ok(native.capabilities.includes('cancel'));
+ assert.equal(found.providers['native-service'].execution_mode,'native-host');
  assert.ok(native.unsupported.some(p=>p.capability==='step'));
- assert.equal(found.descriptors.find(p=>p.id==='renode-native').health,'unavailable');
- const parent=await mkdtemp(join(process.env.ZARC_RUNTIME_EVIDENCE??tmpdir(),'zarc-studio-runtime-'));
+ assert.ok(found.descriptors.find(p=>p.id==='renode-native').unsupported.some(p=>p.capability==='step'));
+ const parent=await mkdtemp(join(tmpdir(),'zarc-studio-runtime-'));
  try{
   const output=join(parent,'native');
   const session=new RuntimeSession({...config,profile:'native-service',output});
@@ -38,15 +51,18 @@ test('revision discovery and actual native runtime session',{skip:!enabled,timeo
   const raw=await readFile(join(output,'provider.json'));
   assert.equal(createHash('sha256').update(raw).digest('hex'),result.provider_sha256);
   assert.equal(JSON.parse(raw).frames.length,3);
+  await retain(output,'native-service',['native-service']);
+  await writeFile(join(output,'provider.json'),'{}');
+  await assert.rejects(verifyCompleted({...config,profile:'native-service',output},result),/digest mismatch/);
   assert.equal(session.cancel(),false);
   await assert.rejects(session.start(),/single-use/);
   const mismatch=new RuntimeSession({...config,commit:'0'.repeat(40),profile:'native-service',output:join(parent,'bad')});
   assert.equal((await mismatch.start()).state,'FAILED');
- }finally{if(!process.env.ZARC_RUNTIME_EVIDENCE)await rm(parent,{recursive:true,force:true});}
+ }finally{await rm(parent,{recursive:true,force:true});}
 });
 for(const profile of ['host-socket','host-guest-pair','host-guests','native-core']){
  test('actual upstream '+profile,{skip:!enabled,timeout:300000},async()=>{
-  const parent=await mkdtemp(join(process.env.ZARC_RUNTIME_EVIDENCE??tmpdir(),'zarc-studio-runtime-'));
+  const parent=await mkdtemp(join(tmpdir(),'zarc-studio-runtime-'));
   try{
    const result=await new RuntimeSession({...config,profile,output:join(parent,'run')}).start();
    assert.equal(result.state,'COMPLETED',result.error);
@@ -58,30 +74,110 @@ for(const profile of ['host-socket','host-guest-pair','host-guests','native-core
     assert.deepEqual(result.observations.frames.map(f=>f.b_observed_value),[10752,10752,10752]);
     assert.deepEqual(result.observations.frames.map(f=>f.a_available),[true,true,false]);
    }else assert.ok(result.observations.tests.every(t=>t.result==='PASS'));
-  }finally{if(!process.env.ZARC_RUNTIME_EVIDENCE)await rm(parent,{recursive:true,force:true});}
+   await retain(join(parent,'run'),profile,profile==='host-guests'||profile==='native-core'?['ctest.xml','ctest.log']:[]);
+  }finally{await rm(parent,{recursive:true,force:true});}
  });
 }
 
-test('configurable actual C core scenario and retained evidence',{skip:!enabled,timeout:300000},async()=>{
- const parent=await mkdtemp(join(process.env.ZARC_RUNTIME_EVIDENCE??tmpdir(),'zarc-core-stimulus-'));
+test('recorded Renode capture import and tamper rejection (generated parser fixture, not native evidence)',{skip:!enabled,timeout:30000},async()=>{
+ const parent=await mkdtemp(join(tmpdir(),'zarc-recorded-test-'));
  try{
-  for(const value of [0,73,100]){
-   const output=join(parent,String(value));
-   const result=await new RuntimeSession({...config,profile:'native-core-scenario',value,output}).start();
-   assert.equal(result.state,'COMPLETED',result.error);
-   assert.equal(result.observations.frames[2].value,value);
-   assert.deepEqual(result.observations.frames[5].services,[3,3]);
-   assert.equal(result.observations.frames[4].code,42);
+  const capture=join(parent,'capture');await mkdir(capture);
+  const pins={};
+  for(const role of ['sensor','gateway','body','observer']){
+   const lines=['ZARC-VEH READY '+role];
+   if(role==='gateway')lines.push('ZARC-VEH REJECT gateway malformed');
+   for(let i=0;i<3;i++)lines.push('ZARC-VEH '+role+' '+i+' '+(10+i)+' '+(i===1?1:0)+' '+(role==='body'&&i===1?50:0));
+   lines.push('ZARC-VEH DONE '+role,'');
+   const bytes=Buffer.from(lines.join('\n'));
+   await writeFile(join(capture,role+'.uart'),bytes);
+   pins[role]=createHash('sha256').update(bytes).digest('hex');
   }
-  assert.throws(()=>new RuntimeSession({...config,profile:'native-core-scenario',value:101,output:join(parent,'bad')}),/Unsupported batch stimulus/);
- }finally{if(!process.env.ZARC_RUNTIME_EVIDENCE)await rm(parent,{recursive:true,force:true});}
-});
-test('actual QEMU vector targets',{skip:!enabled||!process.env.ZARC_ARM_SHA256||!process.env.ZARC_RISCV_SHA256,timeout:300000},async()=>{
- const parent=await mkdtemp(join(process.env.ZARC_RUNTIME_EVIDENCE??tmpdir(),'zarc-qemu-vectors-'));
- try{
-  const result=await new RuntimeSession({...config,profile:'qemu-vectors',arm:process.env.ZARC_ARM_SHA256,riscv:process.env.ZARC_RISCV_SHA256,output:join(parent,'run')}).start();
+  const pinFile=join(parent,'pins.json');await writeFile(pinFile,JSON.stringify(pins));
+  const options={...config,profile:'renode-capture',capture,pins:pinFile,output:join(parent,'replay')};
+  const result=await new RuntimeSession(options).start();
   assert.equal(result.state,'COMPLETED',result.error);
+  assert.equal(result.origin,'recorded-replay');
+  assert.equal(result.observations.producer_authentication,'NOT VERIFIED');
+  assert.equal(result.observations.nodes.body.events[1].duty,50);
+  await writeFile(join(capture,'body.uart'),'tampered');
+  const refused=await new RuntimeSession({...options,output:join(parent,'tampered')}).start();
+  assert.equal(refused.state,'FAILED');
+ }finally{await rm(parent,{recursive:true,force:true});}
+});
+
+test('actual QEMU ARM and RV32 target vector execution',{skip:!enabled||process.env.ZARC_QEMU_VECTORS!=='1',timeout:300000},async()=>{
+ const parent=await mkdtemp(join(tmpdir(),'zarc-qemu-vectors-'));
+ try{
+  const output=join(parent,'run');
+  const result=await new RuntimeSession({...config,profile:'qemu-vectors',output,arm:process.env.ZARC_ARM_SHA256,riscv:process.env.ZARC_RISCV_SHA256}).start();
+  assert.equal(result.state,'COMPLETED',result.error);
+  assert.equal(result.origin,'fresh-native-target-vector-test');
   assert.deepEqual(Object.keys(result.observations.targets).sort(),['arm-m3','arm-m4','riscv32']);
-  assert.ok(Object.values(result.observations.targets).every(t=>t.result==='PASS'&&t.vectors_checked===504));
- }finally{if(!process.env.ZARC_RUNTIME_EVIDENCE)await rm(parent,{recursive:true,force:true});}
+  for(const [target,record] of Object.entries(result.observations.targets)){
+   assert.equal(record.vectors_checked,504);
+   assert.equal(record.result,'PASS');
+   assert.equal(createHash('sha256').update(await readFile(join(output,'targets',target+'.elf'))).digest('hex'),record.elf_sha256);
+  }
+  await retain(output,'qemu-vectors',['arm-m3','arm-m4','riscv32'].flatMap(t=>['elf','stdout','stderr'].map(ext=>'targets/'+t+'.'+ext)));
+ }finally{await rm(parent,{recursive:true,force:true});}
+});
+
+const firmware=enabled&&process.env.ZARC_NATIVE_FIRMWARE==='1';
+const firmwareConfig={...config,timeout:1800,workspace:process.env.ZARC_FIRMWARE_WORKSPACE,sdk:process.env.ZARC_FIRMWARE_SDK};
+test('actual Renode four-role native firmware and recorded capture roundtrip',{skip:!firmware,timeout:1860000},async()=>{
+ const parent=await mkdtemp(join(tmpdir(),'zarc-renode-native-'));
+ try{
+  const output=join(parent,'run');
+  const result=await new RuntimeSession({...firmwareConfig,profile:'renode-native',output,binarySha256:process.env.ZARC_RENODE_SHA256}).start();
+  assert.equal(result.state,'COMPLETED',result.error);
+  assert.equal(result.origin,'fresh-native-firmware-fixture');
+  assert.equal(result.observations.replay.logical_state,'MATCH');
+  assert.equal(result.observations.runs.a.nodes.body.events[1].duty,50);
+  const record=JSON.parse(await readFile(join(output,'provider.json'),'utf8'));
+  const pins=join(parent,'pins.json');await writeFile(pins,JSON.stringify(record.batch_report.capture_sha256.a));
+  const capture=join(output,'native/runner/build/vehicle-evidence/a');
+  const replay=await new RuntimeSession({...config,profile:'renode-capture',output:join(parent,'replay'),capture,pins}).start();
+  assert.equal(replay.state,'COMPLETED',replay.error);
+  assert.equal(replay.origin,'recorded-replay');
+  assert.deepEqual(replay.observations.nodes,result.observations.runs.a.nodes);
+  await retain(output,'renode-native',['sensor','gateway','body','observer'].flatMap(r=>['native/runner/build/vehicle/'+r+'/zephyr/zephyr.elf','native/runner/build/vehicle-evidence/a/'+r+'.uart','native/runner/build/vehicle-evidence/b/'+r+'.uart']));
+  await retain(join(parent,'replay'),'renode-replay');
+ }finally{await rm(parent,{recursive:true,force:true});}
+});
+test('actual Zephyr QEMU firmware batch',{skip:!firmware,timeout:1860000},async()=>{
+ const parent=await mkdtemp(join(tmpdir(),'zarc-qemu-native-'));
+ try{
+  const output=join(parent,'run');
+  const result=await new RuntimeSession({...firmwareConfig,profile:'qemu-zephyr-native',output,binary:process.env.ZARC_QEMU_BINARY,binarySha256:process.env.ZARC_NATIVE_QEMU_SHA256}).start();
+  assert.equal(result.state,'COMPLETED',result.error);
+  assert.equal(result.origin,'fresh-native-firmware-fixture');
+  assert.equal(result.observations.board,'qemu_cortex_m3');
+  assert.ok(result.observations.observations);
+  await retain(output,'qemu-zephyr-native',['native/build/zephyr/zephyr.elf','native/uart.txt','native/qemu-provider.json']);
+ }finally{await rm(parent,{recursive:true,force:true});}
+});
+
+test('actual configurable core request and event queue (two distinct stimuli)',{skip:!enabled,timeout:60000},async()=>{
+ const parent=await mkdtemp(join(tmpdir(),'zarc-core-request-'));
+ try{
+  for(const value of [0,17,73,83,100]){
+   const output=join(parent,'request-'+value);
+   const options={...config,profile:'native-core-scenario',output,value};
+   const result=await new RuntimeSession(options).start();
+   assert.equal(result.state,'COMPLETED',result.error);
+   assert.equal(result.origin,'fresh-native-core-scenario');
+   assert.equal(result.health,'ok');
+   assert.equal(result.observations.frames.find(e=>e.event==='request-admitted').value,value);
+   assert.equal(result.observations.frames.find(e=>e.event==='queue-delivery').code,42);
+   assert.deepEqual(result.observations.frames.map(e=>e.event),['composed','started','request-admitted','request-repeated','queue-delivery','faulted','stopped']);
+   const provider=JSON.parse(await readFile(join(output,'provider.json'),'utf8'));
+   const raw=await readFile(join(output,'native.stdout.jsonl'));
+   assert.equal(createHash('sha256').update(raw).digest('hex'),provider.stdout_sha256);
+   assert.equal(createHash('sha256').update(await readFile(join(output,'native-core-scenario'))).digest('hex'),provider.binary_sha256);
+   assert.deepEqual(raw.toString('utf8').trim().split('\n').map(l=>JSON.parse(l)),result.observations.frames);
+   await retain(output,'native-core-scenario-'+value,['native-core-scenario','native.stdout.jsonl']);
+  }
+  assert.throws(()=>new RuntimeSession({...config,profile:'native-core-scenario',output:join(parent,'bad'),value:101}),/Batch request value/);
+ }finally{await rm(parent,{recursive:true,force:true});}
 });

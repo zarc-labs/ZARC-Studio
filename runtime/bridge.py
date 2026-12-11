@@ -27,6 +27,8 @@ PROFILES = {
     "host-socket": ("fresh-compiled-reference-fixture", ("cc",)),
     "qemu-vectors": ("fresh-native-target-vector-test", ("cc", "clang", "ld.lld", "qemu-system-arm", "qemu-system-riscv32")),
     "renode-capture": ("recorded-replay", ()),
+    "renode-native": ("fresh-native-firmware-fixture", ("bwrap", "west", "renode", "renode-test")),
+    "qemu-zephyr-native": ("fresh-native-firmware-fixture", ("bwrap", "west")),
 }
 
 SOURCE_PATHS = {
@@ -39,13 +41,18 @@ SOURCE_PATHS = {
     "host-socket": "src/engineering/simulation/reference_socket_campaign.py",
     "qemu-vectors": "src/engineering/simulation/reference_qemu_campaign.py",
     "renode-capture": "src/engineering/simulation/provider.py",
+    "renode-native": "src/engineering/simulation/provider_session.py",
+    "qemu-zephyr-native": "src/engineering/simulation/qemu_provider.py",
 }
 BLOCKED = {
-    "renode-native": "Upstream starts detached subprocess groups; bounded cancellation not admitted.",
-    "qemu-zephyr-native": "Upstream starts detached subprocess groups; bounded cancellation not admitted.",
     "runtime-lockstep": "Isolated network namespace, pinned tools and grant containment not integrated.",
     "runtime-qemu-grant": "Interactive guest transport and logical clock admission not integrated.",
 }
+
+FIRMWARE = {"renode-native", "qemu-zephyr-native"}
+ZEPHYR_PIN = "413b789deb391d3a37d06b463288a5fe765ee57e"
+ROLES = {"sensor", "gateway", "body", "observer"}
+
 
 class Cancelled(Exception):
     pass
@@ -81,8 +88,8 @@ def read_json(path):
 
 
 def stop_group(process):
-    # Trusted local tools must not detach from their process group. Native
-    # Renode/Zephyr launchers that do so are deliberately not admitted here.
+    # For detached native providers the outer process is bubblewrap; its PID
+    # namespace and die-with-parent option contain descendants that setsid.
     try:
         os.killpg(process.pid, signal.SIGTERM)
     except ProcessLookupError:
@@ -111,10 +118,10 @@ class Runner:
         if time.monotonic() >= self.deadline:
             raise Deadline("session deadline exceeded")
 
-    def run(self, argv, cwd):
+    def run(self, argv, cwd, *, env=None):
         self.check()
         p = subprocess.Popen(argv, cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                             stderr=subprocess.PIPE, start_new_session=True)
+                             stderr=subprocess.PIPE, start_new_session=True, env=env)
         streams = {"stdout": bytearray(), "stderr": bytearray()}
         try:
             with selectors.DefaultSelector() as sel:
@@ -148,24 +155,55 @@ def checkout(runner, root, pin=None):
     return rev
 
 
+def namespace_command(argv):
+    # This is process-lifetime containment for trusted tools, not filesystem
+    # sandboxing. The network namespace prevents external network access after
+    # initial provisioning. A dedicated PID namespace contains setsid children.
+    tool = shutil.which("bwrap")
+    require(tool is not None, "bubblewrap is required for native firmware containment")
+    return [str(Path(tool).resolve()), "--unshare-pid", "--unshare-net",
+            "--die-with-parent", "--bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--", *argv]
+
+
+def namespace_ready(runner, root):
+    try:
+        # The namespace must actually differ from the host PID and net
+        # namespaces. Merely having a bwrap executable is not enough.
+        expected = [os.readlink("/proc/self/ns/pid"), os.readlink("/proc/self/ns/net")]
+        raw = runner.run(namespace_command([sys.executable, "-I", "-B", "-c",
+            "import json,os; print(json.dumps([os.readlink('/proc/self/ns/pid'),os.readlink('/proc/self/ns/net')]))"]), root)
+        observed = json.loads(raw)
+        return len(observed) == 2 and all(a != b for a,b in zip(expected, observed))
+    except (ValueError, OSError):
+        return False
+
+
 def discovery(runner, root, pin):
     rev = checkout(runner, root, pin)
     providers = {}
+    containment = None
     for name, (origin, deps) in PROFILES.items():
         missing = [d for d in deps if not shutil.which(d)]
         if not (root / SOURCE_PATHS[name]).is_file():
             missing.append("source:" + SOURCE_PATHS[name])
+        if name in FIRMWARE and not missing:
+            if containment is None:
+                containment = namespace_ready(runner, root)
+            if not containment:
+                missing.append("working PID/network namespace containment")
         providers[name] = {"mode": "replay" if name == "renode-capture" else "batch", "origin": origin,
+                           "execution_mode": "recorded" if name == "renode-capture" else ("emulated" if name in FIRMWARE or name == "qemu-vectors" else "native-host"),
                            "health": "unavailable" if missing else "unknown", "missing": missing,
                            "step": False, "stimulus": False, "reset": False,
-                           "batch_stimulus": {"request_value": {"minimum": 0, "maximum": 100}} if name == "native-core-scenario" else None}
+                           "batch_stimulus": {"request_value": {"minimum": 0, "maximum": 100, "default": 50}} if name == "native-core-scenario" else None}
     return {"source_revision": rev, "providers": providers, "unavailable": BLOCKED, "acceptance": "NOT RUN"}
 
 
-def python_call(runner, root, code, *args):
+def python_call(runner, root, code, *args, contained=False, env=None):
     # -I ignores user PYTHONPATH; the operator-selected clean checkout is trusted.
     prefix = "import sys,json; sys.path[:0]=[sys.argv[1]+'/src',sys.argv[1]]; "
-    return json.loads(runner.run([sys.executable, "-I", "-B", "-c", prefix + code, str(root), *map(str, args)], root))
+    argv = [sys.executable, "-I", "-B", "-c", prefix + code, str(root), *map(str, args)]
+    return json.loads(runner.run(namespace_command(argv) if contained else argv, root, env=env))
 
 
 def sealed(envelope, schema):
@@ -286,9 +324,91 @@ def core_scenario(runner, root, output, value):
     return record, {"frames": frames, "stimulus": record["stimulus"], "binary_sha256": binary_pin,
                     "scope": "two logical services in actual portable runtime; no physical wire"}
 
+
+def native_firmware(runner, root, profile, output, args):
+    require(namespace_ready(runner, root), "working PID/network namespace containment required")
+    require(args.workspace and args.sdk and DIGEST.fullmatch(args.binary_sha256 or ""), "trusted workspace, SDK and emulator digest required")
+    workspace, sdk = (Path(p).resolve(strict=True) for p in (args.workspace, args.sdk))
+    require((workspace / ".west").is_dir() and (sdk / "sdk_version").read_text().strip() == "0.17.2", "pinned Zephyr SDK/workspace required")
+    require(all(output != p and p not in output.parents for p in (workspace, sdk)), "output must be outside toolchains")
+    zephyr = workspace / "zephyr"
+    checkout(runner, zephyr, ZEPHYR_PIN)
+    renode = profile == "renode-native"
+    board = "nucleo_h743zi" if renode else args.board
+    compiler = sdk / ("riscv64-zephyr-elf/bin/riscv64-zephyr-elf-gcc" if board == "qemu_riscv32" else "arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc")
+    emulator = Path(shutil.which("renode") or "") if renode else Path(args.binary or "")
+    require(emulator.is_absolute(), "trusted absolute emulator path required")
+    emulator = emulator.resolve(strict=True)
+    require(os.access(emulator, os.X_OK) and file_hash(emulator) == args.binary_sha256, "emulator executable identity mismatch")
+    if not renode:
+        with emulator.open("rb") as stream:
+            require(stream.read(4) == b"\x7fELF", "native QEMU ELF executable required")
+    env = dict(os.environ, ZEPHYR_BASE=str(zephyr), ZEPHYR_SDK_INSTALL_DIR=str(sdk), ZEPHYR_TOOLCHAIN_VARIANT="zephyr")
+    # Validate selected local tool identities under the same network/PID
+    # namespace used by the provider. No dependency fetch is attempted.
+    tools = {"emulator": emulator, "compiler": compiler.resolve(strict=True),
+             "west": Path(shutil.which("west")).resolve()}
+    if renode:
+        tools["renode-test"] = Path(shutil.which("renode-test")).resolve()
+    identity = {k: {"sha256": file_hash(p)} for k,p in tools.items()}
+    for key in ("emulator", "compiler", "west"):
+        identity[key]["version"] = runner.run(namespace_command([str(tools[key]), "--version"]), root, env=env).decode(errors="replace")[:4096].strip()
+    require(not renode or re.search(r"\b1\.17\.1\b", identity["emulator"]["version"]), "Renode 1.17.1 required")
+    # Never leave a cancelled upstream QEMU worktree registered in the user's
+    # repository. Its own worktrees belong to this disposable, independent
+    # clone, created only from the selected local source.
+    copy = output / "isolated-source"
+    runner.run(["git", "clone", "--local", "--no-hardlinks", "--no-checkout", "--", str(root), str(copy)], root)
+    runner.run(["git", "checkout", "--detach", args.commit], copy)
+    checkout(runner, copy, args.commit)
+    native = output / "native"
+    if renode:
+        code = ("from pathlib import Path; from engineering.simulation.provider_session import ProviderSession; "
+                "p=Path(sys.argv[1]); s=ProviderSession(); "
+                "s.configure('renode-native',{'source_root':p,'zephyr_workspace':sys.argv[2],"
+                "'output_dir':sys.argv[3],'variant':sys.argv[4],"
+                "'topology':json.loads((p/'simulation/vehicle/topology-reference.json').read_text()),"
+                "'coverage':json.loads((p/'simulation/vehicle/coverage-matrix.json').read_text())}); "
+                "print(json.dumps(s.run_batch(),allow_nan=False))")
+        raw = python_call(runner, copy, code, workspace, native, args.variant, contained=True, env=env)
+    else:
+        code = ("from engineering.simulation.provider_session import ProviderSession; s=ProviderSession(); "
+                "s.configure('qemu-native',{'source_root':sys.argv[1],'zephyr_workspace':sys.argv[2],"
+                "'output':sys.argv[3],'sdk':sys.argv[4],'binary':sys.argv[5],"
+                "'source_commit':sys.argv[6],'board':sys.argv[7]}); print(json.dumps(s.run_batch(),allow_nan=False))")
+        raw = python_call(runner, copy, code, workspace, native, sdk, emulator, args.commit, args.board, contained=True, env=env)
+    require(raw.get("schema") == "zarc.provider-session/1" and raw.get("state") == "COMPLETED" and raw.get("provider_mode") == ("renode-native" if renode else "qemu-native") and raw.get("acceptance") == "NOT RUN", "native provider session did not complete")
+    report = raw["batch_report"]
+    require(report.get("acceptance") == "NOT RUN", "unsupported acceptance claim")
+    if renode:
+        require(report.get("schema") == "zarc.native-provider-execution/1" and report.get("variant") == args.variant and report.get("replay", {}).get("logical_state") == "MATCH", "native Renode replay mismatch")
+        require(fingerprint({k:v for k,v in report.items() if k != "execution_sha256"}) == report["execution_sha256"], "native Renode report digest mismatch")
+        require(set(report["firmware"]) == ROLES and set(report["capture_sha256"]) == {"a", "b"}, "Renode inventory mismatch")
+        for role, item in report["firmware"].items():
+            expected = f"build/vehicle/{role}/zephyr/zephyr.elf"
+            require(item["path"] == expected and file_hash(native / "runner" / expected) == item["sha256"], "Renode firmware digest mismatch")
+        for run in ("a", "b"):
+            require(set(report["capture_sha256"][run]) == ROLES, "Renode role inventory mismatch")
+            for role in ROLES:
+                require(file_hash(native / "runner" / "build/vehicle-evidence" / run / (role + ".uart")) == report["capture_sha256"][run][role] == report["observations"][run]["nodes"][role]["sha256"], "Renode capture digest mismatch")
+        observed = {"runs": report["observations"], "firmware": report["firmware"], "replay": report["replay"]}
+    else:
+        require(report.get("schema") == "zarc.qemu-native-provider/1" and report.get("native_result") == "PASS" and report.get("source_commit") == args.commit and report.get("board") == args.board and report.get("qemu_sha256") == args.binary_sha256 and report.get("zephyr_commit") == ZEPHYR_PIN, "native QEMU report identity mismatch")
+        require(file_hash(native / "build/zephyr/zephyr.elf") == report["elf_sha256"] and file_hash(native / "uart.txt") == report["uart_sha256"], "native QEMU retained artifact mismatch")
+        observed = {"observations": report["observations"], "board": report["board"], "elf_sha256": report["elf_sha256"], "uart_sha256": report["uart_sha256"]}
+    checkout(runner, copy, args.commit)
+    checkout(runner, zephyr, ZEPHYR_PIN)
+    require(all(file_hash(p) == identity[k]["sha256"] for k,p in tools.items()), "native tool identity changed")
+    raw["bridge_provenance"] = {"zephyr_commit": ZEPHYR_PIN, "sdk_version": "0.17.2", "tools": identity,
+                                "containment": "PID_AND_NETWORK_NAMESPACE", "source_commit": args.commit}
+    return raw, observed
+
+
 def execute(runner, root, profile, output, args):
+    if profile in FIRMWARE:
+        return native_firmware(runner, root, profile, output, args)
     if profile == "native-core-scenario":
-        return core_scenario(runner, root, output, args.value if args.value is not None else 50)
+        return core_scenario(runner, root, output, 50 if args.value is None else args.value)
     if profile == "native-service":
         return native_service(runner, root, output)
     if profile == "host-guest-pair":
@@ -314,10 +434,11 @@ def execute(runner, root, profile, output, args):
         return raw, {"targets": record["executions"]}
     require(args.capture and args.pins, "recorded capture and independently selected digest file required")
     pins = read_json(Path(args.pins))
-    roles = {"sensor", "gateway", "body", "observer"}
-    require(type(pins) is dict and set(pins) == roles and all(type(v) is str and DIGEST.fullmatch(v) for v in pins.values()), "invalid capture digest inventory")
+    require(type(pins) is dict and set(pins) == ROLES and all(type(v) is str and DIGEST.fullmatch(v) for v in pins.values()), "invalid capture digest inventory")
     raw = python_call(runner, root, "from pathlib import Path; from engineering.simulation.provider import RenodeArtifactProvider; print(json.dumps(RenodeArtifactProvider().observe(Path(sys.argv[2]),sys.argv[3])))", Path(args.capture).resolve(), args.variant)
     require(raw.get("acceptance") == "NOT RUN" and {k: v["sha256"] for k, v in raw["nodes"].items()} == pins, "capture digest mismatch")
+    for role in ROLES:
+        require(file_hash(Path(args.capture).resolve() / (role + ".uart")) == pins[role], "capture changed during validation")
     return raw, {"nodes": raw["nodes"], "producer_authentication": "NOT VERIFIED"}
 
 
@@ -332,11 +453,18 @@ def main():
     p.add_argument("--value", type=int)
     p.add_argument("--arm")
     p.add_argument("--riscv")
+    p.add_argument("--workspace", type=Path)
+    p.add_argument("--sdk", type=Path)
+    p.add_argument("--binary", type=Path)
+    p.add_argument("--binary-sha256")
+    p.add_argument("--board", choices=("qemu_cortex_m3", "qemu_riscv32"), default="qemu_cortex_m3")
     p.add_argument("--capture")
     p.add_argument("--pins")
     p.add_argument("--variant", choices=("baseline", "revised"), default="baseline")
     args = p.parse_args()
     cancelled = False
+    owned_output = None
+    studio_revision = None
     def on_signal(*_):
         nonlocal cancelled
         cancelled = True
@@ -351,13 +479,14 @@ def main():
             print(json.dumps(info))
             return 0
         require(args.profile and args.output, "profile and new output directory required")
-        require(args.value is None or (args.profile == "native-core-scenario" and 0 <= args.value <= 100), "unsupported batch stimulus")
+        require(args.value is None or (args.profile == "native-core-scenario" and 0 <= args.value <= 100), "batch request value is admitted only by native-core-scenario (0..100)")
         require(not info["providers"][args.profile]["missing"], "required tools or source unavailable: " + ", ".join(info["providers"][args.profile]["missing"]))
         studio = Path(__file__).resolve().parents[1]
         studio_revision = checkout(runner, studio)
         output = args.output.resolve()
         require(not output.exists() and all(output != r and r not in output.parents for r in (root, studio)), "output must be new and outside both checkouts")
         output.mkdir(parents=False, mode=0o700)
+        owned_output = output
         raw, observed = execute(runner, root, args.profile, output, args)
         checkout(runner, root, args.commit)
         checkout(runner, studio, studio_revision)
@@ -366,6 +495,7 @@ def main():
         evidence.write_text(json.dumps(raw, sort_keys=True, allow_nan=False), encoding="utf-8")
         report = {"schema": "zarc-studio.runtime-session/1", "state": "COMPLETED", "profile": args.profile,
                   "origin": PROFILES[args.profile][0], "source_revision": args.commit, "studio_revision": studio_revision,
+                  "health": "unknown" if args.profile == "renode-capture" else "ok", "health_scope": "session execution only; not physical health",
                   "provider_sha256": file_hash(evidence), "observations": observed, "acceptance": "NOT RUN"}
         result = json.dumps(report, allow_nan=False)
         require(len(result.encode()) <= LIMIT, "session result too large")
@@ -374,7 +504,16 @@ def main():
         return 0
     except (Exception, KeyboardInterrupt) as exc:
         state = "CANCELLED" if isinstance(exc, (Cancelled, KeyboardInterrupt)) else "TIMED_OUT" if isinstance(exc, Deadline) else "FAILED"
-        print(json.dumps({"schema": "zarc-studio.runtime-session/1", "state": state, "error": str(exc)[:2048], "acceptance": "NOT RUN"}))
+        failure = {"schema": "zarc-studio.runtime-session/1", "state": state, "error": str(exc)[:2048],
+                   "error_code": "TIMEOUT" if isinstance(exc, Deadline) else ("CANCELLED" if state == "CANCELLED" else "EXECUTION_FAILED"),
+                   "profile": args.profile, "source_revision": args.commit, "studio_revision": studio_revision,
+                   "health": "unavailable", "acceptance": "NOT RUN"}
+        if owned_output is not None:
+            try:
+                (owned_output / "failure.json").write_text(json.dumps(failure), encoding="utf-8")
+            except OSError:
+                pass
+        print(json.dumps(failure))
         return 130 if state == "CANCELLED" else 1
 
 
