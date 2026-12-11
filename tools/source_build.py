@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Trusted operator CLI: discover installed tools or compile a fixed synthetic fixture.
-No user project, build script, shell command, device, debugger or network is accepted.
+No user project, build script, shell command, device, process attachment or network is accepted.
+The optional debugger only runs the fixed local synthetic program.
 """
 import argparse
 import hashlib
@@ -65,6 +66,64 @@ def build_fixture(compiler, variant):
                 "acceptance": "NOT RUN", "physicalHardware": False}
 
 
+
+def reproduce_fixture(compiler, variant):
+    first = build_fixture(compiler, variant)
+    second = build_fixture(compiler, variant)
+    return {"schema": 1, "profile": "fixed-synthetic-host-rebuild",
+            "first": first, "second": second,
+            "identicalObject": first["artifactSha256"] == second["artifactSha256"],
+            "acceptance": "NOT RUN"}
+
+
+DEBUG_FIXTURE = b"""static int fixture_point(int value) {
+    return value + 1;
+}
+int main(void) {
+    return fixture_point(41) == 42 ? 0 : 1;
+}
+"""
+
+
+def debug_fixture(compiler):
+    """Run the operator's own fixed local program under GDB; never attach."""
+    if compiler not in ("gcc", "clang"):
+        raise ValueError("Unsupported compiler")
+    cc = shutil.which(compiler)
+    gdb = shutil.which("gdb")
+    if not cc or not gdb:
+        raise RuntimeError("Fixed debug fixture needs an installed C compiler and GDB")
+    with tempfile.TemporaryDirectory(prefix="zarc-source-debug-") as directory:
+        root = Path(directory)
+        (root / "fixture.c").write_bytes(DEBUG_FIXTURE)
+        build = subprocess.run([cc, "-std=c11", "-g", "-O0", "fixture.c",
+                                "-o", "fixture"], cwd=root, stdin=subprocess.DEVNULL,
+                               capture_output=True, timeout=30, check=False)
+        if build.returncode:
+            raise RuntimeError("Fixed debug fixture build failed")
+        result = subprocess.run([gdb, "--batch", "--nx", "--nh",
+                                 "-iex", "set auto-load off",
+                                 "-ex", "set startup-with-shell off",
+                                 "-ex", "set debuginfod enabled off",
+                                 "-ex", "break fixture_point",
+                                 "-ex", "run",
+                                 "-ex", "print value",
+                                 "-ex", "backtrace",
+                                 "-ex", "continue",
+                                 str(root / "fixture")],
+                                cwd=root, stdin=subprocess.DEVNULL,
+                                capture_output=True, timeout=30, check=False)
+        output = result.stdout.decode("utf-8", "replace")
+        if result.returncode or "$1 = 41" not in output or "fixture_point" not in output or "exited normally" not in output:
+            raise RuntimeError("Fixed GDB fixture did not reach expected breakpoint and normal exit: " +
+                               result.stderr[:2048].decode("utf-8", "replace"))
+        return {"schema": 1, "profile": "fixed-synthetic-gdb-session",
+                "compiler": compiler, "sourceSha256": digest(DEBUG_FIXTURE),
+                "breakpoint": "fixture_point", "observedValue": 41,
+                "normalExit": True, "log": output[:8192],
+                "acceptance": "NOT RUN", "physicalHardware": False}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
@@ -73,9 +132,23 @@ def main():
     build.add_argument("--compiler", choices=("gcc", "clang"), required=True)
     build.add_argument("--variant", choices=("debug", "release"), required=True)
     build.add_argument("--authorize-local-compiler", action="store_true", required=True)
+    repeat = sub.add_parser("verify-fixture")
+    repeat.add_argument("--compiler", choices=("gcc", "clang"), required=True)
+    repeat.add_argument("--variant", choices=("debug", "release"), required=True)
+    repeat.add_argument("--authorize-local-compiler", action="store_true", required=True)
+    debug = sub.add_parser("debug-fixture")
+    debug.add_argument("--compiler", choices=("gcc", "clang"), required=True)
+    debug.add_argument("--authorize-local-debug", action="store_true", required=True)
     args = parser.parse_args()
     try:
-        result = inventory() if args.action == "discover" else build_fixture(args.compiler, args.variant)
+        if args.action == "discover":
+            result = inventory()
+        elif args.action == "verify-fixture":
+            result = reproduce_fixture(args.compiler, args.variant)
+        elif args.action == "debug-fixture":
+            result = debug_fixture(args.compiler)
+        else:
+            result = build_fixture(args.compiler, args.variant)
         print(json.dumps(result, indent=2, sort_keys=True))
     except (OSError, RuntimeError, subprocess.SubprocessError, ValueError) as error:
         parser.exit(1, str(error) + "\n")
