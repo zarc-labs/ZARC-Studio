@@ -32,7 +32,7 @@ All 11 features name at least one Studio requirement and one supporting document
 - STU-FEAT-008: Records the baseline; does not claim upstream approval, which remains PENDING with no signer.
 - STU-FEAT-009: Studio has no LICENSE file of its own; this gate records what is consumed, not what Studio grants.
 - STU-FEAT-010: The agent records internal evidence only; acceptance needs a named owner.
-- STU-FEAT-011: Browser download only: no native filesystem persistence, autosave, multi-project workspaces or migration beyond version 1. Domain tests and the browser smoke were executed; internal evidence, not an independent review.
+- STU-FEAT-011: Browser download only: no native filesystem persistence, autosave, multi-project workspaces or migration beyond version 1. Domain tests and one local Chrome 158 browser smoke on software rasterization were executed; internal evidence, not an independent review.
 
 ## Requirement-to-feature-to-test matrix
 

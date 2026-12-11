@@ -120,7 +120,7 @@
       "baseline": [],
       "tests": ["tests/project.test.mjs", "tools/browser-smoke.mjs"],
       "docs": ["docs/architecture.md", "lab/README.md"],
-      "note": "Browser download only: no native filesystem persistence, autosave, multi-project workspaces or migration beyond version 1. Domain tests and the browser smoke were executed; internal evidence, not an independent review."
+      "note": "Browser download only: no native filesystem persistence, autosave, multi-project workspaces or migration beyond version 1. Domain tests and one local Chrome 158 browser smoke on software rasterization were executed; internal evidence, not an independent review."
     }
   ]
 }

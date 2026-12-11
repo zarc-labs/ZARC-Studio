@@ -1,0 +1,162 @@
+PHASE 6 project lifecycle — retained execution report
+Prepared: 2026-12-11 (bookkeeping pass; no tests, builds, services or source changes executed by this pass)
+
+BASE AND PROVENANCE
+Branch: feat/studio-project-lifecycle, based on 71f698ac3b20436e44c177a99e37a423c9dc8216 (origin/main).
+The executions below ran against a dirty working tree. While this bookkeeping pass was in progress the
+implementation work was committed unchanged as 4e1fa379bcb8e630cc22e46b5c35d09cf1c38c5e
+("Add a validated portable project lifecycle to the Virtual Lab", committed 2026-12-11T11:26:03+01:00,
+10:26:03Z), and origin/feat/studio-project-lifecycle now points at that commit. This bookkeeping pass
+did not commit, amend or push anything; the commit came from outside it. Every digest below was
+re-read after that commit and matches both the current working tree and the commit content byte for
+byte, so the recorded verdicts rest on the bytes now committed as 4e1fa37:
+
+  60260e87c367a328a6c35055afab51c613493780aa5c01ee0545a49b83151f6a  lab/project.mjs
+  be0e4357daa0057a11602203fac5cda2c10aa9c24fe4cf98af33229262cf543e  lab/app.mjs
+  1091d08f7dee52c81cc466d4632f34d8fba500c403d421e9182b59b18224143b  lab/index.html
+  1947663121089700b9e865d5cb583f5c7aeba610617202894c7e003de7b26565  tools/browser-smoke.mjs
+  fe819f6dcb619d6ff63821803c0d4d1b2ee6b8b4931ad88cfcb8596dd4010b7a  tests/project.test.mjs
+  603603319aaf3fa9f722980719f09251e4c6f71e9b530e1e2313c4476eac34a6  tests/features.test.mjs
+  16d075fae428d190e140f8c862734af7f5370a2da8a4f4b8c966674e143c95f2  examples/lab-project.json
+  d8e2cbe105d252ffc00a1b10a7270b5268c59f6849391455105a577bd55e63a7  docs/architecture.md
+  8990e5b872e4ffa5c0398945a1a9c1a4d7330b1a6dfad4e1a34899a2f6e2e994  lab/README.md
+  e28351dd5ee25c7509ab33f14e318879957e26fe98767c1095398c1f15e0edf2  docs/feature-status.md
+
+Bookkeeping files (requirements/evidence.json, requirements/tasks.json, requirements/features.json,
+docs/features.md, evidence/README.md and this report) were updated after the executions and remain
+uncommitted in this tree. They are provenance records, not part of the code pin. The digests above
+identify the tested implementation bytes, which equal the content of commit 4e1fa37 at those paths.
+
+ENVIRONMENT
+- Windows 26H2, Node v26.13.0, Python 3.14.10.
+- Browser smoke: Playwright 1.58.2, Chrome 158.0.8127.108 (PW_CHANNEL=chrome), headless,
+  ANGLE/SwiftShader software rasterization.
+- Interactive session: Qoder IDE 1.43.0 with Electron 42.11.18 / Chrome 148.0.7778.280.
+- The repository CI targets Node 22 / Python 3.12. These local runs are NOT CI runs and no CI result
+  is claimed.
+
+1. TASK 5 VERIFICATION (actual commands and results)
+  node --check lab/project.mjs lab/app.mjs tests/project.test.mjs tests/features.test.mjs tools/browser-smoke.mjs
+    -> every file PASS (exit 0)
+  node --test tests/project.test.mjs
+    -> tests 10, pass 10, fail 0
+  node --test tests/lab.test.mjs tests/domain.test.mjs tests/gltf.test.mjs tests/vendor.test.mjs tests/features.test.mjs tests/evidence.test.mjs tests/licence.test.mjs
+    -> tests 59, pass 59, fail 0
+  node --test tests/tasks.test.mjs
+    -> tests 8, pass 8, fail 0
+  node --test tests/baseline.test.mjs
+    -> tests 4, pass 4, fail 0
+  Total: 81 passed, 0 failed.
+  python tools/tasks.py and python tools/tasks.py --self-test -> PASS
+  python tools/features.py and python tools/features.py --self-test -> PASS
+  python tools/baseline.py -> PASS
+  git diff --check -> PASS
+
+  NOT executed: npm test as the full suite. No claim is made that the full npm suite passed.
+  python tools/verify.py was expected to fail on stale records at that point; the records were
+  refreshed only after the browser and documentation checks below.
+
+2. TASK 12 BROWSER SMOKE (one run, actual)
+  Command: $env:PW_CHANNEL='chrome'; node tools/browser-smoke.mjs
+  Chrome=158.0.8127.108 PW_CHANNEL=chrome Start=2026-12-11T10:12:18.6426353Z
+  Virtual Lab browser smoke passed: WebGL2 · 1 fps · adaptive (reduced) · 2 paths · 2 flows ·
+    WebGL2 · 19 fps · adaptive (reduced) · 2 paths · 2 flows
+  Exit=0 RuntimeSeconds=39.6270929 End=2026-12-11T10:12:58.2732135Z
+
+  Observed in this run: 11 browser download events and 10 payloads read from the download path as
+  actual UTF-8 bytes, with lifecycle deep equality and byte equality; keyboard and native
+  confirm/cancel paths; invalid imports during simulation and capture; geometry, report and replay
+  reset; the deliberately delayed File.text stale-read race; and the earlier broad smoke retained.
+  Page errors: 0. Unexpected external requests: 0.
+
+  Artifacts (sha256 of current bytes):
+    3480af5b1a8d01b14423a2e119e3f1152d85a1c39fafe6853a8fc92fb62018ef  build/browser/task12-smoke-20261211T101218Z.log
+    1b90db620cb6b545a0e08beae02f9aa11af22a96818fc62687c740812592afb3  build/browser/task12-cleanup-20261211T101218Z.log
+
+  The smoke script writes build/browser/diagnostics.json and premium-3d-presentation.png /
+  premium-3d-procedural.png on every run. Their current mtimes are 10:21:01Z-10:21:15Z, after the
+  task12 end time, so a later browser session overwrote them. They are NOT attributed to task12.
+  For traceability their current hashes are:
+    e4961d2825546398ea03aa7ddcc4fb0f43d4e124eaa743e9737b68f88a8dd776  build/browser/diagnostics.json
+    915bfae4002f36dcb6575127467422d61a84e39798bf3f15a6c9ea150425d2df  build/browser/premium-3d-presentation.png
+    505dc7b4e82b5760ff668f5a5271b6e40873abb55531776008867b15b950fff0  build/browser/premium-3d-procedural.png
+  The later diagnostics renderer line reads "WebGL2 · 16 fps", which does not match the task12
+  printed 1 fps / 19 fps summary, confirming it is not a task12 measure. Only its empty
+  pageErrors/externalRequests arrays agree with the observed task12 result.
+
+  The smoke script does not persist the downloaded JSON payloads; they were read in-process and are
+  NOT retained. No retained JSON download artifact is claimed.
+
+3. TASK 6 INTERACTIVE SESSION (attributed observations, not a raw log)
+  Nine complementary flows were observed passing on Qoder IDE 1.43.0 (Electron 42.11.18 /
+  Chrome 148.0.7778.280):
+  - Keyboard-only creation with a trimmed name "InteractiveAlpha" at EV / zonal.
+  - Custom ECU pose, service placement and service-version edits.
+  - Keyboard Export captured a payload of 2707 UTF-8 bytes with the configuration fields.
+  - A confirm interception cancelled replacement while the simulation and capture kept running
+    (frames 92 -> 256).
+  - Blank and 101-character names were rejected before confirmation.
+  - New "InteractiveBeta" at Commercial / centralized reset every session/history control while
+    Developer / Engineering / Low preferences were preserved.
+  - Opening the existing examples/lab-project.json preserved metadata, packages and the disabled
+    service version.
+  - Load template remained a separate undoable edit.
+
+  Incident: the initial native-modal step hit a tool timeout; the user dismissed the native dialog
+  manually. The session resumed with browser-only confirm interception and the original hooks were
+  restored. Native-modal validation was exercised for real in task 12, not in this interactive
+  session.
+
+  Retained screenshots (current bytes):
+    29e29d6292fb98d064fa3b8888ad93dbc01aa1dc135895ed0856e14be5cb27d3  build/browser/interactive-before.png
+    a4b7b2decffae7ddaaa0d67e66428883f95c1b5da773481b086caa428da0153f  build/browser/interactive-reset.png
+    7283bcb0fdda33f156f1e7b8bde26b464ff4f60b98319b9d3ab4f134f388fa71  build/browser/interactive-open-fixture.png
+
+  Observed: page errors 0 and external HTTP requests 0. Console: three CSP inline-style violations
+  whose attribution to application code versus browser/tooling is unestablished. This is recorded as
+  a warning; no console-clean claim is made.
+  No persisted interactive text log exists. The observations come from the agent tool
+  transcript/network cache at
+  C:\Users\drisy\.qoder\cache\projects\ZARC-Studio-f1a343be\agent-tools\22ee6924\44252cb9.txt and the
+  screenshots above. This section is an attributed observational report, not a fabricated raw log.
+
+4. EVIDENCE RECORD REFRESH
+  - V-STU-DATA-002, V-STU-UX-005, V-STU-UX-001, V-STU-3D-002, V-STU-3D-004, V-STU-3D-005:
+    re-pinned to the tested bytes of tools/browser-smoke.mjs, lab/app.mjs, lab/index.html and
+    lab/renderer.mjs after the task12 run and the task5 tests exercised the applicable assertions.
+  - V-STU-EXT-007: re-pinned after the navigation gained the project-name field and the New control;
+    tests/evidence.test.mjs (15 passed in task 5) re-checked the fixture metadata and the unchanged
+    content security policy, and the task12 run made no unexpected external request.
+  - V-STU-SAFE-002 (not on the initially reported stale list): docs/feature-status.md changed in the
+    working tree when the project-lifecycle Prototype row was added, which made this record stale.
+    The documentation claim scan was re-executed over the committed docs: no certification,
+    compliance, ASIL or qualification claim exists; docs/trust.md explicitly denies functional
+    safety and cybersecurity certification and assigns ISO 26262 / ISO/SAE 21434 / SOTIF / UNECE
+    assessment to qualified parties; docs/feature-status.md marks qualified safety, cybersecurity,
+    performance and conformance as Planned / not assessed. The record now pins the current
+    docs/trust.md and docs/feature-status.md.
+  - No requirement status changed. STU-DATA-003 remains DRAFT / NOT RUN and PRJ-003 remains
+    NOT_STARTED. requirements/authority.json still has owner_approval null, so no requirement or
+    task is ACCEPTED and no signature exists.
+  - The refreshed records were re-validated with python tools/verify.py, python tools/tasks.py,
+    python tools/features.py, python tools/register.py and their self-tests: 34 evidence records
+    tested, 0 accepted, publications consistent. This is bookkeeping validation, not a new test run
+    of the product.
+
+5. PROCESS AND SERVER LIMITATION (updated with the task 13 cleanup)
+  During these runs the static repository was served on 127.0.0.1:8760 by more than one Python
+  process: the pre-existing listener 24024, the session-owned 8120, and later a third foreign
+  listener 22236 (started 11:17:29, parent 3572, outside the owned chain). The runs therefore cannot
+  claim single-process or unique-server isolation.
+  Task 13 cleanup stopped the owned 8120 after verifying its identity; the wrappers 30284/22628
+  exited naturally and were confirmed absent; the protected bridge 29256 was unchanged; the
+  pre-existing 24024 was preserved and the foreign 22236 was untouched. Port 8760 remains active
+  because of foreign/preexisting listeners, so "all servers stopped" is not claimed either. No files
+  were touched by that cleanup.
+
+6. CLAIMS EXPLICITLY NOT MADE
+  This bookkeeping pass made no commit, amend, push or PR; the implementation commit 4e1fa37 and its
+  push came from outside it. Not claimed here: any CI run or CI result; any owner acceptance, approval
+  or signature; any independent review; the full npm test suite; retained downloaded JSON payloads; a
+  console-clean result; single-server isolation; hardware-GPU, sustained-load or thermal qualification.
+  The one Chrome smoke is internal, local, software-rasterized evidence.
