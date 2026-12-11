@@ -18,9 +18,15 @@ const assets=new Map([
  ['/lab/workspace.html','lab/workspace.html'],['/lab/workspace.mjs','lab/workspace.mjs'],['/lab/workspace.css','lab/workspace.css'],
  ['/diagnostics/','diagnostics/index.html'],['/diagnostics/index.html','diagnostics/index.html'],['/diagnostics/style.css','diagnostics/style.css'],
  ...['app','view','review','virtual-ecu'].map(n=>['/diagnostics/'+n+'.mjs','diagnostics/'+n+'.mjs']),
- ['/ui/runtime-client.mjs','ui/runtime-client.mjs']
+ ['/ui/runtime-client.mjs','ui/runtime-client.mjs'],
+ ['/requirements/studio/','requirements/studio/index.html'],
+ ['/requirements/studio/index.html','requirements/studio/index.html'],
+ ['/requirements/studio/explorer.css','requirements/studio/explorer.css'],
+ ...['explorer','draft-model','trace-model','reqif','artifact-signature','draft-store'].map(n=>['/requirements/'+n+'.mjs','requirements/'+n+'.mjs']),
+ ...['register','trace','evidence','features','upstream-baseline'].map(n=>['/requirements/'+n+'.json','requirements/'+n+'.json']),
+ ['/docs/requirements.md','docs/requirements.md']
 ]);
-const mime=path=>path.endsWith('.html')?'text/html; charset=utf-8':path.endsWith('.css')?'text/css; charset=utf-8':'text/javascript; charset=utf-8';
+const mime=path=>path.endsWith('.html')?'text/html; charset=utf-8':path.endsWith('.css')?'text/css; charset=utf-8':path.endsWith('.json')?'application/json; charset=utf-8':path.endsWith('.md')?'text/plain; charset=utf-8':'text/javascript; charset=utf-8';
 const headers={
  'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',
  'Cross-Origin-Resource-Policy':'same-origin','Permissions-Policy':'camera=(), microphone=(), geolocation=()',

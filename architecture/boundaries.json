@@ -31,7 +31,11 @@
         "lab/topology-workspace.mjs",
         "lab/vehicle-geometry.mjs",
         "lab/vendor.mjs",
-        "lab/virtual-hardware.mjs"
+        "lab/virtual-hardware.mjs",
+        "requirements/trace-model.mjs",
+        "requirements/draft-model.mjs",
+        "requirements/reqif.mjs",
+        "requirements/artifact-signature.mjs"
       ],
       "may_import": [
         "core"
@@ -62,7 +66,9 @@
         "lab/replay.mjs",
         "lab/source-studio.mjs",
         "lab/topology-studio.mjs",
-        "lab/workspace.mjs"
+        "lab/workspace.mjs",
+        "requirements/explorer.mjs",
+        "requirements/draft-store.mjs"
       ],
       "may_import": [
         "core",
