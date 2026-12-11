@@ -38,7 +38,9 @@ test('actual ARM QEMU grant campaign and two independent emulated guests',{skip:
   assert.equal(record.artifact_sha256.firmware,await hash(join(output,'guest-build/zephyr/zephyr.elf')));
   assert.equal(record.pair_sha256,await hash(join(output,'native-qemu-pair')));
   assert.equal(record.stdout_sha256,await hash(join(output,'native-qemu-pair.json')));
-  await retain(output,'qemu-grant',['guest-build/zephyr/zephyr.elf','native-qemu-pair','native-qemu-pair.json','qemu-target.log','firmware-build.log']);
+  assert.equal(record.artifact_sha256.upstream_test,await hash(join(output,'build/test_provider')));
+  for(const [name,digest] of Object.entries(record.retained_log_sha256))assert.equal(await hash(join(output,name)),digest);
+  await retain(output,'qemu-grant',['guest-build/zephyr/zephyr.elf','build/test_provider','native-qemu-pair','native-qemu-pair.json','qemu-target.log','firmware-build.log']);
  }finally{if(!process.env.ZARC_GRANT_EVIDENCE)await rm(parent,{recursive:true,force:true});}
 });
 test('actual synchronized Renode SIL Kit QEMU runtime campaign',{skip:!enable||!process.env.ZARC_LOCKSTEP_CONFIG,timeout:1860000},async()=>{
