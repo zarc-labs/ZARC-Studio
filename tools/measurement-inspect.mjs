@@ -40,7 +40,7 @@ export function readRecording(path){
  }finally{closeSync(fd);}
 }
 function retention(record){
- return {capacity:record.capacity,retained:record.events.length,dropped:record.dropped,
+ return {capacity:record.capacity,retained:record.events.length,dropped:record.dropped,droppedSignals:record.droppedSignals,
   firstSequence:record.events[0]?.sequence??null,lastSequence:record.events.at(-1)?.sequence??null};
 }
 export function summarize(record){
