@@ -16,4 +16,5 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: node tools/licence.mjs --check
       - run: python tools/verify.py
+      - run: python tools/register.py --self-test
       - run: node --test tests/*.test.mjs

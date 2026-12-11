@@ -1,6 +1,6 @@
 {
   "schema": "studio.requirements/1",
-  "version": "0.1.0-draft",
+  "version": "0.2.0-draft",
   "requirements": [
     {
       "id": "STU-GOV-001",
@@ -9,8 +9,8 @@
       "acceptance": "Review repository separation and verify no ZARC source files are changed.",
       "verification_id": "V-STU-GOV-001",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "INTERNAL REVIEW"
     },
     {
       "id": "STU-GOV-002",
@@ -19,8 +19,8 @@
       "acceptance": "Validator detects missing, duplicate or dangling IDs.",
       "verification_id": "V-STU-GOV-002",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
     },
     {
       "id": "STU-GOV-003",
@@ -39,8 +39,8 @@
       "acceptance": "Regenerate and compare exact bytes.",
       "verification_id": "V-STU-GOV-004",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
     },
     {
       "id": "STU-GOV-005",
@@ -539,8 +539,8 @@
       "acceptance": "Review evidence classification and reject unsupported acceptance.",
       "verification_id": "V-STU-TEST-002",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "INTERNAL REVIEW"
     },
     {
       "id": "STU-TEST-003",

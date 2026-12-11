@@ -6,13 +6,13 @@
       "requirement_id": "STU-GOV-001",
       "verification_id": "V-STU-GOV-001",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "INTERNAL REVIEW"
     },
     {
       "requirement_id": "STU-GOV-002",
       "verification_id": "V-STU-GOV-002",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "INTERNAL TEST"
     },
     {
       "requirement_id": "STU-GOV-003",
@@ -24,7 +24,7 @@
       "requirement_id": "STU-GOV-004",
       "verification_id": "V-STU-GOV-004",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "INTERNAL TEST"
     },
     {
       "requirement_id": "STU-GOV-005",
@@ -324,7 +324,7 @@
       "requirement_id": "STU-TEST-002",
       "verification_id": "V-STU-TEST-002",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "INTERNAL REVIEW"
     },
     {
       "requirement_id": "STU-TEST-003",

@@ -1,6 +1,6 @@
 # Virtual Lab increment — candidate, 2026-12-10
 
-Authority: requirements/register.json remains the source of truth. No requirement evidence verdict is upgraded. The original manifest identifies the foundation snapshot, not this increment.
+Authority: requirements/register.json remains the source of truth. No requirement evidence verdict was upgraded by this increment. The original manifest identifies the foundation snapshot, not this increment.
 
 | Requirements | Candidate realization | Remaining qualification |
 |---|---|---|
