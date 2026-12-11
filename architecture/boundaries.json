@@ -16,10 +16,13 @@
       "description": "Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM.",
       "files": [
         "lab/domain.mjs",
-        "lab/project.mjs",
-        "lab/vendor.mjs",
         "lab/gltf.mjs",
-        "lab/vehicle-geometry.mjs"
+        "lab/project.mjs",
+        "lab/simulation-engine.mjs",
+        "lab/simulation-reference.mjs",
+        "lab/vehicle-geometry.mjs",
+        "lab/vendor.mjs",
+        "lab/virtual-hardware.mjs"
       ],
       "may_import": [
         "core"

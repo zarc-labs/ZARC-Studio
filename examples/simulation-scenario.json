@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "seed": 42,
+  "captureLimit": 8,
+  "inputs": [
+    {"throttle": 0.6, "switch": 1, "button": 1, "analogV": 2.5, "pwm": 6500},
+    {"throttle": 0.6, "switch": 1, "pwm": 6500},
+    {"throttle": 0.6, "switch": 1, "faults": [{"target": "speed-sensor", "kind": "stale", "durationTicks": 2}]},
+    {"throttle": 0.6, "switch": 1},
+    {"throttle": 0.6, "switch": 1, "faults": [{"target": "body-to-relay", "kind": "interruption", "durationTicks": 1}]},
+    {"throttle": 0.6, "switch": 1},
+    {"brake": 0.5, "faults": [{"target": "body-ecu", "kind": "shutdown", "durationTicks": 1}]},
+    {"brake": 0.5, "switch": 1}
+  ]
+}
