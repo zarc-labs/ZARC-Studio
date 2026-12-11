@@ -175,10 +175,12 @@
       "decision": "adapter",
       "layer": "cli",
       "paths": [
-        "cli/main.mjs"
+        "cli/main.mjs",
+        "cli/workspace.mjs"
       ],
       "tests": [
         "tests/cli.test.mjs",
+        "tests/storage.test.mjs",
         "tests/agent02-engineering-cli.test.mjs",
         "tests/extension-sdk-v1.test.mjs"
       ],
@@ -241,6 +243,18 @@
         "tests/safety-project.test.mjs"
       ],
       "rationale": "Reuse bounded offline safety project records and gap reporting; no qualification, independent approval or authenticated provenance implied."
+    },
+    {
+      "id": "project-storage",
+      "decision": "reuse",
+      "layer": "services",
+      "paths": [
+        "services/storage.mjs"
+      ],
+      "tests": [
+        "tests/storage.test.mjs"
+      ],
+      "rationale": "Reuse the bounded local project store for native workspace persistence; it uses the authoritative portable model and cooperative operator lock. Renderer file authority remains absent."
     },
     {
       "id": "declarative-extension-sdk-v1",
