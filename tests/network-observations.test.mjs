@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {createCommunicationChannels,createVirtualCommunication,openRecordedCommunication} from '../lab/network-observations.mjs';
+import {createCommunicationChannels,createVirtualCommunication,openRecordedCommunication,validateCanDataFrameMetadata} from '../lab/network-observations.mjs';
 
 const identity={version:1,workspaceId:'workspace',projectId:'project',sessionGeneration:1,sessionId:'fixture',providerId:'synthetic-fixture',mode:'synthetic'};
 const provenance={providerVersion:'1.0.0',sourceRevision:null,artifactSha256:null,origin:'Synthetic network observation test; no bus access'};
@@ -53,4 +53,17 @@ test('recorded admission validates complete source and discloses unconfigured ob
  assert.throws(()=>openRecordedCommunication(malformed,[channels[0]]));
  const live=JSON.parse(JSON.stringify(r));live.identity.mode='native-host';for(const e of live.events)e.identity.mode='native-host';
  assert.throws(()=>openRecordedCommunication(live,[channels[0]]));
+});
+
+test('CAN data metadata validates format-specific boundaries without raw bytes or transmission',()=>{
+ const base={schema:'zarc-studio.can-data-metadata/1',protocol:'classical-can',identifierFormat:'standard',identifier:0x7ff,payloadLength:8,bitRateSwitch:false};
+ const valid=validateCanDataFrameMetadata(base);assert.deepEqual(valid,base);
+ valid.identifier=0;assert.equal(base.identifier,0x7ff);
+ assert.deepEqual(validateCanDataFrameMetadata({...base,identifierFormat:'extended',identifier:0x1fffffff,payloadLength:0}),{...base,identifierFormat:'extended',identifier:0x1fffffff,payloadLength:0});
+ for(const payloadLength of [0,1,2,3,4,5,6,7,8,12,16,20,24,32,48,64]){
+  const frame={...base,protocol:'can-fd',payloadLength,bitRateSwitch:true};assert.deepEqual(validateCanDataFrameMetadata(frame),frame);
+ }
+ for(const change of [{schema:'other'},{protocol:'can-xl'},{identifierFormat:'unknown'},{identifier:0x800},{identifier:-1},{identifier:1.5},{identifierFormat:'extended',identifier:0x20000000},{payloadLength:9},{bitRateSwitch:true},{bitRateSwitch:0},{protocol:'can-fd',payloadLength:9},{protocol:'can-fd',payloadLength:63},{protocol:'can-fd',payloadLength:65},{payloadLength:-1},{payloadLength:'8'},{bytes:[1]},{remote:true},{error:true}]){
+  assert.throws(()=>validateCanDataFrameMetadata({...base,...change}));
+ }
 });
