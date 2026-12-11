@@ -1,0 +1,105 @@
+name: Actual native workspace browser
+on:
+  pull_request:
+    paths:
+      - 'desktop/**'
+      - 'core/**'
+      - 'runtime/**'
+      - 'ui/**'
+      - 'lab/workspace*'
+      - 'lab/measurement.mjs'
+      - 'lab/instruments.mjs'
+      - 'tests/runtime-workspace.test.mjs'
+      - '.github/workflows/actual-native-workspace.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'desktop/**'
+      - 'core/**'
+      - 'runtime/**'
+      - 'ui/**'
+      - 'lab/workspace*'
+      - 'lab/measurement.mjs'
+      - 'lab/instruments.mjs'
+      - 'tests/runtime-workspace.test.mjs'
+      - '.github/workflows/actual-native-workspace.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      ZARC_COMMIT: 9800eea6666e158f48b291eda43d99078f0bb36e
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Provision pinned source and browser
+        run: |
+          set -euo pipefail
+          git clone --no-checkout https://github.com/zarc-labs/ZARC.git "$RUNNER_TEMP/workspace-source"
+          git -C "$RUNNER_TEMP/workspace-source" checkout --detach "$ZARC_COMMIT"
+          test "$(git -C "$RUNNER_TEMP/workspace-source" rev-parse HEAD)" = "$ZARC_COMMIT"
+          printf 'ZARC_SOURCE=%s\n' "$RUNNER_TEMP/workspace-source" >> "$GITHUB_ENV"
+          npm ci --ignore-scripts
+          npm install --ignore-scripts --no-save --no-package-lock playwright@1.58.2
+          npx playwright install --with-deps chromium
+      - name: Run genuine workspace browser scenario and require executed test
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/workspace-evidence"
+          ZARC_RUNTIME_EVIDENCE="$RUNNER_TEMP/workspace-evidence" node --test --test-reporter=tap --test-name-pattern='^actual (native-service through workspace browser with retained evidence|native-core timestamped measurement through workspace browser) tests/runtime-workspace.test.mjs | tee "$RUNNER_TEMP/workspace-native.tap"
+          grep -Eq '^ok [0-9]+ - actual native-service through workspace browser with retained evidence$' "$RUNNER_TEMP/workspace-native.tap"
+          grep -Eq '^ok [0-9]+ - actual native-core timestamped measurement through workspace browser "$RUNNER_TEMP/workspace-native.tap"
+      - name: Retain TAP and native artifacts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: workspace-native-browser-evidence
+          path: |
+            ${{ runner.temp }}/workspace-native.tap
+            ${{ runner.temp }}/workspace-evidence
+          if-no-files-found: error
+ tests/runtime-workspace.test.mjs | tee "$RUNNER_TEMP/workspace-native.tap"
+          grep -Eq '^ok [0-9]+ - actual native-service through workspace browser with retained evidence$' "$RUNNER_TEMP/workspace-native.tap"
+          grep -Fx '# skipped 0' "$RUNNER_TEMP/workspace-native.tap"
+      - name: Retain TAP and native artifacts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: workspace-native-browser-evidence
+          path: |
+            ${{ runner.temp }}/workspace-native.tap
+            ${{ runner.temp }}/workspace-evidence
+          if-no-files-found: error
+ "$RUNNER_TEMP/workspace-native.tap"
+          grep -Fx '# skipped 0' "$RUNNER_TEMP/workspace-native.tap"
+      - name: Retain TAP and native artifacts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: workspace-native-browser-evidence
+          path: |
+            ${{ runner.temp }}/workspace-native.tap
+            ${{ runner.temp }}/workspace-evidence
+          if-no-files-found: error
+ tests/runtime-workspace.test.mjs | tee "$RUNNER_TEMP/workspace-native.tap"
+          grep -Eq '^ok [0-9]+ - actual native-service through workspace browser with retained evidence$' "$RUNNER_TEMP/workspace-native.tap"
+          grep -Fx '# skipped 0' "$RUNNER_TEMP/workspace-native.tap"
+      - name: Retain TAP and native artifacts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: workspace-native-browser-evidence
+          path: |
+            ${{ runner.temp }}/workspace-native.tap
+            ${{ runner.temp }}/workspace-evidence
+          if-no-files-found: error
