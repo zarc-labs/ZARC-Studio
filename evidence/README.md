@@ -64,3 +64,12 @@ Execution: Node v26.13.0, Python 3.14.10, Windows 26H2. Branch `feat/studio-requ
 - STU-DOC-003 was recorded as an internal review that found prose labels without a defined set. `docs/feature-status.md` now defines Planned, Prototype, Verified, Released and Retired, and every row carries one.
 - `python tools/verify.py` reported "71 unique requirements; 26 tested; 0 accepted; publication consistent"; `node --test` passed 54 tests; `node tools/licence.mjs --check` admitted one dependency with a current inventory.
 - Regeneration was run before the records were written this time: doing it afterwards makes `docs/requirements.md` stale, which the validator reports as designed.
+
+## Requirement evidence batch four — 2026-12-11
+
+Execution: Node v26.13.0, Python 3.14.10, Windows 26H2. Branch `feat/studio-requirement-evidence-4`.
+
+- Four further requirements reached TESTED: STU-SDV-001 (service metadata and resource comparison), STU-SDV-003 (placement and unavailable functions after host removal), STU-SAFE-002 (no certification claim, documentation review) and STU-UX-005 (source disclosure, browser smoke). The register reports 30 tested, 41 DRAFT and nothing accepted at 0.5.0-draft.
+- STU-SAFE-002 was recorded as a documentation review after scanning every committed document for certification, compliance, ASIL and qualification claims. `docs/trust.md` denies certification explicitly and the feature catalog marks safety and cybersecurity as not assessed; the remaining hits are requirement text or qualified-host phrasing.
+- `python tools/verify.py` reported "71 unique requirements; 30 tested; 0 accepted; publication consistent"; `node --test` passed 56 tests; `node tools/licence.mjs --check` admitted one dependency with a current inventory.
+- Recorded limits in this batch: interfaces are signal plus unit rather than typed contracts, cost is declared ECU cost rather than a BOM, placement has no topology diagram, the safety review is not a legal review, and no live acquisition source exists.
