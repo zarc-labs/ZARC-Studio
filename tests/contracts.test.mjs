@@ -13,6 +13,7 @@ import {
  advanceOperation,cancellationOutcome,createCommand,createResource,createOperation,
  createProvider,createPanel,createSelection,createDiagnostic,createPerspective,restoreSession,
  createRequest,okResponse,okResult,errorResponse,errorFromCaught,rolePresentation,
+ MAX_OPERATION_TIMEOUT_MS,createOperationRunner,createPerspectiveCatalog,
 } from '../core/contracts.mjs';
 import {CODES} from '../core/errors.mjs';
 
@@ -49,6 +50,101 @@ const request=(method,payload,overrides={})=>Object.assign({
  requestId:'req-1',workspaceId:'ws-1',projectId:'prj-1',sessionGeneration:3,protocolVersion:PROTOCOL_VERSION,payload,
 },overrides);
 
+
+test('operation runner reports progress, completion and isolated subscriber failures',async()=>{
+ const initial=operation({status:'queued',progress:{completed:0,total:2}});
+ const runner=createOperationRunner(initial,{run:({reportProgress})=>{
+  assert.equal(reportProgress({completed:1,total:2}),true);
+  assert.equal(reportProgress({completed:2,total:2}),true);
+  return {status:'succeeded'};
+ },cancel:()=>false});
+ const seen=[];
+ runner.subscribe(()=>{throw Error('observer')});
+ const off=runner.subscribe(snapshot=>seen.push(snapshot.operation.status));
+ const final=await runner.start();
+ assert.equal(final.operation.status,'succeeded');
+ assert.equal(final.operation.progress.completed,2);
+ assert.equal(final.cleanupPending,false);
+ assert.equal(seen.at(-1),'succeeded');
+ assert.equal(off(),true);assert.equal(off(),false);
+ code(()=>runner.start(),CODES.CONFLICT);
+ assert.equal(runner.requestCancel().reason,'operation-finished');
+});
+
+test('operation cancellation is an adapter request until terminal confirmation',async()=>{
+ let finish,cancelCalls=0;
+ const runner=createOperationRunner(operation({status:'queued',progress:null}),{
+  run:()=>new Promise(resolve=>{finish=resolve}),
+  cancel:()=>{cancelCalls++;return true}
+ });
+ const pending=runner.start();
+ assert.deepEqual(runner.requestCancel(),{cancelled:false,reason:'cancellation-requested',status:'running'});
+ assert.equal(runner.observe().cancelRequested,true);
+ assert.equal(runner.requestCancel().cancelled,false);
+ assert.equal(cancelCalls,1);
+ finish({status:'cancelled'});
+ const result=await pending;
+ assert.equal(result.operation.status,'cancelled');
+ assert.equal(result.cleanupPending,false);
+ assert.equal(runner.requestCancel().cancelled,true);
+});
+
+test('operation deadline reports failure without pretending unfinished cleanup is complete',async()=>{
+ let finish,progress,cancelCalls=0;
+ const runner=createOperationRunner(operation({status:'queued',progress:null,cancellable:false}),{
+  run:({reportProgress})=>{progress=reportProgress;return new Promise(resolve=>{finish=resolve})},
+  cancel:()=>{cancelCalls++;return true}
+ },{timeoutMs:5});
+ const pending=runner.start();
+ assert.equal(runner.requestCancel().reason,'not-cancellable');
+ const result=await pending;
+ assert.equal(result.operation.status,'failed');
+ assert.equal(result.operation.diagnostics.at(-1).code,'operation.timeout');
+ assert.equal(result.cleanupPending,true);
+ assert.equal(cancelCalls,1);
+ assert.equal(progress({completed:1,total:1}),false);
+ finish({status:'succeeded'});await Promise.resolve();
+ assert.equal(runner.observe().cleanupPending,false);
+ assert.equal(runner.observe().operation.status,'failed');
+});
+
+test('operation runner refuses cancellation and invalid or regressing adapter results',async()=>{
+ let finish,progress;
+ const runner=createOperationRunner(operation({status:'queued',progress:{completed:0,total:2}}),{
+  run:({reportProgress})=>{progress=reportProgress;return new Promise(resolve=>{finish=resolve})},cancel:()=>false
+ },{maxSubscribers:1});
+ runner.subscribe(()=>{});
+ code(()=>runner.subscribe(()=>{}),CODES.LIMIT_EXCEEDED);
+ const pending=runner.start();
+ code(()=>runner.requestCancel(),CODES.CONFLICT);
+ assert.equal(runner.observe().cancelRequested,false);
+ progress({completed:1,total:2});
+ code(()=>progress({completed:0,total:2}),CODES.CONFLICT);
+ finish({status:'succeeded'});
+ const result=await pending;
+ assert.equal(result.operation.status,'failed');
+ assert.equal(result.operation.diagnostics.at(-1).code,'operation.invalid-result');
+ const failed=createOperationRunner(operation({status:'queued',progress:null}),{run:()=>{throw Error('local failure')},cancel:()=>false});
+ assert.equal((await failed.start()).operation.diagnostics.at(-1).code,'operation.adapter-failed');
+ const queued=createOperationRunner(operation({status:'queued',progress:null}),{run:()=>{throw Error('must not run')},cancel:()=>false});
+ assert.equal(queued.requestCancel().cancelled,true);
+ code(()=>queued.start(),CODES.CONFLICT);
+});
+
+test('perspective composition is bounded, immutable and explicitly capability-gated',()=>{
+ const first={perspective:perspective(),owner:'agent-01',requires:[]};
+ const second={perspective:perspective({id:'perspective.native'}),owner:'agent-02',requires:['run-batch','observe']};
+ const catalog=createPerspectiveCatalog([first,second]);
+ assert.equal(catalog.list([])[0].availability.enabled,true);
+ assert.equal(catalog.list([])[1].availability.enabled,false);
+ code(()=>catalog.select('perspective.native',['observe']),CODES.CONFLICT);
+ const selected=catalog.select('perspective.native',['run-batch','observe']);
+ assert.equal(selected.id,'perspective.native');
+ assert.ok(Object.isFrozen(selected.panels));
+ code(()=>catalog.select('perspective.unknown',[]),CODES.UNKNOWN_IDENTIFIER);
+ code(()=>createPerspectiveCatalog([first,first]),CODES.CONFLICT);
+ code(()=>catalog.list(['observe','observe']),CODES.CONFLICT);
+});
 test('the published vocabulary is frozen and complete',()=>{
  assert.equal(PROTOCOL_VERSION,1);
  assert.equal(CONTRACT_VERSION,1);
