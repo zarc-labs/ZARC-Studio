@@ -10,7 +10,7 @@ import {isDeepStrictEqual} from 'node:util';
 import {createProvider} from '../core/contracts.mjs';
 
 const worker=fileURLToPath(new URL('./bridge.py',import.meta.url));
-const profiles=new Set(['native-service','native-core-scenario','native-core','host-guests','host-guest-pair','host-vehicle','host-socket','qemu-vectors','renode-capture','renode-native','qemu-zephyr-native']);
+const profiles=new Set(['native-service','native-core-scenario','native-core','host-guests','host-guest-pair','host-vehicle','host-socket','qemu-vectors','renode-capture','renode-native','qemu-zephyr-native','runtime-qemu-grant','runtime-lockstep']);
 const LIMIT=8*1024*1024+4096;
 const refusal='This provider does not expose interactive control through the bridge.';
 const failed=error=>({schema:'zarc-studio.runtime-session/1',state:'FAILED',error:String(error).slice(0,2048),acceptance:'NOT RUN'});
@@ -29,6 +29,10 @@ function invocation(config,action){
   if(config.profile==='qemu-vectors'){
    assert(/^[a-f0-9]{64}$/.test(config.arm??'')&&/^[a-f0-9]{64}$/.test(config.riscv??''),'Pinned emulator digests required');
    args.push('--arm',config.arm,'--riscv',config.riscv);
+  }
+  if(['runtime-qemu-grant','runtime-lockstep'].includes(config.profile)){
+   assert(typeof config.grantConfig==='string'&&isAbsolute(config.grantConfig),'Trusted grant toolchain configuration required');
+   args.push('--grant-config',config.grantConfig);
   }
   if(['renode-native','qemu-zephyr-native'].includes(config.profile)){
    assert(isAbsolute(config.workspace)&&isAbsolute(config.sdk)&&/^[a-f0-9]{64}$/.test(config.binarySha256??''),'Trusted toolchain paths and pinned emulator digest required');
