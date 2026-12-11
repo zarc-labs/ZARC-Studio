@@ -25,6 +25,11 @@ jobs:
       - run: python tools/features.py --self-test
       - run: python tools/benchmark.py
       - run: python tools/benchmark.py --self-test
+      - name: Regenerate architecture publication and reject drift
+        run: |
+          set -eu
+          python tools/architecture.py --generate
+          git --no-pager diff --no-color --exit-code -- docs/architecture-boundaries.md
       - run: python tools/architecture.py
       - run: python tools/architecture.py --self-test
       - run: python -B tests/test_integration_preflight.py

@@ -1,0 +1,61 @@
+# Local project storage — ARC-007 candidate
+
+This storage service uses the existing version-1 project parser and serializer.
+It is an operational, trusted local command-line store, not a new project schema.
+Choose an existing, dedicated, private local directory explicitly. The service
+never receives a directory from a browser, a provider, or a network request.
+
+```sh
+node cli/workspace.mjs read /absolute/project-directory
+node cli/workspace.mjs save /absolute/project-directory /absolute/export.json none
+node cli/workspace.mjs read /absolute/project-directory
+node cli/workspace.mjs save /absolute/project-directory /absolute/new-export.json EXPECTED_SHA256
+node cli/workspace.mjs restore /absolute/project-directory EXPECTED_SHA256
+node --test tests/storage.test.mjs
+```
+
+Substitute the exact SHA-256 returned by read/save for EXPECTED_SHA256.
+Use `none` only when there is no current file. Read returns MISSING,
+VALID, or CORRUPT; a corrupt but bounded regular file still has a raw-byte digest.
+Refused operations return a diagnostic and no success output.
+
+## On-disk layout and invariants
+
+- `project.json`: one validated portable configuration.
+- `project.previous.json`: prior valid bytes, retained before replacement.
+- `project.recovery.json`: exact pre-restore bytes, including bounded corrupt
+  bytes; a second destructive restore is refused while that copy exists.
+- `.zarc-studio.lock`: exclusive cooperative owner lock. An interrupted owner
+  leaves the lock in place. Verify that no process owns the directory before
+  explicitly removing a stale lock; automatic lock stealing is not supported.
+- Random temporary files are created exclusively in the selected directory,
+  synced before same-directory rename, and cleaned up on ordinary refusal.
+
+All mutations require the exact expected current digest and are serialized per
+instance. The service refuses linked/non-regular or oversized entries and
+observed concurrent changes. A save validates before writing, preserves the
+previous valid file, then atomically replaces the project file. Recovery
+validates the backup, preserves the current bytes, and then replaces the project.
+The backup and project are **not a multi-file atomic transaction**; an interruption
+may leave an updated backup or recovery copy while the original current file
+remains intact. There is no implicit deletion of recovery copies. A directory
+sync failure is reported separately from the already-committed file write.
+
+Scope: cooperative writers on a trusted local filesystem. Digest checks cannot
+prevent an unrelated process changing a name between the final check and rename.
+Do not use this as a hostile-directory sandbox, a multi-user shared filesystem,
+or evidence of power-loss durability across operating systems. Oversized or
+non-regular corrupt entries require explicit operator preservation outside the
+service. External backups, automatic file watching, autosave, native GUI
+integration, full multi-project persistence, and Windows/macOS qualification
+remain outstanding.
+
+The standalone CLI avoids modifying the existing Agent 02 engineering CLI while
+its stacked extension PR is being integrated. A later CLI dispatcher can reuse
+the same storage service. No new dependency, browser host grant, runtime profile,
+hardware command, normative verdict or approval is introduced.
+
+## Workspace composition decision
+A native project directory owns one project configuration. A future managed workspace may index multiple such directories through a separately versioned manifest of explicitly admitted relative paths; no renderer-provided path is trusted. The browser inspection workspace interchange envelope is a configuration collection, not a native path grant or a replacement for the directory store. Keep native file admission and recovery in this service layer.
+
+Internal execution evidence: [ARC-007](../evidence/tasks/arc-007.txt), [backup/restore candidate](../evidence/tasks/prj-012.txt), [locking candidate](../evidence/tasks/prj-017.txt). Foundation executed eight storage regression groups; these are not cross-platform, power-loss, or independent qualification.
