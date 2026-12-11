@@ -9,12 +9,6 @@ on:
       - '.github/workflows/replay-browser.yml'
   push:
     branches: [main]
-    paths:
-      - 'lab/replay*'
-      - 'lab/measurement.mjs'
-      - 'core/**'
-      - 'tools/replay-browser-smoke.mjs'
-      - '.github/workflows/replay-browser.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -44,4 +38,22 @@ jobs:
             if curl -fsS http://127.0.0.1:8760/lab/replay.html >/dev/null; then break; fi
             sleep 1
           done
-          node tools/replay-browser-smoke.mjs
+          mkdir -p build/replay-evidence
+          git rev-parse HEAD > build/replay-evidence/studio-revision.txt
+          printf '%s\n' "$GITHUB_RUN_ID" > build/replay-evidence/workflow-run-id.txt
+          node --version > build/replay-evidence/node-version.txt
+          sha256sum lab/replay.html lab/replay.mjs lab/measurement.mjs tools/replay-browser-smoke.mjs > build/replay-evidence/source-sha256.txt
+          # Preserve the real command's failure status, not merely tee's status.
+          status=0
+          node tools/replay-browser-smoke.mjs 2>&1 | tee build/replay-evidence/replay.log || status=$?
+          printf '%s\n' "$status" > build/replay-evidence/exit-code.txt
+          exit "$status"
+      - name: Retain replay evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: offline-replay-browser-evidence
+          path: |
+            build/replay-evidence
+            ${{ runner.temp }}/replay-server.log
+          if-no-files-found: warn
