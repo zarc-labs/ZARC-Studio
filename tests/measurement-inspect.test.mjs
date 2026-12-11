@@ -13,13 +13,13 @@ const identity={version:1,workspaceId:'workspace',projectId:'project',sessionGen
 const provenance={providerVersion:'1.0.0',sourceRevision:null,artifactSha256:null,origin:'Synthetic CLI test fixture; no native execution'};
 const definition={namespace:'zarc',schemaVersion:1,localId:'speed',sourceId:'ecu-1',clockDomain:'simulation',type:'number',unit:'m/s',min:0,max:90,staleAfterMs:10};
 const key=signalKey(definition);
-function record(id='run-1',offset=0){
+function record(id='run-1',offset=0,capacity=3,eventClock='other'){
  const who={...identity,sessionId:id};
- const s=new MeasurementSession({identity:who,provenance,catalog:[definition],capacity:3});
+ const s=new MeasurementSession({identity:who,provenance,catalog:[definition],capacity});
  const append=(sequence,timeMs,type,payload,clockDomain='simulation')=>s.append({version:1,identity:who,sequence,timestamp:{clockDomain,timeMs},type,payload});
  const sample=(sequence,timeMs,value,quality='valid')=>append(sequence,timeMs,'signal',{schema:'zarc-studio.measurement/1',signalKey:key,quality,value});
  sample(0,0,1+offset);sample(1,10,2+offset);
- append(2,3,'diagnostic',{schema:'zarc-studio.observed-event/1',kind:'communication',sourceId:'ecu-1',eventId:'message-1',quality:'valid',sender:'ecu-1',receiver:'ecu-2',channel:'virtual-link',label:'Fixture observation only'},'other');
+ append(2,3,'diagnostic',{schema:'zarc-studio.observed-event/1',kind:'communication',sourceId:'ecu-1',eventId:'message-1',quality:'valid',sender:'ecu-1',receiver:'ecu-2',channel:'virtual-link',label:'Fixture observation only'},eventClock);
  sample(3,20,null,'unavailable');
  return s.export();
 }
@@ -38,14 +38,17 @@ test('series, filtered timeline, explicit comparison and cross-clock refusal',()
  const a=record(),b=record('run-2',1),read=p=>p==='b.json'?b:a;
  const series=JSON.parse(inspect(['series','a.json',key],read));
  assert.deepEqual(series.points.map(p=>p.value),[2,null]);
+ assert.deepEqual(series.retention,{capacity:3,retained:3,dropped:1,firstSequence:1,lastSequence:3});
  const timeline=JSON.parse(inspect(['timeline','a.json','other','communication'],read));
- assert.equal(timeline.events[0].event.sequence,2);assert.equal(timeline.dropped,1);
+ assert.equal(timeline.events[0].event.sequence,2);assert.equal(timeline.dropped,1);assert.deepEqual(timeline.retention,series.retention);
  assert.throws(()=>inspect(['correlate','a.json',key,'2','100'],read));
  assert.throws(()=>inspect(['correlate','a.json',key,'-1','10'],read));
  assert.throws(()=>inspect(['compare','a.json','b.json',key],read));
  const comparison=JSON.parse(inspect(['compare','a.json','b.json',key,'--aligned'],read));
  assert.deepEqual(comparison.rows.map(r=>r.delta),[1,null]);
  assert.equal(comparison.left.identity.sessionId,'run-1');assert.equal(comparison.right.identity.sessionId,'run-2');
+ assert.deepEqual(comparison.left.retention,series.retention);
+ assert.deepEqual(comparison.right.retention,series.retention);
 });
 test('real CLI reads both exchange formats, converts without data loss and fails closed',()=>{
  const dir=mkdtempSync(join(tmpdir(),'zarc-measurement-inspect-'));
@@ -63,5 +66,48 @@ test('real CLI reads both exchange formats, converts without data loss and fails
   assert.throws(()=>readRecording(join(dir,'unsupported.mdf')),/Expected .json or .csv/);
   const missing=run('summary',join(dir,'missing.json'));assert.equal(missing.status,1);assert.equal(missing.stdout,'');
   assert.equal(run('--help').status,0);assert.equal(run('compare',json,csv,key).status,1);
+ }finally{rmSync(dir,{recursive:true,force:true});}
+});
+
+test('inspection discloses distinct loss windows and valid correlation retention',()=>{
+ const a=record(),b=record('run-2',1,4),read=p=>p==='b.json'?b:a;
+ const c=JSON.parse(inspect(['compare','a.json','b.json',key,'--aligned'],read));
+ assert.equal(c.left.retention.dropped,1);assert.equal(c.right.retention.dropped,0);
+ assert.equal(c.left.retention.firstSequence,1);assert.equal(c.right.retention.firstSequence,0);
+ assert.equal(c.rows[0].left,null);assert.equal(c.rows[0].delta,null);
+ // The fixture uses an independent clock by default. Move the diagnostic to
+ // the sample domain at a monotonic timestamp to exercise a positive join.
+ const r=record();r.events[1].timestamp={clockDomain:'simulation',timeMs:10};
+ const joined=JSON.parse(inspect(['correlate','a.json',key,'2','0'],()=>r));
+ assert.equal(joined.event.sequence,2);assert.equal(joined.points[0].sequence,1);
+ assert.equal(joined.retention.dropped,1);assert.equal(joined.retention.firstSequence,1);
+});
+
+test('communication flows preserve direction, source, quality, clock and retained sequence references',()=>{
+ const s=new MeasurementSession({identity,provenance,catalog:[definition],capacity:6});
+ const append=(sequence,timeMs,clockDomain,sourceId,sender,receiver,channel,quality='valid')=>s.append({version:1,identity,sequence,timestamp:{clockDomain,timeMs},type:'diagnostic',payload:{schema:'zarc-studio.observed-event/1',kind:'communication',sourceId,eventId:'message-'+sequence,quality,sender,receiver,channel,label:'Synthetic observation'}});
+ append(0,0,'simulation','observer-1','ecu-a','ecu-b','bus-a');
+ append(1,1,'simulation','observer-1','ecu-a','ecu-b','bus-a');
+ append(2,2,'simulation','observer-1','ecu-a','ecu-b','bus-a','unverified');
+ append(3,3,'simulation','observer-1','ecu-b','ecu-a','bus-a');
+ append(4,4,'simulation','observer-2','ecu-a','ecu-b','bus-a');
+ append(5,1,'other','observer-1','ecu-a','ecu-b','bus-a');
+ append(6,5,'simulation','observer-1','ecu-a','ecu-b','bus-b','invalid');
+ const r=s.export(),read=()=>r;
+ const data=JSON.parse(inspect(['flows','fixture.json','simulation'],read));
+ assert.deepEqual(data.identity,identity);assert.deepEqual(data.provenance,provenance);
+ assert.equal(data.observedEvents,5);assert.equal(data.flows.length,4);
+ assert.deepEqual(data.retention,{capacity:6,retained:6,dropped:1,firstSequence:1,lastSequence:6,droppedSignals:0});
+ assert.deepEqual(data.flows[0],{sourceId:'observer-1',sender:'ecu-a',receiver:'ecu-b',channel:'bus-a',observations:2,quality:{valid:1,unverified:1},firstSequence:1,lastSequence:2,firstTimeMs:1,lastTimeMs:2,sequences:[1,2]});
+ assert.deepEqual(data.flows.slice(1).map(f=>[f.sourceId,f.sender,f.receiver,f.channel,f.sequences]),[['observer-1','ecu-b','ecu-a','bus-a',[3]],['observer-2','ecu-a','ecu-b','bus-a',[4]],['observer-1','ecu-a','ecu-b','bus-b',[6]]]);
+ assert.deepEqual(data.flows[3].quality,{invalid:1});
+ assert.match(data.interpretation,/not packet counts/);
+ const other=JSON.parse(inspect(['flows','fixture.json','other'],read));assert.equal(other.observedEvents,1);assert.deepEqual(other.flows[0].sequences,[5]);
+ const empty=JSON.parse(inspect(['flows','fixture.json','unknown'],read));assert.deepEqual(empty.flows,[]);assert.equal(empty.observedEvents,0);assert.equal(empty.retention.dropped,1);
+ assert.throws(()=>inspect(['flows','fixture.json','bad domain'],read));assert.throws(()=>inspect(['flows','fixture.json'],read));
+ const dir=mkdtempSync(join(tmpdir(),'zarc-flow-inspect-'));
+ try{
+  const path=join(dir,'record.csv');writeFileSync(path,exportMeasurementCSV(r));
+  const result=run('flows',path,'simulation');assert.equal(result.status,0,result.stderr);assert.deepEqual(JSON.parse(result.stdout),data);
  }finally{rmSync(dir,{recursive:true,force:true});}
 });
