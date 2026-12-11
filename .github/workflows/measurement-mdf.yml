@@ -1,0 +1,51 @@
+name: Optional MDF exchange evaluation
+on:
+  pull_request:
+    paths:
+      - 'tools/measurement_mdf.py'
+      - 'tests/test_measurement_mdf.py'
+      - 'examples/measurement-mdf-fixture.json'
+      - '.github/workflows/measurement-mdf.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mdf-exchange:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_measurement_mdf.py
+      - name: Evaluate separate optional writer and reader environments
+        run: |
+          python -m venv "$RUNNER_TEMP/mdf-writer"
+          python -m venv "$RUNNER_TEMP/mdf-reader"
+          "$RUNNER_TEMP/mdf-writer/bin/pip" install asammdf==8.8.26
+          "$RUNNER_TEMP/mdf-reader/bin/pip" install mdfreader==4.5
+          mkdir -p build/mdf-exchange
+          "$RUNNER_TEMP/mdf-writer/bin/pip" freeze > build/mdf-exchange/writer-dependencies.txt
+          "$RUNNER_TEMP/mdf-reader/bin/pip" freeze > build/mdf-exchange/reader-dependencies.txt
+          "$RUNNER_TEMP/mdf-writer/bin/python" tools/measurement_mdf.py export examples/measurement-mdf-fixture.json build/mdf-exchange/bundle > build/mdf-exchange/export.json
+          "$RUNNER_TEMP/mdf-reader/bin/python" tools/measurement_mdf.py verify build/mdf-exchange/bundle > build/mdf-exchange/independent.json
+          cat build/mdf-exchange/independent.json
+          cp -r build/mdf-exchange/bundle build/mdf-exchange/mismatched
+          printf x >> build/mdf-exchange/mismatched/measurement.mf4
+          if "$RUNNER_TEMP/mdf-reader/bin/python" tools/measurement_mdf.py verify build/mdf-exchange/mismatched; then
+            echo "Mismatched bundle accepted" >&2
+            exit 1
+          fi
+          rm -r build/mdf-exchange/mismatched
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: optional-mdf-exchange-evidence
+          path: build/mdf-exchange/
+          if-no-files-found: warn

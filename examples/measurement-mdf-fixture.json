@@ -1,0 +1,306 @@
+{
+  "schema": "zarc-studio.measurement-recording/1",
+  "identity": {
+    "version": 1,
+    "workspaceId": "workspace",
+    "projectId": "project",
+    "sessionGeneration": 1,
+    "sessionId": "mdf-fixture",
+    "providerId": "synthetic-fixture",
+    "mode": "synthetic"
+  },
+  "provenance": {
+    "providerVersion": "1.0.0",
+    "sourceRevision": null,
+    "artifactSha256": null,
+    "origin": "Synthetic MDF exchange fixture; no physical measurement"
+  },
+  "catalog": [
+    {
+      "namespace": "zarc.fixture",
+      "schemaVersion": 1,
+      "localId": "speed",
+      "sourceId": "ecu-1",
+      "clockDomain": "simulation",
+      "type": "number",
+      "unit": "m/s",
+      "min": 0,
+      "max": 90,
+      "staleAfterMs": null
+    },
+    {
+      "namespace": "zarc.fixture",
+      "schemaVersion": 1,
+      "localId": "counter",
+      "sourceId": "ecu-1",
+      "clockDomain": "simulation",
+      "type": "integer",
+      "unit": "1",
+      "min": -100,
+      "max": null,
+      "staleAfterMs": null
+    },
+    {
+      "namespace": "zarc.fixture",
+      "schemaVersion": 1,
+      "localId": "ready",
+      "sourceId": "ecu-1",
+      "clockDomain": "simulation",
+      "type": "boolean",
+      "unit": "1",
+      "min": null,
+      "max": null,
+      "staleAfterMs": null
+    },
+    {
+      "namespace": "zarc.fixture",
+      "schemaVersion": 1,
+      "localId": "label",
+      "sourceId": "ecu-1",
+      "clockDomain": "simulation",
+      "type": "string",
+      "unit": "1",
+      "min": null,
+      "max": null,
+      "staleAfterMs": null
+    },
+    {
+      "namespace": "zarc.fixture",
+      "schemaVersion": 1,
+      "localId": "external",
+      "sourceId": "ecu-2",
+      "clockDomain": "fixture.other",
+      "type": "number",
+      "unit": "V",
+      "min": 0,
+      "max": 20,
+      "staleAfterMs": null
+    }
+  ],
+  "capacity": 9,
+  "dropped": 2,
+  "droppedSignals": 1,
+  "events": [
+    {
+      "version": 1,
+      "identity": {
+        "version": 1,
+        "workspaceId": "workspace",
+        "projectId": "project",
+        "sessionGeneration": 1,
+        "sessionId": "mdf-fixture",
+        "providerId": "synthetic-fixture",
+        "mode": "synthetic"
+      },
+      "sequence": 2,
+      "timestamp": {
+        "clockDomain": "simulation",
+        "timeMs": 100
+      },
+      "type": "signal",
+      "payload": {
+        "schema": "zarc-studio.measurement/1",
+        "signalKey": "[\"zarc.fixture\",1,\"speed\",\"ecu-1\",\"simulation\"]",
+        "quality": "valid",
+        "value": 2.25
+      }
+    },
+    {
+      "version": 1,
+      "identity": {
+        "version": 1,
+        "workspaceId": "workspace",
+        "projectId": "project",
+        "sessionGeneration": 1,
+        "sessionId": "mdf-fixture",
+        "providerId": "synthetic-fixture",
+        "mode": "synthetic"
+      },
+      "sequence": 3,
+      "timestamp": {
+        "clockDomain": "simulation",
+        "timeMs": 100
+      },
+      "type": "signal",
+      "payload": {
+        "schema": "zarc-studio.measurement/1",
+        "signalKey": "[\"zarc.fixture\",1,\"speed\",\"ecu-1\",\"simulation\"]",
+        "quality": "stale",
+        "value": null
+      }
+    },
+    {
+      "version": 1,
+      "identity": {
+        "version": 1,
+        "workspaceId": "workspace",
+        "projectId": "project",
+        "sessionGeneration": 1,
+        "sessionId": "mdf-fixture",
+        "providerId": "synthetic-fixture",
+        "mode": "synthetic"
+      },
+      "sequence": 4,
+      "timestamp": {
+        "clockDomain": "simulation",
+        "timeMs": 100
+      },
+      "type": "signal",
+      "payload": {
+        "schema": "zarc-studio.measurement/1",
+        "signalKey": "[\"zarc.fixture\",1,\"counter\",\"ecu-1\",\"simulation\"]",
+        "quality": "valid",
+        "value": 9007199254740991
+      }
+    },
+    {
+      "version": 1,
+      "identity": {
+        "version": 1,
+        "workspaceId": "workspace",
+        "projectId": "project",
+        "sessionGeneration": 1,
+        "sessionId": "mdf-fixture",
+        "providerId": "synthetic-fixture",
+        "mode": "synthetic"
+      },
+      "sequence": 5,
+      "timestamp": {
+        "clockDomain": "simulation",
+        "timeMs": 100
+      },
+      "type": "signal",
+      "payload": {
+        "schema": "zarc-studio.measurement/1",
+        "signalKey": "[\"zarc.fixture\",1,\"ready\",\"ecu-1\",\"simulation\"]",
+        "quality": "valid",
+        "value": true
+      }
+    },
+    {
+      "version": 1,
+      "identity": {
+        "version": 1,
+        "workspaceId": "workspace",
+        "projectId": "project",
+        "sessionGeneration": 1,
+        "sessionId": "mdf-fixture",
+        "providerId": "synthetic-fixture",
+        "mode": "synthetic"
+      },
+      "sequence": 6,
+      "timestamp": {
+        "clockDomain": "simulation",
+        "timeMs": 100
+      },
+      "type": "signal",
+      "payload": {
+        "schema": "zarc-studio.measurement/1",
+        "signalKey": "[\"zarc.fixture\",1,\"label\",\"ecu-1\",\"simulation\"]",
+        "quality": "valid",
+        "value": "Fictional µ"
+      }
+    },
+    {
+      "version": 1,
+      "identity": {
+        "version": 1,
+        "workspaceId": "workspace",
+        "projectId": "project",
+        "sessionGeneration": 1,
+        "sessionId": "mdf-fixture",
+        "providerId": "synthetic-fixture",
+        "mode": "synthetic"
+      },
+      "sequence": 7,
+      "timestamp": {
+        "clockDomain": "fixture.other",
+        "timeMs": 50
+      },
+      "type": "signal",
+      "payload": {
+        "schema": "zarc-studio.measurement/1",
+        "signalKey": "[\"zarc.fixture\",1,\"external\",\"ecu-2\",\"fixture.other\"]",
+        "quality": "valid",
+        "value": 12.5
+      }
+    },
+    {
+      "version": 1,
+      "identity": {
+        "version": 1,
+        "workspaceId": "workspace",
+        "projectId": "project",
+        "sessionGeneration": 1,
+        "sessionId": "mdf-fixture",
+        "providerId": "synthetic-fixture",
+        "mode": "synthetic"
+      },
+      "sequence": 8,
+      "timestamp": {
+        "clockDomain": "simulation",
+        "timeMs": 100
+      },
+      "type": "diagnostic",
+      "payload": {
+        "schema": "zarc-studio.observed-event/1",
+        "kind": "communication",
+        "sourceId": "ecu-1",
+        "eventId": "frame-1",
+        "quality": "valid",
+        "sender": "ecu-1",
+        "receiver": "ecu-2",
+        "channel": "fixture",
+        "label": "Synthetic observation only"
+      }
+    },
+    {
+      "version": 1,
+      "identity": {
+        "version": 1,
+        "workspaceId": "workspace",
+        "projectId": "project",
+        "sessionGeneration": 1,
+        "sessionId": "mdf-fixture",
+        "providerId": "synthetic-fixture",
+        "mode": "synthetic"
+      },
+      "sequence": 9,
+      "timestamp": {
+        "clockDomain": "simulation",
+        "timeMs": 200
+      },
+      "type": "signal",
+      "payload": {
+        "schema": "zarc-studio.measurement/1",
+        "signalKey": "[\"zarc.fixture\",1,\"speed\",\"ecu-1\",\"simulation\"]",
+        "quality": "unverified",
+        "value": 4.5
+      }
+    },
+    {
+      "version": 1,
+      "identity": {
+        "version": 1,
+        "workspaceId": "workspace",
+        "projectId": "project",
+        "sessionGeneration": 1,
+        "sessionId": "mdf-fixture",
+        "providerId": "synthetic-fixture",
+        "mode": "synthetic"
+      },
+      "sequence": 10,
+      "timestamp": {
+        "clockDomain": "fixture.other",
+        "timeMs": 75
+      },
+      "type": "signal",
+      "payload": {
+        "schema": "zarc-studio.measurement/1",
+        "signalKey": "[\"zarc.fixture\",1,\"external\",\"ecu-2\",\"fixture.other\"]",
+        "quality": "missing",
+        "value": null
+      }
+    }
+  ]
+}
