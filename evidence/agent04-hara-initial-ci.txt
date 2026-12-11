@@ -1,0 +1,8 @@
+Agent 04 HARA report initial implementation execution
+PR: https://github.com/zarc-labs/ZARC-Studio/pull/119
+Source head: edc9b1b0776f77a6fe7fea1b7a9064b475616999
+Foundation push run: https://github.com/zarc-labs/ZARC-Studio/actions/runs/48897656466/job/150380252411
+Command: node --test tests/*.test.mjs
+419 tests; 394 passed; 0 failed; 25 skipped.
+Passed subtests 338–340: deterministic HARA queue and draft reference resolution, refusal of invalid/excessive/forged input, CLI regular file and malformed draft refusal.
+SAF-004/005/009/010/026 partial contribution; no method or qualification verdict. Subsequent output expansion guard requires its own CI. No requirement or task verdict promotion in this evidence note.

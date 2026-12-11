@@ -144,3 +144,11 @@ test('HARA CLI reports offline review and refuses directories and malformed requ
  assert.equal(run('hara','examples/safety-project.json','examples/safety-project.json').status,1);
  assert.equal(run('hara','examples').status,1);
 });
+
+test('HARA report bounds repeated allocation expansion before producing a report',()=>{
+ let p=add(fresh(),'items',item);p=add(p,'hazards',hazard);p=add(p,'goals',goal);p=add(p,'goals',{...goal,id:'GOAL-2'});
+ const links=Array.from({length:1000},(_,i)=>({kind:'allocation',target:String(i).padStart(4,'0')+'x'.repeat(508)}));
+ const draft=JSON.stringify({schema:'studio.project-requirements/1',revision:0,state:'DRAFT',records:[{id:'PRQ-STATE',kind:'software',statement:'Synthetic',acceptance:'Synthetic check',parent:null,links}],comments:[],history:[],review:null});
+ assert.ok(Buffer.byteLength(draft)<MAX_SAFETY_BYTES);
+ assert.throws(()=>haraReviewReport(p,draft),/review output byte limit/);
+});

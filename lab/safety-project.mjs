@@ -110,6 +110,8 @@ export function haraReviewReport(p,requirementsDraft=null){
   draft=importDraftJSON(requirementsDraft);
  }
  const known=draft===null?null:new Map(draft.records.map(r=>[r.id,r]));
+ let charged=0;
+ const charge=value=>{charged+=new TextEncoder().encode(JSON.stringify(value)).length;if(charged>MAX_SAFETY_BYTES)fail('review output byte limit');return value};
  const sorted=xs=>[...xs].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
  const goalsByHazard=new Map(n.hazards.map(h=>[h.id,[]]));
  for(const g of sorted(n.goals))for(const hazardId of g.hazardIds)goalsByHazard.get(hazardId).push(g.id);
@@ -120,13 +122,13 @@ export function haraReviewReport(p,requirementsDraft=null){
   if(a===null)gaps.push('ASSESSMENT_MISSING');
   else if(a.proposedClassification===null)gaps.push('CLASSIFICATION_NOT_PROPOSED');
   if(!goalIds.length)gaps.push('GOAL_MISSING');
-  return {id:h.id,itemId:h.itemId,description:h.description,operatingSituation:h.operatingSituation,consequence:h.consequence,assessment:a,goalIds,gaps,classificationStatus:a?.proposedClassification?'USER_PROPOSED':'NOT_PROPOSED',review:'INDEPENDENT REVIEW REQUIRED'};
+  return charge({id:h.id,itemId:h.itemId,description:h.description,operatingSituation:h.operatingSituation,consequence:h.consequence,assessment:a,goalIds,gaps,classificationStatus:a?.proposedClassification?'USER_PROPOSED':'NOT_PROPOSED',review:'INDEPENDENT REVIEW REQUIRED'});
  });
- const items=sorted(n.items).map(i=>({id:i.id,name:i.name,hazardIds:hazardsByItem.get(i.id),gaps:hazardsByItem.get(i.id).length?[]:['HAZARD_IDENTIFICATION_MISSING']}));
+ const items=sorted(n.items).map(i=>charge({id:i.id,name:i.name,hazardIds:hazardsByItem.get(i.id),gaps:hazardsByItem.get(i.id).length?[]:['HAZARD_IDENTIFICATION_MISSING']}));
  const goals=sorted(n.goals).map(g=>{
   const requirementLinks=[...g.requirementIds].sort().map(id=>{
    const r=known?.get(id);
-   return {id,state:known===null?'NOT_CHECKED':r?'PRESENT_IN_SUPPLIED_DRAFT':'MISSING_IN_SUPPLIED_DRAFT',allocations:r?r.links.filter(l=>l.kind==='allocation').map(l=>l.target).sort():[]};
+   return charge({id,state:known===null?'NOT_CHECKED':r?'PRESENT_IN_SUPPLIED_DRAFT':'MISSING_IN_SUPPLIED_DRAFT',allocations:r?r.links.filter(l=>l.kind==='allocation').map(l=>l.target).sort():[]});
   });
   const gaps=[];
   if(!requirementLinks.length)gaps.push('REQUIREMENT_LINK_MISSING');
@@ -134,7 +136,8 @@ export function haraReviewReport(p,requirementsDraft=null){
   if(requirementLinks.some(r=>r.state==='NOT_CHECKED'))gaps.push('REQUIREMENT_REFERENCE_NOT_CHECKED');
   if(!g.architectureRefs.length)gaps.push('ARCHITECTURE_LINK_MISSING');
   if(!g.evidenceRefs.length)gaps.push('EVIDENCE_LINK_MISSING');
-  return {id:g.id,statement:g.statement,hazardIds:[...g.hazardIds].sort(),requirementLinks,architectureRefs:[...g.architectureRefs].sort(),evidenceRefs:[...g.evidenceRefs].sort(),gaps};
+  const row=charge({id:g.id,statement:g.statement,hazardIds:[...g.hazardIds].sort(),architectureRefs:[...g.architectureRefs].sort(),evidenceRefs:[...g.evidenceRefs].sort(),gaps});
+  return {...row,requirementLinks};
  });
  const report={schema:'zarc-studio.hara-review/1',projectId:n.projectId,revision:n.revision,vehicleProjectSha256:n.vehicleProjectSha256,
   requirementsDraft:draft===null?null:{revision:draft.revision,state:draft.state,recordCount:draft.records.length,identity:'CALLER_SUPPLIED; NOT AUTHENTICATED'},
