@@ -11,9 +11,10 @@ Studio is a vendor-neutral, local-first visual engineering environment for autho
 - [Extension SDK](docs/extensions.md), [signal and timing contracts](docs/signals.md), [virtual vehicle](docs/simulation.md)
 - [UX](docs/experience.md), [trust and privacy](docs/trust.md), [verification](docs/verification.md)
 - [Roadmap](docs/roadmap.md), [governance](docs/governance.md), [operations](docs/operations.md), [interoperability](docs/interoperability.md), [risk register](docs/risks.md)
+- [Master implementation TODO](ZARC_STUDIO_MASTER_TODO.md) and [task progress](docs/studio-progress.md), both generated from [the task register](requirements/tasks.json)
 
 ## Run the initial vertical slice
-Requires Node.js 22+ and Python 3.10+. `npm ci --ignore-scripts` installs the single admitted dependency (Babylon.js 7.54.3, Apache-2.0; see [dependency licences](docs/licences.md)). Then `npm test`, `node tools/licence.mjs --check` and `python tools/verify.py`. Start with `npm start` and open `http://127.0.0.1:8760/` for the frozen 0.1 demonstration or `http://127.0.0.1:8760/lab/` for the 0.3 candidate. Only serve synthetic files; never use this development server for private data or network exposure.
+Requires Node.js 22+ and Python 3.10+. `npm ci --ignore-scripts` installs the single admitted dependency (Babylon.js 7.54.3, Apache-2.0; see [dependency licences](docs/licences.md)). Then `npm test`, `node tools/licence.mjs --check`, `python tools/verify.py` and `python tools/tasks.py`. Start with `npm start` and open `http://127.0.0.1:8760/` for the frozen 0.1 demonstration or `http://127.0.0.1:8760/lab/` for the 0.3 candidate. Only serve synthetic files; never use this development server for private data or network exposure.
 
 The 0.1 demonstration remains an illustrative Canvas 2D projection with synthetic motion and signals, component selection, removal preview/commit, restore and declarative vendor signal examples. The 0.3 candidate in `lab/` is a locally served Babylon.js WebGL 2 viewport with bounded local glTF/GLB import. Neither is physical telemetry, a validated simulator or a production plugin sandbox. See [verification](docs/verification.md) and [feature status](docs/feature-status.md); browser checks are internal smoke evidence, not independent qualification. No executable vendor code or hardware connection is supported.
 

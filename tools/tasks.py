@@ -1,0 +1,558 @@
+"""Master task register: faithful import, validation and publication.
+
+The supplied master directive (`requirements/studio-directive.md`) is the
+assignment, not an approved ZARC baseline. This tool treats it as a pinned
+source: every identifier, phase, priority and description in
+`requirements/tasks.json` must still match the directive byte for byte, so no
+task can be dropped, renumbered or quietly reworded.
+
+Two kinds of truth stay separate on purpose:
+
+  requirement verdicts  requirements/register.json, ladder in tools/register.py
+  implementation tasks  requirements/tasks.json, rule set below
+
+A task may name the requirement IDs it realises, but it can never promote one:
+a task that claims TESTED or better must point at requirements that are already
+TESTED, and ACCEPTED tasks need the same named owner approval the ladder needs.
+
+Usage:
+  python tools/tasks.py --import      re-import the directive, keep statuses
+  python tools/tasks.py --generate    rewrite the TODO and progress dashboard
+  python tools/tasks.py --self-test   prove the validator rejects defects
+  python tools/tasks.py               validate everything, publications included
+"""
+import hashlib
+import json
+import os
+import pathlib
+import re
+import sys
+
+DEFAULT_ROOT = pathlib.Path(__file__).resolve().parents[1]
+ROOT = pathlib.Path(os.environ.get('ZARC_STUDIO_TASKS_ROOT') or DEFAULT_ROOT).resolve()
+
+DIRECTIVE = ROOT / 'requirements/studio-directive.md'
+TASKS = ROOT / 'requirements/tasks.json'
+REQUIREMENTS = ROOT / 'requirements/register.json'
+TODO = ROOT / 'ZARC_STUDIO_MASTER_TODO.md'
+PROGRESS = ROOT / 'docs/studio-progress.md'
+
+STATUSES = (
+    'NOT_STARTED', 'IN_PROGRESS', 'IMPLEMENTED', 'TESTED', 'VERIFIED',
+    'INDEPENDENT_REVIEW_REQUIRED', 'ACCEPTED', 'BLOCKED', 'NOT_APPLICABLE',
+)
+EVIDENCED = ('TESTED', 'VERIFIED', 'ACCEPTED')
+IDLE = ('NOT_STARTED', 'BLOCKED', 'NOT_APPLICABLE')
+DONE = ('IMPLEMENTED', 'TESTED', 'VERIFIED', 'INDEPENDENT_REVIEW_REQUIRED', 'ACCEPTED')
+DEFAULT_PRIORITY = 'P0'
+
+HEADING = re.compile(r'^#\s+(?P<title>\S.*?)\s*$')
+PRIORITY_LINE = re.compile(r'^Priority:\s*(?P<priority>P\d(?:/P\d)*)\s*$')
+TASK_LINE = re.compile(r'^- \[ \] (?P<id>[A-Z]{2,4}-\d{3}) — (?P<description>.+?)\s*$')
+ANY_CHECKBOX = re.compile(r'^- \[ \] [A-Z]{2,4}-\d{3} — ', re.MULTILINE)
+TASK_ID = re.compile(r'^[A-Z]{2,4}-\d{3}$')
+COMMIT = re.compile(r'^[0-9a-f]{7,40}$')
+
+
+class TasksError(Exception):
+    pass
+
+
+def fail(message):
+    raise TasksError(message)
+
+
+def digest(path):
+    return hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
+
+
+def load(path):
+    try:
+        return json.loads(path.read_text(encoding='utf-8'))
+    except FileNotFoundError:
+        fail(f'Missing {path.relative_to(ROOT)}')
+    except json.JSONDecodeError as error:
+        fail(f'Invalid JSON in {path.relative_to(ROOT)}: {error}')
+
+
+def parse_directive():
+    if not DIRECTIVE.is_file():
+        fail('Missing requirements/studio-directive.md')
+    text = DIRECTIVE.read_text(encoding='utf-8')
+    parsed, phase, priority, priority_source = [], None, None, None
+    for line in text.splitlines():
+        heading = HEADING.match(line)
+        if heading:
+            phase, priority, priority_source = heading.group('title'), None, None
+            continue
+        declared = PRIORITY_LINE.match(line)
+        if declared:
+            priority, priority_source = declared.group('priority'), 'declared'
+            continue
+        task = TASK_LINE.match(line)
+        if task:
+            if phase is None:
+                fail(f"{task.group('id')} appears before any phase heading")
+            parsed.append({
+                'id': task.group('id'),
+                'phase': phase,
+                'priority': priority or DEFAULT_PRIORITY,
+                'priority_default': priority is None,
+                'description': task.group('description'),
+            })
+    checkboxes = len(ANY_CHECKBOX.findall(text))
+    if checkboxes != len(parsed):
+        fail(f'directive has {checkboxes} task lines but only {len(parsed)} parsed')
+    ids = [item['id'] for item in parsed]
+    if len(ids) != len(set(ids)):
+        fail('Duplicate task IDs in the directive')
+    if not parsed:
+        fail('The directive declares no tasks')
+    return parsed
+
+
+def import_tasks():
+    parsed = parse_directive()
+    previous, version = {}, '0.1.0'
+    if TASKS.is_file():
+        carried = load(TASKS)
+        version = carried.get('version') or version
+        for item in carried.get('tasks') or []:
+            if isinstance(item, dict) and isinstance(item.get('id'), str):
+                previous[item['id']] = item
+    tasks = []
+    for item in parsed:
+        carried = previous.get(item['id']) or {}
+        tasks.append({
+            'id': item['id'],
+            'phase': item['phase'],
+            'priority': item['priority'],
+            'priority_default': item['priority_default'],
+            'description': item['description'],
+            'status': carried.get('status') or 'NOT_STARTED',
+            'dependencies': carried.get('dependencies') or [],
+            'commit': carried.get('commit'),
+            'tests': carried.get('tests') or [],
+            'evidence': carried.get('evidence') or [],
+            'blocker': carried.get('blocker'),
+            'requirements': carried.get('requirements') or [],
+            'approval': carried.get('approval'),
+        })
+    document = {
+        'schema': 1,
+        'version': version,
+        'source': {'path': 'requirements/studio-directive.md', 'sha256': digest('requirements/studio-directive.md'), 'tasks': len(tasks)},
+        'statuses': list(STATUSES),
+        'rules': {
+            'priority_without_declaration': DEFAULT_PRIORITY,
+            'evidence_required': list(EVIDENCED),
+            'requirement_verdicts_owned_by': 'requirements/register.json',
+        },
+        'tasks': tasks,
+    }
+    write(TASKS, dumps(document))
+    return document
+
+
+def dumps(document):
+    lines, head = ['{'], {key: value for key, value in document.items() if key != 'tasks'}
+    for key, value in head.items():
+        lines.append('  ' + json.dumps(key) + ': ' + json.dumps(value, ensure_ascii=False) + ',')
+    lines.append('  "tasks": [')
+    for index, task in enumerate(document['tasks']):
+        suffix = ',' if index < len(document['tasks']) - 1 else ''
+        lines.append('    ' + json.dumps(task, ensure_ascii=False, separators=(', ', ': ')) + suffix)
+    lines.append('  ]')
+    lines.append('}')
+    return '\n'.join(lines) + '\n'
+
+
+def write(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding='utf-8', newline='\n')
+
+
+def check_source(document):
+    source = document.get('source')
+    if not isinstance(source, dict):
+        fail('Task register has no source record')
+    if source.get('path') != 'requirements/studio-directive.md':
+        fail('Task register does not name the directive as its source')
+    if source.get('sha256') != digest('requirements/studio-directive.md'):
+        fail('The directive changed since the register was imported: run python tools/tasks.py --import')
+
+
+def check_structure(document, parsed):
+    check_source(document)
+    tasks = document.get('tasks')
+    if not isinstance(tasks, list) or not tasks:
+        fail('Task register has no task list')
+    expected = [item['id'] for item in parsed]
+    actual = [item.get('id') for item in tasks]
+    if actual != expected:
+        missing = [x for x in expected if x not in actual]
+        invented = [x for x in actual if x not in expected]
+        fail(f'Task register does not mirror the directive (missing {missing}, invented {invented})')
+    by_id = {}
+    for task, source in zip(tasks, parsed):
+        for key in ('id', 'phase', 'priority', 'description'):
+            if not isinstance(task.get(key), str) or not task[key].strip():
+                fail(f'Task {task.get("id")} is missing {key}')
+        if not TASK_ID.match(task['id']):
+            fail(f'Malformed task ID {task["id"]}')
+        if task['id'] in by_id:
+            fail(f'Duplicate task ID {task["id"]}')
+        by_id[task['id']] = task
+        if task['description'] != source['description']:
+            fail(f'{task["id"]} description differs from the directive')
+        if task['phase'] != source['phase']:
+            fail(f'{task["id"]} is filed under the wrong phase')
+        if task['priority'] != source['priority']:
+            fail(f'{task["id"]} has priority {task["priority"]} but the directive implies {source["priority"]}')
+    return by_id
+
+
+def check_fields(tasks, by_id, requirements):
+    verdicts = {item['id']: item for item in requirements}
+    for task in tasks:
+        ident, status = task['id'], task.get('status')
+        if status not in STATUSES:
+            fail(f'{ident} has unknown status {status}')
+        dependencies = task.get('dependencies')
+        if not isinstance(dependencies, list):
+            fail(f'{ident} dependencies must be a list')
+        for dependency in dependencies:
+            if dependency not in by_id:
+                fail(f'{ident} depends on unknown task {dependency}')
+            if dependency == ident:
+                fail(f'{ident} depends on itself')
+        commit = task.get('commit')
+        if commit is not None and not COMMIT.match(str(commit)):
+            fail(f'{ident} commit {commit} is not a hexadecimal revision')
+        for key in ('tests', 'evidence', 'requirements'):
+            if not isinstance(task.get(key), list):
+                fail(f'{ident} {key} must be a list')
+        blocker, approval = task.get('blocker'), task.get('approval')
+        if status == 'BLOCKED':
+            if not isinstance(blocker, str) or not blocker.strip():
+                fail(f'{ident} is BLOCKED without a blocker statement')
+        elif blocker:
+            fail(f'{ident} is {status} but still names a blocker')
+        if status in EVIDENCED:
+            if not task['evidence']:
+                fail(f'{ident} is {status} without evidence')
+            if not task['tests']:
+                fail(f'{ident} is {status} without a recorded test command')
+        else:
+            if task['evidence']:
+                fail(f'{ident} is {status} but claims evidence')
+            if status in IDLE and task['tests']:
+                fail(f'{ident} is {status} but claims executed tests')
+        if status == 'ACCEPTED':
+            if not isinstance(approval, dict) or not str(approval.get('authority') or '').strip():
+                fail(f'{ident} is ACCEPTED without a named approval authority')
+            if 'agent' in str(approval['authority']).lower():
+                fail(f'{ident} is ACCEPTED by the agent; only a named owner may sign')
+        elif approval:
+            fail(f'{ident} carries an approval but is {status}')
+        for requirement in task['requirements']:
+            if requirement not in verdicts:
+                fail(f'{ident} links unknown requirement {requirement}')
+            verdict = verdicts[requirement]['status']
+            if status in EVIDENCED and verdict == 'DRAFT':
+                fail(f'{ident} claims {status} while linked requirement {requirement} is DRAFT')
+            if status == 'ACCEPTED' and verdict != 'ACCEPTED':
+                fail(f'{ident} is ACCEPTED while linked requirement {requirement} is {verdict}')
+    check_cycles(by_id)
+
+
+def check_cycles(by_id):
+    state = {}
+
+    def visit(node):
+        if state.get(node) == 1:
+            fail(f'Dependency cycle through {node}')
+        if state.get(node) == 2:
+            return
+        state[node] = 1
+        for dependency in by_id[node]['dependencies']:
+            visit(dependency)
+        state[node] = 2
+
+    for node in sorted(by_id):
+        visit(node)
+
+
+def summarise(tasks):
+    counts = {status: 0 for status in STATUSES}
+    for task in tasks:
+        counts[task['status']] += 1
+    done = sum(counts[status] for status in DONE)
+    tested = sum(counts[status] for status in EVIDENCED)
+    return {
+        'total': len(tasks),
+        'counts': counts,
+        'implemented_or_better': done,
+        'tested_or_better': tested,
+        'not_started': counts['NOT_STARTED'],
+        'blocked': counts['BLOCKED'],
+    }
+
+
+def phases(tasks):
+    order = []
+    for task in tasks:
+        if task['phase'] not in order:
+            order.append(task['phase'])
+    return order
+
+
+def render_todo(document):
+    tasks, stats = document['tasks'], summarise(document['tasks'])
+    counts = stats['counts']
+    lines = [
+        '# ZARC Studio master implementation TODO', '',
+        'Generated from `requirements/tasks.json`, which is a faithful import of',
+        f"`requirements/studio-directive.md` (sha256 `{document['source']['sha256']}`).",
+        'Edit the register with `python tools/tasks.py --import`; never edit this file.', '',
+        'Requirement verdicts stay owned by `requirements/register.json` and the ladder in',
+        '`tools/register.py`. This checklist tracks implementation tasks and cannot promote',
+        'a requirement: a task that claims TESTED must name requirements that are already',
+        'TESTED, and ACCEPTED needs a named owner approval. The agent never signs acceptance.', '',
+        f"Progress: {stats['total']} tasks; {stats['implemented_or_better']} implemented or better; "
+        f"{stats['tested_or_better']} tested or better; {stats['blocked']} blocked; "
+        f"{stats['not_started']} not started.",
+        'Blocked and not-applicable tasks are never counted as implemented features.', '',
+        'Sections without task identifiers (definition of done, execution loop, reporting',
+        'format, final acceptance criteria) are process rules rather than tasks, so they are',
+        'not renumbered here; they still gate every task they describe.', '',
+    ]
+    for phase in phases(tasks):
+        group = [task for task in tasks if task['phase'] == phase]
+        done = sum(1 for task in group if task['status'] in DONE)
+        lines.append(f'## {phase}')
+        lines.append(f'{len(group)} tasks, {done} implemented or better, '
+                     f"{sum(1 for task in group if task['status'] == 'BLOCKED')} blocked")
+        lines.append('')
+        for task in group:
+            box = 'x' if task['status'] in DONE else ' '
+            line = f"- [{box}] {task['id']} — {task['description']}"
+            if task['status'] != 'NOT_STARTED':
+                line += f" — `{task['status']}`"
+            if task['blocker']:
+                line += f" (blocked: {task['blocker']})"
+            lines.append(line)
+        lines.append('')
+    return '\n'.join(lines).rstrip('\n') + '\n'
+
+
+def ready(task, by_id):
+    if task['status'] != 'NOT_STARTED':
+        return False
+    return all(by_id[dependency]['status'] in DONE for dependency in task['dependencies'])
+
+
+def render_progress(document):
+    tasks, stats = document['tasks'], summarise(document['tasks'])
+    counts, by_id = stats['counts'], {task['id']: task for task in tasks}
+    lines = [
+        '# Task progress', '',
+        'Derived from `requirements/tasks.json` by `python tools/tasks.py --generate`.',
+        'Counts are computed from the register, never typed by hand. Implementation,',
+        'verification and acceptance progress are reported separately because they are',
+        'different claims; blocked and not-applicable work is excluded from both.', '',
+        '| Measure | Count |', '|---|---|',
+        f"| Tasks imported from the directive | {stats['total']} |",
+        f"| Not started | {counts['NOT_STARTED']} |",
+        f"| In progress | {counts['IN_PROGRESS']} |",
+        f"| Implemented, not yet tested | {counts['IMPLEMENTED']} |",
+        f"| Tested | {counts['TESTED']} |",
+        f"| Verified | {counts['VERIFIED']} |",
+        f"| Awaiting independent review | {counts['INDEPENDENT_REVIEW_REQUIRED']} |",
+        f"| Accepted | {counts['ACCEPTED']} |",
+        f"| Blocked | {counts['BLOCKED']} |",
+        f"| Not applicable | {counts['NOT_APPLICABLE']} |", '',
+        '## By phase', '',
+        '| Phase | Tasks | Implemented or better | Blocked | Not started |',
+        '|---|---|---|---|---|',
+    ]
+    for phase in phases(tasks):
+        group = [task for task in tasks if task['phase'] == phase]
+        lines.append('| {0} | {1} | {2} | {3} | {4} |'.format(
+            phase,
+            len(group),
+            sum(1 for task in group if task['status'] in DONE),
+            sum(1 for task in group if task['status'] == 'BLOCKED'),
+            sum(1 for task in group if task['status'] == 'NOT_STARTED'),
+        ))
+    queue = [task for task in tasks if ready(task, by_id)]
+    rank = {prefix: index for index, prefix in enumerate(('P0', 'P1', 'P2', 'P3'))}
+    queue.sort(key=lambda task: (rank.get(task['priority'].split('/')[0], len(rank)), tasks.index(task)))
+    lines += ['', '## Next unblocked tasks', '',
+              'Priority order, dependencies satisfied. A task is not started until its work',
+              'is committed; it is not tested until a recorded command has passed.', '']
+    for task in queue[:12]:
+        lines.append(f"- {task['id']} ({task['priority']}) — {task['description']}")
+    if not queue:
+        lines.append('- None: every remaining task is either started, blocked or waiting on a dependency.')
+    lines += ['', '## Blockers', '']
+    blocked = [task for task in tasks if task['status'] == 'BLOCKED']
+    for task in blocked:
+        lines.append(f"- {task['id']} — {task['blocker']}")
+    if not blocked:
+        lines.append('- None recorded.')
+    return '\n'.join(lines) + '\n'
+
+
+def generate(document):
+    write(TODO, render_todo(document))
+    write(PROGRESS, render_progress(document))
+
+
+def check_publication(document):
+    for path, rendered in ((TODO, render_todo(document)), (PROGRESS, render_progress(document))):
+        try:
+            current = path.read_bytes()
+        except FileNotFoundError:
+            fail(f'Missing {path.relative_to(ROOT)}: run python tools/tasks.py --generate')
+        if current != rendered.encode('utf-8'):
+            fail(f'Publication drift: {path.relative_to(ROOT)} is stale, run python tools/tasks.py --generate')
+
+
+def validate():
+    document = load(TASKS)
+    if document.get('schema') != 1:
+        fail(f"Unsupported task register schema {document.get('schema')}")
+    parsed = parse_directive()
+    by_id = check_structure(document, parsed)
+    requirements = load(REQUIREMENTS).get('requirements')
+    if not isinstance(requirements, list) or not requirements:
+        fail('Requirement register has no requirement list')
+    check_fields(document['tasks'], by_id, requirements)
+    check_publication(document)
+    return document
+
+
+def self_test():
+    document = load(TASKS)
+    parsed = parse_directive()
+    requirements = load(REQUIREMENTS).get('requirements')
+    draft = next(item['id'] for item in requirements if item['status'] == 'DRAFT')
+    cases, names = [], []
+
+    def case(name, mutate):
+        copy = json.loads(json.dumps(document))
+        mutate(copy)
+        try:
+            by_id = check_structure(copy, parsed)
+            check_fields(copy['tasks'], by_id, requirements)
+        except TasksError:
+            cases.append(name)
+            return
+        fail(f'Self-test case not rejected: {name}')
+
+    def unknown_status(task_list, *_):
+        task_list['tasks'][0]['status'] = 'DONE'
+
+    def duplicate_id(task_list):
+        task_list['tasks'][1]['id'] = task_list['tasks'][0]['id']
+
+    def dropped_task(task_list):
+        del task_list['tasks'][3]
+
+    def reworded_task(task_list):
+        task_list['tasks'][2]['description'] += ' (reworded)'
+
+    def wrong_phase(task_list):
+        task_list['tasks'][2]['phase'] = 'PHASE 99 — INVENTED'
+
+    def wrong_priority(task_list):
+        task_list['tasks'][2]['priority'] = 'P3'
+
+    def stale_source(task_list):
+        task_list['source']['sha256'] = '0' * 64
+
+    def tested_without_evidence(task_list):
+        target = next(task for task in task_list['tasks'] if task['id'] == 'EXEC-002')
+        target['status'], target['evidence'] = 'TESTED', []
+
+    def tested_without_tests(task_list):
+        target = next(task for task in task_list['tasks'] if task['id'] == 'EXEC-002')
+        target['status'], target['tests'], target['evidence'] = 'TESTED', [], ['x']
+
+    def evidence_on_idle(task_list):
+        target = next(task for task in task_list['tasks'] if task['status'] in IDLE)
+        target['evidence'] = ['claim without execution']
+
+    def draft_requirement_promotion(task_list):
+        target = next(task for task in task_list['tasks'] if task['id'] == 'EXEC-002')
+        target.update(status='TESTED', evidence=['x'], tests=['python tools/tasks.py'], requirements=[draft])
+
+    def blocked_without_reason(task_list):
+        task_list['tasks'][0]['status'] = 'BLOCKED'
+
+    def accepted_without_approval(task_list):
+        target = next(task for task in task_list['tasks'] if task['id'] == 'EXEC-002')
+        target.update(status='ACCEPTED', evidence=['x'], tests=['python tools/tasks.py'])
+
+    def agent_signed(task_list):
+        target = next(task for task in task_list['tasks'] if task['id'] == 'EXEC-002')
+        target.update(status='ACCEPTED', evidence=['x'], tests=['python tools/tasks.py'],
+                      approval={'authority': 'coding agent'})
+
+    def dangling_dependency(task_list):
+        task_list['tasks'][0]['dependencies'] = ['GHOST-001']
+
+    def dependency_cycle(task_list):
+        task_list['tasks'][0]['dependencies'] = ['EXEC-002']
+        task_list['tasks'][1]['dependencies'] = ['EXEC-001']
+
+    def unknown_requirement(task_list):
+        task_list['tasks'][0]['requirements'] = ['STU-GHOST-001']
+
+    def bad_commit(task_list):
+        task_list['tasks'][0]['commit'] = 'not-a-sha'
+
+    for name, mutate in (
+        ('unknown status', unknown_status), ('duplicate ID', duplicate_id), ('dropped task', dropped_task),
+        ('reworded task', reworded_task), ('wrong phase', wrong_phase), ('wrong priority', wrong_priority),
+        ('stale directive hash', stale_source), ('TESTED without evidence', tested_without_evidence),
+        ('TESTED without tests', tested_without_tests), ('evidence on idle task', evidence_on_idle),
+        ('DRAFT requirement promotion', draft_requirement_promotion), ('BLOCKED without reason', blocked_without_reason),
+        ('ACCEPTED without approval', accepted_without_approval), ('agent-signed acceptance', agent_signed),
+        ('dangling dependency', dangling_dependency), ('dependency cycle', dependency_cycle),
+        ('unknown requirement', unknown_requirement), ('malformed commit', bad_commit),
+    ):
+        case(name, mutate)
+    print(f'{len(cases)} negative cases rejected; task register enforced')
+
+
+def main(argv):
+    if '--self-test' in argv:
+        self_test()
+        return 0
+    if '--import' in argv:
+        document = import_tasks()
+        generate(document)
+        stats = summarise(document['tasks'])
+        print(f"imported {stats['total']} tasks from requirements/studio-directive.md")
+        return 0
+    if '--generate' in argv:
+        document = load(TASKS)
+        check_structure(document, parse_directive())
+        generate(document)
+        print(f'wrote {TODO.relative_to(ROOT)} and {PROGRESS.relative_to(ROOT)}')
+        return 0
+    document = validate()
+    stats = summarise(document['tasks'])
+    print(f"{stats['total']} tasks; {stats['implemented_or_better']} implemented or better; "
+          f"{stats['tested_or_better']} tested or better; {stats['blocked']} blocked; publications consistent")
+    return 0
+
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except TasksError as error:
+        print(f'tasks: {error}', file=sys.stderr)
+        sys.exit(1)
