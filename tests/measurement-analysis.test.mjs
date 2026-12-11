@@ -1,0 +1,40 @@
+/* SPDX-License-Identifier: MIT */
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {deriveSeries,frequencySpectrum,deriveMeasurement,measurementSpectrum,validateCalibration,editCalibration,compareCalibration} from '../lab/measurement-analysis.mjs';
+import {MeasurementSession,signalKey} from '../lab/measurement.mjs';
+
+function testPure(){
+ const ensure=(condition,message)=>{if(!condition)throw new Error(message);};
+ const rejects=fn=>{let rejected=false;try{fn()}catch{rejected=true}ensure(rejected,'Expected rejection');};
+ const series=(values,step=10)=>({identity:{workspaceId:'w',projectId:'p',sessionId:'s'},provenance:{origin:'fixture'},definition:{type:'number',clockDomain:'logical',unit:'V'},points:values.map((v,i)=>({sequence:i,timestamp:{clockDomain:'logical',timeMs:i*step},quality:v===null?'missing':'valid',value:v}))});
+ const a=series([0,1,0,-1,0,1,0,-1]),s=frequencySpectrum(a);
+ ensure(Math.abs(s.bins[2].frequencyHz-25)<1e-10&&Math.abs(s.bins[2].amplitude-1)<1e-10,'Sine spectrum');
+ ensure(Math.abs(frequencySpectrum(series([3,3,3,3])).bins[0].amplitude-3)<1e-10,'DC spectrum');
+ rejects(()=>frequencySpectrum(series([1,2,null,4])));
+ const irregular=series([1,2,3,4]);irregular.points[3].timestamp.timeMs=31;rejects(()=>frequencySpectrum(irregular));
+ const derived=deriveSeries(series([1,2,null,4]),series([2,0,3]),'ratio');
+ ensure(derived.points[0].value===0.5&&derived.points[1].quality==='invalid'&&derived.points[2].quality==='invalid'&&derived.points[3].quality==='missing','Derived quality');
+ const wrong=series([1,2]);wrong.definition.unit='A';rejects(()=>deriveSeries(a,wrong,'add'));
+ const d={schema:'zarc-studio.offline-calibration/1',datasetId:'fixture',revision:1,parameters:[{id:'map',unit:'V',min:0,max:10,axes:[{unit:'s',points:[0,1]},{unit:'K',points:[270,280]}],values:[1,2,3,4]}]};
+ const e=editCalibration(d,'map',2,5);
+ ensure(d.parameters[0].values[2]===3&&e.revision===2&&compareCalibration(d,e).rows[0].right===5,'Calibration immutable edit/diff');
+ rejects(()=>editCalibration(d,'map',2,11));rejects(()=>editCalibration(d,'map',4,1));
+ const bad=JSON.parse(JSON.stringify(d));bad.parameters[0].axes[0].points=[1,1];rejects(()=>validateCalibration(bad));
+}
+test('offline analysis and calibration positive and rejection vectors',testPure);
+test('real measurement session adapters preserve declared clock and provenance',()=>{
+ const identity={version:1,workspaceId:'workspace',projectId:'project',sessionGeneration:1,sessionId:'run-1',providerId:'synthetic-fixture',mode:'synthetic'};
+ const provenance={providerVersion:'1.0.0',sourceRevision:null,artifactSha256:null,origin:'Synthetic test fixture; no native execution'};
+ const a={namespace:'zarc',schemaVersion:1,localId:'a',sourceId:'ecu',clockDomain:'simulation',type:'number',unit:'V',min:-10,max:10,staleAfterMs:10};
+ const b={...a,localId:'b'};
+ const s=new MeasurementSession({identity,provenance,catalog:[a,b],capacity:16});
+ for(let i=0;i<4;i++)for(const [j,d] of [a,b].entries())s.append({version:1,identity,sequence:i*2+j,timestamp:{clockDomain:'simulation',timeMs:i*10},type:'signal',payload:{schema:'zarc-studio.measurement/1',signalKey:signalKey(d),quality:'valid',value:j===0?[0,1,0,-1][i]:1}});
+ const record=s.export();
+ const fft=measurementSpectrum(record,signalKey(a));
+ assert.equal(fft.bins[1].frequencyHz,25);
+ assert.ok(Math.abs(fft.bins[1].amplitude-1)<1e-10);
+ assert.deepEqual(fft.identity,identity);
+ assert.deepEqual(deriveMeasurement(record,signalKey(a),signalKey(b),'add').points.map(p=>p.value),[1,2,1,0]);
+ assert.throws(()=>measurementSpectrum(record,'unknown'));
+});
