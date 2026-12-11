@@ -54,3 +54,13 @@ Execution: Node v26.13.0, Python 3.14.10, Windows 26H2. Branch `feat/studio-requ
 - Every record carries a limitations field. Recorded limits include: no backpressure signal to producers, no producer of invalid or stale samples, a source scan rather than a runtime sandbox for EXT-004, replacement modelled as uninstall plus add, and an educational longitudinal dynamics model only.
 - Regenerating `docs/requirements.md` changed a pinned file, so the four earlier records were re-derived from the same executed commands instead of being left stale.
 - No owner approval exists in `requirements/authority.json`; every verdict above is internal evidence and confers no acceptance.
+
+## Requirement evidence batch three — 2026-12-11
+
+Execution: Node v26.13.0, Python 3.14.10, Windows 26H2. Branch `feat/studio-requirement-evidence-3`.
+
+- Five further requirements reached TESTED: STU-ARC-003 (incompatible reassignment), STU-ARC-006 (declared links), STU-DATA-001 (save/load round trip), STU-DATA-002 (offline network behaviour, browser smoke) and STU-DOC-003 (feature catalog labels). The register reports 26 tested, 45 DRAFT and nothing accepted at 0.4.0-draft.
+- STU-DATA-002 rests on the committed browser smoke, workflow run 48678067803 at commit 86e1580, which aborts and records every non-local request and asserts both page errors and external requests are empty. This is the first BROWSER SMOKE record in the ladder; it is still internal, software-rasterized evidence.
+- STU-DOC-003 was recorded as an internal review that found prose labels without a defined set. `docs/feature-status.md` now defines Planned, Prototype, Verified, Released and Retired, and every row carries one.
+- `python tools/verify.py` reported "71 unique requirements; 26 tested; 0 accepted; publication consistent"; `node --test` passed 54 tests; `node tools/licence.mjs --check` admitted one dependency with a current inventory.
+- Regeneration was run before the records were written this time: doing it afterwards makes `docs/requirements.md` stale, which the validator reports as designed.

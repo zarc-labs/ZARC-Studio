@@ -1,6 +1,6 @@
 {
   "schema": "studio.requirements/1",
-  "version": "0.3.0-draft",
+  "version": "0.4.0-draft",
   "requirements": [
     {
       "id": "STU-GOV-001",
@@ -199,8 +199,8 @@
       "acceptance": "Attempt incompatible assignments and confirm rejection; verify a compatible fixture.",
       "verification_id": "V-STU-ARC-003",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
     },
     {
       "id": "STU-ARC-004",
@@ -229,8 +229,8 @@
       "acceptance": "Select a reference component and inspect declared links.",
       "verification_id": "V-STU-ARC-006",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
     },
     {
       "id": "STU-ARC-007",
@@ -569,8 +569,8 @@
       "acceptance": "Save/load round trip and reject unsupported versions.",
       "verification_id": "V-STU-DATA-001",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
     },
     {
       "id": "STU-DATA-002",
@@ -579,8 +579,8 @@
       "acceptance": "Run offline workflow and inspect network behavior.",
       "verification_id": "V-STU-DATA-002",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "BROWSER SMOKE"
     },
     {
       "id": "STU-DATA-003",
@@ -709,8 +709,8 @@
       "acceptance": "Review feature catalog against test evidence.",
       "verification_id": "V-STU-DOC-003",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "INTERNAL REVIEW"
     }
   ]
 }
