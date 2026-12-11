@@ -105,12 +105,12 @@ jobs:
         run: |
           set -euxo pipefail
           # Ephemeral CI runner only; never disable global user namespace policy.
-          if ! bwrap --unshare-pid --unshare-net --die-with-parent --bind / / --proc /proc -- /usr/bin/true; then
+          if ! bwrap --unshare-pid --unshare-net --die-with-parent --bind / / --dev /dev --proc /proc -- /usr/bin/true; then
             profile=/usr/share/apparmor/extra-profiles/bwrap-userns-restrict
             test -f "$profile"
             sudo apparmor_parser -r "$profile"
           fi
-          bwrap --unshare-pid --unshare-net --die-with-parent --bind / / --proc /proc -- /usr/bin/true
+          bwrap --unshare-pid --unshare-net --die-with-parent --bind / / --dev /dev --proc /proc -- /usr/bin/true
       - name: Require actual namespace and detached process cleanup
         run: python3 -B tests/runtime_bridge_test.py
       - name: Provision exact upstream Zephyr, SDK and Renode

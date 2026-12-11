@@ -29,6 +29,8 @@ test('revision discovery and actual native runtime session',{skip:!enabled,timeo
  assert.equal(found.source_revision,config.commit);
  const native=found.descriptors.find(p=>p.id==='native-service');
  assert.ok(native.capabilities.includes('run-batch'));
+ assert.ok(native.capabilities.includes('cancel'));
+ assert.equal(found.providers['native-service'].execution_mode,'native-host');
  assert.ok(native.unsupported.some(p=>p.capability==='step'));
  assert.ok(found.descriptors.find(p=>p.id==='renode-native').unsupported.some(p=>p.capability==='step'));
  const parent=await mkdtemp(join(tmpdir(),'zarc-studio-runtime-'));

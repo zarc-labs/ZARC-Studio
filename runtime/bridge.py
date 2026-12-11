@@ -162,7 +162,7 @@ def namespace_command(argv):
     tool = shutil.which("bwrap")
     require(tool is not None, "bubblewrap is required for native firmware containment")
     return [str(Path(tool).resolve()), "--unshare-pid", "--unshare-net",
-            "--die-with-parent", "--bind", "/", "/", "--proc", "/proc", "--", *argv]
+            "--die-with-parent", "--bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--", *argv]
 
 
 def namespace_ready(runner, root):
@@ -192,6 +192,7 @@ def discovery(runner, root, pin):
             if not containment:
                 missing.append("working PID/network namespace containment")
         providers[name] = {"mode": "replay" if name == "renode-capture" else "batch", "origin": origin,
+                           "execution_mode": "recorded" if name == "renode-capture" else ("emulated" if name in FIRMWARE or name == "qemu-vectors" else "native-host"),
                            "health": "unavailable" if missing else "unknown", "missing": missing,
                            "step": False, "stimulus": False, "reset": False,
                            "batch_stimulus": {"request_value": {"minimum": 0, "maximum": 100, "default": 50}} if name == "native-core-scenario" else None}
