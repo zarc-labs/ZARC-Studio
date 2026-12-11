@@ -15,6 +15,7 @@
       "id": "domain",
       "description": "Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM.",
       "files": [
+        "lab/architecture-model.mjs",
         "lab/domain.mjs",
         "lab/gltf.mjs",
         "lab/measurement-analysis.mjs",
@@ -36,6 +37,7 @@
       "id": "view",
       "description": "Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state.",
       "files": [
+        "lab/architecture-viewport.mjs",
         "lab/instruments.mjs",
         "lab/renderer.mjs"
       ],
@@ -50,6 +52,7 @@
       "description": "Composition root of the browser application: wires elements, provider and view to the domain.",
       "files": [
         "lab/app.mjs",
+        "lab/architecture-studio.mjs",
         "lab/measurement-studio.mjs",
         "lab/replay.mjs",
         "lab/workspace.mjs"
