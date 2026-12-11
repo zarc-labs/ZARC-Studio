@@ -9,7 +9,7 @@ Requirement verdicts stay owned by `requirements/register.json` and the ladder i
 a requirement: a task that claims TESTED must name requirements that are already
 TESTED, and ACCEPTED needs a named owner approval. The agent never signs acceptance.
 
-Progress: 1207 tasks; 40 implemented or better; 40 tested or better; 0 blocked; 1166 not started.
+Progress: 1207 tasks; 63 implemented or better; 63 tested or better; 0 blocked; 1142 not started.
 Blocked and not-applicable tasks are never counted as implemented features.
 
 Sections without task identifiers (definition of done, execution loop, reporting
@@ -75,38 +75,38 @@ not renumbered here; they still gate every task they describe.
 - [x] REP-030 — Execute the existing build and test commands and record the baseline results. — `TESTED`
 
 ## PHASE 2 — REQUIREMENTS BASELINE AND GOVERNANCE
-30 tasks, 0 implemented or better, 0 blocked
+30 tasks, 23 implemented or better, 0 blocked
 
-- [ ] REQ-001 — Verify the authoritative 5.0.0 requirements baseline.
-- [ ] REQ-002 — Verify the expected 380 requirements against the actual baseline.
-- [ ] REQ-003 — Verify the expected 46 clauses.
-- [ ] REQ-004 — Verify the expected 54 stakeholder needs.
-- [ ] REQ-005 — Verify the expected 111 vocabulary entries.
-- [ ] REQ-006 — Validate requirements.csv.
-- [ ] REQ-007 — Validate clauses.csv.
-- [ ] REQ-008 — Validate needs.csv.
-- [ ] REQ-009 — Validate vocabulary.csv.
-- [ ] REQ-010 — Validate trace.csv.
-- [ ] REQ-011 — Validate manifest.json.
-- [ ] REQ-012 — Validate approval.json and its signature where verifiable.
-- [ ] REQ-013 — Validate historical requirements mappings.
-- [ ] REQ-014 — Verify SRS document consistency.
-- [ ] REQ-015 — Validate requirement identifiers.
-- [ ] REQ-016 — Validate requirement dependencies.
-- [ ] REQ-017 — Validate requirement-to-test traceability.
-- [ ] REQ-018 — Identify missing implementation coverage.
-- [ ] REQ-019 — Identify missing verification coverage.
-- [ ] REQ-020 — Identify missing evidence.
+- [x] REQ-001 — Verify the authoritative 5.0.0 requirements baseline. — `TESTED`
+- [x] REQ-002 — Verify the expected 380 requirements against the actual baseline. — `TESTED`
+- [x] REQ-003 — Verify the expected 46 clauses. — `TESTED`
+- [x] REQ-004 — Verify the expected 54 stakeholder needs. — `TESTED`
+- [x] REQ-005 — Verify the expected 111 vocabulary entries. — `TESTED`
+- [x] REQ-006 — Validate requirements.csv. — `TESTED`
+- [x] REQ-007 — Validate clauses.csv. — `TESTED`
+- [x] REQ-008 — Validate needs.csv. — `TESTED`
+- [x] REQ-009 — Validate vocabulary.csv. — `TESTED`
+- [x] REQ-010 — Validate trace.csv. — `TESTED`
+- [x] REQ-011 — Validate manifest.json. — `TESTED`
+- [x] REQ-012 — Validate approval.json and its signature where verifiable. — `TESTED`
+- [x] REQ-013 — Validate historical requirements mappings. — `TESTED`
+- [ ] REQ-014 — Verify SRS document consistency. — `IN_PROGRESS`
+- [x] REQ-015 — Validate requirement identifiers. — `TESTED`
+- [x] REQ-016 — Validate requirement dependencies. — `TESTED`
+- [x] REQ-017 — Validate requirement-to-test traceability. — `TESTED`
+- [x] REQ-018 — Identify missing implementation coverage. — `TESTED`
+- [x] REQ-019 — Identify missing verification coverage. — `TESTED`
+- [x] REQ-020 — Identify missing evidence. — `TESTED`
 - [ ] REQ-021 — Define a separate Studio product-feature specification.
 - [ ] REQ-022 — Assign unique identifiers to proposed Studio capabilities.
 - [ ] REQ-023 — Map Studio features to applicable baseline requirements.
 - [ ] REQ-024 — Create a formal change-request process for baseline modifications.
 - [ ] REQ-025 — Prevent unauthorized changes to frozen requirements.
-- [ ] REQ-026 — Implement automated baseline-integrity validation.
-- [ ] REQ-027 — Implement automated traceability validation.
-- [ ] REQ-028 — Generate a requirements coverage report.
+- [x] REQ-026 — Implement automated baseline-integrity validation. — `TESTED`
+- [x] REQ-027 — Implement automated traceability validation. — `TESTED`
+- [x] REQ-028 — Generate a requirements coverage report. — `TESTED`
 - [ ] REQ-029 — Generate a requirement-to-feature-to-test matrix.
-- [ ] REQ-030 — Resolve every identified discrepancy through documented disposition.
+- [x] REQ-030 — Resolve every identified discrepancy through documented disposition. — `TESTED`
 
 ## PHASE 3 — GLOBAL COMPETITIVE BENCHMARKING
 30 tasks, 0 implemented or better, 0 blocked

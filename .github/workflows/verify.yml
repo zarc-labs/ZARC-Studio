@@ -19,4 +19,6 @@ jobs:
       - run: python tools/register.py --self-test
       - run: python tools/tasks.py
       - run: python tools/tasks.py --self-test
+      - run: python tools/baseline.py
+      - run: python tools/baseline.py --self-test
       - run: node --test tests/*.test.mjs
