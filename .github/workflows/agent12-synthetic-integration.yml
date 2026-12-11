@@ -7,6 +7,8 @@ on:
       - 'tools/measurement-inspect.mjs'
       - 'tests/integration/agent12-synthetic-exchange.test.mjs'
       - '.github/workflows/agent12-synthetic-integration.yml'
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
