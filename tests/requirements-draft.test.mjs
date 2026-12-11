@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {newDraft,changeDraft,compareDraft,impactDraft,draftReport,importDraftJSON,exportDraftCSV,importDraftCSV,historicalDraft} from '../requirements/draft-model.mjs';
+import {projectTrace,compareInventories,validateInventory,verifyInventoryFile,newDraft,changeDraft,compareDraft,impactDraft,draftReport,importDraftJSON,exportDraftCSV,importDraftCSV,historicalDraft} from '../requirements/draft-model.mjs';
 const rec=(id,parent=null,links=[])=>({id,kind:'system',statement:'A, "quoted" requirement',acceptance:'Test',parent,links});
 const add=(d,r)=>changeDraft(d,{type:'add',record:r});
 test('hierarchy, duplicate statements, reverse impact, and immutable IDs',()=>{
@@ -28,4 +28,25 @@ test('local review, freeze, comments, revision comparison, JSON and CSV roundtri
  assert.deepEqual(importDraftCSV(exportDraftCSV(d)).records,d.records);
  assert.equal(changeDraft(d,{type:'reopen'}).state,'DRAFT');
  assert.throws(()=>importDraftCSV('bad'),/Unsupported/);
+});
+
+test('project trace joins hierarchy, incoming dependencies, reverse links and pinned IDs',()=>{
+ const inventory={schema:1,source:{commit:'a'.repeat(40),baseline:'draft'},ids:{requirements:['ZARC-TEST-001'],clauses:[],needs:[],conditions:[]},files:[]};
+ const a={id:'PRQ-A',kind:'need',statement:'Need',acceptance:'Check',parent:null,links:[{kind:'baseline-reference',target:'ZARC-TEST-001'}]};
+ const b={id:'PRQ-B',kind:'system',statement:'System',acceptance:'Check',parent:'PRQ-A',links:[{kind:'depends',target:'PRQ-A'},{kind:'baseline-reference',target:'ZARC-UNKNOWN'}]};
+ let d=newDraft();d=changeDraft(d,{type:'add',record:a});d=changeDraft(d,{type:'add',record:b});
+ const report=projectTrace(d,inventory);assert.deepEqual(report.rows.map(r=>r.depth),[0,1]);assert.deepEqual(report.rows[0].dependents,['PRQ-B']);assert.deepEqual(report.rows[1].unknownBaselineReferences,['ZARC-UNKNOWN']);
+ assert.deepEqual(projectTrace(d,inventory,{gap:'UNKNOWN_BASELINE_REFERENCE'}).rows.map(r=>r.id),['PRQ-B']);
+ assert.deepEqual(report.reverse.find(r=>r.target==='PRQ-A').requirementIds,['PRQ-B']);
+ const next=JSON.parse(JSON.stringify(inventory));next.ids.requirements=['ZARC-TEST-002'];assert.deepEqual(compareInventories(inventory,next).ids.requirements,{added:['ZARC-TEST-002'],removed:['ZARC-TEST-001']});
+ next.ids.requirements.push('ZARC-TEST-002');assert.throws(()=>validateInventory(next),/Invalid inventory IDs/);
+});
+test('baseline file integrity checks exact bytes without promoting approval',async()=>{
+ const {webcrypto}=await import('node:crypto');
+ const bytes=new TextEncoder().encode('baseline');
+ const sha=Array.from(new Uint8Array(await webcrypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+ const inventory={schema:1,source:{commit:'b'.repeat(40),baseline:'draft'},ids:{requirements:[],clauses:[],needs:[],conditions:[]},files:[{path:'requirements.csv',bytes:bytes.length,sha256:sha,git_blob:'c'.repeat(40)}]};
+ assert.equal((await verifyInventoryFile(inventory,'requirements.csv',bytes,webcrypto)).matches,true);
+ assert.equal((await verifyInventoryFile(inventory,'requirements.csv',new TextEncoder().encode('changed!'),webcrypto)).matches,false);
+ await assert.rejects(verifyInventoryFile(inventory,'unlisted.csv',bytes,webcrypto),/not in pinned inventory/);
 });

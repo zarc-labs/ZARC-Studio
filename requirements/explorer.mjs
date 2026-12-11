@@ -3,8 +3,10 @@ const $=id=>document.getElementById(id);
 const read=async name=>{const response=await fetch(new URL('./'+name+'.json',import.meta.url));if(!response.ok)throw Error(name+': HTTP '+response.status);return response.json()};
 const cell=(tr,value)=>{const td=document.createElement('td');td.textContent=value;tr.append(td);return td};
 const download=(name,body,type)=>{const url=URL.createObjectURL(new Blob([body],{type}));const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+let pinnedInventory=null;
 try{
- const model=buildTrace(...await Promise.all(['register','trace','evidence','features','upstream-baseline'].map(read)));
+ const records=await Promise.all(['register','trace','evidence','features','upstream-baseline'].map(read));
+ const model=buildTrace(...records);pinnedInventory=validateInventory(records[4]);
  const c=model.counts;
  $('status').textContent=model.version+' | '+c.requirements+' Studio requirements; '+c.evidenceRecords+' evidence records; '+c.missingEvidence+' without evidence records; '+c.upstreamLinked+'/'+c.upstreamRequirements+' upstream feature-linked; upstream approval '+model.upstreamApproval+'; allocation '+model.upstreamAllocation;
  for(const d of [...new Set(model.rows.map(r=>r.domain))].sort()){const o=document.createElement('option');o.value=d;o.textContent=d;$('domain').append(o)}
@@ -24,9 +26,9 @@ try{
 import {openDraftStore} from './draft-store.mjs';
 import {exportReqIF,importReqIF} from './reqif.mjs';
 import {verifyArtifactSignature} from './artifact-signature.mjs';
-import {newDraft,changeDraft,compareDraft,impactDraft,draftReport,importDraftJSON,exportDraftCSV,importDraftCSV,historicalDraft} from './draft-model.mjs';
+import {newDraft,changeDraft,compareDraft,impactDraft,draftReport,importDraftJSON,exportDraftCSV,importDraftCSV,historicalDraft,projectTrace,validateInventory,compareInventories,verifyInventoryFile} from './draft-model.mjs';
 let draft=newDraft();
-const show=()=>{ $('draftState').textContent='Local project | revision '+draft.revision+' | '+draft.state+' | '+draft.records.length+' records (not owner approval)'; $('draftRecords').replaceChildren(); for(const r of draft.records){const opt=document.createElement('option');opt.value=r.id;opt.textContent=r.id+' · '+r.kind+' · '+r.statement.slice(0,80);$('draftRecords').append(opt)} $('draftReport').textContent=JSON.stringify(draftReport(draft),null,2); };
+const show=()=>{ const selected=$('draftRecords').value; $('draftState').textContent='Local project | revision '+draft.revision+' | '+draft.state+' | '+draft.records.length+' records (not owner approval)'; $('draftRecords').replaceChildren(); for(const r of projectTrace(draft,pinnedInventory).rows){const opt=document.createElement('option');opt.value=r.id;opt.textContent='—'.repeat(Math.min(r.depth,12))+' '+r.id+' · '+r.kind+' · '+r.statement.slice(0,80);$('draftRecords').append(opt)} if(draft.records.some(r=>r.id===selected))$('draftRecords').value=selected; $('draftReport').textContent=JSON.stringify(draftReport(draft),null,2); renderProjectTrace(); };
 const perform=fn=>{try{fn();$('draftError').textContent='';show()}catch(e){$('draftError').textContent=e.message}};
 const dispatch=action=>perform(()=>{draft=changeDraft(draft,action)});
 $('draftRecords').addEventListener('change',()=>{const r=draft.records.find(r=>r.id===$('draftRecords').value);if(r)$('record').value=JSON.stringify(r,null,2)});
@@ -79,3 +81,14 @@ $('removeLocal').onclick=()=>storageAction(async store=>{
  if(!confirm('Remove the saved browser copy? The current in-memory project will not be deleted.'))return;
  await store.remove(savedToken);savedToken=null;$('storageStatus').textContent='Saved local copy removed.';
 });
+
+function currentProjectTrace(){return projectTrace(draft,pinnedInventory,{query:$('projectSearch').value,kind:$('projectKind').value,gap:$('projectGap').value})}
+function renderProjectTrace(){
+ const report=currentProjectTrace();$('projectTraceCount').textContent=report.rows.length+' of '+report.total+' records · '+report.baselineReferenceCheck;
+ $('projectTraceRows').replaceChildren();for(const r of report.rows){const tr=document.createElement('tr');const td=cell(tr,'—'.repeat(Math.min(r.depth,12))+' ');const b=document.createElement('button');b.textContent=r.id;b.onclick=()=>{$('draftRecords').value=r.id;$('record').value=JSON.stringify(draft.records.find(x=>x.id===r.id),null,2);$('draftAnalysis').textContent=JSON.stringify(r,null,2)};td.append(b);cell(tr,r.kind);cell(tr,r.statement);cell(tr,r.links.map(l=>l.kind+': '+l.target).join('\n')||'—');cell(tr,r.dependents.join(', ')||'—');cell(tr,r.gaps.join(', ')||'—');$('projectTraceRows').append(tr)}
+ $('reverseLinks').textContent=JSON.stringify(report.reverse,null,2);
+}
+for(const id of ['projectSearch','projectKind','projectGap'])$(id).addEventListener('input',renderProjectTrace);
+$('exportProjectReport').onclick=()=>download('project-trace-report.json',JSON.stringify(currentProjectTrace(),null,2),'application/json');
+$('compareBaseline').onchange=async()=>{try{if(!pinnedInventory)throw Error('Pinned inventory unavailable');const file=$('compareBaseline').files[0];if(!file)return;if(file.size>5000000)throw Error('Inventory exceeds 5 MB');$('baselineResult').textContent=JSON.stringify(compareInventories(pinnedInventory,JSON.parse(await file.text())),null,2)}catch(e){$('baselineResult').textContent=e.message}finally{$('compareBaseline').value=''}};
+$('checkBaselineFile').onchange=async()=>{try{if(!pinnedInventory)throw Error('Pinned inventory unavailable');const file=$('checkBaselineFile').files[0];if(!file)return;if(file.size>32000000)throw Error('File exceeds 32 MB');$('baselineResult').textContent=JSON.stringify(await verifyInventoryFile(pinnedInventory,file.name,new Uint8Array(await file.arrayBuffer())),null,2)}catch(e){$('baselineResult').textContent=e.message}finally{$('checkBaselineFile').value=''}};

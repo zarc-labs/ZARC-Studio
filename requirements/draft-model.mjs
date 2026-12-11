@@ -108,3 +108,50 @@ export function historicalDraft(d,rev){
  const h=d.history.find(x=>x.revision===rev);if(!h)throw Error("Unknown revision");
  return validateDraft({...newDraft(),...clone(h),history:clone(d.history.slice(0,rev))});
 }
+
+export function validateInventory(i){
+ if(!i||i.schema!==1||!i.source||!(/^[a-f0-9]{40}$/).test(i.source.commit)||typeof i.source.baseline!=="string"||!i.ids||!Array.isArray(i.files)||i.files.length>1000)throw Error("Invalid baseline inventory");
+ for(const key of ["requirements","clauses","needs","conditions"]){
+  const ids=i.ids[key];
+  if(!Array.isArray(ids)||ids.length>100000||ids.some(x=>typeof x!=="string"||!x.trim()||x.length>512||/[\u0000-\u001f]/.test(x))||new Set(ids).size!==ids.length)throw Error("Invalid inventory IDs: "+key);
+ }
+ const paths=new Set();for(const f of i.files){if(!f||typeof f.path!=="string"||! /^[A-Za-z0-9][A-Za-z0-9_.-]{0,255}$/.test(f.path)||paths.has(f.path)||!Number.isSafeInteger(f.bytes)||f.bytes<0||! /^[a-f0-9]{64}$/.test(f.sha256)||! /^[a-f0-9]{40}$/.test(f.git_blob))throw Error("Invalid inventory file record");paths.add(f.path)}
+ return i;
+}
+
+export function projectTrace(d,baseline=null,filters={}){
+ validateDraft(d);
+ const allowed=new Set(["","need","system","software","hardware","component"]),kind=filters.kind??"",query=(filters.query??"").trim().toLowerCase().split(/\s+/).filter(Boolean),gap=filters.gap??"";
+ if(!allowed.has(kind)||!["","NO_LINKS","NO_TEST","NO_EVIDENCE","NO_ALLOCATION","UNKNOWN_BASELINE_REFERENCE","NO_PARENT_OR_INBOUND"].includes(gap))throw Error("Invalid filter");
+ const knownIds=baseline===null?null:new Set(validateInventory(baseline).ids.requirements),children=new Map([[null,[]],...d.records.map(r=>[r.id,[]])]),incoming=new Map(d.records.map(r=>[r.id,[]])),reverse=new Map();
+ for(const r of d.records){
+  children.get(r.parent).push(r.id);
+  for(const l of r.links){const key=JSON.stringify([l.kind,l.target]);if(!reverse.has(key))reverse.set(key,[]);reverse.get(key).push(r.id);if(l.kind==="depends")incoming.get(l.target).push(r.id)}
+ }
+ const byId=new Map(d.records.map(r=>[r.id,r])),ordered=[],stack=children.get(null).slice().reverse().map(id=>[id,0]);
+ while(stack.length){const [id,depth]=stack.pop();const r=byId.get(id),inbound=incoming.get(id),kids=children.get(id);
+  const links=r.links,has=k=>links.some(l=>l.kind===k),unknown=knownIds===null?[]:links.filter(l=>l.kind==="baseline-reference"&&!knownIds.has(l.target)).map(l=>l.target);
+  const gaps=[...(!links.length?["NO_LINKS"]:[]),...(!has("test")?["NO_TEST"]:[]),...(!has("evidence")?["NO_EVIDENCE"]:[]),...(!has("allocation")?["NO_ALLOCATION"]:[]),...(unknown.length?["UNKNOWN_BASELINE_REFERENCE"]:[]),...(!r.parent&&!inbound.length?["NO_PARENT_OR_INBOUND"]:[])];
+  ordered.push({id,kind:r.kind,depth,statement:r.statement,acceptance:r.acceptance,parent:r.parent,children:[...kids],dependents:[...inbound].sort(),links:clone(links),unknownBaselineReferences:unknown,gaps});
+  for(let i=kids.length-1;i>=0;i--)stack.push([kids[i],depth+1]);
+ }
+ const rows=ordered.filter(r=>(!kind||r.kind===kind)&&(!gap||r.gaps.includes(gap))&&query.every(w=>[r.id,r.kind,r.statement,r.acceptance,r.parent??"",...r.children,...r.dependents,...r.links.flatMap(l=>[l.kind,l.target])].join(" ").toLowerCase().includes(w)));
+ return {revision:d.revision,state:d.state,total:ordered.length,baselineReferenceCheck:knownIds===null?"NOT CHECKED":"PINNED INVENTORY ID MEMBERSHIP ONLY",rows,reverse:[...reverse.entries()].map(([key,ids])=>{const [kind,target]=JSON.parse(key);return {kind,target,requirementIds:[...ids].sort()}}).sort((a,b)=>a.kind.localeCompare(b.kind)||a.target.localeCompare(b.target)),note:"Declared relationships only; top-level items are candidates for review, not necessarily invalid. Evidence contents and external links are not verified."};
+}
+
+export function compareInventories(old,next){
+ validateInventory(old);validateInventory(next);
+ const delta=(a,b)=>({added:[...b].filter(x=>!a.has(x)).sort(),removed:[...a].filter(x=>!b.has(x)).sort()});
+ const ids=Object.fromEntries(["requirements","clauses","needs","conditions"].map(k=>[k,delta(new Set(old.ids[k]),new Set(next.ids[k]))]));
+ const a=new Map(old.files.map(f=>[f.path,f])),b=new Map(next.files.map(f=>[f.path,f]));
+ return {from:{commit:old.source.commit,baseline:old.source.baseline},to:{commit:next.source.commit,baseline:next.source.baseline},ids,files:{...delta(new Set(a.keys()),new Set(b.keys())),changed:[...b.keys()].filter(k=>a.has(k)&&(a.get(k).sha256!==b.get(k).sha256||a.get(k).bytes!==b.get(k).bytes||a.get(k).git_blob!==b.get(k).git_blob)).sort()},note:"Inventory comparison only: changed files are not per-requirement statement diffs; candidate provenance and approval are not authenticated."};
+}
+
+export async function verifyInventoryFile(inventory,name,bytes,cryptoProvider=globalThis.crypto){
+ validateInventory(inventory);const file=inventory.files.find(f=>f.path===name);
+ if(!file)throw Error("File not in pinned inventory");
+ if(!(bytes instanceof Uint8Array)||bytes.byteLength>32000000)throw Error("Invalid file or 32 MB limit exceeded");
+ if(!cryptoProvider?.subtle)throw Error("Web Crypto unavailable");
+ const digest=Array.from(new Uint8Array(await cryptoProvider.subtle.digest("SHA-256",bytes)),x=>x.toString(16).padStart(2,"0")).join("");
+ return {file:name,sourceCommit:inventory.source.commit,actualBytes:bytes.byteLength,expectedBytes:file.bytes,actualSha256:digest,expectedSha256:file.sha256,matches:digest===file.sha256&&bytes.byteLength===file.bytes,note:"Match against repository-pinned inventory only; not an approval or signature verification."};
+}
