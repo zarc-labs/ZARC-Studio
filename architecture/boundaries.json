@@ -17,6 +17,7 @@
       "files": [
         "lab/domain.mjs",
         "lab/gltf.mjs",
+        "lab/measurement.mjs",
         "lab/project.mjs",
         "lab/simulation-engine.mjs",
         "lab/simulation-reference.mjs",
@@ -33,6 +34,7 @@
       "id": "view",
       "description": "Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state.",
       "files": [
+        "lab/instruments.mjs",
         "lab/renderer.mjs"
       ],
       "may_import": [
