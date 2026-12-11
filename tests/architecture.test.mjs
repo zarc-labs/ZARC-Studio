@@ -116,3 +116,22 @@ test('ARC-002 reuse catalog classifies all production modules deterministically'
  assert.equal(negative.status,0,negative.stderr);
  assert.match(negative.stdout,/^8 negative catalog cases rejected$/m);
 });
+
+test('ARC-003 and ARC-004 review is reproducible and does not qualify a native platform',()=>{
+ const runStack=(...args)=>spawnSync(python,[join(repo,'tools/platform-stack.py'),...args],{cwd:repo,encoding:'utf8'});
+ const first=runStack(), second=runStack();
+ assert.equal(first.status,0,first.stderr);
+ assert.equal(second.status,0,second.stderr);
+ assert.equal(first.stdout,second.stdout);
+ const report=JSON.parse(first.stdout);
+ assert.equal(report.selection,'browser-node-loopback');
+ assert.equal(report.launch.script,'node desktop/main.mjs');
+ assert.ok(report.lockedPackages>0);
+ assert.equal(report.qualification.nativeFramework,'NOT_QUALIFIED');
+ assert.equal(report.qualification.hostMatrix,'NOT_QUALIFIED');
+ assert.equal(report.qualification.productAcceptance,'NOT_RUN');
+ assert.ok(Object.values(report.inputSha256).every(digest=>/^[a-f0-9]{64}$/.test(digest)));
+ const negative=runStack('--self-test');
+ assert.equal(negative.status,0,negative.stderr);
+ assert.match(negative.stdout,/^11 negative platform stack cases rejected$/m);
+});
