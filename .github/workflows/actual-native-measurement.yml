@@ -1,0 +1,60 @@
+name: Actual native measurement
+on:
+  pull_request:
+    paths:
+      - 'core/**'
+      - 'desktop/**'
+      - 'runtime/**'
+      - 'lab/measurement.mjs'
+      - 'tests/runtime-native-measurement.test.mjs'
+      - '.github/workflows/actual-native-measurement.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'core/**'
+      - 'desktop/**'
+      - 'runtime/**'
+      - 'lab/measurement.mjs'
+      - 'tests/runtime-native-measurement.test.mjs'
+      - '.github/workflows/actual-native-measurement.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-measurement:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      ZARC_COMMIT: 9800eea6666e158f48b291eda43d99078f0bb36e
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Provision exact upstream source outside Studio checkout
+        run: |
+          set -euo pipefail
+          git clone --no-checkout https://github.com/zarc-labs/ZARC.git "$RUNNER_TEMP/measurement-source"
+          git -C "$RUNNER_TEMP/measurement-source" checkout --detach "$ZARC_COMMIT"
+          test "$(git -C "$RUNNER_TEMP/measurement-source" rev-parse HEAD)" = "$ZARC_COMMIT"
+          printf 'ZARC_SOURCE=%s\n' "$RUNNER_TEMP/measurement-source" >> "$GITHUB_ENV"
+      - name: Verify genuine native observations and loss-preserving exchange
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/native-measurement"
+          ZARC_RUNTIME_EVIDENCE="$RUNNER_TEMP/native-measurement" node --test --test-reporter=tap tests/runtime-native-measurement.test.mjs | tee "$RUNNER_TEMP/native-measurement.tap"
+          grep -Eq '^ok [0-9]+ - actual native queue measurement preserves logical timestamp and evidence identity$' "$RUNNER_TEMP/native-measurement.tap"
+          grep -Fx '# skipped 0' "$RUNNER_TEMP/native-measurement.tap"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: native-measurement-evidence
+          path: |
+            ${{ runner.temp }}/native-measurement
+            ${{ runner.temp }}/native-measurement.tap
+          if-no-files-found: error
