@@ -179,3 +179,29 @@ test('trigger window accepts deliberately omitted edge prefix and closed partial
  const w=importTriggerWindowJSON(exportTriggerWindowJSON(c.exportWindow()));assert.equal(w.state,'incomplete');assert.equal(w.omittedBefore,1);assert.equal(w.events[0].sequence,1);
  const a=createTriggeredCapture({...config,preEvents:2});a.append(signal(0,0,1));a.finish();assert.equal(importTriggerWindowJSON(exportTriggerWindowJSON(a.exportWindow())).state,'not-triggered');
 });
+
+test('actual reference adapter captures a threshold crossing without interrupting ordinary acquisition',()=>{
+ const engine=createReferenceSimulation(),id={...identity,providerId:REFERENCE_DESCRIPTOR.id};
+ const initial=engine.snapshot(),definition=createReferenceMeasurement(id,initial).export().catalog.find(d=>d.localId==='speed');
+ const key=signalKey(definition),config={trigger:{signalKey:key,operator:'rising',threshold:.01},preEvents:64,postEvents:2};
+ const adapter=createReferenceMeasurement(id,initial,{capacity:1200,triggerCapture:config});
+ assert.equal(adapter.triggerWindow().state,'armed');
+ engine.start();const frame=engine.step({throttle:1});adapter.appendSnapshot(frame);
+ const window=adapter.triggerWindow();
+ assert.equal(window.state,'completed');assert.equal(window.postCount,2);assert.equal(window.identity.mode,'synthetic');
+ assert.equal(window.provenance.providerVersion,REFERENCE_DESCRIPTOR.version);
+ const trigger=window.events.find(e=>e.sequence===window.triggerSequence);
+ assert.equal(trigger.payload.signalKey,key);assert.equal(trigger.payload.value,frame.model.vehicle.speed);assert.equal(trigger.timestamp.timeMs,frame.clock.elapsedMs);
+ const second=engine.step({throttle:1});adapter.appendSnapshot(second);
+ assert.deepEqual(adapter.triggerWindow(),window);assert.ok(adapter.export().events.at(-1).sequence>window.events.at(-1).sequence);
+ assert.deepEqual(importTriggerWindowJSON(exportTriggerWindowJSON(window)),window);
+ engine.stop();engine.reset();assert.throws(()=>adapter.appendSnapshot(engine.snapshot()));assert.deepEqual(adapter.triggerWindow(),window);engine.close();
+});
+test('reference trigger can end early without ending the underlying measurement session',()=>{
+ const engine=createReferenceSimulation(),id={...identity,providerId:REFERENCE_DESCRIPTOR.id},initial=engine.snapshot();
+ const key=signalKey(createReferenceMeasurement(id,initial).export().catalog.find(d=>d.localId==='speed'));
+ const adapter=createReferenceMeasurement(id,initial,{triggerCapture:{trigger:{signalKey:key,operator:'rising',threshold:90},preEvents:2,postEvents:2}});
+ assert.equal(adapter.finishTrigger(),'not-triggered');const closed=adapter.triggerWindow();
+ engine.start();adapter.appendSnapshot(engine.step({throttle:1}));assert.deepEqual(adapter.triggerWindow(),closed);
+ assert.ok(adapter.export().events.length>closed.events.length);engine.close();
+});

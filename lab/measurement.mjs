@@ -171,7 +171,7 @@ const referenceRanges=Object.freeze({
  'hw.pwm':[0,10000],'hw.analogInput':[0,5],'hw.analogOutput':[0,5],
  'hw.timer':[0,2147483647],'hw.counter':[0,2147483647],'hw.batterySoc':[0,1]
 });
-export function createReferenceMeasurement(identity,initial,{capacity=1200}={}){
+export function createReferenceMeasurement(identity,initial,{capacity=1200,triggerCapture=null}={}){
  const id=createExecutionIdentity(identity);
  check(id.mode==='synthetic'&&id.providerId===REFERENCE_DESCRIPTOR.id,'Wrong reference provider identity');
  function extract(snapshot){
@@ -190,7 +190,10 @@ export function createReferenceMeasurement(identity,initial,{capacity=1200}={}){
  }
  check(initial?.clock?.ticks===0,'Reference session must begin at reset');
  const first=extract(initial),catalog=createSignalCatalog(first.map(s=>s.definition)),defs=index(catalog);
- const session=new MeasurementSession({identity:id,provenance:{providerVersion:REFERENCE_DESCRIPTOR.version,sourceRevision:null,artifactSha256:null,origin:'Synthetic behavioural reference model; not native ZARC or measured hardware'},catalog,capacity});
+ const source={providerVersion:REFERENCE_DESCRIPTOR.version,sourceRevision:null,artifactSha256:null,origin:'Synthetic behavioural reference model; not native ZARC or measured hardware'};
+ const session=new MeasurementSession({identity:id,provenance:source,catalog,capacity});
+ check(triggerCapture===null||fields(triggerCapture,['trigger','preEvents','postEvents']),'Invalid reference trigger configuration');
+ const capture=triggerCapture===null?null:createTriggeredCapture({identity:id,provenance:source,catalog,...triggerCapture});
  let sequence=0,lastTick=-1;
  function appendSnapshot(snapshot){
   const tick=snapshot?.clock?.ticks,values=extract(snapshot);
@@ -203,11 +206,14 @@ export function createReferenceMeasurement(identity,initial,{capacity=1200}={}){
    const event={version:1,identity:id,sequence:sequence+pending.length,timestamp:{clockDomain:'simulation',timeMs:snapshot.clock.elapsedMs},type:'signal',payload:{schema:'zarc-studio.measurement/1',signalKey:key,quality:s.quality,value:s.value}};
    pending.push(admit(event,id,defs));
   }
-  for(const event of pending)session.append(event);
+  for(const event of pending){
+   session.append(event);
+   if(capture&&(capture.state==='armed'||capture.state==='triggered'))capture.append(event);
+  }
   sequence+=pending.length;lastTick=tick;
  }
  appendSnapshot(initial);
- return Object.freeze({appendSnapshot,export:()=>session.export(),monitor:clock=>session.monitor(clock)});
+ return Object.freeze({appendSnapshot,export:()=>session.export(),monitor:clock=>session.monitor(clock),...(capture?{triggerWindow:()=>capture.exportWindow(),finishTrigger:()=>capture.finish()}: {})});
 }
 
 // Only a timestamp actually carried in the authorized native-core report is
