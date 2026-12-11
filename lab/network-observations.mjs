@@ -67,3 +67,20 @@ export function createVirtualCommunication({identity,provenance,channels,capacit
  }
  return Object.freeze({observe,recording:()=>session.export(),open:()=>openRecordedCommunication(session.export(),config)});
 }
+
+// Metadata-only subset for offline Classical CAN and CAN FD data observations.
+// No bytes, wire-frame construction, traffic acquisition or transmit operation.
+// The caller supplies declared metadata; a valid shape is not protocol evidence.
+const FD_LENGTHS=Object.freeze([0,1,2,3,4,5,6,7,8,12,16,20,24,32,48,64]);
+export function validateCanDataFrameMetadata(frame){
+ check(fields(frame,['schema','protocol','identifierFormat','identifier','payloadLength','bitRateSwitch']),'Invalid CAN data metadata fields');
+ check(frame.schema==='zarc-studio.can-data-metadata/1'&&['classical-can','can-fd'].includes(frame.protocol),'Unsupported CAN metadata protocol');
+ check(['standard','extended'].includes(frame.identifierFormat)&&integer(frame.identifier)&&frame.identifier<=(frame.identifierFormat==='standard'?0x7ff:0x1fffffff),'Invalid CAN identifier');
+ check(typeof frame.bitRateSwitch==='boolean'&&integer(frame.payloadLength),'Invalid CAN metadata length or flag');
+ if(frame.protocol==='classical-can'){
+  check(frame.payloadLength<=8&&!frame.bitRateSwitch,'Invalid Classical CAN data metadata');
+ }else{
+  check(FD_LENGTHS.includes(frame.payloadLength),'Invalid CAN FD data length');
+ }
+ return copy(frame);
+}
