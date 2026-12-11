@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {deriveSeries,frequencySpectrum,deriveMeasurement,measurementSpectrum,validateCalibration,editCalibration,compareCalibration} from '../lab/measurement-analysis.mjs';
+import {deriveSeries,frequencySpectrum,deriveMeasurement,measurementSpectrum,validateCalibration,editCalibration,compareCalibration,measurementReport,calibrationTable,createArchive} from '../lab/measurement-analysis.mjs';
 import {MeasurementSession,signalKey} from '../lab/measurement.mjs';
 
 function testPure(){
@@ -37,4 +37,26 @@ test('real measurement session adapters preserve declared clock and provenance',
  assert.deepEqual(fft.identity,identity);
  assert.deepEqual(deriveMeasurement(record,signalKey(a),signalKey(b),'add').points.map(p=>p.value),[1,2,1,0]);
  assert.throws(()=>measurementSpectrum(record,'unknown'));
+});
+
+test('annotation reporting, strict retained archive and offline lookup table',()=>{
+ const identity={version:1,workspaceId:'workspace',projectId:'project',sessionGeneration:1,sessionId:'run-1',providerId:'synthetic-fixture',mode:'synthetic'};
+ const provenance={providerVersion:'1.0.0',sourceRevision:null,artifactSha256:null,origin:'Synthetic fixture'};
+ const d={namespace:'zarc',schemaVersion:1,localId:'a',sourceId:'ecu',clockDomain:'simulation',type:'number',unit:'V',min:0,max:10,staleAfterMs:10};
+ const s=new MeasurementSession({identity,provenance,catalog:[d],capacity:2});
+ const append=i=>s.append({version:1,identity,sequence:i,timestamp:{clockDomain:'simulation',timeMs:i*10},type:'signal',payload:{schema:'zarc-studio.measurement/1',signalKey:signalKey(d),quality:'valid',value:i}});
+ const archive=createArchive({maxEvents:4});
+ append(0);append(1);assert.equal(archive.append(s.export()),2);
+ append(2);append(3);assert.equal(archive.append(s.export()),4);
+ assert.deepEqual(archive.page(1,2).events.map(e=>e.sequence),[1,2]);
+ assert.equal(archive.append(s.export()),4);
+ assert.throws(()=>createArchive().append(s.export()),/missed retained/);
+ const report=measurementReport(s.export(),[{id:'note-1',sequence:2,text:'Synthetic note'}]);
+ assert.equal(report.evictedEvents,2);assert.equal(report.signals[0].min,2);
+ assert.equal(report.annotations[0].timestamp.timeMs,20);
+ assert.throws(()=>measurementReport(s.export(),[{id:'note-1',sequence:0,text:'Missing'}]),/retained/);
+ append(4);assert.throws(()=>archive.append(s.export()),/capacity/);assert.equal(archive.length,4);
+ const data={schema:'zarc-studio.offline-calibration/1',datasetId:'test',revision:1,parameters:[{id:'map',unit:'V',min:0,max:10,axes:[{unit:'s',points:[0,1]},{unit:'K',points:[270,280]}],values:[1,2,3,4]}]};
+ assert.deepEqual(calibrationTable(data,'map').rows[1].cells.map(c=>c.value),[3,4]);
+ assert.throws(()=>calibrationTable(data,'missing'));
 });
