@@ -1,0 +1,30 @@
+# Optional local engineering workspace
+
+The existing static root demonstration and synthetic lab remain unchanged. The optional trusted host serves an integrated navigation shell and the existing synthetic lab in an independent embedded perspective. The runtime perspective is a separate host-authorized reference project, not an automatic mapping from the editable synthetic graph.
+
+From a committed clean Studio checkout, with a separate clean pinned ZARC checkout and an existing empty or dedicated output directory outside both repositories:
+
+    npm ci --ignore-scripts
+    npm run start:workspace -- --authorize-runtime --source /absolute/ZARC --commit 9800eea6666e158f48b291eda43d99078f0bb36e --output-root /absolute/evidence --profile native-service --profile native-core-scenario
+
+Open the printed loopback workspace URL, select Local runtime & evidence and enter the printed operator token. The token is held in browser memory only; do not share it. The host binds IPv4 loopback, checks Host, Origin and token, serves only exact static paths and admits only configured fixed profiles. Do not expose it through a proxy or port forwarding. This is a trusted local development host, not a security sandbox or a multi-user server.
+
+Run starts a new fixed batch or admitted recorded import. Stop requests cooperative cancellation; the terminal verdict comes from the actual adapter. Pause, Reset and Step are unavailable for these fixed profiles. Failed or unavailable native execution is never replaced with synthetic data. Results preserve source/studio revisions, original mode and origin, evidence digest and acceptance NOT RUN. Only admitted native frame schemas are projected; full raw evidence remains in the operator-selected directory. Exported summaries are not signed evidence packages. The synthetic and native project scopes are explicitly separate until an actual project-to-runtime mapping is admitted.
+
+Verification:
+
+    node --test tests/runtime-workspace.test.mjs tests/runtime-host-routing.test.mjs
+
+The workspace HTTP and browser tests use explicitly identified adapter fixtures. Real native router execution is a separate pinned-source integration test. Optional browser test uses the existing Playwright verification dependency. No commercial service, physical vehicle network or external runtime request is needed.
+
+The runtime perspective projects native-core-scenario queue delivery through the shared measurement and instrumentation modules, using only the actual carried logical timestamp. It disposes old instrumentation on profile, connection or operation changes. Untimed native service and guest profiles keep raw summary observations but explicitly refuse timestamped measurement export. The actual native workspace browser gate requires both the service scenario and timestamped native-core measurement scenario, including provenance and stale-panel checks.
+
+## Provisioned native firmware profiles
+
+After provisioning the exact upstream toolchain as documented in ../runtime/README.md, select only operator-trusted absolute paths and independently selected emulator digests. Set timeout to 1790 seconds for firmware builds.
+
+    npm run start:workspace -- --authorize-runtime --source /absolute/ZARC --commit 9800eea6666e158f48b291eda43d99078f0bb36e --output-root /absolute/evidence --timeout 1790 --profile renode-native --firmware-workspace /absolute/zephyr-workspace --firmware-sdk /absolute/zephyr-sdk --renode-sha256 "$RENODE_SHA256"
+
+    npm run start:workspace -- --authorize-runtime --source /absolute/ZARC --commit 9800eea6666e158f48b291eda43d99078f0bb36e --output-root /absolute/evidence --timeout 1790 --profile qemu-zephyr-native --firmware-workspace /absolute/zephyr-workspace --firmware-sdk /absolute/zephyr-sdk --qemu-binary /usr/bin/qemu-system-arm --qemu-sha256 "$ARM_SHA256" --qemu-board qemu_cortex_m3
+
+Profiles are fixed batches. Actual firmware observations are projected into a bounded summary; host paths remain private. Firmware workspace tests require provisioned Linux containment and emulator prerequisites.
