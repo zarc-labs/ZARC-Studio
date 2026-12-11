@@ -1,9 +1,10 @@
 /* SPDX-License-Identifier: MIT */
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {MeasurementSession,signalKey,createSignalCatalog,exportMeasurementJSON,importMeasurementJSON,exportMeasurementCSV,importMeasurementCSV,playback,signalSeries,eventTimeline,correlate,compareRuns,groupSignals} from '../lab/measurement.mjs';
+import {MeasurementSession,signalKey,createSignalCatalog,exportMeasurementJSON,importMeasurementJSON,exportMeasurementCSV,importMeasurementCSV,playback,signalSeries,eventTimeline,correlate,compareRuns,groupSignals,createReferenceMeasurement,importNativeQueueMeasurement} from '../lab/measurement.mjs';
 import {importVendorMeasurement} from '../lab/vendor.mjs';
 import {mountInstrumentation} from '../lab/instruments.mjs';
+import {createReferenceSimulation} from '../lab/simulation-reference.mjs';
 
 const identity={version:1,workspaceId:'workspace',projectId:'project',sessionGeneration:1,sessionId:'run-1',providerId:'synthetic-fixture',mode:'synthetic'};
 const origin={providerVersion:'1.0.0',sourceRevision:null,artifactSha256:null,origin:'Synthetic test fixture; no native execution'};
@@ -33,7 +34,7 @@ test('typed catalog and strict session, sequence, clock, range and quality admis
 });
 test('bounded suffix, exact replay and validated CSV/JSON exchange',()=>{
  const s=session();for(let i=0;i<5;i++)s.append(signal(i,i*10,i));
- const r=s.export();assert.equal(r.dropped,2);assert.deepEqual(r.events.map(e=>e.sequence),[2,3,4]);
+ const r=s.export();assert.equal(r.dropped,2);assert.equal(r.droppedSignals,2);assert.deepEqual(r.events.map(e=>e.sequence),[2,3,4]);
  assert.deepEqual(importMeasurementJSON(exportMeasurementJSON(r)),r);
  const csv=exportMeasurementCSV(r);assert.deepEqual(importMeasurementCSV(csv),r);
  assert.throws(()=>importMeasurementCSV(csv.replace('"event","2"','"event","9"')));
@@ -90,4 +91,28 @@ test('mountable panel displays provenance, values and communication without HTML
  const ui=mountInstrumentation(root,s);ui.setGroup([signalKey(speed)]);ui.refresh({clockDomain:'simulation',nowMs:0});
  const out=JSON.stringify(root);assert.match(out,/synthetic-fixture/);assert.match(out,/virtual-link/);assert.match(out,/10 m\/s/);assert.match(out,/"tag":"meter"/);
  ui.dispose();assert.equal(root.children.length,0);assert.throws(()=>ui.refresh({clockDomain:'simulation',nowMs:0}));
+});
+
+test('actual reference engine snapshots feed the measurement adapter without clock reconstruction',()=>{
+ const engine=createReferenceSimulation(),id={...identity,providerId:'synthetic-virtual-hardware'};
+ const adapter=createReferenceMeasurement(id,engine.snapshot());
+ engine.start();
+ const frame=engine.step({throttle:.5});
+ adapter.appendSnapshot(frame);
+ const r=adapter.export(),d=r.catalog.find(x=>x.localId==='speed');
+ assert.equal(r.identity.mode,'synthetic');
+ assert.equal(signalSeries(r,signalKey(d)).points.at(-1).value,frame.model.vehicle.speed);
+ assert.equal(signalSeries(r,signalKey(d)).points.at(-1).timestamp.timeMs,100);
+ assert.throws(()=>adapter.appendSnapshot(frame));
+ engine.stop();engine.reset();assert.throws(()=>adapter.appendSnapshot(engine.snapshot()));engine.close();
+});
+test('native report adapter admits only carried queue timestamp and pins, not untimed lifecycle',()=>{
+ const id={...identity,providerId:'native-core-scenario',mode:'native-host'};
+ const report={version:1,profile:'native-core-scenario',mode:'native-host',origin:'fresh-native-core-scenario',acceptance:'NOT RUN',sourceRevision:'a'.repeat(40),studioRevision:'b'.repeat(40),providerSha256:'c'.repeat(64),frames:[{event:'composed'},{event:'started'},{event:'request-admitted'},{event:'request-repeated'},{event:'queue-delivery',code:42,sequence:1,epoch:1,timestamp_ms:12},{event:'faulted'},{event:'stopped'}]};
+ const r=importNativeQueueMeasurement(id,report,'1.0.0');
+ assert.equal(r.events.length,4);assert.ok(r.events.every(e=>e.timestamp.timeMs===12));
+ assert.equal(r.provenance.artifactSha256,report.providerSha256);
+ assert.equal(r.events[3].payload.sender,null);assert.equal(r.events[3].payload.eventId,'queue-delivery');
+ assert.throws(()=>importNativeQueueMeasurement(id,{...report,providerSha256:null},'1.0.0'));
+ assert.throws(()=>importNativeQueueMeasurement(id,{...report,profile:'native-service'},'1.0.0'));
 });
