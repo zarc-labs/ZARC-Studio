@@ -48,3 +48,29 @@ export function importVssFlatCatalog(text){
   }
   return {catalogueRevision:o.revision,catalogueSha256:o.artifactSha256,target,loss:["integer width and signedness","floating-point width"],authentication:"caller-declared digest only"};
 }
+
+// Candidate component-only documents with explicit input identity and loss reporting.
+export function exportComponentInventory(input,format){
+ const fail=why=>{throw new TypeError("SBOM export: "+why);};
+ const plain=x=>x!==null&&typeof x==="object"&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
+ const fields=(x,keys)=>plain(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
+ const str=(s,n)=>typeof s==="string"&&s.length>0&&s.length<=n&&!/[\x00-\x1f\x7f]/.test(s);
+ if(!fields(input,["schema","name","documentNamespace","createdAt","creator","components"])||input.schema!=="zarc-studio.component-inventory/1"||!str(input.name,256)||!str(input.documentNamespace,512)||!/^https?:\/\/[A-Za-z0-9][A-Za-z0-9.-]*(?::[0-9]{1,5})?\/[A-Za-z0-9._~/-]+$/.test(input.documentNamespace)||!str(input.creator,256)||!/^Tool: [A-Za-z0-9][A-Za-z0-9 ._-]*$/.test(input.creator)||typeof input.createdAt!=="string"||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(input.createdAt)||!Array.isArray(input.components)||input.components.length>512)fail("invalid explicit inventory or document identity");
+ const date=new Date(input.createdAt);
+ if(!Number.isFinite(date.getTime())||date.toISOString().replace(".000Z","Z")!==input.createdAt)fail("invalid creation time");
+ const types=new Set(["application","framework","library","container","operating-system","device","firmware","file"]);
+ const ids=new Set();
+ for(const c of input.components){if(!fields(c,["id","name","version","type"])||!str(c.id,128)||!str(c.name,256)||!(c.version===null||str(c.version,128))||!types.has(c.type)||ids.has(c.id))fail("invalid or duplicate component");ids.add(c.id);}
+ let document,omitted;
+ if(format==="SPDX"){
+  if(input.components.some(c=>!/^SPDXRef-[A-Za-z0-9.-]+$/.test(c.id)||c.id==="SPDXRef-DOCUMENT"))fail("SPDXRef package identifiers required");
+  document={spdxVersion:"SPDX-2.3",dataLicense:"CC0-1.0",SPDXID:"SPDXRef-DOCUMENT",name:input.name,documentNamespace:input.documentNamespace,creationInfo:{created:input.createdAt,creators:[input.creator]},packages:input.components.map(c=>({SPDXID:c.id,name:c.name,...(c.version===null?{}:{versionInfo:c.version}),downloadLocation:"NOASSERTION",filesAnalyzed:false,licenseConcluded:"NOASSERTION",licenseDeclared:"NOASSERTION",copyrightText:"NOASSERTION"})),documentDescribes:input.components.map(c=>c.id)};
+  omitted=["component type (not mapped into SPDX package purpose)"];
+ }else if(format==="CycloneDX"){
+  document={bomFormat:"CycloneDX",specVersion:"1.5",version:1,metadata:{timestamp:input.createdAt,tools:[{name:input.creator.slice(6)}]},components:input.components.map(c=>({type:c.type,"bom-ref":c.id,name:c.name,...(c.version===null?{}:{version:c.version})}))};
+  omitted=["document name","document namespace"];
+ }else fail("unsupported format");
+ const text=JSON.stringify(document,null,2)+"\n";
+ if(text.length>1048576)fail("output budget exceeded");
+ return {format,document:text,omitted,completeness:"component-inventory-only",schemaValidated:false,unknown:["dependencies","licenses","hashes","vulnerabilities","source files"]};
+}
