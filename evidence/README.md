@@ -81,4 +81,24 @@ Execution: Node v26.13.0, Python 3.14.10, Windows 26H2, Playwright 1.58.2 with t
 - Four requirements reached TESTED through an extended browser smoke: STU-UX-001 (six roles on one project), STU-3D-002 (five view modes render distinct frames without changing engineering state), STU-3D-004 (all 20 kind-by-architecture templates apply) and STU-3D-005 (scenario output is identical at low, high and automatic graphics quality). The register reports 34 tested, 37 DRAFT and nothing accepted at 0.6.0-draft.
 - The smoke now screenshots the canvas in every view mode and requires at least four distinct frame hashes, compares the inspector, sample list and asset status before and after each switch, loops over all 20 templates and re-runs the scenario at three quality settings.
 - `python tools/verify.py` reported "71 unique requirements; 34 tested; 0 accepted; publication consistent"; `node --test` passed 56 domain tests and the extended smoke passed locally before the branch was pushed.
-- Recorded limits in this batch: frame distinctness is a hash comparison rather than visual assessment, render quality is a proxy for frame rate, and roles currently change guidance text only.
+ Recorded limits in this batch: frame distinctness is a hash comparison rather than visual assessment, render quality is a proxy for frame rate, and roles currently change guidance text only.
+
+## Master task register entry — 2026-12-11
+
+Execution: Node v26.13.0, Python 3.14.10, Windows 26H2. Branch `feat/studio-task-register`.
+
+- The supplied master directive was preserved byte for byte as `requirements/studio-directive.md` (77,299 bytes, sha256 `fb8e4396...`) and imported into `requirements/tasks.json`: 1,207 identified tasks with their original identifier, phase, priority and wording. Sections without identifiers (definition of done, execution loop, reporting format, final acceptance criteria) remain process rules and are not renumbered.
+- `tools/tasks.py` validates, imports and publishes. `python tools/tasks.py --self-test` rejected 18 negative cases: unknown status, duplicate ID, dropped task, reworded task, wrong phase, wrong priority, stale directive hash, TESTED without evidence, TESTED without tests, evidence on an idle task, DRAFT-requirement promotion, BLOCKED without reason, ACCEPTED without approval, agent-signed acceptance, dangling dependency, dependency cycle, unknown requirement and malformed commit.
+- `ZARC_STUDIO_MASTER_TODO.md` and `docs/studio-progress.md` are generated from the register, so every count is computed rather than typed. Foundation checks now run the validator and its self-test.
+- Four tasks were recorded TESTED: EXEC-001, EXEC-002, CTL-001 and CTL-002. Requirement verdicts were untouched at 34 of 71 TESTED and none accepted; the task register cannot promote a requirement, only point at ones already at that level.
+
+## Phase 1 repository audit entry — 2026-12-11
+
+Execution: Node v26.13.0, Python 3.14.10, Windows 26H2, upstream `zarc-labs/ZARC` at `9800eea`. Branch `feat/studio-repository-audit`.
+
+- The upstream repository was cloned read-only at `build/upstream` (gitignored, disposable) and its baseline was counted rather than assumed: `requirements.csv` 381 lines including header, `clauses.csv` 47, `needs.csv` 55, `vocabulary.csv` 132, `trace.csv` 381; `manifest.counts` reports 380 requirements, 46 clauses, 54 needs, 111 activation conditions and 20 scope qualifiers.
+- The upstream baseline is unapproved: `approval.json` reports `status: PENDING`, `signer: null`, `approved_at: null`, `signature: null` and acceptance evidence `NOT RUN`. Our pinned README blob `2f633bb4...` matches upstream `HEAD`, so the pin resolves to this revision.
+- Reconciliation corrected one claim: 426 is 380 requirements plus 46 clauses, which upstream calls controlled obligations, although issue #823 also uses the phrase "426 technical assessment records". 161 is confirmed as deferred paths on the excluded `fix/audit-register-batch-2` branch, not as files in the current tree.
+- 30 REP tasks were dispositioned (29 TESTED, REP-023 NOT_APPLICABLE because no GitHub Pages site exists) and seven control records were satisfied by the audit document. The task register reports 40 implemented or better, all internal.
+- The audit found two release-blocking gaps that the agent cannot close: there is no `LICENSE` file, and the upstream revision is pinned by blob rather than commit. It also confirmed the upstream VHL workflow is `disabled_manually` and that issues #823, #825 and #826 remain open.
+- `python tools/verify.py` reported 71 unique requirements, 34 tested and none accepted; `node --test` passed 64 tests; the licence gate admitted one dependency. `evidence/baseline-2026-12-11.txt` records the executed commands and their output.

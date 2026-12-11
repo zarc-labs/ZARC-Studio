@@ -1,0 +1,63 @@
+ZARC Studio repository baseline
+Recorded by build/audit-baseline.mjs; regenerate rather than edit.
+Studio main: be0415aa8263cdfec62179ed8dee4788e02d0ad7
+Upstream ZARC main: 9800eea6666e158f48b291eda43d99078f0bb36e
+
+$ node tools/licence.mjs --check
+1 dependencies admitted; docs/licences.md is current
+exit 0
+
+$ python tools/verify.py
+71 unique requirements; 34 tested; 0 accepted; publication consistent
+exit 0
+
+$ python tools/register.py --self-test
+10 negative cases rejected; ladder enforced
+exit 0
+
+$ python tools/tasks.py
+1207 tasks; 40 implemented or better; 40 tested or better; 0 blocked; publications consistent
+exit 0
+
+$ python tools/tasks.py --self-test
+18 negative cases rejected; task register enforced
+exit 0
+
+$ node --test tests/
+tests 64
+pass 64
+fail 0
+cancelled 0
+skipped 0
+exit 0
+
+Working-tree status captured while regenerating this record, so it lists the audit's own edits; a clean run prints nothing.
+$ git status --short
+M README.md
+ M ZARC_STUDIO_MASTER_TODO.md
+ M docs/roadmap.md
+ M docs/studio-progress.md
+ M evidence/README.md
+ M requirements/tasks.json
+?? docs/repository-audit.md
+?? evidence/baseline-2026-12-11.txt
+exit 0
+
+$ git branch -r --no-merged main
+
+exit 0
+
+$ git -C build/upstream log -1 --format=%H %cI %s
+9800eea6666e158f48b291eda43d99078f0bb36e 2026-12-10T19:27:23-05:00 Merge pull request #904 from zarc-labs/fix/reconcile-portal-register-integrity
+
+docs/requirements/5.0.0/requirements.csv: 381 lines including header
+docs/requirements/5.0.0/clauses.csv: 47 lines including header
+docs/requirements/5.0.0/needs.csv: 55 lines including header
+docs/requirements/5.0.0/vocabulary.csv: 132 lines including header
+docs/requirements/5.0.0/trace.csv: 381 lines including header
+manifest counts: {"activation_conditions":111,"clauses":46,"historical_mapping_rows":267,"needs":54,"requirements":380,"scope_qualifiers":20,"trace_rows":380}
+approval status: PENDING; signer: null; approved_at: null; signature: null
+pinned requirements README blob: 2f633bb46e5228bd8ceed03b6e11d1f61f384081
+
+Counts: upstream src 746 files, tests 391 files (363 test_*.py), simulation 472, docs 340, workflows 30.
+Studio: 8 test files, 64 tests, 2 workflows, 5 proposed ADRs, 0 tags, no LICENSE file, 27 relative doc links all resolving.
