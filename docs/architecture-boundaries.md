@@ -17,7 +17,8 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | legacy | 2 | nothing | refused | The frozen 0.1 Canvas 2D demonstration. Retained as a record; no layer may import it. |
 | tooling | 11 | core, domain, view, app | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. |
-| test | 37 | core, domain, view, app, services, ui, cli, desktop, tooling, legacy, runtime | permitted | Node test suite. May observe every layer, including the server-side services and the desktop host it must keep honest, and the legacy demonstration. |
+| diagnostics | 5 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
+| test | 42 | core, domain, view, app, services, ui, cli, desktop, tooling, legacy, runtime, diagnostics | permitted | Node test suite. May observe every layer, including the server-side services and the desktop host it must keep honest, and the legacy demonstration. |
 
 ## Members
 
@@ -106,6 +107,14 @@ No file is classified here yet.
 - `tools/replay-browser-smoke.mjs` imports: lab/measurement.mjs
 - `tools/simulation-headless.mjs` imports: lab/domain.mjs, lab/simulation-engine.mjs, lab/simulation-reference.mjs
 
+### diagnostics
+
+- `diagnostics/app.mjs` imports: diagnostics/view.mjs, diagnostics/virtual-ecu.mjs
+- `diagnostics/lifecycle.mjs` imports: none
+- `diagnostics/review.mjs` imports: none
+- `diagnostics/view.mjs` imports: diagnostics/review.mjs
+- `diagnostics/virtual-ecu.mjs` imports: none
+
 ### test
 
 - `tests/agent05-architecture.test.mjs` imports: lab/architecture-model.mjs, lab/domain.mjs, lab/simulation-reference.mjs, lab/vehicle-geometry.mjs
@@ -118,6 +127,11 @@ No file is classified here yet.
 - `tests/baseline.test.mjs` imports: none
 - `tests/contracts.test.mjs` imports: core/contracts.mjs, core/errors.mjs
 - `tests/core.test.mjs` imports: core/bus.mjs, core/clock.mjs, core/errors.mjs, core/schema.mjs
+- `tests/diagnostic-lifecycle.test.mjs` imports: diagnostics/lifecycle.mjs
+- `tests/diagnostic-odx.test.mjs` imports: none
+- `tests/diagnostic-review.test.mjs` imports: diagnostics/review.mjs
+- `tests/diagnostic-view.test.mjs` imports: diagnostics/view.mjs
+- `tests/diagnostic-virtual.test.mjs` imports: diagnostics/virtual-ecu.mjs
 - `tests/domain.test.mjs` imports: src/domain.mjs
 - `tests/evidence.test.mjs` imports: lab/domain.mjs, lab/vendor.mjs
 - `tests/features.test.mjs` imports: none

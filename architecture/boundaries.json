@@ -168,6 +168,15 @@
       "may_import_node": true
     },
     {
+      "id": "diagnostics",
+      "description": "Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins.",
+      "files": [
+        "diagnostics/*.mjs"
+      ],
+      "may_import": [],
+      "may_import_node": false
+    },
+    {
       "id": "test",
       "description": "Node test suite. May observe every layer, including the server-side services and the desktop host it must keep honest, and the legacy demonstration.",
       "files": [
@@ -184,7 +193,8 @@
         "desktop",
         "tooling",
         "legacy",
-        "runtime"
+        "runtime",
+        "diagnostics"
       ],
       "may_import_node": true
     }
