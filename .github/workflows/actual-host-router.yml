@@ -1,0 +1,62 @@
+name: Actual native host routing
+on:
+  pull_request:
+    paths:
+      - 'core/**'
+      - 'desktop/**'
+      - 'runtime/**'
+      - 'tests/runtime-host-routing.test.mjs'
+      - '.github/workflows/actual-host-router.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'core/**'
+      - 'desktop/**'
+      - 'runtime/**'
+      - 'tests/runtime-host-routing.test.mjs'
+      - '.github/workflows/actual-host-router.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-host-router:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      ZARC_COMMIT: 9800eea6666e158f48b291eda43d99078f0bb36e
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Provision exact upstream source outside Studio checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --no-checkout https://github.com/zarc-labs/ZARC.git "$RUNNER_TEMP/host-router-source"
+          git -C "$RUNNER_TEMP/host-router-source" checkout --detach "$ZARC_COMMIT"
+          test "$(git -C "$RUNNER_TEMP/host-router-source" rev-parse HEAD)" = "$ZARC_COMMIT"
+          printf 'ZARC_SOURCE=%s\n' "$RUNNER_TEMP/host-router-source" >> "$GITHUB_ENV"
+      - name: Execute host routing regressions and actual native service
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -d "$ZARC_SOURCE/.git"
+          mkdir -p "$RUNNER_TEMP/host-router-evidence"
+          ZARC_RUNTIME_EVIDENCE="$RUNNER_TEMP/host-router-evidence" node --test --test-reporter=tap tests/runtime-host-routing.test.mjs | tee "$RUNNER_TEMP/host-router-tests.tap"
+          grep -Eq '^ok [0-9]+ - actual native-service via authorized host router$' "$RUNNER_TEMP/host-router-tests.tap"
+          grep -Fx '# skipped 0' "$RUNNER_TEMP/host-router-tests.tap"
+      - name: Retain raw test and runtime evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: actual-native-host-routing
+          path: |
+            ${{ runner.temp }}/host-router-tests.tap
+            ${{ runner.temp }}/host-router-evidence
+          if-no-files-found: warn
