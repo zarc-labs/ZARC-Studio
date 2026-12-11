@@ -39,6 +39,10 @@ export function readRecording(path){
   return ext==='.json'?importMeasurementJSON(input):importMeasurementCSV(input);
  }finally{closeSync(fd);}
 }
+function retention(record){
+ return {capacity:record.capacity,retained:record.events.length,dropped:record.dropped,
+  firstSequence:record.events[0]?.sequence??null,lastSequence:record.events.at(-1)?.sequence??null};
+}
 export function summarize(record){
  const clocks=new Map(),quality=new Map(),types=new Map();
  for(const event of record.events){
@@ -49,8 +53,7 @@ export function summarize(record){
   types.set(event.type,(types.get(event.type)??0)+1);
  }
  return {schema:'zarc-studio.measurement-inspection/1',interpretation:'retained recording only; not live execution or physical qualification',
-  identity:record.identity,provenance:record.provenance,capacity:record.capacity,retained:record.events.length,dropped:record.dropped,
-  firstSequence:record.events[0]?.sequence??null,lastSequence:record.events.at(-1)?.sequence??null,
+  identity:record.identity,provenance:record.provenance,...retention(record),
   clocks:[...clocks.values()],quality:Object.fromEntries(quality),eventTypes:Object.fromEntries(types),
   catalog:record.catalog.map(definition=>({key:signalKey(definition),definition}))};
 }
@@ -64,10 +67,15 @@ export function inspect(args,read=readRecording){
  let result;
  switch(command){
   case 'summary':result=summarize(record);break;
-  case 'series':result=signalSeries(record,rest[0]);break;
-  case 'timeline':result={identity:record.identity,provenance:record.provenance,dropped:record.dropped,clockDomain:rest[0],events:eventTimeline(record,rest[0],{kind:rest[1]??null})};break;
-  case 'correlate':result={identity:record.identity,dropped:record.dropped,...correlate(record,rest[0],counter(rest[1]),counter(rest[2]))};break;
-  case 'compare':result=compareRuns(record,read(rest[0]),rest[1],{aligned:true});break;
+  case 'series':result={...signalSeries(record,rest[0]),retention:retention(record)};break;
+  case 'timeline':result={identity:record.identity,provenance:record.provenance,dropped:record.dropped,retention:retention(record),clockDomain:rest[0],events:eventTimeline(record,rest[0],{kind:rest[1]??null})};break;
+  case 'correlate':result={identity:record.identity,dropped:record.dropped,retention:retention(record),...correlate(record,rest[0],counter(rest[1]),counter(rest[2]))};break;
+  case 'compare':{
+   const right=read(rest[0]);
+   result=compareRuns(record,right,rest[1],{aligned:true});
+   result={...result,left:{...result.left,retention:retention(record)},right:{...result.right,retention:retention(right)}};
+   break;
+  }
   case 'convert':return rest[0]==='json'?exportMeasurementJSON(record)+'\n':exportMeasurementCSV(record);
  }
  return JSON.stringify(result,null,2)+'\n';
