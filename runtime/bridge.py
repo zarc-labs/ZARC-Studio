@@ -41,11 +41,14 @@ SOURCE_PATHS = {
     "renode-capture": "src/engineering/simulation/provider.py",
 }
 BLOCKED = {
-    "renode-native": "Upstream starts detached subprocess groups; bounded cancellation not admitted.",
-    "qemu-zephyr-native": "Upstream starts detached subprocess groups; bounded cancellation not admitted.",
+    "renode-native": "Firmware execution remains in PR #23 pending actual firmware verification.",
+    "qemu-zephyr-native": "Firmware execution remains in PR #23 pending actual firmware verification.",
     "runtime-lockstep": "Isolated network namespace, pinned tools and grant containment not integrated.",
     "runtime-qemu-grant": "Interactive guest transport and logical clock admission not integrated.",
 }
+
+ROLES = {"sensor", "gateway", "body", "observer"}
+
 
 class Cancelled(Exception):
     pass
@@ -81,8 +84,8 @@ def read_json(path):
 
 
 def stop_group(process):
-    # Trusted local tools must not detach from their process group. Native
-    # Renode/Zephyr launchers that do so are deliberately not admitted here.
+    # Trusted local tools must not detach from the supervised group. Firmware
+    # providers requiring detached-process containment remain separately gated.
     try:
         os.killpg(process.pid, signal.SIGTERM)
     except ProcessLookupError:
@@ -111,10 +114,10 @@ class Runner:
         if time.monotonic() >= self.deadline:
             raise Deadline("session deadline exceeded")
 
-    def run(self, argv, cwd):
+    def run(self, argv, cwd, *, env=None):
         self.check()
         p = subprocess.Popen(argv, cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                             stderr=subprocess.PIPE, start_new_session=True)
+                             stderr=subprocess.PIPE, start_new_session=True, env=env)
         streams = {"stdout": bytearray(), "stderr": bytearray()}
         try:
             with selectors.DefaultSelector() as sel:
@@ -156,16 +159,18 @@ def discovery(runner, root, pin):
         if not (root / SOURCE_PATHS[name]).is_file():
             missing.append("source:" + SOURCE_PATHS[name])
         providers[name] = {"mode": "replay" if name == "renode-capture" else "batch", "origin": origin,
+                           "execution_mode": "recorded" if name == "renode-capture" else ("emulated" if name == "qemu-vectors" else "native-host"),
                            "health": "unavailable" if missing else "unknown", "missing": missing,
                            "step": False, "stimulus": False, "reset": False,
-                           "batch_stimulus": {"request_value": {"minimum": 0, "maximum": 100}} if name == "native-core-scenario" else None}
+                           "batch_stimulus": {"request_value": {"minimum": 0, "maximum": 100, "default": 50}} if name == "native-core-scenario" else None}
     return {"source_revision": rev, "providers": providers, "unavailable": BLOCKED, "acceptance": "NOT RUN"}
 
 
 def python_call(runner, root, code, *args):
     # -I ignores user PYTHONPATH; the operator-selected clean checkout is trusted.
     prefix = "import sys,json; sys.path[:0]=[sys.argv[1]+'/src',sys.argv[1]]; "
-    return json.loads(runner.run([sys.executable, "-I", "-B", "-c", prefix + code, str(root), *map(str, args)], root))
+    argv = [sys.executable, "-I", "-B", "-c", prefix + code, str(root), *map(str, args)]
+    return json.loads(runner.run(argv, root))
 
 
 def sealed(envelope, schema):
@@ -286,9 +291,10 @@ def core_scenario(runner, root, output, value):
     return record, {"frames": frames, "stimulus": record["stimulus"], "binary_sha256": binary_pin,
                     "scope": "two logical services in actual portable runtime; no physical wire"}
 
+
 def execute(runner, root, profile, output, args):
     if profile == "native-core-scenario":
-        return core_scenario(runner, root, output, args.value if args.value is not None else 50)
+        return core_scenario(runner, root, output, 50 if args.value is None else args.value)
     if profile == "native-service":
         return native_service(runner, root, output)
     if profile == "host-guest-pair":
@@ -314,10 +320,11 @@ def execute(runner, root, profile, output, args):
         return raw, {"targets": record["executions"]}
     require(args.capture and args.pins, "recorded capture and independently selected digest file required")
     pins = read_json(Path(args.pins))
-    roles = {"sensor", "gateway", "body", "observer"}
-    require(type(pins) is dict and set(pins) == roles and all(type(v) is str and DIGEST.fullmatch(v) for v in pins.values()), "invalid capture digest inventory")
+    require(type(pins) is dict and set(pins) == ROLES and all(type(v) is str and DIGEST.fullmatch(v) for v in pins.values()), "invalid capture digest inventory")
     raw = python_call(runner, root, "from pathlib import Path; from engineering.simulation.provider import RenodeArtifactProvider; print(json.dumps(RenodeArtifactProvider().observe(Path(sys.argv[2]),sys.argv[3])))", Path(args.capture).resolve(), args.variant)
     require(raw.get("acceptance") == "NOT RUN" and {k: v["sha256"] for k, v in raw["nodes"].items()} == pins, "capture digest mismatch")
+    for role in ROLES:
+        require(file_hash(Path(args.capture).resolve() / (role + ".uart")) == pins[role], "capture changed during validation")
     return raw, {"nodes": raw["nodes"], "producer_authentication": "NOT VERIFIED"}
 
 
@@ -337,6 +344,8 @@ def main():
     p.add_argument("--variant", choices=("baseline", "revised"), default="baseline")
     args = p.parse_args()
     cancelled = False
+    owned_output = None
+    studio_revision = None
     def on_signal(*_):
         nonlocal cancelled
         cancelled = True
@@ -351,13 +360,14 @@ def main():
             print(json.dumps(info))
             return 0
         require(args.profile and args.output, "profile and new output directory required")
-        require(args.value is None or (args.profile == "native-core-scenario" and 0 <= args.value <= 100), "unsupported batch stimulus")
+        require(args.value is None or (args.profile == "native-core-scenario" and 0 <= args.value <= 100), "batch request value is admitted only by native-core-scenario (0..100)")
         require(not info["providers"][args.profile]["missing"], "required tools or source unavailable: " + ", ".join(info["providers"][args.profile]["missing"]))
         studio = Path(__file__).resolve().parents[1]
         studio_revision = checkout(runner, studio)
         output = args.output.resolve()
         require(not output.exists() and all(output != r and r not in output.parents for r in (root, studio)), "output must be new and outside both checkouts")
         output.mkdir(parents=False, mode=0o700)
+        owned_output = output
         raw, observed = execute(runner, root, args.profile, output, args)
         checkout(runner, root, args.commit)
         checkout(runner, studio, studio_revision)
@@ -366,6 +376,7 @@ def main():
         evidence.write_text(json.dumps(raw, sort_keys=True, allow_nan=False), encoding="utf-8")
         report = {"schema": "zarc-studio.runtime-session/1", "state": "COMPLETED", "profile": args.profile,
                   "origin": PROFILES[args.profile][0], "source_revision": args.commit, "studio_revision": studio_revision,
+                  "health": "unknown" if args.profile == "renode-capture" else "ok", "health_scope": "session execution only; not physical health",
                   "provider_sha256": file_hash(evidence), "observations": observed, "acceptance": "NOT RUN"}
         result = json.dumps(report, allow_nan=False)
         require(len(result.encode()) <= LIMIT, "session result too large")
@@ -374,7 +385,16 @@ def main():
         return 0
     except (Exception, KeyboardInterrupt) as exc:
         state = "CANCELLED" if isinstance(exc, (Cancelled, KeyboardInterrupt)) else "TIMED_OUT" if isinstance(exc, Deadline) else "FAILED"
-        print(json.dumps({"schema": "zarc-studio.runtime-session/1", "state": state, "error": str(exc)[:2048], "acceptance": "NOT RUN"}))
+        failure = {"schema": "zarc-studio.runtime-session/1", "state": state, "error": str(exc)[:2048],
+                   "error_code": "TIMEOUT" if isinstance(exc, Deadline) else ("CANCELLED" if state == "CANCELLED" else "EXECUTION_FAILED"),
+                   "profile": args.profile, "source_revision": args.commit, "studio_revision": studio_revision,
+                   "health": "unavailable", "acceptance": "NOT RUN"}
+        if owned_output is not None:
+            try:
+                (owned_output / "failure.json").write_text(json.dumps(failure), encoding="utf-8")
+            except OSError:
+                pass
+        print(json.dumps(failure))
         return 130 if state == "CANCELLED" else 1
 
 

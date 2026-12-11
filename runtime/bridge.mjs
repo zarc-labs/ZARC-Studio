@@ -3,8 +3,10 @@
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {isAbsolute,join} from 'node:path';
-import {readFile,lstat} from 'node:fs/promises';
+import {open} from 'node:fs/promises';
+import {constants} from 'node:fs';
 import {createHash} from 'node:crypto';
+import {isDeepStrictEqual} from 'node:util';
 import {createProvider} from '../core/contracts.mjs';
 
 const worker=fileURLToPath(new URL('./bridge.py',import.meta.url));
@@ -22,10 +24,8 @@ function invocation(config,action){
  if(action==='run'){
   assert(profiles.has(config.profile)&&isAbsolute(config.output),'Fixed profile and trusted absolute output required');
   args.push('--profile',config.profile,'--output',config.output);
-  if(config.value!==undefined){
-   assert(config.profile==='native-core-scenario'&&Number.isInteger(config.value)&&config.value>=0&&config.value<=100,'Unsupported batch stimulus');
-   args.push('--value',String(config.value));
-  }
+  assert(config.value===undefined||(config.profile==='native-core-scenario'&&Number.isInteger(config.value)&&config.value>=0&&config.value<=100),'Batch request value only admitted for native-core-scenario (0..100)');
+  if(config.value!==undefined)args.push('--value',String(config.value));
   if(config.profile==='qemu-vectors'){
    assert(/^[a-f0-9]{64}$/.test(config.arm??'')&&/^[a-f0-9]{64}$/.test(config.riscv??''),'Pinned emulator digests required');
    args.push('--arm',config.arm,'--riscv',config.riscv);
@@ -36,6 +36,40 @@ function invocation(config,action){
   }
  }
  return {command:config.python??'python3',args,timeout};
+}
+async function retainedFile(path){
+ const handle=await open(path,constants.O_RDONLY|constants.O_NOFOLLOW);
+ try{
+  const stat=await handle.stat();
+  assert(stat.isFile()&&stat.size<=LIMIT,'Retained evidence is not a bounded regular file');
+  const bytes=Buffer.alloc(stat.size);
+  let offset=0;
+  while(offset<bytes.length){
+   const {bytesRead}=await handle.read(bytes,offset,bytes.length-offset,offset);
+   assert(bytesRead>0,'Retained evidence truncated');
+   offset+=bytesRead;
+  }
+  const tail=Buffer.alloc(1);
+  assert((await handle.read(tail,0,1,offset)).bytesRead===0,'Retained evidence grew');
+  return bytes;
+ }finally{await handle.close();}
+}
+export async function verifyCompleted(config,result){
+ assert(result.state==='COMPLETED'&&result.acceptance==='NOT RUN'&&result.source_revision===config.commit&&result.profile===config.profile&&/^[a-f0-9]{40}$/.test(result.studio_revision),'Invalid completed session identity');
+ const evidence=await retainedFile(join(config.output,'provider.json'));
+ assert(createHash('sha256').update(evidence).digest('hex')===result.provider_sha256,'Retained provider digest mismatch');
+ const session=JSON.parse((await retainedFile(join(config.output,'session.json'))).toString('utf8'));
+ assert(isDeepStrictEqual(session,result),'Retained session differs from worker result');
+ if(config.profile==='native-core-scenario'){
+  const record=JSON.parse(evidence.toString('utf8'));
+  const raw=await retainedFile(join(config.output,'native.stdout.jsonl'));
+  const binary=await retainedFile(join(config.output,'native-core-scenario'));
+  assert(createHash('sha256').update(raw).digest('hex')===record.stdout_sha256,'Native capture digest mismatch');
+  assert(createHash('sha256').update(binary).digest('hex')===record.binary_sha256,'Native executable digest mismatch');
+  const actual=raw.toString('utf8').trim().split('\n').map(l=>JSON.parse(l));
+  assert(isDeepStrictEqual(actual,record.frames)&&isDeepStrictEqual(actual,result.observations.frames),'Native observation mismatch');
+ }
+ return result;
 }
 function launch(config,action,attach=()=>{}){
  const {command,args,timeout}=invocation(config,action);
@@ -53,46 +87,25 @@ function launch(config,action,attach=()=>{}){
   child.stdout.on('data',chunk=>collect(chunk,true));
   child.stderr.on('data',chunk=>collect(chunk,false));
   child.on('error',error=>{problem=error.message;});
-  child.on('close',(code,signal)=>{
+  child.on('close',async(code,signal)=>{
    finished=true;clearTimeout(watchdog);
    try{
     const result=JSON.parse(Buffer.concat(out).toString('utf8'));
     if(problem)resolve(failed(problem));
     else if(action==='discover'&&code===0&&result.source_revision===config.commit)resolve(result);
-    else if(action==='run'&&result.schema==='zarc-studio.runtime-session/1'&&result.acceptance==='NOT RUN'&&((code===0&&result.state==='COMPLETED'&&result.source_revision===config.commit&&result.profile===config.profile)||(code===130&&result.state==='CANCELLED')||(code===1&&['FAILED','TIMED_OUT'].includes(result.state))))resolve(result);
+    else if(action==='run'&&result.schema==='zarc-studio.runtime-session/1'&&result.acceptance==='NOT RUN'&&code===0&&result.state==='COMPLETED')resolve(await verifyCompleted(config,result));
+    else if(action==='run'&&result.schema==='zarc-studio.runtime-session/1'&&result.acceptance==='NOT RUN'&&((code===130&&result.state==='CANCELLED')||(code===1&&['FAILED','TIMED_OUT'].includes(result.state))))resolve(result);
     else resolve(failed('Invalid supervisor result or exit: '+code+'/'+signal));
-   }catch{resolve(failed(problem??'Malformed or missing supervisor result: '+code+'/'+signal));}
+   }catch(error){resolve(failed(problem??String(error).slice(0,2048)));}
   });
  });
 }
 export async function discoverRuntime(config){
  const data=await launch({...config},'discover');
  if(!data.providers)return data;
- const descriptors=Object.entries(data.providers).map(([id,p])=>createProvider({id,version:'1.0.0',health:p.health,authorization:{state:'not-requested',grantId:null},capabilities:p.missing.length?[]:[p.mode==='replay'?'import-recorded':'run-batch','observe',...(p.batch_stimulus?['batch-stimulus']:[])],unsupported:[...['step','stimulus','reset','live-control','physical-health'].map(capability=>({capability,reason:refusal})),...(p.missing.length?[{capability:p.mode==='replay'?'import-recorded':'run-batch',reason:'Missing local tools or source: '+p.missing.join(', ')},{capability:'observe',reason:'No admitted execution or import'}]:[])]}));
- for(const [id,reason] of Object.entries(data.unavailable??{}))descriptors.push(createProvider({id,version:'1.0.0',health:'unavailable',authorization:{state:'not-requested',grantId:null},capabilities:[],unsupported:[...['run-batch','observe','step','stimulus','reset','live-control','physical-health'].map(capability=>({capability,reason}))]}));
+ const descriptors=Object.entries(data.providers).map(([id,p])=>createProvider({id,version:'1.0.0',health:p.health,authorization:{state:'not-requested',grantId:null},capabilities:p.missing.length?[]:[p.mode==='replay'?'import-recorded':'run-batch','observe','cancel',...(p.batch_stimulus?['batch-stimulus']:[])],unsupported:[...['step','stimulus','reset','pause','live-control','physical-health'].map(capability=>({capability,reason:refusal})),...(p.missing.length?[{capability:p.mode==='replay'?'import-recorded':'run-batch',reason:'Missing local tools or source: '+p.missing.join(', ')},{capability:'observe',reason:'No admitted execution or import'}]:[])]}));
+ for(const [id,reason] of Object.entries(data.unavailable??{}))descriptors.push(createProvider({id,version:'1.0.0',health:'unavailable',authorization:{state:'not-requested',grantId:null},capabilities:[],unsupported:[...['run-batch','observe','cancel','step','stimulus','reset','pause','live-control','physical-health'].map(capability=>({capability,reason}))]}));
  return {...data,descriptors};
-}
-async function verifyRetained(config,result){
- const read=async name=>{
-  const path=join(config.output,name);
-  const info=await lstat(path);
-  assert(info.isFile()&&info.size<=LIMIT,'Invalid retained evidence');
-  const bytes=await readFile(path);
-  assert(bytes.length<=LIMIT,'Retained evidence exceeds bound');
-  return bytes;
- };
- const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
- const provider=await read('provider.json');
- assert(hash(provider)===result.provider_sha256,'Provider evidence digest mismatch');
- const session=JSON.parse(await read('session.json'));
- assert(JSON.stringify(session)===JSON.stringify(result),'Retained session mismatch');
- if(config.profile==='native-core-scenario'){
-  const record=JSON.parse(provider);
-  assert(hash(await read('native.stdout.jsonl'))===record.stdout_sha256,'Native capture digest mismatch');
-  assert(hash(await read('native-core-scenario'))===record.binary_sha256,'Native executable digest mismatch');
-  assert(JSON.stringify(record.frames.map(f=>Object.entries(f).sort()))===
-   JSON.stringify(result.observations.frames.map(f=>Object.entries(f).sort())),'Native observation mismatch');
- }
 }
 export class RuntimeSession{
  #config;#snapshot;#stop=null;#listeners=new Set();#cancel=false;
@@ -104,10 +117,8 @@ export class RuntimeSession{
   assert(this.#snapshot.state==='CONFIGURED','Session is single-use');
   this.#publish({...this.#snapshot,state:'RUNNING'});
   let result;
-  try{
-   result=await launch(this.#config,'run',stop=>{this.#stop=stop;if(this.#cancel)stop();});
-   if(result.state==='COMPLETED')await verifyRetained(this.#config,result);
-  }catch(error){result=failed(error.message);}
+  try{result=await launch(this.#config,'run',stop=>{this.#stop=stop;if(this.#cancel)stop();});}
+  catch(error){result=failed(error);}
   this.#stop=null;this.#publish(result);return this.observe();
  }
  cancel(){if(this.#snapshot.state!=='RUNNING')return false;this.#cancel=true;this.#stop?.();return true;}
