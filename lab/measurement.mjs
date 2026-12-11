@@ -238,3 +238,59 @@ export function importVendorMeasurement(packages,data,identity,{artifactSha256=n
  for(const frame of legacy.frames)for(const [i,s] of frame.entries())session.append({version:1,identity,sequence:sequence++,timestamp:{clockDomain:s.clockDomain,timeMs:s.timestampMs},type:'signal',payload:{schema:'zarc-studio.measurement/1',signalKey:signalKey(catalog[i]),quality:s.quality,value:s.value}});
  return session;
 }
+
+// Import one complete four-ECU UART observation run from the authorized
+// host router. Each ECU has its own uptime domain; A/B are distinct
+// execution identities, not an ordered or synchronized global timeline.
+export function importRenodeMeasurement(identity,report,providerVersion,{run}={}){
+ const id=createExecutionIdentity(identity);
+ const fresh=id.providerId==='renode-native';
+ const recorded=id.providerId==='renode-capture';
+ const selected=fresh?['a','b']:['recorded'];
+ check((fresh||recorded)&&id.mode===(fresh?'emulated':'recorded')&&selected.includes(run),'Renode run/provider identity mismatch');
+ check(fields(report,['version','profile','mode','origin','sourceRevision','studioRevision','providerSha256','acceptance','frames','omissionReason'])&&report.version===1&&report.profile===id.providerId&&report.mode===id.mode&&report.origin===(fresh?'fresh-native-firmware-fixture':'recorded-replay')&&report.acceptance==='NOT RUN'&&report.omissionReason===null&&/^[a-f0-9]{40}$/.test(report.sourceRevision??'')&&/^[a-f0-9]{40}$/.test(report.studioRevision??'')&&/^[a-f0-9]{64}$/.test(report.providerSha256??'')&&Array.isArray(report.frames)&&report.frames.length===selected.length*12,'Unsupported Renode report or provenance');
+ const roles=['sensor','gateway','body','observer'];
+ const byRun=new Map();
+ for(const r of selected){
+  const values=report.frames.filter(f=>f?.run===r);
+  check(values.length===12,'Wrong Renode run population');
+  const groups=new Map();
+  for(const role of roles){
+   const rows=values.filter(f=>f?.role===role);
+   check(rows.length===3,'Wrong Renode ECU population');
+   let last=-1,sha=null;
+   for(const [seq,f] of rows.entries()){
+    check(fields(f,['run','role','sequence','device_uptime_ms','button','duty','captureSha256'])&&f.sequence===seq&&counter(f.device_uptime_ms)&&f.device_uptime_ms<=0xffffffff&&f.device_uptime_ms>last&&typeof f.button==='boolean'&&Number.isInteger(f.duty)&&f.duty>=0&&f.duty<=100&&/^[a-f0-9]{64}$/.test(f.captureSha256??'')&&(sha===null||f.captureSha256===sha),'Invalid Renode observation, clock or capture identity');
+    last=f.device_uptime_ms;sha=f.captureSha256;
+   }
+   groups.set(role,rows);
+  }
+  byRun.set(r,groups);
+ }
+ const rowsByRole=byRun.get(run);
+ const catalog=[];
+ const perRole=new Map();
+ for(const role of roles){
+  // The actual role capture digest stays in the source identity; the
+  // report digest binds the complete projection, including the other run.
+  const sourceId='renode.'+role+'.uart:'+rowsByRole.get(role)[0].captureSha256;
+  const clockDomain='renode.'+role+'.device-uptime';
+  const defs=[
+   {localId:'button',type:'boolean',unit:'1',min:null,max:null},
+   {localId:'duty',type:'integer',unit:'%',min:0,max:100},
+   {localId:'sequence',type:'integer',unit:'1',min:0,max:2}
+  ].map(d=>({namespace:'zarc.renode',schemaVersion:1,sourceId,clockDomain,staleAfterMs:null,...d}));
+  catalog.push(...defs);perRole.set(role,defs);
+ }
+ const s=new MeasurementSession({identity:id,provenance:{providerVersion,sourceRevision:report.sourceRevision,artifactSha256:report.providerSha256,origin:(fresh?'Host-projected native Renode firmware':'Imported recorded Renode capture')+'; run '+run+'; independent ECU uptimes; commanded values, not physical measurements'},catalog,capacity:48});
+ // Host projection order is retained within the selected run, not sorted
+ // across unsynchronized ECU clocks. No inferred CAN traffic or lifecycle.
+ const quality=fresh?'valid':'unverified';
+ let sequence=0;
+ for(const f of report.frames.filter(f=>f.run===run)){
+  const defs=perRole.get(f.role),timestamp={clockDomain:defs[0].clockDomain,timeMs:f.device_uptime_ms};
+  for(const d of defs)s.append({version:1,identity:id,sequence:sequence++,timestamp,type:'signal',payload:{schema:'zarc-studio.measurement/1',signalKey:signalKey(d),quality,value:f[d.localId]}});
+  s.append({version:1,identity:id,sequence:sequence++,timestamp,type:'diagnostic',payload:{schema:'zarc-studio.observed-event/1',kind:'runtime',sourceId:defs[0].sourceId,eventId:'uart-observation-'+f.sequence,quality,sender:null,receiver:null,channel:null,label:'Observed ECU UART record; device-local uptime; no inferred network route'}});
+ }
+ return s.export();
+}

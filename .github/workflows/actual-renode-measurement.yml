@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: MIT
+name: Actual retained Renode measurement
+on:
+  pull_request:
+    paths:
+      - 'lab/measurement.mjs'
+      - 'tests/measurement.test.mjs'
+      - '.github/workflows/actual-renode-measurement.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  retained-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      ZARC_COMMIT: 9800eea6666e158f48b291eda43d99078f0bb36e
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Fetch digest-pinned successful actual native firmware evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euxo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48842832341" > "$RUNNER_TEMP/native-run.json"
+          jq -e '.conclusion=="success" and .head_sha=="86a52f2dfc204dade24d6b76176db6a577d546fb"' "$RUNNER_TEMP/native-run.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16555501466" > "$RUNNER_TEMP/native-artifact.json"
+          jq -e '.name=="studio-native-firmware-evidence" and .expired==false and .workflow_run.id==48842832341 and .digest=="sha256:32389f0e84b46855b3e8437cae4e2e40bdac0660e20232a089b04d03a896fa84"' "$RUNNER_TEMP/native-artifact.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16555501466/zip" > "$RUNNER_TEMP/native.zip"
+          echo "32389f0e84b46855b3e8437cae4e2e40bdac0660e20232a089b04d03a896fa84  $RUNNER_TEMP/native.zip" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/native-evidence"
+          unzip -q "$RUNNER_TEMP/native.zip" -d "$RUNNER_TEMP/native-evidence"
+      - name: Verify typed measurement against actual firmware observations
+        run: |
+          set -euo pipefail
+          export ZARC_RENODE_MEASUREMENT_EVIDENCE="$RUNNER_TEMP/native-evidence"
+          export ZARC_RENODE_MEASUREMENT_OUTPUT="$RUNNER_TEMP/renode-measurement"
+          node --test tests/measurement.test.mjs | tee "$RUNNER_TEMP/measurement.tap"
+          grep -E '^ok [0-9]+ - actual retained authorized Renode evidence converts without timestamp or signal invention$' "$RUNNER_TEMP/measurement.tap"
+          grep -Fx '# skipped 0' "$RUNNER_TEMP/measurement.tap"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: renode-measurement-exchange
+          path: |
+            ${{ runner.temp }}/renode-measurement/
+            ${{ runner.temp }}/measurement.tap
+            ${{ runner.temp }}/native-run.json
+            ${{ runner.temp }}/native-artifact.json
+          if-no-files-found: warn
