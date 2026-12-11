@@ -111,3 +111,28 @@ test('available native compiler produces real fixed-fixture provenance',t=>{
     assert.equal(evidence.acceptance,'NOT RUN');
   }
 });
+
+import {sourceTokens,sourceSymbols,sourceCompletions,formatSourceWhitespace,conflictMarkers,summarizeRecordedTrace} from '../core/source-workbench.mjs';
+test('lexical assistance reports exact UTF-16 ranges, declarations and completions',()=>{
+  const text='// 🚗\nclass Engine { const torque = 42; }';
+  const tokens=sourceTokens(text,'javascript');
+  assert.equal(tokens[0].kind,'comment');
+  for(const token of tokens)assert.equal(text.slice(token.start,token.end),token.value);
+  assert.deepEqual(sourceSymbols(text,'javascript').map(s=>s.name),['Engine','torque']);
+  assert.deepEqual(sourceCompletions(text,'javascript','tor'),['torque']);
+  assert.ok(sourceCompletions(text,'javascript','ret').includes('return'));
+  assert.throws(()=>sourceTokens('x '.repeat(10001),'c'),/Too many/);
+});
+test('whitespace formatting and conflict inspection are literal and do not resolve merges',()=>{
+  assert.equal(formatSourceWhitespace('  a  \r\n\tb\t\n'),'  a\r\n\tb\n');
+  assert.deepEqual(conflictMarkers('<<<<<<< ours\nx\n=======\ny\n>>>>>>> theirs').map(m=>m.line),[1,3,5]);
+  assert.deepEqual(conflictMarkers('  =======\n=======x'),[]);
+});
+test('recorded timeline summary preserves evidence boundary',()=>{
+  const summary=summarizeRecordedTrace(trace,'run-a');
+  assert.equal(summary.count,3);
+  assert.equal(summary.durationUs,5);
+  assert.equal(summary.timestampAccuracy,'UNKNOWN');
+  assert.deepEqual(summary.kinds,[{kind:'network',count:1},{kind:'task',count:2}]);
+  assert.equal(summarizeRecordedTrace('','run-a').durationUs,null);
+});
