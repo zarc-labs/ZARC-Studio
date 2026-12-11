@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {createCommunicationChannels,createVirtualCommunication,openRecordedCommunication,validateCanDataFrameMetadata,createSyntheticMessageDatabase,summarizeSyntheticOccupancy} from '../lab/network-observations.mjs';
+import {createCommunicationChannels,createVirtualCommunication,openRecordedCommunication,validateCanDataFrameMetadata,createSyntheticMessageDatabase,summarizeSyntheticOccupancy,validateSyntheticTopology,recordSyntheticScenario,compareSyntheticServiceInterfaces} from '../lab/network-observations.mjs';
 
 const identity={version:1,workspaceId:'workspace',projectId:'project',sessionGeneration:1,sessionId:'fixture',providerId:'synthetic-fixture',mode:'synthetic'};
 const provenance={providerVersion:'1.0.0',sourceRevision:null,artifactSha256:null,origin:'Synthetic network observation test; no bus access'};
@@ -118,4 +118,39 @@ test('synthetic occupancy unions overlaps and keeps incomplete coverage explicit
  assert.equal(summarizeSyntheticOccupancy({...fixture,intervals:[]}).utilization,0);
  assert.equal(summarizeSyntheticOccupancy({...fixture,complete:false,intervals:[]}).utilization,null);
  for(const change of [{clockDomain:'bad clock'},{endUs:0},{complete:'yes'},{intervals:[{startUs:0,endUs:101}]},{intervals:[{startUs:30,endUs:20}]},{intervals:[{startUs:-1,endUs:20}]},{intervals:[{startUs:0.1,endUs:2}]},{intervals:Array(1)}])assert.throws(()=>summarizeSyntheticOccupancy({...fixture,...change}));
+});
+
+
+test('synthetic topology validates declared nodes, link membership and gateway references',()=>{
+ const topology={schema:'zarc-studio.synthetic-topology/1',nodes:['left','fixture-gateway','right'],links:[{id:'a',members:['left','fixture-gateway']},{id:'b',members:['fixture-gateway','right']}],gateways:[{node:'fixture-gateway',links:['a','b']}]};
+ const result=validateSyntheticTopology(topology);assert.deepEqual(result,topology);
+ result.nodes.pop();assert.equal(topology.nodes.length,3);
+ for(const change of [{nodes:['left','left']},{nodes:[]},{links:[{id:'a',members:['left','missing']}]},{links:[{id:'a',members:['left','left']}]},{links:[topology.links[0],topology.links[0]]},{gateways:[{node:'left',links:['a','b']}]},{gateways:[{node:'fixture-gateway',links:['a','a']}]},{gateways:[{node:'missing',links:['a','b']}]},{gateways:[topology.gateways[0],topology.gateways[0]]}])assert.throws(()=>validateSyntheticTopology({...topology,...change}));
+});
+
+test('synthetic scenarios reproduce explicit ordered observations and reject invalid fixtures',()=>{
+ const options={identity,provenance,channels,capacity:2,observations:[row(0),row(1,'other'),row(1)]};
+ const result=recordSyntheticScenario(options);
+ assert.deepEqual(result,recordSyntheticScenario(options));
+ assert.equal(result.dropped,1);assert.deepEqual(result.events.map(e=>e.sequence),[1,2]);
+ assert.deepEqual(result.events.map(e=>e.timestamp.clockDomain),['other','simulation']);
+ assert.equal(recordSyntheticScenario({...options,observations:[]}).events.length,0);
+ assert.throws(()=>recordSyntheticScenario({...options,observations:[row(2),row(1)]}));
+ assert.throws(()=>recordSyntheticScenario({...options,observations:[row(0),row(1,'missing')]}));
+ assert.throws(()=>recordSyntheticScenario({...options,identity:{...identity,mode:'recorded'}}));
+ assert.throws(()=>recordSyntheticScenario({...options,observations:Array(10001)}));
+});
+
+test('strict synthetic service interface comparison separates field and operation mismatch',()=>{
+ const field={id:'fixture-value',type:'number',unit:'1'};
+ const first={id:'first',input:[field],output:[]},second={id:'second',input:[],output:[field]};
+ const a={schema:'zarc-studio.synthetic-service-interface/1',id:'example',version:1,operations:[first,second]};
+ assert.equal(compareSyntheticServiceInterfaces(a,{...a,operations:[second,first]}).compatible,true);
+ assert.deepEqual(compareSyntheticServiceInterfaces(a,{...a,version:2,operations:[{...first,input:[{...field,type:'integer'}]},{id:'third',input:[],output:[]}]}).differences,[{kind:'interface-version'},{kind:'field-contract-mismatch',operation:'first',direction:'input'},{kind:'missing-operation',operation:'second'},{kind:'unexpected-operation',operation:'third'}]);
+ assert.deepEqual(compareSyntheticServiceInterfaces(a,{...a,id:'different'}).differences,[{kind:'interface-id'}]);
+ assert.throws(()=>compareSyntheticServiceInterfaces(a,{...a,operations:[first,first]}));
+ assert.throws(()=>compareSyntheticServiceInterfaces(a,{...a,operations:[{...first,input:[field,field]}]}));
+ assert.throws(()=>compareSyntheticServiceInterfaces(a,{...a,operations:[{...first,input:[{...field,type:'any'}]}]}));
+ assert.throws(()=>compareSyntheticServiceInterfaces(a,{...a,operations:[{...first,input:[{...field,unit:''}]}]}));
+ assert.throws(()=>compareSyntheticServiceInterfaces(a,{...a,version:0}));
 });
