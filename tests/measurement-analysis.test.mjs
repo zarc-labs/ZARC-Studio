@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {deriveSeries,frequencySpectrum,deriveMeasurement,measurementSpectrum,validateCalibration,editCalibration,compareCalibration,measurementReport,calibrationTable,createArchive} from '../lab/measurement-analysis.mjs';
+import {deriveSeries,frequencySpectrum,deriveMeasurement,measurementSpectrum,validateCalibration,editCalibration,compareCalibration,measurementReport,calibrationTable,createArchive,calibrationGeometry,measurementCursor,measurementCadence,filterMeasurement} from '../lab/measurement-analysis.mjs';
 import {mountMeasurementStudio} from '../lab/measurement-studio.mjs';
 import {MeasurementSession,signalKey} from '../lab/measurement.mjs';
 
@@ -72,4 +72,43 @@ test('offline studio mounts and disposes without target or filesystem access',()
  assert.equal(typeof ids.get('#edit-cell').onclick,'function');
  studio.dispose();
  assert.equal(ids.get('#edit-cell').onclick,null);
+});
+
+test('calibration geometry preserves cell indices, nonuniform coordinates and limits',()=>{
+ const d={schema:'zarc-studio.offline-calibration/1',datasetId:'test',revision:1,parameters:[{id:'map',unit:'V',min:0,max:10,axes:[{unit:'s',points:[0,1,4]},{unit:'K',points:[270,280]}],values:[0,2,4,6,8,10]}]};
+ const g=calibrationGeometry(d,'map');
+ assert.equal(g.kind,'surface');assert.equal(g.points.length,6);assert.equal(g.lines.length,7);
+ assert.deepEqual(g.points[2],{index:2,x:.25,y:0,z:.4});
+ assert.deepEqual(g.points[5],{index:5,x:1,y:1,z:1});
+ assert.throws(()=>calibrationGeometry(d,'missing'));
+ const c={...d,parameters:[{...d.parameters[0],axes:[{unit:'s',points:[0,1,4]}],values:[0,5,10]}]};
+ assert.deepEqual(calibrationGeometry(c,'map').lines,[[0,1],[1,2]]);
+ const s={...d,parameters:[{...d.parameters[0],axes:[],values:[5]}]};
+ assert.equal(calibrationGeometry(s,'map').points[0].z,.5);
+});
+
+test('calibration geometry handles extreme finite ranges without nonfinite coordinates',()=>{
+ const d={schema:'zarc-studio.offline-calibration/1',datasetId:'test',revision:1,parameters:[{id:'map',unit:'V',min:-Number.MAX_VALUE,max:Number.MAX_VALUE,axes:[{unit:'s',points:[0,Number.MIN_VALUE]}],values:[-Number.MAX_VALUE,Number.MAX_VALUE]}]};
+ assert.deepEqual(calibrationGeometry(d,'map').points.map(p=>[p.x,p.z]),[[0,0],[1,1]]);
+});
+
+test('retained cursor, filter and declared cadence preserve quality, loss and clock boundaries',()=>{
+ const identity={version:1,workspaceId:'workspace',projectId:'project',sessionGeneration:1,sessionId:'run-1',providerId:'synthetic-fixture',mode:'synthetic'};
+ const provenance={providerVersion:'1.0.0',sourceRevision:null,artifactSha256:null,origin:'Synthetic cursor fixture'};
+ const d={namespace:'zarc',schemaVersion:1,localId:'a',sourceId:'ecu',clockDomain:'simulation',type:'number',unit:'V',min:0,max:10,staleAfterMs:10};
+ const other={...d,localId:'b',clockDomain:'other'};
+ const s=new MeasurementSession({identity,provenance,catalog:[d,other],capacity:4});
+ const append=(i,definition,timeMs,value)=>s.append({version:1,identity,sequence:i,timestamp:{clockDomain:definition.clockDomain,timeMs},type:'signal',payload:{schema:'zarc-studio.measurement/1',signalKey:signalKey(definition),quality:'valid',value}});
+ append(0,d,0,1);append(1,d,10,2);append(2,other,5,3);append(3,d,30,4);append(4,d,40,5);
+ const r=s.export(),k=signalKey(d);
+ assert.equal(measurementCursor(r,'simulation',0).signals[0].quality,'unknown');
+ assert.equal(measurementCursor(r,'simulation',10).signals[0].value,2);
+ assert.equal(measurementCursor(r,'simulation',25).signals[0].quality,'stale');
+ assert.throws(()=>measurementCursor(r,'simulation',25,[signalKey(other)]));
+ assert.equal(measurementCadence(r,k,10).missingPositions,1);
+ assert.throws(()=>measurementCadence(r,k,7),/off-grid/);
+ assert.deepEqual(filterMeasurement(r,k,{fromMs:20,toMs:40}).points.map(p=>p.sequence),[3,4]);
+ assert.equal(filterMeasurement(r,k,{quality:'invalid'}).points.length,0);
+ assert.throws(()=>filterMeasurement(r,k,{fromMs:50,toMs:10}));
+ assert.equal(r.droppedSignals,1);
 });
