@@ -9,7 +9,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | core | 5 | nothing | refused | Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry, and the protocol-version-1 contracts shared by every consumer. Environment-neutral, so no Node built-in may appear here. |
 | domain | 9 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
 | view | 2 | core, domain | refused | Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state. |
-| app | 1 | core, domain, view | refused | Composition root of the browser application: wires elements, provider and view to the domain. |
+| app | 2 | core, domain, view | refused | Composition root of the browser application: wires elements, provider and view to the domain. |
 | services | 0 | core, domain | permitted | Workspace, storage and project-session services. Owns file access behind host-issued grants; the only layer besides the desktop host that may use Node built-ins for storage. The admitted modules are named one by one: workspace.mjs, storage.mjs, project-session.mjs. |
 | ui | 0 | core, domain | refused | Professional shell: commands, panels and themes. Environment-neutral presentation over immutable contracts; never reaches the filesystem and never decides authorization. The admitted modules are named one by one: shell.mjs, commands.mjs, panels.mjs, themes.mjs. |
 | cli | 0 | core, domain, services, runtime | permitted | Command-line entry points that reuse the services and contracts rather than reimplementing them. The admitted module is main.mjs. |
@@ -49,6 +49,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 ### app
 
 - `lab/app.mjs` imports: lab/domain.mjs, lab/project.mjs, lab/renderer.mjs, lab/simulation-engine.mjs, lab/simulation-reference.mjs, lab/vendor.mjs
+- `lab/replay.mjs` imports: lab/measurement.mjs
 
 ### services
 

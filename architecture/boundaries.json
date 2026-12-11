@@ -47,7 +47,8 @@
       "id": "app",
       "description": "Composition root of the browser application: wires elements, provider and view to the domain.",
       "files": [
-        "lab/app.mjs"
+        "lab/app.mjs",
+        "lab/replay.mjs"
       ],
       "may_import": [
         "core",
