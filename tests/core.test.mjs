@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {CODES,StudioError,isStudioError,codeOf,describe,fail,expect} from '../core/errors.mjs';
 import {Clock,MAX_STEP_MS,runSteps} from '../core/clock.mjs';
-import {Bus} from '../core/bus.mjs';
+import {Bus,MAX_ERRORS} from '../core/bus.mjs';
 import {SchemaRegistry} from '../core/schema.mjs';
 const code=(operation,value)=>{try{operation();throw new Error('expected a failure')}catch(error){if(!isStudioError(error))throw error;assert.equal(error.code,value);return error}};
 
@@ -27,6 +27,33 @@ test('describe and codeOf never lose a failure, even when it is not a StudioErro
  code(()=>fail(CODES.UNKNOWN_IDENTIFIER,'No such node'),CODES.UNKNOWN_IDENTIFIER);
  expect(true,CODES.INTERNAL,'never runs');
  code(()=>expect(false,CODES.INVALID_INPUT,'Must be set'),CODES.INVALID_INPUT);
+});
+
+test('explicit logical steps are not clamped by the wall-time input budget',()=>{
+ const clock=new Clock({stepMs:MAX_STEP_MS*2});
+ const seen=[];
+ const result=runSteps(clock,(state,index)=>seen.push([state.ticks,state.elapsedMs,index]),3);
+ assert.deepEqual(seen,[[1,500,0],[2,1000,1],[3,1500,2]]);
+ assert.deepEqual(result,{stepMs:500,ticks:3,elapsedMs:1500,pendingMs:0,droppedMs:0});
+});
+
+test('explicit logical stepping preserves wall-time remainder and dropped-time accounting',()=>{
+ const clock=new Clock({stepMs:10});
+ clock.advance(5);clock.advance(MAX_STEP_MS+1);
+ const previous=clock.state;
+ const result=clock.step();
+ assert.equal(result.ticks,previous.ticks+1);
+ assert.equal(result.elapsedMs,previous.elapsedMs+10);
+ assert.equal(result.pendingMs,previous.pendingMs);
+ assert.equal(result.droppedMs,previous.droppedMs);
+});
+
+test('elapsed logical time is derived from tick identity rather than repeated addition',()=>{
+ const clock=new Clock({stepMs:0.1});
+ const result=runSteps(clock,null,10);
+ assert.equal(result.ticks,10);
+ assert.equal(result.elapsedMs,1);
+ assert.equal(result.pendingMs,0);
 });
 
 test('the clock fires one tick per step and carries a partial step forward',()=>{
@@ -134,6 +161,69 @@ test('unsubscribe detaches one handler and is idempotent',()=>{
  assert.deepEqual(bus.state.topics,['t']);
 });
 
+test('nested drains cannot interleave subscriber delivery or bypass the outer drain budget',()=>{
+ const bus=new Bus(),seen=[];
+ bus.subscribe('t',payload=>{
+  seen.push('first:'+payload);
+  if(payload===1){
+   bus.publish('t',3);
+   bus.drain();
+  }
+ });
+ bus.subscribe('t',payload=>seen.push('second:'+payload));
+ bus.publish('t',1);bus.publish('t',2);
+ assert.equal(bus.drain(1),1);
+ assert.deepEqual(seen,['first:1','second:1']);
+ assert.equal(bus.pending,2);
+ assert.equal(bus.state.errors,1);
+ assert.match(bus.errors[0].reason,/^conflict:/);
+ assert.equal(bus.drain(),2);
+ assert.deepEqual(seen,['first:1','second:1','first:2','second:2','first:3','second:3']);
+});
+
+test('reset cannot discard queued work from inside a subscriber',()=>{
+ const bus=new Bus(),seen=[];
+ bus.subscribe('t',payload=>{if(payload===1)bus.reset()});
+ bus.subscribe('t',payload=>seen.push(payload));
+ bus.publish('t',1);bus.publish('t',2);
+ assert.equal(bus.drain(),2);
+ assert.deepEqual(seen,[1,2]);
+ assert.equal(bus.state.errors,1);
+ assert.match(bus.errors[0].reason,/^conflict:/);
+ assert.equal(bus.reset(),bus);
+ assert.deepEqual(bus.state,{delivered:0,dropped:0,pending:0,errors:0,topics:[]});
+});
+
+test('failure retention is bounded without hiding the cumulative failure count',()=>{
+ const bus=new Bus({errorLimit:2}),seen=[];
+ bus.subscribe('t',payload=>{throw new Error('failure '+payload)});
+ bus.subscribe('t',payload=>seen.push(payload));
+ for(let i=1;i<=5;i++)bus.publish('t',i);
+ assert.equal(bus.drain(),5);
+ assert.deepEqual(seen,[1,2,3,4,5]);
+ assert.equal(bus.state.errors,5);
+ assert.equal(bus.discardedErrors,3);
+ assert.deepEqual(bus.errors,[{topic:'t',reason:'internal: failure 4'},{topic:'t',reason:'internal: failure 5'}]);
+ bus.reset();assert.equal(bus.discardedErrors,0);assert.equal(bus.state.errors,0);assert.deepEqual(bus.errors,[]);
+});
+
+test('invalid retention limits are refused',()=>{
+ for(const errorLimit of [0,-1,1.5,Infinity,MAX_ERRORS+1]){
+  assert.throws(()=>new Bus({errorLimit}),error=>error instanceof StudioError&&error.code===CODES.INVALID_INPUT);
+ }
+});
+
+test('ordinary dispatch, unsubscribe, queue backpressure and error messages remain compatible',()=>{
+ const bus=new Bus({queueLimit:2}),seen=[];
+ const off=bus.subscribe('t',payload=>seen.push(payload));
+ bus.subscribe('t',()=>{throw new StudioError(CODES.CONFLICT,'Refused')});
+ assert.equal(bus.publish('t',1),true);assert.equal(bus.publish('t',2),true);assert.equal(bus.publish('t',3),false);
+ assert.equal(bus.drain(1),1);assert.equal(off(),true);assert.equal(off(),false);
+ assert.equal(bus.drain(),1);assert.deepEqual(seen,[1]);
+ assert.deepEqual(bus.state,{delivered:2,dropped:1,pending:0,errors:2,topics:['t']});
+ assert.deepEqual(bus.errors[0],{topic:'t',reason:'conflict: Refused'});
+});
+
 test('the bus refuses an empty topic, a non-function handler and a bad drain bound',()=>{
  const bus=new Bus();
  code(()=>bus.subscribe('',()=>{}),CODES.INVALID_INPUT);
@@ -198,4 +288,46 @@ test('a migration whose step is missing, throws, or lies about the version is re
  lying.register('widget',1,{step:()=>({version:3})});
  lying.register('widget',2);
  code(()=>lying.migrate('widget',{version:1},2),CODES.INTERNAL);
+});
+
+const errorCode=code=>error=>error instanceof StudioError&&error.code===code;
+
+test('migration validates its source even for a no-op, without running a rejected migration',()=>{
+ let calls=0;
+ const schemas=new SchemaRegistry();
+ schemas.register('widget',1,{validate:d=>typeof d.name==='string'||'name required',step:d=>{calls++;return {version:2,name:String(d.name)}}});
+ schemas.register('widget',2,{validate:d=>typeof d.name==='string'});
+ assert.throws(()=>schemas.migrate('widget',{version:1,name:1},1),errorCode(CODES.INVALID_INPUT));
+ assert.throws(()=>schemas.migrate('widget',{version:1,name:1},2),errorCode(CODES.INVALID_INPUT));
+ assert.equal(calls,0);
+});
+
+test('migration validates every intermediate and final document before another step can run',()=>{
+ let calls=0;
+ const schemas=new SchemaRegistry();
+ schemas.register('widget',1,{step:()=>({version:2,name:42})});
+ schemas.register('widget',2,{validate:d=>typeof d.name==='string'||'name required',step:()=>{calls++;return {version:3,name:'valid'}}});
+ schemas.register('widget',3,{validate:d=>typeof d.name==='string'});
+ assert.throws(()=>schemas.migrate('widget',{version:1},3),errorCode(CODES.INVALID_INPUT));
+ assert.equal(calls,0);
+ assert.throws(()=>schemas.migrate('widget',{version:1},2),errorCode(CODES.INVALID_INPUT));
+});
+
+test('an unregistered intermediate version is refused before executing the step',()=>{
+ let calls=0;
+ const schemas=new SchemaRegistry();
+ schemas.register('widget',1,{step:()=>{calls++;return {version:2}}});
+ schemas.register('widget',3);
+ assert.throws(()=>schemas.migrate('widget',{version:1},3),errorCode(CODES.UNSUPPORTED_VERSION));
+ assert.equal(calls,0);
+});
+
+test('valid migration still returns the exact version trace and valid no-op identity',()=>{
+ const schemas=new SchemaRegistry();
+ schemas.register('widget',1,{validate:d=>typeof d.name==='string',step:d=>({version:2,name:d.name,tags:[]})});
+ schemas.register('widget',2,{validate:d=>typeof d.name==='string'&&Array.isArray(d.tags)});
+ const original={version:1,name:'valid'};
+ const result=schemas.migrate('widget',original,2);
+ assert.deepEqual(result,{document:{version:2,name:'valid',tags:[]},from:1,to:2,applied:[2]});
+ assert.equal(schemas.migrate('widget',original,1).document,original);
 });

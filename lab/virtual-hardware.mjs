@@ -1,4 +1,4 @@
-import {CODES, expect} from '../../core/errors.mjs';
+import {CODES, expect} from '../core/errors.mjs';
 const check = (v,m) => expect(v,CODES.INVALID_INPUT,m);
 const clamp = (v,lo,hi) => Math.min(hi,Math.max(lo,v));
 const plain = v => v !== null && typeof v === 'object' && [Object.prototype,null].includes(Object.getPrototypeOf(v));

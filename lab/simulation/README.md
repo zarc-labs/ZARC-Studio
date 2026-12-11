@@ -8,7 +8,7 @@ Node 22 or later, from repository root:
 
 ```sh
 node --test tests/simulation-engine.test.mjs tests/lab.test.mjs
-node lab/simulation/headless.mjs examples/simulation-scenario.json
+node tools/simulation-headless.mjs examples/simulation-scenario.json
 ```
 
 Version-1 scenario JSON accepts `version`, `inputs` (required), `seed` (uint32, default 1), `project` (existing version-1 project, optional), and `captureLimit` (0–256, default 64). Files must be regular UTF-8 JSON files of at most 2 MB. Input is a complete per-tick stimulus: omitted fields return to their documented defaults. Replay always resets before running and captures only a bounded suffix of frames; `dropped` records omitted frames. An error exits nonzero; no successful replay result is emitted for incomplete execution.
@@ -17,8 +17,8 @@ Programmatic example:
 
 ```js
 import {Project} from './lab/domain.mjs';
-import {createReferenceSimulation} from './lab/simulation/reference.mjs';
-import {replayScenario} from './lab/simulation/engine.mjs';
+import {createReferenceSimulation} from './lab/simulation-reference.mjs';
+import {replayScenario} from './lab/simulation-engine.mjs';
 const engine = createReferenceSimulation(new Project(), {seed: 42});
 engine.start();
 const frame = engine.step({throttle: .6, switch: 1, pwm: 6000});
@@ -59,4 +59,4 @@ Input fields and defaults: throttle/brake 0 (0–1), steering 0 (-1–1), fricti
 
 ## Integration boundary
 
-Agent 01 owns the shared execution contract evolution; this module uses the existing published execution-method proposal and the current shared clock rather than introducing a second core protocol. Agents 04 and 06 can consume `createReferenceSimulation` after reviewing the data and lifecycle semantics; no shared `lab/domain.mjs` edits or GUI integration are included. Agent 02 owns actual ZARC execution. No TODO acceptance status, requirements baseline, main-branch files or evidence register is changed by this patch. Local tests are candidate evidence only. Full repository CI, GUI integration, cross-host qualification and formal requirements acceptance remain open.
+Agent 01 owns the shared execution contract evolution; this module uses the existing published execution-method proposal and the current shared clock rather than introducing a second core protocol. Agents 04 and 06 can consume `createReferenceSimulation` after reviewing the data and lifecycle semantics; no shared `lab/domain.mjs` edits or GUI integration are included. Agent 02 owns actual ZARC execution. No TODO acceptance status, requirements baseline or evidence register is changed by this increment. Local tests are candidate evidence only. Full repository CI, GUI integration, cross-host qualification and formal requirements acceptance remain open.

@@ -1,9 +1,12 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {createProvider} from '../core/contracts.mjs';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {Project, ReferenceProvider, Recorder, scenario} from '../lab/domain.mjs';
-import {SimulationEngine, replayScenario, MAX_SCENARIO_STEPS} from '../lab/simulation/engine.mjs';
-import {createReferenceSimulation, BehaviouralReferenceProvider, REFERENCE_DESCRIPTOR, REFERENCE_METADATA} from '../lab/simulation/reference.mjs';
-import {PERIPHERAL_LIMITS} from '../lab/simulation/hardware.mjs';
+import {SimulationEngine, replayScenario, MAX_SCENARIO_STEPS} from '../lab/simulation-engine.mjs';
+import {createReferenceSimulation, BehaviouralReferenceProvider, REFERENCE_DESCRIPTOR, REFERENCE_METADATA} from '../lab/simulation-reference.mjs';
+import {PERIPHERAL_LIMITS} from '../lab/virtual-hardware.mjs';
 const signals=e=>e.snapshot().model.hardware.signals;
 const fault=(target,kind,durationTicks)=>({target,kind,durationTicks});
 const input={throttle:.6,brake:0,steering:.2,switch:1,pwm:6500,analogV:2.5};
@@ -89,3 +92,14 @@ test('maximum scenario run with capture disabled stays bounded',()=>{
  assert.equal(r.frames.length,0);assert.equal(r.dropped,MAX_SCENARIO_STEPS);assert.equal(r.final.clock.ticks,MAX_SCENARIO_STEPS);assert.equal(r.final.model.vehicle.timeMs,MAX_SCENARIO_STEPS*100);
  assert.ok(Number.isFinite(r.final.model.vehicle.position));assert.ok(r.final.model.hardware.soc>=0);
 });
+
+ test('shared provider descriptor is admitted by the core contract',()=>{
+  assert.deepEqual(createProvider(REFERENCE_DESCRIPTOR),REFERENCE_DESCRIPTOR);
+ });
+ test('separate headless processes produce byte-identical scenario output',()=>{
+  const runner=fileURLToPath(new URL('../tools/simulation-headless.mjs',import.meta.url));
+  const fixture=fileURLToPath(new URL('../examples/simulation-scenario.json',import.meta.url));
+  const run=()=>spawnSync(process.execPath,[runner,fixture],{encoding:'utf8',timeout:15000,maxBuffer:2000000});
+  const first=run(),second=run();assert.equal(first.status,0,first.stderr);assert.equal(second.status,0,second.stderr);
+  assert.equal(first.stdout,second.stdout);assert.equal(JSON.parse(first.stdout).final.clock.ticks,8);
+ });

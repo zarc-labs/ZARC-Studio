@@ -1,0 +1,382 @@
+"""Trusted local host adapter for fixed upstream ZARC execution profiles."""
+# SPDX-License-Identifier: MIT
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import selectors
+import shutil
+import signal
+import subprocess
+import sys
+import time
+import xml.etree.ElementTree as ET
+
+PIN = re.compile(r"[0-9a-f]{40}")
+DIGEST = re.compile(r"[0-9a-f]{64}")
+LIMIT = 8 * 1024 * 1024
+PROFILES = {
+    "native-service": ("fresh-native-core-scenario", ("cc",)),
+    "native-core-scenario": ("fresh-native-core-scenario", ("cc",)),
+    "native-core": ("fresh-native-core-test", ("cmake", "ctest", "cc", "c++")),
+    "host-guests": ("fresh-native-host-guest-test", ("cmake", "ctest", "cc", "c++")),
+    "host-guest-pair": ("fresh-native-host-guest-scenario", ("cc", "c++")),
+    "host-vehicle": ("fresh-compiled-reference-fixture", ("cc",)),
+    "host-socket": ("fresh-compiled-reference-fixture", ("cc",)),
+    "qemu-vectors": ("fresh-native-target-vector-test", ("cc", "clang", "ld.lld", "qemu-system-arm", "qemu-system-riscv32")),
+    "renode-capture": ("recorded-replay", ()),
+}
+
+SOURCE_PATHS = {
+    "native-service": "src/runtime/core/src/guest_lifecycle.c",
+    "native-core-scenario": "src/runtime/core/src/core.c",
+    "native-core": "src/runtime/core/tests/CMakeLists.txt",
+    "host-guests": "simulation/providers/runtime-qemu/CMakeLists.txt",
+    "host-guest-pair": "simulation/providers/runtime-qemu/provider.hpp",
+    "host-vehicle": "src/engineering/simulation/reference_host_campaign.py",
+    "host-socket": "src/engineering/simulation/reference_socket_campaign.py",
+    "qemu-vectors": "src/engineering/simulation/reference_qemu_campaign.py",
+    "renode-capture": "src/engineering/simulation/provider.py",
+}
+BLOCKED = {
+    "renode-native": "Upstream starts detached subprocess groups; bounded cancellation not admitted.",
+    "qemu-zephyr-native": "Upstream starts detached subprocess groups; bounded cancellation not admitted.",
+    "runtime-lockstep": "Isolated network namespace, pinned tools and grant containment not integrated.",
+    "runtime-qemu-grant": "Interactive guest transport and logical clock admission not integrated.",
+}
+
+class Cancelled(Exception):
+    pass
+
+class Deadline(Exception):
+    pass
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def fingerprint(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode()).hexdigest()
+
+
+def file_hash(path):
+    require(path.is_file() and not path.is_symlink(), "regular artifact required")
+    h = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def read_json(path):
+    require(path.is_file() and not path.is_symlink(), "regular JSON file required")
+    with path.open("rb") as stream:
+        raw = stream.read(LIMIT + 1)
+    require(len(raw) <= LIMIT, "JSON size limit exceeded")
+    return json.loads(raw)
+
+
+def stop_group(process):
+    # Trusted local tools must not detach from their process group. Native
+    # Renode/Zephyr launchers that do so are deliberately not admitted here.
+    try:
+        os.killpg(process.pid, signal.SIGTERM)
+    except ProcessLookupError:
+        pass
+    try:
+        process.wait(timeout=0.5)
+    except subprocess.TimeoutExpired:
+        pass
+    try:
+        os.killpg(process.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+    process.wait(timeout=2)
+
+
+class Runner:
+    def __init__(self, timeout, cancel=lambda: False):
+        require(sys.platform.startswith("linux"), "Linux process-group supervision required")
+        require(type(timeout) is int and 1 <= timeout <= 1800, "timeout must be 1..1800 seconds")
+        self.deadline = time.monotonic() + timeout
+        self.cancel = cancel
+
+    def check(self):
+        if self.cancel():
+            raise Cancelled("cancellation requested")
+        if time.monotonic() >= self.deadline:
+            raise Deadline("session deadline exceeded")
+
+    def run(self, argv, cwd):
+        self.check()
+        p = subprocess.Popen(argv, cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                             stderr=subprocess.PIPE, start_new_session=True)
+        streams = {"stdout": bytearray(), "stderr": bytearray()}
+        try:
+            with selectors.DefaultSelector() as sel:
+                sel.register(p.stdout, selectors.EVENT_READ, "stdout")
+                sel.register(p.stderr, selectors.EVENT_READ, "stderr")
+                while sel.get_map() or p.poll() is None:
+                    self.check()
+                    for key, _ in sel.select(0.1):
+                        data = os.read(key.fileobj.fileno(), 65536)
+                        if not data:
+                            sel.unregister(key.fileobj)
+                            continue
+                        streams[key.data].extend(data)
+                        require(sum(map(len, streams.values())) <= LIMIT, "subprocess output limit exceeded")
+            self.check()
+            require(p.returncode == 0, f"command failed ({p.returncode}): {Path(argv[0]).name}: {bytes(streams['stdout'][-1400:]).decode(errors='replace')} {bytes(streams['stderr'][-400:]).decode(errors='replace')}")
+            return bytes(streams["stdout"])
+        finally:
+            stop_group(p)
+            p.stdout.close()
+            p.stderr.close()
+
+
+def checkout(runner, root, pin=None):
+    root = root.resolve(strict=True)
+    top = Path(runner.run(["git", "rev-parse", "--show-toplevel"], root).decode().strip()).resolve()
+    require(top == root, "select the repository root")
+    rev = runner.run(["git", "rev-parse", "HEAD"], root).decode().strip()
+    require(PIN.fullmatch(rev) and (pin is None or rev == pin), "source revision mismatch")
+    require(not runner.run(["git", "status", "--porcelain", "--untracked-files=all"], root).strip(), "checkout is dirty")
+    return rev
+
+
+def discovery(runner, root, pin):
+    rev = checkout(runner, root, pin)
+    providers = {}
+    for name, (origin, deps) in PROFILES.items():
+        missing = [d for d in deps if not shutil.which(d)]
+        if not (root / SOURCE_PATHS[name]).is_file():
+            missing.append("source:" + SOURCE_PATHS[name])
+        providers[name] = {"mode": "replay" if name == "renode-capture" else "batch", "origin": origin,
+                           "health": "unavailable" if missing else "unknown", "missing": missing,
+                           "step": False, "stimulus": False, "reset": False,
+                           "batch_stimulus": {"request_value": {"minimum": 0, "maximum": 100}} if name == "native-core-scenario" else None}
+    return {"source_revision": rev, "providers": providers, "unavailable": BLOCKED, "acceptance": "NOT RUN"}
+
+
+def python_call(runner, root, code, *args):
+    # -I ignores user PYTHONPATH; the operator-selected clean checkout is trusted.
+    prefix = "import sys,json; sys.path[:0]=[sys.argv[1]+'/src',sys.argv[1]]; "
+    return json.loads(runner.run([sys.executable, "-I", "-B", "-c", prefix + code, str(root), *map(str, args)], root))
+
+
+def sealed(envelope, schema):
+    require(type(envelope) is dict and set(envelope) == {"record", "record_sha256"}, "invalid provider envelope")
+    record = envelope["record"]
+    require(record.get("schema") == schema and fingerprint(record) == envelope["record_sha256"], "provider evidence mismatch")
+    require(record.get("acceptance") == "NOT RUN", "unsupported acceptance claim")
+    return record
+
+
+def host_tests(runner, root, output, guests):
+    path = "simulation/providers/runtime-qemu" if guests else "src/runtime/core/tests"
+    targets = ["host_guest", "test_provider"] if guests else ["test_execution", "test_core", "test_native_app"]
+    cases = ["guest_protocol_negative", "qemu_guest_protocol_host"] if guests else ["host_execution", "portable_core", "native_app"]
+    build = output / "build"
+    runner.run(["cmake", "-S", str(root / path), "-B", str(build), "-DCMAKE_BUILD_TYPE=Release"], root)
+    runner.run(["cmake", "--build", str(build), "--parallel", "2", "--target", *targets], root)
+    artifacts = targets + ([] if guests else ["libnative_observation.so"])
+    hashes = {name: file_hash(build / name) for name in artifacts}
+    cache = (build / "CMakeCache.txt").read_text()
+    toolchain = {}
+    for language in ("C", "CXX"):
+        match = re.search(r"^CMAKE_" + language + r"_COMPILER:FILEPATH=(.+)$", cache, re.M)
+        require(match is not None, "compiler identity missing from CMake cache")
+        compiler = Path(match.group(1)).resolve()
+        toolchain[language] = {"sha256": file_hash(compiler), "version": runner.run([str(compiler), "--version"], root).decode().splitlines()[0]}
+    junit = output / "ctest.xml"
+    log = runner.run(["ctest", "--test-dir", str(build), "--output-on-failure", "--no-tests=error", "--timeout", "120", "-R", "^(" + "|".join(cases) + ")$", "--output-junit", str(junit)], root)
+    require(junit.stat().st_size <= LIMIT, "CTest evidence too large")
+    tests = ET.parse(junit).getroot().findall(".//testcase")
+    require(sorted(t.attrib.get("name") for t in tests) == sorted(cases), "unexpected CTest inventory")
+    require(all(t.attrib.get("status") == "run" and not any(t.find(tag) is not None for tag in ("failure", "error", "skipped")) for t in tests), "CTest did not execute successfully")
+    require(hashes == {name: file_hash(build / name) for name in artifacts}, "native executable changed")
+    (output / "ctest.log").write_bytes(log)
+    return {"tests": [{"name": t.attrib["name"], "result": "PASS"} for t in tests],
+            "artifacts_sha256": hashes, "toolchain": toolchain, "junit_sha256": file_hash(junit),
+            "cmake_cache_sha256": file_hash(build / "CMakeCache.txt"), "acceptance": "NOT RUN"}
+
+
+def native_service(runner, root, output):
+    core = root / "src/runtime/core"
+    fixture = Path(__file__).parent / "fixtures/native_service.c"
+    inputs = [fixture, core / "src/guest_lifecycle.c", core / "src/someip_service.c"]
+    compiler = Path(shutil.which("cc")).resolve()
+    headers = [core / "include/zarc" / name for name in ("core.h", "guest_lifecycle.h", "someip_service.h")]
+    hashes = {p.name: file_hash(p) for p in inputs + headers}
+    compiler_hash = file_hash(compiler)
+    compiler_version = runner.run([str(compiler), "--version"], root).decode().splitlines()[0]
+    binary = output / "native-service"
+    runner.run([str(compiler), "-std=c11", "-Wall", "-Wextra", "-Werror", "-O2", "-I", str(core / "include"), *map(str, inputs), "-o", str(binary)], root)
+    executable_hash = file_hash(binary)
+    record = json.loads(runner.run([str(binary)], root))
+    frames = record.get("frames")
+    require(record.get("schema") == "zarc-studio.native-service/1" and record.get("acceptance") == "NOT RUN" and type(frames) is list and len(frames) == 3, "native scenario output invalid")
+    expected = [(0, 1, 1, True, True, True, 0, 0), (1, 1, 2, False, False, False, 1, 1), (2, 1, 2, True, True, True, 1, 1)]
+    fields = ("sequence", "controller_epoch", "guest_epoch", "session", "snapshot", "service_available", "restarts", "service_expiries")
+    require([tuple(f[k] for k in fields) for f in frames] == expected and all(f["availability_mask"] == 11 for f in frames), "native observation oracle mismatch")
+    require(hashes == {p.name: file_hash(p) for p in inputs + headers} and file_hash(binary) == executable_hash and file_hash(compiler) == compiler_hash, "build identity changed")
+    record.update(source_sha256=hashes, compiler_sha256=compiler_hash, compiler_version=compiler_version, binary_sha256=executable_hash)
+    return record, {"frames": frames, "stimuli": ["start controller and guest; offer and subscribe", "restart guest; expire service offer", "reopen session; reoffer service"], "scope": "logical host/guest lifecycle and service discovery; no wire or physical ECU"}
+
+
+def native_guest_pair(runner, root, output):
+    provider = root / "simulation/providers/runtime-qemu"
+    include = root / "src/runtime/core/include"
+    fixture = Path(__file__).parent / "fixtures/native_guest_pair.cpp"
+    sources = [fixture, provider / "host_guest.c", provider / "guest.c", provider / "grant_protocol.h", provider / "provider.hpp"]
+    hashes = {p.name: file_hash(p) for p in sources}
+    cc = Path(shutil.which("cc")).resolve()
+    cxx = Path(shutil.which("c++")).resolve()
+    toolchain = {str(p.name): {"sha256": file_hash(p), "version": runner.run([str(p), "--version"], root).decode().splitlines()[0]} for p in (cc, cxx)}
+    guest, binary = output / "host_guest", output / "native-guest-pair"
+    runner.run([str(cc), "-std=c11", "-Wall", "-Wextra", "-Wpedantic", "-Werror", "-UNDEBUG", "-O2", str(sources[1]), str(sources[2]), "-o", str(guest)], root)
+    runner.run([str(cxx), "-std=c++17", "-Wall", "-Wextra", "-Wpedantic", "-Werror", "-UNDEBUG", "-O2", "-pthread", "-I", str(provider), "-I", str(include), str(fixture), "-o", str(binary)], root)
+    artifacts = {p.name: file_hash(p) for p in (guest, binary)}
+    record = json.loads(runner.run([str(binary), str(guest)], root))
+    frames = record.get("frames")
+    require(record.get("schema") == "zarc-studio.native-guest-pair/1" and record.get("acceptance") == "NOT RUN" and type(frames) is list and len(frames) == 3, "guest pair output invalid")
+    require([f["sequence"] for f in frames] == [0, 1, 2] and [f["b_observed_value"] for f in frames] == [10752]*3 and [f["a_available"] for f in frames] == [True, True, False] and all(f["b_available"] is True for f in frames), "guest pair observation mismatch")
+    require(frames[0]["a_epoch"] != frames[1]["a_epoch"] and frames[0]["b_epoch"] == frames[1]["b_epoch"] == frames[2]["b_epoch"], "guest independence mismatch")
+    require(hashes == {p.name: file_hash(p) for p in sources} and artifacts == {p.name: file_hash(p) for p in (guest, binary)}, "guest source or artifact changed")
+    record.update(source_sha256=hashes, artifacts_sha256=artifacts, toolchain=toolchain)
+    return record, {"frames": frames, "stimuli": ["send fixed value 42 to guest b", "restart guest a independently", "stop guest a; advance guest b"], "scope": "two actual local host guest processes; not target QEMU execution"}
+
+
+def core_scenario(runner, root, output, value):
+    require(type(value) is int and 0 <= value <= 100, "batch value must be 0..100")
+    core = root / "src/runtime/core"
+    fixture = Path(__file__).parent / "fixtures/native_core_scenario.c"
+    inputs = [fixture, core / "src/core.c", core / "include/zarc/core.h"]
+    cc = Path(shutil.which("cc")).resolve()
+    pins = {p.name: file_hash(p) for p in inputs}
+    compiler_pin = file_hash(cc)
+    version = runner.run([str(cc), "--version"], root).decode().splitlines()[0]
+    binary = output / "native-core-scenario"
+    runner.run([str(cc), "-std=c11", "-Wall", "-Wextra", "-Werror", "-pedantic",
+                "-I", str(core / "include"), str(inputs[1]), str(fixture), "-o", str(binary)], root)
+    binary_pin = file_hash(binary)
+    stdout = runner.run([str(binary), str(value)], root)
+    frames = [json.loads(line) for line in stdout.splitlines()]
+    expected = [
+        {"event":"composed","ready":False,"services":[0,0]},
+        {"event":"started","ready":True,"services":[1,1]},
+        {"event":"request-admitted","value":value,"result":0,"request_id":1,"repeat":False},
+        {"event":"request-repeated","repeat":True,"result":0},
+        {"event":"queue-delivery","code":42,"sequence":1,"epoch":1,"timestamp_ms":12},
+        {"event":"faulted","ready":False,"services":[3,3]},
+        {"event":"stopped","ready":False,"services":[0,0]}]
+    require(frames == expected, "native runtime observation mismatch")
+    require(pins == {p.name: file_hash(p) for p in inputs} and compiler_pin == file_hash(cc)
+            and binary_pin == file_hash(binary), "native build identity changed")
+    (output / "native.stdout.jsonl").write_bytes(stdout)
+    record = {"schema": "zarc-studio.native-core-scenario/1", "frames": frames,
+              "stimulus": {"request_value": value}, "source_sha256": pins,
+              "compiler_sha256": compiler_pin, "compiler_version": version,
+              "binary_sha256": binary_pin, "stdout_sha256": file_hash(output / "native.stdout.jsonl"),
+              "acceptance": "NOT RUN"}
+    return record, {"frames": frames, "stimulus": record["stimulus"], "binary_sha256": binary_pin,
+                    "scope": "two logical services in actual portable runtime; no physical wire"}
+
+def execute(runner, root, profile, output, args):
+    if profile == "native-core-scenario":
+        return core_scenario(runner, root, output, args.value if args.value is not None else 50)
+    if profile == "native-service":
+        return native_service(runner, root, output)
+    if profile == "host-guest-pair":
+        return native_guest_pair(runner, root, output)
+    if profile in ("native-core", "host-guests"):
+        raw = host_tests(runner, root, output, profile == "host-guests")
+        return raw, {"tests": raw["tests"]}
+    if profile in ("host-vehicle", "host-socket"):
+        socket = profile == "host-socket"
+        name = "socket" if socket else "host"
+        envelope = python_call(runner, root, f"from engineering.simulation.reference_{name}_campaign import run_{name}_campaign; print(json.dumps(run_{name}_campaign(),allow_nan=False))")
+        outer = sealed(envelope, f"zarc.reference-{name}-campaign/1")
+        host = sealed(outer["host_run"], "zarc.reference-host-campaign/1") if socket else outer
+        require(host["host_execution"] == "COMPLETED" and host["comparison"] == "MATCH", "host execution not verified")
+        frames = host["host_graph"]["record"]["graph_run"]["record"]["frames"]
+        require(len(frames) == host["compared_frames"] and len(frames) > 0, "frame count mismatch")
+        return envelope, {"frames": frames, "delivery": outer.get("delivery"), "binary_sha256": host["binary_sha256"], "compiler_sha256": host["compiler_sha256"], "source_sha256": host["source_sha256"]}
+    if profile == "qemu-vectors":
+        require(DIGEST.fullmatch(args.arm or "") and DIGEST.fullmatch(args.riscv or ""), "operator-pinned emulator digests required")
+        raw = python_call(runner, root, "from pathlib import Path; from engineering.simulation.reference_qemu_campaign import run_qemu_campaign; print(json.dumps(run_qemu_campaign(Path(sys.argv[2]),{'arm-m3':sys.argv[3],'arm-m4':sys.argv[3],'riscv32':sys.argv[4]}),allow_nan=False))", output / "targets", args.arm, args.riscv)
+        record = sealed(raw, "zarc.reference-qemu-campaign/1")
+        require(record["target_execution"] == "COMPLETED" and set(record["executions"]) == {"arm-m3", "arm-m4", "riscv32"} and all(x["result"] == "PASS" and x["vectors_checked"] == 504 for x in record["executions"].values()), "QEMU execution incomplete")
+        return raw, {"targets": record["executions"]}
+    require(args.capture and args.pins, "recorded capture and independently selected digest file required")
+    pins = read_json(Path(args.pins))
+    roles = {"sensor", "gateway", "body", "observer"}
+    require(type(pins) is dict and set(pins) == roles and all(type(v) is str and DIGEST.fullmatch(v) for v in pins.values()), "invalid capture digest inventory")
+    raw = python_call(runner, root, "from pathlib import Path; from engineering.simulation.provider import RenodeArtifactProvider; print(json.dumps(RenodeArtifactProvider().observe(Path(sys.argv[2]),sys.argv[3])))", Path(args.capture).resolve(), args.variant)
+    require(raw.get("acceptance") == "NOT RUN" and {k: v["sha256"] for k, v in raw["nodes"].items()} == pins, "capture digest mismatch")
+    return raw, {"nodes": raw["nodes"], "producer_authentication": "NOT VERIFIED"}
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("action", choices=("discover", "run"))
+    p.add_argument("--source", required=True, type=Path)
+    p.add_argument("--commit", required=True)
+    p.add_argument("--profile", choices=PROFILES)
+    p.add_argument("--output", type=Path)
+    p.add_argument("--timeout", type=int, default=120)
+    p.add_argument("--value", type=int)
+    p.add_argument("--arm")
+    p.add_argument("--riscv")
+    p.add_argument("--capture")
+    p.add_argument("--pins")
+    p.add_argument("--variant", choices=("baseline", "revised"), default="baseline")
+    args = p.parse_args()
+    cancelled = False
+    def on_signal(*_):
+        nonlocal cancelled
+        cancelled = True
+    signal.signal(signal.SIGTERM, on_signal)
+    signal.signal(signal.SIGINT, on_signal)
+    try:
+        require(PIN.fullmatch(args.commit), "full source commit required")
+        runner = Runner(args.timeout, lambda: cancelled)
+        root = args.source.resolve(strict=True)
+        info = discovery(runner, root, args.commit)
+        if args.action == "discover":
+            print(json.dumps(info))
+            return 0
+        require(args.profile and args.output, "profile and new output directory required")
+        require(args.value is None or (args.profile == "native-core-scenario" and 0 <= args.value <= 100), "unsupported batch stimulus")
+        require(not info["providers"][args.profile]["missing"], "required tools or source unavailable: " + ", ".join(info["providers"][args.profile]["missing"]))
+        studio = Path(__file__).resolve().parents[1]
+        studio_revision = checkout(runner, studio)
+        output = args.output.resolve()
+        require(not output.exists() and all(output != r and r not in output.parents for r in (root, studio)), "output must be new and outside both checkouts")
+        output.mkdir(parents=False, mode=0o700)
+        raw, observed = execute(runner, root, args.profile, output, args)
+        checkout(runner, root, args.commit)
+        checkout(runner, studio, studio_revision)
+        runner.check()
+        evidence = output / "provider.json"
+        evidence.write_text(json.dumps(raw, sort_keys=True, allow_nan=False), encoding="utf-8")
+        report = {"schema": "zarc-studio.runtime-session/1", "state": "COMPLETED", "profile": args.profile,
+                  "origin": PROFILES[args.profile][0], "source_revision": args.commit, "studio_revision": studio_revision,
+                  "provider_sha256": file_hash(evidence), "observations": observed, "acceptance": "NOT RUN"}
+        result = json.dumps(report, allow_nan=False)
+        require(len(result.encode()) <= LIMIT, "session result too large")
+        (output / "session.json").write_text(result, encoding="utf-8")
+        print(result)
+        return 0
+    except (Exception, KeyboardInterrupt) as exc:
+        state = "CANCELLED" if isinstance(exc, (Cancelled, KeyboardInterrupt)) else "TIMED_OUT" if isinstance(exc, Deadline) else "FAILED"
+        print(json.dumps({"schema": "zarc-studio.runtime-session/1", "state": state, "error": str(exc)[:2048], "acceptance": "NOT RUN"}))
+        return 130 if state == "CANCELLED" else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,5 +1,5 @@
-import {Clock, MAX_STEP_MS, runSteps} from '../../core/clock.mjs';
-import {CODES, expect} from '../../core/errors.mjs';
+import {Clock, MAX_STEP_MS, runSteps} from '../core/clock.mjs';
+import {CODES, expect} from '../core/errors.mjs';
 
 export const MAX_SCENARIO_STEPS = 10000;
 export const MAX_CAPTURE_FRAMES = 256;

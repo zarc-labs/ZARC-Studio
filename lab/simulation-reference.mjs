@@ -1,7 +1,7 @@
-import {ReferenceProvider, Project, availability, samples, validate} from '../domain.mjs';
-import {CODES, expect} from '../../core/errors.mjs';
-import {SimulationEngine} from './engine.mjs';
-import {MODEL_KIND, COMPONENTS, CONNECTIONS, PERIPHERAL_LIMITS, initialHardware, normalizeInput, hardwareTick} from './hardware.mjs';
+import {ReferenceProvider, Project, availability, samples, validate} from './domain.mjs';
+import {CODES, expect} from '../core/errors.mjs';
+import {SimulationEngine} from './simulation-engine.mjs';
+import {MODEL_KIND, COMPONENTS, CONNECTIONS, PERIPHERAL_LIMITS, initialHardware, normalizeInput, hardwareTick} from './virtual-hardware.mjs';
 
 // The current shared provider record (core/contracts.mjs) is a host descriptor;
 // the model methods below follow docs/simulation.md's execution contract.

@@ -1,0 +1,54 @@
+{
+  "schema": "zarc-studio.runtime-source-subset-evidence/1",
+  "scope": "Local native-service helper execution against five upstream blobs individually matched to GitHub; not full checkout, Node bridge, target emulator, wire, or product acceptance evidence.",
+  "source_revision": "9800eea6666e158f48b291eda43d99078f0bb36e",
+  "studio_bridge_blob": "37fa9ee041464dfda91edb32a2cba1e1f40ce1c5",
+  "fixture_blob": "cdf68083748f445f6d3a350d7f6a15f54ba8f901",
+  "upstream_blobs": {
+    "src/runtime/core/include/zarc/core.h": "b248e50dd4d07c3bb3611d62ef2af9543e98682e",
+    "src/runtime/core/include/zarc/guest_lifecycle.h": "07d1c0a5266ed692c01e0625192782cc101e5383",
+    "src/runtime/core/include/zarc/someip_service.h": "41193262ec0e12fef8ee2e5a33e3358029384055",
+    "src/runtime/core/src/guest_lifecycle.c": "b04901e146f7b68ca7baa2f213f25c32af3c020b",
+    "src/runtime/core/src/someip_service.c": "7b4df3143e349fa9f29492fab5cfcd7bbeb9ff24"
+  },
+  "compiler_version": "x86_64-linux-gnu-gcc-14 (Debian 14.2.0-19) 14.2.0",
+  "compiler_sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+  "binary_sha256": "60018039410c588883a22e57f739ee593cfcada1f2eabcf3caadc2ed843319b2",
+  "frames": [
+    {
+      "sequence": 0,
+      "controller_epoch": 1,
+      "guest_epoch": 1,
+      "session": true,
+      "snapshot": true,
+      "availability_mask": 11,
+      "service_available": true,
+      "restarts": 0,
+      "service_expiries": 0
+    },
+    {
+      "sequence": 1,
+      "controller_epoch": 1,
+      "guest_epoch": 2,
+      "session": false,
+      "snapshot": false,
+      "availability_mask": 11,
+      "service_available": false,
+      "restarts": 1,
+      "service_expiries": 1
+    },
+    {
+      "sequence": 2,
+      "controller_epoch": 1,
+      "guest_epoch": 2,
+      "session": true,
+      "snapshot": true,
+      "availability_mask": 11,
+      "service_available": true,
+      "restarts": 1,
+      "service_expiries": 1
+    }
+  ],
+  "result": "PASS",
+  "acceptance": "NOT RUN"
+}

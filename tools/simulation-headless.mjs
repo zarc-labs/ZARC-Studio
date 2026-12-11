@@ -1,7 +1,7 @@
 import {openSync, closeSync, readSync, fstatSync} from 'node:fs';
-import {Project} from '../domain.mjs';
-import {replayScenario} from './engine.mjs';
-import {createReferenceSimulation} from './reference.mjs';
+import {Project} from '../lab/domain.mjs';
+import {replayScenario} from '../lab/simulation-engine.mjs';
+import {createReferenceSimulation} from '../lab/simulation-reference.mjs';
 
 // A local JSON scenario only; no networking or runtime bridge.
 const MAX_BYTES=2000000;
@@ -18,7 +18,7 @@ function readScenario(path){
   }finally{closeSync(fd);}
 }
 try{
-  if(process.argv.length!==3)throw new Error('Usage: node lab/simulation/headless.mjs <scenario.json>');
+  if(process.argv.length!==3)throw new Error('Usage: node tools/simulation-headless.mjs <scenario.json>');
   const doc=readScenario(process.argv[2]);
   if(!doc||typeof doc!=='object'||Array.isArray(doc)||doc.version!==1||!Object.hasOwn(doc,'inputs')||Object.keys(doc).some(k=>!['version','seed','project','inputs','captureLimit'].includes(k)))throw new Error('Invalid version-1 scenario');
   const engine=createReferenceSimulation(Object.hasOwn(doc,'project')?doc.project:new Project(),{seed:Object.hasOwn(doc,'seed')?doc.seed:1});
