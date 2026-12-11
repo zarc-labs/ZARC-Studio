@@ -1,0 +1,122 @@
+{
+  "task": 18,
+  "runId": "task18-20261211T113210Z",
+  "scope": "Existing tools/browser-smoke.mjs, one actual Chrome run against adopted EXTERNAL server; no source/docs/install/server edits",
+  "pre": {
+    "environmentCapturedAt": "2026-12-11T12:32:10.7508065+01:00",
+    "cwd": "C:\\Users\\drisy\\ZARC-Studio",
+    "branch": "feat/studio-project-evidence-correction",
+    "head": "f18daec7b398a46e8fbb9a3d4500b1460a8085aa",
+    "node": "v26.13.0",
+    "playwright": "1.58.2",
+    "chrome": "158.0.8127.108",
+    "powerShell": "5.1.26100.10068",
+    "osVersion": "Microsoft Windows NT 10.0.26300.0",
+    "PW_CHANNEL": "chrome",
+    "DEBUG": "pw:browser",
+    "initialGitStatus": [" M docs/architecture.md", " M evidence/README.md", " M evidence/phase6-project-lifecycle-2026-12-11.txt", " M lab/app.mjs", " M lab/project.mjs", " M tests/project.test.mjs", " M tools/browser-smoke.mjs"],
+    "sourceHashesCapturedAt": "2026-12-11T12:32:17.1267918+01:00",
+    "sourceSHA256": {
+      "lab/project.mjs": "6E48D07BF13C804CA9001F4F9985258D95BE5A5FC7D13527D31621DE5A7E4AC2",
+      "lab/app.mjs": "F06E8FD67DA7778751B1973C2574A6819DA783780B1DEF66FD681D8831C2C5BA",
+      "lab/index.html": "1091D08F7DEE52C81CC466D4632F34D8FBA500C403D421E9182B59B18224143B",
+      "tests/project.test.mjs": "B73DC71E4A4974F0A29884FD01D93BABE90BF3800D6F126A2F8219CCEC51764C",
+      "tools/browser-smoke.mjs": "AE6ABF6E3556322EC6776D7B3747C6CA1C5F89368E0E3C0B6788EFAC3994C690"
+    },
+    "servedBytes": [
+      {"time":"2026-12-11T11:32:40.993Z","url":"http://127.0.0.1:8760/lab/app.mjs","status":200,"bytes":17351,"sha256":"f06e8fd67da7778751b1973c2574a6819da783780b1def66fd681d8831c2c5ba"},
+      {"time":"2026-12-11T11:32:41.007Z","url":"http://127.0.0.1:8760/lab/project.mjs","status":200,"bytes":3224,"sha256":"6e48d07bf13c804ca9001f4f9985258d95be5a5fc7d13527d31621de5a7e4ac2"},
+      {"time":"2026-12-11T11:32:41.015Z","url":"http://127.0.0.1:8760/lab/index.html","status":200,"bytes":6623,"sha256":"1091d08f7dee52c81cc466d4632f34d8fba500c403d421e9182b59b18224143b"}
+    ],
+    "listenerSnapshotAt": "2026-12-11T12:32:45.8052352+01:00",
+    "netstat8760": ["TCP 127.0.0.1:8760 0.0.0.0:0 LISTENING 24024", "TCP 127.0.0.1:8760 0.0.0.0:0 LISTENING 22236"],
+    "foreignServerProcesses": [
+      {"pid":24024,"parentPid":13144,"creationUnixMs":1796940418986,"commandLine":"\"C:\\Python314\\python.exe\" -m http.server 8760 --bind 127.0.0.1 "},
+      {"pid":22236,"parentPid":3572,"creationUnixMs":1796984249564,"commandLine":"\"C:\\Python314\\python.exe\" -m http.server 8760 --bind 127.0.0.1 "}
+    ],
+    "chromeProcessCount": 14,
+    "chromeProcessIds": [21848,15044,8012,7552,22792,20496,25720,16712,14016,2196,10520,19784,17832,7172],
+    "playwrightProfileChromeProcesses": [],
+    "preexistingForeignNodeProcesses": [20772,23284,2632,27340],
+    "sourceHashesMatchServedBytes": true,
+    "ownership": "No server owned by Task18. Both duplicate listeners are foreign and preserved. No browser UI tool used; Olivia's interactive scope untouched."
+  },
+  "execution": {
+    "command": "$env:PW_CHANNEL='chrome'; node tools/browser-smoke.mjs",
+    "captureWrapper": "$env:PW_CHANNEL='chrome';$p=[Diagnostics.Process]::new();$i=$p.StartInfo;$i.FileName='node';$i.Arguments='tools/browser-smoke.mjs';$i.UseShellExecute=$false;$i.RedirectStandardOutput=$true;$i.RedirectStandardError=$true;$s=[Diagnostics.Stopwatch]::StartNew();[void]$p.Start();$o=$p.StandardOutput.ReadToEndAsync();$e=$p.StandardError.ReadToEndAsync();$p.WaitForExit();@{stdout=$o.Result;stderr=$e.Result;exit=$p.ExitCode;seconds=$s.Elapsed.TotalSeconds}|ConvertTo-Json;exit $p.ExitCode",
+    "toolExecutionId": "aicoding-terminal-command-0aecc6b1-fe56-4e9f-b521-165882fa7798",
+    "actualSmokeInvocations": 1,
+    "reruns": 0,
+    "exitCode": 0,
+    "runtimeSeconds": 77.0857083,
+    "browserLaunchAt": "2026-12-11T11:33:20.529Z",
+    "browserClosedAt": "2026-12-11T11:34:35.797Z",
+    "browserLaunchCount": 1,
+    "scriptBrowserContexts": 1,
+    "scriptPages": 1,
+    "browserPid": 24416,
+    "profile": "C:\\Users\\drisy\\AppData\\Local\\Temp\\playwright_chromiumdev_profile-Nw7eRO",
+    "stdoutCaptured": "Targeted lifecycle race assertions passed: asset status stable, stale vendor/recording/asset reads dropped, cancelled/rejected replacements kept current reads, capture active with 21 retained frames\nVirtual Lab browser smoke passed: WebGL2 ┬À 1 fps ┬À adaptive (reduced) ┬À 2 paths ┬À 2 flows ┬À WebGL2 ┬À 10 fps ┬À adaptive (reduced) ┬À 2 paths ┬À 2 flows\n",
+    "stderrCaptured": "2026-12-11T11:33:20.529Z pw:browser <launching> C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,BoundaryEventDispatchTracksNodeRemoval,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --user-data-dir=C:\\Users\\drisy\\AppData\\Local\\Temp\\playwright_chromiumdev_profile-Nw7eRO --remote-debugging-pipe --no-startup-window\n2026-12-11T11:33:20.548Z pw:browser <launched> pid=24416\n2026-12-11T11:34:35.463Z pw:browser [pid=24416] <gracefully close start>\n2026-12-11T11:34:35.762Z pw:browser [pid=24416] <process did exit: exitCode=0, signal=null>\n2026-12-11T11:34:35.763Z pw:browser [pid=24416] starting temporary directories cleanup\n2026-12-11T11:34:35.796Z pw:browser [pid=24416] finished temporary directories cleanup\n2026-12-11T11:34:35.797Z pw:browser [pid=24416] <gracefully close end>\n",
+    "stdoutEncodingNote": "Exact captured stdout is retained above, including CP850-decoded UTF-8 middle-dot separators (┬À). Console.OutputEncoding.CodePage was actually checked after the run and was 850. This is capture/display mojibake, not an application error; diagnostics.json retains correct Unicode. No smoke rerun was performed.",
+    "assertionCount": null,
+    "assertionCountNote": "The script does not print an assertion count. Outcomes are taken from the actual emitted JSON and exit status, not invented test totals."
+  },
+  "post": {
+    "sourceHashesCapturedAt": "2026-12-11T12:34:54.9447241+01:00",
+    "sourceSHA256": {
+      "lab/project.mjs": "6E48D07BF13C804CA9001F4F9985258D95BE5A5FC7D13527D31621DE5A7E4AC2",
+      "lab/app.mjs": "F06E8FD67DA7778751B1973C2574A6819DA783780B1DEF66FD681D8831C2C5BA",
+      "lab/index.html": "1091D08F7DEE52C81CC466D4632F34D8FBA500C403D421E9182B59B18224143B",
+      "tests/project.test.mjs": "B73DC71E4A4974F0A29884FD01D93BABE90BF3800D6F126A2F8219CCEC51764C",
+      "tools/browser-smoke.mjs": "AE6ABF6E3556322EC6776D7B3747C6CA1C5F89368E0E3C0B6788EFAC3994C690"
+    },
+    "allFiveSourceHashesUnchanged": true,
+    "servedBytes": [
+      {"time":"2026-12-11T11:35:24.712Z","url":"http://127.0.0.1:8760/lab/app.mjs","status":200,"bytes":17351,"sha256":"f06e8fd67da7778751b1973c2574a6819da783780b1def66fd681d8831c2c5ba"},
+      {"time":"2026-12-11T11:35:24.719Z","url":"http://127.0.0.1:8760/lab/project.mjs","status":200,"bytes":3224,"sha256":"6e48d07bf13c804ca9001f4f9985258d95be5a5fc7d13527d31621de5a7e4ac2"},
+      {"time":"2026-12-11T11:35:24.726Z","url":"http://127.0.0.1:8760/lab/index.html","status":200,"bytes":6623,"sha256":"1091d08f7dee52c81cc466d4632f34d8fba500c403d421e9182b59b18224143b"}
+    ],
+    "servedBytesMatchPreAndSource": true,
+    "listenerSnapshotAt": "2026-12-11T12:35:20.0807777+01:00",
+    "netstat8760": ["TCP 127.0.0.1:8760 0.0.0.0:0 LISTENING 22236", "TCP 127.0.0.1:8760 0.0.0.0:0 LISTENING 24024"],
+    "foreignServerProcesses": [
+      {"pid":24024,"parentPid":13144,"creationUnixMs":1796940418986,"commandLine":"\"C:\\Python314\\python.exe\" -m http.server 8760 --bind 127.0.0.1 "},
+      {"pid":22236,"parentPid":3572,"creationUnixMs":1796984249564,"commandLine":"\"C:\\Python314\\python.exe\" -m http.server 8760 --bind 127.0.0.1 "}
+    ],
+    "foreignListenersPreserved": true,
+    "chromeProcessCount": 14,
+    "chromeProcessIds": [21848,15044,8012,7552,22792,20496,25720,16712,14016,2196,10520,19784,17832,7172],
+    "playwrightProfileChromeProcesses": [],
+    "browserPid24416AndDirectChildrenRemaining": [],
+    "profileDirectoryExists": false,
+    "profileDirectoryCheck": "Actual list_dir of C:\\Users\\drisy\\AppData\\Local\\Temp\\playwright_chromiumdev_profile-Nw7eRO returned: The system cannot find the file specified (31404). This expected absence corroborates Playwright temporary directories cleanup, not a failed code check.",
+    "ownedServers": 0,
+    "ownedBrowsersRemaining": 0,
+    "ownedProfilesRemaining": 0,
+    "branchHeadStatusCapturedAt": "2026-12-11T12:35:41.7551392+01:00",
+    "branch": "feat/studio-project-evidence-correction",
+    "head": "f18daec7b398a46e8fbb9a3d4500b1460a8085aa",
+    "gitStatus": [" M docs/architecture.md", " M evidence/README.md", " M evidence/phase6-project-lifecycle-2026-12-11.txt", " M lab/app.mjs", " M lab/project.mjs", " M tests/project.test.mjs", " M tools/browser-smoke.mjs"],
+    "gitStatusUnchanged": true,
+    "noCodeDocsPinsGeneratorsInstallsCommitsPREdits": true,
+    "noServerStartStopOrForeignProcessControl": true
+  },
+  "artifacts": {
+    "distinctTargetedSummary": "build/browser/task18-20261211T113210Z-targeted.json",
+    "distinctTargetedSummarySHA256": "97BE52A64DF8464478FA9E7E24EB06E349647ED95D6CB0267E6B0948C699D89C",
+    "distinctDiagnostics": "build/browser/task18-20261211T113210Z-diagnostics.json",
+    "distinctDiagnosticsSHA256": "E91E8F6F7B7C47FB298D7C94D7C2E70224AEE8A5A2786B55EBC97989A014C349",
+    "distinctDiagnosticsNote": "Run-specific JSON-content snapshot, not a byte-identical copy. Original script-emitted diagnostics.json remains retained with its actual SHA256 below; both original emitted JSON hashes were rechecked unchanged when the distinct artifacts were hashed.",
+    "artifactsRecheckedAt": "2026-12-11T12:37:10.9838386+01:00",
+    "scriptOutputs": [
+      {"path":"build/browser/task15-races.json","sha256":"AE7024E97DF025A673241C02CB41AA242C7A9592CF4FB2DCBF9A3B3A29002887","bytes":1091,"lastWriteUnixMs":1796988875451},
+      {"path":"build/browser/diagnostics.json","sha256":"326C6F5C4D603AD060F7DC71497FD951D6FD21136869AF5251310E2A6B9C61F6","bytes":446,"lastWriteUnixMs":1796988875462},
+      {"path":"build/browser/premium-3d-presentation.png","sha256":"AFAC103811952CC9A406A092E1CDF4C2C9B24A4E17E5114F8A5876FE680EF067","bytes":382527,"lastWriteUnixMs":1796988838885},
+      {"path":"build/browser/premium-3d-procedural.png","sha256":"6BF5C31B285629D2531E051B386EBA4008E795B5E1BDDFFFA95E36929B462014","bytes":379935,"lastWriteUnixMs":1796988840828}
+    ],
+    "attribution": "Fixed premium screenshots, diagnostics.json, and task15-races.json were emitted by this actual Task18 run. They are current-run artifacts, NOT attributable to historical Task12. Task12 logs were not overwritten. Run-specific logs and summaries above preserve Task18 attribution.",
+    "overall": "PASS",
+    "limitations": "Bounded headless Chrome/ANGLE SwiftShader browser smoke only. No formal GPU validation, full accessibility audit, CI, owner acceptance, or new lint/type/unit-test run is claimed. The external endpoint has two preserved foreign listeners; sampled served bytes match current source pre/post, but exclusive server ownership is not claimed."
+  }
+}

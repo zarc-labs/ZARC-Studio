@@ -1,0 +1,9 @@
+{
+  "renderer": "WebGL2 · 10 fps · adaptive (reduced) · 2 paths · 2 flows",
+  "backend": "WebGL2 · 1 fps · adaptive (reduced) · 2 paths · 2 flows",
+  "asset": "Procedural model",
+  "assetRenderer": "WebGL2 · 11 fps · adaptive (reduced) · 2 paths · 2 flows · 4 wheels · Fictional OEM demonstrator shell",
+  "capture": "Capture: stopped · 28 frames retained · 0 oldest frames dropped",
+  "pageErrors": [],
+  "externalRequests": []
+}

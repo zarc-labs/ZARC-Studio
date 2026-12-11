@@ -1,0 +1,49 @@
+TASK 16 - REVIEW-FIX UNIT AND SYNTAX CHECKS, RETAINED REPORT
+
+Retention note: transcribed during the Task 20 bookkeeping pass from the report Task 16
+returned; Task 16 itself wrote no retained log, so no execution-time stream or manifest
+exists for it. Nothing here was re-executed by the bookkeeping pass, which ran no test,
+build, server, browser or validator. The empty-line and prompt noise of the tool transcript
+is omitted; no pass count, command result or file list was added.
+
+ENVIRONMENT (as reported by the same session)
+- Windows 26H2, PowerShell 5.1.26100.10068
+- Node v26.13.0, npm 11.20.0, Python 3.14.10
+- Working tree at branch feat/studio-project-evidence-correction, HEAD f18daec, dirty
+  with the review-fix source changes and the concurrent evidence/docs work.
+
+COMMANDS AND RESULTS
+$ node --check lab/project.mjs           -> PASS (exit 0)
+$ node --check lab/app.mjs               -> PASS (exit 0)
+$ node --check tests/project.test.mjs    -> PASS (exit 0)
+$ node --check tools/browser-smoke.mjs   -> PASS (exit 0)
+$ node --test tests/project.test.mjs
+  -> tests 14, pass 14, fail 0
+$ node --test --test-concurrency=1 tests/lab.test.mjs tests/domain.test.mjs
+  tests/gltf.test.mjs tests/vendor.test.mjs tests/features.test.mjs
+  tests/evidence.test.mjs tests/licence.test.mjs tests/core.test.mjs
+  -> tests 75, pass 75, fail 0
+$ git diff --check                     -> PASS (no output, exit 0)
+
+Total across the two Node test invocations: 89 passed, 0 failed. The serialised
+--test-concurrency=1 form is recorded because that is the form Task 16 reported.
+
+NOT EXECUTED AND NOT CLAIMED
+- npm test as the full suite was not run in this pass; no full-suite total is claimed here.
+- python tools/verify.py was expected to fail at that point because six evidence records
+  still pinned the pre-fix bytes of tools/browser-smoke.mjs and lab/app.mjs. Those six
+  were refreshed afterwards (Task 20) on the strength of the Task 18 browser run, not by
+  re-running this QA block.
+- No browser, service or build was started by Task 16; the browser execution is Task 18.
+- No linter, type checker, accessibility audit, CI run, owner acceptance or independent
+  review is implied by a syntax check or a passing unit suite.
+
+SCOPE OF THE CHECKS
+- The four syntax checks cover the two changed lab modules, the lifecycle test file and
+  the extended browser smoke script.
+- tests/project.test.mjs holds 14 tests, four of them ledger-only: replacement ordering
+  separate from session identity, read binding to a generation plus a per-input request id,
+  a cancelled replacement keeping current-session reads valid, and a same-session edit
+  superseding a pending replacement request.
+- The 75-test group is the selected group the earlier reports used (lab, domain, gltf,
+  vendor, features, evidence, licence) plus tests/core.test.mjs.

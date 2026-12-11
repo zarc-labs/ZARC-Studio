@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {Project,template,validate,architectures,types} from '../lab/domain.mjs';
-import {MAX_PROJECT_BYTES,createProject,parseProject,serializeProject} from '../lab/project.mjs';
+import {MAX_PROJECT_BYTES,createProject,createSessionLedger,parseProject,serializeProject} from '../lab/project.mjs';
 const fixture=()=>readFileSync(new URL('../examples/lab-project.json',import.meta.url),'utf8');
 const vendor=()=>JSON.parse(readFileSync(new URL('../examples/lab-vendor.json',import.meta.url),'utf8'));
 const base=()=>JSON.parse(serializeProject(createProject({name:'Defect base',kind:'EV',architecture:'distributed'})));
@@ -119,4 +119,43 @@ test('a template snapshot remains valid after creation',()=>{
  const project=createProject({name:'Template check',kind:'Commercial',architecture:'distributed'});
  assert.deepEqual(project.parameters,template('Commercial','distributed').parameters);
  assert.equal(project.links.length,5);
+});
+test('replacement ordering is separate from session identity',()=>{
+ const ledger=createSessionLedger();
+ const first=ledger.beginReplacement();
+ assert.equal(ledger.session(),0,'A replacement request must not advance the session');
+ assert.equal(ledger.isReplacement(first),true);
+ const second=ledger.beginReplacement();
+ assert.equal(ledger.isReplacement(first),false,'A newer replacement request supersedes the older one');
+ assert.equal(ledger.isReplacement(second),true);
+ assert.equal(ledger.session(),0);
+ ledger.commit();
+ assert.equal(ledger.session(),1,'Only a committed replacement advances the session');
+});
+test('reads bind their session generation and per-input request identity',()=>{
+ const ledger=createSessionLedger();
+ const vendor=ledger.beginRead('vendor'),assetA=ledger.beginRead('asset'),assetB=ledger.beginRead('asset');
+ assert.equal(ledger.isRead(vendor),true);
+ assert.equal(ledger.isRead(assetA),false,'A newer read of the same input supersedes the older one');
+ assert.equal(ledger.isRead(assetB),true);
+ ledger.commit();
+ assert.equal(ledger.isRead(vendor),false,'A read begun before a replacement must not install afterwards');
+ assert.equal(ledger.isRead(assetB),false);
+ assert.equal(ledger.session(),1);
+});
+test('cancelling a replacement leaves current-session reads valid',()=>{
+ const ledger=createSessionLedger();
+ const vendor=ledger.beginRead('vendor');
+ const cancelled=ledger.beginReplacement();
+ assert.equal(ledger.isReplacement(cancelled),true);
+ assert.equal(ledger.session(),0);
+ assert.equal(ledger.isRead(vendor),true,'A cancelled or rejected replacement must not drop a current-session read');
+});
+test('a same-session edit supersedes pending replacements without advancing the session',()=>{
+ const ledger=createSessionLedger();
+ const open=ledger.beginReplacement(),vendor=ledger.beginRead('vendor'),edit=ledger.beginReplacement();
+ assert.equal(ledger.isReplacement(open),false);
+ assert.equal(ledger.isReplacement(edit),true);
+ assert.equal(ledger.session(),0);
+ assert.equal(ledger.isRead(vendor),true);
 });
