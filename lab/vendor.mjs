@@ -1,3 +1,4 @@
+import {MeasurementSession,signalKey} from './measurement.mjs';
 import {Recorder,validatePackage} from './domain.mjs';
 // Authorized vendor supplies a declarative package AND recorded JSON data.
 // No transport acquisition, arbitrary code, reverse engineering or raw bus decoding.
@@ -17,4 +18,18 @@ export function importVendorCapture(packages,data){
   r.add(samples)
  }
  return r
+}
+
+// Preserve legacy validation and require an explicit new recorded session.
+// No inferred ranges, clock mapping, authenticated origin or raw decoding.
+export function importVendorMeasurement(packages,data,identity,{artifactSha256=null}={}){
+ const legacy=importVendorCapture(packages,data).export();
+ const m=packages.find(x=>x.id===data.packageId&&x.version===data.packageVersion);
+ if(identity.mode!=='recorded'||identity.providerId!==m.id)throw Error('Vendor execution identity mismatch');
+ const catalog=m.signals.map(s=>({namespace:m.id,schemaVersion:s.schemaVersion,localId:s.id,sourceId:m.id,clockDomain:data.clockDomain,type:'number',unit:s.unit,min:null,max:null,staleAfterMs:null}));
+ if(legacy.frames.length*catalog.length>10000)throw Error('Vendor measurement event limit exceeded');
+ const session=new MeasurementSession({identity,provenance:{providerVersion:m.version,sourceRevision:null,artifactSha256,origin:'Caller-supplied authorized vendor capture; origin not independently verified'},catalog,capacity:Math.max(1,legacy.frames.length*catalog.length)});
+ let sequence=0;
+ for(const frame of legacy.frames)for(const [i,s] of frame.entries())session.append({version:1,identity,sequence:sequence++,timestamp:{clockDomain:s.clockDomain,timeMs:s.timestampMs},type:'signal',payload:{schema:'zarc-studio.measurement/1',signalKey:signalKey(catalog[i]),quality:s.quality,value:s.value}});
+ return session;
 }
