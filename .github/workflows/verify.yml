@@ -17,4 +17,6 @@ jobs:
       - run: node tools/licence.mjs --check
       - run: python tools/verify.py
       - run: python tools/register.py --self-test
+      - run: python tools/tasks.py
+      - run: python tools/tasks.py --self-test
       - run: node --test tests/*.test.mjs
