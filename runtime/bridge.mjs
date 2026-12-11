@@ -2,11 +2,15 @@
 /* Trusted desktop/CLI host only. Never pass renderer-controlled paths or argv. */
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {isAbsolute} from 'node:path';
+import {isAbsolute,join} from 'node:path';
+import {open} from 'node:fs/promises';
+import {constants} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {isDeepStrictEqual} from 'node:util';
 import {createProvider} from '../core/contracts.mjs';
 
 const worker=fileURLToPath(new URL('./bridge.py',import.meta.url));
-const profiles=new Set(['native-service','native-core','host-guests','host-guest-pair','host-vehicle','host-socket','qemu-vectors','renode-capture']);
+const profiles=new Set(['native-service','native-core','host-guests','host-guest-pair','host-vehicle','host-socket','qemu-vectors','renode-capture','renode-native','qemu-zephyr-native']);
 const LIMIT=8*1024*1024+4096;
 const refusal='This provider does not expose interactive control through the bridge.';
 const failed=error=>({schema:'zarc-studio.runtime-session/1',state:'FAILED',error:String(error).slice(0,2048),acceptance:'NOT RUN'});
@@ -24,12 +28,48 @@ function invocation(config,action){
    assert(/^[a-f0-9]{64}$/.test(config.arm??'')&&/^[a-f0-9]{64}$/.test(config.riscv??''),'Pinned emulator digests required');
    args.push('--arm',config.arm,'--riscv',config.riscv);
   }
+  if(['renode-native','qemu-zephyr-native'].includes(config.profile)){
+   assert(isAbsolute(config.workspace)&&isAbsolute(config.sdk)&&/^[a-f0-9]{64}$/.test(config.binarySha256??''),'Trusted toolchain paths and pinned emulator digest required');
+   args.push('--workspace',config.workspace,'--sdk',config.sdk,'--binary-sha256',config.binarySha256);
+   if(config.profile==='qemu-zephyr-native'){
+    assert(isAbsolute(config.binary)&&['qemu_cortex_m3','qemu_riscv32'].includes(config.board??'qemu_cortex_m3'),'Trusted emulator and supported board required');
+    args.push('--binary',config.binary,'--board',config.board??'qemu_cortex_m3');
+   }else{
+    assert(['baseline','revised'].includes(config.variant??'baseline'),'Supported Renode variant required');
+    args.push('--variant',config.variant??'baseline');
+   }
+  }
   if(config.profile==='renode-capture'){
    assert(isAbsolute(config.capture)&&isAbsolute(config.pins)&&['baseline','revised'].includes(config.variant??'baseline'),'Trusted capture, pins and variant required');
    args.push('--capture',config.capture,'--pins',config.pins,'--variant',config.variant??'baseline');
   }
  }
  return {command:config.python??'python3',args,timeout};
+}
+async function retainedFile(path){
+ const handle=await open(path,constants.O_RDONLY|constants.O_NOFOLLOW);
+ try{
+  const stat=await handle.stat();
+  assert(stat.isFile()&&stat.size<=LIMIT,'Retained evidence is not a bounded regular file');
+  const bytes=Buffer.alloc(stat.size);
+  let offset=0;
+  while(offset<bytes.length){
+   const {bytesRead}=await handle.read(bytes,offset,bytes.length-offset,offset);
+   assert(bytesRead>0,'Retained evidence truncated');
+   offset+=bytesRead;
+  }
+  const tail=Buffer.alloc(1);
+  assert((await handle.read(tail,0,1,offset)).bytesRead===0,'Retained evidence grew');
+  return bytes;
+ }finally{await handle.close();}
+}
+export async function verifyCompleted(config,result){
+ assert(result.state==='COMPLETED'&&result.acceptance==='NOT RUN'&&result.source_revision===config.commit&&result.profile===config.profile&&/^[a-f0-9]{40}$/.test(result.studio_revision),'Invalid completed session identity');
+ const evidence=await retainedFile(join(config.output,'provider.json'));
+ assert(createHash('sha256').update(evidence).digest('hex')===result.provider_sha256,'Retained provider digest mismatch');
+ const session=JSON.parse((await retainedFile(join(config.output,'session.json'))).toString('utf8'));
+ assert(isDeepStrictEqual(session,result),'Retained session differs from worker result');
+ return result;
 }
 function launch(config,action,attach=()=>{}){
  const {command,args,timeout}=invocation(config,action);
@@ -47,15 +87,16 @@ function launch(config,action,attach=()=>{}){
   child.stdout.on('data',chunk=>collect(chunk,true));
   child.stderr.on('data',chunk=>collect(chunk,false));
   child.on('error',error=>{problem=error.message;});
-  child.on('close',(code,signal)=>{
+  child.on('close',async(code,signal)=>{
    finished=true;clearTimeout(watchdog);
    try{
     const result=JSON.parse(Buffer.concat(out).toString('utf8'));
     if(problem)resolve(failed(problem));
     else if(action==='discover'&&code===0&&result.source_revision===config.commit)resolve(result);
-    else if(action==='run'&&result.schema==='zarc-studio.runtime-session/1'&&result.acceptance==='NOT RUN'&&((code===0&&result.state==='COMPLETED'&&result.source_revision===config.commit&&result.profile===config.profile)||(code===130&&result.state==='CANCELLED')||(code===1&&result.state==='FAILED')))resolve(result);
+    else if(action==='run'&&result.schema==='zarc-studio.runtime-session/1'&&result.acceptance==='NOT RUN'&&code===0&&result.state==='COMPLETED')resolve(await verifyCompleted(config,result));
+    else if(action==='run'&&result.schema==='zarc-studio.runtime-session/1'&&result.acceptance==='NOT RUN'&&((code===130&&result.state==='CANCELLED')||(code===1&&result.state==='FAILED')))resolve(result);
     else resolve(failed('Invalid supervisor result or exit: '+code+'/'+signal));
-   }catch{resolve(failed(problem??'Malformed or missing supervisor result: '+code+'/'+signal));}
+   }catch(error){resolve(failed(problem??String(error).slice(0,2048)));}
   });
  });
 }
@@ -75,7 +116,9 @@ export class RuntimeSession{
  async start(){
   assert(this.#snapshot.state==='CONFIGURED','Session is single-use');
   this.#publish({...this.#snapshot,state:'RUNNING'});
-  const result=await launch(this.#config,'run',stop=>{this.#stop=stop;if(this.#cancel)stop();});
+  let result;
+  try{result=await launch(this.#config,'run',stop=>{this.#stop=stop;if(this.#cancel)stop();});}
+  catch(error){result=failed(error);}
   this.#stop=null;this.#publish(result);return this.observe();
  }
  cancel(){if(this.#snapshot.state!=='RUNNING')return false;this.#cancel=true;this.#stop?.();return true;}
