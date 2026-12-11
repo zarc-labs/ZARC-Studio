@@ -45,12 +45,14 @@
       "id": "app",
       "description": "Composition root of the browser application: wires elements, provider and view to the domain.",
       "files": [
-        "lab/app.mjs"
+        "lab/app.mjs",
+        "lab/workspace.mjs"
       ],
       "may_import": [
         "core",
         "domain",
-        "view"
+        "view",
+        "ui"
       ],
       "may_import_node": false
     },
@@ -70,12 +72,13 @@
     },
     {
       "id": "ui",
-      "description": "Professional shell: commands, panels and themes. Environment-neutral presentation over immutable contracts; never reaches the filesystem and never decides authorization. The admitted modules are named one by one: shell.mjs, commands.mjs, panels.mjs, themes.mjs.",
+      "description": "Professional shell: commands, panels and themes. Environment-neutral presentation over immutable contracts; never reaches the filesystem and never decides authorization. The admitted modules are named one by one: shell.mjs, commands.mjs, panels.mjs, themes.mjs. The runtime-client.mjs adapter transports only same-origin local requests; authorization remains in the host.",
       "files": [
         "ui/shell.mjs",
         "ui/commands.mjs",
         "ui/panels.mjs",
-        "ui/themes.mjs"
+        "ui/themes.mjs",
+        "ui/runtime-client.mjs"
       ],
       "may_import": [
         "core",
@@ -184,6 +187,13 @@
         "tools/browser-smoke.mjs"
       ],
       "reason": "Browser automation used only by the smoke runner."
+    },
+    {
+      "specifier": "playwright",
+      "files": [
+        "tests/runtime-workspace.test.mjs"
+      ],
+      "reason": "Optional browser integration fixture test in the existing browser verification environment."
     }
   ]
 }
