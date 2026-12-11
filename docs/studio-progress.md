@@ -8,8 +8,8 @@ different claims; blocked and not-applicable work is excluded from both.
 | Measure | Count |
 |---|---|
 | Tasks imported from the directive | 1207 |
-| Not started | 1107 |
-| In progress | 1 |
+| Not started | 1104 |
+| In progress | 4 |
 | Implemented, not yet tested | 0 |
 | Tested | 80 |
 | Verified | 0 |
@@ -25,7 +25,7 @@ different claims; blocked and not-applicable work is excluded from both.
 | 0. MASTER EXECUTION INSTRUCTIONS | 20 | 2 | 0 | 18 |
 | PHASE 1 — REPOSITORY AUDIT AND RECONCILIATION | 30 | 29 | 0 | 0 |
 | PHASE 2 — REQUIREMENTS BASELINE AND GOVERNANCE | 30 | 30 | 0 | 0 |
-| PHASE 3 — GLOBAL COMPETITIVE BENCHMARKING | 30 | 0 | 0 | 30 |
+| PHASE 3 — GLOBAL COMPETITIVE BENCHMARKING | 30 | 0 | 0 | 27 |
 | PHASE 4 — PLATFORM ARCHITECTURE | 30 | 6 | 0 | 23 |
 | PHASE 5 — PROFESSIONAL DESKTOP USER INTERFACE | 45 | 0 | 0 | 45 |
 | PHASE 6 — WORKSPACE AND PROJECT MANAGEMENT | 22 | 4 | 0 | 18 |

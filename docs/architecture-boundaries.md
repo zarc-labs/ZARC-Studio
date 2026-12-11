@@ -18,7 +18,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | legacy | 2 | nothing | refused | The frozen 0.1 Canvas 2D demonstration. Retained as a record; no layer may import it. |
 | tooling | 11 | core, domain, view, app | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. |
 | diagnostics | 5 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 46 | core, domain, view, app, services, ui, cli, desktop, tooling, legacy, runtime, diagnostics | permitted | Node test suite. May observe every layer, including the server-side services and the desktop host it must keep honest, and the legacy demonstration. |
+| test | 47 | core, domain, view, app, services, ui, cli, desktop, tooling, legacy, runtime, diagnostics | permitted | Node test suite. May observe every layer, including the server-side services and the desktop host it must keep honest, and the legacy demonstration. |
 
 ## Members
 
@@ -132,6 +132,7 @@ No file is classified here yet.
 - `tests/architecture-topology.test.mjs` imports: lab/architecture-topology.mjs, lab/domain.mjs
 - `tests/architecture.test.mjs` imports: none
 - `tests/baseline.test.mjs` imports: none
+- `tests/benchmark.test.mjs` imports: none
 - `tests/cli.test.mjs` imports: lab/project.mjs
 - `tests/contracts.test.mjs` imports: core/contracts.mjs, core/errors.mjs
 - `tests/core.test.mjs` imports: core/bus.mjs, core/clock.mjs, core/errors.mjs, core/schema.mjs

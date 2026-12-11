@@ -12,6 +12,7 @@ Studio is a vendor-neutral, local-first visual engineering environment for autho
 - [UX](docs/experience.md), [trust and privacy](docs/trust.md), [verification](docs/verification.md)
 - [Roadmap](docs/roadmap.md), [governance](docs/governance.md), [operations](docs/operations.md), [interoperability](docs/interoperability.md), [risk register](docs/risks.md)
 - [Master implementation TODO](ZARC_STUDIO_MASTER_TODO.md) and [task progress](docs/studio-progress.md), both generated from [the task register](requirements/tasks.json)
+- [Competitive benchmark](docs/competitive-benchmark.md): sourced partial competitor review and unmeasured product targets
 - [Repository audit](docs/repository-audit.md): upstream reconciliation, feature inventories, technical debt and dependency map
 - [Upstream baseline](docs/upstream-baseline.md): recorded digests, integrity checks and approval state of the ZARC 5.0.0 registers
 - [Studio features](docs/features.md): feature identifiers, requirement mappings and the requirement-to-feature-to-test matrix; [change control](docs/change-control.md) covers baseline and feature changes

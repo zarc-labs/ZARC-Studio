@@ -21,6 +21,8 @@ FOUNDATION = (
     ('baseline-self-test', ('python', 'tools/baseline.py', '--self-test')),
     ('features', ('python', 'tools/features.py')),
     ('features-self-test', ('python', 'tools/features.py', '--self-test')),
+    ('benchmark', ('python', 'tools/benchmark.py')),
+    ('benchmark-self-test', ('python', 'tools/benchmark.py', '--self-test')),
     ('architecture', ('python', 'tools/architecture.py')),
     ('architecture-self-test', ('python', 'tools/architecture.py', '--self-test')),
     ('integration-preflight-self-test', ('python', '-B', 'tests/test_integration_preflight.py')),
