@@ -1,5 +1,6 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {mkdirSync,writeFileSync} from 'node:fs';
 const evidence='build/browser';
 mkdirSync(evidence,{recursive:true});
@@ -13,6 +14,26 @@ try{
  await page.waitForFunction(()=>/\d+ fps/.test(document.querySelector('#renderer').textContent),{},{timeout:60000});
  await page.locator('#view').selectOption('exploded');await page.locator('#camera').selectOption('chase');
  await page.locator('#view').selectOption('network');await page.locator('#view').selectOption('xray');
+ for(const kind of ['EV','ICE','Hybrid','Commercial'])for(const architecture of ['distributed','domain','zonal','centralized','hybrid']){
+  await page.locator('#kind').selectOption(kind);await page.locator('#architecture').selectOption(architecture);await page.locator('#template').click();
+  assert.match(await page.locator('#inspector').textContent(),new RegExp(architecture+' controller 1'),`${kind}/${architecture} template must apply`);
+ }
+ await page.locator('#kind').selectOption('EV');await page.locator('#architecture').selectOption('zonal');await page.locator('#template').click();
+ const identity=async()=>({inspector:await page.locator('#inspector').textContent(),samples:await page.locator('#samples').textContent(),asset:await page.locator('#assetStatus').textContent()});
+ const baseline=await identity(),guides=new Set();
+ for(const role of ['Explorer','Student','Engineer','Developer','OEM','Executive']){
+  await page.locator('#mode').selectOption(role);guides.add(await page.locator('#guide').textContent());
+  assert.deepEqual(await identity(),baseline,`${role} must preserve the project state`);
+ }
+ assert.equal(guides.size,6,'Each role must present its own guidance');
+ const views=['solid','xray','exploded','isolated','network'],frames=new Set();
+ for(const view of views){
+  await page.locator('#view').selectOption(view);await page.waitForTimeout(300);
+  frames.add(createHash('sha256').update(await page.locator('#scene').screenshot()).digest('hex'));
+  assert.deepEqual(await identity(),baseline,`${view} view must preserve the engineering state`);
+ }
+ assert.ok(frames.size>=4,`View modes must render distinct frames (${frames.size}/5)`);
+ await page.locator('#view').selectOption('xray');
  await page.locator('#asset').setInputFiles('examples/lab-asset.glb');
  await page.waitForFunction(()=>document.querySelector('#assetStatus').textContent.includes('Fictional OEM'),{},{timeout:30000});
  assert.match(await page.locator('#assetStatus').textContent(),/716 triangles · 6 materials · m/);
@@ -36,6 +57,12 @@ try{
  await page.locator('#signal').selectOption('fictional.supplier/v1/wheelSpeed');await page.locator('#live').click();
  await page.locator('#record').click();await page.locator('#run').click();await page.waitForFunction(()=>document.querySelector('#captureStatus').textContent.includes('5 frames retained')||Number(document.querySelector('#captureStatus').textContent.match(/(\d+) frames retained/)?.[1])>=5);
  await page.locator('#run').click();await page.locator('#record').click();await page.locator('#test').click();assert.match(await page.locator('#result').textContent(),/"nonnegativeSpeed": true/);
+ const reference=await page.locator('#result').textContent();
+ await page.locator('#quality').selectOption('low');await page.locator('#test').click();
+ assert.equal(await page.locator('#result').textContent(),reference,'Scenario output must not depend on render quality');
+ await page.locator('#quality').selectOption('high');await page.locator('#test').click();
+ assert.equal(await page.locator('#result').textContent(),reference,'Scenario output must not depend on render quality');
+ await page.locator('#quality').selectOption('auto');
  const exported=page.waitForEvent('download');await page.locator('#save').click();assert.equal((await exported).suggestedFilename(),'zarc-project.json');
  const diagnostics=await page.locator('#renderer').textContent();
  writeFileSync(evidence+'/diagnostics.json',JSON.stringify({renderer:diagnostics,backend,asset:await page.locator('#assetStatus').textContent(),assetRenderer:assetTag,capture:await page.locator('#captureStatus').textContent(),pageErrors:errors,externalRequests:external},null,2));

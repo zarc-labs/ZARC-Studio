@@ -18,7 +18,7 @@
       "actual": "No tracked path belongs to an upstream ZARC tree; requirements/authority.json references upstream README and owner-decisions blobs by hash without copying them; all 71 register IDs use the STU- prefix",
       "limitations": "The upstream repository is not cloned here; separation is verified structurally (no ZARC file, upstream read-only by blob pin) rather than by diffing upstream. Not an independent legal or governance review.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:20:54Z"
+      "timestamp": "2026-12-11T00:25:29Z"
     },
     {
       "verification_id": "V-STU-GOV-002",
@@ -37,7 +37,7 @@
       "actual": "All 10 negative cases rejected; the committed register validates with 71 unique IDs and 71 unique verification IDs",
       "limitations": "Synthetic mutations of the real register; the validator and its tests are internal artefacts and have not been independently reviewed.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:20:54Z"
+      "timestamp": "2026-12-11T00:25:29Z"
     },
     {
       "verification_id": "V-STU-GOV-004",
@@ -46,9 +46,9 @@
       "source": {
         "files": {
           "tools/register.py": "9cf3265ba84c566974cf04c43d33d9f04d175b53b3f2028ed20cf2908ba9be51",
-          "docs/requirements.md": "9356957223d417743d5bcc88c25dff8de21de227bebc736aad3ab05cd4d95ce1"
+          "docs/requirements.md": "1a505625f707ada62a3829f2cb05860ec46d63defd8a9345feb59eaddf8356a9"
         },
-        "tree": "cce47d3424298c11cad49b1b3635d6603f7edf8de9948db7416503e3db867a31"
+        "tree": "37ab77bd5c70504d484f1a54cd65b03dae7f76449f76699b74d614249257320a"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
       "input": "python tools/register.py --generate followed by a byte comparison, and python tools/register.py on the committed tree",
@@ -56,7 +56,7 @@
       "actual": "Regeneration was byte identical (tests/requirements.test.mjs asserts this) and the committed publication validates; drift is reported as \"Publication drift: run python tools/register.py --generate\"",
       "limitations": "Byte equality is established on one platform; the table is documentation only and confers no acceptance.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:20:54Z"
+      "timestamp": "2026-12-11T00:25:29Z"
     },
     {
       "verification_id": "V-STU-TEST-002",
@@ -75,7 +75,7 @@
       "actual": "Four evidence kinds are distinguished (internal test, internal review, browser smoke, none); ACCEPTED without approval is rejected by the validator; authority.json records owner_approval as null, so no requirement is accepted",
       "limitations": "Classification is enforced by schema, not audited by an independent party; physical-validation and independent-test evidence classes do not exist yet.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:20:54Z"
+      "timestamp": "2026-12-11T00:25:29Z"
     },
     {
       "verification_id": "V-STU-3D-003",
@@ -94,7 +94,7 @@
       "actual": "12 parser tests pass. The repository fixture parses to 716 triangles and 6 materials with metre conversion and anchors; millimetre assets convert including anchors; external buffers, required extensions, non-triangles, unsupported units, oversized assets, malformed accessors and policy-violating materials are rejected; the admitted limits are published",
       "limitations": "One authored fixture only; admission covers glTF 2.0/GLB with embedded buffers and PNG base-colour textures. No Draco/meshopt, skinning or animation beyond declared wheel rotation; no external file resolution by design.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:20:54Z"
+      "timestamp": "2026-12-11T00:25:29Z"
     },
     {
       "verification_id": "V-STU-ARC-001",
@@ -113,7 +113,7 @@
       "actual": "validate(snapshot())===true; the new ECU reports xyz [2,1.4,-1] and hosts energy; undo() returns true and the snapshot deep-equals the pre-assignment state",
       "limitations": "Add, reposition and rehost are exercised; there is no dedicated replace operation (replacement is uninstall plus add of a declared type). One vendor type and one template (EV zonal) were used.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:20:54Z"
+      "timestamp": "2026-12-11T00:25:29Z"
     },
     {
       "verification_id": "V-STU-ARC-002",
@@ -133,7 +133,7 @@
       "actual": "preview('ecu-0').services has 6 entries and the project snapshot deep-equals the prior snapshot; preview('ecu-1') reports signal ['acceleration']; remove('ecu-1') reports the same signal and then commits the change",
       "limitations": "The affected set comes from the declared service-to-ECU mapping only; safety, security and cost impact are outside this model.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:20:54Z"
+      "timestamp": "2026-12-11T00:25:29Z"
     },
     {
       "verification_id": "V-STU-ARC-004",
@@ -152,7 +152,7 @@
       "actual": "ECU counts are distributed 6, domain 3, zonal 3, centralized 1, hybrid 3; all 20 kind-by-architecture combinations validate with 6 services each; distributed declares 5 network links and centralized declares 0",
       "limitations": "Graph semantics are the declared ECU hosting and network links; power/electrical graphs, mixed-variant topologies and latency are not modelled.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:20:54Z"
+      "timestamp": "2026-12-11T00:25:29Z"
     },
     {
       "verification_id": "V-STU-ARC-005",
@@ -172,7 +172,7 @@
       "actual": "undo() and redo() return true and the resulting snapshots deep-equal the recorded states; the history is bounded at 64 entries; an invalid transaction leaves the project unchanged",
       "limitations": "Snapshots are in-memory deep copies; nothing is persisted across sessions and there is no collaborative merge.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:20:54Z"
+      "timestamp": "2026-12-11T00:25:29Z"
     },
     {
       "verification_id": "V-STU-SIG-001",
@@ -192,7 +192,7 @@
       "actual": "The captures decode to fictional.supplier.thermal/v2/wheelSpeed (km/h) and fictional.supplier/v1/wheelSpeed (rad/s) with originalId wheelSpeed and the provider version preserved",
       "limitations": "Identity is namespaced by package id and schema version; identical ids inside one package are rejected as duplicates. Provenance records the package version, not a transport or ECU session id.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:20:54Z"
+      "timestamp": "2026-12-11T00:25:29Z"
     },
     {
       "verification_id": "V-STU-SIG-002",
@@ -211,7 +211,7 @@
       "actual": "All four omissions throw, the empty clock domain throws and quality \"guessed\" throws; the recorder admits only simulated/recorded sources and valid/invalid/stale/unavailable quality",
       "limitations": "Validation happens at the recorder boundary; adapters other than lab/vendor.mjs are not assessed.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:20:54Z"
+      "timestamp": "2026-12-11T00:25:29Z"
     },
     {
       "verification_id": "V-STU-SIG-003",
@@ -230,7 +230,7 @@
       "actual": "Removing ecu-1 makes service 'drive' unavailable; the acceleration sample reports quality 'unavailable' and value null; motion remains available and every non-valid sample carries a null value",
       "limitations": "The recorder also admits invalid and stale states, but no producer in this increment emits them, so only unavailable is demonstrated end to end.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:20:54Z"
+      "timestamp": "2026-12-11T00:25:29Z"
     },
     {
       "verification_id": "V-STU-SIG-005",
@@ -249,7 +249,7 @@
       "actual": "The undeclared signal throws \"Unknown vendor signal; no inferred decoding\" and the version mismatch throws \"Install the exact authorized vendor definition first\"; frames are emitted only for declared signals with declared units and schema versions",
       "limitations": "There is no raw-only presentation path: unauthorized input is rejected outright. This is not a DBC/ARXML/ODX decoder and makes no ASAM conformance claim.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:20:54Z"
+      "timestamp": "2026-12-11T00:25:29Z"
     },
     {
       "verification_id": "V-STU-SIG-006",
@@ -268,7 +268,7 @@
       "actual": "1200 frames are retained, dropped is 100, and the counter survives export and re-import",
       "limitations": "Only the drop counter is exposed; no backpressure signal is raised to the producer, which loses the oldest frame silently.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:20:54Z"
+      "timestamp": "2026-12-11T00:25:29Z"
     },
     {
       "verification_id": "V-STU-SIG-007",
@@ -287,7 +287,7 @@
       "actual": "The re-imported recording deep-equals the original, timestamps run 100 ms to 1200 ms in order, and every sample carries id, source, unit, clockDomain, sourceKind and quality",
       "limitations": "Replay is the exported record itself; there is no separate playback clock, speed control or cross-session timebase reconciliation.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:20:54Z"
+      "timestamp": "2026-12-11T00:25:29Z"
     },
     {
       "verification_id": "V-STU-SIM-002",
@@ -306,7 +306,7 @@
       "actual": "acceleration 2.05 m/s2, speed 0.205 m/s, position 0.0205 m and energy 5.267361111111111e-6 kWh match within 1e-12; the coast step matches rolling resistance minus drag; braking from rest yields zero speed and acceleration; friction 0.3 scales traction to 0.615 m/s2",
       "limitations": "Educational longitudinal model with fixed 0.1 s steps and kinematic yaw; no tyre slip, suspension, thermal or lateral dynamics. Results are not physical validation.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:20:54Z"
+      "timestamp": "2026-12-11T00:25:29Z"
     },
     {
       "verification_id": "V-STU-SIM-004",
@@ -325,7 +325,7 @@
       "actual": "Both runs deep-equal, the final time is 2000 ms after 20 steps of 0.1 s, and the first frame reports sourceKind simulated with the simulation clock domain",
       "limitations": "Determinism means identical inputs produce identical outputs in one process; no seeds, checkpointing, parallel sweeps or co-simulation clocks exist yet.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:20:54Z"
+      "timestamp": "2026-12-11T00:25:29Z"
     },
     {
       "verification_id": "V-STU-EXT-001",
@@ -345,7 +345,7 @@
       "actual": "Both packages appear in the project snapshot with their declared ids, versions, signals and ECU types; installation and uninstallation are transactional and need no core edit",
       "limitations": "Discovery is install-by-manifest from a local file; there is no marketplace, signature check or remote index.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:20:54Z"
+      "timestamp": "2026-12-11T00:25:29Z"
     },
     {
       "verification_id": "V-STU-EXT-002",
@@ -365,7 +365,7 @@
       "actual": "All eleven mutations are rejected; the schema and the runtime validator now agree on reverse-DNS ids, semver, empty permissions and dependencies, the single signal-definitions capability, and the optional protocol, license and ecuTypes metadata that the earlier schema would have refused",
       "limitations": "The schema is checked by inspection and by the runtime validator, not by a JSON Schema engine against the fixtures; API range compatibility is limited to apiVersion 1.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:20:54Z"
+      "timestamp": "2026-12-11T00:25:29Z"
     },
     {
       "verification_id": "V-STU-EXT-004",
@@ -385,7 +385,7 @@
       "actual": "No lab module contains eval, new Function, a dynamic import with a specifier or a network API; permissions must be empty and capabilities must be exactly signal-definitions, so an executable plugin cannot be declared or run",
       "limitations": "This is a static source scan plus schema denial, not a runtime sandbox or capability monitor; no executable plugin path exists to isolate, so isolation itself is untested.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:20:54Z"
+      "timestamp": "2026-12-11T00:25:29Z"
     },
     {
       "verification_id": "V-STU-EXT-007",
@@ -405,7 +405,7 @@
       "actual": "examples/lab-vendor.json installs with license 'Synthetic example' and protocol metadata preserved; the page policy keeps connect-src 'self' and no lab module references a network API",
       "limitations": "Offline operation is established by the content security policy and a source scan, not by a captured network trace; there is no signature, private registry or licence enforcement.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:20:54Z"
+      "timestamp": "2026-12-11T00:25:29Z"
     },
     {
       "verification_id": "V-STU-ARC-003",
@@ -424,7 +424,7 @@
       "actual": "Unknown and disabled hosts throw \"Unavailable target or unknown service\"; a host declaring capability ui throws \"Incompatible service host\"; a zero-CPU host throws \"CPU budget exceeded\"; the snapshot deep-equals its prior state after each rejection; the compatible host validates with drive rehosted and one undo restores the previous snapshot",
       "limitations": "Constraints are the declared capability list, the enabled flag and the declared CPU budget. Safety constraints, timing and dependency conflicts beyond acyclicity are not modelled.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:20:54Z"
+      "timestamp": "2026-12-11T00:25:29Z"
     },
     {
       "verification_id": "V-STU-ARC-006",
@@ -443,7 +443,7 @@
       "actual": "Five network links connect declared ECUs only; every service except motion requires motion; compare().declaredLinks reports 5; a link to a missing ECU is rejected; a power-kind link validates and still counts as declared",
       "limitations": "Links are declared topology, not solved electrical or software properties. There is no wiring harness, latency budget, power flow or software deployment solver.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:20:54Z"
+      "timestamp": "2026-12-11T00:25:29Z"
     },
     {
       "verification_id": "V-STU-DATA-001",
@@ -462,7 +462,7 @@
       "actual": "The reloaded snapshot deep-equals the saved one; version 2, missing parameters, an empty ECU list and kind Truck are all rejected; the lab UI writes the same document as zarc-project.json, which the browser smoke asserts",
       "limitations": "There is no migration path: unsupported versions are rejected rather than upgraded. Saving is a browser download and the on-disk format has no version beyond 1.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:20:54Z"
+      "timestamp": "2026-12-11T00:25:29Z"
     },
     {
       "verification_id": "V-STU-DATA-002",
@@ -470,10 +470,10 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "tools/browser-smoke.mjs": "322a1f116f59ce478ddf60fe1c068857a200deb5256d187f845263da6a6819d0",
+          "tools/browser-smoke.mjs": "d8223f4568679c997ac732945cbb278da9891084dcc492214bc6761b085b9409",
           "lab/index.html": "73070d66f94cf5ebb0e2cfb41e83bf3d8819477cac8692956c81e6b2cafe2f16"
         },
-        "tree": "8728fa5e5086b029a237537929f66d7d1bf28760c895524b67cde7ef2c709646"
+        "tree": "5f32d8a5e53d7f25354aa80737baedffd4e52fbd036c036100a53811cc8e11de"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
       "input": "Workflow run 48678067803 at commit 86e1580 ran the Virtual Lab in headless Chromium with every non-local request aborted and recorded",
@@ -481,7 +481,7 @@
       "actual": "The run succeeded: pageErrors and externalRequests were both empty, the run uploaded diagnostics.json and screenshots, and the page policy keeps default-src and connect-src at self",
       "limitations": "External access is blocked by the test browser and by the content security policy, not by a captured trace on a disconnected machine. No telemetry client or remote API exists to exercise; project data stays in the browser and in user-initiated downloads.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:20:54Z"
+      "timestamp": "2026-12-11T00:25:29Z"
     },
     {
       "verification_id": "V-STU-DOC-003",
@@ -489,9 +489,9 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "docs/feature-status.md": "18cb8c50485dae7cd64d19ffc74114bdd1dad8312b2d542afd26ef622d01b7af"
+          "docs/feature-status.md": "0636b1c547534526f9ab83782b53a232889de9dcf43aa6675f3b0a4c444c1e52"
         },
-        "tree": "92a988f0b884887a167cbef55e04949f752cb8a34f16dedaf93b9dda37926742"
+        "tree": "140a2693073416d62343ca01f4b19d8b55328056c162d56d797765a0fd6c709b"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
       "input": "Review of the feature catalog against test evidence after the 2026-12-11 evidence batches",
@@ -499,7 +499,7 @@
       "actual": "The review found prose labels without a defined set; a legend now defines Planned, Prototype, Verified, Released and Retired, every row carries one of them, and no row claims Verified or Released",
       "limitations": "The review was performed by the same agent that wrote the catalog; there is no independent reviewer and no usability study of the labels.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:20:54Z"
+      "timestamp": "2026-12-11T00:25:29Z"
     },
     {
       "verification_id": "V-STU-SDV-001",
@@ -518,7 +518,7 @@
       "actual": "All six services declare id, name, interface signal and unit, version and requires; each names a declared host ECU and a finite CPU budget; compare() reports 3 active and configured ECUs, 60 declared CPU, 360 estimated cost, 2 declared links and 0 unavailable services; after removing one host the unavailable count is 2",
       "limitations": "The interface is a signal name plus unit, not a typed interface contract. Health is reduced to availability, and cost is the sum of declared ECU cost, not a real BOM.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:20:54Z"
+      "timestamp": "2026-12-11T00:25:29Z"
     },
     {
       "verification_id": "V-STU-SDV-003",
@@ -537,7 +537,7 @@
       "actual": "preview('ecu-2') reports exactly the services brake and steer; after removal steer and brake are unavailable while drive stays available; the services still name ecu-2 as their host and the steering sample reports unavailable; the lab inspector and the browser smoke both report the removed state; undo restores the prior snapshot",
       "limitations": "Visualization is the inspector list and the availability markers in the lab page; there is no topology diagram of service placement.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:20:54Z"
+      "timestamp": "2026-12-11T00:25:29Z"
     },
     {
       "verification_id": "V-STU-SAFE-002",
@@ -546,9 +546,9 @@
       "source": {
         "files": {
           "docs/trust.md": "3f8cd15b6fea74fb4a53a96bb5191894c6311b5d1eda0c0fc080355d40042172",
-          "docs/feature-status.md": "18cb8c50485dae7cd64d19ffc74114bdd1dad8312b2d542afd26ef622d01b7af"
+          "docs/feature-status.md": "0636b1c547534526f9ab83782b53a232889de9dcf43aa6675f3b0a4c444c1e52"
         },
-        "tree": "c694d01a6b2c2ab4e692bdcdc0a04642e1a1b09f71a4da6d0ecf53c36031e675"
+        "tree": "73f766f3e4adf005e85170843b6270a3436366d9ae53c7456e22b9053bf5fea0"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
       "input": "Scan every committed document for certification, compliance, ASIL and qualification claims and check each hit against its context",
@@ -556,7 +556,7 @@
       "actual": "No certification claim exists. docs/trust.md states there is no functional safety or cybersecurity certification and that obligations must be assessed by qualified parties; the feature catalog marks qualified safety, cybersecurity, performance and conformance as Planned and not assessed; remaining hits are requirement statements or qualified-host phrasing",
       "limitations": "This is a documentation review, not a legal review. It cannot detect claims in generated artifacts outside the repository or in future edits.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:20:54Z"
+      "timestamp": "2026-12-11T00:25:29Z"
     },
     {
       "verification_id": "V-STU-UX-005",
@@ -564,10 +564,10 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "tools/browser-smoke.mjs": "322a1f116f59ce478ddf60fe1c068857a200deb5256d187f845263da6a6819d0",
+          "tools/browser-smoke.mjs": "d8223f4568679c997ac732945cbb278da9891084dcc492214bc6761b085b9409",
           "lab/app.mjs": "eee3d16739912f54d53c619e912a34713e0fd1c5a629dcbfa08a969814a9ddab"
         },
-        "tree": "d1059fe14c6a6f02f18180a7fbae590613815a4a49ac414c7e75d89dbcc1940a"
+        "tree": "ab398c6fe8e4ec17384a5632db571dcdb37f4bb83a57b3ca9170a68f8da144ad"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
       "input": "Workflow run 48678067803 at commit 86e1580 loaded a vendor capture in the Virtual Lab and asserted the telemetry source label, while the domain emits provenance on every sample",
@@ -575,7 +575,84 @@
       "actual": "The smoke asserts the source line contains REPLAY after the vendor capture is imported; the live path labels the source SIMULATED; every emitted sample carries sourceKind simulated or recorded together with its clock domain",
       "limitations": "Only the telemetry panel carries an explicit source label; other views show provenance fields rather than a badge. No live acquisition source exists, so live disclosure is untested.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:20:54Z"
+      "timestamp": "2026-12-11T00:25:29Z"
+    },
+    {
+      "verification_id": "V-STU-UX-001",
+      "kind": "browser-smoke",
+      "state": "TESTED",
+      "source": {
+        "files": {
+          "tools/browser-smoke.mjs": "d8223f4568679c997ac732945cbb278da9891084dcc492214bc6761b085b9409",
+          "lab/app.mjs": "eee3d16739912f54d53c619e912a34713e0fd1c5a629dcbfa08a969814a9ddab"
+        },
+        "tree": "ab398c6fe8e4ec17384a5632db571dcdb37f4bb83a57b3ca9170a68f8da144ad"
+      },
+      "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
+      "input": "Switch all six workspace roles in the Virtual Lab and compare the inspector, sample list, asset status and guidance text",
+      "expected": "Each role keeps the same project and presents its own guidance",
+      "actual": "All six roles preserved the recorded state exactly (inspector, samples and asset status byte-equal) and produced six distinct guidance strings",
+      "limitations": "State comparison covers the inspector, sample list and asset status, not the whole project. Roles currently change guidance text only, so the test cannot show role-specific tools.",
+      "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
+      "timestamp": "2026-12-11T00:25:29Z"
+    },
+    {
+      "verification_id": "V-STU-3D-002",
+      "kind": "browser-smoke",
+      "state": "TESTED",
+      "source": {
+        "files": {
+          "tools/browser-smoke.mjs": "d8223f4568679c997ac732945cbb278da9891084dcc492214bc6761b085b9409",
+          "lab/renderer.mjs": "6eff48bd982efcbe4a557d8de5cc27b14bcb8526a1acf1cf95ac251b4aabb5ef"
+        },
+        "tree": "137e6e0bd2829794a22ea8ce5ddb30521f5884338d36fbaa434651f7455a63f9"
+      },
+      "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
+      "input": "Toggle the solid, xray, exploded, isolated and network views, screenshot each canvas and re-read the engineering panels",
+      "expected": "Each view renders a distinct frame and no view mutates engineering state",
+      "actual": "At least four distinct frame hashes were produced across the five views while the inspector, sample list and asset status stayed byte-equal to the baseline, and the renderer kept reporting a frame rate after every switch",
+      "limitations": "Distinctness is shown by screenshot hash, not visual assessment; animation can also change frames, so a mode could differ without being visually correct. Software rasterization only.",
+      "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
+      "timestamp": "2026-12-11T00:25:29Z"
+    },
+    {
+      "verification_id": "V-STU-3D-004",
+      "kind": "browser-smoke",
+      "state": "TESTED",
+      "source": {
+        "files": {
+          "tools/browser-smoke.mjs": "d8223f4568679c997ac732945cbb278da9891084dcc492214bc6761b085b9409",
+          "lab/app.mjs": "eee3d16739912f54d53c619e912a34713e0fd1c5a629dcbfa08a969814a9ddab",
+          "lab/domain.mjs": "57e7d1798e911f2a0253b069296b9f0cd16a2343bfead52891b62a82368e6ddd"
+        },
+        "tree": "557b902c546c2c9ff6139951a94d5e6f266b8f5c111ca7565ae1ac451f12e60e"
+      },
+      "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
+      "input": "Apply every vehicle kind by architecture template in the lab page and return to EV zonal",
+      "expected": "Every admitted template opens and reports its host graph",
+      "actual": "All 20 kind-by-architecture combinations applied and the inspector reported the expected architecture controller after each; EV zonal was restored before the remaining steps",
+      "limitations": "The check covers template application and host naming, not visible differences between vehicle kinds; kind parameters are covered by the domain fixture test.",
+      "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
+      "timestamp": "2026-12-11T00:25:29Z"
+    },
+    {
+      "verification_id": "V-STU-3D-005",
+      "kind": "browser-smoke",
+      "state": "TESTED",
+      "source": {
+        "files": {
+          "tools/browser-smoke.mjs": "d8223f4568679c997ac732945cbb278da9891084dcc492214bc6761b085b9409",
+          "lab/app.mjs": "eee3d16739912f54d53c619e912a34713e0fd1c5a629dcbfa08a969814a9ddab"
+        },
+        "tree": "ab398c6fe8e4ec17384a5632db571dcdb37f4bb83a57b3ca9170a68f8da144ad"
+      },
+      "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
+      "input": "Execute one scenario at low, high and automatic graphics quality and compare the result panel",
+      "expected": "Deterministic simulation output does not change with render quality",
+      "actual": "The scenario result was byte-identical at low, high and automatic quality; the provider advances in fixed 100 ms steps owned by the simulation clock rather than by the draw loop",
+      "limitations": "Render quality is a proxy for frame rate; the frame rate itself is not instrumented and only the synchronous scenario path was compared.",
+      "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
+      "timestamp": "2026-12-11T00:25:29Z"
     }
   ]
 }

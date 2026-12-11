@@ -73,3 +73,12 @@ Execution: Node v26.13.0, Python 3.14.10, Windows 26H2. Branch `feat/studio-requ
 - STU-SAFE-002 was recorded as a documentation review after scanning every committed document for certification, compliance, ASIL and qualification claims. `docs/trust.md` denies certification explicitly and the feature catalog marks safety and cybersecurity as not assessed; the remaining hits are requirement text or qualified-host phrasing.
 - `python tools/verify.py` reported "71 unique requirements; 30 tested; 0 accepted; publication consistent"; `node --test` passed 56 tests; `node tools/licence.mjs --check` admitted one dependency with a current inventory.
 - Recorded limits in this batch: interfaces are signal plus unit rather than typed contracts, cost is declared ECU cost rather than a BOM, placement has no topology diagram, the safety review is not a legal review, and no live acquisition source exists.
+
+## Requirement evidence batch five — 2026-12-11
+
+Execution: Node v26.13.0, Python 3.14.10, Windows 26H2, Playwright 1.58.2 with the installed Chrome channel on software-rasterized ANGLE. Branch `feat/studio-requirement-evidence-5`.
+
+- Four requirements reached TESTED through an extended browser smoke: STU-UX-001 (six roles on one project), STU-3D-002 (five view modes render distinct frames without changing engineering state), STU-3D-004 (all 20 kind-by-architecture templates apply) and STU-3D-005 (scenario output is identical at low, high and automatic graphics quality). The register reports 34 tested, 37 DRAFT and nothing accepted at 0.6.0-draft.
+- The smoke now screenshots the canvas in every view mode and requires at least four distinct frame hashes, compares the inspector, sample list and asset status before and after each switch, loops over all 20 templates and re-runs the scenario at three quality settings.
+- `python tools/verify.py` reported "71 unique requirements; 34 tested; 0 accepted; publication consistent"; `node --test` passed 56 domain tests and the extended smoke passed locally before the branch was pushed.
+- Recorded limits in this batch: frame distinctness is a hash comparison rather than visual assessment, render quality is a proxy for frame rate, and roles currently change guidance text only.

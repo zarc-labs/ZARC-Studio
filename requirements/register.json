@@ -1,6 +1,6 @@
 {
   "schema": "studio.requirements/1",
-  "version": "0.5.0-draft",
+  "version": "0.6.0-draft",
   "requirements": [
     {
       "id": "STU-GOV-001",
@@ -59,8 +59,8 @@
       "acceptance": "Switch each mode and verify project identity and state are preserved.",
       "verification_id": "V-STU-UX-001",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "BROWSER SMOKE"
     },
     {
       "id": "STU-UX-002",
@@ -119,8 +119,8 @@
       "acceptance": "Toggle each mode and check visibility and unchanged engineering state.",
       "verification_id": "V-STU-3D-002",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "BROWSER SMOKE"
     },
     {
       "id": "STU-3D-003",
@@ -139,8 +139,8 @@
       "acceptance": "Open and configure each admitted template.",
       "verification_id": "V-STU-3D-004",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "BROWSER SMOKE"
     },
     {
       "id": "STU-3D-005",
@@ -149,8 +149,8 @@
       "acceptance": "Vary rendering frame rate; compare deterministic simulation output.",
       "verification_id": "V-STU-3D-005",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "BROWSER SMOKE"
     },
     {
       "id": "STU-3D-006",
