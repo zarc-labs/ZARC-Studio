@@ -3,14 +3,14 @@
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {isAbsolute,join} from 'node:path';
-import {open} from 'node:fs/promises';
+import {open,realpath} from 'node:fs/promises';
 import {constants} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 import {createProvider} from '../core/contracts.mjs';
 
 const worker=fileURLToPath(new URL('./bridge.py',import.meta.url));
-const profiles=new Set(['native-service','native-core-scenario','native-core','host-guests','host-guest-pair','host-vehicle','host-socket','qemu-vectors','renode-capture','renode-native','qemu-zephyr-native','runtime-qemu-grant']);
+const profiles=new Set(['native-service','native-core-scenario','native-core','host-guests','host-guest-pair','host-vehicle','host-socket','qemu-vectors','renode-capture','renode-native','qemu-zephyr-native','runtime-qemu-grant','runtime-lockstep']);
 const LIMIT=8*1024*1024+4096;
 const refusal='This provider does not expose interactive control through the bridge.';
 const failed=error=>({schema:'zarc-studio.runtime-session/1',state:'FAILED',error:String(error).slice(0,2048),acceptance:'NOT RUN'});
@@ -69,12 +69,89 @@ async function retainedFile(path){
   return bytes;
  }finally{await handle.close();}
 }
+async function retainedArtifactDigest(root,name,armGrant=false){
+ assert(typeof name==='string'&&(armGrant||name.startsWith('build/'))&&name.split('/').every(p=>p&&p!=='.'&&p!=='..')&&!name.includes('\\'),'Invalid synchronized artifact path');
+ const path=join(root,name);
+ assert(await realpath(path)===path,'Synchronized artifact is not a canonical local file');
+ const handle=await open(path,constants.O_RDONLY|constants.O_NOFOLLOW);
+ try{
+  const stat=await handle.stat();
+  assert(stat.isFile()&&stat.size<=64*1024*1024,'Synchronized artifact is not a bounded regular file');
+  const hash=createHash('sha256');
+  const chunk=Buffer.alloc(65536);
+  let offset=0;
+  while(offset<stat.size){
+   const {bytesRead}=await handle.read(chunk,0,Math.min(chunk.length,stat.size-offset),offset);
+   assert(bytesRead>0,'Synchronized artifact truncated');
+   hash.update(chunk.subarray(0,bytesRead));offset+=bytesRead;
+  }
+  assert((await handle.read(chunk,0,1,offset)).bytesRead===0,'Synchronized artifact grew');
+  return hash.digest('hex');
+ }finally{await handle.close();}
+}
+async function verifyLockstepEvidence(config,result,provider){
+ const record=provider.record;
+ assert(record&&record.source_commit===config.commit&&record.acceptance==='NOT RUN'&&record.full_completion===false&&record.selected_native_campaign==='PASS','Invalid synchronized campaign record');
+ const root=await realpath(join(config.output,'isolated-source'));
+ assert(root===join(await realpath(config.output),'isolated-source'),'Invalid synchronized evidence root');
+ const summary=JSON.parse((await retainedFile(join(root,'build/runtime-native-evidence/summary.json'))).toString('utf8'));
+ assert(isDeepStrictEqual(summary,record),'Retained synchronized summary mismatch');
+ const observed=Object.fromEntries(['clock','combined','native_app','qemu_time_domain','scope'].map(key=>[key,record[key]]));
+ assert(isDeepStrictEqual(observed,result.observations),'Synchronized observation mismatch');
+ assert(isDeepStrictEqual(record.clock,{grants:10,last_ns:500000000}),'Invalid synchronized clock');
+ const boards=['qemu_cortex_m3','qemu_riscv32'];
+ assert(isDeepStrictEqual(Object.keys(record.native_app).sort(),boards)&&boards.every(b=>record.native_app[b]==='zarc.runtime.native_application'),'Invalid synchronized application inventory');
+ const inventory=record.artifacts_sha256;
+ assert(inventory&&typeof inventory==='object'&&!Array.isArray(inventory),'Invalid synchronized artifact inventory');
+ const entries=Object.entries(inventory);
+ const evidence='build/runtime-native-evidence/';
+ const required=['build/runtime-lockstep-evidence/grants.txt','build/runtime-lockstep-evidence/native.uart','build/runtime-combined-evidence/grants.txt','build/runtime-combined-evidence/native.uart',...['qemu-target.log','qemu-target.status','source-commit.txt','inputs.sha256','tool-versions.txt'].map(n=>evidence+n)];
+ for(const board of boards){
+  const prefix=evidence+'native-app-'+board+'/';
+  required.push(prefix+'twister.json',prefix+'kernel.config');
+  for(const name of ['zephyr.elf','handler.log']){
+   const matches=entries.filter(([path])=>path.startsWith(prefix)&&path.endsWith('/'+name));
+   assert(matches.length===1,'Missing or ambiguous synchronized application artifact');
+   required.push(matches[0][0]);
+  }
+ }
+ assert(entries.length===required.length&&required.every(p=>Object.hasOwn(inventory,p)),'Unexpected synchronized artifact inventory');
+ for(const [name,digest] of entries){
+  assert(typeof digest==='string'&&/^[a-f0-9]{64}$/.test(digest),'Invalid synchronized artifact digest');
+  assert(await retainedArtifactDigest(root,name)===digest,'Retained synchronized artifact digest mismatch');
+ }
+}
+async function verifyArmGrantEvidence(config,result,provider){
+ const record=provider.record;
+ assert(record&&provider.source_commit===config.commit&&provider.acceptance==='NOT RUN'&&record.acceptance==='NOT RUN'&&record.schema==='zarc-studio.native-qemu-pair/1'&&record.upstream_test==='PASS'&&result.origin==='fresh-native-qemu-grant-campaign','Invalid ARM grant record');
+ const root=await realpath(config.output);
+ const rawPath=join(root,'native-qemu-pair.json');
+ assert(await realpath(rawPath)===rawPath,'ARM grant capture is not canonical');
+ const raw=await retainedFile(rawPath);
+ assert(raw.length<=65536&&createHash('sha256').update(raw).digest('hex')===record.stdout_sha256,'ARM grant capture digest mismatch');
+ const capture=JSON.parse(raw.toString('utf8'));
+ assert(isDeepStrictEqual(capture,{schema:record.schema,frames:record.frames,acceptance:'NOT RUN'}),'ARM grant capture differs from record');
+ const frames=record.frames;
+ const keys=['a_available','a_epoch','b_available','b_epoch','b_observed_value','sequence'];
+ assert(Array.isArray(frames)&&frames.length===3&&frames.every((f,i)=>f&&isDeepStrictEqual(Object.keys(f).sort(),keys)&&f.sequence===i&&f.a_available===(i!==2)&&f.b_available===true&&f.b_observed_value===10752&&Number.isSafeInteger(f.a_epoch)&&f.a_epoch>0&&Number.isSafeInteger(f.b_epoch)&&f.b_epoch>0),'Invalid ARM grant observations');
+ assert(frames[0].a_epoch!==frames[1].a_epoch&&frames[1].a_epoch===frames[2].a_epoch&&frames.every(f=>f.b_epoch===frames[0].b_epoch),'Invalid ARM grant lifecycle');
+ assert(isDeepStrictEqual(result.observations,{frames,upstream_test:'PASS',scope:'two actual ARM QEMU guests; guest logical grants, not hardware clock'}),'ARM grant observation mismatch');
+ const logs=record.retained_log_sha256;
+ assert(logs&&isDeepStrictEqual(Object.keys(logs).sort(),['firmware-build.log','qemu-target.log']),'Invalid ARM grant log inventory');
+ const artifacts={'guest-build/zephyr/zephyr.elf':record.artifact_sha256?.firmware,'build/test_provider':record.artifact_sha256?.upstream_test,'native-qemu-pair':record.pair_sha256,...logs};
+ for(const [name,digest] of Object.entries(artifacts)){
+  assert(typeof digest==='string'&&/^[a-f0-9]{64}$/.test(digest),'Invalid ARM grant artifact digest');
+  assert(await retainedArtifactDigest(root,name,true)===digest,'Retained ARM grant artifact digest mismatch');
+ }
+}
 export async function verifyCompleted(config,result){
  assert(result.state==='COMPLETED'&&result.acceptance==='NOT RUN'&&result.source_revision===config.commit&&result.profile===config.profile&&/^[a-f0-9]{40}$/.test(result.studio_revision),'Invalid completed session identity');
  const evidence=await retainedFile(join(config.output,'provider.json'));
  assert(createHash('sha256').update(evidence).digest('hex')===result.provider_sha256,'Retained provider digest mismatch');
  const session=JSON.parse((await retainedFile(join(config.output,'session.json'))).toString('utf8'));
  assert(isDeepStrictEqual(session,result),'Retained session differs from worker result');
+ if(config.profile==='runtime-qemu-grant')await verifyArmGrantEvidence(config,result,JSON.parse(evidence.toString('utf8')));
+ if(config.profile==='runtime-lockstep')await verifyLockstepEvidence(config,result,JSON.parse(evidence.toString('utf8')));
  if(config.profile==='native-core-scenario'){
   const record=JSON.parse(evidence.toString('utf8'));
   const raw=await retainedFile(join(config.output,'native.stdout.jsonl'));

@@ -99,3 +99,77 @@ decode payloads, reconstruct frames, open a socket, or transmit. Successful
 validation is not evidence of physical traffic, frame authenticity, CRC,
 arbitration, timing or protocol conformance. NET-004 and NET-005 therefore
 remain unaccepted.
+
+### Offline observation quality and export
+
+The recorded adapter also exposes `qualityReport()` and
+`exportRecording(format)`. Quality reports count the declared quality states
+separately for each configured channel and clock domain and preserve the
+recording identity, provenance, retention and number of unconfigured
+observations. Empty channels have null first/last timestamps. Counts concern
+retained observations, not protocol error counters. Bus load is unavailable
+without wire-duration and link-rate evidence; synchronization is unknown
+without clock-mapping evidence. The report never substitutes zero for either.
+
+The explicit export operation accepts only JSON or canonical CSV and returns
+the entire original admitted recording, including observations outside the
+selected channels and all loss metadata. It does not silently renumber or
+discard events. Callers must apply the project's normal authorization and
+privacy rules before persisting or sharing exports. This is a candidate
+contribution to NET-026 and NET-038, not live protocol support or a completed
+NET-025/NET-017 implementation.
+
+### Synthetic message definitions, decoding and occupancy (NET-021/022/025 candidates)
+
+`createSyntheticMessageDatabase(database)` validates an explicit
+`zarc-studio.synthetic-message-database/1` object containing at most 128
+messages, each with a unique ID, length 1–64 bytes and 1–64 uniquely named,
+nonoverlapping signals. Each signal declares byte offset, width (1, 2 or 4),
+byte order, signedness, scale, bias and unit. `describe()` returns a copy;
+`decode(messageId, bytes)` checks the exact declared length and byte values
+and returns raw and scaled values. Nonfinite results and malformed or
+ambiguous definitions are refused. This is a synthetic fixture schema, not
+DBC, LDF, FIBEX or ARXML interoperability or evidence of physical semantics.
+
+`summarizeSyntheticOccupancy(input)` accepts an explicit
+`zarc-studio.synthetic-occupancy/1` fixture with channel, clockDomain,
+startUs, endUs, complete and up to 10,000 half-open intervals. It computes
+the union of declared busy intervals without double counting. Complete
+coverage yields an occupancy fraction; incomplete coverage yields null
+utilization and only a lower bound. An empty complete fixture yields zero;
+an empty incomplete fixture yields unknown utilization. The calculation
+does not infer wire time from message counts or clock synchronization.
+All timestamps are caller-declared synthetic microseconds.
+
+The dedicated tests cover numerical golden vectors, signed/unsigned values,
+both byte orders, ambiguous definitions, malformed bytes, overlap,
+ordering, missing coverage and out-of-window intervals. These functions
+are offline engineering candidates; real protocol support, native
+integration and controlled task acceptance are separate.
+
+### Synthetic scenarios, topology and service interfaces (NET-030/031/032 candidates)
+
+`recordSyntheticScenario` reproduces an explicitly supplied ordered list of
+at most 10,000 synthetic observation rows using the same measurement session
+and channel validation as the virtual adapter. Invalid rows refuse the whole
+fixture; the returned recording retains its declared clocks and eviction
+metadata. This is a deterministic fixture replay source, not a restbus
+protocol simulator or an implementation of autonomous ECU behavior.
+
+`validateSyntheticTopology` admits a
+`zarc-studio.synthetic-topology/1` declaration with unique named nodes,
+links with unique existing members, and gateway declarations referencing
+at least two distinct links of which the gateway is a member. Nodes, links
+and gateways are limited to 128 each. The model validates membership only:
+it does not configure, calculate routes for, or forward traffic through
+any gateway.
+
+`compareSyntheticServiceInterfaces` validates and compares two
+`zarc-studio.synthetic-service-interface/1` fixture declarations. Each
+declares ID, integer version and operations with typed, unit-bearing input
+and output field lists. Operation ordering does not affect the comparison;
+field ordering is significant. The result distinguishes identity/version,
+missing/unexpected operations and input/output field mismatches. It is
+strict declarative equality, not service discovery, invocation, transport
+binding or protocol conformance. All three APIs have dedicated positive
+and negative regression vectors.

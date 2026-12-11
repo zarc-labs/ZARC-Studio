@@ -15,14 +15,20 @@
       "id": "domain",
       "description": "Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM.",
       "files": [
+        "lab/architecture-model.mjs",
+        "lab/architecture-topology.mjs",
+        "lab/dbc-profile.mjs",
         "lab/domain.mjs",
         "lab/gltf.mjs",
+        "lab/legacy-format-metadata.mjs",
         "lab/measurement-analysis.mjs",
         "lab/measurement.mjs",
         "lab/network-observations.mjs",
         "lab/project.mjs",
         "lab/simulation-engine.mjs",
         "lab/simulation-reference.mjs",
+        "lab/standards-inventory.mjs",
+        "lab/topology-workspace.mjs",
         "lab/vehicle-geometry.mjs",
         "lab/vendor.mjs",
         "lab/virtual-hardware.mjs",
@@ -40,6 +46,7 @@
       "id": "view",
       "description": "Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state.",
       "files": [
+        "lab/architecture-viewport.mjs",
         "lab/instruments.mjs",
         "lab/renderer.mjs"
       ],
@@ -54,8 +61,11 @@
       "description": "Composition root of the browser application: wires elements, provider and view to the domain.",
       "files": [
         "lab/app.mjs",
+        "lab/architecture-studio.mjs",
         "lab/measurement-studio.mjs",
         "lab/replay.mjs",
+        "lab/source-studio.mjs",
+        "lab/topology-studio.mjs",
         "lab/workspace.mjs",
         "requirements/explorer.mjs",
         "requirements/draft-store.mjs"
@@ -164,6 +174,15 @@
       "may_import_node": true
     },
     {
+      "id": "diagnostics",
+      "description": "Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins.",
+      "files": [
+        "diagnostics/*.mjs"
+      ],
+      "may_import": [],
+      "may_import_node": false
+    },
+    {
       "id": "test",
       "description": "Node test suite. May observe every layer, including the server-side services and the desktop host it must keep honest, and the legacy demonstration.",
       "files": [
@@ -180,7 +199,8 @@
         "desktop",
         "tooling",
         "legacy",
-        "runtime"
+        "runtime",
+        "diagnostics"
       ],
       "may_import_node": true
     }
@@ -207,6 +227,13 @@
         "tests/runtime-workspace.test.mjs"
       ],
       "reason": "Optional browser integration fixture test in the existing browser verification environment."
+    },
+    {
+      "specifier": "playwright",
+      "files": [
+        "tools/qa-browser-controls.mjs"
+      ],
+      "reason": "Agent 12 synthetic browser controls and renderer fallback regression runner."
     }
   ]
 }

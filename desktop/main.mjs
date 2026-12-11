@@ -16,6 +16,8 @@ const assets=new Map([
  ...['errors','contracts','clock','bus','schema'].map(n=>['/core/'+n+'.mjs','core/'+n+'.mjs']),
  ['/node_modules/babylonjs/babylon.js','node_modules/babylonjs/babylon.js'],
  ['/lab/workspace.html','lab/workspace.html'],['/lab/workspace.mjs','lab/workspace.mjs'],['/lab/workspace.css','lab/workspace.css'],
+ ['/diagnostics/','diagnostics/index.html'],['/diagnostics/index.html','diagnostics/index.html'],['/diagnostics/style.css','diagnostics/style.css'],
+ ...['app','view','review','virtual-ecu'].map(n=>['/diagnostics/'+n+'.mjs','diagnostics/'+n+'.mjs']),
  ['/ui/runtime-client.mjs','ui/runtime-client.mjs'],
  ['/requirements/studio/','requirements/studio/index.html'],
  ['/requirements/studio/index.html','requirements/studio/index.html'],

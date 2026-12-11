@@ -6,18 +6,19 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 
 | Layer | Files | May import | Node built-ins | Description |
 | --- | --- | --- | --- | --- |
-| core | 5 | nothing | refused | Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry, and the protocol-version-1 contracts shared by every consumer. Environment-neutral, so no Node built-in may appear here. |
-| domain | 15 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
-| view | 2 | core, domain | refused | Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state. |
-| app | 6 | core, domain, view, ui | refused | Composition root of the browser application: wires elements, provider and view to the domain. |
+| core | 6 | nothing | refused | Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry, and the protocol-version-1 contracts shared by every consumer. Environment-neutral, so no Node built-in may appear here. |
+| domain | 21 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
+| view | 3 | core, domain | refused | Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state. |
+| app | 9 | core, domain, view, ui | refused | Composition root of the browser application: wires elements, provider and view to the domain. |
 | services | 0 | core, domain | permitted | Workspace, storage and project-session services. Owns file access behind host-issued grants; the only layer besides the desktop host that may use Node built-ins for storage. The admitted modules are named one by one: workspace.mjs, storage.mjs, project-session.mjs. |
 | ui | 1 | core, domain | refused | Professional shell: commands, panels and themes. Environment-neutral presentation over immutable contracts; never reaches the filesystem and never decides authorization. The admitted modules are named one by one: shell.mjs, commands.mjs, panels.mjs, themes.mjs. The runtime-client.mjs adapter transports only same-origin local requests; authorization remains in the host. |
 | cli | 0 | core, domain, services, runtime | permitted | Command-line entry points that reuse the services and contracts rather than reimplementing them. The admitted module is main.mjs. |
 | desktop | 2 | core, domain, services, ui, runtime | permitted | Desktop host: main process, inter-process protocol and IPC adapters. The admitted modules are named one by one: main.mjs, protocol.mjs, ipc.mjs. Only ES modules are classified, so a CommonJS preload under desktop/ is outside this manifest and outside the check; until tools/architecture.py gains a CommonJS-aware resolver, the preload require() graph is unverified and the native boundary must not be called enforced. |
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | legacy | 2 | nothing | refused | The frozen 0.1 Canvas 2D demonstration. Retained as a record; no layer may import it. |
-| tooling | 7 | core, domain, view, app | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. |
-| test | 29 | core, domain, view, app, services, ui, cli, desktop, tooling, legacy, runtime | permitted | Node test suite. May observe every layer, including the server-side services and the desktop host it must keep honest, and the legacy demonstration. |
+| tooling | 11 | core, domain, view, app | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. |
+| diagnostics | 5 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
+| test | 45 | core, domain, view, app, services, ui, cli, desktop, tooling, legacy, runtime, diagnostics | permitted | Node test suite. May observe every layer, including the server-side services and the desktop host it must keep honest, and the legacy demonstration. |
 
 ## Members
 
@@ -28,17 +29,24 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `core/contracts.mjs` imports: core/errors.mjs
 - `core/errors.mjs` imports: none
 - `core/schema.mjs` imports: core/errors.mjs
+- `core/source-workbench.mjs` imports: none
 
 ### domain
 
+- `lab/architecture-model.mjs` imports: lab/domain.mjs
+- `lab/architecture-topology.mjs` imports: lab/domain.mjs
+- `lab/dbc-profile.mjs` imports: none
 - `lab/domain.mjs` imports: none
 - `lab/gltf.mjs` imports: none
+- `lab/legacy-format-metadata.mjs` imports: none
 - `lab/measurement-analysis.mjs` imports: lab/measurement.mjs
 - `lab/measurement.mjs` imports: core/contracts.mjs, lab/simulation-reference.mjs, lab/vendor.mjs
 - `lab/network-observations.mjs` imports: lab/measurement.mjs
 - `lab/project.mjs` imports: lab/domain.mjs
 - `lab/simulation-engine.mjs` imports: core/clock.mjs, core/errors.mjs
 - `lab/simulation-reference.mjs` imports: core/errors.mjs, lab/domain.mjs, lab/simulation-engine.mjs, lab/virtual-hardware.mjs
+- `lab/standards-inventory.mjs` imports: none
+- `lab/topology-workspace.mjs` imports: lab/architecture-topology.mjs, lab/domain.mjs, lab/project.mjs
 - `lab/vehicle-geometry.mjs` imports: none
 - `lab/vendor.mjs` imports: lab/domain.mjs
 - `lab/virtual-hardware.mjs` imports: core/errors.mjs
@@ -49,15 +57,19 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 
 ### view
 
+- `lab/architecture-viewport.mjs` imports: lab/vehicle-geometry.mjs
 - `lab/instruments.mjs` imports: lab/measurement.mjs
 - `lab/renderer.mjs` imports: lab/gltf.mjs
 
 ### app
 
 - `lab/app.mjs` imports: lab/domain.mjs, lab/project.mjs, lab/renderer.mjs, lab/simulation-engine.mjs, lab/simulation-reference.mjs, lab/vendor.mjs
+- `lab/architecture-studio.mjs` imports: lab/architecture-model.mjs, lab/architecture-viewport.mjs, lab/domain.mjs, lab/project.mjs, lab/simulation-reference.mjs
 - `lab/measurement-studio.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs
 - `lab/replay.mjs` imports: lab/measurement.mjs
-- `lab/workspace.mjs` imports: core/contracts.mjs, lab/instruments.mjs, lab/measurement.mjs, ui/runtime-client.mjs
+- `lab/source-studio.mjs` imports: core/source-workbench.mjs
+- `lab/topology-studio.mjs` imports: lab/domain.mjs, lab/project.mjs, lab/topology-workspace.mjs
+- `lab/workspace.mjs` imports: core/contracts.mjs, lab/domain.mjs, lab/instruments.mjs, lab/measurement.mjs, lab/project.mjs, ui/runtime-client.mjs
 - `requirements/draft-store.mjs` imports: requirements/draft-model.mjs
 - `requirements/explorer.mjs` imports: requirements/artifact-signature.mjs, requirements/draft-model.mjs, requirements/draft-store.mjs, requirements/reqif.mjs, requirements/trace-model.mjs
 
@@ -93,16 +105,39 @@ No file is classified here yet.
 - `tools/licence-policy.mjs` imports: none
 - `tools/licence.mjs` imports: tools/licence-policy.mjs
 - `tools/make-asset.mjs` imports: none
+- `tools/measurement-archive.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs, tools/measurement-inspect.mjs
 - `tools/measurement-inspect.mjs` imports: lab/measurement.mjs
+- `tools/measurement-review.mjs` imports: lab/measurement-analysis.mjs, tools/measurement-archive.mjs
+- `tools/qa-browser-controls.mjs` imports: none
+- `tools/qa-release-gate.mjs` imports: none
 - `tools/replay-browser-smoke.mjs` imports: lab/measurement.mjs
 - `tools/simulation-headless.mjs` imports: lab/domain.mjs, lab/simulation-engine.mjs, lab/simulation-reference.mjs
 
+### diagnostics
+
+- `diagnostics/app.mjs` imports: diagnostics/view.mjs, diagnostics/virtual-ecu.mjs
+- `diagnostics/lifecycle.mjs` imports: none
+- `diagnostics/review.mjs` imports: none
+- `diagnostics/view.mjs` imports: diagnostics/review.mjs
+- `diagnostics/virtual-ecu.mjs` imports: none
+
 ### test
 
+- `tests/agent05-architecture.test.mjs` imports: lab/architecture-model.mjs, lab/domain.mjs, lab/simulation-reference.mjs, lab/vehicle-geometry.mjs
+- `tests/agent06-interoperability.test.mjs` imports: lab/dbc-profile.mjs
+- `tests/agent06-legacy-formats.test.mjs` imports: lab/legacy-format-metadata.mjs
+- `tests/agent06-standards-inventory.test.mjs` imports: lab/standards-inventory.mjs
+- `tests/agent06-xml-metadata.test.mjs` imports: none
+- `tests/architecture-topology.test.mjs` imports: lab/architecture-topology.mjs, lab/domain.mjs
 - `tests/architecture.test.mjs` imports: none
 - `tests/baseline.test.mjs` imports: none
 - `tests/contracts.test.mjs` imports: core/contracts.mjs, core/errors.mjs
 - `tests/core.test.mjs` imports: core/bus.mjs, core/clock.mjs, core/errors.mjs, core/schema.mjs
+- `tests/diagnostic-lifecycle.test.mjs` imports: diagnostics/lifecycle.mjs
+- `tests/diagnostic-odx.test.mjs` imports: none
+- `tests/diagnostic-review.test.mjs` imports: diagnostics/review.mjs
+- `tests/diagnostic-view.test.mjs` imports: diagnostics/view.mjs
+- `tests/diagnostic-virtual.test.mjs` imports: diagnostics/virtual-ecu.mjs
 - `tests/domain.test.mjs` imports: src/domain.mjs
 - `tests/evidence.test.mjs` imports: lab/domain.mjs, lab/vendor.mjs
 - `tests/features.test.mjs` imports: none
@@ -111,11 +146,14 @@ No file is classified here yet.
 - `tests/licence-policy.test.mjs` imports: tools/licence-policy.mjs
 - `tests/licence.test.mjs` imports: tools/licence.mjs
 - `tests/measurement-analysis.test.mjs` imports: lab/measurement-analysis.mjs, lab/measurement-studio.mjs, lab/measurement.mjs
+- `tests/measurement-archive.test.mjs` imports: lab/measurement.mjs, tools/measurement-archive.mjs
 - `tests/measurement-inspect.test.mjs` imports: lab/measurement.mjs, tools/measurement-inspect.mjs
+- `tests/measurement-review.test.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs, tools/measurement-review.mjs
 - `tests/measurement.test.mjs` imports: lab/instruments.mjs, lab/measurement.mjs, lab/simulation-reference.mjs
 - `tests/native-grant.test.mjs` imports: runtime/bridge.mjs
 - `tests/network-observations.test.mjs` imports: lab/network-observations.mjs
 - `tests/project.test.mjs` imports: lab/domain.mjs, lab/project.mjs
+- `tests/qa-release-gate.test.mjs` imports: tools/qa-release-gate.mjs
 - `tests/requirements-draft.test.mjs` imports: requirements/draft-model.mjs
 - `tests/requirements-exchange.test.mjs` imports: requirements/artifact-signature.mjs, requirements/draft-model.mjs, requirements/reqif.mjs
 - `tests/requirements-explorer.test.mjs` imports: requirements/trace-model.mjs
@@ -125,7 +163,9 @@ No file is classified here yet.
 - `tests/runtime-native-measurement.test.mjs` imports: core/contracts.mjs, desktop/ipc.mjs, lab/measurement.mjs
 - `tests/runtime-workspace.test.mjs` imports: core/contracts.mjs, desktop/ipc.mjs, desktop/main.mjs, ui/runtime-client.mjs
 - `tests/simulation-engine.test.mjs` imports: core/contracts.mjs, lab/domain.mjs, lab/simulation-engine.mjs, lab/simulation-reference.mjs, lab/virtual-hardware.mjs
+- `tests/source-workbench.test.mjs` imports: core/source-workbench.mjs
 - `tests/tasks.test.mjs` imports: none
+- `tests/topology-workspace.test.mjs` imports: lab/domain.mjs, lab/topology-workspace.mjs
 - `tests/vehicle-geometry.test.mjs` imports: lab/domain.mjs, lab/vehicle-geometry.mjs
 - `tests/vendor.test.mjs` imports: lab/vendor.mjs
 
@@ -134,6 +174,7 @@ No file is classified here yet.
 - `babylonjs` in `lab/renderer.mjs`: Locally served UMD build of the pinned viewport engine.
 - `playwright` in `tools/browser-smoke.mjs`, `tools/replay-browser-smoke.mjs`: Browser automation used only by the smoke runner.
 - `playwright` in `tests/runtime-workspace.test.mjs`: Optional browser integration fixture test in the existing browser verification environment.
+- `playwright` in `tools/qa-browser-controls.mjs`: Agent 12 synthetic browser controls and renderer fallback regression runner.
 
 ## Rules enforced here
 

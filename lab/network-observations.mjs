@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 // Protocol-neutral, offline observation adapter. No sockets or physical bus API.
-import {MeasurementSession, importMeasurementJSON, exportMeasurementJSON, QUALITY} from './measurement.mjs';
+import {MeasurementSession, importMeasurementJSON, exportMeasurementJSON, exportMeasurementCSV, QUALITY} from './measurement.mjs';
 
 const check=(ok,message)=>{if(!ok)throw new TypeError(message);};
 const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
@@ -47,7 +47,24 @@ export function openRecordedCommunication(record,channels){
   const nextPosition=Math.min(position+count,events.length);
   return copy({schema:'zarc-studio.communication-window/1',identity:r.identity,provenance:r.provenance,channel,clockDomain,retention,position,nextPosition,complete:nextPosition===events.length,events:events.slice(position,nextPosition)});
  }
- return Object.freeze({describe,read});
+ // Count declared observation quality, not protocol errors or inferred wire loss.
+ function qualityReport(){
+  const rows=config.map(c=>{
+   const events=groups.get(key(c.channel,c.clockDomain));
+   const quality=Object.fromEntries(QUALITY.map(q=>[q,0]));
+   for(const e of events)quality[e.payload.quality]++;
+   return {...c,observations:events.length,quality,firstTimeMs:events[0]?.timestamp.timeMs??null,lastTimeMs:events.at(-1)?.timestamp.timeMs??null};
+  });
+  return copy({schema:'zarc-studio.communication-quality/1',interpretation:'retained observation quality only; not wire errors or network loss',
+   identity:r.identity,provenance:r.provenance,retention,observedEvents:observed,unconfiguredEvents:unconfigured,channels:rows,
+   busLoad:{status:'unavailable',reason:'No admitted wire duration or link-rate evidence'},clockSynchronization:{status:'unknown',reason:'No admitted clock mapping evidence'}});
+ }
+ // Export the entire admitted record, not a renumbered filtered subset.
+ function exportRecording(format){
+  check(format==='json'||format==='csv','Unsupported recording export format');
+  return format==='json'?exportMeasurementJSON(r):exportMeasurementCSV(r);
+ }
+ return Object.freeze({describe,read,qualityReport,exportRecording});
 }
 
 // Local fixture producer for isolated simulation, not a bus simulator or sender.
@@ -83,4 +100,127 @@ export function validateCanDataFrameMetadata(frame){
   check(FD_LENGTHS.includes(frame.payloadLength),'Invalid CAN FD data length');
  }
  return copy(frame);
+}
+
+// Explicit synthetic byte-aligned fixture definitions. No proprietary database
+// inference, physical capture, frame construction or network access.
+const finite=x=>typeof x==='number'&&Number.isFinite(x);
+const DB_SCHEMA='zarc-studio.synthetic-message-database/1';
+export function createSyntheticMessageDatabase(database){
+ check(fields(database,['schema','messages'])&&database.schema===DB_SCHEMA&&Array.isArray(database.messages)&&database.messages.length>=1&&database.messages.length<=128,'Invalid synthetic message database');
+ const messages=new Map();
+ for(const m of database.messages){
+  check(fields(m,['id','length','signals'])&&text(m.id)&&integer(m.length)&&m.length>=1&&m.length<=64&&Array.isArray(m.signals)&&m.signals.length>=1&&m.signals.length<=64,'Invalid synthetic message definition');
+  check(!messages.has(m.id),'Duplicate message ID');
+  const ids=new Set(),occupied=new Set();
+  for(const s of m.signals){
+   check(fields(s,['id','offset','width','byteOrder','signed','scale','bias','unit'])&&text(s.id)&&integer(s.offset)&&[1,2,4].includes(s.width)&&s.offset<=m.length-s.width&&['little','big'].includes(s.byteOrder)&&typeof s.signed==='boolean'&&finite(s.scale)&&s.scale!==0&&finite(s.bias)&&text(s.unit,100),'Invalid byte-aligned signal definition');
+   check(!ids.has(s.id),'Duplicate signal ID');ids.add(s.id);
+   for(let i=s.offset;i<s.offset+s.width;i++){check(!occupied.has(i),'Overlapping signal definitions');occupied.add(i);}
+  }
+  messages.set(m.id,copy(m));
+ }
+ return Object.freeze({
+  describe:()=>({schema:DB_SCHEMA,messages:copy([...messages.values()])}),
+  decode(messageId,bytes){
+   check(text(messageId)&&messages.has(messageId),'Unknown synthetic message ID');
+   const m=messages.get(messageId);
+   check(Array.isArray(bytes)&&bytes.length===m.length&&Array.from(bytes).every(b=>integer(b)&&b<=255),'Invalid synthetic message bytes');
+   const signals=m.signals.map(s=>{
+    let raw=0;
+    for(let i=0;i<s.width;i++)raw=raw*256+bytes[s.offset+(s.byteOrder==='big'?i:s.width-1-i)];
+    if(s.signed&&raw>=2**(s.width*8-1))raw-=2**(s.width*8);
+    const value=raw*s.scale+s.bias;
+    check(finite(value),'Nonfinite decoded value');
+    return {id:s.id,raw,value,unit:s.unit};
+   });
+   return {schema:'zarc-studio.synthetic-message-decoding/1',interpretation:'synthetic fixture only; declared definitions, not verified physical signal semantics',messageId,signals};
+  }
+ });
+}
+
+// Analyze explicit synthetic occupancy intervals, never estimate wire load
+// from counts or inter-observation gaps. Intervals are half-open [start,end).
+export function summarizeSyntheticOccupancy(input){
+ check(fields(input,['schema','channel','clockDomain','startUs','endUs','complete','intervals'])&&input.schema==='zarc-studio.synthetic-occupancy/1'&&text(input.channel)&&domain(input.clockDomain)&&integer(input.startUs)&&integer(input.endUs)&&input.endUs>input.startUs&&typeof input.complete==='boolean'&&Array.isArray(input.intervals)&&input.intervals.length<=10000,'Invalid synthetic occupancy input');
+ const sorted=Array.from(input.intervals,i=>{
+  check(fields(i,['startUs','endUs'])&&integer(i.startUs)&&integer(i.endUs)&&i.startUs>=input.startUs&&i.endUs<=input.endUs&&i.startUs<i.endUs,'Invalid occupancy interval');
+  return copy(i);
+ }).sort((a,b)=>a.startUs-b.startUs||a.endUs-b.endUs);
+ let busyUs=0,from=null,to=null;
+ for(const i of sorted){
+  if(from===null){from=i.startUs;to=i.endUs;}
+  else if(i.startUs<=to)to=Math.max(to,i.endUs);
+  else{busyUs+=to-from;from=i.startUs;to=i.endUs;}
+ }
+ if(from!==null)busyUs+=to-from;
+ const durationUs=input.endUs-input.startUs;
+ return {schema:'zarc-studio.synthetic-occupancy-summary/1',interpretation:'declared synthetic occupancy; no physical bus-load inference',channel:input.channel,clockDomain:input.clockDomain,startUs:input.startUs,endUs:input.endUs,durationUs,observedBusyUs:busyUs,intervalCount:sorted.length,complete:input.complete,utilization:input.complete?busyUs/durationUs:null,lowerBound:busyUs/durationUs};
+}
+
+// Model only a declared synthetic topology; no route computation, forwarding
+// policy, physical endpoint discovery or communication side effects.
+export function validateSyntheticTopology(topology){
+ check(fields(topology,['schema','nodes','links','gateways'])&&topology.schema==='zarc-studio.synthetic-topology/1'&&Array.isArray(topology.nodes)&&topology.nodes.length>=1&&topology.nodes.length<=128&&Array.isArray(topology.links)&&topology.links.length<=128&&Array.isArray(topology.gateways)&&topology.gateways.length<=128,'Invalid synthetic topology');
+ const nodes=new Set(),links=new Map(),gateways=new Set();
+ for(const n of topology.nodes){check(text(n)&&!nodes.has(n),'Invalid or duplicate node');nodes.add(n);}
+ for(const l of topology.links){
+  check(fields(l,['id','members'])&&text(l.id)&&!links.has(l.id)&&Array.isArray(l.members)&&l.members.length>=2&&l.members.length<=128,'Invalid or duplicate synthetic link');
+  const members=new Set();
+  for(const n of l.members){check(nodes.has(n)&&!members.has(n),'Unknown or duplicate link member');members.add(n);}
+  links.set(l.id,members);
+ }
+ for(const g of topology.gateways){
+  check(fields(g,['node','links'])&&nodes.has(g.node)&&!gateways.has(g.node)&&Array.isArray(g.links)&&g.links.length>=2&&g.links.length<=128,'Invalid or duplicate gateway declaration');
+  const declared=new Set();
+  for(const id of g.links){check(links.has(id)&&links.get(id).has(g.node)&&!declared.has(id),'Unknown, disconnected or duplicate gateway link');declared.add(id);}
+  gateways.add(g.node);
+ }
+ return copy(topology);
+}
+
+// Reproduce caller-supplied synthetic observations in their original order.
+// Reject entire fixture if any observation is invalid; no partial result.
+export function recordSyntheticScenario({identity,provenance,channels,observations,capacity=1200}){
+ check(Array.isArray(observations)&&observations.length<=10000,'Invalid synthetic observation count');
+ const v=createVirtualCommunication({identity,provenance,channels,capacity});
+ for(const row of observations)v.observe(row);
+ return v.recording();
+}
+
+const SERVICE_SCHEMA='zarc-studio.synthetic-service-interface/1';
+function normalizeSyntheticInterface(contract){
+ check(fields(contract,['schema','id','version','operations'])&&contract.schema===SERVICE_SCHEMA&&text(contract.id)&&integer(contract.version)&&contract.version>=1&&Array.isArray(contract.operations)&&contract.operations.length<=128,'Invalid synthetic service interface');
+ const operations=new Map();
+ for(const op of contract.operations){
+  check(fields(op,['id','input','output'])&&text(op.id)&&!operations.has(op.id),'Invalid or duplicate operation');
+  const normalizeFields=items=>{
+   check(Array.isArray(items)&&items.length<=64,'Invalid interface field list');
+   const ids=new Set();
+   return Array.from(items,f=>{
+    check(fields(f,['id','type','unit'])&&text(f.id)&&!ids.has(f.id)&&['integer','number','boolean','string'].includes(f.type)&&text(f.unit,100),'Invalid or duplicate interface field');
+    ids.add(f.id);return copy(f);
+   });
+  };
+  operations.set(op.id,{id:op.id,input:normalizeFields(op.input),output:normalizeFields(op.output)});
+ }
+ return {id:contract.id,version:contract.version,operations};
+}
+
+// Strict declarative compatibility only. Field order is significant; operation
+// order is not. No protocol binding, service discovery or invocation.
+export function compareSyntheticServiceInterfaces(expected,actual){
+ const a=normalizeSyntheticInterface(expected),b=normalizeSyntheticInterface(actual),differences=[];
+ if(a.id!==b.id)differences.push({kind:'interface-id'});
+ if(a.version!==b.version)differences.push({kind:'interface-version'});
+ const ids=[...new Set([...a.operations.keys(),...b.operations.keys()])].sort();
+ for(const id of ids){
+  const x=a.operations.get(id),y=b.operations.get(id);
+  if(!x||!y){differences.push({kind:x?'missing-operation':'unexpected-operation',operation:id});continue;}
+  for(const direction of ['input','output']){
+   const left=x[direction],right=y[direction];
+   if(left.length!==right.length||left.some((f,i)=>f.id!==right[i]?.id||f.type!==right[i]?.type||f.unit!==right[i]?.unit))differences.push({kind:'field-contract-mismatch',operation:id,direction});
+  }
+ }
+ return {schema:'zarc-studio.synthetic-service-comparison/1',interpretation:'strict declared fixture contract only; no runtime or wire compatibility claim',compatible:differences.length===0,differences};
 }

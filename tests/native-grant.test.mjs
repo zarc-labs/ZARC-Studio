@@ -38,6 +38,26 @@ test('actual ARM QEMU grant campaign and two independent emulated guests',{skip:
   assert.equal(record.artifact_sha256.firmware,await hash(join(output,'guest-build/zephyr/zephyr.elf')));
   assert.equal(record.pair_sha256,await hash(join(output,'native-qemu-pair')));
   assert.equal(record.stdout_sha256,await hash(join(output,'native-qemu-pair.json')));
-  await retain(output,'qemu-grant',['guest-build/zephyr/zephyr.elf','native-qemu-pair','native-qemu-pair.json','qemu-target.log','firmware-build.log']);
+  assert.equal(record.artifact_sha256.upstream_test,await hash(join(output,'build/test_provider')));
+  for(const [name,digest] of Object.entries(record.retained_log_sha256))assert.equal(await hash(join(output,name)),digest);
+  await retain(output,'qemu-grant',['guest-build/zephyr/zephyr.elf','build/test_provider','native-qemu-pair','native-qemu-pair.json','qemu-target.log','firmware-build.log']);
+ }finally{if(!process.env.ZARC_GRANT_EVIDENCE)await rm(parent,{recursive:true,force:true});}
+});
+test('actual synchronized Renode SIL Kit QEMU runtime campaign',{skip:!enable||!process.env.ZARC_LOCKSTEP_CONFIG,timeout:1860000},async()=>{
+ const parent=await mkdtemp(join(tmpdir(),'studio-native-lockstep-'));
+ try{
+  const output=join(parent,'run');
+  const result=await new RuntimeSession({...config,profile:'runtime-lockstep',grantConfig:process.env.ZARC_LOCKSTEP_CONFIG,output}).start();
+  assert.equal(result.state,'COMPLETED',result.error);
+  assert.equal(result.origin,'fresh-native-synchronized-campaign');
+  assert.deepEqual(result.observations.clock,{grants:10,last_ns:500000000});
+  assert.equal(result.observations.combined.relay_ns,result.observations.combined.request_ns+100000000);
+  assert.equal(result.observations.combined.response_ns,result.observations.combined.relay_ns+100000000);
+  assert.deepEqual(Object.keys(result.observations.native_app).sort(),['qemu_cortex_m3','qemu_riscv32']);
+  const record=JSON.parse(await readFile(join(output,'provider.json'),'utf8')).record;
+  assert.equal(record.selected_native_campaign,'PASS');
+  assert.equal(record.full_completion,false);
+  for(const [path,digest] of Object.entries(record.artifacts_sha256))assert.equal(await hash(join(output,'isolated-source',path)),digest);
+  await retain(output,'lockstep',['build.log','execute.log','isolated-source/build/runtime-native-evidence/summary.json',...Object.keys(record.artifacts_sha256).map(p=>'isolated-source/'+p)]);
  }finally{if(!process.env.ZARC_GRANT_EVIDENCE)await rm(parent,{recursive:true,force:true});}
 });
