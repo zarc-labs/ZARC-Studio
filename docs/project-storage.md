@@ -54,3 +54,8 @@ The standalone CLI avoids modifying the existing Agent 02 engineering CLI while
 its stacked extension PR is being integrated. A later CLI dispatcher can reuse
 the same storage service. No new dependency, browser host grant, runtime profile,
 hardware command, normative verdict or approval is introduced.
+
+## Workspace composition decision
+A native project directory owns one project configuration. A future managed workspace may index multiple such directories through a separately versioned manifest of explicitly admitted relative paths; no renderer-provided path is trusted. The browser inspection workspace interchange envelope is a configuration collection, not a native path grant or a replacement for the directory store. Keep native file admission and recovery in this service layer.
+
+Internal execution evidence: [ARC-007](../evidence/tasks/arc-007.txt), [backup/restore candidate](../evidence/tasks/prj-012.txt), [locking candidate](../evidence/tasks/prj-017.txt). Foundation executed eight storage regression groups; these are not cross-platform, power-loss, or independent qualification.

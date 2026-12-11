@@ -1,0 +1,18 @@
+{
+  "schema": "zarc-studio.safety-edits/1",
+  "expectedRevision": 0,
+  "operations": [
+    {
+      "action": "add",
+      "collection": "items",
+      "id": "ITEM-EDIT",
+      "record": {
+        "id": "ITEM-EDIT",
+        "name": "Synthetic added item",
+        "function": "Document synthetic functionality",
+        "boundary": "Offline example only",
+        "assumptions": "No physical data"
+      }
+    }
+  ]
+}

@@ -68,3 +68,35 @@ export function safetyProjectReport(p,{vehicleProjectSha256=null}={}){
   review:'INDEPENDENT REVIEW REQUIRED',acceptance:'NOT RUN',classification:'USER-PROPOSED ONLY',
   limitations:'External links are declarations only. No ASIL calculation, certification, authorization, or safety verdict.'};
 }
+
+export const MAX_SAFETY_EDITS=100;
+export function editSafetyRecords(p,expectedRevision,operations){
+ const n=validateSafetyProject(p);
+ if(expectedRevision!==n.revision||n.revision===Number.MAX_SAFE_INTEGER)fail('stale or exhausted revision');
+ if(!Array.isArray(operations)||operations.length===0||operations.length>MAX_SAFETY_EDITS)fail('invalid edit count');
+ checkSize(JSON.stringify(operations));
+ const touched=new Set();
+ for(const op of operations){
+  if(!plain(op)||!['add','replace','remove'].includes(op.action)||!['items','hazards','goals'].includes(op.collection)||!id(op.id))fail('invalid edit operation');
+  const removing=op.action==='remove';
+  if(!exact(op,removing?['action','collection','id']:['action','collection','id','record']))fail('invalid edit fields');
+  const key=op.collection+':'+op.id;
+  if(touched.has(key))fail('duplicate edit target');
+  touched.add(key);
+  const a=n[op.collection],i=a.findIndex(r=>r.id===op.id);
+  if(op.action==='add'&&i!==-1)fail('record already exists');
+  if(op.action!=='add'&&i===-1)fail('record not found');
+  if(removing){a.splice(i,1);continue}
+  if(!plain(op.record)||op.record.id!==op.id)fail('record ID mismatch');
+  if(op.action==='add')a.push(copy(op.record));else a[i]=copy(op.record);
+ }
+ n.revision++;
+ // The entire candidate is validated before it is returned. A related set
+ // of records may be removed together; dangling references are never admitted.
+ return validateSafetyProject(n);
+}
+export function parseSafetyEdits(s){
+ checkSize(s);const v=JSON.parse(s);
+ if(!exact(v,['schema','expectedRevision','operations'])||v.schema!=='zarc-studio.safety-edits/1'||!Number.isSafeInteger(v.expectedRevision)||v.expectedRevision<0)fail('invalid edit document');
+ return v;
+}
