@@ -62,7 +62,9 @@ function launch(config,action,attach=()=>{}){
 export async function discoverRuntime(config){
  const data=await launch({...config},'discover');
  if(!data.providers)return data;
- return {...data,descriptors:Object.entries(data.providers).map(([id,p])=>createProvider({id,version:'1.0.0',health:p.health,authorization:{state:'not-requested',grantId:null},capabilities:p.missing.length?[]:[p.mode==='replay'?'import-recorded':'run-batch','observe'],unsupported:[...['step','stimulus','reset','live-control','physical-health'].map(capability=>({capability,reason:refusal})),...(p.missing.length?[{capability:p.mode==='replay'?'import-recorded':'run-batch',reason:'Missing local tools: '+p.missing.join(', ')},{capability:'observe',reason:'No admitted execution or import'}]:[])]}))};
+ const descriptors=Object.entries(data.providers).map(([id,p])=>createProvider({id,version:'1.0.0',health:p.health,authorization:{state:'not-requested',grantId:null},capabilities:p.missing.length?[]:[p.mode==='replay'?'import-recorded':'run-batch','observe'],unsupported:[...['step','stimulus','reset','live-control','physical-health'].map(capability=>({capability,reason:refusal})),...(p.missing.length?[{capability:p.mode==='replay'?'import-recorded':'run-batch',reason:'Missing local tools or source: '+p.missing.join(', ')},{capability:'observe',reason:'No admitted execution or import'}]:[])]}));
+ for(const [id,reason] of Object.entries(data.unavailable??{}))descriptors.push(createProvider({id,version:'1.0.0',health:'unavailable',authorization:{state:'not-requested',grantId:null},capabilities:[],unsupported:[...['run-batch','observe','step','stimulus','reset','live-control','physical-health'].map(capability=>({capability,reason}))]}));
+ return {...data,descriptors};
 }
 export class RuntimeSession{
  #config;#snapshot;#stop=null;#listeners=new Set();#cancel=false;
