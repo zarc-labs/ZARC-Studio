@@ -120,7 +120,7 @@
       "requirement_id": "STU-ARC-003",
       "verification_id": "V-STU-ARC-003",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "INTERNAL TEST"
     },
     {
       "requirement_id": "STU-ARC-004",
@@ -138,7 +138,7 @@
       "requirement_id": "STU-ARC-006",
       "verification_id": "V-STU-ARC-006",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "INTERNAL TEST"
     },
     {
       "requirement_id": "STU-ARC-007",
@@ -342,13 +342,13 @@
       "requirement_id": "STU-DATA-001",
       "verification_id": "V-STU-DATA-001",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "INTERNAL TEST"
     },
     {
       "requirement_id": "STU-DATA-002",
       "verification_id": "V-STU-DATA-002",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "BROWSER SMOKE"
     },
     {
       "requirement_id": "STU-DATA-003",
@@ -426,7 +426,7 @@
       "requirement_id": "STU-DOC-003",
       "verification_id": "V-STU-DOC-003",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "INTERNAL REVIEW"
     }
   ]
 }

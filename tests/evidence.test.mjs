@@ -130,6 +130,54 @@ test('manifest fields required by the published schema are enforced',()=>{
   assert.throws(()=>new Project().install(copy));
  }
 });
+test('incompatible reassignment is rejected and a compatible host is accepted',()=>{
+ const p=new Project();
+ assert.throws(()=>p.assign('drive','ecu-9'),/Unavailable target/);
+ p.add({...ecu('ui','No simulation',0,0,20),capabilities:['ui']});
+ const withUi=p.snapshot();
+ assert.throws(()=>p.assign('drive','ui'),/Incompatible service host/);
+ assert.deepEqual(p.snapshot(),withUi);
+ p.add(ecu('tiny','Tiny',0,0,0));
+ const withTiny=p.snapshot();
+ assert.throws(()=>p.assign('drive','tiny'),/CPU budget exceeded/);
+ assert.deepEqual(p.snapshot(),withTiny);
+ p.remove('ecu-2');
+ assert.throws(()=>p.assign('steer','ecu-2'),/Unavailable target/);
+ p.restore('ecu-2');
+ p.add(ecu('big','Big',1,1,20));
+ const added=p.snapshot();
+ p.assign('drive','big');
+ assert.equal(validate(p.snapshot()),true);
+ assert.equal(p.snapshot().services.find(s=>s.id==='drive').ecu,'big');
+ assert.ok(p.undo());
+ assert.deepEqual(p.snapshot(),added);
+});
+test('declared links and service dependencies are inspectable per component',()=>{
+ const p=new Project(template('EV','distributed')),s=p.snapshot();
+ assert.equal(s.links.length,5);
+ assert.ok(s.links.every(l=>l.kind==='network'));
+ assert.ok(s.links.every(l=>s.ecus.some(e=>e.id===l.from)&&s.ecus.some(e=>e.id===l.to)));
+ assert.ok(s.services.filter(x=>x.id!=='motion').every(x=>x.requires.includes('motion')));
+ assert.equal(p.compare().declaredLinks,5);
+ const dangling=p.snapshot();dangling.links.push({from:'ecu-0',to:'missing',kind:'network'});
+ assert.throws(()=>new Project(dangling));
+ const power=p.snapshot();power.links[0].kind='power';
+ const admitted=new Project(power);
+ assert.equal(admitted.compare().declaredLinks,5);
+ assert.equal(validate(admitted.snapshot()),true);
+});
+test('project snapshots round trip through JSON and reject unsupported versions',()=>{
+ const p=new Project();
+ p.install(vendor);
+ p.assign('drive','ecu-2');
+ const snapshot=p.snapshot(),back=new Project(JSON.parse(JSON.stringify(snapshot)));
+ assert.deepEqual(back.snapshot(),snapshot);
+ assert.throws(()=>new Project({...snapshot,version:2}));
+ const noParameters={...snapshot};delete noParameters.parameters;
+ assert.throws(()=>new Project(noParameters));
+ assert.throws(()=>new Project({...snapshot,ecus:[]}));
+ assert.throws(()=>new Project({...snapshot,kind:'Truck'}));
+});
 test('lab modules load no executable or remote code path',()=>{
  const files=readdirSync('lab').filter(f=>f.endsWith('.mjs'));
  assert.ok(files.length>=5);
