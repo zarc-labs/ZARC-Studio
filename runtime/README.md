@@ -22,6 +22,7 @@ Use a fresh output directory outside both repositories for every run. The local 
 |---|---|---|
 | native-service | fresh-native-core-scenario | Compiles actual upstream guest_lifecycle.c and someip_service.c against the fixed Studio C fixture. Starts two logical nodes; expires a service, restarts a guest and restores service/session. Captures actual native JSON output. |
 | native-core | fresh-native-core-test | Three selected existing native C/C++ CTest cases; test results, not fabricated ECU values. |
+| host-guest-pair | fresh-native-host-guest-scenario | Two actual host subprocesses using the upstream QemuGuest adapter; fixed message, independent restart and shutdown, observed retained value. No emulator claim. |
 | host-guests | fresh-native-host-guest-test | Existing two-guest host process protocol tests; not QEMU execution. |
 | host-vehicle | fresh-compiled-reference-fixture | Upstream fixed C vehicle fixture and independent frame comparison. |
 | host-socket | fresh-compiled-reference-fixture | Existing C vehicle and verified host local socket delivery; no wire claim. |
@@ -40,7 +41,7 @@ Completed runs retain provider.json and session.json with revision, source/compi
 
 ## Verification
 
-Run the Python unit tests directly with python3 -B tests/runtime_bridge_test.py. The Node test runs them and, when ZARC_SOURCE and ZARC_COMMIT are supplied, executes the real native service, host socket, two-guest host and native core profiles. Without these variables the actual-provider tests explicitly skip. CI is separate from product acceptance. See evidence/native-service-source-subset.json for the initial local exact-blob native test; it is not a full checkout/session proof.
+Run the Python unit tests directly with python3 -B tests/runtime_bridge_test.py. The Node test runs them and, when ZARC_SOURCE and ZARC_COMMIT are supplied, executes the real native service, host socket, two-guest host scenario, full guest regression and native core profiles. Without these variables the actual-provider tests explicitly skip. CI is separate from product acceptance. See evidence/native-service-source-subset.json for the initial local exact-blob native test; it is not a full checkout/session proof.
 
 ## Agent 01 coordination
 
