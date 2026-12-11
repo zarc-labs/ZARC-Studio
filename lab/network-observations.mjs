@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 // Protocol-neutral, offline observation adapter. No sockets or physical bus API.
-import {MeasurementSession, importMeasurementJSON, exportMeasurementJSON, QUALITY} from './measurement.mjs';
+import {MeasurementSession, importMeasurementJSON, exportMeasurementJSON, exportMeasurementCSV, QUALITY} from './measurement.mjs';
 
 const check=(ok,message)=>{if(!ok)throw new TypeError(message);};
 const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
@@ -47,7 +47,24 @@ export function openRecordedCommunication(record,channels){
   const nextPosition=Math.min(position+count,events.length);
   return copy({schema:'zarc-studio.communication-window/1',identity:r.identity,provenance:r.provenance,channel,clockDomain,retention,position,nextPosition,complete:nextPosition===events.length,events:events.slice(position,nextPosition)});
  }
- return Object.freeze({describe,read});
+ // Count declared observation quality, not protocol errors or inferred wire loss.
+ function qualityReport(){
+  const rows=config.map(c=>{
+   const events=groups.get(key(c.channel,c.clockDomain));
+   const quality=Object.fromEntries(QUALITY.map(q=>[q,0]));
+   for(const e of events)quality[e.payload.quality]++;
+   return {...c,observations:events.length,quality,firstTimeMs:events[0]?.timestamp.timeMs??null,lastTimeMs:events.at(-1)?.timestamp.timeMs??null};
+  });
+  return copy({schema:'zarc-studio.communication-quality/1',interpretation:'retained observation quality only; not wire errors or network loss',
+   identity:r.identity,provenance:r.provenance,retention,observedEvents:observed,unconfiguredEvents:unconfigured,channels:rows,
+   busLoad:{status:'unavailable',reason:'No admitted wire duration or link-rate evidence'},clockSynchronization:{status:'unknown',reason:'No admitted clock mapping evidence'}});
+ }
+ // Export the entire admitted record, not a renumbered filtered subset.
+ function exportRecording(format){
+  check(format==='json'||format==='csv','Unsupported recording export format');
+  return format==='json'?exportMeasurementJSON(r):exportMeasurementCSV(r);
+ }
+ return Object.freeze({describe,read,qualityReport,exportRecording});
 }
 
 // Local fixture producer for isolated simulation, not a bus simulator or sender.

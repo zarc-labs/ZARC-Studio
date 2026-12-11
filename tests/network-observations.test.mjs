@@ -67,3 +67,19 @@ test('CAN data metadata validates format-specific boundaries without raw bytes o
   assert.throws(()=>validateCanDataFrameMetadata({...base,...change}));
  }
 });
+
+test('quality report separates channels, explicitly unknown wire metrics and full-record export',()=>{
+ const v=createVirtualCommunication({identity,provenance,channels,capacity:3});
+ v.observe(row(0));v.observe(row(1,'simulation',{quality:'invalid'}));
+ v.observe(row(7,'other',{quality:'unverified'}));v.observe(row(2,'simulation',{quality:'valid'}));
+ const r=v.recording(),a=v.open(),q=a.qualityReport();
+ assert.equal(q.observedEvents,3);assert.equal(q.unconfiguredEvents,0);assert.equal(q.retention.dropped,1);
+ assert.deepEqual(q.channels.map(c=>[c.observations,c.quality.valid,c.quality.invalid,c.quality.unverified,c.firstTimeMs,c.lastTimeMs]),[[2,1,1,0,1,2],[1,0,0,1,7,7],[0,0,0,0,null,null]]);
+ assert.equal(q.busLoad.status,'unavailable');assert.equal(q.clockSynchronization.status,'unknown');
+ q.channels[0].quality.valid=99;assert.equal(a.qualityReport().channels[0].quality.valid,1);
+ assert.deepEqual(JSON.parse(a.exportRecording('json')),r);
+ assert.equal(typeof a.exportRecording('csv'),'string');assert.throws(()=>a.exportRecording('pcap'));
+ const narrow=openRecordedCommunication(r,[channels[0]]);
+ assert.equal(narrow.qualityReport().unconfiguredEvents,1);
+ assert.deepEqual(JSON.parse(narrow.exportRecording('json')),r);
+});
