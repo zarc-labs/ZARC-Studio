@@ -28,6 +28,7 @@ PROFILES = {
     "qemu-vectors": ("fresh-native-target-vector-test", ("cc", "clang", "ld.lld", "qemu-system-arm", "qemu-system-riscv32")),
     "renode-capture": ("recorded-replay", ()),
     "runtime-qemu-grant": ("fresh-native-qemu-grant-campaign", ("bwrap", "west", "cmake", "cc", "c++")),
+    "runtime-lockstep": ("fresh-native-synchronized-campaign", ("bwrap", "west", "cmake", "cc", "c++", "renode-test", "ip")),
     "renode-native": ("fresh-native-firmware-fixture", ("bwrap", "west", "renode", "renode-test")),
     "qemu-zephyr-native": ("fresh-native-firmware-fixture", ("bwrap", "west")),
 }
@@ -43,15 +44,15 @@ SOURCE_PATHS = {
     "qemu-vectors": "src/engineering/simulation/reference_qemu_campaign.py",
     "renode-capture": "src/engineering/simulation/provider.py",
     "runtime-qemu-grant": "simulation/providers/runtime-qemu/test_provider.cpp",
+    "runtime-lockstep": "simulation/providers/runtime-lockstep/run-native-isolated.sh",
     "renode-native": "src/engineering/simulation/provider_session.py",
     "qemu-zephyr-native": "src/engineering/simulation/qemu_provider.py",
 }
 BLOCKED = {
-    "runtime-lockstep": "Synchronized multi-provider campaign still awaiting verification.",
     "runtime-interactive-grant": "Arbitrary interactive grants require a separately admitted live session contract.",
 }
 
-GRANT_PROFILES = {"runtime-qemu-grant"}
+GRANT_PROFILES = {"runtime-qemu-grant", "runtime-lockstep"}
 FIRMWARE = {"renode-native", "qemu-zephyr-native"} | GRANT_PROFILES
 ZEPHYR_PIN = "413b789deb391d3a37d06b463288a5fe765ee57e"
 ROLES = {"sensor", "gateway", "body", "observer"}
@@ -411,7 +412,10 @@ def native_grant(runner, root, profile, output, args):
     require(namespace_ready(runner, root), "working PID/network namespace containment required")
     require(args.grant_config, "trusted grant toolchain configuration required")
     config = read_json(Path(args.grant_config))
+    lockstep = profile == "runtime-lockstep"
     fields = {"workspace", "sdk", "arm", "arm_sha256"}
+    if lockstep:
+        fields |= {"riscv", "riscv_sha256", "renode", "renode_sha256", "registry", "registry_sha256", "silkit_prefix", "renode_client"}
     require(type(config) is dict and set(config) == fields, "invalid grant toolchain configuration")
     def trusted_path(key):
         value = config[key]
@@ -422,7 +426,7 @@ def native_grant(runner, root, profile, output, args):
     checkout(runner, workspace / "zephyr", ZEPHYR_PIN)
     pins = {}
     tools = {}
-    for key in ("arm",):
+    for key in ("arm", "riscv", "renode", "registry") if lockstep else ("arm",):
         path = trusted_path(key)
         expected = config[key+"_sha256"]
         require(type(expected) is str and DIGEST.fullmatch(expected) and os.access(path, os.X_OK) and file_hash(path) == expected, "native grant tool digest mismatch: "+key)
@@ -440,35 +444,78 @@ def native_grant(runner, root, profile, output, args):
                QEMU_BINARY=str(tools["arm"]), PYTHONDONTWRITEBYTECODE="1")
     def contained(argv, cwd):
         return runner.run(namespace_command(list(map(str,argv))), cwd, env=env)
-    build=output/"build"
-    provider=copy/"simulation/providers/runtime-qemu"
-    contained(["cmake","-S",provider,"-B",build,"-DCMAKE_BUILD_TYPE=Release"],copy)
-    contained(["cmake","--build",build,"--parallel","2","--target","test_provider"],copy)
-    target=output/"guest-build"
-    (output/"firmware-build.log").write_bytes(contained(["west","build","-p","always","-b","qemu_cortex_m3",provider/"firmware","-d",target],workspace))
-    elf=target/"zephyr/zephyr.elf"
-    test=build/"test_provider"
-    fixture=Path(__file__).parent/"fixtures/native_qemu_pair.cpp"
-    pair=output/"native-qemu-pair"
-    compiler=Path(shutil.which("c++")).resolve()
-    inputs={"fixture":fixture,"provider":provider/"provider.hpp","compiler":compiler,"firmware":elf,"upstream_test":test}
-    hashes={key:file_hash(value) for key,value in inputs.items()}
-    contained([compiler,"-std=c++17","-Wall","-Wextra","-Wpedantic","-Werror","-UNDEBUG","-O2","-pthread","-I",provider,"-I",copy/"src/runtime/core/include",fixture,"-o",pair],copy)
-    pair_hash=file_hash(pair)
-    # Native upstream test covers admission, grants, reset and the
-    # independent two-guest lifecycle. Retain the actual pair observations.
-    (output/"qemu-target.log").write_bytes(contained([test,"--qemu",tools["arm"],elf],copy))
-    stdout=contained([pair,tools["arm"],elf],copy)
-    require(len(stdout)<=65536,"native grant output too large")
-    (output/"native-qemu-pair.json").write_bytes(stdout)
-    report=json.loads(stdout)
-    frames=report.get("frames")
-    require(report.get("schema")=="zarc-studio.native-qemu-pair/1" and report.get("acceptance")=="NOT RUN" and type(frames) is list and len(frames)==3,"invalid native QEMU pair report")
-    require([f["sequence"] for f in frames]==[0,1,2] and [f["b_observed_value"] for f in frames]==[10752]*3 and [f["a_available"] for f in frames]==[True,True,False] and all(f["b_available"] is True for f in frames),"QEMU pair oracle mismatch")
-    require(frames[0]["a_epoch"]!=frames[1]["a_epoch"] and frames[0]["b_epoch"]==frames[1]["b_epoch"]==frames[2]["b_epoch"],"QEMU guest independence mismatch")
-    require(hashes=={key:file_hash(value) for key,value in inputs.items()} and file_hash(pair)==pair_hash,"native grant artifact changed")
-    report.update(upstream_test="PASS", artifact_sha256=hashes, pair_sha256=pair_hash, stdout_sha256=file_hash(output/"native-qemu-pair.json"))
-    observed={"frames":frames,"upstream_test":"PASS","scope":"two actual ARM QEMU guests; guest logical grants, not hardware clock"}
+    if lockstep:
+        client = trusted_path("renode_client")
+        prefix = trusted_path("silkit_prefix")
+        client_root = Path(runner.run(["git","rev-parse","--show-toplevel"],client).decode().strip()).resolve()
+        require(client == client_root / "tools/external_control_client", "select pinned Renode external-control client")
+        checkout(runner, client_root, "e91f8232b77f0b73d8f0804da6d2b231be4af046")
+        require(tools["registry"].parent.parent == prefix and (prefix / "lib").is_dir(), "registry must belong to selected SIL Kit package")
+        require(tools["arm"].parent == tools["riscv"].parent and tools["arm"].name == "qemu-system-arm" and tools["riscv"].name == "qemu-system-riscv32", "co-located named ARM/RV32 tools required")
+        require(shutil.which("renode-test") is not None and Path(shutil.which("renode-test")).resolve().parent == tools["renode"].parent, "Renode test launcher must belong to selected distribution")
+        test_tool = tools["renode"].parent / "renode-test"
+        pins["renode_test"] = file_hash(test_tool)
+        tools["renode_test"] = test_tool
+        version = contained([tools["renode"],"--version"],copy).decode()
+        require(re.search(r"\b1\.17\.1\b", version), "Renode 1.17.1 required")
+        env.update(REGISTRY=str(tools["registry"]), QEMU_RISCV32_BINARY=str(tools["riscv"]),
+                   RENODE_CLIENT=str(client), SILKIT_PREFIX=str(prefix),
+                   LD_LIBRARY_PATH=str(prefix / "lib"),
+                   PATH=str(tools["renode"].parent)+os.pathsep+env.get("PATH",""))
+        build = copy / "build"
+        evidence = build / "lockstep-evidence"
+        evidence.mkdir(parents=True)
+        for folder, source, digestname in (
+            ("lockstep-firmware","simulation/renode/firmware","elf.sha256"),
+            ("lockstep-data-firmware","simulation/renode/peripherals/silkit","data-elf.sha256")):
+            contained(["west","build","-p","always","-b","nucleo_h743zi",copy/source,"-d",build/folder],workspace)
+            elf = build/folder/"zephyr/zephyr.elf"
+            (evidence/digestname).write_text(file_hash(elf)+"  "+str(elf)+"\n")
+        # Use the exact upstream campaign for compilation, actual isolated
+        # runtime execution and its own verification, not a local model.
+        (output/"build.log").write_bytes(contained(["bash",copy/"simulation/providers/runtime-lockstep/run-native.sh"],copy))
+        (output/"execute.log").write_bytes(contained(["bash",copy/"simulation/providers/runtime-lockstep/run-native-isolated.sh"],copy))
+        native = build/"runtime-native-evidence"
+        report = read_json(native/"summary.json")
+        require(report.get("source_commit")==args.commit and report.get("selected_native_campaign")=="PASS" and report.get("acceptance")=="NOT RUN" and report.get("full_completion") is False,"upstream synchronized campaign incomplete")
+        require(report["clock"]=={"grants":10,"last_ns":500000000} and set(report["native_app"])=={"qemu_cortex_m3","qemu_riscv32"},"synchronized campaign inventory mismatch")
+        inventory=report["artifacts_sha256"]
+        require(type(inventory) is dict and 1<=len(inventory)<=64,"invalid synchronized evidence inventory")
+        for name,digest in inventory.items():
+            path=(copy/name).resolve(strict=True)
+            require(path.is_relative_to(build) and DIGEST.fullmatch(digest) and file_hash(path)==digest,"synchronized artifact digest mismatch")
+        checkout(runner, client_root, "e91f8232b77f0b73d8f0804da6d2b231be4af046")
+        observed={"clock":report["clock"],"combined":report["combined"],"native_app":report["native_app"],"qemu_time_domain":report["qemu_time_domain"],"scope":report["scope"]}
+    else:
+        build=output/"build"
+        provider=copy/"simulation/providers/runtime-qemu"
+        contained(["cmake","-S",provider,"-B",build,"-DCMAKE_BUILD_TYPE=Release"],copy)
+        contained(["cmake","--build",build,"--parallel","2","--target","test_provider"],copy)
+        target=output/"guest-build"
+        (output/"firmware-build.log").write_bytes(contained(["west","build","-p","always","-b","qemu_cortex_m3",provider/"firmware","-d",target],workspace))
+        elf=target/"zephyr/zephyr.elf"
+        test=build/"test_provider"
+        fixture=Path(__file__).parent/"fixtures/native_qemu_pair.cpp"
+        pair=output/"native-qemu-pair"
+        compiler=Path(shutil.which("c++")).resolve()
+        inputs={"fixture":fixture,"provider":provider/"provider.hpp","compiler":compiler,"firmware":elf,"upstream_test":test}
+        hashes={key:file_hash(value) for key,value in inputs.items()}
+        contained([compiler,"-std=c++17","-Wall","-Wextra","-Wpedantic","-Werror","-UNDEBUG","-O2","-pthread","-I",provider,"-I",copy/"src/runtime/core/include",fixture,"-o",pair],copy)
+        pair_hash=file_hash(pair)
+        # Native upstream test covers admission, grants, reset and the
+        # independent two-guest lifecycle. Retain the actual pair observations.
+        (output/"qemu-target.log").write_bytes(contained([test,"--qemu",tools["arm"],elf],copy))
+        stdout=contained([pair,tools["arm"],elf],copy)
+        require(len(stdout)<=65536,"native grant output too large")
+        (output/"native-qemu-pair.json").write_bytes(stdout)
+        report=json.loads(stdout)
+        frames=report.get("frames")
+        require(report.get("schema")=="zarc-studio.native-qemu-pair/1" and report.get("acceptance")=="NOT RUN" and type(frames) is list and len(frames)==3,"invalid native QEMU pair report")
+        require([f["sequence"] for f in frames]==[0,1,2] and [f["b_observed_value"] for f in frames]==[10752]*3 and [f["a_available"] for f in frames]==[True,True,False] and all(f["b_available"] is True for f in frames),"QEMU pair oracle mismatch")
+        require(frames[0]["a_epoch"]!=frames[1]["a_epoch"] and frames[0]["b_epoch"]==frames[1]["b_epoch"]==frames[2]["b_epoch"],"QEMU guest independence mismatch")
+        require(hashes=={key:file_hash(value) for key,value in inputs.items()} and file_hash(pair)==pair_hash,"native grant artifact changed")
+        report.update(upstream_test="PASS", artifact_sha256=hashes, pair_sha256=pair_hash, stdout_sha256=file_hash(output/"native-qemu-pair.json"))
+        observed={"frames":frames,"upstream_test":"PASS","scope":"two actual ARM QEMU guests; guest logical grants, not hardware clock"}
     require(all(file_hash(path)==pins[key] for key,path in tools.items()),"grant tool identity changed")
     checkout(runner, workspace/"zephyr", ZEPHYR_PIN)
     require(runner.run(["git","rev-parse","HEAD"],copy).decode().strip()==args.commit and not runner.run(["git","status","--porcelain","--untracked-files=no"],copy).strip(),"isolated source changed")
