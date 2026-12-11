@@ -1,0 +1,92 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {cpSync,mkdtempSync,mkdirSync,appendFileSync,readFileSync,writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+
+const python=process.platform==='win32'?'python':'python3';
+const repo=process.cwd();
+const run=(root,...args)=>spawnSync(python,[join(repo,'tools/architecture.py'),...args],{
+ cwd:repo,encoding:'utf8',env:{...process.env,ZARC_STUDIO_ARCHITECTURE_ROOT:root},
+});
+/* A fixture is a byte copy of every covered tree plus the publication, so a
+   single mutation is the only difference between it and this repository. */
+const copyRoot=()=>{
+ const root=mkdtempSync(join(tmpdir(),'zarc-architecture-'));
+ for(const path of ['architecture','core','lab','src','tools','tests'])cpSync(path,join(root,path),{recursive:true});
+ mkdirSync(join(root,'docs'),{recursive:true});
+ cpSync('docs/architecture-boundaries.md',join(root,'docs/architecture-boundaries.md'));
+ return root;
+};
+const source=path=>readFileSync(join(repo,path),'utf8');
+const write=(root,path,text)=>writeFileSync(join(root,path),text);
+
+test('self-test rejects every mutation class',()=>{
+ const result=run(repo,'--self-test');
+ assert.equal(result.status,0,result.stderr);
+ assert.match(result.stdout,/^17 negative cases rejected$/m);
+});
+
+test('the manifest, the import graph and the publication agree with this repository',()=>{
+ const result=run(repo);
+ assert.equal(result.status,0,result.stderr);
+ assert.match(result.stdout,/^7 layers, 28 classified files, 24 edges; publication consistent$/m);
+});
+
+test('a relative import the source layer does not declare is rejected',()=>{
+ const root=copyRoot();
+ write(root,'core/bus.mjs',"import {validate} from '../lab/domain.mjs';\n");
+ const result=run(root);
+ assert.notEqual(result.status,0);
+ assert.match(result.stderr,/core\/bus\.mjs \(core\) imports lab\/domain\.mjs \(domain\), which core may not import/);
+});
+
+test('a file added to a covered tree without a layer is rejected',()=>{
+ const root=copyRoot();
+ write(root,'lab/loose.mjs','export const loose=true;\n');
+ const result=run(root);
+ assert.notEqual(result.status,0);
+ assert.match(result.stderr,/lab\/loose\.mjs belongs to no layer/);
+});
+
+test('a Node built-in imported outside the tooling layers is rejected',()=>{
+ const root=copyRoot();
+ write(root,'core/clock.mjs',"import {readFileSync} from 'node:fs';\n"+source('core/clock.mjs'));
+ const result=run(root);
+ assert.notEqual(result.status,0);
+ assert.match(result.stderr,/core\/clock\.mjs imports the Node built-in node:fs outside the tooling layers/);
+});
+
+test('a bare specifier admitted for another file is rejected here',()=>{
+ const root=copyRoot();
+ write(root,'lab/app.mjs',"import {Engine} from 'babylonjs';\n"+source('lab/app.mjs'));
+ const result=run(root);
+ assert.notEqual(result.status,0);
+ assert.match(result.stderr,/lab\/app\.mjs imports bare specifier babylonjs that is not admitted for it/);
+});
+
+test('an import cycle is rejected',()=>{
+ const root=copyRoot();
+ write(root,'core/errors.mjs',"import {Bus} from './bus.mjs';\n"+source('core/errors.mjs'));
+ const result=run(root);
+ assert.notEqual(result.status,0);
+ assert.match(result.stderr,/import cycle: core\/bus\.mjs -> core\/errors\.mjs -> core\/bus\.mjs/);
+});
+
+test('a hand-edited publication is rejected as stale',()=>{
+ const root=copyRoot();
+ appendFileSync(join(root,'docs/architecture-boundaries.md'),'\nhand edit\n');
+ const result=run(root);
+ assert.notEqual(result.status,0);
+ assert.match(result.stderr,/docs\/architecture-boundaries\.md is stale: run python tools\/architecture\.py --generate/);
+});
+
+test('generating the publication from an invalid graph is refused',()=>{
+ const root=copyRoot();
+ write(root,'lab/loose.mjs','export const loose=true;\n');
+ const result=run(root,'--generate');
+ assert.notEqual(result.status,0);
+ assert.match(result.stderr,/belongs to no layer/);
+ assert.match(result.stderr,/refusing to publish an invalid graph/);
+});

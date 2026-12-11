@@ -9,7 +9,7 @@ Requirement verdicts stay owned by `requirements/register.json` and the ladder i
 a requirement: a task that claims TESTED must name requirements that are already
 TESTED, and ACCEPTED needs a named owner approval. The agent never signs acceptance.
 
-Progress: 1207 tasks; 74 implemented or better; 74 tested or better; 0 blocked; 1132 not started.
+Progress: 1207 tasks; 80 implemented or better; 80 tested or better; 0 blocked; 1125 not started.
 Blocked and not-applicable tasks are never counted as implemented features.
 
 Sections without task identifiers (definition of done, execution loop, reporting
@@ -143,13 +143,13 @@ not renumbered here; they still gate every task they describe.
 - [ ] BEN-030 — Define measurable competitive product targets.
 
 ## PHASE 4 — PLATFORM ARCHITECTURE
-30 tasks, 0 implemented or better, 0 blocked
+30 tasks, 6 implemented or better, 0 blocked
 
-- [ ] ARC-001 — Define the Studio architecture and system boundaries.
+- [x] ARC-001 — Define the Studio architecture and system boundaries. — `TESTED`
 - [ ] ARC-002 — Identify reusable existing components.
 - [ ] ARC-003 — Evaluate the existing technology stack.
 - [ ] ARC-004 — Select or retain the desktop application framework.
-- [ ] ARC-005 — Define frontend and backend separation.
+- [x] ARC-005 — Define frontend and backend separation. — `TESTED`
 - [ ] ARC-006 — Define engineering domain services.
 - [ ] ARC-007 — Define storage architecture.
 - [ ] ARC-008 — Define interprocess communication.
@@ -158,11 +158,11 @@ not renumbered here; they still gate every task they describe.
 - [ ] ARC-011 — Define extension interfaces.
 - [ ] ARC-012 — Define provider and adapter interfaces.
 - [ ] ARC-013 — Define background execution and cancellation services.
-- [ ] ARC-014 — Define event and notification architecture.
+- [x] ARC-014 — Define event and notification architecture. — `TESTED`
 - [ ] ARC-015 — Define logging and observability.
-- [ ] ARC-016 — Define application error handling.
+- [x] ARC-016 — Define application error handling. — `TESTED`
 - [ ] ARC-017 — Define configuration management.
-- [ ] ARC-018 — Define schema versioning and migration.
+- [x] ARC-018 — Define schema versioning and migration. — `TESTED`
 - [ ] ARC-019 — Define process isolation.
 - [ ] ARC-020 — Define security trust boundaries.
 - [ ] ARC-021 — Define resource management.
@@ -172,9 +172,9 @@ not renumbered here; they still gate every task they describe.
 - [ ] ARC-025 — Define hardware-independent execution.
 - [ ] ARC-026 — Define application recovery mechanisms.
 - [ ] ARC-027 — Define scalability and performance budgets.
-- [ ] ARC-028 — Define deterministic execution requirements.
+- [x] ARC-028 — Define deterministic execution requirements. — `TESTED`
 - [ ] ARC-029 — Document architecture decisions.
-- [ ] ARC-030 — Implement and test the architectural foundation.
+- [ ] ARC-030 — Implement and test the architectural foundation. — `IN_PROGRESS`
 
 ## PHASE 5 — PROFESSIONAL DESKTOP USER INTERFACE
 45 tasks, 0 implemented or better, 0 blocked
