@@ -23,4 +23,6 @@ jobs:
       - run: python tools/baseline.py --self-test
       - run: python tools/features.py
       - run: python tools/features.py --self-test
+      - run: python tools/benchmark.py
+      - run: python tools/benchmark.py --self-test
       - run: node --test tests/*.test.mjs

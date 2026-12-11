@@ -122,3 +122,13 @@ Execution: Node v26.13.0, Python 3.14.10, Windows 26H2, upstream `zarc-labs/ZARC
 - `requirements/features.json` defines ten Studio features with stable identifiers, the Studio requirements each realises, the one baseline record it defensibly applies to, its tests and its documents. `tools/features.py` rejects unknown links, missing files, TESTED without tests, PROPOSED with tests, duplicates and empty summaries: 10 negative cases.
 - `docs/features.md` is generated and carries the requirement-to-feature-to-test matrix for all 71 Studio requirements; a hand edit is rejected as stale. `tests/features.test.mjs` holds six tests.
 - Seven further tasks were recorded TESTED: REQ-014 (SRS identifier coverage), REQ-021 to REQ-025 and REQ-029. The task register reports 70 implemented or better, none accepted and none blocked.
+
+## PHASE 3 competitive benchmark entry — 2026-12-11
+
+Execution: Node v26.13.0, Python 3.14.10, Windows 26H2. Branch `feat/studio-competitive-benchmark`.
+
+- `requirements/benchmark.json` lists all 26 tool families from BEN-001 to BEN-026. Two were reviewed from public documentation: Vector CANoe (BEN-001) and QEMU, with Renode still pending (BEN-021). The other 24 carry no claims, no gaps and no conclusions.
+- Every recorded claim is a paraphrase of a sentence on the cited page, with the access date 2026-12-11: the CANoe product page and the QEMU about page. No product was installed, licensed or measured, and no price or qualification was obtained.
+- `tools/benchmark.py` refuses a claim whose source index does not exist, a non-https or undated source, an EVALUATED family without sourced claims or without a Studio gap, a PARTIAL family without pending work, a NOT_EVALUATED family that carries claims, an unknown state, an identifier outside BEN-001 to BEN-026, a missing family, a duplicate, or a target linked to an unknown requirement: 16 negative cases. `tests/benchmark.test.mjs` holds seven tests.
+- Six product targets were defined for BEN-030 with a measure, an acceptance rule and the Studio requirement they descend from. All six remain `not measured`; no value was estimated.
+- BEN-001 and BEN-030 were recorded TESTED and BEN-021 IN_PROGRESS. The task register reports 72 implemented or better, none accepted and none blocked. `docs/competitive-benchmark.md` is generated and a hand edit is rejected as stale.

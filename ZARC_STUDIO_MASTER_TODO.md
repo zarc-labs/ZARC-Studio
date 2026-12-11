@@ -9,7 +9,7 @@ Requirement verdicts stay owned by `requirements/register.json` and the ladder i
 a requirement: a task that claims TESTED must name requirements that are already
 TESTED, and ACCEPTED needs a named owner approval. The agent never signs acceptance.
 
-Progress: 1207 tasks; 70 implemented or better; 70 tested or better; 0 blocked; 1136 not started.
+Progress: 1207 tasks; 72 implemented or better; 72 tested or better; 0 blocked; 1133 not started.
 Blocked and not-applicable tasks are never counted as implemented features.
 
 Sections without task identifiers (definition of done, execution loop, reporting
@@ -109,9 +109,9 @@ not renumbered here; they still gate every task they describe.
 - [x] REQ-030 — Resolve every identified discrepancy through documented disposition. — `TESTED`
 
 ## PHASE 3 — GLOBAL COMPETITIVE BENCHMARKING
-30 tasks, 0 implemented or better, 0 blocked
+30 tasks, 2 implemented or better, 0 blocked
 
-- [ ] BEN-001 — Benchmark Vector CANoe.
+- [x] BEN-001 — Benchmark Vector CANoe. — `TESTED`
 - [ ] BEN-002 — Benchmark Vector CANalyzer.
 - [ ] BEN-003 — Benchmark Vector CANape.
 - [ ] BEN-004 — Benchmark Vector vTESTstudio.
@@ -131,7 +131,7 @@ not renumbered here; they still gate every task they describe.
 - [ ] BEN-018 — Benchmark TASKING and Green Hills development environments.
 - [ ] BEN-019 — Benchmark Synopsys virtual prototyping tools.
 - [ ] BEN-020 — Benchmark VS Code and Eclipse Theia.
-- [ ] BEN-021 — Benchmark Renode and QEMU.
+- [ ] BEN-021 — Benchmark Renode and QEMU. — `IN_PROGRESS`
 - [ ] BEN-022 — Study Eclipse SDV projects.
 - [ ] BEN-023 — Study AUTOSAR Classic and Adaptive ecosystems.
 - [ ] BEN-024 — Study COVESA and SOAFEE ecosystems.
@@ -140,7 +140,7 @@ not renumbered here; they still gate every task they describe.
 - [ ] BEN-027 — Create a feature-by-feature competitive matrix.
 - [ ] BEN-028 — Identify open-source alternatives.
 - [ ] BEN-029 — Identify licensing and integration restrictions.
-- [ ] BEN-030 — Define measurable competitive product targets.
+- [x] BEN-030 — Define measurable competitive product targets. — `TESTED`
 
 ## PHASE 4 — PLATFORM ARCHITECTURE
 30 tasks, 0 implemented or better, 0 blocked
