@@ -11,7 +11,7 @@ node tools/measurement-inspect.mjs convert recording.json csv > exported.csv
 node tools/measurement-inspect.mjs convert exported.csv json > restored.json
 ```
 
-The summary includes the exact execution identity, declared provenance, retention capacity, dropped-event count, first and last retained sequence, quality counts, distinct clock-domain ranges, and catalog definitions with canonical signal keys. Clock ranges are deliberately separate: their numerical timestamps do not establish synchronization.
+The summary includes the exact execution identity, declared provenance, retention capacity, dropped-event and dropped-signal-sample counts, first and last retained sequence, quality counts, distinct clock-domain ranges, and catalog definitions with canonical signal keys. Clock ranges are deliberately separate: their numerical timestamps do not establish synchronization.
 
 Copy a signal key from the summary (keep its JSON array representation intact). For a hypothetical catalog entry:
 
@@ -19,13 +19,16 @@ Copy a signal key from the summary (keep its JSON array representation intact). 
 node tools/measurement-inspect.mjs series recording.json '["zarc",1,"speed","ecu-1","simulation"]'
 node tools/measurement-inspect.mjs timeline recording.json simulation communication
 node tools/measurement-inspect.mjs flows recording.json simulation
+node tools/measurement-inspect.mjs replay recording.json 0 100
 node tools/measurement-inspect.mjs correlate recording.json '["zarc",1,"speed","ecu-1","simulation"]' 10 100
 node tools/measurement-inspect.mjs compare recording.json second.json '["zarc",1,"speed","ecu-1","simulation"]' --aligned
 ```
 
-The correlation arguments are a retained observed-event sequence and a nonnegative millisecond window; the event and signal must share a clock domain. Comparison requires distinct sessions, compatible scope and definitions, and an explicit caller declaration of aligned elapsed-time origins. This flag is not synchronization evidence. Every filtered inspection includes recording-level retention (capacity, retained and dropped counts, and first/last retained sequence). Comparisons report it separately for each run, so an absent point is not evidence that the original event never occurred. Missing or invalid values do not become zero; duplicate timestamps in a comparison are refused rather than interpolated.
+The correlation arguments are a retained observed-event sequence and a nonnegative millisecond window; the event and signal must share a clock domain. Comparison requires distinct sessions, compatible scope and definitions, and an explicit caller declaration of aligned elapsed-time origins. This flag is not synchronization evidence. Every filtered inspection includes recording-level retention (capacity, retained and dropped event counts, dropped signal-sample count, and first/last retained sequence). The dropped signal-sample count is a subset of the dropped-event count; these counts reflect local retention eviction, not inferred transport loss. Comparisons report it separately for each run, so an absent point is not evidence that the original event never occurred. Missing or invalid values do not become zero; duplicate timestamps in a comparison are refused rather than interpolated.
 
 The `flows` command groups only retained communication observations within the requested clock domain by exact source ID, sender, receiver and channel. Each group reports observed-event count, quality breakdown, first/last logical timestamps and exact retained sequence references; groups follow first retained occurrence order. Reversed direction, different observers and different channels remain distinct. Recording-level retention includes dropped signal samples; no count is interpreted as network packet loss. An empty flow list means no retained matching observations, not proof of no traffic. These observations do not establish throughput, wire timing or end-to-end latency.
+
+The `replay` command reads a bounded window of 1–1000 retained events using the existing measurement playback API. Positions are zero-based offsets into the retained suffix, not original sequence numbers or clock time. The response retains all original event envelopes, identity, provenance, both loss counts, the next position and completion flag. The last window may contain fewer events; a position equal to the retained length returns an empty completed window. Repeated reads of the same recording and window are deterministic. No missing prefix is reconstructed, clocks remain separate, and no provider is started.
 
 Output goes to stdout; failures go to stderr with nonzero exit status. The tool reads only bounded regular UTF-8 files with the JSON or canonical CSV extension, validates their recording envelope and rejects unsupported formats, including MDF. Conversion preserves the complete admitted record and loss metadata, not necessarily its original JSON whitespace. It does not overwrite input files; choose a different output path when redirecting stdout.
 

@@ -27,7 +27,7 @@ const cli=fileURLToPath(new URL('../tools/measurement-inspect.mjs',import.meta.u
 const run=(...args)=>spawnSync(process.execPath,[cli,...args],{encoding:'utf8'});
 test('summary preserves retained loss, identity, quality and separate clock domains',()=>{
  const r=record(),data=JSON.parse(inspect(['summary','fixture.json'],()=>r));
- assert.equal(data.retained,3);assert.equal(data.dropped,1);
+ assert.equal(data.retained,3);assert.equal(data.dropped,1);assert.equal(data.droppedSignals,1);
  assert.equal(data.firstSequence,1);assert.equal(data.lastSequence,3);
  assert.deepEqual(data.identity,identity);assert.deepEqual(data.provenance,provenance);
  assert.deepEqual(data.clocks,[{clockDomain:'simulation',firstTimeMs:10,lastTimeMs:20,count:2},{clockDomain:'other',firstTimeMs:3,lastTimeMs:3,count:1}]);
@@ -38,7 +38,7 @@ test('series, filtered timeline, explicit comparison and cross-clock refusal',()
  const a=record(),b=record('run-2',1),read=p=>p==='b.json'?b:a;
  const series=JSON.parse(inspect(['series','a.json',key],read));
  assert.deepEqual(series.points.map(p=>p.value),[2,null]);
- assert.deepEqual(series.retention,{capacity:3,retained:3,dropped:1,firstSequence:1,lastSequence:3});
+ assert.deepEqual(series.retention,{capacity:3,retained:3,dropped:1,droppedSignals:1,firstSequence:1,lastSequence:3});
  const timeline=JSON.parse(inspect(['timeline','a.json','other','communication'],read));
  assert.equal(timeline.events[0].event.sequence,2);assert.equal(timeline.dropped,1);assert.deepEqual(timeline.retention,series.retention);
  assert.throws(()=>inspect(['correlate','a.json',key,'2','100'],read));
@@ -73,6 +73,7 @@ test('inspection discloses distinct loss windows and valid correlation retention
  const a=record(),b=record('run-2',1,4),read=p=>p==='b.json'?b:a;
  const c=JSON.parse(inspect(['compare','a.json','b.json',key,'--aligned'],read));
  assert.equal(c.left.retention.dropped,1);assert.equal(c.right.retention.dropped,0);
+ assert.equal(c.left.retention.droppedSignals,1);assert.equal(c.right.retention.droppedSignals,0);
  assert.equal(c.left.retention.firstSequence,1);assert.equal(c.right.retention.firstSequence,0);
  assert.equal(c.rows[0].left,null);assert.equal(c.rows[0].delta,null);
  // The fixture uses an independent clock by default. Move the diagnostic to
@@ -109,5 +110,40 @@ test('communication flows preserve direction, source, quality, clock and retaine
  try{
   const path=join(dir,'record.csv');writeFileSync(path,exportMeasurementCSV(r));
   const result=run('flows',path,'simulation');assert.equal(result.status,0,result.stderr);assert.deepEqual(JSON.parse(result.stdout),data);
+ }finally{rmSync(dir,{recursive:true,force:true});}
+});
+
+test('signal eviction counts are distinct from event eviction and preserved across inspection',()=>{
+ const r=record('run-1',0,1),read=()=>r;
+ assert.equal(r.dropped,3);assert.equal(r.droppedSignals,2);
+ const summary=JSON.parse(inspect(['summary','fixture.json'],read));
+ assert.equal(summary.dropped,3);assert.equal(summary.droppedSignals,2);
+ const series=JSON.parse(inspect(['series','fixture.json',key],read));
+ assert.deepEqual(series.retention,{capacity:1,retained:1,dropped:3,droppedSignals:2,firstSequence:3,lastSequence:3});
+ const timeline=JSON.parse(inspect(['timeline','fixture.json','other','communication'],read));
+ assert.equal(timeline.events.length,0);assert.deepEqual(timeline.retention,series.retention);
+});
+
+test('bounded retained replay is deterministic, clock-preserving and loss-aware',()=>{
+ const r=record(),before=JSON.stringify(r),read=()=>r;
+ const first=JSON.parse(inspect(['replay','fixture.json','0','2'],read));
+ assert.deepEqual(first.identity,identity);assert.deepEqual(first.provenance,provenance);
+ assert.deepEqual(first.retention,{capacity:3,retained:3,dropped:1,droppedSignals:1,firstSequence:1,lastSequence:3});
+ assert.equal(first.startPosition,0);assert.equal(first.nextPosition,2);assert.equal(first.complete,false);
+ assert.deepEqual(first.events,r.events.slice(0,2));assert.deepEqual(first.events.map(e=>e.timestamp.clockDomain),['simulation','other']);
+ const tail=JSON.parse(inspect(['replay','fixture.json','2','1000'],read));
+ assert.equal(tail.complete,true);assert.equal(tail.nextPosition,3);assert.deepEqual(tail.events,r.events.slice(2));
+ const all=JSON.parse(inspect(['replay','fixture.json','0','3'],read));
+ assert.deepEqual([...first.events,...tail.events],all.events);assert.deepEqual(all.events,r.events);
+ assert.equal(JSON.stringify(r),before);assert.deepEqual(JSON.parse(inspect(['replay','fixture.json','0','2'],read)),first);
+ const end=JSON.parse(inspect(['replay','fixture.json','3','1'],read));assert.equal(end.complete,true);assert.deepEqual(end.events,[]);
+ const empty=new MeasurementSession({identity,provenance,catalog:[definition],capacity:3}).export();
+ const none=JSON.parse(inspect(['replay','fixture.json','0','1'],()=>empty));assert.equal(none.complete,true);assert.equal(none.retention.firstSequence,null);
+ for(const args of [['4','1'],['-1','1'],['0','0'],['0','1001'],['0','1.5'],['0','9007199254740992']])assert.throws(()=>inspect(['replay','fixture.json',...args],read));
+ const dir=mkdtempSync(join(tmpdir(),'zarc-replay-inspect-'));
+ try{
+  const path=join(dir,'record.csv');writeFileSync(path,exportMeasurementCSV(r));
+  const result=run('replay',path,'0','2');assert.equal(result.status,0,result.stderr);assert.deepEqual(JSON.parse(result.stdout),first);
+  const invalid=run('replay',path,'4','1');assert.equal(invalid.status,1);assert.equal(invalid.stdout,'');
  }finally{rmSync(dir,{recursive:true,force:true});}
 });
