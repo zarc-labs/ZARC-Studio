@@ -13,7 +13,7 @@ export function makeArchitectureViewport(canvas,onSelect){
   new B.HemisphericLight('hemisphere',new B.Vector3(0,1,0),scene).intensity=.9;
   const light=new B.DirectionalLight('key',new B.Vector3(-1,-2,1),scene);light.intensity=2;
   const meshRoot=new B.TransformNode('authored-geometry',scene);
-  let parts=[],materials=[],markers=[],links=[],kind=null,mode='xray',project=null,selected=null;
+  let parts=[],materials=[],markers=[],links=[],kind=null,mode='xray',detail='standard',project=null,selected=null,home=null;
   const markerMaterials={};
   for(const [name,color] of [['active',[.10,.75,.66]],['disabled',[.65,.18,.22]],['selected',[1,.74,.18]]]){
    const m=new B.StandardMaterial('ecu-'+name,scene);m.diffuseColor=new B.Color3(...color);m.emissiveColor=new B.Color3(...color).scale(.3);markerMaterials[name]=m;
@@ -22,7 +22,7 @@ export function makeArchitectureViewport(canvas,onSelect){
   function clear(list){for(const item of list)item.dispose();list.length=0}
   function build(kindValue){
    // Generate the complete bounded geometry before disposing the previous one.
-   const geometry=createVehicleGeometry(kindValue,{detail:'standard'});
+   const geometry=createVehicleGeometry(kindValue,{detail});
    clear(parts.map(p=>p.mesh));parts=[];clear(materials);
    const roles=new Map();
    for(const [role,spec] of Object.entries(geometry.materials)){
@@ -39,16 +39,17 @@ export function makeArchitectureViewport(canvas,onSelect){
    }
    kind=kindValue;
    const span=geometry.bounds.max.map((n,i)=>n-geometry.bounds.min[i]);
-   camera.setTarget(v(geometry.bounds.max.map((n,i)=>(n+geometry.bounds.min[i])/2)));camera.radius=Math.max(5,Math.max(...span)*1.6);
+   home={target:geometry.bounds.max.map((n,i)=>(n+geometry.bounds.min[i])/2),radius:Math.max(5,Math.max(...span)*1.6)};
+   camera.setTarget(v(home.target));camera.radius=home.radius;
   }
   function applyMode(){
    for(const {mesh,part,alpha} of parts){
-    mesh.setEnabled(mode!=='network');
+    mesh.setEnabled(mode!=='network'&&mode!=='isolated');
     mesh.position.copyFrom(v(part.transform.translation.map((n,i)=>n+(mode==='exploded'?part.explodeOffset[i]:0))));
     mesh.material.alpha=mode==='xray'&&['paint','glass','interior'].includes(part.role)?Math.min(alpha,.18):alpha;
    }
-   for(const m of markers)m.setEnabled(mode!=='solid');
-   for(const l of links)l.setEnabled(mode!=='solid');
+   for(const m of markers)m.setEnabled(mode!=='solid'&&(mode!=='isolated'||m.metadata.ecuId===selected));
+   for(const l of links)l.setEnabled(mode!=='solid'&&mode!=='isolated');
   }
   function sync(p,id){
    project=p;selected=id;
@@ -74,7 +75,13 @@ export function makeArchitectureViewport(canvas,onSelect){
   });
   const resize=()=>engine.resize();globalThis.addEventListener('resize',resize);
   engine.runRenderLoop(()=>scene.render());
-  return {sync,setMode(next){if(!['solid','xray','exploded','network'].includes(next))throw Error('Unknown view');mode=next;applyMode()},
+  return {sync,setMode(next){if(!['solid','xray','exploded','network','isolated'].includes(next))throw Error('Unknown view');mode=next;applyMode()},
+   setDetail(next){if(!['low','standard'].includes(next))throw Error('Unknown geometry detail');if(next===detail)return;detail=next;if(project){build(project.kind);applyMode()}},
+   setCamera(next){if(!home)return;camera.setTarget(v(home.target));
+    if(next==='engineering'){camera.alpha=-Math.PI/3;camera.beta=1.08;camera.radius=home.radius}
+    else if(next==='chase'){camera.alpha=Math.PI;camera.beta=1.2;camera.radius=home.radius*.8}
+    else if(next==='cockpit'){camera.alpha=.08;camera.beta=1.45;camera.radius=1.2}
+    else throw Error('Unknown camera preset')},
    dispose(){globalThis.removeEventListener('resize',resize);engine.stopRenderLoop();scene.dispose();engine.dispose()}};
  }catch(error){scene?.dispose();engine.dispose();throw error}
 }
