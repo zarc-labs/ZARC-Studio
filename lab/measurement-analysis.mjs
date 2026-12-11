@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT */
-import {signalSeries} from './measurement.mjs';
+import {signalSeries,signalKey,importMeasurementJSON,exportMeasurementJSON} from './measurement.mjs';
 
 // Analysis products are not canonical measurement recordings. No clock conversion or target writes.
 function check(ok,message){if(!ok)throw new Error(message);}
@@ -11,7 +11,7 @@ function numericSeries(s){
  let previous=-1;
  for(const p of s.points){
   check(Number.isSafeInteger(p.timestamp?.timeMs)&&p.timestamp.timeMs>=0&&p.timestamp.timeMs>previous&&p.timestamp.clockDomain===s.definition.clockDomain,'Duplicate, unordered or incompatible sample time');
-  check(['valid','invalid','stale','missing','unavailable','disconnected','unknown','unverified'].includes(p.quality)&&(p.quality==='valid'?Number.isFinite(p.value):p.value===null),'Invalid sample quality/value');
+  check(['valid','invalid','stale','missing','unavailable','disconnected','unknown','unverified'].includes(p.quality)&&(p.quality==='valid'?Number.isFinite(p.value):p.quality==='unverified'?(p.value===null||Number.isFinite(p.value)):p.value===null),'Invalid sample quality/value');
   previous=p.timestamp.timeMs;
  }
  return s;
@@ -99,4 +99,66 @@ export function compareCalibration(left,right){
   p.values.forEach((v,i)=>{if(v!==q.values[i])rows.push({parameterId:p.id,index:i,left:v,right:q.values[i],unit:p.unit});});
  }
  return {schema:'zarc-studio.offline-calibration-difference/1',datasetId:a.datasetId,leftRevision:a.revision,rightRevision:b.revision,rows};
+}
+
+function annotationReport(r,annotations=[]){
+ check(Array.isArray(annotations)&&annotations.length<=1000,'Invalid annotation count');
+ const bySequence=new Map(r.events.map(e=>[e.sequence,e])),ids=new Set();
+ const notes=annotations.map(n=>{
+  check(n&&Object.keys(n).length===3&&typeof n.id==='string'&&/^[A-Za-z0-9_.-]{1,80}$/.test(n.id)&&!ids.has(n.id)&&Number.isSafeInteger(n.sequence)&&typeof n.text==='string'&&n.text.trim().length>0&&n.text.length<=500&&!/[\x00-\x1f\x7f]/.test(n.text),'Invalid or duplicate annotation');
+  const event=bySequence.get(n.sequence);check(event,'Annotation requires retained event sequence');ids.add(n.id);
+  return {id:n.id,sequence:n.sequence,text:n.text,timestamp:copy(event.timestamp)};
+ });
+ const counts=Object.fromEntries(['valid','invalid','stale','missing','unavailable','disconnected','unknown','unverified'].map(q=>[q,0]));
+ const signals=new Map(r.catalog.map(d=>[signalKey(d),{definition:d,retainedSamples:0,qualityCounts:{...counts},min:null,max:null}]));
+ const domains=new Map();let observations=0;
+ for(const e of r.events){
+  const domain=e.timestamp.clockDomain;
+  if(!domains.has(domain))domains.set(domain,{clockDomain:domain,firstTimeMs:e.timestamp.timeMs,lastTimeMs:e.timestamp.timeMs,events:0});
+  const span=domains.get(domain);span.lastTimeMs=e.timestamp.timeMs;span.events++;
+  if(e.type!=='signal'){observations++;continue;}
+  const item=signals.get(e.payload.signalKey);item.retainedSamples++;item.qualityCounts[e.payload.quality]++;
+  if(e.payload.quality==='valid'&&typeof e.payload.value==='number'){
+   const v=e.payload.value;item.min=item.min===null?v:Math.min(item.min,v);item.max=item.max===null?v:Math.max(item.max,v);
+  }
+ }
+ return copy({schema:'zarc-studio.measurement-report/1',identity:r.identity,provenance:r.provenance,retainedEvents:r.events.length,retainedObservedEvents:observations,evictedEvents:r.dropped,evictedSignalSamples:r.droppedSignals,domains:[...domains.values()],signals:[...signals.values()],annotations:notes,interpretation:'Retained observation summary; annotations are user declarations, not measured events or approvals'});
+}
+
+export function measurementReport(record,annotations=[]){return annotationReport(importMeasurementJSON(exportMeasurementJSON(record)),annotations);}
+
+export function calibrationTable(dataset,parameterId){
+ const d=validateCalibration(dataset),p=d.parameters.find(x=>x.id===parameterId);
+ check(p,'Unknown calibration parameter');
+ const cols=p.axes.length===2?p.axes[1].points:[null];
+ const rows=p.axes.length?p.axes[0].points:[null];
+ return {datasetId:d.datasetId,revision:d.revision,parameterId:p.id,unit:p.unit,axes:p.axes,columns:cols,rows:rows.map((coordinate,i)=>({coordinate,cells:cols.map((column,j)=>({index:i*cols.length+j,coordinate:column,value:p.values[i*cols.length+j]}))}))};
+}
+
+export function createArchive({maxEvents=100000}={}){
+ check(Number.isSafeInteger(maxEvents)&&maxEvents>=1&&maxEvents<=100000,'Invalid archive capacity');
+ let meta=null,events=[],clocks=new Map();
+ function append(record){
+  const r=importMeasurementJSON(exportMeasurementJSON(record));
+  const signature=JSON.stringify([r.identity,r.provenance,r.catalog]);
+  check(meta===null||meta.signature===signature,'Archive identity/catalog mismatch');
+  check(r.dropped<=events.length,'Archive missed retained events; cannot reconstruct');
+  check(r.dropped+r.events.length>=events.length,'Archive snapshot moved backwards');
+  const next=events.slice(),nextClocks=new Map(clocks);
+  for(const e of r.events){
+   if(e.sequence<next.length){check(JSON.stringify(e)===JSON.stringify(next[e.sequence]),'Archive overlapping event changed');continue;}
+   check(e.sequence===next.length&&next.length<maxEvents,'Archive capacity or sequence violation');
+   const {clockDomain,timeMs}=e.timestamp;
+   check(!nextClocks.has(clockDomain)||timeMs>=nextClocks.get(clockDomain),'Archive clock moved backwards');
+   check(nextClocks.has(clockDomain)||nextClocks.size<64,'Archive clock-domain limit');
+   nextClocks.set(clockDomain,timeMs);next.push(e);
+  }
+  if(meta===null)meta={signature,identity:r.identity,provenance:r.provenance,catalog:r.catalog};
+  events=next;clocks=nextClocks;return events.length;
+ }
+ function page(offset=0,limit=1000){
+  check(Number.isSafeInteger(offset)&&offset>=0&&offset<=events.length&&Number.isSafeInteger(limit)&&limit>=1&&limit<=10000,'Invalid archive page');
+  return copy({schema:'zarc-studio.measurement-archive-page/1',identity:meta?.identity??null,provenance:meta?.provenance??null,catalog:meta?.catalog??[],offset,totalEvents:events.length,events:events.slice(offset,offset+limit)});
+ }
+ return Object.freeze({append,page,get length(){return events.length;}});
 }
