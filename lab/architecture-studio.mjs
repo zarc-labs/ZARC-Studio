@@ -45,11 +45,19 @@ function draw(a){
  }
  graph.replaceChildren(...elements);
 }
+function rebuildPortControls(){
+ const config=engine.snapshot().model.hardwareConfig,driven=new Set(config.connections.map(c=>c.to));
+ $('portControls').replaceChildren(...config.ports.filter(p=>!driven.has(p.id)&&p.kind!=='timer').map(p=>{
+  const label=el('label',p.id+' · '+p.kind+' '),control=el('input');control.type='number';control.min=0;
+  control.max=p.kind==='counter'?1:({gpio:1,adc:65535,dac:65535,pwm:10000}[p.kind]);control.step=1;
+  control.value=p.kind==='counter'?0:p.initial;control.dataset.port=p.id;label.append(control);return label;
+ }));
+}
 function renderHardware(){
  const h=hardwareInspection(engine.snapshot().model);
  $('hardwareTime').textContent=h.timestampMs+' ms logical time · '+engine.status;
  table('hardwareComponents',['Component','Availability'],h.components.map(c=>[c.id,c.status]));
- table('hardwareLinks',['Logical connection','Availability'],h.connections.map(c=>[c.id,c.status]));
+ table('hardwareLinks',['Logical connection','Kind','Availability'],h.connections.map(c=>[c.id,c.kind,c.status]));
  table('hardwareSignals',['Signal','Source','Value','Quality'],h.signals.map(s=>[s.id,s.source,s.value===null?'Unavailable':s.value+' '+s.unit,s.quality]));
  $('limits').replaceChildren(...h.limitations.map(t=>el('li',t)));
 }
@@ -81,13 +89,13 @@ function refreshEngine(){
  let next;
  try{next=createReferenceSimulation(project,{hardware:hardwareConfig})}
  catch(e){hardwareConfig={};next=createReferenceSimulation(project);message('Hardware configuration no longer matches the project; default fixture restored.')}
- engine.close();engine=next;renderHardware();
+ engine.close();engine=next;rebuildPortControls();renderHardware();
 }
 function changed(fn){fn();preview=null;$('impact').textContent='';refreshEngine();render()}
 function replace(p){
  const next=new Project(p),nextEngine=createReferenceSimulation(next);
  engine.close();engine=nextEngine;project=next;hardwareConfig={};baseline=project.snapshot();preview=null;ledger.commit();selected=baseline.ecus[0]?.id??null;
- $('kind').value=p.kind;$('architecture').value=p.architecture;$('impact').textContent='';render();renderHardware();
+ $('kind').value=p.kind;$('architecture').value=p.architecture;$('impact').textContent='';rebuildPortControls();render();renderHardware();
 }
 options('kind',Object.keys(types).map(k=>[k,k]));options('architecture',architectures.map(a=>[a,a]));$('kind').value=baseline.kind;$('architecture').value=baseline.architecture;
 $('component').onchange=()=>select($('component').value);
@@ -114,13 +122,15 @@ $('importHardware').onchange=async()=>{
  const input=$('importHardware'),file=input.files[0];if(!file)return;const read=ledger.beginRead('hardware');input.value='';
  try{if(file.size>250000)throw Error('Hardware configuration exceeds byte limit');const data=JSON.parse(await file.text());
   if(!ledger.isRead(read))return;const next=createReferenceSimulation(project,{hardware:data});
-  engine.close();engine=next;hardwareConfig=data;renderHardware();message('Synthetic hardware configuration applied; logical time reset.');
+  engine.close();engine=next;hardwareConfig=data;rebuildPortControls();renderHardware();message('Synthetic hardware configuration applied; logical time reset.');
  }catch(e){if(ledger.isRead(read))message(e.message)}
 };
 $('view').onchange=()=>action(()=>viewport?.setMode($('view').value));
-$('step').onclick=()=>action(()=>{engine.singleStep({throttle:+$('throttle').value/100,switch:Number($('lamp').checked),button:Number($('button').checked),analogV:+$('analog').value,pwm:+$('pwm').value});renderHardware()});
-$('resetHardware').onclick=()=>action(()=>{engine.reset();renderHardware()});
-render();renderHardware();
+$('detail').onchange=()=>action(()=>viewport?.setDetail($('detail').value));
+$('camera').onchange=()=>action(()=>viewport?.setCamera($('camera').value));
+$('step').onclick=()=>action(()=>{engine.singleStep({ports:Object.fromEntries([...$('portControls').querySelectorAll('input[data-port]')].map(e=>[e.dataset.port,+e.value])),throttle:+$('throttle').value/100,switch:Number($('lamp').checked),button:Number($('button').checked),analogV:+$('analog').value,pwm:+$('pwm').value});renderHardware()});
+$('resetHardware').onclick=()=>action(()=>{engine.reset();rebuildPortControls();renderHardware()});
+rebuildPortControls();render();renderHardware();
 try{viewport=makeArchitectureViewport($('vehicle'),select);viewport.sync(project.snapshot(),selected)}
 catch(e){viewport?.dispose();viewport=null;$('vehicle').hidden=true;$('fallback').hidden=false;message('3D unavailable: '+e.message)}
 globalThis.addEventListener('pagehide',event=>{if(!event.persisted){viewport?.dispose();engine.close()}});
