@@ -80,9 +80,27 @@ test('workspace browser controls expose fixed provider limits and observed summa
   assert.equal(await page.locator('#activityPanel').isVisible(),false);
   await page.locator('#activityToggle').click();
   assert.equal(await page.locator('#activityPanel').isVisible(),true);
+  await page.locator('#projectTab').click();
+  const project={version:1,name:'Explorer test',kind:'EV',architecture:'zonal',parameters:{mass:1850,drag:.29,traction:4.1},
+   ecus:Array.from({length:35},(_,i)=>({id:'ecu-'+i,name:'Controller '+i,xyz:[0,.6,0],cpu:20,cost:120,enabled:true,capabilities:['simulation']})),services:[],links:[],packages:[]};
+  await page.locator('#explorerImport').setInputFiles({name:'project.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(project))});
+  await page.waitForFunction(()=>document.querySelector('#explorerStatus').textContent.includes('Validated imported configuration'));
+  assert.equal(await page.locator('#explorerRows tr').count(),32);
+  await page.locator('#explorerNext').click();assert.equal(await page.locator('#explorerRows tr').count(),3);
+  await page.locator('#explorerFilter').fill('Controller 34');assert.equal(await page.locator('#explorerRows tr').count(),1);
+  await page.locator('#explorerRows button').click();assert.match(await page.locator('#explorerDetail').textContent,/ecu-34/);
+  await page.locator('#explorerImport').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{}')});
+  await page.waitForFunction(()=>document.querySelector('#explorerStatus').textContent.includes('Import refused'));
+  assert.equal(await page.locator('#explorerRows tr').count(),1);
+  await page.locator('#explorerClear').click();assert.equal(await page.locator('#explorerRows tr').count(),0);
   await page.locator('#notesTab').click();
   await page.locator('#noteName').fill('Review notes');await page.locator('#noteNew').click();
   await page.locator('#primaryNote').fill('first');await page.locator('#primaryNote').fill('second');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('zarc-studio.scratch-recovery.v1')),null);
+  await page.locator('.recovery-panel summary').click();page.once('dialog',dialog=>dialog.accept());await page.locator('#recoveryEnable').click();
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('zarc-studio.scratch-recovery.v1')).documents[0].text),'second');
+  page.once('dialog',dialog=>dialog.accept());await page.locator('#recoveryDiscard').click();
+  assert.equal(await page.evaluate(()=>localStorage.getItem('zarc-studio.scratch-recovery.v1')),null);
   await page.locator('#noteUndo').click();assert.equal(await page.locator('#primaryNote').inputValue(),'first');
   await page.locator('#noteRedo').click();assert.equal(await page.locator('#primaryNote').inputValue(),'second');
   await page.locator('#noteName').fill('Other note');await page.locator('#noteNew').click();

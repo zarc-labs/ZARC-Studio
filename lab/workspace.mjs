@@ -1,21 +1,23 @@
 import {createPerspectiveCatalog,IPC} from '../core/contracts.mjs';
+import {parseProject,serializeProject,MAX_PROJECT_BYTES} from './project.mjs';
+import {availability} from './domain.mjs';
 import {importNativeQueueMeasurement,MeasurementSession,exportMeasurementJSON,exportMeasurementCSV} from './measurement.mjs';
 import {mountInstrumentation} from './instruments.mjs';
 import {createRuntimeClient,runtimeControls} from '../ui/runtime-client.mjs';
 const $=id=>document.getElementById(id);
 const catalog=createPerspectiveCatalog(['architecture','runtime'].map(id=>({owner:'agent-01',requires:[],perspective:{id:'perspective.'+id,name:id,schemaVersion:1,panels:[{id:'panel.'+id,version:1,layout:{region:'center',order:0,visible:true}}],activePanelId:'panel.'+id}})));
 const views=Object.freeze({
- welcome:'Start & help',architecture:'Architecture & 3D',runtime:'Local runtime & evidence',notes:'Engineering notes',split:'Split workspace'
+ welcome:'Start & help',architecture:'Architecture & 3D',runtime:'Local runtime & evidence',notes:'Engineering notes',project:'Project explorer',split:'Split workspace'
 });
 let currentView='architecture';
 function navigate(id){
  if(!Object.hasOwn(views,id))return;
  if(id==='architecture'||id==='runtime')catalog.select('perspective.'+id,[]);
  currentView=id;
- for(const p of ['welcome','architecture','runtime','notes'])$(p+'Pane').hidden=p!==id&&!(id==='split'&&['architecture','runtime'].includes(p));
+ for(const p of ['welcome','architecture','runtime','notes','project'])$(p+'Pane').hidden=p!==id&&!(id==='split'&&['architecture','runtime'].includes(p));
  for(const p of Object.keys(views))$(p+'Tab').setAttribute('aria-pressed',String(p===id));
  $('workspaceMain').dataset.view=id;
- $('perspectiveStatus').textContent=({welcome:'Start and help · local workspace',architecture:'Architecture · synthetic project',runtime:'Runtime · host-authorized fixed profiles',notes:'Notes · local plain text · no execution',split:'Split · separate synthetic project and authorized fixed runtime'})[id];
+ $('perspectiveStatus').textContent=({welcome:'Start and help · local workspace',architecture:'Architecture · synthetic project',runtime:'Runtime · host-authorized fixed profiles',notes:'Notes · local plain text · no execution',project:'Project explorer · imported synthetic configuration only',split:'Split · separate synthetic project and authorized fixed runtime'})[id];
  recordView(id);
 }
 for(const id of Object.keys(views))$(id+'Tab').onclick=()=>navigate(id);
@@ -148,7 +150,7 @@ function admittedPreferences(value){
   startup:Object.hasOwn(views,v.startup)?v.startup:defaults.startup,
   activity:['left','right','hidden'].includes(v.activity)?v.activity:defaults.activity,
   splitOrder:['architecture','runtime'].includes(v.splitOrder)?v.splitOrder:defaults.splitOrder,
-  favorites:Array.isArray(v.favorites)?[...new Set(v.favorites.filter(id=>typeof id==='string'&&Object.hasOwn(views,id)))].slice(0,5):[],
+  favorites:Array.isArray(v.favorites)?[...new Set(v.favorites.filter(id=>typeof id==='string'&&Object.hasOwn(views,id)))].slice(0,6):[],
   toolbarFavorites:v.toolbarFavorites!==false
  };
 }
@@ -195,7 +197,7 @@ function renderActivity(){
  $('recentLinks').replaceChildren(...recentViews.map(viewButton));
 }
 function recordView(id){
- recentViews=[id,...recentViews.filter(v=>v!==id)].slice(0,5);renderActivity();
+ recentViews=[id,...recentViews.filter(v=>v!==id)].slice(0,6);renderActivity();
 }
 for(const id of ['themeSetting','textSetting','densitySetting','motionSetting','startupSetting','activitySetting','splitOrderSetting','toolbarSetting']){
  $(id).addEventListener('change',()=>savePreferences({...preferences,theme:$('themeSetting').value,text:$('textSetting').value,density:$('densitySetting').value,reduceMotion:$('motionSetting').checked,startup:$('startupSetting').value,activity:$('activitySetting').value,splitOrder:$('splitOrderSetting').value,toolbarFavorites:$('toolbarSetting').checked}));
@@ -229,6 +231,7 @@ const commands=[
  ['Local runtime and evidence','Alt+2',()=>navigate('runtime')],
  ['Split workspace','Alt+3',()=>navigate('split')],
  ['Engineering notes','Alt+4',()=>navigate('notes')],
+ ['Project explorer','Alt+5',()=>navigate('project')],
  ['Toggle activity sidebar','',()=> $('activityToggle').click()],
  ['Display settings','',()=>openDialog('settingsDialog','themeSetting')],
  ['Use system theme','',()=>savePreferences({...preferences,theme:'system'})],
@@ -266,8 +269,8 @@ document.addEventListener('keydown',event=>{
  if((event.ctrlKey||event.metaKey)&&!event.altKey&&!event.shiftKey&&event.key.toLowerCase()==='k'){
   event.preventDefault();openCommands();return;
  }
- if(event.altKey&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&['1','2','3','4'].includes(event.key)){
-  event.preventDefault();const id=({'1':'architecture','2':'runtime','3':'split','4':'notes'})[event.key];navigate(id);$(id+'Tab').focus();
+ if(event.altKey&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&['1','2','3','4','5'].includes(event.key)){
+  event.preventDefault();const id=({'1':'architecture','2':'runtime','3':'split','4':'notes','5':'project'})[event.key];navigate(id);$(id+'Tab').focus();
  }
 });
 
@@ -276,6 +279,7 @@ document.addEventListener('keydown',event=>{
 const NOTE_COUNT=8,NOTE_BYTES=65536,NOTE_HISTORY=20,SESSION_BYTES=1024*1024;
 const noteEncoder=new TextEncoder();
 let notes=[],noteSequence=0,selectedNote=null,comparisonNote=null,noteImportEpoch=0,dragNoteId=null;
+const RECOVERY_KEY='zarc-studio.scratch-recovery.v1';let recoveryEnabled=false,recoveryPending=false;
 function checkedNoteText(value){
  if(typeof value!=='string'||value.length>NOTE_BYTES||noteEncoder.encode(value).byteLength>NOTE_BYTES)throw Error('Note exceeds 64 KiB UTF-8 or is not text');
  return value;
@@ -341,6 +345,7 @@ function renderNotes(){
  $('noteAcknowledge').disabled=!primary||primary.lastExportRequest!==primary.text||!noteDirty(primary);
  $('noteUndo').disabled=!primary?.undo.length;$('noteRedo').disabled=!primary?.redo.length;
  $('noteSessionExport').disabled=!notes.length;$('noteNew').disabled=notes.length>=NOTE_COUNT;
+ writeRecovery();
 }
 function editNote(id,value){
  const note=noteById(id);if(!note)return;
@@ -427,6 +432,9 @@ $('noteSessionExport').onclick=()=>noteAction(()=>{
  const text=JSON.stringify(sessionDocument());if(noteEncoder.encode(text).byteLength>SESSION_BYTES)throw Error('Session exceeds 1 MiB UTF-8');
  download('zarc-engineering-notes.json',text,'application/json');for(const note of notes)note.lastExportRequest=note.text;renderNotes();noteNotice('Session export requested. Verify the downloaded file; notes remain open.');
 });
+function installNotes(restored){
+ notes=restored.docs.map(n=>makeNote(n.name,n.text));selectedNote=notes[restored.selected]?.id??null;comparisonNote=notes[restored.comparison]?.id??null;dragNoteId=null;
+}
 $('noteSessionImport').onchange=async()=>{
  const file=$('noteSessionImport').files[0];$('noteSessionImport').value='';if(!file)return;
  const epoch=++noteImportEpoch;
@@ -434,7 +442,7 @@ $('noteSessionImport').onchange=async()=>{
   const restored=parseNoteSession(await readNoteFile(file,SESSION_BYTES));if(epoch!==noteImportEpoch)return;
   if(notes.length&&!confirm('Replace all open notes with this session? Export any unsaved notes first.'))return;
   if(epoch!==noteImportEpoch)return;
-  notes=restored.docs.map(n=>makeNote(n.name,n.text));selectedNote=notes[restored.selected]?.id??null;comparisonNote=notes[restored.comparison]?.id??null;
+  installNotes(restored);
   renderNotes();noteNotice('Notes session restored locally. Export to retain changes.');
  }catch(error){if(epoch===noteImportEpoch)noteNotice('Session refused: '+error.message)}
 };
@@ -466,3 +474,125 @@ window.addEventListener('beforeunload',event=>{
  if(notes.some(noteDirty)){event.preventDefault();event.returnValue=''}
 });
 renderNotes();
+
+/* Recovery is per-session opt-in, never stores host authorization, and never
+   silently replaces open notes. An unclaimed previous copy blocks overwrites. */
+function recoveryControls(message){
+ $('recoveryEnable').textContent=recoveryEnabled?'Stop and delete recovery copy':'Enable for this session';
+ $('recoveryEnable').disabled=recoveryPending&&!recoveryEnabled;
+ $('recoveryRestore').disabled=!recoveryPending||recoveryEnabled;
+ $('recoveryDiscard').disabled=!recoveryPending&&!recoveryEnabled;
+ if(message!==undefined)$('recoveryStatus').textContent=message;
+}
+function inspectRecovery(){
+ try{
+  const raw=localStorage.getItem(RECOVERY_KEY);
+  recoveryPending=raw!==null;
+  recoveryControls(recoveryPending?'A local recovery copy exists. Restore or delete it before enabling new recovery.':'Recovery is off; no local copy detected.');
+ }catch{recoveryControls('Browser storage is unavailable. Use explicit exports.')}
+}
+function writeRecovery(){
+ if(!recoveryEnabled)return;
+ try{
+  const data=JSON.stringify(sessionDocument());
+  if(noteEncoder.encode(data).byteLength>SESSION_BYTES)throw Error('Recovery exceeds 1 MiB');
+  localStorage.setItem(RECOVERY_KEY,data);
+  recoveryControls('Recovery copy updated in browser storage. Export a separate backup.');
+ }catch(error){
+  recoveryEnabled=false;inspectRecovery();
+  recoveryControls('Recovery stopped: '+error.message+'. An older copy may remain; export current notes.');
+ }
+}
+function deleteRecovery(){
+ try{
+  localStorage.removeItem(RECOVERY_KEY);recoveryEnabled=false;recoveryPending=false;
+  recoveryControls('Recovery is off; local copy deleted.');
+ }catch{recoveryEnabled=false;inspectRecovery();recoveryControls('Recovery is off; browser storage deletion failed. A local copy may remain.')}
+}
+$('recoveryEnable').onclick=()=>{
+ if(recoveryEnabled){if(confirm('Stop local recovery and delete the browser recovery copy? Open notes remain in memory.'))deleteRecovery();return}
+ if(recoveryPending)return;
+ if(!confirm('Enable local browser storage for these non-sensitive scratch notes for this session? The text will be stored unencrypted on this device.'))return;
+ // Check again in case another workspace window has left a copy.
+ inspectRecovery();if(recoveryPending)return;
+ recoveryEnabled=true;writeRecovery();
+};
+$('recoveryDiscard').onclick=()=>{if(confirm('Delete the local recovery copy? Open notes remain in memory.'))deleteRecovery()};
+$('recoveryRestore').onclick=()=>noteAction(()=>{
+ if(!recoveryPending||recoveryEnabled)return;
+ try{
+  const raw=localStorage.getItem(RECOVERY_KEY);
+  if(raw===null){inspectRecovery();return}
+  if(raw.length>SESSION_BYTES||noteEncoder.encode(raw).byteLength>SESSION_BYTES)throw Error('Recovery exceeds 1 MiB');
+  const restored=parseNoteSession(raw);
+  if(!confirm('Replace open scratch notes with the retained browser recovery copy? Export unsaved notes first.'))return;
+  ++noteImportEpoch;installNotes(restored);renderNotes();
+  recoveryControls('Recovery copy restored in memory. Recovery remains off; delete the retained copy to enable new recovery.');
+  noteNotice('Restored local recovery copy. Export to retain changes.');
+ }catch(error){recoveryControls('Recovery refused: '+error.message+'. Existing open notes unchanged.')}
+});
+inspectRecovery();
+
+/* Inspect explicit project exports with the existing authoritative project
+   parser. Page the bounded configuration records, never read the live iframe,
+   runtime files, filesystem paths, or unvalidated data. */
+const EXPLORER_PAGE=32;
+let inspectedProject=null,explorerRequest=0,explorerPage=0,explorerSelection=null;
+function explorerRecords(project,group){
+ if(!project)return [];
+ if(group==='ecus')return project.ecus.map(e=>({id:e.id,title:e.name,state:e.enabled?'Declared enabled':'Declared disabled',detail:{id:e.id,name:e.name,enabled:e.enabled,cpu:e.cpu,cost:e.cost,position:e.xyz,capabilities:e.capabilities}}));
+ if(group==='services'){
+  const ready=availability(project);
+  return project.services.map(s=>({id:s.id,title:s.name,state:s.ecu+' · '+(ready[s.id]?'Model available':'Model unavailable'),detail:{id:s.id,name:s.name,ecu:s.ecu,signal:s.signal,unit:s.unit,cpu:s.cpu,version:s.version,requires:s.requires,modelAvailable:ready[s.id]}}));
+ }
+ if(group==='links')return project.links.map((l,i)=>({id:String(i),title:l.from+' → '+l.to,state:l.kind,detail:{from:l.from,to:l.to,kind:l.kind}}));
+ if(group==='packages')return project.packages.map(p=>({id:p.id,title:p.id,state:'Version '+p.version+' · '+p.signals.length+' signals',detail:{id:p.id,version:p.version,protocol:p.protocol??null,license:p.license??null,signalDefinitions:p.signals.map(s=>({id:s.id,unit:s.unit,type:s.type,schemaVersion:s.schemaVersion}))}}));
+ return [];
+}
+function renderExplorer(){
+ const p=inspectedProject,group=$('explorerGroup').value||'ecus',query=$('explorerFilter').value.trim().toLowerCase();
+ for(const id of ['explorerClear','explorerExport','explorerGroup','explorerFilter'])$(id).disabled=!p;
+ const entries=p?explorerRecords(p,group):[];
+ const filtered=entries.filter(row=>!query||(row.id+' '+row.title+' '+row.state+' '+JSON.stringify(row.detail)).toLowerCase().includes(query));
+ const count=filtered.length,pages=Math.max(1,Math.ceil(count/EXPLORER_PAGE));explorerPage=Math.min(explorerPage,pages-1);
+ const selected=filtered.find(row=>row.id===explorerSelection);
+ if(!selected)explorerSelection=null;
+ $('explorerSummary').replaceChildren(...(p?[['Project',p.name],['Vehicle',p.kind],['Architecture',p.architecture],['Controllers',p.ecus.length],['Services',p.services.length],['Connections',p.links.length],['Packages',p.packages.length]].flatMap(([name,value])=>{
+  const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=name;dd.textContent=String(value);return [dt,dd];
+ }):[]));
+ $('explorerRows').replaceChildren(...filtered.slice(explorerPage*EXPLORER_PAGE,(explorerPage+1)*EXPLORER_PAGE).map(row=>{
+  const tr=document.createElement('tr');
+  for(const value of [row.title+' · '+row.id,row.state]){const td=document.createElement('td');td.textContent=value;tr.append(td)}
+  const td=document.createElement('td'),button=document.createElement('button');button.type='button';button.textContent='Inspect';
+  button.setAttribute('aria-label','Inspect '+row.title+' '+row.id);
+  button.onclick=()=>{explorerSelection=row.id;$('explorerDetail').textContent=JSON.stringify(row.detail,null,2);$('explorerDetail').focus()};
+  td.append(button);tr.append(td);return tr;
+ }));
+ $('explorerCaption').textContent=p?count+' matching of '+entries.length+' declared records':'No snapshot';
+ $('explorerPage').textContent=count?'Page '+(explorerPage+1)+' of '+pages+' · '+count+' matches':'0 entries';
+ $('explorerPrevious').disabled=explorerPage<=0;$('explorerNext').disabled=explorerPage>=pages-1;
+ $('explorerDetail').textContent=selected?JSON.stringify(selected.detail,null,2):'No record selected.';
+}
+function inspectProjectText(text){
+ const next=parseProject(text);
+ // Confirm the same snapshot can be exported under the existing byte policy.
+ serializeProject(next);
+ inspectedProject=next;explorerPage=0;explorerSelection=null;$('explorerGroup').value='ecus';$('explorerFilter').value='';
+ renderExplorer();$('explorerStatus').textContent='Validated imported configuration: '+next.name+' · not active or live.';
+}
+$('explorerImport').onchange=async()=>{
+ const file=$('explorerImport').files[0];$('explorerImport').value='';if(!file)return;
+ const request=++explorerRequest;
+ try{
+  const text=await readNoteFile(file,MAX_PROJECT_BYTES);if(request!==explorerRequest)return;
+  inspectProjectText(text);
+ }catch(error){if(request===explorerRequest)$('explorerStatus').textContent='Import refused: '+error.message+'. Existing snapshot unchanged.'}
+};
+$('explorerGroup').onchange=()=>{explorerPage=0;explorerSelection=null;renderExplorer()};
+$('explorerFilter').addEventListener('input',()=>{explorerPage=0;explorerSelection=null;renderExplorer()});
+$('explorerPrevious').onclick=()=>{explorerPage=Math.max(0,explorerPage-1);renderExplorer()};
+$('explorerNext').onclick=()=>{explorerPage++;renderExplorer()};
+$('explorerClear').onclick=()=>{++explorerRequest;inspectedProject=null;explorerPage=0;explorerSelection=null;$('explorerFilter').value='';renderExplorer();$('explorerStatus').textContent='Snapshot closed.'};
+$('explorerExport').onclick=()=>{if(inspectedProject)download('zarc-inspected-project.json',serializeProject(inspectedProject),'application/json')};
+$('explorerDetail').tabIndex=-1;
+renderExplorer();

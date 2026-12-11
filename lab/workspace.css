@@ -75,3 +75,13 @@ kbd{font-size:.8em;color:var(--muted)}
 #noteTabs button[draggable=true]:active{cursor:grabbing}
 .runtime-diagnostics{margin:12px 0;padding:12px;border:1px solid var(--border);border-radius:8px;overflow-wrap:anywhere}
 #diagnosticList{max-height:200px;overflow:auto;padding-inline-start:24px}
+
+.recovery-panel{border:1px solid var(--border);border-radius:8px;padding:12px;margin:12px 0}
+.recovery-panel summary{cursor:pointer;font-weight:600}
+.explorer-summary{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 12px;overflow-wrap:anywhere}
+.explorer-summary dt{font-weight:600}.explorer-summary dd{margin:0}
+.explorer-table{overflow:auto;max-width:100%;margin:12px 0}
+.explorer-table table{border-collapse:collapse;width:100%;text-align:left}
+.explorer-table th,.explorer-table td{border-bottom:1px solid var(--border);padding:8px;overflow-wrap:anywhere}
+.explorer-table caption{text-align:left;padding-block:8px;color:var(--muted)}
+#explorerDetail:focus{outline:2px solid var(--accent)}
