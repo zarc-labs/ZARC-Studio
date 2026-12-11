@@ -9,7 +9,7 @@ Requirement verdicts stay owned by `requirements/register.json` and the ladder i
 a requirement: a task that claims TESTED must name requirements that are already
 TESTED, and ACCEPTED needs a named owner approval. The agent never signs acceptance.
 
-Progress: 1207 tasks; 112 implemented or better; 81 tested or better; 18 blocked; 526 not started.
+Progress: 1207 tasks; 112 implemented or better; 81 tested or better; 18 blocked; 524 not started.
 Blocked and not-applicable tasks are never counted as implemented features.
 
 Planning: 763 tasks name a controlled requirement, 444 argue a disposition for a dimension no requirement covers, 1207 carry a planned acceptance check and 1207 planned evidence artefacts. Planning is prospective:
@@ -983,8 +983,8 @@ not renumbered here; they still gate every task they describe.
 - [ ] CLI-014 — Implement evidence export commands. — `IN_PROGRESS`
 - [ ] CLI-015 — Implement evidence verification commands. — `IN_PROGRESS`
 - [ ] CLI-016 — Implement artifact signing and verification commands. — `IN_PROGRESS`
-- [ ] CLI-017 — Implement package management commands.
-- [ ] CLI-018 — Implement configuration commands.
+- [ ] CLI-017 — Implement package management commands. — `IN_PROGRESS`
+- [ ] CLI-018 — Implement configuration commands. — `IN_PROGRESS`
 - [ ] CLI-019 — Implement machine-readable JSON output. — `IN_PROGRESS`
 - [ ] CLI-020 — Implement documented exit codes. — `IN_PROGRESS`
 - [ ] CLI-021 — Implement noninteractive execution. — `IN_PROGRESS`

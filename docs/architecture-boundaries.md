@@ -18,7 +18,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | legacy | 2 | nothing | refused | The frozen 0.1 Canvas 2D demonstration. Retained as a record; no layer may import it. |
 | tooling | 11 | core, domain, view, app | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. |
 | diagnostics | 5 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 47 | core, domain, view, app, services, ui, cli, desktop, tooling, legacy, runtime, diagnostics | permitted | Node test suite. May observe every layer, including the server-side services and the desktop host it must keep honest, and the legacy demonstration. |
+| test | 48 | core, domain, view, app, services, ui, cli, desktop, tooling, legacy, runtime, diagnostics | permitted | Node test suite. May observe every layer, including the server-side services and the desktop host it must keep honest, and the legacy demonstration. |
 
 ## Members
 
@@ -84,7 +84,7 @@ No file is classified here yet.
 
 ### cli
 
-- `cli/main.mjs` imports: lab/project.mjs
+- `cli/main.mjs` imports: core/source-workbench.mjs, lab/architecture-model.mjs, lab/domain.mjs, lab/project.mjs
 
 ### desktop
 
@@ -124,6 +124,7 @@ No file is classified here yet.
 
 ### test
 
+- `tests/agent02-engineering-cli.test.mjs` imports: cli/main.mjs, lab/architecture-model.mjs, lab/project.mjs
 - `tests/agent05-architecture.test.mjs` imports: lab/architecture-model.mjs, lab/domain.mjs, lab/simulation-reference.mjs, lab/vehicle-geometry.mjs
 - `tests/agent06-interoperability.test.mjs` imports: lab/dbc-profile.mjs
 - `tests/agent06-legacy-formats.test.mjs` imports: lab/legacy-format-metadata.mjs
