@@ -25,7 +25,9 @@
         "lab/vendor.mjs",
         "lab/virtual-hardware.mjs",
         "requirements/trace-model.mjs",
-        "requirements/draft-model.mjs"
+        "requirements/draft-model.mjs",
+        "requirements/reqif.mjs",
+        "requirements/artifact-signature.mjs"
       ],
       "may_import": [
         "core"

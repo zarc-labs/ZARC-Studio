@@ -6,4 +6,6 @@ The separate editable project draft supports PRQ IDs, need/system/software/hardw
 
 Tests: `node --test tests/requirements-explorer.test.mjs tests/requirements-draft.test.mjs`.
 
-Open scope: standards-compliant ReqIF interoperability, cryptographic signature verification against owner-approved trust anchors, authenticated multi-user approval, independent acceptance, durable workspace storage and complete desktop UI integration. No task/feature/requirement statuses are promoted. Existing normative files are read-only and no official baseline has been modified.
+ReqIF exchange implements only the deterministic Studio project profile: records, local hierarchy and typed links encoded as string attributes. Imports must be canonical exports of this profile; external ReqIF, schema validation and independent interoperability remain open. No review/history is exchanged. The browser also supports detached RSA-PSS/SHA-256 (32-byte salt) verification against a supplied DER SPKI key, with artifact and key digests and explicit unestablished trust. It does not authenticate any owner or promote acceptance.
+
+Open scope: independently validated ReqIF interoperability, owner-approved signature trust anchors and baseline signature policy, authenticated multi-user approval, independent acceptance, durable workspace storage and complete desktop UI integration. No task/feature/requirement statuses are promoted. Existing normative files are read-only and no official baseline has been modified.

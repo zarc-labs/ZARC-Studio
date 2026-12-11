@@ -88,7 +88,7 @@ export function exportDraftCSV(d){
  validateDraft(d);
  const quote=v=>'"'+String(v??"").replaceAll('"','""')+'"';
  // JSON encoding for text columns avoids spreadsheet formula interpretation and is reversible.
- return "id,kind,statement_json,acceptance_json,parent,links_json\r\n"+d.records.map(r=>[r.id,r.kind,JSON.stringify(r.statement),JSON.stringify(r.acceptance),r.parent??"",JSON.stringify(r.links)].map(quote).join(",")).join("\r\n")+"\r\n";
+ return "id,kind,statement_json,acceptance_json,parent,links_json\r\n"+d.records.map(r=>[r.id,r.kind,JSON.stringify(r.statement),JSON.stringify(r.acceptance),r.parent??"",JSON.stringify(r.links)].map(quote).join(",")+"\r\n").join("");
 }
 
 export function importDraftCSV(text){

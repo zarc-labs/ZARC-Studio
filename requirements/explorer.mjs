@@ -21,6 +21,8 @@ try{
 }catch(error){$('status').textContent='Cannot load trace records: '+error.message}
 
 
+import {exportReqIF,importReqIF} from './reqif.mjs';
+import {verifyArtifactSignature} from './artifact-signature.mjs';
 import {newDraft,changeDraft,compareDraft,impactDraft,draftReport,importDraftJSON,exportDraftCSV,importDraftCSV,historicalDraft} from './draft-model.mjs';
 let draft=newDraft();
 const show=()=>{ $('draftState').textContent='Local project | revision '+draft.revision+' | '+draft.state+' | '+draft.records.length+' records (not owner approval)'; $('draftRecords').replaceChildren(); for(const r of draft.records){const opt=document.createElement('option');opt.value=r.id;opt.textContent=r.id+' · '+r.kind+' · '+r.statement.slice(0,80);$('draftRecords').append(opt)} $('draftReport').textContent=JSON.stringify(draftReport(draft),null,2); };
@@ -37,5 +39,15 @@ $('impact').onclick=()=>{try{$('draftAnalysis').textContent=JSON.stringify(impac
 $('compare').onclick=()=>{try{$('draftAnalysis').textContent=JSON.stringify(compareDraft(historicalDraft(draft,Number($('revision').value)),draft),null,2)}catch(e){$('draftError').textContent=e.message}};
 $('exportDraft').onclick=()=>download('project-requirements.json',JSON.stringify(draft,null,2),'application/json');
 $('exportDraftCSV').onclick=()=>download('project-requirements.csv',exportDraftCSV(draft),'text/csv;charset=utf-8');
-$('importDraft').onchange=async()=>{const file=$('importDraft').files[0];if(!file)return;try{if(file.size>5000000)throw Error('File exceeds 5 MB');const data=await file.text();const next=file.name.toLowerCase().endsWith('.csv')?importDraftCSV(data):importDraftJSON(data);if(confirm('Replace the current local project draft? Export it first to retain history.'))perform(()=>{draft=next})}catch(e){$('draftError').textContent=e.message}finally{$('importDraft').value=''}};
+$('importDraft').onchange=async()=>{const file=$('importDraft').files[0];if(!file)return;try{if(file.size>5000000)throw Error('File exceeds 5 MB');const data=await file.text();const ext=file.name.toLowerCase();const next=ext.endsWith('.csv')?importDraftCSV(data):ext.endsWith('.reqif')?importReqIF(data):importDraftJSON(data);if(confirm('Replace the current local project draft? Export it first to retain history.'))perform(()=>{draft=next})}catch(e){$('draftError').textContent=e.message}finally{$('importDraft').value=''}};
 show();
+
+$('exportReqIF').onclick=()=>perform(()=>download('project-requirements.reqif',exportReqIF(draft),'application/xml'));
+$('verifySignature').onclick=async()=>{
+ const status=$('signatureResult');status.textContent='Checking exact bytes…';
+ try{
+  const readFile=async(id,max)=>{const file=$(id).files[0];if(!file||file.size<1||file.size>max)throw Error('Invalid or missing '+id+' file');return new Uint8Array(await file.arrayBuffer())};
+  const data=await readFile('signedArtifact',5000000),key=await readFile('signatureKey',8192),signature=await readFile('detachedSignature',8192);
+  status.textContent=JSON.stringify(await verifyArtifactSignature(data,key,signature),null,2);
+ }catch(e){status.textContent='Verification could not run: '+e.message}
+};
