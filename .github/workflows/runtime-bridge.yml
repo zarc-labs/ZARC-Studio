@@ -35,7 +35,7 @@ jobs:
           git -C "$RUNNER_TEMP/zarc-source" checkout --detach "$ZARC_COMMIT"
           printf 'ZARC_SOURCE=%s\nZARC_RUNTIME_EVIDENCE=%s\n' "$RUNNER_TEMP/zarc-source" "$RUNNER_TEMP/runtime-evidence" >> "$GITHUB_ENV"
       - name: Execute actual upstream native runtime through Studio
-        run: node --test --test-name-pattern='runtime supervisor|revision discovery|actual upstream|recorded Renode capture import' tests/runtime-bridge.test.mjs
+        run: node --test --test-name-pattern='runtime supervisor|revision discovery|actual upstream|recorded Renode capture import|actual configurable core request' tests/runtime-bridge.test.mjs
       - name: Independently reproduce upstream guest regression if integration failed
         if: failure()
         run: |

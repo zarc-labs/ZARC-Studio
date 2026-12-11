@@ -19,6 +19,7 @@ DIGEST = re.compile(r"[0-9a-f]{64}")
 LIMIT = 8 * 1024 * 1024
 PROFILES = {
     "native-service": ("fresh-native-core-scenario", ("cc",)),
+    "core-request": ("fresh-native-core-request", ("cc",)),
     "native-core": ("fresh-native-core-test", ("cmake", "ctest", "cc", "c++")),
     "host-guests": ("fresh-native-host-guest-test", ("cmake", "ctest", "cc", "c++")),
     "host-guest-pair": ("fresh-native-host-guest-scenario", ("cc", "c++")),
@@ -32,6 +33,7 @@ PROFILES = {
 
 SOURCE_PATHS = {
     "native-service": "src/runtime/core/src/guest_lifecycle.c",
+    "core-request": "src/runtime/core/src/core.c",
     "native-core": "src/runtime/core/tests/CMakeLists.txt",
     "host-guests": "simulation/providers/runtime-qemu/CMakeLists.txt",
     "host-guest-pair": "simulation/providers/runtime-qemu/provider.hpp",
@@ -191,7 +193,8 @@ def discovery(runner, root, pin):
                 missing.append("working PID/network namespace containment")
         providers[name] = {"mode": "replay" if name == "renode-capture" else "batch", "origin": origin,
                            "health": "unavailable" if missing else "unknown", "missing": missing,
-                           "step": False, "stimulus": False, "reset": False}
+                           "step": False, "stimulus": False, "reset": False,
+                           "batch_stimulus": {"request_value": {"minimum": 0, "maximum": 100, "default": 50}} if name == "core-request" else None}
     return {"source_revision": rev, "providers": providers, "unavailable": BLOCKED, "acceptance": "NOT RUN"}
 
 
@@ -285,6 +288,43 @@ def native_guest_pair(runner, root, output):
     return record, {"frames": frames, "stimuli": ["send fixed value 42 to guest b", "restart guest a independently", "stop guest a; advance guest b"], "scope": "two actual local host guest processes; not target QEMU execution"}
 
 
+def native_core_request(runner, root, output, value):
+    require(type(value) is int and 0 <= value <= 100, "request value must be integer 0..100")
+    core = root / "src/runtime/core"
+    fixture = Path(__file__).parent / "fixtures/native_core_request.c"
+    source, header = core / "src/core.c", core / "include/zarc/core.h"
+    compiler = Path(shutil.which("cc")).resolve()
+    inputs = {"compiler": compiler, "source": source, "header": header, "fixture": fixture}
+    hashes = {k:file_hash(v) for k,v in inputs.items()}
+    version = runner.run([str(compiler), "--version"], root).decode().splitlines()[0]
+    binary = output / "native-core-request"
+    runner.run([str(compiler), "-std=c11", "-Wall", "-Wextra", "-Werror", "-pedantic", "-O2",
+                "-I", str(core / "include"), str(source), str(fixture), "-o", str(binary)], root)
+    binary_hash = file_hash(binary)
+    stdout = runner.run([str(binary), str(value)], root)
+    require(len(stdout) <= 65536, "native request output too large")
+    observations = [json.loads(line) for line in stdout.splitlines()]
+    expected = [
+        {"event":"composed","ready":False,"services":[0,0]},
+        {"event":"started","ready":True,"services":[1,1]},
+        {"event":"request-admitted","value":value,"result":0,"request_id":1,"repeat":False},
+        {"event":"request-repeated","repeat":True,"result":0},
+        {"event":"queue-delivery","code":42,"sequence":1,"epoch":1,"timestamp_ms":12},
+        {"event":"faulted","ready":False,"services":[3,3]},
+        {"event":"stopped","ready":False,"services":[0,0]},
+    ]
+    require(observations == expected, "native request observation mismatch")
+    require(hashes == {k:file_hash(v) for k,v in inputs.items()} and binary_hash == file_hash(binary), "native request build identity changed")
+    (output / "native.stdout.jsonl").write_bytes(stdout)
+    record = {"schema": "zarc-studio.core-request/1", "observations": observations,
+              "stimulus": {"request_value": value},
+              "build": {"inputs_sha256": hashes, "binary_sha256": binary_hash, "compiler_version": version},
+              "stdout_sha256": hashlib.sha256(stdout).hexdigest(),
+              "scope": "two logical services in an actual portable runtime process; no wire or physical ECU",
+              "acceptance": "NOT RUN"}
+    return record, {"events": observations, "stimulus": record["stimulus"], "scope": record["scope"]}
+
+
 def native_firmware(runner, root, profile, output, args):
     require(namespace_ready(runner, root), "working PID/network namespace containment required")
     require(args.workspace and args.sdk and DIGEST.fullmatch(args.binary_sha256 or ""), "trusted workspace, SDK and emulator digest required")
@@ -367,6 +407,8 @@ def native_firmware(runner, root, profile, output, args):
 def execute(runner, root, profile, output, args):
     if profile in FIRMWARE:
         return native_firmware(runner, root, profile, output, args)
+    if profile == "core-request":
+        return native_core_request(runner, root, output, 50 if args.value is None else args.value)
     if profile == "native-service":
         return native_service(runner, root, output)
     if profile == "host-guest-pair":
@@ -408,6 +450,7 @@ def main():
     p.add_argument("--profile", choices=PROFILES)
     p.add_argument("--output", type=Path)
     p.add_argument("--timeout", type=int, default=120)
+    p.add_argument("--value", type=int)
     p.add_argument("--arm")
     p.add_argument("--riscv")
     p.add_argument("--workspace", type=Path)
@@ -420,6 +463,8 @@ def main():
     p.add_argument("--variant", choices=("baseline", "revised"), default="baseline")
     args = p.parse_args()
     cancelled = False
+    owned_output = None
+    studio_revision = None
     def on_signal(*_):
         nonlocal cancelled
         cancelled = True
@@ -434,12 +479,14 @@ def main():
             print(json.dumps(info))
             return 0
         require(args.profile and args.output, "profile and new output directory required")
+        require(args.value is None or (args.profile == "core-request" and 0 <= args.value <= 100), "batch request value is admitted only by core-request (0..100)")
         require(not info["providers"][args.profile]["missing"], "required tools or source unavailable: " + ", ".join(info["providers"][args.profile]["missing"]))
         studio = Path(__file__).resolve().parents[1]
         studio_revision = checkout(runner, studio)
         output = args.output.resolve()
         require(not output.exists() and all(output != r and r not in output.parents for r in (root, studio)), "output must be new and outside both checkouts")
         output.mkdir(parents=False, mode=0o700)
+        owned_output = output
         raw, observed = execute(runner, root, args.profile, output, args)
         checkout(runner, root, args.commit)
         checkout(runner, studio, studio_revision)
@@ -448,6 +495,7 @@ def main():
         evidence.write_text(json.dumps(raw, sort_keys=True, allow_nan=False), encoding="utf-8")
         report = {"schema": "zarc-studio.runtime-session/1", "state": "COMPLETED", "profile": args.profile,
                   "origin": PROFILES[args.profile][0], "source_revision": args.commit, "studio_revision": studio_revision,
+                  "health": "unknown" if args.profile == "renode-capture" else "ok", "health_scope": "session execution only; not physical health",
                   "provider_sha256": file_hash(evidence), "observations": observed, "acceptance": "NOT RUN"}
         result = json.dumps(report, allow_nan=False)
         require(len(result.encode()) <= LIMIT, "session result too large")
@@ -456,7 +504,16 @@ def main():
         return 0
     except (Exception, KeyboardInterrupt) as exc:
         state = "CANCELLED" if isinstance(exc, (Cancelled, KeyboardInterrupt)) else "FAILED"
-        print(json.dumps({"schema": "zarc-studio.runtime-session/1", "state": state, "error": str(exc)[:2048], "acceptance": "NOT RUN"}))
+        failure = {"schema": "zarc-studio.runtime-session/1", "state": state, "error": str(exc)[:2048],
+                   "error_code": "TIMEOUT" if isinstance(exc, Deadline) else ("CANCELLED" if state == "CANCELLED" else "EXECUTION_FAILED"),
+                   "profile": args.profile, "source_revision": args.commit, "studio_revision": studio_revision,
+                   "health": "unavailable", "acceptance": "NOT RUN"}
+        if owned_output is not None:
+            try:
+                (owned_output / "failure.json").write_text(json.dumps(failure), encoding="utf-8")
+            except OSError:
+                pass
+        print(json.dumps(failure))
         return 130 if state == "CANCELLED" else 1
 
 
