@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createProvider} from '../core/contracts.mjs';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {Project, ReferenceProvider, Recorder, scenario} from '../lab/domain.mjs';
+import {Project, ReferenceProvider, Recorder, scenario, ecu} from '../lab/domain.mjs';
 import {SimulationEngine, replayScenario, MAX_SCENARIO_STEPS} from '../lab/simulation-engine.mjs';
 import {createReferenceSimulation, BehaviouralReferenceProvider, REFERENCE_DESCRIPTOR, REFERENCE_METADATA} from '../lab/simulation-reference.mjs';
 import {PERIPHERAL_LIMITS} from '../lab/virtual-hardware.mjs';
@@ -131,4 +131,11 @@ test('checkpoint restores exact RNG, active faults, peripheral and vehicle conti
  const other=createReferenceSimulation(new Project(),{seed:98});assert.throws(()=>other.restore(checkpoint));assert.equal(other.snapshot().clock.ticks,0);
  const fresh=createReferenceSimulation(new Project(),{seed:99});assert.deepEqual(fresh.restore(checkpoint),before);
  const resumed=replayScenario(fresh,[input],{checkpoint});assert.equal(resumed.final.clock.ticks,2);assert.deepEqual(resumed.final.model,next.model);
+});
+
+test('unassigned ECU metadata cannot change simulation checkpoints or physics',()=>{
+ const p=new Project(),e=createReferenceSimulation(p);e.singleStep(input);
+ const checkpoint=e.checkpoint(),snapshot=e.snapshot();
+ p.add(ecu('unused','Unassigned controller',0,0));
+ const next=createReferenceSimulation(p);assert.deepEqual(next.restore(checkpoint),snapshot);
 });

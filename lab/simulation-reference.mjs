@@ -41,6 +41,8 @@ export class BehaviouralReferenceProvider {
       ecus:config.ecus.map(({id,enabled})=>({id,enabled})),
       services:config.services.map(({id,ecu,signal,unit,requires})=>({id,ecu,signal,unit,requires:[...requires]}))};
     this.#config=normalizeHardwareConfig(this.#options,this.#project);
+    const used=new Set([...this.#project.services.map(s=>s.ecu),...Object.values(this.#config.roles),...this.#config.ports.map(p=>p.ecu)]);
+    this.#project.ecus=this.#project.ecus.filter(e=>used.has(e.id));
     this.#options=null;this.#seed=seed; this.#projectAvailability=availability(this.#project);
     const enabled=new Map(this.#project.ecus.map(e=>[e.id,e.enabled]));
     this.#roleEnabled=Object.fromEntries(Object.entries(this.#config.roles).map(([role,ecu])=>[role,enabled.get(ecu)]));

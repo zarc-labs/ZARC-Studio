@@ -9,7 +9,7 @@ const MAX_ASSET_BYTES=8388608; // Mirrors lab/renderer.mjs, which still enforces
 let project=new Project(),ledger=createSessionLedger();let hardwareConfig={},engine=createReferenceSimulation(project),simulationKey=projectKey(project.snapshot()),observation=engine.snapshot().model,pendingFault=null;let selected=project.snapshot().ecus[0].id,preview=null,renderer=null,timer=null,recording=false,rec=new Recorder(),replay=null,trend=new Recorder(180),report=null,seq=0,assetAnchors=[];
 // Only physics-relevant configuration changes invalidate the run. Selection,
  // geometry, package metadata and camera changes cannot change logical time.
-function projectKey(p){return JSON.stringify({parameters:p.parameters,ecus:p.ecus.map(({id,enabled})=>({id,enabled})),services:p.services.map(({id,ecu,signal,unit,requires})=>({id,ecu,signal,unit,requires}))})}
+function projectKey(p){const used=new Set([...p.services.map(s=>s.ecu),...Object.values(hardwareConfig.roles??{}),...(hardwareConfig.ports??[]).map(port=>port.ecu)]);return JSON.stringify({parameters:{mass:p.parameters.mass,drag:p.parameters.drag,traction:p.parameters.traction},ecus:p.ecus.filter(e=>used.has(e.id)).map(({id,enabled})=>({id,enabled})),services:p.services.map(({id,ecu,signal,unit,requires})=>({id,ecu,signal,unit,requires}))})}
 function replaceEngine(config=hardwareConfig,next=createReferenceSimulation(project,{hardware:config})){
  stop();engine.close();engine=next;hardwareConfig=config;simulationKey=projectKey(project.snapshot());observation=engine.snapshot().model;
  rebuildPortControls();pendingFault=null;
