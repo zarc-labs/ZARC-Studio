@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: MIT
+name: Runtime bridge integration
+on:
+  pull_request:
+    paths:
+      - 'runtime/**'
+      - '.github/workflows/runtime-bridge.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: zarc-labs/ZARC
+          ref: 9800eea6666e158f48b291eda43d99078f0bb36e
+          path: upstream-zarc
+          persist-credentials: false
+      - name: Run actual upstream execution and bridge regression tests
+        env:
+          ZARC_SOURCE: ${{ github.workspace }}/upstream-zarc
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: python3 -m unittest discover -s runtime -p 'test_*.py' -v
