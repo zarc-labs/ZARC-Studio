@@ -136,3 +136,28 @@ test('recorded timeline summary preserves evidence boundary',()=>{
   assert.deepEqual(summary.kinds,[{kind:'network',count:1},{kind:'task',count:2}]);
   assert.equal(summarizeRecordedTrace('','run-a').durationUs,null);
 });
+
+test('native rebuild comparison measures the actual object hashes',t=>{
+  const discovery=spawnSync('python3',[buildTool,'discover'],{encoding:'utf8',timeout:15000});
+  assert.equal(discovery.status,0,discovery.stderr);
+  const tools=JSON.parse(discovery.stdout);
+  const compiler=tools.gcc.available?'gcc':tools.clang.available?'clang':null;
+  if(!compiler){t.skip('No admitted host C compiler installed');return}
+  const run=spawnSync('python3',[buildTool,'verify-fixture','--compiler',compiler,'--variant','release','--authorize-local-compiler'],{encoding:'utf8',timeout:85000});
+  assert.equal(run.status,0,run.stderr);
+  const data=JSON.parse(run.stdout);
+  assert.equal(data.identicalObject,data.first.artifactSha256===data.second.artifactSha256);
+});
+test('fixed GDB demo requires explicit local debug authorization',()=>{
+  const denied=spawnSync('python3',[buildTool,'debug-fixture','--compiler','gcc'],{encoding:'utf8',timeout:15000});
+  assert.notEqual(denied.status,0);
+});
+test('explicit opt-in actual GDB test on a local fixed fixture',t=>{
+  if(process.env.ZARC_TEST_LOCAL_GDB!=='1'){t.skip('Explicit local GDB authorization not enabled');return}
+  const run=spawnSync('python3',[buildTool,'debug-fixture','--compiler','gcc','--authorize-local-debug'],{encoding:'utf8',timeout:85000});
+  assert.equal(run.status,0,run.stderr);
+  const result=JSON.parse(run.stdout);
+  assert.equal(result.observedValue,41);
+  assert.equal(result.normalExit,true);
+  assert.equal(result.physicalHardware,false);
+});
