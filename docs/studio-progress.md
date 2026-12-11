@@ -8,8 +8,8 @@ different claims; blocked and not-applicable work is excluded from both.
 | Measure | Count |
 |---|---|
 | Tasks imported from the directive | 1207 |
-| Not started | 503 |
-| In progress | 568 |
+| Not started | 501 |
+| In progress | 570 |
 | Implemented, not yet tested | 31 |
 | Tested | 86 |
 | Verified | 0 |
@@ -48,7 +48,7 @@ different claims; blocked and not-applicable work is excluded from both.
 | PHASE 23 — DATA ENGINEERING AND ANALYTICS STUDIO | 20 | 0 | 0 | 4 |
 | PHASE 24 — COLLABORATION AND ENTERPRISE STUDIO | 22 | 0 | 0 | 12 |
 | PHASE 25 — AI ENGINEERING ASSISTANT | 28 | 0 | 0 | 27 |
-| PHASE 26 — EXTENSION SDK AND MARKETPLACE | 30 | 0 | 0 | 20 |
+| PHASE 26 — EXTENSION SDK AND MARKETPLACE | 30 | 0 | 0 | 18 |
 | PHASE 27 — COMMAND-LINE INTERFACE AND AUTOMATION | 25 | 3 | 0 | 1 |
 | PHASE 28 — STANDARDS AND INTEROPERABILITY | 40 | 0 | 0 | 20 |
 | PHASE 29 — REPORTING AND DOCUMENTATION | 33 | 0 | 0 | 11 |

@@ -8,6 +8,8 @@ import {Project,validatePackage} from '../lab/domain.mjs';
 import {inspectArchitecture,compareArchitecture} from '../lab/architecture-model.mjs';
 import {sourceLanguage,sourceSymbols,parseCompilerDiagnostics,summarizeRecordedTrace,compareRecordedTraces} from '../core/source-workbench.mjs';
 
+import {discoverExtensionsV1,EXTENSION_SDK_V1} from '../lab/extension-sdk-v1.mjs';
+
 const HELP = `ZARC Studio CLI (local configuration only)
 Usage:
   node cli/main.mjs --help
@@ -17,6 +19,7 @@ Usage:
   node cli/main.mjs architecture validate FILE
   node cli/main.mjs architecture report FILE
   node cli/main.mjs architecture compare BEFORE AFTER
+  node cli/main.mjs package discover MANIFEST [MANIFEST ...]
   node cli/main.mjs package validate MANIFEST
   node cli/main.mjs package list PROJECT
   node cli/main.mjs package install PROJECT MANIFEST
@@ -82,7 +85,7 @@ const readManifest=async path=>{
 const output=(out,value)=>out.write(JSON.stringify(value)+'\n');
 const batchCommands=new Set([
   'project create','project validate','architecture validate','architecture report','architecture compare',
-  'package validate','package list','package install','package remove','config normalize',
+  'package discover','package validate','package list','package install','package remove','config normalize',
   'source symbols','build diagnostics','trace summary','trace compare','service list'
 ]);
 async function executeBatch(path) {
@@ -93,7 +96,7 @@ async function executeBatch(path) {
   const results=[];
   let bytes=0;
   for(const [index,args] of config.commands.entries()){
-    if(!Array.isArray(args)||args.length<2||args.length>8||args.some(a=>typeof a!=='string'||!a.length||Buffer.byteLength(a)>4096)||
+    if(!Array.isArray(args)||args.length<2||args.length>34||args.some(a=>typeof a!=='string'||!a.length||Buffer.byteLength(a)>4096)||
        !batchCommands.has(args.slice(0,2).join(' ')))
       throw Error('Invalid or unsupported batch command '+(index+1));
     let stdout='',stderr='';
@@ -138,6 +141,21 @@ export async function run(args,{out=process.stdout,err=process.stderr}={}) {
       expectArgs(rest,1,'service list PROJECT');
       const report=inspectArchitecture(await readProject(rest[0]));
       output(out,{scope:report.scope,services:report.services,dependencies:report.dependencies});
+      return 0;
+    }
+    if(group==='package' && command==='discover'){
+      if(rest.length<1||rest.length>EXTENSION_SDK_V1.maxDocuments)throw Error('Usage: package discover MANIFEST [MANIFEST ...]');
+      expectArgs(rest,rest.length,'package discover MANIFEST [MANIFEST ...]');
+      let total=0;
+      const documents=[];
+      for(const path of rest){
+        const text=await readProjectFile(path);
+        total+=Buffer.byteLength(text);
+        if(Buffer.byteLength(text)>EXTENSION_SDK_V1.maxManifestBytes||total>EXTENSION_SDK_V1.maxDiscoveryBytes)
+          throw Error('Extension discovery byte limit exceeded');
+        documents.push({source:path,text});
+      }
+      output(out,discoverExtensionsV1(documents));
       return 0;
     }
     if(group==='package' && command==='validate'){
