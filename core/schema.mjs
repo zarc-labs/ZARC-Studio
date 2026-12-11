@@ -33,7 +33,8 @@ export class SchemaRegistry{
   return document;
  }
  /* Upgrade one version at a time so that every intermediate step is a
-    registered function, not an implicit assumption about the gap. */
+    registered function, not an implicit assumption about the gap. Validate
+    the source and every produced document, including a no-op migration. */
  migrate(name,document,target){
   const known=this.schemas.get(name);
   if(!known)fail(CODES.UNKNOWN_IDENTIFIER,'Unknown schema '+name,{name});
@@ -42,16 +43,18 @@ export class SchemaRegistry{
   if(!known.has(current))fail(CODES.UNSUPPORTED_VERSION,'Unsupported '+name+' version '+current,{name,version:current});
   if(!known.has(target))fail(CODES.UNSUPPORTED_VERSION,'Unsupported '+name+' target version '+target,{name,version:target});
   if(target<current)fail(CODES.CONFLICT,name+' cannot be downgraded from '+current+' to '+target);
-  let working=document,applied=[];
+  const from=current;
+  let working=this.admit(name,current,document),applied=[];
   while(current<target){
    const entry=known.get(current);
    if(!entry||!entry.step)fail(CODES.UNSUPPORTED_VERSION,'No migration step for '+name+' '+current+' to '+(current+1),{name,from:current});
+   if(!known.has(current+1))fail(CODES.UNSUPPORTED_VERSION,'Unregistered intermediate '+name+' version '+(current+1),{name,version:current+1});
    let next;
    try{next=entry.step(working)}catch(error){throw new StudioError(CODES.CONFLICT,'Migration of '+name+' from '+current+' failed',{name,from:current,reason:error instanceof Error?error.message:String(error)})}
    if(!next||next.version!==current+1)fail(CODES.INTERNAL,'Migration step for '+name+' '+current+' did not produce version '+(current+1));
-   working=next;current=next.version;applied.push(current);
+   working=this.admit(name,current+1,next);current=next.version;applied.push(current);
   }
-  return{ document:working, from:document.version, to:target, applied};
+  return{ document:working, from, to:target, applied};
  }
 }
 export const schemas=new SchemaRegistry();
