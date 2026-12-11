@@ -92,15 +92,35 @@ jobs:
           registry="$(find "$RUNNER_TEMP/lockstep-silkit/package" -type f -name sil-kit-registry -print -quit)"
           test -n "$registry"
           echo "ZARC_LOCKSTEP_REGISTRY=$registry" >> "$GITHUB_ENV"
-      - name: Provision pinned RV32 SDK and validate compiler
+      - name: Download and verify pinned RV32 SDK archive
         run: |
           set -euxo pipefail
-          asset=toolchain_linux-x86_64_riscv64-zephyr-elf.tar.xz
-          sdk="$ZARC_FIRMWARE_SDK"
-          curl --fail --location --retry 4 "https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v0.17.2/$asset" -o "$sdk/$asset"
-          echo "34b7f9b0c21599d0aa8cefcbefac91ad3c665a97e660463d0f31e8b5b66da688  $sdk/$asset" | sha256sum -c -
-          (cd "$sdk" && ./setup.sh -t riscv64-zephyr-elf -h -c)
-          test -x "$sdk/riscv64-zephyr-elf/bin/riscv64-zephyr-elf-gcc"
+          mkdir -p "$RUNNER_TEMP/grant-evidence"
+          bash -euxo pipefail -c '
+            asset=toolchain_linux-x86_64_riscv64-zephyr-elf.tar.xz
+            sdk="$ZARC_FIRMWARE_SDK"
+            df -h "$sdk"
+            curl --fail --location --retry 4 "https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v0.17.2/$asset" -o "$sdk/$asset"
+            echo "34b7f9b0c21599d0aa8cefcbefac91ad3c665a97e660463d0f31e8b5b66da688  $sdk/$asset" | sha256sum -c -
+            ls -lh "$sdk/$asset"
+          ' 2>&1 | tee "$RUNNER_TEMP/grant-evidence/rv32-download.log"
+      - name: Install pinned RV32 SDK and validate compiler
+        run: |
+          set -euxo pipefail
+          mkdir -p "$RUNNER_TEMP/grant-evidence"
+          bash -euxo pipefail -c '
+            sdk="$ZARC_FIRMWARE_SDK"
+            (cd "$sdk" && ./setup.sh -t riscv64-zephyr-elf -h -c)
+            test -x "$sdk/riscv64-zephyr-elf/bin/riscv64-zephyr-elf-gcc"
+            "$sdk/riscv64-zephyr-elf/bin/riscv64-zephyr-elf-gcc" --version
+            df -h "$sdk"
+          ' 2>&1 | tee "$RUNNER_TEMP/grant-evidence/rv32-install.log"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: studio-lockstep-rv32-provisioning
+          path: ${{ runner.temp }}/grant-evidence/rv32-*.log
+          if-no-files-found: warn
       - name: Validate exact emulator inventory and write trusted configuration
         run: |
           set -euxo pipefail
