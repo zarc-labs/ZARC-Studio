@@ -146,3 +146,30 @@ both byte orders, ambiguous definitions, malformed bytes, overlap,
 ordering, missing coverage and out-of-window intervals. These functions
 are offline engineering candidates; real protocol support, native
 integration and controlled task acceptance are separate.
+
+### Synthetic scenarios, topology and service interfaces (NET-030/031/032 candidates)
+
+`recordSyntheticScenario` reproduces an explicitly supplied ordered list of
+at most 10,000 synthetic observation rows using the same measurement session
+and channel validation as the virtual adapter. Invalid rows refuse the whole
+fixture; the returned recording retains its declared clocks and eviction
+metadata. This is a deterministic fixture replay source, not a restbus
+protocol simulator or an implementation of autonomous ECU behavior.
+
+`validateSyntheticTopology` admits a
+`zarc-studio.synthetic-topology/1` declaration with unique named nodes,
+links with unique existing members, and gateway declarations referencing
+at least two distinct links of which the gateway is a member. Nodes, links
+and gateways are limited to 128 each. The model validates membership only:
+it does not configure, calculate routes for, or forward traffic through
+any gateway.
+
+`compareSyntheticServiceInterfaces` validates and compares two
+`zarc-studio.synthetic-service-interface/1` fixture declarations. Each
+declares ID, integer version and operations with typed, unit-bearing input
+and output field lists. Operation ordering does not affect the comparison;
+field ordering is significant. The result distinguishes identity/version,
+missing/unexpected operations and input/output field mismatches. It is
+strict declarative equality, not service discovery, invocation, transport
+binding or protocol conformance. All three APIs have dedicated positive
+and negative regression vectors.
