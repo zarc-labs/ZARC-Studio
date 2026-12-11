@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {MeasurementSession,signalKey,createSignalCatalog,exportMeasurementJSON,importMeasurementJSON,exportMeasurementCSV,importMeasurementCSV,playback,signalSeries,eventTimeline,correlate,compareRuns,groupSignals,createReferenceMeasurement,importNativeQueueMeasurement,importVendorMeasurement} from '../lab/measurement.mjs';
 import {mountInstrumentation} from '../lab/instruments.mjs';
-import {createReferenceSimulation} from '../lab/simulation-reference.mjs';
+import {createReferenceSimulation,REFERENCE_DESCRIPTOR} from '../lab/simulation-reference.mjs';
 
 const identity={version:1,workspaceId:'workspace',projectId:'project',sessionGeneration:1,sessionId:'run-1',providerId:'synthetic-fixture',mode:'synthetic'};
 const origin={providerVersion:'1.0.0',sourceRevision:null,artifactSha256:null,origin:'Synthetic test fixture; no native execution'};
@@ -99,7 +99,7 @@ test('actual reference engine snapshots feed the measurement adapter without clo
  const frame=engine.step({throttle:.5});
  adapter.appendSnapshot(frame);
  const r=adapter.export(),d=r.catalog.find(x=>x.localId==='speed');
- assert.equal(r.identity.mode,'synthetic');
+ assert.equal(r.identity.mode,'synthetic');assert.equal(r.provenance.providerVersion,REFERENCE_DESCRIPTOR.version);
  assert.equal(signalSeries(r,signalKey(d)).points.at(-1).value,frame.model.vehicle.speed);
  assert.equal(signalSeries(r,signalKey(d)).points.at(-1).timestamp.timeMs,100);
  assert.throws(()=>adapter.appendSnapshot(frame));
@@ -114,4 +114,11 @@ test('native report adapter admits only carried queue timestamp and pins, not un
  assert.equal(r.events[3].payload.sender,null);assert.equal(r.events[3].payload.eventId,'queue-delivery');
  assert.throws(()=>importNativeQueueMeasurement(id,{...report,providerSha256:null},'1.0.0'));
  assert.throws(()=>importNativeQueueMeasurement(id,{...report,profile:'native-service'},'1.0.0'));
+});
+
+test('configured reference peripheral measurements retain actual ECU source and declared range',()=>{
+ const engine=createReferenceSimulation(undefined,{hardware:{ports:[{id:'pwm-test',ecu:'ecu-0',kind:'pwm',direction:'output',initial:0}]}}),id={...identity,providerId:REFERENCE_DESCRIPTOR.id};
+ const adapter=createReferenceMeasurement(id,engine.snapshot());engine.start();adapter.appendSnapshot(engine.step({ports:{'pwm-test':1000}}));
+ const r=adapter.export(),d=r.catalog.find(x=>x.localId==='peripheral.pwm-test');
+ assert.equal(d.sourceId,'ecu-0');assert.equal(d.type,'integer');assert.equal(d.max,10000);assert.equal(signalSeries(r,signalKey(d)).points.at(-1).value,1000);engine.close();
 });
