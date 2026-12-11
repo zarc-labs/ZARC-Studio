@@ -1,0 +1,47 @@
+name: Offline replay browser
+on:
+  pull_request:
+    paths:
+      - 'lab/replay*'
+      - 'lab/measurement.mjs'
+      - 'core/**'
+      - 'tools/replay-browser-smoke.mjs'
+      - '.github/workflows/replay-browser.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'lab/replay*'
+      - 'lab/measurement.mjs'
+      - 'core/**'
+      - 'tools/replay-browser-smoke.mjs'
+      - '.github/workflows/replay-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install existing pinned browser tooling
+        run: |
+          npm ci --ignore-scripts
+          npm install --ignore-scripts --no-save --no-package-lock playwright@1.58.2
+          npx playwright install --with-deps chromium
+      - name: Run offline replay browser assertions
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8760 --bind 127.0.0.1 > "$RUNNER_TEMP/replay-server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8760/lab/replay.html >/dev/null; then break; fi
+            sleep 1
+          done
+          node tools/replay-browser-smoke.mjs
