@@ -1,4 +1,4 @@
-import {sourceLanguage,searchWorkspace,previewWorkspaceReplacement,applyWorkspaceReplacement,generateSource,parseCompilerDiagnostics,exportRecordedTrace} from '../core/source-workbench.mjs';
+import {sourceLanguage,searchWorkspace,previewWorkspaceReplacement,applyWorkspaceReplacement,generateSource,parseCompilerDiagnostics,exportRecordedTrace,sourceTokens,sourceSymbols,sourceCompletions,formatSourceWhitespace,conflictMarkers,summarizeRecordedTrace} from '../core/source-workbench.mjs';
 const $=id=>document.getElementById(id);
 let documents=[],preview=null,epoch=0;
 const cap=2_000_000;
@@ -12,7 +12,7 @@ function show(index=0){
 }
 function active(){
   const d=documents[Number($('documents').value)];
-  $('source').disabled=!d;$('download').disabled=!d;
+  $('source').disabled=!d;$('download').disabled=!d;for(const id of ['analyze','complete','format'])$(id).disabled=!d;$('highlight').replaceChildren();$('analysis-result').textContent='';
   $('source').value=d?.text??'';$('language').textContent=d?'Language: '+sourceLanguage(d.name):'No document';
 }
 function admit(next){
@@ -33,7 +33,7 @@ $('documents').addEventListener('change',active);
 $('source').addEventListener('input',()=>{
   const i=Number($('documents').value),old=documents[i];
   if(!old)return;
-  try{const next=documents.map((d,j)=>j===i?{...d,text:$('source').value}:d);admit(next);report('Edited in memory')}
+  try{const next=documents.map((d,j)=>j===i?{...d,text:$('source').value}:d);admit(next);$('highlight').replaceChildren();$('analysis-result').textContent='';report('Edited in memory')}
   catch(e){$('source').value=old.text;report(e.message)}
 });
 for(const id of ['needle','replacement'])$(id).addEventListener('input',invalidate);
@@ -68,3 +68,29 @@ $('filter').addEventListener('click',guard(()=>{
   $('trace-result').textContent=exportRecordedTrace($('trace').value,$('clock').value,{kind:$('kind').value||null});
 }));
 show();
+
+$('analyze').addEventListener('click',guard(()=>{
+  const d=documents[Number($('documents').value)];if(!d)return;
+  const language=sourceLanguage(d.name),tokens=sourceTokens(d.text,language),fragment=document.createDocumentFragment();
+  let end=0;
+  for(const token of tokens){
+    fragment.append(document.createTextNode(d.text.slice(end,token.start)));
+    const span=document.createElement('span');span.className='token-'+token.kind;span.textContent=token.value;
+    fragment.append(span);end=token.end;
+  }
+  fragment.append(document.createTextNode(d.text.slice(end)));
+  $('highlight').replaceChildren(fragment);
+  $('analysis-result').textContent=JSON.stringify({symbols:sourceSymbols(d.text,language),conflicts:conflictMarkers(d.text)},null,2);
+}));
+$('complete').addEventListener('click',guard(()=>{
+  const d=documents[Number($('documents').value)];if(!d)return;
+  $('analysis-result').textContent=sourceCompletions(d.text,sourceLanguage(d.name),$('prefix').value).join('\n')||'No lexical suggestions';
+}));
+$('format').addEventListener('click',guard(()=>{
+  const i=Number($('documents').value),d=documents[i];if(!d)return;
+  if(!window.confirm('Trim trailing spaces and tabs? This is not a language-aware formatter.'))return;
+  admit(documents.map((x,j)=>j===i?{...d,text:formatSourceWhitespace(d.text)}:x));active();report('Whitespace trimmed in memory');
+}));
+$('summary').addEventListener('click',guard(()=>{
+  $('trace-summary').textContent=JSON.stringify(summarizeRecordedTrace($('trace').value,$('clock').value),null,2);
+}));
