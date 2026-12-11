@@ -1,8 +1,7 @@
 import {openSync, closeSync, readSync, fstatSync} from 'node:fs';
 import {Project} from '../lab/domain.mjs';
 import {replayScenario} from '../lab/simulation-engine.mjs';
-import {createReferenceSimulation} from '../lab/simulation-reference.mjs';
-import {runParameterSweep} from '../lab/simulation-sweep.mjs';
+import {createReferenceSimulation,runParameterSweep} from '../lab/simulation-reference.mjs';
 import {createHash} from 'node:crypto';
 
 // A local JSON scenario only; no networking or runtime bridge.

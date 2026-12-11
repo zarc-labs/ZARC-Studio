@@ -13,3 +13,5 @@ The version-1 scenario accepts an optional `sweep` object with one to three axes
 Decision: use the existing CLI and SimulationEngine rather than creating a parallel scheduler or introducing a dependency. No signed requirement changes. SIM-023 depends on SIM-001, which was IN_PROGRESS in the inspected baseline ff04ed759ec340d4e1d5bef7243219ba40211023; its prerequisite AST-001 must also be resolved. This is candidate implementation only, not a status promotion. The controlled task register and generated publications remain unchanged pending actual test evidence and dependency review. Test execution is not claimed by this document.
 
 Limitations: no UI, external model sweep, real-time guarantees, physical measurement or independently validated model. The same seed across cases is deliberate for reproducible comparisons, not a statistical uncertainty study.
+
+Architecture gate correction: the sweep is implemented in the existing classified reference-simulation module, not a new unclassified layer. No architecture validation rule was changed.

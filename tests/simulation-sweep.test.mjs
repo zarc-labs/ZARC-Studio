@@ -3,8 +3,7 @@ import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {Project} from '../lab/domain.mjs';
-import {runParameterSweep,SWEEP_LIMITS} from '../lab/simulation-sweep.mjs';
-import {createReferenceSimulation} from '../lab/simulation-reference.mjs';
+import {runParameterSweep,SWEEP_LIMITS,createReferenceSimulation} from '../lab/simulation-reference.mjs';
 import {replayScenario} from '../lab/simulation-engine.mjs';
 
 const inputs=Array.from({length:5},()=>({throttle:.6}));
