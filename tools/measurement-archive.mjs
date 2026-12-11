@@ -13,7 +13,7 @@ const MAX_FILE=16_000_000,MAX_TOTAL=128_000_000,MAX_SNAPSHOTS=64;
 const check=(ok,message)=>{if(!ok)throw Error(message);};
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 const name=i=>'snapshot-'+String(i).padStart(3,'0')+'.json';
-function readBounded(path,limit=MAX_FILE){
+export function readBounded(path,limit=MAX_FILE){
  const fd=openSync(path,constants.O_RDONLY|(constants.O_NOFOLLOW??0));
  try{
   const stat=fstatSync(fd);check(stat.isFile()&&stat.size<=limit,'Expected bounded regular archive file');
