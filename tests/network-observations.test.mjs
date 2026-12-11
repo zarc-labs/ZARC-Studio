@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {createCommunicationChannels,createVirtualCommunication,openRecordedCommunication,validateCanDataFrameMetadata} from '../lab/network-observations.mjs';
+import {createCommunicationChannels,createVirtualCommunication,openRecordedCommunication,validateCanDataFrameMetadata,createSyntheticMessageDatabase,summarizeSyntheticOccupancy} from '../lab/network-observations.mjs';
 
 const identity={version:1,workspaceId:'workspace',projectId:'project',sessionGeneration:1,sessionId:'fixture',providerId:'synthetic-fixture',mode:'synthetic'};
 const provenance={providerVersion:'1.0.0',sourceRevision:null,artifactSha256:null,origin:'Synthetic network observation test; no bus access'};
@@ -82,4 +82,40 @@ test('quality report separates channels, explicitly unknown wire metrics and ful
  const narrow=openRecordedCommunication(r,[channels[0]]);
  assert.equal(narrow.qualityReport().unconfiguredEvents,1);
  assert.deepEqual(JSON.parse(narrow.exportRecording('json')),r);
+});
+
+
+test('synthetic message database decodes only explicit nonoverlapping byte-aligned fixture fields',()=>{
+ const field={id:'fixture-a',offset:0,width:2,byteOrder:'little',signed:true,scale:0.5,bias:1,unit:'1'};
+ const second={...field,id:'fixture-b',offset:2,width:4,byteOrder:'big',signed:false,scale:1,bias:0};
+ const db={schema:'zarc-studio.synthetic-message-database/1',messages:[{id:'example',length:6,signals:[field,second]}]};
+ const d=createSyntheticMessageDatabase(db);
+ assert.deepEqual(d.describe(),db);
+ const result=d.decode('example',[254,255,255,255,255,255]);
+ assert.deepEqual(result.signals,[{id:'fixture-a',raw:-2,value:0,unit:'1'},{id:'fixture-b',raw:4294967295,value:4294967295,unit:'1'}]);
+ assert.deepEqual(d.decode('example',[0,0,0,0,0,0]).signals.map(s=>s.value),[1,0]);
+ d.describe().messages[0].signals[0].scale=99;
+ assert.equal(d.decode('example',[2,0,0,0,0,0]).signals[0].value,2);
+ for(const bytes of [[1],Array(6),[0,0,0,0,0,256],[0,0,0,0,0,-1],[0,0,0,0,0,1.5],new Uint8Array(6)])assert.throws(()=>d.decode('example',bytes));
+ assert.throws(()=>d.decode('unknown',[0,0,0,0,0,0]));
+ for(const change of [{offset:1},{id:'fixture-a'},{offset:6},{width:3},{byteOrder:'native'},{signed:1},{scale:0},{bias:Infinity},{unit:''}]){
+  assert.throws(()=>createSyntheticMessageDatabase({...db,messages:[{...db.messages[0],signals:[field,{...second,...change}]}]}));
+ }
+ assert.throws(()=>createSyntheticMessageDatabase({...db,messages:[db.messages[0],db.messages[0]]}));
+ assert.throws(()=>createSyntheticMessageDatabase({...db,schema:'other'}));
+ const huge=createSyntheticMessageDatabase({...db,messages:[{...db.messages[0],signals:[{...field,scale:Number.MAX_VALUE}]}]});
+ assert.throws(()=>huge.decode('example',[2,0,0,0,0,0]));
+});
+
+test('synthetic occupancy unions overlaps and keeps incomplete coverage explicitly unknown',()=>{
+ const fixture={schema:'zarc-studio.synthetic-occupancy/1',channel:'virtual-link',clockDomain:'simulation',startUs:0,endUs:100,complete:true,intervals:[{startUs:40,endUs:60},{startUs:10,endUs:30},{startUs:20,endUs:40},{startUs:80,endUs:90}]};
+ const before=JSON.stringify(fixture),r=summarizeSyntheticOccupancy(fixture);
+ assert.equal(r.observedBusyUs,60);assert.equal(r.durationUs,100);assert.equal(r.utilization,0.6);assert.equal(r.lowerBound,0.6);
+ assert.equal(JSON.stringify(fixture),before);
+ assert.deepEqual(summarizeSyntheticOccupancy({...fixture,intervals:[...fixture.intervals].reverse()}),r);
+ const partial=summarizeSyntheticOccupancy({...fixture,complete:false});
+ assert.equal(partial.utilization,null);assert.equal(partial.lowerBound,0.6);
+ assert.equal(summarizeSyntheticOccupancy({...fixture,intervals:[]}).utilization,0);
+ assert.equal(summarizeSyntheticOccupancy({...fixture,complete:false,intervals:[]}).utilization,null);
+ for(const change of [{clockDomain:'bad clock'},{endUs:0},{complete:'yes'},{intervals:[{startUs:0,endUs:101}]},{intervals:[{startUs:30,endUs:20}]},{intervals:[{startUs:-1,endUs:20}]},{intervals:[{startUs:0.1,endUs:2}]},{intervals:Array(1)}])assert.throws(()=>summarizeSyntheticOccupancy({...fixture,...change}));
 });

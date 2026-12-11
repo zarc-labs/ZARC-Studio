@@ -1,14 +1,29 @@
 import {createPerspectiveCatalog,IPC} from '../core/contracts.mjs';
+import {parseProject,serializeProject,MAX_PROJECT_BYTES} from './project.mjs';
+import {availability} from './domain.mjs';
 import {importNativeQueueMeasurement,MeasurementSession,exportMeasurementJSON,exportMeasurementCSV} from './measurement.mjs';
 import {mountInstrumentation} from './instruments.mjs';
 import {createRuntimeClient,runtimeControls} from '../ui/runtime-client.mjs';
 const $=id=>document.getElementById(id);
 const catalog=createPerspectiveCatalog(['architecture','runtime'].map(id=>({owner:'agent-01',requires:[],perspective:{id:'perspective.'+id,name:id,schemaVersion:1,panels:[{id:'panel.'+id,version:1,layout:{region:'center',order:0,visible:true}}],activePanelId:'panel.'+id}})));
+const views=Object.freeze({
+ welcome:'Start & help',architecture:'Architecture & 3D',runtime:'Local runtime & evidence',notes:'Engineering notes',project:'Project explorer',dashboard:'Dashboard',split:'Split workspace'
+});
+let currentView='architecture';
 function navigate(id){
- catalog.select('perspective.'+id,[]);
- for(const p of ['architecture','runtime']){$(p+'Pane').hidden=p!==id;$(p+'Tab').setAttribute('aria-pressed',String(p===id))}
+ if(!Object.hasOwn(views,id))return;
+ if(id==='architecture'||id==='runtime')catalog.select('perspective.'+id,[]);
+ currentView=id;
+ for(const p of ['welcome','architecture','runtime','notes','project','dashboard'])$(p+'Pane').hidden=p!==id&&!(id==='split'&&dockPanels().includes(p));
+ $('dockControls').hidden=id!=='split';
+ applyDock();
+ for(const p of Object.keys(views))$(p+'Tab').setAttribute('aria-pressed',String(p===id));
+ $('workspaceMain').dataset.view=id;
+ $('perspectiveStatus').textContent=({welcome:'Start and help · local workspace',architecture:'Architecture · synthetic project',runtime:'Runtime · host-authorized fixed profiles',notes:'Notes · local plain text · no execution',project:'Project explorer · imported synthetic configuration only',dashboard:'Dashboard · shell state and observed runtime only',split:'Split · independent panels; no duplicated sessions'})[id];
+ recordView(id);
+ if(id==='dashboard')refreshDashboard();
 }
-$('architectureTab').onclick=()=>navigate('architecture');$('runtimeTab').onclick=()=>navigate('runtime');
+for(const id of Object.keys(views))$(id+'Tab').onclick=()=>navigate(id);
 const client=createRuntimeClient();let profile=null,descriptor=null,active=null,snapshot=null,busy=false,polling=false,timer=null,lastReport=null,epoch=0;
 const message=value=>$('message').textContent=value;
 let measurement=null,instrumentation=null,measurementOperation=null;
@@ -46,7 +61,7 @@ function controls(){
 async function chooseProfile(){
  const requested=$('profile').value,attempt=++epoch;
  profile=client.session?.profiles.find(p=>p.id===requested)??null;descriptor=null;lastReport=null;snapshot=null;clearMeasurement();
- $('report').textContent='No result for selected profile.';controls();
+ $('report').textContent='No result for selected profile.';renderDiagnostics();controls();
  if(!profile)return;
  try{
   const {provider}=await client.invoke(IPC.PROVIDER_CAPABILITIES,{providerId:profile.id});
@@ -69,8 +84,14 @@ $('connect').onclick=async()=>{
  finally{busy=false;controls()}
 };
 $('profile').onchange=()=>{if(!active)chooseProfile()};
+function renderDiagnostics(diagnostics=[]){
+ const visible=diagnostics.slice(0,24);
+ $('diagnosticList').replaceChildren(...visible.map(d=>{const li=document.createElement('li');li.textContent=(String(d.code)+': '+String(d.message)).slice(0,1024);return li}));
+ $('diagnosticStatus').textContent=diagnostics.length?visible.length+' of '+diagnostics.length+' observed diagnostic records':'No observed diagnostics.';
+}
 function display(value){
  snapshot=value;$('operation').textContent=value.operation.status+' · '+(value.cleanupPending?'cleanup/execution pending':'settled')+(value.cancelRequested?' · cancellation requested':'');
+ renderDiagnostics(value.operation.diagnostics);
  if(value.operation.diagnostics.length)message(value.operation.diagnostics.map(d=>d.code+': '+d.message).join(' · '));
  if(value.report){lastReport=value.report;$('report').textContent=JSON.stringify(value.report,null,2);showMeasurement(value)}
 }
@@ -91,7 +112,7 @@ async function poll(){
 }
 $('run').onclick=async()=>{
  if(!runtimeControls(descriptor,profile,snapshot,Boolean(active),busy||polling).run.enabled)return;
- busy=true;lastReport=null;snapshot=null;clearMeasurement();$('report').textContent='Awaiting actual provider result.';controls();
+ busy=true;lastReport=null;snapshot=null;clearMeasurement();renderDiagnostics();$('report').textContent='Awaiting actual provider result.';controls();
  try{
   const input={providerId:profile.id};
   if(descriptor.capabilities.includes('batch-stimulus'))input.value=Number($('stimulus').value);
@@ -118,3 +139,571 @@ $('exportSummary').onclick=()=>{if(lastReport)download('zarc-runtime-observed-su
 $('exportMeasurementJSON').onclick=()=>{if(measurement)download('zarc-runtime-measurement.json',exportMeasurementJSON(measurement.export()),'application/json')};
 $('exportMeasurementCSV').onclick=()=>{if(measurement)download('zarc-runtime-measurement.csv',exportMeasurementCSV(measurement.export()),'text/csv')};
 controls();
+
+/* Presentation preferences only; never persist credentials or runtime/project state. */
+const preferenceKey='zarc-studio.workspace.display.v1';
+const defaults=Object.freeze({theme:'system',text:'standard',density:'comfortable',reduceMotion:false,startup:'architecture',activity:'left',splitOrder:'architecture',favorites:[],toolbarFavorites:true,language:'en',dockFirst:'architecture',dockSecond:'runtime',dockArrangement:'columns',dockWidth:'equal',dashboardCards:['project','runtime','notes','notice']});
+const dockIds=Object.freeze(['architecture','runtime','notes','project']);
+const dashboardIds=Object.freeze(['project','runtime','notes','notice']);
+function admittedPreferences(value){
+ const v=value&&typeof value==='object'&&!Array.isArray(value)?value:{};
+ const first=dockIds.includes(v.dockFirst)?v.dockFirst:(v.splitOrder==='runtime'?'runtime':'architecture');
+ const second=dockIds.includes(v.dockSecond)&&v.dockSecond!==first?v.dockSecond:dockIds.find(id=>id!==first);
+ return {
+  theme:['system','dark','light','contrast'].includes(v.theme)?v.theme:defaults.theme,
+  text:['standard','large'].includes(v.text)?v.text:defaults.text,
+  density:['comfortable','compact'].includes(v.density)?v.density:defaults.density,
+  reduceMotion:v.reduceMotion===true,
+  startup:Object.hasOwn(views,v.startup)?v.startup:defaults.startup,
+  activity:['left','right','hidden'].includes(v.activity)?v.activity:defaults.activity,
+  splitOrder:['architecture','runtime'].includes(v.splitOrder)?v.splitOrder:defaults.splitOrder,
+  favorites:Array.isArray(v.favorites)?[...new Set(v.favorites.filter(id=>typeof id==='string'&&Object.hasOwn(views,id)))].slice(0,7):[],
+  toolbarFavorites:v.toolbarFavorites!==false,
+  language:v.language==='de'?'de':'en',
+  dockFirst:first,dockSecond:second,dockArrangement:v.dockArrangement==='rows'?'rows':'columns',
+  dockWidth:['equal','wide','narrow'].includes(v.dockWidth)?v.dockWidth:'equal',
+  dashboardCards:Array.isArray(v.dashboardCards)?dashboardIds.filter(id=>v.dashboardCards.includes(id)):[...dashboardIds]
+ };
+}
+let preferences=defaults;
+let dashboardReady=false;
+try{
+ const raw=localStorage.getItem(preferenceKey);
+ if(raw&&raw.length<=512)preferences=admittedPreferences(JSON.parse(raw));
+}catch{/* storage disabled or invalid; defaults remain usable */}
+/* Localize admitted shell labels; English remains the fallback for
+   engineering data, diagnostics and the independently embedded laboratory. */
+const shellLabels=Object.freeze({
+ commandsLabel:['Commands','Befehle'],openSettings:['Display settings','Anzeigeeinstellungen'],
+ activityHeading:['Activity','Aktivität'],favoriteHeading:['Favorites','Favoriten'],recentHeading:['Recent views','Letzte Ansichten'],
+ runtimeStatusHeading:['Runtime status','Laufzeitstatus'],noticeHeading:['Session notices','Sitzungshinweise'],
+ activityRuntimeOpen:['Inspect runtime','Laufzeit anzeigen'],clearNotices:['Clear notices','Hinweise löschen'],
+ settingsHeading:['Workspace display settings','Anzeigeeinstellungen des Arbeitsbereichs'],
+ languageLabel:['Shell language','Sprache der Oberfläche'],
+ languageScope:['Navigation and selected settings can be translated; engineering details, provider messages and the embedded laboratory remain English.','Navigation und ausgewählte Einstellungen sind übersetzt; technische Details, Provider-Meldungen und das eingebettete Labor bleiben Englisch.'],
+ themeLabel:['Theme','Farbschema'],textLabel:['Text size','Textgröße'],densityLabel:['Panel density','Anzeigedichte'],
+ motionLabel:['Reduce motion','Bewegungen reduzieren'],startupLabel:['Startup view','Startansicht'],
+ activityLabel:['Activity sidebar','Aktivitätsleiste'],splitOrderLabel:['Split order','Reihenfolge der Teilansichten'],
+ toolbarLabel:['Show favorite views in toolbar','Favoriten in der Symbolleiste anzeigen'],
+ resetSettings:['Restore defaults','Standard wiederherstellen'],closeSettings:['Done','Fertig'],
+ commandsHeading:['Workspace commands','Arbeitsbereichsbefehle'],commandSearchLabel:['Find a command','Befehl suchen'],closeCommands:['Close','Schließen']
+});
+const germanViews=Object.freeze({welcome:'Start & Hilfe',architecture:'Architektur & 3D',runtime:'Lokale Laufzeit & Nachweise',notes:'Technische Notizen',project:'Projektübersicht',dashboard:'Übersicht',split:'Geteilter Arbeitsbereich'});
+function shellText(en,de){return preferences.language==='de'?de:en}
+function viewTitle(id){return preferences.language==='de'?germanViews[id]:views[id]}
+function localizedText(node,value){
+ node.textContent=value;node.setAttribute('lang',preferences.language);
+}
+function localizeShell(){
+ for(const [id,pair] of Object.entries(shellLabels))localizedText($(id),shellText(...pair));
+ for(const id of Object.keys(views))localizedText($(id+'Tab'),viewTitle(id));
+ $('languageSetting').value=preferences.language;
+ for(const option of $('startupSetting').options)if(Object.hasOwn(views,option.value))localizedText(option,viewTitle(option.value));
+ const options={
+  themeSetting:{system:['System','System'],dark:['Dark','Dunkel'],light:['Light','Hell'],contrast:['High contrast','Hoher Kontrast']},
+  textSetting:{standard:['Standard','Standard'],large:['Large','Groß']},
+  densitySetting:{comfortable:['Comfortable','Komfortabel'],compact:['Compact','Kompakt']},
+  activitySetting:{left:['Left','Links'],right:['Right','Rechts'],hidden:['Hidden','Ausgeblendet']},
+  splitOrderSetting:{architecture:['Architecture first','Architektur zuerst'],runtime:['Runtime first','Laufzeit zuerst']}
+ };
+ for(const [id,labels] of Object.entries(options))for(const option of $(id).options)if(labels[option.value])localizedText(option,shellText(...labels[option.value]));
+}
+function applyPreferences(){
+ const root=document.documentElement;
+ root.dataset.theme=preferences.theme;root.dataset.text=preferences.text;
+ root.dataset.density=preferences.density;root.dataset.motion=preferences.reduceMotion?'reduced':'system';
+ $('themeSetting').value=preferences.theme;$('textSetting').value=preferences.text;
+ $('densitySetting').value=preferences.density;$('motionSetting').checked=preferences.reduceMotion;
+ $('startupSetting').value=preferences.startup;$('activitySetting').value=preferences.activity;$('splitOrderSetting').value=preferences.splitOrder;$('toolbarSetting').checked=preferences.toolbarFavorites;
+ $('workspaceLayout').dataset.activity=preferences.activity;
+ $('workspaceMain').dataset.splitOrder=preferences.splitOrder;
+ $('activityPanel').hidden=preferences.activity==='hidden';$('activityToggle').setAttribute('aria-expanded',String(preferences.activity!=='hidden'));
+ localizedText($('activityToggle'),preferences.activity==='hidden'?shellText('Show activity','Aktivität anzeigen'):shellText('Hide activity','Aktivität ausblenden'));
+ localizeShell();renderActivity();applyDock();
+ if(dashboardReady)refreshDashboard();
+}
+function savePreferences(next){
+ preferences=admittedPreferences(next);applyPreferences();
+ try{localStorage.setItem(preferenceKey,JSON.stringify(preferences));localizedText($('preferenceStatus'),shellText('Display preferences saved locally.','Anzeigeeinstellungen lokal gespeichert.'))}
+ catch{localizedText($('preferenceStatus'),shellText('Display applied for this session; local storage unavailable.','Anzeige für diese Sitzung übernommen; lokaler Speicher nicht verfügbar.'))}
+}
+let recentViews=[],notices=[];
+function viewButton(id){
+ const b=document.createElement('button');b.type='button';localizedText(b,viewTitle(id));b.onclick=()=>{navigate(id);$(id+'Tab').focus()};
+ if(id===currentView)b.setAttribute('aria-current','page');
+ return b;
+}
+function renderActivity(){
+ $('activityLinks').replaceChildren(...Object.keys(views).map(id=>{
+  const row=document.createElement('div');row.className='activity-row';row.append(viewButton(id));
+  const pin=document.createElement('button');pin.type='button';const selected=preferences.favorites.includes(id);
+  localizedText(pin,selected?shellText('Unpin','Lösen'):shellText('Pin','Anheften'));pin.setAttribute('aria-label',(selected?shellText('Unpin ','Lösen: '):shellText('Pin ','Anheften: '))+viewTitle(id));pin.setAttribute('aria-pressed',String(selected));
+  pin.onclick=()=>{savePreferences({...preferences,favorites:selected?preferences.favorites.filter(v=>v!==id):[...preferences.favorites,id]});$('activityLinks').querySelectorAll('button')[Object.keys(views).indexOf(id)*2+1]?.focus()};
+  row.append(pin);return row;
+ }));
+ $('favoriteLinks').replaceChildren(...preferences.favorites.map(viewButton));
+ $('favoriteToolbar').hidden=!preferences.toolbarFavorites||!preferences.favorites.length;
+ $('favoriteToolbar').replaceChildren(...(preferences.toolbarFavorites?preferences.favorites.map(viewButton):[]));
+ $('recentLinks').replaceChildren(...recentViews.map(viewButton));
+}
+function recordView(id){
+ recentViews=[id,...recentViews.filter(v=>v!==id)].slice(0,7);renderActivity();
+}
+for(const id of ['themeSetting','textSetting','densitySetting','motionSetting','startupSetting','activitySetting','splitOrderSetting','toolbarSetting','languageSetting']){
+ $(id).addEventListener('change',()=>savePreferences({...preferences,theme:$('themeSetting').value,text:$('textSetting').value,density:$('densitySetting').value,reduceMotion:$('motionSetting').checked,startup:$('startupSetting').value,activity:$('activitySetting').value,splitOrder:$('splitOrderSetting').value,...(id==='splitOrderSetting'?{dockFirst:$('splitOrderSetting').value,dockSecond:$('splitOrderSetting').value==='runtime'?'architecture':'runtime'}:{}),toolbarFavorites:$('toolbarSetting').checked,language:$('languageSetting').value}));
+}
+$('resetSettings').onclick=()=>savePreferences(defaults);
+$('activityToggle').onclick=()=>savePreferences({...preferences,activity:preferences.activity==='hidden'?'left':'hidden'});
+$('welcomeArchitecture').onclick=()=>{navigate('architecture');$('architectureTab').focus()};$('welcomeRuntime').onclick=()=>{navigate('runtime');$('runtimeTab').focus()};
+$('welcomeSplit').onclick=()=>{navigate('split');$('splitTab').focus()};$('welcomeSettings').onclick=()=>openDialog('settingsDialog','themeSetting');
+$('activityRuntimeOpen').onclick=()=>navigate('runtime');
+function renderNotices(){
+ $('sessionNotices').replaceChildren(...notices.map(text=>{const li=document.createElement('li');li.textContent=text;return li}));
+ $('clearNotices').disabled=!notices.length;
+ if(dashboardReady)refreshDashboard();
+}
+let lastMessage='',lastOperation=$('operation').textContent;
+function refreshActivityStatus(){
+ const operation=$('operation').textContent,message=$('message').textContent;
+ $('activityRuntime').textContent=operation;
+ if(dashboardReady)refreshDashboard();
+ const added=[];
+ if(operation!==lastOperation&&operation)added.push('Operation: '+operation.slice(0,512));
+ if(message!==lastMessage&&message)added.push('Notice: '+message.slice(0,512));
+ lastOperation=operation;lastMessage=message;
+ if(added.length){notices=[...added.reverse(),...notices].slice(0,24);renderNotices()}
+}
+$('clearNotices').onclick=()=>{notices=[];renderNotices()};
+const activityObserver=new MutationObserver(refreshActivityStatus);
+for(const id of ['operation','message'])activityObserver.observe($(id),{childList:true,characterData:true,subtree:true});
+renderNotices();applyPreferences();navigate(preferences.startup);
+const germanCommands=Object.freeze(['Start und Hilfe','Architektur und 3D','Lokale Laufzeit und Nachweise','Geteilter Arbeitsbereich','Technische Notizen','Projektübersicht','Technisches Dashboard','Aktivitätsleiste umschalten','Anzeigeeinstellungen','Systemfarbschema','Helles Farbschema','Dunkles Farbschema','Hoher Kontrast','Anzeige auf Standard zurücksetzen']);
+const commands=[
+ ['Start and help','',()=>navigate('welcome')],
+ ['Architecture and 3D','Alt+1',()=>navigate('architecture')],
+ ['Local runtime and evidence','Alt+2',()=>navigate('runtime')],
+ ['Split workspace','Alt+3',()=>navigate('split')],
+ ['Engineering notes','Alt+4',()=>navigate('notes')],
+ ['Project explorer','Alt+5',()=>navigate('project')],
+ ['Engineering dashboard','Alt+6',()=>navigate('dashboard')],
+ ['Toggle activity sidebar','',()=> $('activityToggle').click()],
+ ['Display settings','',()=>openDialog('settingsDialog','themeSetting')],
+ ['Use system theme','',()=>savePreferences({...preferences,theme:'system'})],
+ ['Use light theme','',()=>savePreferences({...preferences,theme:'light'})],
+ ['Use dark theme','',()=>savePreferences({...preferences,theme:'dark'})],
+ ['Use high contrast theme','',()=>savePreferences({...preferences,theme:'contrast'})],
+ ['Restore display defaults','',()=>savePreferences(defaults)]
+];
+function openDialog(id,focusId){
+ const dialog=$(id);if(!dialog.open){dialog.showModal();$(focusId).focus()}
+}
+function renderCommands(){
+ const query=$('commandSearch').value.trim().toLowerCase();
+ const openNoteCommands=notes.filter(note=>!query||(note.name+' '+note.text).toLowerCase().includes(query)).map(note=>[shellText('Open note: ','Notiz öffnen: ')+note.name,'',()=>{noteSelect(note.id);navigate('notes');$('primaryNote').focus()}]);
+ const found=[...commands.map(([label,key,run],index)=>({label:shellText(label,germanCommands[index]??label),search:label+' '+(germanCommands[index]??''),key,run})).filter(c=>(c.search+' '+c.key).toLowerCase().includes(query)).map(c=>[c.label,c.key,c.run]),...openNoteCommands];
+ $('commandList').replaceChildren(...found.map(([label,key,run])=>{
+  const button=document.createElement('button');button.type='button';button.textContent=label+(key?' · '+key:'');
+  button.onclick=()=>{$('commandsDialog').close();run()};return button;
+ }));
+ localizedText($('commandCount'),found.length?shellText(found.length+' commands available',found.length+' Befehle verfügbar'):shellText('No matching presentation commands or notes.','Keine passenden Befehle oder Notizen.'));
+}
+function openCommands(){
+ $('commandSearch').value='';renderCommands();openDialog('commandsDialog','commandSearch');
+}
+$('openCommands').onclick=openCommands;$('closeCommands').onclick=()=>$('commandsDialog').close();
+$('openSettings').onclick=()=>openDialog('settingsDialog','themeSetting');$('closeSettings').onclick=()=>$('settingsDialog').close();
+$('commandSearch').addEventListener('input',renderCommands);
+$('commandSearch').addEventListener('keydown',event=>{
+ if(event.key==='ArrowDown'&&$('commandList').firstElementChild){event.preventDefault();$('commandList').firstElementChild.focus()}
+});
+document.addEventListener('keydown',event=>{
+ if(event.defaultPrevented||event.repeat||event.isComposing)return;
+ if($('commandsDialog').open||$('settingsDialog').open||$('noteActionsDialog').open)return;
+ if(event.target instanceof HTMLElement&&(event.target.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(event.target.tagName)))return;
+ if((event.ctrlKey||event.metaKey)&&!event.altKey&&!event.shiftKey&&event.key.toLowerCase()==='k'){
+  event.preventDefault();openCommands();return;
+ }
+ if(event.altKey&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&['1','2','3','4','5','6'].includes(event.key)){
+  event.preventDefault();const id=({'1':'architecture','2':'runtime','3':'split','4':'notes','5':'project','6':'dashboard'})[event.key];navigate(id);$(id+'Tab').focus();
+ }
+});
+
+/* Scratch notes own no project or provider state. Bounded immutable text
+   revisions, explicit local imports/exports, no evaluation or auto-save. */
+const NOTE_COUNT=8,NOTE_BYTES=65536,NOTE_HISTORY=20,SESSION_BYTES=1024*1024;
+const noteEncoder=new TextEncoder();
+let notes=[],noteSequence=0,selectedNote=null,comparisonNote=null,noteImportEpoch=0,dragNoteId=null;
+const RECOVERY_KEY='zarc-studio.scratch-recovery.v1';let recoveryEnabled=false,recoveryPending=false,recoveryLastWritten=null;
+function checkedNoteText(value){
+ if(typeof value!=='string'||value.length>NOTE_BYTES||noteEncoder.encode(value).byteLength>NOTE_BYTES)throw Error('Note exceeds 64 KiB UTF-8 or is not text');
+ return value;
+}
+function checkedNoteName(value){
+ if(typeof value!=='string')throw Error('Note name must be text');
+ const name=value.trim();
+ if(!name||name.length>64||/[\u0000-\u001f\u007f]/.test(name))throw Error('Note name must contain 1–64 printable characters');
+ return name;
+}
+function noteById(id){return notes.find(n=>n.id===id)??null}
+function makeNote(name,text=''){
+ return {id:'note-'+(++noteSequence),name:checkedNoteName(name),text:checkedNoteText(text),savedText:null,lastExportRequest:null,undo:[],redo:[]};
+}
+function noteDirty(note){return note.savedText!==note.text}
+function noteNotice(message){$('noteStatus').textContent=message}
+function noteAction(action){try{action()}catch(error){noteNotice(error.message)}}
+function noteSelect(id){
+ if(!noteById(id))return;
+ if(id===comparisonNote)comparisonNote=selectedNote;
+ selectedNote=id;
+ if(comparisonNote===selectedNote)comparisonNote=null;
+ renderNotes();
+}
+function createNote(name,text=''){
+ if(notes.length>=NOTE_COUNT)throw Error('Maximum eight open notes');
+ const note=makeNote(name,text);notes.push(note);selectedNote=note.id;
+ if(comparisonNote===selectedNote)comparisonNote=null;
+ renderNotes();noteNotice('Opened '+note.name+' · unsaved local note');return note;
+}
+function renderNotes(){
+ const primary=noteById(selectedNote),secondary=noteById(comparisonNote);
+ $('noteTabs').replaceChildren(...notes.map(note=>{
+  const button=document.createElement('button');button.type='button';
+  button.textContent=note.name+(noteDirty(note)?' · unsaved':' · retained export confirmed');
+  button.setAttribute('aria-pressed',String(note.id===selectedNote));
+  button.onclick=()=>{noteSelect(note.id);$('primaryNote').focus()};
+  button.draggable=true;
+  button.addEventListener('contextmenu',event=>{event.preventDefault();openNoteActions(note.id)});
+  button.addEventListener('keydown',event=>{if(event.key==='ContextMenu'||event.shiftKey&&event.key==='F10'){event.preventDefault();openNoteActions(note.id)}});
+  button.addEventListener('dragstart',event=>{dragNoteId=note.id;event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain','zarc-note-tab')});
+  button.addEventListener('dragend',()=>{dragNoteId=null});
+  button.addEventListener('dragover',event=>{if(dragNoteId&&dragNoteId!==note.id){event.preventDefault();event.dataTransfer.dropEffect='move'}});
+  button.addEventListener('drop',event=>{
+   if(!dragNoteId||dragNoteId===note.id)return;
+   event.preventDefault();event.stopPropagation();
+   const from=notes.findIndex(n=>n.id===dragNoteId),to=notes.indexOf(note);dragNoteId=null;
+   if(from>=0&&to>=0){notes.splice(to,0,notes.splice(from,1)[0]);renderNotes();noteNotice('Note tabs reordered')}
+  });
+  return button;
+ }));
+ $('noteCompare').replaceChildren(...[null,...notes.filter(n=>n.id!==selectedNote)].map(note=>{
+  const option=document.createElement('option');option.value=note?.id??'';option.textContent=note?.name??'Single editor';return option;
+ }));
+ $('noteCompare').value=secondary?.id??'';
+ $('noteCompare').disabled=notes.length<2;
+ for(const [which,note] of [['primary',primary],['secondary',secondary]]){
+  $(which+'NotePane').hidden=!note;$(which+'NoteTitle').textContent=note?.name??'';
+  const area=$(which+'Note');if(area.value!==(note?.text??''))area.value=note?.text??'';
+ }
+ $('noteEditors').dataset.split=String(Boolean(secondary));
+ for(const id of ['noteExport','noteClose','noteActions'])$(id).disabled=!primary;
+ $('noteAcknowledge').disabled=!primary||primary.lastExportRequest!==primary.text||!noteDirty(primary);
+ $('noteUndo').disabled=!primary?.undo.length;$('noteRedo').disabled=!primary?.redo.length;
+ $('noteSessionExport').disabled=!notes.length;$('noteNew').disabled=notes.length>=NOTE_COUNT;
+ writeRecovery();
+ if(dashboardReady)refreshDashboard();
+}
+function editNote(id,value){
+ const note=noteById(id);if(!note)return;
+ try{checkedNoteText(value)}catch(error){renderNotes();noteNotice(error.message);return}
+ if(value===note.text)return;
+ note.undo.push(note.text);if(note.undo.length>NOTE_HISTORY)note.undo.shift();
+ note.redo=[];note.text=value;renderNotes();
+ noteNotice(note.name+' · unsaved · '+noteEncoder.encode(value).byteLength+' UTF-8 bytes');
+}
+function historyNote(direction){
+ const note=noteById(selectedNote);if(!note)return;
+ const from=direction==='undo'?note.undo:note.redo,to=direction==='undo'?note.redo:note.undo;
+ if(!from.length)return;
+ to.push(note.text);if(to.length>NOTE_HISTORY)to.shift();note.text=from.pop();
+ renderNotes();noteNotice(note.name+' · '+direction+(noteDirty(note)?' · unsaved':' · matches last export'));
+}
+$('noteNew').onclick=()=>noteAction(()=>{createNote($('noteName').value.trim()||'Untitled '+(noteSequence+1));$('noteName').value='';$('primaryNote').focus()});
+$('primaryNote').addEventListener('input',()=>editNote(selectedNote,$('primaryNote').value));
+$('secondaryNote').addEventListener('input',()=>editNote(comparisonNote,$('secondaryNote').value));
+$('noteCompare').onchange=()=>{
+ const id=$('noteCompare').value;comparisonNote=id!==selectedNote&&noteById(id)?id:null;renderNotes();
+};
+$('noteUndo').onclick=()=>historyNote('undo');$('noteRedo').onclick=()=>historyNote('redo');
+$('noteClose').onclick=()=>noteAction(()=>{
+ const note=noteById(selectedNote);if(!note)return;
+ if(noteDirty(note)&&!confirm('Close this unsaved note? Export it first to retain the text.'))return;
+ const index=notes.indexOf(note);notes.splice(index,1);
+ selectedNote=notes[Math.min(index,notes.length-1)]?.id??null;
+ if(comparisonNote===note.id||comparisonNote===selectedNote)comparisonNote=null;
+ ++noteImportEpoch;renderNotes();noteNotice('Closed '+note.name);
+});
+function noteFileName(name){
+ const safe=name.replace(/[^a-zA-Z0-9._-]+/g,'-').replace(/^\.+/,'').slice(0,64)||'engineering-note';
+ return safe.endsWith('.txt')?safe:safe+'.txt';
+}
+$('noteExport').onclick=()=>noteAction(()=>{
+ const note=noteById(selectedNote);if(!note)return;
+ download(noteFileName(note.name),note.text,'text/plain;charset=utf-8');note.lastExportRequest=note.text;
+ renderNotes();noteNotice('Export requested for '+note.name+' · verify the downloaded file, then confirm retained export.');
+});
+$('noteAcknowledge').onclick=()=>noteAction(()=>{
+ const note=noteById(selectedNote);if(!note||note.lastExportRequest!==note.text)return;
+ if(!confirm('Confirm that you have checked the exported file and retained the current note text.'))return;
+ note.savedText=note.text;renderNotes();noteNotice('Retention confirmed by operator for '+note.name);
+});
+async function readNoteFile(file,max){
+ if(!file||!Number.isSafeInteger(file.size)||file.size>max)throw Error('Local file exceeds the admitted size');
+ const bytes=await file.arrayBuffer();if(bytes.byteLength>max)throw Error('Local file exceeds the admitted size');
+ return new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+}
+async function importNote(file){
+ if(!file)return;
+ const epoch=++noteImportEpoch;
+ try{
+  const text=await readNoteFile(file,NOTE_BYTES);if(epoch!==noteImportEpoch)return;
+  createNote(file.name.slice(0,64),text);
+ }catch(error){if(epoch===noteImportEpoch)noteNotice('Import refused: '+error.message)}
+}
+$('noteImport').onchange=()=>{
+ const file=$('noteImport').files[0];$('noteImport').value='';return importNote(file);
+};
+$('notesPane').addEventListener('dragover',event=>{if(Array.from(event.dataTransfer.types).includes('Files'))event.preventDefault()});
+$('notesPane').addEventListener('drop',event=>{
+ if(!Array.from(event.dataTransfer.types).includes('Files'))return;
+ event.preventDefault();
+ if(event.dataTransfer.files.length!==1){noteNotice('Drop exactly one local text file');return}
+ importNote(event.dataTransfer.files[0]);
+});
+function sessionDocument(){
+ return {schema:'zarc-studio.scratch-notes/1',documents:notes.map(n=>({name:n.name,text:n.text})),selected:notes.findIndex(n=>n.id===selectedNote),comparison:notes.findIndex(n=>n.id===comparisonNote)};
+}
+function parseNoteSession(text){
+ const value=JSON.parse(text);
+ if(!value||value.schema!=='zarc-studio.scratch-notes/1'||!Array.isArray(value.documents)||value.documents.length>NOTE_COUNT)throw Error('Unsupported or oversized notes session');
+ const docs=value.documents.map(n=>{
+  if(!n||typeof n!=='object'||Array.isArray(n))throw Error('Invalid note record');
+  return {name:checkedNoteName(n.name),text:checkedNoteText(n.text)};
+ });
+ const valid=i=>Number.isInteger(i)&&i>=0&&i<docs.length;
+ if(!(docs.length?valid(value.selected):value.selected===-1)||!(value.comparison===-1||valid(value.comparison)&&value.comparison!==value.selected))throw Error('Invalid session selection');
+ return {docs,selected:value.selected,comparison:value.comparison};
+}
+$('noteSessionExport').onclick=()=>noteAction(()=>{
+ const text=JSON.stringify(sessionDocument());if(noteEncoder.encode(text).byteLength>SESSION_BYTES)throw Error('Session exceeds 1 MiB UTF-8');
+ download('zarc-engineering-notes.json',text,'application/json');for(const note of notes)note.lastExportRequest=note.text;renderNotes();noteNotice('Session export requested. Verify the downloaded file; notes remain open.');
+});
+function installNotes(restored){
+ notes=restored.docs.map(n=>makeNote(n.name,n.text));selectedNote=notes[restored.selected]?.id??null;comparisonNote=notes[restored.comparison]?.id??null;dragNoteId=null;
+}
+$('noteSessionImport').onchange=async()=>{
+ const file=$('noteSessionImport').files[0];$('noteSessionImport').value='';if(!file)return;
+ const epoch=++noteImportEpoch;
+ try{
+  const restored=parseNoteSession(await readNoteFile(file,SESSION_BYTES));if(epoch!==noteImportEpoch)return;
+  if(notes.length&&!confirm('Replace all open notes with this session? Export any unsaved notes first.'))return;
+  if(epoch!==noteImportEpoch)return;
+  installNotes(restored);
+  renderNotes();noteNotice('Notes session restored locally. Export to retain changes.');
+ }catch(error){if(epoch===noteImportEpoch)noteNotice('Session refused: '+error.message)}
+};
+function refreshNoteActions(){
+ const note=noteById(selectedNote),index=notes.indexOf(note);
+ $('noteActionsTitle').textContent=note?.name??'No note selected';
+ $('noteRename').value=note?.name??'';
+ $('noteRenameApply').disabled=!note;$('noteEarlier').disabled=index<=0;$('noteLater').disabled=index<0||index>=notes.length-1;
+}
+function openNoteActions(id){
+ if(!noteById(id))return;noteSelect(id);refreshNoteActions();$('noteActionStatus').textContent='';
+ openDialog('noteActionsDialog','noteRename');
+}
+$('noteActions').onclick=()=>openNoteActions(selectedNote);
+$('noteActionsClose').onclick=()=>{$('noteActionsDialog').close();$('noteActions').focus()};
+$('noteRenameApply').onclick=()=>{
+ const note=noteById(selectedNote);if(!note)return;
+ try{note.name=checkedNoteName($('noteRename').value);renderNotes();refreshNoteActions();$('noteActionStatus').textContent='Note renamed locally.'}
+ catch(error){$('noteActionStatus').textContent=error.message}
+};
+function moveSelectedNote(offset){
+ const note=noteById(selectedNote),index=notes.indexOf(note),next=index+offset;
+ if(index<0||next<0||next>=notes.length)return;
+ notes.splice(next,0,notes.splice(index,1)[0]);renderNotes();refreshNoteActions();
+ $('noteActionStatus').textContent='Note moved to position '+(next+1)+' of '+notes.length;
+}
+$('noteEarlier').onclick=()=>moveSelectedNote(-1);$('noteLater').onclick=()=>moveSelectedNote(1);
+window.addEventListener('beforeunload',event=>{
+ if(notes.some(noteDirty)){event.preventDefault();event.returnValue=''}
+});
+renderNotes();
+
+/* Recovery is per-session opt-in, never stores host authorization, and never
+   silently replaces open notes. An unclaimed previous copy blocks overwrites. */
+function recoveryControls(message){
+ $('recoveryEnable').textContent=recoveryEnabled?'Stop and delete recovery copy':'Enable for this session';
+ $('recoveryEnable').disabled=recoveryPending&&!recoveryEnabled;
+ $('recoveryRestore').disabled=!recoveryPending||recoveryEnabled;
+ $('recoveryDiscard').disabled=!recoveryPending&&!recoveryEnabled;
+ if(message!==undefined)$('recoveryStatus').textContent=message;
+}
+function inspectRecovery(){
+ try{
+  const raw=localStorage.getItem(RECOVERY_KEY);
+  recoveryPending=raw!==null;
+  recoveryControls(recoveryPending?'A local recovery copy exists. Restore or delete it before enabling new recovery.':'Recovery is off; no local copy detected.');
+ }catch{recoveryControls('Browser storage is unavailable. Use explicit exports.')}
+}
+function writeRecovery(){
+ if(!recoveryEnabled)return;
+ try{
+  const data=JSON.stringify(sessionDocument());
+  if(noteEncoder.encode(data).byteLength>SESSION_BYTES)throw Error('Recovery exceeds 1 MiB');
+  if(localStorage.getItem(RECOVERY_KEY)!==recoveryLastWritten)throw Error('Recovery copy changed in another window');
+  localStorage.setItem(RECOVERY_KEY,data);recoveryLastWritten=data;
+  recoveryControls('Recovery copy updated in browser storage. Export a separate backup.');
+ }catch(error){
+  recoveryEnabled=false;inspectRecovery();
+  recoveryControls('Recovery stopped: '+error.message+'. An older copy may remain; export current notes.');
+ }
+}
+function deleteRecovery(){
+ try{
+  if(recoveryEnabled&&localStorage.getItem(RECOVERY_KEY)!==recoveryLastWritten)throw Error('Recovery copy changed in another window');
+  localStorage.removeItem(RECOVERY_KEY);recoveryEnabled=false;recoveryPending=false;recoveryLastWritten=null;
+  recoveryControls('Recovery is off; local copy deleted.');
+ }catch{recoveryEnabled=false;inspectRecovery();recoveryControls('Recovery is off; browser storage deletion failed. A local copy may remain.')}
+}
+$('recoveryEnable').onclick=()=>{
+ if(recoveryEnabled){if(confirm('Stop local recovery and delete the browser recovery copy? Open notes remain in memory.'))deleteRecovery();return}
+ if(recoveryPending)return;
+ if(!confirm('Enable local browser storage for these non-sensitive scratch notes for this session? The text will be stored unencrypted on this device.'))return;
+ // Check again in case another workspace window has left a copy.
+ inspectRecovery();if(recoveryPending)return;
+ recoveryLastWritten=null;recoveryEnabled=true;writeRecovery();
+};
+$('recoveryDiscard').onclick=()=>{if(confirm('Delete the local recovery copy? Open notes remain in memory.'))deleteRecovery()};
+$('recoveryRestore').onclick=()=>noteAction(()=>{
+ if(!recoveryPending||recoveryEnabled)return;
+ try{
+  const raw=localStorage.getItem(RECOVERY_KEY);
+  if(raw===null){inspectRecovery();return}
+  if(raw.length>SESSION_BYTES||noteEncoder.encode(raw).byteLength>SESSION_BYTES)throw Error('Recovery exceeds 1 MiB');
+  const restored=parseNoteSession(raw);
+  if(!confirm('Replace open scratch notes with the retained browser recovery copy? Export unsaved notes first.'))return;
+  if(localStorage.getItem(RECOVERY_KEY)!==raw)throw Error('Recovery copy changed during confirmation');
+  ++noteImportEpoch;installNotes(restored);renderNotes();
+  recoveryControls('Recovery copy restored in memory. Recovery remains off; delete the retained copy to enable new recovery.');
+  noteNotice('Restored local recovery copy. Export to retain changes.');
+ }catch(error){recoveryControls('Recovery refused: '+error.message+'. Existing open notes unchanged.')}
+});
+window.addEventListener('storage',event=>{
+ if(event.key!==RECOVERY_KEY&&event.key!==null)return;
+ if(recoveryEnabled){recoveryEnabled=false;inspectRecovery();recoveryControls('Recovery stopped because another window changed the browser copy. Export current notes.')}else inspectRecovery();
+});
+inspectRecovery();
+
+/* Inspect explicit project exports with the existing authoritative project
+   parser. Page the bounded configuration records, never read the live iframe,
+   runtime files, filesystem paths, or unvalidated data. */
+const EXPLORER_PAGE=32;
+let inspectedProject=null,explorerRequest=0,explorerPage=0,explorerSelection=null;
+function explorerRecords(project,group){
+ if(!project)return [];
+ if(group==='ecus')return project.ecus.map(e=>({id:e.id,title:e.name,state:e.enabled?'Declared enabled':'Declared disabled',detail:{id:e.id,name:e.name,enabled:e.enabled,cpu:e.cpu,cost:e.cost,position:e.xyz,capabilities:e.capabilities}}));
+ if(group==='services'){
+  const ready=availability(project);
+  return project.services.map(s=>({id:s.id,title:s.name,state:s.ecu+' · '+(ready[s.id]?'Model available':'Model unavailable'),detail:{id:s.id,name:s.name,ecu:s.ecu,signal:s.signal,unit:s.unit,cpu:s.cpu,version:s.version,requires:s.requires,modelAvailable:ready[s.id]}}));
+ }
+ if(group==='links')return project.links.map((l,i)=>({id:String(i),title:l.from+' → '+l.to,state:l.kind,detail:{from:l.from,to:l.to,kind:l.kind}}));
+ if(group==='packages')return project.packages.map(p=>({id:p.id,title:p.id,state:'Version '+p.version+' · '+p.signals.length+' signals',detail:{id:p.id,version:p.version,protocol:p.protocol??null,license:p.license??null,signalDefinitions:p.signals.map(s=>({id:s.id,unit:s.unit,type:s.type,schemaVersion:s.schemaVersion}))}}));
+ return [];
+}
+function renderExplorer(){
+ const p=inspectedProject,group=$('explorerGroup').value||'ecus',query=$('explorerFilter').value.trim().toLowerCase();
+ for(const id of ['explorerClear','explorerExport','explorerGroup','explorerFilter'])$(id).disabled=!p;
+ const entries=p?explorerRecords(p,group):[];
+ const filtered=entries.filter(row=>!query||(row.id+' '+row.title+' '+row.state+' '+JSON.stringify(row.detail)).toLowerCase().includes(query));
+ const count=filtered.length,pages=Math.max(1,Math.ceil(count/EXPLORER_PAGE));explorerPage=Math.min(explorerPage,pages-1);
+ const selected=filtered.find(row=>row.id===explorerSelection);
+ if(!selected)explorerSelection=null;
+ $('explorerSummary').replaceChildren(...(p?[['Project',p.name],['Vehicle',p.kind],['Architecture',p.architecture],['Controllers',p.ecus.length],['Services',p.services.length],['Connections',p.links.length],['Packages',p.packages.length]].flatMap(([name,value])=>{
+  const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=name;dd.textContent=String(value);return [dt,dd];
+ }):[]));
+ $('explorerRows').replaceChildren(...filtered.slice(explorerPage*EXPLORER_PAGE,(explorerPage+1)*EXPLORER_PAGE).map(row=>{
+  const tr=document.createElement('tr');
+  for(const value of [row.title+' · '+row.id,row.state]){const td=document.createElement('td');td.textContent=value;tr.append(td)}
+  const td=document.createElement('td'),button=document.createElement('button');button.type='button';button.textContent='Inspect';
+  button.setAttribute('aria-label','Inspect '+row.title+' '+row.id);
+  button.onclick=()=>{explorerSelection=row.id;$('explorerDetail').textContent=JSON.stringify(row.detail,null,2);$('explorerDetail').focus()};
+  td.append(button);tr.append(td);return tr;
+ }));
+ $('explorerCaption').textContent=p?count+' matching of '+entries.length+' declared records':'No snapshot';
+ $('explorerPage').textContent=count?'Page '+(explorerPage+1)+' of '+pages+' · '+count+' matches':'0 entries';
+ $('explorerPrevious').disabled=explorerPage<=0;$('explorerNext').disabled=explorerPage>=pages-1;
+ $('explorerDetail').textContent=selected?JSON.stringify(selected.detail,null,2):'No record selected.';
+ if(dashboardReady)refreshDashboard();
+}
+function inspectProjectText(text){
+ const next=parseProject(text);
+ // Confirm the same snapshot can be exported under the existing byte policy.
+ serializeProject(next);
+ inspectedProject=next;explorerPage=0;explorerSelection=null;$('explorerGroup').value='ecus';$('explorerFilter').value='';
+ renderExplorer();$('explorerStatus').textContent='Validated imported configuration: '+next.name+' · not active or live.';
+}
+$('explorerImport').onchange=async()=>{
+ const file=$('explorerImport').files[0];$('explorerImport').value='';if(!file)return;
+ const request=++explorerRequest;
+ try{
+  const text=await readNoteFile(file,MAX_PROJECT_BYTES);if(request!==explorerRequest)return;
+  inspectProjectText(text);
+ }catch(error){if(request===explorerRequest)$('explorerStatus').textContent='Import refused: '+error.message+'. Existing snapshot unchanged.'}
+};
+$('explorerGroup').onchange=()=>{explorerPage=0;explorerSelection=null;renderExplorer()};
+$('explorerFilter').addEventListener('input',()=>{explorerPage=0;explorerSelection=null;renderExplorer()});
+$('explorerPrevious').onclick=()=>{explorerPage=Math.max(0,explorerPage-1);renderExplorer()};
+$('explorerNext').onclick=()=>{explorerPage++;renderExplorer()};
+$('explorerClear').onclick=()=>{++explorerRequest;inspectedProject=null;explorerPage=0;explorerSelection=null;$('explorerFilter').value='';renderExplorer();$('explorerStatus').textContent='Snapshot closed.'};
+$('explorerExport').onclick=()=>{if(inspectedProject)download('zarc-inspected-project.json',serializeProject(inspectedProject),'application/json')};
+$('explorerDetail').tabIndex=-1;
+renderExplorer();
+
+/* Dock existing panel nodes with CSS only. Keeping the iframe in place preserves
+   the lab session; no additional native session or browser window is opened. */
+function dockPanels(){return [preferences.dockFirst,preferences.dockSecond]}
+function applyDock(){
+ const [first,second]=dockPanels(),root=$('workspaceMain');
+ root.dataset.dockFirst=first;root.dataset.dockSecond=second;
+ root.dataset.dockArrangement=preferences.dockArrangement;root.dataset.dockWidth=preferences.dockWidth;
+ $('dockFirst').value=first;$('dockSecond').value=second;
+ $('dockArrangement').value=preferences.dockArrangement;$('dockWidth').value=preferences.dockWidth;
+ $('dockWidth').disabled=preferences.dockArrangement==='rows';
+ for(const id of dockIds){
+  $(id+'Pane').dataset.dockPosition=id===first?'first':id===second?'second':'none';
+  if(currentView==='split')$(id+'Pane').hidden=id!==first&&id!==second;
+ }
+ $('dockStatus').textContent=viewTitle(first)+' + '+viewTitle(second)+' · '+(preferences.dockArrangement==='rows'?'stacked':'side by side on wide screens');
+}
+function setDock(first,second){
+ if(!dockIds.includes(first)||!dockIds.includes(second)||first===second){applyDock();return}
+ savePreferences({...preferences,dockFirst:first,dockSecond:second,splitOrder:first==='runtime'?'runtime':'architecture'});
+}
+$('dockFirst').onchange=()=>{
+ const next=$('dockFirst').value;setDock(next,next===preferences.dockSecond?preferences.dockFirst:preferences.dockSecond);
+};
+$('dockSecond').onchange=()=>{
+ const next=$('dockSecond').value;setDock(next===preferences.dockFirst?preferences.dockSecond:preferences.dockFirst,next);
+};
+$('dockSwap').onclick=()=>setDock(preferences.dockSecond,preferences.dockFirst);
+$('dockArrangement').onchange=()=>savePreferences({...preferences,dockArrangement:$('dockArrangement').value});
+$('dockWidth').onchange=()=>savePreferences({...preferences,dockWidth:$('dockWidth').value});
+function refreshDashboard(){
+ if(!dashboardReady)return;
+ for(const id of dashboardIds){
+  const key=id[0].toUpperCase()+id.slice(1),visible=preferences.dashboardCards.includes(id);
+  $('dashboard'+key+'Card').hidden=!visible;$('dashboard'+key+'Toggle').checked=visible;
+ }
+ $('dashboardProjectValue').textContent=inspectedProject?inspectedProject.name+' · '+inspectedProject.ecus.length+' controllers · '+inspectedProject.services.length+' services · imported configuration only':'No imported snapshot.';
+ $('dashboardRuntimeValue').textContent=$('operation').textContent+' · '+$('identity').textContent;
+ $('dashboardNotesValue').textContent=notes.length+' open notes · '+notes.filter(noteDirty).length+' without confirmed export';
+ $('dashboardNoticeValue').textContent=notices.length+' retained session notices';
+}
+for(const id of dashboardIds){
+ const key=id[0].toUpperCase()+id.slice(1);
+ $('dashboard'+key+'Toggle').onchange=()=>savePreferences({...preferences,dashboardCards:dashboardIds.filter(v=>v===id?$('dashboard'+key+'Toggle').checked:preferences.dashboardCards.includes(v))});
+}
+for(const [id,view] of [['Project','project'],['Runtime','runtime'],['Notes','notes']])$('dashboard'+id+'Open').onclick=()=>{navigate(view);$(view+'Tab').focus()};
+$('dashboardNoticeOpen').onclick=()=>{if(preferences.activity==='hidden')savePreferences({...preferences,activity:'left'});$('activityRuntimeOpen').focus()};
+dashboardReady=true;refreshDashboard();
