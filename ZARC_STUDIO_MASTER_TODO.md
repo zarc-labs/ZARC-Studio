@@ -9,7 +9,7 @@ Requirement verdicts stay owned by `requirements/register.json` and the ladder i
 a requirement: a task that claims TESTED must name requirements that are already
 TESTED, and ACCEPTED needs a named owner approval. The agent never signs acceptance.
 
-Progress: 1207 tasks; 111 implemented or better; 81 tested or better; 18 blocked; 528 not started.
+Progress: 1207 tasks; 112 implemented or better; 82 tested or better; 18 blocked; 524 not started.
 Blocked and not-applicable tasks are never counted as implemented features.
 
 Planning: 763 tasks name a controlled requirement, 444 argue a disposition for a dimension no requirement covers, 1207 carry a planned acceptance check and 1207 planned evidence artefacts. Planning is prospective:
@@ -702,37 +702,37 @@ not renumbered here; they still gate every task they describe.
 - [ ] TIM-020 — Prevent measured execution times from being mislabeled as proven worst-case bounds. — `IN_PROGRESS`
 
 ## PHASE 19 — FUNCTIONAL SAFETY STUDIO
-29 tasks, 0 implemented or better, 0 blocked, 6 requirement-linked, 23 dispositions
+29 tasks, 1 implemented or better, 0 blocked, 6 requirement-linked, 23 dispositions
 
-- [ ] SAF-001 — Implement safety project configuration. (ready: prerequisites verified)
-- [ ] SAF-002 — Implement item definition.
-- [ ] SAF-003 — Implement hazard management.
-- [ ] SAF-004 — Implement HARA workflows.
-- [ ] SAF-005 — Implement ASIL classification support.
-- [ ] SAF-006 — Implement safety goals.
-- [ ] SAF-007 — Implement functional safety concepts.
-- [ ] SAF-008 — Implement technical safety concepts.
-- [ ] SAF-009 — Implement safety requirements.
-- [ ] SAF-010 — Implement safety requirement allocation.
-- [ ] SAF-011 — Implement safety mechanism modeling.
-- [ ] SAF-012 — Implement FMEA workflows.
-- [ ] SAF-013 — Implement FMEDA workflows.
-- [ ] SAF-014 — Implement fault tree analysis.
-- [ ] SAF-015 — Implement dependent failure analysis.
-- [ ] SAF-016 — Implement safety metric calculation support.
-- [ ] SAF-017 — Implement safety validation planning.
-- [ ] SAF-018 — Implement safety verification tracking.
-- [ ] SAF-019 — Implement safety case management.
-- [ ] SAF-020 — Implement safety evidence linking.
-- [ ] SAF-021 — Implement safety change impact analysis.
-- [ ] SAF-022 — Implement safety review workflows.
-- [ ] SAF-023 — Implement independent review records.
-- [ ] SAF-024 — Implement tool confidence documentation.
-- [ ] SAF-025 — Implement applicable SOTIF workflow support.
-- [ ] SAF-026 — Implement safety report generation.
-- [ ] SAF-027 — Implement safety approval authorization.
-- [ ] SAF-028 — Validate safety calculations using documented reference cases.
-- [ ] SAF-029 — Document limitations and independent qualification needs.
+- [x] SAF-001 — Implement safety project configuration. — `TESTED`
+- [ ] SAF-002 — Implement item definition. — `IN_PROGRESS`
+- [ ] SAF-003 — Implement hazard management. — `IN_PROGRESS`
+- [ ] SAF-004 — Implement HARA workflows. (ready: prerequisites verified)
+- [ ] SAF-005 — Implement ASIL classification support. (ready: prerequisites verified)
+- [ ] SAF-006 — Implement safety goals. — `IN_PROGRESS`
+- [ ] SAF-007 — Implement functional safety concepts. (ready: prerequisites verified)
+- [ ] SAF-008 — Implement technical safety concepts. (ready: prerequisites verified)
+- [ ] SAF-009 — Implement safety requirements. (ready: prerequisites verified)
+- [ ] SAF-010 — Implement safety requirement allocation. (ready: prerequisites verified)
+- [ ] SAF-011 — Implement safety mechanism modeling. (ready: prerequisites verified)
+- [ ] SAF-012 — Implement FMEA workflows. (ready: prerequisites verified)
+- [ ] SAF-013 — Implement FMEDA workflows. (ready: prerequisites verified)
+- [ ] SAF-014 — Implement fault tree analysis. (ready: prerequisites verified)
+- [ ] SAF-015 — Implement dependent failure analysis. (ready: prerequisites verified)
+- [ ] SAF-016 — Implement safety metric calculation support. (ready: prerequisites verified)
+- [ ] SAF-017 — Implement safety validation planning. (ready: prerequisites verified)
+- [ ] SAF-018 — Implement safety verification tracking. (ready: prerequisites verified)
+- [ ] SAF-019 — Implement safety case management. (ready: prerequisites verified)
+- [ ] SAF-020 — Implement safety evidence linking. (ready: prerequisites verified)
+- [ ] SAF-021 — Implement safety change impact analysis. (ready: prerequisites verified)
+- [ ] SAF-022 — Implement safety review workflows. (ready: prerequisites verified)
+- [ ] SAF-023 — Implement independent review records. (ready: prerequisites verified)
+- [ ] SAF-024 — Implement tool confidence documentation. (ready: prerequisites verified)
+- [ ] SAF-025 — Implement applicable SOTIF workflow support. (ready: prerequisites verified)
+- [ ] SAF-026 — Implement safety report generation. (ready: prerequisites verified)
+- [ ] SAF-027 — Implement safety approval authorization. (ready: prerequisites verified)
+- [ ] SAF-028 — Validate safety calculations using documented reference cases. (ready: prerequisites verified)
+- [ ] SAF-029 — Document limitations and independent qualification needs. (ready: prerequisites verified)
 
 ## PHASE 20 — DEFENSIVE CYBERSECURITY STUDIO
 32 tasks, 0 implemented or better, 0 blocked, 17 requirement-linked, 15 dispositions
