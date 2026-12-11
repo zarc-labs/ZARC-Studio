@@ -143,6 +143,7 @@ export function createArchive({maxEvents=100000}={}){
   const signature=JSON.stringify([r.identity,r.provenance,r.catalog]);
   check(meta===null||meta.signature===signature,'Archive identity/catalog mismatch');
   check(r.dropped<=events.length,'Archive missed retained events; cannot reconstruct');
+  check(events.slice(0,r.dropped).filter(e=>e.type==='signal').length===r.droppedSignals,'Archive eviction accounting mismatch');
   check(r.dropped+r.events.length>=events.length,'Archive snapshot moved backwards');
   const next=events.slice(),nextClocks=new Map(clocks);
   for(const e of r.events){
