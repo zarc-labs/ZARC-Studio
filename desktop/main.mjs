@@ -1,0 +1,104 @@
+/* Optional trusted loopback host; the original static lab stays unchanged. */
+import {createServer} from 'node:http';
+import {randomBytes,randomUUID,timingSafeEqual} from 'node:crypto';
+import {readFile,stat} from 'node:fs/promises';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {parseArgs} from 'node:util';
+import {createRuntimeRouter,RUNTIME_PROFILES} from './ipc.mjs';
+import {validateBoundedJson} from '../core/contracts.mjs';
+
+const MAX_BODY=65536,MAX_STATIC=32*1024*1024;
+const TOKEN=/^[a-f0-9]{64}$/;
+const assets=new Map([
+ ['/','index.html'],['/index.html','index.html'],['/src/app.mjs','src/app.mjs'],['/src/domain.mjs','src/domain.mjs'],['/src/style.css','src/style.css'],
+ ['/lab/','lab/index.html'],['/lab/index.html','lab/index.html'],['/lab/app.mjs','lab/app.mjs'],['/lab/style.css','lab/style.css'],
+ ...['domain','project','renderer','vendor','gltf','vehicle-geometry','simulation-engine','simulation-reference','virtual-hardware'].map(n=>['/lab/'+n+'.mjs','lab/'+n+'.mjs']),
+ ...['errors','contracts','clock','bus','schema'].map(n=>['/core/'+n+'.mjs','core/'+n+'.mjs']),
+ ['/node_modules/babylonjs/babylon.js','node_modules/babylonjs/babylon.js'],
+ ['/lab/workspace.html','lab/workspace.html'],['/lab/workspace.mjs','lab/workspace.mjs'],['/lab/workspace.css','lab/workspace.css'],
+ ['/ui/runtime-client.mjs','ui/runtime-client.mjs']
+]);
+const mime=path=>path.endsWith('.html')?'text/html; charset=utf-8':path.endsWith('.css')?'text/css; charset=utf-8':'text/javascript; charset=utf-8';
+const headers={
+ 'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',
+ 'Cross-Origin-Resource-Policy':'same-origin','Permissions-Policy':'camera=(), microphone=(), geolocation=()',
+ 'Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; worker-src 'self' blob:; frame-src 'self'; frame-ancestors 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+};
+function send(res,status,value,type='application/json; charset=utf-8'){
+ const body=Buffer.isBuffer(value)?value:Buffer.from(type.startsWith('application/json')?JSON.stringify(value):value);
+ res.writeHead(status,{...headers,'Content-Type':type,'Content-Length':body.length});res.end(body);
+}
+const reject=(res,status,message)=>send(res,status,{error:message});
+function matchesToken(value,token){
+ if(typeof value!=='string'||!value.startsWith('Bearer '))return false;
+ const supplied=value.slice(7);return TOKEN.test(supplied)&&timingSafeEqual(Buffer.from(supplied),Buffer.from(token));
+}
+async function body(req){
+ if(!/^application\/json(?:\s*;.*)?$/i.test(req.headers['content-type']??''))throw Error('JSON content type required');
+ if(req.headers['content-length']!==undefined&&(!/^\d+$/.test(req.headers['content-length'])||Number(req.headers['content-length'])>MAX_BODY))throw Error('Request body exceeds limit');
+ const chunks=[];let size=0;
+ for await(const chunk of req){size+=chunk.length;if(size>MAX_BODY)throw Error('Request body exceeds limit');chunks.push(chunk)}
+ const value=JSON.parse(Buffer.concat(chunks).toString('utf8'));validateBoundedJson(value);return value;
+}
+export async function createWorkspaceServer({router,scope,token,port=0}){
+ if(!TOKEN.test(token)||!Number.isInteger(port)||port<0||port>65535)throw Error('Invalid local workspace configuration');
+ validateBoundedJson(scope);
+ const profiles=router.profileIds.map(id=>({id,...RUNTIME_PROFILES[id]}));
+ let origin,closing;
+ const server=createServer({requestTimeout:15000,headersTimeout:5000,keepAliveTimeout:2000,maxHeaderSize:8192},async(req,res)=>{
+  try{
+   if(req.socket.remoteAddress!=='127.0.0.1'||req.headers.host!==new URL(origin).host)return reject(res,403,'Loopback host required');
+   if(req.url.startsWith('/api/')){
+    if(!matchesToken(req.headers.authorization,token))return reject(res,401,'Local operator token required');
+    if((req.headers.origin!==undefined&&req.headers.origin!==origin)||(req.headers['sec-fetch-site']!==undefined&&req.headers['sec-fetch-site']!=='same-origin'))return reject(res,403,'Same-origin request required');
+    if(req.method==='GET'&&req.url==='/api/v1/session')return send(res,200,{version:1,scope,profiles});
+    if(req.method!=='POST'||req.headers.origin!==origin)return reject(res,403,'Same-origin POST required');
+    if(!['/api/v1/invoke','/api/v1/observe'].includes(req.url))return reject(res,404,'Unknown local method');
+    let value;try{value=await body(req)}catch{return reject(res,400,'Invalid or oversized JSON request')}
+    try{
+     const result=req.url==='/api/v1/invoke'?router.invoke(value):router.observe(value);
+     validateBoundedJson(result);return send(res,200,result);
+    }catch{return reject(res,400,'Local request refused')}
+   }
+   if(req.method!=='GET'||!assets.has(req.url))return reject(res,404,'Unknown local resource');
+   const path=assets.get(req.url),absolute=fileURLToPath(new URL('../'+path,import.meta.url));
+   const info=await stat(absolute);if(!info.isFile()||info.size>MAX_STATIC)return reject(res,404,'Resource unavailable');
+   const bytes=await readFile(absolute);if(bytes.length>MAX_STATIC)return reject(res,404,'Resource unavailable');
+   return send(res,200,bytes,mime(path));
+  }catch{if(!res.headersSent)reject(res,404,'Local resource unavailable');else res.end()}
+ });
+ server.maxConnections=16;
+ await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',()=>{server.removeListener('error',reject);resolve()})});
+ origin='http://127.0.0.1:'+server.address().port;
+ function close(){
+  if(!closing){
+   router.close();
+   closing=(async()=>{
+    await new Promise(resolve=>server.close(resolve));
+    // Do not report shutdown complete while provider cleanup is pending.
+    while(router.hasPending())await new Promise(resolve=>setTimeout(resolve,100));
+   })();
+  }
+  return closing;
+ }
+ return Object.freeze({origin,url:origin+'/lab/workspace.html',close});
+}
+async function main(){
+ const {values}=parseArgs({options:{
+  source:{type:'string'},commit:{type:'string'},'output-root':{type:'string'},profile:{type:'string',multiple:true},
+  port:{type:'string',default:'8761'},timeout:{type:'string',default:'120'},python:{type:'string'},
+  arm:{type:'string'},riscv:{type:'string'},capture:{type:'string'},pins:{type:'string'},variant:{type:'string'},
+  'authorize-runtime':{type:'boolean',default:false}
+ }});
+ if(!values['authorize-runtime']||!values.source||!values.commit||!values['output-root']||!values.profile?.length)throw Error('Explicit --authorize-runtime, --source, --commit, --output-root and --profile required');
+ const scope=Object.freeze({workspaceId:'workspace-'+randomUUID(),projectId:'reference-'+randomUUID(),sessionGeneration:1});
+ const grant='host-'+randomBytes(24).toString('hex'),token=randomBytes(32).toString('hex');
+ const profiles=values.profile.map(id=>({id,options:id==='qemu-vectors'?{arm:values.arm,riscv:values.riscv}:id==='renode-capture'?{capture:values.capture,pins:values.pins,variant:values.variant??'baseline'}:{}}));
+ const router=await createRuntimeRouter({configuration:{source:values.source,commit:values.commit,timeout:Number(values.timeout),...(values.python?{python:values.python}:{})},profiles,outputRoot:values['output-root'],activeSession:()=>scope,authorize:()=>grant});
+ const host=await createWorkspaceServer({router,scope,token,port:Number(values.port)});
+ console.log('Local workspace: '+host.url);console.log('Operator token (enter in Runtime perspective): '+token);
+ console.log('Fixed reference scenarios are not the editable synthetic project; no physical network is connected.');
+ let stopping=false;const stop=()=>{if(stopping)return;stopping=true;console.log('Requesting shutdown and waiting for provider cleanup');host.close().then(()=>console.log('Local workspace closed'))};
+ process.on('SIGINT',stop);process.on('SIGTERM',stop);
+}
+if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url)main().catch(error=>{console.error(error.message);process.exitCode=1});
