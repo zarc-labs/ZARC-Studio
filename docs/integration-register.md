@@ -28,3 +28,7 @@ The authoritative implementation is `core/contracts.mjs`. Keep execution contrac
 5. Review the exact integrated head before merging; no acceptance promotion or release tag follows merely from CI.
 
 Snapshot basis: Studio `d737c2732ae8485f7a8d27f4451bae78f8faf04d`. Relevant tasks ARC-009, ARC-011, ARC-012, ARC-014, ARC-020, ARC-024, ARC-025, ARC-028, UI-012 and UI-029. No task or requirement status is changed by this register.
+
+## Local Foundation preflight
+
+For revision-bound local checks when hosted logs are unavailable, see [local integration preflight](local-integration-preflight.md). It is not a replacement for required hosted gates, independent review or acceptance.
