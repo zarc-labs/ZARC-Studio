@@ -1,0 +1,10 @@
+SAF-006 — offline safety record lifecycle
+Implementation head: 0410abf4c97f72eab0bbad78ba40d42989799388
+Pull request: https://github.com/zarc-labs/ZARC-Studio/pull/116
+Foundation checks execution: https://github.com/zarc-labs/ZARC-Studio/actions/runs/48894099213/job/150368001029
+Job result: success
+Command: node --test tests/*.test.mjs
+Executed suite: 408 tests; 383 passed; 0 failed; 25 skipped.
+Relevant passed subtests: 332 candidate records, references and advisory gaps; 335 atomic record lifecycle and detached results; 336 stale, dangling, invalid and over-budget rejection; 337 offline CLI outputs new configuration and preserves input.
+Safety goals: add, replace and remove goals; validate hazard references, project requirement identifiers and evidence declarations.
+Scope: offline model and CLI, bounded revision-checked transaction, positive and negative regression. No durable multi-user lock, graphical workspace, methodology approval, ASIL determination, independent assessment, physical measurements or product acceptance. No controlled requirement or feature verdict changed.
