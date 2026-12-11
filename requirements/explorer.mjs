@@ -1,0 +1,41 @@
+import {buildTrace,filterRows,exportCsv} from './trace-model.mjs';
+const $=id=>document.getElementById(id);
+const read=async name=>{const response=await fetch(new URL('./'+name+'.json',import.meta.url));if(!response.ok)throw Error(name+': HTTP '+response.status);return response.json()};
+const cell=(tr,value)=>{const td=document.createElement('td');td.textContent=value;tr.append(td);return td};
+const download=(name,body,type)=>{const url=URL.createObjectURL(new Blob([body],{type}));const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+try{
+ const model=buildTrace(...await Promise.all(['register','trace','evidence','features','upstream-baseline'].map(read)));
+ const c=model.counts;
+ $('status').textContent=model.version+' | '+c.requirements+' Studio requirements; '+c.evidenceRecords+' evidence records; '+c.missingEvidence+' without evidence records; '+c.upstreamLinked+'/'+c.upstreamRequirements+' upstream feature-linked; upstream approval '+model.upstreamApproval+'; allocation '+model.upstreamAllocation;
+ for(const d of [...new Set(model.rows.map(r=>r.domain))].sort()){const o=document.createElement('option');o.value=d;o.textContent=d;$('domain').append(o)}
+ const current=()=>filterRows(model.rows,{query:$('query').value,domain:$('domain').value,gap:$('gap').value});
+ const render=()=>{
+  const rows=current();$('count').textContent=rows.length+' of '+c.requirements+' requirements';$('rows').replaceChildren();$('details').textContent='Select a requirement to inspect its evidence and links.';
+  for(const r of rows){const tr=document.createElement('tr');const td=cell(tr,'');const b=document.createElement('button');b.textContent=r.id;b.addEventListener('click',()=>{$('details').textContent=JSON.stringify(r,null,2)});td.append(b);cell(tr,r.domain);cell(tr,r.status+' / '+r.recordedEvidence);cell(tr,r.verificationId);cell(tr,[...r.featureIds,...r.gaps].join(', ')||'—');$('rows').append(tr)}
+ };
+ for(const r of model.upstreamRows){const tr=document.createElement('tr');cell(tr,r.id);cell(tr,r.featureIds.join(', ')||'—');cell(tr,r.disposition);$('upstream').append(tr)}
+ for(const id of ['query','domain','gap'])$(id).addEventListener('input',render);
+ $('csv').addEventListener('click',()=>download('studio-trace.csv',exportCsv(current()),'text/csv;charset=utf-8'));
+ $('json').addEventListener('click',()=>download('studio-trace.json',JSON.stringify({version:model.version,traceStatus:model.traceStatus,upstreamAllocation:model.upstreamAllocation,upstreamApproval:model.upstreamApproval,rows:current()},null,2),'application/json'));
+ $('controls').hidden=false;render();
+}catch(error){$('status').textContent='Cannot load trace records: '+error.message}
+
+
+import {newDraft,changeDraft,compareDraft,impactDraft,draftReport,importDraftJSON,exportDraftCSV,importDraftCSV,historicalDraft} from './draft-model.mjs';
+let draft=newDraft();
+const show=()=>{ $('draftState').textContent='Local project | revision '+draft.revision+' | '+draft.state+' | '+draft.records.length+' records (not owner approval)'; $('draftRecords').replaceChildren(); for(const r of draft.records){const opt=document.createElement('option');opt.value=r.id;opt.textContent=r.id+' · '+r.kind+' · '+r.statement.slice(0,80);$('draftRecords').append(opt)} $('draftReport').textContent=JSON.stringify(draftReport(draft),null,2); };
+const perform=fn=>{try{fn();$('draftError').textContent='';show()}catch(e){$('draftError').textContent=e.message}};
+const dispatch=action=>perform(()=>{draft=changeDraft(draft,action)});
+$('draftRecords').addEventListener('change',()=>{const r=draft.records.find(r=>r.id===$('draftRecords').value);if(r)$('record').value=JSON.stringify(r,null,2)});
+$('addRecord').onclick=()=>perform(()=>{draft=changeDraft(draft,{type:'add',record:JSON.parse($('record').value)})});
+$('editRecord').onclick=()=>perform(()=>{draft=changeDraft(draft,{type:'edit',id:$('draftRecords').value,record:JSON.parse($('record').value)})});
+$('comment').onclick=()=>dispatch({type:'comment',comment:{id:$('draftRecords').value,author:$('reviewer').value,text:$('reviewText').value}});
+$('submitDraft').onclick=()=>dispatch({type:'submit'});
+$('freezeDraft').onclick=()=>dispatch({type:'freeze',reviewer:$('reviewer').value,reason:$('reviewText').value});
+$('reopenDraft').onclick=()=>dispatch({type:'reopen'});
+$('impact').onclick=()=>{try{$('draftAnalysis').textContent=JSON.stringify(impactDraft(draft,$('draftRecords').value),null,2)}catch(e){$('draftError').textContent=e.message}};
+$('compare').onclick=()=>{try{$('draftAnalysis').textContent=JSON.stringify(compareDraft(historicalDraft(draft,Number($('revision').value)),draft),null,2)}catch(e){$('draftError').textContent=e.message}};
+$('exportDraft').onclick=()=>download('project-requirements.json',JSON.stringify(draft,null,2),'application/json');
+$('exportDraftCSV').onclick=()=>download('project-requirements.csv',exportDraftCSV(draft),'text/csv;charset=utf-8');
+$('importDraft').onchange=async()=>{const file=$('importDraft').files[0];if(!file)return;try{if(file.size>5000000)throw Error('File exceeds 5 MB');const data=await file.text();const next=file.name.toLowerCase().endsWith('.csv')?importDraftCSV(data):importDraftJSON(data);if(confirm('Replace the current local project draft? Export it first to retain history.'))perform(()=>{draft=next})}catch(e){$('draftError').textContent=e.message}finally{$('importDraft').value=''}};
+show();

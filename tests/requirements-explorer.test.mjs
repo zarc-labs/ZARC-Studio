@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {buildTrace,filterRows,exportCsv} from '../requirements/studio/trace-model.mjs';
+import {buildTrace,filterRows,exportCsv} from '../requirements/trace-model.mjs';
 const load=()=>['register','trace','evidence','features','upstream-baseline'].map(n=>JSON.parse(readFileSync(new URL('../requirements/'+n+'.json',import.meta.url))));
 test('trace report joins repository records without promoting recorded verdicts',()=>{
  const data=load(),m=buildTrace(...data);

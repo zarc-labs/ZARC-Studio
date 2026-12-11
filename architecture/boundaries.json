@@ -23,7 +23,9 @@
         "lab/simulation-reference.mjs",
         "lab/vehicle-geometry.mjs",
         "lab/vendor.mjs",
-        "lab/virtual-hardware.mjs"
+        "lab/virtual-hardware.mjs",
+        "requirements/trace-model.mjs",
+        "requirements/draft-model.mjs"
       ],
       "may_import": [
         "core"
@@ -49,7 +51,8 @@
       "files": [
         "lab/app.mjs",
         "lab/replay.mjs",
-        "lab/workspace.mjs"
+        "lab/workspace.mjs",
+        "requirements/explorer.mjs"
       ],
       "may_import": [
         "core",
