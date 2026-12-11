@@ -47,7 +47,8 @@
       "id": "app",
       "description": "Composition root of the browser application: wires elements, provider and view to the domain.",
       "files": [
-        "lab/app.mjs"
+        "lab/app.mjs",
+        "lab/replay.mjs"
       ],
       "may_import": [
         "core",
@@ -183,7 +184,8 @@
     {
       "specifier": "playwright",
       "files": [
-        "tools/browser-smoke.mjs"
+        "tools/browser-smoke.mjs",
+        "tools/replay-browser-smoke.mjs"
       ],
       "reason": "Browser automation used only by the smoke runner."
     }
