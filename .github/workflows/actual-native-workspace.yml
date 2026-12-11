@@ -7,8 +7,6 @@ on:
       - 'runtime/**'
       - 'ui/**'
       - 'lab/workspace*'
-      - 'lab/measurement.mjs'
-      - 'lab/instruments.mjs'
       - 'tests/runtime-workspace.test.mjs'
       - '.github/workflows/actual-native-workspace.yml'
   push:
@@ -19,8 +17,6 @@ on:
       - 'runtime/**'
       - 'ui/**'
       - 'lab/workspace*'
-      - 'lab/measurement.mjs'
-      - 'lab/instruments.mjs'
       - 'tests/runtime-workspace.test.mjs'
       - '.github/workflows/actual-native-workspace.yml'
   workflow_dispatch:
@@ -56,43 +52,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/workspace-evidence"
-          ZARC_RUNTIME_EVIDENCE="$RUNNER_TEMP/workspace-evidence" node --test --test-reporter=tap --test-name-pattern='^actual (native-service through workspace browser with retained evidence|native-core timestamped measurement through workspace browser) tests/runtime-workspace.test.mjs | tee "$RUNNER_TEMP/workspace-native.tap"
+          ZARC_RUNTIME_EVIDENCE="$RUNNER_TEMP/workspace-evidence" node --test --test-reporter=tap --test-name-pattern='^actual (native-service through workspace browser with retained evidence|native-core timestamped measurement through workspace browser)$' tests/runtime-workspace.test.mjs | tee "$RUNNER_TEMP/workspace-native.tap"
           grep -Eq '^ok [0-9]+ - actual native-service through workspace browser with retained evidence$' "$RUNNER_TEMP/workspace-native.tap"
-          grep -Eq '^ok [0-9]+ - actual native-core timestamped measurement through workspace browser "$RUNNER_TEMP/workspace-native.tap"
-      - name: Retain TAP and native artifacts
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
-        with:
-          name: workspace-native-browser-evidence
-          path: |
-            ${{ runner.temp }}/workspace-native.tap
-            ${{ runner.temp }}/workspace-evidence
-          if-no-files-found: error
- tests/runtime-workspace.test.mjs | tee "$RUNNER_TEMP/workspace-native.tap"
-          grep -Eq '^ok [0-9]+ - actual native-service through workspace browser with retained evidence$' "$RUNNER_TEMP/workspace-native.tap"
-          grep -Fx '# skipped 0' "$RUNNER_TEMP/workspace-native.tap"
-      - name: Retain TAP and native artifacts
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
-        with:
-          name: workspace-native-browser-evidence
-          path: |
-            ${{ runner.temp }}/workspace-native.tap
-            ${{ runner.temp }}/workspace-evidence
-          if-no-files-found: error
- "$RUNNER_TEMP/workspace-native.tap"
-          grep -Fx '# skipped 0' "$RUNNER_TEMP/workspace-native.tap"
-      - name: Retain TAP and native artifacts
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
-        with:
-          name: workspace-native-browser-evidence
-          path: |
-            ${{ runner.temp }}/workspace-native.tap
-            ${{ runner.temp }}/workspace-evidence
-          if-no-files-found: error
- tests/runtime-workspace.test.mjs | tee "$RUNNER_TEMP/workspace-native.tap"
-          grep -Eq '^ok [0-9]+ - actual native-service through workspace browser with retained evidence$' "$RUNNER_TEMP/workspace-native.tap"
+          grep -Eq '^ok [0-9]+ - actual native-core timestamped measurement through workspace browser$' "$RUNNER_TEMP/workspace-native.tap"
           grep -Fx '# skipped 0' "$RUNNER_TEMP/workspace-native.tap"
       - name: Retain TAP and native artifacts
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

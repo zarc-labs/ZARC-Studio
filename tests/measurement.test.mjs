@@ -276,3 +276,24 @@ test('reference trigger can end early without ending the underlying measurement 
  engine.start();adapter.appendSnapshot(engine.step({throttle:1}));assert.deepEqual(adapter.triggerWindow(),closed);
  assert.ok(adapter.export().events.length>closed.events.length);engine.close();
 });
+
+test('seekable replay preserves recorded identity, consumed prefix and lost-sample uncertainty',()=>{
+ const s=session({capacity:3});s.append(signal(0,0,1));s.append(signal(1,10,2));s.append(communication(2,15,'other'));s.append(signal(3,20,3));s.append(signal(4,30,4));
+ const original=s.export(),p=playback(original);
+ assert.equal(p.length,3);assert.equal(p.position,0);
+ const initial=p.inspect({clockDomain:'simulation',nowMs:0});
+ assert.equal(initial.rows[0].quality,'unknown');assert.equal(initial.rows[0].value,null);assert.equal(initial.droppedSignals,2);assert.equal(initial.firstRetainedSequence,2);assert.equal(initial.lastConsumedSequence,null);
+ assert.equal(p.seek(2),2);
+ const partial=p.inspect({clockDomain:'simulation',nowMs:20});
+ assert.deepEqual(partial.identity,identity);assert.deepEqual(partial.provenance,origin);
+ assert.equal(partial.rows[0].value,3);assert.equal(partial.rows[0].sequence,3);assert.deepEqual(partial.events.map(e=>e.sequence),[3]);assert.equal(partial.lastConsumedSequence,3);
+ assert.deepEqual(p.inspect({clockDomain:'other',nowMs:15}).events.map(e=>e.sequence),[2]);
+ assert.throws(()=>p.inspect({clockDomain:'simulation',nowMs:19}),/predates/);
+ assert.equal(p.inspect({clockDomain:'simulation',nowMs:31}).rows[0].quality,'stale');
+ assert.equal(p.next().sequence,4);assert.equal(p.next(),null);assert.equal(p.inspect({clockDomain:'simulation',nowMs:30}).rows[0].value,4);
+ partial.events[0].payload.value=90;partial.rows[0].definition.unit='changed';p.seek(2);assert.equal(p.inspect({clockDomain:'simulation',nowMs:20}).rows[0].value,3);
+ assert.throws(()=>p.seek(-1));assert.throws(()=>p.seek(4));assert.throws(()=>p.seek(1.5));assert.equal(p.position,2);
+ p.reset();assert.equal(p.position,0);assert.deepEqual(s.export(),original);
+ const empty=playback(session().export());assert.equal(empty.inspect({clockDomain:'simulation',nowMs:0}).rows[0].quality,'missing');
+ assert.equal(empty.length,0);assert.equal(empty.next(),null);
+});
