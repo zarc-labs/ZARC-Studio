@@ -9,7 +9,7 @@ Requirement verdicts stay owned by `requirements/register.json` and the ladder i
 a requirement: a task that claims TESTED must name requirements that are already
 TESTED, and ACCEPTED needs a named owner approval. The agent never signs acceptance.
 
-Progress: 1207 tasks; 117 implemented or better; 86 tested or better; 18 blocked; 517 not started.
+Progress: 1207 tasks; 117 implemented or better; 86 tested or better; 18 blocked; 503 not started.
 Blocked and not-applicable tasks are never counted as implemented features.
 
 Planning: 763 tasks name a controlled requirement, 444 argue a disposition for a dimension no requirement covers, 1207 carry a planned acceptance check and 1207 planned evidence artefacts. Planning is prospective:
@@ -707,13 +707,13 @@ not renumbered here; they still gate every task they describe.
 - [x] SAF-001 — Implement safety project configuration. — `TESTED`
 - [x] SAF-002 — Implement item definition. — `TESTED`
 - [x] SAF-003 — Implement hazard management. — `TESTED`
-- [ ] SAF-004 — Implement HARA workflows. (ready: prerequisites verified)
-- [ ] SAF-005 — Implement ASIL classification support. (ready: prerequisites verified)
+- [ ] SAF-004 — Implement HARA workflows. — `IN_PROGRESS`
+- [ ] SAF-005 — Implement ASIL classification support. — `IN_PROGRESS`
 - [x] SAF-006 — Implement safety goals. — `TESTED`
 - [ ] SAF-007 — Implement functional safety concepts. (ready: prerequisites verified)
 - [ ] SAF-008 — Implement technical safety concepts. (ready: prerequisites verified)
-- [ ] SAF-009 — Implement safety requirements. (ready: prerequisites verified)
-- [ ] SAF-010 — Implement safety requirement allocation. (ready: prerequisites verified)
+- [ ] SAF-009 — Implement safety requirements. — `IN_PROGRESS`
+- [ ] SAF-010 — Implement safety requirement allocation. — `IN_PROGRESS`
 - [ ] SAF-011 — Implement safety mechanism modeling. (ready: prerequisites verified)
 - [ ] SAF-012 — Implement FMEA workflows. (ready: prerequisites verified)
 - [ ] SAF-013 — Implement FMEDA workflows. (ready: prerequisites verified)
@@ -723,16 +723,16 @@ not renumbered here; they still gate every task they describe.
 - [ ] SAF-017 — Implement safety validation planning. (ready: prerequisites verified)
 - [ ] SAF-018 — Implement safety verification tracking. (ready: prerequisites verified)
 - [ ] SAF-019 — Implement safety case management. (ready: prerequisites verified)
-- [ ] SAF-020 — Implement safety evidence linking. (ready: prerequisites verified)
+- [ ] SAF-020 — Implement safety evidence linking. — `IN_PROGRESS`
 - [ ] SAF-021 — Implement safety change impact analysis. (ready: prerequisites verified)
 - [ ] SAF-022 — Implement safety review workflows. (ready: prerequisites verified)
 - [ ] SAF-023 — Implement independent review records. (ready: prerequisites verified)
 - [ ] SAF-024 — Implement tool confidence documentation. (ready: prerequisites verified)
 - [ ] SAF-025 — Implement applicable SOTIF workflow support. (ready: prerequisites verified)
-- [ ] SAF-026 — Implement safety report generation. (ready: prerequisites verified)
+- [ ] SAF-026 — Implement safety report generation. — `IN_PROGRESS`
 - [ ] SAF-027 — Implement safety approval authorization. (ready: prerequisites verified)
 - [ ] SAF-028 — Validate safety calculations using documented reference cases. (ready: prerequisites verified)
-- [ ] SAF-029 — Document limitations and independent qualification needs. (ready: prerequisites verified)
+- [ ] SAF-029 — Document limitations and independent qualification needs. — `IN_PROGRESS`
 
 ## PHASE 20 — DEFENSIVE CYBERSECURITY STUDIO
 32 tasks, 0 implemented or better, 0 blocked, 17 requirement-linked, 15 dispositions
@@ -1005,26 +1005,26 @@ not renumbered here; they still gate every task they describe.
 - [ ] STD-007 — Automotive SPICE.
 - [ ] STD-008 — UNECE R155.
 - [ ] STD-009 — UNECE R156.
-- [ ] STD-010 — ISO 11898 family.
+- [ ] STD-010 — ISO 11898 family. — `IN_PROGRESS`
 - [ ] STD-011 — ISO 14229 family.
 - [ ] STD-012 — ISO 13400 family.
 - [ ] STD-013 — ISO 15765 family.
-- [ ] STD-014 — Applicable LIN standards.
+- [ ] STD-014 — Applicable LIN standards. — `IN_PROGRESS`
 - [ ] STD-015 — Applicable Ethernet and IEEE standards.
 - [ ] STD-016 — Applicable TSN standards.
 - [ ] STD-017 — POSIX applicability.
-- [ ] STD-018 — AUTOSAR Classic interoperability.
-- [ ] STD-019 — AUTOSAR Adaptive interoperability.
+- [ ] STD-018 — AUTOSAR Classic interoperability. — `IN_PROGRESS`
+- [ ] STD-019 — AUTOSAR Adaptive interoperability. — `IN_PROGRESS`
 - [ ] STD-020 — ASAM MDF. — `IN_PROGRESS`
 - [ ] STD-021 — ASAM XCP.
 - [ ] STD-022 — ASAM MCD-2 MC/A2L. — `IN_PROGRESS`
 - [ ] STD-023 — ASAM ODX. — `IN_PROGRESS`
 - [ ] STD-024 — ASAM XIL.
 - [ ] STD-025 — ASAM ODS.
-- [ ] STD-026 — ASAM OpenDRIVE.
-- [ ] STD-027 — ASAM OpenSCENARIO.
+- [ ] STD-026 — ASAM OpenDRIVE. — `IN_PROGRESS`
+- [ ] STD-027 — ASAM OpenSCENARIO. — `IN_PROGRESS`
 - [ ] STD-028 — ASAM OSI.
-- [ ] STD-029 — FMI.
+- [ ] STD-029 — FMI. — `IN_PROGRESS`
 - [ ] STD-030 — ReqIF. — `IN_PROGRESS`
 - [ ] STD-031 — SPDX. — `IN_PROGRESS`
 - [ ] STD-032 — CycloneDX. — `IN_PROGRESS`
