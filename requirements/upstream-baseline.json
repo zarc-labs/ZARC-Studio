@@ -1,0 +1,126 @@
+{
+  "schema": 1,
+  "source": {
+    "repository": "https://github.com/zarc-labs/ZARC",
+    "commit": "9800eea6666e158f48b291eda43d99078f0bb36e",
+    "path": "docs/requirements/5.0.0",
+    "baseline": "requirements-v5.0.0-terminology-draft.1",
+    "change_request": "https://github.com/zarc-labs/ZARC/issues/345"
+  },
+  "approval": {
+    "status": "PENDING",
+    "signer": null,
+    "approved_at": null,
+    "selected_scope": null,
+    "acceptance_evidence": "NOT RUN"
+  },
+  "signature_present": false,
+  "counts": {
+    "activation_conditions": 111,
+    "clauses": 46,
+    "historical_mapping_rows": 267,
+    "needs": 54,
+    "requirements": 380,
+    "scope_qualifiers": 20,
+    "trace_rows": 380
+  },
+  "observations": {
+    "requirement_status": {
+      "DRAFT": 380
+    },
+    "requirement_evidence": {
+      "NOT RUN": 380
+    },
+    "verification_methods": {
+      "Analysis and Test": 28,
+      "Analysis, Test and HIL": 16,
+      "Independent review and test when the acceptance criterion specifies a fixture": 18,
+      "Review": 3,
+      "Review and Analysis": 83,
+      "Review and Test": 22,
+      "Simulation": 10,
+      "Test": 6,
+      "Test and Analysis": 27,
+      "Test and HIL": 1,
+      "Test and Inspection": 137,
+      "Test and Review": 11,
+      "Test and Simulation": 18
+    },
+    "trace_evidence": {
+      "NOT RUN": 380
+    },
+    "mapping_dispositions": {
+      "CONSOLIDATED": 2,
+      "REALLOCATED": 13,
+      "RETAINED_ID": 252
+    }
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 5113,
+      "sha256": "32bb9f5786cbed5e9a6a650e7e47dcf412f410d3db33c54afaba2607f41dc103",
+      "git_blob": "2f633bb46e5228bd8ceed03b6e11d1f61f384081"
+    },
+    {
+      "path": "approval.json",
+      "bytes": 731,
+      "sha256": "5a13ae2fd7c94a694179e238f437c652aa3c129ba3733e58af460119ac37ed64",
+      "git_blob": "caf64f6261756d0e332fe61703adc0c9655809bd"
+    },
+    {
+      "path": "clauses.csv",
+      "bytes": 14445,
+      "sha256": "aaf3b914aba2546ef631f83d3d732e98658753041bf5cf816dbd0fc77fcd14d0",
+      "git_blob": "6a3c80f21acb57b63022d2da17c5518ecadc6719"
+    },
+    {
+      "path": "manifest.json",
+      "bytes": 1772,
+      "sha256": "72ea4672c84f8688f2f7c7b7f855c50103927669f895f1a7f57a100fea2c47e4",
+      "git_blob": "c65474ec631c24de0965c477aeeeff53bb473060"
+    },
+    {
+      "path": "mapping-1.0.0-to-5.0.0.csv",
+      "bytes": 71606,
+      "sha256": "74d5d982c19835432e88e5573aa49b648aea42b6ca0efa422c56fd1cf6a4be65",
+      "git_blob": "ee825a9c06d02ce580e89f2198ed5e48ba3198e2"
+    },
+    {
+      "path": "needs.csv",
+      "bytes": 2550,
+      "sha256": "3f05b32c99e2910703ef389c79f4115a1592d64fc35fc60732e1f60d1929bc61",
+      "git_blob": "6791f76f6362de2fc360db328b20dd532c4cab67"
+    },
+    {
+      "path": "requirements.csv",
+      "bytes": 200388,
+      "sha256": "2ef276eb347b65f376cb79b1c10a5c76bb8290efa9169c533a2d02f89b3a53ae",
+      "git_blob": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a"
+    },
+    {
+      "path": "software-requirements.docx",
+      "bytes": 615677,
+      "sha256": "d3e2b05f8e8fc822a8c81c8661eea649ef6a3808912952b40482131b4814ac0d",
+      "git_blob": "1e3b92485aae2ef98ee156af76c088969cd3efb5"
+    },
+    {
+      "path": "software-requirements.pdf",
+      "bytes": 1692653,
+      "sha256": "2ad28c949a2509477e3cf5e3febd3cca91455b0d39965b85081912cfb35b8700",
+      "git_blob": "ab48c4f2b34de31c4b334cbf03cd47589db7b302"
+    },
+    {
+      "path": "trace.csv",
+      "bytes": 22235,
+      "sha256": "509a4a5ffed6b468ded311d22b2d8504543739d691816379d477273c9af6a803",
+      "git_blob": "2de7ab245fb60030bf156d7d7eb1c797afcaf5db"
+    },
+    {
+      "path": "vocabulary.csv",
+      "bytes": 14424,
+      "sha256": "65c0800e33ba71ea03084a970a9355050bffedc581a4b0448570a57e0a9f37b6",
+      "git_blob": "de62cc458cad49a89a4d188dae93ddd38eff1a6d"
+    }
+  ]
+}
