@@ -68,3 +68,10 @@ kbd{font-size:.8em;color:var(--muted)}
 .note-editors textarea:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 #noteStatus{overflow-wrap:anywhere}
 @media(max-width:820px){.note-editors[data-split=true]{grid-template-columns:minmax(0,1fr)}}
+
+#favoriteToolbar{display:flex;flex-wrap:wrap;gap:6px}
+.note-hint{font-size:.85rem}
+#noteTabs button[draggable=true]{cursor:grab}
+#noteTabs button[draggable=true]:active{cursor:grabbing}
+.runtime-diagnostics{margin:12px 0;padding:12px;border:1px solid var(--border);border-radius:8px;overflow-wrap:anywhere}
+#diagnosticList{max-height:200px;overflow:auto;padding-inline-start:24px}
