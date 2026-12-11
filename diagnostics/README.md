@@ -38,3 +38,25 @@ persistent audit remain open; coordinate host composition and reuse the
 existing upstream diagnostic_session.py and diagnostic_workflow.py in an
 approved isolated provider. No physical target, writes, security access,
 updates or protocol conformance claims.
+
+## Standalone offline view
+
+From the repository root, serve the repository locally (for example
+`python3 -m http.server 8760 --bind 127.0.0.1`) and open
+http://127.0.0.1:8760/diagnostics/. Paste an explicitly synthetic version-1
+dataset into the editor and select Review dataset, or paste a second dataset
+and select Compare datasets. The view renders inventory, local definitions,
+faults, freeze frames, communication history and volatile audit as text-only
+table cells. JSON input is limited to 1 MB UTF-8 before parsing. Dataset
+comparison reports identity-keyed additions, removals and changes; it is not
+proof of identical configurations or acceptance. The page has no host IPC or
+external requests; it is not integrated into the professional workspace.
+
+Four new view tests passed locally in Node 22.16.0 (including a minimal DOM
+test double; not a real browser run). Dependency blob matches the previous
+repository revision. Run `node --test tests/diagnostic-view.test.mjs`.
+The architecture test fixture now copies diagnostics/ as well. The previous
+CI failed and its latest logs were unavailable; this correction is not a
+claim that all CI failures are resolved. DIA-002–004, DIA-012–014,
+DIA-019 and DIA-023 remain open; the standalone page is a scoped
+presentation contribution, not completion of the full task register.

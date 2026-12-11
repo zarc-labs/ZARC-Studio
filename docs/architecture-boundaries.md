@@ -17,8 +17,8 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | legacy | 2 | nothing | refused | The frozen 0.1 Canvas 2D demonstration. Retained as a record; no layer may import it. |
 | tooling | 7 | core, domain, view, app | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. |
-| diagnostics | 2 | nothing | refused | Offline read-only diagnostic inspection and synthetic review. No transport, device I/O, host authority or Node built-ins. |
-| test | 27 | core, domain, view, app, services, ui, cli, desktop, tooling, legacy, runtime, diagnostics | permitted | Node test suite. May observe every layer, including the server-side services and the desktop host it must keep honest, and the legacy demonstration. |
+| diagnostics | 3 | nothing | refused | Offline read-only diagnostic inspection and synthetic review. No transport, device I/O, host authority or Node built-ins. |
+| test | 28 | core, domain, view, app, services, ui, cli, desktop, tooling, legacy, runtime, diagnostics | permitted | Node test suite. May observe every layer, including the server-side services and the desktop host it must keep honest, and the legacy demonstration. |
 
 ## Members
 
@@ -95,6 +95,7 @@ No file is classified here yet.
 
 - `diagnostics/lifecycle.mjs` imports: none
 - `diagnostics/review.mjs` imports: none
+- `diagnostics/view.mjs` imports: diagnostics/review.mjs
 
 ### test
 
@@ -104,6 +105,7 @@ No file is classified here yet.
 - `tests/core.test.mjs` imports: core/bus.mjs, core/clock.mjs, core/errors.mjs, core/schema.mjs
 - `tests/diagnostic-lifecycle.test.mjs` imports: diagnostics/lifecycle.mjs
 - `tests/diagnostic-review.test.mjs` imports: diagnostics/review.mjs
+- `tests/diagnostic-view.test.mjs` imports: diagnostics/view.mjs
 - `tests/domain.test.mjs` imports: src/domain.mjs
 - `tests/evidence.test.mjs` imports: lab/domain.mjs, lab/vendor.mjs
 - `tests/features.test.mjs` imports: none
