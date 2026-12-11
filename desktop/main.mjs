@@ -24,7 +24,21 @@ const assets=new Map([
  ['/requirements/studio/explorer.css','requirements/studio/explorer.css'],
  ...['explorer','draft-model','trace-model','reqif','artifact-signature','draft-store'].map(n=>['/requirements/'+n+'.mjs','requirements/'+n+'.mjs']),
  ...['register','trace','evidence','features','upstream-baseline'].map(n=>['/requirements/'+n+'.json','requirements/'+n+'.json']),
- ['/docs/requirements.md','docs/requirements.md']
+ ['/docs/requirements.md','docs/requirements.md'],
+ ["/lab/topology-studio.html","lab/topology-studio.html"],
+ ["/lab/topology-studio.mjs","lab/topology-studio.mjs"],
+ ["/lab/topology-studio.css","lab/topology-studio.css"],
+ ["/lab/topology-workspace.mjs","lab/topology-workspace.mjs"],
+ ["/lab/architecture-topology.mjs","lab/architecture-topology.mjs"],
+ ["/lab/measurement.html","lab/measurement.html"],
+ ["/lab/measurement.css","lab/measurement.css"],
+ ["/lab/measurement-entry.mjs","lab/measurement-entry.mjs"],
+ ["/lab/measurement-studio.mjs","lab/measurement-studio.mjs"],
+ ["/lab/measurement-analysis.mjs","lab/measurement-analysis.mjs"],
+ ["/lab/source-studio.html","lab/source-studio.html"],
+ ["/lab/source-studio.css","lab/source-studio.css"],
+ ["/lab/source-studio.mjs","lab/source-studio.mjs"],
+ ["/core/source-workbench.mjs","core/source-workbench.mjs"]
 ]);
 const mime=path=>path.endsWith('.html')?'text/html; charset=utf-8':path.endsWith('.css')?'text/css; charset=utf-8':path.endsWith('.json')?'application/json; charset=utf-8':path.endsWith('.md')?'text/plain; charset=utf-8':'text/javascript; charset=utf-8';
 const headers={

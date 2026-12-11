@@ -32,3 +32,7 @@ The shell admits two distinct existing panels selected from architecture, runtim
 
 ## Visual regression slice and command localization
 The browser fixture compares the rendered dashboard in dark/light themes and checks repeatability when dark theme is restored. This is a within-run screenshot comparison, not a reviewed golden-image baseline or cross-platform visual qualification. Command search admits both English and German shell labels. Full engineering content localization, native window management, OS terminal and external accessibility review remain unimplemented.
+
+## Integrated offline engineering tools
+
+The engineering workspace opens the independent topology, measurement, source, requirements and diagnostics views. Its trusted loopback host admits their named static assets only; the same-origin operator-token runtime API remains unchanged. The offline views use local imports or explicit browser exports and do not launch providers. The topology project and recorded data do not automatically become the native workload. Full browser, native and independent qualification are still outstanding.

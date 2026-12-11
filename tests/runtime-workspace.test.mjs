@@ -33,6 +33,10 @@ test('loopback transport rejects missing token, foreign origin and non-admitted 
   assert.equal((await get('/lab/workspace.html')).status,200);
   assert.match(await (await get('/lab/workspace.html')).text(),/Local runtime and retained evidence/);
   assert.equal((await get('/lab/index.html')).status,200);
+  // Offline topology, measurement and source views remain GET-only.
+  for(const path of ["/lab/topology-studio.html","/lab/topology-studio.mjs","/lab/topology-studio.css","/lab/topology-workspace.mjs","/lab/architecture-topology.mjs","/lab/measurement.html","/lab/measurement.css","/lab/measurement-entry.mjs","/lab/measurement-studio.mjs","/lab/measurement-analysis.mjs","/lab/source-studio.html","/lab/source-studio.css","/lab/source-studio.mjs","/core/source-workbench.mjs"])assert.equal((await get(path)).status,200,path);
+  for(const path of ['/tools/source_build.py','/tools/measurement-archive.mjs','/runtime/bridge.py'])assert.equal((await get(path)).status,404,path);
+  for(const path of ['/lab/topology-studio.html','/lab/measurement.html','/lab/source-studio.html'])assert.equal((await get(path,{method:'POST',body:'{}'})).status,404,path);
   for(const path of ['/requirements/studio/','/requirements/studio/index.html','/requirements/studio/explorer.css','/requirements/explorer.mjs','/requirements/draft-store.mjs','/requirements/trace-model.mjs','/requirements/draft-model.mjs','/requirements/reqif.mjs','/requirements/artifact-signature.mjs','/docs/requirements.md'])assert.equal((await get(path)).status,200,path);
   for(const name of ['register','trace','evidence','features','upstream-baseline']){
    const response=await get('/requirements/'+name+'.json');assert.equal(response.status,200);assert.match(response.headers.get('content-type'),/^application\/json/);assert.ok(await response.json());

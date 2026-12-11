@@ -62,13 +62,14 @@
       "files": [
         "lab/app.mjs",
         "lab/architecture-studio.mjs",
+        "lab/measurement-entry.mjs",
         "lab/measurement-studio.mjs",
         "lab/replay.mjs",
         "lab/source-studio.mjs",
         "lab/topology-studio.mjs",
         "lab/workspace.mjs",
-        "requirements/explorer.mjs",
-        "requirements/draft-store.mjs"
+        "requirements/draft-store.mjs",
+        "requirements/explorer.mjs"
       ],
       "may_import": [
         "core",
