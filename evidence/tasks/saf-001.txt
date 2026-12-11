@@ -1,0 +1,21 @@
+SAF-001 — safety project configuration model and local reporting
+Implementation head: ac2dcd424c9140ddbb50521310ad7982fae5b649
+Pull request: https://github.com/zarc-labs/ZARC-Studio/pull/112
+Execution source: https://github.com/zarc-labs/ZARC-Studio/actions/runs/48890746329
+Job: 150356318823 (Foundation checks, success)
+Command: node --test tests/*.test.mjs
+Executed total: 397 tests; 372 passed; 0 failed; 25 skipped.
+Safety subtests 323–326 all passed:
+- SAF-001 configuration is exact, detached and round trips
+- SAF-002/003/006 candidate records, references and advisory gaps
+- negative and boundary cases cannot insert invalid, duplicate, stale or official records
+- CLI validates fixture and reports real vehicle digest mismatch without approval
+Positive creation, serialization and revision-checked append; rejection of unknown schema,
+invalid identity digest, stale revision, out-of-range input and forged approval fields.
+Repeated deterministic report checked by test. CLI fixture and mismatch return codes checked.
+Earlier run 48890630074 failed the ARC-002 catalog check (missing module); corrected at the implementation head.
+All four safety subtests also passed in the earlier run, but only the corrected run is cited for green Foundation CI.
+Evidence scope: offline configuration data model and read-only report; no authenticated approval,
+durable multi-user storage, ASIL determination, physical measurements, independent review or product acceptance.
+SAF-002, SAF-003 and SAF-006 remain IN_PROGRESS; their complete editing and review workflows are not verified.
+No controlled requirement or feature verdict is promoted. This record is internal engineering evidence only.

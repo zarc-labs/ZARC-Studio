@@ -1,0 +1,11 @@
+{
+  "schema": "zarc-studio.safety-project/1",
+  "projectId": "SAF-DEMO",
+  "title": "Synthetic safety configuration",
+  "scope": "Offline documentation of a simulated indication; no physical vehicle",
+  "vehicleProjectSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "revision": 0,
+  "items": [],
+  "hazards": [],
+  "goals": []
+}
