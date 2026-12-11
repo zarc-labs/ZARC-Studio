@@ -1,5 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {isStudioError} from '../core/errors.mjs';
 import {
  PROTOCOL_VERSION,CONTRACT_VERSION,DOCUMENT_VERSION,PERSPECTIVE_VERSION,LIMITS,OPERATION_STATUS,
@@ -720,4 +721,27 @@ test('execution cursor refuses stale, foreign, skipped and backwards events with
  assert.equal(cursor.nextSequence,3);
  code(()=>createExecutionEvent(execEvent({payload:{value:Infinity}})),CODES.INVALID_INPUT);
  code(()=>createExecutionEvent(execEvent({timestamp:{clockDomain:'host',timeMs:-1}})),CODES.INVALID_INPUT);
+});
+
+test('published execution v1 fixture admits all four declared modes and deterministic event order',()=>{
+ const fixture=JSON.parse(readFileSync(new URL('../examples/execution-contract-v1.json',import.meta.url),'utf8'));
+ assert.equal(fixture.schema,'zarc-studio.execution-contract-fixture/1');
+ assert.match(fixture.classification,/test-fixture-only/);
+ assert.deepEqual(fixture.cases.map(item=>item.identity.mode),EXECUTION_MODES);
+ const providers=fixture.cases.map(item=>createExecutionProvider(item.provider));
+ for(const item of fixture.cases){
+  const identity=createExecutionIdentity(item.identity);
+  const provider=selectExecutionProvider(identity,providers);
+  assert.deepEqual(createExecutionRequest(item.request),item.request);
+  assert.equal(executionAvailability(identity,provider,'run','ready').capability,item.expected.readyRun);
+  assert.equal(executionAvailability(identity,provider,'step','paused').enabled,item.expected.pausedStep);
+  assert.equal(executionAvailability(identity,provider,'stop','running').enabled,item.expected.runningStop);
+  code(()=>selectExecutionProvider(identity,providers.filter(p=>p.descriptor.id!==identity.providerId)),CODES.CONFLICT);
+ }
+ const cursor=createExecutionCursor(fixture.events[0].identity);
+ cursor.accept(fixture.events[0]);
+ code(()=>cursor.accept({...fixture.events[1],identity:{...fixture.events[1].identity,sessionGeneration:2}}),CODES.CONFLICT);
+ assert.equal(cursor.nextSequence,1);
+ for(const event of fixture.events.slice(1))assert.deepEqual(cursor.accept(event),event);
+ assert.equal(cursor.nextSequence,fixture.events.length);
 });
