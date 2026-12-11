@@ -54,7 +54,7 @@ test('real local HTTP transport carries authorized operations and provenance thr
  }finally{await host.close()}
 });
 let chromium;try{({chromium}=await import('playwright'))}catch{/* optional existing browser gate */}
-test('workspace browser controls expose fixed provider limits and observed summary (fixture)',{skip:!chromium,timeout:60000},async()=>{
+test('workspace browser controls expose fixed provider limits and observed summary (fixture)',{skip:!chromium,timeout:120000},async()=>{
  const host=await fixture();let browser;
  try{
   browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});const page=await browser.newPage();
@@ -102,6 +102,14 @@ test('workspace browser controls expose fixed provider limits and observed summa
   await page.locator('#dashboardTab').click();assert.equal(await page.locator('#dashboardRuntimeCard').isVisible(),true);
   await page.locator('#dashboardRuntimeToggle').uncheck();assert.equal(await page.locator('#dashboardRuntimeCard').isVisible(),false);
   await page.locator('#dashboardRuntimeToggle').check();
+  await page.locator('#openSettings').click();await page.locator('#themeSetting').selectOption('dark');await page.locator('#closeSettings').click();
+  const firstVisual=await page.locator('#dashboardPane').screenshot({animations:'disabled'});
+  await page.locator('#openSettings').click();await page.locator('#themeSetting').selectOption('light');await page.locator('#closeSettings').click();
+  const lightVisual=await page.locator('#dashboardPane').screenshot({animations:'disabled'});
+  assert.notDeepEqual(firstVisual,lightVisual,'different themes must visibly differ');
+  await page.locator('#openSettings').click();await page.locator('#themeSetting').selectOption('dark');await page.locator('#closeSettings').click();
+  const repeatedVisual=await page.locator('#dashboardPane').screenshot({animations:'disabled'});
+  assert.deepEqual(firstVisual,repeatedVisual,'unchanged dashboard and restored theme must render identically');
   await page.locator('#notesTab').click();
   await page.locator('#noteName').fill('Review notes');await page.locator('#noteNew').click();
   await page.locator('#primaryNote').fill('first');await page.locator('#primaryNote').fill('second');

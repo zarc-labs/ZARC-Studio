@@ -277,6 +277,7 @@ $('clearNotices').onclick=()=>{notices=[];renderNotices()};
 const activityObserver=new MutationObserver(refreshActivityStatus);
 for(const id of ['operation','message'])activityObserver.observe($(id),{childList:true,characterData:true,subtree:true});
 renderNotices();applyPreferences();navigate(preferences.startup);
+const germanCommands=Object.freeze(['Start und Hilfe','Architektur und 3D','Lokale Laufzeit und Nachweise','Geteilter Arbeitsbereich','Technische Notizen','Projektübersicht','Technisches Dashboard','Aktivitätsleiste umschalten','Anzeigeeinstellungen','Systemfarbschema','Helles Farbschema','Dunkles Farbschema','Hoher Kontrast','Anzeige auf Standard zurücksetzen']);
 const commands=[
  ['Start and help','',()=>navigate('welcome')],
  ['Architecture and 3D','Alt+1',()=>navigate('architecture')],
@@ -298,13 +299,13 @@ function openDialog(id,focusId){
 }
 function renderCommands(){
  const query=$('commandSearch').value.trim().toLowerCase();
- const openNoteCommands=notes.filter(note=>!query||(note.name+' '+note.text).toLowerCase().includes(query)).map(note=>['Open note: '+note.name,'',()=>{noteSelect(note.id);navigate('notes');$('primaryNote').focus()}]);
- const found=[...commands.filter(([label,key])=>(label+' '+key).toLowerCase().includes(query)),...openNoteCommands];
+ const openNoteCommands=notes.filter(note=>!query||(note.name+' '+note.text).toLowerCase().includes(query)).map(note=>[shellText('Open note: ','Notiz öffnen: ')+note.name,'',()=>{noteSelect(note.id);navigate('notes');$('primaryNote').focus()}]);
+ const found=[...commands.map(([label,key,run],index)=>({label:shellText(label,germanCommands[index]??label),search:label+' '+(germanCommands[index]??''),key,run})).filter(c=>(c.search+' '+c.key).toLowerCase().includes(query)).map(c=>[c.label,c.key,c.run]),...openNoteCommands];
  $('commandList').replaceChildren(...found.map(([label,key,run])=>{
   const button=document.createElement('button');button.type='button';button.textContent=label+(key?' · '+key:'');
   button.onclick=()=>{$('commandsDialog').close();run()};return button;
  }));
- $('commandCount').textContent=found.length?found.length+' commands available':'No matching presentation commands or notes.';
+ localizedText($('commandCount'),found.length?shellText(found.length+' commands available',found.length+' Befehle verfügbar'):shellText('No matching presentation commands or notes.','Keine passenden Befehle oder Notizen.'));
 }
 function openCommands(){
  $('commandSearch').value='';renderCommands();openDialog('commandsDialog','commandSearch');

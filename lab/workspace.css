@@ -49,7 +49,6 @@ kbd{font-size:.8em;color:var(--muted)}
 #workspaceMain{min-width:0}
 #workspaceMain[data-view=split]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 #workspaceMain[data-view=split]>section{min-width:0;border:1px solid var(--border)}
-#workspaceMain[data-view=split][data-split-order=runtime]>#runtimePane{order:-1}
 #workspaceMain[data-view=split] iframe{height:74vh}
 #workspaceMain input,#workspaceMain select{max-width:100%;min-width:0}
 .welcome-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
