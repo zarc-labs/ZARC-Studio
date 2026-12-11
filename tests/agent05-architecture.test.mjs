@@ -69,3 +69,14 @@ test('hardware inspection reads actual synthetic provider output and refuses non
   assert.throws(()=>hardwareInspection({metadata:{sourceKind:'physical'}}));
  }finally{engine.close()}
 });
+
+test('declared peripheral connections and signals are observed without inferring physical timing',()=>{
+ const hardware={ports:[{id:'pwm-out',ecu:'ecu-0',kind:'pwm',direction:'output',initial:0},{id:'pwm-in',ecu:'ecu-1',kind:'pwm',direction:'input',initial:0}],connections:[{id:'pwm-link',from:'pwm-out',to:'pwm-in'}]};
+ const engine=createReferenceSimulation(new Project(),{hardware});
+ try{
+  const result=hardwareInspection(engine.singleStep({ports:{'pwm-out':3000}}).model);
+  assert.ok(result.connections.some(c=>c.id==='pwm-link'&&c.kind==='peripheral'&&c.status==='available'));
+  assert.ok(result.signals.some(s=>s.id==='peripheral.pwm-in'&&s.value===3000&&s.quality==='valid'));
+  assert.throws(()=>engine.singleStep({ports:{'pwm-in':1234}}));
+ }finally{engine.close()}
+});
