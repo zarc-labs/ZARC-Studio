@@ -77,3 +77,25 @@ Run the dedicated synthetic regressions with:
 ```sh
 node --test tests/network-observations.test.mjs
 ```
+
+### Offline CAN data metadata subset (NET-004 / NET-005 candidate)
+
+The separate `validateCanDataFrameMetadata(frame)` function admits a bounded,
+metadata-only data-frame description, schema
+`zarc-studio.can-data-metadata/1`. Its explicit fields are protocol
+(`classical-can` or `can-fd`), identifierFormat (`standard` or `extended`),
+identifier, payloadLength (bytes), and bitRateSwitch (boolean). Standard and
+extended identifier ranges differ; Classical CAN permits lengths 0–8 and no
+bit-rate switch. CAN FD accepts the representable wire data lengths, without
+padding or inventing a payload. A short meaningful application payload is not
+necessarily the wire data length. The metadata is copied on admission. Unknown
+fields, including raw bytes and remote/error-frame flags, are rejected.
+
+Reference: [Linux kernel CAN documentation](https://docs.kernel.org/networking/can.html)
+for frame distinctions; this is a Studio-specific subset and not a SocketCAN ABI
+or a complete protocol implementation. The validator is independent of
+observation capture and does not add fields to the existing measurement record,
+decode payloads, reconstruct frames, open a socket, or transmit. Successful
+validation is not evidence of physical traffic, frame authenticity, CRC,
+arbitration, timing or protocol conformance. NET-004 and NET-005 therefore
+remain unaccepted.
