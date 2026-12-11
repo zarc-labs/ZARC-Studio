@@ -78,7 +78,7 @@
       "requirement_id": "STU-3D-003",
       "verification_id": "V-STU-3D-003",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "INTERNAL TEST"
     },
     {
       "requirement_id": "STU-3D-004",
@@ -108,13 +108,13 @@
       "requirement_id": "STU-ARC-001",
       "verification_id": "V-STU-ARC-001",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "INTERNAL TEST"
     },
     {
       "requirement_id": "STU-ARC-002",
       "verification_id": "V-STU-ARC-002",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "INTERNAL TEST"
     },
     {
       "requirement_id": "STU-ARC-003",
@@ -126,13 +126,13 @@
       "requirement_id": "STU-ARC-004",
       "verification_id": "V-STU-ARC-004",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "INTERNAL TEST"
     },
     {
       "requirement_id": "STU-ARC-005",
       "verification_id": "V-STU-ARC-005",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "INTERNAL TEST"
     },
     {
       "requirement_id": "STU-ARC-006",
@@ -150,19 +150,19 @@
       "requirement_id": "STU-SIG-001",
       "verification_id": "V-STU-SIG-001",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "INTERNAL TEST"
     },
     {
       "requirement_id": "STU-SIG-002",
       "verification_id": "V-STU-SIG-002",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "INTERNAL TEST"
     },
     {
       "requirement_id": "STU-SIG-003",
       "verification_id": "V-STU-SIG-003",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "INTERNAL TEST"
     },
     {
       "requirement_id": "STU-SIG-004",
@@ -174,19 +174,19 @@
       "requirement_id": "STU-SIG-005",
       "verification_id": "V-STU-SIG-005",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "INTERNAL TEST"
     },
     {
       "requirement_id": "STU-SIG-006",
       "verification_id": "V-STU-SIG-006",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "INTERNAL TEST"
     },
     {
       "requirement_id": "STU-SIG-007",
       "verification_id": "V-STU-SIG-007",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "INTERNAL TEST"
     },
     {
       "requirement_id": "STU-SIG-008",
@@ -204,13 +204,13 @@
       "requirement_id": "STU-EXT-001",
       "verification_id": "V-STU-EXT-001",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "INTERNAL TEST"
     },
     {
       "requirement_id": "STU-EXT-002",
       "verification_id": "V-STU-EXT-002",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "INTERNAL TEST"
     },
     {
       "requirement_id": "STU-EXT-003",
@@ -222,7 +222,7 @@
       "requirement_id": "STU-EXT-004",
       "verification_id": "V-STU-EXT-004",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "INTERNAL TEST"
     },
     {
       "requirement_id": "STU-EXT-005",
@@ -240,7 +240,7 @@
       "requirement_id": "STU-EXT-007",
       "verification_id": "V-STU-EXT-007",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "INTERNAL TEST"
     },
     {
       "requirement_id": "STU-EXT-008",
@@ -258,7 +258,7 @@
       "requirement_id": "STU-SIM-002",
       "verification_id": "V-STU-SIM-002",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "INTERNAL TEST"
     },
     {
       "requirement_id": "STU-SIM-003",
@@ -270,7 +270,7 @@
       "requirement_id": "STU-SIM-004",
       "verification_id": "V-STU-SIM-004",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "INTERNAL TEST"
     },
     {
       "requirement_id": "STU-SIM-005",

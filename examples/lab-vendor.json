@@ -3,6 +3,10 @@
   "id": "fictional.supplier",
   "version": "1.0.0",
   "permissions": [],
+  "dependencies": [],
+  "capabilities": [
+    "signal-definitions"
+  ],
   "protocol": "Fictional proprietary format (metadata only)",
   "license": "Synthetic example",
   "signals": [

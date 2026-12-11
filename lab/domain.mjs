@@ -34,8 +34,9 @@ function createLabDomain(){
   return true;
  }
  function validatePackage(m){
-  if(!m||m.apiVersion!==1||!ident(m.id)||!m.id.includes(".")||!label(m.version)||!Array.isArray(m.permissions)||m.permissions.length||!Array.isArray(m.signals)||m.signals.length>128||!unique(m.signals,"id"))fail("Invalid declarative package; executable capabilities not admitted");
-  if(Object.keys(m).some(k=>!["apiVersion","id","version","permissions","signals","protocol","license","ecuTypes"].includes(k)))fail("Unsupported package field");
+  const semver=/^\d+\.\d+\.\d+$/,dns=/^[a-z][a-z0-9-]*(\.[a-z][a-z0-9-]*)+$/;
+  if(!m||m.apiVersion!==1||typeof m.id!=="string"||!dns.test(m.id)||typeof m.version!=="string"||!semver.test(m.version)||!Array.isArray(m.permissions)||m.permissions.length||!Array.isArray(m.dependencies)||m.dependencies.length||!Array.isArray(m.capabilities)||m.capabilities.length!==1||m.capabilities[0]!=="signal-definitions"||!Array.isArray(m.signals)||m.signals.length>128||!unique(m.signals,"id"))fail("Invalid declarative package; executable capabilities not admitted");
+  if(Object.keys(m).some(k=>!["apiVersion","id","version","permissions","dependencies","capabilities","signals","protocol","license","ecuTypes"].includes(k)))fail("Unsupported package field");
   if(m.protocol!==undefined&&!label(m.protocol))fail("Invalid protocol metadata");
   if(m.license!==undefined&&!label(m.license))fail("Invalid license metadata");
   for(const s of m.signals)if(!ident(s.id)||!label(s.unit)||!Number.isSafeInteger(s.schemaVersion)||s.schemaVersion<1||s.type!=="number")fail("Invalid signal definition");
