@@ -1,0 +1,42 @@
+name: Simulation focused evidence
+on:
+  push:
+    branches: [feat/agent03-simulation-completion]
+permissions:
+  contents: read
+jobs:
+  simulation-focused:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci --ignore-scripts
+      - run: node tools/licence.mjs --check
+      - run: |
+          node --version
+          python --version
+          node --test tests/simulation-engine.test.mjs tests/lab.test.mjs tests/evidence.test.mjs
+      - run: npm install --ignore-scripts --no-save --no-package-lock playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          mkdir -p build/browser
+          python -m http.server 8760 --bind 127.0.0.1 > build/browser/server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8760/lab/ > /dev/null && break; sleep 1; done
+          node tools/browser-smoke.mjs
+          sha256sum lab/app.mjs lab/index.html tools/browser-smoke.mjs lab/simulation-engine.mjs lab/simulation-reference.mjs lab/virtual-hardware.mjs lab/domain.mjs lab/renderer.mjs tests/evidence.test.mjs examples/lab-vendor.json
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: simulation-focused-evidence
+          path: |
+            build/browser
+            evidence/browser-run-*
+          if-no-files-found: warn

@@ -39,8 +39,8 @@
       "acceptance": "Regenerate and compare exact bytes.",
       "verification_id": "V-STU-GOV-004",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
     },
     {
       "id": "STU-GOV-005",
@@ -59,8 +59,8 @@
       "acceptance": "Switch each mode and verify project identity and state are preserved.",
       "verification_id": "V-STU-UX-001",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "BROWSER SMOKE"
     },
     {
       "id": "STU-UX-002",
@@ -99,8 +99,8 @@
       "acceptance": "Switch sources; verify labels and mixed-source provenance.",
       "verification_id": "V-STU-UX-005",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "BROWSER SMOKE"
     },
     {
       "id": "STU-3D-001",
@@ -119,8 +119,8 @@
       "acceptance": "Toggle each mode and check visibility and unchanged engineering state.",
       "verification_id": "V-STU-3D-002",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "BROWSER SMOKE"
     },
     {
       "id": "STU-3D-003",
@@ -139,8 +139,8 @@
       "acceptance": "Open and configure each admitted template.",
       "verification_id": "V-STU-3D-004",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "BROWSER SMOKE"
     },
     {
       "id": "STU-3D-005",
@@ -149,8 +149,8 @@
       "acceptance": "Vary rendering frame rate; compare deterministic simulation output.",
       "verification_id": "V-STU-3D-005",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "BROWSER SMOKE"
     },
     {
       "id": "STU-3D-006",
@@ -399,8 +399,8 @@
       "acceptance": "Install approved local fixture without network access.",
       "verification_id": "V-STU-EXT-007",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
     },
     {
       "id": "STU-EXT-008",
@@ -579,8 +579,8 @@
       "acceptance": "Run offline workflow and inspect network behavior.",
       "verification_id": "V-STU-DATA-002",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "BROWSER SMOKE"
     },
     {
       "id": "STU-DATA-003",
