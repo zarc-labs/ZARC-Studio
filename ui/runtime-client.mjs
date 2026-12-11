@@ -1,0 +1,77 @@
+/* Browser-facing same-origin transport only; authority remains in host. */
+import {createRequest,assertEcho,validateResult,validateBoundedJson,validateOperation,createProvider,IPC} from '../core/contracts.mjs';
+const TOKEN=/^[a-f0-9]{64}$/,ID=/^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/;
+const SHA=/^[a-f0-9]{40}$/,DIGEST=/^[a-f0-9]{64}$/;
+const need=(ok,message)=>{if(!ok)throw Error(message)};
+const fields=(value,keys)=>value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length===keys.length&&keys.every(k=>Object.hasOwn(value,k));
+const scopeKeys=['workspaceId','projectId','sessionGeneration'];
+const same=(a,b)=>scopeKeys.every(k=>a[k]===b[k]);
+function admitSession(value){
+ need(fields(value,['version','scope','profiles'])&&value.version===1&&fields(value.scope,scopeKeys)&&typeof value.scope.workspaceId==='string'&&ID.test(value.scope.workspaceId)&&typeof value.scope.projectId==='string'&&ID.test(value.scope.projectId)&&Number.isSafeInteger(value.scope.sessionGeneration)&&value.scope.sessionGeneration>=0,'Invalid host session');
+ need(Array.isArray(value.profiles)&&value.profiles.length>0&&value.profiles.length<=16,'Invalid host profile list');
+ for(const p of value.profiles)need(fields(p,['id','mode','origin'])&&typeof p.id==='string'&&ID.test(p.id)&&['native-host','emulated','recorded'].includes(p.mode)&&typeof p.origin==='string'&&p.origin.length>0&&p.origin.length<=200,'Invalid host profile');
+ need(new Set(value.profiles.map(p=>p.id)).size===value.profiles.length,'Duplicate host profile');
+ return Object.freeze({version:1,scope:Object.freeze({...value.scope}),profiles:Object.freeze(value.profiles.map(p=>Object.freeze({...p})))});
+}
+export function createRuntimeClient({fetchImpl=globalThis.fetch,requestId=()=>globalThis.crypto.randomUUID()}={}){
+ let token=null,session=null,generation=0;
+ async function json(path,secret,payload){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
+  try{
+   const response=await fetchImpl(path,{method:payload===undefined?'GET':'POST',headers:{Authorization:'Bearer '+secret,...(payload===undefined?{}:{'Content-Type':'application/json'})},...(payload===undefined?{}:{body:JSON.stringify(payload)}),cache:'no-store',credentials:'omit',mode:'same-origin',redirect:'error',signal:controller.signal});
+   need(response.ok,'Local host request refused ('+response.status+')');
+   need((response.headers.get('content-type')??'').startsWith('application/json'),'Local host did not return JSON');
+   const length=response.headers.get('content-length');if(length!==null)need(Number(length)<=2000000,'Host response exceeds contract limit');
+   const reader=response.body?.getReader();
+   need(reader,'Host response body unavailable');
+   const decoder=new TextDecoder('utf-8',{fatal:true});let size=0,text='';
+   try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;need(size<=2000000,'Host response exceeds contract limit');text+=decoder.decode(value,{stream:true})}text+=decoder.decode()}finally{reader.releaseLock()}
+   const value=JSON.parse(text);validateBoundedJson(value);return value;
+  }finally{clearTimeout(timer)}
+ }
+ async function connect(secret){
+  need(typeof secret==='string'&&TOKEN.test(secret),'Enter the local operator token');
+  const attempt=++generation;token=null;session=null;
+  const admitted=admitSession(await json('/api/v1/session',secret));
+  need(attempt===generation,'Stale connection response');token=secret;session=admitted;return session;
+ }
+ async function invoke(method,payload){
+  need(session&&token,'Connect to the local host first');const current=session,attempt=generation;
+  const request=createRequest(method,{requestId:requestId(),...current.scope,payload});
+  const response=await json('/api/v1/invoke',token,{method,request});
+  need(attempt===generation,'Stale host response');assertEcho(request,response);
+  if(!response.ok)throw Error(response.error.message);
+  validateResult(method,response.data);return response.data;
+ }
+ async function observe(subscription,operationId,profileId){
+  need(session&&token,'Connect to the local host first');const current=session,attempt=generation;
+  const snapshot=await json('/api/v1/observe',token,{...current.scope,subscription});
+  need(attempt===generation,'Stale observation');
+  need(fields(snapshot,['operation','cleanupPending','cancelRequested','report'])&&typeof snapshot.cleanupPending==='boolean'&&typeof snapshot.cancelRequested==='boolean','Invalid operation observation');
+  validateOperation(snapshot.operation);need(same(snapshot.operation,current.scope)&&snapshot.operation.id===operationId,'Foreign operation observation');
+  if(snapshot.report!==null){
+   const report=snapshot.report,profile=current.profiles.find(p=>p.id===profileId);
+   need(snapshot.operation.status==='succeeded'&&profile&&fields(report,['version','profile','mode','origin','sourceRevision','studioRevision','providerSha256','acceptance','frames','omissionReason'])&&report.version===1&&report.profile===profile.id&&report.mode===profile.mode&&report.origin===profile.origin&&typeof report.sourceRevision==='string'&&SHA.test(report.sourceRevision)&&typeof report.studioRevision==='string'&&SHA.test(report.studioRevision)&&typeof report.providerSha256==='string'&&DIGEST.test(report.providerSha256)&&report.acceptance==='NOT RUN'&&(Array.isArray(report.frames)||report.frames===null),'Invalid runtime provenance');
+  }
+  return snapshot;
+ }
+ return Object.freeze({connect,invoke,observe,disconnect(){generation++;token=null;session=null},get session(){return session}});
+}
+// This workspace admits only fixed runtime batch/import operations. It does
+// not implement interactive native pause, reset or step.
+export function runtimeControls(descriptor,profile,snapshot,active,busy=false){
+ const denied=reason=>({enabled:false,reason});
+ const allowed={enabled:true,reason:null};
+ let run=denied('Connect and select a configured provider'),stop=denied('No cancellable running operation');
+ if(descriptor&&profile){
+  const d=createProvider(descriptor),cap=profile.mode==='recorded'?'import-recorded':'run-batch';
+  if(d.id!==profile.id)run=denied('Provider identity mismatch');
+  else if(d.authorization.state!=='granted')run=denied('Host authorization required');
+  else if(d.health==='unavailable'||!d.capabilities.includes(cap))run=denied(d.unsupported.find(x=>x.capability===cap)?.reason??'Provider unavailable');
+  else if(active||snapshot?.cleanupPending||busy)run=denied('Operation or request still active');
+  else run=allowed;
+  if(d.id===profile.id&&d.authorization.state==='granted'&&d.capabilities.includes('cancel')&&active&&snapshot?.operation?.status==='running'&&snapshot.operation.cancellable&&!snapshot.cancelRequested&&!busy)stop=allowed;
+ }
+ const fixed=denied('Fixed batch/import provider has no interactive control');
+ return {run,stop,pause:fixed,reset:fixed,step:fixed};
+}

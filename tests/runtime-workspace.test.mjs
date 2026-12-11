@@ -1,0 +1,121 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,readFile,readdir,rm} from 'node:fs/promises';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {createHash} from 'node:crypto';
+import {createWorkspaceServer} from '../desktop/main.mjs';
+import {createRuntimeRouter} from '../desktop/ipc.mjs';
+import {createRuntimeClient,runtimeControls} from '../ui/runtime-client.mjs';
+import {IPC} from '../core/contracts.mjs';
+
+const scope={workspaceId:'workspace-1',projectId:'reference-1',sessionGeneration:1},token='a'.repeat(64),commit='b'.repeat(40);
+const descriptor={id:'native-service',version:'1.0.0',health:'unknown',authorization:{state:'not-requested',grantId:null},capabilities:['run-batch','observe'],unsupported:[]};
+const completed={schema:'zarc-studio.runtime-session/1',state:'COMPLETED',profile:'native-service',origin:'fresh-native-core-scenario',source_revision:commit,studio_revision:'c'.repeat(40),provider_sha256:'d'.repeat(64),observations:{frames:[0,1,2].map(sequence=>({sequence,controller_epoch:1,guest_epoch:sequence===0?1:2,session:sequence!==1,snapshot:sequence!==1,availability_mask:3,service_available:sequence!==1,restarts:sequence===0?0:1,service_expiries:sequence===0?0:1}))},acceptance:'NOT RUN'};
+// Explicit test fixture: no actual native runtime is invoked.
+async function fixture(){
+ let counter=0;
+ const router=await createRuntimeRouter({configuration:{source:'/trusted/source',commit},profiles:[{id:'native-service'}],outputRoot:'/trusted/output',activeSession:()=>scope,authorize:()=>'host-grant-01'},{
+  resolveOutputRoot:async p=>p,discover:async()=>({source_revision:commit,descriptors:[descriptor]}),newId:()=>String(++counter),makeSession:()=>({start:async()=>completed,cancel:()=>false})
+ });
+ return createWorkspaceServer({router,scope,token});
+}
+test('loopback transport rejects missing token, foreign origin and non-admitted files',async()=>{
+ const host=await fixture();
+ try{
+  const get=(path,options)=>fetch(host.origin+path,options);
+  assert.equal((await get('/api/v1/session')).status,401);
+  assert.equal((await get('/api/v1/session',{headers:{Authorization:'Bearer '+token,Origin:'https://example.invalid'}})).status,403);
+  assert.equal((await get('/api/v1/invoke',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:'{}'})).status,403);
+  assert.equal((await get('/api/v1/invoke',{method:'POST',headers:{Authorization:'Bearer '+token,Origin:host.origin,'Content-Type':'application/json'},body:'x'.repeat(66000)})).status,400);
+  assert.equal((await get('/.git/config')).status,404);
+  assert.equal((await get('/runtime/bridge.py')).status,404);
+  assert.equal((await get('/lab/workspace.html')).status,200);
+  assert.match(await (await get('/lab/workspace.html')).text(),/Local runtime and retained evidence/);
+  assert.equal((await get('/lab/index.html')).status,200);
+ }finally{await host.close()}
+});
+test('real local HTTP transport carries authorized operations and provenance through client contract',async()=>{
+ const host=await fixture();
+ try{
+  let id=0;const client=createRuntimeClient({requestId:()=>String(++id),fetchImpl:(path,options)=>fetch(host.origin+path,{...options,headers:{...options.headers,Origin:host.origin}})});
+  const session=await client.connect(token);assert.deepEqual(session.scope,scope);
+  const profile=session.profiles[0],{provider}=await client.invoke(IPC.PROVIDER_CAPABILITIES,{providerId:profile.id});
+  assert.equal(runtimeControls(provider,profile,null,false).run.enabled,true);
+  assert.equal(runtimeControls(provider,profile,null,false).step.enabled,false);
+  const {operation}=await client.invoke(IPC.START_OPERATION,{kind:'runtime.run',input:{providerId:profile.id}});
+  const {subscription}=await client.invoke(IPC.SUBSCRIBE_OPERATION,{operationId:operation.id});
+  const observation=await client.observe(subscription,operation.id,profile.id);
+  assert.equal(observation.operation.status,'succeeded');assert.equal(observation.report.origin,'fresh-native-core-scenario');
+  assert.deepEqual(observation.report.frames.map(x=>x.service_available),[true,false,true]);
+  await assert.rejects(client.observe(subscription,'other-operation',profile.id),/Foreign operation/);
+  assert.equal((await client.invoke(IPC.UNSUBSCRIBE_OPERATION,{subscription})).removed,true);
+  client.disconnect();await assert.rejects(client.invoke(IPC.PROVIDER_CAPABILITIES,{providerId:profile.id}),/Connect/);
+ }finally{await host.close()}
+});
+let chromium;try{({chromium}=await import('playwright'))}catch{/* optional existing browser gate */}
+test('workspace browser controls expose fixed provider limits and observed summary (fixture)',{skip:!chromium,timeout:60000},async()=>{
+ const host=await fixture();let browser;
+ try{
+  browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});const page=await browser.newPage();
+  await page.goto(host.url);await page.locator('#runtimeTab').click();
+  assert.equal(await page.locator('#run').isDisabled(),true);
+  await page.locator('#token').fill(token);await page.locator('#connect').click();
+  await page.waitForFunction(()=>!document.querySelector('#run').disabled);
+  for(const id of ['pause','reset','step'])assert.equal(await page.locator('#'+id).isDisabled(),true);
+  await page.locator('#run').click();
+  await page.waitForFunction(()=>document.querySelector('#operation').textContent.includes('succeeded'));
+  assert.match(await page.locator('#report').textContent(),/fresh-native-core-scenario/);
+  assert.match(await page.locator('#report').textContent(),/NOT RUN/);
+  assert.equal(await page.locator('#exportSummary').isDisabled(),false);
+ }finally{await browser?.close();await host.close()}
+});
+
+/* Actual end-to-end execution. No injected discovery, session or report.
+   Ordinary unit/browser gates may skip this when the pinned source is absent;
+   the dedicated workflow requires this named test to execute without skips. */
+test('actual native-service through workspace browser with retained evidence',{
+ skip:!process.env.ZARC_SOURCE||!process.env.ZARC_COMMIT||process.platform!=='linux',timeout:300000
+},async()=>{
+ assert.ok(chromium,'Playwright is required for actual workspace verification');
+ const root=await mkdtemp(join(process.env.ZARC_RUNTIME_EVIDENCE??tmpdir(),'zarc-workspace-native-'));
+ let host,browser;
+ try{
+  const router=await createRuntimeRouter({configuration:{source:process.env.ZARC_SOURCE,commit:process.env.ZARC_COMMIT,timeout:120},profiles:[{id:'native-service'}],outputRoot:root,activeSession:()=>scope,authorize:()=>'host-grant-01'});
+  host=await createWorkspaceServer({router,scope,token});
+  browser=await chromium.launch({headless:true,args:['--disable-dev-shm-usage']});
+  const page=await browser.newPage({acceptDownloads:true});
+  await page.goto(host.url);await page.locator('#runtimeTab').click();
+  assert.equal(await page.locator('#run').isDisabled(),true);
+  await page.locator('#token').fill(token);await page.locator('#connect').click();
+  await page.waitForFunction(()=>!document.querySelector('#run').disabled);
+  assert.match(await page.locator('#capability').textContent(),/native-host/);
+  for(const id of ['pause','reset','step'])assert.equal(await page.locator('#'+id).isDisabled(),true);
+  await page.locator('#run').click();
+  await page.waitForFunction(()=>/succeeded · settled|failed · settled|cancelled · settled/.test(document.querySelector('#operation').textContent),{},{timeout:180000});
+  assert.match(await page.locator('#operation').textContent(),/^succeeded · settled$/);
+  const report=JSON.parse(await page.locator('#report').textContent());
+  assert.equal(report.profile,'native-service');assert.equal(report.mode,'native-host');
+  assert.equal(report.origin,'fresh-native-core-scenario');assert.equal(report.acceptance,'NOT RUN');
+  assert.equal(report.sourceRevision,process.env.ZARC_COMMIT);
+  assert.deepEqual(report.frames.map(x=>x.guest_epoch),[1,2,2]);
+  assert.deepEqual(report.frames.map(x=>x.service_available),[true,false,true]);
+  const download=page.waitForEvent('download');await page.locator('#exportSummary').click();
+  const file=await download;assert.equal(file.suggestedFilename(),'zarc-runtime-observed-summary.json');
+  assert.deepEqual(JSON.parse(await readFile(await file.path(),'utf8')),report);
+  const entries=await readdir(root,{withFileTypes:true});
+  assert.equal(entries.length,1);assert.ok(entries[0].isDirectory());
+  const run=join(root,entries[0].name);
+  const raw=await readFile(join(run,'provider.json'));
+  const session=JSON.parse(await readFile(join(run,'session.json'),'utf8'));
+  assert.equal(createHash('sha256').update(raw).digest('hex'),report.providerSha256);
+  assert.equal(session.provider_sha256,report.providerSha256);
+  assert.equal(session.source_revision,report.sourceRevision);
+  assert.equal(session.studio_revision,report.studioRevision);
+  assert.deepEqual(session.observations.frames,report.frames);
+ }finally{
+  await browser?.close();
+  await host?.close();
+  if(!process.env.ZARC_RUNTIME_EVIDENCE)await rm(root,{recursive:true,force:true});
+ }
+});
