@@ -57,11 +57,13 @@
       "paths": [
         "lab/simulation-engine.mjs",
         "lab/simulation-reference.mjs",
+        "lab/simulation-sweep.mjs",
         "lab/virtual-hardware.mjs",
         "lab/vehicle-geometry.mjs"
       ],
       "tests": [
         "tests/simulation-engine.test.mjs",
+        "tests/simulation-sweep.test.mjs",
         "tests/vehicle-geometry.test.mjs"
       ],
       "rationale": "Reuse deterministic reference simulation; synthetic results never substitute for hardware evidence."
