@@ -27,7 +27,15 @@ jobs:
           git -C "$RUNNER_TEMP/zarc-source" checkout --detach 9800eea6666e158f48b291eda43d99078f0bb36e
           printf 'ZARC_SOURCE=%s\nZARC_COMMIT=%s\n' "$RUNNER_TEMP/zarc-source" 9800eea6666e158f48b291eda43d99078f0bb36e >> "$GITHUB_ENV"
       - name: Execute actual upstream native runtime through Studio
-        run: node --test tests/runtime-bridge.test.mjs
+        run: |
+          mkdir -p "$RUNNER_TEMP/runtime-evidence"
+          ZARC_RUNTIME_EVIDENCE="$RUNNER_TEMP/runtime-evidence" node --test tests/runtime-bridge.test.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: runtime-native-evidence
+          path: ${{ runner.temp }}/runtime-evidence
+          if-no-files-found: warn
       - name: Independently reproduce upstream guest regression if integration failed
         if: failure()
         run: |
@@ -35,3 +43,32 @@ jobs:
           cmake -S "$ZARC_SOURCE/simulation/providers/runtime-qemu" -B "$RUNNER_TEMP/guest-standalone" -DCMAKE_BUILD_TYPE=Release
           cmake --build "$RUNNER_TEMP/guest-standalone" --parallel 2
           ctest --test-dir "$RUNNER_TEMP/guest-standalone" --output-on-failure --no-tests=error
+  qemu-vectors:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Checkout pinned source
+        run: |
+          git clone --no-checkout https://github.com/zarc-labs/ZARC.git "$RUNNER_TEMP/zarc-source"
+          git -C "$RUNNER_TEMP/zarc-source" checkout --detach 9800eea6666e158f48b291eda43d99078f0bb36e
+          printf 'ZARC_SOURCE=%s\nZARC_COMMIT=%s\n' "$RUNNER_TEMP/zarc-source" 9800eea6666e158f48b291eda43d99078f0bb36e >> "$GITHUB_ENV"
+      - name: Provision open-source target tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qemu-system-arm qemu-system-misc clang lld
+          arm="$(sha256sum "$(command -v qemu-system-arm)" | cut -d ' ' -f1)"
+          rv="$(sha256sum "$(command -v qemu-system-riscv32)" | cut -d ' ' -f1)"
+          printf 'ZARC_ARM_SHA256=%s\nZARC_RISCV_SHA256=%s\n' "$arm" "$rv" >> "$GITHUB_ENV"
+      - name: Execute three actual QEMU reference target verifiers
+        run: |
+          mkdir -p "$RUNNER_TEMP/qemu-evidence"
+          ZARC_RUNTIME_EVIDENCE="$RUNNER_TEMP/qemu-evidence" node --test --test-name-pattern='actual QEMU vector targets' tests/runtime-bridge.test.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: runtime-qemu-evidence
+          path: ${{ runner.temp }}/qemu-evidence
+          if-no-files-found: warn

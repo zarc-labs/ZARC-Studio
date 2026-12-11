@@ -19,6 +19,7 @@ DIGEST = re.compile(r"[0-9a-f]{64}")
 LIMIT = 8 * 1024 * 1024
 PROFILES = {
     "native-service": ("fresh-native-core-scenario", ("cc",)),
+    "native-core-scenario": ("fresh-native-core-scenario", ("cc",)),
     "native-core": ("fresh-native-core-test", ("cmake", "ctest", "cc", "c++")),
     "host-guests": ("fresh-native-host-guest-test", ("cmake", "ctest", "cc", "c++")),
     "host-guest-pair": ("fresh-native-host-guest-scenario", ("cc", "c++")),
@@ -30,6 +31,7 @@ PROFILES = {
 
 SOURCE_PATHS = {
     "native-service": "src/runtime/core/src/guest_lifecycle.c",
+    "native-core-scenario": "src/runtime/core/src/core.c",
     "native-core": "src/runtime/core/tests/CMakeLists.txt",
     "host-guests": "simulation/providers/runtime-qemu/CMakeLists.txt",
     "host-guest-pair": "simulation/providers/runtime-qemu/provider.hpp",
@@ -155,7 +157,8 @@ def discovery(runner, root, pin):
             missing.append("source:" + SOURCE_PATHS[name])
         providers[name] = {"mode": "replay" if name == "renode-capture" else "batch", "origin": origin,
                            "health": "unavailable" if missing else "unknown", "missing": missing,
-                           "step": False, "stimulus": False, "reset": False}
+                           "step": False, "stimulus": False, "reset": False,
+                           "batch_stimulus": {"request_value": {"minimum": 0, "maximum": 100}} if name == "native-core-scenario" else None}
     return {"source_revision": rev, "providers": providers, "unavailable": BLOCKED, "acceptance": "NOT RUN"}
 
 
@@ -248,7 +251,44 @@ def native_guest_pair(runner, root, output):
     return record, {"frames": frames, "stimuli": ["send fixed value 42 to guest b", "restart guest a independently", "stop guest a; advance guest b"], "scope": "two actual local host guest processes; not target QEMU execution"}
 
 
+def core_scenario(runner, root, output, value):
+    require(type(value) is int and 0 <= value <= 100, "batch value must be 0..100")
+    core = root / "src/runtime/core"
+    fixture = Path(__file__).parent / "fixtures/native_core_scenario.c"
+    inputs = [fixture, core / "src/core.c", core / "include/zarc/core.h"]
+    cc = Path(shutil.which("cc")).resolve()
+    pins = {p.name: file_hash(p) for p in inputs}
+    compiler_pin = file_hash(cc)
+    version = runner.run([str(cc), "--version"], root).decode().splitlines()[0]
+    binary = output / "native-core-scenario"
+    runner.run([str(cc), "-std=c11", "-Wall", "-Wextra", "-Werror", "-pedantic",
+                "-I", str(core / "include"), str(inputs[1]), str(fixture), "-o", str(binary)], root)
+    binary_pin = file_hash(binary)
+    stdout = runner.run([str(binary), str(value)], root)
+    frames = [json.loads(line) for line in stdout.splitlines()]
+    expected = [
+        {"event":"composed","ready":False,"services":[0,0]},
+        {"event":"started","ready":True,"services":[1,1]},
+        {"event":"request-admitted","value":value,"result":0,"request_id":1,"repeat":False},
+        {"event":"request-repeated","repeat":True,"result":0},
+        {"event":"queue-delivery","code":42,"sequence":1,"epoch":1,"timestamp_ms":12},
+        {"event":"faulted","ready":False,"services":[3,3]},
+        {"event":"stopped","ready":False,"services":[0,0]}]
+    require(frames == expected, "native runtime observation mismatch")
+    require(pins == {p.name: file_hash(p) for p in inputs} and compiler_pin == file_hash(cc)
+            and binary_pin == file_hash(binary), "native build identity changed")
+    (output / "native.stdout.jsonl").write_bytes(stdout)
+    record = {"schema": "zarc-studio.native-core-scenario/1", "frames": frames,
+              "stimulus": {"request_value": value}, "source_sha256": pins,
+              "compiler_sha256": compiler_pin, "compiler_version": version,
+              "binary_sha256": binary_pin, "stdout_sha256": file_hash(output / "native.stdout.jsonl"),
+              "acceptance": "NOT RUN"}
+    return record, {"frames": frames, "stimulus": record["stimulus"], "binary_sha256": binary_pin,
+                    "scope": "two logical services in actual portable runtime; no physical wire"}
+
 def execute(runner, root, profile, output, args):
+    if profile == "native-core-scenario":
+        return core_scenario(runner, root, output, args.value if args.value is not None else 50)
     if profile == "native-service":
         return native_service(runner, root, output)
     if profile == "host-guest-pair":
@@ -289,6 +329,7 @@ def main():
     p.add_argument("--profile", choices=PROFILES)
     p.add_argument("--output", type=Path)
     p.add_argument("--timeout", type=int, default=120)
+    p.add_argument("--value", type=int)
     p.add_argument("--arm")
     p.add_argument("--riscv")
     p.add_argument("--capture")
@@ -310,6 +351,7 @@ def main():
             print(json.dumps(info))
             return 0
         require(args.profile and args.output, "profile and new output directory required")
+        require(args.value is None or (args.profile == "native-core-scenario" and 0 <= args.value <= 100), "unsupported batch stimulus")
         require(not info["providers"][args.profile]["missing"], "required tools or source unavailable: " + ", ".join(info["providers"][args.profile]["missing"]))
         studio = Path(__file__).resolve().parents[1]
         studio_revision = checkout(runner, studio)
@@ -331,7 +373,7 @@ def main():
         print(result)
         return 0
     except (Exception, KeyboardInterrupt) as exc:
-        state = "CANCELLED" if isinstance(exc, (Cancelled, KeyboardInterrupt)) else "FAILED"
+        state = "CANCELLED" if isinstance(exc, (Cancelled, KeyboardInterrupt)) else "TIMED_OUT" if isinstance(exc, Deadline) else "FAILED"
         print(json.dumps({"schema": "zarc-studio.runtime-session/1", "state": state, "error": str(exc)[:2048], "acceptance": "NOT RUN"}))
         return 130 if state == "CANCELLED" else 1
 

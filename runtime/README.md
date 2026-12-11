@@ -21,6 +21,7 @@ Use a fresh output directory outside both repositories for every run. The local 
 | Profile | Origin | Scope |
 |---|---|---|
 | native-service | fresh-native-core-scenario | Compiles actual upstream guest_lifecycle.c and someip_service.c against the fixed Studio C fixture. Starts two logical nodes; expires a service, restarts a guest and restores service/session. Captures actual native JSON output. |
+| native-core-scenario | fresh-native-core-scenario | Actual portable core.c linked with a fixed Studio harness. Batch request value 0..100; composition/start, codec/admission, repeat, event queue, fault and stop observations. |
 | native-core | fresh-native-core-test | Three selected existing native C/C++ CTest cases; test results, not fabricated ECU values. |
 | host-guest-pair | fresh-native-host-guest-scenario | Two actual host subprocesses using the upstream QemuGuest adapter; fixed message, independent restart and shutdown, observed retained value. No emulator claim. |
 | host-guests | fresh-native-host-guest-test | Existing two-guest host process protocol tests; not QEMU execution. |
@@ -46,3 +47,7 @@ Run the Python unit tests directly with python3 -B tests/runtime_bridge_test.py.
 ## Agent 01 coordination
 
 New owned paths: runtime/bridge.py, runtime/bridge.mjs, runtime/fixtures/, runtime/evidence/, runtime/README.md, tests/runtime_bridge_test.py, tests/runtime-bridge.test.mjs, and dedicated runtime verification workflow. Existing contracts and UI are unchanged. Wire the host adapter to authorized operation/resource routing in a separate integration workstream; do not expose unbounded raw reports or host paths directly to the renderer. Module ownership and interface review are requested, not claimed approved.
+
+## Consolidation
+
+PR #20 configurable native core scenario is retained as native-core-scenario; PR #23 supplies the common runtime bridge, native service and guest execution. Prior execution evidence: https://github.com/zarc-labs/ZARC-Studio/actions/runs/48826350343 and https://github.com/zarc-labs/ZARC-Studio/actions/runs/48836622427. The unified host adapter checks retained provider/session evidence and the configurable scenario binary and UART-independent JSONL capture. QEMU vector CI provisions distribution packages and records selected executable hashes; offline operators supply independent pins. Detached firmware and lockstep launch remain refused. No product acceptance.
