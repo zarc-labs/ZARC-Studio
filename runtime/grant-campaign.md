@@ -1,0 +1,3 @@
+# Native ARM QEMU grant batch
+
+The fixed `runtime-qemu-grant` profile reuses the actual upstream ARM QEMU regression and two-guest harness, with host-selected toolchain paths, executable digests and existing process containment. The trusted `--grant-config` document contains exactly workspace, sdk, arm and arm_sha256. This is a fixed batch bridge profile; arbitrary live grants, host routing/workspace controls for this profile, and the synchronized Renode/SIL Kit campaign are not included. Guest logical time is not measured physical time. The dedicated workflow requires the named actual test to run without skips. No product acceptance is asserted.

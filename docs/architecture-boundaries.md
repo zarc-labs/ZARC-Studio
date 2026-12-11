@@ -103,6 +103,7 @@ No file is classified here yet.
 - `tests/licence.test.mjs` imports: tools/licence.mjs
 - `tests/measurement-inspect.test.mjs` imports: lab/measurement.mjs, tools/measurement-inspect.mjs
 - `tests/measurement.test.mjs` imports: lab/instruments.mjs, lab/measurement.mjs, lab/simulation-reference.mjs
+- `tests/native-grant.test.mjs` imports: runtime/bridge.mjs
 - `tests/project.test.mjs` imports: lab/domain.mjs, lab/project.mjs
 - `tests/requirements.test.mjs` imports: none
 - `tests/runtime-bridge.test.mjs` imports: runtime/bridge.mjs
