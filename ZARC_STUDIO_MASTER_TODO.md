@@ -9,7 +9,7 @@ Requirement verdicts stay owned by `requirements/register.json` and the ladder i
 a requirement: a task that claims TESTED must name requirements that are already
 TESTED, and ACCEPTED needs a named owner approval. The agent never signs acceptance.
 
-Progress: 1207 tasks; 63 implemented or better; 63 tested or better; 0 blocked; 1142 not started.
+Progress: 1207 tasks; 70 implemented or better; 70 tested or better; 0 blocked; 1136 not started.
 Blocked and not-applicable tasks are never counted as implemented features.
 
 Sections without task identifiers (definition of done, execution loop, reporting
@@ -75,7 +75,7 @@ not renumbered here; they still gate every task they describe.
 - [x] REP-030 — Execute the existing build and test commands and record the baseline results. — `TESTED`
 
 ## PHASE 2 — REQUIREMENTS BASELINE AND GOVERNANCE
-30 tasks, 23 implemented or better, 0 blocked
+30 tasks, 30 implemented or better, 0 blocked
 
 - [x] REQ-001 — Verify the authoritative 5.0.0 requirements baseline. — `TESTED`
 - [x] REQ-002 — Verify the expected 380 requirements against the actual baseline. — `TESTED`
@@ -90,22 +90,22 @@ not renumbered here; they still gate every task they describe.
 - [x] REQ-011 — Validate manifest.json. — `TESTED`
 - [x] REQ-012 — Validate approval.json and its signature where verifiable. — `TESTED`
 - [x] REQ-013 — Validate historical requirements mappings. — `TESTED`
-- [ ] REQ-014 — Verify SRS document consistency. — `IN_PROGRESS`
+- [x] REQ-014 — Verify SRS document consistency. — `TESTED`
 - [x] REQ-015 — Validate requirement identifiers. — `TESTED`
 - [x] REQ-016 — Validate requirement dependencies. — `TESTED`
 - [x] REQ-017 — Validate requirement-to-test traceability. — `TESTED`
 - [x] REQ-018 — Identify missing implementation coverage. — `TESTED`
 - [x] REQ-019 — Identify missing verification coverage. — `TESTED`
 - [x] REQ-020 — Identify missing evidence. — `TESTED`
-- [ ] REQ-021 — Define a separate Studio product-feature specification.
-- [ ] REQ-022 — Assign unique identifiers to proposed Studio capabilities.
-- [ ] REQ-023 — Map Studio features to applicable baseline requirements.
-- [ ] REQ-024 — Create a formal change-request process for baseline modifications.
-- [ ] REQ-025 — Prevent unauthorized changes to frozen requirements.
+- [x] REQ-021 — Define a separate Studio product-feature specification. — `TESTED`
+- [x] REQ-022 — Assign unique identifiers to proposed Studio capabilities. — `TESTED`
+- [x] REQ-023 — Map Studio features to applicable baseline requirements. — `TESTED`
+- [x] REQ-024 — Create a formal change-request process for baseline modifications. — `TESTED`
+- [x] REQ-025 — Prevent unauthorized changes to frozen requirements. — `TESTED`
 - [x] REQ-026 — Implement automated baseline-integrity validation. — `TESTED`
 - [x] REQ-027 — Implement automated traceability validation. — `TESTED`
 - [x] REQ-028 — Generate a requirements coverage report. — `TESTED`
-- [ ] REQ-029 — Generate a requirement-to-feature-to-test matrix.
+- [x] REQ-029 — Generate a requirement-to-feature-to-test matrix. — `TESTED`
 - [x] REQ-030 — Resolve every identified discrepancy through documented disposition. — `TESTED`
 
 ## PHASE 3 — GLOBAL COMPETITIVE BENCHMARKING

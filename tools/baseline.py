@@ -36,6 +36,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import zipfile
 
 DEFAULT_ROOT = pathlib.Path(__file__).resolve().parents[1]
 ROOT = pathlib.Path(os.environ.get('ZARC_STUDIO_BASELINE_ROOT') or DEFAULT_ROOT).resolve()
@@ -310,9 +311,35 @@ def resolve_commit(directory):
     return result.stdout.strip()
 
 
-def record(directory):
+def check_srs(model):
+    """Every register identifier must appear in the Word SRS text."""
+    data = model['files'].get('software-requirements.docx')
+    requirement_ids = {row['ID'] for row in model['tables']['requirements']['rows']}
+    clause_ids = {row['Clause_ID'] for row in model['tables']['clauses']['rows']}
+    if data is None:
+        return ['software-requirements.docx is not loaded'], {}
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as package:
+            document = package.read('word/document.xml').decode('utf-8', 'replace')
+    except (zipfile.BadZipFile, KeyError):
+        return ['software-requirements.docx is not a readable Word package'], {}
+    text = re.sub(r'<[^>]+>', ' ', document)
+    missing = sorted(ident for ident in requirement_ids | clause_ids if ident not in text)
+    problems = [f'SRS text does not mention {ident}' for ident in missing[:5]]
+    summary = {
+        'document': 'software-requirements.docx',
+        'requirements_found': len(requirement_ids) - len([i for i in missing if i in requirement_ids]),
+        'clauses_found': len(clause_ids) - len([i for i in missing if i in clause_ids]),
+        'missing': missing,
+    }
+    return problems, summary
+
+
+def record(directory, reason=None):
     model = load(directory)
     problems = evaluate(model)
+    srs_problems, srs = check_srs(model)
+    problems.extend(srs_problems)
     if problems:
         raise BaselineError('baseline fails integrity checks:\n  ' + '\n  '.join(problems))
     manifest = model['manifest']
@@ -321,6 +348,14 @@ def record(directory):
     for name in sorted(model['files']):
         data = model['files'][name]
         files.append({'path': name, 'bytes': len(data), 'sha256': digest(data), 'git_blob': blob_digest(data)})
+    requirements = model['tables']['requirements']['rows']
+    clauses = model['tables']['clauses']['rows']
+    ids = {
+        'requirements': sorted(row['ID'] for row in requirements),
+        'clauses': sorted(row['Clause_ID'] for row in clauses),
+        'needs': sorted(row['ID'] for row in model['tables']['needs']['rows']),
+        'conditions': sorted(row['Condition'] for row in model['tables']['vocabulary']['rows']),
+    }
     return {
         'schema': 1,
         'source': {
@@ -339,6 +374,9 @@ def record(directory):
         },
         'signature_present': model['approval'].get('signature') is not None,
         'counts': manifest.get('counts'),
+        'recording': {'reason': reason} if reason else {},
+        'srs': srs,
+        'ids': ids,
         'observations': observe(model),
         'files': files,
     }
@@ -359,6 +397,27 @@ def check_recorded(snapshot):
             problems.append(f'snapshot counts.{key} must be a positive integer')
     if counts.get('requirements') != counts.get('trace_rows'):
         problems.append('snapshot: trace_rows does not equal requirements')
+    srs = snapshot.get('srs') or {}
+    if srs.get('requirements_found') != counts.get('requirements') or srs.get('clauses_found') != counts.get('clauses'):
+        problems.append('snapshot: SRS coverage is incomplete')
+    if srs.get('missing'):
+        problems.append('snapshot: SRS text omits register identifiers')
+    ids = snapshot.get('ids') or {}
+    for key in ('requirements', 'clauses', 'needs', 'conditions'):
+        values = ids.get(key)
+        if not isinstance(values, list) or not all(isinstance(value, str) and value for value in values):
+            problems.append(f'snapshot ids.{key} must be a list of identifiers')
+        elif len(set(values)) != len(values):
+            problems.append(f'snapshot ids.{key} contains duplicates')
+    if isinstance(ids.get('requirements'), list) and len(ids['requirements']) != counts.get('requirements'):
+        problems.append('snapshot ids.requirements length does not match counts.requirements')
+    if isinstance(ids.get('conditions'), list) and len(ids['conditions']) != (
+            counts.get('activation_conditions') + counts.get('scope_qualifiers')):
+        problems.append('snapshot ids.conditions length does not match the vocabulary count')
+    recording = snapshot.get('recording') or {}
+    reason = recording.get('reason')
+    if reason is not None and (not isinstance(reason, str) or not reason.strip()):
+        problems.append('snapshot recording reason is empty')
     approval = snapshot.get('approval') or {}
     if approval.get('status') not in APPROVAL:
         problems.append(f'snapshot approval status {approval.get("status")} is not recognised')
@@ -398,6 +457,10 @@ def render(snapshot):
         'This report is published by `tools/baseline.py` from `requirements/upstream-baseline.json`. '
         'Edit the snapshot through `--record`; hand edits fail validation.',
         '',
+    ]
+    if (snapshot.get('recording') or {}).get('reason'):
+        lines += [f'Recorded with reason: {snapshot["recording"]["reason"]}.', '']
+    lines += [
         '## Counts',
         '',
         '| Register | Rows | Declared in manifest |',
@@ -419,6 +482,11 @@ def render(snapshot):
         '',
         f'The vocabulary splits into {counts["activation_conditions"]} activation conditions and '
         f'{counts["scope_qualifiers"]} scope qualifiers. Every declared count equals the rows read.',
+        '',
+        f'The snapshot also records {len(snapshot["ids"]["requirements"])} requirement, '
+        f'{len(snapshot["ids"]["clauses"])} clause, {len(snapshot["ids"]["needs"])} need and '
+        f'{len(snapshot["ids"]["conditions"])} condition identifiers, so Studio mappings are checked '
+        'offline against this baseline rather than against a moving checkout.',
         '',
         '## Approval',
         '',
@@ -453,6 +521,7 @@ def render(snapshot):
         '- every historical mapping points at a live requirement with a disposition',
         '- approval.json agrees with the manifest, including the manifest digest',
         '- every pinned git blob and artefact digest matches the recorded bytes',
+        '- every register identifier appears in the Word SRS text',
         '',
         '## Observed state',
         '',
@@ -461,6 +530,9 @@ def render(snapshot):
         f'- verification methods: {", ".join(f"{key} {value}" for key, value in observed["verification_methods"].items())}',
         f'- trace evidence: {", ".join(f"{key} {value}" for key, value in observed["trace_evidence"].items())}',
         f'- mapping dispositions: {", ".join(f"{key} {value}" for key, value in observed["mapping_dispositions"].items())}',
+        f'- SRS coverage: {snapshot["srs"]["requirements_found"]} of {counts["requirements"]} requirement and '
+        f'{snapshot["srs"]["clauses_found"]} of {counts["clauses"]} clause identifiers appear in '
+        f'`{snapshot["srs"]["document"]}`',
         '',
         'No requirement holds executed evidence, and every verification row is `NOT RUN`. Coverage of '
         'the baseline by implementation does not exist yet and is not claimed here.',
@@ -625,6 +697,10 @@ def self_test():
             'approval': {'status': 'PENDING', 'signer': None}, 'signature_present': False,
             'counts': {'requirements': 2, 'trace_rows': 2, 'clauses': 1, 'needs': 2,
                        'activation_conditions': 1, 'scope_qualifiers': 1, 'historical_mapping_rows': 1},
+            'srs': {'requirements_found': 2, 'clauses_found': 1, 'missing': []},
+            'ids': {'requirements': ['ZARC-ENG-001', 'ZARC-ENG-002'], 'clauses': ['ZARC-VER-003.1'],
+                    'needs': ['N01', 'N02'], 'conditions': ['ALL', 'ALWAYS']},
+            'recording': {},
             'files': [{'path': 'requirements.csv', 'bytes': 10, 'sha256': 'a' * 64, 'git_blob': 'b' * 40}]}
     if check_recorded(good):
         raise BaselineError(f'snapshot fixture is not valid: {check_recorded(good)}')
@@ -641,6 +717,24 @@ def self_test():
     snapshot_case('pending signer', lambda s: s['approval'].__setitem__('signer', 'someone'), 'names a signer')
     snapshot_case('bad digest', lambda s: s['files'][0].__setitem__('sha256', 'xyz'), 'sha256 is not hexadecimal')
     snapshot_case('missing register', lambda s: s.__setitem__('files', []), 'canonical register')
+    snapshot_case('incomplete srs', lambda s: s['srs'].__setitem__('missing', ['ZARC-ENG-002']), 'omits register identifiers')
+    snapshot_case('identifier count drift', lambda s: s['ids'].__setitem__('requirements', ['ZARC-ENG-001']), 'length does not match')
+
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, 'w') as package:
+        package.writestr('word/document.xml', '<w:t>ZARC-ENG-001</w:t>')
+    srs_model = copy.deepcopy(base)
+    srs_model['files']['software-requirements.docx'] = buffer.getvalue()
+    found = ' | '.join(check_srs(srs_model)[0])
+    if 'ZARC-ENG-002' not in found:
+        raise BaselineError(f'SRS omission: expected ZARC-ENG-002 to be missing, got {found or "no problems"}')
+    cases.append('SRS omission')
+    broken = copy.deepcopy(base)
+    broken['files']['software-requirements.docx'] = b'not a package'
+    found = ' | '.join(check_srs(broken)[0])
+    if 'not a readable Word package' not in found:
+        raise BaselineError(f'broken SRS: expected a packaging error, got {found or "no problems"}')
+    cases.append('SRS packaging')
 
     print(f'{len(cases)} negative cases rejected')
 
@@ -650,7 +744,17 @@ def main(arguments):
         index = arguments.index('--record')
         if index + 1 >= len(arguments):
             raise BaselineError('--record needs the baseline directory')
-        snapshot = record(arguments[index + 1])
+        reason = None
+        if '--reason' in arguments:
+            reason_index = arguments.index('--reason')
+            if reason_index + 1 >= len(arguments):
+                raise BaselineError('--reason needs text')
+            reason = arguments[reason_index + 1].strip()
+            if not reason:
+                raise BaselineError('--reason needs text')
+        if SNAPSHOT.is_file() and not reason:
+            raise BaselineError('an existing snapshot may only be replaced with --reason describing what changed')
+        snapshot = record(arguments[index + 1], reason)
         write(SNAPSHOT, json.dumps(snapshot, indent=2) + '\n')
         counts = snapshot['counts']
         print(f'recorded {counts["requirements"]} requirements, {counts["clauses"]} clauses, '

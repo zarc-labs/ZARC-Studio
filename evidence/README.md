@@ -112,3 +112,13 @@ Execution: Node v26.13.0, Python 3.14.10, Windows 26H2, upstream `zarc-labs/ZARC
 - `--self-test` rejected 24 negative cases: 20 register defects (count drift, duplicate identifiers, empty acceptance, unknown parent, unknown stakeholder, unknown clause parent, vocabulary split drift, untraced requirement, unknown traced requirement, duplicate verification, method mismatch, unknown mapping target, signer on a PENDING approval, signature on a PENDING approval, approval without signature, artefact digest drift, manifest digest drift, blob pin drift, wrong header, scope drift) and 4 snapshot defects.
 - Running with `ZARC_UPSTREAM=build/upstream` re-verified every recorded digest against the checkout at the same commit and confirmed `approval PENDING` with a null signer; without that variable the report states that the source was not re-verified.
 - 23 PHASE 2 tasks were recorded TESTED (REQ-001 to REQ-013, REQ-015 to REQ-020, REQ-026 to REQ-028 and REQ-030). REQ-014 stays IN_PROGRESS: artefacts are matched by digest, but the SRS prose is not compared with the CSV register. The task register reports 63 implemented or better and none accepted; `node --test` passed 70 tests.
+
+## PHASE 2 feature specification entry — 2026-12-11
+
+Execution: Node v26.13.0, Python 3.14.10, Windows 26H2, upstream `zarc-labs/ZARC` at `9800eea`. Branch `feat/studio-feature-spec`.
+
+- The SRS is now compared with the registers instead of only hashed: the Word package is opened, and all 380 requirement and 46 clause identifiers must appear in its text. `--self-test` covers an omitted identifier and an unreadable package, raising the baseline suite to 28 negative cases.
+- The snapshot now records the identifier sets (380 requirements, 46 clauses, 54 needs, 131 conditions) and a recording reason. Replacing an existing snapshot without `--reason` is refused, which is the mechanical part of frozen-baseline protection; `docs/change-control.md` states the rest of the route.
+- `requirements/features.json` defines ten Studio features with stable identifiers, the Studio requirements each realises, the one baseline record it defensibly applies to, its tests and its documents. `tools/features.py` rejects unknown links, missing files, TESTED without tests, PROPOSED with tests, duplicates and empty summaries: 10 negative cases.
+- `docs/features.md` is generated and carries the requirement-to-feature-to-test matrix for all 71 Studio requirements; a hand edit is rejected as stale. `tests/features.test.mjs` holds six tests.
+- Seven further tasks were recorded TESTED: REQ-014 (SRS identifier coverage), REQ-021 to REQ-025 and REQ-029. The task register reports 70 implemented or better, none accepted and none blocked.

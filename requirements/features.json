@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "features": [
+    {
+      "id": "STU-FEAT-001",
+      "name": "Frozen 0.1 Canvas demonstration",
+      "summary": "Synthetic Canvas 2D architecture workspace with component selection, removal preview and restore.",
+      "state": "TESTED",
+      "requirements": ["STU-UX-001", "STU-UX-005", "STU-ARC-001", "STU-ARC-004", "STU-ARC-006"],
+      "baseline": [],
+      "tests": ["tests/domain.test.mjs"],
+      "docs": ["docs/feature-status.md", "docs/verification.md"],
+      "note": "Illustrative projection; not physical telemetry, a validated simulator or a ZARC claim."
+    },
+    {
+      "id": "STU-FEAT-002",
+      "name": "Declarative vendor signal admission",
+      "summary": "Reads versioned vendor signal documents, preserves namespace, type, unit and provenance, and refuses incompatible manifests.",
+      "state": "TESTED",
+      "requirements": ["STU-SIG-001", "STU-SIG-002", "STU-SIG-003", "STU-EXT-001", "STU-EXT-002"],
+      "baseline": ["ZARC-ENG-001"],
+      "tests": ["tests/vendor.test.mjs", "tests/domain.test.mjs"],
+      "docs": ["docs/signals.md", "docs/extensions.md"],
+      "note": "Maps to ZARC-ENG-001 only for provenance and owner retention of imported facts."
+    },
+    {
+      "id": "STU-FEAT-003",
+      "name": "Virtual Lab viewport",
+      "summary": "Locally served Babylon.js WebGL 2 viewport with isolated, exploded and overlay presentation of the reference vehicle.",
+      "state": "TESTED",
+      "requirements": ["STU-3D-002", "STU-3D-005"],
+      "baseline": [],
+      "tests": ["tests/lab.test.mjs"],
+      "docs": ["docs/simulation.md", "docs/verification.md"],
+      "note": "Browser checks are internal smoke on software rasterization, not independent qualification."
+    },
+    {
+      "id": "STU-FEAT-004",
+      "name": "Bounded local glTF and GLB import",
+      "summary": "Imports admitted local assets with unit and component mapping under size and structure limits.",
+      "state": "TESTED",
+      "requirements": ["STU-3D-003"],
+      "baseline": [],
+      "tests": ["tests/gltf.test.mjs"],
+      "docs": ["docs/feature-status.md", "docs/verification.md"],
+      "note": "Admission is structural; imported assets remain synthetic and untrusted."
+    },
+    {
+      "id": "STU-FEAT-005",
+      "name": "Reversible architecture transactions",
+      "summary": "Virtual ECU removal previews affected services and signals, checks capability compatibility and can be restored.",
+      "state": "TESTED",
+      "requirements": ["STU-ARC-002", "STU-ARC-003", "STU-ARC-005"],
+      "baseline": [],
+      "tests": ["tests/domain.test.mjs"],
+      "docs": ["docs/architecture.md"],
+      "note": "Only the root demonstration model is transactional; the lab viewport is read-only."
+    },
+    {
+      "id": "STU-FEAT-006",
+      "name": "Fixed-step reference dynamics",
+      "summary": "Deterministic speed, acceleration, steering and position integration with scenario reset.",
+      "state": "TESTED",
+      "requirements": ["STU-SIM-002", "STU-SIM-004"],
+      "baseline": [],
+      "tests": ["tests/lab.test.mjs"],
+      "docs": ["docs/simulation.md"],
+      "note": "Reference profile only; no tire, thermal or co-simulation model is claimed."
+    },
+    {
+      "id": "STU-FEAT-007",
+      "name": "Register and baseline gates",
+      "summary": "Validators that enforce the requirement ladder, the faithful task import and the recorded upstream baseline.",
+      "state": "TESTED",
+      "requirements": ["STU-GOV-001", "STU-GOV-002", "STU-GOV-004"],
+      "baseline": [],
+      "tests": ["tests/requirements.test.mjs", "tests/tasks.test.mjs", "tests/baseline.test.mjs"],
+      "docs": ["docs/governance.md"],
+      "note": "This feature is tooling only; it cannot approve a requirement or an upstream baseline."
+    },
+    {
+      "id": "STU-FEAT-008",
+      "name": "Upstream baseline reconciliation",
+      "summary": "Records the ZARC 5.0.0 registers with digests, identifier sets and approval state, and publishes the checks run against them.",
+      "state": "IMPLEMENTED",
+      "requirements": ["STU-GOV-003"],
+      "baseline": [],
+      "tests": ["tests/baseline.test.mjs"],
+      "docs": ["docs/upstream-baseline.md", "docs/repository-audit.md"],
+      "note": "Records the baseline; does not claim upstream approval, which remains PENDING with no signer."
+    },
+    {
+      "id": "STU-FEAT-009",
+      "name": "Dependency licence admission",
+      "summary": "Admits one dependency against an explicit licence record and fails the gate on any other package.",
+      "state": "TESTED",
+      "requirements": ["STU-PERF-003"],
+      "baseline": [],
+      "tests": ["tests/licence.test.mjs"],
+      "docs": ["docs/licences.md"],
+      "note": "Studio has no LICENSE file of its own; this gate records what is consumed, not what Studio grants."
+    },
+    {
+      "id": "STU-FEAT-010",
+      "name": "Evidence separation and honest claims",
+      "summary": "Keeps candidate, simulated and independent evidence distinct, and blocks certification-style claims without approved evidence.",
+      "state": "TESTED",
+      "requirements": ["STU-TEST-002", "STU-SAFE-002", "STU-UX-005"],
+      "baseline": [],
+      "tests": ["tests/evidence.test.mjs"],
+      "docs": ["docs/verification.md", "docs/trust.md"],
+      "note": "The agent records internal evidence only; acceptance needs a named owner."
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+# Studio product features
+
+Published by `tools/features.py` from `requirements/features.json`, the Studio requirement register and the recorded upstream baseline. A feature is a proposed Studio capability; it does not raise a requirement verdict and it never claims upstream approval.
+
+## Features
+
+| Identifier | Feature | State | Requirements | Baseline records | Tests |
+| --- | --- | --- | --- | --- | --- |
+| STU-FEAT-001 | Frozen 0.1 Canvas demonstration | TESTED | 5 | none | 1 |
+| STU-FEAT-002 | Declarative vendor signal admission | TESTED | 5 | ZARC-ENG-001 | 2 |
+| STU-FEAT-003 | Virtual Lab viewport | TESTED | 2 | none | 1 |
+| STU-FEAT-004 | Bounded local glTF and GLB import | TESTED | 1 | none | 1 |
+| STU-FEAT-005 | Reversible architecture transactions | TESTED | 3 | none | 1 |
+| STU-FEAT-006 | Fixed-step reference dynamics | TESTED | 2 | none | 1 |
+| STU-FEAT-007 | Register and baseline gates | TESTED | 3 | none | 3 |
+| STU-FEAT-008 | Upstream baseline reconciliation | IMPLEMENTED | 1 | none | 1 |
+| STU-FEAT-009 | Dependency licence admission | TESTED | 1 | none | 1 |
+| STU-FEAT-010 | Evidence separation and honest claims | TESTED | 3 | none | 1 |
+
+All 10 features name at least one Studio requirement and one supporting document; 1 claim applicability to a recorded baseline record out of 426 available identifiers.
+
+## Notes
+
+- STU-FEAT-001: Illustrative projection; not physical telemetry, a validated simulator or a ZARC claim.
+- STU-FEAT-002: Maps to ZARC-ENG-001 only for provenance and owner retention of imported facts.
+- STU-FEAT-003: Browser checks are internal smoke on software rasterization, not independent qualification.
+- STU-FEAT-004: Admission is structural; imported assets remain synthetic and untrusted.
+- STU-FEAT-005: Only the root demonstration model is transactional; the lab viewport is read-only.
+- STU-FEAT-006: Reference profile only; no tire, thermal or co-simulation model is claimed.
+- STU-FEAT-007: This feature is tooling only; it cannot approve a requirement or an upstream baseline.
+- STU-FEAT-008: Records the baseline; does not claim upstream approval, which remains PENDING with no signer.
+- STU-FEAT-009: Studio has no LICENSE file of its own; this gate records what is consumed, not what Studio grants.
+- STU-FEAT-010: The agent records internal evidence only; acceptance needs a named owner.
+
+## Requirement-to-feature-to-test matrix
+
+Every Studio requirement appears once. A requirement without a feature is planned work, not an implemented capability.
+
+| Requirement | Status | Feature | Tests |
+| --- | --- | --- | --- |
+| STU-GOV-001 | TESTED | STU-FEAT-007 | tests/baseline.test.mjs, tests/requirements.test.mjs, tests/tasks.test.mjs |
+| STU-GOV-002 | TESTED | STU-FEAT-007 | tests/baseline.test.mjs, tests/requirements.test.mjs, tests/tasks.test.mjs |
+| STU-GOV-003 | DRAFT | STU-FEAT-008 | tests/baseline.test.mjs |
+| STU-GOV-004 | TESTED | STU-FEAT-007 | tests/baseline.test.mjs, tests/requirements.test.mjs, tests/tasks.test.mjs |
+| STU-GOV-005 | DRAFT | no feature | none |
+| STU-UX-001 | TESTED | STU-FEAT-001 | tests/domain.test.mjs |
+| STU-UX-002 | DRAFT | no feature | none |
+| STU-UX-003 | DRAFT | no feature | none |
+| STU-UX-004 | DRAFT | no feature | none |
+| STU-UX-005 | TESTED | STU-FEAT-001, STU-FEAT-010 | tests/domain.test.mjs, tests/evidence.test.mjs |
+| STU-3D-001 | DRAFT | no feature | none |
+| STU-3D-002 | TESTED | STU-FEAT-003 | tests/lab.test.mjs |
+| STU-3D-003 | TESTED | STU-FEAT-004 | tests/gltf.test.mjs |
+| STU-3D-004 | TESTED | no feature | none |
+| STU-3D-005 | TESTED | STU-FEAT-003 | tests/lab.test.mjs |
+| STU-3D-006 | DRAFT | no feature | none |
+| STU-3D-007 | DRAFT | no feature | none |
+| STU-ARC-001 | TESTED | STU-FEAT-001 | tests/domain.test.mjs |
+| STU-ARC-002 | TESTED | STU-FEAT-005 | tests/domain.test.mjs |
+| STU-ARC-003 | TESTED | STU-FEAT-005 | tests/domain.test.mjs |
+| STU-ARC-004 | TESTED | STU-FEAT-001 | tests/domain.test.mjs |
+| STU-ARC-005 | TESTED | STU-FEAT-005 | tests/domain.test.mjs |
+| STU-ARC-006 | TESTED | STU-FEAT-001 | tests/domain.test.mjs |
+| STU-ARC-007 | DRAFT | no feature | none |
+| STU-SIG-001 | TESTED | STU-FEAT-002 | tests/domain.test.mjs, tests/vendor.test.mjs |
+| STU-SIG-002 | TESTED | STU-FEAT-002 | tests/domain.test.mjs, tests/vendor.test.mjs |
+| STU-SIG-003 | TESTED | STU-FEAT-002 | tests/domain.test.mjs, tests/vendor.test.mjs |
+| STU-SIG-004 | DRAFT | no feature | none |
+| STU-SIG-005 | TESTED | no feature | none |
+| STU-SIG-006 | TESTED | no feature | none |
+| STU-SIG-007 | TESTED | no feature | none |
+| STU-SIG-008 | DRAFT | no feature | none |
+| STU-SIG-009 | DRAFT | no feature | none |
+| STU-EXT-001 | TESTED | STU-FEAT-002 | tests/domain.test.mjs, tests/vendor.test.mjs |
+| STU-EXT-002 | TESTED | STU-FEAT-002 | tests/domain.test.mjs, tests/vendor.test.mjs |
+| STU-EXT-003 | DRAFT | no feature | none |
+| STU-EXT-004 | TESTED | no feature | none |
+| STU-EXT-005 | DRAFT | no feature | none |
+| STU-EXT-006 | DRAFT | no feature | none |
+| STU-EXT-007 | TESTED | no feature | none |
+| STU-EXT-008 | DRAFT | no feature | none |
+| STU-SIM-001 | DRAFT | no feature | none |
+| STU-SIM-002 | TESTED | STU-FEAT-006 | tests/lab.test.mjs |
+| STU-SIM-003 | DRAFT | no feature | none |
+| STU-SIM-004 | TESTED | STU-FEAT-006 | tests/lab.test.mjs |
+| STU-SIM-005 | DRAFT | no feature | none |
+| STU-SIM-006 | DRAFT | no feature | none |
+| STU-SIM-007 | DRAFT | no feature | none |
+| STU-SDV-001 | TESTED | no feature | none |
+| STU-SDV-002 | DRAFT | no feature | none |
+| STU-SDV-003 | TESTED | no feature | none |
+| STU-SDV-004 | DRAFT | no feature | none |
+| STU-TEST-001 | DRAFT | no feature | none |
+| STU-TEST-002 | TESTED | STU-FEAT-010 | tests/evidence.test.mjs |
+| STU-TEST-003 | DRAFT | no feature | none |
+| STU-TEST-004 | DRAFT | no feature | none |
+| STU-DATA-001 | TESTED | no feature | none |
+| STU-DATA-002 | TESTED | no feature | none |
+| STU-DATA-003 | DRAFT | no feature | none |
+| STU-DATA-004 | DRAFT | no feature | none |
+| STU-SAFE-001 | DRAFT | no feature | none |
+| STU-SAFE-002 | TESTED | STU-FEAT-010 | tests/evidence.test.mjs |
+| STU-SAFE-003 | DRAFT | no feature | none |
+| STU-SAFE-004 | DRAFT | no feature | none |
+| STU-SAFE-005 | DRAFT | no feature | none |
+| STU-PERF-001 | DRAFT | no feature | none |
+| STU-PERF-002 | DRAFT | no feature | none |
+| STU-PERF-003 | DRAFT | STU-FEAT-009 | tests/licence.test.mjs |
+| STU-DOC-001 | DRAFT | no feature | none |
+| STU-DOC-002 | DRAFT | no feature | none |
+| STU-DOC-003 | TESTED | no feature | none |
+
+Evidence remains per-requirement in the register; a test listed here exercises code that the requirement describes, and is not by itself a verdict.
