@@ -7,6 +7,7 @@ const catalog=createPerspectiveCatalog(['architecture','runtime'].map(id=>({owne
 function navigate(id){
  catalog.select('perspective.'+id,[]);
  for(const p of ['architecture','runtime']){$(p+'Pane').hidden=p!==id;$(p+'Tab').setAttribute('aria-pressed',String(p===id))}
+ $('perspectiveStatus').textContent=id==='architecture'?'Architecture · synthetic project':'Runtime · host-authorized fixed profiles';
 }
 $('architectureTab').onclick=()=>navigate('architecture');$('runtimeTab').onclick=()=>navigate('runtime');
 const client=createRuntimeClient();let profile=null,descriptor=null,active=null,snapshot=null,busy=false,polling=false,timer=null,lastReport=null,epoch=0;
@@ -118,3 +119,80 @@ $('exportSummary').onclick=()=>{if(lastReport)download('zarc-runtime-observed-su
 $('exportMeasurementJSON').onclick=()=>{if(measurement)download('zarc-runtime-measurement.json',exportMeasurementJSON(measurement.export()),'application/json')};
 $('exportMeasurementCSV').onclick=()=>{if(measurement)download('zarc-runtime-measurement.csv',exportMeasurementCSV(measurement.export()),'text/csv')};
 controls();
+
+/* Presentation preferences only; never persist credentials or runtime/project state. */
+const preferenceKey='zarc-studio.workspace.display.v1';
+const defaults=Object.freeze({theme:'system',text:'standard',density:'comfortable',reduceMotion:false});
+function admittedPreferences(value){
+ const v=value&&typeof value==='object'&&!Array.isArray(value)?value:{};
+ return {
+  theme:['system','dark','light','contrast'].includes(v.theme)?v.theme:defaults.theme,
+  text:['standard','large'].includes(v.text)?v.text:defaults.text,
+  density:['comfortable','compact'].includes(v.density)?v.density:defaults.density,
+  reduceMotion:v.reduceMotion===true
+ };
+}
+let preferences=defaults;
+try{
+ const raw=localStorage.getItem(preferenceKey);
+ if(raw&&raw.length<=512)preferences=admittedPreferences(JSON.parse(raw));
+}catch{/* storage disabled or invalid; defaults remain usable */}
+function applyPreferences(){
+ const root=document.documentElement;
+ root.dataset.theme=preferences.theme;root.dataset.text=preferences.text;
+ root.dataset.density=preferences.density;root.dataset.motion=preferences.reduceMotion?'reduced':'system';
+ $('themeSetting').value=preferences.theme;$('textSetting').value=preferences.text;
+ $('densitySetting').value=preferences.density;$('motionSetting').checked=preferences.reduceMotion;
+}
+function savePreferences(next){
+ preferences=admittedPreferences(next);applyPreferences();
+ try{localStorage.setItem(preferenceKey,JSON.stringify(preferences));$('preferenceStatus').textContent='Display preferences saved locally.'}
+ catch{$('preferenceStatus').textContent='Display applied for this session; local storage unavailable.'}
+}
+for(const id of ['themeSetting','textSetting','densitySetting','motionSetting']){
+ $(id).addEventListener('change',()=>savePreferences({theme:$('themeSetting').value,text:$('textSetting').value,density:$('densitySetting').value,reduceMotion:$('motionSetting').checked}));
+}
+$('resetSettings').onclick=()=>savePreferences(defaults);
+applyPreferences();
+const commands=[
+ ['Architecture and 3D','Alt+1',()=>navigate('architecture')],
+ ['Local runtime and evidence','Alt+2',()=>navigate('runtime')],
+ ['Display settings','',()=>openDialog('settingsDialog','themeSetting')],
+ ['Use system theme','',()=>savePreferences({...preferences,theme:'system'})],
+ ['Use light theme','',()=>savePreferences({...preferences,theme:'light'})],
+ ['Use dark theme','',()=>savePreferences({...preferences,theme:'dark'})],
+ ['Use high contrast theme','',()=>savePreferences({...preferences,theme:'contrast'})],
+ ['Restore display defaults','',()=>savePreferences(defaults)]
+];
+function openDialog(id,focusId){
+ const dialog=$(id);if(!dialog.open){dialog.showModal();$(focusId).focus()}
+}
+function renderCommands(){
+ const query=$('commandSearch').value.trim().toLowerCase();
+ const found=commands.filter(([label,key])=>(label+' '+key).toLowerCase().includes(query));
+ $('commandList').replaceChildren(...found.map(([label,key,run])=>{
+  const button=document.createElement('button');button.type='button';button.textContent=label+(key?' · '+key:'');
+  button.onclick=()=>{$('commandsDialog').close();run()};return button;
+ }));
+ $('commandCount').textContent=found.length?found.length+' commands available':'No matching presentation commands.';
+}
+function openCommands(){
+ $('commandSearch').value='';renderCommands();openDialog('commandsDialog','commandSearch');
+}
+$('openCommands').onclick=openCommands;$('closeCommands').onclick=()=>$('commandsDialog').close();
+$('openSettings').onclick=()=>openDialog('settingsDialog','themeSetting');$('closeSettings').onclick=()=>$('settingsDialog').close();
+$('commandSearch').addEventListener('input',renderCommands);
+$('commandSearch').addEventListener('keydown',event=>{
+ if(event.key==='ArrowDown'&&$('commandList').firstElementChild){event.preventDefault();$('commandList').firstElementChild.focus()}
+});
+document.addEventListener('keydown',event=>{
+ if(event.defaultPrevented||event.repeat||event.isComposing)return;
+ if($('commandsDialog').open||$('settingsDialog').open)return;
+ if(event.target instanceof HTMLElement&&(event.target.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(event.target.tagName)))return;
+ if((event.ctrlKey||event.metaKey)&&!event.altKey&&!event.shiftKey&&event.key.toLowerCase()==='k'){
+  event.preventDefault();openCommands();return;
+ }
+ if(event.altKey&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&['1','2'].includes(event.key)){
+  event.preventDefault();const id=event.key==='1'?'architecture':'runtime';navigate(id);$(id+'Tab').focus();
+ }
+});
