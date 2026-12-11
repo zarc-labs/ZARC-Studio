@@ -116,3 +116,38 @@ test('ARC-002 reuse catalog classifies all production modules deterministically'
  assert.equal(negative.status,0,negative.stderr);
  assert.match(negative.stdout,/^8 negative catalog cases rejected$/m);
 });
+
+test('ARC-003 and ARC-004 review is reproducible and does not qualify a native platform',()=>{
+ const runStack=(...args)=>spawnSync(python,[join(repo,'tools/platform-stack.py'),...args],{cwd:repo,encoding:'utf8'});
+ const first=runStack(), second=runStack();
+ assert.equal(first.status,0,first.stderr);
+ assert.equal(second.status,0,second.stderr);
+ assert.equal(first.stdout,second.stdout);
+ const report=JSON.parse(first.stdout);
+ assert.equal(report.selection,'browser-node-loopback');
+ assert.equal(report.launch.script,'node desktop/main.mjs');
+ assert.ok(report.lockedPackages>0);
+ assert.equal(report.qualification.nativeFramework,'NOT_QUALIFIED');
+ assert.equal(report.qualification.hostMatrix,'NOT_QUALIFIED');
+ assert.equal(report.qualification.productAcceptance,'NOT_RUN');
+ assert.ok(Object.values(report.inputSha256).every(digest=>/^[a-f0-9]{64}$/.test(digest)));
+ const negative=runStack('--self-test');
+ assert.equal(negative.status,0,negative.stderr);
+ assert.match(negative.stdout,/^11 negative platform stack cases rejected$/m);
+});
+
+test('standards applicability registry covers the directive and refuses unsupported claims',()=>{
+ const run=(...args)=>spawnSync(python,[join(repo,'tools/standards-applicability.py'),...args],{cwd:repo,encoding:'utf8'});
+ const a=run(), b=run();
+ assert.equal(a.status,0,a.stderr); assert.equal(b.status,0,b.stderr);
+ assert.equal(a.stdout,b.stdout);
+ const report=JSON.parse(a.stdout);
+ assert.equal(report.standardsCount,35); assert.equal(report.workItemCount,5);
+ assert.equal(report.records.length,40); assert.equal(report.formalConformance,'NOT_ASSESSED');
+ assert.equal(report.independentCertification,'NOT_ASSESSED');
+ const r=JSON.parse(run('--id','STD-030').stdout).records[0];
+ assert.equal(r.capabilities.roundTrip,'LIMITED_PROFILE'); assert.equal(r.internalVerification,'TEST_REFERENCES_ONLY');
+ assert.notEqual(run('--id','STD-999').status,0);
+ const neg=run('--self-test'); assert.equal(neg.status,0,neg.stderr);
+ assert.match(neg.stdout,/^15 negative standards register cases rejected$/m);
+});

@@ -1,0 +1,10 @@
+ARC-007 — scoped local project storage execution
+Implementation revision: 0ffa2011fdc1be85691abed44629ff81a686e478
+Foundation checks: https://github.com/zarc-labs/ZARC-Studio/actions/runs/48894828506
+Job: 150370484067
+Recorded execution: 2026-12-11 UTC
+Command: node --test tests/*.test.mjs
+Result: 413 tests, 388 passed, 0 failed, 25 skipped.
+Passed storage subtests 371–378: validated write and prior bytes, exclusive lock and drain, concurrent save refusal, corruption recovery, invalid/obstructed inputs, external change/linked entry refusal, lock ownership change and actual CLI read/save/restore.
+Storage architecture: authoritative portable configuration, trusted local filesystem service, CLI adapter, cooperative lock, revision digests, atomic file replacement and explicit previous-copy recovery. Internal architecture/CLI scope only.
+No controlled requirement, hardware measurement, release verdict, signature or owner approval changed.

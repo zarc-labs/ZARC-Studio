@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "tasks": [
+    "ARC-003",
+    "ARC-004"
+  ],
+  "scope": "Current 0.3 development candidate; static source and dependency review, not platform qualification.",
+  "selection": "browser-node-loopback",
+  "candidates": [
+    {
+      "id": "browser-node-loopback",
+      "state": "retain-current",
+      "integration": "Existing ES-module workspace, browser viewport and separate Node loopback host; no framework migration.",
+      "tradeoff": "Uses installed browser and Node; no native installer, detachable OS windows, multi-monitor qualification or bundled runtime."
+    },
+    {
+      "id": "electron",
+      "state": "deferred-candidate",
+      "integration": "Existing desktop packaging plan; could reuse web renderer and host contracts with a separately admitted runtime and native window layer.",
+      "tradeoff": "Additional runtime and installer inventory, notices, lifecycle, IPC boundary and platform tests required; no installed Electron package is evidenced."
+    },
+    {
+      "id": "tauri",
+      "state": "deferred-candidate",
+      "integration": "Earlier ADR alternative; would require a separately designed Rust host and WebView integration.",
+      "tradeoff": "Additional toolchain and platform-specific WebView/GPU qualification; no implementation or comparative measurement is evidenced."
+    }
+  ],
+  "frontend": "Retain native ES modules and Babylon.js for current candidate; component-framework and rendering-engine migration require measured benefit.",
+  "toolchain": {
+    "node": "22",
+    "python": "3.12",
+    "runner": "ubuntu-latest"
+  },
+  "runtimeDependencies": {
+    "babylonjs": "7.54.3"
+  },
+  "reviewedLockEntries": {
+    "node_modules/babylonjs": {
+      "version": "7.54.3",
+      "integrity": "sha512-DFkTQhOavmr9sgnXnzHlxknUH6qhHqnDnWhjGnD87w9oqTP6Z/gOlC5anpReDgdi0CPFmXaKqhqQ1cA9GXJlug==",
+      "resolved": "https://registry.npmjs.org/babylonjs/-/babylonjs-7.54.3.tgz"
+    }
+  },
+  "launch": {
+    "script": "node desktop/main.mjs",
+    "host": "desktop/main.mjs",
+    "workspace": "lab/workspace.html",
+    "renderer": "lab/renderer.mjs"
+  },
+  "qualification": {
+    "nativeFramework": "NOT_QUALIFIED",
+    "installer": "NOT_QUALIFIED",
+    "hostMatrix": "NOT_QUALIFIED",
+    "performanceComparison": "NOT_RUN",
+    "productAcceptance": "NOT_RUN"
+  }
+}

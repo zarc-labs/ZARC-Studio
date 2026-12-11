@@ -1,0 +1,13 @@
+ARC-004 — Select or retain the desktop application framework
+Implementation revision: 9a5f56c86a3643aa8fed923689659832d480d3c2
+Foundation checks: https://github.com/zarc-labs/ZARC-Studio/actions/runs/48890469244
+Job: 150355350704
+Recorded execution: 2026-12-11 UTC
+Command: node --test tests/*.test.mjs
+Result: 394 tests, 369 passed, 0 failed, 25 skipped.
+Observed TAP: ok 32 - ARC-003 and ARC-004 review is reproducible and does not qualify a native platform
+The passing regression runs the actual source-level stack assessment twice,
+compares its output and requires all eleven negative cases to be rejected.
+Scope: deterministic source/manifest assessment and current candidate framework decision.
+The current browser/Node host is retained; production native packaging framework qualification and owner review remain outstanding. Task remains IN_PROGRESS.
+No controlled requirement verdict, binary admission or owner approval is changed.

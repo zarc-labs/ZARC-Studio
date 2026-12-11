@@ -9,7 +9,7 @@ Requirement verdicts stay owned by `requirements/register.json` and the ladder i
 a requirement: a task that claims TESTED must name requirements that are already
 TESTED, and ACCEPTED needs a named owner approval. The agent never signs acceptance.
 
-Progress: 1207 tasks; 111 implemented or better; 81 tested or better; 18 blocked; 528 not started.
+Progress: 1207 tasks; 117 implemented or better; 86 tested or better; 18 blocked; 503 not started.
 Blocked and not-applicable tasks are never counted as implemented features.
 
 Planning: 763 tasks name a controlled requirement, 444 argue a disposition for a dimension no requirement covers, 1207 carry a planned acceptance check and 1207 planned evidence artefacts. Planning is prospective:
@@ -146,15 +146,15 @@ not renumbered here; they still gate every task they describe.
 - [ ] BEN-030 — Define measurable competitive product targets. — `IN_PROGRESS`
 
 ## PHASE 4 — PLATFORM ARCHITECTURE
-30 tasks, 7 implemented or better, 0 blocked, 29 requirement-linked, 1 dispositions
+30 tasks, 9 implemented or better, 0 blocked, 29 requirement-linked, 1 dispositions
 
 - [x] ARC-001 — Define the Studio architecture and system boundaries. — `TESTED`
 - [x] ARC-002 — Identify reusable existing components. — `TESTED`
-- [ ] ARC-003 — Evaluate the existing technology stack. (ready: prerequisites verified)
-- [ ] ARC-004 — Select or retain the desktop application framework. (ready: prerequisites verified)
+- [x] ARC-003 — Evaluate the existing technology stack. — `IMPLEMENTED`
+- [ ] ARC-004 — Select or retain the desktop application framework. — `IN_PROGRESS`
 - [x] ARC-005 — Define frontend and backend separation. — `TESTED`
 - [ ] ARC-006 — Define engineering domain services. — `IN_PROGRESS`
-- [ ] ARC-007 — Define storage architecture. (ready: prerequisites verified)
+- [x] ARC-007 — Define storage architecture. — `TESTED`
 - [ ] ARC-008 — Define interprocess communication. — `IN_PROGRESS`
 - [ ] ARC-009 — Define common engineering data models. — `IN_PROGRESS`
 - [ ] ARC-010 — Define project and workspace schemas. — `IN_PROGRESS`
@@ -242,7 +242,7 @@ not renumbered here; they still gate every task they describe.
 - [ ] PRJ-009 — Implement workspace validation. — `IN_PROGRESS`
 - [ ] PRJ-010 — Implement file watching. (ready: prerequisites verified)
 - [ ] PRJ-011 — Implement autosave. (ready: prerequisites verified)
-- [ ] PRJ-012 — Implement project backup and restore. (ready: prerequisites verified)
+- [ ] PRJ-012 — Implement project backup and restore. — `IN_PROGRESS`
 - [ ] PRJ-013 — Implement project snapshots. — `IN_PROGRESS`
 - [ ] PRJ-014 — Implement project migration. (ready: prerequisites verified)
 - [ ] PRJ-015 — Implement project import conflict handling. — `IN_PROGRESS`
@@ -702,37 +702,37 @@ not renumbered here; they still gate every task they describe.
 - [ ] TIM-020 — Prevent measured execution times from being mislabeled as proven worst-case bounds. — `IN_PROGRESS`
 
 ## PHASE 19 — FUNCTIONAL SAFETY STUDIO
-29 tasks, 0 implemented or better, 0 blocked, 6 requirement-linked, 23 dispositions
+29 tasks, 4 implemented or better, 0 blocked, 6 requirement-linked, 23 dispositions
 
-- [ ] SAF-001 — Implement safety project configuration. (ready: prerequisites verified)
-- [ ] SAF-002 — Implement item definition.
-- [ ] SAF-003 — Implement hazard management.
-- [ ] SAF-004 — Implement HARA workflows.
-- [ ] SAF-005 — Implement ASIL classification support.
-- [ ] SAF-006 — Implement safety goals.
-- [ ] SAF-007 — Implement functional safety concepts.
-- [ ] SAF-008 — Implement technical safety concepts.
-- [ ] SAF-009 — Implement safety requirements.
-- [ ] SAF-010 — Implement safety requirement allocation.
-- [ ] SAF-011 — Implement safety mechanism modeling.
-- [ ] SAF-012 — Implement FMEA workflows.
-- [ ] SAF-013 — Implement FMEDA workflows.
-- [ ] SAF-014 — Implement fault tree analysis.
-- [ ] SAF-015 — Implement dependent failure analysis.
-- [ ] SAF-016 — Implement safety metric calculation support.
-- [ ] SAF-017 — Implement safety validation planning.
-- [ ] SAF-018 — Implement safety verification tracking.
-- [ ] SAF-019 — Implement safety case management.
-- [ ] SAF-020 — Implement safety evidence linking.
-- [ ] SAF-021 — Implement safety change impact analysis.
-- [ ] SAF-022 — Implement safety review workflows.
-- [ ] SAF-023 — Implement independent review records.
-- [ ] SAF-024 — Implement tool confidence documentation.
-- [ ] SAF-025 — Implement applicable SOTIF workflow support.
-- [ ] SAF-026 — Implement safety report generation.
-- [ ] SAF-027 — Implement safety approval authorization.
-- [ ] SAF-028 — Validate safety calculations using documented reference cases.
-- [ ] SAF-029 — Document limitations and independent qualification needs.
+- [x] SAF-001 — Implement safety project configuration. — `TESTED`
+- [x] SAF-002 — Implement item definition. — `TESTED`
+- [x] SAF-003 — Implement hazard management. — `TESTED`
+- [ ] SAF-004 — Implement HARA workflows. — `IN_PROGRESS`
+- [ ] SAF-005 — Implement ASIL classification support. — `IN_PROGRESS`
+- [x] SAF-006 — Implement safety goals. — `TESTED`
+- [ ] SAF-007 — Implement functional safety concepts. (ready: prerequisites verified)
+- [ ] SAF-008 — Implement technical safety concepts. (ready: prerequisites verified)
+- [ ] SAF-009 — Implement safety requirements. — `IN_PROGRESS`
+- [ ] SAF-010 — Implement safety requirement allocation. — `IN_PROGRESS`
+- [ ] SAF-011 — Implement safety mechanism modeling. (ready: prerequisites verified)
+- [ ] SAF-012 — Implement FMEA workflows. (ready: prerequisites verified)
+- [ ] SAF-013 — Implement FMEDA workflows. (ready: prerequisites verified)
+- [ ] SAF-014 — Implement fault tree analysis. (ready: prerequisites verified)
+- [ ] SAF-015 — Implement dependent failure analysis. (ready: prerequisites verified)
+- [ ] SAF-016 — Implement safety metric calculation support. (ready: prerequisites verified)
+- [ ] SAF-017 — Implement safety validation planning. (ready: prerequisites verified)
+- [ ] SAF-018 — Implement safety verification tracking. (ready: prerequisites verified)
+- [ ] SAF-019 — Implement safety case management. (ready: prerequisites verified)
+- [ ] SAF-020 — Implement safety evidence linking. — `IN_PROGRESS`
+- [ ] SAF-021 — Implement safety change impact analysis. (ready: prerequisites verified)
+- [ ] SAF-022 — Implement safety review workflows. (ready: prerequisites verified)
+- [ ] SAF-023 — Implement independent review records. (ready: prerequisites verified)
+- [ ] SAF-024 — Implement tool confidence documentation. (ready: prerequisites verified)
+- [ ] SAF-025 — Implement applicable SOTIF workflow support. (ready: prerequisites verified)
+- [ ] SAF-026 — Implement safety report generation. — `IN_PROGRESS`
+- [ ] SAF-027 — Implement safety approval authorization. (ready: prerequisites verified)
+- [ ] SAF-028 — Validate safety calculations using documented reference cases. (ready: prerequisites verified)
+- [ ] SAF-029 — Document limitations and independent qualification needs. — `IN_PROGRESS`
 
 ## PHASE 20 — DEFENSIVE CYBERSECURITY STUDIO
 32 tasks, 0 implemented or better, 0 blocked, 17 requirement-linked, 15 dispositions
@@ -983,8 +983,8 @@ not renumbered here; they still gate every task they describe.
 - [ ] CLI-014 — Implement evidence export commands. — `IN_PROGRESS`
 - [ ] CLI-015 — Implement evidence verification commands. — `IN_PROGRESS`
 - [ ] CLI-016 — Implement artifact signing and verification commands. — `IN_PROGRESS`
-- [ ] CLI-017 — Implement package management commands.
-- [ ] CLI-018 — Implement configuration commands.
+- [ ] CLI-017 — Implement package management commands. — `IN_PROGRESS`
+- [ ] CLI-018 — Implement configuration commands. — `IN_PROGRESS`
 - [ ] CLI-019 — Implement machine-readable JSON output. — `IN_PROGRESS`
 - [ ] CLI-020 — Implement documented exit codes. — `IN_PROGRESS`
 - [ ] CLI-021 — Implement noninteractive execution. — `IN_PROGRESS`
@@ -996,7 +996,7 @@ not renumbered here; they still gate every task they describe.
 ## PHASE 28 — STANDARDS AND INTEROPERABILITY
 40 tasks, 0 implemented or better, 0 blocked, 35 requirement-linked, 5 dispositions
 
-- [ ] STD-001 — ISO 26262. (ready: prerequisites verified)
+- [ ] STD-001 — ISO 26262. — `IN_PROGRESS`
 - [ ] STD-002 — ISO/SAE 21434.
 - [ ] STD-003 — ISO 21448.
 - [ ] STD-004 — ISO/IEC/IEEE 15288.
@@ -1005,26 +1005,26 @@ not renumbered here; they still gate every task they describe.
 - [ ] STD-007 — Automotive SPICE.
 - [ ] STD-008 — UNECE R155.
 - [ ] STD-009 — UNECE R156.
-- [ ] STD-010 — ISO 11898 family.
+- [ ] STD-010 — ISO 11898 family. — `IN_PROGRESS`
 - [ ] STD-011 — ISO 14229 family.
 - [ ] STD-012 — ISO 13400 family.
 - [ ] STD-013 — ISO 15765 family.
-- [ ] STD-014 — Applicable LIN standards.
+- [ ] STD-014 — Applicable LIN standards. — `IN_PROGRESS`
 - [ ] STD-015 — Applicable Ethernet and IEEE standards.
 - [ ] STD-016 — Applicable TSN standards.
 - [ ] STD-017 — POSIX applicability.
-- [ ] STD-018 — AUTOSAR Classic interoperability.
-- [ ] STD-019 — AUTOSAR Adaptive interoperability.
+- [ ] STD-018 — AUTOSAR Classic interoperability. — `IN_PROGRESS`
+- [ ] STD-019 — AUTOSAR Adaptive interoperability. — `IN_PROGRESS`
 - [ ] STD-020 — ASAM MDF. — `IN_PROGRESS`
 - [ ] STD-021 — ASAM XCP.
 - [ ] STD-022 — ASAM MCD-2 MC/A2L. — `IN_PROGRESS`
 - [ ] STD-023 — ASAM ODX. — `IN_PROGRESS`
 - [ ] STD-024 — ASAM XIL.
 - [ ] STD-025 — ASAM ODS.
-- [ ] STD-026 — ASAM OpenDRIVE.
-- [ ] STD-027 — ASAM OpenSCENARIO.
+- [ ] STD-026 — ASAM OpenDRIVE. — `IN_PROGRESS`
+- [ ] STD-027 — ASAM OpenSCENARIO. — `IN_PROGRESS`
 - [ ] STD-028 — ASAM OSI.
-- [ ] STD-029 — FMI.
+- [ ] STD-029 — FMI. — `IN_PROGRESS`
 - [ ] STD-030 — ReqIF. — `IN_PROGRESS`
 - [ ] STD-031 — SPDX. — `IN_PROGRESS`
 - [ ] STD-032 — CycloneDX. — `IN_PROGRESS`

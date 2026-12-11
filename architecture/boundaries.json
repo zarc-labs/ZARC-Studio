@@ -25,6 +25,7 @@
         "lab/measurement.mjs",
         "lab/network-observations.mjs",
         "lab/project.mjs",
+        "lab/safety-project.mjs",
         "lab/simulation-engine.mjs",
         "lab/simulation-reference.mjs",
         "lab/simulation-sweep.mjs",
@@ -33,10 +34,10 @@
         "lab/vehicle-geometry.mjs",
         "lab/vendor.mjs",
         "lab/virtual-hardware.mjs",
-        "requirements/trace-model.mjs",
+        "requirements/artifact-signature.mjs",
         "requirements/draft-model.mjs",
         "requirements/reqif.mjs",
-        "requirements/artifact-signature.mjs"
+        "requirements/trace-model.mjs"
       ],
       "may_import": [
         "core"
@@ -82,7 +83,7 @@
     },
     {
       "id": "services",
-      "description": "Workspace, storage and project-session services. Owns file access behind host-issued grants; the only layer besides the desktop host that may use Node built-ins for storage. The admitted modules are named one by one: workspace.mjs, storage.mjs, project-session.mjs.",
+      "description": "Workspace, storage and project-session services. File access is authorized by the trusted local operator or host-issued grants; no renderer may import this layer. The admitted modules are named one by one: workspace.mjs, storage.mjs, project-session.mjs.",
       "files": [
         "services/workspace.mjs",
         "services/storage.mjs",
@@ -112,9 +113,10 @@
     },
     {
       "id": "cli",
-      "description": "Command-line entry points that reuse the services and contracts rather than reimplementing them. The admitted module is main.mjs.",
+      "description": "Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory.",
       "files": [
-        "cli/main.mjs"
+        "cli/main.mjs",
+        "cli/workspace.mjs"
       ],
       "may_import": [
         "core",
