@@ -395,17 +395,17 @@
         "files": {
           "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
           "tests/evidence.test.mjs": "c6a3439d5300d1f9ef55592910bd1093693d99ae7ff83264b1326971c059b25d",
-          "lab/index.html": "73070d66f94cf5ebb0e2cfb41e83bf3d8819477cac8692956c81e6b2cafe2f16"
+          "lab/index.html": "1091d08f7dee52c81cc466d4632f34d8fba500c403d421e9182b59b18224143b"
         },
-        "tree": "212294d746cdf21103ce6efa98c547fe4e9552224f5b889b56a05160f6116bce"
+        "tree": "2035c02a2972e74588a133a6702582200b3ee3010b3897e7f6f868239e5c3d6f"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
       "input": "Install the local approved fixture and inspect the retained metadata and the page content security policy",
       "expected": "An approved local package installs without network access and its licensing metadata survives",
-      "actual": "examples/lab-vendor.json installs with license 'Synthetic example' and protocol metadata preserved; the page policy keeps connect-src 'self' and no lab module references a network API",
+      "actual": "examples/lab-vendor.json installs with license 'Synthetic example' and protocol metadata preserved; the page policy keeps connect-src 'self' and no lab module references a network API. Re-executed on 2026-12-11 through tests/evidence.test.mjs after the navigation gained the project name and New controls; the policy string is unchanged.",
       "limitations": "Offline operation is established by the content security policy and a source scan, not by a captured network trace; there is no signature, private registry or licence enforcement.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:25:29Z"
+      "timestamp": "2026-12-11T10:20:27Z"
     },
     {
       "verification_id": "V-STU-ARC-003",
@@ -470,18 +470,18 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "tools/browser-smoke.mjs": "d8223f4568679c997ac732945cbb278da9891084dcc492214bc6761b085b9409",
-          "lab/index.html": "73070d66f94cf5ebb0e2cfb41e83bf3d8819477cac8692956c81e6b2cafe2f16"
+          "tools/browser-smoke.mjs": "1947663121089700b9e865d5cb583f5c7aeba610617202894c7e003de7b26565",
+          "lab/index.html": "1091d08f7dee52c81cc466d4632f34d8fba500c403d421e9182b59b18224143b"
         },
-        "tree": "5f32d8a5e53d7f25354aa80737baedffd4e52fbd036c036100a53811cc8e11de"
+        "tree": "9c27cf8eed428a442610bed11d1602ada47f0371d2d4bac6e7e3f7829519a1a5"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
-      "input": "Workflow run 48678067803 at commit 86e1580 ran the Virtual Lab in headless Chromium with every non-local request aborted and recorded",
+      "input": "Virtual Lab browser smoke executed from branch feat/studio-project-lifecycle against the static server on 127.0.0.1:8760 in headless Edge with SwiftShader, with every non-local request aborted and recorded; the earlier CI run 48678067803 at commit 86e1580 exercised the same offline assertions on the previous revision",
       "expected": "The offline workflow completes with no external runtime request",
-      "actual": "The run succeeded: pageErrors and externalRequests were both empty, the run uploaded diagnostics.json and screenshots, and the page policy keeps default-src and connect-src at self",
+      "actual": "The run passed with pageErrors and externalRequests both empty in build/browser/diagnostics.json, the content security policy keeps default-src and connect-src at self, and the extended smoke drives project creation and import without a network path",
       "limitations": "External access is blocked by the test browser and by the content security policy, not by a captured trace on a disconnected machine. No telemetry client or remote API exists to exercise; project data stays in the browser and in user-initiated downloads.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:25:29Z"
+      "timestamp": "2026-12-11T10:20:27Z"
     },
     {
       "verification_id": "V-STU-DOC-003",
@@ -489,9 +489,9 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "docs/feature-status.md": "0636b1c547534526f9ab83782b53a232889de9dcf43aa6675f3b0a4c444c1e52"
+          "docs/feature-status.md": "e28351dd5ee25c7509ab33f14e318879957e26fe98767c1095398c1f15e0edf2"
         },
-        "tree": "140a2693073416d62343ca01f4b19d8b55328056c162d56d797765a0fd6c709b"
+        "tree": "63eeacd79ed747b9f60e46b1154735b29c4e12c9d27d9bd02d6361d6838825be"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
       "input": "Review of the feature catalog against test evidence after the 2026-12-11 evidence batches",
@@ -499,7 +499,7 @@
       "actual": "The review found prose labels without a defined set; a legend now defines Planned, Prototype, Verified, Released and Retired, every row carries one of them, and no row claims Verified or Released",
       "limitations": "The review was performed by the same agent that wrote the catalog; there is no independent reviewer and no usability study of the labels.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:25:29Z"
+      "timestamp": "2026-12-11T10:25:18Z"
     },
     {
       "verification_id": "V-STU-SDV-001",
@@ -546,17 +546,17 @@
       "source": {
         "files": {
           "docs/trust.md": "3f8cd15b6fea74fb4a53a96bb5191894c6311b5d1eda0c0fc080355d40042172",
-          "docs/feature-status.md": "0636b1c547534526f9ab83782b53a232889de9dcf43aa6675f3b0a4c444c1e52"
+          "docs/feature-status.md": "e28351dd5ee25c7509ab33f14e318879957e26fe98767c1095398c1f15e0edf2"
         },
-        "tree": "73f766f3e4adf005e85170843b6270a3436366d9ae53c7456e22b9053bf5fea0"
+        "tree": "fd39f24189e448a8e6a7e2c540c88aba4bec1472df61b992f38cfc65ccea38d7"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
       "input": "Scan every committed document for certification, compliance, ASIL and qualification claims and check each hit against its context",
       "expected": "No document claims certified safety, cybersecurity or product acceptance without approved evidence",
-      "actual": "No certification claim exists. docs/trust.md states there is no functional safety or cybersecurity certification and that obligations must be assessed by qualified parties; the feature catalog marks qualified safety, cybersecurity, performance and conformance as Planned and not assessed; remaining hits are requirement statements or qualified-host phrasing",
+      "actual": "No certification claim exists. docs/trust.md states there is no functional safety or cybersecurity certification and that obligations must be assessed by qualified parties; the feature catalog marks qualified safety, cybersecurity, performance and conformance as Planned and not assessed; remaining hits are requirement statements or qualified-host phrasing. Re-scanned on 2026-12-11 after the catalog gained the project lifecycle row, which claims prototype status only.",
       "limitations": "This is a documentation review, not a legal review. It cannot detect claims in generated artifacts outside the repository or in future edits.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:25:29Z"
+      "timestamp": "2026-12-11T10:25:18Z"
     },
     {
       "verification_id": "V-STU-UX-005",
@@ -564,18 +564,18 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "tools/browser-smoke.mjs": "d8223f4568679c997ac732945cbb278da9891084dcc492214bc6761b085b9409",
-          "lab/app.mjs": "eee3d16739912f54d53c619e912a34713e0fd1c5a629dcbfa08a969814a9ddab"
+          "tools/browser-smoke.mjs": "1947663121089700b9e865d5cb583f5c7aeba610617202894c7e003de7b26565",
+          "lab/app.mjs": "be0e4357daa0057a11602203fac5cda2c10aa9c24fe4cf98af33229262cf543e"
         },
-        "tree": "ab398c6fe8e4ec17384a5632db571dcdb37f4bb83a57b3ca9170a68f8da144ad"
+        "tree": "b57c016fdfd437a8fe8a75697e6384d78d48756409c67be7a902753eadad8671"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
-      "input": "Workflow run 48678067803 at commit 86e1580 loaded a vendor capture in the Virtual Lab and asserted the telemetry source label, while the domain emits provenance on every sample",
+      "input": "Workflow run 48678067803 at commit 86e1580 loaded a vendor capture in the Virtual Lab and asserted the telemetry source label, while the domain emits provenance on every sample; re-executed on 2026-12-11 from branch feat/studio-project-lifecycle in headless Edge with SwiftShader",
       "expected": "Each relevant view discloses whether the data are simulated or recorded",
       "actual": "The smoke asserts the source line contains REPLAY after the vendor capture is imported; the live path labels the source SIMULATED; every emitted sample carries sourceKind simulated or recorded together with its clock domain",
       "limitations": "Only the telemetry panel carries an explicit source label; other views show provenance fields rather than a badge. No live acquisition source exists, so live disclosure is untested.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:25:29Z"
+      "timestamp": "2026-12-11T10:20:27Z"
     },
     {
       "verification_id": "V-STU-UX-001",
@@ -583,18 +583,18 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "tools/browser-smoke.mjs": "d8223f4568679c997ac732945cbb278da9891084dcc492214bc6761b085b9409",
-          "lab/app.mjs": "eee3d16739912f54d53c619e912a34713e0fd1c5a629dcbfa08a969814a9ddab"
+          "tools/browser-smoke.mjs": "1947663121089700b9e865d5cb583f5c7aeba610617202894c7e003de7b26565",
+          "lab/app.mjs": "be0e4357daa0057a11602203fac5cda2c10aa9c24fe4cf98af33229262cf543e"
         },
-        "tree": "ab398c6fe8e4ec17384a5632db571dcdb37f4bb83a57b3ca9170a68f8da144ad"
+        "tree": "b57c016fdfd437a8fe8a75697e6384d78d48756409c67be7a902753eadad8671"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
       "input": "Switch all six workspace roles in the Virtual Lab and compare the inspector, sample list, asset status and guidance text",
       "expected": "Each role keeps the same project and presents its own guidance",
-      "actual": "All six roles preserved the recorded state exactly (inspector, samples and asset status byte-equal) and produced six distinct guidance strings",
+      "actual": "All six roles preserved the recorded state exactly (inspector, samples and asset status byte-equal) and produced six distinct guidance strings Re-executed on 2026-12-11 from branch feat/studio-project-lifecycle with the extended smoke, which additionally asserts project creation, configuration-only export, import validation, cancellation, the shared byte limit and replacement reset.",
       "limitations": "State comparison covers the inspector, sample list and asset status, not the whole project. Roles currently change guidance text only, so the test cannot show role-specific tools.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:25:29Z"
+      "timestamp": "2026-12-11T10:20:27Z"
     },
     {
       "verification_id": "V-STU-3D-002",
@@ -602,18 +602,18 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "tools/browser-smoke.mjs": "d8223f4568679c997ac732945cbb278da9891084dcc492214bc6761b085b9409",
+          "tools/browser-smoke.mjs": "1947663121089700b9e865d5cb583f5c7aeba610617202894c7e003de7b26565",
           "lab/renderer.mjs": "6eff48bd982efcbe4a557d8de5cc27b14bcb8526a1acf1cf95ac251b4aabb5ef"
         },
-        "tree": "137e6e0bd2829794a22ea8ce5ddb30521f5884338d36fbaa434651f7455a63f9"
+        "tree": "84a6ac2202833e35d95d325743c4e4978b3ddf0d46d8925d5d02c4efdff0e23c"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
       "input": "Toggle the solid, xray, exploded, isolated and network views, screenshot each canvas and re-read the engineering panels",
       "expected": "Each view renders a distinct frame and no view mutates engineering state",
-      "actual": "At least four distinct frame hashes were produced across the five views while the inspector, sample list and asset status stayed byte-equal to the baseline, and the renderer kept reporting a frame rate after every switch",
+      "actual": "At least four distinct frame hashes were produced across the five views while the inspector, sample list and asset status stayed byte-equal to the baseline, and the renderer kept reporting a frame rate after every switch Re-executed on 2026-12-11 from branch feat/studio-project-lifecycle with the extended smoke, which additionally asserts project creation, configuration-only export, import validation, cancellation, the shared byte limit and replacement reset.",
       "limitations": "Distinctness is shown by screenshot hash, not visual assessment; animation can also change frames, so a mode could differ without being visually correct. Software rasterization only.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:25:29Z"
+      "timestamp": "2026-12-11T10:20:27Z"
     },
     {
       "verification_id": "V-STU-3D-004",
@@ -621,19 +621,19 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "tools/browser-smoke.mjs": "d8223f4568679c997ac732945cbb278da9891084dcc492214bc6761b085b9409",
-          "lab/app.mjs": "eee3d16739912f54d53c619e912a34713e0fd1c5a629dcbfa08a969814a9ddab",
+          "tools/browser-smoke.mjs": "1947663121089700b9e865d5cb583f5c7aeba610617202894c7e003de7b26565",
+          "lab/app.mjs": "be0e4357daa0057a11602203fac5cda2c10aa9c24fe4cf98af33229262cf543e",
           "lab/domain.mjs": "57e7d1798e911f2a0253b069296b9f0cd16a2343bfead52891b62a82368e6ddd"
         },
-        "tree": "557b902c546c2c9ff6139951a94d5e6f266b8f5c111ca7565ae1ac451f12e60e"
+        "tree": "37b8b447a9156b3c2b3023aa185acde850274f12cb83e4a28ce7566a228ea2f4"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
       "input": "Apply every vehicle kind by architecture template in the lab page and return to EV zonal",
       "expected": "Every admitted template opens and reports its host graph",
-      "actual": "All 20 kind-by-architecture combinations applied and the inspector reported the expected architecture controller after each; EV zonal was restored before the remaining steps",
+      "actual": "All 20 kind-by-architecture combinations applied and the inspector reported the expected architecture controller after each; EV zonal was restored before the remaining steps Re-executed on 2026-12-11 from branch feat/studio-project-lifecycle with the extended smoke, which additionally asserts project creation, configuration-only export, import validation, cancellation, the shared byte limit and replacement reset.",
       "limitations": "The check covers template application and host naming, not visible differences between vehicle kinds; kind parameters are covered by the domain fixture test.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:25:29Z"
+      "timestamp": "2026-12-11T10:20:27Z"
     },
     {
       "verification_id": "V-STU-3D-005",
@@ -641,18 +641,18 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "tools/browser-smoke.mjs": "d8223f4568679c997ac732945cbb278da9891084dcc492214bc6761b085b9409",
-          "lab/app.mjs": "eee3d16739912f54d53c619e912a34713e0fd1c5a629dcbfa08a969814a9ddab"
+          "tools/browser-smoke.mjs": "1947663121089700b9e865d5cb583f5c7aeba610617202894c7e003de7b26565",
+          "lab/app.mjs": "be0e4357daa0057a11602203fac5cda2c10aa9c24fe4cf98af33229262cf543e"
         },
-        "tree": "ab398c6fe8e4ec17384a5632db571dcdb37f4bb83a57b3ca9170a68f8da144ad"
+        "tree": "b57c016fdfd437a8fe8a75697e6384d78d48756409c67be7a902753eadad8671"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
       "input": "Execute one scenario at low, high and automatic graphics quality and compare the result panel",
       "expected": "Deterministic simulation output does not change with render quality",
-      "actual": "The scenario result was byte-identical at low, high and automatic quality; the provider advances in fixed 100 ms steps owned by the simulation clock rather than by the draw loop",
+      "actual": "The scenario result was byte-identical at low, high and automatic quality; the provider advances in fixed 100 ms steps owned by the simulation clock rather than by the draw loop Re-executed on 2026-12-11 from branch feat/studio-project-lifecycle with the extended smoke, which additionally asserts project creation, configuration-only export, import validation, cancellation, the shared byte limit and replacement reset.",
       "limitations": "Render quality is a proxy for frame rate; the frame rate itself is not instrumented and only the synchronous scenario path was compared.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:25:29Z"
+      "timestamp": "2026-12-11T10:20:27Z"
     }
   ]
 }

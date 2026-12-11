@@ -1,0 +1,122 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {Project,template,validate,architectures,types} from '../lab/domain.mjs';
+import {MAX_PROJECT_BYTES,createProject,parseProject,serializeProject} from '../lab/project.mjs';
+const fixture=()=>readFileSync(new URL('../examples/lab-project.json',import.meta.url),'utf8');
+const vendor=()=>JSON.parse(readFileSync(new URL('../examples/lab-vendor.json',import.meta.url),'utf8'));
+const base=()=>JSON.parse(serializeProject(createProject({name:'Defect base',kind:'EV',architecture:'distributed'})));
+const configKeys=['version','name','kind','architecture','parameters','ecus','services','links','packages'];
+test('every admitted kind and architecture combination creates a named project',()=>{
+ for(const kind of Object.keys(types))for(const architecture of architectures){
+  const project=createProject({name:'  '+kind+' '+architecture+'  ',kind,architecture});
+  assert.equal(project.name,kind+' '+architecture);
+  assert.equal(project.kind,kind);
+  assert.equal(project.architecture,architecture);
+  assert.equal(project.services.length,6);
+  assert.ok(project.ecus.length>=1);
+  assert.equal(validate(project),true);
+ }
+});
+test('new project names are trimmed and bounded at 100 characters',()=>{
+ assert.throws(()=>createProject({name:'   ',kind:'EV',architecture:'zonal'}),/1-100 characters/);
+ assert.throws(()=>createProject({}),/1-100 characters/);
+ assert.throws(()=>createProject({name:'a'.repeat(101),kind:'EV',architecture:'zonal'}),/1-100 characters/);
+ assert.equal(createProject({name:'  '+ 'a'.repeat(100)+'  ',kind:'EV',architecture:'zonal'}).name,'a'.repeat(100));
+ assert.throws(()=>createProject({name:'Fleet',kind:'Truck',architecture:'zonal'}),/kind or architecture/);
+ assert.throws(()=>createProject({name:'Fleet',kind:'EV',architecture:'mesh'}),/kind or architecture/);
+});
+test('serialization is deterministic and preserves configuration metadata',()=>{
+ const project=new Project(createProject({name:'Round trip',kind:'EV',architecture:'zonal'}));
+ project.install(vendor());
+ project.reposition('ecu-0',[0,0.9,0]);
+ project.remove('ecu-2');
+ project.assign('drive','ecu-0');
+ project.updateService('pose','2.1.0');
+ const snapshot=project.snapshot();
+ const text=serializeProject(snapshot);
+ assert.equal(serializeProject(snapshot),text);
+ const parsed=parseProject(text);
+ assert.deepEqual(parsed,snapshot);
+ assert.equal(serializeProject(parsed),text);
+ assert.deepEqual(Object.keys(parsed),configKeys);
+ assert.equal(parsed.ecus.find(e=>e.id==='ecu-2').enabled,false);
+ assert.deepEqual(parsed.ecus.find(e=>e.id==='ecu-0').xyz,[0,0.9,0]);
+ assert.equal(parsed.services.find(s=>s.id==='drive').ecu,'ecu-0');
+ assert.equal(parsed.services.find(s=>s.id==='pose').version,'2.1.0');
+ const installed=parsed.packages[0];
+ assert.equal(installed.id,'fictional.supplier');
+ assert.equal(installed.protocol,'Fictional proprietary format (metadata only)');
+ assert.equal(installed.license,'Synthetic example');
+ assert.equal(installed.ecuTypes[0].id,'zone');
+ assert.equal(installed.signals[0].schemaVersion,1);
+});
+test('only the admitted configuration travels with a project',()=>{
+ const valid=base();
+ const parsed=parseProject(JSON.stringify({...valid,report:{frames:[1],checks:{}},history:[{op:'edit'}],assets:[{id:'shell'}],provider:{timeMs:900}}));
+ assert.deepEqual(Object.keys(parsed),configKeys);
+ for(const key of ['report','history','assets','provider'])assert.equal(parsed[key],undefined,key);
+});
+test('unsupported versions and malformed documents are rejected',()=>{
+ const valid=base();
+ assert.throws(()=>parseProject(JSON.stringify({...valid,version:2})),/Unsupported project version/);
+ assert.throws(()=>parseProject(JSON.stringify({...valid,version:'1'})),/Unsupported project version/);
+ assert.throws(()=>parseProject('{oops'),/Malformed project JSON/);
+ assert.throws(()=>parseProject('[]'),/must be a JSON object/);
+ assert.throws(()=>parseProject('null'),/must be a JSON object/);
+ assert.throws(()=>parseProject(42),/must be JSON text/);
+});
+test('invalid graphs and packages are reported explicitly',()=>{
+ const dangling=base();
+ dangling.links[0].to='missing';
+ assert.throws(()=>parseProject(JSON.stringify(dangling)),/Invalid project document: Invalid link/);
+ const hosting=base();
+ hosting.services[0].ecu='missing';
+ assert.throws(()=>parseProject(JSON.stringify(hosting)),/Invalid service/);
+ const cycle=base();
+ cycle.services[0].requires=['drive'];
+ assert.throws(()=>parseProject(JSON.stringify(cycle)),/Dependency cycle/);
+ const permissions=base();
+ permissions.packages=[{apiVersion:1,id:'vendor.bad',version:'1.0.0',permissions:['network'],dependencies:[],capabilities:['signal-definitions'],signals:[]}];
+ assert.throws(()=>parseProject(JSON.stringify(permissions)),/Invalid declarative package/);
+ const fields=base();
+ fields.packages=[{...vendor(),unexpected:true}];
+ assert.throws(()=>parseProject(JSON.stringify(fields)),/Unsupported package field/);
+ const copy=base();
+ copy.packages=[];
+ assert.equal(validate(JSON.parse(JSON.stringify(copy))),true,'mutations must start from an admitted document');
+});
+test('serialization refuses invalid hosted snapshots',()=>{
+ assert.throws(()=>serializeProject({...base(),version:2}),/Invalid project document: Invalid project/);
+ const dangling=base();
+ dangling.links[0].to='missing';
+ assert.throws(()=>serializeProject(dangling),/Invalid project document: Invalid link/);
+});
+test('the UTF-8 byte limit applies to import and export',()=>{
+ const exact='x'.repeat(MAX_PROJECT_BYTES);
+ assert.throws(()=>parseProject(exact),/Malformed project JSON/,'exactly 2,000,000 bytes must pass the size gate');
+ assert.throws(()=>parseProject(exact+'x'),/2,000,000-byte UTF-8 limit/);
+ const multibyte='é'.repeat(MAX_PROJECT_BYTES/2);
+ assert.throws(()=>parseProject(multibyte),/Malformed project JSON/,'two bytes per character must be counted');
+ assert.throws(()=>parseProject(multibyte+'é'),/2,000,000-byte UTF-8 limit/);
+ const oversized=createProject({name:'Oversized',kind:'EV',architecture:'centralized'});
+ oversized.ecus[0].capabilities=['simulation',...Array.from({length:300000},()=>'a')];
+ assert.equal(validate(oversized),true);
+ assert.throws(()=>serializeProject(oversized),/2,000,000-byte UTF-8 limit/);
+});
+test('the portable fixture is valid and stable under round trip',()=>{
+ const text=fixture();
+ const snapshot=parseProject(text);
+ assert.equal(serializeProject(snapshot),text);
+ assert.equal(snapshot.name,'Fleet reference vehicle');
+ assert.equal(snapshot.kind,'EV');
+ assert.equal(snapshot.architecture,'zonal');
+ assert.equal(snapshot.ecus.find(e=>e.id==='ecu-2').enabled,false);
+ assert.equal(snapshot.packages[0].id,'fictional.supplier');
+ assert.equal(snapshot.services.find(s=>s.id==='pose').version,'2.1.0');
+});
+test('a template snapshot remains valid after creation',()=>{
+ const project=createProject({name:'Template check',kind:'Commercial',architecture:'distributed'});
+ assert.deepEqual(project.parameters,template('Commercial','distributed').parameters);
+ assert.equal(project.links.length,5);
+});

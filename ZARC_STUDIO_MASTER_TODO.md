@@ -9,7 +9,7 @@ Requirement verdicts stay owned by `requirements/register.json` and the ladder i
 a requirement: a task that claims TESTED must name requirements that are already
 TESTED, and ACCEPTED needs a named owner approval. The agent never signs acceptance.
 
-Progress: 1207 tasks; 70 implemented or better; 70 tested or better; 0 blocked; 1136 not started.
+Progress: 1207 tasks; 74 implemented or better; 74 tested or better; 0 blocked; 1132 not started.
 Blocked and not-applicable tasks are never counted as implemented features.
 
 Sections without task identifiers (definition of done, execution loop, reporting
@@ -226,13 +226,13 @@ not renumbered here; they still gate every task they describe.
 - [ ] UI-045 — Audit every visible button, menu, command and interaction.
 
 ## PHASE 6 — WORKSPACE AND PROJECT MANAGEMENT
-22 tasks, 0 implemented or better, 0 blocked
+22 tasks, 4 implemented or better, 0 blocked
 
-- [ ] PRJ-001 — Create new projects.
-- [ ] PRJ-002 — Open existing projects.
+- [x] PRJ-001 — Create new projects. — `TESTED`
+- [x] PRJ-002 — Open existing projects. — `TESTED`
 - [ ] PRJ-003 — Import external projects.
-- [ ] PRJ-004 — Export portable projects.
-- [ ] PRJ-005 — Implement project templates.
+- [x] PRJ-004 — Export portable projects. — `TESTED`
+- [x] PRJ-005 — Implement project templates. — `TESTED`
 - [ ] PRJ-006 — Implement multi-project workspaces.
 - [ ] PRJ-007 — Implement project configuration.
 - [ ] PRJ-008 — Implement project dependency management.

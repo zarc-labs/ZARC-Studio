@@ -11,6 +11,7 @@ Labels: **Planned** means not implemented. **Prototype** means implemented and s
 | Babylon viewport: PBR, studio environment, shadows, exploded views, animated link flows, layout presets | Prototype: internal browser smoke passed on software rasterization |
 | Bounded local glTF/GLB import with metres, declared component anchors, authored materials, embedded base-colour textures and declared wheels | Prototype: parser unit tests and browser smoke passed |
 | Adaptive graphics with reported degradation and list fallback | Prototype: degradation is reported; handset and GPU benchmarks outstanding |
+| Portable project lifecycle: named creation, validated open, configuration-only export, confirmation and session reset | Prototype: domain tests and the browser smoke passed on software rasterization |
 | React/TypeScript workspace, XR | Planned: not implemented |
 | Physical telemetry, external adapters, executable plugins, independent simulator | Planned: not implemented |
 | Qualified safety, cybersecurity, performance, conformance | Planned: not assessed |
