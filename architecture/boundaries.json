@@ -25,6 +25,7 @@
         "lab/measurement.mjs",
         "lab/network-observations.mjs",
         "lab/project.mjs",
+        "lab/safety-project.mjs",
         "lab/simulation-engine.mjs",
         "lab/simulation-reference.mjs",
         "lab/standards-inventory.mjs",
@@ -32,10 +33,10 @@
         "lab/vehicle-geometry.mjs",
         "lab/vendor.mjs",
         "lab/virtual-hardware.mjs",
-        "requirements/trace-model.mjs",
+        "requirements/artifact-signature.mjs",
         "requirements/draft-model.mjs",
         "requirements/reqif.mjs",
-        "requirements/artifact-signature.mjs"
+        "requirements/trace-model.mjs"
       ],
       "may_import": [
         "core"
