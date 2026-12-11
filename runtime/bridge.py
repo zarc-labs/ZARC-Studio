@@ -21,6 +21,7 @@ PROFILES = {
     "native-service": ("fresh-native-core-scenario", ("cc",)),
     "native-core": ("fresh-native-core-test", ("cmake", "ctest", "cc", "c++")),
     "host-guests": ("fresh-native-host-guest-test", ("cmake", "ctest", "cc", "c++")),
+    "host-guest-pair": ("fresh-native-host-guest-scenario", ("cc", "c++")),
     "host-vehicle": ("fresh-compiled-reference-fixture", ("cc",)),
     "host-socket": ("fresh-compiled-reference-fixture", ("cc",)),
     "qemu-vectors": ("fresh-native-target-vector-test", ("cc", "clang", "ld.lld", "qemu-system-arm", "qemu-system-riscv32")),
@@ -31,6 +32,7 @@ SOURCE_PATHS = {
     "native-service": "src/runtime/core/src/guest_lifecycle.c",
     "native-core": "src/runtime/core/tests/CMakeLists.txt",
     "host-guests": "simulation/providers/runtime-qemu/CMakeLists.txt",
+    "host-guest-pair": "simulation/providers/runtime-qemu/provider.hpp",
     "host-vehicle": "src/engineering/simulation/reference_host_campaign.py",
     "host-socket": "src/engineering/simulation/reference_socket_campaign.py",
     "qemu-vectors": "src/engineering/simulation/reference_qemu_campaign.py",
@@ -223,9 +225,34 @@ def native_service(runner, root, output):
     return record, {"frames": frames, "stimuli": ["start controller and guest; offer and subscribe", "restart guest; expire service offer", "reopen session; reoffer service"], "scope": "logical host/guest lifecycle and service discovery; no wire or physical ECU"}
 
 
+def native_guest_pair(runner, root, output):
+    provider = root / "simulation/providers/runtime-qemu"
+    include = root / "src/runtime/core/include"
+    fixture = Path(__file__).parent / "fixtures/native_guest_pair.cpp"
+    sources = [fixture, provider / "host_guest.c", provider / "guest.c", provider / "grant_protocol.h", provider / "provider.hpp"]
+    hashes = {p.name: file_hash(p) for p in sources}
+    cc = Path(shutil.which("cc")).resolve()
+    cxx = Path(shutil.which("c++")).resolve()
+    toolchain = {str(p.name): {"sha256": file_hash(p), "version": runner.run([str(p), "--version"], root).decode().splitlines()[0]} for p in (cc, cxx)}
+    guest, binary = output / "host_guest", output / "native-guest-pair"
+    runner.run([str(cc), "-std=c11", "-Wall", "-Wextra", "-Wpedantic", "-Werror", "-UNDEBUG", "-O2", str(sources[1]), str(sources[2]), "-o", str(guest)], root)
+    runner.run([str(cxx), "-std=c++17", "-Wall", "-Wextra", "-Wpedantic", "-Werror", "-UNDEBUG", "-O2", "-pthread", "-I", str(provider), "-I", str(include), str(fixture), "-o", str(binary)], root)
+    artifacts = {p.name: file_hash(p) for p in (guest, binary)}
+    record = json.loads(runner.run([str(binary), str(guest)], root))
+    frames = record.get("frames")
+    require(record.get("schema") == "zarc-studio.native-guest-pair/1" and record.get("acceptance") == "NOT RUN" and type(frames) is list and len(frames) == 3, "guest pair output invalid")
+    require([f["sequence"] for f in frames] == [0, 1, 2] and [f["b_observed_value"] for f in frames] == [10752]*3 and [f["a_available"] for f in frames] == [True, True, False] and all(f["b_available"] is True for f in frames), "guest pair observation mismatch")
+    require(frames[0]["a_epoch"] != frames[1]["a_epoch"] and frames[0]["b_epoch"] == frames[1]["b_epoch"] == frames[2]["b_epoch"], "guest independence mismatch")
+    require(hashes == {p.name: file_hash(p) for p in sources} and artifacts == {p.name: file_hash(p) for p in (guest, binary)}, "guest source or artifact changed")
+    record.update(source_sha256=hashes, artifacts_sha256=artifacts, toolchain=toolchain)
+    return record, {"frames": frames, "stimuli": ["send fixed value 42 to guest b", "restart guest a independently", "stop guest a; advance guest b"], "scope": "two actual local host guest processes; not target QEMU execution"}
+
+
 def execute(runner, root, profile, output, args):
     if profile == "native-service":
         return native_service(runner, root, output)
+    if profile == "host-guest-pair":
+        return native_guest_pair(runner, root, output)
     if profile in ("native-core", "host-guests"):
         raw = host_tests(runner, root, output, profile == "host-guests")
         return raw, {"tests": raw["tests"]}
