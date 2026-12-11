@@ -15,6 +15,8 @@ export const RUNTIME_PROFILES=Object.freeze(Object.fromEntries(Object.entries({
  'host-vehicle':['native-host','fresh-compiled-reference-fixture'],
  'host-socket':['native-host','fresh-compiled-reference-fixture'],
  'qemu-vectors':['emulated','fresh-native-target-vector-test'],
+ 'renode-native':['emulated','fresh-native-firmware-fixture'],
+ 'qemu-zephyr-native':['emulated','fresh-native-firmware-fixture'],
  'renode-capture':['recorded','recorded-replay']
 }).map(([id,[mode,origin]])=>[id,Object.freeze({mode,origin})])));
 const ID=/^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/;
@@ -42,6 +44,7 @@ const serviceFields={sequence:int,controller_epoch:int,guest_epoch:int,session:b
 const pairFields={sequence:int,a_epoch:int,b_epoch:int,a_available:bool,b_available:bool,b_observed_value:int};
 const coreEvents=['composed','started','request-admitted','request-repeated','queue-delivery','faulted','stopped'];
 function admittedFrames(profile,observations){
+ if(['renode-native','renode-capture','qemu-zephyr-native','qemu-vectors'].includes(profile))return firmwareFrames(profile,observations);
  if(!['native-service','native-core-scenario','host-guest-pair'].includes(profile))return null;
  const frames=observations?.frames;
  need(Array.isArray(frames)&&frames.length===(profile==='native-core-scenario'?coreEvents.length:3),CODES.INVALID_INPUT,'Unexpected native observation population');
@@ -58,6 +61,50 @@ function admittedFrames(profile,observations){
   return frame(value,fields);
  }));
 }
+// Only small, fixed, provider-verified projections cross the host boundary.
+const roles=['sensor','gateway','body','observer'];
+const variants=['baseline','revised'];
+const bounded=(min,max)=>v=>int(v)&&v>=min&&v<=max;
+function firmwareFrames(profile,observations){
+ const result=[];
+ if(profile==='qemu-vectors'){
+  const targets=['arm-m3','arm-m4','riscv32'];
+  closed(observations.targets,targets);
+  for(const target of targets){
+   const record=observations.targets[target];
+   need(record?.result==='PASS'&&record.vectors_checked===504&&DIGEST.test(record.elf_sha256??'')&&DIGEST.test(record.emulator_sha256??''),CODES.INVALID_INPUT,'Invalid target vector evidence');
+   result.push(Object.freeze({target,vectorsChecked:record.vectors_checked,result:record.result,elfSha256:record.elf_sha256,emulatorSha256:record.emulator_sha256}));
+  }
+ }else if(profile==='qemu-zephyr-native'){
+  need(['qemu_cortex_m3','qemu_riscv32'].includes(observations.board),CODES.INVALID_INPUT,'Unadmitted target board');
+  closed(observations.observations,variants);
+  for(const variant of variants){
+   const events=observations.observations[variant];
+   need(Array.isArray(events)&&events.length===3,CODES.INVALID_INPUT,'Invalid QEMU event population');
+   events.forEach((value,i)=>{
+    const event=frame(value,{sequence:v=>v===i,button:bool,duty:bounded(0,100)});
+    result.push(Object.freeze({board:observations.board,variant,...event}));
+   });
+  }
+ }else{
+  const fresh=profile==='renode-native';
+  if(fresh)closed(observations.runs,['a','b']);
+  const runs=fresh?['a','b']:['recorded'];
+  for(const run of runs){
+   const nodes=fresh?observations.runs[run].nodes:observations.nodes;
+   closed(nodes,roles);
+   for(const role of roles){
+    const node=nodes[role];
+    need(DIGEST.test(node?.sha256??'')&&Array.isArray(node.events)&&node.events.length===3,CODES.INVALID_INPUT,'Invalid Renode observation population');
+    node.events.forEach((value,i)=>{
+     const event=frame(value,{role:v=>v===role,sequence:v=>v===i,device_uptime_ms:bounded(0,0xffffffff),button:bool,duty:bounded(0,100)});
+     result.push(Object.freeze({run,...event,captureSha256:node.sha256}));
+    });
+   }
+  }
+ }
+ return Object.freeze(result);
+}
 function projectReport(result,profile,commit){
  need(result?.schema==='zarc-studio.runtime-session/1'&&result.state==='COMPLETED'&&result.acceptance==='NOT RUN'&&result.profile===profile&&result.source_revision===commit&&typeof result.studio_revision==='string'&&SHA.test(result.studio_revision)&&typeof result.provider_sha256==='string'&&DIGEST.test(result.provider_sha256)&&result.origin===RUNTIME_PROFILES[profile].origin,CODES.CONFLICT,'Runtime result provenance mismatch');
  const frames=admittedFrames(profile,result.observations);
@@ -65,7 +112,13 @@ function projectReport(result,profile,commit){
  validateBoundedJson(report);return report;
 }
 function profileOptions(id,options){
- closed(options,[],id==='qemu-vectors'?['arm','riscv']:id==='renode-capture'?['capture','pins','variant']:[]);
+ const firmware=['renode-native','qemu-zephyr-native'].includes(id);
+ closed(options,[],id==='qemu-vectors'?['arm','riscv']:id==='renode-capture'?['capture','pins','variant']:id==='renode-native'?['workspace','sdk','binarySha256','variant']:id==='qemu-zephyr-native'?['workspace','sdk','binarySha256','binary','board']:[]);
+ if(firmware){
+  need(typeof options.workspace==='string'&&isAbsolute(options.workspace)&&typeof options.sdk==='string'&&isAbsolute(options.sdk)&&typeof options.binarySha256==='string'&&DIGEST.test(options.binarySha256),CODES.INVALID_INPUT,'Trusted firmware toolchain and digest required');
+  if(id==='renode-native')need(['baseline','revised'].includes(options.variant??'baseline'),CODES.INVALID_INPUT,'Unsupported Renode variant');
+  else need(typeof options.binary==='string'&&isAbsolute(options.binary)&&['qemu_cortex_m3','qemu_riscv32'].includes(options.board??'qemu_cortex_m3'),CODES.INVALID_INPUT,'Trusted QEMU binary and supported board required');
+ }
  if(id==='qemu-vectors')need(DIGEST.test(options.arm??'')&&DIGEST.test(options.riscv??''),CODES.INVALID_INPUT,'Operator-pinned emulator digests required');
  if(id==='renode-capture')need(typeof options.capture==='string'&&isAbsolute(options.capture)&&typeof options.pins==='string'&&isAbsolute(options.pins)&&['baseline','revised'].includes(options.variant??'baseline'),CODES.INVALID_INPUT,'Trusted recording and digest file required');
  return Object.freeze({...options});
