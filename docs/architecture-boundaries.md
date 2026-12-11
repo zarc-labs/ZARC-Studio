@@ -96,7 +96,7 @@ No file is classified here yet.
 - `tests/lab.test.mjs` imports: lab/domain.mjs
 - `tests/licence-policy.test.mjs` imports: tools/licence-policy.mjs
 - `tests/licence.test.mjs` imports: tools/licence.mjs
-- `tests/measurement.test.mjs` imports: lab/instruments.mjs, lab/measurement.mjs, lab/vendor.mjs
+- `tests/measurement.test.mjs` imports: lab/instruments.mjs, lab/measurement.mjs, lab/simulation-reference.mjs, lab/vendor.mjs
 - `tests/project.test.mjs` imports: lab/domain.mjs, lab/project.mjs
 - `tests/requirements.test.mjs` imports: none
 - `tests/runtime-bridge.test.mjs` imports: runtime/bridge.mjs
