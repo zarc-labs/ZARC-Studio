@@ -42,12 +42,22 @@ jobs:
           printf 'ZARC_SOURCE=%s\nZARC_COMMIT=%s\n' "$RUNNER_TEMP/zarc-source" "$revision" >> "$GITHUB_ENV"
       - name: Verify authorized routing through genuine native execution
         run: |
-          set -eu
+          set -euo pipefail
           test -n "$ZARC_SOURCE"
           test -n "$ZARC_COMMIT"
           mkdir -p "$RUNNER_TEMP/host-router-evidence"
           export ZARC_RUNTIME_EVIDENCE="$RUNNER_TEMP/host-router-evidence"
-          node --test --test-name-pattern='trusted runtime routing|runtime routing|runtime cancellation|actual native-service' tests/runtime-host-routing.test.mjs
+          node --test --test-reporter=tap --test-name-pattern='trusted runtime routing|runtime routing|runtime cancellation|actual native-service' tests/runtime-host-routing.test.mjs | tee "$RUNNER_TEMP/host-router-tests.tap"
+          grep -Eq '^ok [0-9]+ - actual native-service via authorized host router
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: runtime-host-router-evidence
+          path: |
+            ${{ runner.temp }}/host-router-evidence
+            ${{ runner.temp }}/host-router-tests.tap
+          if-no-files-found: error
+ "$RUNNER_TEMP/host-router-tests.tap"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
