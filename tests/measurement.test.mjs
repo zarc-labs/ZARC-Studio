@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {MeasurementSession,signalKey,createSignalCatalog,exportMeasurementJSON,importMeasurementJSON,exportMeasurementCSV,importMeasurementCSV,playback,signalSeries,eventTimeline,correlate,compareRuns,groupSignals,createReferenceMeasurement,importNativeQueueMeasurement,importVendorMeasurement} from '../lab/measurement.mjs';
+import {createTriggeredCapture,measurementStatistics,MeasurementSession,signalKey,createSignalCatalog,exportMeasurementJSON,importMeasurementJSON,exportMeasurementCSV,importMeasurementCSV,playback,signalSeries,eventTimeline,correlate,compareRuns,groupSignals,createReferenceMeasurement,importNativeQueueMeasurement,importVendorMeasurement} from '../lab/measurement.mjs';
 import {mountInstrumentation} from '../lab/instruments.mjs';
 import {createReferenceSimulation,REFERENCE_DESCRIPTOR} from '../lab/simulation-reference.mjs';
 
@@ -121,4 +121,43 @@ test('configured reference peripheral measurements retain actual ECU source and 
  const adapter=createReferenceMeasurement(id,engine.snapshot());engine.start();adapter.appendSnapshot(engine.step({ports:{'pwm-test':1000}}));
  const r=adapter.export(),d=r.catalog.find(x=>x.localId==='peripheral.pwm-test');
  assert.equal(d.sourceId,'ecu-0');assert.equal(d.type,'integer');assert.equal(d.max,10000);assert.equal(signalSeries(r,signalKey(d)).points.at(-1).value,1000);engine.close();
+});
+
+test('trigger capture preserves exact pre/post events and does not invent source loss',()=>{
+ const capture=createTriggeredCapture({identity,provenance:origin,catalog:[speed,status,other],trigger:{signalKey:signalKey(speed),operator:'rising',threshold:10},preEvents:2,postEvents:2});
+ capture.append(signal(0,0,3));capture.append(communication(1,1,'other'));capture.append(signal(2,2,9));
+ assert.equal(capture.append(signal(3,3,10)),'triggered');
+ assert.equal(capture.append(communication(4,4)),'triggered');assert.equal(capture.append(signal(5,5,11)),'completed');
+ const result=capture.exportWindow();assert.equal(result.triggerSequence,3);assert.equal(result.omittedBefore,1);assert.equal(result.omittedBeforeSignals,1);assert.equal(result.seen,6);assert.equal(result.postCount,2);
+ assert.deepEqual(result.events.map(e=>e.sequence),[1,2,3,4,5]);assert.deepEqual(result.identity,identity);assert.deepEqual(result.provenance,origin);
+ assert.equal(result.events[0].timestamp.clockDomain,'other');assert.throws(()=>capture.append(signal(6,6,12)));
+ result.events[0].payload.label='changed';assert.equal(capture.exportWindow().events[0].payload.label,'Fixture observation only');
+});
+test('trigger crossing refuses bad quality gaps, foreign sessions and invalid windows',()=>{
+ const config={identity,provenance:origin,catalog:[speed],trigger:{signalKey:signalKey(speed),operator:'rising',threshold:10},preEvents:0,postEvents:0};
+ assert.throws(()=>createTriggeredCapture({...config,preEvents:10000}));
+ assert.throws(()=>createTriggeredCapture({...config,trigger:{...config.trigger,threshold:91}}));
+ const capture=createTriggeredCapture(config);
+ capture.append(signal(0,0,5));capture.append(signal(1,1,null,{quality:'invalid'}));
+ assert.equal(capture.append(signal(2,2,12)),'armed');
+ assert.throws(()=>capture.append(signal(3,3,3,{identity:{...identity,sessionId:'foreign'}})));
+ capture.append(signal(3,3,3));assert.equal(capture.append(signal(4,4,10)),'completed');
+ assert.deepEqual(capture.exportWindow().events.map(e=>e.sequence),[4]);
+ assert.equal(capture.exportWindow().omittedBefore,4);
+});
+test('trigger capture distinguishes incomplete and not-triggered windows',()=>{
+ const config={identity,provenance:origin,catalog:[speed],trigger:{signalKey:signalKey(speed),operator:'at-or-above',threshold:10},preEvents:1,postEvents:2};
+ const a=createTriggeredCapture(config);a.append(signal(0,0,3));assert.equal(a.finish(),'not-triggered');assert.equal(a.exportWindow().triggerSequence,null);assert.throws(()=>a.append(signal(1,1,11)));
+ const b=createTriggeredCapture(config);b.append(signal(0,0,11));b.append(signal(1,1,12));assert.equal(b.finish(),'incomplete');assert.equal(b.exportWindow().postCount,1);
+ const falling=createTriggeredCapture({...config,trigger:{...config.trigger,operator:'falling'},postEvents:0});falling.append(signal(0,0,11));assert.equal(falling.append(signal(1,1,10)),'completed');
+ const below=createTriggeredCapture({...config,trigger:{...config.trigger,operator:'at-or-below'},postEvents:0});assert.equal(below.append(signal(0,0,10)),'completed');
+});
+test('measurement statistics are quality-aware, retention-aware and bounded',()=>{
+ const s=session({capacity:3});s.append(signal(0,0,8));s.append(signal(1,1,3));s.append(signal(2,2,4));s.append(signal(3,3,null,{quality:'stale'}));
+ const result=measurementStatistics(s.export(),signalKey(speed));
+ assert.equal(result.recordingDroppedEvents,1);assert.equal(result.recordingDroppedSignalSamples,1);assert.equal(result.validSamples,2);assert.equal(result.retainedSamples,3);
+ assert.equal(result.qualityCounts.stale,1);assert.equal(result.min,3);assert.equal(result.max,4);assert.equal(result.mean,3.5);assert.equal(result.populationStdDev,.5);assert.ok(Math.abs(result.rms-Math.sqrt(12.5))<1e-12);
+ assert.deepEqual(result.identity,identity);assert.equal(measurementStatistics(s.export(),signalKey(other)).mean,null);assert.throws(()=>measurementStatistics(s.export(),signalKey(status)));
+ const wide={...speed,min:null,max:null};const huge=session({catalog:[wide]});huge.append(signal(0,0,Number.MAX_VALUE));huge.append(signal(1,1,-Number.MAX_VALUE));
+ const stats=measurementStatistics(huge.export(),signalKey(wide));assert.equal(stats.mean,0);assert.equal(stats.rms,Number.MAX_VALUE);assert.equal(stats.populationStdDev,Number.MAX_VALUE);
 });

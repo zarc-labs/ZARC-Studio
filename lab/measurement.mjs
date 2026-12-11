@@ -238,3 +238,84 @@ export function importVendorMeasurement(packages,data,identity,{artifactSha256=n
  for(const frame of legacy.frames)for(const [i,s] of frame.entries())session.append({version:1,identity,sequence:sequence++,timestamp:{clockDomain:s.clockDomain,timeMs:s.timestampMs},type:'signal',payload:{schema:'zarc-studio.measurement/1',signalKey:signalKey(catalog[i]),quality:s.quality,value:s.value}});
  return session;
 }
+
+// Trigger capture is a selected window, NOT a measurement-recording suffix.
+// Original event sequences are retained; deliberately omitted events are not
+// reported as transport loss. Window counts refer to admitted events, not ms.
+export function createTriggeredCapture({identity,provenance:origin,catalog,trigger,preEvents=100,postEvents=100}){
+ const id=createExecutionIdentity(identity),source=provenance(origin),defs=createSignalCatalog(catalog),byKey=index(defs);
+ check(counter(preEvents)&&counter(postEvents)&&preEvents+postEvents+1<=MAX_EVENTS,'Invalid trigger window capacity');
+ check(fields(trigger,['signalKey','operator','threshold'])&&['rising','falling','at-or-above','at-or-below'].includes(trigger.operator),'Invalid trigger definition');
+ const target=byKey.get(trigger.signalKey);
+ check(target&&['number','integer'].includes(target.type)&&valueMatches(target,trigger.threshold),'Trigger requires a numeric signal and admitted threshold');
+ const config=copy(trigger),cursor=createExecutionCursor(id);
+ let state='armed',previous=null,triggerSequence=null,seen=0,omittedBefore=0,omittedBeforeSignals=0,postCount=0;
+ const retained=[];
+ function append(event){
+  check(state==='armed'||state==='triggered','Trigger capture is closed');
+  const e=admit(event,id,byKey);
+  cursor.accept(e);
+  seen++;
+  if(state==='triggered'){
+   retained.push(e);postCount++;
+   if(postCount===postEvents)state='completed';
+   return state;
+  }
+  let hit=false;
+  if(e.type==='signal'&&e.payload.signalKey===config.signalKey){
+   if(e.payload.quality!=='valid')previous=null;
+   else{
+    const v=e.payload.value,h=config.threshold;
+    hit=config.operator==='at-or-above'?v>=h:config.operator==='at-or-below'?v<=h:
+     previous!==null&&(config.operator==='rising'?previous<h&&v>=h:previous>h&&v<=h);
+    previous=v;
+   }
+  }
+  if(hit){
+   triggerSequence=e.sequence;retained.push(e);state=postEvents===0?'completed':'triggered';
+  }else{
+   retained.push(e);
+   if(retained.length>preEvents){
+    const removed=retained.shift();omittedBefore++;if(removed.type==='signal')omittedBeforeSignals++;
+   }
+  }
+  return state;
+ }
+ function finish(){
+  if(state==='armed')state='not-triggered';
+  else if(state==='triggered')state='incomplete';
+  return state;
+ }
+ function exportWindow(){
+  return copy({schema:'zarc-studio.trigger-window/1',identity:id,provenance:source,catalog:defs,trigger:config,preEvents,postEvents,state,triggerSequence,seen,omittedBefore,omittedBeforeSignals,postCount,events:retained});
+ }
+ return Object.freeze({append,finish,exportWindow,get state(){return state}});
+}
+
+// Statistics over valid retained numeric observations only. Scale by maximum
+// magnitude before averaging/squaring to avoid avoidable floating overflow.
+// No interpolation, time weighting, clock conversion or missing-value fill.
+export function measurementStatistics(record,key){
+ const series=signalSeries(record,key),r=validateRecording(record);
+ check(['number','integer'].includes(series.definition.type),'Statistics require a numeric signal');
+ const qualityCounts=Object.fromEntries(QUALITY.map(q=>[q,0]));
+ const values=[];
+ for(const point of series.points){
+  qualityCounts[point.quality]++;
+  if(point.quality==='valid')values.push(point.value);
+ }
+ let min=null,max=null,mean=null,rms=null,populationStdDev=null;
+ if(values.length){
+  min=Math.min(...values);max=Math.max(...values);
+  const scale=Math.max(Math.abs(min),Math.abs(max));
+  if(scale===0){mean=0;rms=0;populationStdDev=0}
+  else{
+   const normalized=values.map(v=>v/scale);
+   const average=normalized.reduce((sum,v)=>sum+v,0)/values.length;
+   mean=average*scale;
+   rms=Math.sqrt(Math.min(1,normalized.reduce((sum,v)=>sum+v*v,0)/values.length))*scale;
+   populationStdDev=Math.sqrt(Math.min(1,normalized.reduce((sum,v)=>sum+(v-average)**2,0)/values.length))*scale;
+  }
+ }
+ return copy({schema:'zarc-studio.measurement-statistics/1',identity:series.identity,provenance:series.provenance,definition:series.definition,method:'unweighted valid retained observations; population standard deviation',qualityCounts,retainedSamples:series.points.length,validSamples:values.length,recordingDroppedEvents:r.dropped,recordingDroppedSignalSamples:r.droppedSignals,min,max,mean,rms,populationStdDev});
+}
