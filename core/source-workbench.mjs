@@ -109,3 +109,86 @@ export function exportRecordedTrace(text, clock, options) {
   const rows = filterRecordedTrace(text, clock, options);
   return bounded(rows.map(e => JSON.stringify(e)).join('\n') + (rows.length ? '\n' : ''));
 }
+
+// Workspace operations act on an explicit in-memory snapshot, never a path
+// on the host. A preview captures exact old content for stale-write refusal.
+function documentSet(documents) {
+  if (!Array.isArray(documents) || documents.length > 128) throw new RangeError('Invalid document set');
+  const seen = new Set();
+  let total = 0;
+  return documents.map(d => {
+    if (!d || typeof d.name !== 'string' || typeof d.text !== 'string' ||
+        d.name.length > 255 || !d.name || seen.has(d.name)) throw new TypeError('Invalid document identity');
+    seen.add(d.name);
+    bounded(d.text);
+    total += new TextEncoder().encode(d.text).length;
+    if (total > MAX_BYTES) throw new RangeError('Workspace exceeds text limit');
+    return {name:d.name,text:d.text};
+  });
+}
+export function searchWorkspace(documents, needle) {
+  const results = [];
+  let count = 0;
+  for (const d of documentSet(documents)) {
+    const matches = findSource(d.text,needle);
+    count += matches.length;
+    if (count > MAX_ROWS) throw new RangeError('Too many workspace matches');
+    if (matches.length) results.push(Object.freeze({name:d.name,matches}));
+  }
+  return Object.freeze(results);
+}
+export function previewWorkspaceReplacement(documents,needle,replacement) {
+  const snapshot = documentSet(documents);
+  query(needle); bounded(replacement,MAX_QUERY);
+  const changes = snapshot.map(d => {
+    const p = previewReplacement(d.text,needle,replacement);
+    return Object.freeze({name:d.name,before:d.text,after:p.text,count:p.count});
+  });
+  documentSet(changes.map(d=>({name:d.name,text:d.after})));
+  return Object.freeze(changes);
+}
+export function applyWorkspaceReplacement(documents,preview) {
+  const snapshot = documentSet(documents);
+  if (!Array.isArray(preview) || preview.length !== snapshot.length)
+    throw new Error('Stale replacement preview');
+  const updated = snapshot.map((d,i)=>{
+    const p = preview[i];
+    if (!p || p.name !== d.name || p.before !== d.text)
+      throw new Error('Stale replacement preview');
+    return {name:d.name,text:bounded(p.after)};
+  });
+  return Object.freeze(documentSet(updated).map(Object.freeze));
+}
+// A bounded, exact line-change window. It deliberately does not pretend to
+// identify independent hunks or perform semantic merge conflict resolution.
+export function lineChange(before,after) {
+  const a=lines(before), b=lines(after);
+  let start=0,end=0;
+  while(start<a.length && start<b.length && a[start]===b[start]) start++;
+  while(end<a.length-start && end<b.length-start && a[a.length-1-end]===b[b.length-1-end]) end++;
+  return Object.freeze({startLine:start+1,removed:Object.freeze(a.slice(start,a.length-end)),
+    added:Object.freeze(b.slice(start,b.length-end))});
+}
+const templates = Object.freeze({
+  'c-component': name => ({[name+'.h']:'#ifndef '+name.toUpperCase()+'_H\n#define '+name.toUpperCase()+'_H\nint '+name+'_init(void);\n#endif\n',
+    [name+'.c']:'#include "'+name+'.h"\nint '+name+'_init(void) { return 0; }\n'}),
+  'python-test': name => ({['test_'+name+'.py']:'import unittest\n\nclass Test'+name+'_Example(unittest.TestCase):\n    def test_placeholder(self):\n        self.skipTest("Implement the requirement before acceptance")\n'}),
+  'json-config': name => ({[name+'.json']:JSON.stringify({schema:1,name},null,2)+'\n'}),
+  'markdown-doc': name => ({[name+'.md']:'# '+name+'\n\n## Purpose\n\n## Verification\n'})
+});
+export function generateSource(template,name) {
+  if (!Object.hasOwn(templates,template) || typeof name!=='string' || !/^[a-z][a-z0-9_]{0,47}$/.test(name))
+    throw new TypeError('Unknown template or invalid identifier');
+  return Object.freeze({template,templateVersion:1,name,files:Object.freeze(templates[template](name))});
+}
+// Same declared relative clock only; not a claim of time synchronization.
+export function compareRecordedTraces(left,right,clock) {
+  const a=parseRecordedTrace(left,clock), b=parseRecordedTrace(right,clock);
+  const count=Math.max(a.length,b.length), changes=[];
+  for(let i=0;i<count;i++){
+    const x=a[i]??null,y=b[i]??null;
+    if(!x||!y||x.kind!==y.kind||x.label!==y.label||x.timeUs!==y.timeUs)
+      changes.push(Object.freeze({index:i,left:x,right:y,deltaUs:x&&y?y.timeUs-x.timeUs:null}));
+  }
+  return Object.freeze({leftCount:a.length,rightCount:b.length,changes:Object.freeze(changes)});
+}
