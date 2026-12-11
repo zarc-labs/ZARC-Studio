@@ -53,3 +53,32 @@ test('invalid trace scope, unknown fields, time and size fail closed', () => {
   assert.throws(()=>parseRecordedTrace('null','run-a'),/Invalid trace/);
   assert.throws(()=>filterRecordedTrace(trace,'run-a',{startUs:5,endUs:4}),/Invalid trace window/);
 });
+
+import {searchWorkspace,previewWorkspaceReplacement,applyWorkspaceReplacement,lineChange,generateSource,compareRecordedTraces} from '../core/source-workbench.mjs';
+test('workspace replacement is explicit and refuses stale snapshots atomically',()=>{
+  const docs=[{name:'a.c',text:'int a;'},{name:'b.c',text:'int b;'}];
+  assert.equal(searchWorkspace(docs,'int').length,2);
+  const p=previewWorkspaceReplacement(docs,'int','long');
+  assert.equal(docs[0].text,'int a;');
+  assert.deepEqual(applyWorkspaceReplacement(docs,p),[{name:'a.c',text:'long a;'},{name:'b.c',text:'long b;'}]);
+  assert.throws(()=>applyWorkspaceReplacement([{...docs[0],text:'changed'},docs[1]],p),/Stale/);
+  assert.throws(()=>searchWorkspace([docs[0],docs[0]],'int'),/identity/);
+});
+test('line changes and source templates preserve repeatability and safe identifiers',()=>{
+  assert.deepEqual(lineChange('a\nb\nc','a\nx\nc'),{startLine:2,removed:['b'],added:['x']});
+  assert.deepEqual(lineChange('a','a'),{startLine:2,removed:[],added:[]});
+  const generated=generateSource('c-component','engine');
+  assert.deepEqual(generated,generateSource('c-component','engine'));
+  assert.equal(generated.templateVersion,1);
+  assert.match(generated.files['engine.h'],/ENGINE_H/);
+  assert.throws(()=>generateSource('c-component','../escape'),/identifier/);
+  assert.throws(()=>generateSource('constructor','safe'),/Unknown/);
+});
+test('trace comparison reports positional time and content differences',()=>{
+  assert.deepEqual(compareRecordedTraces(trace,trace,'run-a').changes,[]);
+  const modified=events.map((e,i)=>JSON.stringify(i===2?{...e,timeUs:7}:e)).join('\n');
+  const diff=compareRecordedTraces(trace,modified,'run-a');
+  assert.equal(diff.changes[0].deltaUs,2);
+  assert.equal(diff.changes[0].index,2);
+  assert.throws(()=>compareRecordedTraces(trace,trace,'other'),/Invalid trace/);
+});
