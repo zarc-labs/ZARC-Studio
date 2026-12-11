@@ -9,7 +9,7 @@ Requirement verdicts stay owned by `requirements/register.json` and the ladder i
 a requirement: a task that claims TESTED must name requirements that are already
 TESTED, and ACCEPTED needs a named owner approval. The agent never signs acceptance.
 
-Progress: 1207 tasks; 117 implemented or better; 86 tested or better; 18 blocked; 501 not started.
+Progress: 1207 tasks; 118 implemented or better; 87 tested or better; 18 blocked; 501 not started.
 Blocked and not-applicable tasks are never counted as implemented features.
 
 Planning: 763 tasks name a controlled requirement, 444 argue a disposition for a dimension no requirement covers, 1207 carry a planned acceptance check and 1207 planned evidence artefacts. Planning is prospective:
@@ -702,7 +702,7 @@ not renumbered here; they still gate every task they describe.
 - [ ] TIM-020 — Prevent measured execution times from being mislabeled as proven worst-case bounds. — `IN_PROGRESS`
 
 ## PHASE 19 — FUNCTIONAL SAFETY STUDIO
-29 tasks, 4 implemented or better, 0 blocked, 6 requirement-linked, 23 dispositions
+29 tasks, 5 implemented or better, 0 blocked, 6 requirement-linked, 23 dispositions
 
 - [x] SAF-001 — Implement safety project configuration. — `TESTED`
 - [x] SAF-002 — Implement item definition. — `TESTED`
@@ -729,7 +729,7 @@ not renumbered here; they still gate every task they describe.
 - [ ] SAF-023 — Implement independent review records. (ready: prerequisites verified)
 - [ ] SAF-024 — Implement tool confidence documentation. (ready: prerequisites verified)
 - [ ] SAF-025 — Implement applicable SOTIF workflow support. (ready: prerequisites verified)
-- [ ] SAF-026 — Implement safety report generation. — `IN_PROGRESS`
+- [x] SAF-026 — Implement safety report generation. — `TESTED`
 - [ ] SAF-027 — Implement safety approval authorization. (ready: prerequisites verified)
 - [ ] SAF-028 — Validate safety calculations using documented reference cases. (ready: prerequisites verified)
 - [ ] SAF-029 — Document limitations and independent qualification needs. — `IN_PROGRESS`

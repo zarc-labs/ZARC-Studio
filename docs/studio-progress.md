@@ -9,9 +9,9 @@ different claims; blocked and not-applicable work is excluded from both.
 |---|---|
 | Tasks imported from the directive | 1207 |
 | Not started | 501 |
-| In progress | 570 |
+| In progress | 569 |
 | Implemented, not yet tested | 31 |
-| Tested | 86 |
+| Tested | 87 |
 | Verified | 0 |
 | Awaiting independent review | 0 |
 | Accepted | 0 |
@@ -41,7 +41,7 @@ different claims; blocked and not-applicable work is excluded from both.
 | PHASE 16 — SIMULATION AND VIRTUAL ECU STUDIO | 39 | 6 | 0 | 11 |
 | PHASE 17 — TEST AND VALIDATION STUDIO | 42 | 1 | 1 | 15 |
 | PHASE 18 — TIMING AND PERFORMANCE ANALYSIS STUDIO | 20 | 0 | 0 | 13 |
-| PHASE 19 — FUNCTIONAL SAFETY STUDIO | 29 | 4 | 0 | 18 |
+| PHASE 19 — FUNCTIONAL SAFETY STUDIO | 29 | 5 | 0 | 18 |
 | PHASE 20 — DEFENSIVE CYBERSECURITY STUDIO | 32 | 0 | 0 | 19 |
 | PHASE 21 — SDV APPLICATION AND SERVICE STUDIO | 32 | 0 | 0 | 17 |
 | PHASE 22 — EVIDENCE AND ARTIFACT STUDIO | 38 | 0 | 0 | 15 |
