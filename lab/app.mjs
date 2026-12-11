@@ -1,14 +1,15 @@
 import {Project,ReferenceProvider,Recorder,template,availability,samples,scenario,roles,architectures,types,ecu} from './domain.mjs';
+import {MAX_PROJECT_BYTES,createProject,parseProject,serializeProject} from './project.mjs';
 import {makeRenderer} from './renderer.mjs';
 import {importVendorCapture} from './vendor.mjs';
 const $=id=>document.getElementById(id),el=(tag,txt,cls)=>{const n=document.createElement(tag);n.textContent=txt;if(cls)n.className=cls;return n};
-const project=new Project();const provider=new ReferenceProvider();let selected=project.snapshot().ecus[0].id,preview=null,renderer=null,timer=null,recording=false,rec=new Recorder(),replay=null,trend=new Recorder(180),report=null,seq=0,assetAnchors=[];
+let project=new Project(),epoch=0;const provider=new ReferenceProvider();let selected=project.snapshot().ecus[0].id,preview=null,renderer=null,timer=null,recording=false,rec=new Recorder(),replay=null,trend=new Recorder(180),report=null,seq=0,assetAnchors=[];
 function options(id,values){const old=$(id).value;$(id).replaceChildren(...values.map(v=>{const [key,label]=Array.isArray(v)?v:[v,v];const o=el('option',label);o.value=key;return o}));if(values.some(v=>(Array.isArray(v)?v[0]:v)===old))$(id).value=old}
 const message=t=>$('message').textContent=t;
 function action(fn){try{fn();}catch(e){message(e.message)}}
-function download(name,data){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function download(name,data){const blob=new Blob([typeof data==='string'?data:JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 async function readFile(file,max){if(!file||file.size>max)throw Error('Missing or oversized local file');return JSON.parse(await file.text())}
-function onFile(id,max,fn){$(id).onchange=async()=>{try{fn(await readFile($(id).files[0],max))}catch(e){message(e.message)}finally{$(id).value=''}}}
+function onFile(id,max,fn){$(id).onchange=async()=>{const op=epoch;try{const data=await readFile($(id).files[0],max);if(op!==epoch)return;fn(data)}catch(e){if(op===epoch)message(e.message)}finally{$(id).value=''}}}
 function select(id){selected=id;preview=null;$('impact').textContent='';renderProject()}
 function renderProject(){
  const p=project.snapshot();if(!p.ecus.some(e=>e.id===selected))selected=p.ecus[0]?.id??null;const e=p.ecus.find(x=>x.id===selected),av=availability(p);
@@ -19,6 +20,14 @@ function renderProject(){
  $('vendors').replaceChildren(...p.packages.map(m=>{const n=el('div','','package');n.append(el('strong',m.id+' @ '+m.version),el('p',(m.protocol??'Custom signal schema')+' · '+(m.license??'License unspecified')),...m.signals.map(s=>el('small',m.id+'/v'+s.schemaVersion+'/'+s.id+' · '+s.unit+' ')));const b=el('button','Uninstall');b.onclick=()=>action(()=>{project.uninstall(m.id);renderProject()});n.append(b);return n}));
  const sum=project.compare();$('summary').replaceChildren(...Object.entries(sum).map(([k,v])=>el('div',k+': '+v+(k==='estimatedCost'?' illustrative units':''))));
  renderer?.sync(p,selected);renderTelemetry();
+}
+function replaceProject(snapshot,notice){
+ const next=new Project(snapshot);
+ stop();project=next;provider.reset();preview=null;recording=false;rec=new Recorder();replay=null;trend=new Recorder(180);report=null;seq=0;assetAnchors=[];selected=project.snapshot().ecus[0]?.id??null;
+ $('impact').textContent='';$('record').textContent='Start capture';$('replay').max=0;$('replay').value=0;$('report').disabled=true;$('result').textContent='No scenario executed.';$('applyAnchors').disabled=true;$('assetStatus').textContent='Procedural model';
+ renderer?.clearAsset();clearReplay();
+ $('kind').value=project.snapshot().kind;$('architecture').value=project.snapshot().architecture;$('projectName').value=project.snapshot().name;
+ renderProject();message(notice);
 }
 function frame(){return replay?replay.at(+$('replay').value):samples(project.snapshot(),provider.state)}
 function signalOptions(){const p=project.snapshot();const defs=replay?new Map(replay.frames.flatMap(frame=>frame.map(s=>[s.id,[s.id,s.id+' ('+s.unit+')']]))):new Map(p.services.map(s=>[s.signal,[s.signal,s.signal+' ('+s.unit+')']]));options('signal',[...defs.values()]);}
@@ -35,9 +44,9 @@ function renderTelemetry(){
 }
 function stop(){if(timer!==null){clearInterval(timer);timer=null}$('run').textContent='Run'}
 function tick(){action(()=>{provider.step(project.snapshot(),{throttle:+$('throttle').value/100,brake:+$('brake').value/100,steering:+$('steering').value/100,friction:+$('friction').value});const f=frame();trend.add(f);if(recording)rec.add(f);renderTelemetry()})}
-options('mode',roles);options('kind',Object.keys(types));options('architecture',architectures);$('architecture').value='zonal';$('mode').value='Engineer';
+options('mode',roles);options('kind',Object.keys(types));options('architecture',architectures);$('architecture').value='zonal';$('mode').value='Engineer';$('projectName').value=project.snapshot().name;
 $('mode').onchange=()=>{$('guide').textContent={Explorer:'Explore components, orbit the vehicle and drive the synthetic model.',Student:'Try removing an ECU and observe downstream dependency effects.',Engineer:'Inspect resources, virtual deployment and time-aligned signals.',Developer:'Import versioned vendor definitions and examine signal provenance.',OEM:'Compare alternative architectures using declared assumptions.',Executive:'Demonstrate architecture consolidation with illustrative costs.'}[$('mode').value]};$('mode').onchange();
-$('template').onclick=()=>action(()=>{stop();project.load(template($('kind').value,$('architecture').value));preview=null;provider.reset();clearReplay();trend=new Recorder(180);renderProject()});
+$('template').onclick=()=>action(()=>{epoch++;const next=template($('kind').value,$('architecture').value);stop();project.load(next);preview=null;provider.reset();clearReplay();trend=new Recorder(180);renderProject()});
 $('undo').onclick=()=>action(()=>{project.undo();preview=null;renderProject()});$('redo').onclick=()=>action(()=>{project.redo();preview=null;renderProject()});$('search').oninput=renderProject;
 $('preview').onclick=()=>action(()=>{const p=project.preview(selected);preview=selected;$('impact').textContent='Virtual impact: '+p.services.join(', ')+'\nSignals: '+p.signals.join(', ')+'\nNo safety inference.';renderProject()});
 $('remove').onclick=()=>action(()=>{if(preview!==selected)return;project.remove(selected);preview=null;renderProject()});$('restore').onclick=()=>action(()=>{project.restore(selected);preview=null;renderProject()});
@@ -45,7 +54,28 @@ $('move').onclick=()=>action(()=>{const e=project.snapshot().ecus.find(e=>e.id==
 $('add').onclick=()=>action(()=>{const p=project.snapshot(),kind=p.packages.flatMap(m=>(m.ecuTypes??[]).map(t=>({...t,key:m.id+'/'+t.id}))).find(t=>t.key===$('ecuType').value);let id;do{id='custom-'+(++seq)}while(p.ecus.some(e=>e.id===id));const e=ecu(id,$('ecuName').value,0,1,kind?.cpu??12);if(kind)e.cost=kind.cost;project.add(e);select(id)});
 $('assign').onclick=()=>action(()=>{project.assign($('service').value,$('host').value);preview=null;renderProject();message('Virtual service placement validated against declared CPU and capabilities.')});
 $('update').onclick=()=>action(()=>{project.updateService($('service').value,$('version').value);renderProject();message('Virtual version updated. Undo reverses configuration.')});
-$('save').onclick=()=>download('zarc-project.json',project.snapshot());onFile('load',2e6,p=>{stop();project.load(p);preview=null;provider.reset();clearReplay();trend=new Recorder(180);renderProject()});onFile('vendor',250000,m=>{project.install(m);renderProject();message('Declarative package installed; no executable code loaded.')});
+$('save').onclick=()=>action(()=>download('zarc-project.json',serializeProject(project.snapshot())));onFile('vendor',250000,m=>{project.install(m);renderProject();message('Declarative package installed; no executable code loaded.')});
+$('new').onclick=()=>action(()=>{
+ const snapshot=createProject({name:$('projectName').value,kind:$('kind').value,architecture:$('architecture').value});
+ const op=++epoch;
+ if(!confirm('Create "'+snapshot.name+'" and replace the active project? Unsaved changes and session state will be discarded.')){message('New project cancelled; the active session is unchanged.');return}
+ if(op!==epoch)return;
+ replaceProject(snapshot,'New project "'+snapshot.name+'" created; previous session state was replaced.');
+});
+$('load').onchange=async()=>{
+ const file=$('load').files[0];if(!file)return;
+ const op=++epoch;
+ try{
+  if(file.size>MAX_PROJECT_BYTES)throw Error('Project exceeds the 2,000,000-byte UTF-8 limit');
+  const text=await file.text();if(op!==epoch)return;
+  const snapshot=parseProject(text);
+  if(op!==epoch)return;
+  if(!confirm('Open "'+snapshot.name+'" and replace the active project? Unsaved changes and session state will be discarded.')){message('Open cancelled; the active session is unchanged.');return}
+  if(op!==epoch)return;
+  replaceProject(snapshot,'Project "'+snapshot.name+'" opened from local file.');
+ }catch(e){if(op===epoch)message('Project import rejected: '+e.message)}
+ finally{$('load').value=''}
+};
 $('run').onclick=()=>{if(timer!==null){stop();return}if(replay){message('Return to simulation before running.');return}$('run').textContent='Pause';timer=setInterval(tick,100)};
 $('reset').onclick=()=>{stop();provider.reset();trend=new Recorder(180);renderTelemetry()};$('record').onclick=()=>{if(replay){message('Return to simulation before capture.');return}recording=!recording;if(recording)rec=new Recorder();$('record').textContent=recording?'Stop capture':'Start capture';renderTelemetry()};
 $('export').onclick=()=>download('zarc-recording.json',rec.export());onFile('importRecord',12e6,data=>showReplay(Recorder.import(data)));onFile('vendorCapture',12e6,data=>showReplay(importVendorCapture(project.snapshot().packages,data)));$('live').onclick=()=>{clearReplay();renderTelemetry()};$('replay').oninput=renderTelemetry;$('filter').oninput=renderTelemetry;$('signal').onchange=renderTelemetry;
@@ -54,7 +84,7 @@ $('large').onchange=()=>document.body.classList.toggle('large',$('large').checke
 if(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)$('flows').checked=false;
 $('flows').onchange=()=>renderer?.setFlows($('flows').checked);
 $('workspace').onchange=()=>{for(const name of ['engineering','architecture','telemetry','presentation'])document.body.classList.toggle('ws-'+name,name===$('workspace').value)};$('workspace').onchange();
-$('asset').onchange=async()=>{const file=$('asset').files[0];if(!file)return;if(!renderer){message('3D unavailable; local asset import requires the renderer.');$('asset').value='';return}try{const info=await renderer.loadAsset(file);assetAnchors=info.anchors??[];$('assetStatus').textContent=info.title+' · '+info.triangles+' triangles · '+info.materials+' materials · '+info.units;$('applyAnchors').disabled=!assetAnchors.length;message('Asset "'+info.title+'" parsed locally: '+info.triangles+' triangles, '+info.materials+' authored materials, '+info.images+' embedded texture, '+assetAnchors.length+' declared component anchors. No code, script or shader was executed.')}catch(e){assetAnchors=[];$('applyAnchors').disabled=true;$('assetStatus').textContent='Procedural model';message('Asset rejected: '+e.message)}finally{$('asset').value=''}};
+$('asset').onchange=async()=>{const file=$('asset').files[0];if(!file)return;if(!renderer){message('3D unavailable; local asset import requires the renderer.');$('asset').value='';return}const op=epoch;try{const info=await renderer.loadAsset(file);if(op!==epoch){renderer.clearAsset();return}assetAnchors=info.anchors??[];$('assetStatus').textContent=info.title+' · '+info.triangles+' triangles · '+info.materials+' materials · '+info.units;$('applyAnchors').disabled=!assetAnchors.length;message('Asset "'+info.title+'" parsed locally: '+info.triangles+' triangles, '+info.materials+' authored materials, '+info.images+' embedded texture, '+assetAnchors.length+' declared component anchors. No code, script or shader was executed.')}catch(e){if(op!==epoch)return;assetAnchors=[];$('applyAnchors').disabled=true;$('assetStatus').textContent='Procedural model';message('Asset rejected: '+e.message)}finally{$('asset').value=''}};
 $('applyAnchors').onclick=()=>action(()=>{const known=new Set(project.snapshot().ecus.map(e=>e.id)),mapped=assetAnchors.filter(a=>known.has(a.ecuId));if(!mapped.length)throw Error('No declared anchor matches a project ECU');project.edit(next=>{for(const a of mapped){const e=next.ecus.find(x=>x.id===a.ecuId);e.xyz=[Math.max(-20,Math.min(20,a.xyz[0])),Math.max(.1,Math.min(20,a.xyz[1])),Math.max(-20,Math.min(20,a.xyz[2]))]}});preview=null;renderProject();message(mapped.length+' component anchors applied from local asset metadata; '+(assetAnchors.length-mapped.length)+' unmatched anchors ignored. Undo reverses the mapping.')});
 $('clearAsset').onclick=()=>{renderer?.clearAsset();assetAnchors=[];$('applyAnchors').disabled=true;$('assetStatus').textContent='Procedural model';message('Procedural vehicle restored; imported geometry is not retained.')};
 function onStats(info){$('renderer').textContent=info.backend+' · '+info.fps+' fps · '+(info.mode==='auto'?'adaptive':info.mode)+' ('+info.quality+') · '+info.links+' paths · '+(info.flows?info.flows+' flows':'flows off')+(info.wheels?' · '+info.wheels+' wheels':'')+(info.asset?' · '+info.asset:'');$('renderer').title='Render loop is independent of the simulation clock. Software or reduced graphics is reported here, never silently substituted.'}

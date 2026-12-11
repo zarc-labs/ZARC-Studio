@@ -110,6 +110,17 @@
       "tests": ["tests/evidence.test.mjs"],
       "docs": ["docs/verification.md", "docs/trust.md"],
       "note": "The agent records internal evidence only; acceptance needs a named owner."
+    },
+    {
+      "id": "STU-FEAT-011",
+      "name": "Portable project lifecycle",
+      "summary": "Creates named projects, opens validated version-1 project documents and exports configuration-only portable JSON under one shared byte limit.",
+      "state": "TESTED",
+      "requirements": ["STU-DATA-001", "STU-DATA-002"],
+      "baseline": [],
+      "tests": ["tests/project.test.mjs", "tools/browser-smoke.mjs"],
+      "docs": ["docs/architecture.md", "lab/README.md"],
+      "note": "Browser download only: no native filesystem persistence, autosave, multi-project workspaces or migration beyond version 1. Domain tests and the browser smoke were executed; internal evidence, not an independent review."
     }
   ]
 }

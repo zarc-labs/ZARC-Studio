@@ -16,8 +16,9 @@ Published by `tools/features.py` from `requirements/features.json`, the Studio r
 | STU-FEAT-008 | Upstream baseline reconciliation | IMPLEMENTED | 1 | none | 1 |
 | STU-FEAT-009 | Dependency licence admission | TESTED | 1 | none | 1 |
 | STU-FEAT-010 | Evidence separation and honest claims | TESTED | 3 | none | 1 |
+| STU-FEAT-011 | Portable project lifecycle | TESTED | 2 | none | 2 |
 
-All 10 features name at least one Studio requirement and one supporting document; 1 claim applicability to a recorded baseline record out of 426 available identifiers.
+All 11 features name at least one Studio requirement and one supporting document; 1 claim applicability to a recorded baseline record out of 426 available identifiers.
 
 ## Notes
 
@@ -31,6 +32,7 @@ All 10 features name at least one Studio requirement and one supporting document
 - STU-FEAT-008: Records the baseline; does not claim upstream approval, which remains PENDING with no signer.
 - STU-FEAT-009: Studio has no LICENSE file of its own; this gate records what is consumed, not what Studio grants.
 - STU-FEAT-010: The agent records internal evidence only; acceptance needs a named owner.
+- STU-FEAT-011: Browser download only: no native filesystem persistence, autosave, multi-project workspaces or migration beyond version 1. Domain tests and the browser smoke were executed; internal evidence, not an independent review.
 
 ## Requirement-to-feature-to-test matrix
 
@@ -94,8 +96,8 @@ Every Studio requirement appears once. A requirement without a feature is planne
 | STU-TEST-002 | TESTED | STU-FEAT-010 | tests/evidence.test.mjs |
 | STU-TEST-003 | DRAFT | no feature | none |
 | STU-TEST-004 | DRAFT | no feature | none |
-| STU-DATA-001 | TESTED | no feature | none |
-| STU-DATA-002 | TESTED | no feature | none |
+| STU-DATA-001 | TESTED | STU-FEAT-011 | tests/project.test.mjs, tools/browser-smoke.mjs |
+| STU-DATA-002 | TESTED | STU-FEAT-011 | tests/project.test.mjs, tools/browser-smoke.mjs |
 | STU-DATA-003 | DRAFT | no feature | none |
 | STU-DATA-004 | DRAFT | no feature | none |
 | STU-SAFE-001 | DRAFT | no feature | none |

@@ -8,10 +8,10 @@ different claims; blocked and not-applicable work is excluded from both.
 | Measure | Count |
 |---|---|
 | Tasks imported from the directive | 1207 |
-| Not started | 1136 |
+| Not started | 1132 |
 | In progress | 0 |
 | Implemented, not yet tested | 0 |
-| Tested | 70 |
+| Tested | 74 |
 | Verified | 0 |
 | Awaiting independent review | 0 |
 | Accepted | 0 |
@@ -28,7 +28,7 @@ different claims; blocked and not-applicable work is excluded from both.
 | PHASE 3 — GLOBAL COMPETITIVE BENCHMARKING | 30 | 0 | 0 | 30 |
 | PHASE 4 — PLATFORM ARCHITECTURE | 30 | 0 | 0 | 30 |
 | PHASE 5 — PROFESSIONAL DESKTOP USER INTERFACE | 45 | 0 | 0 | 45 |
-| PHASE 6 — WORKSPACE AND PROJECT MANAGEMENT | 22 | 0 | 0 | 22 |
+| PHASE 6 — WORKSPACE AND PROJECT MANAGEMENT | 22 | 4 | 0 | 18 |
 | PHASE 7 — REQUIREMENTS STUDIO | 32 | 0 | 0 | 32 |
 | PHASE 8 — VEHICLE ARCHITECTURE STUDIO | 34 | 0 | 0 | 34 |
 | PHASE 9 — SOURCE CODE DEVELOPMENT STUDIO | 35 | 0 | 0 | 35 |

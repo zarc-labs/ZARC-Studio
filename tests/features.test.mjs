@@ -28,7 +28,7 @@ test('self-test rejects every mutation class', () => {
 test('the feature specification and matrix agree with this repository', () => {
   const result = run(repo);
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /10 features/);
+  assert.match(result.stdout, /11 features/);
   assert.match(result.stdout, /71 requirements in the matrix/);
   assert.match(result.stdout, /publication consistent/);
 });

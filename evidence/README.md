@@ -122,3 +122,15 @@ Execution: Node v26.13.0, Python 3.14.10, Windows 26H2, upstream `zarc-labs/ZARC
 - `requirements/features.json` defines ten Studio features with stable identifiers, the Studio requirements each realises, the one baseline record it defensibly applies to, its tests and its documents. `tools/features.py` rejects unknown links, missing files, TESTED without tests, PROPOSED with tests, duplicates and empty summaries: 10 negative cases.
 - `docs/features.md` is generated and carries the requirement-to-feature-to-test matrix for all 71 Studio requirements; a hand edit is rejected as stale. `tests/features.test.mjs` holds six tests.
 - Seven further tasks were recorded TESTED: REQ-014 (SRS identifier coverage), REQ-021 to REQ-025 and REQ-029. The task register reports 70 implemented or better, none accepted and none blocked.
+
+## PHASE 6 project lifecycle entry — 2026-12-11
+
+Execution: Node v26.13.0, Python 3.14.10, Windows 26H2. Branch `feat/studio-project-lifecycle`.
+
+- `lab/project.mjs` adds create, parse and serialise for the admitted version-1 document: trimmed names of 1 to 100 characters, configuration fields only, domain and package validation before any state change, and one 2,000,000-byte UTF-8 limit shared by import and export.
+- The Virtual Lab gains a project name field, a `New` action and a confirmed replacement path for `Import project`. Replacement installs a fresh project instance and clears session state while role, layout and graphics preferences stay; an operation epoch discards stale asynchronous file reads.
+- The browser smoke now asserts the lifecycle end to end: creation, keyboard operation of New and Import, configuration-only export, byte-identical re-export after opening, cancellation preserving the running simulation, rejected malformed JSON, unsupported version, oversized document, dangling link and invalid package without mutating the active project, replacement reset of session state, and a deliberately delayed stale read that must not replace a newer project.
+- Executed: `node --test tests/project.test.mjs` (10 passed), `node --test tests/evidence.test.mjs` (15 passed), `node --test tests/` (88 passed) and the browser smoke on WebGL2 through SwiftShader. `evidence/phase6-project-lifecycle.txt` records the commands and their output.
+- Seven evidence records were re-executed and re-pinned after the smoke and the page changed: V-STU-EXT-007, V-STU-DATA-002, V-STU-UX-005, V-STU-UX-001, V-STU-3D-002, V-STU-3D-004 and V-STU-3D-005.
+- Tasks PRJ-001, PRJ-002, PRJ-004 and PRJ-005 recorded TESTED: 74 of 1,207 implemented or better, none accepted, none blocked.
+- Limit: the export is a browser download, not filesystem persistence, and there is no autosave, multi-project workspace or migration beyond version 1.

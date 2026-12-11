@@ -1,0 +1,157 @@
+$ node --test tests/project.test.mjs
+every admitted kind and architecture combination creates a named project (11.8279ms)
+new project names are trimmed and bounded at 100 characters (2.9796ms)
+serialization is deterministic and preserves configuration metadata (8.9363ms)
+only the admitted configuration travels with a project (1.2414ms)
+unsupported versions and malformed documents are rejected (5.5079ms)
+invalid graphs and packages are reported explicitly (6.4066ms)
+serialization refuses invalid hosted snapshots (1.3874ms)
+the UTF-8 byte limit applies to import and export (231.0068ms)
+the portable fixture is valid and stable under round trip (2.1549ms)
+a template snapshot remains valid after creation (1.225ms)
+tests 10
+suites 0
+pass 10
+fail 0
+cancelled 0
+skipped 0
+todo 0
+duration_ms 513.7199
+exit 0
+
+$ node --test tests/evidence.test.mjs
+declared ECU types can be added, repositioned and rehosted without editing core (13.3008ms)
+the five architectures differ in graph semantics and all four kinds validate (4.7399ms)
+two vendor packages may use the same local signal name with independent identity (7.4689ms)
+samples missing timestamp, clock domain, source kind or quality are rejected (1.5392ms)
+a removed source yields unavailable with no fabricated value (3.1174ms)
+the recorder bounds a stressed queue and reports every drop (63.2729ms)
+recording round trip preserves order, identity, clock and provenance (3.8605ms)
+reference dynamics match hand-computed analytic values (0.8527ms)
+manifest fields required by the published schema are enforced (3.8673ms)
+incompatible reassignment is rejected and a compatible host is accepted (6.6135ms)
+declared links and service dependencies are inspectable per component (1.7345ms)
+project snapshots round trip through JSON and reject unsupported versions (1.5936ms)
+service fixtures expose identity, interface, deployment, dependency and resource metadata (1.5804ms)
+removing a virtual ECU exposes placement and unavailable functions (1.5946ms)
+lab modules load no executable or remote code path (8.4354ms)
+tests 15
+suites 0
+pass 15
+fail 0
+cancelled 0
+skipped 0
+todo 0
+duration_ms 453.9566
+exit 0
+
+$ node --test tests/
+self-test rejects every mutation class (797.6453ms)
+the recorded snapshot and report agree with this repository (441.9729ms)
+a snapshot whose trace count disagrees is rejected (476.0234ms)
+a hand-edited report is rejected as stale (434.6767ms)
+a consistent baseline directory records and publishes (1031.5955ms)
+a baseline with an undeclared row is refused (516.0015ms)
+replacing a snapshot needs a stated reason (1988.7121ms)
+a baseline whose SRS omits a requirement is refused (565.6954ms)
+vendor local-name collision stays namespaced (23.1784ms)
+permissions and executable capabilities rejected (11.2091ms)
+transactional manifest rejection (9.3956ms)
+uninstall does not affect unrelated provider (12.6787ms)
+determinism and reset (20.7386ms)
+removal preview nonmutating; removed samples unavailable; restore (4.2638ms)
+invalid simulation input leaves time unchanged (0.7385ms)
+sample provenance and timestamp (0.5716ms)
+declared ECU types can be added, repositioned and rehosted without editing core (33.3926ms)
+the five architectures differ in graph semantics and all four kinds validate (11.2533ms)
+two vendor packages may use the same local signal name with independent identity (16.036ms)
+samples missing timestamp, clock domain, source kind or quality are rejected (4.4506ms)
+a removed source yields unavailable with no fabricated value (6.4655ms)
+the recorder bounds a stressed queue and reports every drop (184.5129ms)
+recording round trip preserves order, identity, clock and provenance (12.8823ms)
+reference dynamics match hand-computed analytic values (1.0304ms)
+manifest fields required by the published schema are enforced (12.9835ms)
+incompatible reassignment is rejected and a compatible host is accepted (13.4275ms)
+declared links and service dependencies are inspectable per component (4.3489ms)
+project snapshots round trip through JSON and reject unsupported versions (5.501ms)
+service fixtures expose identity, interface, deployment, dependency and resource metadata (1.593ms)
+removing a virtual ECU exposes placement and unavailable functions (8.2807ms)
+lab modules load no executable or remote code path (15.7794ms)
+self-test rejects every mutation class (532.3279ms)
+the feature specification and matrix agree with this repository (310.2194ms)
+a feature linking an unknown requirement is rejected (493.2567ms)
+a TESTED feature without a test is rejected (535.773ms)
+a proposed feature that claims executed tests is rejected (406.3614ms)
+a hand-edited matrix is rejected as stale (612.2886ms)
+repository fixture parses with metres, geometry, materials and declared anchors (106.7632ms)
+authored materials, alpha mode and double-sided glass survive parsing (11.2993ms)
+embedded PNG texture and its UV coordinates are admitted (23.4522ms)
+wheel meshes expose a declared pivot, axle and radius (8.4169ms)
+millimetre assets are converted to metres, including anchors (11.413ms)
+embedded gltf JSON buffers are admitted without network access (6.3854ms)
+external buffers, required extensions and non-triangles are rejected (10.2923ms)
+unsupported units, size and geometry budgets are rejected (20.2202ms)
+malformed containers, versions and accessors are rejected (5.5765ms)
+assets without triangles, POSITION or valid anchors are rejected (6.8917ms)
+materials and textures outside the admitted policy are rejected (10.5796ms)
+admitted limits are published for documentation (0.3414ms)
+twenty valid vehicle architecture fixtures (30.6751ms)
+transitive removal, no preview mutation, reversible transaction (10.2763ms)
+incompatible placement leaves project unchanged (11.7022ms)
+valid reassignment and service version (7.9722ms)
+deterministic scenario and provenance (24.7577ms)
+bounded recording and round trip (0.9742ms)
+invalid input does not advance provider time (10.8952ms)
+vendor namespace packages and rejection (2.7181ms)
+project rejects cyclic dependencies (0.729ms)
+invalid recording quality rejected (13.3869ms)
+committed lockfile admits every dependency under the licence policy (9.7749ms)
+the generated inventory is reproducible and matches the committed document (8.4201ms)
+unknown, missing and reciprocal licences require review (8.5924ms)
+a review verdict fails the admission check with the offending package named (7.8556ms)
+lockfile entries without a recorded licence are not silently admitted (0.6004ms)
+a lockfile without a package map is rejected (0.41ms)
+every admitted kind and architecture combination creates a named project (32.3493ms)
+new project names are trimmed and bounded at 100 characters (1.8722ms)
+serialization is deterministic and preserves configuration metadata (20.4758ms)
+only the admitted configuration travels with a project (1.3636ms)
+unsupported versions and malformed documents are rejected (5.1603ms)
+invalid graphs and packages are reported explicitly (12.726ms)
+serialization refuses invalid hosted snapshots (4.7654ms)
+the UTF-8 byte limit applies to import and export (243.5147ms)
+the portable fixture is valid and stable under round trip (21.5452ms)
+a template snapshot remains valid after creation (5.9089ms)
+register validates the publication and the ladder counts (459.432ms)
+validator rejects missing, duplicate and dangling records (326.1043ms)
+publication generation is byte exact (277.6907ms)
+task register validates its publications (530.3552ms)
+validator rejects fabricated or inconsistent task states (896.7963ms)
+publication generation is byte exact (395.7061ms)
+re-import preserves recorded task states (649.5682ms)
+reworded tasks are rejected against the directive (479.2164ms)
+fabricated evidence is rejected (470.6602ms)
+a dropped task is rejected as a register that no longer mirrors the directive (523.2552ms)
+the agent cannot sign acceptance (523.6269ms)
+vendor recording preserves namespace, unit, original identity, clock and unavailable samples (16.0859ms)
+unknown vendor, mismatched versions, unknown signals and out of order data rejected (15.7845ms)
+tests 88
+suites 0
+pass 88
+fail 0
+cancelled 0
+skipped 0
+todo 0
+duration_ms 6677.6469
+exit 0
+
+$ PW_CHANNEL=msedge node tools/browser-smoke.mjs
+Virtual Lab browser smoke passed: WebGL2 · measuring · WebGL2 · 16 fps · adaptive (reduced) · 2 paths · 2 flows
+exit 0
+
+$ python tools/features.py
+11 features (IMPLEMENTED 2, TESTED 9); 71 requirements in the matrix; publication consistent
+exit 0
+
+$ python tools/tasks.py
+1207 tasks; 73 implemented or better; 70 tested or better; 0 blocked; publications consistent
+exit 0

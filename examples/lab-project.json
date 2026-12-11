@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "name": "Fleet reference vehicle",
+  "kind": "EV",
+  "architecture": "zonal",
+  "parameters": {
+    "mass": 1850,
+    "drag": 0.29,
+    "traction": 4.1
+  },
+  "ecus": [
+    {
+      "id": "ecu-0",
+      "name": "zonal controller 1",
+      "xyz": [
+        0,
+        0.8,
+        0
+      ],
+      "cpu": 20,
+      "cost": 120,
+      "enabled": true,
+      "capabilities": [
+        "simulation"
+      ]
+    },
+    {
+      "id": "ecu-1",
+      "name": "zonal controller 2",
+      "xyz": [
+        0,
+        0.6,
+        0.6
+      ],
+      "cpu": 20,
+      "cost": 120,
+      "enabled": true,
+      "capabilities": [
+        "simulation"
+      ]
+    },
+    {
+      "id": "ecu-2",
+      "name": "zonal controller 3",
+      "xyz": [
+        1.6,
+        0.6,
+        -0.6
+      ],
+      "cpu": 20,
+      "cost": 120,
+      "enabled": false,
+      "capabilities": [
+        "simulation"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "id": "motion",
+      "name": "Motion coordinator",
+      "signal": "speed",
+      "unit": "m/s",
+      "cpu": 2,
+      "ecu": "ecu-0",
+      "version": "1.0.0",
+      "requires": []
+    },
+    {
+      "id": "drive",
+      "name": "Virtual traction",
+      "signal": "acceleration",
+      "unit": "m/s²",
+      "cpu": 3,
+      "ecu": "ecu-0",
+      "version": "1.0.0",
+      "requires": [
+        "motion"
+      ]
+    },
+    {
+      "id": "steer",
+      "name": "Virtual steering",
+      "signal": "steering",
+      "unit": "ratio",
+      "cpu": 2,
+      "ecu": "ecu-2",
+      "version": "1.0.0",
+      "requires": [
+        "motion"
+      ]
+    },
+    {
+      "id": "brake",
+      "name": "Virtual braking",
+      "signal": "brake",
+      "unit": "ratio",
+      "cpu": 2,
+      "ecu": "ecu-2",
+      "version": "1.0.0",
+      "requires": [
+        "motion"
+      ]
+    },
+    {
+      "id": "energy",
+      "name": "Energy model",
+      "signal": "energy",
+      "unit": "kWh",
+      "cpu": 1,
+      "ecu": "ecu-0",
+      "version": "1.0.0",
+      "requires": [
+        "motion"
+      ]
+    },
+    {
+      "id": "pose",
+      "name": "Position model",
+      "signal": "position",
+      "unit": "m",
+      "cpu": 1,
+      "ecu": "ecu-0",
+      "version": "2.1.0",
+      "requires": [
+        "motion"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "ecu-0",
+      "to": "ecu-1",
+      "kind": "network"
+    },
+    {
+      "from": "ecu-0",
+      "to": "ecu-2",
+      "kind": "network"
+    }
+  ],
+  "packages": [
+    {
+      "apiVersion": 1,
+      "id": "fictional.supplier",
+      "version": "1.0.0",
+      "permissions": [],
+      "dependencies": [],
+      "capabilities": [
+        "signal-definitions"
+      ],
+      "protocol": "Fictional proprietary format (metadata only)",
+      "license": "Synthetic example",
+      "signals": [
+        {
+          "id": "wheelSpeed",
+          "unit": "rad/s",
+          "schemaVersion": 1,
+          "type": "number"
+        }
+      ],
+      "ecuTypes": [
+        {
+          "id": "zone",
+          "name": "Supplier virtual zone",
+          "cpu": 24,
+          "cost": 150
+        }
+      ]
+    }
+  ]
+}
