@@ -2,14 +2,17 @@ PHASE 6 project lifecycle — retained execution report
 Prepared: 2026-12-11 (bookkeeping pass; no tests, builds, services or source changes executed by this pass)
 
 BASE AND PROVENANCE
-Branch: feat/studio-project-lifecycle, based on 71f698ac3b20436e44c177a99e37a423c9dc8216 (origin/main).
-The executions below ran against a dirty working tree. While this bookkeeping pass was in progress the
-implementation work was committed unchanged as 4e1fa379bcb8e630cc22e46b5c35d09cf1c38c5e
-("Add a validated portable project lifecycle to the Virtual Lab", committed 2026-12-11T11:26:03+01:00,
-10:26:03Z), and origin/feat/studio-project-lifecycle now points at that commit. This bookkeeping pass
-did not commit, amend or push anything; the commit came from outside it. Every digest below was
-re-read after that commit and matches both the current working tree and the commit content byte for
-byte, so the recorded verdicts rest on the bytes now committed as 4e1fa37:
+The executions ran on branch feat/studio-project-lifecycle, based on
+71f698ac3b20436e44c177a99e37a423c9dc8216, against a dirty working tree. The implementation was
+subsequently committed unchanged as 4e1fa379bcb8e630cc22e46b5c35d09cf1c38c5e and landed on main
+through the merge of PR #14 as ba330d549a01af9f544eb716ff8aca408d1167ca; the tested paths are
+identical in 4e1fa37 and ba330d5. These record corrections and this report were then committed by
+the repository workflow as d046b9ec4609cb60863d8ea7d1580091fecd48b5 ("Retain the project lifecycle
+run report and correct its evidence records"), the single commit of branch
+feat/studio-project-evidence-report on top of main, and that branch is pushed to
+origin/feat/studio-project-evidence-report. The bookkeeping agent ran no git write command, opened
+no PR and merged nothing. Every digest below was re-read from the current tree and equals the content
+of 4e1fa37 and ba330d5 at those paths:
 
   60260e87c367a328a6c35055afab51c613493780aa5c01ee0545a49b83151f6a  lab/project.mjs
   be0e4357daa0057a11602203fac5cda2c10aa9c24fe4cf98af33229262cf543e  lab/app.mjs
@@ -23,9 +26,10 @@ byte, so the recorded verdicts rest on the bytes now committed as 4e1fa37:
   e28351dd5ee25c7509ab33f14e318879957e26fe98767c1095398c1f15e0edf2  docs/feature-status.md
 
 Bookkeeping files (requirements/evidence.json, requirements/tasks.json, requirements/features.json,
-docs/features.md, evidence/README.md and this report) were updated after the executions and remain
-uncommitted in this tree. They are provenance records, not part of the code pin. The digests above
-identify the tested implementation bytes, which equal the content of commit 4e1fa37 at those paths.
+docs/features.md, evidence/README.md and this report) were updated after the executions and are
+included in commit d046b9e and, with the provenance wording corrections, in the follow-up commit that carries this report.
+They are provenance records, not part of the code pin. The digests above identify the tested
+implementation bytes.
 
 ENVIRONMENT
 - Windows 26H2, Node v26.13.0, Python 3.14.10.
@@ -155,8 +159,9 @@ ENVIRONMENT
   were touched by that cleanup.
 
 6. CLAIMS EXPLICITLY NOT MADE
-  This bookkeeping pass made no commit, amend, push or PR; the implementation commit 4e1fa37 and its
-  push came from outside it. Not claimed here: any CI run or CI result; any owner acceptance, approval
-  or signature; any independent review; the full npm test suite; retained downloaded JSON payloads; a
-  console-clean result; single-server isolation; hardware-GPU, sustained-load or thermal qualification.
-  The one Chrome smoke is internal, local, software-rasterized evidence.
+  The bookkeeping agent ran no git write command, opened no PR and merged nothing; the implementation
+  commit 4e1fa37, the PR #14 merge ba330d5 and the record commit d046b9e came from the repository
+  workflow. Not claimed here: any CI run or CI result; any owner acceptance, approval or signature;
+  any independent review; the full npm test suite; retained downloaded JSON payloads; a console-clean
+  result; single-server isolation; hardware-GPU, sustained-load or thermal qualification. The one
+  Chrome smoke is internal, local, software-rasterized evidence.
