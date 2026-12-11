@@ -61,7 +61,7 @@ function admit(event,identity,defs){
 function limit(n){check(Number.isInteger(n)&&n>=1&&n<=MAX_EVENTS,'Invalid retention capacity');return n;}
 function index(defs){return new Map(defs.map(d=>[signalKey(d),d]));}
 function validateRecording(r){
- check(fields(r,['schema','identity','provenance','catalog','capacity','dropped','events'])&&r.schema==='zarc-studio.measurement-recording/1'&&counter(r.dropped)&&Array.isArray(r.events)&&r.events.length<=limit(r.capacity),'Invalid recording');
+ check(fields(r,['schema','identity','provenance','catalog','capacity','dropped','droppedSignals','events'])&&r.schema==='zarc-studio.measurement-recording/1'&&counter(r.dropped)&&counter(r.droppedSignals)&&r.droppedSignals<=r.dropped&&Array.isArray(r.events)&&r.events.length<=limit(r.capacity),'Invalid recording');
  check(r.events.length===r.capacity||r.dropped===0,'Invalid retained suffix');
  const identity=createExecutionIdentity(r.identity), catalog=createSignalCatalog(r.catalog), defs=index(catalog);
  provenance(r.provenance);
@@ -76,7 +76,7 @@ function validateRecording(r){
  return copy(r);
 }
 export class MeasurementSession{
- #identity;#provenance;#catalog;#defs;#cursor;#capacity;#events=[];#dropped=0;#latest=new Map();
+ #identity;#provenance;#catalog;#defs;#cursor;#capacity;#events=[];#dropped=0;#droppedSignals=0;#latest=new Map();
  constructor({identity,provenance:origin,catalog,capacity=1200}){
   this.#identity=createExecutionIdentity(identity);this.#provenance=provenance(origin);this.#catalog=createSignalCatalog(catalog);
   this.#defs=index(this.#catalog);this.#cursor=createExecutionCursor(this.#identity);this.#capacity=limit(capacity);
@@ -84,11 +84,11 @@ export class MeasurementSession{
  append(event){
   const e=admit(event,this.#identity,this.#defs);
   this.#cursor.accept(e);
-  if(this.#events.length===this.#capacity){this.#events.shift();this.#dropped++;}
+  if(this.#events.length===this.#capacity){if(this.#events.shift().type==='signal')this.#droppedSignals++;this.#dropped++;}
   this.#events.push(e);
   if(e.type==='signal')this.#latest.set(e.payload.signalKey,e);
  }
- export(){return copy({schema:'zarc-studio.measurement-recording/1',identity:this.#identity,provenance:this.#provenance,catalog:this.#catalog,capacity:this.#capacity,dropped:this.#dropped,events:this.#events});}
+ export(){return copy({schema:'zarc-studio.measurement-recording/1',identity:this.#identity,provenance:this.#provenance,catalog:this.#catalog,capacity:this.#capacity,dropped:this.#dropped,droppedSignals:this.#droppedSignals,events:this.#events});}
  // The caller supplies a clock-domain timestamp, never wall-clock guessing.
  monitor({clockDomain,nowMs,connected=true}){
   check(domain(clockDomain)&&counter(nowMs)&&typeof connected==='boolean','Explicit monitor clock required');
@@ -96,7 +96,7 @@ export class MeasurementSession{
    const e=this.#latest.get(signalKey(d));
    check(!e||nowMs>=e.timestamp.timeMs,'Monitor clock predates observation');
    const quality=!connected?'disconnected':!e?'missing':e.payload.quality==='valid'&&d.staleAfterMs!==null&&nowMs-e.timestamp.timeMs>d.staleAfterMs?'stale':e.payload.quality;
-   return copy({definition:d,identity:this.#identity,provenance:this.#provenance,timestamp:e?.timestamp??null,sequence:e?.sequence??null,quality,value:quality==='valid'?e.payload.value:null,observation:e??null});
+   return copy({definition:d,identity:this.#identity,provenance:this.#provenance,timestamp:e?.timestamp??null,sequence:e?.sequence??null,retained:e!==undefined&&e.sequence>=this.#dropped,quality,value:quality==='valid'?e.payload.value:null,observation:e??null});
   });
  }
 }
@@ -107,7 +107,7 @@ export function importMeasurementJSON(input){
 export function exportMeasurementJSON(record){const output=JSON.stringify(validateRecording(record));check(output.length<=MAX_FILE,'Recording exceeds exchange limit');return output;}
 export function playback(record){
  const r=validateRecording(record);let i=0;
- return Object.freeze({next:()=>i<r.events.length?copy(r.events[i++]):null,reset:()=>{i=0;},get position(){return i;},get dropped(){return r.dropped;}});
+ return Object.freeze({next:()=>i<r.events.length?copy(r.events[i++]):null,reset:()=>{i=0;},get position(){return i;},get dropped(){return r.dropped;},get droppedSignals(){return r.droppedSignals;}});
 }
 export function groupSignals(record,keys){
  const r=validateRecording(record),defs=index(r.catalog);
@@ -143,7 +143,7 @@ export function compareRuns(left,right,key,{aligned=false}={}){
 }
 // Canonical CSV profile: JSON column retains exact envelope and loss metadata.
 const cell=v=>'"'+String(v??'').replaceAll('"','""')+'"';
-const safe=v=>typeof v==='string'&&/^[=+\-@]/.test(v)?"'"+v:v;
+const safe=v=>typeof v==='string'&&/^\s*[=+\-@]/.test(v)?"'"+v:v;
 const csvRow=values=>values.map(v=>cell(safe(v))).join(',');
 export function exportMeasurementCSV(record){
  const r=validateRecording(record),{events,...meta}=r;
@@ -210,7 +210,7 @@ export function createReferenceMeasurement(identity,initial,{capacity=1200}={}){
 // sequence is NOT time and no sender/receiver/channel is inferred.
 export function importNativeQueueMeasurement(identity,report,providerVersion){
  const id=createExecutionIdentity(identity);
- check(id.mode==='native-host'&&id.providerId==='native-core-scenario'&&report?.version===1&&report.profile==='native-core-scenario'&&report.mode==='native-host'&&report.origin==='fresh-native-core-scenario'&&report.acceptance==='NOT RUN'&&Array.isArray(report.frames)&&report.frames.length===7,'Unsupported native report or provider identity');
+ check(id.mode==='native-host'&&id.providerId==='native-core-scenario'&&report?.version===1&&report.profile==='native-core-scenario'&&report.mode==='native-host'&&report.origin==='fresh-native-core-scenario'&&report.acceptance==='NOT RUN'&&/^[a-f0-9]{40}$/.test(report.sourceRevision??'')&&/^[a-f0-9]{40}$/.test(report.studioRevision??'')&&/^[a-f0-9]{64}$/.test(report.providerSha256??'')&&Array.isArray(report.frames)&&report.frames.length===7,'Unsupported native report or provider identity');
  const f=report.frames[4];
  check(f?.event==='queue-delivery'&&counter(f.timestamp_ms)&&counter(f.sequence)&&counter(f.epoch)&&counter(f.code),'No admitted native queue timestamp');
  const catalog=['code','sequence','epoch'].map(localId=>({namespace:'zarc.native-core',schemaVersion:1,localId,sourceId:'native-core-scenario.queue',clockDomain:'native-core.logical-event',type:'integer',unit:'1',min:0,max:null,staleAfterMs:null}));
