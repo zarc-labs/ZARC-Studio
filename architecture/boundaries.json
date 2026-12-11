@@ -27,6 +27,7 @@
         "lab/project.mjs",
         "lab/simulation-engine.mjs",
         "lab/simulation-reference.mjs",
+        "lab/simulation-sweep.mjs",
         "lab/standards-inventory.mjs",
         "lab/topology-workspace.mjs",
         "lab/vehicle-geometry.mjs",

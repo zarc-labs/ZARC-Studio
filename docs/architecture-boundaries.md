@@ -7,7 +7,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | Layer | Files | May import | Node built-ins | Description |
 | --- | --- | --- | --- | --- |
 | core | 6 | nothing | refused | Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry, and the protocol-version-1 contracts shared by every consumer. Environment-neutral, so no Node built-in may appear here. |
-| domain | 21 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
+| domain | 22 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
 | view | 3 | core, domain | refused | Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state. |
 | app | 10 | core, domain, view, ui | refused | Composition root of the browser application: wires elements, provider and view to the domain. |
 | services | 0 | core, domain | permitted | Workspace, storage and project-session services. Owns file access behind host-issued grants; the only layer besides the desktop host that may use Node built-ins for storage. The admitted modules are named one by one: workspace.mjs, storage.mjs, project-session.mjs. |
@@ -18,7 +18,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | legacy | 2 | nothing | refused | The frozen 0.1 Canvas 2D demonstration. Retained as a record; no layer may import it. |
 | tooling | 11 | core, domain, view, app | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. |
 | diagnostics | 5 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 47 | core, domain, view, app, services, ui, cli, desktop, tooling, legacy, runtime, diagnostics | permitted | Node test suite. May observe every layer, including the server-side services and the desktop host it must keep honest, and the legacy demonstration. |
+| test | 48 | core, domain, view, app, services, ui, cli, desktop, tooling, legacy, runtime, diagnostics | permitted | Node test suite. May observe every layer, including the server-side services and the desktop host it must keep honest, and the legacy demonstration. |
 
 ## Members
 
@@ -45,6 +45,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/project.mjs` imports: lab/domain.mjs
 - `lab/simulation-engine.mjs` imports: core/clock.mjs, core/errors.mjs
 - `lab/simulation-reference.mjs` imports: core/errors.mjs, lab/domain.mjs, lab/simulation-engine.mjs, lab/virtual-hardware.mjs
+- `lab/simulation-sweep.mjs` imports: lab/domain.mjs, lab/simulation-engine.mjs, lab/simulation-reference.mjs
 - `lab/standards-inventory.mjs` imports: none
 - `lab/topology-workspace.mjs` imports: lab/architecture-topology.mjs, lab/domain.mjs, lab/project.mjs
 - `lab/vehicle-geometry.mjs` imports: none
@@ -112,7 +113,7 @@ No file is classified here yet.
 - `tools/qa-browser-controls.mjs` imports: none
 - `tools/qa-release-gate.mjs` imports: none
 - `tools/replay-browser-smoke.mjs` imports: lab/measurement.mjs
-- `tools/simulation-headless.mjs` imports: lab/domain.mjs, lab/simulation-engine.mjs, lab/simulation-reference.mjs
+- `tools/simulation-headless.mjs` imports: lab/domain.mjs, lab/simulation-engine.mjs, lab/simulation-reference.mjs, lab/simulation-sweep.mjs
 
 ### diagnostics
 
@@ -166,6 +167,7 @@ No file is classified here yet.
 - `tests/runtime-native-measurement.test.mjs` imports: core/contracts.mjs, desktop/ipc.mjs, lab/measurement.mjs
 - `tests/runtime-workspace.test.mjs` imports: core/contracts.mjs, desktop/ipc.mjs, desktop/main.mjs, ui/runtime-client.mjs
 - `tests/simulation-engine.test.mjs` imports: core/contracts.mjs, lab/domain.mjs, lab/simulation-engine.mjs, lab/simulation-reference.mjs, lab/virtual-hardware.mjs
+- `tests/simulation-sweep.test.mjs` imports: lab/domain.mjs, lab/simulation-engine.mjs, lab/simulation-reference.mjs, lab/simulation-sweep.mjs
 - `tests/source-workbench.test.mjs` imports: core/source-workbench.mjs
 - `tests/tasks.test.mjs` imports: none
 - `tests/topology-workspace.test.mjs` imports: lab/domain.mjs, lab/topology-workspace.mjs

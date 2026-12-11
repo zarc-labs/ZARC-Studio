@@ -14,4 +14,4 @@ Decision: use the existing CLI and SimulationEngine rather than creating a paral
 
 Limitations: no UI, external model sweep, real-time guarantees, physical measurement or independently validated model. The same seed across cases is deliberate for reproducible comparisons, not a statistical uncertainty study.
 
-Architecture gate correction: the sweep is implemented in the existing classified reference-simulation module, not a new unclassified layer. No architecture validation rule was changed.
+Architecture and evidence decision: preserve the evidence-bound reference simulation module byte-for-byte; classify the isolated sweep module in the existing domain layer. Regenerate the architecture publication from the pinned baseline graph plus the new module, test and CLI import edges. The reproduced baseline publication matched before regeneration; the repository Python architecture check remains authoritative. No evidence digests or verification verdicts were changed.
