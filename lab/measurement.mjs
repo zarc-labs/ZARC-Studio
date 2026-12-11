@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 import {createExecutionIdentity,createExecutionEvent,createExecutionCursor} from '../core/contracts.mjs';
+import {importVendorCapture} from './vendor.mjs';
 
 // Read-only measurement payloads over the shared execution event envelope.
 // Source declarations are not authentication or physical qualification.
@@ -218,4 +219,18 @@ export function importNativeQueueMeasurement(identity,report,providerVersion){
  for(const [sequence,d] of catalog.entries())s.append({version:1,identity:id,sequence,timestamp:{clockDomain:d.clockDomain,timeMs:f.timestamp_ms},type:'signal',payload:{schema:'zarc-studio.measurement/1',signalKey:signalKey(d),quality:'valid',value:f[d.localId]}});
  s.append({version:1,identity:id,sequence:3,timestamp:{clockDomain:catalog[0].clockDomain,timeMs:f.timestamp_ms},type:'diagnostic',payload:{schema:'zarc-studio.observed-event/1',kind:'runtime',sourceId:'native-core-scenario.queue',eventId:'queue-delivery',quality:'valid',sender:null,receiver:null,channel:null,label:'Observed native queue delivery; logical timestamp only'}});
  return s.export();
+}
+
+// Preserve legacy validation and require an explicit new recorded session.
+// No inferred ranges, clock mapping, authenticated origin or raw decoding.
+export function importVendorMeasurement(packages,data,identity,{artifactSha256=null}={}){
+ const legacy=importVendorCapture(packages,data).export();
+ const m=packages.find(x=>x.id===data.packageId&&x.version===data.packageVersion);
+ if(identity.mode!=='recorded'||identity.providerId!==m.id)throw Error('Vendor execution identity mismatch');
+ const catalog=m.signals.map(s=>({namespace:m.id,schemaVersion:s.schemaVersion,localId:s.id,sourceId:m.id,clockDomain:data.clockDomain,type:'number',unit:s.unit,min:null,max:null,staleAfterMs:null}));
+ if(legacy.frames.length*catalog.length>10000)throw Error('Vendor measurement event limit exceeded');
+ const session=new MeasurementSession({identity,provenance:{providerVersion:m.version,sourceRevision:null,artifactSha256,origin:'Caller-supplied authorized vendor capture; origin not independently verified'},catalog,capacity:Math.max(1,legacy.frames.length*catalog.length)});
+ let sequence=0;
+ for(const frame of legacy.frames)for(const [i,s] of frame.entries())session.append({version:1,identity,sequence:sequence++,timestamp:{clockDomain:s.clockDomain,timeMs:s.timestampMs},type:'signal',payload:{schema:'zarc-studio.measurement/1',signalKey:signalKey(catalog[i]),quality:s.quality,value:s.value}});
+ return session;
 }
