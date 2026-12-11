@@ -34,9 +34,15 @@ jobs:
           server=$!
           trap 'kill "$server" || true' EXIT
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8760/lab/ > /dev/null && break; sleep 1; done
-          node tools/browser-smoke.mjs 2>&1 | tee build/browser/smoke.log
+          # Expanded QA requires a clean checkout. The smoke runner intentionally
+          # retains an untracked evidence/browser-run-* directory, so run it last.
+          git status --porcelain --untracked-files=normal
           node tools/qa-browser-controls.mjs --inventory > build/browser/control-inventory.json
-          node tools/qa-browser-controls.mjs 2>&1 | tee build/browser/qa-controls.log
+          qa_status=0
+          node tools/qa-browser-controls.mjs 2>&1 | tee build/browser/qa-controls.log || qa_status=$?
+          smoke_status=0
+          node tools/browser-smoke.mjs 2>&1 | tee build/browser/smoke.log || smoke_status=$?
+          if [ "$qa_status" -ne 0 ] || [ "$smoke_status" -ne 0 ]; then exit 1; fi
       - if: always()
         uses: actions/upload-artifact@v4
         with:
