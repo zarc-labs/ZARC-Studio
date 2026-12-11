@@ -141,6 +141,9 @@ test('workspace browser controls expose fixed provider limits and observed summa
   assert.equal(await page.locator('#architecturePane').isVisible(),false);
   assert.equal(await page.locator('#runtimeTab').getAttribute('aria-pressed'),'true');
   await page.locator('#openSettings').click();
+  await page.locator('#languageSetting').selectOption('de');
+  assert.equal(await page.locator('#settingsHeading').textContent(),'Anzeigeeinstellungen des Arbeitsbereichs');
+  await page.locator('#languageSetting').selectOption('en');
   await page.locator('#themeSetting').selectOption('contrast');
   await page.locator('#textSetting').selectOption('large');
   await page.locator('#motionSetting').check();

@@ -139,7 +139,7 @@ controls();
 
 /* Presentation preferences only; never persist credentials or runtime/project state. */
 const preferenceKey='zarc-studio.workspace.display.v1';
-const defaults=Object.freeze({theme:'system',text:'standard',density:'comfortable',reduceMotion:false,startup:'architecture',activity:'left',splitOrder:'architecture',favorites:[],toolbarFavorites:true});
+const defaults=Object.freeze({theme:'system',text:'standard',density:'comfortable',reduceMotion:false,startup:'architecture',activity:'left',splitOrder:'architecture',favorites:[],toolbarFavorites:true,language:'en'});
 function admittedPreferences(value){
  const v=value&&typeof value==='object'&&!Array.isArray(value)?value:{};
  return {
@@ -151,7 +151,8 @@ function admittedPreferences(value){
   activity:['left','right','hidden'].includes(v.activity)?v.activity:defaults.activity,
   splitOrder:['architecture','runtime'].includes(v.splitOrder)?v.splitOrder:defaults.splitOrder,
   favorites:Array.isArray(v.favorites)?[...new Set(v.favorites.filter(id=>typeof id==='string'&&Object.hasOwn(views,id)))].slice(0,6):[],
-  toolbarFavorites:v.toolbarFavorites!==false
+  toolbarFavorites:v.toolbarFavorites!==false,
+  language:v.language==='de'?'de':'en'
  };
 }
 let preferences=defaults;
@@ -159,6 +160,43 @@ try{
  const raw=localStorage.getItem(preferenceKey);
  if(raw&&raw.length<=512)preferences=admittedPreferences(JSON.parse(raw));
 }catch{/* storage disabled or invalid; defaults remain usable */}
+/* Localize admitted shell labels; English remains the fallback for
+   engineering data, diagnostics and the independently embedded laboratory. */
+const shellLabels=Object.freeze({
+ commandsLabel:['Commands','Befehle'],openSettings:['Display settings','Anzeigeeinstellungen'],
+ activityHeading:['Activity','Aktivität'],favoriteHeading:['Favorites','Favoriten'],recentHeading:['Recent views','Letzte Ansichten'],
+ runtimeStatusHeading:['Runtime status','Laufzeitstatus'],noticeHeading:['Session notices','Sitzungshinweise'],
+ activityRuntimeOpen:['Inspect runtime','Laufzeit anzeigen'],clearNotices:['Clear notices','Hinweise löschen'],
+ settingsHeading:['Workspace display settings','Anzeigeeinstellungen des Arbeitsbereichs'],
+ languageLabel:['Shell language','Sprache der Oberfläche'],
+ languageScope:['Navigation and selected settings can be translated; engineering details, provider messages and the embedded laboratory remain English.','Navigation und ausgewählte Einstellungen sind übersetzt; technische Details, Provider-Meldungen und das eingebettete Labor bleiben Englisch.'],
+ themeLabel:['Theme','Farbschema'],textLabel:['Text size','Textgröße'],densityLabel:['Panel density','Anzeigedichte'],
+ motionLabel:['Reduce motion','Bewegungen reduzieren'],startupLabel:['Startup view','Startansicht'],
+ activityLabel:['Activity sidebar','Aktivitätsleiste'],splitOrderLabel:['Split order','Reihenfolge der Teilansichten'],
+ toolbarLabel:['Show favorite views in toolbar','Favoriten in der Symbolleiste anzeigen'],
+ resetSettings:['Restore defaults','Standard wiederherstellen'],closeSettings:['Done','Fertig'],
+ commandsHeading:['Workspace commands','Arbeitsbereichsbefehle'],commandSearchLabel:['Find a command','Befehl suchen'],closeCommands:['Close','Schließen']
+});
+const germanViews=Object.freeze({welcome:'Start & Hilfe',architecture:'Architektur & 3D',runtime:'Lokale Laufzeit & Nachweise',notes:'Technische Notizen',project:'Projektübersicht',split:'Geteilter Arbeitsbereich'});
+function shellText(en,de){return preferences.language==='de'?de:en}
+function viewTitle(id){return preferences.language==='de'?germanViews[id]:views[id]}
+function localizedText(node,value){
+ node.textContent=value;node.setAttribute('lang',preferences.language);
+}
+function localizeShell(){
+ for(const [id,pair] of Object.entries(shellLabels))localizedText($(id),shellText(...pair));
+ for(const id of Object.keys(views))localizedText($(id+'Tab'),viewTitle(id));
+ $('languageSetting').value=preferences.language;
+ for(const option of $('startupSetting').options)if(Object.hasOwn(views,option.value))localizedText(option,viewTitle(option.value));
+ const options={
+  themeSetting:{system:['System','System'],dark:['Dark','Dunkel'],light:['Light','Hell'],contrast:['High contrast','Hoher Kontrast']},
+  textSetting:{standard:['Standard','Standard'],large:['Large','Groß']},
+  densitySetting:{comfortable:['Comfortable','Komfortabel'],compact:['Compact','Kompakt']},
+  activitySetting:{left:['Left','Links'],right:['Right','Rechts'],hidden:['Hidden','Ausgeblendet']},
+  splitOrderSetting:{architecture:['Architecture first','Architektur zuerst'],runtime:['Runtime first','Laufzeit zuerst']}
+ };
+ for(const [id,labels] of Object.entries(options))for(const option of $(id).options)if(labels[option.value])localizedText(option,shellText(...labels[option.value]));
+}
 function applyPreferences(){
  const root=document.documentElement;
  root.dataset.theme=preferences.theme;root.dataset.text=preferences.text;
@@ -169,17 +207,17 @@ function applyPreferences(){
  $('workspaceLayout').dataset.activity=preferences.activity;
  $('workspaceMain').dataset.splitOrder=preferences.splitOrder;
  $('activityPanel').hidden=preferences.activity==='hidden';$('activityToggle').setAttribute('aria-expanded',String(preferences.activity!=='hidden'));
- $('activityToggle').textContent=preferences.activity==='hidden'?'Show activity':'Hide activity';
- renderActivity();
+ localizedText($('activityToggle'),preferences.activity==='hidden'?shellText('Show activity','Aktivität anzeigen'):shellText('Hide activity','Aktivität ausblenden'));
+ localizeShell();renderActivity();
 }
 function savePreferences(next){
  preferences=admittedPreferences(next);applyPreferences();
- try{localStorage.setItem(preferenceKey,JSON.stringify(preferences));$('preferenceStatus').textContent='Display preferences saved locally.'}
- catch{$('preferenceStatus').textContent='Display applied for this session; local storage unavailable.'}
+ try{localStorage.setItem(preferenceKey,JSON.stringify(preferences));localizedText($('preferenceStatus'),shellText('Display preferences saved locally.','Anzeigeeinstellungen lokal gespeichert.'))}
+ catch{localizedText($('preferenceStatus'),shellText('Display applied for this session; local storage unavailable.','Anzeige für diese Sitzung übernommen; lokaler Speicher nicht verfügbar.'))}
 }
 let recentViews=[],notices=[];
 function viewButton(id){
- const b=document.createElement('button');b.type='button';b.textContent=views[id];b.onclick=()=>{navigate(id);$(id+'Tab').focus()};
+ const b=document.createElement('button');b.type='button';localizedText(b,viewTitle(id));b.onclick=()=>{navigate(id);$(id+'Tab').focus()};
  if(id===currentView)b.setAttribute('aria-current','page');
  return b;
 }
@@ -187,7 +225,7 @@ function renderActivity(){
  $('activityLinks').replaceChildren(...Object.keys(views).map(id=>{
   const row=document.createElement('div');row.className='activity-row';row.append(viewButton(id));
   const pin=document.createElement('button');pin.type='button';const selected=preferences.favorites.includes(id);
-  pin.textContent=selected?'Unpin':'Pin';pin.setAttribute('aria-label',(selected?'Unpin ':'Pin ')+views[id]);pin.setAttribute('aria-pressed',String(selected));
+  localizedText(pin,selected?shellText('Unpin','Lösen'):shellText('Pin','Anheften'));pin.setAttribute('aria-label',(selected?shellText('Unpin ','Lösen: '):shellText('Pin ','Anheften: '))+viewTitle(id));pin.setAttribute('aria-pressed',String(selected));
   pin.onclick=()=>{savePreferences({...preferences,favorites:selected?preferences.favorites.filter(v=>v!==id):[...preferences.favorites,id]});$('activityLinks').querySelectorAll('button')[Object.keys(views).indexOf(id)*2+1]?.focus()};
   row.append(pin);return row;
  }));
@@ -199,8 +237,8 @@ function renderActivity(){
 function recordView(id){
  recentViews=[id,...recentViews.filter(v=>v!==id)].slice(0,6);renderActivity();
 }
-for(const id of ['themeSetting','textSetting','densitySetting','motionSetting','startupSetting','activitySetting','splitOrderSetting','toolbarSetting']){
- $(id).addEventListener('change',()=>savePreferences({...preferences,theme:$('themeSetting').value,text:$('textSetting').value,density:$('densitySetting').value,reduceMotion:$('motionSetting').checked,startup:$('startupSetting').value,activity:$('activitySetting').value,splitOrder:$('splitOrderSetting').value,toolbarFavorites:$('toolbarSetting').checked}));
+for(const id of ['themeSetting','textSetting','densitySetting','motionSetting','startupSetting','activitySetting','splitOrderSetting','toolbarSetting','languageSetting']){
+ $(id).addEventListener('change',()=>savePreferences({...preferences,theme:$('themeSetting').value,text:$('textSetting').value,density:$('densitySetting').value,reduceMotion:$('motionSetting').checked,startup:$('startupSetting').value,activity:$('activitySetting').value,splitOrder:$('splitOrderSetting').value,toolbarFavorites:$('toolbarSetting').checked,language:$('languageSetting').value}));
 }
 $('resetSettings').onclick=()=>savePreferences(defaults);
 $('activityToggle').onclick=()=>savePreferences({...preferences,activity:preferences.activity==='hidden'?'left':'hidden'});
@@ -279,7 +317,7 @@ document.addEventListener('keydown',event=>{
 const NOTE_COUNT=8,NOTE_BYTES=65536,NOTE_HISTORY=20,SESSION_BYTES=1024*1024;
 const noteEncoder=new TextEncoder();
 let notes=[],noteSequence=0,selectedNote=null,comparisonNote=null,noteImportEpoch=0,dragNoteId=null;
-const RECOVERY_KEY='zarc-studio.scratch-recovery.v1';let recoveryEnabled=false,recoveryPending=false;
+const RECOVERY_KEY='zarc-studio.scratch-recovery.v1';let recoveryEnabled=false,recoveryPending=false,recoveryLastWritten=null;
 function checkedNoteText(value){
  if(typeof value!=='string'||value.length>NOTE_BYTES||noteEncoder.encode(value).byteLength>NOTE_BYTES)throw Error('Note exceeds 64 KiB UTF-8 or is not text');
  return value;
@@ -496,7 +534,8 @@ function writeRecovery(){
  try{
   const data=JSON.stringify(sessionDocument());
   if(noteEncoder.encode(data).byteLength>SESSION_BYTES)throw Error('Recovery exceeds 1 MiB');
-  localStorage.setItem(RECOVERY_KEY,data);
+  if(localStorage.getItem(RECOVERY_KEY)!==recoveryLastWritten)throw Error('Recovery copy changed in another window');
+  localStorage.setItem(RECOVERY_KEY,data);recoveryLastWritten=data;
   recoveryControls('Recovery copy updated in browser storage. Export a separate backup.');
  }catch(error){
   recoveryEnabled=false;inspectRecovery();
@@ -505,7 +544,8 @@ function writeRecovery(){
 }
 function deleteRecovery(){
  try{
-  localStorage.removeItem(RECOVERY_KEY);recoveryEnabled=false;recoveryPending=false;
+  if(recoveryEnabled&&localStorage.getItem(RECOVERY_KEY)!==recoveryLastWritten)throw Error('Recovery copy changed in another window');
+  localStorage.removeItem(RECOVERY_KEY);recoveryEnabled=false;recoveryPending=false;recoveryLastWritten=null;
   recoveryControls('Recovery is off; local copy deleted.');
  }catch{recoveryEnabled=false;inspectRecovery();recoveryControls('Recovery is off; browser storage deletion failed. A local copy may remain.')}
 }
@@ -515,7 +555,7 @@ $('recoveryEnable').onclick=()=>{
  if(!confirm('Enable local browser storage for these non-sensitive scratch notes for this session? The text will be stored unencrypted on this device.'))return;
  // Check again in case another workspace window has left a copy.
  inspectRecovery();if(recoveryPending)return;
- recoveryEnabled=true;writeRecovery();
+ recoveryLastWritten=null;recoveryEnabled=true;writeRecovery();
 };
 $('recoveryDiscard').onclick=()=>{if(confirm('Delete the local recovery copy? Open notes remain in memory.'))deleteRecovery()};
 $('recoveryRestore').onclick=()=>noteAction(()=>{
@@ -526,10 +566,15 @@ $('recoveryRestore').onclick=()=>noteAction(()=>{
   if(raw.length>SESSION_BYTES||noteEncoder.encode(raw).byteLength>SESSION_BYTES)throw Error('Recovery exceeds 1 MiB');
   const restored=parseNoteSession(raw);
   if(!confirm('Replace open scratch notes with the retained browser recovery copy? Export unsaved notes first.'))return;
+  if(localStorage.getItem(RECOVERY_KEY)!==raw)throw Error('Recovery copy changed during confirmation');
   ++noteImportEpoch;installNotes(restored);renderNotes();
   recoveryControls('Recovery copy restored in memory. Recovery remains off; delete the retained copy to enable new recovery.');
   noteNotice('Restored local recovery copy. Export to retain changes.');
  }catch(error){recoveryControls('Recovery refused: '+error.message+'. Existing open notes unchanged.')}
+});
+window.addEventListener('storage',event=>{
+ if(event.key!==RECOVERY_KEY&&event.key!==null)return;
+ if(recoveryEnabled){recoveryEnabled=false;inspectRecovery();recoveryControls('Recovery stopped because another window changed the browser copy. Export current notes.')}else inspectRecovery();
 });
 inspectRecovery();
 
