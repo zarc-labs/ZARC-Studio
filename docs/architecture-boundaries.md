@@ -56,7 +56,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/app.mjs` imports: lab/domain.mjs, lab/project.mjs, lab/renderer.mjs, lab/simulation-engine.mjs, lab/simulation-reference.mjs, lab/vendor.mjs
 - `lab/measurement-studio.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs
 - `lab/replay.mjs` imports: lab/measurement.mjs
-- `lab/workspace.mjs` imports: core/contracts.mjs, lab/instruments.mjs, lab/measurement.mjs, ui/runtime-client.mjs
+- `lab/workspace.mjs` imports: core/contracts.mjs, lab/domain.mjs, lab/instruments.mjs, lab/measurement.mjs, lab/project.mjs, ui/runtime-client.mjs
 
 ### services
 
