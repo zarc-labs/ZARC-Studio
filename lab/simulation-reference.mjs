@@ -1,13 +1,13 @@
 import {ReferenceProvider, Project, availability, samples, validate} from './domain.mjs';
 import {CODES, expect} from '../core/errors.mjs';
 import {SimulationEngine} from './simulation-engine.mjs';
-import {MODEL_KIND, COMPONENTS, CONNECTIONS, PERIPHERAL_LIMITS, initialHardware, normalizeInput, hardwareTick} from './virtual-hardware.mjs';
+import {MODEL_KIND, COMPONENTS, CONNECTIONS, PERIPHERAL_LIMITS, initialHardware, normalizeInput, hardwareTick, normalizeHardwareConfig, normalizePeripheralInput, initialPeripherals, peripheralTick} from './virtual-hardware.mjs';
 
 // The current shared provider record (core/contracts.mjs) is a host descriptor;
 // the model methods below follow docs/simulation.md's execution contract.
 export const REFERENCE_DESCRIPTOR = Object.freeze({
-  id:'synthetic-virtual-hardware', version:'1.0.0',
-  capabilities:Object.freeze(['deterministic','fixed-step','functional-peripherals','scenario-replay','synthetic-faults']),
+  id:'synthetic-virtual-hardware', version:'1.1.0',
+  capabilities:Object.freeze(['deterministic','fixed-step','functional-peripherals','scenario-replay','synthetic-faults','configurable-peripherals','replay-checkpoint']),
   unsupported:Object.freeze([
     Object.freeze({capability:'native-execution',reason:'No firmware, host runtime or CPU emulation'}),
     Object.freeze({capability:'physical-qualification',reason:'Uncalibrated educational behavioural fixture'}),
@@ -16,7 +16,7 @@ export const REFERENCE_DESCRIPTOR = Object.freeze({
 });
 export const REFERENCE_METADATA = Object.freeze({modelKind:MODEL_KIND,sourceKind:'simulated',deterministic:true,stepMs:100,
   fidelity:'Educational point-mass vehicle and logical virtual hardware',
-  limitations:Object.freeze(['Not actual ZARC execution or hardware qualification','No CPU, electrical circuit, network or PWM waveform timing emulation','No calibration, safety evidence or validated vehicle dynamics','Fixed illustrative 13-component peripheral inventory; not mapped to arbitrary project ECUs','Sensor speed uses prior tick; fixture power and actuator estimates are not a physical energy balance']),
+  limitations:Object.freeze(['Not actual ZARC execution or hardware qualification','No CPU, electrical circuit, network or PWM waveform timing emulation','No calibration, safety evidence or validated vehicle dynamics','Illustrative 13-component plant fixture plus bounded declarative peripheral inventory and optional role mappings','Sensor speed uses prior tick; fixture power and actuator estimates are not a physical energy balance']),
   vehicleUnits:Object.freeze({timeMs:'ms',speed:'m/s',acceleration:'m/s²',steering:'ratio',brake:'ratio',position:'m',heading:'illustrative angular quantity',energy:'kWh (estimate)'}),
   peripheralLimits:PERIPHERAL_LIMITS,components:COMPONENTS,connections:CONNECTIONS
 });
@@ -28,7 +28,8 @@ const sourceFor = id => ({relay:'relay',lamp:'lamp',motor:'motor',fan:'fan',batt
  * Only the fields consumed by the legacy provider are retained after validation.
  */
 export class BehaviouralReferenceProvider {
-  #project; #seed; #hardware; #vehicle; #projectAvailability; #closed=false;
+  #project; #seed; #hardware; #vehicle; #projectAvailability; #closed=false; #options; #config; #peripherals; #roleEnabled; #history=[]; #historyBytes=0; #checkpointable=true;
+  constructor(options={}){this.#options=options;}
   get fidelity(){return REFERENCE_METADATA.fidelity;}
   initialize(config,seed){
     expectInput(!this.#closed&&!this.#project,'Provider already initialized or closed');
@@ -39,28 +40,76 @@ export class BehaviouralReferenceProvider {
     this.#project={parameters:{mass:config.parameters.mass,drag:config.parameters.drag,traction:config.parameters.traction},
       ecus:config.ecus.map(({id,enabled})=>({id,enabled})),
       services:config.services.map(({id,ecu,signal,unit,requires})=>({id,ecu,signal,unit,requires:[...requires]}))};
-    this.#seed=seed; this.#projectAvailability=availability(this.#project); this.#vehicle=new ReferenceProvider();
+    this.#config=normalizeHardwareConfig(this.#options,this.#project);
+    const used=new Set([...this.#project.services.map(s=>s.ecu),...Object.values(this.#config.roles),...this.#config.ports.map(p=>p.ecu)]);
+    this.#project.ecus=this.#project.ecus.filter(e=>used.has(e.id));
+    this.#options=null;this.#seed=seed; this.#projectAvailability=availability(this.#project);
+    const enabled=new Map(this.#project.ecus.map(e=>[e.id,e.enabled]));
+    this.#roleEnabled=Object.fromEntries(Object.entries(this.#config.roles).map(([role,ecu])=>[role,enabled.get(ecu)]));
+    this.#vehicle=new ReferenceProvider();
     return this.reset();
   }
   #admit(){expectInput(this.#project&&!this.#closed,'Provider is not open');}
-  validateInput(input){this.#admit(); normalizeInput(input);}
-  reset(){this.#admit();this.#vehicle.reset();this.#hardware=initialHardware(this.#seed);return this.snapshot();}
+  #normalize(input){
+    expectInput(input!==null&&typeof input==='object'&&[Object.prototype,null].includes(Object.getPrototypeOf(input)),'Invalid input object');
+    const {ports,peripheralFaults,...fixture}=input;
+    return {...normalizeInput(fixture),...normalizePeripheralInput({ports,peripheralFaults},this.#config)};
+  }
+  validateInput(input){this.#admit();this.#normalize(input);}
+  #initial(){
+    const vehicle=new ReferenceProvider();vehicle.state.speed=this.#config.initial.speed;
+    return {vehicle,hardware:initialHardware(this.#seed,this.#config.initial,this.#roleEnabled),peripherals:initialPeripherals(this.#config,this.#project)};
+  }
+  reset(){
+    this.#admit();const s=this.#initial();this.#vehicle=s.vehicle;this.#hardware=s.hardware;this.#peripherals=s.peripherals;
+    this.#history=[];this.#historyBytes=0;this.#checkpointable=true;return this.snapshot();
+  }
+  #advance(vehicle,hardware,peripherals,values,dtMs){
+    const next=hardwareTick(hardware,{...values,throttle:this.#projectAvailability.drive?values.throttle:0},vehicle.state.speed,dtMs,this.#roleEnabled);
+    const extra=peripheralTick(peripherals,values,this.#config,this.#project,dtMs);
+    vehicle.step(this.#project,{throttle:next.throttle,brake:values.brake,steering:values.steering,friction:values.friction});
+    return {hardware:next.state,peripherals:extra};
+  }
+  #identity(){return JSON.stringify({provider:REFERENCE_DESCRIPTOR.version,seed:this.#seed,project:this.#project,hardware:this.#config});}
+  #bytes(value){return new TextEncoder().encode(JSON.stringify(value)).length;}
   step(dtMs,input){
     this.#admit();expectInput(dtMs===100,'Reference model requires a 100 ms logical step');
-    const values=normalizeInput(input);
-    const next=hardwareTick(this.#hardware,{...values,throttle:this.#projectAvailability.drive?values.throttle:0},this.#vehicle.state.speed,dtMs);
-    this.#vehicle.step(this.#project,{throttle:next.throttle,brake:values.brake,steering:values.steering,friction:values.friction});
-    this.#hardware=next.state;
+    const values=this.#normalize(input),next=this.#advance(this.#vehicle,this.#hardware,this.#peripherals,values,dtMs);
+    this.#hardware=next.hardware;this.#peripherals=next.peripherals;
+    if(this.#checkpointable){
+      const size=this.#bytes(values)+1;
+      if(this.#history.length>=10000||this.#historyBytes+size>1000000){this.#checkpointable=false;this.#history=[];this.#historyBytes=0;}
+      else{this.#history.push(values);this.#historyBytes+=size;}
+    }
     return this.snapshot();
+  }
+  checkpoint(){
+    this.#admit();expectInput(this.#checkpointable,'Checkpoint input history limit exceeded; reset required');
+    const identity=this.#identity();expectInput(new TextEncoder().encode(identity).length<=250000,'Checkpoint configuration limit exceeded');
+    return structuredClone({version:1,identity,inputs:this.#history});
+  }
+  restore(checkpoint,ticks){
+    this.#admit();
+    expectInput(checkpoint&&Object.keys(checkpoint).length===3&&checkpoint.version===1&&checkpoint.identity===this.#identity()&&Array.isArray(checkpoint.inputs)&&checkpoint.inputs.length===ticks&&ticks<=10000,'Incompatible checkpoint');
+    // Replay into detached models, committing only after complete validation.
+    const s=this.#initial(),history=[];let bytes=0;
+    for(const input of checkpoint.inputs){
+      const values=this.#normalize(input);bytes+=this.#bytes(values)+1;
+      expectInput(bytes<=1000000,'Checkpoint history exceeds byte limit');
+      const next=this.#advance(s.vehicle,s.hardware,s.peripherals,values,100);
+      s.hardware=next.hardware;s.peripherals=next.peripherals;history.push(values);
+    }
+    this.#vehicle=s.vehicle;this.#hardware=s.hardware;this.#peripherals=s.peripherals;
+    this.#history=history;this.#historyBytes=bytes;this.#checkpointable=true;
   }
   snapshot(){
     this.#admit();const timeMs=this.#vehicle.state.timeMs;
     const hardwareSamples=Object.entries(this.#hardware.signals).map(([id,s])=>({id:'hw.'+id,source:sourceFor(id),unit:s.unit,value:s.value,quality:s.quality,sourceKind:'simulated',clockDomain:'simulation',timestampMs:timeMs}));
     return structuredClone({metadata:REFERENCE_METADATA,vehicle:this.#vehicle.state,hardware:this.#hardware,
-      projectAvailability:this.#projectAvailability,projectSamples:samples(this.#project,this.#vehicle.state),hardwareSamples});
+      projectAvailability:this.#projectAvailability,projectSamples:samples(this.#project,this.#vehicle.state),hardwareSamples,peripherals:this.#peripherals,hardwareConfig:this.#config,peripheralSamples:Object.entries(this.#peripherals.signals).map(([id,s])=>({id:'peripheral.'+id,source:this.#config.ports.find(p=>p.id===id).ecu,unit:s.unit,value:s.value,quality:s.quality,sourceKind:'simulated',clockDomain:'simulation',timestampMs:timeMs}))});
   }
-  close(){this.#closed=true;this.#project=null;this.#vehicle=null;this.#hardware=null;this.#projectAvailability=null;}
+  close(){this.#closed=true;this.#project=null;this.#vehicle=null;this.#hardware=null;this.#projectAvailability=null;this.#history=[];this.#peripherals=null;this.#config=null;}
 }
-export function createReferenceSimulation(project=new Project(),{seed=1}={}){
-  return new SimulationEngine(new BehaviouralReferenceProvider(),project instanceof Project?project.snapshot():project,{seed,stepMs:100});
+export function createReferenceSimulation(project=new Project(),{seed=1,hardware={}}={}){
+  return new SimulationEngine(new BehaviouralReferenceProvider(hardware),project instanceof Project?project.snapshot():project,{seed,stepMs:100});
 }

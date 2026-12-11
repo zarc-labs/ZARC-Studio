@@ -56,6 +56,23 @@ export class SimulationEngine {
     try { return this.#tick(input); }
     catch (error) { if (this.#status !== 'failed') this.#status = prior; throw error; }
   }
+  /** Checkpoints are optional provider capabilities, distinct from observations.
+   * Restore is admitted only outside running sessions and must be transactional. */
+  checkpoint() {
+    this.#require('ready','running','paused','stopped');
+    check(typeof this.#provider.checkpoint==='function','Provider has no checkpoint capability',CODES.CONFLICT);
+    return copy({version:1,stepMs:this.#clock.stepMs,ticks:this.#clock.ticks,provider:this.#provider.checkpoint()});
+  }
+  restore(checkpoint) {
+    this.#require('ready','paused','stopped');
+    check(typeof this.#provider.restore==='function','Provider has no restore capability',CODES.CONFLICT);
+    check(checkpoint&&Object.keys(checkpoint).length===4&&checkpoint.version===1&&checkpoint.stepMs===this.#clock.stepMs&&Number.isSafeInteger(checkpoint.ticks)&&checkpoint.ticks>=0&&checkpoint.ticks<=MAX_SCENARIO_STEPS&&Object.hasOwn(checkpoint,'provider'),'Invalid checkpoint');
+    const clock=new Clock({stepMs:this.#clock.stepMs});
+    if(checkpoint.ticks)runSteps(clock,null,checkpoint.ticks);
+    this.#provider.restore(checkpoint.provider,checkpoint.ticks);
+    this.#clock=clock;this.#status='paused';
+    return this.snapshot();
+  }
   snapshot() {
     this.#require('ready','running','paused','stopped');
     return {version:1, status:this.#status, clock:this.#clock.state, model:copy(this.#provider.snapshot())};
@@ -63,11 +80,11 @@ export class SimulationEngine {
 }
 
 /** Replay begins at reset and retains only a bounded suffix of detached frames. */
-export function replayScenario(engine, inputs, {captureLimit = 64} = {}) {
+export function replayScenario(engine, inputs, {captureLimit = 64, checkpoint} = {}) {
   check(Array.isArray(inputs) && inputs.length <= MAX_SCENARIO_STEPS, 'Invalid scenario length');
   check(Number.isInteger(captureLimit) && captureLimit >= 0 && captureLimit <= MAX_CAPTURE_FRAMES, 'Invalid capture limit');
   if (engine.status === 'running') engine.stop();
-  engine.reset(); engine.start();
+  if(checkpoint===undefined){engine.reset();engine.start();}else{engine.restore(checkpoint);engine.resume();}
   const frames = []; let dropped = 0;
   try {
     for (const input of inputs) {
