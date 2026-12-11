@@ -1,0 +1,262 @@
+/* Trusted host composition: no renderer paths, commands or provider fallback. */
+import {randomUUID} from 'node:crypto';
+import {isAbsolute,join} from 'node:path';
+import {realpath,stat} from 'node:fs/promises';
+import {CODES,fail,isStudioError} from '../core/errors.mjs';
+import {IPC,MAX_OPERATION_TIMEOUT_MS,isPlainObject,validateGrant,validateInvocation,validateBoundedJson,createProvider,createResource,createOperationRunner,okResult,errorFromCaught} from '../core/contracts.mjs';
+import {discoverRuntime,RuntimeSession} from '../runtime/bridge.mjs';
+
+export const RUNTIME_PROFILES=Object.freeze(Object.fromEntries(Object.entries({
+ 'native-service':['native-host','fresh-native-core-scenario'],
+ 'native-core-scenario':['native-host','fresh-native-core-scenario'],
+ 'native-core':['native-host','fresh-native-core-test'],
+ 'host-guests':['native-host','fresh-native-host-guest-test'],
+ 'host-guest-pair':['native-host','fresh-native-host-guest-scenario'],
+ 'host-vehicle':['native-host','fresh-compiled-reference-fixture'],
+ 'host-socket':['native-host','fresh-compiled-reference-fixture'],
+ 'qemu-vectors':['emulated','fresh-native-target-vector-test'],
+ 'renode-native':['emulated','fresh-native-firmware-fixture'],
+ 'qemu-zephyr-native':['emulated','fresh-native-firmware-fixture'],
+ 'renode-capture':['recorded','recorded-replay']
+}).map(([id,[mode,origin]])=>[id,Object.freeze({mode,origin})])));
+const ID=/^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/;
+const SHA=/^[a-f0-9]{40}$/,DIGEST=/^[a-f0-9]{64}$/;
+const MAX_OPERATIONS=16,MAX_SUBSCRIPTIONS=64;
+const scopeFields=['workspaceId','projectId','sessionGeneration'];
+const need=(ok,code,message)=>{if(!ok)fail(code,message)};
+const int=Number.isSafeInteger,bool=value=>typeof value==='boolean';
+const validId=value=>typeof value==='string'&&ID.test(value);
+function closed(value,required,optional=[]){
+ need(isPlainObject(value)&&required.every(key=>Object.hasOwn(value,key))&&Object.keys(value).every(key=>required.includes(key)||optional.includes(key)),CODES.INVALID_INPUT,'Invalid closed host contract');
+ return value;
+}
+function identity(value){
+ need(value&&validId(value.workspaceId)&&validId(value.projectId)&&int(value.sessionGeneration)&&value.sessionGeneration>=0,CODES.INVALID_INPUT,'Invalid host project session');
+ return Object.freeze(Object.fromEntries(scopeFields.map(k=>[k,value[k]])));
+}
+const same=(a,b)=>a&&b&&scopeFields.every(k=>a[k]===b[k]);
+function frame(value,fields){
+ closed(value,Object.keys(fields));
+ for(const [key,check] of Object.entries(fields))need(check(value[key]),CODES.INVALID_INPUT,'Invalid admitted observation field: '+key);
+ return Object.freeze(Object.fromEntries(Object.keys(fields).map(key=>[key,Array.isArray(value[key])?Object.freeze([...value[key]]):value[key]])));
+}
+const serviceFields={sequence:int,controller_epoch:int,guest_epoch:int,session:bool,snapshot:bool,availability_mask:int,service_available:bool,restarts:int,service_expiries:int};
+const pairFields={sequence:int,a_epoch:int,b_epoch:int,a_available:bool,b_available:bool,b_observed_value:int};
+const coreEvents=['composed','started','request-admitted','request-repeated','queue-delivery','faulted','stopped'];
+function admittedFrames(profile,observations){
+ if(['renode-native','renode-capture','qemu-zephyr-native','qemu-vectors'].includes(profile))return firmwareFrames(profile,observations);
+ if(!['native-service','native-core-scenario','host-guest-pair'].includes(profile))return null;
+ const frames=observations?.frames;
+ need(Array.isArray(frames)&&frames.length===(profile==='native-core-scenario'?coreEvents.length:3),CODES.INVALID_INPUT,'Unexpected native observation population');
+ return Object.freeze(frames.map((value,index)=>{
+  if(profile!=='native-core-scenario'){
+   const projected=frame(value,profile==='native-service'?serviceFields:pairFields);
+   need(projected.sequence===index,CODES.CONFLICT,'Unexpected native observation sequence');return projected;
+  }
+  const event=coreEvents[index],fields={event:v=>v===event};
+  if(['composed','started','faulted','stopped'].includes(event))Object.assign(fields,{ready:bool,services:v=>Array.isArray(v)&&v.length===2&&v.every(int)});
+  else if(event==='request-admitted')Object.assign(fields,{value:int,result:int,request_id:int,repeat:bool});
+  else if(event==='request-repeated')Object.assign(fields,{repeat:bool,result:int});
+  else Object.assign(fields,{code:int,sequence:int,epoch:int,timestamp_ms:int});
+  return frame(value,fields);
+ }));
+}
+// Only small, fixed, provider-verified projections cross the host boundary.
+const roles=['sensor','gateway','body','observer'];
+const variants=['baseline','revised'];
+const bounded=(min,max)=>v=>int(v)&&v>=min&&v<=max;
+function firmwareFrames(profile,observations){
+ const result=[];
+ if(profile==='qemu-vectors'){
+  const targets=['arm-m3','arm-m4','riscv32'];
+  closed(observations.targets,targets);
+  for(const target of targets){
+   const record=observations.targets[target];
+   need(record?.result==='PASS'&&record.vectors_checked===504&&DIGEST.test(record.elf_sha256??'')&&DIGEST.test(record.emulator_sha256??''),CODES.INVALID_INPUT,'Invalid target vector evidence');
+   result.push(Object.freeze({target,vectorsChecked:record.vectors_checked,result:record.result,elfSha256:record.elf_sha256,emulatorSha256:record.emulator_sha256}));
+  }
+ }else if(profile==='qemu-zephyr-native'){
+  need(['qemu_cortex_m3','qemu_riscv32'].includes(observations.board),CODES.INVALID_INPUT,'Unadmitted target board');
+  closed(observations.observations,variants);
+  for(const variant of variants){
+   const events=observations.observations[variant];
+   need(Array.isArray(events)&&events.length===3,CODES.INVALID_INPUT,'Invalid QEMU event population');
+   events.forEach((value,i)=>{
+    const event=frame(value,{sequence:v=>v===i,button:bool,duty:bounded(0,100)});
+    result.push(Object.freeze({board:observations.board,variant,...event}));
+   });
+  }
+ }else{
+  const fresh=profile==='renode-native';
+  if(fresh)closed(observations.runs,['a','b']);
+  const runs=fresh?['a','b']:['recorded'];
+  for(const run of runs){
+   const nodes=fresh?observations.runs[run].nodes:observations.nodes;
+   closed(nodes,roles);
+   for(const role of roles){
+    const node=nodes[role];
+    need(DIGEST.test(node?.sha256??'')&&Array.isArray(node.events)&&node.events.length===3,CODES.INVALID_INPUT,'Invalid Renode observation population');
+    node.events.forEach((value,i)=>{
+     const event=frame(value,{role:v=>v===role,sequence:v=>v===i,device_uptime_ms:bounded(0,0xffffffff),button:bool,duty:bounded(0,100)});
+     result.push(Object.freeze({run,...event,captureSha256:node.sha256}));
+    });
+   }
+  }
+ }
+ return Object.freeze(result);
+}
+function projectReport(result,profile,commit){
+ need(result?.schema==='zarc-studio.runtime-session/1'&&result.state==='COMPLETED'&&result.acceptance==='NOT RUN'&&result.profile===profile&&result.source_revision===commit&&typeof result.studio_revision==='string'&&SHA.test(result.studio_revision)&&typeof result.provider_sha256==='string'&&DIGEST.test(result.provider_sha256)&&result.origin===RUNTIME_PROFILES[profile].origin,CODES.CONFLICT,'Runtime result provenance mismatch');
+ const frames=admittedFrames(profile,result.observations);
+ const report=Object.freeze({version:1,profile,mode:RUNTIME_PROFILES[profile].mode,origin:result.origin,sourceRevision:result.source_revision,studioRevision:result.studio_revision,providerSha256:result.provider_sha256,acceptance:'NOT RUN',frames,omissionReason:frames?null:'Detailed observations retained by the host; no admitted frame projection for this profile.'});
+ validateBoundedJson(report);return report;
+}
+function profileOptions(id,options){
+ const firmware=['renode-native','qemu-zephyr-native'].includes(id);
+ closed(options,[],id==='qemu-vectors'?['arm','riscv']:id==='renode-capture'?['capture','pins','variant']:id==='renode-native'?['workspace','sdk','binarySha256','variant']:id==='qemu-zephyr-native'?['workspace','sdk','binarySha256','binary','board']:[]);
+ if(firmware){
+  need(typeof options.workspace==='string'&&isAbsolute(options.workspace)&&typeof options.sdk==='string'&&isAbsolute(options.sdk)&&typeof options.binarySha256==='string'&&DIGEST.test(options.binarySha256),CODES.INVALID_INPUT,'Trusted firmware toolchain and digest required');
+  if(id==='renode-native')need(['baseline','revised'].includes(options.variant??'baseline'),CODES.INVALID_INPUT,'Unsupported Renode variant');
+  else need(typeof options.binary==='string'&&isAbsolute(options.binary)&&['qemu_cortex_m3','qemu_riscv32'].includes(options.board??'qemu_cortex_m3'),CODES.INVALID_INPUT,'Trusted QEMU binary and supported board required');
+ }
+ if(id==='qemu-vectors')need(DIGEST.test(options.arm??'')&&DIGEST.test(options.riscv??''),CODES.INVALID_INPUT,'Operator-pinned emulator digests required');
+ if(id==='renode-capture')need(typeof options.capture==='string'&&isAbsolute(options.capture)&&typeof options.pins==='string'&&isAbsolute(options.pins)&&['baseline','revised'].includes(options.variant??'baseline'),CODES.INVALID_INPUT,'Trusted recording and digest file required');
+ return Object.freeze({...options});
+}
+async function resolveOutputRoot(path){
+ need(typeof path==='string'&&isAbsolute(path),CODES.INVALID_INPUT,'Trusted absolute output root required');
+ const root=await realpath(path);need((await stat(root)).isDirectory(),CODES.INVALID_INPUT,'Output root must be a directory');return root;
+}
+
+// Dependency injection is trusted host-side only; production defaults to
+// actual discoverRuntime and RuntimeSession. Tests identify their fixtures.
+export async function createRuntimeRouter({configuration,profiles,outputRoot,activeSession,authorize},dependencies={}){
+ closed(configuration,['source','commit'],['timeout','python']);
+ need(typeof configuration.source==='string'&&isAbsolute(configuration.source)&&typeof configuration.commit==='string'&&SHA.test(configuration.commit),CODES.INVALID_INPUT,'Pinned local source required');
+ const timeout=configuration.timeout??120;
+ need(int(timeout)&&timeout>=1&&timeout<=1800,CODES.INVALID_INPUT,'Invalid runtime timeout');
+ if(configuration.python!==undefined)need(typeof configuration.python==='string'&&isAbsolute(configuration.python),CODES.INVALID_INPUT,'Trusted Python executable required');
+ need(typeof activeSession==='function'&&typeof authorize==='function',CODES.INVALID_INPUT,'Trusted session and authorization functions required');
+ need(Array.isArray(profiles)&&profiles.length>0&&profiles.length<=MAX_OPERATIONS,CODES.INVALID_INPUT,'Bounded configured profile list required');
+ const configs=new Map();
+ for(const profile of profiles){
+  closed(profile,['id'],['options']);
+  need(Object.hasOwn(RUNTIME_PROFILES,profile.id)&&!configs.has(profile.id),CODES.INVALID_INPUT,'Unknown or duplicate configured runtime profile');
+  configs.set(profile.id,profileOptions(profile.id,profile.options??{}));
+ }
+ const root=await (dependencies.resolveOutputRoot??resolveOutputRoot)(outputRoot);
+ const config=Object.freeze({...configuration,timeout});
+ const makeSession=dependencies.makeSession??(value=>new RuntimeSession(value)),newId=dependencies.newId??randomUUID;
+ let discovery;try{discovery=await (dependencies.discover??discoverRuntime)(config)}catch{discovery=null}
+ const descriptors=new Map();
+ for(const id of configs.keys()){
+  let descriptor;
+  try{
+   const matches=discovery?.source_revision===config.commit?(discovery.descriptors??[]).filter(d=>d.id===id):[];
+   if(matches.length===1)descriptor=createProvider(matches[0]);
+  }catch{/* malformed discovery fails closed */}
+  if(!descriptor)descriptor=createProvider({id,version:'1.0.0',health:'unavailable',authorization:{state:'not-requested',grantId:null},capabilities:[],unsupported:[{capability:'run-batch',reason:'Configured provider unavailable'}]});
+  const capabilities=[...descriptor.capabilities],unsupported=[...descriptor.unsupported];
+  const canRun=capabilities.includes(RUNTIME_PROFILES[id].mode==='recorded'?'import-recorded':'run-batch');
+  // The actual host session adapter exposes a cooperative cancel operation.
+  if(canRun&&!capabilities.includes('cancel')&&!unsupported.some(x=>x.capability==='cancel'))capabilities.push('cancel');
+  for(const capability of ['pause','step','reset'])if(!capabilities.includes(capability)&&!unsupported.some(x=>x.capability===capability))unsupported.push({capability,reason:'Fixed batch/import provider has no interactive '+capability});
+  descriptors.set(id,createProvider({...descriptor,capabilities,unsupported}));
+ }
+ const operations=new Map(),subscriptions=new Map();let closedHost=false;
+ const current=()=>identity(activeSession());
+ function checkScope(request){
+  need(!closedHost,CODES.CONFLICT,'Runtime host is closed');
+  const scope=identity(request);need(same(scope,current()),CODES.CONFLICT,'Stale or foreign project session');return scope;
+ }
+ function provider(id,scope){
+  need(configs.has(id),CODES.UNKNOWN_IDENTIFIER,'Runtime profile is not configured');
+  const grant=authorize(Object.freeze({...scope,providerId:id}));
+  if(grant!=null)validateGrant(grant);
+  return createProvider({...descriptors.get(id),authorization:grant==null?{state:'denied',grantId:null}:{state:'granted',grantId:grant}});
+ }
+ function authorized(id,scope){
+  const descriptor=provider(id,scope);need(descriptor.authorization.state==='granted',CODES.CONFLICT,'Host authorization required');return descriptor;
+ }
+ function reconcile(){
+  const scope=current();
+  for(const entry of operations.values())if(!same(entry.scope,scope)&&entry.runner.observe().cleanupPending){try{entry.runner.requestCancel()}catch{/* cleanup remains active */}}
+  for(const [id,entry] of subscriptions)if(!same(entry.scope,scope))subscriptions.delete(id);
+ }
+ function operation(id,scope){
+  const entry=operations.get(id);need(entry&&same(entry.scope,scope),CODES.UNKNOWN_IDENTIFIER,'Unknown operation for current project session');authorized(entry.profile,scope);return entry;
+ }
+ function evidence(entry){
+  if(entry.runner.observe().operation.status!=='succeeded'||!entry.report)return null;
+  return createResource({id:'evidence-'+entry.id,workspaceId:entry.scope.workspaceId,projectId:entry.scope.projectId,type:'evidence',revision:1,dirty:false});
+ }
+ function start(input,scope){
+  closed(input,['providerId'],['value']);
+  const profile=input.providerId,descriptor=authorized(profile,scope),capability=RUNTIME_PROFILES[profile].mode==='recorded'?'import-recorded':'run-batch';
+  need(descriptor.health!=='unavailable'&&descriptor.capabilities.includes(capability),CODES.CONFLICT,'Selected runtime provider unavailable');
+  if(Object.hasOwn(input,'value'))need(profile==='native-core-scenario'&&descriptor.capabilities.includes('batch-stimulus')&&int(input.value)&&input.value>=0&&input.value<=100,CODES.INVALID_INPUT,'Unsupported batch stimulus');
+  need(operations.size<MAX_OPERATIONS,CODES.LIMIT_EXCEEDED,'Runtime retention limit reached; retained evidence is not deleted');
+  need(![...operations.values()].some(entry=>entry.runner.observe().cleanupPending),CODES.CONFLICT,'Runtime operation or cleanup still active');
+  const id='run-'+newId();need(validId(id)&&!operations.has(id),CODES.INTERNAL,'Invalid host operation identifier');
+  const session=makeSession({...config,...configs.get(profile),profile,output:join(root,id),...(Object.hasOwn(input,'value')?{value:input.value}:{})});
+  const entry={id,scope,profile,report:null,runner:null};
+  const initial={id,...scope,sequence:0,status:'queued',progress:null,cancellable:descriptor.capabilities.includes('cancel'),diagnostics:[]};
+  const diagnostic=(code,message)=>({severity:'error',code,message,resourceId:null,location:null,providerId:profile,operationId:id});
+  entry.runner=createOperationRunner(initial,{
+   run:async()=>{
+    const result=await session.start();
+    if(result?.state==='COMPLETED'){entry.report=projectReport(result,profile,config.commit);return {status:'succeeded'}}
+    if(result?.state==='CANCELLED'&&result.acceptance==='NOT RUN')return {status:'cancelled'};
+    return {status:'failed',diagnostics:[diagnostic(result?.state==='TIMED_OUT'?'runtime.timeout':'runtime.failed','Runtime did not complete successfully; consult retained host evidence if available')]};
+   },cancel:()=>session.cancel()
+  },{timeoutMs:Math.min(MAX_OPERATION_TIMEOUT_MS,(timeout+10)*1000)});
+  operations.set(id,entry);entry.runner.start();return entry.runner.observe().operation;
+ }
+ function invoke(invocation){
+  validateInvocation(invocation);const {method,request}=invocation;
+  try{
+   const scope=checkScope(request);reconcile();need(!Object.hasOwn(request,'expectedRevision'),CODES.INVALID_INPUT,'Runtime requests cannot carry save revisions');
+   const payload=request.payload;let data;
+   switch(method){
+    case IPC.PROVIDER_CAPABILITIES:data={provider:provider(payload.providerId,scope)};break;
+    case IPC.START_OPERATION:need(payload.kind==='runtime.run',CODES.UNKNOWN_IDENTIFIER,'Unknown runtime operation kind');data={operation:start(payload.input,scope)};break;
+    case IPC.CANCEL_OPERATION:{const entry=operation(payload.operationId,scope),outcome=entry.runner.requestCancel();data={operation:entry.runner.observe().operation,outcome};break}
+    case IPC.SUBSCRIBE_OPERATION:{
+     const entry=operation(payload.operationId,scope);need(subscriptions.size<MAX_SUBSCRIPTIONS,CODES.LIMIT_EXCEEDED,'Runtime subscription limit reached');
+     const subscription='sub-'+newId();need(validId(subscription)&&!subscriptions.has(subscription),CODES.INTERNAL,'Invalid host subscription identifier');
+     subscriptions.set(subscription,entry);data={subscription};break;
+    }
+    case IPC.UNSUBSCRIBE_OPERATION:{
+     const entry=subscriptions.get(payload.subscription);need(entry&&same(entry.scope,scope),CODES.UNKNOWN_IDENTIFIER,'Unknown runtime subscription');
+     subscriptions.delete(payload.subscription);data={subscription:payload.subscription,removed:true};break;
+    }
+    case IPC.LIST_RESOURCES:{
+     const resources=[];if(payload.type===undefined||payload.type==='evidence')for(const entry of operations.values()){
+      if(same(entry.scope,scope)&&provider(entry.profile,scope).authorization.state==='granted'){const resource=evidence(entry);if(resource)resources.push(resource)}
+     }
+     data={resources};break;
+    }
+    case IPC.READ_RESOURCE:{
+     const entry=[...operations.values()].find(e=>same(e.scope,scope)&&'evidence-'+e.id===payload.resourceId);
+     need(entry,CODES.UNKNOWN_IDENTIFIER,'Unknown runtime evidence resource');authorized(entry.profile,scope);
+     const resource=evidence(entry);need(resource,CODES.UNKNOWN_IDENTIFIER,'Runtime evidence not available');data={resource};break;
+    }
+    default:fail(CODES.UNKNOWN_IDENTIFIER,'Method not owned by runtime router');
+   }
+   return okResult(method,request,data);
+  }catch(error){return errorFromCaught(request,isStudioError(error)?error:new Error('Runtime host operation failed'))}
+ }
+ // The local transport must authenticate callers before polling.
+ function observe(input){
+  closed(input,[...scopeFields,'subscription']);const scope=checkScope(input);reconcile();
+  const entry=subscriptions.get(input.subscription);need(entry&&same(entry.scope,scope),CODES.UNKNOWN_IDENTIFIER,'Unknown runtime subscription');authorized(entry.profile,scope);
+  const snapshot=entry.runner.observe(),result=Object.freeze({...snapshot,report:snapshot.operation.status==='succeeded'?entry.report:null});
+  validateBoundedJson(result);return result;
+ }
+ function close(){
+  closedHost=true;subscriptions.clear();
+  for(const entry of operations.values())if(entry.runner.observe().cleanupPending){try{entry.runner.requestCancel()}catch{/* cleanup remains pending */}}
+  return [...operations.values()].map(entry=>entry.runner.observe());
+ }
+ return Object.freeze({invoke,observe,reconcile,close,hasPending:()=>[...operations.values()].some(e=>e.runner.observe().cleanupPending),profileIds:Object.freeze([...configs.keys()])});
+}

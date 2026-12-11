@@ -136,6 +136,10 @@ jobs:
           printf 'ZARC_QEMU_BINARY=%s\nZARC_NATIVE_QEMU_SHA256=%s\nZARC_RENODE_SHA256=%s\n' "$qemu" "$(sha256sum "$qemu" | cut -d' ' -f1)" "$(sha256sum "$(readlink -f "$RUNNER_TEMP/renode/renode")" | cut -d' ' -f1)" >> "$GITHUB_ENV"
       - name: Execute actual Renode and Zephyr QEMU firmware and roundtrip capture
         run: node --test --test-name-pattern='actual Renode four-role|actual Zephyr QEMU firmware' tests/runtime-bridge.test.mjs
+      - name: Verify authorized firmware routing with actual execution
+        run: |
+          test "$ZARC_NATIVE_FIRMWARE" = 1
+          node --test --test-name-pattern='actual authorized firmware routing' tests/runtime-host-routing.test.mjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

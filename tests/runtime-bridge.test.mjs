@@ -60,16 +60,16 @@ test('revision discovery and actual native runtime session',{skip:!enabled,timeo
   assert.equal((await mismatch.start()).state,'FAILED');
  }finally{await rm(parent,{recursive:true,force:true});}
 });
-for(const profile of ['host-socket','host-guest-pair','host-guests','native-core']){
+for(const profile of ['host-vehicle','host-socket','host-guest-pair','host-guests','native-core']){
  test('actual upstream '+profile,{skip:!enabled,timeout:300000},async()=>{
   const parent=await mkdtemp(join(tmpdir(),'zarc-studio-runtime-'));
   try{
    const result=await new RuntimeSession({...config,profile,output:join(parent,'run')}).start();
    assert.equal(result.state,'COMPLETED',result.error);
    assert.equal(result.source_revision,config.commit);
-   if(profile==='host-socket'){
-    assert.ok(result.observations.frames.length>0);
-    assert.ok(result.observations.delivery);
+   if(profile==='host-socket'||profile==='host-vehicle'){
+    assert.equal(result.observations.frames.length,24);
+    if(profile==='host-socket')assert.ok(result.observations.delivery);
    }else if(profile==='host-guest-pair'){
     assert.deepEqual(result.observations.frames.map(f=>f.b_observed_value),[10752,10752,10752]);
     assert.deepEqual(result.observations.frames.map(f=>f.a_available),[true,true,false]);
