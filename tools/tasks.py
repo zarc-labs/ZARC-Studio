@@ -15,6 +15,23 @@ A task may name the requirement IDs it realises, but it can never promote one:
 a task that claims TESTED or better must point at requirements that are already
 TESTED, and ACCEPTED tasks need the same named owner approval the ladder needs.
 
+Planning is recorded per task and is not execution evidence:
+
+  requirements       controlled requirements the task actually realises
+  features           controlled features whose requirements the task shares
+  acceptance         prospective checks the task must pass when it is done
+  expected_evidence  prospective artefacts a completed run must leave behind
+  disposition        per-dimension justification when no controlled
+                     requirement or feature applies to the task
+
+A task without a requirement must carry a disposition for both dimensions, so
+"not mapped" is always an argued statement rather than a blank. Acceptance and
+expected evidence are plans; they never satisfy the evidence rule, which still
+needs a recorded test command and a recorded result for TESTED or better.
+
+Readiness is gated on verified foundations: a dependency that is only
+IMPLEMENTED (code written, nothing executed) does not unblock its dependants.
+
 Usage:
   python tools/tasks.py --import      re-import the directive, keep statuses
   python tools/tasks.py --generate    rewrite the TODO and progress dashboard
@@ -34,6 +51,7 @@ ROOT = pathlib.Path(os.environ.get('ZARC_STUDIO_TASKS_ROOT') or DEFAULT_ROOT).re
 DIRECTIVE = ROOT / 'requirements/studio-directive.md'
 TASKS = ROOT / 'requirements/tasks.json'
 REQUIREMENTS = ROOT / 'requirements/register.json'
+FEATURES = ROOT / 'requirements/features.json'
 TODO = ROOT / 'ZARC_STUDIO_MASTER_TODO.md'
 PROGRESS = ROOT / 'docs/studio-progress.md'
 
@@ -44,7 +62,11 @@ STATUSES = (
 EVIDENCED = ('TESTED', 'VERIFIED', 'ACCEPTED')
 IDLE = ('NOT_STARTED', 'BLOCKED', 'NOT_APPLICABLE')
 DONE = ('IMPLEMENTED', 'TESTED', 'VERIFIED', 'INDEPENDENT_REVIEW_REQUIRED', 'ACCEPTED')
+# A foundation is only a foundation once something has been executed against it.
+VERIFIED = ('TESTED', 'VERIFIED', 'INDEPENDENT_REVIEW_REQUIRED', 'ACCEPTED')
 DEFAULT_PRIORITY = 'P0'
+PLANNING = ('features', 'acceptance', 'expected_evidence', 'disposition')
+DIMENSIONS = ('requirements', 'features')
 
 HEADING = re.compile(r'^#\s+(?P<title>\S.*?)\s*$')
 PRIORITY_LINE = re.compile(r'^Priority:\s*(?P<priority>P\d(?:/P\d)*)\s*$')
@@ -52,6 +74,12 @@ TASK_LINE = re.compile(r'^- \[ \] (?P<id>[A-Z]{2,4}-\d{3}) — (?P<description>.
 ANY_CHECKBOX = re.compile(r'^- \[ \] [A-Z]{2,4}-\d{3} — ', re.MULTILINE)
 TASK_ID = re.compile(r'^[A-Z]{2,4}-\d{3}$')
 COMMIT = re.compile(r'^[0-9a-f]{7,40}$')
+REQUIREMENT_ID = re.compile(r'^STU-[A-Z0-9]{2,4}-\d{3}$')
+FEATURE_ID = re.compile(r'^STU-FEAT-\d{3}$')
+EVIDENCE_PLAN = re.compile(r'^(evidence|docs|tests|schemas|architecture|requirements|lab|cli|desktop|services|ui)/[A-Za-z0-9._/-]+\.(txt|md|json|mjs|csv|yml|yaml)$')
+STOPWORDS = frozenset(
+    'the and for with into from that this shall must each every not without only where when which their then '
+    'than been being are was were will its per via all any own use used using new'.split())
 
 
 class TasksError(Exception):
@@ -136,6 +164,10 @@ def import_tasks():
             'evidence': carried.get('evidence') or [],
             'blocker': carried.get('blocker'),
             'requirements': carried.get('requirements') or [],
+            'features': carried.get('features') or [],
+            'acceptance': carried.get('acceptance') or [],
+            'expected_evidence': carried.get('expected_evidence') or [],
+            'disposition': carried.get('disposition'),
             'approval': carried.get('approval'),
         })
     document = {
@@ -147,6 +179,9 @@ def import_tasks():
             'priority_without_declaration': DEFAULT_PRIORITY,
             'evidence_required': list(EVIDENCED),
             'requirement_verdicts_owned_by': 'requirements/register.json',
+            'planning_fields': list(PLANNING),
+            'planning_dimensions': list(DIMENSIONS),
+            'readiness_requires': list(VERIFIED),
         },
         'tasks': tasks,
     }
@@ -212,8 +247,96 @@ def check_structure(document, parsed):
     return by_id
 
 
-def check_fields(tasks, by_id, requirements):
+def tokens(text):
+    found = set()
+    for word in re.findall(r'[A-Za-z][A-Za-z0-9]+', text.lower()):
+        if len(word) >= 4 and word not in STOPWORDS:
+            found.add(word)
+    return found
+
+
+def check_planning(task, verdicts, feature_owner):
+    ident, status = task['id'], task['status']
+    requirements = task.get('requirements')
+    if not isinstance(requirements, list):
+        fail(f'{ident} requirements must be a list')
+    if len(requirements) != len(set(requirements)):
+        fail(f'{ident} repeats a requirement reference')
+    for requirement in requirements:
+        if not isinstance(requirement, str) or not REQUIREMENT_ID.match(requirement):
+            fail(f'{ident} requirement {requirement!r} is not a controlled requirement identifier')
+        if requirement not in verdicts:
+            fail(f'{ident} links unknown requirement {requirement}')
+        verdict = verdicts[requirement]['status']
+        if status in EVIDENCED and verdict not in EVIDENCED:
+            fail(f'{ident} claims {status} while linked requirement {requirement} is {verdict}')
+        if status == 'ACCEPTED' and verdict != 'ACCEPTED':
+            fail(f'{ident} is ACCEPTED while linked requirement {requirement} is {verdict}')
+    features = task.get('features')
+    if not isinstance(features, list):
+        fail(f'{ident} features must be a list')
+    if len(features) != len(set(features)):
+        fail(f'{ident} repeats a feature reference')
+    for feature in features:
+        if not isinstance(feature, str) or not FEATURE_ID.match(feature):
+            fail(f'{ident} feature {feature!r} is not a controlled feature identifier')
+        if feature not in feature_owner:
+            fail(f'{ident} links unknown feature {feature}')
+        if not set(requirements) & feature_owner[feature]:
+            fail(f'{ident} links feature {feature}, which shares no requirement with the task')
+    realised = sorted(feature for feature, owned in feature_owner.items()
+                      if owned and owned <= set(requirements) and feature not in features)
+    if realised:
+        fail(f'{ident} realises every requirement of {realised} but does not name the feature')
+    acceptance = task.get('acceptance')
+    if not isinstance(acceptance, list) or not acceptance:
+        fail(f'{ident} has no planned acceptance check')
+    if len(acceptance) > 3:
+        fail(f'{ident} carries {len(acceptance)} planned acceptance checks; three is the plan limit')
+    if len(acceptance) != len(set(acceptance)):
+        fail(f'{ident} repeats a planned acceptance check')
+    description = tokens(task['description'])
+    for check in acceptance:
+        if not isinstance(check, str) or not check.strip():
+            fail(f'{ident} has a blank planned acceptance check')
+        if len(check) > 240:
+            fail(f'{ident} has a planned acceptance check longer than 240 characters')
+        if ident not in check and not tokens(check) & description:
+            fail(f'{ident} has a planned acceptance check that names neither the task nor its subject: {check[:60]!r}')
+    expected = task.get('expected_evidence')
+    if not isinstance(expected, list) or not expected:
+        fail(f'{ident} has no planned evidence artefact')
+    if len(expected) > 2:
+        fail(f'{ident} carries {len(expected)} planned evidence artefacts; two is the plan limit')
+    if len(expected) != len(set(expected)):
+        fail(f'{ident} repeats a planned evidence artefact')
+    for path in expected:
+        if not isinstance(path, str) or not EVIDENCE_PLAN.match(path):
+            fail(f'{ident} planned evidence {path!r} is not a repository artefact path')
+        if ident.lower() not in path.lower():
+            fail(f'{ident} planned evidence {path!r} does not name the task')
+    disposition = task.get('disposition')
+    if requirements:
+        if disposition is not None:
+            fail(f'{ident} links requirements but still carries a disposition')
+        return
+    if not isinstance(disposition, dict):
+        fail(f'{ident} links no requirement and offers no disposition')
+    if sorted(disposition) != sorted(DIMENSIONS):
+        fail(f'{ident} disposition must argue exactly the dimensions {list(DIMENSIONS)}')
+    for dimension in DIMENSIONS:
+        reason = disposition[dimension]
+        if not isinstance(reason, str) or not reason.strip():
+            fail(f'{ident} disposition for {dimension} is blank')
+        if len(reason) > 400:
+            fail(f'{ident} disposition for {dimension} is longer than 400 characters')
+    if features:
+        fail(f'{ident} links features but no requirement, which the feature rule forbids')
+
+
+def check_fields(tasks, by_id, requirements, features):
     verdicts = {item['id']: item for item in requirements}
+    feature_owner = {item['id']: set(item['requirements']) for item in features}
     for task in tasks:
         ident, status = task['id'], task.get('status')
         if status not in STATUSES:
@@ -221,6 +344,8 @@ def check_fields(tasks, by_id, requirements):
         dependencies = task.get('dependencies')
         if not isinstance(dependencies, list):
             fail(f'{ident} dependencies must be a list')
+        if len(dependencies) != len(set(dependencies)):
+            fail(f'{ident} repeats a dependency')
         for dependency in dependencies:
             if dependency not in by_id:
                 fail(f'{ident} depends on unknown task {dependency}')
@@ -229,7 +354,7 @@ def check_fields(tasks, by_id, requirements):
         commit = task.get('commit')
         if commit is not None and not COMMIT.match(str(commit)):
             fail(f'{ident} commit {commit} is not a hexadecimal revision')
-        for key in ('tests', 'evidence', 'requirements'):
+        for key in ('tests', 'evidence'):
             if not isinstance(task.get(key), list):
                 fail(f'{ident} {key} must be a list')
         blocker, approval = task.get('blocker'), task.get('approval')
@@ -255,14 +380,7 @@ def check_fields(tasks, by_id, requirements):
                 fail(f'{ident} is ACCEPTED by the agent; only a named owner may sign')
         elif approval:
             fail(f'{ident} carries an approval but is {status}')
-        for requirement in task['requirements']:
-            if requirement not in verdicts:
-                fail(f'{ident} links unknown requirement {requirement}')
-            verdict = verdicts[requirement]['status']
-            if status in EVIDENCED and verdict == 'DRAFT':
-                fail(f'{ident} claims {status} while linked requirement {requirement} is DRAFT')
-            if status == 'ACCEPTED' and verdict != 'ACCEPTED':
-                fail(f'{ident} is ACCEPTED while linked requirement {requirement} is {verdict}')
+        check_planning(task, verdicts, feature_owner)
     check_cycles(by_id)
 
 
@@ -296,7 +414,45 @@ def summarise(tasks):
         'tested_or_better': tested,
         'not_started': counts['NOT_STARTED'],
         'blocked': counts['BLOCKED'],
+        'planning': planning_summary(tasks),
     }
+
+
+def planning_summary(tasks):
+    """Planned references counted apart from execution evidence.
+
+    A planned link never promotes a task: it records which controlled
+    requirement or feature a task is meant to realise, which prospective
+    check a completed task must pass, which artefact a completed run must
+    leave behind, or which justified disposition stands in for a dimension
+    that no controlled requirement currently covers.
+    """
+    referenced, featured = {}, {}
+    for task in tasks:
+        for requirement in task.get('requirements') or []:
+            referenced.setdefault(requirement, set()).add(task['id'])
+        for feature in task.get('features') or []:
+            featured.setdefault(feature, set()).add(task['id'])
+    return {
+        'linked': sum(1 for task in tasks if task.get('requirements')),
+        'features': sum(1 for task in tasks if task.get('features')),
+        'dispositions': sum(1 for task in tasks if task.get('disposition')),
+        'acceptance': sum(1 for task in tasks if task.get('acceptance')),
+        'expected_evidence': sum(1 for task in tasks if task.get('expected_evidence')),
+        'referenced': referenced,
+        'featured': featured,
+    }
+
+
+def scope():
+    """Controlled requirement and feature lists, read once for the publications."""
+    requirements = load(REQUIREMENTS).get('requirements')
+    features = load(FEATURES).get('features')
+    if not isinstance(requirements, list) or not requirements:
+        fail('Requirement register has no requirement list')
+    if not isinstance(features, list) or not features:
+        fail('Feature register has no feature list')
+    return requirements, features
 
 
 def phases(tasks):
@@ -309,7 +465,7 @@ def phases(tasks):
 
 def render_todo(document):
     tasks, stats = document['tasks'], summarise(document['tasks'])
-    counts = stats['counts']
+    by_id, counts = {task['id']: task for task in tasks}, stats['counts']
     lines = [
         '# ZARC Studio master implementation TODO', '',
         'Generated from `requirements/tasks.json`, which is a faithful import of',
@@ -323,6 +479,11 @@ def render_todo(document):
         f"{stats['tested_or_better']} tested or better; {stats['blocked']} blocked; "
         f"{stats['not_started']} not started.",
         'Blocked and not-applicable tasks are never counted as implemented features.', '',
+        f"Planning: {stats['planning']['linked']} tasks name a controlled requirement, "
+        f"{stats['planning']['dispositions']} argue a disposition for a dimension no requirement covers, "
+        f"{stats['planning']['acceptance']} carry a planned acceptance check and "
+        f"{stats['planning']['expected_evidence']} planned evidence artefacts. Planning is prospective:",
+        'it never counts as an executed test, a recorded result or an approval.', '',
         'Sections without task identifiers (definition of done, execution loop, reporting',
         'format, final acceptance criteria) are process rules rather than tasks, so they are',
         'not renumbered here; they still gate every task they describe.', '',
@@ -332,7 +493,9 @@ def render_todo(document):
         done = sum(1 for task in group if task['status'] in DONE)
         lines.append(f'## {phase}')
         lines.append(f'{len(group)} tasks, {done} implemented or better, '
-                     f"{sum(1 for task in group if task['status'] == 'BLOCKED')} blocked")
+                     f"{sum(1 for task in group if task['status'] == 'BLOCKED')} blocked, "
+                     f"{sum(1 for task in group if task.get('requirements'))} requirement-linked, "
+                     f"{sum(1 for task in group if task.get('disposition'))} dispositions")
         lines.append('')
         for task in group:
             box = 'x' if task['status'] in DONE else ' '
@@ -341,20 +504,30 @@ def render_todo(document):
                 line += f" — `{task['status']}`"
             if task['blocker']:
                 line += f" (blocked: {task['blocker']})"
+            if ready(task, by_id):
+                line += ' (ready: prerequisites verified)'
             lines.append(line)
         lines.append('')
     return '\n'.join(lines).rstrip('\n') + '\n'
 
 
 def ready(task, by_id):
+    """A task is only ready when every prerequisite is verified, not merely written.
+
+    IMPLEMENTED means code exists and nothing has been executed against it, so
+    it is deliberately excluded: a dependant built on an unexecuted foundation
+    would inherit an unproven base.
+    """
     if task['status'] != 'NOT_STARTED':
         return False
-    return all(by_id[dependency]['status'] in DONE for dependency in task['dependencies'])
+    return all(by_id[dependency]['status'] in VERIFIED for dependency in task['dependencies'])
 
 
 def render_progress(document):
     tasks, stats = document['tasks'], summarise(document['tasks'])
     counts, by_id = stats['counts'], {task['id']: task for task in tasks}
+    planning = stats['planning']
+    requirements, features = scope()
     lines = [
         '# Task progress', '',
         'Derived from `requirements/tasks.json` by `python tools/tasks.py --generate`.',
@@ -388,9 +561,37 @@ def render_progress(document):
     queue = [task for task in tasks if ready(task, by_id)]
     rank = {prefix: index for index, prefix in enumerate(('P0', 'P1', 'P2', 'P3'))}
     queue.sort(key=lambda task: (rank.get(task['priority'].split('/')[0], len(rank)), tasks.index(task)))
+    lines += ['', '## Planning traceability', '',
+              'Planned references are prospective: they record what a task must realise,',
+              'which check a completed task must pass and which artefact a completed run',
+              'must leave behind. They are counted apart from executed tests, recorded',
+              'results and approvals, which they can never stand in for. A task that no',
+              'controlled requirement covers argues both disposition dimensions instead of',
+              'leaving a blank.', '',
+              '| Measure | Count |', '|---|---|',
+              f"| Tasks naming a controlled requirement | {planning['linked']} / {stats['total']} |",
+              f"| Tasks arguing both disposition dimensions | {planning['dispositions']} / {stats['total']} |",
+              f"| Tasks naming a controlled feature | {planning['features']} / {stats['total']} |",
+              f"| Tasks with a planned acceptance check | {planning['acceptance']} / {stats['total']} |",
+              f"| Tasks with planned evidence artefacts | {planning['expected_evidence']} / {stats['total']} |",
+              f"| Controlled requirements referenced | {len(planning['referenced'])} / {len(requirements)} |",
+              f"| Controlled features referenced | {len(planning['featured'])} / {len(features)} |", '',
+              '## Planning coverage by phase', '',
+              '| Phase | Tasks | Requirement links | Dispositions | Feature links |',
+              '|---|---|---|---|---|']
+    for phase in phases(tasks):
+        group = [task for task in tasks if task['phase'] == phase]
+        lines.append('| {0} | {1} | {2} | {3} | {4} |'.format(
+            phase,
+            len(group),
+            sum(1 for task in group if task.get('requirements')),
+            sum(1 for task in group if task.get('disposition')),
+            sum(1 for task in group if task.get('features')),
+        ))
     lines += ['', '## Next unblocked tasks', '',
-              'Priority order, dependencies satisfied. A task is not started until its work',
-              'is committed; it is not tested until a recorded command has passed.', '']
+              'Priority order, dependencies verified. Code written but never executed does',
+              'not unblock a dependant, so a prerequisite counts only once it is tested;',
+              'a task is not tested until a recorded command has passed.', '']
     for task in queue[:12]:
         lines.append(f"- {task['id']} ({task['priority']}) — {task['description']}")
     if not queue:
@@ -425,10 +626,8 @@ def validate():
         fail(f"Unsupported task register schema {document.get('schema')}")
     parsed = parse_directive()
     by_id = check_structure(document, parsed)
-    requirements = load(REQUIREMENTS).get('requirements')
-    if not isinstance(requirements, list) or not requirements:
-        fail('Requirement register has no requirement list')
-    check_fields(document['tasks'], by_id, requirements)
+    requirements, features = scope()
+    check_fields(document['tasks'], by_id, requirements, features)
     check_publication(document)
     return document
 
@@ -436,22 +635,25 @@ def validate():
 def self_test():
     document = load(TASKS)
     parsed = parse_directive()
-    requirements = load(REQUIREMENTS).get('requirements')
+    requirements, features = scope()
     draft = next(item['id'] for item in requirements if item['status'] == 'DRAFT')
-    cases, names = [], []
+    cases, gates = [], []
 
     def case(name, mutate):
         copy = json.loads(json.dumps(document))
         mutate(copy)
         try:
             by_id = check_structure(copy, parsed)
-            check_fields(copy['tasks'], by_id, requirements)
+            check_fields(copy['tasks'], by_id, requirements, features)
         except TasksError:
             cases.append(name)
             return
         fail(f'Self-test case not rejected: {name}')
 
-    def unknown_status(task_list, *_):
+    def pick(task_list, key):
+        return next(task for task in task_list['tasks'] if task.get(key))
+
+    def unknown_status(task_list):
         task_list['tasks'][0]['status'] = 'DONE'
 
     def duplicate_id(task_list):
@@ -513,6 +715,64 @@ def self_test():
     def bad_commit(task_list):
         task_list['tasks'][0]['commit'] = 'not-a-sha'
 
+    def repeated_requirement(task_list):
+        target = pick(task_list, 'requirements')
+        repeated = target['requirements'][0]
+        target['requirements'] = [repeated, repeated]
+
+    def repeated_dependency(task_list):
+        target = pick(task_list, 'dependencies')
+        repeated = target['dependencies'][0]
+        target['dependencies'] = [repeated, repeated]
+
+    def planless_task(task_list):
+        pick(task_list, 'acceptance')['acceptance'] = []
+
+    def vague_acceptance(task_list):
+        pick(task_list, 'acceptance')['acceptance'] = ['it works as expected']
+
+    def unplanned_evidence(task_list):
+        pick(task_list, 'expected_evidence')['expected_evidence'] = ['reviewed']
+
+    def evidence_without_task_name(task_list):
+        pick(task_list, 'expected_evidence')['expected_evidence'] = ['evidence/generic-report.txt']
+
+    def unknown_feature(task_list):
+        pick(task_list, 'features')['features'] = ['STU-FEAT-999']
+
+    def feature_without_requirement(task_list):
+        target = pick(task_list, 'features')
+        target['requirements'] = []
+        target['disposition'] = {'requirements': 'no controlled requirement applies', 'features': 'argued'}
+
+    def feature_sharing_no_requirement(task_list):
+        target = pick(task_list, 'requirements')
+        tangent = next(item['id'] for item in features
+                       if not set(item['requirements']) & set(target['requirements']))
+        target['features'] = [tangent]
+
+    def covered_requirement_without_feature(task_list):
+        def realises(task):
+            named = task.get('features') or []
+            return any(owner['id'] in named and set(owner['requirements']) <= set(task['requirements'])
+                       for owner in features)
+        target = next(task for task in task_list['tasks'] if realises(task))
+        target['features'] = []
+
+    def disposition_with_requirements(task_list):
+        pick(task_list, 'requirements')['disposition'] = {
+            'requirements': 'argued anyway', 'features': 'argued anyway'}
+
+    def disposition_missing_dimension(task_list):
+        pick(task_list, 'disposition')['disposition'] = {'requirements': 'only one dimension argued'}
+
+    def disposition_blank_reason(task_list):
+        pick(task_list, 'disposition')['disposition'] = {'requirements': '  ', 'features': 'argued'}
+
+    def missing_disposition(task_list):
+        target = pick(task_list, 'disposition')
+        target['disposition'] = None
+
     for name, mutate in (
         ('unknown status', unknown_status), ('duplicate ID', duplicate_id), ('dropped task', dropped_task),
         ('reworded task', reworded_task), ('wrong phase', wrong_phase), ('wrong priority', wrong_priority),
@@ -522,9 +782,45 @@ def self_test():
         ('ACCEPTED without approval', accepted_without_approval), ('agent-signed acceptance', agent_signed),
         ('dangling dependency', dangling_dependency), ('dependency cycle', dependency_cycle),
         ('unknown requirement', unknown_requirement), ('malformed commit', bad_commit),
+        ('repeated requirement', repeated_requirement), ('repeated dependency', repeated_dependency),
+        ('task without a planned check', planless_task), ('vague planned check', vague_acceptance),
+        ('planned evidence that is not an artefact', unplanned_evidence),
+        ('planned evidence that names no task', evidence_without_task_name),
+        ('unknown feature', unknown_feature), ('feature without a requirement', feature_without_requirement),
+        ('feature sharing no requirement', feature_sharing_no_requirement),
+        ('covered requirement without a feature', covered_requirement_without_feature),
+        ('disposition despite a requirement', disposition_with_requirements),
+        ('disposition with one dimension', disposition_missing_dimension),
+        ('disposition with a blank reason', disposition_blank_reason),
+        ('uncovered task without a disposition', missing_disposition),
     ):
         case(name, mutate)
-    print(f'{len(cases)} negative cases rejected; task register enforced')
+
+    for name, foundation_status in (('BLOCKED', 'BLOCKED'), ('IMPLEMENTED', 'IMPLEMENTED')):
+        copy = json.loads(json.dumps(document))
+        dependant = next(task for task in copy['tasks'] if task['status'] == 'NOT_STARTED')
+        foundation = next(task for task in copy['tasks'] if task['status'] == 'TESTED')
+        dependant['dependencies'] = [foundation['id']]
+        foundation['status'] = foundation_status
+        foundation['tests'], foundation['evidence'] = [], []
+        if foundation_status == 'BLOCKED':
+            foundation['blocker'] = 'external gate'
+        by_id = check_structure(copy, parsed)
+        check_fields(copy['tasks'], by_id, requirements, features)
+        if ready(dependant, by_id):
+            fail(f'Self-test: a {name} prerequisite unblocked its dependant')
+        gates.append(name)
+
+    copy = json.loads(json.dumps(document))
+    dependant = next(task for task in copy['tasks'] if task['status'] == 'NOT_STARTED')
+    foundation = next(task for task in copy['tasks'] if task['status'] == 'TESTED')
+    dependant['dependencies'] = [foundation['id']]
+    by_id = check_structure(copy, parsed)
+    check_fields(copy['tasks'], by_id, requirements, features)
+    if not ready(dependant, by_id):
+        fail('Self-test: a verified prerequisite failed to unblock its dependant')
+    gates.append('verified')
+    print(f'{len(cases)} negative cases rejected; {len(gates)} readiness cases enforced; task register enforced')
 
 
 def main(argv):
@@ -545,8 +841,16 @@ def main(argv):
         return 0
     document = validate()
     stats = summarise(document['tasks'])
+    by_id = {task['id']: task for task in document['tasks']}
+    planning = stats['planning']
+    requirements, features = scope()
     print(f"{stats['total']} tasks; {stats['implemented_or_better']} implemented or better; "
-          f"{stats['tested_or_better']} tested or better; {stats['blocked']} blocked; publications consistent")
+          f"{stats['tested_or_better']} tested or better; {stats['blocked']} blocked; publications consistent; "
+          f"{sum(1 for task in document['tasks'] if ready(task, by_id))} ready")
+    print(f"planning: {planning['linked']} requirement-linked, {planning['dispositions']} dispositions, "
+          f"{len(planning['referenced'])}/{len(requirements)} requirements and "
+          f"{len(planning['featured'])}/{len(features)} features referenced, "
+          f"{planning['acceptance']} planned checks, {planning['expected_evidence']} planned artefacts")
     return 0
 
 

@@ -1,0 +1,45 @@
+{
+  "openCancel": {
+    "asset": "Fictional OEM demonstrator shell · 716 triangles · 6 materials · m",
+    "renderer": "WebGL2 · 5 fps · adaptive (reduced) · 2 paths · 2 flows · 4 wheels · Fictional OEM demonstrator shell",
+    "configBytes": 2700,
+    "configSha256": "ac5ab2685f504de219dd7f70529b3334bb00eac739dcc38218c93bcdb80066f0",
+    "capture": {
+      "before": "Capture: active · 16 frames retained · 0 oldest frames dropped",
+      "after": "Capture: active · 21 frames retained · 0 oldest frames dropped"
+    },
+    "simulation": "running",
+    "history": "undo and redo preserved",
+    "dialogs": 1
+  },
+  "openOrder": {
+    "installed": "Open order B",
+    "supersededRead": "Open order A dropped",
+    "dialogs": 1
+  },
+  "templateSupersede": {
+    "asset": "Fictional OEM demonstrator shell · 716 triangles · 6 materials · m",
+    "edit": "ICE virtual reference",
+    "pendingOpen": "dropped",
+    "undoable": "undo and redo as its own edit",
+    "dialogs": 0
+  },
+  "sameInputAsset": {
+    "status": "Procedural model",
+    "olderRead": "dropped",
+    "newerRead": "rejected"
+  },
+  "assetParseFailure": {
+    "label": "Fictional OEM demonstrator shell · 716 triangles · 6 materials · m",
+    "anchors": "retained and applied",
+    "project": "unchanged",
+    "capture": {
+      "bytes": 220710,
+      "sha256": "58f7379f4a005ad05b20b9e48a1b7c3b463bd853334171218d7ae0da4b5cb9ce",
+      "view": "solid / engineering",
+      "asset": "Fictional OEM demonstrator shell · 716 triangles · 6 materials · m",
+      "renderer": "WebGL2 · 7 fps · adaptive (reduced) · 2 paths · 2 flows · 4 wheels · Fictional OEM demonstrator shell",
+      "anchorsApplyEnabled": true
+    }
+  }
+}

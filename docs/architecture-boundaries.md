@@ -6,13 +6,17 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 
 | Layer | Files | May import | Node built-ins | Description |
 | --- | --- | --- | --- | --- |
-| core | 4 | nothing | refused | Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry. Environment-neutral, so no Node built-in may appear here. |
-| domain | 4 | core | refused | Engineering model: project document, dynamics, signal namespace, declarative packages, bounded geometry admission. Pure data and rules, no rendering and no DOM. |
+| core | 5 | nothing | refused | Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry, and the protocol-version-1 contracts shared by every consumer. Environment-neutral, so no Node built-in may appear here. |
+| domain | 5 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
 | view | 1 | core, domain | refused | Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state. |
 | app | 1 | core, domain, view | refused | Composition root of the browser application: wires elements, provider and view to the domain. |
+| services | 0 | core, domain | permitted | Workspace, storage and project-session services. Owns file access behind host-issued grants; the only layer besides the desktop host that may use Node built-ins for storage. The admitted modules are named one by one: workspace.mjs, storage.mjs, project-session.mjs. |
+| ui | 0 | core, domain | refused | Professional shell: commands, panels and themes. Environment-neutral presentation over immutable contracts; never reaches the filesystem and never decides authorization. The admitted modules are named one by one: shell.mjs, commands.mjs, panels.mjs, themes.mjs. |
+| cli | 0 | core, domain, services | permitted | Command-line entry points that reuse the services and contracts rather than reimplementing them. The admitted module is main.mjs. |
+| desktop | 0 | core, domain, services, ui | permitted | Desktop host: main process, inter-process protocol and IPC adapters. The admitted modules are named one by one: main.mjs, protocol.mjs, ipc.mjs. Only ES modules are classified, so a CommonJS preload under desktop/ is outside this manifest and outside the check; until tools/architecture.py gains a CommonJS-aware resolver, the preload require() graph is unverified and the native boundary must not be called enforced. |
 | legacy | 2 | nothing | refused | The frozen 0.1 Canvas 2D demonstration. Retained as a record; no layer may import it. |
-| tooling | 3 | core, domain, view, app | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. |
-| test | 13 | core, domain, view, app, tooling, legacy | permitted | Node test suite. May observe every layer, including the legacy demonstration it must keep honest. |
+| tooling | 4 | core, domain, view, app | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. |
+| test | 16 | core, domain, view, app, services, ui, cli, desktop, tooling, legacy | permitted | Node test suite. May observe every layer, including the server-side services and the desktop host it must keep honest, and the legacy demonstration. |
 
 ## Members
 
@@ -20,6 +24,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 
 - `core/bus.mjs` imports: core/errors.mjs
 - `core/clock.mjs` imports: core/errors.mjs
+- `core/contracts.mjs` imports: core/errors.mjs
 - `core/errors.mjs` imports: none
 - `core/schema.mjs` imports: core/errors.mjs
 
@@ -28,6 +33,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/domain.mjs` imports: none
 - `lab/gltf.mjs` imports: none
 - `lab/project.mjs` imports: lab/domain.mjs
+- `lab/vehicle-geometry.mjs` imports: none
 - `lab/vendor.mjs` imports: lab/domain.mjs
 
 ### view
@@ -38,6 +44,22 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 
 - `lab/app.mjs` imports: lab/domain.mjs, lab/project.mjs, lab/renderer.mjs, lab/vendor.mjs
 
+### services
+
+No file is classified here yet.
+
+### ui
+
+No file is classified here yet.
+
+### cli
+
+No file is classified here yet.
+
+### desktop
+
+No file is classified here yet.
+
 ### legacy
 
 - `src/app.mjs` imports: src/domain.mjs
@@ -46,23 +68,27 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 ### tooling
 
 - `tools/browser-smoke.mjs` imports: none
-- `tools/licence.mjs` imports: none
+- `tools/licence-policy.mjs` imports: none
+- `tools/licence.mjs` imports: tools/licence-policy.mjs
 - `tools/make-asset.mjs` imports: none
 
 ### test
 
 - `tests/architecture.test.mjs` imports: none
 - `tests/baseline.test.mjs` imports: none
+- `tests/contracts.test.mjs` imports: core/contracts.mjs, core/errors.mjs
 - `tests/core.test.mjs` imports: core/bus.mjs, core/clock.mjs, core/errors.mjs, core/schema.mjs
 - `tests/domain.test.mjs` imports: src/domain.mjs
 - `tests/evidence.test.mjs` imports: lab/domain.mjs, lab/vendor.mjs
 - `tests/features.test.mjs` imports: none
 - `tests/gltf.test.mjs` imports: lab/gltf.mjs
 - `tests/lab.test.mjs` imports: lab/domain.mjs
+- `tests/licence-policy.test.mjs` imports: tools/licence-policy.mjs
 - `tests/licence.test.mjs` imports: tools/licence.mjs
 - `tests/project.test.mjs` imports: lab/domain.mjs, lab/project.mjs
 - `tests/requirements.test.mjs` imports: none
 - `tests/tasks.test.mjs` imports: none
+- `tests/vehicle-geometry.test.mjs` imports: lab/domain.mjs, lab/vehicle-geometry.mjs
 - `tests/vendor.test.mjs` imports: lab/vendor.mjs
 
 ## Admitted bare specifiers

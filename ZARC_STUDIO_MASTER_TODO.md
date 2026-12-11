@@ -9,39 +9,42 @@ Requirement verdicts stay owned by `requirements/register.json` and the ladder i
 a requirement: a task that claims TESTED must name requirements that are already
 TESTED, and ACCEPTED needs a named owner approval. The agent never signs acceptance.
 
-Progress: 1207 tasks; 80 implemented or better; 80 tested or better; 0 blocked; 1125 not started.
+Progress: 1207 tasks; 80 implemented or better; 80 tested or better; 18 blocked; 1107 not started.
 Blocked and not-applicable tasks are never counted as implemented features.
+
+Planning: 763 tasks name a controlled requirement, 444 argue a disposition for a dimension no requirement covers, 1207 carry a planned acceptance check and 1207 planned evidence artefacts. Planning is prospective:
+it never counts as an executed test, a recorded result or an approval.
 
 Sections without task identifiers (definition of done, execution loop, reporting
 format, final acceptance criteria) are process rules rather than tasks, so they are
 not renumbered here; they still gate every task they describe.
 
 ## 0. MASTER EXECUTION INSTRUCTIONS
-20 tasks, 2 implemented or better, 0 blocked
+20 tasks, 2 implemented or better, 0 blocked, 11 requirement-linked, 9 dispositions
 
 - [x] EXEC-001 — Create `ZARC_STUDIO_MASTER_TODO.md` and maintain every task in this checklist. — `TESTED`
 - [x] EXEC-002 — Create a machine-readable task register containing task ID, description, priority, dependencies, status, commits, tests, evidence and blockers. — `TESTED`
-- [ ] EXEC-003 — Inspect existing implementations before creating replacement functionality.
-- [ ] EXEC-004 — Implement tasks in dependency order.
-- [ ] EXEC-005 — Work on the next unblocked task whenever a dependency is unavailable.
-- [ ] EXEC-006 — Make small, reviewable and independently testable changes.
-- [ ] EXEC-007 — Run relevant tests after every implementation batch.
-- [ ] EXEC-008 — Commit verified work using descriptive commit messages.
-- [ ] EXEC-009 — Create pull requests through the repository's approved process.
-- [ ] EXEC-010 — Never bypass branch protection, required reviews or CI.
-- [ ] EXEC-011 — Never mark a task complete without implementation and verification evidence.
-- [ ] EXEC-012 — Never fabricate tests, test results, hardware measurements, approvals or compliance evidence.
-- [ ] EXEC-013 — Do not use placeholders as completed production features.
-- [ ] EXEC-014 — Preserve signed requirements, published tags, historical commits and evidence.
-- [ ] EXEC-015 — Document all independently made architecture decisions.
-- [ ] EXEC-016 — Minimize unnecessary questions; escalate only decisions requiring owner authorization.
-- [ ] EXEC-017 — Keep the repository buildable throughout implementation.
-- [ ] EXEC-018 — Continue through all phases; do not terminate merely because an MVP works.
-- [ ] EXEC-019 — Distinguish proposed Studio features from approved ZARC requirements.
-- [ ] EXEC-020 — Maintain an explicit list of external dependencies and unresolved blockers.
+- [ ] EXEC-003 — Inspect existing implementations before creating replacement functionality. (ready: prerequisites verified)
+- [ ] EXEC-004 — Implement tasks in dependency order. (ready: prerequisites verified)
+- [ ] EXEC-005 — Work on the next unblocked task whenever a dependency is unavailable. (ready: prerequisites verified)
+- [ ] EXEC-006 — Make small, reviewable and independently testable changes. (ready: prerequisites verified)
+- [ ] EXEC-007 — Run relevant tests after every implementation batch. (ready: prerequisites verified)
+- [ ] EXEC-008 — Commit verified work using descriptive commit messages. (ready: prerequisites verified)
+- [ ] EXEC-009 — Create pull requests through the repository's approved process. (ready: prerequisites verified)
+- [ ] EXEC-010 — Never bypass branch protection, required reviews or CI. (ready: prerequisites verified)
+- [ ] EXEC-011 — Never mark a task complete without implementation and verification evidence. (ready: prerequisites verified)
+- [ ] EXEC-012 — Never fabricate tests, test results, hardware measurements, approvals or compliance evidence. (ready: prerequisites verified)
+- [ ] EXEC-013 — Do not use placeholders as completed production features. (ready: prerequisites verified)
+- [ ] EXEC-014 — Preserve signed requirements, published tags, historical commits and evidence. (ready: prerequisites verified)
+- [ ] EXEC-015 — Document all independently made architecture decisions. (ready: prerequisites verified)
+- [ ] EXEC-016 — Minimize unnecessary questions; escalate only decisions requiring owner authorization. (ready: prerequisites verified)
+- [ ] EXEC-017 — Keep the repository buildable throughout implementation. (ready: prerequisites verified)
+- [ ] EXEC-018 — Continue through all phases; do not terminate merely because an MVP works. (ready: prerequisites verified)
+- [ ] EXEC-019 — Distinguish proposed Studio features from approved ZARC requirements. (ready: prerequisites verified)
+- [ ] EXEC-020 — Maintain an explicit list of external dependencies and unresolved blockers. (ready: prerequisites verified)
 
 ## PHASE 1 — REPOSITORY AUDIT AND RECONCILIATION
-30 tasks, 29 implemented or better, 0 blocked
+30 tasks, 29 implemented or better, 0 blocked, 0 requirement-linked, 30 dispositions
 
 - [x] REP-001 — Verify access to the ZARC GitHub repository. — `TESTED`
 - [x] REP-002 — Verify the local clone or clone into an approved empty directory. — `TESTED`
@@ -75,7 +78,7 @@ not renumbered here; they still gate every task they describe.
 - [x] REP-030 — Execute the existing build and test commands and record the baseline results. — `TESTED`
 
 ## PHASE 2 — REQUIREMENTS BASELINE AND GOVERNANCE
-30 tasks, 30 implemented or better, 0 blocked
+30 tasks, 30 implemented or better, 0 blocked, 30 requirement-linked, 0 dispositions
 
 - [x] REQ-001 — Verify the authoritative 5.0.0 requirements baseline. — `TESTED`
 - [x] REQ-002 — Verify the expected 380 requirements against the actual baseline. — `TESTED`
@@ -109,9 +112,9 @@ not renumbered here; they still gate every task they describe.
 - [x] REQ-030 — Resolve every identified discrepancy through documented disposition. — `TESTED`
 
 ## PHASE 3 — GLOBAL COMPETITIVE BENCHMARKING
-30 tasks, 0 implemented or better, 0 blocked
+30 tasks, 0 implemented or better, 0 blocked, 0 requirement-linked, 30 dispositions
 
-- [ ] BEN-001 — Benchmark Vector CANoe.
+- [ ] BEN-001 — Benchmark Vector CANoe. (ready: prerequisites verified)
 - [ ] BEN-002 — Benchmark Vector CANalyzer.
 - [ ] BEN-003 — Benchmark Vector CANape.
 - [ ] BEN-004 — Benchmark Vector vTESTstudio.
@@ -143,43 +146,43 @@ not renumbered here; they still gate every task they describe.
 - [ ] BEN-030 — Define measurable competitive product targets.
 
 ## PHASE 4 — PLATFORM ARCHITECTURE
-30 tasks, 6 implemented or better, 0 blocked
+30 tasks, 6 implemented or better, 0 blocked, 29 requirement-linked, 1 dispositions
 
 - [x] ARC-001 — Define the Studio architecture and system boundaries. — `TESTED`
-- [ ] ARC-002 — Identify reusable existing components.
-- [ ] ARC-003 — Evaluate the existing technology stack.
-- [ ] ARC-004 — Select or retain the desktop application framework.
+- [ ] ARC-002 — Identify reusable existing components. (ready: prerequisites verified)
+- [ ] ARC-003 — Evaluate the existing technology stack. (ready: prerequisites verified)
+- [ ] ARC-004 — Select or retain the desktop application framework. (ready: prerequisites verified)
 - [x] ARC-005 — Define frontend and backend separation. — `TESTED`
-- [ ] ARC-006 — Define engineering domain services.
-- [ ] ARC-007 — Define storage architecture.
-- [ ] ARC-008 — Define interprocess communication.
-- [ ] ARC-009 — Define common engineering data models.
-- [ ] ARC-010 — Define project and workspace schemas.
-- [ ] ARC-011 — Define extension interfaces.
-- [ ] ARC-012 — Define provider and adapter interfaces.
-- [ ] ARC-013 — Define background execution and cancellation services.
+- [ ] ARC-006 — Define engineering domain services. (ready: prerequisites verified)
+- [ ] ARC-007 — Define storage architecture. (ready: prerequisites verified)
+- [ ] ARC-008 — Define interprocess communication. (ready: prerequisites verified)
+- [ ] ARC-009 — Define common engineering data models. (ready: prerequisites verified)
+- [ ] ARC-010 — Define project and workspace schemas. (ready: prerequisites verified)
+- [ ] ARC-011 — Define extension interfaces. (ready: prerequisites verified)
+- [ ] ARC-012 — Define provider and adapter interfaces. (ready: prerequisites verified)
+- [ ] ARC-013 — Define background execution and cancellation services. (ready: prerequisites verified)
 - [x] ARC-014 — Define event and notification architecture. — `TESTED`
-- [ ] ARC-015 — Define logging and observability.
+- [ ] ARC-015 — Define logging and observability. (ready: prerequisites verified)
 - [x] ARC-016 — Define application error handling. — `TESTED`
-- [ ] ARC-017 — Define configuration management.
+- [ ] ARC-017 — Define configuration management. (ready: prerequisites verified)
 - [x] ARC-018 — Define schema versioning and migration. — `TESTED`
-- [ ] ARC-019 — Define process isolation.
-- [ ] ARC-020 — Define security trust boundaries.
-- [ ] ARC-021 — Define resource management.
-- [ ] ARC-022 — Define offline-first behavior.
-- [ ] ARC-023 — Define cross-platform abstraction.
-- [ ] ARC-024 — Define public API compatibility rules.
-- [ ] ARC-025 — Define hardware-independent execution.
-- [ ] ARC-026 — Define application recovery mechanisms.
-- [ ] ARC-027 — Define scalability and performance budgets.
+- [ ] ARC-019 — Define process isolation. (ready: prerequisites verified)
+- [ ] ARC-020 — Define security trust boundaries. (ready: prerequisites verified)
+- [ ] ARC-021 — Define resource management. (ready: prerequisites verified)
+- [ ] ARC-022 — Define offline-first behavior. (ready: prerequisites verified)
+- [ ] ARC-023 — Define cross-platform abstraction. (ready: prerequisites verified)
+- [ ] ARC-024 — Define public API compatibility rules. (ready: prerequisites verified)
+- [ ] ARC-025 — Define hardware-independent execution. (ready: prerequisites verified)
+- [ ] ARC-026 — Define application recovery mechanisms. (ready: prerequisites verified)
+- [ ] ARC-027 — Define scalability and performance budgets. (ready: prerequisites verified)
 - [x] ARC-028 — Define deterministic execution requirements. — `TESTED`
-- [ ] ARC-029 — Document architecture decisions.
+- [ ] ARC-029 — Document architecture decisions. (ready: prerequisites verified)
 - [ ] ARC-030 — Implement and test the architectural foundation. — `IN_PROGRESS`
 
 ## PHASE 5 — PROFESSIONAL DESKTOP USER INTERFACE
-45 tasks, 0 implemented or better, 0 blocked
+45 tasks, 0 implemented or better, 0 blocked, 41 requirement-linked, 4 dispositions
 
-- [ ] UI-001 — Implement the main application shell.
+- [ ] UI-001 — Implement the main application shell. (ready: prerequisites verified)
 - [ ] UI-002 — Implement the welcome and project-start screen.
 - [ ] UI-003 — Implement the main menu.
 - [ ] UI-004 — Implement configurable toolbars.
@@ -226,33 +229,33 @@ not renumbered here; they still gate every task they describe.
 - [ ] UI-045 — Audit every visible button, menu, command and interaction.
 
 ## PHASE 6 — WORKSPACE AND PROJECT MANAGEMENT
-22 tasks, 4 implemented or better, 0 blocked
+22 tasks, 4 implemented or better, 0 blocked, 22 requirement-linked, 0 dispositions
 
 - [x] PRJ-001 — Create new projects. — `TESTED`
 - [x] PRJ-002 — Open existing projects. — `TESTED`
-- [ ] PRJ-003 — Import external projects.
+- [ ] PRJ-003 — Import external projects. (ready: prerequisites verified)
 - [x] PRJ-004 — Export portable projects. — `TESTED`
 - [x] PRJ-005 — Implement project templates. — `TESTED`
-- [ ] PRJ-006 — Implement multi-project workspaces.
-- [ ] PRJ-007 — Implement project configuration.
-- [ ] PRJ-008 — Implement project dependency management.
-- [ ] PRJ-009 — Implement workspace validation.
-- [ ] PRJ-010 — Implement file watching.
-- [ ] PRJ-011 — Implement autosave.
-- [ ] PRJ-012 — Implement project backup and restore.
-- [ ] PRJ-013 — Implement project snapshots.
-- [ ] PRJ-014 — Implement project migration.
-- [ ] PRJ-015 — Implement project import conflict handling.
-- [ ] PRJ-016 — Implement portable relative paths.
-- [ ] PRJ-017 — Implement workspace locking and concurrency protection.
-- [ ] PRJ-018 — Implement artifact browsing.
-- [ ] PRJ-019 — Implement configurable project metadata.
-- [ ] PRJ-020 — Implement Git-aware project status.
-- [ ] PRJ-021 — Implement reproducible example projects.
-- [ ] PRJ-022 — Implement project-sharing packages.
+- [ ] PRJ-006 — Implement multi-project workspaces. (ready: prerequisites verified)
+- [ ] PRJ-007 — Implement project configuration. (ready: prerequisites verified)
+- [ ] PRJ-008 — Implement project dependency management. (ready: prerequisites verified)
+- [ ] PRJ-009 — Implement workspace validation. (ready: prerequisites verified)
+- [ ] PRJ-010 — Implement file watching. (ready: prerequisites verified)
+- [ ] PRJ-011 — Implement autosave. (ready: prerequisites verified)
+- [ ] PRJ-012 — Implement project backup and restore. (ready: prerequisites verified)
+- [ ] PRJ-013 — Implement project snapshots. (ready: prerequisites verified)
+- [ ] PRJ-014 — Implement project migration. (ready: prerequisites verified)
+- [ ] PRJ-015 — Implement project import conflict handling. (ready: prerequisites verified)
+- [ ] PRJ-016 — Implement portable relative paths. (ready: prerequisites verified)
+- [ ] PRJ-017 — Implement workspace locking and concurrency protection. (ready: prerequisites verified)
+- [ ] PRJ-018 — Implement artifact browsing. (ready: prerequisites verified)
+- [ ] PRJ-019 — Implement configurable project metadata. (ready: prerequisites verified)
+- [ ] PRJ-020 — Implement Git-aware project status. (ready: prerequisites verified)
+- [ ] PRJ-021 — Implement reproducible example projects. (ready: prerequisites verified)
+- [ ] PRJ-022 — Implement project-sharing packages. (ready: prerequisites verified)
 
 ## PHASE 7 — REQUIREMENTS STUDIO
-32 tasks, 0 implemented or better, 0 blocked
+32 tasks, 0 implemented or better, 0 blocked, 31 requirement-linked, 1 dispositions
 
 - [ ] RST-001 — Implement requirements explorer.
 - [ ] RST-002 — Implement hierarchical requirements editing.
@@ -288,9 +291,9 @@ not renumbered here; they still gate every task they describe.
 - [ ] RST-032 — Implement baseline-integrity protection.
 
 ## PHASE 8 — VEHICLE ARCHITECTURE STUDIO
-34 tasks, 0 implemented or better, 0 blocked
+34 tasks, 0 implemented or better, 0 blocked, 33 requirement-linked, 1 dispositions
 
-- [ ] AST-001 — Implement graphical architecture editor.
+- [ ] AST-001 — Implement graphical architecture editor. (ready: prerequisites verified)
 - [ ] AST-002 — Implement vehicle topology modeling.
 - [ ] AST-003 — Implement zonal architecture modeling.
 - [ ] AST-004 — Implement centralized computing architecture.
@@ -326,7 +329,7 @@ not renumbered here; they still gate every task they describe.
 - [ ] AST-034 — Implement architecture-based code and configuration generation.
 
 ## PHASE 9 — SOURCE CODE DEVELOPMENT STUDIO
-35 tasks, 0 implemented or better, 0 blocked
+35 tasks, 0 implemented or better, 0 blocked, 10 requirement-linked, 25 dispositions
 
 - [ ] DEV-001 — Implement professional source editor.
 - [ ] DEV-002 — Implement C support.
@@ -365,7 +368,7 @@ not renumbered here; they still gate every task they describe.
 - [ ] DEV-035 — Implement generated-source provenance.
 
 ## PHASE 10 — BUILD AND TOOLCHAIN STUDIO
-32 tasks, 0 implemented or better, 0 blocked
+32 tasks, 0 implemented or better, 0 blocked, 13 requirement-linked, 19 dispositions
 
 - [ ] BLD-001 — Implement toolchain discovery.
 - [ ] BLD-002 — Implement GCC integration.
@@ -401,9 +404,9 @@ not renumbered here; they still gate every task they describe.
 - [ ] BLD-032 — Implement headless build execution.
 
 ## PHASE 11 — HARDWARE AND TARGET STUDIO
-26 tasks, 0 implemented or better, 0 blocked
+26 tasks, 0 implemented or better, 1 blocked, 4 requirement-linked, 22 dispositions
 
-- [ ] HW-001 — Define a common hardware adapter contract.
+- [ ] HW-001 — Define a common hardware adapter contract. (ready: prerequisites verified)
 - [ ] HW-002 — Implement target discovery.
 - [ ] HW-003 — Implement board configuration.
 - [ ] HW-004 — Implement ARM Cortex-M support adapters.
@@ -428,10 +431,10 @@ not renumbered here; they still gate every task they describe.
 - [ ] HW-023 — Implement physical target authorization.
 - [ ] HW-024 — Implement safe-state and emergency-stop integration where applicable.
 - [ ] HW-025 — Implement hardware compatibility reporting.
-- [ ] HW-026 — Verify each claimed hardware platform physically before declaring physical support.
+- [ ] HW-026 — Verify each claimed hardware platform physically before declaring physical support. — `BLOCKED` (blocked: External gate: requires physical hardware that is not present in this workspace; platform support stays unverified until a target is on a bench.)
 
 ## PHASE 12 — DEBUG AND TRACE STUDIO
-35 tasks, 0 implemented or better, 0 blocked
+35 tasks, 0 implemented or better, 0 blocked, 6 requirement-linked, 29 dispositions
 
 - [ ] DBG-001 — Implement Debug Adapter Protocol support.
 - [ ] DBG-002 — Implement GDB integration.
@@ -470,9 +473,9 @@ not renumbered here; they still gate every task they describe.
 - [ ] DBG-035 — Validate debugging and tracing limitations for each target.
 
 ## PHASE 13 — VEHICLE NETWORK STUDIO
-42 tasks, 0 implemented or better, 0 blocked
+42 tasks, 0 implemented or better, 0 blocked, 17 requirement-linked, 25 dispositions
 
-- [ ] NET-001 — Define a common communication adapter API.
+- [ ] NET-001 — Define a common communication adapter API. (ready: prerequisites verified)
 - [ ] NET-002 — Implement virtual communication interfaces.
 - [ ] NET-003 — Implement SocketCAN integration.
 - [ ] NET-004 — Implement Classical CAN support.
@@ -516,7 +519,7 @@ not renumbered here; they still gate every task they describe.
 - [ ] NET-042 — Verify real-bus operations only on approved test targets.
 
 ## PHASE 14 — DIAGNOSTICS STUDIO
-23 tasks, 0 implemented or better, 0 blocked
+23 tasks, 0 implemented or better, 0 blocked, 7 requirement-linked, 16 dispositions
 
 - [ ] DIA-001 — Define diagnostic provider interfaces.
 - [ ] DIA-002 — Implement UDS diagnostic definitions.
@@ -543,7 +546,7 @@ not renumbered here; they still gate every task they describe.
 - [ ] DIA-023 — Validate diagnostic functionality in isolated, authorized environments.
 
 ## PHASE 15 — MEASUREMENT AND CALIBRATION STUDIO
-39 tasks, 0 implemented or better, 0 blocked
+39 tasks, 0 implemented or better, 0 blocked, 15 requirement-linked, 24 dispositions
 
 - [ ] MCL-001 — Implement streaming measurement architecture.
 - [ ] MCL-002 — Implement real-time signal visualization.
@@ -586,7 +589,7 @@ not renumbered here; they still gate every task they describe.
 - [ ] MCL-039 — Verify export-format interoperability with independent readers.
 
 ## PHASE 16 — SIMULATION AND VIRTUAL ECU STUDIO
-39 tasks, 0 implemented or better, 0 blocked
+39 tasks, 0 implemented or better, 0 blocked, 23 requirement-linked, 16 dispositions
 
 - [ ] SIM-001 — Define simulation provider interfaces.
 - [ ] SIM-002 — Implement native host simulation.
@@ -629,7 +632,7 @@ not renumbered here; they still gate every task they describe.
 - [ ] SIM-039 — Implement headless simulation execution.
 
 ## PHASE 17 — TEST AND VALIDATION STUDIO
-42 tasks, 0 implemented or better, 0 blocked
+42 tasks, 0 implemented or better, 1 blocked, 18 requirement-linked, 24 dispositions
 
 - [ ] TST-001 — Define test execution provider interfaces.
 - [ ] TST-002 — Implement graphical test editor.
@@ -649,7 +652,7 @@ not renumbered here; they still gate every task they describe.
 - [ ] TST-016 — Implement endurance testing.
 - [ ] TST-017 — Implement recovery testing.
 - [ ] TST-018 — Implement simulation-based testing.
-- [ ] TST-019 — Implement physical hardware testing.
+- [ ] TST-019 — Implement physical hardware testing. — `BLOCKED` (blocked: External gate: physical hardware testing requires target hardware and a bench.)
 - [ ] TST-020 — Implement isolated fault simulation testing.
 - [ ] TST-021 — Implement test dependencies.
 - [ ] TST-022 — Implement test scheduling.
@@ -675,7 +678,7 @@ not renumbered here; they still gate every task they describe.
 - [ ] TST-042 — Verify the test engine against independently known expected results.
 
 ## PHASE 18 — TIMING AND PERFORMANCE ANALYSIS STUDIO
-20 tasks, 0 implemented or better, 0 blocked
+20 tasks, 0 implemented or better, 0 blocked, 5 requirement-linked, 15 dispositions
 
 - [ ] TIM-001 — Implement task execution timeline.
 - [ ] TIM-002 — Implement event correlation.
@@ -699,9 +702,9 @@ not renumbered here; they still gate every task they describe.
 - [ ] TIM-020 — Prevent measured execution times from being mislabeled as proven worst-case bounds.
 
 ## PHASE 19 — FUNCTIONAL SAFETY STUDIO
-29 tasks, 0 implemented or better, 0 blocked
+29 tasks, 0 implemented or better, 0 blocked, 6 requirement-linked, 23 dispositions
 
-- [ ] SAF-001 — Implement safety project configuration.
+- [ ] SAF-001 — Implement safety project configuration. (ready: prerequisites verified)
 - [ ] SAF-002 — Implement item definition.
 - [ ] SAF-003 — Implement hazard management.
 - [ ] SAF-004 — Implement HARA workflows.
@@ -732,9 +735,9 @@ not renumbered here; they still gate every task they describe.
 - [ ] SAF-029 — Document limitations and independent qualification needs.
 
 ## PHASE 20 — DEFENSIVE CYBERSECURITY STUDIO
-32 tasks, 0 implemented or better, 0 blocked
+32 tasks, 0 implemented or better, 0 blocked, 17 requirement-linked, 15 dispositions
 
-- [ ] SEC-001 — Define Studio security architecture.
+- [ ] SEC-001 — Define Studio security architecture. (ready: prerequisites verified)
 - [ ] SEC-002 — Implement asset inventory.
 - [ ] SEC-003 — Implement threat modeling.
 - [ ] SEC-004 — Implement trust boundary modeling.
@@ -768,7 +771,7 @@ not renumbered here; they still gate every task they describe.
 - [ ] SEC-032 — Validate security controls using isolated authorized fixtures.
 
 ## PHASE 21 — SDV APPLICATION AND SERVICE STUDIO
-32 tasks, 0 implemented or better, 0 blocked
+32 tasks, 0 implemented or better, 0 blocked, 22 requirement-linked, 10 dispositions
 
 - [ ] SDV-001 — Implement application templates.
 - [ ] SDV-002 — Implement service templates.
@@ -804,7 +807,7 @@ not renumbered here; they still gate every task they describe.
 - [ ] SDV-032 — Verify portability across supported execution environments.
 
 ## PHASE 22 — EVIDENCE AND ARTIFACT STUDIO
-38 tasks, 0 implemented or better, 0 blocked
+38 tasks, 0 implemented or better, 0 blocked, 24 requirement-linked, 14 dispositions
 
 - [ ] EVD-001 — Implement common artifact identity.
 - [ ] EVD-002 — Implement immutable evidence identifiers.
@@ -846,7 +849,7 @@ not renumbered here; they still gate every task they describe.
 - [ ] EVD-038 — Verify exported evidence without requiring ZARC Studio or a proprietary cloud.
 
 ## PHASE 23 — DATA ENGINEERING AND ANALYTICS STUDIO
-20 tasks, 0 implemented or better, 0 blocked
+20 tasks, 0 implemented or better, 0 blocked, 15 requirement-linked, 5 dispositions
 
 - [ ] DAT-001 — Implement common engineering data catalog.
 - [ ] DAT-002 — Implement typed signal definitions.
@@ -870,9 +873,9 @@ not renumbered here; they still gate every task they describe.
 - [ ] DAT-020 — Verify performance using representative large automotive datasets.
 
 ## PHASE 24 — COLLABORATION AND ENTERPRISE STUDIO
-22 tasks, 0 implemented or better, 0 blocked
+22 tasks, 0 implemented or better, 0 blocked, 16 requirement-linked, 6 dispositions
 
-- [ ] COL-001 — Implement local-first collaboration.
+- [ ] COL-001 — Implement local-first collaboration. (ready: prerequisites verified)
 - [ ] COL-002 — Implement Git-based collaboration.
 - [ ] COL-003 — Implement optional team workspaces.
 - [ ] COL-004 — Implement user management.
@@ -896,9 +899,9 @@ not renumbered here; they still gate every task they describe.
 - [ ] COL-022 — Ensure individual engineering workflows do not require a cloud subscription.
 
 ## PHASE 25 — AI ENGINEERING ASSISTANT
-28 tasks, 0 implemented or better, 0 blocked
+28 tasks, 0 implemented or better, 0 blocked, 15 requirement-linked, 13 dispositions
 
-- [ ] AI-001 — Define provider-independent AI interfaces.
+- [ ] AI-001 — Define provider-independent AI interfaces. (ready: prerequisites verified)
 - [ ] AI-002 — Implement optional local AI integration.
 - [ ] AI-003 — Implement optional remote AI integration.
 - [ ] AI-004 — Implement engineering-context retrieval.
@@ -928,9 +931,9 @@ not renumbered here; they still gate every task they describe.
 - [ ] AI-028 — Implement AI behavior and security regression testing.
 
 ## PHASE 26 — EXTENSION SDK AND MARKETPLACE
-30 tasks, 0 implemented or better, 0 blocked
+30 tasks, 0 implemented or better, 0 blocked, 30 requirement-linked, 0 dispositions
 
-- [ ] EXT-001 — Define stable public extension APIs.
+- [ ] EXT-001 — Define stable public extension APIs. (ready: prerequisites verified)
 - [ ] EXT-002 — Define extension manifests.
 - [ ] EXT-003 — Implement extension discovery.
 - [ ] EXT-004 — Implement extension installation.
@@ -962,9 +965,9 @@ not renumbered here; they still gate every task they describe.
 - [ ] EXT-030 — Verify extension compatibility across releases.
 
 ## PHASE 27 — COMMAND-LINE INTERFACE AND AUTOMATION
-25 tasks, 0 implemented or better, 0 blocked
+25 tasks, 0 implemented or better, 0 blocked, 18 requirement-linked, 7 dispositions
 
-- [ ] CLI-001 — Implement unified ZARC CLI.
+- [ ] CLI-001 — Implement unified ZARC CLI. (ready: prerequisites verified)
 - [ ] CLI-002 — Implement command discovery and help.
 - [ ] CLI-003 — Implement project creation commands.
 - [ ] CLI-004 — Implement project validation commands.
@@ -991,9 +994,9 @@ not renumbered here; they still gate every task they describe.
 - [ ] CLI-025 — Verify GUI and CLI use the same underlying engineering services.
 
 ## PHASE 28 — STANDARDS AND INTEROPERABILITY
-40 tasks, 0 implemented or better, 0 blocked
+40 tasks, 0 implemented or better, 0 blocked, 35 requirement-linked, 5 dispositions
 
-- [ ] STD-001 — ISO 26262.
+- [ ] STD-001 — ISO 26262. (ready: prerequisites verified)
 - [ ] STD-002 — ISO/SAE 21434.
 - [ ] STD-003 — ISO 21448.
 - [ ] STD-004 — ISO/IEC/IEEE 15288.
@@ -1035,7 +1038,7 @@ not renumbered here; they still gate every task they describe.
 - [ ] STD-040 — Produce a standards applicability and conformance matrix.
 
 ## PHASE 29 — REPORTING AND DOCUMENTATION
-33 tasks, 0 implemented or better, 0 blocked
+33 tasks, 0 implemented or better, 0 blocked, 18 requirement-linked, 15 dispositions
 
 - [ ] DOC-001 — Implement common report-generation service.
 - [ ] DOC-002 — Implement requirements reports.
@@ -1072,7 +1075,7 @@ not renumbered here; they still gate every task they describe.
 - [ ] DOC-033 — Verify documentation against actual executable behavior.
 
 ## PHASE 30 — PLATFORM PACKAGING AND DISTRIBUTION
-26 tasks, 0 implemented or better, 0 blocked
+26 tasks, 0 implemented or better, 1 blocked, 24 requirement-linked, 2 dispositions
 
 - [ ] PKG-001 — Implement Windows build.
 - [ ] PKG-002 — Implement Linux build.
@@ -1084,7 +1087,7 @@ not renumbered here; they still gate every task they describe.
 - [ ] PKG-008 — Implement development environment bootstrap.
 - [ ] PKG-009 — Implement offline installation.
 - [ ] PKG-010 — Implement dependency verification.
-- [ ] PKG-011 — Implement signed installation packages.
+- [ ] PKG-011 — Implement signed installation packages. — `BLOCKED` (blocked: External gate: signed installation packages need an authorized code-signing identity and key custody; neither exists.)
 - [ ] PKG-012 — Implement version metadata.
 - [ ] PKG-013 — Implement update checking.
 - [ ] PKG-014 — Implement verified application updates.
@@ -1102,7 +1105,7 @@ not renumbered here; they still gate every task they describe.
 - [ ] PKG-026 — Verify installation without unnecessary administrative privileges.
 
 ## PHASE 31 — PRODUCT PERFORMANCE AND RELIABILITY
-35 tasks, 0 implemented or better, 0 blocked
+35 tasks, 0 implemented or better, 0 blocked, 28 requirement-linked, 7 dispositions
 
 - [ ] PER-001 — Establish documented reference hardware.
 - [ ] PER-002 — Define representative engineering workloads.
@@ -1141,11 +1144,11 @@ not renumbered here; they still gate every task they describe.
 - [ ] PER-035 — Document remaining performance limits.
 
 ## PHASE 32 — LICENSING AND COST OPTIMIZATION
-16 tasks, 0 implemented or better, 0 blocked
+16 tasks, 0 implemented or better, 2 blocked, 16 requirement-linked, 0 dispositions
 
-- [ ] LIC-001 — Inventory all dependencies.
+- [ ] LIC-001 — Inventory all dependencies. (ready: prerequisites verified)
 - [ ] LIC-002 — Identify dependency licenses.
-- [ ] LIC-003 — Validate license compatibility.
+- [ ] LIC-003 — Validate license compatibility. — `BLOCKED` (blocked: External gate: license compatibility is a legal determination and no licence authority has reviewed the inventory.)
 - [ ] LIC-004 — Generate third-party notices.
 - [ ] LIC-005 — Identify redistribution restrictions.
 - [ ] LIC-006 — Identify commercially licensed integrations.
@@ -1158,10 +1161,10 @@ not renumbered here; they still gate every task they describe.
 - [ ] LIC-013 — Implement reproducible dependency acquisition.
 - [ ] LIC-014 — Document hardware and toolchain costs.
 - [ ] LIC-015 — Create a total-cost-of-ownership comparison methodology.
-- [ ] LIC-016 — Verify distribution license obligations before release.
+- [ ] LIC-016 — Verify distribution license obligations before release. — `BLOCKED` (blocked: External gate: distribution license obligations before release need a legal review that has not been commissioned.)
 
 ## PHASE 33 — CI/CD AND RELEASE ENGINEERING
-34 tasks, 0 implemented or better, 0 blocked
+34 tasks, 0 implemented or better, 1 blocked, 33 requirement-linked, 1 dispositions
 
 - [ ] CI-001 — Reconcile existing workflows.
 - [ ] CI-002 — Preserve authoritative verification gates.
@@ -1188,7 +1191,7 @@ not renumbered here; they still gate every task they describe.
 - [ ] CI-023 — Implement installer validation.
 - [ ] CI-024 — Implement update and rollback validation.
 - [ ] CI-025 — Implement release artifact generation.
-- [ ] CI-026 — Implement release artifact signing.
+- [ ] CI-026 — Implement release artifact signing. — `BLOCKED` (blocked: External gate: release artifact signing needs key material provisioned by the owner.)
 - [ ] CI-027 — Implement release SBOM generation.
 - [ ] CI-028 — Implement release provenance generation.
 - [ ] CI-029 — Verify CI permissions are least privilege.
@@ -1199,7 +1202,7 @@ not renumbered here; they still gate every task they describe.
 - [ ] CI-034 — Verify all release artifacts against the exact released commit.
 
 ## PHASE 34 — PHYSICAL PROTOTYPE AND DEMONSTRATION
-36 tasks, 0 implemented or better, 0 blocked
+36 tasks, 0 implemented or better, 6 blocked, 34 requirement-linked, 2 dispositions
 
 - [ ] PRO-001 — Define the physical prototype architecture.
 - [ ] PRO-002 — Define prototype objectives.
@@ -1214,10 +1217,10 @@ not renumbered here; they still gate every task they describe.
 - [ ] PRO-011 — Identify required measurement equipment.
 - [ ] PRO-012 — Identify suitable sensors and actuators.
 - [ ] PRO-013 — Prepare hardware configuration documents.
-- [ ] PRO-014 — Prepare electrical safety and test-bench procedures.
+- [ ] PRO-014 — Prepare electrical safety and test-bench procedures. — `BLOCKED` (blocked: External gate: electrical-safety and test-bench procedures require qualified personnel and a real bench; neither is available.)
 - [ ] PRO-015 — Prepare virtual prototype first.
 - [ ] PRO-016 — Build representative virtual ECUs.
-- [ ] PRO-017 — Build a representative zonal vehicle architecture.
+- [ ] PRO-017 — Build a representative zonal vehicle architecture. — `BLOCKED` (blocked: External gate: building a representative zonal architecture requires purchased modules and bench hardware.)
 - [ ] PRO-018 — Demonstrate application portability.
 - [ ] PRO-019 — Demonstrate service communication.
 - [ ] PRO-020 — Demonstrate source debugging.
@@ -1228,10 +1231,10 @@ not renumbered here; they still gate every task they describe.
 - [ ] PRO-025 — Demonstrate requirements traceability.
 - [ ] PRO-026 — Demonstrate evidence exchange.
 - [ ] PRO-027 — Demonstrate authorized update and rollback workflows.
-- [ ] PRO-028 — Integrate actual physical hardware when available.
-- [ ] PRO-029 — Execute hardware verification.
-- [ ] PRO-030 — Execute applicable hardware-in-the-loop testing.
-- [ ] PRO-031 — Compare virtual and physical results.
+- [ ] PRO-028 — Integrate actual physical hardware when available. — `BLOCKED` (blocked: External gate: integrating actual hardware requires the hardware to be procured and present.)
+- [ ] PRO-029 — Execute hardware verification. — `BLOCKED` (blocked: External gate: requires physical hardware that is not present in this workspace; hardware verification cannot be simulated.)
+- [ ] PRO-030 — Execute applicable hardware-in-the-loop testing. — `BLOCKED` (blocked: External gate: hardware-in-the-loop testing requires HIL fixtures and vehicle-level hardware.)
+- [ ] PRO-031 — Compare virtual and physical results. — `BLOCKED` (blocked: External gate: virtual-to-physical correlation requires recorded measurements from real hardware.)
 - [ ] PRO-032 — Record real measurements and evidence.
 - [ ] PRO-033 — Document limitations.
 - [ ] PRO-034 — Create a reproducible demonstration package.
@@ -1239,7 +1242,7 @@ not renumbered here; they still gate every task they describe.
 - [ ] PRO-036 — Prepare technical material for OEMs, suppliers, universities and potential sponsors.
 
 ## PHASE 35 — GLOBAL PRODUCT HARDENING
-34 tasks, 0 implemented or better, 0 blocked
+34 tasks, 0 implemented or better, 2 blocked, 11 requirement-linked, 23 dispositions
 
 - [ ] QA-001 — Perform complete source review.
 - [ ] QA-002 — Perform complete architecture review.
@@ -1248,7 +1251,7 @@ not renumbered here; they still gate every task they describe.
 - [ ] QA-005 — Perform defensive security review.
 - [ ] QA-006 — Perform functional safety workflow review.
 - [ ] QA-007 — Perform dependency review.
-- [ ] QA-008 — Perform licensing review.
+- [ ] QA-008 — Perform licensing review. — `BLOCKED` (blocked: External gate: the licensing review needs a named legal owner; none has been assigned.)
 - [ ] QA-009 — Perform interoperability review.
 - [ ] QA-010 — Perform performance review.
 - [ ] QA-011 — Perform data integrity review.
@@ -1273,11 +1276,11 @@ not renumbered here; they still gate every task they describe.
 - [ ] QA-030 — Resolve release-blocking defects.
 - [ ] QA-031 — Identify and document remaining noncritical defects.
 - [ ] QA-032 — Execute full product regression.
-- [ ] QA-033 — Request required independent assessments.
+- [ ] QA-033 — Request required independent assessments. — `BLOCKED` (blocked: External gate: independent assessments must be requested from a named external assessor; none has been engaged.)
 - [ ] QA-034 — Record external assessment results without alteration.
 
 ## PHASE 36 — FINAL END-TO-END ACCEPTANCE
-32 tasks, 0 implemented or better, 0 blocked
+32 tasks, 0 implemented or better, 3 blocked, 31 requirement-linked, 1 dispositions
 
 - [ ] ACC-001 — Install ZARC Studio on a clean supported system.
 - [ ] ACC-002 — Create a new vehicle project.
@@ -1301,19 +1304,19 @@ not renumbered here; they still gate every task they describe.
 - [ ] ACC-020 — Generate test results.
 - [ ] ACC-021 — Generate requirements coverage.
 - [ ] ACC-022 — Create linked verification evidence.
-- [ ] ACC-023 — Generate a signed evidence package.
-- [ ] ACC-024 — Verify the package independently.
+- [ ] ACC-023 — Generate a signed evidence package. — `BLOCKED` (blocked: External gate: a signed evidence package needs an authorized signer; signing material is not available.)
+- [ ] ACC-024 — Verify the package independently. — `BLOCKED` (blocked: External gate: independent verification needs a named independent verifier; the agent cannot supply independent evidence.)
 - [ ] ACC-025 — Export the complete engineering project.
 - [ ] ACC-026 — Import it into another clean installation.
 - [ ] ACC-027 — Reproduce the engineering workflow using the CLI.
 - [ ] ACC-028 — Reproduce the engineering workflow in CI.
-- [ ] ACC-029 — Repeat applicable steps on physical hardware.
+- [ ] ACC-029 — Repeat applicable steps on physical hardware. — `BLOCKED` (blocked: External gate: repeating acceptance on hardware requires the physical system.)
 - [ ] ACC-030 — Verify consistency between recorded results and actual execution.
 - [ ] ACC-031 — Verify all applicable release gates.
 - [ ] ACC-032 — Generate a final acceptance report.
 
 ## PHASE 37 — FINAL REPOSITORY SYNCHRONIZATION AND RELEASE
-34 tasks, 0 implemented or better, 0 blocked
+34 tasks, 0 implemented or better, 1 blocked, 34 requirement-linked, 0 dispositions
 
 - [ ] REL-001 — Reconcile the complete master TODO.
 - [ ] REL-002 — Verify every task status.
@@ -1333,7 +1336,7 @@ not renumbered here; they still gate every task they describe.
 - [ ] REL-016 — Generate CLI distributions.
 - [ ] REL-017 — Generate extension SDK distributions.
 - [ ] REL-018 — Generate release SBOM.
-- [ ] REL-019 — Generate signed artifact manifests.
+- [ ] REL-019 — Generate signed artifact manifests. — `BLOCKED` (blocked: External gate: signed artifact manifests need an authorized signing identity; signing material is not available to the agent.)
 - [ ] REL-020 — Generate release notes.
 - [ ] REL-021 — Generate known limitations register.
 - [ ] REL-022 — Generate hardware compatibility matrix.
@@ -1351,30 +1354,30 @@ not renumbered here; they still gate every task they describe.
 - [ ] REL-034 — Verify the final release can be reproduced from its exact tag.
 
 ## MANDATORY ENGINEERING CONTROL FILES
-25 tasks, 9 implemented or better, 0 blocked
+25 tasks, 9 implemented or better, 0 blocked, 21 requirement-linked, 4 dispositions
 
 - [x] CTL-001 — ZARC_STUDIO_MASTER_TODO.md — `TESTED`
 - [x] CTL-002 — Studio task register. — `TESTED`
 - [x] CTL-003 — Studio capability matrix. — `TESTED`
-- [ ] CTL-004 — Studio product-feature specification.
+- [ ] CTL-004 — Studio product-feature specification. (ready: prerequisites verified)
 - [ ] CTL-005 — Requirements traceability matrix.
 - [ ] CTL-006 — Architecture decision register.
 - [x] CTL-007 — Dependency inventory. — `TESTED`
-- [ ] CTL-008 — License inventory.
-- [ ] CTL-009 — Standards applicability register.
-- [ ] CTL-010 — Interoperability matrix.
-- [ ] CTL-011 — Hardware compatibility matrix.
-- [ ] CTL-012 — Platform support matrix.
+- [ ] CTL-008 — License inventory. (ready: prerequisites verified)
+- [ ] CTL-009 — Standards applicability register. (ready: prerequisites verified)
+- [ ] CTL-010 — Interoperability matrix. (ready: prerequisites verified)
+- [ ] CTL-011 — Hardware compatibility matrix. (ready: prerequisites verified)
+- [ ] CTL-012 — Platform support matrix. (ready: prerequisites verified)
 - [x] CTL-013 — Test inventory. — `TESTED`
 - [ ] CTL-014 — Verification evidence index.
 - [x] CTL-015 — Historical assessment reconciliation register. — `TESTED`
 - [x] CTL-016 — Technical debt register. — `TESTED`
-- [ ] CTL-017 — Defect register.
-- [ ] CTL-018 — Risk register.
+- [ ] CTL-017 — Defect register. (ready: prerequisites verified)
+- [ ] CTL-018 — Risk register. (ready: prerequisites verified)
 - [x] CTL-019 — External dependency register. — `TESTED`
 - [x] CTL-020 — Blocked-task register. — `TESTED`
-- [ ] CTL-021 — Performance benchmark register.
-- [ ] CTL-022 — Security control register.
-- [ ] CTL-023 — Safety applicability register.
-- [ ] CTL-024 — Release gate register.
-- [ ] CTL-025 — Release readiness assessment.
+- [ ] CTL-021 — Performance benchmark register. (ready: prerequisites verified)
+- [ ] CTL-022 — Security control register. (ready: prerequisites verified)
+- [ ] CTL-023 — Safety applicability register. (ready: prerequisites verified)
+- [ ] CTL-024 — Release gate register. (ready: prerequisites verified)
+- [ ] CTL-025 — Release readiness assessment. (ready: prerequisites verified)

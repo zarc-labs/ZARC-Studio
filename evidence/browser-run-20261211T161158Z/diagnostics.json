@@ -1,0 +1,9 @@
+{
+  "renderer": "WebGL2 · 7 fps · adaptive (reduced) · 2 paths · 2 flows · 4 wheels · Fictional OEM demonstrator shell",
+  "backend": "WebGL2 · 3 fps · adaptive (reduced) · 2 paths · 2 flows",
+  "asset": "Fictional OEM demonstrator shell · 716 triangles · 6 materials · m",
+  "assetRenderer": "WebGL2 · 11 fps · adaptive (reduced) · 2 paths · 2 flows · 4 wheels · Fictional OEM demonstrator shell",
+  "capture": "Capture: stopped · 0 frames retained · 0 oldest frames dropped",
+  "pageErrors": [],
+  "externalRequests": []
+}

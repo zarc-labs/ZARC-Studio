@@ -4,15 +4,15 @@
   "layers": [
     {
       "id": "core",
-      "description": "Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry. Environment-neutral, so no Node built-in may appear here.",
+      "description": "Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry, and the protocol-version-1 contracts shared by every consumer. Environment-neutral, so no Node built-in may appear here.",
       "files": ["core/*.mjs"],
       "may_import": [],
       "may_import_node": false
     },
     {
       "id": "domain",
-      "description": "Engineering model: project document, dynamics, signal namespace, declarative packages, bounded geometry admission. Pure data and rules, no rendering and no DOM.",
-      "files": ["lab/domain.mjs", "lab/project.mjs", "lab/vendor.mjs", "lab/gltf.mjs"],
+      "description": "Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM.",
+      "files": ["lab/domain.mjs", "lab/project.mjs", "lab/vendor.mjs", "lab/gltf.mjs", "lab/vehicle-geometry.mjs"],
       "may_import": ["core"],
       "may_import_node": false
     },
@@ -31,6 +31,34 @@
       "may_import_node": false
     },
     {
+      "id": "services",
+      "description": "Workspace, storage and project-session services. Owns file access behind host-issued grants; the only layer besides the desktop host that may use Node built-ins for storage. The admitted modules are named one by one: workspace.mjs, storage.mjs, project-session.mjs.",
+      "files": ["services/workspace.mjs", "services/storage.mjs", "services/project-session.mjs"],
+      "may_import": ["core", "domain"],
+      "may_import_node": true
+    },
+    {
+      "id": "ui",
+      "description": "Professional shell: commands, panels and themes. Environment-neutral presentation over immutable contracts; never reaches the filesystem and never decides authorization. The admitted modules are named one by one: shell.mjs, commands.mjs, panels.mjs, themes.mjs.",
+      "files": ["ui/shell.mjs", "ui/commands.mjs", "ui/panels.mjs", "ui/themes.mjs"],
+      "may_import": ["core", "domain"],
+      "may_import_node": false
+    },
+    {
+      "id": "cli",
+      "description": "Command-line entry points that reuse the services and contracts rather than reimplementing them. The admitted module is main.mjs.",
+      "files": ["cli/main.mjs"],
+      "may_import": ["core", "domain", "services"],
+      "may_import_node": true
+    },
+    {
+      "id": "desktop",
+      "description": "Desktop host: main process, inter-process protocol and IPC adapters. The admitted modules are named one by one: main.mjs, protocol.mjs, ipc.mjs. Only ES modules are classified, so a CommonJS preload under desktop/ is outside this manifest and outside the check; until tools/architecture.py gains a CommonJS-aware resolver, the preload require() graph is unverified and the native boundary must not be called enforced.",
+      "files": ["desktop/main.mjs", "desktop/protocol.mjs", "desktop/ipc.mjs"],
+      "may_import": ["core", "domain", "services", "ui"],
+      "may_import_node": true
+    },
+    {
       "id": "legacy",
       "description": "The frozen 0.1 Canvas 2D demonstration. Retained as a record; no layer may import it.",
       "files": ["src/*.mjs"],
@@ -46,9 +74,9 @@
     },
     {
       "id": "test",
-      "description": "Node test suite. May observe every layer, including the legacy demonstration it must keep honest.",
+      "description": "Node test suite. May observe every layer, including the server-side services and the desktop host it must keep honest, and the legacy demonstration.",
       "files": ["tests/*.mjs"],
-      "may_import": ["core", "domain", "view", "app", "tooling", "legacy"],
+      "may_import": ["core", "domain", "view", "app", "services", "ui", "cli", "desktop", "tooling", "legacy"],
       "may_import_node": true
     }
   ],

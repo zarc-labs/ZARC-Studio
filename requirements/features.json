@@ -121,6 +121,39 @@
       "tests": ["tests/project.test.mjs", "tools/browser-smoke.mjs"],
       "docs": ["docs/architecture.md", "lab/README.md"],
       "note": "Browser download only: no native filesystem persistence, autosave, multi-project workspaces or migration beyond version 1. Domain tests and one local Chrome 158 browser smoke on software rasterization were executed; internal evidence, not an independent review."
+    },
+    {
+      "id": "STU-FEAT-012",
+      "name": "Shared native contracts",
+      "summary": "Publishes protocol-version-1 command, resource, operation, provider, panel, selection and diagnostic shapes with closed-field validators and bounded JSON admission for every consumer.",
+      "state": "PROPOSED",
+      "requirements": ["STU-UX-004", "STU-SDV-001", "STU-EXT-002"],
+      "baseline": [],
+      "tests": [],
+      "docs": ["docs/architecture.md", "docs/interoperability.md"],
+      "note": "core/contracts.mjs and tests/contracts.test.mjs are written but not executed, so the capability stays a proposal; the field set, not a consumer, decides what is admitted."
+    },
+    {
+      "id": "STU-FEAT-013",
+      "name": "Opaque-grant native protocol",
+      "summary": "Defines the eleven admitted native methods, their exact payload shapes and the request/response envelope, where file access travels as a host-issued opaque grant rather than a path.",
+      "state": "PROPOSED",
+      "requirements": ["STU-DATA-001", "STU-DATA-002", "STU-SAFE-003"],
+      "baseline": [],
+      "tests": [],
+      "docs": ["docs/interoperability.md", "docs/trust.md"],
+      "note": "No Electron dependency, no path or shell argument and no renderer-issued grant is admitted; cancellation is reported as a request, never as an achieved pass."
+    },
+    {
+      "id": "STU-FEAT-014",
+      "name": "Admitted desktop and service layers",
+      "summary": "Admits desktop host, workspace/storage services, professional shell and CLI layers in the checked manifest, so new foundations cannot arrive as unclassified files.",
+      "state": "PROPOSED",
+      "requirements": ["STU-UX-001", "STU-DATA-003", "STU-SDV-002"],
+      "baseline": [],
+      "tests": [],
+      "docs": ["docs/architecture.md", "docs/operations.md"],
+      "note": "The layers are admitted ahead of their files; no desktop, service or CLI file exists yet, and the Electron bare specifier stays unadmitted until a real desktop module needs it."
     }
   ]
 }
