@@ -13,13 +13,13 @@ const identity={version:1,workspaceId:'workspace',projectId:'project',sessionGen
 const provenance={providerVersion:'1.0.0',sourceRevision:null,artifactSha256:null,origin:'Synthetic CLI test fixture; no native execution'};
 const definition={namespace:'zarc',schemaVersion:1,localId:'speed',sourceId:'ecu-1',clockDomain:'simulation',type:'number',unit:'m/s',min:0,max:90,staleAfterMs:10};
 const key=signalKey(definition);
-function record(id='run-1',offset=0){
+function record(id='run-1',offset=0,capacity=3,eventClock='other'){
  const who={...identity,sessionId:id};
- const s=new MeasurementSession({identity:who,provenance,catalog:[definition],capacity:3});
+ const s=new MeasurementSession({identity:who,provenance,catalog:[definition],capacity});
  const append=(sequence,timeMs,type,payload,clockDomain='simulation')=>s.append({version:1,identity:who,sequence,timestamp:{clockDomain,timeMs},type,payload});
  const sample=(sequence,timeMs,value,quality='valid')=>append(sequence,timeMs,'signal',{schema:'zarc-studio.measurement/1',signalKey:key,quality,value});
  sample(0,0,1+offset);sample(1,10,2+offset);
- append(2,3,'diagnostic',{schema:'zarc-studio.observed-event/1',kind:'communication',sourceId:'ecu-1',eventId:'message-1',quality:'valid',sender:'ecu-1',receiver:'ecu-2',channel:'virtual-link',label:'Fixture observation only'},'other');
+ append(2,3,'diagnostic',{schema:'zarc-studio.observed-event/1',kind:'communication',sourceId:'ecu-1',eventId:'message-1',quality:'valid',sender:'ecu-1',receiver:'ecu-2',channel:'virtual-link',label:'Fixture observation only'},eventClock);
  sample(3,20,null,'unavailable');
  return s.export();
 }
@@ -38,14 +38,17 @@ test('series, filtered timeline, explicit comparison and cross-clock refusal',()
  const a=record(),b=record('run-2',1),read=p=>p==='b.json'?b:a;
  const series=JSON.parse(inspect(['series','a.json',key],read));
  assert.deepEqual(series.points.map(p=>p.value),[2,null]);
+ assert.deepEqual(series.retention,{capacity:3,retained:3,dropped:1,firstSequence:1,lastSequence:3});
  const timeline=JSON.parse(inspect(['timeline','a.json','other','communication'],read));
- assert.equal(timeline.events[0].event.sequence,2);assert.equal(timeline.dropped,1);
+ assert.equal(timeline.events[0].event.sequence,2);assert.equal(timeline.dropped,1);assert.deepEqual(timeline.retention,series.retention);
  assert.throws(()=>inspect(['correlate','a.json',key,'2','100'],read));
  assert.throws(()=>inspect(['correlate','a.json',key,'-1','10'],read));
  assert.throws(()=>inspect(['compare','a.json','b.json',key],read));
  const comparison=JSON.parse(inspect(['compare','a.json','b.json',key,'--aligned'],read));
  assert.deepEqual(comparison.rows.map(r=>r.delta),[1,null]);
  assert.equal(comparison.left.identity.sessionId,'run-1');assert.equal(comparison.right.identity.sessionId,'run-2');
+ assert.deepEqual(comparison.left.retention,series.retention);
+ assert.deepEqual(comparison.right.retention,series.retention);
 });
 test('real CLI reads both exchange formats, converts without data loss and fails closed',()=>{
  const dir=mkdtempSync(join(tmpdir(),'zarc-measurement-inspect-'));
@@ -64,4 +67,18 @@ test('real CLI reads both exchange formats, converts without data loss and fails
   const missing=run('summary',join(dir,'missing.json'));assert.equal(missing.status,1);assert.equal(missing.stdout,'');
   assert.equal(run('--help').status,0);assert.equal(run('compare',json,csv,key).status,1);
  }finally{rmSync(dir,{recursive:true,force:true});}
+});
+
+test('inspection discloses distinct loss windows and valid correlation retention',()=>{
+ const a=record(),b=record('run-2',1,4),read=p=>p==='b.json'?b:a;
+ const c=JSON.parse(inspect(['compare','a.json','b.json',key,'--aligned'],read));
+ assert.equal(c.left.retention.dropped,1);assert.equal(c.right.retention.dropped,0);
+ assert.equal(c.left.retention.firstSequence,1);assert.equal(c.right.retention.firstSequence,0);
+ assert.equal(c.rows[0].left,null);assert.equal(c.rows[0].delta,null);
+ // The fixture uses an independent clock by default. Move the diagnostic to
+ // the sample domain at a monotonic timestamp to exercise a positive join.
+ const r=record();r.events[1].timestamp={clockDomain:'simulation',timeMs:10};
+ const joined=JSON.parse(inspect(['correlate','a.json',key,'2','0'],()=>r));
+ assert.equal(joined.event.sequence,2);assert.equal(joined.points[0].sequence,1);
+ assert.equal(joined.retention.dropped,1);assert.equal(joined.retention.firstSequence,1);
 });
