@@ -158,3 +158,64 @@ export function importMeasurementCSV(input){
  const rows=lines.map(parse),meta=JSON.parse(rows[1][7]);const record=validateRecording({...meta,events:rows.slice(2).map(row=>JSON.parse(row[7]))});
  check(exportMeasurementCSV(record)===input,'Noncanonical or inconsistent CSV');return record;
 }
+
+// Adapter for the simulation agent's existing BehaviouralReferenceProvider
+// snapshots. A fresh identity is required after reset or project replacement.
+// The logical clock is copied from the provider, never reconstructed from receipt time.
+const referenceRanges=Object.freeze({
+ speed:[0,90],steering:[-1,1],brake:[0,1],
+ 'hw.gpioInput':[0,1],'hw.buttonInput':[0,1],'hw.gpioOutput':[0,1],
+ 'hw.relay':[0,1],'hw.lamp':[0,1],'hw.adc':[0,65535],'hw.dac':[0,65535],
+ 'hw.pwm':[0,10000],'hw.analogInput':[0,5],'hw.analogOutput':[0,5],
+ 'hw.timer':[0,2147483647],'hw.counter':[0,2147483647],'hw.batterySoc':[0,1]
+});
+export function createReferenceMeasurement(identity,initial,{capacity=1200}={}){
+ const id=createExecutionIdentity(identity);
+ check(id.mode==='synthetic'&&id.providerId==='synthetic-virtual-hardware','Wrong reference provider identity');
+ function extract(snapshot){
+  check(snapshot?.version===1&&snapshot.clock?.stepMs===100&&counter(snapshot.clock.ticks)&&counter(snapshot.clock.elapsedMs)&&snapshot.clock.elapsedMs===snapshot.clock.ticks*100&&snapshot.model?.metadata?.modelKind==='synthetic-behavioural'&&snapshot.model.vehicle?.timeMs===snapshot.clock.elapsedMs,'Invalid reference snapshot clock or model');
+  const {projectSamples,hardwareSamples}=snapshot.model;
+  check(Array.isArray(projectSamples)&&Array.isArray(hardwareSamples)&&projectSamples.length+hardwareSamples.length<=MAX_SIGNALS,'Invalid reference sample inventory');
+  return [[projectSamples,'zarc.reference'],[hardwareSamples,'zarc.reference-hardware']].flatMap(([samples,namespace])=>samples.map(s=>{
+   check(s&&s.sourceKind==='simulated'&&s.clockDomain==='simulation'&&s.timestampMs===snapshot.clock.elapsedMs,'Invalid reference sample provenance');
+   const range=Object.hasOwn(referenceRanges,s.id)?referenceRanges[s.id]:[null,null];
+   const definition={namespace,schemaVersion:1,localId:s.id,sourceId:s.source,clockDomain:s.clockDomain,type:'number',unit:s.unit,min:range[0],max:range[1],staleAfterMs:null};
+   return {definition,value:s.value,quality:s.quality};
+  }));
+ }
+ check(initial?.clock?.ticks===0,'Reference session must begin at reset');
+ const first=extract(initial),catalog=createSignalCatalog(first.map(s=>s.definition)),defs=index(catalog);
+ const session=new MeasurementSession({identity:id,provenance:{providerVersion:'1.0.0',sourceRevision:null,artifactSha256:null,origin:'Synthetic behavioural reference model; not native ZARC or measured hardware'},catalog,capacity});
+ let sequence=0,lastTick=-1;
+ function appendSnapshot(snapshot){
+  const tick=snapshot?.clock?.ticks,values=extract(snapshot);
+  check(tick===lastTick+1&&values.length===catalog.length,'Reference tick gap, reset or changed catalog');
+  const seen=new Set(),pending=[];
+  for(const s of values){
+   const key=signalKey(s.definition);
+   check(defs.has(key)&&!seen.has(key)&&JSON.stringify(defs.get(key))===JSON.stringify(s.definition),'Reference catalog changed');
+   seen.add(key);
+   const event={version:1,identity:id,sequence:sequence+pending.length,timestamp:{clockDomain:'simulation',timeMs:snapshot.clock.elapsedMs},type:'signal',payload:{schema:'zarc-studio.measurement/1',signalKey:key,quality:s.quality,value:s.value}};
+   pending.push(admit(event,id,defs));
+  }
+  for(const event of pending)session.append(event);
+  sequence+=pending.length;lastTick=tick;
+ }
+ appendSnapshot(initial);
+ return Object.freeze({appendSnapshot,export:()=>session.export(),monitor:clock=>session.monitor(clock)});
+}
+
+// Only a timestamp actually carried in the authorized native-core report is
+// admitted. Untimed service lifecycle and guest observations remain untimed;
+// sequence is NOT time and no sender/receiver/channel is inferred.
+export function importNativeQueueMeasurement(identity,report,providerVersion){
+ const id=createExecutionIdentity(identity);
+ check(id.mode==='native-host'&&id.providerId==='native-core-scenario'&&report?.version===1&&report.profile==='native-core-scenario'&&report.mode==='native-host'&&report.origin==='fresh-native-core-scenario'&&report.acceptance==='NOT RUN'&&Array.isArray(report.frames)&&report.frames.length===7,'Unsupported native report or provider identity');
+ const f=report.frames[4];
+ check(f?.event==='queue-delivery'&&counter(f.timestamp_ms)&&counter(f.sequence)&&counter(f.epoch)&&counter(f.code),'No admitted native queue timestamp');
+ const catalog=['code','sequence','epoch'].map(localId=>({namespace:'zarc.native-core',schemaVersion:1,localId,sourceId:'native-core-scenario.queue',clockDomain:'native-core.logical-event',type:'integer',unit:'1',min:0,max:null,staleAfterMs:null}));
+ const s=new MeasurementSession({identity:id,provenance:{providerVersion,sourceRevision:report.sourceRevision,artifactSha256:report.providerSha256,origin:'Host-projected native-core fixture; logical event timestamp, not elapsed host execution time'},catalog,capacity:4});
+ for(const [sequence,d] of catalog.entries())s.append({version:1,identity:id,sequence,timestamp:{clockDomain:d.clockDomain,timeMs:f.timestamp_ms},type:'signal',payload:{schema:'zarc-studio.measurement/1',signalKey:signalKey(d),quality:'valid',value:f[d.localId]}});
+ s.append({version:1,identity:id,sequence:3,timestamp:{clockDomain:catalog[0].clockDomain,timeMs:f.timestamp_ms},type:'diagnostic',payload:{schema:'zarc-studio.observed-event/1',kind:'runtime',sourceId:'native-core-scenario.queue',eventId:'queue-delivery',quality:'valid',sender:null,receiver:null,channel:null,label:'Observed native queue delivery; logical timestamp only'}});
+ return s.export();
+}
