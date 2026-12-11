@@ -183,3 +183,39 @@ export function calibrationGeometry(dataset,parameterId){
  }
  return {kind:['scalar','curve','surface'][p.axes.length],axes:copy(p.axes),unit:p.unit,min:p.min,max:p.max,points,lines};
 }
+
+/** A retained, domain-local historical cursor. No cross-clock conversion or interpolation. */
+export function measurementCursor(record,clockDomain,timeMs,keys=null){
+ const r=importMeasurementJSON(exportMeasurementJSON(record));
+ check(typeof clockDomain==='string'&&r.catalog.some(d=>d.clockDomain===clockDomain)&&Number.isSafeInteger(timeMs)&&timeMs>=0,'Invalid cursor clock or time');
+ const domain=r.catalog.filter(d=>d.clockDomain===clockDomain),byKey=new Map(domain.map(d=>[signalKey(d),d]));
+ const selected=keys===null?[...byKey.keys()]:keys;
+ check(Array.isArray(selected)&&selected.length<=256&&new Set(selected).size===selected.length&&selected.every(k=>byKey.has(k)),'Unknown, duplicate or cross-clock cursor signal');
+ const latest=new Map();
+ for(const event of r.events)if(event.type==='signal'&&event.timestamp.clockDomain===clockDomain&&event.timestamp.timeMs<=timeMs)latest.set(event.payload.signalKey,event);
+ return copy({schema:'zarc-studio.measurement-cursor/1',identity:r.identity,provenance:r.provenance,clockDomain,timeMs,evictedEvents:r.dropped,evictedSignalSamples:r.droppedSignals,signals:selected.map(key=>{
+  const definition=byKey.get(key),e=latest.get(key);
+  if(!e)return {key,definition,sequence:null,timestamp:null,quality:r.droppedSignals?'unknown':'missing',value:null};
+  const quality=e.payload.quality==='valid'&&definition.staleAfterMs!==null&&timeMs-e.timestamp.timeMs>definition.staleAfterMs?'stale':e.payload.quality;
+  return {key,definition,sequence:e.sequence,timestamp:e.timestamp,quality,value:quality==='valid'?e.payload.value:null};
+ }),interpretation:'Latest retained observations at or before domain-local cursor; no inferred synchronization'});
+}
+/** Report missing positions only on an explicit caller-declared periodic grid.
+ * Absence is not transport-loss evidence; the boundaries are the first/last retained samples. */
+export function measurementCadence(record,key,periodMs){
+ const r=importMeasurementJSON(exportMeasurementJSON(record)),s=signalSeries(r,key);
+ check(Number.isSafeInteger(periodMs)&&periodMs>0,'Expected a positive safe integer period');
+ const intervals=[];let missingPositions=0;
+ for(let i=1;i<s.points.length;i++){
+  const a=s.points[i-1],b=s.points[i],delta=b.timestamp.timeMs-a.timestamp.timeMs;
+  check(delta>0&&delta%periodMs===0,'Duplicate or off-grid timestamp: cadence cannot be inferred');
+  const absent=delta/periodMs-1;
+  if(absent){missingPositions+=absent;check(Number.isSafeInteger(missingPositions),'Missing position count overflow');intervals.push({afterSequence:a.sequence,beforeSequence:b.sequence,afterTimeMs:a.timestamp.timeMs,beforeTimeMs:b.timestamp.timeMs,missingPositions:absent});}
+ }
+ return copy({schema:'zarc-studio.measurement-cadence/1',identity:r.identity,provenance:r.provenance,definition:s.definition,periodMs,retainedSamples:s.points.length,evictedEvents:r.dropped,evictedSignalSamples:r.droppedSignals,missingPositions,intervals,interpretation:'Caller-declared periodic grid, retained interior only; missing positions are not proven transport losses'});
+}
+export function filterMeasurement(record,key,{fromMs=0,toMs=Number.MAX_SAFE_INTEGER,quality=null}={}){
+ const r=importMeasurementJSON(exportMeasurementJSON(record)),s=signalSeries(r,key);
+ check(Number.isSafeInteger(fromMs)&&fromMs>=0&&Number.isSafeInteger(toMs)&&toMs>=fromMs&&(quality===null||['valid','invalid','stale','missing','unavailable','disconnected','unknown','unverified'].includes(quality)),'Invalid measurement filter');
+ return copy({...s,points:s.points.filter(p=>p.timestamp.timeMs>=fromMs&&p.timestamp.timeMs<=toMs&&(quality===null||p.quality===quality)),filter:{fromMs,toMs,quality},retainedSamples:s.points.length,evictedEvents:r.dropped,evictedSignalSamples:r.droppedSignals});
+}

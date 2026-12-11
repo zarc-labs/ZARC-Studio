@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: MIT */
-import {importMeasurementJSON,importMeasurementCSV,signalKey,signalSeries,measurementStatistics} from './measurement.mjs';
-import {measurementReport,measurementSpectrum,deriveMeasurement,validateCalibration,editCalibration,calibrationTable,compareCalibration,createArchive,calibrationGeometry} from './measurement-analysis.mjs';
+import {importMeasurementJSON,importMeasurementCSV,signalKey,signalSeries,measurementStatistics,compareRuns,playback} from './measurement.mjs';
+import {measurementReport,measurementSpectrum,deriveMeasurement,validateCalibration,editCalibration,calibrationTable,compareCalibration,createArchive,calibrationGeometry,measurementCursor,measurementCadence,filterMeasurement} from './measurement-analysis.mjs';
 
 export function mountMeasurementStudio(root){
  const doc=root.ownerDocument, $=id=>root.querySelector('#'+id);
- let record=null,dataset=null,originalDataset=null,notes=[],archive=createArchive(),disposed=false;
+ let record=null,comparison=null,dataset=null,originalDataset=null,notes=[],archive=createArchive(),disposed=false;
  const status=message=>{$('studio-status').textContent=message;};
  const text=(tag,value)=>{const e=doc.createElement(tag);e.textContent=String(value);return e;};
  const run=fn=>async()=>{if(disposed)return;try{await fn();}catch(e){if(!disposed)status('Refused: '+e.message);}};
@@ -14,12 +14,13 @@ export function mountMeasurementStudio(root){
  const show=value=>{$('analysis-result').textContent=JSON.stringify(value,null,2);};
  const needRecord=()=>{if(!record)throw Error('Open a measurement recording first');return record;};
  const needDataset=()=>{if(!dataset)throw Error('Open an offline calibration dataset first');return dataset;};
+ const integer=(id,optional=false)=>{const v=$(id).value;if(optional&&v==='')return null;if(!/^\d+$/.test(v)||!Number.isSafeInteger(Number(v)))throw Error('Expected nonnegative safe integer');return Number(v);};
  function renderSignal(){
-  const r=needRecord(),key=$('signal-select').value,series=signalSeries(r,key);
-  const pts=series.points.slice(-256),table=$('sample-table'),body=doc.createElement('tbody');
-  for(const p of pts){const row=doc.createElement('tr');for(const v of [p.sequence,p.timestamp.timeMs,p.quality,p.quality==='valid'?p.value:'—'])row.append(text('td',v));body.append(row);}
+  const r=needRecord(),key=$('signal-select').value,fromMs=integer('filter-from',true)??0,toMs=integer('filter-to',true)??Number.MAX_SAFE_INTEGER,quality=$('filter-quality').value||null;
+  const series=filterMeasurement(r,key,{fromMs,toMs}),filtered=series.points.filter(p=>quality===null||p.quality===quality),pts=series.points.slice(-256),table=$('sample-table'),body=doc.createElement('tbody');
+  for(const p of filtered.slice(-256)){const row=doc.createElement('tr');for(const v of [p.sequence,p.timestamp.timeMs,p.quality,p.quality==='valid'?p.value:'—'])row.append(text('td',v));body.append(row);}
   table.replaceChildren(body);
-  $('signal-description').textContent=series.definition.clockDomain+' · '+series.definition.unit+' · '+series.points.length+' retained samples; latest 256 shown. Invalid and unverified values are not plotted.';
+  $('signal-description').textContent=series.definition.clockDomain+' · '+series.definition.unit+' · '+series.retainedSamples+' retained samples; '+series.points.length+' in time window; '+filtered.length+' table matches. Latest 256 shown per view; quality filter applies to table only to preserve plot discontinuities.';
   const plot=$('signal-plot');plot.replaceChildren();
   const valid=pts.filter(p=>p.quality==='valid'&&typeof p.value==='number');
   if(!valid.length)return;
@@ -74,12 +75,19 @@ export function mountMeasurementStudio(root){
  $('open-record').onclick=run(async()=>{
   const f=await file($('record-file'),16000000);if(disposed)return;
   const next=f.name.toLowerCase().endsWith('.csv')?importMeasurementCSV(f.data):importMeasurementJSON(f.data);
-  record=next;notes=[];const defs=record.catalog.map(d=>[signalKey(d),d.localId+' / '+d.sourceId+' / '+d.clockDomain]);
+  record=next;comparison=null;notes=[];$('filter-from').value='';$('filter-to').value='';$('filter-quality').value='';$('compare-aligned').checked=false;$('replay-position').value=String(record.events.length);$('replay-position').max=String(record.events.length);const defs=record.catalog.map(d=>[signalKey(d),d.localId+' / '+d.sourceId+' / '+d.clockDomain]);
   select($('signal-select'),defs);select($('second-signal'),defs);$('analysis-result').textContent='';
   $('sample-table').replaceChildren();$('signal-plot').replaceChildren();$('signal-description').textContent='';
   if(defs.length)renderSignal();status('Opened canonical recording; source provenance is declared, not independently authenticated.');
  });
  $('signal-select').onchange=run(renderSignal);
+ $('apply-filter').onclick=run(renderSignal);
+ $('cursor-show').onclick=run(()=>{const r=needRecord(),key=$('signal-select').value,d=signalSeries(r,key).definition;show(measurementCursor(r,d.clockDomain,integer('cursor-time')));});
+ $('cadence-show').onclick=run(()=>show(measurementCadence(needRecord(),$('signal-select').value,integer('cadence-period'))));
+ $('replay-show').onclick=run(()=>{const r=needRecord(),p=playback(r),position=integer('replay-position');p.seek(position);const start=Math.max(0,position-256);p.seek(start);const events=[];while(p.position<position)events.push(p.next());show({schema:'zarc-studio.offline-replay-window/1',identity:r.identity,provenance:r.provenance,position,startPosition:start,totalRetained:p.length,evictedEvents:r.dropped,evictedSignalSamples:r.droppedSignals,events,interpretation:'Retained sequence replay; no live execution or common clock inferred'});});
+ $('open-comparison').onclick=run(async()=>{needRecord();const f=await file($('comparison-file'),16000000);if(disposed)return;comparison=f.name.toLowerCase().endsWith('.csv')?importMeasurementCSV(f.data):importMeasurementJSON(f.data);$('compare-aligned').checked=false;status('Opened comparison recording; explicit clock alignment assertion required.');});
+ $('compare-runs').onclick=run(()=>{if(!comparison)throw Error('Open a second recording first');show(compareRuns(needRecord(),comparison,$('signal-select').value,{aligned:$('compare-aligned').checked===true}));});
+
  $('stats').onclick=run(()=>show(measurementStatistics(needRecord(),$('signal-select').value)));
  $('fft').onclick=run(()=>show(measurementSpectrum(needRecord(),$('signal-select').value)));
  $('derive').onclick=run(()=>show(deriveMeasurement(needRecord(),$('signal-select').value,$('second-signal').value,$('operator').value)));
@@ -96,5 +104,5 @@ export function mountMeasurementStudio(root){
  $('edit-cell').onclick=run(()=>{const index=$('cell-index').value,value=$('cell-value').value;if(!/^\d+$/.test(index)||!value.trim())throw Error('Enter a cell index and numeric value');dataset=editCalibration(needDataset(),$('parameter-select').value,Number(index),Number(value));renderCalibration();status('Offline revision '+dataset.revision+'; no target write or approval.');});
  $('calibration-diff').onclick=run(()=>show(compareCalibration(originalDataset,needDataset())));
  $('calibration-export').onclick=run(()=>download('zarc-offline-calibration.json',needDataset()));
- return Object.freeze({dispose(){disposed=true;record=null;dataset=null;originalDataset=null;notes=[];archive=createArchive();for(const e of root.querySelectorAll('button,select,input')){e.onclick=null;e.onchange=null;e.disabled=true;}}});
+ return Object.freeze({dispose(){disposed=true;record=null;comparison=null;dataset=null;originalDataset=null;notes=[];archive=createArchive();for(const e of root.querySelectorAll('button,select,input')){e.onclick=null;e.onchange=null;e.disabled=true;}}});
 }
