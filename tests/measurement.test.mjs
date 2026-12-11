@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {MeasurementSession,signalKey,createSignalCatalog,exportMeasurementJSON,importMeasurementJSON,exportMeasurementCSV,importMeasurementCSV,playback,signalSeries,eventTimeline,correlate,compareRuns,groupSignals,createReferenceMeasurement,importNativeQueueMeasurement} from '../lab/measurement.mjs';
-import {importVendorMeasurement} from '../lab/vendor.mjs';
+import {MeasurementSession,signalKey,createSignalCatalog,exportMeasurementJSON,importMeasurementJSON,exportMeasurementCSV,importMeasurementCSV,playback,signalSeries,eventTimeline,correlate,compareRuns,groupSignals,createReferenceMeasurement,importNativeQueueMeasurement,importVendorMeasurement} from '../lab/measurement.mjs';
 import {mountInstrumentation} from '../lab/instruments.mjs';
 import {createReferenceSimulation} from '../lab/simulation-reference.mjs';
 
