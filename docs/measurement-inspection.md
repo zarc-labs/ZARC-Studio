@@ -99,3 +99,22 @@ decode payloads, reconstruct frames, open a socket, or transmit. Successful
 validation is not evidence of physical traffic, frame authenticity, CRC,
 arbitration, timing or protocol conformance. NET-004 and NET-005 therefore
 remain unaccepted.
+
+### Offline observation quality and export
+
+The recorded adapter also exposes `qualityReport()` and
+`exportRecording(format)`. Quality reports count the declared quality states
+separately for each configured channel and clock domain and preserve the
+recording identity, provenance, retention and number of unconfigured
+observations. Empty channels have null first/last timestamps. Counts concern
+retained observations, not protocol error counters. Bus load is unavailable
+without wire-duration and link-rate evidence; synchronization is unknown
+without clock-mapping evidence. The report never substitutes zero for either.
+
+The explicit export operation accepts only JSON or canonical CSV and returns
+the entire original admitted recording, including observations outside the
+selected channels and all loss metadata. It does not silently renumber or
+discard events. Callers must apply the project's normal authorization and
+privacy rules before persisting or sharing exports. This is a candidate
+contribution to NET-026 and NET-038, not live protocol support or a completed
+NET-025/NET-017 implementation.
