@@ -51,16 +51,16 @@ Every Studio requirement appears once. A requirement without a feature is planne
 | STU-GOV-003 | DRAFT | STU-FEAT-008 | tests/baseline.test.mjs |
 | STU-GOV-004 | TESTED | STU-FEAT-007 | tests/baseline.test.mjs, tests/requirements.test.mjs, tests/tasks.test.mjs |
 | STU-GOV-005 | DRAFT | no feature | none |
-| STU-UX-001 | TESTED | STU-FEAT-001, STU-FEAT-014 | tests/domain.test.mjs |
+| STU-UX-001 | DRAFT | STU-FEAT-001, STU-FEAT-014 | tests/domain.test.mjs |
 | STU-UX-002 | DRAFT | no feature | none |
 | STU-UX-003 | DRAFT | no feature | none |
 | STU-UX-004 | DRAFT | STU-FEAT-012 | none |
-| STU-UX-005 | TESTED | STU-FEAT-001, STU-FEAT-010 | tests/domain.test.mjs, tests/evidence.test.mjs |
+| STU-UX-005 | DRAFT | STU-FEAT-001, STU-FEAT-010 | tests/domain.test.mjs, tests/evidence.test.mjs |
 | STU-3D-001 | DRAFT | no feature | none |
-| STU-3D-002 | TESTED | STU-FEAT-003 | tests/lab.test.mjs |
+| STU-3D-002 | DRAFT | STU-FEAT-003 | tests/lab.test.mjs |
 | STU-3D-003 | TESTED | STU-FEAT-004 | tests/gltf.test.mjs |
-| STU-3D-004 | TESTED | no feature | none |
-| STU-3D-005 | TESTED | STU-FEAT-003 | tests/lab.test.mjs |
+| STU-3D-004 | DRAFT | no feature | none |
+| STU-3D-005 | DRAFT | STU-FEAT-003 | tests/lab.test.mjs |
 | STU-3D-006 | DRAFT | no feature | none |
 | STU-3D-007 | DRAFT | no feature | none |
 | STU-ARC-001 | TESTED | STU-FEAT-001 | tests/domain.test.mjs |
@@ -85,7 +85,7 @@ Every Studio requirement appears once. A requirement without a feature is planne
 | STU-EXT-004 | TESTED | no feature | none |
 | STU-EXT-005 | DRAFT | no feature | none |
 | STU-EXT-006 | DRAFT | no feature | none |
-| STU-EXT-007 | TESTED | no feature | none |
+| STU-EXT-007 | DRAFT | no feature | none |
 | STU-EXT-008 | DRAFT | no feature | none |
 | STU-SIM-001 | DRAFT | no feature | none |
 | STU-SIM-002 | TESTED | STU-FEAT-006 | tests/lab.test.mjs |
@@ -103,7 +103,7 @@ Every Studio requirement appears once. A requirement without a feature is planne
 | STU-TEST-003 | DRAFT | no feature | none |
 | STU-TEST-004 | DRAFT | no feature | none |
 | STU-DATA-001 | TESTED | STU-FEAT-011, STU-FEAT-013 | tests/project.test.mjs, tools/browser-smoke.mjs |
-| STU-DATA-002 | TESTED | STU-FEAT-011, STU-FEAT-013 | tests/project.test.mjs, tools/browser-smoke.mjs |
+| STU-DATA-002 | DRAFT | STU-FEAT-011, STU-FEAT-013 | tests/project.test.mjs, tools/browser-smoke.mjs |
 | STU-DATA-003 | DRAFT | STU-FEAT-014 | none |
 | STU-DATA-004 | DRAFT | no feature | none |
 | STU-SAFE-001 | DRAFT | no feature | none |

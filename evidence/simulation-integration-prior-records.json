@@ -1,0 +1,142 @@
+{
+  "schema": 1,
+  "note": "Prior internal records retained as historical evidence only. The GUI and browser runner changed; these records cannot support the new tree until reverified.",
+  "prior_main": "08c8f15313b691e03bfb7a583e177b077030ab9f",
+  "records": [
+    {
+      "verification_id": "V-STU-EXT-007",
+      "kind": "internal-test",
+      "state": "TESTED",
+      "source": {
+        "files": {
+          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
+          "tests/evidence.test.mjs": "c6a3439d5300d1f9ef55592910bd1093693d99ae7ff83264b1326971c059b25d",
+          "lab/index.html": "1091d08f7dee52c81cc466d4632f34d8fba500c403d421e9182b59b18224143b"
+        },
+        "tree": "2035c02a2972e74588a133a6702582200b3ee3010b3897e7f6f868239e5c3d6f"
+      },
+      "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
+      "input": "node --test tests/evidence.test.mjs (15 tests) in the task 5 verification and the single headless Chrome 158.0.8127.108 browser smoke on 2026-12-11, after the navigation gained the project-name field and the New control",
+      "expected": "An approved local package installs without network access and its licensing metadata survives",
+      "actual": "All 15 tests passed; examples/lab-vendor.json installs with license 'Synthetic example' and protocol metadata preserved; lab/index.html keeps connect-src 'self' and no lab module references a network API; the same browser run made no unexpected external request",
+      "limitations": "Offline operation is established by the content security policy, the source scan and the smoke request blocking, not by a captured trace on a disconnected machine; there is no signature, private registry or licence enforcement. The browser evidence is one local run; no independent review.",
+      "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
+      "timestamp": "2026-12-11T10:12:58Z"
+    },
+    {
+      "verification_id": "V-STU-DATA-002",
+      "kind": "browser-smoke",
+      "state": "TESTED",
+      "source": {
+        "files": {
+          "tools/browser-smoke.mjs": "aca132a52935e36c927c7709180997c8924346c6cb12ca986a335d23769353ed",
+          "lab/index.html": "1091d08f7dee52c81cc466d4632f34d8fba500c403d421e9182b59b18224143b"
+        },
+        "tree": "db7d8fe6bfcd4ee04064185520f43d1c05fd3366f2686cc3e8a7ed76c9c3e2f7"
+      },
+      "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2, Playwright 1.58.2, headless Chrome 158.0.8127.108 (PW_CHANNEL=chrome, ANGLE/SwiftShader)",
+      "input": "One run of node tools/browser-smoke.mjs on 2026-12-11 from 11:33:20Z to 11:34:35Z against the static server on 127.0.0.1:8760: the route handler aborts and records every non-local request, the page keeps default-src and connect-src at self, and the same run creates, exports, opens and rejects project documents locally",
+      "expected": "The offline workflow completes with no external runtime request",
+      "actual": "Exit 0 after 77.0857083 s with one browser launch; the emitted diagnostics record empty pageErrors and empty externalRequests arrays, and the lifecycle, download byte-equality and rejection steps all completed inside that run. Retained run record: evidence/task18-browser-smoke-run-20261211T113210Z.json. A run-specific diagnostics copy is retained beside it.",
+      "limitations": "One local run on software rasterization, not CI and not an independent review. Offline behaviour is enforced by the test browser and the content security policy, not by a captured trace on a disconnected machine. Port 8760 carried two pre-existing foreign Python listeners, 24024 and 22236, which the run preserved, so single-server isolation is not demonstrated. The downloaded JSON payloads are read in-process and not retained.",
+      "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
+      "timestamp": "2026-12-11T16:13:37Z"
+    },
+    {
+      "verification_id": "V-STU-UX-005",
+      "kind": "browser-smoke",
+      "state": "TESTED",
+      "source": {
+        "files": {
+          "tools/browser-smoke.mjs": "aca132a52935e36c927c7709180997c8924346c6cb12ca986a335d23769353ed",
+          "lab/app.mjs": "dc03e65b93edf31109f1baa51f15eec9f34992e8e852a1b16f55a70cb40530b6"
+        },
+        "tree": "92634a89256ce994f653b47803918a19e1e9392b226fc69caaa317df33e1afb5"
+      },
+      "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2, Playwright 1.58.2, headless Chrome 158.0.8127.108 (PW_CHANNEL=chrome, ANGLE/SwiftShader)",
+      "input": "One run of node tools/browser-smoke.mjs on 2026-12-11 (11:33:20Z-11:34:35Z, exit 0) importing examples/lab-vendor.json and examples/lab-vendor-recording.json in the Virtual Lab and asserting that the package is listed, that the telemetry source label reads REPLAY with wheelSpeed in the sample list, and that the live path reports SIMULATED",
+      "expected": "Each relevant view discloses whether the data are simulated or recorded",
+      "actual": "The exit-0 run executed the assertions at tools/browser-smoke.mjs lines 55-56 and the SIMULATED check at line 159; a failed assertion throws, so the recorded exit status is the pass condition. Every emitted sample still carries its source kind and clock domain from the domain layer. Retained run record: evidence/task18-browser-smoke-run-20261211T113210Z.json.",
+      "limitations": "Only the telemetry panel carries an explicit source label; other views show provenance fields rather than a badge. No live acquisition source exists, so live disclosure is untested. One local software-rasterized run in which the disclosure assertions are interleaved with lifecycle assertions rather than isolated in their own run.",
+      "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
+      "timestamp": "2026-12-11T16:13:37Z"
+    },
+    {
+      "verification_id": "V-STU-UX-001",
+      "kind": "browser-smoke",
+      "state": "TESTED",
+      "source": {
+        "files": {
+          "tools/browser-smoke.mjs": "aca132a52935e36c927c7709180997c8924346c6cb12ca986a335d23769353ed",
+          "lab/app.mjs": "dc03e65b93edf31109f1baa51f15eec9f34992e8e852a1b16f55a70cb40530b6"
+        },
+        "tree": "92634a89256ce994f653b47803918a19e1e9392b226fc69caaa317df33e1afb5"
+      },
+      "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2, Playwright 1.58.2, headless Chrome 158.0.8127.108 (PW_CHANNEL=chrome, ANGLE/SwiftShader)",
+      "input": "One run of node tools/browser-smoke.mjs on 2026-12-11 (11:33:20Z-11:34:35Z, exit 0) switching all six workspace roles and comparing the inspector, sample list and asset status against one baseline while collecting the guidance text, followed by project creation, configuration-only export through real downloads, open, cancellation, the shared byte limit and replacement reset",
+      "expected": "Each role keeps the same project and presents its own guidance",
+      "actual": "The exit-0 run passed the role loop at tools/browser-smoke.mjs lines 24-28: all six roles left inspector, samples and asset status byte-equal to the baseline and produced six distinct guidance strings. Retained run record: evidence/task18-browser-smoke-run-20261211T113210Z.json.",
+      "limitations": "State comparison covers the inspector, sample list and asset status, not the whole project. Roles change guidance text only, so role-specific tools are untested. One local software-rasterized run.",
+      "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
+      "timestamp": "2026-12-11T16:13:37Z"
+    },
+    {
+      "verification_id": "V-STU-3D-002",
+      "kind": "browser-smoke",
+      "state": "TESTED",
+      "source": {
+        "files": {
+          "tools/browser-smoke.mjs": "aca132a52935e36c927c7709180997c8924346c6cb12ca986a335d23769353ed",
+          "lab/renderer.mjs": "6eff48bd982efcbe4a557d8de5cc27b14bcb8526a1acf1cf95ac251b4aabb5ef"
+        },
+        "tree": "20152207211d9162fc137b48a80d808ba3944916ecd1b2ce715fea5a2ba111b2"
+      },
+      "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2, Playwright 1.58.2, headless Chrome 158.0.8127.108 (PW_CHANNEL=chrome, ANGLE/SwiftShader)",
+      "input": "One run of node tools/browser-smoke.mjs on 2026-12-11 (11:33:20Z-11:34:35Z, exit 0) toggling the solid, xray, exploded, isolated and network views, taking a canvas screenshot per view and re-reading the engineering panels",
+      "expected": "Each view renders a distinct frame and no view mutates engineering state",
+      "actual": "Exit 0 with the assertion at tools/browser-smoke.mjs line 35 satisfied: at least four distinct sha256 frame hashes across the five views while inspector, sample list and asset status stayed byte-equal to the baseline. The renderer line captured in the same run reports WebGL2 with a measured frame rate between 1 and 11 fps and the adaptive (reduced) tag. Retained run record: evidence/task18-browser-smoke-run-20261211T113210Z.json.",
+      "limitations": "Distinctness is a screenshot hash, not visual assessment; animation can also change frames, so a mode could differ without being visually correct. Software rasterization and one local run only.",
+      "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
+      "timestamp": "2026-12-11T16:13:37Z"
+    },
+    {
+      "verification_id": "V-STU-3D-004",
+      "kind": "browser-smoke",
+      "state": "TESTED",
+      "source": {
+        "files": {
+          "tools/browser-smoke.mjs": "aca132a52935e36c927c7709180997c8924346c6cb12ca986a335d23769353ed",
+          "lab/app.mjs": "dc03e65b93edf31109f1baa51f15eec9f34992e8e852a1b16f55a70cb40530b6",
+          "lab/domain.mjs": "57e7d1798e911f2a0253b069296b9f0cd16a2343bfead52891b62a82368e6ddd"
+        },
+        "tree": "9792bc8f1b5efe32162338c2dadc2f8a81429434dfc63925e631e1f736060b09"
+      },
+      "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2, Playwright 1.58.2, headless Chrome 158.0.8127.108 (PW_CHANNEL=chrome, ANGLE/SwiftShader)",
+      "input": "One run of node tools/browser-smoke.mjs on 2026-12-11 (11:33:20Z-11:34:35Z, exit 0) applying every vehicle kind by architecture template (4 kinds x 5 architectures) and returning to EV zonal before the role and lifecycle steps",
+      "expected": "Every admitted template opens and reports its host graph",
+      "actual": "Exit 0; the loop at tools/browser-smoke.mjs lines 17-20 asserted the architecture controller name after each of the 20 combinations and EV zonal was reapplied at line 21. Retained run record: evidence/task18-browser-smoke-run-20261211T113210Z.json.",
+      "limitations": "The check covers template application and host naming, not visible differences between vehicle kinds; kind parameters are covered by the domain fixture. One local software-rasterized run only.",
+      "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
+      "timestamp": "2026-12-11T16:13:37Z"
+    },
+    {
+      "verification_id": "V-STU-3D-005",
+      "kind": "browser-smoke",
+      "state": "TESTED",
+      "source": {
+        "files": {
+          "tools/browser-smoke.mjs": "aca132a52935e36c927c7709180997c8924346c6cb12ca986a335d23769353ed",
+          "lab/app.mjs": "dc03e65b93edf31109f1baa51f15eec9f34992e8e852a1b16f55a70cb40530b6"
+        },
+        "tree": "92634a89256ce994f653b47803918a19e1e9392b226fc69caaa317df33e1afb5"
+      },
+      "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2, Playwright 1.58.2, headless Chrome 158.0.8127.108 (PW_CHANNEL=chrome, ANGLE/SwiftShader)",
+      "input": "One run of node tools/browser-smoke.mjs on 2026-12-11 (11:33:20Z-11:34:35Z, exit 0) executing one scenario at low, high and automatic graphics quality and comparing the result panel with the reference",
+      "expected": "Deterministic simulation output does not change with render quality",
+      "actual": "Exit 0; the comparisons at tools/browser-smoke.mjs lines 61-65 found the result panel byte-identical at low and high quality against the reference captured under the automatic default, and the provider advances in fixed 100 ms steps owned by the simulation clock rather than the draw loop. Retained run record: evidence/task18-browser-smoke-run-20261211T113210Z.json.",
+      "limitations": "Render quality is a proxy for frame rate; the frame rate itself is not instrumented and only the synchronous scenario path was compared. One local software-rasterized run only.",
+      "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
+      "timestamp": "2026-12-11T16:13:37Z"
+    }
+  ]
+}
