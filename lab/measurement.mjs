@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 import {createExecutionIdentity,createExecutionEvent,createExecutionCursor} from '../core/contracts.mjs';
+import {importVendorCapture} from './vendor.mjs';
 
 // Read-only measurement payloads over the shared execution event envelope.
 // Source declarations are not authentication or physical qualification.
@@ -61,7 +62,7 @@ function admit(event,identity,defs){
 function limit(n){check(Number.isInteger(n)&&n>=1&&n<=MAX_EVENTS,'Invalid retention capacity');return n;}
 function index(defs){return new Map(defs.map(d=>[signalKey(d),d]));}
 function validateRecording(r){
- check(fields(r,['schema','identity','provenance','catalog','capacity','dropped','events'])&&r.schema==='zarc-studio.measurement-recording/1'&&counter(r.dropped)&&Array.isArray(r.events)&&r.events.length<=limit(r.capacity),'Invalid recording');
+ check(fields(r,['schema','identity','provenance','catalog','capacity','dropped','droppedSignals','events'])&&r.schema==='zarc-studio.measurement-recording/1'&&counter(r.dropped)&&counter(r.droppedSignals)&&r.droppedSignals<=r.dropped&&Array.isArray(r.events)&&r.events.length<=limit(r.capacity),'Invalid recording');
  check(r.events.length===r.capacity||r.dropped===0,'Invalid retained suffix');
  const identity=createExecutionIdentity(r.identity), catalog=createSignalCatalog(r.catalog), defs=index(catalog);
  provenance(r.provenance);
@@ -76,7 +77,7 @@ function validateRecording(r){
  return copy(r);
 }
 export class MeasurementSession{
- #identity;#provenance;#catalog;#defs;#cursor;#capacity;#events=[];#dropped=0;#latest=new Map();
+ #identity;#provenance;#catalog;#defs;#cursor;#capacity;#events=[];#dropped=0;#droppedSignals=0;#latest=new Map();
  constructor({identity,provenance:origin,catalog,capacity=1200}){
   this.#identity=createExecutionIdentity(identity);this.#provenance=provenance(origin);this.#catalog=createSignalCatalog(catalog);
   this.#defs=index(this.#catalog);this.#cursor=createExecutionCursor(this.#identity);this.#capacity=limit(capacity);
@@ -84,11 +85,11 @@ export class MeasurementSession{
  append(event){
   const e=admit(event,this.#identity,this.#defs);
   this.#cursor.accept(e);
-  if(this.#events.length===this.#capacity){this.#events.shift();this.#dropped++;}
+  if(this.#events.length===this.#capacity){if(this.#events.shift().type==='signal')this.#droppedSignals++;this.#dropped++;}
   this.#events.push(e);
   if(e.type==='signal')this.#latest.set(e.payload.signalKey,e);
  }
- export(){return copy({schema:'zarc-studio.measurement-recording/1',identity:this.#identity,provenance:this.#provenance,catalog:this.#catalog,capacity:this.#capacity,dropped:this.#dropped,events:this.#events});}
+ export(){return copy({schema:'zarc-studio.measurement-recording/1',identity:this.#identity,provenance:this.#provenance,catalog:this.#catalog,capacity:this.#capacity,dropped:this.#dropped,droppedSignals:this.#droppedSignals,events:this.#events});}
  // The caller supplies a clock-domain timestamp, never wall-clock guessing.
  monitor({clockDomain,nowMs,connected=true}){
   check(domain(clockDomain)&&counter(nowMs)&&typeof connected==='boolean','Explicit monitor clock required');
@@ -96,7 +97,7 @@ export class MeasurementSession{
    const e=this.#latest.get(signalKey(d));
    check(!e||nowMs>=e.timestamp.timeMs,'Monitor clock predates observation');
    const quality=!connected?'disconnected':!e?'missing':e.payload.quality==='valid'&&d.staleAfterMs!==null&&nowMs-e.timestamp.timeMs>d.staleAfterMs?'stale':e.payload.quality;
-   return copy({definition:d,identity:this.#identity,provenance:this.#provenance,timestamp:e?.timestamp??null,sequence:e?.sequence??null,quality,value:quality==='valid'?e.payload.value:null,observation:e??null});
+   return copy({definition:d,identity:this.#identity,provenance:this.#provenance,timestamp:e?.timestamp??null,sequence:e?.sequence??null,retained:e!==undefined&&e.sequence>=this.#dropped,quality,value:quality==='valid'?e.payload.value:null,observation:e??null});
   });
  }
 }
@@ -107,7 +108,7 @@ export function importMeasurementJSON(input){
 export function exportMeasurementJSON(record){const output=JSON.stringify(validateRecording(record));check(output.length<=MAX_FILE,'Recording exceeds exchange limit');return output;}
 export function playback(record){
  const r=validateRecording(record);let i=0;
- return Object.freeze({next:()=>i<r.events.length?copy(r.events[i++]):null,reset:()=>{i=0;},get position(){return i;},get dropped(){return r.dropped;}});
+ return Object.freeze({next:()=>i<r.events.length?copy(r.events[i++]):null,reset:()=>{i=0;},get position(){return i;},get dropped(){return r.dropped;},get droppedSignals(){return r.droppedSignals;}});
 }
 export function groupSignals(record,keys){
  const r=validateRecording(record),defs=index(r.catalog);
@@ -143,7 +144,7 @@ export function compareRuns(left,right,key,{aligned=false}={}){
 }
 // Canonical CSV profile: JSON column retains exact envelope and loss metadata.
 const cell=v=>'"'+String(v??'').replaceAll('"','""')+'"';
-const safe=v=>typeof v==='string'&&/^[=+\-@]/.test(v)?"'"+v:v;
+const safe=v=>typeof v==='string'&&/^\s*[=+\-@]/.test(v)?"'"+v:v;
 const csvRow=values=>values.map(v=>cell(safe(v))).join(',');
 export function exportMeasurementCSV(record){
  const r=validateRecording(record),{events,...meta}=r;
@@ -157,4 +158,79 @@ export function importMeasurementCSV(input){
  const parse=line=>{const parts=[];let i=0;while(i<line.length){check(line[i++]==='"','Expected quoted CSV cell');let s='',closed=false;while(i<line.length){const c=line[i++];if(c!=='"'){s+=c;continue;}if(line[i]==='"'){s+='"';i++;continue;}closed=true;break;}check(closed,'Unterminated CSV cell');parts.push(s);if(i===line.length)break;check(line[i++]===','&&i<line.length,'Invalid CSV separator');}check(parts.length===8,'Invalid CSV columns');return parts;};
  const rows=lines.map(parse),meta=JSON.parse(rows[1][7]);const record=validateRecording({...meta,events:rows.slice(2).map(row=>JSON.parse(row[7]))});
  check(exportMeasurementCSV(record)===input,'Noncanonical or inconsistent CSV');return record;
+}
+
+// Adapter for the simulation agent's existing BehaviouralReferenceProvider
+// snapshots. A fresh identity is required after reset or project replacement.
+// The logical clock is copied from the provider, never reconstructed from receipt time.
+const referenceRanges=Object.freeze({
+ speed:[0,90],steering:[-1,1],brake:[0,1],
+ 'hw.gpioInput':[0,1],'hw.buttonInput':[0,1],'hw.gpioOutput':[0,1],
+ 'hw.relay':[0,1],'hw.lamp':[0,1],'hw.adc':[0,65535],'hw.dac':[0,65535],
+ 'hw.pwm':[0,10000],'hw.analogInput':[0,5],'hw.analogOutput':[0,5],
+ 'hw.timer':[0,2147483647],'hw.counter':[0,2147483647],'hw.batterySoc':[0,1]
+});
+export function createReferenceMeasurement(identity,initial,{capacity=1200}={}){
+ const id=createExecutionIdentity(identity);
+ check(id.mode==='synthetic'&&id.providerId==='synthetic-virtual-hardware','Wrong reference provider identity');
+ function extract(snapshot){
+  check(snapshot?.version===1&&snapshot.clock?.stepMs===100&&counter(snapshot.clock.ticks)&&counter(snapshot.clock.elapsedMs)&&snapshot.clock.elapsedMs===snapshot.clock.ticks*100&&snapshot.model?.metadata?.modelKind==='synthetic-behavioural'&&snapshot.model.vehicle?.timeMs===snapshot.clock.elapsedMs,'Invalid reference snapshot clock or model');
+  const {projectSamples,hardwareSamples}=snapshot.model;
+  check(Array.isArray(projectSamples)&&Array.isArray(hardwareSamples)&&projectSamples.length+hardwareSamples.length<=MAX_SIGNALS,'Invalid reference sample inventory');
+  return [[projectSamples,'zarc.reference'],[hardwareSamples,'zarc.reference-hardware']].flatMap(([samples,namespace])=>samples.map(s=>{
+   check(s&&s.sourceKind==='simulated'&&s.clockDomain==='simulation'&&s.timestampMs===snapshot.clock.elapsedMs,'Invalid reference sample provenance');
+   const range=Object.hasOwn(referenceRanges,s.id)?referenceRanges[s.id]:[null,null];
+   const definition={namespace,schemaVersion:1,localId:s.id,sourceId:s.source,clockDomain:s.clockDomain,type:'number',unit:s.unit,min:range[0],max:range[1],staleAfterMs:null};
+   return {definition,value:s.value,quality:s.quality};
+  }));
+ }
+ check(initial?.clock?.ticks===0,'Reference session must begin at reset');
+ const first=extract(initial),catalog=createSignalCatalog(first.map(s=>s.definition)),defs=index(catalog);
+ const session=new MeasurementSession({identity:id,provenance:{providerVersion:'1.0.0',sourceRevision:null,artifactSha256:null,origin:'Synthetic behavioural reference model; not native ZARC or measured hardware'},catalog,capacity});
+ let sequence=0,lastTick=-1;
+ function appendSnapshot(snapshot){
+  const tick=snapshot?.clock?.ticks,values=extract(snapshot);
+  check(tick===lastTick+1&&values.length===catalog.length,'Reference tick gap, reset or changed catalog');
+  const seen=new Set(),pending=[];
+  for(const s of values){
+   const key=signalKey(s.definition);
+   check(defs.has(key)&&!seen.has(key)&&JSON.stringify(defs.get(key))===JSON.stringify(s.definition),'Reference catalog changed');
+   seen.add(key);
+   const event={version:1,identity:id,sequence:sequence+pending.length,timestamp:{clockDomain:'simulation',timeMs:snapshot.clock.elapsedMs},type:'signal',payload:{schema:'zarc-studio.measurement/1',signalKey:key,quality:s.quality,value:s.value}};
+   pending.push(admit(event,id,defs));
+  }
+  for(const event of pending)session.append(event);
+  sequence+=pending.length;lastTick=tick;
+ }
+ appendSnapshot(initial);
+ return Object.freeze({appendSnapshot,export:()=>session.export(),monitor:clock=>session.monitor(clock)});
+}
+
+// Only a timestamp actually carried in the authorized native-core report is
+// admitted. Untimed service lifecycle and guest observations remain untimed;
+// sequence is NOT time and no sender/receiver/channel is inferred.
+export function importNativeQueueMeasurement(identity,report,providerVersion){
+ const id=createExecutionIdentity(identity);
+ check(id.mode==='native-host'&&id.providerId==='native-core-scenario'&&report?.version===1&&report.profile==='native-core-scenario'&&report.mode==='native-host'&&report.origin==='fresh-native-core-scenario'&&report.acceptance==='NOT RUN'&&/^[a-f0-9]{40}$/.test(report.sourceRevision??'')&&/^[a-f0-9]{40}$/.test(report.studioRevision??'')&&/^[a-f0-9]{64}$/.test(report.providerSha256??'')&&Array.isArray(report.frames)&&report.frames.length===7,'Unsupported native report or provider identity');
+ const f=report.frames[4];
+ check(f?.event==='queue-delivery'&&counter(f.timestamp_ms)&&counter(f.sequence)&&counter(f.epoch)&&counter(f.code),'No admitted native queue timestamp');
+ const catalog=['code','sequence','epoch'].map(localId=>({namespace:'zarc.native-core',schemaVersion:1,localId,sourceId:'native-core-scenario.queue',clockDomain:'native-core.logical-event',type:'integer',unit:'1',min:0,max:null,staleAfterMs:null}));
+ const s=new MeasurementSession({identity:id,provenance:{providerVersion,sourceRevision:report.sourceRevision,artifactSha256:report.providerSha256,origin:'Host-projected native-core fixture; logical event timestamp, not elapsed host execution time'},catalog,capacity:4});
+ for(const [sequence,d] of catalog.entries())s.append({version:1,identity:id,sequence,timestamp:{clockDomain:d.clockDomain,timeMs:f.timestamp_ms},type:'signal',payload:{schema:'zarc-studio.measurement/1',signalKey:signalKey(d),quality:'valid',value:f[d.localId]}});
+ s.append({version:1,identity:id,sequence:3,timestamp:{clockDomain:catalog[0].clockDomain,timeMs:f.timestamp_ms},type:'diagnostic',payload:{schema:'zarc-studio.observed-event/1',kind:'runtime',sourceId:'native-core-scenario.queue',eventId:'queue-delivery',quality:'valid',sender:null,receiver:null,channel:null,label:'Observed native queue delivery; logical timestamp only'}});
+ return s.export();
+}
+
+// Preserve legacy validation and require an explicit new recorded session.
+// No inferred ranges, clock mapping, authenticated origin or raw decoding.
+export function importVendorMeasurement(packages,data,identity,{artifactSha256=null}={}){
+ const legacy=importVendorCapture(packages,data).export();
+ const m=packages.find(x=>x.id===data.packageId&&x.version===data.packageVersion);
+ if(identity.mode!=='recorded'||identity.providerId!==m.id)throw Error('Vendor execution identity mismatch');
+ const catalog=m.signals.map(s=>({namespace:m.id,schemaVersion:s.schemaVersion,localId:s.id,sourceId:m.id,clockDomain:data.clockDomain,type:'number',unit:s.unit,min:null,max:null,staleAfterMs:null}));
+ if(legacy.frames.length*catalog.length>10000)throw Error('Vendor measurement event limit exceeded');
+ const session=new MeasurementSession({identity,provenance:{providerVersion:m.version,sourceRevision:null,artifactSha256,origin:'Caller-supplied authorized vendor capture; origin not independently verified'},catalog,capacity:Math.max(1,legacy.frames.length*catalog.length)});
+ let sequence=0;
+ for(const frame of legacy.frames)for(const [i,s] of frame.entries())session.append({version:1,identity,sequence:sequence++,timestamp:{clockDomain:s.clockDomain,timeMs:s.timestampMs},type:'signal',payload:{schema:'zarc-studio.measurement/1',signalKey:signalKey(catalog[i]),quality:s.quality,value:s.value}});
+ return session;
 }
