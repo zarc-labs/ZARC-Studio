@@ -1,0 +1,12 @@
+ARC-002 — Identify reusable existing components
+Implementation revision: 89298d155c79a19a80aaf7ef053c16f5e70f1358
+Foundation checks: https://github.com/zarc-labs/ZARC-Studio/actions/runs/48888455282
+Job: 150348411459
+Recorded execution: 2026-12-11 UTC
+Command: node --test tests/*.test.mjs
+Result: 393 tests, 368 passed, 0 failed, 25 skipped.
+Observed TAP: ok 31 - ARC-002 reuse catalog classifies all production modules deterministically
+The passing regression runs the actual catalog checker twice, compares output,
+and asserts that the self-test reports eight rejected negative cases.
+Scope: classified production ES modules only, not hardware or release qualification.
+No requirement verdict or approval is changed by this task evidence.

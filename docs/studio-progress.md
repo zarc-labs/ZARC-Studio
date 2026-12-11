@@ -9,9 +9,9 @@ different claims; blocked and not-applicable work is excluded from both.
 |---|---|
 | Tasks imported from the directive | 1207 |
 | Not started | 528 |
-| In progress | 550 |
+| In progress | 549 |
 | Implemented, not yet tested | 30 |
-| Tested | 80 |
+| Tested | 81 |
 | Verified | 0 |
 | Awaiting independent review | 0 |
 | Accepted | 0 |
@@ -26,7 +26,7 @@ different claims; blocked and not-applicable work is excluded from both.
 | PHASE 1 — REPOSITORY AUDIT AND RECONCILIATION | 30 | 29 | 0 | 0 |
 | PHASE 2 — REQUIREMENTS BASELINE AND GOVERNANCE | 30 | 30 | 0 | 0 |
 | PHASE 3 — GLOBAL COMPETITIVE BENCHMARKING | 30 | 0 | 0 | 27 |
-| PHASE 4 — PLATFORM ARCHITECTURE | 30 | 6 | 0 | 6 |
+| PHASE 4 — PLATFORM ARCHITECTURE | 30 | 7 | 0 | 6 |
 | PHASE 5 — PROFESSIONAL DESKTOP USER INTERFACE | 45 | 6 | 0 | 6 |
 | PHASE 6 — WORKSPACE AND PROJECT MANAGEMENT | 22 | 6 | 0 | 9 |
 | PHASE 7 — REQUIREMENTS STUDIO | 32 | 3 | 0 | 0 |

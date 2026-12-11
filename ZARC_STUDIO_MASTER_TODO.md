@@ -9,7 +9,7 @@ Requirement verdicts stay owned by `requirements/register.json` and the ladder i
 a requirement: a task that claims TESTED must name requirements that are already
 TESTED, and ACCEPTED needs a named owner approval. The agent never signs acceptance.
 
-Progress: 1207 tasks; 110 implemented or better; 80 tested or better; 18 blocked; 528 not started.
+Progress: 1207 tasks; 111 implemented or better; 81 tested or better; 18 blocked; 528 not started.
 Blocked and not-applicable tasks are never counted as implemented features.
 
 Planning: 763 tasks name a controlled requirement, 444 argue a disposition for a dimension no requirement covers, 1207 carry a planned acceptance check and 1207 planned evidence artefacts. Planning is prospective:
@@ -146,10 +146,10 @@ not renumbered here; they still gate every task they describe.
 - [ ] BEN-030 — Define measurable competitive product targets. — `IN_PROGRESS`
 
 ## PHASE 4 — PLATFORM ARCHITECTURE
-30 tasks, 6 implemented or better, 0 blocked, 29 requirement-linked, 1 dispositions
+30 tasks, 7 implemented or better, 0 blocked, 29 requirement-linked, 1 dispositions
 
 - [x] ARC-001 — Define the Studio architecture and system boundaries. — `TESTED`
-- [ ] ARC-002 — Identify reusable existing components. — `IN_PROGRESS`
+- [x] ARC-002 — Identify reusable existing components. — `TESTED`
 - [ ] ARC-003 — Evaluate the existing technology stack. (ready: prerequisites verified)
 - [ ] ARC-004 — Select or retain the desktop application framework. (ready: prerequisites verified)
 - [x] ARC-005 — Define frontend and backend separation. — `TESTED`
