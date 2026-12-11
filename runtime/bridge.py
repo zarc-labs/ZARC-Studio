@@ -126,7 +126,7 @@ class Runner:
                         streams[key.data].extend(data)
                         require(sum(map(len, streams.values())) <= LIMIT, "subprocess output limit exceeded")
             self.check()
-            require(p.returncode == 0, f"command failed ({p.returncode}): {Path(argv[0]).name}: {bytes(streams['stderr'][-2048:]).decode(errors='replace')}")
+            require(p.returncode == 0, f"command failed ({p.returncode}): {Path(argv[0]).name}: {bytes(streams['stdout'][-1400:]).decode(errors='replace')} {bytes(streams['stderr'][-400:]).decode(errors='replace')}")
             return bytes(streams["stdout"])
         finally:
             stop_group(p)
