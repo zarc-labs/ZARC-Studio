@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
-import {createSafetyProject,validateSafetyProject,parseSafetyProject,serializeSafetyProject,addSafetyRecord,safetyProjectReport,MAX_SAFETY_BYTES} from '../lab/safety-project.mjs';
+import {createSafetyProject,validateSafetyProject,parseSafetyProject,serializeSafetyProject,addSafetyRecord,safetyProjectReport,editSafetyRecords,parseSafetyEdits,MAX_SAFETY_EDITS,MAX_SAFETY_BYTES} from '../lab/safety-project.mjs';
 const config={projectId:'SAF-DEMO',title:'Synthetic project',scope:'Offline example only',vehicleProjectSha256:'a'.repeat(64)};
 const item={id:'ITEM-1',name:'Example',function:'Display state',boundary:'Virtual model',assumptions:'Synthetic input'};
 const hazard={id:'HAZ-1',itemId:item.id,description:'Incorrect state',operatingSituation:'Simulated operation',consequence:'Misleading indication',assessment:null};
@@ -56,4 +56,57 @@ test('CLI validates fixture and reports real vehicle digest mismatch without app
  assert.equal(JSON.parse(checked.stdout).vehicleIdentityCheck,expected===report.vehicleProjectSha256?'DIGEST MATCH':'DIGEST MISMATCH');
  assert.equal(checked.status,expected===report.vehicleProjectSha256?0:2);
  const bad=run('examples/lab-project.json');assert.equal(bad.status,1);
+});
+
+test('SAF-002/003/006 atomic record lifecycle and detached results',()=>{
+ const p=fresh(),ops=[
+  {action:'add',collection:'goals',id:goal.id,record:goal},
+  {action:'add',collection:'hazards',id:hazard.id,record:hazard},
+  {action:'add',collection:'items',id:item.id,record:item}
+ ];
+ const n=editSafetyRecords(p,0,ops);assert.equal(n.revision,1);assert.equal(p.items.length,0);
+ const assessment={severity:'S2',exposure:'E3',controllability:'C2',rationale:'Synthetic advisory example',proposedClassification:'ASIL-B'};
+ const edited=editSafetyRecords(n,1,[
+  {action:'replace',collection:'items',id:item.id,record:{...item,name:'Revised item'}},
+  {action:'replace',collection:'hazards',id:hazard.id,record:{...hazard,assessment}},
+  {action:'replace',collection:'goals',id:goal.id,record:{...goal,evidenceRefs:['synthetic:reference']}}
+ ]);
+ assert.equal(edited.items[0].name,'Revised item');assert.equal(n.items[0].name,item.name);
+ assert.deepEqual(safetyProjectReport(edited).unassessedHazards,[]);
+ assert.equal(safetyProjectReport(edited).acceptance,'NOT RUN');
+ assert.deepEqual(safetyProjectReport(edited).goalsWithoutEvidence,[]);
+ const cleared=editSafetyRecords(edited,2,ops.map(({collection,id})=>({action:'remove',collection,id})));
+ assert.deepEqual([cleared.items.length,cleared.hazards.length,cleared.goals.length,cleared.revision],[0,0,0,3]);
+});
+test('SAF-002/003/006 reject stale, dangling, invalid and over-budget edits atomically',()=>{
+ let p=add(fresh(),'items',item);p=add(p,'hazards',hazard);p=add(p,'goals',goal);
+ const before=serializeSafetyProject(p),rm={action:'remove',collection:'items',id:item.id};
+ assert.throws(()=>editSafetyRecords(p,2,[rm]),/stale/);
+ assert.throws(()=>editSafetyRecords(p,3,[rm]),/item reference/);
+ assert.throws(()=>editSafetyRecords(p,3,[{action:'remove',collection:'hazards',id:hazard.id}]),/unresolved hazard/);
+ const rep={action:'replace',collection:'items',id:item.id,record:item};
+ assert.throws(()=>editSafetyRecords(p,3,[rep,rep]),/duplicate edit target/);
+ assert.throws(()=>editSafetyRecords(p,3,[{...rep,record:{...item,id:'ITEM-2'}}]),/ID mismatch/);
+ assert.throws(()=>editSafetyRecords(p,3,[{...rep,approval:true}]),/edit fields/);
+ assert.throws(()=>editSafetyRecords(p,3,[{...rep,record:{...item,name:'x'.repeat(129)}}]),/item definition/);
+ assert.throws(()=>editSafetyRecords(p,3,[{...rep,action:'add'}]),/already exists/);
+ assert.throws(()=>editSafetyRecords(p,3,[{...rm,id:'MISSING'}]),/not found/);
+ assert.throws(()=>editSafetyRecords(p,3,[]),/edit count/);
+ assert.throws(()=>editSafetyRecords(p,3,Array(MAX_SAFETY_EDITS+1).fill(rep)),/edit count/);
+ assert.throws(()=>editSafetyRecords({...p,revision:Number.MAX_SAFE_INTEGER},Number.MAX_SAFE_INTEGER,[rep]),/exhausted/);
+ assert.equal(serializeSafetyProject(p),before);
+ const full=Array.from({length:MAX_SAFETY_EDITS},(_,i)=>({action:'add',collection:'items',id:'ITEM-'+i,record:{...item,id:'ITEM-'+i}}));
+ assert.equal(editSafetyRecords(fresh(),0,full).items.length,MAX_SAFETY_EDITS);
+ assert.throws(()=>parseSafetyEdits(JSON.stringify({schema:'zarc-studio.safety-edits/1',expectedRevision:0,operations:[],approved:true})),/edit document/);
+ assert.throws(()=>parseSafetyEdits(' '.repeat(MAX_SAFETY_BYTES+1)),/byte limit/);
+});
+test('offline edit CLI produces new configuration on stdout, never writes input',()=>{
+ const input='examples/safety-project.json',original=readFileSync(input,'utf8'),p=parseSafetyProject(original);
+ const run=spawnSync(process.execPath,['tools/safety-project.mjs','edit',input,'examples/safety-edits.json'],{encoding:'utf8'});
+ assert.equal(run.status,0,run.stderr);
+ const n=parseSafetyProject(run.stdout);assert.equal(n.revision,p.revision+1);
+ assert.equal(n.items.find(x=>x.id==='ITEM-EDIT').name,'Synthetic added item');
+ assert.equal(readFileSync(input,'utf8'),original);
+ const bad=spawnSync(process.execPath,['tools/safety-project.mjs','edit',input,input],{encoding:'utf8'});
+ assert.equal(bad.status,1);assert.equal(bad.stdout,'');
 });

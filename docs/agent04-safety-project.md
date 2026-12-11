@@ -14,3 +14,9 @@ The environment-neutral module exports create/validate/parse/serialize, revision
 Architecture decision: standalone offline JSON sidecar linked by explicit project digest, rather than altering the existing vehicle project schema or controlled normative records. It can later be integrated with authenticated workspace services. The in-memory revision check is not durable multi-user locking, history, review authorization or a signature. SAF-001 is internally TESTED for the configuration model and local reporting interface only; see [executed test evidence](../evidence/tasks/saf-001.txt). SAF-002/003/006 remain IN_PROGRESS. Official requirement and feature verdicts remain unchanged.
 
 No safety qualification, ISO 26262 compliance, tool confidence classification or independent approval is claimed. HARA methodology, authorized review, full safety requirement lifecycle, FMEA/FMEDA/FTA, SOTIF, UI and managed storage remain open.
+
+## Revision-checked record lifecycle (SAF-002/003/006)
+
+The model now accepts a bounded, atomic set of add/replace/remove operations. It rejects stale revisions, duplicate edit targets, unknown fields, missing IDs and dangling references; it never renames stable IDs or admits a partial edit. Related removals may be submitted in one transaction. Each successful transaction advances one revision. This remains an in-memory comparison, not a durable lock or authorized review.
+
+`node tools/safety-project.mjs edit examples/safety-project.json examples/safety-edits.json` emits the new configuration on stdout without writing inputs. Inspect it before saving a separate local copy. Proposed S/E/C values and external evidence links are still declarations, not safety acceptance. No task verdict promotion until CI and the task evidence are reviewed.
