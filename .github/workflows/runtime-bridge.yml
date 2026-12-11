@@ -1,0 +1,30 @@
+name: Runtime bridge integration
+on:
+  pull_request:
+    paths:
+      - 'runtime/**'
+      - 'tests/runtime*'
+      - '.github/workflows/runtime-bridge.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Checkout pinned public ZARC source outside Studio tree
+        run: |
+          set -eu
+          git clone --no-checkout https://github.com/zarc-labs/ZARC.git "$RUNNER_TEMP/zarc-source"
+          git -C "$RUNNER_TEMP/zarc-source" checkout --detach 9800eea6666e158f48b291eda43d99078f0bb36e
+          printf 'ZARC_SOURCE=%s\nZARC_COMMIT=%s\n' "$RUNNER_TEMP/zarc-source" 9800eea6666e158f48b291eda43d99078f0bb36e >> "$GITHUB_ENV"
+      - name: Execute actual upstream native runtime through Studio
+        run: node --test tests/runtime-bridge.test.mjs
