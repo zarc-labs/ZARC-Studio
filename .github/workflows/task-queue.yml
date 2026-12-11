@@ -31,4 +31,10 @@ jobs:
           python tools/task-queue.py --state waiting > "$RUNNER_TEMP/waiting.json"
           python tools/task-queue.py --state blocked > "$RUNNER_TEMP/blocked.json"
           python -m json.tool "$RUNNER_TEMP/ready.json" > /dev/null
+          python tools/task-queue.py --state all --requirement STU-SIM-004 > "$RUNNER_TEMP/sim-tasks.json"
+          python -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["count"] > 0; assert all("STU-SIM-004" in t["requirements"] for t in d["tasks"])' "$RUNNER_TEMP/sim-tasks.json"
+          if python tools/task-queue.py --requirement STU-GHOST-999; then
+            echo "Unknown requirement should be rejected" >&2
+            exit 1
+          fi
           git diff --exit-code
