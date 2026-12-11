@@ -1,0 +1,452 @@
+{
+  "schema": 1,
+  "targets": [
+    {
+      "id": "T1",
+      "name": "Local-first by default",
+      "measure": "external network origins referenced by the served application",
+      "acceptance": "zero unauthorized external origins across all served engineering views, including the local workspace",
+      "requirement": "STU-DATA-002",
+      "status": "not measured",
+      "current": null
+    },
+    {
+      "id": "T2",
+      "name": "Disclosed data provenance",
+      "measure": "data-bearing views that state simulated, recorded or live",
+      "acceptance": "every data-bearing view carries the label",
+      "requirement": "STU-UX-005",
+      "status": "not measured",
+      "current": null
+    },
+    {
+      "id": "T3",
+      "name": "Admitted dependency set",
+      "measure": "third-party runtime dependencies admitted by the licence gate",
+      "acceptance": "no dependency outside docs/licences.md",
+      "requirement": "STU-PERF-003",
+      "status": "not measured",
+      "current": null
+    },
+    {
+      "id": "T4",
+      "name": "Keyboard-operable core workflows",
+      "measure": "core workflows operable without a pointing device",
+      "acceptance": "every core workflow documented as keyboard operable",
+      "requirement": "STU-UX-002",
+      "status": "not measured",
+      "current": null
+    },
+    {
+      "id": "T5",
+      "name": "Qualified frame rate",
+      "measure": "frames per second on a named host with a described workload",
+      "acceptance": "a recorded measurement exists before any 60 FPS claim is made",
+      "requirement": "STU-PERF-001",
+      "status": "not measured",
+      "current": null
+    },
+    {
+      "id": "T6",
+      "name": "Standalone demonstration",
+      "measure": "external services required to run the demonstration",
+      "acceptance": "zero external services beyond the local static server",
+      "requirement": "STU-DOC-002",
+      "status": "not measured",
+      "current": null
+    }
+  ],
+  "families": [
+    {
+      "id": "BEN-001",
+      "tool": "Vector CANoe",
+      "vendor": "Vector Informatik",
+      "category": "SIL/HIL development and test tool",
+      "state": "EVALUATED",
+      "sources": [
+        {
+          "url": "https://www.vector.com/int/en/products/products-a-z/software/canoe/",
+          "title": "CANoe product page",
+          "accessed": "2026-12-11"
+        }
+      ],
+      "capabilities": [
+        {
+          "claim": "Describes one tool for development, simulation, analysis and test of components, subsystems, ECUs and distributed networks.",
+          "source": 0
+        },
+        {
+          "claim": "States that the same product covers software-in-the-loop in virtual execution environments and hardware-in-the-loop on prototype or target hardware.",
+          "source": 0
+        },
+        {
+          "claim": "Lists analysis, simulation, stimulation, testing and diagnostics as application areas.",
+          "source": 0
+        },
+        {
+          "claim": "States virtual execution environments for Windows and Linux on computers, virtual machines or Docker containers in the cloud.",
+          "source": 0
+        }
+      ],
+      "studio_gap": [
+        "At Studio revision `aff8daf8652298caa0271f9a66b581d011c6981a`, the synthetic lab includes deterministic scenarios, logical ECU/peripheral and network models, recording and replay; offline measurement and diagnostics views and bounded native runtime profiles are implemented (`lab/simulation-engine.mjs`, `lab/network-observations.mjs`, `lab/measurement.mjs`, `diagnostics/README.md`, `runtime/README.md`).",
+        "The trusted host runs fixed upstream native and emulated scenarios; it is not a general-purpose SIL/HIL test platform. Arbitrary interactive native stimuli, physical bus interfaces, hardware coupling, independent protocol conformance and qualified end-to-end automation remain unverified.",
+        "Scenario and retained evidence management are scoped candidate implementations; no vendor feature parity, throughput or comparative measurement is asserted."
+      ],
+      "restrictions": [],
+      "pending": "",
+      "note": "Reviewed from the public product page only; no licence, price, qualification or measurement was obtained. Vendor claims and access dates are retained from the historical benchmark; only the Studio-side assessment was refreshed by repository inspection. No new vendor execution or source re-review is claimed."
+    },
+    {
+      "id": "BEN-002",
+      "tool": "Vector CANalyzer",
+      "vendor": "Vector Informatik",
+      "category": "bus analysis",
+      "state": "NOT_EVALUATED",
+      "sources": [],
+      "capabilities": [],
+      "studio_gap": [],
+      "restrictions": [],
+      "pending": "",
+      "note": ""
+    },
+    {
+      "id": "BEN-003",
+      "tool": "Vector CANape",
+      "vendor": "Vector Informatik",
+      "category": "measurement and calibration",
+      "state": "NOT_EVALUATED",
+      "sources": [],
+      "capabilities": [],
+      "studio_gap": [],
+      "restrictions": [],
+      "pending": "",
+      "note": ""
+    },
+    {
+      "id": "BEN-004",
+      "tool": "Vector vTESTstudio",
+      "vendor": "Vector Informatik",
+      "category": "test authoring",
+      "state": "NOT_EVALUATED",
+      "sources": [],
+      "capabilities": [],
+      "studio_gap": [],
+      "restrictions": [],
+      "pending": "",
+      "note": ""
+    },
+    {
+      "id": "BEN-005",
+      "tool": "ETAS INCA",
+      "vendor": "ETAS",
+      "category": "measurement and calibration",
+      "state": "NOT_EVALUATED",
+      "sources": [],
+      "capabilities": [],
+      "studio_gap": [],
+      "restrictions": [],
+      "pending": "",
+      "note": ""
+    },
+    {
+      "id": "BEN-006",
+      "tool": "ETAS ISOLAR",
+      "vendor": "ETAS",
+      "category": "AUTOSAR authoring",
+      "state": "NOT_EVALUATED",
+      "sources": [],
+      "capabilities": [],
+      "studio_gap": [],
+      "restrictions": [],
+      "pending": "",
+      "note": ""
+    },
+    {
+      "id": "BEN-007",
+      "tool": "dSPACE ControlDesk",
+      "vendor": "dSPACE",
+      "category": "experiment and HIL control",
+      "state": "NOT_EVALUATED",
+      "sources": [],
+      "capabilities": [],
+      "studio_gap": [],
+      "restrictions": [],
+      "pending": "",
+      "note": ""
+    },
+    {
+      "id": "BEN-008",
+      "tool": "dSPACE AutomationDesk",
+      "vendor": "dSPACE",
+      "category": "test automation",
+      "state": "NOT_EVALUATED",
+      "sources": [],
+      "capabilities": [],
+      "studio_gap": [],
+      "restrictions": [],
+      "pending": "",
+      "note": ""
+    },
+    {
+      "id": "BEN-009",
+      "tool": "dSPACE VEOS and ConfigurationDesk",
+      "vendor": "dSPACE",
+      "category": "virtual validation",
+      "state": "NOT_EVALUATED",
+      "sources": [],
+      "capabilities": [],
+      "studio_gap": [],
+      "restrictions": [],
+      "pending": "",
+      "note": ""
+    },
+    {
+      "id": "BEN-010",
+      "tool": "MATLAB, Simulink and Stateflow",
+      "vendor": "MathWorks",
+      "category": "model-based design",
+      "state": "NOT_EVALUATED",
+      "sources": [],
+      "capabilities": [],
+      "studio_gap": [],
+      "restrictions": [],
+      "pending": "",
+      "note": ""
+    },
+    {
+      "id": "BEN-011",
+      "tool": "Elektrobit engineering tools",
+      "vendor": "Elektrobit",
+      "category": "embedded engineering",
+      "state": "NOT_EVALUATED",
+      "sources": [],
+      "capabilities": [],
+      "studio_gap": [],
+      "restrictions": [],
+      "pending": "",
+      "note": ""
+    },
+    {
+      "id": "BEN-012",
+      "tool": "PREEvision",
+      "vendor": "Vector Informatik",
+      "category": "E/E architecture design",
+      "state": "NOT_EVALUATED",
+      "sources": [],
+      "capabilities": [],
+      "studio_gap": [],
+      "restrictions": [],
+      "pending": "",
+      "note": ""
+    },
+    {
+      "id": "BEN-013",
+      "tool": "Siemens Polarion and Capital",
+      "vendor": "Siemens",
+      "category": "lifecycle and E/E design",
+      "state": "NOT_EVALUATED",
+      "sources": [],
+      "capabilities": [],
+      "studio_gap": [],
+      "restrictions": [],
+      "pending": "",
+      "note": ""
+    },
+    {
+      "id": "BEN-014",
+      "tool": "IBM DOORS and Engineering Lifecycle Management",
+      "vendor": "IBM",
+      "category": "requirements management",
+      "state": "NOT_EVALUATED",
+      "sources": [],
+      "capabilities": [],
+      "studio_gap": [],
+      "restrictions": [],
+      "pending": "",
+      "note": ""
+    },
+    {
+      "id": "BEN-015",
+      "tool": "Ansys medini analyze and SCADE",
+      "vendor": "Ansys",
+      "category": "safety analysis and model-based development",
+      "state": "NOT_EVALUATED",
+      "sources": [],
+      "capabilities": [],
+      "studio_gap": [],
+      "restrictions": [],
+      "pending": "",
+      "note": ""
+    },
+    {
+      "id": "BEN-016",
+      "tool": "Lauterbach TRACE32",
+      "vendor": "Lauterbach",
+      "category": "debug and trace",
+      "state": "NOT_EVALUATED",
+      "sources": [],
+      "capabilities": [],
+      "studio_gap": [],
+      "restrictions": [],
+      "pending": "",
+      "note": ""
+    },
+    {
+      "id": "BEN-017",
+      "tool": "SEGGER Ozone and SystemView",
+      "vendor": "SEGGER",
+      "category": "debug and trace",
+      "state": "NOT_EVALUATED",
+      "sources": [],
+      "capabilities": [],
+      "studio_gap": [],
+      "restrictions": [],
+      "pending": "",
+      "note": ""
+    },
+    {
+      "id": "BEN-018",
+      "tool": "TASKING and Green Hills development environments",
+      "vendor": "TASKING, Green Hills Software",
+      "category": "embedded toolchains",
+      "state": "NOT_EVALUATED",
+      "sources": [],
+      "capabilities": [],
+      "studio_gap": [],
+      "restrictions": [],
+      "pending": "",
+      "note": ""
+    },
+    {
+      "id": "BEN-019",
+      "tool": "Synopsys virtual prototyping tools",
+      "vendor": "Synopsys",
+      "category": "virtual prototyping",
+      "state": "NOT_EVALUATED",
+      "sources": [],
+      "capabilities": [],
+      "studio_gap": [],
+      "restrictions": [],
+      "pending": "",
+      "note": ""
+    },
+    {
+      "id": "BEN-020",
+      "tool": "VS Code and Eclipse Theia",
+      "vendor": "Microsoft, Eclipse Foundation",
+      "category": "extensible IDE platforms",
+      "state": "NOT_EVALUATED",
+      "sources": [],
+      "capabilities": [],
+      "studio_gap": [],
+      "restrictions": [],
+      "pending": "",
+      "note": ""
+    },
+    {
+      "id": "BEN-021",
+      "tool": "Renode and QEMU",
+      "vendor": "Antmicro, QEMU project",
+      "category": "open-source emulation",
+      "state": "PARTIAL",
+      "sources": [
+        {
+          "url": "https://www.qemu.org/docs/master/about/",
+          "title": "About QEMU",
+          "accessed": "2026-12-11"
+        }
+      ],
+      "capabilities": [
+        {
+          "claim": "Describes QEMU as a generic, open source machine emulator and virtualizer.",
+          "source": 0
+        },
+        {
+          "claim": "States that system emulation provides a virtual model of an entire machine, including CPU, memory and emulated devices, to run a guest operating system.",
+          "source": 0
+        },
+        {
+          "claim": "States that user-mode emulation launches processes compiled for one CPU on another CPU.",
+          "source": 0
+        },
+        {
+          "claim": "Lists standalone utilities, including a disk image utility, alongside the emulators.",
+          "source": 0
+        }
+      ],
+      "studio_gap": [
+        "Studio at `aff8daf8652298caa0271f9a66b581d011c6981a` integrates pinned upstream QEMU vectors, fixed Zephyr-QEMU and Renode firmware profiles, recorded capture import and the synchronized runtime campaign (`runtime/README.md`, `runtime/grant-campaign.md`, `runtime/bridge.py`). The browser model remains separately labelled synthetic.",
+        "Studio orchestrates fixed provider workloads rather than implementing a general machine emulator; arbitrary guest configuration, synchronized interactive control and physical equivalence are outside the demonstrated scope. Exact-revision provider evidence and independent qualification are still required."
+      ],
+      "restrictions": [],
+      "pending": "Renode has not been reviewed from public documentation, so the family is partial.",
+      "note": "Licence terms were not read; the QEMU licence page is linked from the reviewed document but has not been recorded here. Vendor claims and access dates are retained from the historical benchmark; only the Studio-side assessment was refreshed by repository inspection. No new vendor execution or source re-review is claimed."
+    },
+    {
+      "id": "BEN-022",
+      "tool": "Eclipse SDV projects",
+      "vendor": "Eclipse Foundation",
+      "category": "open-source automotive platform",
+      "state": "NOT_EVALUATED",
+      "sources": [],
+      "capabilities": [],
+      "studio_gap": [],
+      "restrictions": [],
+      "pending": "",
+      "note": ""
+    },
+    {
+      "id": "BEN-023",
+      "tool": "AUTOSAR Classic and Adaptive ecosystems",
+      "vendor": "AUTOSAR",
+      "category": "automotive software standards",
+      "state": "NOT_EVALUATED",
+      "sources": [],
+      "capabilities": [],
+      "studio_gap": [],
+      "restrictions": [],
+      "pending": "",
+      "note": ""
+    },
+    {
+      "id": "BEN-024",
+      "tool": "COVESA and SOAFEE ecosystems",
+      "vendor": "COVESA, SOAFEE",
+      "category": "open automotive collaboration",
+      "state": "NOT_EVALUATED",
+      "sources": [],
+      "capabilities": [],
+      "studio_gap": [],
+      "restrictions": [],
+      "pending": "",
+      "note": ""
+    },
+    {
+      "id": "BEN-025",
+      "tool": "Regional engineering platforms",
+      "vendor": "multiple",
+      "category": "Europe, North America, China, Japan, South Korea and India",
+      "state": "NOT_EVALUATED",
+      "sources": [],
+      "capabilities": [],
+      "studio_gap": [],
+      "restrictions": [],
+      "pending": "",
+      "note": ""
+    },
+    {
+      "id": "BEN-026",
+      "tool": "Emerging global SDV engineering requirements",
+      "vendor": "multiple",
+      "category": "requirements landscape",
+      "state": "NOT_EVALUATED",
+      "sources": [],
+      "capabilities": [],
+      "studio_gap": [],
+      "restrictions": [],
+      "pending": "",
+      "note": ""
+    }
+  ]
+}

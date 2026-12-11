@@ -1,0 +1,29 @@
+$ python tools/benchmark.py --self-test
+16 negative cases rejected
+exit 0
+
+$ python tools/benchmark.py
+26 families (EVALUATED 1, NOT_EVALUATED 24, PARTIAL 1); 6 targets; publication consistent
+exit 0
+
+$ node --test tests/benchmark.test.mjs
+self-test rejects every mutation class (92.7802ms)
+the register and publication agree with this repository (75.1893ms)
+a target linking an unknown requirement is rejected (132.3431ms)
+a claim citing a source that does not exist is rejected (149.9408ms)
+an evaluated family without a Studio gap is rejected (146.1957ms)
+an unevaluated family that carries claims is rejected (163.1177ms)
+a hand-edited benchmark report is rejected as stale (158.4652ms)
+tests 7
+suites 0
+pass 7
+fail 0
+cancelled 0
+skipped 0
+todo 0
+duration_ms 1009.8713
+exit 0
+
+Sources reviewed for this entry, accessed 2026-12-11:
+- https://www.vector.com/int/en/products/products-a-z/software/canoe/ (CANoe product page)
+- https://www.qemu.org/docs/master/about/ (About QEMU)

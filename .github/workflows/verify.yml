@@ -23,6 +23,8 @@ jobs:
       - run: python tools/baseline.py --self-test
       - run: python tools/features.py
       - run: python tools/features.py --self-test
+      - run: python tools/benchmark.py
+      - run: python tools/benchmark.py --self-test
       - run: python tools/architecture.py
       - run: python tools/architecture.py --self-test
       - run: python -B tests/test_integration_preflight.py

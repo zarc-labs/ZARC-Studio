@@ -1,0 +1,101 @@
+# Competitive benchmark
+
+Published by `tools/benchmark.py` from `requirements/benchmark.json`. Every capability below is a paraphrased statement from a public source with an access date, and every Studio statement is about this repository. Nothing here is a hands-on evaluation, a measurement of a vendor product, or a ranking.
+
+Evaluated: 1 of 26 families. Partial: 1. Not evaluated: 24. Unevaluated families contribute no claims and no conclusions.
+
+## Product targets (BEN-030)
+
+| Target | Target statement | Measure | Acceptance | Requirement | Status |
+| --- | --- | --- | --- | --- | --- |
+| T1 | Local-first by default | external network origins referenced by the served application | zero unauthorized external origins across all served engineering views, including the local workspace | STU-DATA-002 (TESTED) | not measured |
+| T2 | Disclosed data provenance | data-bearing views that state simulated, recorded or live | every data-bearing view carries the label | STU-UX-005 (TESTED) | not measured |
+| T3 | Admitted dependency set | third-party runtime dependencies admitted by the licence gate | no dependency outside docs/licences.md | STU-PERF-003 (DRAFT) | not measured |
+| T4 | Keyboard-operable core workflows | core workflows operable without a pointing device | every core workflow documented as keyboard operable | STU-UX-002 (DRAFT) | not measured |
+| T5 | Qualified frame rate | frames per second on a named host with a described workload | a recorded measurement exists before any 60 FPS claim is made | STU-PERF-001 (DRAFT) | not measured |
+| T6 | Standalone demonstration | external services required to run the demonstration | zero external services beyond the local static server | STU-DOC-002 (DRAFT) | not measured |
+
+Targets are goals, not results: `not measured` means no run has been recorded, and the benchmark deliberately does not fill the gap with an estimate.
+
+## Families
+
+| Family | Tool | Vendor | State | Sources | Sourced claims |
+| --- | --- | --- | --- | --- | --- |
+| BEN-001 | Vector CANoe | Vector Informatik | EVALUATED | 1 | 4 |
+| BEN-002 | Vector CANalyzer | Vector Informatik | NOT_EVALUATED | 0 | 0 |
+| BEN-003 | Vector CANape | Vector Informatik | NOT_EVALUATED | 0 | 0 |
+| BEN-004 | Vector vTESTstudio | Vector Informatik | NOT_EVALUATED | 0 | 0 |
+| BEN-005 | ETAS INCA | ETAS | NOT_EVALUATED | 0 | 0 |
+| BEN-006 | ETAS ISOLAR | ETAS | NOT_EVALUATED | 0 | 0 |
+| BEN-007 | dSPACE ControlDesk | dSPACE | NOT_EVALUATED | 0 | 0 |
+| BEN-008 | dSPACE AutomationDesk | dSPACE | NOT_EVALUATED | 0 | 0 |
+| BEN-009 | dSPACE VEOS and ConfigurationDesk | dSPACE | NOT_EVALUATED | 0 | 0 |
+| BEN-010 | MATLAB, Simulink and Stateflow | MathWorks | NOT_EVALUATED | 0 | 0 |
+| BEN-011 | Elektrobit engineering tools | Elektrobit | NOT_EVALUATED | 0 | 0 |
+| BEN-012 | PREEvision | Vector Informatik | NOT_EVALUATED | 0 | 0 |
+| BEN-013 | Siemens Polarion and Capital | Siemens | NOT_EVALUATED | 0 | 0 |
+| BEN-014 | IBM DOORS and Engineering Lifecycle Management | IBM | NOT_EVALUATED | 0 | 0 |
+| BEN-015 | Ansys medini analyze and SCADE | Ansys | NOT_EVALUATED | 0 | 0 |
+| BEN-016 | Lauterbach TRACE32 | Lauterbach | NOT_EVALUATED | 0 | 0 |
+| BEN-017 | SEGGER Ozone and SystemView | SEGGER | NOT_EVALUATED | 0 | 0 |
+| BEN-018 | TASKING and Green Hills development environments | TASKING, Green Hills Software | NOT_EVALUATED | 0 | 0 |
+| BEN-019 | Synopsys virtual prototyping tools | Synopsys | NOT_EVALUATED | 0 | 0 |
+| BEN-020 | VS Code and Eclipse Theia | Microsoft, Eclipse Foundation | NOT_EVALUATED | 0 | 0 |
+| BEN-021 | Renode and QEMU | Antmicro, QEMU project | PARTIAL | 1 | 4 |
+| BEN-022 | Eclipse SDV projects | Eclipse Foundation | NOT_EVALUATED | 0 | 0 |
+| BEN-023 | AUTOSAR Classic and Adaptive ecosystems | AUTOSAR | NOT_EVALUATED | 0 | 0 |
+| BEN-024 | COVESA and SOAFEE ecosystems | COVESA, SOAFEE | NOT_EVALUATED | 0 | 0 |
+| BEN-025 | Regional engineering platforms | multiple | NOT_EVALUATED | 0 | 0 |
+| BEN-026 | Emerging global SDV engineering requirements | multiple | NOT_EVALUATED | 0 | 0 |
+
+## Reviewed entries
+
+### BEN-001 Vector CANoe (EVALUATED)
+
+Vector Informatik, SIL/HIL development and test tool.
+
+- Describes one tool for development, simulation, analysis and test of components, subsystems, ECUs and distributed networks. [1]
+- States that the same product covers software-in-the-loop in virtual execution environments and hardware-in-the-loop on prototype or target hardware. [1]
+- Lists analysis, simulation, stimulation, testing and diagnostics as application areas. [1]
+- States virtual execution environments for Windows and Linux on computers, virtual machines or Docker containers in the cloud. [1]
+
+Sources:
+
+1. [CANoe product page](https://www.vector.com/int/en/products/products-a-z/software/canoe/), accessed 2026-12-11.
+
+Studio position:
+
+- At Studio revision `aff8daf8652298caa0271f9a66b581d011c6981a`, the synthetic lab includes deterministic scenarios, logical ECU/peripheral and network models, recording and replay; offline measurement and diagnostics views and bounded native runtime profiles are implemented (`lab/simulation-engine.mjs`, `lab/network-observations.mjs`, `lab/measurement.mjs`, `diagnostics/README.md`, `runtime/README.md`).
+- The trusted host runs fixed upstream native and emulated scenarios; it is not a general-purpose SIL/HIL test platform. Arbitrary interactive native stimuli, physical bus interfaces, hardware coupling, independent protocol conformance and qualified end-to-end automation remain unverified.
+- Scenario and retained evidence management are scoped candidate implementations; no vendor feature parity, throughput or comparative measurement is asserted.
+
+Note: Reviewed from the public product page only; no licence, price, qualification or measurement was obtained. Vendor claims and access dates are retained from the historical benchmark; only the Studio-side assessment was refreshed by repository inspection. No new vendor execution or source re-review is claimed.
+
+### BEN-021 Renode and QEMU (PARTIAL)
+
+Antmicro, QEMU project, open-source emulation.
+
+- Describes QEMU as a generic, open source machine emulator and virtualizer. [1]
+- States that system emulation provides a virtual model of an entire machine, including CPU, memory and emulated devices, to run a guest operating system. [1]
+- States that user-mode emulation launches processes compiled for one CPU on another CPU. [1]
+- Lists standalone utilities, including a disk image utility, alongside the emulators. [1]
+
+Sources:
+
+1. [About QEMU](https://www.qemu.org/docs/master/about/), accessed 2026-12-11.
+
+Studio position:
+
+- Studio at `aff8daf8652298caa0271f9a66b581d011c6981a` integrates pinned upstream QEMU vectors, fixed Zephyr-QEMU and Renode firmware profiles, recorded capture import and the synchronized runtime campaign (`runtime/README.md`, `runtime/grant-campaign.md`, `runtime/bridge.py`). The browser model remains separately labelled synthetic.
+- Studio orchestrates fixed provider workloads rather than implementing a general machine emulator; arbitrary guest configuration, synchronized interactive control and physical equivalence are outside the demonstrated scope. Exact-revision provider evidence and independent qualification are still required.
+
+Pending: Renode has not been reviewed from public documentation, so the family is partial.
+
+Note: Licence terms were not read; the QEMU licence page is linked from the reviewed document but has not been recorded here. Vendor claims and access dates are retained from the historical benchmark; only the Studio-side assessment was refreshed by repository inspection. No new vendor execution or source re-review is claimed.
+
+## Method and limits
+
+- A family is reviewed only from public product documentation; no vendor product was installed, licensed, measured or benchmarked by execution.
+- A claim appears only when the cited page states it; marketing adjectives are not repeated as findings.
+- An unevaluated family is not a conclusion that the tool lacks the capability.
+- BEN-027 (feature-by-feature matrix), BEN-028 (open-source alternatives) and BEN-029 (licensing and integration restrictions) stay open until enough families are reviewed to support them.
