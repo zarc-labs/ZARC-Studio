@@ -1,3 +1,7 @@
 # Declared topology inspection candidate
 
 `lab/architecture-topology.mjs` exports `ArchitectureProject`, a subclass of the existing validated `Project`, and `inspectArchitecture`/`compareArchitecture`. Use the subclass for reversible connect/disconnect and topology reports. The original domain and regression suite remain unchanged to preserve their pinned evidence. Service availability remains independent of declared network paths; reports are not measured transport, timing or physical wiring. Run `node --test tests/architecture-topology.test.mjs`. No requirement verdict or product acceptance is promoted.
+
+## Standalone offline topology editor
+
+Run `npm start` and open `http://127.0.0.1:8760/lab/topology-studio.html`. The editor shows a logical SVG schematic, ECU allocation, services, dependencies, declared network components and warnings. It supports template creation, validated local project import/export, reversible link changes, comparison snapshots and report export. Imports that finish after a replacement or edit are discarded. Lists remain available independently of the diagram. This is separate from the live/synthetic vehicle session; no runtime connection, physical wiring, or protocol behavior is claimed. Run `node --test tests/topology-workspace.test.mjs`. Four state-management callbacks passed in an isolated JavaScript evaluation with assertion equivalents; full Node and browser tests remain required.
