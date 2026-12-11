@@ -86,6 +86,18 @@ $('large').onchange=()=>document.body.classList.toggle('large',$('large').checke
 if(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)$('flows').checked=false;
 $('flows').onchange=()=>renderer?.setFlows($('flows').checked);
 $('workspace').onchange=()=>{for(const name of ['engineering','architecture','telemetry','presentation'])document.body.classList.toggle('ws-'+name,name===$('workspace').value)};$('workspace').onchange();
+/* Asset metadata is committed as one transaction with the geometry it describes. The renderer
+   parses, validates and installs before it disposes anything, so only a current, successful
+   completion may publish the title, the anchors and the anchor action. A rejected, superseded or
+   old-session read therefore leaves the installed geometry together with its label and anchors,
+   and can never report a procedural model while an imported shell is still on screen. */
+function commitAsset(info,read){
+ if(!renderer||!ledger.isRead(read))return false;
+ assetAnchors=info.anchors??[];
+ $('assetStatus').textContent=info.title+' · '+info.triangles+' triangles · '+info.materials+' materials · '+info.units;
+ $('applyAnchors').disabled=!assetAnchors.length;
+ return true;
+}
 $('asset').onchange=async()=>{
  const file=$('asset').files[0];if(!file)return;
  if(!renderer){message('3D unavailable; local asset import requires the renderer.');$('asset').value='';return}
@@ -98,12 +110,9 @@ $('asset').onchange=async()=>{
   // bytes already staged here, re-checking the read at the renderer's own last boundary so no
   // stale file I/O or superseded request can reach its mutation.
   const info=await renderer.loadAsset({size:bytes.byteLength,arrayBuffer:async()=>{if(!ledger.isRead(read))throw Error('Stale asset read discarded');return bytes.buffer}});
-  if(!ledger.isRead(read))return;
-  assetAnchors=info.anchors??[];
-  $('assetStatus').textContent=info.title+' · '+info.triangles+' triangles · '+info.materials+' materials · '+info.units;
-  $('applyAnchors').disabled=!assetAnchors.length;
+  if(!commitAsset(info,read))return;
   message('Asset "'+info.title+'" parsed locally: '+info.triangles+' triangles, '+info.materials+' authored materials, '+info.images+' embedded texture, '+assetAnchors.length+' declared component anchors. No code, script or shader was executed.')
- }catch(e){if(!ledger.isRead(read))return;assetAnchors=[];$('applyAnchors').disabled=true;$('assetStatus').textContent='Procedural model';message('Asset rejected: '+e.message)}
+ }catch(e){if(!ledger.isRead(read))return;message('Asset rejected: '+e.message+'; the current asset status and anchors are unchanged.')}
  finally{$('asset').value=''}
 };
 $('applyAnchors').onclick=()=>action(()=>{const known=new Set(project.snapshot().ecus.map(e=>e.id)),mapped=assetAnchors.filter(a=>known.has(a.ecuId));if(!mapped.length)throw Error('No declared anchor matches a project ECU');project.edit(next=>{for(const a of mapped){const e=next.ecus.find(x=>x.id===a.ecuId);e.xyz=[Math.max(-20,Math.min(20,a.xyz[0])),Math.max(.1,Math.min(20,a.xyz[1])),Math.max(-20,Math.min(20,a.xyz[2]))]}});preview=null;renderProject();message(mapped.length+' component anchors applied from local asset metadata; '+(assetAnchors.length-mapped.length)+' unmatched anchors ignored. Undo reverses the mapping.')});

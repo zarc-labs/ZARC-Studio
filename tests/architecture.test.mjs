@@ -31,7 +31,18 @@ test('self-test rejects every mutation class',()=>{
 test('the manifest, the import graph and the publication agree with this repository',()=>{
  const result=run(repo);
  assert.equal(result.status,0,result.stderr);
- assert.match(result.stdout,/^7 layers, 28 classified files, 24 edges; publication consistent$/m);
+ /* The counts are read from the publication instead of being typed here, because the
+    admitted layers are filled in by several owners in parallel. The tool still decides
+    legality; this assertion only refuses a summary that disagrees with its own document. */
+ const publication=readFileSync(join(repo,'docs/architecture-boundaries.md'),'utf8');
+ const layers=(publication.match(/^\| [a-z][a-z0-9-]+ \| \d+ \|/gm)||[]).length;
+ const members=publication.match(/^- `[^`]+` imports: (.*)$/gm)||[];
+ const edges=members.reduce((total,line)=>{
+  const targets=line.slice(line.indexOf(' imports: ')+10).trim();
+  return total+(targets==='none'?0:targets.split(', ').length);
+ },0);
+ assert.ok(layers>0&&members.length>0,'the publication must classify files');
+ assert.match(result.stdout,new RegExp(`^${layers} layers, ${members.length} classified files, ${edges} edges; publication consistent$`,'m'));
 });
 
 test('a relative import the source layer does not declare is rejected',()=>{

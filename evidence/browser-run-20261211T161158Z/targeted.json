@@ -1,0 +1,21 @@
+{
+  "asset": {
+    "status": "Fictional OEM demonstrator shell · 716 triangles · 6 materials · m",
+    "renderer": "WebGL2 · 4 fps · adaptive (reduced) · 2 paths · 2 flows · 4 wheels · Fictional OEM demonstrator shell",
+    "anchorsEnabled": true
+  },
+  "assetCancel": "current-session asset read installed after cancelled New",
+  "vendorRead": "dropped by successful replacement",
+  "recordingRead": "dropped by successful replacement",
+  "cancelNew": "current-session vendor read retained",
+  "rejectedOpen": "current-session vendor read retained",
+  "pendingOpen": "import begun during pending Open dropped",
+  "capture": {
+    "before": "Capture: active · 6 frames retained · 0 oldest frames dropped",
+    "afterNegatives": "Capture: active · 24 frames retained · 0 oldest frames dropped",
+    "grown": "Capture: active · 30 frames retained · 0 oldest frames dropped",
+    "cancelling": "Capture: active · 49 frames retained · 0 oldest frames dropped",
+    "afterCancel": "Capture: active · 52 frames retained · 0 oldest frames dropped"
+  },
+  "overrides": "restored"
+}

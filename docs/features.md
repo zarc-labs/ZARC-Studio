@@ -17,8 +17,11 @@ Published by `tools/features.py` from `requirements/features.json`, the Studio r
 | STU-FEAT-009 | Dependency licence admission | TESTED | 1 | none | 1 |
 | STU-FEAT-010 | Evidence separation and honest claims | TESTED | 3 | none | 1 |
 | STU-FEAT-011 | Portable project lifecycle | TESTED | 2 | none | 2 |
+| STU-FEAT-012 | Shared native contracts | PROPOSED | 3 | none | 0 |
+| STU-FEAT-013 | Opaque-grant native protocol | PROPOSED | 3 | none | 0 |
+| STU-FEAT-014 | Admitted desktop and service layers | PROPOSED | 3 | none | 0 |
 
-All 11 features name at least one Studio requirement and one supporting document; 1 claim applicability to a recorded baseline record out of 426 available identifiers.
+All 14 features name at least one Studio requirement and one supporting document; 1 claim applicability to a recorded baseline record out of 426 available identifiers.
 
 ## Notes
 
@@ -33,6 +36,9 @@ All 11 features name at least one Studio requirement and one supporting document
 - STU-FEAT-009: Studio has no LICENSE file of its own; this gate records what is consumed, not what Studio grants.
 - STU-FEAT-010: The agent records internal evidence only; acceptance needs a named owner.
 - STU-FEAT-011: Browser download only: no native filesystem persistence, autosave, multi-project workspaces or migration beyond version 1. Domain tests and one local Chrome 158 browser smoke on software rasterization were executed; internal evidence, not an independent review.
+- STU-FEAT-012: core/contracts.mjs and tests/contracts.test.mjs are written but not executed, so the capability stays a proposal; the field set, not a consumer, decides what is admitted.
+- STU-FEAT-013: No Electron dependency, no path or shell argument and no renderer-issued grant is admitted; cancellation is reported as a request, never as an achieved pass.
+- STU-FEAT-014: The layers are admitted ahead of their files; no desktop, service or CLI file exists yet, and the Electron bare specifier stays unadmitted until a real desktop module needs it.
 
 ## Requirement-to-feature-to-test matrix
 
@@ -45,10 +51,10 @@ Every Studio requirement appears once. A requirement without a feature is planne
 | STU-GOV-003 | DRAFT | STU-FEAT-008 | tests/baseline.test.mjs |
 | STU-GOV-004 | TESTED | STU-FEAT-007 | tests/baseline.test.mjs, tests/requirements.test.mjs, tests/tasks.test.mjs |
 | STU-GOV-005 | DRAFT | no feature | none |
-| STU-UX-001 | TESTED | STU-FEAT-001 | tests/domain.test.mjs |
+| STU-UX-001 | TESTED | STU-FEAT-001, STU-FEAT-014 | tests/domain.test.mjs |
 | STU-UX-002 | DRAFT | no feature | none |
 | STU-UX-003 | DRAFT | no feature | none |
-| STU-UX-004 | DRAFT | no feature | none |
+| STU-UX-004 | DRAFT | STU-FEAT-012 | none |
 | STU-UX-005 | TESTED | STU-FEAT-001, STU-FEAT-010 | tests/domain.test.mjs, tests/evidence.test.mjs |
 | STU-3D-001 | DRAFT | no feature | none |
 | STU-3D-002 | TESTED | STU-FEAT-003 | tests/lab.test.mjs |
@@ -74,7 +80,7 @@ Every Studio requirement appears once. A requirement without a feature is planne
 | STU-SIG-008 | DRAFT | no feature | none |
 | STU-SIG-009 | DRAFT | no feature | none |
 | STU-EXT-001 | TESTED | STU-FEAT-002 | tests/domain.test.mjs, tests/vendor.test.mjs |
-| STU-EXT-002 | TESTED | STU-FEAT-002 | tests/domain.test.mjs, tests/vendor.test.mjs |
+| STU-EXT-002 | TESTED | STU-FEAT-002, STU-FEAT-012 | tests/domain.test.mjs, tests/vendor.test.mjs |
 | STU-EXT-003 | DRAFT | no feature | none |
 | STU-EXT-004 | TESTED | no feature | none |
 | STU-EXT-005 | DRAFT | no feature | none |
@@ -88,21 +94,21 @@ Every Studio requirement appears once. A requirement without a feature is planne
 | STU-SIM-005 | DRAFT | no feature | none |
 | STU-SIM-006 | DRAFT | no feature | none |
 | STU-SIM-007 | DRAFT | no feature | none |
-| STU-SDV-001 | TESTED | no feature | none |
-| STU-SDV-002 | DRAFT | no feature | none |
+| STU-SDV-001 | TESTED | STU-FEAT-012 | none |
+| STU-SDV-002 | DRAFT | STU-FEAT-014 | none |
 | STU-SDV-003 | TESTED | no feature | none |
 | STU-SDV-004 | DRAFT | no feature | none |
 | STU-TEST-001 | DRAFT | no feature | none |
 | STU-TEST-002 | TESTED | STU-FEAT-010 | tests/evidence.test.mjs |
 | STU-TEST-003 | DRAFT | no feature | none |
 | STU-TEST-004 | DRAFT | no feature | none |
-| STU-DATA-001 | TESTED | STU-FEAT-011 | tests/project.test.mjs, tools/browser-smoke.mjs |
-| STU-DATA-002 | TESTED | STU-FEAT-011 | tests/project.test.mjs, tools/browser-smoke.mjs |
-| STU-DATA-003 | DRAFT | no feature | none |
+| STU-DATA-001 | TESTED | STU-FEAT-011, STU-FEAT-013 | tests/project.test.mjs, tools/browser-smoke.mjs |
+| STU-DATA-002 | TESTED | STU-FEAT-011, STU-FEAT-013 | tests/project.test.mjs, tools/browser-smoke.mjs |
+| STU-DATA-003 | DRAFT | STU-FEAT-014 | none |
 | STU-DATA-004 | DRAFT | no feature | none |
 | STU-SAFE-001 | DRAFT | no feature | none |
 | STU-SAFE-002 | TESTED | STU-FEAT-010 | tests/evidence.test.mjs |
-| STU-SAFE-003 | DRAFT | no feature | none |
+| STU-SAFE-003 | DRAFT | STU-FEAT-013 | none |
 | STU-SAFE-004 | DRAFT | no feature | none |
 | STU-SAFE-005 | DRAFT | no feature | none |
 | STU-PERF-001 | DRAFT | no feature | none |

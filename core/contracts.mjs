@@ -1,0 +1,932 @@
+/* Shared contracts, protocol version 1.
+
+   This module owns the shapes a desktop host, a workspace service, the
+   professional shell and the CLI exchange: commands, resources, operations,
+   providers, panels, selections and diagnostics, plus the native
+   request/response envelope and the payload of every admitted method.
+
+   Rules that keep the boundary honest:
+
+   * Every shape is closed. An unknown field is rejected instead of carried,
+     because a field a consumer ignores is a field it silently misreads.
+   * A value is bounded before it is trusted: finite numbers only, bounded
+     keys, strings, arrays, nesting and nodes. Prototype-pollution keys are
+     refused outright.
+   * A file grant is opaque and it is issued, never requested with a path. A
+     selection call carries no argument, the host opens its own dialog, and the
+     grant comes back in the result; only that grant can be replayed.
+   * Availability is presentation. A disabled command must state a reason, and
+     no role, panel or provider label is ever treated as authorization.
+   * The size budget is charged in UTF-8 encoded bytes, because JavaScript's
+     string length counts UTF-16 code units and would otherwise let multibyte
+     text carry three times the payload it appears to.
+   * A save carries a portable document the contract can admit, names the
+     revision it replaces, and reports how much history the host retained.
+     Retention is bounded, so a project history cannot grow without a limit.
+   * A provider states what it refuses as well as what it offers: an
+     unsupported capability carries its reason instead of silence.
+   * Perspectives and restored sessions are versioned at every level, and a
+     document written by another schema version is refused rather than half
+     applied.
+   * A subscription can be ended explicitly, and the host confirms the removal
+     it performed; the renderer is never told about a removal it did not get.
+   * A cancellation outcome never claims success for an operation that has
+     already finished or that was declared non-cancellable, and an accepted
+     request is not reported as an already cancelled operation.
+*/
+import {CODES,codeOf,fail} from './errors.mjs';
+
+export const PROTOCOL_VERSION=1;
+export const CONTRACT_VERSION=1;
+export const DOCUMENT_VERSION=1;
+export const PERSPECTIVE_VERSION=1;
+
+/* Budgets are deliberately generous for real documents and small enough that
+   a malformed or hostile message is refused before it is walked. */
+export const LIMITS=Object.freeze({
+ ID:96,LABEL:200,MESSAGE:2048,TEXT:4096,KEY:64,
+ DEPTH:8,KEYS:64,ARRAY:512,NODES:4096,
+ PAYLOAD_BYTES:2000000,DIAGNOSTICS:100,CAPABILITIES:64,
+ HISTORY:32,PROJECT_NAME:100});
+
+export const OPERATION_STATUS=Object.freeze(['queued','running','succeeded','failed','cancelled']);
+export const FINAL_OPERATION_STATUS=Object.freeze(['succeeded','failed','cancelled']);
+export const CANCELLATION_REASONS=Object.freeze(['cancellation-requested','operation-finished','not-cancellable']);
+export const SEVERITIES=Object.freeze(['error','warning','info','hint']);
+export const PROVIDER_HEALTH=Object.freeze(['ok','degraded','unavailable','unknown']);
+export const AUTHORIZATION_STATES=Object.freeze(['not-requested','granted','denied']);
+export const PANEL_REGIONS=Object.freeze(['left','center','right','bottom','floating']);
+export const ENTITY_TYPES=Object.freeze(['none','ecu','bus','signal','package','anchor','resource']);
+export const RESOURCE_TYPES=Object.freeze(['project','workspace','document','asset','recording','report','evidence']);
+export const WORKSPACE_ROLES=Object.freeze(['explorer','student','engineer','developer','oem','executive']);
+export const EXPORT_FORMATS=Object.freeze(['portable-v1']);
+export const ERROR_CODES=Object.freeze(Object.values(CODES));
+
+/* The twelve methods are the whole native surface. A new method is a contract
+   change, so it is added here and nowhere else. */
+export const IPC=Object.freeze({
+ CHOOSE_PROJECT:'chooseProject',
+ CHOOSE_WORKSPACE:'chooseWorkspace',
+ READ_GRANTED_PROJECT:'readGrantedProject',
+ SAVE_PROJECT:'saveProject',
+ EXPORT_PROJECT:'exportProject',
+ LIST_RESOURCES:'listResources',
+ READ_RESOURCE:'readResource',
+ PROVIDER_CAPABILITIES:'providerCapabilities',
+ START_OPERATION:'startOperation',
+ CANCEL_OPERATION:'cancelOperation',
+ SUBSCRIBE_OPERATION:'subscribeOperation',
+ UNSUBSCRIBE_OPERATION:'unsubscribeOperation',
+});
+export const IPC_METHODS=Object.freeze(Object.values(IPC));
+
+/* The published payload contract: which keys each method carries, which of them
+   are optional, what the method is for, and what a successful result carries.
+   Types are enforced by `validatePayload` and `validateResult`, which read this
+   table, so the table and the code cannot drift.
+
+   A renderer never needs a grant to ask the host for a file: chooseProject and
+   chooseWorkspace take no argument at all, the host opens its own dialog, and
+   the grant it issues comes back in the result. Only a held grant is replayed
+   (readGrantedProject), and saving is authorised by the host's current project
+   state plus expectedRevision. No method accepts a path. */
+export const PAYLOAD_SCHEMAS=Object.freeze({
+ chooseProject:Object.freeze({
+  required:Object.freeze([]),optional:Object.freeze([]),
+  summary:'Ask the host to run its own project dialog; the renderer supplies no grant and no path.',
+  result:Object.freeze({required:Object.freeze(['grant','projectId']),optional:Object.freeze([]),
+   summary:'The opaque grant the host issued and the project it authorises.'})}),
+ chooseWorkspace:Object.freeze({
+  required:Object.freeze([]),optional:Object.freeze([]),
+  summary:'Ask the host to run its own workspace dialog; the renderer supplies no grant and no path.',
+  result:Object.freeze({required:Object.freeze(['grant','workspaceId']),optional:Object.freeze([]),
+   summary:'The opaque grant the host issued and the workspace it authorises.'})}),
+ readGrantedProject:Object.freeze({
+  required:Object.freeze(['grant']),optional:Object.freeze([]),
+  summary:'Read the project the host already authorised for this grant, without naming its location.',
+  result:Object.freeze({required:Object.freeze(['project','revision']),optional:Object.freeze([]),
+   summary:'The portable document and the revision it was read at.'})}),
+ saveProject:Object.freeze({
+  required:Object.freeze(['document']),optional:Object.freeze([]),
+  summary:'Save a validated portable document to the current project; the host authorises by its own state and the request expectedRevision.',
+  result:Object.freeze({required:Object.freeze(['revision','historyRetained']),optional:Object.freeze([]),
+   summary:'The revision the document was stored as, and how many revisions of this project the host still retains.'})}),
+ exportProject:Object.freeze({
+  required:Object.freeze([]),optional:Object.freeze(['format']),
+  summary:'Ask the host to run its own destination dialog for the active project; no destination path is accepted.',
+  result:Object.freeze({required:Object.freeze(['name','revision','format']),optional:Object.freeze([]),
+   summary:'The file name the host wrote, its revision and the format used.'})}),
+ listResources:Object.freeze({
+  required:Object.freeze([]),optional:Object.freeze(['type']),
+  summary:'List the resources of the addressed project, optionally by type.',
+  result:Object.freeze({required:Object.freeze(['resources']),optional:Object.freeze([]),
+   summary:'The resources of the addressed project.'})}),
+ readResource:Object.freeze({
+  required:Object.freeze(['resourceId']),optional:Object.freeze([]),
+  summary:'Read one resource of the addressed project.',
+  result:Object.freeze({required:Object.freeze(['resource']),optional:Object.freeze([]),
+   summary:'The resource and its revision.'})}),
+ providerCapabilities:Object.freeze({
+  required:Object.freeze(['providerId']),optional:Object.freeze([]),
+  summary:'Describe a provider: version, capabilities, authorization state and health.',
+  result:Object.freeze({required:Object.freeze(['provider']),optional:Object.freeze([]),
+   summary:'The provider record, including whether access is granted.'})}),
+ startOperation:Object.freeze({
+  required:Object.freeze(['kind']),optional:Object.freeze(['input']),
+  summary:'Start a long-running operation and return its identity, progress and cancellability.',
+  result:Object.freeze({required:Object.freeze(['operation']),optional:Object.freeze([]),
+   summary:'The operation as accepted, with an honest cancellable flag.'})}),
+ cancelOperation:Object.freeze({
+  required:Object.freeze(['operationId']),optional:Object.freeze([]),
+  summary:'Request cancellation of an operation; the renderer states nothing about the outcome.',
+  result:Object.freeze({required:Object.freeze(['operation','outcome']),optional:Object.freeze([]),
+   summary:'The operation after the request and the host outcome, which may refuse.'})}),
+ subscribeOperation:Object.freeze({
+  required:Object.freeze(['operationId']),optional:Object.freeze([]),
+  summary:'Subscribe to operation updates and return a subscription identifier.',
+  result:Object.freeze({required:Object.freeze(['subscription']),optional:Object.freeze([]),
+   summary:'The identifier the host will use for pushed updates.'})}),
+ unsubscribeOperation:Object.freeze({
+  required:Object.freeze(['subscription']),optional:Object.freeze([]),
+  summary:'End one subscription so the host stops pushing updates for it.',
+  result:Object.freeze({required:Object.freeze(['subscription','removed']),optional:Object.freeze([]),
+   summary:'The subscription that no longer receives updates, and the host confirmation that it removed it.'})}),
+});
+
+const ID_PATTERN=/^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/;
+const GRANT_PATTERN=/^[A-Za-z0-9][A-Za-z0-9._~+-]{7,127}$/;
+const SEMVER_PATTERN=/^\d+\.\d+\.\d+$/;
+const SHORTCUT_PATTERN=/^[A-Za-z0-9+ -]{1,40}$/;
+const CODE_PATTERN=/^[A-Za-z][A-Za-z0-9._-]{1,63}$/;
+const FORBIDDEN_KEYS=new Set(['__proto__','constructor','prototype']);
+const ROLE_LABELS=Object.freeze({
+ explorer:'Explorer',student:'Student',engineer:'Engineer',
+ developer:'Developer',oem:'OEM',executive:'Executive'});
+
+export function isPlainObject(value){
+ if(value===null||typeof value!=='object'||Array.isArray(value))return false;
+ const prototype=Object.getPrototypeOf(value);
+ return prototype===Object.prototype||prototype===null;
+}
+
+const has=(value,key)=>Object.prototype.hasOwnProperty.call(value,key);
+
+/* The encoded length of one string, counted in UTF-8 bytes from its code
+   points. `String#length` counts UTF-16 code units, so it charges CJK text one
+   byte per character where the encoded form takes three; the budget must charge
+   what a transport will actually carry. */
+export function encodedBytes(value){
+ let bytes=0;
+ for(const character of value){
+  const point=character.codePointAt(0);
+  bytes+=point<0x80?1:point<0x800?2:point<0x10000?3:4;
+ }
+ return bytes;
+}
+
+function walk(value,path,budget,depth){
+ budget.nodes+=1;
+ if(budget.nodes>LIMITS.NODES)fail(CODES.LIMIT_EXCEEDED,path+' exceeds the '+LIMITS.NODES+'-node limit');
+ if(depth>LIMITS.DEPTH)fail(CODES.LIMIT_EXCEEDED,path+' exceeds the '+LIMITS.DEPTH+'-level nesting limit');
+ if(value===null){budget.bytes+=4;return}
+ const kind=typeof value;
+ if(kind==='string'){
+  if(value.length>LIMITS.TEXT)fail(CODES.LIMIT_EXCEEDED,path+' exceeds the '+LIMITS.TEXT+'-character string limit');
+  budget.bytes+=encodedBytes(value)+2;
+  return;
+ }
+ if(kind==='boolean'){budget.bytes+=5;return}
+ if(kind==='number'){
+  if(!Number.isFinite(value))fail(CODES.INVALID_INPUT,path+' must be a finite number');
+  budget.bytes+=24;
+  return;
+ }
+ if(kind!=='object')fail(CODES.INVALID_INPUT,path+' must be JSON data, not '+kind);
+ if(Array.isArray(value)){
+  if(value.length>LIMITS.ARRAY)fail(CODES.LIMIT_EXCEEDED,path+' exceeds the '+LIMITS.ARRAY+'-item array limit');
+  for(let index=0;index<value.length;index+=1)walk(value[index],path+'['+index+']',budget,depth+1);
+  return;
+ }
+ if(!isPlainObject(value))fail(CODES.INVALID_INPUT,path+' must be a plain object');
+ const keys=Object.keys(value);
+ if(keys.length>LIMITS.KEYS)fail(CODES.LIMIT_EXCEEDED,path+' exceeds the '+LIMITS.KEYS+'-key object limit');
+ for(const key of keys){
+  if(FORBIDDEN_KEYS.has(key))fail(CODES.INVALID_INPUT,path+' must not carry the key '+key);
+  if(key.length>LIMITS.KEY)fail(CODES.LIMIT_EXCEEDED,path+' has a key longer than '+LIMITS.KEY+' characters');
+  budget.bytes+=encodedBytes(key)+4;
+  walk(value[key],path+'.'+key,budget,depth+1);
+ }
+}
+
+/* Structural and size validation for any value that claims to be JSON. The
+   byte budget is an honest upper bound on the encoded form, charged in UTF-8
+   bytes rather than in JavaScript string length, not a promise about a
+   particular serialiser. */
+export function validateBoundedJson(value,path='value'){
+ const budget={nodes:0,bytes:0};
+ walk(value,path,budget,0);
+ if(budget.bytes>LIMITS.PAYLOAD_BYTES){
+  fail(CODES.LIMIT_EXCEEDED,path+' exceeds the '+LIMITS.PAYLOAD_BYTES+'-byte limit ('+budget.bytes+' bytes)');
+ }
+ return value;
+}
+
+/* The save policy, stated once for every consumer. It is a rule, not advice:
+   the host validates before it writes, it writes only the revision the caller
+   says it is replacing, it stages so a failure leaves the old revision intact,
+   and it keeps a bounded history rather than an unbounded one. */
+export const SAVE_POLICY=Object.freeze({
+ validation:'The host validates the portable document before it writes; a document it refuses is never stored, and no partial write replaces the current revision.',
+ conflict:'A save is authorised only when expectedRevision equals the revision the host holds; a stale or ahead revision is a conflict, never a silent overwrite of newer work.',
+ durability:'A save is staged and then installed, so a failure leaves the previous revision readable instead of a truncated one.',
+ history:'The host retains at most '+LIMITS.HISTORY+' revisions of one project; older revisions are dropped, and the result states how many it retained.',
+});
+
+/* One revision comparison decides a save. A renderer that read revision 4 may
+   replace 4; it may not replace 5 on the host's behalf. */
+export function assertSaveable(expectedRevision,currentRevision,path='request'){
+ integer(expectedRevision,path+'.expectedRevision');
+ integer(currentRevision,'currentRevision');
+ if(expectedRevision!==currentRevision){
+  fail(CODES.CONFLICT,path+'.expectedRevision '+expectedRevision+' is not the current revision '+currentRevision+'; the host does not overwrite another revision');
+ }
+ return expectedRevision;
+}
+
+/* The top-level admission set of a portable project document. It mirrors the
+   configuration keys the portable document contract keeps, so a document
+   cannot arrive with a field the host would silently drop, and the deep domain
+   rules stay with the portable document validator the host runs before it
+   writes instead of becoming a second, competing schema. */
+export const DOCUMENT_FIELDS=Object.freeze(
+ ['version','name','kind','architecture','parameters','ecus','services','links','packages']);
+
+export function validateDocument(value,path='document'){
+ shape(value,path,DOCUMENT_FIELDS,[]);
+ if(value.version!==DOCUMENT_VERSION){
+  fail(CODES.UNSUPPORTED_VERSION,path+'.version '+JSON.stringify(value.version)+' is not project document version '+DOCUMENT_VERSION);
+ }
+ text(value.name,path+'.name',LIMITS.PROJECT_NAME);
+ text(value.kind,path+'.kind',LIMITS.KEY);
+ text(value.architecture,path+'.architecture',LIMITS.KEY);
+ if(!isPlainObject(value.parameters))fail(CODES.INVALID_INPUT,path+'.parameters must be a plain object');
+ for(const key of Object.keys(value.parameters)){
+  if(!Number.isFinite(value.parameters[key]))fail(CODES.INVALID_INPUT,path+'.parameters.'+key+' must be a finite number');
+ }
+ for(const field of ['ecus','services','links','packages']){
+  const items=value[field];
+  if(!Array.isArray(items))fail(CODES.INVALID_INPUT,path+'.'+field+' must be a list');
+  if(items.length>LIMITS.ARRAY)fail(CODES.LIMIT_EXCEEDED,path+'.'+field+' exceeds the '+LIMITS.ARRAY+'-item limit');
+  for(let index=0;index<items.length;index+=1){
+   if(!isPlainObject(items[index]))fail(CODES.INVALID_INPUT,path+'.'+field+'['+index+'] must be a plain object');
+  }
+ }
+ return value;
+}
+
+function text(value,path,limit){
+ if(typeof value!=='string')fail(CODES.INVALID_INPUT,path+' must be a string');
+ if(!value.trim())fail(CODES.INVALID_INPUT,path+' must not be blank');
+ if(value.length>limit)fail(CODES.LIMIT_EXCEEDED,path+' exceeds the '+limit+'-character limit');
+ return value;
+}
+
+function identifier(value,path){
+ if(typeof value!=='string'||!ID_PATTERN.test(value)){
+  fail(CODES.INVALID_INPUT,path+' must be an identifier of letters, digits, dot, colon, underscore or hyphen');
+ }
+ return value;
+}
+
+function nullableIdentifier(value,path){
+ if(value===null)return null;
+ return identifier(value,path);
+}
+
+function integer(value,path,minimum=0){
+ if(!Number.isInteger(value)||value<minimum)fail(CODES.INVALID_INPUT,path+' must be an integer of at least '+minimum);
+ return value;
+}
+
+function boolean(value,path){
+ if(typeof value!=='boolean')fail(CODES.INVALID_INPUT,path+' must be a boolean');
+ return value;
+}
+
+function choice(value,allowed,path,code){
+ if(!allowed.includes(value))fail(code||CODES.INVALID_INPUT,path+' must be one of '+allowed.join(', '));
+ return value;
+}
+
+/* A result may name a file the host wrote, but never a location: a separator,
+   a drive letter or a parent reference makes it a path and is refused. */
+function fileName(value,path){
+ text(value,path,255);
+ if(value.includes('/')||value.includes('\\')||value.includes(':')||value==='..'){
+  fail(CODES.INVALID_INPUT,path+' must be a file name, not a path');
+ }
+ return value;
+}
+
+function shape(value,path,required,optional){
+ const allowed=required.concat(optional||[]);
+ if(!isPlainObject(value))fail(CODES.INVALID_INPUT,path+' must be a plain object');
+ const admitted=new Set(allowed);
+ for(const key of Object.keys(value)){
+  if(!admitted.has(key))fail(CODES.INVALID_INPUT,path+' carries an unknown field '+key);
+ }
+ for(const key of required){
+  if(!has(value,key))fail(CODES.INVALID_INPUT,path+' is missing the field '+key);
+ }
+ return value;
+}
+
+/* A grant is an opaque host-issued token. Path separators, drive letters and
+   URI schemes are excluded by construction, so a grant cannot double as a
+   filesystem address. */
+export function validateGrant(value,path='grant'){
+ if(typeof value!=='string'||!GRANT_PATTERN.test(value)){
+  fail(CODES.INVALID_INPUT,path+' must be an opaque grant the host issued after a dialog');
+ }
+ return value;
+}
+
+export function validateCommand(value,path='command'){
+ shape(value,path,['id','label','availability','checked','shortcut']);
+ identifier(value.id,path+'.id');
+ text(value.label,path+'.label',LIMITS.LABEL);
+ const availability=shape(value.availability,path+'.availability',['enabled','reason']);
+ boolean(availability.enabled,path+'.availability.enabled');
+ if(availability.enabled){
+  if(availability.reason!==null)fail(CODES.INVALID_INPUT,path+'.availability.reason must be null when the command is enabled');
+ }else{
+  text(availability.reason,path+'.availability.reason',LIMITS.LABEL);
+ }
+ boolean(value.checked,path+'.checked');
+ if(value.shortcut!==null){
+  if(typeof value.shortcut!=='string'||!SHORTCUT_PATTERN.test(value.shortcut)){
+   fail(CODES.INVALID_INPUT,path+'.shortcut must be null or a shortcut such as Ctrl+Shift+P');
+  }
+ }
+ return value;
+}
+
+export function validateResource(value,path='resource'){
+ shape(value,path,['id','workspaceId','projectId','type','revision','dirty']);
+ identifier(value.id,path+'.id');
+ identifier(value.workspaceId,path+'.workspaceId');
+ nullableIdentifier(value.projectId,path+'.projectId');
+ choice(value.type,RESOURCE_TYPES,path+'.type');
+ integer(value.revision,path+'.revision');
+ boolean(value.dirty,path+'.dirty');
+ return value;
+}
+
+export function validateDiagnostic(value,path='diagnostic'){
+ shape(value,path,['severity','code','message','resourceId','location','providerId','operationId']);
+ choice(value.severity,SEVERITIES,path+'.severity');
+ if(typeof value.code!=='string'||!CODE_PATTERN.test(value.code))fail(CODES.INVALID_INPUT,path+'.code must be a diagnostic code');
+ text(value.message,path+'.message',LIMITS.MESSAGE);
+ nullableIdentifier(value.resourceId,path+'.resourceId');
+ nullableIdentifier(value.providerId,path+'.providerId');
+ nullableIdentifier(value.operationId,path+'.operationId');
+ if(value.location!==null){
+  shape(value.location,path+'.location',['path'],['line','column']);
+  text(value.location.path,path+'.location.path',LIMITS.TEXT);
+  if(has(value.location,'line'))integer(value.location.line,path+'.location.line',1);
+  if(has(value.location,'column'))integer(value.location.column,path+'.location.column',1);
+ }
+ return value;
+}
+
+export function validateOperation(value,path='operation'){
+ shape(value,path,['id','workspaceId','projectId','sessionGeneration','sequence','status','progress','cancellable','diagnostics']);
+ identifier(value.id,path+'.id');
+ identifier(value.workspaceId,path+'.workspaceId');
+ identifier(value.projectId,path+'.projectId');
+ integer(value.sessionGeneration,path+'.sessionGeneration');
+ integer(value.sequence,path+'.sequence');
+ choice(value.status,OPERATION_STATUS,path+'.status');
+ boolean(value.cancellable,path+'.cancellable');
+ if(value.progress!==null){
+  shape(value.progress,path+'.progress',['completed','total']);
+  integer(value.progress.completed,path+'.progress.completed');
+  integer(value.progress.total,path+'.progress.total');
+  if(value.progress.completed>value.progress.total)fail(CODES.INVALID_INPUT,path+'.progress.completed exceeds progress.total');
+  if(value.status==='succeeded'&&value.progress.completed!==value.progress.total){
+   fail(CODES.INVALID_INPUT,path+' reports success before the work is complete');
+  }
+ }
+ if(!Array.isArray(value.diagnostics))fail(CODES.INVALID_INPUT,path+'.diagnostics must be a list');
+ if(value.diagnostics.length>LIMITS.DIAGNOSTICS){
+  fail(CODES.LIMIT_EXCEEDED,path+'.diagnostics exceeds the '+LIMITS.DIAGNOSTICS+'-item limit');
+ }
+ for(let index=0;index<value.diagnostics.length;index+=1){
+  validateDiagnostic(value.diagnostics[index],path+'.diagnostics['+index+']');
+ }
+ if(FINAL_OPERATION_STATUS.includes(value.status)&&value.cancellable){
+  fail(CODES.INVALID_INPUT,path+' cannot stay cancellable after it has finished');
+ }
+ return value;
+}
+
+export function validateProvider(value,path='provider'){
+ shape(value,path,['id','version','capabilities','unsupported','authorization','health']);
+ identifier(value.id,path+'.id');
+ if(typeof value.version!=='string'||!SEMVER_PATTERN.test(value.version)){
+  fail(CODES.INVALID_INPUT,path+'.version must be a major.minor.patch version');
+ }
+ if(!Array.isArray(value.capabilities))fail(CODES.INVALID_INPUT,path+'.capabilities must be a list');
+ if(value.capabilities.length>LIMITS.CAPABILITIES){
+  fail(CODES.LIMIT_EXCEEDED,path+'.capabilities exceeds the '+LIMITS.CAPABILITIES+'-item limit');
+ }
+ for(let index=0;index<value.capabilities.length;index+=1){
+  identifier(value.capabilities[index],path+'.capabilities['+index+']');
+ }
+ if(new Set(value.capabilities).size!==value.capabilities.length){
+  fail(CODES.INVALID_INPUT,path+'.capabilities repeats a capability');
+ }
+ /* A provider states what it refuses. An unsupported capability without a
+  reason is silence, and silence reads as support to whoever depends on it. */
+ if(!Array.isArray(value.unsupported))fail(CODES.INVALID_INPUT,path+'.unsupported must be a list');
+ if(value.unsupported.length>LIMITS.CAPABILITIES){
+  fail(CODES.LIMIT_EXCEEDED,path+'.unsupported exceeds the '+LIMITS.CAPABILITIES+'-item limit');
+ }
+ const refused=new Set();
+ for(let index=0;index<value.unsupported.length;index+=1){
+  const entry=shape(value.unsupported[index],path+'.unsupported['+index+']',['capability','reason']);
+  identifier(entry.capability,path+'.unsupported['+index+'].capability');
+  text(entry.reason,path+'.unsupported['+index+'].reason',LIMITS.MESSAGE);
+  if(value.capabilities.includes(entry.capability)){
+   fail(CODES.INVALID_INPUT,path+' both offers and refuses the capability '+entry.capability);
+  }
+  if(refused.has(entry.capability))fail(CODES.INVALID_INPUT,path+'.unsupported repeats the capability '+entry.capability);
+  refused.add(entry.capability);
+ }
+ const authorization=shape(value.authorization,path+'.authorization',['state','grantId']);
+ choice(authorization.state,AUTHORIZATION_STATES,path+'.authorization.state');
+ if(authorization.state==='granted'){
+  validateGrant(authorization.grantId,path+'.authorization.grantId');
+ }else if(authorization.grantId!==null){
+  fail(CODES.INVALID_INPUT,path+'.authorization.grantId must be null unless access is granted');
+ }
+ choice(value.health,PROVIDER_HEALTH,path+'.health');
+ return value;
+}
+
+export function validatePanel(value,path='panel'){
+ shape(value,path,['id','version','layout']);
+ identifier(value.id,path+'.id');
+ integer(value.version,path+'.version');
+ const layout=shape(value.layout,path+'.layout',['region','order','visible']);
+ choice(layout.region,PANEL_REGIONS,path+'.layout.region');
+ integer(layout.order,path+'.layout.order');
+ boolean(layout.visible,path+'.layout.visible');
+ return value;
+}
+
+export function validateSelection(value,path='selection'){
+ shape(value,path,['workspaceId','projectId','entityId','entityType']);
+ identifier(value.workspaceId,path+'.workspaceId');
+ identifier(value.projectId,path+'.projectId');
+ nullableIdentifier(value.entityId,path+'.entityId');
+ choice(value.entityType,ENTITY_TYPES,path+'.entityType');
+ if(value.entityType==='none'&&value.entityId!==null){
+  fail(CODES.INVALID_INPUT,path+' must not name an entity while the type is none');
+ }
+ if(value.entityType!=='none'&&value.entityId===null){
+  fail(CODES.INVALID_INPUT,path+' must name an entity of type '+value.entityType);
+ }
+ return value;
+}
+
+/* A saved perspective is versioned: its schema version is part of the document,
+   so a perspective written by another version can be refused instead of being
+   read with the wrong meanings. Panels are reused whole, so a perspective
+   cannot introduce a layout field a panel validator would reject. */
+export function validatePerspective(value,path='perspective'){
+ shape(value,path,['id','name','schemaVersion','panels'],['activePanelId']);
+ identifier(value.id,path+'.id');
+ text(value.name,path+'.name',LIMITS.LABEL);
+ if(value.schemaVersion!==PERSPECTIVE_VERSION){
+  fail(CODES.UNSUPPORTED_VERSION,path+'.schemaVersion '+String(value.schemaVersion)+' is not perspective schema version '+PERSPECTIVE_VERSION);
+ }
+ if(!Array.isArray(value.panels))fail(CODES.INVALID_INPUT,path+'.panels must be a list');
+ if(value.panels.length>LIMITS.KEYS)fail(CODES.LIMIT_EXCEEDED,path+'.panels exceeds the '+LIMITS.KEYS+'-panel limit');
+ const held=new Set();
+ for(let index=0;index<value.panels.length;index+=1){
+  const panel=validatePanel(value.panels[index],path+'.panels['+index+']');
+  if(held.has(panel.id))fail(CODES.INVALID_INPUT,path+'.panels repeats the panel '+panel.id);
+  held.add(panel.id);
+ }
+ if(has(value,'activePanelId')&&value.activePanelId!==null){
+  identifier(value.activePanelId,path+'.activePanelId');
+  if(!held.has(value.activePanelId))fail(CODES.INVALID_INPUT,path+'.activePanelId names a panel the perspective does not hold');
+ }
+ return value;
+}
+
+/* A restored session is versioned at every level it contains: the restore
+   schema, the perspective and the panels inside it. Each is checked, so a
+   document from another version is refused whole instead of half applied. */
+export function validateSessionRestore(value,path='restore'){
+ shape(value,path,['schemaVersion','workspaceId','projectId','sessionGeneration','perspective'],['selection']);
+ if(value.schemaVersion!==CONTRACT_VERSION){
+  fail(CODES.UNSUPPORTED_VERSION,path+'.schemaVersion '+String(value.schemaVersion)+' is not restore schema version '+CONTRACT_VERSION);
+ }
+ identifier(value.workspaceId,path+'.workspaceId');
+ nullableIdentifier(value.projectId,path+'.projectId');
+ integer(value.sessionGeneration,path+'.sessionGeneration');
+ validatePerspective(value.perspective,path+'.perspective');
+ if(has(value,'selection')&&value.selection!==null){
+  if(value.projectId===null)fail(CODES.INVALID_INPUT,path+'.selection needs a project to address');
+  validateSelection(value.selection,path+'.selection');
+  if(value.selection.workspaceId!==value.workspaceId)fail(CODES.INVALID_INPUT,path+'.selection addresses another workspace');
+  if(value.selection.projectId!==value.projectId)fail(CODES.INVALID_INPUT,path+'.selection addresses another project');
+ }
+ return value;
+}
+
+export function validateRequest(value,path='request'){
+ shape(value,path,['protocolVersion','requestId','workspaceId','projectId','sessionGeneration','payload'],['expectedRevision']);
+ if(value.protocolVersion!==PROTOCOL_VERSION){
+  fail(CODES.UNSUPPORTED_VERSION,path+'.protocolVersion '+String(value.protocolVersion)+' is not protocol version '+PROTOCOL_VERSION);
+ }
+ identifier(value.requestId,path+'.requestId');
+ nullableIdentifier(value.workspaceId,path+'.workspaceId');
+ nullableIdentifier(value.projectId,path+'.projectId');
+ integer(value.sessionGeneration,path+'.sessionGeneration');
+ if(has(value,'expectedRevision'))integer(value.expectedRevision,path+'.expectedRevision');
+ validateBoundedJson(value.payload,path+'.payload');
+ return value;
+}
+
+export function validatePayload(method,payload,path='payload'){
+ const schema=has(PAYLOAD_SCHEMAS,method)?PAYLOAD_SCHEMAS[method]:null;
+ if(!schema)fail(CODES.UNKNOWN_IDENTIFIER,path+' names an unknown method '+String(method));
+ validateBoundedJson(payload,path);
+ shape(payload,path,schema.required,schema.optional);
+ switch(method){
+  case IPC.CHOOSE_PROJECT:
+  case IPC.CHOOSE_WORKSPACE:
+   break;
+  case IPC.READ_GRANTED_PROJECT:
+   validateGrant(payload.grant,path+'.grant');
+   break;
+  case IPC.SAVE_PROJECT:
+   validateDocument(payload.document,path+'.document');
+   break;
+  case IPC.EXPORT_PROJECT:
+   if(has(payload,'format'))choice(payload.format,EXPORT_FORMATS,path+'.format');
+   break;
+  case IPC.LIST_RESOURCES:
+   if(has(payload,'type'))choice(payload.type,RESOURCE_TYPES,path+'.type');
+   break;
+  case IPC.READ_RESOURCE:
+   identifier(payload.resourceId,path+'.resourceId');
+   break;
+  case IPC.CANCEL_OPERATION:
+  case IPC.SUBSCRIBE_OPERATION:
+   identifier(payload.operationId,path+'.operationId');
+   break;
+  case IPC.UNSUBSCRIBE_OPERATION:
+   identifier(payload.subscription,path+'.subscription');
+   break;
+  case IPC.PROVIDER_CAPABILITIES:
+   identifier(payload.providerId,path+'.providerId');
+   break;
+  case IPC.START_OPERATION:
+   identifier(payload.kind,path+'.kind');
+   if(has(payload,'input')&&payload.input!==null){
+    if(!isPlainObject(payload.input))fail(CODES.INVALID_INPUT,path+'.input must be null or a plain object');
+   }
+   break;
+  default:
+   fail(CODES.UNKNOWN_IDENTIFIER,path+' names an unknown method '+String(method));
+ }
+ return payload;
+}
+
+/* The envelope itself carries no method name, so the frame does. That keeps a
+   request byte-identical across transports while still being closed. */
+export function validateInvocation(value,path='invocation'){
+ shape(value,path,['method','request']);
+ choice(value.method,IPC_METHODS,path+'.method',CODES.UNKNOWN_IDENTIFIER);
+ validateRequest(value.request,path+'.request');
+ validatePayload(value.method,value.request.payload,path+'.request.payload');
+ if(value.method===IPC.SAVE_PROJECT&&!has(value.request,'expectedRevision')){
+  fail(CODES.INVALID_INPUT,path+' must carry expectedRevision when saving a project');
+ }
+ return value;
+}
+
+/* A successful result is as closed as a request. Cancellation returns both the
+   operation and the host outcome, so a renderer cannot report a cancel the
+   host refused. */
+export function validateResult(method,data,path='result'){
+ const schema=has(PAYLOAD_SCHEMAS,method)?PAYLOAD_SCHEMAS[method]:null;
+ if(!schema)fail(CODES.UNKNOWN_IDENTIFIER,path+' names an unknown method '+String(method));
+ validateBoundedJson(data,path);
+ shape(data,path,schema.result.required,schema.result.optional);
+ switch(method){
+  case IPC.CHOOSE_PROJECT:
+   validateGrant(data.grant,path+'.grant');
+   identifier(data.projectId,path+'.projectId');
+   break;
+  case IPC.CHOOSE_WORKSPACE:
+   validateGrant(data.grant,path+'.grant');
+   identifier(data.workspaceId,path+'.workspaceId');
+   break;
+  case IPC.READ_GRANTED_PROJECT:
+   if(!isPlainObject(data.project))fail(CODES.INVALID_INPUT,path+'.project must be a plain object');
+   integer(data.revision,path+'.revision');
+   break;
+  case IPC.SAVE_PROJECT:
+   integer(data.revision,path+'.revision');
+   integer(data.historyRetained,path+'.historyRetained',1);
+   if(data.historyRetained>LIMITS.HISTORY){
+    fail(CODES.INVALID_INPUT,path+'.historyRetained exceeds the '+LIMITS.HISTORY+'-revision history bound');
+   }
+   break;
+  case IPC.EXPORT_PROJECT:
+   fileName(data.name,path+'.name');
+   integer(data.revision,path+'.revision');
+   choice(data.format,EXPORT_FORMATS,path+'.format');
+   break;
+  case IPC.LIST_RESOURCES:
+   if(!Array.isArray(data.resources))fail(CODES.INVALID_INPUT,path+'.resources must be a list');
+   if(data.resources.length>LIMITS.ARRAY)fail(CODES.LIMIT_EXCEEDED,path+'.resources exceeds the '+LIMITS.ARRAY+'-item limit');
+   for(let index=0;index<data.resources.length;index+=1){
+    validateResource(data.resources[index],path+'.resources['+index+']');
+   }
+   break;
+  case IPC.READ_RESOURCE:
+   validateResource(data.resource,path+'.resource');
+   break;
+  case IPC.PROVIDER_CAPABILITIES:
+   validateProvider(data.provider,path+'.provider');
+   break;
+  case IPC.START_OPERATION:
+   validateOperation(data.operation,path+'.operation');
+   break;
+  case IPC.CANCEL_OPERATION:
+   validateOperation(data.operation,path+'.operation');
+   shape(data.outcome,path+'.outcome',['cancelled','reason','status']);
+   boolean(data.outcome.cancelled,path+'.outcome.cancelled');
+   choice(data.outcome.reason,CANCELLATION_REASONS,path+'.outcome.reason');
+   choice(data.outcome.status,OPERATION_STATUS,path+'.outcome.status');
+   /* Four consistency rules, so an outcome cannot describe a different
+    operation than the one beside it, cannot claim a cancellation the
+    operation does not show, and cannot call a request achieved. */
+   if(data.outcome.status!==data.operation.status){
+    fail(CODES.INVALID_INPUT,path+'.outcome.status does not echo the operation status');
+   }
+   const cancelledState=data.operation.status==='cancelled';
+   if(data.outcome.cancelled!==cancelledState){
+    fail(CODES.INVALID_INPUT,data.outcome.cancelled
+     ?path+' reports a cancellation the operation does not show'
+     :path+' reports an uncancelled outcome for an operation already cancelled');
+   }
+   if(data.outcome.reason==='operation-finished'&&!FINAL_OPERATION_STATUS.includes(data.operation.status)){
+    fail(CODES.INVALID_INPUT,path+'.outcome claims the operation finished while it is '+data.operation.status);
+   }
+   if(data.outcome.reason==='cancellation-requested'&&FINAL_OPERATION_STATUS.includes(data.operation.status)&&!cancelledState){
+    fail(CODES.INVALID_INPUT,path+'.outcome reports an accepted cancellation for an operation that already finished as '+data.operation.status);
+   }
+   if(data.outcome.reason==='not-cancellable'&&(data.operation.cancellable||FINAL_OPERATION_STATUS.includes(data.operation.status))){
+    fail(CODES.INVALID_INPUT,path+'.outcome claims a non-cancellable request while the operation is '+data.operation.status);
+   }
+   break;
+  case IPC.SUBSCRIBE_OPERATION:
+   identifier(data.subscription,path+'.subscription');
+   break;
+  case IPC.UNSUBSCRIBE_OPERATION:
+   identifier(data.subscription,path+'.subscription');
+   if(data.removed!==true){
+    fail(CODES.INVALID_INPUT,path+'.removed must be true: a host that cannot end the subscription answers with an error, not a success that keeps pushing');
+   }
+   break;
+  default:
+   fail(CODES.UNKNOWN_IDENTIFIER,path+' names an unknown method '+String(method));
+ }
+ return data;
+}
+
+export function okResult(method,request,data){
+ validateResult(method,data);
+ return okResponse(request,data);
+}
+
+function clone(value){
+ if(Array.isArray(value))return value.map(clone);
+ if(value!==null&&typeof value==='object'){
+  const copy={};
+  for(const key of Object.keys(value))copy[key]=clone(value[key]);
+  return copy;
+ }
+ return value;
+}
+
+function deepFreeze(value){
+ if(value!==null&&typeof value==='object'){
+  for(const key of Object.keys(value))deepFreeze(value[key]);
+  Object.freeze(value);
+ }
+ return value;
+}
+
+const frozen=value=>deepFreeze(clone(value));
+
+export function createCommand(command){
+ validateCommand(command);
+ return frozen(command);
+}
+
+export function createResource(resource){
+ validateResource(resource);
+ return frozen(resource);
+}
+
+export function createOperation(operation){
+ validateOperation(operation);
+ return frozen(operation);
+}
+
+export function createProvider(provider){
+ validateProvider(provider);
+ return frozen(provider);
+}
+
+export function createPanel(panel){
+ validatePanel(panel);
+ return frozen(panel);
+}
+
+export function createSelection(selection){
+ validateSelection(selection);
+ return frozen(selection);
+}
+
+export function createDiagnostic(diagnostic){
+ validateDiagnostic(diagnostic);
+ return frozen(diagnostic);
+}
+
+export function createPerspective(perspective){
+ validatePerspective(perspective);
+ return frozen(perspective);
+}
+
+/* A restore returns a frozen copy only after every version inside it was
+   admitted, so an older or newer document never reaches a renderer half
+   applied. */
+export function restoreSession(restore){
+ validateSessionRestore(restore);
+ return frozen(restore);
+}
+
+/* An operation update may repeat identity, but it may not rewrite it, and the
+   sequence advances by exactly one so a consumer can drop a stale update. */
+export function advanceOperation(previous,changes){
+ validateOperation(previous,'operation');
+ if(!isPlainObject(changes))fail(CODES.INVALID_INPUT,'operation changes must be a plain object');
+ for(const key of ['id','workspaceId','projectId','sessionGeneration']){
+  if(has(changes,key)&&changes[key]!==previous[key]){
+   fail(CODES.CONFLICT,'operation '+key+' cannot change between updates');
+  }
+ }
+ /* A terminal status is final. An operation that succeeded may not be walked
+  back to running, so no consumer can show progress after completion. */
+ if(FINAL_OPERATION_STATUS.includes(previous.status)&&has(changes,'status')&&changes.status!==previous.status){
+  fail(CODES.CONFLICT,'operation is '+previous.status+' and cannot return to '+String(changes.status));
+ }
+ const next={};
+ for(const key of Object.keys(previous))next[key]=previous[key];
+ for(const key of Object.keys(changes))next[key]=changes[key];
+ next.sequence=previous.sequence+1;
+ return createOperation(next);
+}
+
+export function createRequest(method,fields){
+ if(!IPC_METHODS.includes(method)){
+  fail(CODES.UNKNOWN_IDENTIFIER,'method '+String(method)+' is not an admitted native method');
+ }
+ const input=fields||{};
+ validatePayload(method,input.payload);
+ const request={
+  protocolVersion:PROTOCOL_VERSION,
+  requestId:input.requestId,
+  workspaceId:input.workspaceId===undefined?null:input.workspaceId,
+  projectId:input.projectId===undefined?null:input.projectId,
+  sessionGeneration:input.sessionGeneration===undefined?0:input.sessionGeneration,
+  payload:input.payload,
+ };
+ if(input.expectedRevision!==undefined)request.expectedRevision=input.expectedRevision;
+ validateRequest(request);
+ if(method===IPC.SAVE_PROJECT&&request.expectedRevision===undefined){
+  fail(CODES.INVALID_INPUT,'saveProject requires expectedRevision');
+ }
+ return frozen(request);
+}
+
+export function okResponse(request,data){
+ validateRequest(request);
+ const response={
+  protocolVersion:PROTOCOL_VERSION,
+  requestId:request.requestId,
+  workspaceId:request.workspaceId,
+  projectId:request.projectId,
+  sessionGeneration:request.sessionGeneration,
+  ok:true,
+  data:data===undefined?null:data,
+ };
+ validateResponse(response);
+ return frozen(response);
+}
+
+export function errorResponse(request,error){
+ validateRequest(request);
+ const body={
+  protocolVersion:PROTOCOL_VERSION,
+  requestId:request.requestId,
+  workspaceId:request.workspaceId,
+  projectId:request.projectId,
+  sessionGeneration:request.sessionGeneration,
+  ok:false,
+  error:{code:error.code,message:error.message},
+ };
+ if(error.details!==undefined&&error.details!==null)body.error.details=error.details;
+ validateResponse(body);
+ return frozen(body);
+}
+
+/* A caught failure becomes a response with the stable code of the failure.
+   Only the message is carried, and only up to the documented limit. */
+export function errorFromCaught(request,caught){
+ const message=caught instanceof Error&&typeof caught.message==='string'&&caught.message.trim()
+  ?caught.message.slice(0,LIMITS.MESSAGE)
+  :'Operation failed';
+ return errorResponse(request,{code:codeOf(caught),message});
+}
+
+export function validateResponse(value,path='response'){
+ shape(value,path,['protocolVersion','requestId','workspaceId','projectId','sessionGeneration','ok'],['data','error']);
+ if(value.protocolVersion!==PROTOCOL_VERSION){
+  fail(CODES.UNSUPPORTED_VERSION,path+'.protocolVersion '+String(value.protocolVersion)+' is not protocol version '+PROTOCOL_VERSION);
+ }
+ identifier(value.requestId,path+'.requestId');
+ nullableIdentifier(value.workspaceId,path+'.workspaceId');
+ nullableIdentifier(value.projectId,path+'.projectId');
+ integer(value.sessionGeneration,path+'.sessionGeneration');
+ boolean(value.ok,path+'.ok');
+ if(value.ok){
+  if(!has(value,'data'))fail(CODES.INVALID_INPUT,path+' reports success without data');
+  if(has(value,'error'))fail(CODES.INVALID_INPUT,path+' reports success and an error together');
+  validateBoundedJson(value.data,path+'.data');
+  return value;
+ }
+ if(has(value,'data'))fail(CODES.INVALID_INPUT,path+' reports failure and still carries data');
+ const error=shape(value.error,path+'.error',['code','message'],['details']);
+ choice(error.code,ERROR_CODES,path+'.error.code');
+ text(error.message,path+'.error.message',LIMITS.MESSAGE);
+ if(has(error,'details')&&error.details!==null)validateBoundedJson(error.details,path+'.error.details');
+ return value;
+}
+
+/* A response is only usable if it echoes the identity it answers. */
+export function assertEcho(request,response){
+ validateRequest(request);
+ validateResponse(response);
+ if(response.protocolVersion!==request.protocolVersion){
+  fail(CODES.CONFLICT,'response protocolVersion does not echo the request');
+ }
+ for(const key of ['requestId','workspaceId','projectId','sessionGeneration']){
+  if(response[key]!==request[key])fail(CODES.CONFLICT,'response '+key+' does not echo the request');
+ }
+ return response;
+}
+
+/* Cancellation is reported as a request, never as an achieved state. An
+   accepted request leaves the operation running until the host reports it
+   cancelled, and only an operation the host really cancelled says so. */
+export function cancellationOutcome(operation,path='operation'){
+ validateOperation(operation,path);
+ if(FINAL_OPERATION_STATUS.includes(operation.status)){
+  return Object.freeze({cancelled:operation.status==='cancelled',reason:'operation-finished',status:operation.status});
+ }
+ if(!operation.cancellable){
+  return Object.freeze({cancelled:false,reason:'not-cancellable',status:operation.status});
+ }
+ return Object.freeze({cancelled:false,reason:'cancellation-requested',status:operation.status});
+}
+
+/* Workspace roles describe who is looking at the project, not what they may
+   do. Authorization stays with the host and its grants. */
+export function rolePresentation(role){
+ choice(role,WORKSPACE_ROLES,'role');
+ return Object.freeze({
+  role,
+  label:ROLE_LABELS[role],
+  note:'Presentation only: authorization is decided by the host from a grant, never from this label.',
+ });
+}
