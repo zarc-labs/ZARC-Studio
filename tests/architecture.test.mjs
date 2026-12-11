@@ -103,3 +103,16 @@ test('generating the publication from an invalid graph is refused',()=>{
  assert.match(result.stderr,/belongs to no layer/);
  assert.match(result.stderr,/refusing to publish an invalid graph/);
 });
+
+test('ARC-002 reuse catalog classifies all production modules deterministically',()=>{
+ const runCatalog=(...args)=>spawnSync(python,[join(repo,'tools/reuse-catalog.py'),...args],{cwd:repo,encoding:'utf8'});
+ const first=runCatalog(), second=runCatalog();
+ assert.equal(first.status,0,first.stderr);
+ assert.equal(second.status,0,second.stderr);
+ assert.equal(first.stdout,second.stdout);
+ const summary=JSON.parse(first.stdout);
+ assert.ok(summary.components>0&&summary.classified_modules>0);
+ const negative=runCatalog('--self-test');
+ assert.equal(negative.status,0,negative.stderr);
+ assert.match(negative.stdout,/^8 negative catalog cases rejected$/m);
+});
