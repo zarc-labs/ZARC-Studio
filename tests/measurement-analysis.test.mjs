@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {deriveSeries,frequencySpectrum,deriveMeasurement,measurementSpectrum,validateCalibration,editCalibration,compareCalibration,measurementReport,calibrationTable,createArchive} from '../lab/measurement-analysis.mjs';
+import {deriveSeries,frequencySpectrum,deriveMeasurement,measurementSpectrum,validateCalibration,editCalibration,compareCalibration,measurementReport,calibrationTable,createArchive,calibrationGeometry} from '../lab/measurement-analysis.mjs';
 import {mountMeasurementStudio} from '../lab/measurement-studio.mjs';
 import {MeasurementSession,signalKey} from '../lab/measurement.mjs';
 
@@ -72,4 +72,17 @@ test('offline studio mounts and disposes without target or filesystem access',()
  assert.equal(typeof ids.get('#edit-cell').onclick,'function');
  studio.dispose();
  assert.equal(ids.get('#edit-cell').onclick,null);
+});
+
+test('calibration geometry preserves cell indices, nonuniform coordinates and limits',()=>{
+ const d={schema:'zarc-studio.offline-calibration/1',datasetId:'test',revision:1,parameters:[{id:'map',unit:'V',min:0,max:10,axes:[{unit:'s',points:[0,1,4]},{unit:'K',points:[270,280]}],values:[0,2,4,6,8,10]}]};
+ const g=calibrationGeometry(d,'map');
+ assert.equal(g.kind,'surface');assert.equal(g.points.length,6);assert.equal(g.lines.length,7);
+ assert.deepEqual(g.points[2],{index:2,x:.25,y:0,z:.4});
+ assert.deepEqual(g.points[5],{index:5,x:1,y:1,z:1});
+ assert.throws(()=>calibrationGeometry(d,'missing'));
+ const c={...d,parameters:[{...d.parameters[0],axes:[{unit:'s',points:[0,1,4]}],values:[0,5,10]}]};
+ assert.deepEqual(calibrationGeometry(c,'map').lines,[[0,1],[1,2]]);
+ const s={...d,parameters:[{...d.parameters[0],axes:[],values:[5]}]};
+ assert.equal(calibrationGeometry(s,'map').points[0].z,.5);
 });

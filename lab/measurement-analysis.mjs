@@ -163,3 +163,23 @@ export function createArchive({maxEvents=100000}={}){
  }
  return Object.freeze({append,page,get length(){return events.length;}});
 }
+
+// Normalized geometry uses declared axes and limits; no interpolation.
+export function calibrationGeometry(dataset,parameterId){
+ const d=validateCalibration(dataset),p=d.parameters.find(x=>x.id===parameterId);
+ check(p,'Unknown calibration parameter');
+ const normalize=(v,lo,hi)=>{if(lo===hi)return .5;const s=Math.max(Math.abs(lo),Math.abs(hi),1);return (v/s-lo/s)/(hi/s-lo/s);};
+ const axis=p.axes.map(a=>a.points.map(v=>normalize(v,a.points[0],a.points.at(-1))));
+ const points=[],lines=[];
+ if(p.axes.length===0)points.push({index:0,x:.5,y:.5,z:normalize(p.values[0],p.min,p.max)});
+ else if(p.axes.length===1){
+  for(let i=0;i<axis[0].length;i++){points.push({index:i,x:axis[0][i],y:0,z:normalize(p.values[i],p.min,p.max)});if(i)lines.push([i-1,i]);}
+ }else{
+  const columns=axis[1].length;
+  for(let i=0;i<axis[0].length;i++)for(let j=0;j<columns;j++){
+   const k=i*columns+j;points.push({index:k,x:axis[0][i],y:axis[1][j],z:normalize(p.values[k],p.min,p.max)});
+   if(i)lines.push([k-columns,k]);if(j)lines.push([k-1,k]);
+  }
+ }
+ return {kind:['scalar','curve','surface'][p.axes.length],axes:copy(p.axes),unit:p.unit,min:p.min,max:p.max,points,lines};
+}
