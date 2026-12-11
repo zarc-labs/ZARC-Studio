@@ -18,11 +18,14 @@ Copy a signal key from the summary (keep its JSON array representation intact). 
 ```sh
 node tools/measurement-inspect.mjs series recording.json '["zarc",1,"speed","ecu-1","simulation"]'
 node tools/measurement-inspect.mjs timeline recording.json simulation communication
+node tools/measurement-inspect.mjs flows recording.json simulation
 node tools/measurement-inspect.mjs correlate recording.json '["zarc",1,"speed","ecu-1","simulation"]' 10 100
 node tools/measurement-inspect.mjs compare recording.json second.json '["zarc",1,"speed","ecu-1","simulation"]' --aligned
 ```
 
 The correlation arguments are a retained observed-event sequence and a nonnegative millisecond window; the event and signal must share a clock domain. Comparison requires distinct sessions, compatible scope and definitions, and an explicit caller declaration of aligned elapsed-time origins. This flag is not synchronization evidence. Every filtered inspection includes recording-level retention (capacity, retained and dropped counts, and first/last retained sequence). Comparisons report it separately for each run, so an absent point is not evidence that the original event never occurred. Missing or invalid values do not become zero; duplicate timestamps in a comparison are refused rather than interpolated.
+
+The `flows` command groups only retained communication observations within the requested clock domain by exact source ID, sender, receiver and channel. Each group reports observed-event count, quality breakdown, first/last logical timestamps and exact retained sequence references; groups follow first retained occurrence order. Reversed direction, different observers and different channels remain distinct. Recording-level retention includes dropped signal samples; no count is interpreted as network packet loss. An empty flow list means no retained matching observations, not proof of no traffic. These observations do not establish throughput, wire timing or end-to-end latency.
 
 Output goes to stdout; failures go to stderr with nonzero exit status. The tool reads only bounded regular UTF-8 files with the JSON or canonical CSV extension, validates their recording envelope and rejects unsupported formats, including MDF. Conversion preserves the complete admitted record and loss metadata, not necessarily its original JSON whitespace. It does not overwrite input files; choose a different output path when redirecting stdout.
 
