@@ -38,7 +38,15 @@ const assets=new Map([
  ["/lab/source-studio.html","lab/source-studio.html"],
  ["/lab/source-studio.css","lab/source-studio.css"],
  ["/lab/source-studio.mjs","lab/source-studio.mjs"],
- ["/core/source-workbench.mjs","core/source-workbench.mjs"]
+ ["/core/source-workbench.mjs","core/source-workbench.mjs"],
+ ["/lab/architecture-studio.html","lab/architecture-studio.html"],
+ ["/lab/architecture-studio.css","lab/architecture-studio.css"],
+ ["/lab/architecture-studio.mjs","lab/architecture-studio.mjs"],
+ ["/lab/architecture-model.mjs","lab/architecture-model.mjs"],
+ ["/lab/architecture-viewport.mjs","lab/architecture-viewport.mjs"],
+ ["/lab/replay.html","lab/replay.html"],
+ ["/lab/replay.css","lab/replay.css"],
+ ["/lab/replay.mjs","lab/replay.mjs"]
 ]);
 const mime=path=>path.endsWith('.html')?'text/html; charset=utf-8':path.endsWith('.css')?'text/css; charset=utf-8':path.endsWith('.json')?'application/json; charset=utf-8':path.endsWith('.md')?'text/plain; charset=utf-8':'text/javascript; charset=utf-8';
 const headers={
