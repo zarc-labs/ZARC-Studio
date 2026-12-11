@@ -1,40 +1,40 @@
-# Agent 09 — ECU lifecycle diagnostics inspection candidate
+# Agent 09 — read-only diagnostics foundation
 
-This read-only library consumes the existing version-1 admitted host projection
-from desktop/ipc.mjs for native-service and host-guest-pair. It has no IPC,
-transport, command, credential, filesystem or device authority. Pass a report
-only after the existing trusted host has admitted and verified it. The library
-checks shapes and identity syntax, not the underlying artifact digest or
-producer authenticity. It does not independently establish a native run.
-It refuses other profiles, unknown fields, wrong provenance labels, reordered
-frames, non-uint32 counters, counter regression and non-boolean flags.
+Two separate data paths. Neither connects to a vehicle or grants operational authority.
 
-## API
+- lifecycle.mjs: inspect and compare the admitted host's version-1 native-service
+  and host-guest-pair reports. Closed shape, revision syntax, frame bounds,
+  order and monotonic counters are checked; original artifact authenticity
+  and digest verification remain the trusted host's responsibility.
+- review.mjs: bounded, explicitly synthetic local dataset with ECU inventory,
+  local definitions, fault interpretation, optional freeze frames, ordered
+  communication history, offline review status and reports. Unknown definitions
+  and absent freeze frames are not inferred. Read-only count checks preserve
+  failed expectations. A bounded volatile audit includes refused operations
+  while capacity remains; exhausted or closed sessions refuse all reads.
+  No persistent audit, authenticated caller, live diagnostic session or
+  standardized fault-code meaning is claimed.
 
-- inspectLifecycle(report): original ordered observations, changes between
-  consecutive frames, most recent historical frame and evidence identifiers.
-- compareLifecycle(left,right): aligned field differences for matching profile
-  and origin; both evidence identities retained. Matching observations are
-  not a claim of equivalent configurations, reuse eligibility or acceptance.
+## Verification
 
-Use the existing host's authorized report resource; this module does not add
-a new host operation or panel. It is not a DTC decoder, physical health monitor
-or protocol conformance implementation. No reset, clearing, flashing, update,
-calibration or security-access operation is provided. No device connection.
+Run node --test tests/diagnostic-lifecycle.test.mjs tests/diagnostic-review.test.mjs.
+The first four tests passed on the previous GitHub browser CI; its failure
+was the unclassified diagnostics directory, now explicitly classified.
+The four additional tests passed locally in Node 22.16.0 against synthetic
+fixtures only. Full exact-head CI remains to be checked. Acceptance NOT RUN.
 
-## Verification and handoff
+## Task disposition
 
-Base observed: 636f98cb9009a34b2fbfb48a8710871503a0ca52.
-Run: node --test tests/diagnostic-lifecycle.test.mjs
-Local isolated Node 22.16.0: 4 passed, 0 failed, synthetic parser vectors only.
-Full checkout/CI/native execution not established by this result. No task or
-requirement status promoted. Product acceptance NOT RUN.
+| Tasks | Candidate contribution |
+| --- | --- |
+| DIA-001, DIA-005–011 | Local read-only API, catalog, ECU IDs, synthetic local fault descriptions and freeze-frame/log/session data; no standard definitions or graphical panels |
+| DIA-015–018 | Bounded local count checks, regression tests, local report and native-report comparison |
+| DIA-020–022 | Refuse all state changes; no live authority; bounded volatile audit |
+| DIA-002–004, DIA-012–014, DIA-019, DIA-023 | Standard UDS/DoIP/OBD interfaces, ODX/PDX import, executable virtual ECU and authorized update provider, independent isolated provider verification remain unimplemented |
 
-Candidate partial contributions: DIA-007, DIA-010, DIA-011, DIA-016, DIA-017,
-DIA-018 and DIA-021. No completed task claim. Provider interface integration,
-standard diagnostic definitions/interpretation, database/explorer, DTC and
-freeze-frame support, ODX/PDX, virtual ECU model, diagnostic test authoring,
-authorized update integration, audit retention, panel and real isolated
-provider verification remain open. Coordinate host/UI wiring with Agent 01 and
-reuse existing upstream engineering/simulation diagnostic modules. Keep
-requirements registers, shared contracts and other agents' files unchanged.
+No task is promoted to completed. A synthetic fixture is not a virtual ECU
+execution engine. UI integration, protected-target policy admission and
+persistent audit remain open; coordinate host composition and reuse the
+existing upstream diagnostic_session.py and diagnostic_workflow.py in an
+approved isolated provider. No physical target, writes, security access,
+updates or protocol conformance claims.

@@ -17,6 +17,7 @@
       "files": [
         "lab/domain.mjs",
         "lab/gltf.mjs",
+        "lab/measurement-analysis.mjs",
         "lab/measurement.mjs",
         "lab/project.mjs",
         "lab/simulation-engine.mjs",
@@ -48,6 +49,7 @@
       "description": "Composition root of the browser application: wires elements, provider and view to the domain.",
       "files": [
         "lab/app.mjs",
+        "lab/measurement-studio.mjs",
         "lab/replay.mjs",
         "lab/workspace.mjs"
       ],
@@ -155,6 +157,15 @@
       "may_import_node": true
     },
     {
+      "id": "diagnostics",
+      "description": "Offline read-only diagnostic inspection and synthetic review. No transport, device I/O, host authority or Node built-ins.",
+      "files": [
+        "diagnostics/*.mjs"
+      ],
+      "may_import": [],
+      "may_import_node": false
+    },
+    {
       "id": "test",
       "description": "Node test suite. May observe every layer, including the server-side services and the desktop host it must keep honest, and the legacy demonstration.",
       "files": [
@@ -171,7 +182,8 @@
         "desktop",
         "tooling",
         "legacy",
-        "runtime"
+        "runtime",
+        "diagnostics"
       ],
       "may_import_node": true
     }

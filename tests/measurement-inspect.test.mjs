@@ -147,3 +147,26 @@ test('bounded retained replay is deterministic, clock-preserving and loss-aware'
   const invalid=run('replay',path,'4','1');assert.equal(invalid.status,1);assert.equal(invalid.stdout,'');
  }finally{rmSync(dir,{recursive:true,force:true});}
 });
+
+test('message inspection exact filters preserve original envelopes and retention',()=>{
+ const r=record(),read=()=>r,cmd=['messages','fixture.json','other'];
+ const all=JSON.parse(inspect(cmd,read));
+ assert.deepEqual(all.events,[r.events[1]]);assert.equal(all.observedEvents,1);assert.equal(all.matchedEvents,1);
+ assert.deepEqual(all.identity,identity);assert.deepEqual(all.provenance,provenance);
+ assert.deepEqual(all.retention,{capacity:3,retained:3,dropped:1,droppedSignals:1,firstSequence:1,lastSequence:3});
+ const filtered=JSON.parse(inspect([...cmd,'--sender','ecu-1','--receiver','ecu-2','--source','ecu-1','--channel','virtual-link','--event','message-1','--quality','valid'],read));
+ assert.deepEqual(filtered.events,all.events);assert.equal(filtered.matchedEvents,1);
+ for(const args of [['--sender','ecu-2'],['--event','message'],['--quality','invalid']]){
+  const none=JSON.parse(inspect([...cmd,...args],read));assert.equal(none.observedEvents,1);assert.equal(none.matchedEvents,0);assert.deepEqual(none.events,[]);assert.deepEqual(none.retention,all.retention);
+ }
+ assert.equal(JSON.parse(inspect(['messages','fixture.json','simulation'],read)).observedEvents,0);
+ for(const args of [['--sender'],['--unknown','x'],['--quality','bogus'],['--sender',''],['--sender','a','--sender','b'],['--channel','x'.repeat(97)],['--source','--receiver']])assert.throws(()=>inspect([...cmd,...args],read));
+ assert.throws(()=>inspect(['messages','fixture.json','bad domain'],read));
+ const dir=mkdtempSync(join(tmpdir(),'zarc-message-inspect-'));
+ try{
+  const path=join(dir,'record.csv');writeFileSync(path,exportMeasurementCSV(r));
+  const result=run('messages',path,'other','--sender','ecu-1');assert.equal(result.status,0,result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout).events,all.events);
+  const bad=run('messages',path,'other','--quality','bogus');assert.equal(bad.status,1);assert.equal(bad.stdout,'');
+ }finally{rmSync(dir,{recursive:true,force:true});}
+});
