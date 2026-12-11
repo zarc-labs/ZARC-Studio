@@ -8,10 +8,10 @@ different claims; blocked and not-applicable work is excluded from both.
 | Measure | Count |
 |---|---|
 | Tasks imported from the directive | 1207 |
-| Not started | 517 |
-| In progress | 554 |
+| Not started | 501 |
+| In progress | 569 |
 | Implemented, not yet tested | 31 |
-| Tested | 86 |
+| Tested | 87 |
 | Verified | 0 |
 | Awaiting independent review | 0 |
 | Accepted | 0 |
@@ -41,16 +41,16 @@ different claims; blocked and not-applicable work is excluded from both.
 | PHASE 16 — SIMULATION AND VIRTUAL ECU STUDIO | 39 | 6 | 0 | 11 |
 | PHASE 17 — TEST AND VALIDATION STUDIO | 42 | 1 | 1 | 15 |
 | PHASE 18 — TIMING AND PERFORMANCE ANALYSIS STUDIO | 20 | 0 | 0 | 13 |
-| PHASE 19 — FUNCTIONAL SAFETY STUDIO | 29 | 4 | 0 | 25 |
+| PHASE 19 — FUNCTIONAL SAFETY STUDIO | 29 | 5 | 0 | 18 |
 | PHASE 20 — DEFENSIVE CYBERSECURITY STUDIO | 32 | 0 | 0 | 19 |
 | PHASE 21 — SDV APPLICATION AND SERVICE STUDIO | 32 | 0 | 0 | 17 |
 | PHASE 22 — EVIDENCE AND ARTIFACT STUDIO | 38 | 0 | 0 | 15 |
 | PHASE 23 — DATA ENGINEERING AND ANALYTICS STUDIO | 20 | 0 | 0 | 4 |
 | PHASE 24 — COLLABORATION AND ENTERPRISE STUDIO | 22 | 0 | 0 | 12 |
 | PHASE 25 — AI ENGINEERING ASSISTANT | 28 | 0 | 0 | 27 |
-| PHASE 26 — EXTENSION SDK AND MARKETPLACE | 30 | 0 | 0 | 20 |
+| PHASE 26 — EXTENSION SDK AND MARKETPLACE | 30 | 0 | 0 | 18 |
 | PHASE 27 — COMMAND-LINE INTERFACE AND AUTOMATION | 25 | 3 | 0 | 1 |
-| PHASE 28 — STANDARDS AND INTEROPERABILITY | 40 | 0 | 0 | 27 |
+| PHASE 28 — STANDARDS AND INTEROPERABILITY | 40 | 0 | 0 | 20 |
 | PHASE 29 — REPORTING AND DOCUMENTATION | 33 | 0 | 0 | 11 |
 | PHASE 30 — PLATFORM PACKAGING AND DISTRIBUTION | 26 | 0 | 1 | 18 |
 | PHASE 31 — PRODUCT PERFORMANCE AND RELIABILITY | 35 | 0 | 0 | 26 |

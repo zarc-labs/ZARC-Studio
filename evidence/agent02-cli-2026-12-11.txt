@@ -1,0 +1,15 @@
+Agent 02 offline CLI implementation — actual CI evidence
+Observed 2026-12-11 UTC
+PR: https://github.com/zarc-labs/ZARC-Studio/pull/110
+Executed source head: 2e650b44cd6ae05ceb10bf08fd234953d1fb8797
+Foundation PR run: https://github.com/zarc-labs/ZARC-Studio/actions/runs/48890630772
+Job log: https://github.com/zarc-labs/ZARC-Studio/actions/runs/48890630772/job/150355915982
+Run command: node --test tests/*.test.mjs
+Executed total: 399; passed: 374; failed: 0; skipped: 25.
+All six tests in tests/agent02-engineering-cli.test.mjs passed.
+Architecture validator: 13 layers, 111 classified files, 158 edges; publication consistent.
+Task queue PR run: https://github.com/zarc-labs/ZARC-Studio/actions/runs/48890630875 (success).
+PR browser run: https://github.com/zarc-labs/ZARC-Studio/actions/runs/48890630810 (success).
+Push browser run: https://github.com/zarc-labs/ZARC-Studio/actions/runs/48890623977 (success).
+Additional push browser run https://github.com/zarc-labs/ZARC-Studio/actions/runs/48891061328 failed during browser dependency installation: HTTP 403 from packages.microsoft.com; browser tests did not run on this attempt. Retry requested.
+Initial head c60bc2c3c14a9fc8e624c6488dde551171ef7384 failed Foundation at architecture publication consistency; Node tests skipped. Corrected head passed Foundation. These results concern the recorded head only, not the SDK increment or physical target, independent acceptance, or production qualification.

@@ -1,0 +1,8 @@
+SAF-026 — deterministic offline safety report generation
+Implementation head: d9facedfe716f4f39263d07182ce7b96f9119ad0
+PR: https://github.com/zarc-labs/ZARC-Studio/pull/119
+Foundation run: https://github.com/zarc-labs/ZARC-Studio/actions/runs/48898109009/job/150381826141
+Executed command: node --test tests/*.test.mjs
+420 tests; 395 passed; 0 failed; 25 skipped.
+Passed subtests 338–341: deterministic HARA queue and draft references, invalid/excessive/forged input rejection, CLI regular-file refusal, repeated allocation expansion budget.
+Report summarizes actual admitted local safety records and caller-supplied draft declarations. Presence checks do not authenticate the draft, validate methodology, determine ASIL, verify external evidence, qualify tools or accept a product. SAF-004/005/009/010 remain IN_PROGRESS. No controlled requirement or feature verdict promotion.

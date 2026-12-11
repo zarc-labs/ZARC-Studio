@@ -7,7 +7,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | Layer | Files | May import | Node built-ins | Description |
 | --- | --- | --- | --- | --- |
 | core | 6 | nothing | refused | Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry, and the protocol-version-1 contracts shared by every consumer. Environment-neutral, so no Node built-in may appear here. |
-| domain | 22 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
+| domain | 23 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
 | view | 3 | core, domain | refused | Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state. |
 | app | 10 | core, domain, view, ui | refused | Composition root of the browser application: wires elements, provider and view to the domain. |
 | services | 1 | core, domain | permitted | Workspace, storage and project-session services. File access is authorized by the trusted local operator or host-issued grants; no renderer may import this layer. The admitted modules are named one by one: workspace.mjs, storage.mjs, project-session.mjs. |
@@ -18,7 +18,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | legacy | 2 | nothing | refused | The frozen 0.1 Canvas 2D demonstration. Retained as a record; no layer may import it. |
 | tooling | 12 | core, domain, view, app | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. |
 | diagnostics | 5 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 50 | core, domain, view, app, services, ui, cli, desktop, tooling, legacy, runtime, diagnostics | permitted | Node test suite. May observe every layer, including the server-side services and the desktop host it must keep honest, and the legacy demonstration. |
+| test | 51 | core, domain, view, app, services, ui, cli, desktop, tooling, legacy, runtime, diagnostics | permitted | Node test suite. May observe every layer, including the server-side services and the desktop host it must keep honest, and the legacy demonstration. |
 
 ## Members
 
@@ -37,13 +37,14 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/architecture-topology.mjs` imports: lab/domain.mjs
 - `lab/dbc-profile.mjs` imports: none
 - `lab/domain.mjs` imports: none
+- `lab/extension-sdk-v1.mjs` imports: lab/domain.mjs
 - `lab/gltf.mjs` imports: none
 - `lab/legacy-format-metadata.mjs` imports: none
 - `lab/measurement-analysis.mjs` imports: lab/measurement.mjs
 - `lab/measurement.mjs` imports: core/contracts.mjs, lab/simulation-reference.mjs, lab/vendor.mjs
 - `lab/network-observations.mjs` imports: lab/measurement.mjs
 - `lab/project.mjs` imports: lab/domain.mjs
-- `lab/safety-project.mjs` imports: none
+- `lab/safety-project.mjs` imports: requirements/draft-model.mjs
 - `lab/simulation-engine.mjs` imports: core/clock.mjs, core/errors.mjs
 - `lab/simulation-reference.mjs` imports: core/errors.mjs, lab/domain.mjs, lab/simulation-engine.mjs, lab/virtual-hardware.mjs
 - `lab/standards-inventory.mjs` imports: none
@@ -85,7 +86,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 
 ### cli
 
-- `cli/main.mjs` imports: core/source-workbench.mjs, lab/architecture-model.mjs, lab/domain.mjs, lab/project.mjs
+- `cli/main.mjs` imports: core/source-workbench.mjs, lab/architecture-model.mjs, lab/domain.mjs, lab/extension-sdk-v1.mjs, lab/project.mjs
 - `cli/workspace.mjs` imports: services/storage.mjs
 
 ### desktop
@@ -147,6 +148,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/diagnostic-virtual.test.mjs` imports: diagnostics/virtual-ecu.mjs
 - `tests/domain.test.mjs` imports: src/domain.mjs
 - `tests/evidence.test.mjs` imports: lab/domain.mjs, lab/vendor.mjs
+- `tests/extension-sdk-v1.test.mjs` imports: cli/main.mjs, lab/extension-sdk-v1.mjs, lab/project.mjs
 - `tests/features.test.mjs` imports: none
 - `tests/gltf.test.mjs` imports: lab/gltf.mjs
 - `tests/lab.test.mjs` imports: lab/domain.mjs
