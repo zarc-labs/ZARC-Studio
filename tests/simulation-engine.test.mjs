@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createProvider} from '../core/contracts.mjs';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {Project, ReferenceProvider, Recorder, scenario} from '../lab/domain.mjs';
+import {Project, ReferenceProvider, Recorder, scenario, ecu} from '../lab/domain.mjs';
 import {SimulationEngine, replayScenario, MAX_SCENARIO_STEPS} from '../lab/simulation-engine.mjs';
 import {createReferenceSimulation, BehaviouralReferenceProvider, REFERENCE_DESCRIPTOR, REFERENCE_METADATA} from '../lab/simulation-reference.mjs';
 import {PERIPHERAL_LIMITS} from '../lab/virtual-hardware.mjs';
@@ -103,3 +103,39 @@ test('maximum scenario run with capture disabled stays bounded',()=>{
   const first=run(),second=run();assert.equal(first.status,0,first.stderr);assert.equal(second.status,0,second.stderr);
   assert.equal(first.stdout,second.stdout);assert.equal(JSON.parse(first.stdout).final.clock.ticks,8);
  });
+
+test('configurable ECU peripherals propagate previous-tick values and reject invalid wiring',()=>{
+ const project=new Project(), ecu=project.snapshot().ecus[0].id;
+ const hardware={ports:[{id:'out',ecu,kind:'dac',direction:'output',initial:7},{id:'in',ecu,kind:'adc',direction:'input',initial:0},{id:'timer',ecu,kind:'timer',direction:'output',initial:0},{id:'edges',ecu,kind:'counter',direction:'output',initial:0}],connections:[{id:'wire',from:'out',to:'in'}]};
+ const e=createReferenceSimulation(project,{hardware});e.start();
+ const a=e.step({ports:{out:100,edges:1}}).model.peripherals;
+ assert.equal(a.signals.in.value,7);assert.equal(a.signals.out.value,100);assert.equal(a.signals.timer.value,100);assert.equal(a.signals.edges.value,1);
+ const b=e.step({ports:{out:200,edges:1}}).model.peripherals;assert.equal(b.signals.in.value,100);assert.equal(b.signals.edges.value,1);
+ const before=e.snapshot();assert.throws(()=>e.step({ports:{in:5}}));assert.deepEqual(e.snapshot(),before);
+ const c=e.step({peripheralFaults:[{target:'wire',kind:'interruption',durationTicks:1}]}).model.peripherals;assert.equal(c.signals.in.quality,'unavailable');
+ assert.equal(e.step().model.peripherals.signals.in.value,200);
+ assert.throws(()=>createReferenceSimulation(project,{hardware:{...hardware,connections:[{id:'bad',from:'in',to:'out'}]}}));
+});
+test('project ECU role mapping and configurable initial conditions',()=>{
+ const p=new Project();const id=p.snapshot().ecus[0].id;p.remove(id);
+ const e=createReferenceSimulation(p,{hardware:{roles:{'body-ecu':id},initial:{soc:.4,temperature:35,speed:5},ports:[{id:'pin',ecu:id,kind:'gpio',direction:'input',initial:1}]}});
+ assert.equal(e.snapshot().model.vehicle.speed,5);assert.equal(e.snapshot().model.hardware.soc,.4);assert.equal(e.snapshot().model.hardware.temperature,35);
+ e.start();const s=e.step({switch:1}).model;assert.equal(s.hardware.signals.lamp.quality,'unavailable');assert.equal(s.peripherals.signals.pin.quality,'unavailable');
+ e.stop();e.reset();assert.equal(e.snapshot().model.vehicle.speed,5);
+});
+test('checkpoint restores exact RNG, active faults, peripheral and vehicle continuation transactionally',()=>{
+ const e=createReferenceSimulation(new Project(),{seed:99});e.start();e.step({...input,faults:[fault('lamp','shutdown',3)]});e.pause();
+ const checkpoint=JSON.parse(JSON.stringify(e.checkpoint())),before=e.snapshot();e.resume();const next=e.step(input);e.pause();
+ assert.throws(()=>e.restore({...checkpoint,ticks:9}));assert.equal(e.snapshot().clock.ticks,2);
+ assert.deepEqual(e.restore(checkpoint),before);e.resume();assert.deepEqual(e.step(input),next);
+ const other=createReferenceSimulation(new Project(),{seed:98});assert.throws(()=>other.restore(checkpoint));assert.equal(other.snapshot().clock.ticks,0);
+ const fresh=createReferenceSimulation(new Project(),{seed:99});assert.deepEqual(fresh.restore(checkpoint),before);
+ const resumed=replayScenario(fresh,[input],{checkpoint});assert.equal(resumed.final.clock.ticks,2);assert.deepEqual(resumed.final.model,next.model);
+});
+
+test('unassigned ECU metadata cannot change simulation checkpoints or physics',()=>{
+ const p=new Project(),e=createReferenceSimulation(p);e.singleStep(input);
+ const checkpoint=e.checkpoint(),snapshot=e.snapshot();
+ p.add(ecu('unused','Unassigned controller',0,0));
+ const next=createReferenceSimulation(p);assert.deepEqual(next.restore(checkpoint),snapshot);
+});

@@ -45,22 +45,10 @@ function random(state) {
   return [next,((t ^ t >>> 14) >>> 0) / 4294967296];
 }
 const sig = (value,unit,quality='valid') => ({value:quality==='valid'?value:null,unit,quality,sourceKind:'simulated',modelKind:MODEL_KIND});
-export function initialHardware(seed) {
-  check(Number.isSafeInteger(seed)&&finite(seed,0,0xffffffff),'Invalid seed');
-  const signals = Object.fromEntries(Object.entries({gpioInput:[0,'flag'],buttonInput:[0,'flag'],gpioOutput:[0,'flag'],adc:[0,'count'],dac:[0,'count'],analogInput:[0,'V'],analogOutput:[0,'V'],pwm:[0,'basis-point'],timer:[0,'ms'],counter:[0,'count'],relay:[0,'flag'],lamp:[0,'flag'],motor:[0,'rpm'],fan:[0,'rpm'],batterySoc:[.8,'ratio'],supplyVoltage:[12.6,'V'],current:[0,'A'],speedSensor:[0,'m/s'],temperatureSensor:[20,'°C'],voltageSensor:[12.6,'V']}).map(([id,[v,u]])=>[id,sig(v,u)]));
-  return {tick:0,rng:seed,faults:[],soc:.8,temperature:20,motorRpm:0,fanRpm:0,counter:0,timer:0,lastButton:0,signals,availability:Object.fromEntries(COMPONENTS.map(id=>[id,'available'])),connections:Object.fromEntries(CONNECTIONS.map(c=>[c.id,'available']))};
-}
-/** Compute one isolated fixed-step fixture tick, using prior speed for sensor feedback.
- * No circuit solving, scheduler timing, network emulation or validated physics.
- */
-export function hardwareTick(previous,input,previousSpeed,dtMs) {
-  const tick = previous.tick+1, dt = dtMs/1000;
-  const faults = new Map(previous.faults.filter(f=>f.until>=tick).map(f=>[f.target,f]));
-  for (const f of input.faults) faults.set(f.target,{target:f.target,kind:f.kind,until:tick+f.durationTicks-1});
-  const off = id => faults.get(id)?.kind === 'shutdown';
-  const linked = id => faults.get(id)?.kind !== 'interruption';
-  const battery = !off('battery') && previous.soc>0;
-  const powered = battery && !off('supply') && !off('power-ecu') && input.powerEnabled===1;
+
+function fixtureAvailability(soc,powerEnabled,off){
+  const battery = !off('battery') && soc>0;
+  const powered = battery && !off('supply') && !off('power-ecu') && powerEnabled===1;
   const body = powered && !off('body-ecu'), drive = powered && !off('drive-ecu');
   const sensor = powered && !off('sensor-ecu');
   const available = Object.fromEntries(COMPONENTS.map(id=>[id,!off(id)&&powered?'available':'unavailable']));
@@ -68,6 +56,28 @@ export function hardwareTick(previous,input,previousSpeed,dtMs) {
   for(const id of ['relay','lamp','fan']) if(!body) available[id]='unavailable';
   if(!drive) available.motor='unavailable';
   for(const id of sensorIds) if(!sensor) available[id]='unavailable';
+
+  return {battery,powered,body,drive,available};
+}
+
+export function initialHardware(seed,initial={soc:.8,temperature:20,speed:0},roleEnabled={}) {
+  check(Number.isSafeInteger(seed)&&finite(seed,0,0xffffffff),'Invalid seed');
+  const signals = Object.fromEntries(Object.entries({gpioInput:[0,'flag'],buttonInput:[0,'flag'],gpioOutput:[0,'flag'],adc:[0,'count'],dac:[0,'count'],analogInput:[0,'V'],analogOutput:[0,'V'],pwm:[0,'basis-point'],timer:[0,'ms'],counter:[0,'count'],relay:[0,'flag'],lamp:[0,'flag'],motor:[0,'rpm'],fan:[0,'rpm'],batterySoc:[initial.soc,'ratio'],supplyVoltage:[11+2*initial.soc,'V'],current:[0,'A'],speedSensor:[initial.speed,'m/s'],temperatureSensor:[initial.temperature,'°C'],voltageSensor:[11+2*initial.soc,'V']}).map(([id,[v,u]])=>[id,sig(v,u)]));
+  const {available,battery,powered}=fixtureAvailability(initial.soc,1,id=>roleEnabled[id]===false);
+  const owners={relay:'relay',lamp:'lamp',motor:'motor',fan:'fan',batterySoc:'battery',supplyVoltage:'supply',current:'supply',speedSensor:'speed-sensor',temperatureSensor:'temperature-sensor',voltageSensor:'voltage-sensor'};
+  for(const [id,s] of Object.entries(signals))if(available[owners[id]??'body-ecu']!=='available')signals[id]=sig(null,s.unit,'unavailable');
+  return {tick:0,rng:seed,faults:[],soc:initial.soc,temperature:initial.temperature,motorRpm:0,fanRpm:0,counter:0,timer:0,lastButton:0,signals,availability:available,connections:Object.fromEntries(CONNECTIONS.map(c=>[c.id,available[c.from]==='available'&&available[c.to]==='available'?'available':'unavailable']))};
+}
+/** Compute one isolated fixed-step fixture tick, using prior speed for sensor feedback.
+ * No circuit solving, scheduler timing, network emulation or validated physics.
+ */
+export function hardwareTick(previous,input,previousSpeed,dtMs,roleEnabled={}) {
+  const tick = previous.tick+1, dt = dtMs/1000;
+  const faults = new Map(previous.faults.filter(f=>f.until>=tick).map(f=>[f.target,f]));
+  for (const f of input.faults) faults.set(f.target,{target:f.target,kind:f.kind,until:tick+f.durationTicks-1});
+  const off = id => faults.get(id)?.kind === 'shutdown' || roleEnabled[id]===false;
+  const linked = id => faults.get(id)?.kind !== 'interruption';
+  const {battery,powered,body,drive,available}=fixtureAvailability(previous.soc,input.powerEnabled,off);
   const ok = id => available[id]==='available';
   const gpioOut = Number(body && input.switch===1);
   const relay = Number(ok('relay') && linked('body-to-relay') && gpioOut===1);
@@ -105,4 +115,80 @@ export function hardwareTick(previous,input,previousSpeed,dtMs) {
   };
   return {state:{tick,rng,faults:[...faults.values()],soc,temperature,motorRpm,fanRpm,counter:count,timer,lastButton:body?input.button:0,signals,availability:available,
     connections:Object.fromEntries(CONNECTIONS.map(c=>[c.id,linked(c.id)&&ok(c.from)&&ok(c.to)?'available':'unavailable']))},throttle};
+}
+
+/** Declarative additional peripherals, not executable ECU firmware. All links
+ * have one logical tick of latency; there is no electrical or bus simulation. */
+export const TOPOLOGY_LIMITS=Object.freeze({ports:64,connections:64});
+const portMax=Object.freeze({...PERIPHERAL_LIMITS,counter:PERIPHERAL_LIMITS.timer});
+const roleIds=['body-ecu','drive-ecu','power-ecu','sensor-ecu'];
+const idOK=id=>typeof id==='string'&&/^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$/.test(id)&&!['constructor','prototype'].includes(id);
+const shape=(v,keys,required=keys)=>plain(v)&&Object.keys(v).every(k=>keys.includes(k))&&required.every(k=>Object.hasOwn(v,k));
+export function normalizeHardwareConfig(config={},project) {
+  check(shape(config,['ports','connections','roles','initial'],[]),'Invalid hardware configuration');
+  const field=(key,fallback)=>Object.hasOwn(config,key)?config[key]:fallback;
+  const ports=field('ports',[]),connections=field('connections',[]),roles=field('roles',{}),initial=field('initial',{});
+  check(Array.isArray(ports)&&ports.length<=TOPOLOGY_LIMITS.ports&&Array.isArray(connections)&&connections.length<=TOPOLOGY_LIMITS.connections,'Peripheral topology limit exceeded');
+  const ecuIds=new Set(project.ecus.map(e=>e.id)),byId=new Map(),linkIds=new Set(),destinations=new Set();
+  for(const p of ports){
+    check(shape(p,['id','ecu','kind','direction','initial'])&&idOK(p.id)&&!byId.has(p.id)&&ecuIds.has(p.ecu)&&Object.hasOwn(portMax,p.kind)&&['input','output'].includes(p.direction)&&Number.isInteger(p.initial)&&finite(p.initial,0,portMax[p.kind]),'Invalid peripheral declaration');
+    check(!['timer','counter'].includes(p.kind)||p.direction==='output','Timers and counters are output ports');
+    byId.set(p.id,{id:p.id,ecu:p.ecu,kind:p.kind,direction:p.direction,initial:p.initial});
+  }
+  const links=[];
+  for(const l of connections){
+    check(shape(l,['id','from','to'])&&idOK(l.id)&&!linkIds.has(l.id)&&!byId.has(l.id),'Invalid peripheral connection identity');
+    const a=byId.get(l.from),b=byId.get(l.to);
+    check(a&&b&&a.direction==='output'&&b.direction==='input'&&!destinations.has(b.id)&&(a.kind===b.kind||(a.kind==='dac'&&b.kind==='adc')),'Incompatible or multiply driven peripheral connection');
+    linkIds.add(l.id);destinations.add(b.id);links.push({id:l.id,from:l.from,to:l.to});
+  }
+  check(shape(roles,roleIds,[])&&Object.values(roles).every(id=>ecuIds.has(id)),'Invalid fixture ECU role mapping');
+  check(shape(initial,['soc','temperature','speed'],[]),'Invalid initial conditions');
+  const start={soc:Object.hasOwn(initial,'soc')?initial.soc:.8,temperature:Object.hasOwn(initial,'temperature')?initial.temperature:20,speed:Object.hasOwn(initial,'speed')?initial.speed:0};
+  check(finite(start.soc,0,1)&&finite(start.temperature,-40,120)&&finite(start.speed,0,90),'Initial conditions outside supported ranges');
+  return {ports:[...byId.values()],connections:links,roles:Object.fromEntries(roleIds.filter(id=>Object.hasOwn(roles,id)).map(id=>[id,roles[id]])),initial:start};
+}
+export function normalizePeripheralInput(raw,config){
+  const values=raw.ports===undefined?{}:raw.ports,faults=raw.peripheralFaults===undefined?[]:raw.peripheralFaults;
+  check(plain(values)&&Object.keys(values).length<=TOPOLOGY_LIMITS.ports,'Invalid peripheral stimuli');
+  const byId=new Map(config.ports.map(p=>[p.id,p])),driven=new Set(config.connections.map(c=>c.to));
+  for(const [id,value] of Object.entries(values)){
+    const p=byId.get(id);
+    check(p&&!driven.has(id)&&p.kind!=='timer'&&Number.isInteger(value)&&finite(value,0,p.kind==='counter'?1:portMax[p.kind]),'Invalid or connected peripheral stimulus');
+  }
+  check(Array.isArray(faults)&&faults.length<=FAULT_LIMITS.perTick,'Invalid peripheral fault list');
+  const seen=new Set(),links=new Set(config.connections.map(c=>c.id));
+  for(const f of faults){
+    check(shape(f,['target','kind','durationTicks'])&&!seen.has(f.target)&&Number.isInteger(f.durationTicks)&&finite(f.durationTicks,1,FAULT_LIMITS.durationTicks),'Invalid peripheral fault');
+    check((f.kind==='shutdown'&&byId.has(f.target))||(f.kind==='stale'&&byId.get(f.target)?.direction==='input')||(f.kind==='interruption'&&links.has(f.target)),'Invalid peripheral fault target/kind');
+    seen.add(f.target);
+  }
+  return {ports:Object.fromEntries(Object.entries(values)),peripheralFaults:faults.map(f=>({target:f.target,kind:f.kind,durationTicks:f.durationTicks}))};
+}
+const portUnit=kind=>kind==='gpio'?'flag':kind==='pwm'?'basis-point':kind==='timer'?'ms':'count';
+export function initialPeripherals(config,project){
+  const enabled=new Map(project.ecus.map(e=>[e.id,e.enabled]));
+  const signals=Object.fromEntries(config.ports.map(p=>[p.id,sig(p.initial,portUnit(p.kind),enabled.get(p.ecu)?'valid':'unavailable')]));
+  return {tick:0,signals,held:Object.fromEntries(config.ports.map(p=>[p.id,p.initial])),edges:Object.fromEntries(config.ports.filter(p=>p.kind==='counter').map(p=>[p.id,0])),faults:[],connections:Object.fromEntries(config.connections.map(c=>[c.id,signals[c.from].quality==='valid'&&signals[c.to].quality==='valid'?'available':'unavailable']))};
+}
+export function peripheralTick(previous,input,config,project,dtMs){
+  const tick=previous.tick+1,enabled=new Map(project.ecus.map(e=>[e.id,e.enabled]));
+  const faults=new Map(previous.faults.filter(f=>f.until>=tick).map(f=>[f.target,f]));
+  for(const f of input.peripheralFaults)faults.set(f.target,{target:f.target,kind:f.kind,until:tick+f.durationTicks-1});
+  const byId=new Map(config.ports.map(p=>[p.id,p])),incoming=new Map(config.connections.map(c=>[c.to,c]));
+  const quality=p=>!enabled.get(p.ecu)||faults.get(p.id)?.kind==='shutdown'?'unavailable':faults.get(p.id)?.kind==='stale'?'stale':'valid';
+  const connections=Object.fromEntries(config.connections.map(c=>[c.id,faults.get(c.id)?.kind!=='interruption'&&quality(byId.get(c.from))==='valid'&&quality(byId.get(c.to))==='valid'?'available':'unavailable']));
+  const held={...previous.held},edges={...previous.edges},signals={};
+  for(const p of config.ports){
+    let q=quality(p),value=held[p.id],link=incoming.get(p.id);
+    if(q==='valid'){
+      if(link){const source=previous.signals[link.from];if(connections[link.id]!=='available'||source.quality!=='valid')q='unavailable';else value=source.value;}
+      else if(p.kind==='timer')value=Math.min(portMax.timer,value+dtMs);
+      else if(p.kind==='counter'){const pulse=input.ports[p.id]??0;value=Math.min(portMax.counter,value+Number(pulse===1&&edges[p.id]===0));edges[p.id]=pulse;}
+      else if(Object.hasOwn(input.ports,p.id))value=input.ports[p.id];
+    }
+    if(q==='valid')held[p.id]=value;
+    signals[p.id]=sig(value,portUnit(p.kind),q);
+  }
+  return {tick,signals,held,edges,faults:[...faults.values()],connections};
 }
