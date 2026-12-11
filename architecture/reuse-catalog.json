@@ -231,6 +231,18 @@
       "rationale": "Reuse within offline diagnostics boundary; no physical transport."
     },
     {
+      "id": "safety-project",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/safety-project.mjs"
+      ],
+      "tests": [
+        "tests/safety-project.test.mjs"
+      ],
+      "rationale": "Reuse bounded offline safety project records and gap reporting; no qualification, independent approval or authenticated provenance implied."
+    },
+    {
       "id": "declarative-extension-sdk-v1",
       "decision": "adapter",
       "layer": "domain",

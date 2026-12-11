@@ -1,0 +1,1012 @@
+{
+  "schema": 1,
+  "scope": "Draft Studio standards applicability and limited-profile inventory; not a normative interpretation, approved applicability decision, executed evidence or certification.",
+  "records": [
+    {
+      "id": "STD-001",
+      "name": "ISO 26262.",
+      "category": "LIFECYCLE",
+      "applicability": "REVIEW_REQUIRED",
+      "reference": {
+        "url": "https://www.iso.org/publication/PUB200262.html",
+        "label": "ISO 26262 series (2018 published baseline; edition selection pending)",
+        "normativeEdition": "NOT_SELECTED"
+      },
+      "profile": null,
+      "capabilities": {
+        "recognition": "NOT_APPLICABLE",
+        "metadataExtraction": "NOT_APPLICABLE",
+        "parsing": "NOT_APPLICABLE",
+        "import": "NOT_APPLICABLE",
+        "export": "NOT_APPLICABLE",
+        "roundTrip": "NOT_APPLICABLE"
+      },
+      "internalVerification": "NOT_RUN",
+      "formalConformance": "NOT_ASSESSED",
+      "independentCertification": "NOT_ASSESSED",
+      "implementation": [],
+      "tests": [],
+      "limitations": "Functional safety lifecycle; item, hazard, goals and evidence; qualified review, safety case and applicable parts selection required."
+    },
+    {
+      "id": "STD-002",
+      "name": "ISO/SAE 21434.",
+      "category": "LIFECYCLE",
+      "applicability": "REVIEW_REQUIRED",
+      "reference": {
+        "url": "https://www.iso.org/standard/70918.html",
+        "label": "ISO/SAE 21434:2021",
+        "normativeEdition": "NOT_SELECTED"
+      },
+      "profile": null,
+      "capabilities": {
+        "recognition": "NOT_APPLICABLE",
+        "metadataExtraction": "NOT_APPLICABLE",
+        "parsing": "NOT_APPLICABLE",
+        "import": "NOT_APPLICABLE",
+        "export": "NOT_APPLICABLE",
+        "roundTrip": "NOT_APPLICABLE"
+      },
+      "internalVerification": "NOT_RUN",
+      "formalConformance": "NOT_ASSESSED",
+      "independentCertification": "NOT_ASSESSED",
+      "implementation": [],
+      "tests": [],
+      "limitations": "Cybersecurity engineering lifecycle; TARA, controls, review and independent assessment remain open."
+    },
+    {
+      "id": "STD-003",
+      "name": "ISO 21448.",
+      "category": "LIFECYCLE",
+      "applicability": "REVIEW_REQUIRED",
+      "reference": {
+        "url": "https://www.iso.org/standard/77490.html",
+        "label": "ISO 21448:2022",
+        "normativeEdition": "NOT_SELECTED"
+      },
+      "profile": null,
+      "capabilities": {
+        "recognition": "NOT_APPLICABLE",
+        "metadataExtraction": "NOT_APPLICABLE",
+        "parsing": "NOT_APPLICABLE",
+        "import": "NOT_APPLICABLE",
+        "export": "NOT_APPLICABLE",
+        "roundTrip": "NOT_APPLICABLE"
+      },
+      "internalVerification": "NOT_RUN",
+      "formalConformance": "NOT_ASSESSED",
+      "independentCertification": "NOT_ASSESSED",
+      "implementation": [],
+      "tests": [],
+      "limitations": "Safety of intended functionality; scenario adequacy and independent safety review remain open."
+    },
+    {
+      "id": "STD-004",
+      "name": "ISO/IEC/IEEE 15288.",
+      "category": "LIFECYCLE",
+      "applicability": "REVIEW_REQUIRED",
+      "reference": {
+        "url": "https://www.iso.org/standard/81702.html",
+        "label": "ISO/IEC/IEEE 15288:2023",
+        "normativeEdition": "NOT_SELECTED"
+      },
+      "profile": null,
+      "capabilities": {
+        "recognition": "NOT_APPLICABLE",
+        "metadataExtraction": "NOT_APPLICABLE",
+        "parsing": "NOT_APPLICABLE",
+        "import": "NOT_APPLICABLE",
+        "export": "NOT_APPLICABLE",
+        "roundTrip": "NOT_APPLICABLE"
+      },
+      "internalVerification": "NOT_RUN",
+      "formalConformance": "NOT_ASSESSED",
+      "independentCertification": "NOT_ASSESSED",
+      "implementation": [],
+      "tests": [],
+      "limitations": "Systems engineering lifecycle; approved process and evidence mapping required."
+    },
+    {
+      "id": "STD-005",
+      "name": "ISO/IEC/IEEE 12207.",
+      "category": "LIFECYCLE",
+      "applicability": "REVIEW_REQUIRED",
+      "reference": {
+        "url": "https://www.iso.org/standard/90219.html",
+        "label": "ISO/IEC/IEEE 12207:2026",
+        "normativeEdition": "NOT_SELECTED"
+      },
+      "profile": null,
+      "capabilities": {
+        "recognition": "NOT_APPLICABLE",
+        "metadataExtraction": "NOT_APPLICABLE",
+        "parsing": "NOT_APPLICABLE",
+        "import": "NOT_APPLICABLE",
+        "export": "NOT_APPLICABLE",
+        "roundTrip": "NOT_APPLICABLE"
+      },
+      "internalVerification": "NOT_RUN",
+      "formalConformance": "NOT_ASSESSED",
+      "independentCertification": "NOT_ASSESSED",
+      "implementation": [],
+      "tests": [],
+      "limitations": "Software lifecycle; edition and process assessment scope must be agreed."
+    },
+    {
+      "id": "STD-006",
+      "name": "ISO/IEC/IEEE 29148.",
+      "category": "LIFECYCLE",
+      "applicability": "REVIEW_REQUIRED",
+      "reference": {
+        "url": "https://www.iso.org/standard/72089.html",
+        "label": "ISO/IEC/IEEE 29148:2018",
+        "normativeEdition": "NOT_SELECTED"
+      },
+      "profile": null,
+      "capabilities": {
+        "recognition": "NOT_APPLICABLE",
+        "metadataExtraction": "NOT_APPLICABLE",
+        "parsing": "NOT_APPLICABLE",
+        "import": "NOT_APPLICABLE",
+        "export": "NOT_APPLICABLE",
+        "roundTrip": "NOT_APPLICABLE"
+      },
+      "internalVerification": "NOT_RUN",
+      "formalConformance": "NOT_ASSESSED",
+      "independentCertification": "NOT_ASSESSED",
+      "implementation": [],
+      "tests": [],
+      "limitations": "Requirements engineering; controlled registers alone do not prove conformity."
+    },
+    {
+      "id": "STD-007",
+      "name": "Automotive SPICE.",
+      "category": "LIFECYCLE",
+      "applicability": "REVIEW_REQUIRED",
+      "reference": {
+        "url": "https://vda-qmc.de/en/automotive-spice/automotive-spice-veroeffentlichungen/",
+        "label": "Automotive SPICE publication catalogue",
+        "normativeEdition": "NOT_SELECTED"
+      },
+      "profile": null,
+      "capabilities": {
+        "recognition": "NOT_APPLICABLE",
+        "metadataExtraction": "NOT_APPLICABLE",
+        "parsing": "NOT_APPLICABLE",
+        "import": "NOT_APPLICABLE",
+        "export": "NOT_APPLICABLE",
+        "roundTrip": "NOT_APPLICABLE"
+      },
+      "internalVerification": "NOT_RUN",
+      "formalConformance": "NOT_ASSESSED",
+      "independentCertification": "NOT_ASSESSED",
+      "implementation": [],
+      "tests": [],
+      "limitations": "Process assessment scope, assessment model version and qualified assessor required."
+    },
+    {
+      "id": "STD-008",
+      "name": "UNECE R155.",
+      "category": "REGULATION",
+      "applicability": "REVIEW_REQUIRED",
+      "reference": {
+        "url": "https://unece.org/transport/road-transport/reference-documents",
+        "label": "UN Regulation No. 155",
+        "normativeEdition": "NOT_SELECTED"
+      },
+      "profile": null,
+      "capabilities": {
+        "recognition": "NOT_APPLICABLE",
+        "metadataExtraction": "NOT_APPLICABLE",
+        "parsing": "NOT_APPLICABLE",
+        "import": "NOT_APPLICABLE",
+        "export": "NOT_APPLICABLE",
+        "roundTrip": "NOT_APPLICABLE"
+      },
+      "internalVerification": "NOT_RUN",
+      "formalConformance": "NOT_ASSESSED",
+      "independentCertification": "NOT_ASSESSED",
+      "implementation": [],
+      "tests": [],
+      "limitations": "Applicability depends on vehicle type approval, jurisdiction and role; no CSMS or approval claim."
+    },
+    {
+      "id": "STD-009",
+      "name": "UNECE R156.",
+      "category": "REGULATION",
+      "applicability": "REVIEW_REQUIRED",
+      "reference": {
+        "url": "https://unece.org/transport/road-transport/reference-documents",
+        "label": "UN Regulation No. 156",
+        "normativeEdition": "NOT_SELECTED"
+      },
+      "profile": null,
+      "capabilities": {
+        "recognition": "NOT_APPLICABLE",
+        "metadataExtraction": "NOT_APPLICABLE",
+        "parsing": "NOT_APPLICABLE",
+        "import": "NOT_APPLICABLE",
+        "export": "NOT_APPLICABLE",
+        "roundTrip": "NOT_APPLICABLE"
+      },
+      "internalVerification": "NOT_RUN",
+      "formalConformance": "NOT_ASSESSED",
+      "independentCertification": "NOT_ASSESSED",
+      "implementation": [],
+      "tests": [],
+      "limitations": "Applicability depends on type approval, jurisdiction and role; no SUMS or approval claim."
+    },
+    {
+      "id": "STD-010",
+      "name": "ISO 11898 family.",
+      "category": "INTERFACE",
+      "applicability": "REVIEW_REQUIRED",
+      "reference": {
+        "url": "https://www.iso.org/standard/86384.html",
+        "label": "ISO 11898 family; part 1:2024 reference",
+        "normativeEdition": "NOT_SELECTED"
+      },
+      "profile": "Related DBC definition subset, zarc-studio.dbc-classic-le/1",
+      "capabilities": {
+        "recognition": "RELATED_PROFILE_ONLY",
+        "metadataExtraction": "NOT_DEMONSTRATED",
+        "parsing": "RELATED_PROFILE_ONLY",
+        "import": "RELATED_PROFILE_ONLY",
+        "export": "RELATED_PROFILE_ONLY",
+        "roundTrip": "RELATED_PROFILE_ONLY"
+      },
+      "internalVerification": "TEST_REFERENCES_ONLY",
+      "formalConformance": "NOT_ASSESSED",
+      "independentCertification": "NOT_ASSESSED",
+      "implementation": [
+        "lab/dbc-profile.mjs"
+      ],
+      "tests": [
+        "tests/agent06-interoperability.test.mjs"
+      ],
+      "limitations": "DBC definition exchange is not CAN/CAN FD protocol conformance. No physical transmission qualification."
+    },
+    {
+      "id": "STD-011",
+      "name": "ISO 14229 family.",
+      "category": "INTERFACE",
+      "applicability": "REVIEW_REQUIRED",
+      "reference": {
+        "url": "https://www.iso.org/standard/77322.html",
+        "label": "ISO 14229 family; part 2:2021 reference",
+        "normativeEdition": "NOT_SELECTED"
+      },
+      "profile": null,
+      "capabilities": {
+        "recognition": "NOT_DEMONSTRATED",
+        "metadataExtraction": "NOT_DEMONSTRATED",
+        "parsing": "NOT_DEMONSTRATED",
+        "import": "NOT_DEMONSTRATED",
+        "export": "NOT_DEMONSTRATED",
+        "roundTrip": "NOT_DEMONSTRATED"
+      },
+      "internalVerification": "NOT_RUN",
+      "formalConformance": "NOT_ASSESSED",
+      "independentCertification": "NOT_ASSESSED",
+      "implementation": [],
+      "tests": [],
+      "limitations": "Select UDS service/profile and authorized provider; no live diagnostic qualification."
+    },
+    {
+      "id": "STD-012",
+      "name": "ISO 13400 family.",
+      "category": "INTERFACE",
+      "applicability": "REVIEW_REQUIRED",
+      "reference": {
+        "url": "https://www.iso.org/standard/13400-2",
+        "label": "ISO 13400 family",
+        "normativeEdition": "NOT_SELECTED"
+      },
+      "profile": null,
+      "capabilities": {
+        "recognition": "NOT_DEMONSTRATED",
+        "metadataExtraction": "NOT_DEMONSTRATED",
+        "parsing": "NOT_DEMONSTRATED",
+        "import": "NOT_DEMONSTRATED",
+        "export": "NOT_DEMONSTRATED",
+        "roundTrip": "NOT_DEMONSTRATED"
+      },
+      "internalVerification": "NOT_RUN",
+      "formalConformance": "NOT_ASSESSED",
+      "independentCertification": "NOT_ASSESSED",
+      "implementation": [],
+      "tests": [],
+      "limitations": "DoIP version, provider and authorized transport fixtures required."
+    },
+    {
+      "id": "STD-013",
+      "name": "ISO 15765 family.",
+      "category": "INTERFACE",
+      "applicability": "REVIEW_REQUIRED",
+      "reference": {
+        "url": "https://www.iso.org/standard/84211.html",
+        "label": "ISO 15765 family; part 2:2024 reference",
+        "normativeEdition": "NOT_SELECTED"
+      },
+      "profile": null,
+      "capabilities": {
+        "recognition": "NOT_DEMONSTRATED",
+        "metadataExtraction": "NOT_DEMONSTRATED",
+        "parsing": "NOT_DEMONSTRATED",
+        "import": "NOT_DEMONSTRATED",
+        "export": "NOT_DEMONSTRATED",
+        "roundTrip": "NOT_DEMONSTRATED"
+      },
+      "internalVerification": "NOT_RUN",
+      "formalConformance": "NOT_ASSESSED",
+      "independentCertification": "NOT_ASSESSED",
+      "implementation": [],
+      "tests": [],
+      "limitations": "Diagnostic transport version and authorized fixtures required; no physical bus claim."
+    },
+    {
+      "id": "STD-014",
+      "name": "Applicable LIN standards.",
+      "category": "INTERFACE",
+      "applicability": "REVIEW_REQUIRED",
+      "reference": {
+        "url": "https://www.iso.org/standard/85126.html",
+        "label": "ISO 17987 LIN family",
+        "normativeEdition": "NOT_SELECTED"
+      },
+      "profile": "Related LDF LIN 2.0–2.2 definition subset",
+      "capabilities": {
+        "recognition": "RELATED_PROFILE_ONLY",
+        "metadataExtraction": "RELATED_PROFILE_ONLY",
+        "parsing": "RELATED_PROFILE_ONLY",
+        "import": "RELATED_PROFILE_ONLY",
+        "export": "RELATED_PROFILE_ONLY",
+        "roundTrip": "RELATED_PROFILE_ONLY"
+      },
+      "internalVerification": "TEST_REFERENCES_ONLY",
+      "formalConformance": "NOT_ASSESSED",
+      "independentCertification": "NOT_ASSESSED",
+      "implementation": [
+        "lab/legacy-format-metadata.mjs"
+      ],
+      "tests": [
+        "tests/agent06-legacy-formats.test.mjs"
+      ],
+      "limitations": "Related LDF definition subset does not establish LIN protocol conformance."
+    },
+    {
+      "id": "STD-015",
+      "name": "Applicable Ethernet and IEEE standards.",
+      "category": "INTERFACE",
+      "applicability": "REVIEW_REQUIRED",
+      "reference": {
+        "url": "https://www.ieee802.org/3/",
+        "label": "IEEE 802.3 working group catalogue",
+        "normativeEdition": "NOT_SELECTED"
+      },
+      "profile": null,
+      "capabilities": {
+        "recognition": "NOT_DEMONSTRATED",
+        "metadataExtraction": "NOT_DEMONSTRATED",
+        "parsing": "NOT_DEMONSTRATED",
+        "import": "NOT_DEMONSTRATED",
+        "export": "NOT_DEMONSTRATED",
+        "roundTrip": "NOT_DEMONSTRATED"
+      },
+      "internalVerification": "NOT_RUN",
+      "formalConformance": "NOT_ASSESSED",
+      "independentCertification": "NOT_ASSESSED",
+      "implementation": [],
+      "tests": [],
+      "limitations": "Select media, link, network and timing profiles; no physical network qualification."
+    },
+    {
+      "id": "STD-016",
+      "name": "Applicable TSN standards.",
+      "category": "INTERFACE",
+      "applicability": "REVIEW_REQUIRED",
+      "reference": {
+        "url": "https://www.ieee802.org/1/pages/tsn.html",
+        "label": "IEEE 802.1 TSN project catalogue",
+        "normativeEdition": "NOT_SELECTED"
+      },
+      "profile": null,
+      "capabilities": {
+        "recognition": "NOT_DEMONSTRATED",
+        "metadataExtraction": "NOT_DEMONSTRATED",
+        "parsing": "NOT_DEMONSTRATED",
+        "import": "NOT_DEMONSTRATED",
+        "export": "NOT_DEMONSTRATED",
+        "roundTrip": "NOT_DEMONSTRATED"
+      },
+      "internalVerification": "NOT_RUN",
+      "formalConformance": "NOT_ASSESSED",
+      "independentCertification": "NOT_ASSESSED",
+      "implementation": [],
+      "tests": [],
+      "limitations": "Select timing, scheduling and synchronization profiles; no timing guarantee."
+    },
+    {
+      "id": "STD-017",
+      "name": "POSIX applicability.",
+      "category": "INTERFACE",
+      "applicability": "REVIEW_REQUIRED",
+      "reference": {
+        "url": "https://standards.ieee.org/ieee/9945/12489/",
+        "label": "IEEE Std 1003.1 / POSIX Issue 8",
+        "normativeEdition": "NOT_SELECTED"
+      },
+      "profile": null,
+      "capabilities": {
+        "recognition": "NOT_DEMONSTRATED",
+        "metadataExtraction": "NOT_DEMONSTRATED",
+        "parsing": "NOT_DEMONSTRATED",
+        "import": "NOT_DEMONSTRATED",
+        "export": "NOT_DEMONSTRATED",
+        "roundTrip": "NOT_DEMONSTRATED"
+      },
+      "internalVerification": "NOT_RUN",
+      "formalConformance": "NOT_ASSESSED",
+      "independentCertification": "NOT_ASSESSED",
+      "implementation": [],
+      "tests": [],
+      "limitations": "Select supported OS and API subset; no POSIX conformity claim."
+    },
+    {
+      "id": "STD-018",
+      "name": "AUTOSAR Classic interoperability.",
+      "category": "FORMAT",
+      "applicability": "REVIEW_REQUIRED",
+      "reference": {
+        "url": "https://www.autosar.org/standards/classic-platform",
+        "label": "AUTOSAR Classic release catalogue",
+        "normativeEdition": "NOT_SELECTED"
+      },
+      "profile": "ARXML namespace recognition (not platform-specific)",
+      "capabilities": {
+        "recognition": "LIMITED_PROFILE",
+        "metadataExtraction": "LIMITED_PROFILE",
+        "parsing": "NOT_DEMONSTRATED",
+        "import": "NOT_DEMONSTRATED",
+        "export": "NOT_DEMONSTRATED",
+        "roundTrip": "NOT_DEMONSTRATED"
+      },
+      "internalVerification": "TEST_REFERENCES_ONLY",
+      "formalConformance": "NOT_ASSESSED",
+      "independentCertification": "NOT_ASSESSED",
+      "implementation": [
+        "tools/standards-xml.py"
+      ],
+      "tests": [
+        "tests/agent06-xml-metadata.test.mjs"
+      ],
+      "limitations": "ARXML namespace triage cannot distinguish full platform/release semantics or validate schemas."
+    },
+    {
+      "id": "STD-019",
+      "name": "AUTOSAR Adaptive interoperability.",
+      "category": "FORMAT",
+      "applicability": "REVIEW_REQUIRED",
+      "reference": {
+        "url": "https://www.autosar.org/standards/adaptive-platform",
+        "label": "AUTOSAR Adaptive release catalogue",
+        "normativeEdition": "NOT_SELECTED"
+      },
+      "profile": "ARXML namespace recognition (not platform-specific)",
+      "capabilities": {
+        "recognition": "LIMITED_PROFILE",
+        "metadataExtraction": "LIMITED_PROFILE",
+        "parsing": "NOT_DEMONSTRATED",
+        "import": "NOT_DEMONSTRATED",
+        "export": "NOT_DEMONSTRATED",
+        "roundTrip": "NOT_DEMONSTRATED"
+      },
+      "internalVerification": "TEST_REFERENCES_ONLY",
+      "formalConformance": "NOT_ASSESSED",
+      "independentCertification": "NOT_ASSESSED",
+      "implementation": [
+        "tools/standards-xml.py"
+      ],
+      "tests": [
+        "tests/agent06-xml-metadata.test.mjs"
+      ],
+      "limitations": "ARXML namespace triage cannot establish Adaptive model interoperability."
+    },
+    {
+      "id": "STD-020",
+      "name": "ASAM MDF.",
+      "category": "FORMAT",
+      "applicability": "REVIEW_REQUIRED",
+      "reference": {
+        "url": "https://www.asam.net/standards/",
+        "label": "ASAM MDF catalogue",
+        "normativeEdition": "NOT_SELECTED"
+      },
+      "profile": "MDF identifier metadata and optional MDF 4.10 numeric projection",
+      "capabilities": {
+        "recognition": "LIMITED_PROFILE",
+        "metadataExtraction": "LIMITED_PROFILE",
+        "parsing": "NOT_DEMONSTRATED",
+        "import": "NOT_DEMONSTRATED",
+        "export": "LIMITED_PROFILE",
+        "roundTrip": "NOT_DEMONSTRATED"
+      },
+      "internalVerification": "TEST_REFERENCES_ONLY",
+      "formalConformance": "NOT_ASSESSED",
+      "independentCertification": "NOT_ASSESSED",
+      "implementation": [
+        "lab/legacy-format-metadata.mjs",
+        "tools/measurement_mdf.py"
+      ],
+      "tests": [
+        "tests/agent06-legacy-formats.test.mjs",
+        "tests/test_measurement_mdf.py"
+      ],
+      "limitations": "Identification metadata and separate optional bounded MDF 4.10 projection; arbitrary import, release admission and independent run not established."
+    },
+    {
+      "id": "STD-021",
+      "name": "ASAM XCP.",
+      "category": "INTERFACE",
+      "applicability": "REVIEW_REQUIRED",
+      "reference": {
+        "url": "https://www.asam.net/standards/",
+        "label": "ASAM XCP catalogue",
+        "normativeEdition": "NOT_SELECTED"
+      },
+      "profile": null,
+      "capabilities": {
+        "recognition": "NOT_DEMONSTRATED",
+        "metadataExtraction": "NOT_DEMONSTRATED",
+        "parsing": "NOT_DEMONSTRATED",
+        "import": "NOT_DEMONSTRATED",
+        "export": "NOT_DEMONSTRATED",
+        "roundTrip": "NOT_DEMONSTRATED"
+      },
+      "internalVerification": "NOT_RUN",
+      "formalConformance": "NOT_ASSESSED",
+      "independentCertification": "NOT_ASSESSED",
+      "implementation": [],
+      "tests": [],
+      "limitations": "Only authorized read-only/offline evaluation; no live access or transport claim."
+    },
+    {
+      "id": "STD-022",
+      "name": "ASAM MCD-2 MC/A2L.",
+      "category": "FORMAT",
+      "applicability": "REVIEW_REQUIRED",
+      "reference": {
+        "url": "https://www.asam.net/standards/",
+        "label": "ASAM MCD-2 MC catalogue",
+        "normativeEdition": "NOT_SELECTED"
+      },
+      "profile": "Leading ASAP2_VERSION metadata",
+      "capabilities": {
+        "recognition": "LIMITED_PROFILE",
+        "metadataExtraction": "LIMITED_PROFILE",
+        "parsing": "NOT_DEMONSTRATED",
+        "import": "NOT_DEMONSTRATED",
+        "export": "NOT_DEMONSTRATED",
+        "roundTrip": "NOT_DEMONSTRATED"
+      },
+      "internalVerification": "TEST_REFERENCES_ONLY",
+      "formalConformance": "NOT_ASSESSED",
+      "independentCertification": "NOT_ASSESSED",
+      "implementation": [
+        "lab/legacy-format-metadata.mjs"
+      ],
+      "tests": [
+        "tests/agent06-legacy-formats.test.mjs"
+      ],
+      "limitations": "Leading ASAP2_VERSION metadata only; no addresses, calibration values or full A2L grammar."
+    },
+    {
+      "id": "STD-023",
+      "name": "ASAM ODX.",
+      "category": "FORMAT",
+      "applicability": "REVIEW_REQUIRED",
+      "reference": {
+        "url": "https://www.asam.net/standards/",
+        "label": "ASAM MCD-2 D catalogue",
+        "normativeEdition": "NOT_SELECTED"
+      },
+      "profile": "ODX XML metadata and bounded ODX 2.2.0 DTC projection",
+      "capabilities": {
+        "recognition": "LIMITED_PROFILE",
+        "metadataExtraction": "LIMITED_PROFILE",
+        "parsing": "LIMITED_PROFILE",
+        "import": "LIMITED_PROFILE",
+        "export": "NOT_DEMONSTRATED",
+        "roundTrip": "NOT_DEMONSTRATED"
+      },
+      "internalVerification": "TEST_REFERENCES_ONLY",
+      "formalConformance": "NOT_ASSESSED",
+      "independentCertification": "NOT_ASSESSED",
+      "implementation": [
+        "tools/standards-xml.py",
+        "diagnostics/odx_metadata.py"
+      ],
+      "tests": [
+        "tests/agent06-xml-metadata.test.mjs",
+        "tests/diagnostic-odx.test.mjs"
+      ],
+      "limitations": "ODX root and bounded 2.2.0 DTC metadata; no full diagnostic model or executable commands."
+    },
+    {
+      "id": "STD-024",
+      "name": "ASAM XIL.",
+      "category": "INTERFACE",
+      "applicability": "REVIEW_REQUIRED",
+      "reference": {
+        "url": "https://www.asam.net/standards/",
+        "label": "ASAM XIL catalogue",
+        "normativeEdition": "NOT_SELECTED"
+      },
+      "profile": null,
+      "capabilities": {
+        "recognition": "NOT_DEMONSTRATED",
+        "metadataExtraction": "NOT_DEMONSTRATED",
+        "parsing": "NOT_DEMONSTRATED",
+        "import": "NOT_DEMONSTRATED",
+        "export": "NOT_DEMONSTRATED",
+        "roundTrip": "NOT_DEMONSTRATED"
+      },
+      "internalVerification": "NOT_RUN",
+      "formalConformance": "NOT_ASSESSED",
+      "independentCertification": "NOT_ASSESSED",
+      "implementation": [],
+      "tests": [],
+      "limitations": "Select version and test provider; independent fixtures required."
+    },
+    {
+      "id": "STD-025",
+      "name": "ASAM ODS.",
+      "category": "INTERFACE",
+      "applicability": "REVIEW_REQUIRED",
+      "reference": {
+        "url": "https://www.asam.net/standards/",
+        "label": "ASAM ODS catalogue",
+        "normativeEdition": "NOT_SELECTED"
+      },
+      "profile": null,
+      "capabilities": {
+        "recognition": "NOT_DEMONSTRATED",
+        "metadataExtraction": "NOT_DEMONSTRATED",
+        "parsing": "NOT_DEMONSTRATED",
+        "import": "NOT_DEMONSTRATED",
+        "export": "NOT_DEMONSTRATED",
+        "roundTrip": "NOT_DEMONSTRATED"
+      },
+      "internalVerification": "NOT_RUN",
+      "formalConformance": "NOT_ASSESSED",
+      "independentCertification": "NOT_ASSESSED",
+      "implementation": [],
+      "tests": [],
+      "limitations": "Select data service and schema; provider and independent fixtures required."
+    },
+    {
+      "id": "STD-026",
+      "name": "ASAM OpenDRIVE.",
+      "category": "FORMAT",
+      "applicability": "REVIEW_REQUIRED",
+      "reference": {
+        "url": "https://www.asam.net/standards/",
+        "label": "ASAM OpenDRIVE catalogue",
+        "normativeEdition": "NOT_SELECTED"
+      },
+      "profile": "OpenDRIVE 1.6–1.8 straight road projection",
+      "capabilities": {
+        "recognition": "LIMITED_PROFILE",
+        "metadataExtraction": "LIMITED_PROFILE",
+        "parsing": "LIMITED_PROFILE",
+        "import": "LIMITED_PROFILE",
+        "export": "NOT_DEMONSTRATED",
+        "roundTrip": "NOT_DEMONSTRATED"
+      },
+      "internalVerification": "TEST_REFERENCES_ONLY",
+      "formalConformance": "NOT_ASSESSED",
+      "independentCertification": "NOT_ASSESSED",
+      "implementation": [
+        "tools/standards-xml.py"
+      ],
+      "tests": [
+        "tests/agent06-xml-metadata.test.mjs"
+      ],
+      "limitations": "Limited straight reference-line road projection; no full lanes, junctions, geometry or schema validation."
+    },
+    {
+      "id": "STD-027",
+      "name": "ASAM OpenSCENARIO.",
+      "category": "FORMAT",
+      "applicability": "REVIEW_REQUIRED",
+      "reference": {
+        "url": "https://www.asam.net/standards/",
+        "label": "ASAM OpenSCENARIO catalogue",
+        "normativeEdition": "NOT_SELECTED"
+      },
+      "profile": "OpenSCENARIO XML header metadata",
+      "capabilities": {
+        "recognition": "LIMITED_PROFILE",
+        "metadataExtraction": "LIMITED_PROFILE",
+        "parsing": "NOT_DEMONSTRATED",
+        "import": "NOT_DEMONSTRATED",
+        "export": "NOT_DEMONSTRATED",
+        "roundTrip": "NOT_DEMONSTRATED"
+      },
+      "internalVerification": "TEST_REFERENCES_ONLY",
+      "formalConformance": "NOT_ASSESSED",
+      "independentCertification": "NOT_ASSESSED",
+      "implementation": [
+        "tools/standards-xml.py"
+      ],
+      "tests": [
+        "tests/agent06-xml-metadata.test.mjs"
+      ],
+      "limitations": "XML header inspection only; no scenario execution or content exchange."
+    },
+    {
+      "id": "STD-028",
+      "name": "ASAM OSI.",
+      "category": "INTERFACE",
+      "applicability": "REVIEW_REQUIRED",
+      "reference": {
+        "url": "https://www.asam.net/standards/",
+        "label": "ASAM OSI catalogue",
+        "normativeEdition": "NOT_SELECTED"
+      },
+      "profile": null,
+      "capabilities": {
+        "recognition": "NOT_DEMONSTRATED",
+        "metadataExtraction": "NOT_DEMONSTRATED",
+        "parsing": "NOT_DEMONSTRATED",
+        "import": "NOT_DEMONSTRATED",
+        "export": "NOT_DEMONSTRATED",
+        "roundTrip": "NOT_DEMONSTRATED"
+      },
+      "internalVerification": "NOT_RUN",
+      "formalConformance": "NOT_ASSESSED",
+      "independentCertification": "NOT_ASSESSED",
+      "implementation": [],
+      "tests": [],
+      "limitations": "Select schema/version and independent provider fixtures."
+    },
+    {
+      "id": "STD-029",
+      "name": "FMI.",
+      "category": "FORMAT",
+      "applicability": "REVIEW_REQUIRED",
+      "reference": {
+        "url": "https://fmi-standard.org/docs/3.0/",
+        "label": "FMI model description specification",
+        "normativeEdition": "NOT_SELECTED"
+      },
+      "profile": "FMI 2.0/3.0 model-description scalar metadata projection",
+      "capabilities": {
+        "recognition": "LIMITED_PROFILE",
+        "metadataExtraction": "LIMITED_PROFILE",
+        "parsing": "LIMITED_PROFILE",
+        "import": "LIMITED_PROFILE",
+        "export": "NOT_DEMONSTRATED",
+        "roundTrip": "NOT_DEMONSTRATED"
+      },
+      "internalVerification": "TEST_REFERENCES_ONLY",
+      "formalConformance": "NOT_ASSESSED",
+      "independentCertification": "NOT_ASSESSED",
+      "implementation": [
+        "tools/standards-xml.py"
+      ],
+      "tests": [
+        "tests/agent06-xml-metadata.test.mjs"
+      ],
+      "limitations": "FMI 2.0/3.0 scalar metadata projection; no FMU execution or complete model import."
+    },
+    {
+      "id": "STD-030",
+      "name": "ReqIF.",
+      "category": "FORMAT",
+      "applicability": "REVIEW_REQUIRED",
+      "reference": {
+        "url": "https://www.omg.org/spec/ReqIF",
+        "label": "OMG ReqIF specification catalogue",
+        "normativeEdition": "NOT_SELECTED"
+      },
+      "profile": "Studio canonical ReqIF project profile and string-attribute projection",
+      "capabilities": {
+        "recognition": "LIMITED_PROFILE",
+        "metadataExtraction": "LIMITED_PROFILE",
+        "parsing": "LIMITED_PROFILE",
+        "import": "LIMITED_PROFILE",
+        "export": "LIMITED_PROFILE",
+        "roundTrip": "LIMITED_PROFILE"
+      },
+      "internalVerification": "TEST_REFERENCES_ONLY",
+      "formalConformance": "NOT_ASSESSED",
+      "independentCertification": "NOT_ASSESSED",
+      "implementation": [
+        "requirements/reqif.mjs",
+        "tools/standards-xml.py"
+      ],
+      "tests": [
+        "tests/agent06-xml-metadata.test.mjs",
+        "tests/requirements-exchange.test.mjs"
+      ],
+      "limitations": "Canonical Studio-only ReqIF profile plus bounded string-attribute projection; external full ReqIF schema and loss semantics open."
+    },
+    {
+      "id": "STD-031",
+      "name": "SPDX.",
+      "category": "FORMAT",
+      "applicability": "REVIEW_REQUIRED",
+      "reference": {
+        "url": "https://spdx.dev/use/specifications/",
+        "label": "SPDX specification catalogue",
+        "normativeEdition": "NOT_SELECTED"
+      },
+      "profile": "SPDX 2.3 component-only normalized projection",
+      "capabilities": {
+        "recognition": "LIMITED_PROFILE",
+        "metadataExtraction": "LIMITED_PROFILE",
+        "parsing": "LIMITED_PROFILE",
+        "import": "LIMITED_PROFILE",
+        "export": "LIMITED_PROFILE",
+        "roundTrip": "LIMITED_PROFILE"
+      },
+      "internalVerification": "TEST_REFERENCES_ONLY",
+      "formalConformance": "NOT_ASSESSED",
+      "independentCertification": "NOT_ASSESSED",
+      "implementation": [
+        "lab/standards-inventory.mjs"
+      ],
+      "tests": [
+        "tests/agent06-standards-inventory.test.mjs"
+      ],
+      "limitations": "SPDX 2.3 component-only profile; omissions include licences, relationships, hashes and other SBOM fields."
+    },
+    {
+      "id": "STD-032",
+      "name": "CycloneDX.",
+      "category": "FORMAT",
+      "applicability": "REVIEW_REQUIRED",
+      "reference": {
+        "url": "https://www.cyclonedx.org/specification/overview/",
+        "label": "CycloneDX specification catalogue",
+        "normativeEdition": "NOT_SELECTED"
+      },
+      "profile": "CycloneDX 1.5 component-only normalized projection",
+      "capabilities": {
+        "recognition": "LIMITED_PROFILE",
+        "metadataExtraction": "LIMITED_PROFILE",
+        "parsing": "LIMITED_PROFILE",
+        "import": "LIMITED_PROFILE",
+        "export": "LIMITED_PROFILE",
+        "roundTrip": "LIMITED_PROFILE"
+      },
+      "internalVerification": "TEST_REFERENCES_ONLY",
+      "formalConformance": "NOT_ASSESSED",
+      "independentCertification": "NOT_ASSESSED",
+      "implementation": [
+        "lab/standards-inventory.mjs"
+      ],
+      "tests": [
+        "tests/agent06-standards-inventory.test.mjs"
+      ],
+      "limitations": "CycloneDX 1.5 component-only profile; no complete SBOM or conformance claim."
+    },
+    {
+      "id": "STD-033",
+      "name": "COVESA VSS.",
+      "category": "FORMAT",
+      "applicability": "REVIEW_REQUIRED",
+      "reference": {
+        "url": "https://covesa.global/project/vehicle-signal-specification/",
+        "label": "COVESA VSS project catalogue",
+        "normativeEdition": "NOT_SELECTED"
+      },
+      "profile": "Related zarc-studio.vss-flat/1 caller-normalized catalogue",
+      "capabilities": {
+        "recognition": "RELATED_PROFILE_ONLY",
+        "metadataExtraction": "NOT_DEMONSTRATED",
+        "parsing": "RELATED_PROFILE_ONLY",
+        "import": "RELATED_PROFILE_ONLY",
+        "export": "NOT_DEMONSTRATED",
+        "roundTrip": "NOT_DEMONSTRATED"
+      },
+      "internalVerification": "TEST_REFERENCES_ONLY",
+      "formalConformance": "NOT_ASSESSED",
+      "independentCertification": "NOT_ASSESSED",
+      "implementation": [
+        "lab/standards-inventory.mjs",
+        "lab/dbc-profile.mjs"
+      ],
+      "tests": [
+        "tests/agent06-standards-inventory.test.mjs",
+        "tests/agent06-interoperability.test.mjs"
+      ],
+      "limitations": "Caller-normalized flat typed path catalogue only; official tree release/digest and full semantics unverified."
+    },
+    {
+      "id": "STD-034",
+      "name": "DDS interoperability.",
+      "category": "INTERFACE",
+      "applicability": "REVIEW_REQUIRED",
+      "reference": {
+        "url": "https://www.omg.org/spec/DDS/",
+        "label": "OMG DDS specification catalogue",
+        "normativeEdition": "NOT_SELECTED"
+      },
+      "profile": null,
+      "capabilities": {
+        "recognition": "NOT_DEMONSTRATED",
+        "metadataExtraction": "NOT_DEMONSTRATED",
+        "parsing": "NOT_DEMONSTRATED",
+        "import": "NOT_DEMONSTRATED",
+        "export": "NOT_DEMONSTRATED",
+        "roundTrip": "NOT_DEMONSTRATED"
+      },
+      "internalVerification": "NOT_RUN",
+      "formalConformance": "NOT_ASSESSED",
+      "independentCertification": "NOT_ASSESSED",
+      "implementation": [],
+      "tests": [],
+      "limitations": "Select version, transport/QoS profile and approved independent provider."
+    },
+    {
+      "id": "STD-035",
+      "name": "MQTT interoperability.",
+      "category": "INTERFACE",
+      "applicability": "REVIEW_REQUIRED",
+      "reference": {
+        "url": "https://www.oasis-open.org/standard/mqtt-v5-0-os/",
+        "label": "OASIS MQTT 5.0 reference",
+        "normativeEdition": "NOT_SELECTED"
+      },
+      "profile": null,
+      "capabilities": {
+        "recognition": "NOT_DEMONSTRATED",
+        "metadataExtraction": "NOT_DEMONSTRATED",
+        "parsing": "NOT_DEMONSTRATED",
+        "import": "NOT_DEMONSTRATED",
+        "export": "NOT_DEMONSTRATED",
+        "roundTrip": "NOT_DEMONSTRATED"
+      },
+      "internalVerification": "NOT_RUN",
+      "formalConformance": "NOT_ASSESSED",
+      "independentCertification": "NOT_ASSESSED",
+      "implementation": [],
+      "tests": [],
+      "limitations": "Select broker/client profile and authorized provider; no live connection claim."
+    }
+  ],
+  "workItems": [
+    {
+      "id": "STD-036",
+      "name": "Create format compatibility test datasets.",
+      "disposition": "OPEN",
+      "limitation": "Separate task acceptance, controlled evidence and review required; register coverage is not task completion."
+    },
+    {
+      "id": "STD-037",
+      "name": "Verify import/export round-trip behavior.",
+      "disposition": "OPEN",
+      "limitation": "Separate task acceptance, controlled evidence and review required; register coverage is not task completion."
+    },
+    {
+      "id": "STD-038",
+      "name": "Verify compatibility using independent implementations where available.",
+      "disposition": "OPEN",
+      "limitation": "Separate task acceptance, controlled evidence and review required; register coverage is not task completion."
+    },
+    {
+      "id": "STD-039",
+      "name": "Document unsupported features and limitations.",
+      "disposition": "OPEN",
+      "limitation": "Separate task acceptance, controlled evidence and review required; register coverage is not task completion."
+    },
+    {
+      "id": "STD-040",
+      "name": "Produce a standards applicability and conformance matrix.",
+      "disposition": "OPEN",
+      "limitation": "Separate task acceptance, controlled evidence and review required; register coverage is not task completion."
+    }
+  ]
+}
