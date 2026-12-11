@@ -20,6 +20,25 @@ function checked(source){
  try{validate(document)}catch(error){throw new Error('Invalid project document: '+error.message)}
  return document;
 }
+/* Replacement ordering and session identity are deliberately separate. A newer
+   replacement request may supersede a slower, older one without touching the
+   active session, and the session advances only when a validated, confirmed
+   project has actually been installed. Asynchronous reads bind the session
+   generation they started in plus a per-input request identity, so a read begun
+   before a replacement is dropped, while cancelling or rejecting a replacement
+   leaves current-session reads valid. */
+export function createSessionLedger(){
+ let session=0,replacement=0;const reads=new Map();
+ return {
+  session:()=>session,
+  beginReplacement(){return ++replacement},
+  isReplacement(id){return id===replacement},
+  beginRead(key){const id=(reads.get(key)??0)+1;reads.set(key,id);return {key,id,generation:session}},
+  isRead(read){return read.id===reads.get(read.key)&&read.generation===session},
+  commit(){session+=1;return session}
+ };
+}
+
 export function createProject({name,kind,architecture}={}){
  const title=typeof name==='string'?name.trim():'';
  if(!title||title.length>100)throw new Error('Project name must be 1-100 characters after trimming whitespace');

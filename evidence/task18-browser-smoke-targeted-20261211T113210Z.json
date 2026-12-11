@@ -1,0 +1,46 @@
+{
+  "runId": "task18-20261211T113210Z",
+  "actualRun": {"command":"$env:PW_CHANNEL='chrome'; node tools/browser-smoke.mjs","exitCode":0,"runtimeSeconds":77.0857083,"browserLaunchCount":1},
+  "emittedArtifact": {"path":"build/browser/task15-races.json","sha256":"AE7024E97DF025A673241C02CB41AA242C7A9592CF4FB2DCBF9A3B3A29002887","bytes":1091},
+  "actualEmittedResults": {
+    "asset": {
+      "status": "Fictional OEM demonstrator shell · 716 triangles · 6 materials · m",
+      "renderer": "WebGL2 · 9 fps · adaptive (reduced) · 2 paths · 2 flows · 4 wheels · Fictional OEM demonstrator shell",
+      "anchorsEnabled": true
+    },
+    "assetCancel": "current-session asset read installed after cancelled New",
+    "vendorRead": "dropped by successful replacement",
+    "recordingRead": "dropped by successful replacement",
+    "cancelNew": "current-session vendor read retained",
+    "rejectedOpen": "current-session vendor read retained",
+    "pendingOpen": "import begun during pending Open dropped",
+    "capture": {
+      "before": "Capture: active · 5 frames retained · 0 oldest frames dropped",
+      "afterNegatives": "Capture: active · 8 frames retained · 0 oldest frames dropped",
+      "grown": "Capture: active · 12 frames retained · 0 oldest frames dropped",
+      "cancelling": "Capture: active · 17 frames retained · 0 oldest frames dropped",
+      "afterCancel": "Capture: active · 21 frames retained · 0 oldest frames dropped"
+    },
+    "overrides": "restored"
+  },
+  "outcomes": [
+    {"case":"Broad smoke: actual renderer, templates, roles, views, asset, vendor, replay, capture, scenario quality independence","status":"PASS","source":"tools/browser-smoke.mjs:12-65"},
+    {"case":"Native keyboard New/Open and downloaded project byte equality plus parsed deep equality","status":"PASS","source":"tools/browser-smoke.mjs:66-86"},
+    {"case":"Cancelled and invalid imports preserve active project; successful replacement resets session/history; stale Open superseded","status":"PASS","source":"tools/browser-smoke.mjs:87-114"},
+    {"case":"Delayed asset A / New / asset B keeps B status, geometry, four-wheel identity and enabled anchors","status":"PASS","source":"tools/browser-smoke.mjs:131-142","resultKey":"asset"},
+    {"case":"Asset cancellation still permits current-session asset installation","status":"PASS","source":"tools/browser-smoke.mjs:143-147","resultKey":"assetCancel"},
+    {"case":"Vendor started before successful Open is dropped after commit","status":"PASS","source":"tools/browser-smoke.mjs:148-152","resultKey":"vendorRead"},
+    {"case":"Recording started before successful Open is dropped after commit","status":"PASS","source":"tools/browser-smoke.mjs:153-160","resultKey":"recordingRead"},
+    {"case":"Cancelled New preserves pending current-session vendor read","status":"PASS","source":"tools/browser-smoke.mjs:161-167","resultKey":"cancelNew"},
+    {"case":"Rejected Open preserves pending current-session vendor read","status":"PASS","source":"tools/browser-smoke.mjs:168-172","resultKey":"rejectedOpen"},
+    {"case":"Vendor started during pending Open is dropped after commit","status":"PASS","source":"tools/browser-smoke.mjs:173-178","resultKey":"pendingOpen"},
+    {"case":"Explicit active capture survives malformed/version/oversize/graph/package rejection; retained frames grow and zero frames drop","status":"PASS","source":"tools/browser-smoke.mjs:179-202","resultKey":"capture"},
+    {"case":"Cancelled replacement keeps simulation/capture active, retains exported bytes, frames grow and zero frames drop","status":"PASS","source":"tools/browser-smoke.mjs:203-215","resultKey":"capture"},
+    {"case":"File.prototype.text and arrayBuffer overrides restored; capture and simulation stopped by script","status":"PASS","source":"tools/browser-smoke.mjs:216-221","resultKey":"overrides"},
+    {"case":"Measured renderer fps, zero page errors and zero unexpected external runtime requests","status":"PASS","source":"tools/browser-smoke.mjs:224-227"},
+    {"case":"Script-owned browser clean exit, temporary profile removed, no owned resources left; foreign listeners preserved","status":"PASS","source":"Run-specific raw stderr and contemporaneous post-run process/profile/listener checks"}
+  ],
+  "assertionCount": null,
+  "note": "Case outcomes above are execution-backed coverage labels, not a claimed printed test/assertion count. Source digests and exact raw captured stdout/stderr are retained in task18-20261211T113210Z-run.json. Fixed outputs belong to this Task18 run, not Task12.",
+  "overall": "PASS"
+}

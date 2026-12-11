@@ -1,0 +1,61 @@
+TASK 19 - INTERACTIVE REVIEW-FIX SESSION, RETAINED REPORT
+
+Retention note: an attributed observational report of one interactive session in the
+Qoder IDE browser, transcribed during the Task 20 bookkeeping pass from the observations
+Task 19 returned. No persisted interactive text log exists; the evidence is the agent
+transcript plus the two screenshots named below. The bookkeeping pass re-ran nothing. This
+session is distinct from the task 12 interactive session (nine flows on Chrome 148), from
+the task 12 Chrome 158 smoke (39.6270929 s), from the later 113/113 full-suite report and
+from the external Linux CI 88/88 logs; none of those was overwritten or relabelled.
+
+ENVIRONMENT
+- Qoder IDE 1.43.0, Electron 42.11.18, embedded Chrome 148, Babylon.js 7.54.3.
+- Renderer observed as WebGL2 at a reported 60 fps in the idle view. That is an observed
+  frame rate in an interactive desktop session, not a GPU, sustained-load or thermal
+  qualification.
+- Local static content served on 127.0.0.1:8760 by pre-existing foreign listeners; this
+  session owned no server, started none and stopped none.
+
+FLOWS OBSERVED
+- Keyboard-only creation with a trimmed name (Race UI Alpha) plus the New confirmation
+  path; service edit and simulation capture in the same session.
+- An intercepted Cancel during replacement preserved the installed asset, the report
+  panel, the current selection and the active capture, whose retained frames grew from
+  60 to 179. The confirmation was intercepted at browser level; native-dialog behaviour is
+  NOT proven by this flow (it belongs to the Task 18 automated Chrome run).
+- An accepted replacement (Race UI Beta, ICE, centralized) reset every session control and
+  the undo history, selected the first ECU, and preserved the Developer mode, the telemetry
+  workspace and the Low graphics preference.
+- Opening the repository fixture produced the fleet reference project at EV zonal with its
+  metadata intact. The fixture was opened through the file input, which is NOT the
+  download-and-reopen path; real download byte equality is Task 18 evidence.
+- Importing examples/lab-asset.glb reported 716 triangles, 6 materials, one embedded
+  texture and 6 declared anchors, with 3 matched and 3 ignored; the shell was visible and
+  clearing the asset restored the procedural model.
+
+OBSERVED COUNTERS AND WARNINGS
+- Page errors and window rejection events: 0 after the listener was installed.
+- External HTTP requests observed: none.
+- Console: two CSP inline-style violations whose attribution to application code is
+  unestablished. This is recorded as a warning; no console-clean claim is made.
+
+RETAINED SCREENSHOTS (sha256 of the retained local bytes, computed during Task 20)
+  6c4621caa9c9827a30343fd775a1b5f77490d98c4f7febf7c876f761e48c6c4e  524607  build/browser/review-fix-interactive-before-replacement.png
+  ddd2ce1c29ab16ca61f69e4ddcd70fd7f8a1929b0a18a015932ef8ea51545381  486143  build/browser/review-fix-interactive-after-reset.png
+
+build/ is gitignored, so these two PNG files are local retention, not published artifacts;
+the digests above verify the retained local bytes only and are not claimed as an
+execution-time capture.
+
+HOOKS AND PROCESSES
+- The browser-level dialog interception and the File prototype overrides used by the
+  session were restored; no browser, profile or server process owned by the session was
+  left behind.
+
+LIMITS OF THIS RECORD
+- One interactive session by the agent that made the fixes: not an independent review, not
+  a usability study.
+- No native-dialog coverage, no download-byte coverage, no accessibility audit, no CI run,
+  no hardware-GPU measurement and no owner acceptance is claimed.
+- Frame rates and anchor or wheel counts above are values the session reported at the time;
+  they are not re-measured by the bookkeeping pass.
