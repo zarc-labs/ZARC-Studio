@@ -17,6 +17,7 @@
       "files": [
         "lab/domain.mjs",
         "lab/gltf.mjs",
+        "lab/measurement-analysis.mjs",
         "lab/measurement.mjs",
         "lab/project.mjs",
         "lab/simulation-engine.mjs",
@@ -48,6 +49,7 @@
       "description": "Composition root of the browser application: wires elements, provider and view to the domain.",
       "files": [
         "lab/app.mjs",
+        "lab/measurement-studio.mjs",
         "lab/replay.mjs",
         "lab/workspace.mjs"
       ],

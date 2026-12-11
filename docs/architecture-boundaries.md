@@ -7,9 +7,9 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | Layer | Files | May import | Node built-ins | Description |
 | --- | --- | --- | --- | --- |
 | core | 5 | nothing | refused | Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry, and the protocol-version-1 contracts shared by every consumer. Environment-neutral, so no Node built-in may appear here. |
-| domain | 9 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
+| domain | 10 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
 | view | 2 | core, domain | refused | Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state. |
-| app | 3 | core, domain, view, ui | refused | Composition root of the browser application: wires elements, provider and view to the domain. |
+| app | 4 | core, domain, view, ui | refused | Composition root of the browser application: wires elements, provider and view to the domain. |
 | services | 0 | core, domain | permitted | Workspace, storage and project-session services. Owns file access behind host-issued grants; the only layer besides the desktop host that may use Node built-ins for storage. The admitted modules are named one by one: workspace.mjs, storage.mjs, project-session.mjs. |
 | ui | 1 | core, domain | refused | Professional shell: commands, panels and themes. Environment-neutral presentation over immutable contracts; never reaches the filesystem and never decides authorization. The admitted modules are named one by one: shell.mjs, commands.mjs, panels.mjs, themes.mjs. The runtime-client.mjs adapter transports only same-origin local requests; authorization remains in the host. |
 | cli | 0 | core, domain, services, runtime | permitted | Command-line entry points that reuse the services and contracts rather than reimplementing them. The admitted module is main.mjs. |
@@ -17,7 +17,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | legacy | 2 | nothing | refused | The frozen 0.1 Canvas 2D demonstration. Retained as a record; no layer may import it. |
 | tooling | 7 | core, domain, view, app | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. |
-| test | 24 | core, domain, view, app, services, ui, cli, desktop, tooling, legacy, runtime | permitted | Node test suite. May observe every layer, including the server-side services and the desktop host it must keep honest, and the legacy demonstration. |
+| test | 25 | core, domain, view, app, services, ui, cli, desktop, tooling, legacy, runtime | permitted | Node test suite. May observe every layer, including the server-side services and the desktop host it must keep honest, and the legacy demonstration. |
 
 ## Members
 
@@ -33,6 +33,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 
 - `lab/domain.mjs` imports: none
 - `lab/gltf.mjs` imports: none
+- `lab/measurement-analysis.mjs` imports: lab/measurement.mjs
 - `lab/measurement.mjs` imports: core/contracts.mjs, lab/simulation-reference.mjs, lab/vendor.mjs
 - `lab/project.mjs` imports: lab/domain.mjs
 - `lab/simulation-engine.mjs` imports: core/clock.mjs, core/errors.mjs
@@ -49,6 +50,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 ### app
 
 - `lab/app.mjs` imports: lab/domain.mjs, lab/project.mjs, lab/renderer.mjs, lab/simulation-engine.mjs, lab/simulation-reference.mjs, lab/vendor.mjs
+- `lab/measurement-studio.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs
 - `lab/replay.mjs` imports: lab/measurement.mjs
 - `lab/workspace.mjs` imports: core/contracts.mjs, lab/instruments.mjs, lab/measurement.mjs, ui/runtime-client.mjs
 
@@ -101,6 +103,7 @@ No file is classified here yet.
 - `tests/lab.test.mjs` imports: lab/domain.mjs
 - `tests/licence-policy.test.mjs` imports: tools/licence-policy.mjs
 - `tests/licence.test.mjs` imports: tools/licence.mjs
+- `tests/measurement-analysis.test.mjs` imports: lab/measurement-analysis.mjs, lab/measurement-studio.mjs, lab/measurement.mjs
 - `tests/measurement-inspect.test.mjs` imports: lab/measurement.mjs, tools/measurement-inspect.mjs
 - `tests/measurement.test.mjs` imports: lab/instruments.mjs, lab/measurement.mjs, lab/simulation-reference.mjs
 - `tests/native-grant.test.mjs` imports: runtime/bridge.mjs
