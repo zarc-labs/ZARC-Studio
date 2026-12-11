@@ -60,3 +60,30 @@ CI failed and its latest logs were unavailable; this correction is not a
 claim that all CI failures are resolved. DIA-002–004, DIA-012–014,
 DIA-019 and DIA-023 remain open; the standalone page is a scoped
 presentation contribution, not completion of the full task register.
+
+## ODX/PDX DTC metadata inspection
+
+`python3 -B diagnostics/odx_metadata.py odx path/to/local.odx-d`
+or `python3 -B diagnostics/odx_metadata.py pdx path/to/local.pdx` prints a
+bounded JSON report. Use only a locally authorized input. The reader admits
+UTF-8, non-namespaced ODX MODEL-VERSION 2.2.0 and explicit decimal DTC codes,
+extracting ID, SHORT-NAME, TROUBLE-CODE, optional DISPLAY-TROUBLE-CODE and TEXT.
+The ZIP subset reads supported members in memory without extraction, bounds
+member count, individual size and total expanded size, and reports omitted
+members. DTD/entity declarations, duplicate identities and unsafe member names
+are refused. Source and member digests are retained. The report remains
+LOCAL_IMPORTED_UNVERIFIED and is never relabeled as synthetic or trusted.
+
+References for the data-format scope (not an assertion of full validation):
+ASAM MCD-2 D https://www.asam.net/standards/detail/mcd-2-d/
+and the public odxtools diagnostic trouble code data model
+https://github.com/mercedes-benz/odxtools/blob/main/odxtools/diagnostictroublecode.py.
+No external code or dependency is copied. This is metadata inspection only,
+not an XSD validator, cross-document reference resolver, PDX catalog verifier,
+full ODX/PDX implementation, transport, or diagnostic command executor.
+DIA-012–013 receive scoped partial coverage; integration with the workspace
+and full standard/format support remain open.
+
+`node --test tests/diagnostic-odx.test.mjs` invokes four Python fixture tests.
+All four passed locally, also through the Node test wrapper. No genuine
+vehicle dataset or browser integration was tested.
