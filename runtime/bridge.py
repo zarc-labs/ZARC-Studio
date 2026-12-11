@@ -27,6 +27,22 @@ PROFILES = {
     "renode-capture": ("recorded-replay", ()),
 }
 
+SOURCE_PATHS = {
+    "native-service": "src/runtime/core/src/guest_lifecycle.c",
+    "native-core": "src/runtime/core/tests/CMakeLists.txt",
+    "host-guests": "simulation/providers/runtime-qemu/CMakeLists.txt",
+    "host-vehicle": "src/engineering/simulation/reference_host_campaign.py",
+    "host-socket": "src/engineering/simulation/reference_socket_campaign.py",
+    "qemu-vectors": "src/engineering/simulation/reference_qemu_campaign.py",
+    "renode-capture": "src/engineering/simulation/provider.py",
+}
+BLOCKED = {
+    "renode-native": "Upstream starts detached subprocess groups; bounded cancellation not admitted.",
+    "qemu-zephyr-native": "Upstream starts detached subprocess groups; bounded cancellation not admitted.",
+    "runtime-lockstep": "Isolated network namespace, pinned tools and grant containment not integrated.",
+    "runtime-qemu-grant": "Interactive guest transport and logical clock admission not integrated.",
+}
+
 class Cancelled(Exception):
     pass
 
@@ -133,10 +149,12 @@ def discovery(runner, root, pin):
     providers = {}
     for name, (origin, deps) in PROFILES.items():
         missing = [d for d in deps if not shutil.which(d)]
+        if not (root / SOURCE_PATHS[name]).is_file():
+            missing.append("source:" + SOURCE_PATHS[name])
         providers[name] = {"mode": "replay" if name == "renode-capture" else "batch", "origin": origin,
                            "health": "unavailable" if missing else "unknown", "missing": missing,
                            "step": False, "stimulus": False, "reset": False}
-    return {"source_revision": rev, "providers": providers, "acceptance": "NOT RUN"}
+    return {"source_revision": rev, "providers": providers, "unavailable": BLOCKED, "acceptance": "NOT RUN"}
 
 
 def python_call(runner, root, code, *args):
@@ -160,17 +178,25 @@ def host_tests(runner, root, output, guests):
     build = output / "build"
     runner.run(["cmake", "-S", str(root / path), "-B", str(build), "-DCMAKE_BUILD_TYPE=Release"], root)
     runner.run(["cmake", "--build", str(build), "--parallel", "2", "--target", *targets], root)
-    hashes = {name: file_hash(build / name) for name in targets}
+    artifacts = targets + ([] if guests else ["libnative_observation.so"])
+    hashes = {name: file_hash(build / name) for name in artifacts}
+    cache = (build / "CMakeCache.txt").read_text()
+    toolchain = {}
+    for language in ("C", "CXX"):
+        match = re.search(r"^CMAKE_" + language + r"_COMPILER:FILEPATH=(.+)$", cache, re.M)
+        require(match is not None, "compiler identity missing from CMake cache")
+        compiler = Path(match.group(1)).resolve()
+        toolchain[language] = {"sha256": file_hash(compiler), "version": runner.run([str(compiler), "--version"], root).decode().splitlines()[0]}
     junit = output / "ctest.xml"
     log = runner.run(["ctest", "--test-dir", str(build), "--output-on-failure", "--no-tests=error", "--timeout", "120", "-R", "^(" + "|".join(cases) + ")$", "--output-junit", str(junit)], root)
     require(junit.stat().st_size <= LIMIT, "CTest evidence too large")
     tests = ET.parse(junit).getroot().findall(".//testcase")
     require(sorted(t.attrib.get("name") for t in tests) == sorted(cases), "unexpected CTest inventory")
     require(all(t.attrib.get("status") == "run" and not any(t.find(tag) is not None for tag in ("failure", "error", "skipped")) for t in tests), "CTest did not execute successfully")
-    require(hashes == {name: file_hash(build / name) for name in targets}, "native executable changed")
+    require(hashes == {name: file_hash(build / name) for name in artifacts}, "native executable changed")
     (output / "ctest.log").write_bytes(log)
     return {"tests": [{"name": t.attrib["name"], "result": "PASS"} for t in tests],
-            "executables_sha256": hashes, "junit_sha256": file_hash(junit),
+            "artifacts_sha256": hashes, "toolchain": toolchain, "junit_sha256": file_hash(junit),
             "cmake_cache_sha256": file_hash(build / "CMakeCache.txt"), "acceptance": "NOT RUN"}
 
 
@@ -179,7 +205,8 @@ def native_service(runner, root, output):
     fixture = Path(__file__).parent / "fixtures/native_service.c"
     inputs = [fixture, core / "src/guest_lifecycle.c", core / "src/someip_service.c"]
     compiler = Path(shutil.which("cc")).resolve()
-    hashes = {p.name: file_hash(p) for p in inputs}
+    headers = [core / "include/zarc" / name for name in ("core.h", "guest_lifecycle.h", "someip_service.h")]
+    hashes = {p.name: file_hash(p) for p in inputs + headers}
     compiler_hash = file_hash(compiler)
     compiler_version = runner.run([str(compiler), "--version"], root).decode().splitlines()[0]
     binary = output / "native-service"
@@ -190,10 +217,10 @@ def native_service(runner, root, output):
     require(record.get("schema") == "zarc-studio.native-service/1" and record.get("acceptance") == "NOT RUN" and type(frames) is list and len(frames) == 3, "native scenario output invalid")
     expected = [(0, 1, 1, True, True, True, 0, 0), (1, 1, 2, False, False, False, 1, 1), (2, 1, 2, True, True, True, 1, 1)]
     fields = ("sequence", "controller_epoch", "guest_epoch", "session", "snapshot", "service_available", "restarts", "service_expiries")
-    require([tuple(f[k] for k in fields) for f in frames] == expected, "native observation oracle mismatch")
-    require(hashes == {p.name: file_hash(p) for p in inputs} and file_hash(binary) == executable_hash and file_hash(compiler) == compiler_hash, "build identity changed")
+    require([tuple(f[k] for k in fields) for f in frames] == expected and all(f["availability_mask"] == 11 for f in frames), "native observation oracle mismatch")
+    require(hashes == {p.name: file_hash(p) for p in inputs + headers} and file_hash(binary) == executable_hash and file_hash(compiler) == compiler_hash, "build identity changed")
     record.update(source_sha256=hashes, compiler_sha256=compiler_hash, compiler_version=compiler_version, binary_sha256=executable_hash)
-    return record, {"frames": frames, "scope": "logical host/guest lifecycle and service discovery; no wire or physical ECU"}
+    return record, {"frames": frames, "stimuli": ["start controller and guest; offer and subscribe", "restart guest; expire service offer", "reopen session; reoffer service"], "scope": "logical host/guest lifecycle and service discovery; no wire or physical ECU"}
 
 
 def execute(runner, root, profile, output, args):
@@ -256,7 +283,7 @@ def main():
             print(json.dumps(info))
             return 0
         require(args.profile and args.output, "profile and new output directory required")
-        require(not info["providers"][args.profile]["missing"], "required tools unavailable")
+        require(not info["providers"][args.profile]["missing"], "required tools or source unavailable: " + ", ".join(info["providers"][args.profile]["missing"]))
         studio = Path(__file__).resolve().parents[1]
         studio_revision = checkout(runner, studio)
         output = args.output.resolve()
