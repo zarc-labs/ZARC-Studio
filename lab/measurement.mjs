@@ -171,7 +171,7 @@ const referenceRanges=Object.freeze({
  'hw.pwm':[0,10000],'hw.analogInput':[0,5],'hw.analogOutput':[0,5],
  'hw.timer':[0,2147483647],'hw.counter':[0,2147483647],'hw.batterySoc':[0,1]
 });
-export function createReferenceMeasurement(identity,initial,{capacity=1200}={}){
+export function createReferenceMeasurement(identity,initial,{capacity=1200,triggerCapture=null}={}){
  const id=createExecutionIdentity(identity);
  check(id.mode==='synthetic'&&id.providerId===REFERENCE_DESCRIPTOR.id,'Wrong reference provider identity');
  function extract(snapshot){
@@ -190,7 +190,10 @@ export function createReferenceMeasurement(identity,initial,{capacity=1200}={}){
  }
  check(initial?.clock?.ticks===0,'Reference session must begin at reset');
  const first=extract(initial),catalog=createSignalCatalog(first.map(s=>s.definition)),defs=index(catalog);
- const session=new MeasurementSession({identity:id,provenance:{providerVersion:REFERENCE_DESCRIPTOR.version,sourceRevision:null,artifactSha256:null,origin:'Synthetic behavioural reference model; not native ZARC or measured hardware'},catalog,capacity});
+ const source={providerVersion:REFERENCE_DESCRIPTOR.version,sourceRevision:null,artifactSha256:null,origin:'Synthetic behavioural reference model; not native ZARC or measured hardware'};
+ const session=new MeasurementSession({identity:id,provenance:source,catalog,capacity});
+ check(triggerCapture===null||fields(triggerCapture,['trigger','preEvents','postEvents']),'Invalid reference trigger configuration');
+ const capture=triggerCapture===null?null:createTriggeredCapture({identity:id,provenance:source,catalog,...triggerCapture});
  let sequence=0,lastTick=-1;
  function appendSnapshot(snapshot){
   const tick=snapshot?.clock?.ticks,values=extract(snapshot);
@@ -203,11 +206,14 @@ export function createReferenceMeasurement(identity,initial,{capacity=1200}={}){
    const event={version:1,identity:id,sequence:sequence+pending.length,timestamp:{clockDomain:'simulation',timeMs:snapshot.clock.elapsedMs},type:'signal',payload:{schema:'zarc-studio.measurement/1',signalKey:key,quality:s.quality,value:s.value}};
    pending.push(admit(event,id,defs));
   }
-  for(const event of pending)session.append(event);
+  for(const event of pending){
+   session.append(event);
+   if(capture&&(capture.state==='armed'||capture.state==='triggered'))capture.append(event);
+  }
   sequence+=pending.length;lastTick=tick;
  }
  appendSnapshot(initial);
- return Object.freeze({appendSnapshot,export:()=>session.export(),monitor:clock=>session.monitor(clock)});
+ return Object.freeze({appendSnapshot,export:()=>session.export(),monitor:clock=>session.monitor(clock),...(capture?{triggerWindow:()=>capture.exportWindow(),finishTrigger:()=>capture.finish()}: {})});
 }
 
 // Only a timestamp actually carried in the authorized native-core report is
@@ -293,4 +299,132 @@ export function importRenodeMeasurement(identity,report,providerVersion,{run}={}
   s.append({version:1,identity:id,sequence:sequence++,timestamp,type:'diagnostic',payload:{schema:'zarc-studio.observed-event/1',kind:'runtime',sourceId:defs[0].sourceId,eventId:'uart-observation-'+f.sequence,quality,sender:null,receiver:null,channel:null,label:'Observed ECU UART record; device-local uptime; no inferred network route'}});
  }
  return s.export();
+}
+
+// Trigger capture is a selected window, NOT a measurement-recording suffix.
+// Original event sequences are retained; deliberately omitted events are not
+// reported as transport loss. Window counts refer to admitted events, not ms.
+export function createTriggeredCapture({identity,provenance:origin,catalog,trigger,preEvents=100,postEvents=100}){
+ const id=createExecutionIdentity(identity),source=provenance(origin),defs=createSignalCatalog(catalog),byKey=index(defs);
+ check(counter(preEvents)&&counter(postEvents)&&preEvents+postEvents+1<=MAX_EVENTS,'Invalid trigger window capacity');
+ check(fields(trigger,['signalKey','operator','threshold'])&&['rising','falling','at-or-above','at-or-below'].includes(trigger.operator),'Invalid trigger definition');
+ const target=byKey.get(trigger.signalKey);
+ check(target&&['number','integer'].includes(target.type)&&valueMatches(target,trigger.threshold),'Trigger requires a numeric signal and admitted threshold');
+ const config=copy(trigger),cursor=createExecutionCursor(id);
+ let state='armed',previous=null,triggerSequence=null,seen=0,omittedBefore=0,omittedBeforeSignals=0,postCount=0;
+ const retained=[];
+ function append(event){
+  check(state==='armed'||state==='triggered','Trigger capture is closed');
+  const e=admit(event,id,byKey);
+  cursor.accept(e);
+  seen++;
+  if(state==='triggered'){
+   retained.push(e);postCount++;
+   if(postCount===postEvents)state='completed';
+   return state;
+  }
+  let hit=false;
+  if(e.type==='signal'&&e.payload.signalKey===config.signalKey){
+   if(e.payload.quality!=='valid')previous=null;
+   else{
+    const v=e.payload.value,h=config.threshold;
+    hit=config.operator==='at-or-above'?v>=h:config.operator==='at-or-below'?v<=h:
+     previous!==null&&(config.operator==='rising'?previous<h&&v>=h:previous>h&&v<=h);
+    previous=v;
+   }
+  }
+  if(hit){
+   triggerSequence=e.sequence;retained.push(e);state=postEvents===0?'completed':'triggered';
+  }else{
+   retained.push(e);
+   if(retained.length>preEvents){
+    const removed=retained.shift();omittedBefore++;if(removed.type==='signal')omittedBeforeSignals++;
+   }
+  }
+  return state;
+ }
+ function finish(){
+  if(state==='armed')state='not-triggered';
+  else if(state==='triggered')state='incomplete';
+  return state;
+ }
+ function exportWindow(){
+  return copy({schema:'zarc-studio.trigger-window/1',identity:id,provenance:source,catalog:defs,trigger:config,preEvents,postEvents,state,triggerSequence,seen,omittedBefore,omittedBeforeSignals,postCount,events:retained});
+ }
+ return Object.freeze({append,finish,exportWindow,get state(){return state}});
+}
+
+// Statistics over valid retained numeric observations only. Scale by maximum
+// magnitude before averaging/squaring to avoid avoidable floating overflow.
+// No interpolation, time weighting, clock conversion or missing-value fill.
+export function measurementStatistics(record,key){
+ const series=signalSeries(record,key),r=validateRecording(record);
+ check(['number','integer'].includes(series.definition.type),'Statistics require a numeric signal');
+ const qualityCounts=Object.fromEntries(QUALITY.map(q=>[q,0]));
+ const values=[];
+ for(const point of series.points){
+  qualityCounts[point.quality]++;
+  if(point.quality==='valid')values.push(point.value);
+ }
+ let min=null,max=null,mean=null,rms=null,populationStdDev=null;
+ if(values.length){
+  min=Math.min(...values);max=Math.max(...values);
+  const scale=Math.max(Math.abs(min),Math.abs(max));
+  if(scale===0){mean=0;rms=0;populationStdDev=0}
+  else{
+   const normalized=values.map(v=>v/scale);
+   const average=normalized.reduce((sum,v)=>sum+v,0)/values.length;
+   mean=average*scale;
+   rms=Math.sqrt(Math.min(1,normalized.reduce((sum,v)=>sum+v*v,0)/values.length))*scale;
+   populationStdDev=Math.sqrt(Math.min(1,normalized.reduce((sum,v)=>sum+(v-average)**2,0)/values.length))*scale;
+  }
+ }
+ return copy({schema:'zarc-studio.measurement-statistics/1',identity:series.identity,provenance:series.provenance,definition:series.definition,method:'unweighted valid retained observations; population standard deviation',qualityCounts,retainedSamples:series.points.length,validSamples:values.length,recordingDroppedEvents:r.dropped,recordingDroppedSignalSamples:r.droppedSignals,min,max,mean,rms,populationStdDev});
+}
+
+// A window can be exchanged or replayed as a selected subset, never resumed
+// as if it were the full original stream. Imported provenance is a declaration.
+function validateTriggerWindow(w){
+ check(fields(w,['schema','identity','provenance','catalog','trigger','preEvents','postEvents','state','triggerSequence','seen','omittedBefore','omittedBeforeSignals','postCount','events'])&&w.schema==='zarc-studio.trigger-window/1','Invalid trigger window');
+ const id=createExecutionIdentity(w.identity),defs=index(createSignalCatalog(w.catalog));provenance(w.provenance);
+ check(counter(w.preEvents)&&counter(w.postEvents)&&w.preEvents+w.postEvents+1<=MAX_EVENTS,'Invalid trigger window capacity');
+ check(fields(w.trigger,['signalKey','operator','threshold'])&&['rising','falling','at-or-above','at-or-below'].includes(w.trigger.operator),'Invalid trigger definition');
+ const target=defs.get(w.trigger.signalKey);
+ check(target&&['number','integer'].includes(target.type)&&valueMatches(target,w.trigger.threshold),'Invalid trigger signal or threshold');
+ check(['armed','triggered','completed','not-triggered','incomplete'].includes(w.state)&&counter(w.seen)&&counter(w.omittedBefore)&&counter(w.omittedBeforeSignals)&&w.omittedBeforeSignals<=w.omittedBefore&&counter(w.postCount)&&Array.isArray(w.events)&&w.events.length<=MAX_EVENTS&&w.omittedBefore<=w.seen&&w.events.length===w.seen-w.omittedBefore,'Invalid trigger window accounting');
+ const triggered=['triggered','completed','incomplete'].includes(w.state);
+ if(triggered){
+  check(counter(w.triggerSequence)&&w.triggerSequence<w.seen&&w.triggerSequence-w.omittedBefore===Math.min(w.preEvents,w.triggerSequence)&&w.postCount===w.seen-w.triggerSequence-1&&w.postCount<=w.postEvents,'Invalid trigger position or counts');
+  check(w.state==='completed'?w.postCount===w.postEvents:w.postCount<w.postEvents,'Invalid trigger completion state');
+ }else{
+  check(w.triggerSequence===null&&w.postCount===0&&w.events.length===Math.min(w.preEvents,w.seen),'Invalid untriggered window');
+ }
+ let next=w.omittedBefore,previous=null,previousKnown=w.omittedBefore===0;
+ const clocks=new Map();
+ for(const event of w.events){
+  const ev=admit(event,id,defs),{clockDomain,timeMs}=ev.timestamp;
+  check(ev.sequence===next&&next<Number.MAX_SAFE_INTEGER,'Invalid trigger window event sequence');next++;
+  check(!clocks.has(clockDomain)||timeMs>=clocks.get(clockDomain),'Trigger window clock moved backwards');
+  check(clocks.has(clockDomain)||clocks.size<64,'Too many trigger clock domains');clocks.set(clockDomain,timeMs);
+  if(ev.sequence===w.triggerSequence){
+   check(ev.type==='signal'&&ev.payload.signalKey===w.trigger.signalKey&&ev.payload.quality==='valid','Trigger event is not a valid target observation');
+   const v=ev.payload.value,h=w.trigger.threshold,op=w.trigger.operator;
+   check(op==='rising'||op==='at-or-above'?v>=h:v<=h,'Trigger event does not meet threshold');
+   // A selected prefix may omit the prior sample needed to prove an edge.
+   // Where retained, require it; otherwise do not invent that observation.
+   if(previousKnown&&(op==='rising'||op==='falling'))check(previous!==null&&(op==='rising'?previous<h:previous>h),'Trigger edge contradicts retained history');
+  }
+  if(ev.type==='signal'&&ev.payload.signalKey===w.trigger.signalKey){previousKnown=true;previous=ev.payload.quality==='valid'?ev.payload.value:null}
+ }
+ return copy(w);
+}
+export function exportTriggerWindowJSON(window){
+ const output=JSON.stringify(validateTriggerWindow(window));check(output.length<=MAX_FILE,'Trigger window exceeds exchange limit');return output;
+}
+export function importTriggerWindowJSON(input){
+ check(typeof input==='string'&&input.length<=MAX_FILE,'Invalid or oversized trigger window JSON');return validateTriggerWindow(JSON.parse(input));
+}
+export function replayTriggerWindow(window){
+ const w=validateTriggerWindow(window);let i=0;
+ return Object.freeze({next:()=>i<w.events.length?copy(w.events[i++]):null,reset:()=>{i=0},get position(){return i},get triggerSequence(){return w.triggerSequence},get omittedBefore(){return w.omittedBefore},get state(){return w.state}});
 }
