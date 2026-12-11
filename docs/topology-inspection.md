@@ -1,0 +1,3 @@
+# Declared topology inspection candidate
+
+`lab/architecture-topology.mjs` exports `ArchitectureProject`, a subclass of the existing validated `Project`, and `inspectArchitecture`/`compareArchitecture`. Use the subclass for reversible connect/disconnect and topology reports. The original domain and regression suite remain unchanged to preserve their pinned evidence. Service availability remains independent of declared network paths; reports are not measured transport, timing or physical wiring. Run `node --test tests/architecture-topology.test.mjs`. No requirement verdict or product acceptance is promoted.

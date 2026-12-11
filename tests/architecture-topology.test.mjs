@@ -1,0 +1,57 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {template,architectures,types} from '../lab/domain.mjs';
+import {ArchitectureProject as Project,inspectArchitecture,compareArchitecture} from '../lab/architecture-topology.mjs';
+test('architecture inspection supports every built-in topology and is deterministic',()=>{
+ for(const a of architectures)for(const k of Object.keys(types)){
+  const p=template(k,a),before=JSON.stringify(p),report=inspectArchitecture(p);
+  assert.equal(report.ecus.length,p.ecus.length);
+  assert.equal(report.services.length,p.services.length);
+  assert.equal(report.networkComponents.length,1);
+  assert.deepEqual(report.warnings,[]);
+  assert.deepEqual(report,inspectArchitecture({...p,ecus:[...p.ecus].reverse(),services:[...p.services].reverse(),links:[...p.links].reverse()}));
+  assert.equal(JSON.stringify(p),before);
+  for(const e of report.ecus)assert.equal(e.allocatedCpu+e.remainingCpu,e.declaredCpu);
+ }
+});
+test('network declaration and service availability stay separate',()=>{
+ const p=new Project(template('EV','distributed'));
+ p.disconnect('ecu-0','ecu-1');
+ const report=p.architectureReport();
+ assert.equal(report.networkComponents.length,2);
+ assert.ok(report.warnings.some(w=>w.fromService==='motion'&&w.toService==='drive'));
+ assert.ok(report.services.every(s=>s.available));
+ p.connect('ecu-0','ecu-1','power');
+ assert.equal(p.architectureReport().networkComponents.length,2);
+ p.connect('ecu-0','ecu-1');
+ assert.equal(p.architectureReport().networkComponents.length,1);
+});
+test('invalid and duplicate connection edits are atomic, undo and redo work',()=>{
+ const p=new Project(),before=p.snapshot();
+ for(const fn of [()=>p.connect('ecu-0','ecu-0'),()=>p.connect('ecu-0','unknown'),()=>p.connect('ecu-0','ecu-1','unsupported'),()=>p.connect('ecu-0','ecu-1'),()=>p.disconnect('ecu-1','ecu-0')]){
+  assert.throws(fn);assert.deepEqual(p.snapshot(),before);
+ }
+ p.disconnect('ecu-0','ecu-1');assert.ok(p.undo());assert.deepEqual(p.snapshot(),before);
+ assert.ok(p.redo());assert.equal(p.snapshot().links.length,before.links.length-1);
+});
+test('architecture comparison reports allocation, availability and declared link changes',()=>{
+ const p=new Project(),before=p.snapshot();
+ p.remove('ecu-0');
+ const report=p.compareArchitecture(before);
+ assert.ok(report.ecus.changed.includes('ecu-0'));
+ assert.equal(report.newlyAvailable.length,6);
+ assert.equal(report.newlyUnavailable.length,0);
+ const forward=compareArchitecture(before,p.snapshot());
+ assert.equal(forward.newlyUnavailable.length,6);
+ assert.ok(forward.links.changed.length>0);
+ assert.equal(p.architectureReport().networkComponents.length,2);
+ assert.deepEqual(compareArchitecture(before,before).ecus,{added:[],removed:[],changed:[]});
+});
+test('architecture comparison preserves duplicate link multiplicity in legacy data',()=>{
+ const before=template(),after=structuredClone(before);
+ after.links.push({...after.links[0]});
+ assert.equal(compareArchitecture(before,after).links.added.length,1);
+ assert.equal(compareArchitecture(after,before).links.removed.length,1);
+ assert.throws(()=>inspectArchitecture({...before,links:[{from:'missing',to:'ecu-0',kind:'network'}]}));
+});
+
