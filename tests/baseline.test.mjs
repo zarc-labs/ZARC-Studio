@@ -26,6 +26,47 @@ const requirements = ['ID', 'Parent', 'Scope', 'Gate', 'Owner', 'Profile', 'Appl
 const pinned = ['requirements.csv', 'clauses.csv', 'needs.csv', 'vocabulary.csv', 'trace.csv',
   'mapping-1.0.0-to-5.0.0.csv', 'README.md', 'software-requirements.docx', 'software-requirements.pdf'];
 
+const crc32 = buffer => {
+  let crc = 0xffffffff;
+  for (const byte of buffer) {
+    crc ^= byte;
+    for (let bit = 0; bit < 8; bit += 1) crc = (crc >>> 1) ^ (0xedb88320 & -(crc & 1));
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+};
+
+function zipStore(name, content) {
+  const entry = Buffer.from(name);
+  const data = Buffer.from(content);
+  const crc = crc32(data);
+  const local = Buffer.alloc(30);
+  local.writeUInt32LE(0x04034b50, 0);
+  local.writeUInt16LE(20, 4);
+  local.writeUInt16LE(0x21, 12);
+  local.writeUInt32LE(crc, 14);
+  local.writeUInt32LE(data.length, 18);
+  local.writeUInt32LE(data.length, 22);
+  local.writeUInt16LE(entry.length, 26);
+  const central = Buffer.alloc(46);
+  central.writeUInt32LE(0x02014b50, 0);
+  central.writeUInt16LE(20, 4);
+  central.writeUInt16LE(20, 6);
+  central.writeUInt16LE(0x21, 14);
+  central.writeUInt32LE(crc, 16);
+  central.writeUInt32LE(data.length, 20);
+  central.writeUInt32LE(data.length, 24);
+  central.writeUInt16LE(entry.length, 28);
+  const body = Buffer.concat([local, entry, data]);
+  const directory = Buffer.concat([central, entry]);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt16LE(1, 8);
+  end.writeUInt16LE(1, 10);
+  end.writeUInt32LE(directory.length, 12);
+  end.writeUInt32LE(body.length, 16);
+  return Buffer.concat([body, directory, end]);
+}
+
 function fixture(directory) {
   const files = {
     'requirements.csv': list(requirements, [['ZARC-ENG-001', 'N01', 'H0', 'H0', 'Quality Owner',
@@ -43,7 +84,8 @@ function fixture(directory) {
     [['ZARC-SYS-001', 'ZARC-ENG-001', 'ZARC-ENG-001', 'RETAINED_ID', 'revised', 'identical',
       'PENDING', 'persistent id']]),
     'README.md': 'readme\n',
-    'software-requirements.docx': 'docx bytes\n',
+    'software-requirements.docx': zipStore('word/document.xml',
+      '<w:t>ZARC-ENG-001 ZARC-ENG-001.1</w:t>'),
     'software-requirements.pdf': 'pdf bytes\n',
   };
   const manifest = {
@@ -137,4 +179,39 @@ test('a baseline with an undeclared row is refused', () => {
   const result = runAs(root, '--record', source);
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /counts\.needs declares 1 but 2 rows exist/);
+});
+
+test('replacing a snapshot needs a stated reason', () => {
+  const root = tempRoot();
+  mkdirSync(join(root, 'requirements'), { recursive: true });
+  const source = fixture(join(root, 'baseline'));
+  assert.equal(runAs(root, '--record', source).status, 0);
+  const blind = runAs(root, '--record', source);
+  assert.notEqual(blind.status, 0);
+  assert.match(blind.stderr, /may only be replaced with --reason/);
+  const stated = runAs(root, '--record', source, '--reason', 'fixture rerun');
+  assert.equal(stated.status, 0, stated.stderr);
+  const snapshot = JSON.parse(readFileSync(join(root, 'requirements/upstream-baseline.json'), 'utf8'));
+  assert.equal(snapshot.recording.reason, 'fixture rerun');
+  assert.equal(run(root, '--generate').status, 0);
+  assert.match(readFileSync(join(root, 'docs/upstream-baseline.md'), 'utf8'), /Recorded with reason: fixture rerun/);
+});
+
+test('a baseline whose SRS omits a requirement is refused', () => {
+  const root = tempRoot();
+  mkdirSync(join(root, 'requirements'), { recursive: true });
+  const source = fixture(join(root, 'baseline'));
+  const manifest = JSON.parse(readFileSync(join(source, 'manifest.json'), 'utf8'));
+  const docx = zipStore('word/document.xml', '<w:t>ZARC-ENG-001</w:t>');
+  writeFileSync(join(source, 'software-requirements.docx'), docx);
+  manifest.artifact_sha256['software-requirements.docx'] = sha(docx);
+  manifest.controlled_file_git_blobs['docs/requirements/5.0.0/software-requirements.docx'] = gitBlob(docx);
+  writeFileSync(join(source, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+  const approval = JSON.parse(readFileSync(join(source, 'approval.json'), 'utf8'));
+  approval.decision.artifact_sha256 = manifest.artifact_sha256;
+  approval.decision.manifest_sha256 = sha(Buffer.from(JSON.stringify(manifest, null, 2) + '\n'));
+  writeFileSync(join(source, 'approval.json'), JSON.stringify(approval, null, 2) + '\n');
+  const result = runAs(root, '--record', source);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /SRS text does not mention ZARC-ENG-001\.1/);
 });

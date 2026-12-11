@@ -4,6 +4,8 @@ Recorded from [zarc-labs/ZARC](https://github.com/zarc-labs/ZARC) at commit `980
 
 This report is published by `tools/baseline.py` from `requirements/upstream-baseline.json`. Edit the snapshot through `--record`; hand edits fail validation.
 
+Recorded with reason: add identifier sets, SRS text coverage and the recording reason used for offline mapping checks.
+
 ## Counts
 
 | Register | Rows | Declared in manifest |
@@ -16,6 +18,8 @@ This report is published by `tools/baseline.py` from `requirements/upstream-base
 | mapping-1.0.0-to-5.0.0.csv | 267 | 267 |
 
 The vocabulary splits into 111 activation conditions and 20 scope qualifiers. Every declared count equals the rows read.
+
+The snapshot also records 380 requirement, 46 clause, 54 need and 131 condition identifiers, so Studio mappings are checked offline against this baseline rather than against a moving checkout.
 
 ## Approval
 
@@ -43,6 +47,7 @@ Each item below is proved by `python tools/baseline.py` against the recorded sna
 - every historical mapping points at a live requirement with a disposition
 - approval.json agrees with the manifest, including the manifest digest
 - every pinned git blob and artefact digest matches the recorded bytes
+- every register identifier appears in the Word SRS text
 
 ## Observed state
 
@@ -51,6 +56,7 @@ Each item below is proved by `python tools/baseline.py` against the recorded sna
 - verification methods: Analysis and Test 28, Analysis, Test and HIL 16, Independent review and test when the acceptance criterion specifies a fixture 18, Review 3, Review and Analysis 83, Review and Test 22, Simulation 10, Test 6, Test and Analysis 27, Test and HIL 1, Test and Inspection 137, Test and Review 11, Test and Simulation 18
 - trace evidence: NOT RUN 380
 - mapping dispositions: CONSOLIDATED 2, REALLOCATED 13, RETAINED_ID 252
+- SRS coverage: 380 of 380 requirement and 46 of 46 clause identifiers appear in `software-requirements.docx`
 
 No requirement holds executed evidence, and every verification row is `NOT RUN`. Coverage of the baseline by implementation does not exist yet and is not claimed here.
 

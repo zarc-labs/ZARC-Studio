@@ -1,5 +1,5 @@
 $ python tools/baseline.py --self-test
-24 negative cases rejected
+28 negative cases rejected
 exit 0
 
 $ python tools/baseline.py
@@ -11,12 +11,39 @@ $ ZARC_UPSTREAM=build/upstream python tools/baseline.py
 exit 0
 
 $ node --test tests/baseline.test.mjs
-self-test rejects every mutation class (224.7088ms)
-the recorded snapshot and report agree with this repository (217.5094ms)
-a snapshot whose trace count disagrees is rejected (262.9198ms)
-a hand-edited report is rejected as stale (293.5752ms)
-a consistent baseline directory records and publishes (477.7059ms)
-a baseline with an undeclared row is refused (300.2514ms)
+self-test rejects every mutation class (143.2969ms)
+the recorded snapshot and report agree with this repository (160.5481ms)
+a snapshot whose trace count disagrees is rejected (191.8712ms)
+a hand-edited report is rejected as stale (167.9116ms)
+a consistent baseline directory records and publishes (293.8707ms)
+a baseline with an undeclared row is refused (160.9302ms)
+replacing a snapshot needs a stated reason (551.9826ms)
+a baseline whose SRS omits a requirement is refused (165.5582ms)
+tests 8
+suites 0
+pass 8
+fail 0
+cancelled 0
+skipped 0
+todo 0
+duration_ms 1925.9902
+exit 0
+
+$ python tools/features.py --self-test
+10 negative cases rejected
+exit 0
+
+$ python tools/features.py
+10 features (IMPLEMENTED 1, TESTED 9); 71 requirements in the matrix; publication consistent
+exit 0
+
+$ node --test tests/features.test.mjs
+self-test rejects every mutation class (86.5156ms)
+the feature specification and matrix agree with this repository (84.6248ms)
+a feature linking an unknown requirement is rejected (167.6408ms)
+a TESTED feature without a test is rejected (225.229ms)
+a proposed feature that claims executed tests is rejected (170.7633ms)
+a hand-edited matrix is rejected as stale (152.7619ms)
 tests 6
 suites 0
 pass 6
@@ -24,5 +51,5 @@ fail 0
 cancelled 0
 skipped 0
 todo 0
-duration_ms 1966.6795
+duration_ms 969.3743
 exit 0
