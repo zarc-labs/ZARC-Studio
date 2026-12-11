@@ -9,7 +9,7 @@ Requirement verdicts stay owned by `requirements/register.json` and the ladder i
 a requirement: a task that claims TESTED must name requirements that are already
 TESTED, and ACCEPTED needs a named owner approval. The agent never signs acceptance.
 
-Progress: 1207 tasks; 112 implemented or better; 81 tested or better; 18 blocked; 524 not started.
+Progress: 1207 tasks; 112 implemented or better; 81 tested or better; 18 blocked; 522 not started.
 Blocked and not-applicable tasks are never counted as implemented features.
 
 Planning: 763 tasks name a controlled requirement, 444 argue a disposition for a dimension no requirement covers, 1207 carry a planned acceptance check and 1207 planned evidence artefacts. Planning is prospective:
@@ -933,9 +933,9 @@ not renumbered here; they still gate every task they describe.
 ## PHASE 26 — EXTENSION SDK AND MARKETPLACE
 30 tasks, 0 implemented or better, 0 blocked, 30 requirement-linked, 0 dispositions
 
-- [ ] EXT-001 — Define stable public extension APIs. (ready: prerequisites verified)
+- [ ] EXT-001 — Define stable public extension APIs. — `IN_PROGRESS`
 - [ ] EXT-002 — Define extension manifests. — `IN_PROGRESS`
-- [ ] EXT-003 — Implement extension discovery.
+- [ ] EXT-003 — Implement extension discovery. — `IN_PROGRESS`
 - [ ] EXT-004 — Implement extension installation. — `IN_PROGRESS`
 - [ ] EXT-005 — Implement extension removal. — `IN_PROGRESS`
 - [ ] EXT-006 — Implement extension updates.
