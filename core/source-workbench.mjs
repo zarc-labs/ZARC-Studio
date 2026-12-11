@@ -192,3 +192,74 @@ export function compareRecordedTraces(left,right,clock) {
   }
   return Object.freeze({leftCount:a.length,rightCount:b.length,changes:Object.freeze(changes)});
 }
+
+// Candidate lexical assistance, not a parser or language server. Tokens are
+// UTF-16 ranges, never HTML or executable expressions.
+const languageWords = Object.freeze({
+  c:'auto break case char const continue default do double else enum extern float for goto if inline int long register restrict return short signed sizeof static struct switch typedef union unsigned void volatile while',
+  cpp:'alignas auto bool break case char class const constexpr continue default delete double else enum explicit extern float for if inline int long namespace new nullptr private protected public return short signed sizeof static struct switch template this throw try typedef typename union unsigned using virtual void while',
+  rust:'as async await break const continue crate dyn else enum extern false fn for if impl in let loop match mod move mut pub ref return self static struct super trait true type unsafe use where while',
+  python:'and as assert async await break class continue def del elif else except False finally for from global if import in is lambda None nonlocal not or pass raise return True try while with yield',
+  javascript:'async await break case catch class const continue default delete do else export extends false finally for function if import in instanceof let new null of return static super switch this throw true try typeof undefined var void while yield',
+  typescript:'abstract any async await boolean class const declare enum export extends false function implements import infer interface let namespace never new null number private protected public readonly return string type undefined unknown void',
+  json:'true false null', yaml:'true false null', xml:'', cmake:'add_executable add_library cmake_minimum_required project set target_link_libraries if endif foreach endforeach function endfunction', kconfig:'config menuconfig bool tristate string int default depends select imply help menu endmenu choice endchoice',
+  devicetree:'compatible status reg interrupts', assembly:'section global extern text data'
+});
+export function sourceTokens(text,language) {
+  bounded(text);query(language);
+  const words=new Set((Object.hasOwn(languageWords,language)?languageWords[language]:'').split(' '));
+  const result=[];
+  // Whitespace is omitted, so offsets cover only emitted tokens. This is
+  // intentionally approximate for raw strings and language-specific syntax.
+  const scanner=/(\/\/[^\n]*|\/\*[\s\S]*?\*\/|#[^\n]*|"(?:\\.|[^"\\\r\n])*"|'(?:\\.|[^'\\\r\n])*'|\b(?:0x[0-9a-fA-F]+|\d+(?:\.\d+)?)\b|[A-Za-z_$][\w$]*|[^\s])/g;
+  for(const match of text.matchAll(scanner)){
+    if(result.length>=MAX_ROWS)throw new RangeError('Too many source tokens');
+    const value=match[0];
+    const kind=value.startsWith('//')||value.startsWith('/*')||value.startsWith('#')?'comment':
+      /^["']/.test(value)?'string':/^\d/.test(value)?'number':
+      words.has(value)?'keyword':/^[A-Za-z_$]/.test(value)?'identifier':'punctuation';
+    result.push(Object.freeze({start:match.index,end:match.index+value.length,kind,value}));
+  }
+  return Object.freeze(result);
+}
+export function sourceSymbols(text,language) {
+  const tokens=sourceTokens(text,language);
+  const names=[];
+  const declarations=new Set(['class','struct','enum','interface','trait','fn','def','function','namespace','type','typedef','let','const','var']);
+  for(let i=0;i<tokens.length-1;i++){
+    const a=tokens[i],b=tokens[i+1];
+    if(a.kind==='keyword'&&declarations.has(a.value)&&b.kind==='identifier')
+      names.push(Object.freeze({name:b.value,kind:a.value,start:b.start,end:b.end}));
+  }
+  return Object.freeze(names);
+}
+export function sourceCompletions(text,language,prefix) {
+  query(prefix);
+  const words=new Set((Object.hasOwn(languageWords,language)?languageWords[language]:'').split(' '));
+  for(const token of sourceTokens(text,language))if(token.kind==='identifier')words.add(token.value);
+  return Object.freeze([...words].filter(w=>w.startsWith(prefix)&&w!==prefix).sort().slice(0,100));
+}
+export function formatSourceWhitespace(text) {
+  bounded(text);
+  // Only horizontal trailing whitespace. Does not alter indentation, line
+  // endings or pretend to be a language-aware formatter.
+  return bounded(text.replace(/[ \t]+(?=\r?$)/gm,''));
+}
+export function conflictMarkers(text) {
+  const result=[];
+  for(const [index,line] of lines(text).entries()){
+    const match=/^(<{7}|={7}|>{7}|\|{7})(?: |$)/.exec(line);
+    if(match)result.push(Object.freeze({line:index+1,marker:match[1],text:line}));
+  }
+  return Object.freeze(result);
+}
+export function summarizeRecordedTrace(text,clock) {
+  const rows=parseRecordedTrace(text,clock);
+  const counts=new Map();
+  for(const row of rows)counts.set(row.kind,(counts.get(row.kind)??0)+1);
+  const startUs=rows[0]?.timeUs??null,endUs=rows.at(-1)?.timeUs??null;
+  return Object.freeze({clock,count:rows.length,startUs,endUs,
+    durationUs:startUs===null?null:endUs-startUs,
+    kinds:Object.freeze([...counts.entries()].sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0).map(([kind,count])=>Object.freeze({kind,count}))),
+    timestampAccuracy:'UNKNOWN',provenance:'recorded-input'});
+}
