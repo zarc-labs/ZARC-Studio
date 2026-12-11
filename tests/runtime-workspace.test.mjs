@@ -1,5 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {mkdtemp,readFile,readdir,rm} from 'node:fs/promises';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {createHash} from 'node:crypto';
 import {createWorkspaceServer} from '../desktop/main.mjs';
 import {createRuntimeRouter} from '../desktop/ipc.mjs';
 import {createRuntimeClient,runtimeControls} from '../ui/runtime-client.mjs';
@@ -65,4 +69,53 @@ test('workspace browser controls expose fixed provider limits and observed summa
   assert.match(await page.locator('#report').textContent(),/NOT RUN/);
   assert.equal(await page.locator('#exportSummary').isDisabled(),false);
  }finally{await browser?.close();await host.close()}
+});
+
+/* Actual end-to-end execution. No injected discovery, session or report.
+   Ordinary unit/browser gates may skip this when the pinned source is absent;
+   the dedicated workflow requires this named test to execute without skips. */
+test('actual native-service through workspace browser with retained evidence',{
+ skip:!process.env.ZARC_SOURCE||!process.env.ZARC_COMMIT||process.platform!=='linux',timeout:300000
+},async()=>{
+ assert.ok(chromium,'Playwright is required for actual workspace verification');
+ const root=await mkdtemp(join(process.env.ZARC_RUNTIME_EVIDENCE??tmpdir(),'zarc-workspace-native-'));
+ let host,browser;
+ try{
+  const router=await createRuntimeRouter({configuration:{source:process.env.ZARC_SOURCE,commit:process.env.ZARC_COMMIT,timeout:120},profiles:[{id:'native-service'}],outputRoot:root,activeSession:()=>scope,authorize:()=>'host-grant-01'});
+  host=await createWorkspaceServer({router,scope,token});
+  browser=await chromium.launch({headless:true,args:['--disable-dev-shm-usage']});
+  const page=await browser.newPage({acceptDownloads:true});
+  await page.goto(host.url);await page.locator('#runtimeTab').click();
+  assert.equal(await page.locator('#run').isDisabled(),true);
+  await page.locator('#token').fill(token);await page.locator('#connect').click();
+  await page.waitForFunction(()=>!document.querySelector('#run').disabled);
+  assert.match(await page.locator('#capability').textContent(),/native-host/);
+  for(const id of ['pause','reset','step'])assert.equal(await page.locator('#'+id).isDisabled(),true);
+  await page.locator('#run').click();
+  await page.waitForFunction(()=>/succeeded · settled|failed · settled|cancelled · settled/.test(document.querySelector('#operation').textContent),{},{timeout:180000});
+  assert.match(await page.locator('#operation').textContent(),/^succeeded · settled$/);
+  const report=JSON.parse(await page.locator('#report').textContent());
+  assert.equal(report.profile,'native-service');assert.equal(report.mode,'native-host');
+  assert.equal(report.origin,'fresh-native-core-scenario');assert.equal(report.acceptance,'NOT RUN');
+  assert.equal(report.sourceRevision,process.env.ZARC_COMMIT);
+  assert.deepEqual(report.frames.map(x=>x.guest_epoch),[1,2,2]);
+  assert.deepEqual(report.frames.map(x=>x.service_available),[true,false,true]);
+  const download=page.waitForEvent('download');await page.locator('#exportSummary').click();
+  const file=await download;assert.equal(file.suggestedFilename(),'zarc-runtime-observed-summary.json');
+  assert.deepEqual(JSON.parse(await readFile(await file.path(),'utf8')),report);
+  const entries=await readdir(root,{withFileTypes:true});
+  assert.equal(entries.length,1);assert.ok(entries[0].isDirectory());
+  const run=join(root,entries[0].name);
+  const raw=await readFile(join(run,'provider.json'));
+  const session=JSON.parse(await readFile(join(run,'session.json'),'utf8'));
+  assert.equal(createHash('sha256').update(raw).digest('hex'),report.providerSha256);
+  assert.equal(session.provider_sha256,report.providerSha256);
+  assert.equal(session.source_revision,report.sourceRevision);
+  assert.equal(session.studio_revision,report.studioRevision);
+  assert.deepEqual(session.observations.frames,report.frames);
+ }finally{
+  await browser?.close();
+  await host?.close();
+  if(!process.env.ZARC_RUNTIME_EVIDENCE)await rm(root,{recursive:true,force:true});
+ }
 });
