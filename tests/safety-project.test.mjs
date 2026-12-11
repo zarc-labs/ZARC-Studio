@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
-import {createSafetyProject,validateSafetyProject,parseSafetyProject,serializeSafetyProject,addSafetyRecord,safetyProjectReport,editSafetyRecords,parseSafetyEdits,MAX_SAFETY_EDITS,MAX_SAFETY_BYTES} from '../lab/safety-project.mjs';
+import {createSafetyProject,validateSafetyProject,parseSafetyProject,serializeSafetyProject,addSafetyRecord,safetyProjectReport,editSafetyRecords,parseSafetyEdits,haraReviewReport,MAX_SAFETY_EDITS,MAX_SAFETY_BYTES} from '../lab/safety-project.mjs';
 const config={projectId:'SAF-DEMO',title:'Synthetic project',scope:'Offline example only',vehicleProjectSha256:'a'.repeat(64)};
 const item={id:'ITEM-1',name:'Example',function:'Display state',boundary:'Virtual model',assumptions:'Synthetic input'};
 const hazard={id:'HAZ-1',itemId:item.id,description:'Incorrect state',operatingSituation:'Simulated operation',consequence:'Misleading indication',assessment:null};
@@ -109,4 +109,38 @@ test('offline edit CLI produces new configuration on stdout, never writes input'
  assert.equal(readFileSync(input,'utf8'),original);
  const bad=spawnSync(process.execPath,['tools/safety-project.mjs','edit',input,input],{encoding:'utf8'});
  assert.equal(bad.status,1);assert.equal(bad.stdout,'');
+});
+
+test('SAF-004/005/009/010/026 deterministic HARA review queue resolves supplied requirements without claiming approval',()=>{
+ let p=add(fresh(),'items',item);p=add(p,'items',{...item,id:'ITEM-EMPTY'});p=add(p,'hazards',hazard);
+ p=add(p,'hazards',{...hazard,id:'HAZ-2',assessment:{severity:'S2',exposure:'E3',controllability:'C2',rationale:'Synthetic',proposedClassification:null}});
+ p=add(p,'goals',{...goal,requirementIds:['PRQ-STATE','PRQ-MISSING']});
+ const draft=JSON.stringify({schema:'studio.project-requirements/1',revision:0,state:'DRAFT',records:[{id:'PRQ-STATE',kind:'software',statement:'Synthetic indication',acceptance:'Synthetic check',parent:null,links:[{kind:'allocation',target:'component:demo'}]}],comments:[],history:[],review:null});
+ const report=haraReviewReport(p,draft);
+ assert.deepEqual(report, haraReviewReport(p,draft));
+ assert.deepEqual(report.items.find(x=>x.id==='ITEM-EMPTY').gaps,['HAZARD_IDENTIFICATION_MISSING']);
+ assert.deepEqual(report.hazards[0].gaps,['ASSESSMENT_MISSING']);
+ assert.deepEqual(report.hazards[1].gaps,['CLASSIFICATION_NOT_PROPOSED','GOAL_MISSING']);
+ assert.deepEqual(report.goals[0].requirementLinks,[{id:'PRQ-MISSING',state:'MISSING_IN_SUPPLIED_DRAFT',allocations:[]},{id:'PRQ-STATE',state:'PRESENT_IN_SUPPLIED_DRAFT',allocations:['component:demo']}]);
+ assert.ok(report.goals[0].gaps.includes('REQUIREMENT_REFERENCE_UNRESOLVED'));
+ assert.equal(report.openRecords,4);
+ assert.equal(report.acceptance,'NOT RUN');assert.equal(report.review,'INDEPENDENT REVIEW REQUIRED');
+ assert.equal(haraReviewReport(p).goals[0].requirementLinks[0].state,'NOT_CHECKED');
+ assert.equal(haraReviewReport(fresh()).openRecords,0);
+ assert.equal(haraReviewReport(fresh()).acceptance,'NOT RUN');
+});
+test('HARA review refuses invalid, excessive and forged input and preserves original project',()=>{
+ const p=add(fresh(),'items',item),before=serializeSafetyProject(p);
+ assert.throws(()=>haraReviewReport(p,'{}'),/Invalid project draft/);
+ assert.throws(()=>haraReviewReport(p,'é'.repeat(500001)),/byte limit/);
+ assert.throws(()=>haraReviewReport({...p,approved:true}),/invalid configuration/);
+ assert.equal(serializeSafetyProject(p),before);
+});
+test('HARA CLI reports offline review and refuses directories and malformed requirements',()=>{
+ const run=(...args)=>spawnSync(process.execPath,['tools/safety-project.mjs',...args],{encoding:'utf8'});
+ const good=run('hara','examples/safety-project.json');assert.equal(good.status,0,good.stderr);
+ assert.equal(JSON.parse(good.stdout).schema,'zarc-studio.hara-review/1');
+ assert.equal(JSON.parse(good.stdout).acceptance,'NOT RUN');
+ assert.equal(run('hara','examples/safety-project.json','examples/safety-project.json').status,1);
+ assert.equal(run('hara','examples').status,1);
 });

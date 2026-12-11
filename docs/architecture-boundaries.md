@@ -43,7 +43,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/measurement.mjs` imports: core/contracts.mjs, lab/simulation-reference.mjs, lab/vendor.mjs
 - `lab/network-observations.mjs` imports: lab/measurement.mjs
 - `lab/project.mjs` imports: lab/domain.mjs
-- `lab/safety-project.mjs` imports: none
+- `lab/safety-project.mjs` imports: requirements/draft-model.mjs
 - `lab/simulation-engine.mjs` imports: core/clock.mjs, core/errors.mjs
 - `lab/simulation-reference.mjs` imports: core/errors.mjs, lab/domain.mjs, lab/simulation-engine.mjs, lab/virtual-hardware.mjs
 - `lab/standards-inventory.mjs` imports: none

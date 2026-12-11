@@ -1,3 +1,4 @@
+import {importDraftJSON} from '../requirements/draft-model.mjs';
 // Offline functional safety engineering records; no qualification or approval inference.
 const SCHEMA='zarc-studio.safety-project/1';
 export const MAX_SAFETY_BYTES=1000000;
@@ -99,4 +100,47 @@ export function parseSafetyEdits(s){
  checkSize(s);const v=JSON.parse(s);
  if(!exact(v,['schema','expectedRevision','operations'])||v.schema!=='zarc-studio.safety-edits/1'||!Number.isSafeInteger(v.expectedRevision)||v.expectedRevision<0)fail('invalid edit document');
  return v;
+}
+
+export function haraReviewReport(p,requirementsDraft=null){
+ const n=validateSafetyProject(p);
+ let draft=null;
+ if(requirementsDraft!==null){
+  if(typeof requirementsDraft!=='string'||new TextEncoder().encode(requirementsDraft).length>1000000)fail('requirements draft byte limit or invalid text');
+  draft=importDraftJSON(requirementsDraft);
+ }
+ const known=draft===null?null:new Map(draft.records.map(r=>[r.id,r]));
+ const sorted=xs=>[...xs].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
+ const goalsByHazard=new Map(n.hazards.map(h=>[h.id,[]]));
+ for(const g of sorted(n.goals))for(const hazardId of g.hazardIds)goalsByHazard.get(hazardId).push(g.id);
+ const hazardsByItem=new Map(n.items.map(i=>[i.id,[]]));
+ const hazards=sorted(n.hazards).map(h=>{
+  hazardsByItem.get(h.itemId).push(h.id);
+  const a=h.assessment,goalIds=goalsByHazard.get(h.id),gaps=[];
+  if(a===null)gaps.push('ASSESSMENT_MISSING');
+  else if(a.proposedClassification===null)gaps.push('CLASSIFICATION_NOT_PROPOSED');
+  if(!goalIds.length)gaps.push('GOAL_MISSING');
+  return {id:h.id,itemId:h.itemId,description:h.description,operatingSituation:h.operatingSituation,consequence:h.consequence,assessment:a,goalIds,gaps,classificationStatus:a?.proposedClassification?'USER_PROPOSED':'NOT_PROPOSED',review:'INDEPENDENT REVIEW REQUIRED'};
+ });
+ const items=sorted(n.items).map(i=>({id:i.id,name:i.name,hazardIds:hazardsByItem.get(i.id),gaps:hazardsByItem.get(i.id).length?[]:['HAZARD_IDENTIFICATION_MISSING']}));
+ const goals=sorted(n.goals).map(g=>{
+  const requirementLinks=[...g.requirementIds].sort().map(id=>{
+   const r=known?.get(id);
+   return {id,state:known===null?'NOT_CHECKED':r?'PRESENT_IN_SUPPLIED_DRAFT':'MISSING_IN_SUPPLIED_DRAFT',allocations:r?r.links.filter(l=>l.kind==='allocation').map(l=>l.target).sort():[]};
+  });
+  const gaps=[];
+  if(!requirementLinks.length)gaps.push('REQUIREMENT_LINK_MISSING');
+  if(requirementLinks.some(r=>r.state==='MISSING_IN_SUPPLIED_DRAFT'))gaps.push('REQUIREMENT_REFERENCE_UNRESOLVED');
+  if(requirementLinks.some(r=>r.state==='NOT_CHECKED'))gaps.push('REQUIREMENT_REFERENCE_NOT_CHECKED');
+  if(!g.architectureRefs.length)gaps.push('ARCHITECTURE_LINK_MISSING');
+  if(!g.evidenceRefs.length)gaps.push('EVIDENCE_LINK_MISSING');
+  return {id:g.id,statement:g.statement,hazardIds:[...g.hazardIds].sort(),requirementLinks,architectureRefs:[...g.architectureRefs].sort(),evidenceRefs:[...g.evidenceRefs].sort(),gaps};
+ });
+ const report={schema:'zarc-studio.hara-review/1',projectId:n.projectId,revision:n.revision,vehicleProjectSha256:n.vehicleProjectSha256,
+  requirementsDraft:draft===null?null:{revision:draft.revision,state:draft.state,recordCount:draft.records.length,identity:'CALLER_SUPPLIED; NOT AUTHENTICATED'},
+  items,hazards,goals,openRecords:[...items,...hazards,...goals].filter(r=>r.gaps.length).length,
+  classification:'USER-PROPOSED ONLY',review:'INDEPENDENT REVIEW REQUIRED',acceptance:'NOT RUN',
+  limitations:'Presence checks only; no independent approval, ASIL determination, methodology validation, architecture or evidence verification.'};
+ checkSize(JSON.stringify(report));
+ return report;
 }
