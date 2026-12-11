@@ -4,7 +4,7 @@ Run `npm start` and open `http://127.0.0.1:8760/requirements/studio/`. The stand
 
 The separate editable project draft supports PRQ IDs, need/system/software/hardware/component kinds, hierarchy, acceptance criteria, typed links (allocation, architecture, source, test, evidence, dependency, baseline reference), duplicate statement reporting, reverse dependency/descendant impact, revision history and comparison, local review comments and freeze/reopen. Links are declarative, not verified evidence. A baseline reference is a syntactic ID, not an allocation or verified reference. Drafts are in-memory and must be exported to retain changes. JSON preserves history; CSV round-trips records only with JSON-encoded text and links. Imports are untrusted local data, not authenticated history. Local freeze does not confer authority, and can be reopened.
 
-Tests: `node --test tests/requirements-explorer.test.mjs tests/requirements-draft.test.mjs`.
+Tests: `node --test tests/requirements-explorer.test.mjs tests/requirements-draft.test.mjs tests/requirements-exchange.test.mjs`.
 
 ReqIF exchange implements only the deterministic Studio project profile: records, local hierarchy and typed links encoded as string attributes. Imports must be canonical exports of this profile; external ReqIF, schema validation and independent interoperability remain open. No review/history is exchanged. The browser also supports detached RSA-PSS/SHA-256 (32-byte salt) verification against a supplied DER SPKI key, with artifact and key digests and explicit unestablished trust. It does not authenticate any owner or promote acceptance.
 

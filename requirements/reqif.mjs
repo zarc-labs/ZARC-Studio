@@ -69,20 +69,20 @@ export function importReqIF(text,Parser=globalThis.DOMParser){
  }
  if(byId.size>2000)throw Error('ReqIF profile record limit');
  const spec=one(specs,'SPECIFICATION');if(specs.children.length!==1||textOf(one(spec,'TYPE'),'SPECIFICATION-TYPE-REF')!=='ST-PROJECT')throw Error('Unsupported specification');
- const seen=new Set(),records=[];
+ const seen=new Set();
  const walk=(container,parent,depth=0)=>{
   if(depth>100)throw Error('ReqIF hierarchy depth limit');
   for(const node of container.children){
    if(node.namespaceURI!==NS||node.localName!=='SPEC-HIERARCHY')throw Error('Unsupported hierarchy node');
    const objectId=textOf(one(node,'OBJECT'),'SPEC-OBJECT-REF');
    if(!byId.has(objectId)||seen.has(objectId))throw Error('Missing or repeated object reference');
-   seen.add(objectId);const r=byId.get(objectId);r.parent=parent;records.push(r);
+   seen.add(objectId);const r=byId.get(objectId);r.parent=parent;
    const kids=direct(node,'CHILDREN');if(kids.length>1)throw Error('Duplicate children');if(kids.length)walk(kids[0],r.id,depth+1);
   }
  };
  walk(one(spec,'CHILDREN'),null);
  if(seen.size!==byId.size)throw Error('Unreferenced objects');
- const draft={...newDraft(),records};validateDraft(draft);
+ const draft={...newDraft(),records:[...byId.values()]};validateDraft(draft);
  // This deliberately narrow profile accepts only the exact canonical output of its own exporter.
  // Refuse unknown metadata or vendor extensions rather than silently discarding them.
  if(exportReqIF(draft).trim()!==text.trim())throw Error('Non-canonical or extended ReqIF profile; no silent import loss');

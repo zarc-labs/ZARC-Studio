@@ -19,3 +19,13 @@ test('exact-byte RSA-PSS verifies and tampering is refused without claiming trus
  assert.equal(result.valid,true);assert.equal(result.trust,'KEY TRUST NOT ESTABLISHED');assert.equal(result.acceptance,'NOT ASSESSED');
  assert.equal((await verifyArtifactSignature(new TextEncoder().encode('changed'),spki,sig,webcrypto)).valid,false);
 });
+
+test('ReqIF keeps object order independent of hierarchy order',()=>{
+ let d=newDraft();
+ const rec=(id,parent=null)=>({id,kind:'system',statement:'Statement',acceptance:'Check',parent,links:[]});
+ for(const r of [rec('PRQ-A'),rec('PRQ-B'),rec('PRQ-C','PRQ-A')])d=changeDraft(d,{type:'add',record:r});
+ const xml=exportReqIF(d);
+ assert.ok(xml.indexOf('IDENTIFIER="OBJ-PRQ-B"')<xml.indexOf('IDENTIFIER="OBJ-PRQ-C"'));
+ assert.ok(xml.indexOf('IDENTIFIER="H-PRQ-C"')<xml.indexOf('IDENTIFIER="H-PRQ-B"'));
+ if(globalThis.DOMParser)assert.deepEqual(importReqIF(xml).records,d.records);
+});
