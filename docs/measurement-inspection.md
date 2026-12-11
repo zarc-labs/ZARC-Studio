@@ -39,3 +39,41 @@ node --test tests/measurement-inspect.test.mjs
 ```
 
 Tests use explicitly synthetic fixtures and do not constitute native runtime or physical test evidence. The measurement module and its independent instrumentation tests remain owned by the measurement workstream.
+
+## Protocol-neutral communication observation adapter
+
+`lab/network-observations.mjs` defines a candidate offline read-only API for
+NET-001 and an isolated synthetic observation source for NET-002. It builds on
+the existing execution identity, measurement recording and admission contracts
+rather than inventing a second event format. Channels are explicit
+`{channel, clockDomain}` pairs (1–64 unique pairs), not transport endpoints.
+The same channel label in different clock domains is not a shared clock.
+
+- `createCommunicationChannels(channels)` validates and copies declarations.
+- `openRecordedCommunication(record, channels)` validates the complete recording
+  and accepts only synthetic or recorded identity modes. The returned object
+  exposes `describe()` (identity, provenance, declared channels, retained counts,
+  unconfigured observations and retention) and
+  `read(channel, clockDomain, position, count)` (1–1000 retained observations).
+  Positions are offsets within the selected channel/domain, not source sequence
+  numbers. Original envelopes and sequence numbers are preserved; reads are
+  repeatable snapshots. Missing/unconfigured observations remain explicit.
+- `createVirtualCommunication({identity, provenance, channels, capacity})`
+  accepts only synthetic identity and provides `observe(row)`, `recording()`
+  and `open()`. A row supplies channel, clockDomain, timeMs, sourceId,
+  sender, receiver, eventId, quality and label. It declares an observation,
+  never a transmitted frame. Failed admission leaves the recording and sequence
+  unchanged. Each open creates a fixed historical snapshot.
+
+There is no send, capture, connection, hardware configuration or implicit
+permission operation. The API does not parse CAN/LIN/Ethernet or service
+protocols, measure bus load, decode signals from raw frames or prove clock
+synchronization. These remain separate implementation and verification tasks.
+The offline mode and declared provenance are not authentication or permission
+to access a real network.
+
+Run the dedicated synthetic regressions with:
+
+```sh
+node --test tests/network-observations.test.mjs
+```
