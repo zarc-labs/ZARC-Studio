@@ -319,3 +319,50 @@ export function measurementStatistics(record,key){
  }
  return copy({schema:'zarc-studio.measurement-statistics/1',identity:series.identity,provenance:series.provenance,definition:series.definition,method:'unweighted valid retained observations; population standard deviation',qualityCounts,retainedSamples:series.points.length,validSamples:values.length,recordingDroppedEvents:r.dropped,recordingDroppedSignalSamples:r.droppedSignals,min,max,mean,rms,populationStdDev});
 }
+
+// A window can be exchanged or replayed as a selected subset, never resumed
+// as if it were the full original stream. Imported provenance is a declaration.
+function validateTriggerWindow(w){
+ check(fields(w,['schema','identity','provenance','catalog','trigger','preEvents','postEvents','state','triggerSequence','seen','omittedBefore','omittedBeforeSignals','postCount','events'])&&w.schema==='zarc-studio.trigger-window/1','Invalid trigger window');
+ const id=createExecutionIdentity(w.identity),defs=index(createSignalCatalog(w.catalog));provenance(w.provenance);
+ check(counter(w.preEvents)&&counter(w.postEvents)&&w.preEvents+w.postEvents+1<=MAX_EVENTS,'Invalid trigger window capacity');
+ check(fields(w.trigger,['signalKey','operator','threshold'])&&['rising','falling','at-or-above','at-or-below'].includes(w.trigger.operator),'Invalid trigger definition');
+ const target=defs.get(w.trigger.signalKey);
+ check(target&&['number','integer'].includes(target.type)&&valueMatches(target,w.trigger.threshold),'Invalid trigger signal or threshold');
+ check(['armed','triggered','completed','not-triggered','incomplete'].includes(w.state)&&counter(w.seen)&&counter(w.omittedBefore)&&counter(w.omittedBeforeSignals)&&w.omittedBeforeSignals<=w.omittedBefore&&counter(w.postCount)&&Array.isArray(w.events)&&w.events.length<=MAX_EVENTS&&w.omittedBefore<=w.seen&&w.events.length===w.seen-w.omittedBefore,'Invalid trigger window accounting');
+ const triggered=['triggered','completed','incomplete'].includes(w.state);
+ if(triggered){
+  check(counter(w.triggerSequence)&&w.triggerSequence<w.seen&&w.triggerSequence-w.omittedBefore===Math.min(w.preEvents,w.triggerSequence)&&w.postCount===w.seen-w.triggerSequence-1&&w.postCount<=w.postEvents,'Invalid trigger position or counts');
+  check(w.state==='completed'?w.postCount===w.postEvents:w.postCount<w.postEvents,'Invalid trigger completion state');
+ }else{
+  check(w.triggerSequence===null&&w.postCount===0&&w.events.length===Math.min(w.preEvents,w.seen),'Invalid untriggered window');
+ }
+ let next=w.omittedBefore,previous=null,previousKnown=w.omittedBefore===0;
+ const clocks=new Map();
+ for(const event of w.events){
+  const ev=admit(event,id,defs),{clockDomain,timeMs}=ev.timestamp;
+  check(ev.sequence===next&&next<Number.MAX_SAFE_INTEGER,'Invalid trigger window event sequence');next++;
+  check(!clocks.has(clockDomain)||timeMs>=clocks.get(clockDomain),'Trigger window clock moved backwards');
+  check(clocks.has(clockDomain)||clocks.size<64,'Too many trigger clock domains');clocks.set(clockDomain,timeMs);
+  if(ev.sequence===w.triggerSequence){
+   check(ev.type==='signal'&&ev.payload.signalKey===w.trigger.signalKey&&ev.payload.quality==='valid','Trigger event is not a valid target observation');
+   const v=ev.payload.value,h=w.trigger.threshold,op=w.trigger.operator;
+   check(op==='rising'||op==='at-or-above'?v>=h:v<=h,'Trigger event does not meet threshold');
+   // A selected prefix may omit the prior sample needed to prove an edge.
+   // Where retained, require it; otherwise do not invent that observation.
+   if(previousKnown&&(op==='rising'||op==='falling'))check(previous!==null&&(op==='rising'?previous<h:previous>h),'Trigger edge contradicts retained history');
+  }
+  if(ev.type==='signal'&&ev.payload.signalKey===w.trigger.signalKey){previousKnown=true;previous=ev.payload.quality==='valid'?ev.payload.value:null}
+ }
+ return copy(w);
+}
+export function exportTriggerWindowJSON(window){
+ const output=JSON.stringify(validateTriggerWindow(window));check(output.length<=MAX_FILE,'Trigger window exceeds exchange limit');return output;
+}
+export function importTriggerWindowJSON(input){
+ check(typeof input==='string'&&input.length<=MAX_FILE,'Invalid or oversized trigger window JSON');return validateTriggerWindow(JSON.parse(input));
+}
+export function replayTriggerWindow(window){
+ const w=validateTriggerWindow(window);let i=0;
+ return Object.freeze({next:()=>i<w.events.length?copy(w.events[i++]):null,reset:()=>{i=0},get position(){return i},get triggerSequence(){return w.triggerSequence},get omittedBefore(){return w.omittedBefore},get state(){return w.state}});
+}

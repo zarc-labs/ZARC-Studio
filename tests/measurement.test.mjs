@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {createTriggeredCapture,measurementStatistics,MeasurementSession,signalKey,createSignalCatalog,exportMeasurementJSON,importMeasurementJSON,exportMeasurementCSV,importMeasurementCSV,playback,signalSeries,eventTimeline,correlate,compareRuns,groupSignals,createReferenceMeasurement,importNativeQueueMeasurement,importVendorMeasurement} from '../lab/measurement.mjs';
+import {exportTriggerWindowJSON,importTriggerWindowJSON,replayTriggerWindow,createTriggeredCapture,measurementStatistics,MeasurementSession,signalKey,createSignalCatalog,exportMeasurementJSON,importMeasurementJSON,exportMeasurementCSV,importMeasurementCSV,playback,signalSeries,eventTimeline,correlate,compareRuns,groupSignals,createReferenceMeasurement,importNativeQueueMeasurement,importVendorMeasurement} from '../lab/measurement.mjs';
 import {mountInstrumentation} from '../lab/instruments.mjs';
 import {createReferenceSimulation,REFERENCE_DESCRIPTOR} from '../lab/simulation-reference.mjs';
 
@@ -160,4 +160,22 @@ test('measurement statistics are quality-aware, retention-aware and bounded',()=
  assert.deepEqual(result.identity,identity);assert.equal(measurementStatistics(s.export(),signalKey(other)).mean,null);assert.throws(()=>measurementStatistics(s.export(),signalKey(status)));
  const wide={...speed,min:null,max:null};const huge=session({catalog:[wide]});huge.append(signal(0,0,Number.MAX_VALUE));huge.append(signal(1,1,-Number.MAX_VALUE));
  const stats=measurementStatistics(huge.export(),signalKey(wide));assert.equal(stats.mean,0);assert.equal(stats.rms,Number.MAX_VALUE);assert.equal(stats.populationStdDev,Number.MAX_VALUE);
+});
+
+test('trigger window JSON and replay retain selection, identity and original sequence',()=>{
+ const capture=createTriggeredCapture({identity,provenance:origin,catalog:[speed],trigger:{signalKey:signalKey(speed),operator:'rising',threshold:10},preEvents:1,postEvents:1});
+ capture.append(signal(0,0,1));capture.append(signal(1,1,5));capture.append(signal(2,2,10));capture.append(signal(3,3,11));
+ const w=capture.exportWindow(),json=exportTriggerWindowJSON(w);assert.deepEqual(importTriggerWindowJSON(json),w);
+ const replay=replayTriggerWindow(w);assert.equal(replay.omittedBefore,1);assert.equal(replay.triggerSequence,2);assert.equal(replay.state,'completed');
+ const read=()=>[replay.next(),replay.next(),replay.next(),replay.next()];const first=read();assert.deepEqual(first.map(e=>e?.sequence??null),[1,2,3,null]);replay.reset();assert.deepEqual(read(),first);
+ assert.throws(()=>importMeasurementJSON(json));
+ for(const bad of [{...w,seen:5},{...w,omittedBeforeSignals:2},{...w,postCount:0},{...w,state:'incomplete'},{...w,triggerSequence:1},{...w,events:w.events.map((e,i)=>i===1?{...e,identity:{...e.identity,sessionId:'foreign'}}:e)},{...w,events:w.events.map((e,i)=>i===0?{...e,payload:{...e.payload,value:11}}:e)}]){
+  assert.throws(()=>importTriggerWindowJSON(JSON.stringify(bad)));
+ }
+});
+test('trigger window accepts deliberately omitted edge prefix and closed partial capture',()=>{
+ const config={identity,provenance:origin,catalog:[speed],trigger:{signalKey:signalKey(speed),operator:'rising',threshold:10},preEvents:0,postEvents:2};
+ const c=createTriggeredCapture(config);c.append(signal(0,0,1));c.append(signal(1,1,10));c.finish();
+ const w=importTriggerWindowJSON(exportTriggerWindowJSON(c.exportWindow()));assert.equal(w.state,'incomplete');assert.equal(w.omittedBefore,1);assert.equal(w.events[0].sequence,1);
+ const a=createTriggeredCapture({...config,preEvents:2});a.append(signal(0,0,1));a.finish();assert.equal(importTriggerWindowJSON(exportTriggerWindowJSON(a.exportWindow())).state,'not-triggered');
 });
