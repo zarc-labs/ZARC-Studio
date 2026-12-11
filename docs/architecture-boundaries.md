@@ -33,7 +33,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 
 - `lab/domain.mjs` imports: none
 - `lab/gltf.mjs` imports: none
-- `lab/measurement.mjs` imports: core/contracts.mjs, lab/vendor.mjs
+- `lab/measurement.mjs` imports: core/contracts.mjs, lab/simulation-reference.mjs, lab/vendor.mjs
 - `lab/project.mjs` imports: lab/domain.mjs
 - `lab/simulation-engine.mjs` imports: core/clock.mjs, core/errors.mjs
 - `lab/simulation-reference.mjs` imports: core/errors.mjs, lab/domain.mjs, lab/simulation-engine.mjs, lab/virtual-hardware.mjs

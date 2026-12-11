@@ -6,7 +6,7 @@ import sys
 import tasks
 
 
-def queue(document, state="ready", priority=None):
+def queue(document, state="ready", priority=None, requirement=None, feature=None):
     """Use the controlled task validator's readiness rule, not a second verdict ladder."""
     entries = document["tasks"]
     by_id = {entry["id"]: entry for entry in entries}
@@ -28,6 +28,10 @@ def queue(document, state="ready", priority=None):
             continue
         if priority is not None and priority != entry["priority"].split("/")[0]:
             continue
+        if requirement is not None and requirement not in (entry.get("requirements") or []):
+            continue
+        if feature is not None and feature not in (entry.get("features") or []):
+            continue
         result.append({
             "id": entry["id"],
             "description": entry["description"],
@@ -43,6 +47,7 @@ def queue(document, state="ready", priority=None):
     # Python's stable sort preserves directive order within each priority.
     result.sort(key=lambda entry: int(entry["priority"].split("/")[0][1:]))
     return {"schema": 1, "selection": state, "priority": priority,
+            "requirement": requirement, "feature": feature,
             "count": len(result), "tasks": result}
 
 
@@ -61,6 +66,10 @@ def self_test():
         entry("T-006", "BLOCKED", "P0", blocker="fixture gate"),
         entry("T-007", "NOT_STARTED", "P0"),
     ]}
+    document["tasks"][2]["requirements"] = ["STU-SIM-004"]
+    document["tasks"][3]["requirements"] = ["STU-SIM-004"]
+    document["tasks"][3]["features"] = ["STU-FEAT-001"]
+    document["tasks"][4]["requirements"] = ["STU-SIG-002"]
     original = json.dumps(document, sort_keys=True)
 
     def ids(result):
@@ -79,13 +88,21 @@ def self_test():
     require(queue(document, "blocked")["tasks"][0]["blocker"] == "fixture gate", "blocker")
     require(queue(document, "all")["count"] == 7, "inventory")
     require(json.dumps(document, sort_keys=True) == original, "mutated input")
-    print("7 task-queue regression checks passed")
+    require(ids(queue(document, requirement="STU-SIM-004")) == ["T-004"], "requirement/readiness")
+    require(ids(queue(document, "waiting", requirement="STU-SIM-004")) == ["T-003"], "requirement/waiting")
+    require(ids(queue(document, feature="STU-FEAT-001")) == ["T-004"], "feature")
+    require(ids(queue(document, requirement="STU-SIG-002", feature="STU-FEAT-001")) == [], "intersection")
+    require(queue(document, feature="STU-FEAT-001")["feature"] == "STU-FEAT-001", "filter metadata")
+    require(json.dumps(document, sort_keys=True) == original, "filters mutated input")
+    print("13 task-queue regression checks passed")
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--state", choices=("ready", "waiting", "blocked", "all"), default="ready")
     parser.add_argument("--priority", choices=tuple("P" + str(n) for n in range(10)))
+    parser.add_argument("--requirement", help="exact controlled requirement ID")
+    parser.add_argument("--feature", help="exact controlled feature ID")
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args(argv)
     if args.self_test:
@@ -94,7 +111,12 @@ def main(argv=None):
     try:
         # The existing validator checks source, controlled links and publications.
         document = tasks.validate()
-        result = queue(document, args.state, args.priority)
+        requirements, features = tasks.scope()
+        if args.requirement is not None and args.requirement not in {item["id"] for item in requirements}:
+            raise ValueError(f"unknown controlled requirement: {args.requirement}")
+        if args.feature is not None and args.feature not in {item["id"] for item in features}:
+            raise ValueError(f"unknown controlled feature: {args.feature}")
+        result = queue(document, args.state, args.priority, args.requirement, args.feature)
     except (tasks.TasksError, OSError, ValueError) as error:
         print(f"task queue: {error}", file=sys.stderr)
         return 1

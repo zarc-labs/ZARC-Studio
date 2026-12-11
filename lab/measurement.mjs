@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 import {createExecutionIdentity,createExecutionEvent,createExecutionCursor} from '../core/contracts.mjs';
 import {importVendorCapture} from './vendor.mjs';
+import {REFERENCE_DESCRIPTOR,REFERENCE_METADATA} from './simulation-reference.mjs';
 
 // Read-only measurement payloads over the shared execution event envelope.
 // Source declarations are not authentication or physical qualification.
@@ -172,21 +173,24 @@ const referenceRanges=Object.freeze({
 });
 export function createReferenceMeasurement(identity,initial,{capacity=1200}={}){
  const id=createExecutionIdentity(identity);
- check(id.mode==='synthetic'&&id.providerId==='synthetic-virtual-hardware','Wrong reference provider identity');
+ check(id.mode==='synthetic'&&id.providerId===REFERENCE_DESCRIPTOR.id,'Wrong reference provider identity');
  function extract(snapshot){
   check(snapshot?.version===1&&snapshot.clock?.stepMs===100&&counter(snapshot.clock.ticks)&&counter(snapshot.clock.elapsedMs)&&snapshot.clock.elapsedMs===snapshot.clock.ticks*100&&snapshot.model?.metadata?.modelKind==='synthetic-behavioural'&&snapshot.model.vehicle?.timeMs===snapshot.clock.elapsedMs,'Invalid reference snapshot clock or model');
-  const {projectSamples,hardwareSamples}=snapshot.model;
-  check(Array.isArray(projectSamples)&&Array.isArray(hardwareSamples)&&projectSamples.length+hardwareSamples.length<=MAX_SIGNALS,'Invalid reference sample inventory');
-  return [[projectSamples,'zarc.reference'],[hardwareSamples,'zarc.reference-hardware']].flatMap(([samples,namespace])=>samples.map(s=>{
+  const {projectSamples,hardwareSamples,peripheralSamples,hardwareConfig}=snapshot.model;
+  check(Array.isArray(projectSamples)&&Array.isArray(hardwareSamples)&&Array.isArray(peripheralSamples)&&Array.isArray(hardwareConfig?.ports)&&projectSamples.length+hardwareSamples.length+peripheralSamples.length<=MAX_SIGNALS,'Invalid reference sample inventory');
+  return [[projectSamples,'zarc.reference'],[hardwareSamples,'zarc.reference-hardware'],[peripheralSamples,'zarc.reference-peripheral']].flatMap(([samples,namespace])=>samples.map(s=>{
    check(s&&s.sourceKind==='simulated'&&s.clockDomain==='simulation'&&s.timestampMs===snapshot.clock.elapsedMs,'Invalid reference sample provenance');
-   const range=Object.hasOwn(referenceRanges,s.id)?referenceRanges[s.id]:[null,null];
-   const definition={namespace,schemaVersion:1,localId:s.id,sourceId:s.source,clockDomain:s.clockDomain,type:'number',unit:s.unit,min:range[0],max:range[1],staleAfterMs:null};
+   const peripheral=namespace==='zarc.reference-peripheral';
+   const port=peripheral?hardwareConfig.ports.find(p=>'peripheral.'+p.id===s.id&&p.ecu===s.source):null;
+   if(peripheral)check(port&&Object.hasOwn({...REFERENCE_METADATA.peripheralLimits,counter:REFERENCE_METADATA.peripheralLimits.timer},port.kind),'Unknown peripheral definition');
+   const range=peripheral?[0,port.kind==='counter'?REFERENCE_METADATA.peripheralLimits.timer:REFERENCE_METADATA.peripheralLimits[port.kind]]:Object.hasOwn(referenceRanges,s.id)?referenceRanges[s.id]:[null,null];
+   const definition={namespace,schemaVersion:1,localId:s.id,sourceId:s.source,clockDomain:s.clockDomain,type:peripheral?'integer':'number',unit:s.unit,min:range[0],max:range[1],staleAfterMs:null};
    return {definition,value:s.value,quality:s.quality};
   }));
  }
  check(initial?.clock?.ticks===0,'Reference session must begin at reset');
  const first=extract(initial),catalog=createSignalCatalog(first.map(s=>s.definition)),defs=index(catalog);
- const session=new MeasurementSession({identity:id,provenance:{providerVersion:'1.0.0',sourceRevision:null,artifactSha256:null,origin:'Synthetic behavioural reference model; not native ZARC or measured hardware'},catalog,capacity});
+ const session=new MeasurementSession({identity:id,provenance:{providerVersion:REFERENCE_DESCRIPTOR.version,sourceRevision:null,artifactSha256:null,origin:'Synthetic behavioural reference model; not native ZARC or measured hardware'},catalog,capacity});
  let sequence=0,lastTick=-1;
  function appendSnapshot(snapshot){
   const tick=snapshot?.clock?.ticks,values=extract(snapshot);
