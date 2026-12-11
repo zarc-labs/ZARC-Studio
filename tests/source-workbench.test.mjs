@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {sourceLanguage,findSource,previewReplacement,parseCompilerDiagnostics,parseRecordedTrace,filterRecordedTrace,exportRecordedTrace} from '../core/source-workbench.mjs';
+
+test('recognises common embedded source and configuration names', () => {
+  for (const [name,language] of Object.entries({
+    'src/main.c':'c','C:\\work\\main.CPP':'cpp','lib.rs':'rust','main.py':'python',
+    'app.mjs':'javascript','app.ts':'typescript','start.S':'assembly',
+    'a.json':'json','a.yaml':'yaml','a.xml':'xml','CMakeLists.txt':'cmake',
+    'Kconfig.board':'kconfig','board.overlay':'devicetree','README':'text',
+    'foo.constructor':'text'
+  })) assert.equal(sourceLanguage(name),language);
+});
+test('literal source search and replacement preserve editor offsets and input', () => {
+  const text='🚗 foo.* foo.*';
+  assert.deepEqual(findSource(text,'foo.*'),[{start:3,end:8},{start:9,end:14}]);
+  assert.deepEqual(previewReplacement(text,'foo.*','$&'),{count:2,text:'🚗 $& $&'});
+  assert.equal(text,'🚗 foo.* foo.*');
+  assert.deepEqual(findSource('aaaa','aa'),[{start:0,end:2},{start:2,end:4}]);
+  assert.throws(()=>findSource('a',''),/Empty/);
+  assert.throws(()=>findSource('a'.repeat(10001),'a'),/Too many/);
+  assert.throws(()=>findSource('é'.repeat(1000001),'a'),/oversized/);
+  assert.throws(()=>previewReplacement('a'.repeat(1000),'a','b'.repeat(4096)),/exceeds/);
+});
+test('compiler diagnostics retain original log positions and optional column', () => {
+  const log='building\nsrc/main.c:12:4: error: invalid type\r\nC:\\work\\a.cpp:7: warning: unused\nfinished';
+  assert.deepEqual(parseCompilerDiagnostics(log),[
+    {file:'src/main.c',line:12,column:4,severity:'error',message:'invalid type',logLine:2},
+    {file:'C:\\work\\a.cpp',line:7,column:null,severity:'warning',message:'unused',logLine:3}
+  ]);
+  assert.throws(()=>parseCompilerDiagnostics('a:999999999999999999: error: x'),/integer range/);
+  assert.deepEqual(parseCompilerDiagnostics('ordinary output'),[]);
+});
+const events=[
+  {clock:'run-a',kind:'task',label:'start',timeUs:0},
+  {clock:'run-a',kind:'network',label:'receive',timeUs:5},
+  {clock:'run-a',kind:'task',label:'finish',timeUs:5}
+];
+const trace=events.map(e=>JSON.stringify(e)).join('\n');
+test('recorded traces validate, filter, and round-trip without clock conversion', () => {
+  assert.deepEqual(parseRecordedTrace(trace,'run-a'),events);
+  assert.deepEqual(filterRecordedTrace(trace,'run-a',{startUs:5,kind:'task',contains:'fin'}),[events[2]]);
+  assert.deepEqual(parseRecordedTrace(exportRecordedTrace(trace,'run-a',{endUs:0}),'run-a'),[events[0]]);
+  assert.equal(exportRecordedTrace(trace,'run-a',{startUs:6}),'');
+  assert.ok(Object.isFrozen(parseRecordedTrace(trace,'run-a')[0]));
+});
+test('invalid trace scope, unknown fields, time and size fail closed', () => {
+  assert.throws(()=>parseRecordedTrace(trace,'run-b'),/Invalid trace/);
+  assert.throws(()=>parseRecordedTrace(JSON.stringify({...events[0],unexpected:1}),'run-a'),/Invalid trace/);
+  assert.throws(()=>parseRecordedTrace(events.slice().reverse().map(e=>JSON.stringify(e)).join('\n'),'run-a'),/Invalid trace/);
+  assert.throws(()=>parseRecordedTrace(JSON.stringify({...events[0],timeUs:-1}),'run-a'),/Invalid trace/);
+  assert.throws(()=>parseRecordedTrace(JSON.stringify({...events[0],timeUs:0.1}),'run-a'),/Invalid trace/);
+  assert.throws(()=>parseRecordedTrace('null','run-a'),/Invalid trace/);
+  assert.throws(()=>filterRecordedTrace(trace,'run-a',{startUs:5,endUs:4}),/Invalid trace window/);
+});

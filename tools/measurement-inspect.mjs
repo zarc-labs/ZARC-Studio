@@ -5,11 +5,11 @@ import {resolve, extname} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {TextDecoder} from 'node:util';
 import {importMeasurementJSON, importMeasurementCSV, exportMeasurementJSON,
- exportMeasurementCSV, signalKey, signalSeries, eventTimeline, correlate, compareRuns, playback} from '../lab/measurement.mjs';
+ exportMeasurementCSV, QUALITY, signalKey, signalSeries, eventTimeline, correlate, compareRuns, playback} from '../lab/measurement.mjs';
 
 const MAX_BYTES=16_000_000;
-const usage='Usage: node tools/measurement-inspect.mjs <summary|series|timeline|flows|correlate|compare|replay|convert> <record.json|record.csv> [arguments]\n'
- +'  summary\n  series <signal-key>\n  timeline <clock-domain> [communication|task|service|runtime]\n  flows <clock-domain>\n'
+const usage='Usage: node tools/measurement-inspect.mjs <summary|series|timeline|flows|messages|correlate|compare|replay|convert> <record.json|record.csv> [arguments]\n'
+ +'  summary\n  series <signal-key>\n  timeline <clock-domain> [communication|task|service|runtime]\n  flows <clock-domain>\n  messages <clock-domain> [--source <id>] [--sender <id>] [--receiver <id>] [--channel <id>] [--event <id>] [--quality <quality>]\n'
  +'  correlate <signal-key> <event-sequence> <window-ms>\n'
  +'  compare <second-record> <signal-key> --aligned\n  replay <retained-position> <count>\n  convert <json|csv>';
 function requireArgs(ok){if(!ok)throw new Error(usage);}
@@ -102,11 +102,27 @@ export function replayWindow(record,start,count){
   complete:player.position===record.events.length,events};
 }
 
+// Exact-match filtering of admitted retained observations, never raw packets.
+const messageFields=new Map([['--source','sourceId'],['--sender','sender'],['--receiver','receiver'],['--channel','channel'],['--event','eventId'],['--quality','quality']]);
+export function inspectMessages(record,clockDomain,args=[]){
+ const filters={};
+ if(!Array.isArray(args)||args.length%2!==0||args.length>messageFields.size*2)throw new Error('Invalid message filters');
+ for(let i=0;i<args.length;i+=2){
+  const field=messageFields.get(args[i]),value=args[i+1];
+  if(!field||Object.hasOwn(filters,field)||typeof value!=='string'||value.length<1||value.length>96||/[\x00-\x1f\x7f]/.test(value)||value.startsWith('--')||(field==='quality'&&!QUALITY.includes(value)))throw new Error('Invalid or duplicate message filter');
+  filters[field]=value;
+ }
+ const rows=eventTimeline(record,clockDomain,{kind:'communication'});
+ const events=rows.filter(({event})=>Object.entries(filters).every(([field,value])=>event.payload[field]===value)).map(({event})=>event);
+ return {schema:'zarc-studio.communication-message-inspection/1',interpretation:'retained communication observations only; no wire traffic, packet loss, or absence inference',
+  identity:record.identity,provenance:record.provenance,clockDomain,filters,retention:retention(record),observedEvents:rows.length,matchedEvents:events.length,events};
+}
+
 export function inspect(args,read=readRecording){
  if(args.length===1&&args[0]==='--help')return usage+'\n';
  const [command,path,...rest]=args;
- requireArgs(typeof path==='string'&&['summary','series','timeline','flows','correlate','compare','replay','convert'].includes(command));
- const valid=command==='summary'?rest.length===0:(command==='series'||command==='flows')?rest.length===1:command==='timeline'?rest.length===1||rest.length===2:command==='replay'?rest.length===2:command==='correlate'?rest.length===3:command==='compare'?rest.length===3&&rest[2]==='--aligned':rest.length===1&&['json','csv'].includes(rest[0]);
+ requireArgs(typeof path==='string'&&['summary','series','timeline','flows','messages','correlate','compare','replay','convert'].includes(command));
+ const valid=command==='summary'?rest.length===0:(command==='series'||command==='flows')?rest.length===1:command==='timeline'?rest.length===1||rest.length===2:command==='messages'?rest.length>=1&&rest.length<=13&&rest.length%2===1:command==='replay'?rest.length===2:command==='correlate'?rest.length===3:command==='compare'?rest.length===3&&rest[2]==='--aligned':rest.length===1&&['json','csv'].includes(rest[0]);
  requireArgs(valid);
  const record=read(path);
  let result;
@@ -114,6 +130,7 @@ export function inspect(args,read=readRecording){
   case 'summary':result=summarize(record);break;
   case 'replay':result=replayWindow(record,counter(rest[0]),counter(rest[1]));break;
   case 'flows':result=summarizeFlows(record,rest[0]);break;
+  case 'messages':result=inspectMessages(record,rest[0],rest.slice(1));break;
   case 'series':result={...signalSeries(record,rest[0]),retention:retention(record)};break;
   case 'timeline':result={identity:record.identity,provenance:record.provenance,dropped:record.dropped,retention:retention(record),clockDomain:rest[0],events:eventTimeline(record,rest[0],{kind:rest[1]??null})};break;
   case 'correlate':result={identity:record.identity,dropped:record.dropped,retention:retention(record),...correlate(record,rest[0],counter(rest[1]),counter(rest[2]))};break;
