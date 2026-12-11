@@ -28,3 +28,10 @@ jobs:
           printf 'ZARC_SOURCE=%s\nZARC_COMMIT=%s\n' "$RUNNER_TEMP/zarc-source" 9800eea6666e158f48b291eda43d99078f0bb36e >> "$GITHUB_ENV"
       - name: Execute actual upstream native runtime through Studio
         run: node --test tests/runtime-bridge.test.mjs
+      - name: Independently reproduce upstream guest regression if integration failed
+        if: failure()
+        run: |
+          set -eu
+          cmake -S "$ZARC_SOURCE/simulation/providers/runtime-qemu" -B "$RUNNER_TEMP/guest-standalone" -DCMAKE_BUILD_TYPE=Release
+          cmake --build "$RUNNER_TEMP/guest-standalone" --parallel 2
+          ctest --test-dir "$RUNNER_TEMP/guest-standalone" --output-on-failure --no-tests=error
