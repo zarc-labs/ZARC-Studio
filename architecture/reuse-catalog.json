@@ -1,0 +1,245 @@
+{
+  "schema": 1,
+  "task": "ARC-002",
+  "scope": "Production ES modules classified by architecture/boundaries.json; tests and tooling excluded. Test paths are review leads, not per-module acceptance evidence. Python, HTML and CSS are outside this catalog.",
+  "components": [
+    {
+      "id": "core-contracts",
+      "decision": "reuse",
+      "layer": "core",
+      "paths": [
+        "core/bus.mjs",
+        "core/clock.mjs",
+        "core/contracts.mjs",
+        "core/errors.mjs",
+        "core/schema.mjs"
+      ],
+      "tests": [
+        "tests/core.test.mjs",
+        "tests/contracts.test.mjs"
+      ],
+      "rationale": "Use existing versioned contracts, bounded bus, errors and clock; keep environment-neutral."
+    },
+    {
+      "id": "source-model",
+      "decision": "reuse",
+      "layer": "core",
+      "paths": [
+        "core/source-workbench.mjs"
+      ],
+      "tests": [
+        "tests/source-workbench.test.mjs"
+      ],
+      "rationale": "Reuse source workbench models; do not imply arbitrary native execution."
+    },
+    {
+      "id": "project-graph",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/domain.mjs",
+        "lab/project.mjs",
+        "lab/architecture-model.mjs",
+        "lab/architecture-topology.mjs",
+        "lab/topology-workspace.mjs"
+      ],
+      "tests": [
+        "tests/project.test.mjs",
+        "tests/agent05-architecture.test.mjs",
+        "tests/topology-workspace.test.mjs"
+      ],
+      "rationale": "Reuse graph, project lifecycle and topology rules before adding workspace or architecture features."
+    },
+    {
+      "id": "simulation",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/simulation-engine.mjs",
+        "lab/simulation-reference.mjs",
+        "lab/virtual-hardware.mjs",
+        "lab/vehicle-geometry.mjs"
+      ],
+      "tests": [
+        "tests/simulation-engine.test.mjs",
+        "tests/vehicle-geometry.test.mjs"
+      ],
+      "rationale": "Reuse deterministic reference simulation; synthetic results never substitute for hardware evidence."
+    },
+    {
+      "id": "measurement",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/measurement.mjs",
+        "lab/measurement-analysis.mjs",
+        "lab/network-observations.mjs"
+      ],
+      "tests": [
+        "tests/measurement.test.mjs",
+        "tests/measurement-analysis.test.mjs",
+        "tests/network-observations.test.mjs"
+      ],
+      "rationale": "Reuse admitted sample and offline analysis models; no physical write authority."
+    },
+    {
+      "id": "formats",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/dbc-profile.mjs",
+        "lab/legacy-format-metadata.mjs",
+        "lab/standards-inventory.mjs",
+        "lab/vendor.mjs",
+        "lab/gltf.mjs"
+      ],
+      "tests": [
+        "tests/agent06-interoperability.test.mjs",
+        "tests/agent06-legacy-formats.test.mjs",
+        "tests/agent06-standards-inventory.test.mjs",
+        "tests/vendor.test.mjs",
+        "tests/gltf.test.mjs"
+      ],
+      "rationale": "Reuse bounded parsers and inventories only for their documented profiles."
+    },
+    {
+      "id": "requirements",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "requirements/artifact-signature.mjs",
+        "requirements/draft-model.mjs",
+        "requirements/reqif.mjs",
+        "requirements/trace-model.mjs"
+      ],
+      "tests": [
+        "tests/requirements-exchange.test.mjs",
+        "tests/requirements-draft.test.mjs",
+        "tests/requirements-explorer.test.mjs"
+      ],
+      "rationale": "Reuse draft and exchange models; preserve normative records and evidence verdicts."
+    },
+    {
+      "id": "presentation",
+      "decision": "adapter",
+      "layer": "view",
+      "paths": [
+        "lab/architecture-viewport.mjs",
+        "lab/instruments.mjs",
+        "lab/renderer.mjs"
+      ],
+      "tests": [
+        "tests/agent05-architecture.test.mjs",
+        "tests/measurement.test.mjs",
+        "tests/gltf.test.mjs"
+      ],
+      "rationale": "Reuse presentation adapters at the view boundary; never make them authoritative engineering models."
+    },
+    {
+      "id": "browser-composition",
+      "decision": "adapter",
+      "layer": "app",
+      "paths": [
+        "lab/app.mjs",
+        "lab/architecture-studio.mjs",
+        "lab/measurement-entry.mjs",
+        "lab/measurement-studio.mjs",
+        "lab/replay.mjs",
+        "lab/source-studio.mjs",
+        "lab/topology-studio.mjs",
+        "lab/workspace.mjs",
+        "requirements/draft-store.mjs",
+        "requirements/explorer.mjs"
+      ],
+      "tests": [
+        "tests/measurement-analysis.test.mjs",
+        "tests/runtime-workspace.test.mjs",
+        "tests/requirements-explorer.test.mjs"
+      ],
+      "rationale": "Extend existing entry points rather than duplicating domain rules; browser-level coverage varies by entry point."
+    },
+    {
+      "id": "host-client",
+      "decision": "adapter",
+      "layer": "ui",
+      "paths": [
+        "ui/runtime-client.mjs"
+      ],
+      "tests": [
+        "tests/runtime-workspace.test.mjs"
+      ],
+      "rationale": "Reuse same-origin client adapter; host remains authority."
+    },
+    {
+      "id": "cli",
+      "decision": "adapter",
+      "layer": "cli",
+      "paths": [
+        "cli/main.mjs"
+      ],
+      "tests": [
+        "tests/cli.test.mjs"
+      ],
+      "rationale": "Extend existing CLI entry point and reuse domain functions."
+    },
+    {
+      "id": "native-host",
+      "decision": "adapter",
+      "layer": "desktop",
+      "paths": [
+        "desktop/ipc.mjs",
+        "desktop/main.mjs"
+      ],
+      "tests": [
+        "tests/runtime-host-routing.test.mjs",
+        "tests/runtime-workspace.test.mjs"
+      ],
+      "rationale": "Keep native operations behind host contracts and grants; no unqualified hardware claims."
+    },
+    {
+      "id": "runtime",
+      "decision": "adapter",
+      "layer": "runtime",
+      "paths": [
+        "runtime/bridge.mjs"
+      ],
+      "tests": [
+        "tests/runtime-bridge.test.mjs",
+        "tests/native-grant.test.mjs"
+      ],
+      "rationale": "Reuse fixed upstream provider bridge; no direct renderer authority."
+    },
+    {
+      "id": "diagnostics",
+      "decision": "adapter",
+      "layer": "diagnostics",
+      "paths": [
+        "diagnostics/app.mjs",
+        "diagnostics/lifecycle.mjs",
+        "diagnostics/review.mjs",
+        "diagnostics/view.mjs",
+        "diagnostics/virtual-ecu.mjs"
+      ],
+      "tests": [
+        "tests/diagnostic-lifecycle.test.mjs",
+        "tests/diagnostic-review.test.mjs",
+        "tests/diagnostic-view.test.mjs",
+        "tests/diagnostic-virtual.test.mjs"
+      ],
+      "rationale": "Reuse within offline diagnostics boundary; no physical transport."
+    },
+    {
+      "id": "legacy-demo",
+      "decision": "retain-only",
+      "layer": "legacy",
+      "paths": [
+        "src/app.mjs",
+        "src/domain.mjs"
+      ],
+      "tests": [
+        "tests/domain.test.mjs"
+      ],
+      "rationale": "Retain frozen historical demonstration; do not import into product layers."
+    }
+  ]
+}
