@@ -109,7 +109,7 @@ test('workspace browser controls expose fixed provider limits and observed summa
   assert.equal(await page.locator('#explorerRows tr').count(),32);
   await page.locator('#explorerNext').click();assert.equal(await page.locator('#explorerRows tr').count(),3);
   await page.locator('#explorerFilter').fill('Controller 34');assert.equal(await page.locator('#explorerRows tr').count(),1);
-  await page.locator('#explorerRows button').click();assert.match(await page.locator('#explorerDetail').textContent,/ecu-34/);
+  await page.locator('#explorerRows button').click();assert.match(await page.locator('#explorerDetail').textContent(),/ecu-34/);
   await page.locator('#explorerImport').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{}')});
   await page.waitForFunction(()=>document.querySelector('#explorerStatus').textContent.includes('Import refused'));
   assert.equal(await page.locator('#explorerRows tr').count(),1);
