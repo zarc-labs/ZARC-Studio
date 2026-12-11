@@ -21,6 +21,7 @@ try{
 }catch(error){$('status').textContent='Cannot load trace records: '+error.message}
 
 
+import {openDraftStore} from './draft-store.mjs';
 import {exportReqIF,importReqIF} from './reqif.mjs';
 import {verifyArtifactSignature} from './artifact-signature.mjs';
 import {newDraft,changeDraft,compareDraft,impactDraft,draftReport,importDraftJSON,exportDraftCSV,importDraftCSV,historicalDraft} from './draft-model.mjs';
@@ -51,3 +52,30 @@ $('verifySignature').onclick=async()=>{
   status.textContent=JSON.stringify(await verifyArtifactSignature(data,key,signature),null,2);
  }catch(e){status.textContent='Verification could not run: '+e.message}
 };
+
+let savedToken=null,storageBusy=false;
+const storageAction=async work=>{
+ if(storageBusy)return;
+ storageBusy=true;
+ for(const id of ['saveLocal','loadLocal','removeLocal'])$(id).disabled=true;
+ try{await work(openDraftStore())}catch(error){$('storageStatus').textContent=error.message}
+ finally{storageBusy=false;for(const id of ['saveLocal','loadLocal','removeLocal'])$(id).disabled=false}
+};
+$('saveLocal').onclick=()=>storageAction(async store=>{
+ const snapshot=draft;
+ savedToken=await store.save(snapshot,savedToken);
+ $('storageStatus').textContent='Saved local revision '+snapshot.revision+(draft!==snapshot?' (newer unsaved edits exist)':'');
+});
+$('loadLocal').onclick=()=>storageAction(async store=>{
+ const before=draft;
+ const saved=await store.load();
+ if(!saved){$('storageStatus').textContent='No saved local draft.';savedToken=null;return}
+ if(draft!==before)throw Error('Project changed during local load; retry');
+ if(!confirm('Replace the current in-memory project with the saved local draft? Export any unsaved changes first.'))return;
+ draft=saved.draft;savedToken=saved.token;show();
+ $('storageStatus').textContent='Loaded local revision '+draft.revision;
+});
+$('removeLocal').onclick=()=>storageAction(async store=>{
+ if(!confirm('Remove the saved browser copy? The current in-memory project will not be deleted.'))return;
+ await store.remove(savedToken);savedToken=null;$('storageStatus').textContent='Saved local copy removed.';
+});

@@ -33,6 +33,13 @@ test('loopback transport rejects missing token, foreign origin and non-admitted 
   assert.equal((await get('/lab/workspace.html')).status,200);
   assert.match(await (await get('/lab/workspace.html')).text(),/Local runtime and retained evidence/);
   assert.equal((await get('/lab/index.html')).status,200);
+  for(const path of ['/requirements/studio/','/requirements/studio/index.html','/requirements/studio/explorer.css','/requirements/explorer.mjs','/requirements/draft-store.mjs','/requirements/trace-model.mjs','/requirements/draft-model.mjs','/requirements/reqif.mjs','/requirements/artifact-signature.mjs','/docs/requirements.md'])assert.equal((await get(path)).status,200,path);
+  for(const name of ['register','trace','evidence','features','upstream-baseline']){
+   const response=await get('/requirements/'+name+'.json');assert.equal(response.status,200);assert.match(response.headers.get('content-type'),/^application\/json/);assert.ok(await response.json());
+  }
+  assert.equal((await get('/requirements/authority.json')).status,404);
+  assert.equal((await get('/requirements/tasks.json')).status,404);
+  assert.equal((await get('/requirements/register.json',{method:'POST',body:'{}'})).status,404);
  }finally{await host.close()}
 });
 test('real local HTTP transport carries authorized operations and provenance through client contract',async()=>{
@@ -210,3 +217,26 @@ for(const profile of ['renode-native','qemu-zephyr-native']){
   }finally{await browser?.close();await host?.close();if(!process.env.ZARC_RUNTIME_EVIDENCE)await rm(root,{recursive:true,force:true});}
  });
 }
+
+test('requirements studio browser: explicit local save, reload, stale save refusal and ReqIF roundtrip',{skip:!chromium,timeout:60000},async()=>{
+ const host=await fixture();let browser;
+ try{
+  browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});const context=await browser.newContext();
+  const page=await context.newPage();await page.goto(host.url);await page.getByRole('link',{name:'Requirements Studio'}).click();
+  await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('Studio requirements'));
+  const r={id:'PRQ-LOCAL',kind:'need',statement:'A & B < C',acceptance:'Check',parent:null,links:[]};
+  await page.locator('#record').fill(JSON.stringify(r));await page.locator('#addRecord').click();
+  await page.locator('#saveLocal').click();await page.waitForFunction(()=>document.querySelector('#storageStatus').textContent.includes('Saved local revision 1'));
+  const second=await context.newPage();await second.goto(host.origin+'/requirements/studio/');await second.waitForFunction(()=>document.querySelector('#draftState').textContent.includes('revision 0'));
+  await second.locator('#saveLocal').click();await second.waitForFunction(()=>document.querySelector('#storageStatus').textContent.includes('Stored draft changed'));
+  await page.reload();await page.waitForFunction(()=>document.querySelector('#draftState').textContent.includes('revision 0'));
+  page.once('dialog',dialog=>dialog.accept());await page.locator('#loadLocal').click();await page.waitForFunction(()=>document.querySelector('#storageStatus').textContent.includes('Loaded local revision 1'));
+  assert.match(await page.locator('#draftRecords').textContent(),/PRQ-LOCAL/);
+  const downloaded=page.waitForEvent('download');await page.locator('#exportReqIF').click();const xml=await downloaded;
+  const bytes=await readFile(await xml.path());assert.match(bytes.toString('utf8'),/A &amp; B &lt; C/);
+  page.once('dialog',dialog=>dialog.accept());await page.locator('#importDraft').setInputFiles({name:'roundtrip.reqif',mimeType:'application/xml',buffer:bytes});
+  await page.waitForFunction(()=>document.querySelector('#draftState').textContent.includes('revision 0')&&document.querySelector('#draftRecords').textContent.includes('PRQ-LOCAL'));
+  page.once('dialog',dialog=>dialog.accept());await page.locator('#removeLocal').click();await page.waitForFunction(()=>document.querySelector('#storageStatus').textContent.includes('copy removed'));
+  await context.close();
+ }finally{await browser?.close();await host.close()}
+});

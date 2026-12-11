@@ -14,7 +14,9 @@ const run=(root,...args)=>spawnSync(python,[join(repo,'tools/architecture.py'),.
    single mutation is the only difference between it and this repository. */
 const copyRoot=()=>{
  const root=mkdtempSync(join(tmpdir(),'zarc-architecture-'));
- for(const path of ['architecture','core','lab','src','tools','tests','runtime','desktop','ui','requirements'])cpSync(path,join(root,path),{recursive:true});
+ const manifest=JSON.parse(readFileSync(join(repo,'architecture/boundaries.json'),'utf8'));
+ const roots=new Set(['architecture',...manifest.layers.flatMap(layer=>layer.files.map(path=>path.split('/')[0]))]);
+ for(const path of roots){try{cpSync(join(repo,path),join(root,path),{recursive:true})}catch(error){if(error.code!=='ENOENT')throw error}}
  mkdirSync(join(root,'docs'),{recursive:true});
  cpSync('docs/architecture-boundaries.md',join(root,'docs/architecture-boundaries.md'));
  return root;

@@ -54,7 +54,8 @@
         "lab/app.mjs",
         "lab/replay.mjs",
         "lab/workspace.mjs",
-        "requirements/explorer.mjs"
+        "requirements/explorer.mjs",
+        "requirements/draft-store.mjs"
       ],
       "may_import": [
         "core",
