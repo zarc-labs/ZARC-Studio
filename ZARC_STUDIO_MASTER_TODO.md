@@ -9,7 +9,7 @@ Requirement verdicts stay owned by `requirements/register.json` and the ladder i
 a requirement: a task that claims TESTED must name requirements that are already
 TESTED, and ACCEPTED needs a named owner approval. The agent never signs acceptance.
 
-Progress: 1207 tasks; 113 implemented or better; 82 tested or better; 18 blocked; 522 not started.
+Progress: 1207 tasks; 113 implemented or better; 82 tested or better; 18 blocked; 521 not started.
 Blocked and not-applicable tasks are never counted as implemented features.
 
 Planning: 763 tasks name a controlled requirement, 444 argue a disposition for a dimension no requirement covers, 1207 carry a planned acceptance check and 1207 planned evidence artefacts. Planning is prospective:
@@ -996,7 +996,7 @@ not renumbered here; they still gate every task they describe.
 ## PHASE 28 — STANDARDS AND INTEROPERABILITY
 40 tasks, 0 implemented or better, 0 blocked, 35 requirement-linked, 5 dispositions
 
-- [ ] STD-001 — ISO 26262. (ready: prerequisites verified)
+- [ ] STD-001 — ISO 26262. — `IN_PROGRESS`
 - [ ] STD-002 — ISO/SAE 21434.
 - [ ] STD-003 — ISO 21448.
 - [ ] STD-004 — ISO/IEC/IEEE 15288.
