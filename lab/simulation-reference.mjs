@@ -56,7 +56,7 @@ export class BehaviouralReferenceProvider {
   validateInput(input){this.#admit();this.#normalize(input);}
   #initial(){
     const vehicle=new ReferenceProvider();vehicle.state.speed=this.#config.initial.speed;
-    return {vehicle,hardware:initialHardware(this.#seed,this.#config.initial),peripherals:initialPeripherals(this.#config,this.#project)};
+    return {vehicle,hardware:initialHardware(this.#seed,this.#config.initial,this.#roleEnabled),peripherals:initialPeripherals(this.#config,this.#project)};
   }
   reset(){
     this.#admit();const s=this.#initial();this.#vehicle=s.vehicle;this.#hardware=s.hardware;this.#peripherals=s.peripherals;
@@ -68,7 +68,7 @@ export class BehaviouralReferenceProvider {
     vehicle.step(this.#project,{throttle:next.throttle,brake:values.brake,steering:values.steering,friction:values.friction});
     return {hardware:next.state,peripherals:extra};
   }
-  #identity(){return JSON.stringify({seed:this.#seed,project:this.#project,hardware:this.#config});}
+  #identity(){return JSON.stringify({provider:REFERENCE_DESCRIPTOR.version,seed:this.#seed,project:this.#project,hardware:this.#config});}
   #bytes(value){return new TextEncoder().encode(JSON.stringify(value)).length;}
   step(dtMs,input){
     this.#admit();expectInput(dtMs===100,'Reference model requires a 100 ms logical step');
@@ -83,7 +83,7 @@ export class BehaviouralReferenceProvider {
   }
   checkpoint(){
     this.#admit();expectInput(this.#checkpointable,'Checkpoint input history limit exceeded; reset required');
-    const identity=this.#identity();expectInput(new TextEncoder().encode(identity).length<=1000000,'Checkpoint configuration limit exceeded');
+    const identity=this.#identity();expectInput(new TextEncoder().encode(identity).length<=250000,'Checkpoint configuration limit exceeded');
     return structuredClone({version:1,identity,inputs:this.#history});
   }
   restore(checkpoint,ticks){

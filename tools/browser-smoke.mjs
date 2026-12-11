@@ -13,7 +13,7 @@ mkdirSync(retained,{recursive:true});
 const startedAt=new Date().toISOString(),started=Date.now();
 const sha256=value=>createHash('sha256').update(value).digest('hex');
 const hashFile=path=>sha256(readFileSync(path));
-const SERVED=['lab/app.mjs','lab/index.html','lab/project.mjs','lab/renderer.mjs','lab/gltf.mjs'];
+const SERVED=['lab/app.mjs','lab/index.html','lab/project.mjs','lab/renderer.mjs','lab/gltf.mjs','lab/simulation-engine.mjs','lab/simulation-reference.mjs','lab/virtual-hardware.mjs'];
 /* The manifest is written three ways and only once with outcome success. Before launch it records
    incomplete; a thrown assertion rewrites it as error with the thrown details and the stage it
    reached; only a run that passed every assertion and its hash consistency checks upgrades it to
@@ -90,6 +90,13 @@ try{
  await page.locator('#vendor').setInputFiles('examples/lab-vendor.json');await page.locator('#vendors').getByText('fictional.supplier @ 1.0.0').waitFor();
  await page.locator('#vendorCapture').setInputFiles('examples/lab-vendor-recording.json');await page.waitForFunction(()=>document.querySelector('#source').textContent.includes('REPLAY'));assert.match(await page.locator('#samples').textContent(),/wheelSpeed/);
  await page.locator('#signal').selectOption('fictional.supplier/v1/wheelSpeed');await page.locator('#live').click();
+ await page.locator('#reset').click();await page.locator('#hwSwitch').check();await page.locator('#simStep').click();
+ assert.match(await page.locator('#simulationStatus').textContent(),/paused · 100 ms/);assert.match(await page.locator('#hardwareSamples').textContent(),/hw\.lamp/);
+ const checkpointDownload=page.waitForEvent('download');await page.locator('#saveCheckpoint').click();const checkpointFile=await checkpointDownload;
+ const checkpointBytes=readFileSync(await checkpointFile.path());assert.equal(JSON.parse(checkpointBytes).ticks,1);
+ await page.locator('#simStep').click();await page.locator('#loadCheckpoint').setInputFiles({name:'checkpoint.json',mimeType:'application/json',buffer:checkpointBytes});
+ await page.waitForFunction(()=>document.querySelector('#simulationStatus').textContent.includes('paused · 100 ms'));
+ await page.locator('#hwSwitch').uncheck();await page.locator('#reset').click();
  await page.locator('#record').click();await page.locator('#run').click();await page.waitForFunction(()=>document.querySelector('#captureStatus').textContent.includes('5 frames retained')||Number(document.querySelector('#captureStatus').textContent.match(/(\d+) frames retained/)?.[1])>=5);
  await page.locator('#run').click();await page.locator('#record').click();await page.locator('#test').click();assert.match(await page.locator('#result').textContent(),/"nonnegativeSpeed": true/);
  const reference=await page.locator('#result').textContent();

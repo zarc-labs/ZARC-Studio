@@ -807,6 +807,136 @@ export function advanceOperation(previous,changes){
  return createOperation(next);
 }
 
+// Bounded, single-use operation coordinator. The adapter owns real work
+// and process isolation. A request to cancel is not a cancellation verdict;
+// a deadline is failure, and late settlement only clears the cleanup flag.
+export const MAX_OPERATION_TIMEOUT_MS=1800000;
+export function createOperationRunner(initial,adapter,{timeoutMs=120000,maxSubscribers=64}={}){
+ let operation=createOperation(initial);
+ if(operation.status!=='queued'||operation.sequence!==0)fail(CODES.INVALID_INPUT,'Runner requires a new queued operation');
+ if(!adapter||typeof adapter.run!=='function'||typeof adapter.cancel!=='function')fail(CODES.INVALID_INPUT,'Adapter run and cancel functions required');
+ if(!Number.isSafeInteger(timeoutMs)||timeoutMs<1||timeoutMs>MAX_OPERATION_TIMEOUT_MS)fail(CODES.INVALID_INPUT,'Invalid operation timeout');
+ if(!Number.isSafeInteger(maxSubscribers)||maxSubscribers<1||maxSubscribers>LIMITS.CAPABILITIES)fail(CODES.INVALID_INPUT,'Invalid subscriber limit');
+ let timer=null,settled=true,cancelRequested=false,deadline=false,resolveCompletion=null;
+ const listeners=new Set();
+ const observe=()=>Object.freeze({operation,cleanupPending:!settled,cancelRequested});
+ function publish(){
+  const snapshot=observe();
+  for(const listener of [...listeners]){try{listener(snapshot)}catch{/* observers cannot alter work */}}
+ }
+ function diagnostic(code,message){
+  return createDiagnostic({severity:'error',code,message,resourceId:null,location:null,providerId:null,operationId:operation.id});
+ }
+ function failure(code,message){
+  return {status:'failed',diagnostics:[...operation.diagnostics.slice(-(LIMITS.DIAGNOSTICS-1)),diagnostic(code,message)]};
+ }
+ function finish(changes){
+  operation=advanceOperation(operation,{...changes,cancellable:false});
+  if(timer!==null){clearTimeout(timer);timer=null}
+  const complete=resolveCompletion;resolveCompletion=null;
+  publish();complete?.(observe());
+ }
+ function reportProgress(progress){
+  if(operation.status!=='running')return false;
+  if(operation.progress!==null&&progress!==null&&
+   (progress.total!==operation.progress.total||progress.completed<operation.progress.completed)){
+   fail(CODES.CONFLICT,'Operation progress must not regress or change its declared total');
+  }
+  if(operation.progress!==null&&progress===null)fail(CODES.CONFLICT,'Known operation progress cannot become unknown');
+  operation=advanceOperation(operation,{progress});publish();return true;
+ }
+ function settle(result,failed=false){
+  settled=true;
+  if(deadline){publish();return}
+  if(failed){finish(failure('operation.adapter-failed','Adapter execution failed'));return}
+  try{
+   shape(result,'adapter result',['status'],['progress','diagnostics']);
+   choice(result.status,FINAL_OPERATION_STATUS,'adapter result.status');
+   const changes={status:result.status};
+   if(has(result,'progress')){
+    if(operation.progress!==null&&(result.progress===null||result.progress.total!==operation.progress.total||result.progress.completed<operation.progress.completed))fail(CODES.CONFLICT,'Terminal progress regressed');
+    changes.progress=result.progress;
+   }
+   if(has(result,'diagnostics'))changes.diagnostics=result.diagnostics;
+   finish(changes);
+  }catch{finish(failure('operation.invalid-result','Adapter returned an invalid terminal result'))}
+ }
+ function requestAdapterCancellation(){
+  if(cancelRequested)return true;
+  if(adapter.cancel()!==true)return false;
+  cancelRequested=true;return true;
+ }
+ function start(){
+  if(operation.status!=='queued')fail(CODES.CONFLICT,'Operation is single-use');
+  operation=advanceOperation(operation,{status:'running'});settled=false;
+  const completion=new Promise(resolve=>{resolveCompletion=resolve});
+  timer=setTimeout(()=>{
+   deadline=true;
+   // Mandatory cleanup request is separate from user-facing cancellability.
+   // The adapter may refuse; cleanup remains pending until it settles.
+   try{requestAdapterCancellation()}catch{/* failure and pending cleanup remain visible */}
+   finish(failure('operation.timeout','Operation exceeded its deadline; cleanup may still be pending'));
+  },timeoutMs);
+  try{
+   const pending=adapter.run({reportProgress});
+   publish();
+   Promise.resolve(pending).then(result=>settle(result),()=>settle(null,true));
+  }catch{settle(null,true)}
+  return completion;
+ }
+ function requestCancel(){
+  const outcome=cancellationOutcome(operation);
+  if(outcome.reason!=='cancellation-requested')return outcome;
+  if(operation.status==='queued'){
+   cancelRequested=true;finish({status:'cancelled'});return cancellationOutcome(operation);
+  }
+  if(!requestAdapterCancellation())fail(CODES.CONFLICT,'Adapter refused cancellation');
+  publish();return cancellationOutcome(operation);
+ }
+ function subscribe(listener){
+  if(typeof listener!=='function')fail(CODES.INVALID_INPUT,'Operation listener must be a function');
+  if(!listeners.has(listener)&&listeners.size>=maxSubscribers)fail(CODES.LIMIT_EXCEEDED,'Operation subscriber limit exceeded');
+  listeners.add(listener);return()=>listeners.delete(listener);
+ }
+ return Object.freeze({observe,start,requestCancel,subscribe});
+}
+
+// Composition registry contains presentation metadata only. Trusted modules
+// retain their own renderers and domain logic; requirements are negotiated,
+// never inferred from a perspective label or granted by this registry.
+export function createPerspectiveCatalog(entries){
+ if(!Array.isArray(entries)||entries.length>LIMITS.CAPABILITIES)fail(CODES.INVALID_INPUT,'Invalid perspective catalog');
+ const byId=new Map();
+ function capabilityList(value,path){
+  if(!Array.isArray(value)||value.length>LIMITS.CAPABILITIES)fail(CODES.INVALID_INPUT,path+' must be a bounded list');
+  for(const item of value)identifier(item,path);
+  if(new Set(value).size!==value.length)fail(CODES.CONFLICT,path+' contains duplicates');
+  return value;
+ }
+ for(const entry of entries){
+  shape(entry,'perspective entry',['perspective','owner','requires']);
+  validatePerspective(entry.perspective);identifier(entry.owner,'perspective owner');
+  capabilityList(entry.requires,'perspective capabilities');
+  if(byId.has(entry.perspective.id))fail(CODES.CONFLICT,'Duplicate perspective '+entry.perspective.id);
+  byId.set(entry.perspective.id,frozen(entry));
+ }
+ function list(capabilities){
+  const available=new Set(capabilityList(capabilities,'available capabilities'));
+  return Object.freeze([...byId.values()].map(entry=>{
+   const missing=entry.requires.filter(capability=>!available.has(capability));
+   return frozen({...entry,availability:{enabled:missing.length===0,reason:missing.length?'Missing capabilities: '+missing.join(', '):null}});
+  }));
+ }
+ function select(id,capabilities){
+  identifier(id,'perspective id');
+  const entry=list(capabilities).find(item=>item.perspective.id===id);
+  if(!entry)fail(CODES.UNKNOWN_IDENTIFIER,'Unknown perspective '+id);
+  if(!entry.availability.enabled)fail(CODES.CONFLICT,entry.availability.reason);
+  return entry.perspective;
+ }
+ return Object.freeze({list,select});
+}
+
 export function createRequest(method,fields){
  if(!IPC_METHODS.includes(method)){
   fail(CODES.UNKNOWN_IDENTIFIER,'method '+String(method)+' is not an admitted native method');

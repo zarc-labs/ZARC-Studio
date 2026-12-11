@@ -20,8 +20,9 @@ function readScenario(path){
 try{
   if(process.argv.length!==3)throw new Error('Usage: node tools/simulation-headless.mjs <scenario.json>');
   const doc=readScenario(process.argv[2]);
-  if(!doc||typeof doc!=='object'||Array.isArray(doc)||doc.version!==1||!Object.hasOwn(doc,'inputs')||Object.keys(doc).some(k=>!['version','seed','project','inputs','captureLimit','hardware','checkpoint'].includes(k)))throw new Error('Invalid version-1 scenario');
+  if(!doc||typeof doc!=='object'||Array.isArray(doc)||doc.version!==1||!Object.hasOwn(doc,'inputs')||Object.keys(doc).some(k=>!['version','seed','project','inputs','captureLimit','hardware','checkpoint','emitCheckpoint'].includes(k)))throw new Error('Invalid version-1 scenario');
+  if(Object.hasOwn(doc,'emitCheckpoint')&&typeof doc.emitCheckpoint!=='boolean')throw new Error('emitCheckpoint must be boolean');
   const engine=createReferenceSimulation(Object.hasOwn(doc,'project')?doc.project:new Project(),{seed:Object.hasOwn(doc,'seed')?doc.seed:1,hardware:Object.hasOwn(doc,'hardware')?doc.hardware:{}});
-  try{const result=replayScenario(engine,doc.inputs,{captureLimit:Object.hasOwn(doc,'captureLimit')?doc.captureLimit:64,...(Object.hasOwn(doc,'checkpoint')?{checkpoint:doc.checkpoint}:{})});process.stdout.write(JSON.stringify(result)+'\n');}
+  try{const result=replayScenario(engine,doc.inputs,{captureLimit:Object.hasOwn(doc,'captureLimit')?doc.captureLimit:64,...(Object.hasOwn(doc,'checkpoint')?{checkpoint:doc.checkpoint}:{})});if(doc.emitCheckpoint)result.checkpoint=engine.checkpoint();process.stdout.write(JSON.stringify(result)+'\n');}
   finally{engine.close();}
 }catch(error){process.stderr.write(String(error.message)+'\n');process.exitCode=1;}

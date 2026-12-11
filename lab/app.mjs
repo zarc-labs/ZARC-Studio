@@ -1,10 +1,23 @@
-import {Project,ReferenceProvider,Recorder,template,availability,samples,scenario,roles,architectures,types,ecu} from './domain.mjs';
+import {Project,Recorder,template,availability,roles,architectures,types,ecu} from './domain.mjs';
 import {MAX_PROJECT_BYTES,createProject,createSessionLedger,parseProject,serializeProject} from './project.mjs';
 import {makeRenderer} from './renderer.mjs';
+import {createReferenceSimulation} from './simulation-reference.mjs';
+import {replayScenario} from './simulation-engine.mjs';
 import {importVendorCapture} from './vendor.mjs';
 const $=id=>document.getElementById(id),el=(tag,txt,cls)=>{const n=document.createElement(tag);n.textContent=txt;if(cls)n.className=cls;return n};
 const MAX_ASSET_BYTES=8388608; // Mirrors lab/renderer.mjs, which still enforces its own bound on the staged adapter.
-let project=new Project(),ledger=createSessionLedger();const provider=new ReferenceProvider();let selected=project.snapshot().ecus[0].id,preview=null,renderer=null,timer=null,recording=false,rec=new Recorder(),replay=null,trend=new Recorder(180),report=null,seq=0,assetAnchors=[];
+let project=new Project(),ledger=createSessionLedger();let hardwareConfig={},engine=createReferenceSimulation(project),simulationKey=projectKey(project.snapshot()),observation=engine.snapshot().model;let selected=project.snapshot().ecus[0].id,preview=null,renderer=null,timer=null,recording=false,rec=new Recorder(),replay=null,trend=new Recorder(180),report=null,seq=0,assetAnchors=[];
+// Only physics-relevant configuration changes invalidate the run. Selection,
+ // geometry, package metadata and camera changes cannot change logical time.
+function projectKey(p){return JSON.stringify({parameters:p.parameters,ecus:p.ecus.map(({id,enabled})=>({id,enabled})),services:p.services.map(({id,ecu,signal,unit,requires})=>({id,ecu,signal,unit,requires}))})}
+function replaceEngine(config=hardwareConfig){
+ const next=createReferenceSimulation(project,{hardware:config});
+ stop();engine.close();engine=next;hardwareConfig=config;simulationKey=projectKey(project.snapshot());observation=engine.snapshot().model;
+ recording=false;rec=new Recorder();trend=new Recorder(180);$('record').textContent='Start capture';
+}
+function syncEngine(p){if(projectKey(p)===simulationKey)return;
+ try{replaceEngine()}catch(e){replaceEngine({});message('Hardware configuration no longer matches the project; default fixture restored.')}
+}
 function options(id,values){const old=$(id).value;$(id).replaceChildren(...values.map(v=>{const [key,label]=Array.isArray(v)?v:[v,v];const o=el('option',label);o.value=key;return o}));if(values.some(v=>(Array.isArray(v)?v[0]:v)===old))$(id).value=old}
 const message=t=>$('message').textContent=t;
 function action(fn){try{fn();}catch(e){message(e.message)}}
@@ -13,7 +26,7 @@ async function readFile(file,max){if(!file||file.size>max)throw Error('Missing o
 function onFile(id,max,fn){$(id).onchange=async()=>{const read=ledger.beginRead(id);try{const data=await readFile($(id).files[0],max);if(!ledger.isRead(read))return;fn(data)}catch(e){if(ledger.isRead(read))message(e.message)}finally{$(id).value=''}}}
 function select(id){selected=id;preview=null;$('impact').textContent='';renderProject()}
 function renderProject(){
- const p=project.snapshot();if(!p.ecus.some(e=>e.id===selected))selected=p.ecus[0]?.id??null;const e=p.ecus.find(x=>x.id===selected),av=availability(p);
+ const p=project.snapshot();syncEngine(p);if(!p.ecus.some(e=>e.id===selected))selected=p.ecus[0]?.id??null;const e=p.ecus.find(x=>x.id===selected),av=availability(p);
  $('ecus').replaceChildren(...p.ecus.filter(e=>(e.name+' '+e.id).toLowerCase().includes($('search').value.toLowerCase())).map(e=>{const b=el('button',e.name+' · '+(e.enabled?'Available':'Removed'),e.id===selected?'selected':'');b.onclick=()=>select(e.id);return b}));
  $('inspector').replaceChildren(...(e?[el('strong',e.name),el('p',e.id+' / '+(e.enabled?'available':'removed')),el('p','Declared CPU: '+e.cpu),...p.services.filter(s=>s.ecu===e.id).map(s=>el('p',s.name+' · '+s.version+' · '+(av[s.id]?'available':'unavailable')))]:[el('p','No ECU selected')]));
  $('preview').disabled=!e?.enabled;$('remove').disabled=preview!==selected||!e?.enabled;$('restore').disabled=!e||e.enabled;$('move').disabled=!e;
@@ -25,30 +38,37 @@ function renderProject(){
 function replaceProject(snapshot,notice){
  const next=new Project(snapshot);
  ledger.commit();
- stop();project=next;provider.reset();preview=null;recording=false;rec=new Recorder();replay=null;trend=new Recorder(180);report=null;seq=0;assetAnchors=[];selected=project.snapshot().ecus[0]?.id??null;
+ stop();project=next;replaceEngine({});preview=null;recording=false;rec=new Recorder();replay=null;trend=new Recorder(180);report=null;seq=0;assetAnchors=[];selected=project.snapshot().ecus[0]?.id??null;
  $('impact').textContent='';$('record').textContent='Start capture';$('replay').max=0;$('replay').value=0;$('report').disabled=true;$('result').textContent='No scenario executed.';$('applyAnchors').disabled=true;$('assetStatus').textContent='Procedural model';
  renderer?.clearAsset();clearReplay();
  $('kind').value=project.snapshot().kind;$('architecture').value=project.snapshot().architecture;$('projectName').value=project.snapshot().name;
  renderProject();message(notice);
 }
-function frame(){return replay?replay.at(+$('replay').value):samples(project.snapshot(),provider.state)}
+function frame(){return replay?replay.at(+$('replay').value):observation.projectSamples}
 function signalOptions(){const p=project.snapshot();const defs=replay?new Map(replay.frames.flatMap(frame=>frame.map(s=>[s.id,[s.id,s.id+' ('+s.unit+')']]))):new Map(p.services.map(s=>[s.signal,[s.signal,s.signal+' ('+s.unit+')']]));options('signal',[...defs.values()]);}
 function showReplay(r){stop();recording=false;$('record').textContent='Start capture';replay=r;$('replay').max=Math.max(0,r.frames.length-1);$('replay').value=0;$('replay').disabled=!r.frames.length;signalOptions();renderTelemetry()}
 function clearReplay(){replay=null;$('replay').disabled=true;signalOptions()}
 
 function renderTelemetry(){
- const f=frame(),speed=f.find(s=>s.id==='speed'),s=provider.state,fmt=(x,u='')=>x?.quality==='valid'?x.value.toFixed(2)+u:'Unavailable';
+ const f=frame(),speed=f.find(s=>s.id==='speed'),s=observation.vehicle,fmt=(x,u='')=>x?.quality==='valid'?x.value.toFixed(2)+u:'Unavailable';
  const get=id=>f.find(s=>s.id===id);
  $('metrics').replaceChildren(...[['Velocity',speed?.quality==='valid'?(speed.value*3.6).toFixed(1)+' km/h':'Unavailable'],['Acceleration',fmt(get('acceleration'),' m/s²')],['Distance',fmt(get('position'),' m')],['Energy',fmt(get('energy'),' kWh')],['Time',((f[0]?.timestampMs??0)/1000).toFixed(1)+' s']].map(([k,v])=>{const n=el('div','','metric');n.append(el('small',k),el('strong',v));return n}));
  $('source').textContent=replay?'REPLAY · ORIGINAL PROVENANCE RETAINED':'SIMULATED';$('samples').replaceChildren(...f.filter(s=>(s.id+' '+s.source).toLowerCase().includes($('filter').value.toLowerCase())).map(s=>{const n=el('div','','sample');n.append(el('small',s.id+' · '+s.source),el('strong',fmt(s,' '+s.unit)),el('small',s.quality+' · '+s.sourceKind+' · '+s.timestampMs+' ms'));return n}));
  const ctx=$('plot').getContext('2d');ctx.clearRect(0,0,1000,160);const series=(replay?replay.frames.slice(0,+$('replay').value+1).slice(-180):trend.frames).map(f=>f.find(s=>s.id===$('signal').value));const vals=series.filter(s=>s?.quality==='valid').map(s=>s.value);const lo=Math.min(0,...vals),hi=Math.max(1,...vals);ctx.strokeStyle='#294157';for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(0,i*40);ctx.lineTo(1000,i*40);ctx.stroke()}ctx.strokeStyle='#65e8c1';ctx.lineWidth=2;ctx.beginPath();let drawing=false;series.forEach((s,i)=>{if(s?.quality!=='valid'){drawing=false;return}const x=10+i*980/Math.max(1,series.length-1),y=145-(s.value-lo)/(hi-lo)*130;if(drawing)ctx.lineTo(x,y);else ctx.moveTo(x,y);drawing=true});ctx.stroke();ctx.fillStyle='#a7bacd';ctx.font='13px system-ui';ctx.fillText(hi.toFixed(2),8,14);ctx.fillText(lo.toFixed(2),8,157);
  $('captureStatus').textContent='Capture: '+(recording?'active':'stopped')+' · '+rec.frames.length+' frames retained · '+rec.dropped+' oldest frames dropped';if(!replay)renderer?.motion(s);
+ $('simulationStatus').textContent='Synthetic behavioural · '+engine.status+' · '+observation.vehicle.timeMs+' ms';
+ $('hardwareSamples').replaceChildren(...[...observation.hardwareSamples,...observation.peripheralSamples].map(s=>{const n=el('div','','sample');n.append(el('small',s.id+' · '+s.source),el('strong',fmt(s,' '+s.unit)),el('small',s.quality+' · simulated · '+s.timestampMs+' ms'));return n}));
+ $('simStep').disabled=!!replay||!['ready','paused','stopped'].includes(engine.status);
+ $('simStop').disabled=!['running','paused'].includes(engine.status);
+ $('saveCheckpoint').disabled=!!replay||engine.status==='failed';
 }
-function stop(){if(timer!==null){clearInterval(timer);timer=null}$('run').textContent='Run'}
-function tick(){action(()=>{provider.step(project.snapshot(),{throttle:+$('throttle').value/100,brake:+$('brake').value/100,steering:+$('steering').value/100,friction:+$('friction').value});const f=frame();trend.add(f);if(recording)rec.add(f);renderTelemetry()})}
+function stop(){if(timer!==null){clearInterval(timer);timer=null}if(['running','paused'].includes(engine.status))engine.stop();$('run').textContent='Run'}
+function simulationInput(){return {throttle:+$('throttle').value/100,brake:+$('brake').value/100,steering:+$('steering').value/100,friction:+$('friction').value,switch:Number($('hwSwitch').checked),button:Number($('hwButton').checked),analogV:+$('hwAnalog').value,pwm:+$('hwPwm').value}}
+function acceptStep(result){observation=result.model;const f=frame();trend.add(f);if(recording)rec.add(f);renderTelemetry()}
+function tick(){try{acceptStep(engine.step(simulationInput()))}catch(e){stop();message(e.message);renderTelemetry()}}
 options('mode',roles);options('kind',Object.keys(types));options('architecture',architectures);$('architecture').value='zonal';$('mode').value='Engineer';$('projectName').value=project.snapshot().name;
 $('mode').onchange=()=>{$('guide').textContent={Explorer:'Explore components, orbit the vehicle and drive the synthetic model.',Student:'Try removing an ECU and observe downstream dependency effects.',Engineer:'Inspect resources, virtual deployment and time-aligned signals.',Developer:'Import versioned vendor definitions and examine signal provenance.',OEM:'Compare alternative architectures using declared assumptions.',Executive:'Demonstrate architecture consolidation with illustrative costs.'}[$('mode').value]};$('mode').onchange();
-$('template').onclick=()=>action(()=>{ledger.beginReplacement();const next=template($('kind').value,$('architecture').value);stop();project.load(next);preview=null;provider.reset();clearReplay();trend=new Recorder(180);renderProject()});
+$('template').onclick=()=>action(()=>{ledger.beginReplacement();const next=template($('kind').value,$('architecture').value);stop();project.load(next);preview=null;replaceEngine({});clearReplay();trend=new Recorder(180);renderProject()});
 $('undo').onclick=()=>action(()=>{project.undo();preview=null;renderProject()});$('redo').onclick=()=>action(()=>{project.redo();preview=null;renderProject()});$('search').oninput=renderProject;
 $('preview').onclick=()=>action(()=>{const p=project.preview(selected);preview=selected;$('impact').textContent='Virtual impact: '+p.services.join(', ')+'\nSignals: '+p.signals.join(', ')+'\nNo safety inference.';renderProject()});
 $('remove').onclick=()=>action(()=>{if(preview!==selected)return;project.remove(selected);preview=null;renderProject()});$('restore').onclick=()=>action(()=>{project.restore(selected);preview=null;renderProject()});
@@ -78,10 +98,15 @@ $('load').onchange=async()=>{
  }catch(e){if(ledger.isReplacement(request))message('Project import rejected: '+e.message)}
  finally{$('load').value=''}
 };
-$('run').onclick=()=>{if(timer!==null){stop();return}if(replay){message('Return to simulation before running.');return}$('run').textContent='Pause';timer=setInterval(tick,100)};
-$('reset').onclick=()=>{stop();provider.reset();trend=new Recorder(180);renderTelemetry()};$('record').onclick=()=>{if(replay){message('Return to simulation before capture.');return}recording=!recording;if(recording)rec=new Recorder();$('record').textContent=recording?'Stop capture':'Start capture';renderTelemetry()};
+$('run').onclick=()=>action(()=>{if(timer!==null){clearInterval(timer);timer=null;engine.pause();$('run').textContent='Run';renderTelemetry();return}if(replay){message('Return to simulation before running.');return}if(engine.status==='paused')engine.resume();else engine.start();$('run').textContent='Pause';timer=setInterval(tick,100);renderTelemetry()});
+$('simStep').onclick=()=>action(()=>{if(engine.status==='stopped'){engine.start();engine.pause()}acceptStep(engine.singleStep(simulationInput()))});
+$('simStop').onclick=()=>{stop();renderTelemetry()};
+$('saveCheckpoint').onclick=()=>action(()=>download('zarc-simulation-checkpoint.json',engine.checkpoint()));
+onFile('loadCheckpoint',2000000,data=>{if(engine.status==='running')throw Error('Pause simulation before restoring a checkpoint');const result=engine.restore(data);observation=result.model;clearReplay();recording=false;rec=new Recorder();trend=new Recorder(180);$('record').textContent='Start capture';renderTelemetry();message('Synthetic checkpoint restored; capture and trends restarted.')});
+onFile('loadHardware',250000,data=>{replaceEngine(data);clearReplay();renderTelemetry();message('Declarative synthetic hardware loaded; simulation restarted.')});
+$('reset').onclick=()=>action(()=>{stop();observation=engine.reset().model;trend=new Recorder(180);renderTelemetry()});$('record').onclick=()=>{if(replay){message('Return to simulation before capture.');return}recording=!recording;if(recording)rec=new Recorder();$('record').textContent=recording?'Stop capture':'Start capture';renderTelemetry()};
 $('export').onclick=()=>download('zarc-recording.json',rec.export());onFile('importRecord',12e6,data=>showReplay(Recorder.import(data)));onFile('vendorCapture',12e6,data=>showReplay(importVendorCapture(project.snapshot().packages,data)));$('live').onclick=()=>{clearReplay();renderTelemetry()};$('replay').oninput=renderTelemetry;$('filter').oninput=renderTelemetry;$('signal').onchange=renderTelemetry;
-$('test').onclick=()=>action(()=>{const kind=$('scenario').value,inputs=Array.from({length:100},(_,i)=>({throttle:kind==='brake'&&i>=50?0:.65,brake:kind==='brake'&&i>=50?.7:0,steering:kind==='wet'?.4:0,friction:kind==='wet'?.3:1}));const out=scenario(project,inputs),checks={finiteSpeed:Number.isFinite(out.final.speed),nonnegativeSpeed:out.final.speed>=0,time:out.final.timeMs===10000};report={classification:'internal synthetic candidate; not formal verification',scenario:kind,checks,...out};$('result').textContent=JSON.stringify({provider:out.provider,checks,final:out.final},null,2);$('report').disabled=false});$('report').onclick=()=>download('zarc-scenario-report.json',report);
+$('test').onclick=()=>action(()=>{const kind=$('scenario').value,inputs=Array.from({length:100},(_,i)=>({throttle:kind==='brake'&&i>=50?0:.65,brake:kind==='brake'&&i>=50?.7:0,steering:kind==='wet'?.4:0,friction:kind==='wet'?.3:1}));const candidate=createReferenceSimulation(project,{hardware:hardwareConfig});let out;try{const result=replayScenario(candidate,inputs,{captureLimit:100});const record=new Recorder(100);for(const frame of result.frames)record.add(frame.model.projectSamples);out={provider:result.final.model.metadata.fidelity,final:result.final.model.vehicle,record:record.export()}}finally{candidate.close()}const checks={finiteSpeed:Number.isFinite(out.final.speed),nonnegativeSpeed:out.final.speed>=0,time:out.final.timeMs===10000};report={classification:'internal synthetic candidate; not formal verification',scenario:kind,checks,...out};$('result').textContent=JSON.stringify({provider:out.provider,checks,final:out.final},null,2);$('report').disabled=false});$('report').onclick=()=>download('zarc-scenario-report.json',report);
 $('large').onchange=()=>document.body.classList.toggle('large',$('large').checked);$('view').onchange=()=>renderer?.setView($('view').value);$('camera').onchange=()=>renderer?.setCamera($('camera').value);$('quality').onchange=()=>renderer?.quality($('quality').value);
 if(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)$('flows').checked=false;
 $('flows').onchange=()=>renderer?.setFlows($('flows').checked);

@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
 import importlib.util
+import os
 from pathlib import Path
 import sys
 import tempfile
@@ -54,6 +55,26 @@ class BridgeTests(unittest.TestCase):
             (root/'dirty').touch()
             with self.assertRaisesRegex(ValueError,'dirty'):
                 bridge.checkout(runner,root,pin)
+
+    @unittest.skipUnless(os.environ.get("ZARC_TEST_NAMESPACE") == "1", "requires provisioned bubblewrap namespace")
+    def test_detached_provider_cleanup(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self.assertTrue(bridge.namespace_ready(bridge.Runner(5), root))
+            for cancel in (True, False):
+                ready = root / ("ready-cancel" if cancel else "ready-timeout")
+                late = root / ("late-cancel" if cancel else "late-timeout")
+                child = "import time; from pathlib import Path; time.sleep(2); Path(__import__('sys').argv[1]).touch()"
+                script = ("import subprocess,sys,time; from pathlib import Path; "
+                          "subprocess.Popen([sys.executable,'-c',sys.argv[1],sys.argv[2]],"
+                          "start_new_session=True,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); "
+                          "Path(sys.argv[3]).touch(); time.sleep(20)")
+                runner = bridge.Runner(5 if cancel else 1, (lambda: ready.exists()) if cancel else (lambda: False))
+                with self.assertRaises(bridge.Cancelled if cancel else bridge.Deadline):
+                    runner.run(bridge.namespace_command([sys.executable, "-c", script, child, str(late), str(ready)]), root)
+                self.assertTrue(ready.is_file(), "detached child was not launched")
+                time.sleep(2.2)
+                self.assertFalse(late.exists(), "detached process survived terminal cleanup")
 
 if __name__ == '__main__':
     unittest.main()
