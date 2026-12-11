@@ -6,7 +6,7 @@ import {isAbsolute} from 'node:path';
 import {createProvider} from '../core/contracts.mjs';
 
 const worker=fileURLToPath(new URL('./bridge.py',import.meta.url));
-const profiles=new Set(['native-service','native-core','host-guests','host-vehicle','host-socket','qemu-vectors','renode-capture']);
+const profiles=new Set(['native-service','native-core','host-guests','host-guest-pair','host-vehicle','host-socket','qemu-vectors','renode-capture']);
 const LIMIT=8*1024*1024+4096;
 const refusal='This provider does not expose interactive control through the bridge.';
 const failed=error=>({schema:'zarc-studio.runtime-session/1',state:'FAILED',error:String(error).slice(0,2048),acceptance:'NOT RUN'});
