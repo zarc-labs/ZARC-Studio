@@ -82,3 +82,32 @@ test('trace comparison reports positional time and content differences',()=>{
   assert.equal(diff.changes[0].index,2);
   assert.throws(()=>compareRecordedTraces(trace,trace,'other'),/Invalid trace/);
 });
+
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+const buildTool=fileURLToPath(new URL('../tools/source_build.py',import.meta.url));
+test('operator CLI discovers installed tools and requires explicit build authorization',()=>{
+  const discovery=spawnSync('python3',[buildTool,'discover'],{encoding:'utf8',timeout:15000});
+  assert.equal(discovery.status,0,discovery.stderr);
+  const tools=JSON.parse(discovery.stdout);
+  assert.equal(typeof tools.gcc.available,'boolean');
+  assert.equal(typeof tools.gdb.available,'boolean');
+  const denied=spawnSync('python3',[buildTool,'build-fixture','--compiler','gcc','--variant','debug'],{encoding:'utf8',timeout:15000});
+  assert.notEqual(denied.status,0);
+});
+test('available native compiler produces real fixed-fixture provenance',t=>{
+  const discovery=spawnSync('python3',[buildTool,'discover'],{encoding:'utf8',timeout:15000});
+  assert.equal(discovery.status,0,discovery.stderr);
+  const tools=JSON.parse(discovery.stdout);
+  const compiler=tools.gcc.available?'gcc':tools.clang.available?'clang':null;
+  if(!compiler){t.skip('No admitted host C compiler installed');return}
+  for(const variant of ['debug','release']){
+    const result=spawnSync('python3',[buildTool,'build-fixture','--compiler',compiler,'--variant',variant,'--authorize-local-compiler'],{encoding:'utf8',timeout:45000});
+    assert.equal(result.status,0,result.stderr);
+    const evidence=JSON.parse(result.stdout);
+    assert.equal(evidence.variant,variant);
+    assert.match(evidence.artifactSha256,/^[a-f0-9]{64}$/);
+    assert.ok(evidence.artifactBytes>0);
+    assert.equal(evidence.acceptance,'NOT RUN');
+  }
+});
