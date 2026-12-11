@@ -16,3 +16,13 @@ Verification:
     node --test tests/runtime-workspace.test.mjs tests/runtime-host-routing.test.mjs
 
 The workspace HTTP and browser tests use explicitly identified adapter fixtures. Real native router execution is a separate pinned-source integration test. Optional browser test uses the existing Playwright verification dependency. No commercial service, physical vehicle network or external runtime request is needed.
+
+## Provisioned native firmware profiles
+
+After provisioning the exact upstream toolchain as documented in ../runtime/README.md, select only operator-trusted absolute paths and independently selected emulator digests. Set timeout to 1790 seconds for firmware builds.
+
+    npm run start:workspace -- --authorize-runtime --source /absolute/ZARC --commit 9800eea6666e158f48b291eda43d99078f0bb36e --output-root /absolute/evidence --timeout 1790 --profile renode-native --firmware-workspace /absolute/zephyr-workspace --firmware-sdk /absolute/zephyr-sdk --renode-sha256 "$RENODE_SHA256"
+
+    npm run start:workspace -- --authorize-runtime --source /absolute/ZARC --commit 9800eea6666e158f48b291eda43d99078f0bb36e --output-root /absolute/evidence --timeout 1790 --profile qemu-zephyr-native --firmware-workspace /absolute/zephyr-workspace --firmware-sdk /absolute/zephyr-sdk --qemu-binary /usr/bin/qemu-system-arm --qemu-sha256 "$ARM_SHA256" --qemu-board qemu_cortex_m3
+
+Profiles are fixed batches. Actual firmware observations are projected into a bounded summary; host paths remain private. Firmware workspace tests require provisioned Linux containment and emulator prerequisites.

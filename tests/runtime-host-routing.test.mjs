@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,rm} from 'node:fs/promises';
+import {mkdtemp,rm,mkdir,writeFile,copyFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createRequest,IPC} from '../core/contracts.mjs';
@@ -88,3 +88,44 @@ test('actual native-service via authorized host router',{skip:!process.env.ZARC_
   assert.equal(snapshot.report.sourceRevision,process.env.ZARC_COMMIT);router.close();
  }finally{if(!process.env.ZARC_RUNTIME_EVIDENCE)await rm(root,{recursive:true,force:true})}
 });
+
+
+// Actual firmware host routing is enabled only in the provisioned firmware job.
+const nativeFirmware=process.env.ZARC_NATIVE_FIRMWARE==='1'&&!!process.env.ZARC_SOURCE&&!!process.env.ZARC_COMMIT&&process.platform==='linux';
+for(const profile of ['renode-native','qemu-zephyr-native']){
+ test('actual authorized firmware routing '+profile,{skip:!nativeFirmware,timeout:1860000},async()=>{
+  const root=await mkdtemp(join(tmpdir(),'zarc-host-firmware-'));
+  try{
+   const options={workspace:process.env.ZARC_FIRMWARE_WORKSPACE,sdk:process.env.ZARC_FIRMWARE_SDK,
+     binarySha256:profile==='renode-native'?process.env.ZARC_RENODE_SHA256:process.env.ZARC_NATIVE_QEMU_SHA256,
+     ...(profile==='qemu-zephyr-native'?{binary:process.env.ZARC_QEMU_BINARY}:{})};
+   const router=await createRuntimeRouter({configuration:{source:process.env.ZARC_SOURCE,commit:process.env.ZARC_COMMIT,timeout:1790},
+    profiles:[{id:profile,options}],outputRoot:root,activeSession:()=>scope,authorize:()=>'host-grant-01'});
+   try{
+    const cap=router.invoke(invocation(IPC.PROVIDER_CAPABILITIES,{providerId:profile}));
+    assert.equal(cap.ok,true,JSON.stringify(cap));
+    assert.ok(cap.data.provider.capabilities.includes('run-batch'));
+    const start=router.invoke(invocation(IPC.START_OPERATION,{kind:'runtime.run',input:{providerId:profile}}));
+    assert.equal(start.ok,true,JSON.stringify(start));
+    const sub=subscribe(router,start.data.operation.id);
+    let snapshot=observe(router,sub);
+    while(snapshot.cleanupPending){await new Promise(resolve=>setTimeout(resolve,100));snapshot=observe(router,sub)}
+    assert.equal(snapshot.operation.status,'succeeded',JSON.stringify(snapshot.operation));
+    assert.equal(snapshot.report.origin,'fresh-native-firmware-fixture');
+    assert.equal(snapshot.report.mode,'emulated');
+    assert.equal(snapshot.report.sourceRevision,process.env.ZARC_COMMIT);
+    assert.equal(snapshot.report.frames.length,profile==='renode-native'?24:6);
+    if(profile==='renode-native')assert.equal(snapshot.report.frames.find(f=>f.run==='a'&&f.role==='body'&&f.sequence===1).duty,50);
+    else assert.equal(snapshot.report.frames.find(f=>f.variant==='baseline'&&f.sequence===1).duty,50);
+    assert.ok(snapshot.report.frames.every(f=>!Object.hasOwn(f,'path')));
+    if(process.env.ZARC_RUNTIME_EVIDENCE){
+     const dir=join(process.env.ZARC_RUNTIME_EVIDENCE,'authorized-'+profile);
+     await mkdir(dir,{recursive:true});
+     await writeFile(join(dir,'projection.json'),JSON.stringify(snapshot.report,null,2));
+     const runRoot=join(root,start.data.operation.id);
+     for(const name of ['session.json','provider.json'])await copyFile(join(runRoot,name),join(dir,name));
+    }
+   }finally{router.close();}
+  }finally{await rm(root,{recursive:true,force:true})}
+ });
+}

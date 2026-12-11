@@ -4,7 +4,7 @@ import {mkdtemp,readFile,readdir,rm} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {createHash} from 'node:crypto';
-import {createWorkspaceServer} from '../desktop/main.mjs';
+import {createWorkspaceServer,configuredProfiles} from '../desktop/main.mjs';
 import {createRuntimeRouter} from '../desktop/ipc.mjs';
 import {createRuntimeClient,runtimeControls} from '../ui/runtime-client.mjs';
 import {IPC} from '../core/contracts.mjs';
@@ -119,3 +119,56 @@ test('actual native-service through workspace browser with retained evidence',{
   if(!process.env.ZARC_RUNTIME_EVIDENCE)await rm(root,{recursive:true,force:true});
  }
 });
+
+
+test('workspace launcher maps only trusted operator firmware configuration',()=>{
+ const values={profile:['native-service','renode-native','qemu-zephyr-native'],'firmware-workspace':'/local/zephyr','firmware-sdk':'/local/sdk','renode-sha256':'a'.repeat(64),'qemu-sha256':'b'.repeat(64),'qemu-binary':'/local/qemu','qemu-board':'qemu_riscv32',variant:'revised'};
+ assert.deepEqual(configuredProfiles(values),[
+  {id:'native-service',options:{}},
+  {id:'renode-native',options:{workspace:'/local/zephyr',sdk:'/local/sdk',binarySha256:'a'.repeat(64),variant:'revised'}},
+  {id:'qemu-zephyr-native',options:{workspace:'/local/zephyr',sdk:'/local/sdk',binarySha256:'b'.repeat(64),binary:'/local/qemu',board:'qemu_riscv32'}}
+ ]);
+ assert.throws(()=>configuredProfiles({profile:['unknown']}),/Unknown runtime profile/);
+});
+
+const actualFirmware=process.env.ZARC_NATIVE_FIRMWARE==='1'&&!!process.env.ZARC_SOURCE&&!!process.env.ZARC_COMMIT&&process.platform==='linux';
+for(const profile of ['renode-native','qemu-zephyr-native']){
+ test('actual firmware through workspace browser '+profile,{skip:!actualFirmware,timeout:1860000},async()=>{
+  assert.ok(chromium,'Playwright required');
+  const root=await mkdtemp(join(process.env.ZARC_RUNTIME_EVIDENCE??tmpdir(),'zarc-workspace-firmware-'));
+  let host,browser;
+  try{
+   const profiles=configuredProfiles({profile:[profile],'firmware-workspace':process.env.ZARC_FIRMWARE_WORKSPACE,
+    'firmware-sdk':process.env.ZARC_FIRMWARE_SDK,'renode-sha256':process.env.ZARC_RENODE_SHA256,
+    'qemu-binary':process.env.ZARC_QEMU_BINARY,'qemu-sha256':process.env.ZARC_NATIVE_QEMU_SHA256});
+   const router=await createRuntimeRouter({configuration:{source:process.env.ZARC_SOURCE,commit:process.env.ZARC_COMMIT,timeout:1790},
+    profiles,outputRoot:root,activeSession:()=>scope,authorize:()=>'host-grant-01'});
+   host=await createWorkspaceServer({router,scope,token});
+   browser=await chromium.launch({headless:true,args:['--disable-dev-shm-usage']});
+   const page=await browser.newPage({acceptDownloads:true});
+   await page.goto(host.url);await page.locator('#runtimeTab').click();
+   await page.locator('#token').fill(token);await page.locator('#connect').click();
+   await page.waitForFunction(()=>!document.querySelector('#run').disabled);
+   assert.match(await page.locator('#capability').textContent(),/emulated/);
+   for(const id of ['pause','reset','step'])assert.equal(await page.locator('#'+id).isDisabled(),true);
+   await page.locator('#run').click();
+   await page.waitForFunction(()=>/succeeded · settled|failed · settled|cancelled · settled/.test(document.querySelector('#operation').textContent),{},{timeout:1810000});
+   assert.match(await page.locator('#operation').textContent(),/^succeeded · settled$/);
+   const report=JSON.parse(await page.locator('#report').textContent());
+   assert.equal(report.profile,profile);assert.equal(report.mode,'emulated');
+   assert.equal(report.origin,'fresh-native-firmware-fixture');
+   assert.equal(report.sourceRevision,process.env.ZARC_COMMIT);assert.equal(report.acceptance,'NOT RUN');
+   assert.equal(report.frames.length,profile==='renode-native'?24:6);
+   const light=profile==='renode-native'?report.frames.find(f=>f.run==='a'&&f.role==='body'&&f.sequence===1):report.frames.find(f=>f.variant==='baseline'&&f.sequence===1);
+   assert.equal(light.duty,50);
+   assert.ok(report.frames.every(f=>!Object.hasOwn(f,'path')));
+   const download=page.waitForEvent('download');await page.locator('#exportSummary').click();
+   assert.deepEqual(JSON.parse(await readFile(await (await download).path(),'utf8')),report);
+   const entries=await readdir(root,{withFileTypes:true});assert.equal(entries.length,1);
+   const run=join(root,entries[0].name);
+   assert.equal(createHash('sha256').update(await readFile(join(run,'provider.json'))).digest('hex'),report.providerSha256);
+   const retained=JSON.parse(await readFile(join(run,'session.json'),'utf8'));
+   assert.equal(retained.provider_sha256,report.providerSha256);
+  }finally{await browser?.close();await host?.close();if(!process.env.ZARC_RUNTIME_EVIDENCE)await rm(root,{recursive:true,force:true});}
+ });
+}

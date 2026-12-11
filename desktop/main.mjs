@@ -83,17 +83,36 @@ export async function createWorkspaceServer({router,scope,token,port=0}){
  }
  return Object.freeze({origin,url:origin+'/lab/workspace.html',close});
 }
+// Trusted operator CLI only. Toolchain paths and pins never enter browser requests.
+export function configuredProfiles(values){
+ if(!Array.isArray(values.profile)||!values.profile.length)throw Error('At least one runtime profile required');
+ return values.profile.map(id=>{
+  if(!Object.hasOwn(RUNTIME_PROFILES,id))throw Error('Unknown runtime profile: '+id);
+  if(id==='qemu-vectors')return {id,options:{arm:values.arm,riscv:values.riscv}};
+  if(id==='renode-capture')return {id,options:{capture:values.capture,pins:values.pins,variant:values.variant??'baseline'}};
+  if(id==='renode-native'||id==='qemu-zephyr-native'){
+   const options={workspace:values['firmware-workspace'],sdk:values['firmware-sdk'],
+    binarySha256:id==='renode-native'?values['renode-sha256']:values['qemu-sha256']};
+   if(id==='renode-native')options.variant=values.variant??'baseline';
+   else Object.assign(options,{binary:values['qemu-binary'],board:values['qemu-board']??'qemu_cortex_m3'});
+   return {id,options};
+  }
+  return {id,options:{}};
+ });
+}
 async function main(){
  const {values}=parseArgs({options:{
   source:{type:'string'},commit:{type:'string'},'output-root':{type:'string'},profile:{type:'string',multiple:true},
   port:{type:'string',default:'8761'},timeout:{type:'string',default:'120'},python:{type:'string'},
   arm:{type:'string'},riscv:{type:'string'},capture:{type:'string'},pins:{type:'string'},variant:{type:'string'},
+  'firmware-workspace':{type:'string'},'firmware-sdk':{type:'string'},'renode-sha256':{type:'string'},
+  'qemu-binary':{type:'string'},'qemu-sha256':{type:'string'},'qemu-board':{type:'string'},
   'authorize-runtime':{type:'boolean',default:false}
  }});
  if(!values['authorize-runtime']||!values.source||!values.commit||!values['output-root']||!values.profile?.length)throw Error('Explicit --authorize-runtime, --source, --commit, --output-root and --profile required');
  const scope=Object.freeze({workspaceId:'workspace-'+randomUUID(),projectId:'reference-'+randomUUID(),sessionGeneration:1});
  const grant='host-'+randomBytes(24).toString('hex'),token=randomBytes(32).toString('hex');
- const profiles=values.profile.map(id=>({id,options:id==='qemu-vectors'?{arm:values.arm,riscv:values.riscv}:id==='renode-capture'?{capture:values.capture,pins:values.pins,variant:values.variant??'baseline'}:{}}));
+ const profiles=configuredProfiles(values);
  const router=await createRuntimeRouter({configuration:{source:values.source,commit:values.commit,timeout:Number(values.timeout),...(values.python?{python:values.python}:{})},profiles,outputRoot:values['output-root'],activeSession:()=>scope,authorize:()=>grant});
  const host=await createWorkspaceServer({router,scope,token,port:Number(values.port)});
  console.log('Local workspace: '+host.url);console.log('Operator token (enter in Runtime perspective): '+token);
