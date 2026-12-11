@@ -9,7 +9,7 @@ Requirement verdicts stay owned by `requirements/register.json` and the ladder i
 a requirement: a task that claims TESTED must name requirements that are already
 TESTED, and ACCEPTED needs a named owner approval. The agent never signs acceptance.
 
-Progress: 1207 tasks; 113 implemented or better; 82 tested or better; 18 blocked; 505 not started.
+Progress: 1207 tasks; 116 implemented or better; 85 tested or better; 18 blocked; 505 not started.
 Blocked and not-applicable tasks are never counted as implemented features.
 
 Planning: 763 tasks name a controlled requirement, 444 argue a disposition for a dimension no requirement covers, 1207 carry a planned acceptance check and 1207 planned evidence artefacts. Planning is prospective:
@@ -702,14 +702,14 @@ not renumbered here; they still gate every task they describe.
 - [ ] TIM-020 — Prevent measured execution times from being mislabeled as proven worst-case bounds. — `IN_PROGRESS`
 
 ## PHASE 19 — FUNCTIONAL SAFETY STUDIO
-29 tasks, 1 implemented or better, 0 blocked, 6 requirement-linked, 23 dispositions
+29 tasks, 4 implemented or better, 0 blocked, 6 requirement-linked, 23 dispositions
 
 - [x] SAF-001 — Implement safety project configuration. — `TESTED`
-- [ ] SAF-002 — Implement item definition. — `IN_PROGRESS`
-- [ ] SAF-003 — Implement hazard management. — `IN_PROGRESS`
+- [x] SAF-002 — Implement item definition. — `TESTED`
+- [x] SAF-003 — Implement hazard management. — `TESTED`
 - [ ] SAF-004 — Implement HARA workflows. — `IN_PROGRESS`
 - [ ] SAF-005 — Implement ASIL classification support. — `IN_PROGRESS`
-- [ ] SAF-006 — Implement safety goals. — `IN_PROGRESS`
+- [x] SAF-006 — Implement safety goals. — `TESTED`
 - [ ] SAF-007 — Implement functional safety concepts. (ready: prerequisites verified)
 - [ ] SAF-008 — Implement technical safety concepts. (ready: prerequisites verified)
 - [ ] SAF-009 — Implement safety requirements. — `IN_PROGRESS`
