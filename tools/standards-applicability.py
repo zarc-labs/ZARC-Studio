@@ -93,7 +93,7 @@ def self_test(doc, tasks):
         lambda d: row(d).update(formalConformance="CONFORMANT"),
         lambda d: row(d).update(independentCertification="CERTIFIED"),
         lambda d: row(d, 9)["capabilities"].update(roundTrip="LIMITED_PROFILE"),
-        lambda d: row(d, 9)["capabilities"].update(import="NOT_DEMONSTRATED"),
+        lambda d: row(d, 9)["capabilities"].update({"import": "NOT_DEMONSTRATED"}),
         lambda d: row(d, 9).update(tests=["tests/nonexistent.test.mjs"]),
         lambda d: row(d, 9).update(implementation=["../outside"]),
         lambda d: row(d, 9).update(internalVerification="PASSED"),
