@@ -1,0 +1,86 @@
+# Architecture boundaries
+
+Published by `tools/architecture.py` from `architecture/boundaries.json` and the resolved import graph. Every statement below is a fact read from this repository; edit the manifest or the code, never this file.
+
+## Layers
+
+| Layer | Files | May import | Node built-ins | Description |
+| --- | --- | --- | --- | --- |
+| core | 4 | nothing | refused | Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry. Environment-neutral, so no Node built-in may appear here. |
+| domain | 4 | core | refused | Engineering model: project document, dynamics, signal namespace, declarative packages, bounded geometry admission. Pure data and rules, no rendering and no DOM. |
+| view | 1 | core, domain | refused | Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state. |
+| app | 1 | core, domain, view | refused | Composition root of the browser application: wires elements, provider and view to the domain. |
+| legacy | 2 | nothing | refused | The frozen 0.1 Canvas 2D demonstration. Retained as a record; no layer may import it. |
+| tooling | 3 | core, domain, view, app | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. |
+| test | 13 | core, domain, view, app, tooling, legacy | permitted | Node test suite. May observe every layer, including the legacy demonstration it must keep honest. |
+
+## Members
+
+### core
+
+- `core/bus.mjs` imports: core/errors.mjs
+- `core/clock.mjs` imports: core/errors.mjs
+- `core/errors.mjs` imports: none
+- `core/schema.mjs` imports: core/errors.mjs
+
+### domain
+
+- `lab/domain.mjs` imports: none
+- `lab/gltf.mjs` imports: none
+- `lab/project.mjs` imports: lab/domain.mjs
+- `lab/vendor.mjs` imports: lab/domain.mjs
+
+### view
+
+- `lab/renderer.mjs` imports: lab/gltf.mjs
+
+### app
+
+- `lab/app.mjs` imports: lab/domain.mjs, lab/project.mjs, lab/renderer.mjs, lab/vendor.mjs
+
+### legacy
+
+- `src/app.mjs` imports: src/domain.mjs
+- `src/domain.mjs` imports: none
+
+### tooling
+
+- `tools/browser-smoke.mjs` imports: none
+- `tools/licence.mjs` imports: none
+- `tools/make-asset.mjs` imports: none
+
+### test
+
+- `tests/architecture.test.mjs` imports: none
+- `tests/baseline.test.mjs` imports: none
+- `tests/core.test.mjs` imports: core/bus.mjs, core/clock.mjs, core/errors.mjs, core/schema.mjs
+- `tests/domain.test.mjs` imports: src/domain.mjs
+- `tests/evidence.test.mjs` imports: lab/domain.mjs, lab/vendor.mjs
+- `tests/features.test.mjs` imports: none
+- `tests/gltf.test.mjs` imports: lab/gltf.mjs
+- `tests/lab.test.mjs` imports: lab/domain.mjs
+- `tests/licence.test.mjs` imports: tools/licence.mjs
+- `tests/project.test.mjs` imports: lab/domain.mjs, lab/project.mjs
+- `tests/requirements.test.mjs` imports: none
+- `tests/tasks.test.mjs` imports: none
+- `tests/vendor.test.mjs` imports: lab/vendor.mjs
+
+## Admitted bare specifiers
+
+- `babylonjs` in `lab/renderer.mjs`: Locally served UMD build of the pinned viewport engine.
+- `playwright` in `tools/browser-smoke.mjs`: Browser automation used only by the smoke runner.
+
+## Rules enforced here
+
+- A file in a covered tree that belongs to no layer is a failure, so a new directory cannot be added silently.
+- A relative import must resolve inside a covered tree; the layering is closed, not advisory.
+- An edge is permitted only when the source layer lists the target layer in `may_import`.
+- Node built-ins are refused outside the tooling layers, so `core` and `domain` stay environment-neutral.
+- A bare specifier is permitted only for the file that declares it, with a stated reason.
+- An import cycle is a failure: layering that loops cannot be compiled down or tested independently.
+
+## Limits
+
+- The check parses static `import`, re-export and literal dynamic `import()` forms. It does not evaluate computed module specifiers, so a path built at run time would escape the check; there are none today.
+- Layer membership is expressed by directory and file patterns, not by symbol, so a legal edge can still carry an unsuitable symbol.
+- This is a structural check inside one repository. It says nothing about runtime isolation, process boundaries or packaging, which remain unbuilt.

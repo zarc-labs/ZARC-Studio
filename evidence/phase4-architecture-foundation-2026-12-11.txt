@@ -1,0 +1,214 @@
+# PHASE 4 — platform architecture foundation
+
+Execution: Node v26.13.0, Python via `python`, win32, branch `feat/studio-architecture-foundation`, based on a90afbb.
+
+Every command below was executed by this recording script in this working tree. Test names are reproduced from the runner output; no result is transcribed from memory.
+
+$ python tools/architecture.py --self-test
+17 negative cases rejected
+exit 0
+
+$ python tools/architecture.py
+7 layers, 28 classified files, 24 edges; publication consistent
+exit 0
+
+$ node --test tests/architecture.test.mjs
+self-test rejects every mutation class (196.9019ms)
+the manifest, the import graph and the publication agree with this repository (187.2686ms)
+a relative import the source layer does not declare is rejected (704.3064ms)
+a file added to a covered tree without a layer is rejected (624.1ms)
+a Node built-in imported outside the tooling layers is rejected (677.987ms)
+a bare specifier admitted for another file is rejected here (647.3736ms)
+an import cycle is rejected (690.2326ms)
+a hand-edited publication is rejected as stale (661.6814ms)
+generating the publication from an invalid graph is refused (674.15ms)
+tests 9
+suites 0
+pass 9
+fail 0
+cancelled 0
+skipped 0
+todo 0
+duration_ms 5260.7029
+exit 0
+
+$ node --test tests/core.test.mjs
+the error taxonomy refuses an uncatalogued code and an empty message (2.7799ms)
+describe and codeOf never lose a failure, even when it is not a StudioError (0.5218ms)
+the clock fires one tick per step and carries a partial step forward (1.2903ms)
+a long delta is clamped and the excess is accounted as dropped, not simulated (0.2785ms)
+maxTicks caps a burst and the unrun remainder is dropped rather than queued (0.346ms)
+the clock refuses a non-finite, negative or nonsensical configuration (0.5771ms)
+the same deltas produce the same state on any host, and runSteps is exact (1.0032ms)
+the bus delivers in publish order, breadth-first (0.9466ms)
+a full queue reports a drop instead of growing without limit (0.3695ms)
+a throwing handler is isolated and the other subscribers still run (0.5851ms)
+unsubscribe detaches one handler and is idempotent (0.4053ms)
+the bus refuses an empty topic, a non-function handler and a bad drain bound (0.39ms)
+a schema admits only a registered version and a document its validator accepts (0.9229ms)
+registration refuses a duplicate version, a bad name and a non-function hook (0.57ms)
+migration upgrades one registered step at a time and never downgrades (0.759ms)
+a migration whose step is missing, throws, or lies about the version is refused (0.624ms)
+tests 16
+suites 0
+pass 16
+fail 0
+cancelled 0
+skipped 0
+todo 0
+duration_ms 173.938
+exit 0
+
+$ node --test tests/
+self-test rejects every mutation class (464.6495ms)
+the manifest, the import graph and the publication agree with this repository (269.5625ms)
+a relative import the source layer does not declare is rejected (743.4451ms)
+a file added to a covered tree without a layer is rejected (814.1458ms)
+a Node built-in imported outside the tooling layers is rejected (792.1901ms)
+a bare specifier admitted for another file is rejected here (854.679ms)
+an import cycle is rejected (702.7833ms)
+a hand-edited publication is rejected as stale (660.5861ms)
+generating the publication from an invalid graph is refused (683.1982ms)
+self-test rejects every mutation class (595.3877ms)
+the recorded snapshot and report agree with this repository (314.4995ms)
+a snapshot whose trace count disagrees is rejected (348.4254ms)
+a hand-edited report is rejected as stale (350.6046ms)
+a consistent baseline directory records and publishes (883.8485ms)
+a baseline with an undeclared row is refused (365.3995ms)
+replacing a snapshot needs a stated reason (1427.402ms)
+a baseline whose SRS omits a requirement is refused (359.3413ms)
+the error taxonomy refuses an uncatalogued code and an empty message (7.8249ms)
+describe and codeOf never lose a failure, even when it is not a StudioError (2.8141ms)
+the clock fires one tick per step and carries a partial step forward (3.3997ms)
+a long delta is clamped and the excess is accounted as dropped, not simulated (0.4555ms)
+maxTicks caps a burst and the unrun remainder is dropped rather than queued (0.3784ms)
+the clock refuses a non-finite, negative or nonsensical configuration (3.5355ms)
+the same deltas produce the same state on any host, and runSteps is exact (1.3123ms)
+the bus delivers in publish order, breadth-first (1.135ms)
+a full queue reports a drop instead of growing without limit (0.6672ms)
+a throwing handler is isolated and the other subscribers still run (0.6033ms)
+unsubscribe detaches one handler and is idempotent (2.815ms)
+the bus refuses an empty topic, a non-function handler and a bad drain bound (0.6135ms)
+a schema admits only a registered version and a document its validator accepts (2.4564ms)
+registration refuses a duplicate version, a bad name and a non-function hook (0.6477ms)
+migration upgrades one registered step at a time and never downgrades (2.5207ms)
+a migration whose step is missing, throws, or lies about the version is refused (0.7369ms)
+vendor local-name collision stays namespaced (17.2708ms)
+permissions and executable capabilities rejected (3.7627ms)
+transactional manifest rejection (4.0576ms)
+uninstall does not affect unrelated provider (8.534ms)
+determinism and reset (12.2535ms)
+removal preview nonmutating; removed samples unavailable; restore (3.5507ms)
+invalid simulation input leaves time unchanged (0.5562ms)
+sample provenance and timestamp (3.5673ms)
+declared ECU types can be added, repositioned and rehosted without editing core (22.049ms)
+the five architectures differ in graph semantics and all four kinds validate (5.7141ms)
+two vendor packages may use the same local signal name with independent identity (11.0487ms)
+samples missing timestamp, clock domain, source kind or quality are rejected (3.5131ms)
+a removed source yields unavailable with no fabricated value (4.4471ms)
+the recorder bounds a stressed queue and reports every drop (113.9402ms)
+recording round trip preserves order, identity, clock and provenance (9.4654ms)
+reference dynamics match hand-computed analytic values (1.1018ms)
+manifest fields required by the published schema are enforced (6.6642ms)
+incompatible reassignment is rejected and a compatible host is accepted (5.1592ms)
+declared links and service dependencies are inspectable per component (3.5781ms)
+project snapshots round trip through JSON and reject unsupported versions (3.4377ms)
+service fixtures expose identity, interface, deployment, dependency and resource metadata (1.0013ms)
+removing a virtual ECU exposes placement and unavailable functions (5.1376ms)
+lab modules load no executable or remote code path (10.1992ms)
+self-test rejects every mutation class (393.858ms)
+the feature specification and matrix agree with this repository (225.5864ms)
+a feature linking an unknown requirement is rejected (364.1324ms)
+a TESTED feature without a test is rejected (377.0289ms)
+a proposed feature that claims executed tests is rejected (337.448ms)
+a hand-edited matrix is rejected as stale (520.0559ms)
+repository fixture parses with metres, geometry, materials and declared anchors (62.8741ms)
+authored materials, alpha mode and double-sided glass survive parsing (8.266ms)
+embedded PNG texture and its UV coordinates are admitted (6.6385ms)
+wheel meshes expose a declared pivot, axle and radius (4.9379ms)
+millimetre assets are converted to metres, including anchors (3.7732ms)
+embedded gltf JSON buffers are admitted without network access (1.4162ms)
+external buffers, required extensions and non-triangles are rejected (5.1233ms)
+unsupported units, size and geometry budgets are rejected (14.7021ms)
+malformed containers, versions and accessors are rejected (4.0672ms)
+assets without triangles, POSITION or valid anchors are rejected (5.2036ms)
+materials and textures outside the admitted policy are rejected (7.2366ms)
+admitted limits are published for documentation (0.3059ms)
+twenty valid vehicle architecture fixtures (18.9733ms)
+transitive removal, no preview mutation, reversible transaction (11.4735ms)
+incompatible placement leaves project unchanged (4.6692ms)
+valid reassignment and service version (4.2656ms)
+deterministic scenario and provenance (16.6964ms)
+bounded recording and round trip (1.1025ms)
+invalid input does not advance provider time (3.0354ms)
+vendor namespace packages and rejection (6.1459ms)
+project rejects cyclic dependencies (4.0147ms)
+invalid recording quality rejected (0.5726ms)
+committed lockfile admits every dependency under the licence policy (10.4548ms)
+the generated inventory is reproducible and matches the committed document (6.9123ms)
+unknown, missing and reciprocal licences require review (3.3608ms)
+a review verdict fails the admission check with the offending package named (3.488ms)
+lockfile entries without a recorded licence are not silently admitted (0.7331ms)
+a lockfile without a package map is rejected (0.3868ms)
+every admitted kind and architecture combination creates a named project (31.5609ms)
+new project names are trimmed and bounded at 100 characters (4.5403ms)
+serialization is deterministic and preserves configuration metadata (18.1005ms)
+only the admitted configuration travels with a project (4.3485ms)
+unsupported versions and malformed documents are rejected (3.8751ms)
+invalid graphs and packages are reported explicitly (10.0647ms)
+serialization refuses invalid hosted snapshots (2.307ms)
+the UTF-8 byte limit applies to import and export (215.203ms)
+the portable fixture is valid and stable under round trip (4.039ms)
+a template snapshot remains valid after creation (1.0404ms)
+register validates the publication and the ladder counts (358.4417ms)
+validator rejects missing, duplicate and dangling records (225.2133ms)
+publication generation is byte exact (232.0681ms)
+task register validates its publications (364.6312ms)
+validator rejects fabricated or inconsistent task states (641.1202ms)
+publication generation is byte exact (300.1498ms)
+re-import preserves recorded task states (586.3552ms)
+reworded tasks are rejected against the directive (336.7866ms)
+fabricated evidence is rejected (329.8515ms)
+a dropped task is rejected as a register that no longer mirrors the directive (464.6724ms)
+the agent cannot sign acceptance (369.2701ms)
+vendor recording preserves namespace, unit, original identity, clock and unavailable samples (19.8924ms)
+unknown vendor, mismatched versions, unknown signals and out of order data rejected (17.9275ms)
+tests 113
+suites 0
+pass 113
+fail 0
+cancelled 0
+skipped 0
+todo 0
+duration_ms 6270.6114
+exit 0
+
+$ node tools/licence.mjs --check
+1 dependencies admitted; docs/licences.md is current
+exit 0
+
+$ python tools/verify.py
+71 unique requirements; 34 tested; 0 accepted; publication consistent
+exit 0
+
+$ python tools/register.py --self-test
+10 negative cases rejected; ladder enforced
+exit 0
+
+$ python tools/tasks.py
+1207 tasks; 80 implemented or better; 80 tested or better; 0 blocked; publications consistent
+exit 0
+
+$ python tools/tasks.py --self-test
+18 negative cases rejected; task register enforced
+exit 0
+
+$ python tools/features.py
+11 features (IMPLEMENTED 1, TESTED 10); 71 requirements in the matrix; publication consistent
+exit 0
+
+## Limits
+
+- The architecture check is structural: it parses static imports, re-exports and literal dynamic imports. A computed module specifier would escape it; there are none.
+- Process isolation, IPC, storage, desktop packaging, resource limits and runtime sandboxing are not built and no security property follows from a consistent graph.
+- No browser run was performed for this increment; the existing browser smoke record is unchanged.

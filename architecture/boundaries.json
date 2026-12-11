@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "note": "Machine-checked layering. tools/architecture.py resolves every import in the covered trees and refuses an edge that the source layer does not declare, a bare specifier that is not admitted for that file, a Node built-in outside the tooling layers, and a cycle.",
+  "layers": [
+    {
+      "id": "core",
+      "description": "Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry. Environment-neutral, so no Node built-in may appear here.",
+      "files": ["core/*.mjs"],
+      "may_import": [],
+      "may_import_node": false
+    },
+    {
+      "id": "domain",
+      "description": "Engineering model: project document, dynamics, signal namespace, declarative packages, bounded geometry admission. Pure data and rules, no rendering and no DOM.",
+      "files": ["lab/domain.mjs", "lab/project.mjs", "lab/vendor.mjs", "lab/gltf.mjs"],
+      "may_import": ["core"],
+      "may_import_node": false
+    },
+    {
+      "id": "view",
+      "description": "Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state.",
+      "files": ["lab/renderer.mjs"],
+      "may_import": ["core", "domain"],
+      "may_import_node": false
+    },
+    {
+      "id": "app",
+      "description": "Composition root of the browser application: wires elements, provider and view to the domain.",
+      "files": ["lab/app.mjs"],
+      "may_import": ["core", "domain", "view"],
+      "may_import_node": false
+    },
+    {
+      "id": "legacy",
+      "description": "The frozen 0.1 Canvas 2D demonstration. Retained as a record; no layer may import it.",
+      "files": ["src/*.mjs"],
+      "may_import": [],
+      "may_import_node": false
+    },
+    {
+      "id": "tooling",
+      "description": "Repository tools and validators. May read the code they check, and may use Node built-ins.",
+      "files": ["tools/*.mjs"],
+      "may_import": ["core", "domain", "view", "app"],
+      "may_import_node": true
+    },
+    {
+      "id": "test",
+      "description": "Node test suite. May observe every layer, including the legacy demonstration it must keep honest.",
+      "files": ["tests/*.mjs"],
+      "may_import": ["core", "domain", "view", "app", "tooling", "legacy"],
+      "may_import_node": true
+    }
+  ],
+  "bare": [
+    {"specifier": "babylonjs", "files": ["lab/renderer.mjs"], "reason": "Locally served UMD build of the pinned viewport engine."},
+    {"specifier": "playwright", "files": ["tools/browser-smoke.mjs"], "reason": "Browser automation used only by the smoke runner."}
+  ]
+}
