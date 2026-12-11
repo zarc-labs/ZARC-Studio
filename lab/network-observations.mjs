@@ -101,3 +101,59 @@ export function validateCanDataFrameMetadata(frame){
  }
  return copy(frame);
 }
+
+// Explicit synthetic byte-aligned fixture definitions. No proprietary database
+// inference, physical capture, frame construction or network access.
+const finite=x=>typeof x==='number'&&Number.isFinite(x);
+const DB_SCHEMA='zarc-studio.synthetic-message-database/1';
+export function createSyntheticMessageDatabase(database){
+ check(fields(database,['schema','messages'])&&database.schema===DB_SCHEMA&&Array.isArray(database.messages)&&database.messages.length>=1&&database.messages.length<=128,'Invalid synthetic message database');
+ const messages=new Map();
+ for(const m of database.messages){
+  check(fields(m,['id','length','signals'])&&text(m.id)&&integer(m.length)&&m.length>=1&&m.length<=64&&Array.isArray(m.signals)&&m.signals.length>=1&&m.signals.length<=64,'Invalid synthetic message definition');
+  check(!messages.has(m.id),'Duplicate message ID');
+  const ids=new Set(),occupied=new Set();
+  for(const s of m.signals){
+   check(fields(s,['id','offset','width','byteOrder','signed','scale','bias','unit'])&&text(s.id)&&integer(s.offset)&&[1,2,4].includes(s.width)&&s.offset<=m.length-s.width&&['little','big'].includes(s.byteOrder)&&typeof s.signed==='boolean'&&finite(s.scale)&&s.scale!==0&&finite(s.bias)&&text(s.unit,100),'Invalid byte-aligned signal definition');
+   check(!ids.has(s.id),'Duplicate signal ID');ids.add(s.id);
+   for(let i=s.offset;i<s.offset+s.width;i++){check(!occupied.has(i),'Overlapping signal definitions');occupied.add(i);}
+  }
+  messages.set(m.id,copy(m));
+ }
+ return Object.freeze({
+  describe:()=>({schema:DB_SCHEMA,messages:copy([...messages.values()])}),
+  decode(messageId,bytes){
+   check(text(messageId)&&messages.has(messageId),'Unknown synthetic message ID');
+   const m=messages.get(messageId);
+   check(Array.isArray(bytes)&&bytes.length===m.length&&Array.from(bytes).every(b=>integer(b)&&b<=255),'Invalid synthetic message bytes');
+   const signals=m.signals.map(s=>{
+    let raw=0;
+    for(let i=0;i<s.width;i++)raw=raw*256+bytes[s.offset+(s.byteOrder==='big'?i:s.width-1-i)];
+    if(s.signed&&raw>=2**(s.width*8-1))raw-=2**(s.width*8);
+    const value=raw*s.scale+s.bias;
+    check(finite(value),'Nonfinite decoded value');
+    return {id:s.id,raw,value,unit:s.unit};
+   });
+   return {schema:'zarc-studio.synthetic-message-decoding/1',interpretation:'synthetic fixture only; declared definitions, not verified physical signal semantics',messageId,signals};
+  }
+ });
+}
+
+// Analyze explicit synthetic occupancy intervals, never estimate wire load
+// from counts or inter-observation gaps. Intervals are half-open [start,end).
+export function summarizeSyntheticOccupancy(input){
+ check(fields(input,['schema','channel','clockDomain','startUs','endUs','complete','intervals'])&&input.schema==='zarc-studio.synthetic-occupancy/1'&&text(input.channel)&&domain(input.clockDomain)&&integer(input.startUs)&&integer(input.endUs)&&input.endUs>input.startUs&&typeof input.complete==='boolean'&&Array.isArray(input.intervals)&&input.intervals.length<=10000,'Invalid synthetic occupancy input');
+ const sorted=Array.from(input.intervals,i=>{
+  check(fields(i,['startUs','endUs'])&&integer(i.startUs)&&integer(i.endUs)&&i.startUs>=input.startUs&&i.endUs<=input.endUs&&i.startUs<i.endUs,'Invalid occupancy interval');
+  return copy(i);
+ }).sort((a,b)=>a.startUs-b.startUs||a.endUs-b.endUs);
+ let busyUs=0,from=null,to=null;
+ for(const i of sorted){
+  if(from===null){from=i.startUs;to=i.endUs;}
+  else if(i.startUs<=to)to=Math.max(to,i.endUs);
+  else{busyUs+=to-from;from=i.startUs;to=i.endUs;}
+ }
+ if(from!==null)busyUs+=to-from;
+ const durationUs=input.endUs-input.startUs;
+ return {schema:'zarc-studio.synthetic-occupancy-summary/1',interpretation:'declared synthetic occupancy; no physical bus-load inference',channel:input.channel,clockDomain:input.clockDomain,startUs:input.startUs,endUs:input.endUs,durationUs,observedBusyUs:busyUs,intervalCount:sorted.length,complete:input.complete,utilization:input.complete?busyUs/durationUs:null,lowerBound:busyUs/durationUs};
+}

@@ -514,7 +514,10 @@ def native_grant(runner, root, profile, output, args):
         require([f["sequence"] for f in frames]==[0,1,2] and [f["b_observed_value"] for f in frames]==[10752]*3 and [f["a_available"] for f in frames]==[True,True,False] and all(f["b_available"] is True for f in frames),"QEMU pair oracle mismatch")
         require(frames[0]["a_epoch"]!=frames[1]["a_epoch"] and frames[0]["b_epoch"]==frames[1]["b_epoch"]==frames[2]["b_epoch"],"QEMU guest independence mismatch")
         require(hashes=={key:file_hash(value) for key,value in inputs.items()} and file_hash(pair)==pair_hash,"native grant artifact changed")
-        report.update(upstream_test="PASS", artifact_sha256=hashes, pair_sha256=pair_hash, stdout_sha256=file_hash(output/"native-qemu-pair.json"))
+        report.update(upstream_test="PASS", artifact_sha256=hashes, pair_sha256=pair_hash,
+                      stdout_sha256=file_hash(output/"native-qemu-pair.json"),
+                      retained_log_sha256={name: file_hash(output/name)
+                                           for name in ("firmware-build.log", "qemu-target.log")})
         observed={"frames":frames,"upstream_test":"PASS","scope":"two actual ARM QEMU guests; guest logical grants, not hardware clock"}
     require(all(file_hash(path)==pins[key] for key,path in tools.items()),"grant tool identity changed")
     checkout(runner, workspace/"zephyr", ZEPHYR_PIN)

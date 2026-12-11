@@ -1,17 +1,10 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ZARC Studio — offline diagnostics</title>
-<style>body{font:16px system-ui;max-width:1000px;margin:2rem auto;padding:0 1rem;color:#1c2430}textarea{width:100%;min-height:12rem;box-sizing:border-box;font:14px monospace}button{padding:.5rem 1rem;margin:.5rem .5rem .5rem 0}section{overflow:auto}table{border-collapse:collapse;width:100%;margin-bottom:1rem}th,td{text-align:left;padding:.45rem;border:1px solid #d5dce2;overflow-wrap:anywhere}th{background:#edf1f5}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style>
-<h1>Offline diagnostic review</h1><p>Synthetic datasets only. No live ECU connection, state-changing operations, or product acceptance.</p>
+<link rel="stylesheet" href="style.css">
+<p><a href="../lab/workspace.html">Engineering workspace</a></p><h1>Offline diagnostic review</h1><p>Synthetic datasets only. No live ECU connection, state-changing operations, or product acceptance.</p>
 <label for="dataset">Primary synthetic JSON dataset</label><textarea id="dataset"></textarea>
 <label for="comparison">Optional comparison dataset</label><textarea id="comparison"></textarea>
-<div><button id="review" type="button">Review dataset</button><button id="compare" type="button">Compare datasets</button></div>
+<div><button id="simulate" type="button">Run synthetic thermal example</button><button id="review" type="button">Review dataset</button><button id="compare" type="button">Compare datasets</button></div>
 <p id="status" role="status" aria-live="polite"></p><main id="output"></main>
-<script type="module">
-import {parseDatasetText,buildReviewModel,compareDatasets,renderReview} from './view.mjs';
-const $=id=>document.getElementById(id);
-$('dataset').value=JSON.stringify({schema:'zarc-studio.synthetic-diagnostics/1',origin:'SYNTHETIC',datasetId:'example',ecus:[{id:'body',label:'Example body model',state:'UNKNOWN'}],definitions:[],faults:[],messages:[]},null,2);
-function act(fn){$('output').replaceChildren();$('status').textContent='';try{fn();}catch(e){$('output').replaceChildren();$('status').textContent=e instanceof Error?e.message:'Dataset refused';}}
-$('review').addEventListener('click',()=>act(()=>{renderReview($('output'),buildReviewModel(parseDatasetText($('dataset').value)));$('status').textContent='Offline review generated.';}));
-$('compare').addEventListener('click',()=>act(()=>{const result=compareDatasets(parseDatasetText($('dataset').value),parseDatasetText($('comparison').value));const pre=document.createElement('pre');pre.textContent=JSON.stringify(result,null,2);$('output').append(pre);$('status').textContent='Offline comparison generated.';}));
-</script></html>
+<script type="module" src="app.mjs"></script></html>

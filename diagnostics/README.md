@@ -87,3 +87,30 @@ and full standard/format support remain open.
 `node --test tests/diagnostic-odx.test.mjs` invokes four Python fixture tests.
 All four passed locally, also through the Node test wrapper. No genuine
 vehicle dataset or browser integration was tested.
+
+## Executable educational ECU and workspace entry
+
+The offline review page is linked from the engineering workspace. Its script
+and stylesheet are separate same-origin assets admitted by the existing
+loopback host; the host's CSP and authenticated API remain unchanged.
+The page contains no runtime credentials, requests or device operations.
+Select Run synthetic thermal example to generate a deterministic fixture
+with a local illustrative threshold, fault history and freeze frame.
+The threshold is not a real vehicle calibration or diagnostic limit.
+
+`diagnostics/virtual-ecu.mjs` also provides passive interpretation of four
+already-recorded OBD parameter values (engine load, coolant temperature,
+engine speed and vehicle speed). Inputs are explicitly recorded-unverified;
+unsupported identifiers remain unsupported. No request generation, transport,
+routing, target connection or device authority is included.
+
+Five new Node tests passed in the isolated local runtime (Node 22.16.0).
+Run `node --test tests/diagnostic-virtual.test.mjs`. Full checkout, real browser,
+native ZARC and independent provider tests were not run in this session.
+The workspace static link and CSP-compatible asset integration are implemented
+but not browser verified. Partial DIA-004 and DIA-014 contributions only.
+DIA-002–003 (standard UDS/DoIP provider integration), broader ODX/PDX support,
+DIA-019 (authorized ECU update provider), and DIA-023 (independent isolated
+provider verification) remain open. No task register or product acceptance
+promotion. Owner requested a development merge without waiting for Actions;
+do not change branch protections or required checks.
