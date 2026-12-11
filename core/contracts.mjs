@@ -1060,3 +1060,109 @@ export function rolePresentation(role){
   note:'Presentation only: authorization is decided by the host from a grant, never from this label.',
  });
 }
+
+// Versioned execution routing and event contracts. Provider identity and
+// mode identify a requested source, not proof of actual execution.
+export const EXECUTION_VERSION=1;
+export const EXECUTION_MODES=Object.freeze(['synthetic','recorded','native-host','emulated']);
+export const EXECUTION_STATES=Object.freeze(['ready','running','paused','stopped','completed','failed','cancelled']);
+export const EXECUTION_ACTIONS=Object.freeze(['run','pause','stop','reset','step','observe']);
+export const EXECUTION_EVENT_TYPES=Object.freeze(['lifecycle','signal','diagnostic','evidence','command']);
+const executionCapabilities=Object.freeze({run:['run','run-batch'],pause:['pause'],stop:['stop','cancel'],reset:['reset'],step:['step'],observe:['observe']});
+function executionVersion(value,path){
+ if(value!==EXECUTION_VERSION)fail(CODES.UNSUPPORTED_VERSION,path+' must be execution version '+EXECUTION_VERSION);
+}
+function safeCounter(value,path){
+ integer(value,path);
+ if(!Number.isSafeInteger(value))fail(CODES.LIMIT_EXCEEDED,path+' exceeds the safe integer range');
+}
+export function createExecutionIdentity(value){
+ shape(value,'identity',['version','workspaceId','projectId','sessionGeneration','sessionId','providerId','mode']);
+ executionVersion(value.version,'identity.version');
+ for(const field of ['workspaceId','projectId','sessionId','providerId'])identifier(value[field],'identity.'+field);
+ safeCounter(value.sessionGeneration,'identity.sessionGeneration');
+ choice(value.mode,EXECUTION_MODES,'identity.mode');
+ return frozen(value);
+}
+export function createExecutionProvider(value){
+ shape(value,'executionProvider',['version','mode','descriptor']);
+ executionVersion(value.version,'executionProvider.version');
+ choice(value.mode,EXECUTION_MODES,'executionProvider.mode');
+ validateProvider(value.descriptor);
+ return frozen(value);
+}
+// Exact selection: no fallback to another mode or provider.
+export function selectExecutionProvider(identity,providers){
+ const selected=createExecutionIdentity(identity);
+ if(!Array.isArray(providers)||providers.length>LIMITS.CAPABILITIES)fail(CODES.INVALID_INPUT,'Invalid provider registry');
+ const matches=providers.map(createExecutionProvider).filter(p=>p.descriptor.id===selected.providerId);
+ if(matches.length!==1)fail(CODES.CONFLICT,'Requested provider is absent or ambiguous: '+selected.providerId);
+ if(matches[0].mode!==selected.mode)fail(CODES.CONFLICT,'Requested execution mode does not match provider');
+ return matches[0];
+}
+export function executionAvailability(identity,provider,action,state){
+ const selected=selectExecutionProvider(identity,[provider]);
+ choice(action,EXECUTION_ACTIONS,'action');
+ choice(state,EXECUTION_STATES,'state');
+ const descriptor=selected.descriptor;
+ const deny=reason=>Object.freeze({enabled:false,reason,capability:null});
+ if(descriptor.health==='unavailable')return deny('Provider is unavailable');
+ if(descriptor.authorization.state==='denied')return deny('Provider authorization denied');
+ if((selected.mode==='native-host'||selected.mode==='emulated')&&descriptor.authorization.state!=='granted')return deny('Host authorization required');
+ const permitted={run:['ready','paused','stopped'],pause:['running'],stop:['running','paused'],reset:['ready','paused','stopped','completed','failed','cancelled'],step:['ready','paused','stopped'],observe:EXECUTION_STATES};
+ if(!permitted[action].includes(state))return deny('Operation unavailable while '+state);
+ // Batch/import are not resume or arbitrary interactive control.
+ const candidates=action==='run'&&state!=='ready'?['run']:
+  action==='run'&&selected.mode==='recorded'?['import-recorded','run']:executionCapabilities[action];
+ const capability=candidates.find(c=>descriptor.capabilities.includes(c));
+ if(!capability){
+  const refusal=descriptor.unsupported.find(x=>candidates.includes(x.capability));
+  return deny(refusal?.reason??'Provider does not advertise '+action);
+ }
+ return Object.freeze({enabled:true,reason:null,capability});
+}
+// Routing input, not authorization. The host resolves a trusted allowlist
+// profile and checks its own active project, grant and capabilities.
+export function createExecutionRequest(value){
+ shape(value,'executionRequest',['version','identity','profileId','action']);
+ executionVersion(value.version,'executionRequest.version');
+ createExecutionIdentity(value.identity);
+ identifier(value.profileId,'executionRequest.profileId');
+ choice(value.action,EXECUTION_ACTIONS,'executionRequest.action');
+ return frozen(value);
+}
+export function createExecutionEvent(value){
+ shape(value,'executionEvent',['version','identity','sequence','timestamp','type','payload']);
+ executionVersion(value.version,'executionEvent.version');
+ createExecutionIdentity(value.identity);
+ safeCounter(value.sequence,'executionEvent.sequence');
+ shape(value.timestamp,'executionEvent.timestamp',['clockDomain','timeMs']);
+ identifier(value.timestamp.clockDomain,'executionEvent.timestamp.clockDomain');
+ safeCounter(value.timestamp.timeMs,'executionEvent.timestamp.timeMs');
+ choice(value.type,EXECUTION_EVENT_TYPES,'executionEvent.type');
+ validateBoundedJson(value.payload,'executionEvent.payload');
+ return frozen(value);
+}
+// Sequence starts at zero per session. Time is monotonic per named clock
+// domain; different clock domains are not directly comparable.
+export function createExecutionCursor(identity){
+ const expected=createExecutionIdentity(identity);
+ let next=0;
+ const clocks=new Map();
+ return Object.freeze({
+  accept(value){
+   const event=createExecutionEvent(value);
+   for(const field of Object.keys(expected)){
+    if(event.identity[field]!==expected[field])fail(CODES.CONFLICT,'Execution event identity mismatch: '+field);
+   }
+   if(event.sequence!==next)fail(CODES.CONFLICT,'Expected execution sequence '+next);
+   const domain=event.timestamp.clockDomain,time=event.timestamp.timeMs;
+   if(clocks.has(domain)&&time<clocks.get(domain))fail(CODES.CONFLICT,'Execution clock moved backwards: '+domain);
+   if(!clocks.has(domain)&&clocks.size>=LIMITS.CAPABILITIES)fail(CODES.LIMIT_EXCEEDED,'Too many execution clock domains');
+   if(next===Number.MAX_SAFE_INTEGER)fail(CODES.LIMIT_EXCEEDED,'Execution sequence exhausted');
+   clocks.set(domain,time);next+=1;
+   return event;
+  },
+  get nextSequence(){return next}
+ });
+}
