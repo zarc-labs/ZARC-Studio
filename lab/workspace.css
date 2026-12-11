@@ -56,3 +56,15 @@ kbd{font-size:.8em;color:var(--muted)}
 .welcome-grid article{min-width:0;padding:16px;background:var(--surface);border:1px solid var(--border);border-radius:8px}
 @media(max-width:1050px){#workspaceMain[data-view=split]{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:740px){.workspace-layout,.workspace-layout[data-activity=right]{grid-template-columns:minmax(0,1fr)}.workspace-layout[data-activity=right]>aside{order:0}#activityPanel{border:0;border-bottom:1px solid var(--border)}#activityLinks{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}}
+
+.note-toolbar label{min-width:0}
+#noteTabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+#noteTabs button{max-width:100%;overflow-wrap:anywhere}
+.note-editors{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.note-editors[data-split=true]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.note-editors>div{min-width:0}
+.note-editors label{font-weight:600;overflow-wrap:anywhere}
+.note-editors textarea{display:block;width:100%;min-height:180px;max-width:100%;resize:vertical;font:inherit;font-family:ui-monospace,monospace;background:var(--control);color:var(--foreground);border:1px solid var(--border);border-radius:6px;padding:10px}
+.note-editors textarea:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#noteStatus{overflow-wrap:anywhere}
+@media(max-width:820px){.note-editors[data-split=true]{grid-template-columns:minmax(0,1fr)}}

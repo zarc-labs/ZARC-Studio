@@ -5,17 +5,17 @@ import {createRuntimeClient,runtimeControls} from '../ui/runtime-client.mjs';
 const $=id=>document.getElementById(id);
 const catalog=createPerspectiveCatalog(['architecture','runtime'].map(id=>({owner:'agent-01',requires:[],perspective:{id:'perspective.'+id,name:id,schemaVersion:1,panels:[{id:'panel.'+id,version:1,layout:{region:'center',order:0,visible:true}}],activePanelId:'panel.'+id}})));
 const views=Object.freeze({
- welcome:'Start & help',architecture:'Architecture & 3D',runtime:'Local runtime & evidence',split:'Split workspace'
+ welcome:'Start & help',architecture:'Architecture & 3D',runtime:'Local runtime & evidence',notes:'Engineering notes',split:'Split workspace'
 });
 let currentView='architecture';
 function navigate(id){
  if(!Object.hasOwn(views,id))return;
  if(id==='architecture'||id==='runtime')catalog.select('perspective.'+id,[]);
  currentView=id;
- for(const p of ['welcome','architecture','runtime'])$(p+'Pane').hidden=p!==id&&!(id==='split'&&p!=='welcome');
+ for(const p of ['welcome','architecture','runtime','notes'])$(p+'Pane').hidden=p!==id&&!(id==='split'&&['architecture','runtime'].includes(p));
  for(const p of Object.keys(views))$(p+'Tab').setAttribute('aria-pressed',String(p===id));
  $('workspaceMain').dataset.view=id;
- $('perspectiveStatus').textContent=({welcome:'Start and help · local workspace',architecture:'Architecture · synthetic project',runtime:'Runtime · host-authorized fixed profiles',split:'Split · separate synthetic project and authorized fixed runtime'})[id];
+ $('perspectiveStatus').textContent=({welcome:'Start and help · local workspace',architecture:'Architecture · synthetic project',runtime:'Runtime · host-authorized fixed profiles',notes:'Notes · local plain text · no execution',split:'Split · separate synthetic project and authorized fixed runtime'})[id];
  recordView(id);
 }
 for(const id of Object.keys(views))$(id+'Tab').onclick=()=>navigate(id);
@@ -142,7 +142,7 @@ function admittedPreferences(value){
   startup:Object.hasOwn(views,v.startup)?v.startup:defaults.startup,
   activity:['left','right','hidden'].includes(v.activity)?v.activity:defaults.activity,
   splitOrder:['architecture','runtime'].includes(v.splitOrder)?v.splitOrder:defaults.splitOrder,
-  favorites:Array.isArray(v.favorites)?[...new Set(v.favorites.filter(id=>typeof id==='string'&&Object.hasOwn(views,id)))].slice(0,4):[]
+  favorites:Array.isArray(v.favorites)?[...new Set(v.favorites.filter(id=>typeof id==='string'&&Object.hasOwn(views,id)))].slice(0,5):[]
  };
 }
 let preferences=defaults;
@@ -170,7 +170,7 @@ function savePreferences(next){
 }
 let recentViews=[],notices=[];
 function viewButton(id){
- const b=document.createElement('button');b.type='button';b.textContent=views[id];b.onclick=()=>navigate(id);
+ const b=document.createElement('button');b.type='button';b.textContent=views[id];b.onclick=()=>{navigate(id);$(id+'Tab').focus()};
  if(id===currentView)b.setAttribute('aria-current','page');
  return b;
 }
@@ -186,15 +186,15 @@ function renderActivity(){
  $('recentLinks').replaceChildren(...recentViews.map(viewButton));
 }
 function recordView(id){
- recentViews=[id,...recentViews.filter(v=>v!==id)].slice(0,4);renderActivity();
+ recentViews=[id,...recentViews.filter(v=>v!==id)].slice(0,5);renderActivity();
 }
 for(const id of ['themeSetting','textSetting','densitySetting','motionSetting','startupSetting','activitySetting','splitOrderSetting']){
  $(id).addEventListener('change',()=>savePreferences({...preferences,theme:$('themeSetting').value,text:$('textSetting').value,density:$('densitySetting').value,reduceMotion:$('motionSetting').checked,startup:$('startupSetting').value,activity:$('activitySetting').value,splitOrder:$('splitOrderSetting').value}));
 }
 $('resetSettings').onclick=()=>savePreferences(defaults);
 $('activityToggle').onclick=()=>savePreferences({...preferences,activity:preferences.activity==='hidden'?'left':'hidden'});
-$('welcomeArchitecture').onclick=()=>navigate('architecture');$('welcomeRuntime').onclick=()=>navigate('runtime');
-$('welcomeSplit').onclick=()=>navigate('split');$('welcomeSettings').onclick=()=>openDialog('settingsDialog','themeSetting');
+$('welcomeArchitecture').onclick=()=>{navigate('architecture');$('architectureTab').focus()};$('welcomeRuntime').onclick=()=>{navigate('runtime');$('runtimeTab').focus()};
+$('welcomeSplit').onclick=()=>{navigate('split');$('splitTab').focus()};$('welcomeSettings').onclick=()=>openDialog('settingsDialog','themeSetting');
 $('activityRuntimeOpen').onclick=()=>navigate('runtime');
 function renderNotices(){
  $('sessionNotices').replaceChildren(...notices.map(text=>{const li=document.createElement('li');li.textContent=text;return li}));
@@ -219,6 +219,7 @@ const commands=[
  ['Architecture and 3D','Alt+1',()=>navigate('architecture')],
  ['Local runtime and evidence','Alt+2',()=>navigate('runtime')],
  ['Split workspace','Alt+3',()=>navigate('split')],
+ ['Engineering notes','Alt+4',()=>navigate('notes')],
  ['Toggle activity sidebar','',()=> $('activityToggle').click()],
  ['Display settings','',()=>openDialog('settingsDialog','themeSetting')],
  ['Use system theme','',()=>savePreferences({...preferences,theme:'system'})],
@@ -255,7 +256,150 @@ document.addEventListener('keydown',event=>{
  if((event.ctrlKey||event.metaKey)&&!event.altKey&&!event.shiftKey&&event.key.toLowerCase()==='k'){
   event.preventDefault();openCommands();return;
  }
- if(event.altKey&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&['1','2','3'].includes(event.key)){
-  event.preventDefault();const id=({'1':'architecture','2':'runtime','3':'split'})[event.key];navigate(id);$(id+'Tab').focus();
+ if(event.altKey&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&['1','2','3','4'].includes(event.key)){
+  event.preventDefault();const id=({'1':'architecture','2':'runtime','3':'split','4':'notes'})[event.key];navigate(id);$(id+'Tab').focus();
  }
 });
+
+/* Scratch notes own no project or provider state. Bounded immutable text
+   revisions, explicit local imports/exports, no evaluation or auto-save. */
+const NOTE_COUNT=8,NOTE_BYTES=65536,NOTE_HISTORY=20,SESSION_BYTES=1024*1024;
+const noteEncoder=new TextEncoder();
+let notes=[],noteSequence=0,selectedNote=null,comparisonNote=null,noteImportEpoch=0;
+function checkedNoteText(value){
+ if(typeof value!=='string'||value.length>NOTE_BYTES||noteEncoder.encode(value).byteLength>NOTE_BYTES)throw Error('Note exceeds 64 KiB UTF-8 or is not text');
+ return value;
+}
+function checkedNoteName(value){
+ if(typeof value!=='string')throw Error('Note name must be text');
+ const name=value.trim();
+ if(!name||name.length>64||/[\u0000-\u001f\u007f]/.test(name))throw Error('Note name must contain 1–64 printable characters');
+ return name;
+}
+function noteById(id){return notes.find(n=>n.id===id)??null}
+function makeNote(name,text=''){
+ return {id:'note-'+(++noteSequence),name:checkedNoteName(name),text:checkedNoteText(text),savedText:null,undo:[],redo:[]};
+}
+function noteDirty(note){return note.savedText!==note.text}
+function noteNotice(message){$('noteStatus').textContent=message}
+function noteAction(action){try{action()}catch(error){noteNotice(error.message)}}
+function noteSelect(id){
+ if(!noteById(id))return;
+ if(id===comparisonNote)comparisonNote=selectedNote;
+ selectedNote=id;
+ if(comparisonNote===selectedNote)comparisonNote=null;
+ renderNotes();
+}
+function createNote(name,text=''){
+ if(notes.length>=NOTE_COUNT)throw Error('Maximum eight open notes');
+ const note=makeNote(name,text);notes.push(note);selectedNote=note.id;
+ if(comparisonNote===selectedNote)comparisonNote=null;
+ renderNotes();noteNotice('Opened '+note.name+' · unsaved local note');return note;
+}
+function renderNotes(){
+ const primary=noteById(selectedNote),secondary=noteById(comparisonNote);
+ $('noteTabs').replaceChildren(...notes.map(note=>{
+  const button=document.createElement('button');button.type='button';
+  button.textContent=note.name+(noteDirty(note)?' · unsaved':' · exported');
+  button.setAttribute('aria-pressed',String(note.id===selectedNote));
+  button.onclick=()=>{noteSelect(note.id);$('primaryNote').focus()};return button;
+ }));
+ $('noteCompare').replaceChildren(...[null,...notes.filter(n=>n.id!==selectedNote)].map(note=>{
+  const option=document.createElement('option');option.value=note?.id??'';option.textContent=note?.name??'Single editor';return option;
+ }));
+ $('noteCompare').value=secondary?.id??'';
+ $('noteCompare').disabled=notes.length<2;
+ for(const [which,note] of [['primary',primary],['secondary',secondary]]){
+  $(which+'NotePane').hidden=!note;$(which+'NoteTitle').textContent=note?.name??'';
+  const area=$(which+'Note');if(area.value!==(note?.text??''))area.value=note?.text??'';
+ }
+ $('noteEditors').dataset.split=String(Boolean(secondary));
+ for(const id of ['noteExport','noteClose'])$(id).disabled=!primary;
+ $('noteUndo').disabled=!primary?.undo.length;$('noteRedo').disabled=!primary?.redo.length;
+ $('noteSessionExport').disabled=!notes.length;$('noteNew').disabled=notes.length>=NOTE_COUNT;
+}
+function editNote(id,value){
+ const note=noteById(id);if(!note)return;
+ try{checkedNoteText(value)}catch(error){renderNotes();noteNotice(error.message);return}
+ if(value===note.text)return;
+ note.undo.push(note.text);if(note.undo.length>NOTE_HISTORY)note.undo.shift();
+ note.redo=[];note.text=value;renderNotes();
+ noteNotice(note.name+' · unsaved · '+noteEncoder.encode(value).byteLength+' UTF-8 bytes');
+}
+function historyNote(direction){
+ const note=noteById(selectedNote);if(!note)return;
+ const from=direction==='undo'?note.undo:note.redo,to=direction==='undo'?note.redo:note.undo;
+ if(!from.length)return;
+ to.push(note.text);if(to.length>NOTE_HISTORY)to.shift();note.text=from.pop();
+ renderNotes();noteNotice(note.name+' · '+direction+(noteDirty(note)?' · unsaved':' · matches last export'));
+}
+$('noteNew').onclick=()=>noteAction(()=>{createNote($('noteName').value.trim()||'Untitled '+(noteSequence+1));$('noteName').value='';$('primaryNote').focus()});
+$('primaryNote').addEventListener('input',()=>editNote(selectedNote,$('primaryNote').value));
+$('secondaryNote').addEventListener('input',()=>editNote(comparisonNote,$('secondaryNote').value));
+$('noteCompare').onchange=()=>{
+ const id=$('noteCompare').value;comparisonNote=id!==selectedNote&&noteById(id)?id:null;renderNotes();
+};
+$('noteUndo').onclick=()=>historyNote('undo');$('noteRedo').onclick=()=>historyNote('redo');
+$('noteClose').onclick=()=>noteAction(()=>{
+ const note=noteById(selectedNote);if(!note)return;
+ if(noteDirty(note)&&!confirm('Close this unsaved note? Export it first to retain the text.'))return;
+ const index=notes.indexOf(note);notes.splice(index,1);
+ selectedNote=notes[Math.min(index,notes.length-1)]?.id??null;
+ if(comparisonNote===note.id||comparisonNote===selectedNote)comparisonNote=null;
+ ++noteImportEpoch;renderNotes();noteNotice('Closed '+note.name);
+});
+function noteFileName(name){
+ const safe=name.replace(/[^a-zA-Z0-9._-]+/g,'-').replace(/^\.+/,'').slice(0,64)||'engineering-note';
+ return safe.endsWith('.txt')?safe:safe+'.txt';
+}
+$('noteExport').onclick=()=>noteAction(()=>{
+ const note=noteById(selectedNote);if(!note)return;
+ download(noteFileName(note.name),note.text,'text/plain;charset=utf-8');note.savedText=note.text;
+ renderNotes();noteNotice('Export requested for '+note.name+' · verify the downloaded file before closing.');
+});
+async function readNoteFile(file,max){
+ if(!file||!Number.isSafeInteger(file.size)||file.size>max)throw Error('Local file exceeds the admitted size');
+ const bytes=await file.arrayBuffer();if(bytes.byteLength>max)throw Error('Local file exceeds the admitted size');
+ return new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+}
+$('noteImport').onchange=async()=>{
+ const file=$('noteImport').files[0];$('noteImport').value='';if(!file)return;
+ const epoch=++noteImportEpoch;
+ try{
+  const text=await readNoteFile(file,NOTE_BYTES);if(epoch!==noteImportEpoch)return;
+  createNote(file.name.slice(0,64),text);
+ }catch(error){if(epoch===noteImportEpoch)noteNotice('Import refused: '+error.message)}
+};
+function sessionDocument(){
+ return {schema:'zarc-studio.scratch-notes/1',documents:notes.map(n=>({name:n.name,text:n.text})),selected:notes.findIndex(n=>n.id===selectedNote),comparison:notes.findIndex(n=>n.id===comparisonNote)};
+}
+function parseNoteSession(text){
+ const value=JSON.parse(text);
+ if(!value||value.schema!=='zarc-studio.scratch-notes/1'||!Array.isArray(value.documents)||value.documents.length>NOTE_COUNT)throw Error('Unsupported or oversized notes session');
+ const docs=value.documents.map(n=>{
+  if(!n||typeof n!=='object'||Array.isArray(n))throw Error('Invalid note record');
+  return {name:checkedNoteName(n.name),text:checkedNoteText(n.text)};
+ });
+ const valid=i=>Number.isInteger(i)&&i>=0&&i<docs.length;
+ if(!(docs.length?valid(value.selected):value.selected===-1)||!(value.comparison===-1||valid(value.comparison)&&value.comparison!==value.selected))throw Error('Invalid session selection');
+ return {docs,selected:value.selected,comparison:value.comparison};
+}
+$('noteSessionExport').onclick=()=>noteAction(()=>{
+ const text=JSON.stringify(sessionDocument());if(noteEncoder.encode(text).byteLength>SESSION_BYTES)throw Error('Session exceeds 1 MiB UTF-8');
+ download('zarc-engineering-notes.json',text,'application/json');noteNotice('Session export requested. Verify the downloaded file; notes remain open.');
+});
+$('noteSessionImport').onchange=async()=>{
+ const file=$('noteSessionImport').files[0];$('noteSessionImport').value='';if(!file)return;
+ const epoch=++noteImportEpoch;
+ try{
+  const restored=parseNoteSession(await readNoteFile(file,SESSION_BYTES));if(epoch!==noteImportEpoch)return;
+  if(notes.length&&!confirm('Replace all open notes with this session? Export any unsaved notes first.'))return;
+  if(epoch!==noteImportEpoch)return;
+  notes=restored.docs.map(n=>makeNote(n.name,n.text));selectedNote=notes[restored.selected]?.id??null;comparisonNote=notes[restored.comparison]?.id??null;
+  renderNotes();noteNotice('Notes session restored locally. Export to retain changes.');
+ }catch(error){if(epoch===noteImportEpoch)noteNotice('Session refused: '+error.message)}
+};
+window.addEventListener('beforeunload',event=>{
+ if(notes.some(noteDirty)){event.preventDefault();event.returnValue=''}
+});
+renderNotes();
