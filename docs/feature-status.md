@@ -2,7 +2,7 @@
 
 | Capability | State |
 |---|---|
-| Controlled Studio register, generated publication | Four of 71 requirements carry internal evidence; none accepted |
+| Controlled Studio register, generated publication | Twenty-one of 71 requirements carry internal evidence; none accepted |
 | Declarative vendor namespaces, removal of definition package | Internal unit tests passed |
 | Fixed-step educational dynamics, virtual ECU preview/remove/restore | Internal unit tests passed |
 | Browser projected schematic, sliders, signal plots | Superseded by the Babylon viewport candidate below |

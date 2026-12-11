@@ -43,3 +43,14 @@ Execution: Node v26.13.0, Python 3.14.10, Windows 26H2. Branch `feat/studio-evid
 - `python tools/register.py --self-test` rejected ten negative cases: missing field, duplicate ID, dangling trace, DRAFT with evidence, TESTED without a record, evidence kind mismatch, stale source hash, ACCEPTED without approval, orphan record and unknown status.
 - Four requirements moved to TESTED with internal records: STU-GOV-001 (structural separation review), STU-GOV-002 (validator rejects missing, duplicate and dangling IDs), STU-GOV-004 (byte-exact publication regeneration) and STU-TEST-002 (evidence classes separated; unsupported acceptance rejected). The other 67 remain DRAFT / NOT RUN.
 - `python tools/register.py` reported "71 unique requirements; 4 tested; 0 accepted; publication consistent", and `node --test` passed 41 tests including the three new register tests. No owner approval exists, so nothing is accepted and the agent cannot author an ACCEPTED verdict.
+
+## Requirement evidence batch two — 2026-12-11
+
+Execution: Node v26.13.0, Python 3.14.10, Windows 26H2. Branch `feat/studio-requirement-evidence`.
+
+- A contract defect was found and fixed before any claim was recorded: `schemas/extension.schema.json` required `dependencies` and `capabilities` and admitted only seven properties, while `lab/domain.mjs` rejected both fields and accepted `protocol`, `license` and `ecuTypes`. Schema, runtime validator, fixture and lab test now describe one contract.
+- Seventeen further requirements moved to TESTED with internal records: STU-3D-003, STU-ARC-001/002/004/005, STU-SIG-001/002/003/005/006/007, STU-SIM-002/004 and STU-EXT-001/002/004/007. `requirements/register.json` (0.3.0-draft) now reports 21 tested and 50 DRAFT; nothing is accepted.
+- `python tools/verify.py` reported "71 unique requirements; 21 tested; 0 accepted; publication consistent"; `python tools/register.py --self-test` rejected all ten defect cases; `node --test` passed 51 tests, ten of them in the new `tests/evidence.test.mjs`.
+- Every record carries a limitations field. Recorded limits include: no backpressure signal to producers, no producer of invalid or stale samples, a source scan rather than a runtime sandbox for EXT-004, replacement modelled as uninstall plus add, and an educational longitudinal dynamics model only.
+- Regenerating `docs/requirements.md` changed a pinned file, so the four earlier records were re-derived from the same executed commands instead of being left stale.
+- No owner approval exists in `requirements/authority.json`; every verdict above is internal evidence and confers no acceptance.

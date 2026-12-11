@@ -67,6 +67,46 @@
           }
         }
       }
+    },
+    "protocol": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "ecuTypes": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "cpu", "cost"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._/-]{0,95}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "cpu": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "cost": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000000
+          }
+        }
+      }
     }
   }
 }

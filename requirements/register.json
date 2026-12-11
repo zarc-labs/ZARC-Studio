@@ -1,6 +1,6 @@
 {
   "schema": "studio.requirements/1",
-  "version": "0.2.0-draft",
+  "version": "0.3.0-draft",
   "requirements": [
     {
       "id": "STU-GOV-001",
@@ -129,8 +129,8 @@
       "acceptance": "Import valid asset, reject missing mapping and enforce limits.",
       "verification_id": "V-STU-3D-003",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
     },
     {
       "id": "STU-3D-004",
@@ -179,8 +179,8 @@
       "acceptance": "Modify a project using declared ECU types; validate resulting graph.",
       "verification_id": "V-STU-ARC-001",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
     },
     {
       "id": "STU-ARC-002",
@@ -189,8 +189,8 @@
       "acceptance": "Remove candidate ECU; preview must list all mapped affected entities without mutating state.",
       "verification_id": "V-STU-ARC-002",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
     },
     {
       "id": "STU-ARC-003",
@@ -209,8 +209,8 @@
       "acceptance": "Load five fixtures and compare graph semantics.",
       "verification_id": "V-STU-ARC-004",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
     },
     {
       "id": "STU-ARC-005",
@@ -219,8 +219,8 @@
       "acceptance": "Apply, undo and redo a valid change; compare exact state.",
       "verification_id": "V-STU-ARC-005",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
     },
     {
       "id": "STU-ARC-006",
@@ -249,8 +249,8 @@
       "acceptance": "Load two vendor fixtures with colliding local names; verify independent identities.",
       "verification_id": "V-STU-SIG-001",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
     },
     {
       "id": "STU-SIG-002",
@@ -259,8 +259,8 @@
       "acceptance": "Reject samples missing required metadata.",
       "verification_id": "V-STU-SIG-002",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
     },
     {
       "id": "STU-SIG-003",
@@ -269,8 +269,8 @@
       "acceptance": "Remove signal source and verify unavailable state and no valid sample.",
       "verification_id": "V-STU-SIG-003",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
     },
     {
       "id": "STU-SIG-004",
@@ -289,8 +289,8 @@
       "acceptance": "Test unknown schema and confirm raw-only or rejected presentation.",
       "verification_id": "V-STU-SIG-005",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
     },
     {
       "id": "STU-SIG-006",
@@ -299,8 +299,8 @@
       "acceptance": "Stress admitted sample profile and verify bounds and counters.",
       "verification_id": "V-STU-SIG-006",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
     },
     {
       "id": "STU-SIG-007",
@@ -309,8 +309,8 @@
       "acceptance": "Record fixture; replay and compare sample order and metadata.",
       "verification_id": "V-STU-SIG-007",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
     },
     {
       "id": "STU-SIG-008",
@@ -339,8 +339,8 @@
       "acceptance": "Load two independent vendor packages via documented contract.",
       "verification_id": "V-STU-EXT-001",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
     },
     {
       "id": "STU-EXT-002",
@@ -349,8 +349,8 @@
       "acceptance": "Reject malformed, conflicting and incompatible manifests.",
       "verification_id": "V-STU-EXT-002",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
     },
     {
       "id": "STU-EXT-003",
@@ -369,8 +369,8 @@
       "acceptance": "Verify default-deny and separate trust tests before executable plugin admission.",
       "verification_id": "V-STU-EXT-004",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
     },
     {
       "id": "STU-EXT-005",
@@ -399,8 +399,8 @@
       "acceptance": "Install approved local fixture without network access.",
       "verification_id": "V-STU-EXT-007",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
     },
     {
       "id": "STU-EXT-008",
@@ -429,8 +429,8 @@
       "acceptance": "Compare deterministic outputs against analytic reference cases.",
       "verification_id": "V-STU-SIM-002",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
     },
     {
       "id": "STU-SIM-003",
@@ -449,8 +449,8 @@
       "acceptance": "Repeat seed and inputs; compare exact sample sequences.",
       "verification_id": "V-STU-SIM-004",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
     },
     {
       "id": "STU-SIM-005",
