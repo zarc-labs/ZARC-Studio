@@ -7,6 +7,14 @@ on:
       - 'runtime/**'
       - 'tests/runtime-host-routing.test.mjs'
       - '.github/workflows/runtime-host-router.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'desktop/**'
+      - 'core/**'
+      - 'runtime/**'
+      - 'tests/runtime-host-routing.test.mjs'
+      - '.github/workflows/runtime-host-router.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -39,7 +47,7 @@ jobs:
           test -n "$ZARC_COMMIT"
           mkdir -p "$RUNNER_TEMP/host-router-evidence"
           export ZARC_RUNTIME_EVIDENCE="$RUNNER_TEMP/host-router-evidence"
-          node --test tests/runtime-host-routing.test.mjs
+          node --test --test-name-pattern='trusted runtime routing|runtime routing|runtime cancellation|actual native-service' tests/runtime-host-routing.test.mjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

@@ -1,0 +1,309 @@
+{
+  "schema": "zarc-studio.execution-contract-fixture/1",
+  "classification": "test-fixture-only; not actual execution, authorization or evidence",
+  "cases": [
+    {
+      "identity": {
+        "version": 1,
+        "workspaceId": "fixture-workspace",
+        "projectId": "fixture-project",
+        "sessionGeneration": 1,
+        "sessionId": "fixture-synthetic",
+        "providerId": "fixture-synthetic",
+        "mode": "synthetic"
+      },
+      "provider": {
+        "version": 1,
+        "mode": "synthetic",
+        "descriptor": {
+          "id": "fixture-synthetic",
+          "version": "1.0.0",
+          "health": "unknown",
+          "authorization": {
+            "state": "not-requested",
+            "grantId": null
+          },
+          "capabilities": [
+            "run",
+            "pause",
+            "stop",
+            "reset",
+            "step",
+            "observe"
+          ],
+          "unsupported": []
+        }
+      },
+      "request": {
+        "version": 1,
+        "identity": {
+          "version": 1,
+          "workspaceId": "fixture-workspace",
+          "projectId": "fixture-project",
+          "sessionGeneration": 1,
+          "sessionId": "fixture-synthetic",
+          "providerId": "fixture-synthetic",
+          "mode": "synthetic"
+        },
+        "profileId": "fixture-profile",
+        "action": "run"
+      },
+      "expected": {
+        "readyRun": "run",
+        "pausedStep": true,
+        "runningStop": true
+      }
+    },
+    {
+      "identity": {
+        "version": 1,
+        "workspaceId": "fixture-workspace",
+        "projectId": "fixture-project",
+        "sessionGeneration": 1,
+        "sessionId": "fixture-recorded",
+        "providerId": "fixture-recorded",
+        "mode": "recorded"
+      },
+      "provider": {
+        "version": 1,
+        "mode": "recorded",
+        "descriptor": {
+          "id": "fixture-recorded",
+          "version": "1.0.0",
+          "health": "unknown",
+          "authorization": {
+            "state": "not-requested",
+            "grantId": null
+          },
+          "capabilities": [
+            "import-recorded",
+            "observe"
+          ],
+          "unsupported": [
+            {
+              "capability": "pause",
+              "reason": "Fixture fixed batch/import only"
+            },
+            {
+              "capability": "step",
+              "reason": "Fixture fixed batch/import only"
+            },
+            {
+              "capability": "reset",
+              "reason": "Fixture fixed batch/import only"
+            }
+          ]
+        }
+      },
+      "request": {
+        "version": 1,
+        "identity": {
+          "version": 1,
+          "workspaceId": "fixture-workspace",
+          "projectId": "fixture-project",
+          "sessionGeneration": 1,
+          "sessionId": "fixture-recorded",
+          "providerId": "fixture-recorded",
+          "mode": "recorded"
+        },
+        "profileId": "fixture-profile",
+        "action": "run"
+      },
+      "expected": {
+        "readyRun": "import-recorded",
+        "pausedStep": false,
+        "runningStop": false
+      }
+    },
+    {
+      "identity": {
+        "version": 1,
+        "workspaceId": "fixture-workspace",
+        "projectId": "fixture-project",
+        "sessionGeneration": 1,
+        "sessionId": "fixture-native-host",
+        "providerId": "fixture-native",
+        "mode": "native-host"
+      },
+      "provider": {
+        "version": 1,
+        "mode": "native-host",
+        "descriptor": {
+          "id": "fixture-native",
+          "version": "1.0.0",
+          "health": "unknown",
+          "authorization": {
+            "state": "granted",
+            "grantId": "fixture-grant-01"
+          },
+          "capabilities": [
+            "run-batch",
+            "cancel",
+            "observe"
+          ],
+          "unsupported": [
+            {
+              "capability": "pause",
+              "reason": "Fixture fixed batch/import only"
+            },
+            {
+              "capability": "step",
+              "reason": "Fixture fixed batch/import only"
+            },
+            {
+              "capability": "reset",
+              "reason": "Fixture fixed batch/import only"
+            }
+          ]
+        }
+      },
+      "request": {
+        "version": 1,
+        "identity": {
+          "version": 1,
+          "workspaceId": "fixture-workspace",
+          "projectId": "fixture-project",
+          "sessionGeneration": 1,
+          "sessionId": "fixture-native-host",
+          "providerId": "fixture-native",
+          "mode": "native-host"
+        },
+        "profileId": "fixture-profile",
+        "action": "run"
+      },
+      "expected": {
+        "readyRun": "run-batch",
+        "pausedStep": false,
+        "runningStop": true
+      }
+    },
+    {
+      "identity": {
+        "version": 1,
+        "workspaceId": "fixture-workspace",
+        "projectId": "fixture-project",
+        "sessionGeneration": 1,
+        "sessionId": "fixture-emulated",
+        "providerId": "fixture-emulated",
+        "mode": "emulated"
+      },
+      "provider": {
+        "version": 1,
+        "mode": "emulated",
+        "descriptor": {
+          "id": "fixture-emulated",
+          "version": "1.0.0",
+          "health": "unknown",
+          "authorization": {
+            "state": "granted",
+            "grantId": "fixture-grant-01"
+          },
+          "capabilities": [
+            "run-batch",
+            "cancel",
+            "observe"
+          ],
+          "unsupported": [
+            {
+              "capability": "pause",
+              "reason": "Fixture fixed batch/import only"
+            },
+            {
+              "capability": "step",
+              "reason": "Fixture fixed batch/import only"
+            },
+            {
+              "capability": "reset",
+              "reason": "Fixture fixed batch/import only"
+            }
+          ]
+        }
+      },
+      "request": {
+        "version": 1,
+        "identity": {
+          "version": 1,
+          "workspaceId": "fixture-workspace",
+          "projectId": "fixture-project",
+          "sessionGeneration": 1,
+          "sessionId": "fixture-emulated",
+          "providerId": "fixture-emulated",
+          "mode": "emulated"
+        },
+        "profileId": "fixture-profile",
+        "action": "run"
+      },
+      "expected": {
+        "readyRun": "run-batch",
+        "pausedStep": false,
+        "runningStop": true
+      }
+    }
+  ],
+  "events": [
+    {
+      "version": 1,
+      "identity": {
+        "version": 1,
+        "workspaceId": "fixture-workspace",
+        "projectId": "fixture-project",
+        "sessionGeneration": 1,
+        "sessionId": "fixture-synthetic",
+        "providerId": "fixture-synthetic",
+        "mode": "synthetic"
+      },
+      "sequence": 0,
+      "timestamp": {
+        "clockDomain": "simulation",
+        "timeMs": 0
+      },
+      "type": "lifecycle",
+      "payload": {
+        "state": "ready"
+      }
+    },
+    {
+      "version": 1,
+      "identity": {
+        "version": 1,
+        "workspaceId": "fixture-workspace",
+        "projectId": "fixture-project",
+        "sessionGeneration": 1,
+        "sessionId": "fixture-synthetic",
+        "providerId": "fixture-synthetic",
+        "mode": "synthetic"
+      },
+      "sequence": 1,
+      "timestamp": {
+        "clockDomain": "simulation",
+        "timeMs": 100
+      },
+      "type": "signal",
+      "payload": {
+        "fixture": true,
+        "value": 1
+      }
+    },
+    {
+      "version": 1,
+      "identity": {
+        "version": 1,
+        "workspaceId": "fixture-workspace",
+        "projectId": "fixture-project",
+        "sessionGeneration": 1,
+        "sessionId": "fixture-synthetic",
+        "providerId": "fixture-synthetic",
+        "mode": "synthetic"
+      },
+      "sequence": 2,
+      "timestamp": {
+        "clockDomain": "host-fixture",
+        "timeMs": 0
+      },
+      "type": "diagnostic",
+      "payload": {
+        "fixture": true
+      }
+    }
+  ]
+}
