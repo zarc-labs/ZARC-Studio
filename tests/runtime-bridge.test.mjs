@@ -225,3 +225,33 @@ test('synchronized evidence inventory and retained artifact validation (syntheti
   await save();await verifyCompleted(config,result);
  }finally{await rm(output,{recursive:true,force:true});}
 });
+
+
+test('ARM grant retained artifact and lifecycle verification (synthetic fixture)',async()=>{
+ const output=await mkdtemp(join(tmpdir(),'studio-arm-grant-validation-'));
+ try{
+  const commit='a'.repeat(40);
+  const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
+  const paths=['guest-build/zephyr/zephyr.elf','build/test_provider','native-qemu-pair','firmware-build.log','qemu-target.log'];
+  for(const path of paths){const target=join(output,path);await mkdir(dirname(target),{recursive:true});await writeFile(target,path);}
+  const frames=[0,1,2].map(i=>({sequence:i,a_epoch:i===0?1:2,b_epoch:1,a_available:i!==2,b_available:true,b_observed_value:10752}));
+  const capture={schema:'zarc-studio.native-qemu-pair/1',frames,acceptance:'NOT RUN'};
+  const record={...capture,upstream_test:'PASS',artifact_sha256:{firmware:hash(paths[0]),upstream_test:hash(paths[1])},pair_sha256:hash(paths[2]),retained_log_sha256:{'firmware-build.log':hash(paths[3]),'qemu-target.log':hash(paths[4])}};
+  const provider={record,source_commit:commit,acceptance:'NOT RUN'};
+  const config={output,commit,profile:'runtime-qemu-grant'};
+  const result={state:'COMPLETED',acceptance:'NOT RUN',source_revision:commit,studio_revision:'b'.repeat(40),profile:config.profile,origin:'fresh-native-qemu-grant-campaign',observations:{frames,upstream_test:'PASS',scope:'two actual ARM QEMU guests; guest logical grants, not hardware clock'}};
+  const rawPath=join(output,'native-qemu-pair.json');
+  const save=async()=>{
+   const raw=JSON.stringify(capture);await writeFile(rawPath,raw);record.stdout_sha256=hash(raw);
+   const evidence=JSON.stringify(provider);await writeFile(join(output,'provider.json'),evidence);
+   result.provider_sha256=hash(evidence);await writeFile(join(output,'session.json'),JSON.stringify(result));
+  };
+  await save();await verifyCompleted(config,result);
+  for(const path of paths){const target=join(output,path);await writeFile(target,'changed');await assert.rejects(verifyCompleted(config,result),/artifact digest mismatch/);await writeFile(target,path);}
+  await writeFile(rawPath,'{}');await assert.rejects(verifyCompleted(config,result),/capture digest mismatch/);await save();
+  const binary=join(output,paths[2]);await rm(binary);await symlink(join(output,paths[1]),binary);
+  await assert.rejects(verifyCompleted(config,result),/canonical local file/);await rm(binary);await writeFile(binary,paths[2]);
+  frames[2].b_epoch=2;await save();await assert.rejects(verifyCompleted(config,result),/lifecycle/);frames[2].b_epoch=1;
+  await save();await verifyCompleted(config,result);
+ }finally{await rm(output,{recursive:true,force:true});}
+});
