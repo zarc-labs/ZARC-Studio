@@ -33,6 +33,15 @@ test('loopback transport rejects missing token, foreign origin and non-admitted 
   assert.equal((await get('/lab/workspace.html')).status,200);
   assert.match(await (await get('/lab/workspace.html')).text(),/Local runtime and retained evidence/);
   assert.equal((await get('/lab/index.html')).status,200);
+  // Additional independently opened offline workbenches retain existing host policy.
+  for(const path of ["/lab/architecture-studio.html","/lab/architecture-studio.css","/lab/architecture-studio.mjs","/lab/architecture-model.mjs","/lab/architecture-viewport.mjs","/lab/replay.html","/lab/replay.css","/lab/replay.mjs"]){
+   const response=await get(path);assert.equal(response.status,200,path);
+   assert.match(response.headers.get('content-security-policy'),/script-src 'self'/);
+   assert.doesNotMatch(response.headers.get('content-security-policy'),/unsafe-inline|unsafe-eval/);
+  }
+  for(const path of ['/lab/architecture-studio.html','/lab/replay.html'])assert.equal((await get(path,{method:'POST',body:'{}'})).status,404,path);
+  const offlineShell=await (await get('/lab/workspace.html')).text();
+  for(const page of ['architecture-studio.html','replay.html'])assert.ok(offlineShell.includes('href="'+page+'" target="_blank" rel="noopener noreferrer"'));
   // Offline topology, measurement and source views remain GET-only.
   for(const path of ["/lab/topology-studio.html","/lab/topology-studio.mjs","/lab/topology-studio.css","/lab/topology-workspace.mjs","/lab/architecture-topology.mjs","/lab/measurement.html","/lab/measurement.css","/lab/measurement-entry.mjs","/lab/measurement-studio.mjs","/lab/measurement-analysis.mjs","/lab/source-studio.html","/lab/source-studio.css","/lab/source-studio.mjs","/core/source-workbench.mjs"])assert.equal((await get(path)).status,200,path);
   for(const path of ['/tools/source_build.py','/tools/measurement-archive.mjs','/runtime/bridge.py'])assert.equal((await get(path)).status,404,path);
