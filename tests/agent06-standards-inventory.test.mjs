@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {importSbomInventory,importVssFlatCatalog} from '../lab/standards-inventory.mjs';
+import {importSbomInventory,importVssFlatCatalog,exportComponentInventory} from '../lab/standards-inventory.mjs';
 function runVectors(assert,sbom,vss){
  let n=0;const check=f=>{f();n++;};
  const spdx={spdxVersion:"SPDX-2.3",SPDXID:"SPDXRef-DOCUMENT",documentNamespace:"https://example.invalid/synthetic",name:"synthetic",packages:[{SPDXID:"SPDXRef-Example",name:"Example",versionInfo:"1.2",licenseConcluded:"NOASSERTION"}]};
@@ -22,3 +22,18 @@ function runVectors(assert,sbom,vss){
  return n;
 }
 test('standards inventory positive and refusal vectors',()=>{assert.equal(runVectors(assert,importSbomInventory,importVssFlatCatalog),23);});
+
+function sbomExportVectors(assert,emit,read){
+ const input={schema:"zarc-studio.component-inventory/1",name:"Synthetic",documentNamespace:"https://example.invalid/inventory/synthetic",createdAt:"2026-01-01T00:00:00Z",creator:"Tool: ZARC-Studio",components:[{id:"SPDXRef-Synthetic",name:"Example",version:"1.2",type:"library"},{id:"SPDXRef-Other",name:"Other",version:null,type:"firmware"}]};
+ let n=0;const check=f=>{f();n++;};
+ for(const format of ["SPDX","CycloneDX"]){
+ check(()=>{const x=emit(input,format);assert.equal(x.schemaValidated,false);assert.equal(x.completeness,"component-inventory-only");assert.equal(emit(input,format).document,x.document);const doc=JSON.parse(x.document);assert.equal(format==="SPDX"?doc.spdxVersion:doc.specVersion,format==="SPDX"?"SPDX-2.3":"1.5");assert.equal(x.omitted.length,format==="SPDX"?1:2);if(read)assert.deepEqual(read(x.document).components,input.components.map(({id,name,version})=>({id,name,version})));});
+ }
+ check(()=>assert.equal(JSON.parse(emit(input,"SPDX").document).packages[0].licenseConcluded,"NOASSERTION"));
+ check(()=>assert.equal(JSON.parse(emit(input,"CycloneDX").document).components[1].type,"firmware"));
+ for(const mutate of [x=>x.createdAt="2026-02-31T00:00:00Z",x=>x.documentNamespace="unknown",x=>x.creator="unknown",x=>x.components[0].id="SPDXRef-DOCUMENT",x=>x.components[0].id="not-spdx",x=>x.components.push({...x.components[0]}),x=>x.components[0].type="unknown",x=>x.components[0].version=12,x=>x.components[0].extra=1,x=>x.extra=true]){
+  check(()=>{const x=JSON.parse(JSON.stringify(input));mutate(x);assert.throws(()=>emit(x,"SPDX"));});
+ }
+ check(()=>assert.throws(()=>emit(input,"unknown")));return n;
+}
+test('SPDX and CycloneDX component-only export round-trip',()=>{assert.equal(sbomExportVectors(assert,exportComponentInventory,importSbomInventory),15);});
