@@ -1,0 +1,34 @@
+name: Task queue verification
+on:
+  pull_request:
+    paths:
+      - 'tools/task-queue.py'
+      - 'tools/tasks.py'
+      - 'requirements/**'
+      - 'ZARC_STUDIO_MASTER_TODO.md'
+      - 'docs/studio-progress.md'
+      - '.github/workflows/task-queue.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exercise queue regressions and actual controlled register
+        run: |
+          set -eu
+          python tools/task-queue.py --self-test
+          python tools/task-queue.py --state all > "$RUNNER_TEMP/tasks.json"
+          python tools/task-queue.py --state ready > "$RUNNER_TEMP/ready.json"
+          python tools/task-queue.py --state waiting > "$RUNNER_TEMP/waiting.json"
+          python tools/task-queue.py --state blocked > "$RUNNER_TEMP/blocked.json"
+          python -m json.tool "$RUNNER_TEMP/ready.json" > /dev/null
+          git diff --exit-code
