@@ -83,6 +83,6 @@ export function hardwareInspection(model){
  const rows=[...model.hardwareSamples,...model.peripheralSamples].map(s=>({id:s.id,source:s.source,unit:s.unit,
   value:s.quality==='valid'?s.value:null,quality:s.quality,sourceKind:'simulated',timestampMs:s.timestampMs}));
  return {scope:'synthetic-behavioural',timestampMs:model.vehicle.timeMs,components:Object.entries(model.hardware.availability).map(([id,status])=>({id,status})),
-  connections:Object.entries(model.hardware.connections).map(([id,status])=>({id,status})),signals:rows,
+  connections:[...Object.entries(model.hardware.connections).map(([id,status])=>({id,status,kind:'fixture'})),...Object.entries(model.peripherals.connections).map(([id,status])=>({id,status,kind:'peripheral'}))],signals:rows,
   limitations:[...model.metadata.limitations]};
 }
