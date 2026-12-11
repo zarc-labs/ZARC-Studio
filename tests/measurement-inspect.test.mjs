@@ -82,3 +82,32 @@ test('inspection discloses distinct loss windows and valid correlation retention
  assert.equal(joined.event.sequence,2);assert.equal(joined.points[0].sequence,1);
  assert.equal(joined.retention.dropped,1);assert.equal(joined.retention.firstSequence,1);
 });
+
+test('communication flows preserve direction, source, quality, clock and retained sequence references',()=>{
+ const s=new MeasurementSession({identity,provenance,catalog:[definition],capacity:6});
+ const append=(sequence,timeMs,clockDomain,sourceId,sender,receiver,channel,quality='valid')=>s.append({version:1,identity,sequence,timestamp:{clockDomain,timeMs},type:'diagnostic',payload:{schema:'zarc-studio.observed-event/1',kind:'communication',sourceId,eventId:'message-'+sequence,quality,sender,receiver,channel,label:'Synthetic observation'}});
+ append(0,0,'simulation','observer-1','ecu-a','ecu-b','bus-a');
+ append(1,1,'simulation','observer-1','ecu-a','ecu-b','bus-a');
+ append(2,2,'simulation','observer-1','ecu-a','ecu-b','bus-a','unverified');
+ append(3,3,'simulation','observer-1','ecu-b','ecu-a','bus-a');
+ append(4,4,'simulation','observer-2','ecu-a','ecu-b','bus-a');
+ append(5,1,'other','observer-1','ecu-a','ecu-b','bus-a');
+ append(6,5,'simulation','observer-1','ecu-a','ecu-b','bus-b','invalid');
+ const r=s.export(),read=()=>r;
+ const data=JSON.parse(inspect(['flows','fixture.json','simulation'],read));
+ assert.deepEqual(data.identity,identity);assert.deepEqual(data.provenance,provenance);
+ assert.equal(data.observedEvents,5);assert.equal(data.flows.length,4);
+ assert.deepEqual(data.retention,{capacity:6,retained:6,dropped:1,firstSequence:1,lastSequence:6,droppedSignals:0});
+ assert.deepEqual(data.flows[0],{sourceId:'observer-1',sender:'ecu-a',receiver:'ecu-b',channel:'bus-a',observations:2,quality:{valid:1,unverified:1},firstSequence:1,lastSequence:2,firstTimeMs:1,lastTimeMs:2,sequences:[1,2]});
+ assert.deepEqual(data.flows.slice(1).map(f=>[f.sourceId,f.sender,f.receiver,f.channel,f.sequences]),[['observer-1','ecu-b','ecu-a','bus-a',[3]],['observer-2','ecu-a','ecu-b','bus-a',[4]],['observer-1','ecu-a','ecu-b','bus-b',[6]]]);
+ assert.deepEqual(data.flows[3].quality,{invalid:1});
+ assert.match(data.interpretation,/not packet counts/);
+ const other=JSON.parse(inspect(['flows','fixture.json','other'],read));assert.equal(other.observedEvents,1);assert.deepEqual(other.flows[0].sequences,[5]);
+ const empty=JSON.parse(inspect(['flows','fixture.json','unknown'],read));assert.deepEqual(empty.flows,[]);assert.equal(empty.observedEvents,0);assert.equal(empty.retention.dropped,1);
+ assert.throws(()=>inspect(['flows','fixture.json','bad domain'],read));assert.throws(()=>inspect(['flows','fixture.json'],read));
+ const dir=mkdtempSync(join(tmpdir(),'zarc-flow-inspect-'));
+ try{
+  const path=join(dir,'record.csv');writeFileSync(path,exportMeasurementCSV(r));
+  const result=run('flows',path,'simulation');assert.equal(result.status,0,result.stderr);assert.deepEqual(JSON.parse(result.stdout),data);
+ }finally{rmSync(dir,{recursive:true,force:true});}
+});
