@@ -13,6 +13,7 @@ import {
  advanceOperation,cancellationOutcome,createCommand,createResource,createOperation,
  createProvider,createPanel,createSelection,createDiagnostic,createPerspective,restoreSession,
  createRequest,okResponse,okResult,errorResponse,errorFromCaught,rolePresentation,
+ EXECUTION_VERSION,EXECUTION_MODES,EXECUTION_STATES,EXECUTION_ACTIONS,EXECUTION_EVENT_TYPES,createExecutionIdentity,createExecutionProvider,selectExecutionProvider,executionAvailability,createExecutionRequest,createExecutionEvent,createExecutionCursor,
 } from '../core/contracts.mjs';
 import {CODES} from '../core/errors.mjs';
 
@@ -561,4 +562,66 @@ test('a workspace role is presentation, not authorization',()=>{
  assert.match(engineer.note,/Presentation only/);
  assert.ok(Object.isFrozen(engineer));
  code(()=>rolePresentation('admin'),CODES.INVALID_INPUT);
+});
+
+const execIdentity=(overrides={})=>({version:1,workspaceId:'ws-1',projectId:'prj-1',sessionGeneration:3,sessionId:'session-1',providerId:'native-service',mode:'native-host',...overrides});
+const execProvider=(mode='native-host',overrides={})=>({version:1,mode,descriptor:{id:'native-service',version:'1.0.0',health:'unknown',authorization:{state:'granted',grantId:grant},capabilities:['run-batch','observe'],unsupported:[{capability:'step',reason:'Fixed batch only'}],...overrides}});
+const execEvent=(overrides={})=>({version:1,identity:execIdentity(),sequence:0,timestamp:{clockDomain:'simulation',timeMs:10},type:'signal',payload:{value:1},...overrides});
+
+test('execution identity and provider selection never silently fall back',()=>{
+ const identity=execIdentity(),native=execProvider();
+ const synthetic=execProvider('synthetic',{id:'reference',capabilities:['run','step'],unsupported:[]});
+ assert.equal(selectExecutionProvider(identity,[synthetic,native]).mode,'native-host');
+ code(()=>selectExecutionProvider(identity,[synthetic]),CODES.CONFLICT);
+ code(()=>selectExecutionProvider(identity,[native,native]),CODES.CONFLICT);
+ code(()=>selectExecutionProvider(identity,[execProvider('recorded')]),CODES.CONFLICT);
+ code(()=>createExecutionIdentity(execIdentity({version:2})),CODES.UNSUPPORTED_VERSION);
+ code(()=>createExecutionIdentity(execIdentity({sessionGeneration:2**53})),CODES.LIMIT_EXCEEDED);
+ assert.ok(Object.isFrozen(createExecutionIdentity(identity)));
+});
+
+test('execution availability respects authorization, lifecycle and exact declared capabilities',()=>{
+ const identity=execIdentity(),native=execProvider();
+ assert.deepEqual(executionAvailability(identity,native,'run','ready'),{enabled:true,reason:null,capability:'run-batch'});
+ for(const state of ['paused','stopped'])assert.equal(executionAvailability(identity,native,'run',state).enabled,false);
+ assert.equal(executionAvailability(identity,native,'pause','running').enabled,false);
+ assert.equal(executionAvailability(identity,native,'stop','running').enabled,false);
+ assert.equal(executionAvailability(identity,native,'step','ready').reason,'Fixed batch only');
+ assert.equal(executionAvailability(identity,native,'observe','completed').enabled,true);
+ const noGrant=execProvider('native-host',{authorization:{state:'not-requested',grantId:null}});
+ assert.equal(executionAvailability(identity,noGrant,'run','ready').reason,'Host authorization required');
+ assert.equal(executionAvailability(identity,execProvider('native-host',{health:'unavailable'}),'run','ready').enabled,false);
+ const replay=execProvider('recorded',{capabilities:['import-recorded'],unsupported:[]});
+ assert.equal(executionAvailability(execIdentity({mode:'recorded'}),replay,'run','ready').capability,'import-recorded');
+ const model=execProvider('synthetic',{capabilities:['run','pause','stop','reset','step'],unsupported:[],authorization:{state:'not-requested',grantId:null}});
+ const modelIdentity=execIdentity({mode:'synthetic'});
+ assert.equal(executionAvailability(modelIdentity,model,'pause','running').enabled,true);
+ assert.equal(executionAvailability(modelIdentity,model,'step','running').enabled,false);
+ assert.equal(executionAvailability(modelIdentity,model,'step','paused').enabled,true);
+});
+
+test('execution routing request admits only declared fields and versions',()=>{
+ const request={version:1,identity:execIdentity(),profileId:'native-service',action:'run'};
+ assert.deepEqual(createExecutionRequest(request),request);
+ assert.ok(Object.isFrozen(createExecutionRequest(request).identity));
+ code(()=>createExecutionRequest({...request,path:'/tmp/source'}),CODES.INVALID_INPUT);
+ code(()=>createExecutionRequest({...request,profileId:'../../source'}),CODES.INVALID_INPUT);
+ code(()=>createExecutionRequest({...request,action:'shell'}),CODES.INVALID_INPUT);
+ code(()=>createExecutionRequest({...request,version:3}),CODES.UNSUPPORTED_VERSION);
+});
+
+test('execution cursor refuses stale, foreign, skipped and backwards events without consuming sequence',()=>{
+ const cursor=createExecutionCursor(execIdentity());
+ assert.equal(cursor.accept(execEvent()).sequence,0);
+ code(()=>cursor.accept(execEvent()),CODES.CONFLICT);
+ code(()=>cursor.accept(execEvent({sequence:2})),CODES.CONFLICT);
+ code(()=>cursor.accept(execEvent({sequence:1,identity:execIdentity({sessionGeneration:4})})),CODES.CONFLICT);
+ code(()=>cursor.accept(execEvent({sequence:1,identity:execIdentity({mode:'recorded'})})),CODES.CONFLICT);
+ code(()=>cursor.accept(execEvent({sequence:1,timestamp:{clockDomain:'simulation',timeMs:9}})),CODES.CONFLICT);
+ assert.equal(cursor.nextSequence,1);
+ assert.equal(cursor.accept(execEvent({sequence:1,timestamp:{clockDomain:'host',timeMs:0}})).sequence,1);
+ assert.equal(cursor.accept(execEvent({sequence:2})).sequence,2);
+ assert.equal(cursor.nextSequence,3);
+ code(()=>createExecutionEvent(execEvent({payload:{value:Infinity}})),CODES.INVALID_INPUT);
+ code(()=>createExecutionEvent(execEvent({timestamp:{clockDomain:'host',timeMs:-1}})),CODES.INVALID_INPUT);
 });
