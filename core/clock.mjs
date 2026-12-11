@@ -1,4 +1,4 @@
-import {CODES,StudioError,expect} from './errors.mjs';
+import {CODES,expect} from './errors.mjs';
 
 /* Deterministic fixed-step time. Wall time is an input, never a source: the
    same sequence of deltas produces the same sequence of ticks on every host,
@@ -11,6 +11,14 @@ export class Clock{
   this.stepMs=stepMs;this.maxTicks=maxTicks;this.reset();
  }
  reset(){this.elapsedMs=0;this.ticks=0;this.pendingMs=0;this.droppedMs=0;return this}
+ #tick(){
+  const next=this.ticks+1,elapsed=next*this.stepMs;
+  expect(Number.isSafeInteger(next)&&Number.isFinite(elapsed),CODES.LIMIT_EXCEEDED,'Logical clock range exhausted');
+  this.ticks=next;this.elapsedMs=elapsed;
+ }
+ /* A deliberate logical step is not wall time. Keep any partial wall-time
+    remainder and dropped-time diagnostics unchanged. */
+ step(){this.#tick();return this.state}
  /* A delta is clamped before it is accumulated: a suspended tab or a paused
     debugger must not fast-forward the simulation by minutes. */
  advance(deltaMs){
@@ -20,7 +28,7 @@ export class Clock{
   this.droppedMs+=deltaMs-clamped;this.pendingMs+=clamped;
   let fired=0;
   while(this.pendingMs>=this.stepMs&&fired<this.maxTicks){
-   this.pendingMs-=this.stepMs;this.elapsedMs+=this.stepMs;this.ticks+=1;fired+=1;
+   this.#tick();this.pendingMs-=this.stepMs;fired+=1;
   }
   if(this.pendingMs>=this.stepMs){const excess=Math.floor(this.pendingMs/this.stepMs)*this.stepMs;this.pendingMs-=excess;this.droppedMs+=excess}
   return fired;
@@ -31,7 +39,9 @@ export class Clock{
 /* Run a fixed number of steps against a sink; used by tests and by headless
    scenarios that need an exact tick count rather than a wall-clock bound. */
 export function runSteps(clock,sink,steps){
- expect(Number.isInteger(steps)&&steps>0,'invalid-input','steps must be a positive integer');
- for(let index=0;index<steps;index+=1){const fired=clock.advance(clock.stepMs);if(fired!==1)throw new StudioError(CODES.INTERNAL,'Fixed step did not produce exactly one tick',{fired});if(sink)sink(clock.state,index)}
+ expect(Number.isSafeInteger(steps)&&steps>0,'invalid-input','steps must be a positive safe integer');
+ expect(clock instanceof Clock,'invalid-input','clock must be a Clock');
+ expect(sink==null||typeof sink==='function','invalid-input','sink must be a function or null');
+ for(let index=0;index<steps;index+=1){const snapshot=clock.step();if(sink)sink(snapshot,index)}
  return clock.state;
 }
