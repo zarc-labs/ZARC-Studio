@@ -2,9 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {mkdtemp,readFile,rm,mkdir,writeFile,copyFile} from 'node:fs/promises';
+import {mkdtemp,readFile,rm,mkdir,writeFile,copyFile,symlink} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
-import {join} from 'node:path';
+import {join,dirname} from 'node:path';
 import {createHash} from 'node:crypto';
 import {discoverRuntime,RuntimeSession,verifyCompleted} from '../runtime/bridge.mjs';
 
@@ -180,4 +180,48 @@ test('actual configurable core request and event queue (two distinct stimuli)',{
   }
   assert.throws(()=>new RuntimeSession({...config,profile:'native-core-scenario',output:join(parent,'bad'),value:101}),/Batch request value/);
  }finally{await rm(parent,{recursive:true,force:true});}
+});
+
+
+test('synchronized evidence inventory and retained artifact validation (synthetic fixture)',async()=>{
+ const output=await mkdtemp(join(tmpdir(),'studio-lockstep-validation-'));
+ try{
+  const root=join(output,'isolated-source');
+  const commit='a'.repeat(40);
+  const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
+  const evidence='build/runtime-native-evidence/';
+  const paths=['build/runtime-lockstep-evidence/grants.txt','build/runtime-lockstep-evidence/native.uart','build/runtime-combined-evidence/grants.txt','build/runtime-combined-evidence/native.uart',...['qemu-target.log','qemu-target.status','source-commit.txt','inputs.sha256','tool-versions.txt'].map(n=>evidence+n)];
+  for(const board of ['qemu_cortex_m3','qemu_riscv32'])for(const name of ['twister.json','kernel.config','suite/zephyr/zephyr.elf','suite/handler.log'])paths.push(evidence+'native-app-'+board+'/'+name);
+  const artifacts={};
+  for(const path of paths){const target=join(root,path);await mkdir(dirname(target),{recursive:true});await writeFile(target,path);artifacts[path]=hash(path);}
+  const observations={clock:{grants:10,last_ns:500000000},combined:{captured_ns:0,request_ns:0,relay_ns:100000000,response_ns:200000000},native_app:{qemu_cortex_m3:'zarc.runtime.native_application',qemu_riscv32:'zarc.runtime.native_application'},qemu_time_domain:'logical guest, not emulator hardware clock',scope:'selected native runtime campaign'};
+  const record={source_commit:commit,acceptance:'NOT RUN',full_completion:false,selected_native_campaign:'PASS',artifacts_sha256:artifacts,...observations};
+  const provider={record};
+  const config={output,commit,profile:'runtime-lockstep'};
+  const result={state:'COMPLETED',acceptance:'NOT RUN',source_revision:commit,studio_revision:'b'.repeat(40),profile:config.profile,observations};
+  const summary=join(root,evidence,'summary.json');
+  const save=async()=>{
+   const raw=JSON.stringify(provider);
+   await writeFile(summary,JSON.stringify(record));
+   await writeFile(join(output,'provider.json'),raw);
+   result.provider_sha256=hash(raw);
+   await writeFile(join(output,'session.json'),JSON.stringify(result));
+  };
+  await save();await verifyCompleted(config,result);
+  const changed=join(root,paths[0]);await writeFile(changed,'tampered');
+  await assert.rejects(verifyCompleted(config,result),/artifact digest mismatch/);
+  await writeFile(changed,paths[0]);await rm(changed);await symlink(join(root,paths[1]),changed);
+  await assert.rejects(verifyCompleted(config,result),/canonical local file/);
+  await rm(changed);await writeFile(changed,paths[0]);
+  delete artifacts[paths[0]];await save();
+  await assert.rejects(verifyCompleted(config,result),/artifact inventory/);
+  artifacts[paths[0]]=hash(paths[0]);await save();
+  const original=result.observations;
+  result.observations={...observations,clock:{grants:9,last_ns:450000000}};
+  await save();
+  await assert.rejects(verifyCompleted(config,result),/observation mismatch/);
+  result.observations=original;await save();
+  await writeFile(summary,'{}');await assert.rejects(verifyCompleted(config,result),/summary mismatch/);
+  await save();await verifyCompleted(config,result);
+ }finally{await rm(output,{recursive:true,force:true});}
 });
