@@ -16,6 +16,7 @@
       "description": "Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM.",
       "files": [
         "lab/architecture-model.mjs",
+        "lab/architecture-topology.mjs",
         "lab/dbc-profile.mjs",
         "lab/domain.mjs",
         "lab/gltf.mjs",
@@ -27,6 +28,7 @@
         "lab/simulation-engine.mjs",
         "lab/simulation-reference.mjs",
         "lab/standards-inventory.mjs",
+        "lab/topology-workspace.mjs",
         "lab/vehicle-geometry.mjs",
         "lab/vendor.mjs",
         "lab/virtual-hardware.mjs"
@@ -59,6 +61,7 @@
         "lab/measurement-studio.mjs",
         "lab/replay.mjs",
         "lab/source-studio.mjs",
+        "lab/topology-studio.mjs",
         "lab/workspace.mjs"
       ],
       "may_import": [
