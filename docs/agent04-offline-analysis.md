@@ -16,3 +16,7 @@ Run `node --test tests/measurement-analysis.test.mjs`, then the full repository 
 - Recorded unverified numeric observations remain unverified; they never contribute valid derived values or FFT bins.
 
 Run the additional regression test through the same Node command above. Physical-target writes and external-format conformance remain out of scope for this increment.
+
+## Offline workspace
+
+Serve the repository locally with the existing static server and open `http://127.0.0.1:8760/lab/measurement.html`. Open canonical JSON or CSV recordings, inspect retained plots and tables, calculate FFT/statistics/derived series, attach notes, export reports, append contiguous snapshots, and edit an offline calibration dataset. No external connection, target write or approval claim. The page is separate from the shared native workspace. Cell tables are paginated; graphical 3D surfaces, durable host recording, actual standards adapters and authenticated approval remain open.
