@@ -20,6 +20,7 @@
         "lab/diagnostic-lifecycle.mjs",
         "lab/domain.mjs",
         "lab/gltf.mjs",
+        "lab/measurement-analysis.mjs",
         "lab/measurement.mjs",
         "lab/project.mjs",
         "lab/simulation-engine.mjs",
@@ -51,6 +52,7 @@
       "description": "Composition root of the browser application: wires elements, provider and view to the domain.",
       "files": [
         "lab/app.mjs",
+        "lab/measurement-studio.mjs",
         "lab/replay.mjs",
         "lab/workspace.mjs"
       ],
@@ -66,9 +68,9 @@
       "id": "services",
       "description": "Workspace, storage and project-session services. Owns file access behind host-issued grants; the only layer besides the desktop host that may use Node built-ins for storage. The admitted modules are named one by one: workspace.mjs, storage.mjs, project-session.mjs.",
       "files": [
-        "services/workspace.mjs",
+        "services/project-session.mjs",
         "services/storage.mjs",
-        "services/project-session.mjs"
+        "services/workspace.mjs"
       ],
       "may_import": [
         "core",
@@ -80,11 +82,11 @@
       "id": "ui",
       "description": "Professional shell: commands, panels and themes. Environment-neutral presentation over immutable contracts; never reaches the filesystem and never decides authorization. The admitted modules are named one by one: shell.mjs, commands.mjs, panels.mjs, themes.mjs. The runtime-client.mjs adapter transports only same-origin local requests; authorization remains in the host.",
       "files": [
-        "ui/shell.mjs",
         "ui/commands.mjs",
         "ui/panels.mjs",
-        "ui/themes.mjs",
-        "ui/runtime-client.mjs"
+        "ui/runtime-client.mjs",
+        "ui/shell.mjs",
+        "ui/themes.mjs"
       ],
       "may_import": [
         "core",
@@ -110,9 +112,9 @@
       "id": "desktop",
       "description": "Desktop host: main process, inter-process protocol and IPC adapters. The admitted modules are named one by one: main.mjs, protocol.mjs, ipc.mjs. Only ES modules are classified, so a CommonJS preload under desktop/ is outside this manifest and outside the check; until tools/architecture.py gains a CommonJS-aware resolver, the preload require() graph is unverified and the native boundary must not be called enforced.",
       "files": [
+        "desktop/ipc.mjs",
         "desktop/main.mjs",
-        "desktop/protocol.mjs",
-        "desktop/ipc.mjs"
+        "desktop/protocol.mjs"
       ],
       "may_import": [
         "core",
