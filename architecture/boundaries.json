@@ -58,6 +58,7 @@
         "lab/architecture-studio.mjs",
         "lab/measurement-studio.mjs",
         "lab/replay.mjs",
+        "lab/source-studio.mjs",
         "lab/workspace.mjs"
       ],
       "may_import": [
