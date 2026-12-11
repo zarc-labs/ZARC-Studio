@@ -49,7 +49,7 @@ Every Studio requirement appears once. A requirement without a feature is planne
 | STU-GOV-001 | TESTED | STU-FEAT-007 | tests/baseline.test.mjs, tests/requirements.test.mjs, tests/tasks.test.mjs |
 | STU-GOV-002 | TESTED | STU-FEAT-007 | tests/baseline.test.mjs, tests/requirements.test.mjs, tests/tasks.test.mjs |
 | STU-GOV-003 | DRAFT | STU-FEAT-008 | tests/baseline.test.mjs |
-| STU-GOV-004 | TESTED | STU-FEAT-007 | tests/baseline.test.mjs, tests/requirements.test.mjs, tests/tasks.test.mjs |
+| STU-GOV-004 | DRAFT | STU-FEAT-007 | tests/baseline.test.mjs, tests/requirements.test.mjs, tests/tasks.test.mjs |
 | STU-GOV-005 | DRAFT | no feature | none |
 | STU-UX-001 | DRAFT | STU-FEAT-001, STU-FEAT-014 | tests/domain.test.mjs |
 | STU-UX-002 | DRAFT | no feature | none |

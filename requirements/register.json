@@ -39,8 +39,8 @@
       "acceptance": "Regenerate and compare exact bytes.",
       "verification_id": "V-STU-GOV-004",
       "method": "test/review",
-      "status": "TESTED",
-      "evidence": "INTERNAL TEST"
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
     },
     {
       "id": "STU-GOV-005",

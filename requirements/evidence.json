@@ -40,25 +40,6 @@
       "timestamp": "2026-12-11T00:25:29Z"
     },
     {
-      "verification_id": "V-STU-GOV-004",
-      "kind": "internal-test",
-      "state": "TESTED",
-      "source": {
-        "files": {
-          "tools/register.py": "9cf3265ba84c566974cf04c43d33d9f04d175b53b3f2028ed20cf2908ba9be51",
-          "docs/requirements.md": "1a505625f707ada62a3829f2cb05860ec46d63defd8a9345feb59eaddf8356a9"
-        },
-        "tree": "37ab77bd5c70504d484f1a54cd65b03dae7f76449f76699b74d614249257320a"
-      },
-      "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
-      "input": "python tools/register.py --generate followed by a byte comparison, and python tools/register.py on the committed tree",
-      "expected": "Regeneration reproduces docs/requirements.md byte for byte; a hand edit to the publication or an unregenerated register change is reported as drift",
-      "actual": "Regeneration was byte identical (tests/requirements.test.mjs asserts this) and the committed publication validates; drift is reported as \"Publication drift: run python tools/register.py --generate\"",
-      "limitations": "Byte equality is established on one platform; the table is documentation only and confers no acceptance.",
-      "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:25:29Z"
-    },
-    {
       "verification_id": "V-STU-TEST-002",
       "kind": "internal-review",
       "state": "TESTED",

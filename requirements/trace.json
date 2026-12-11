@@ -24,7 +24,7 @@
       "requirement_id": "STU-GOV-004",
       "verification_id": "V-STU-GOV-004",
       "method": "test/review",
-      "evidence": "INTERNAL TEST"
+      "evidence": "NOT RUN"
     },
     {
       "requirement_id": "STU-GOV-005",
