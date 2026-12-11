@@ -1,4 +1,6 @@
 import {createPerspectiveCatalog,IPC} from '../core/contracts.mjs';
+import {importNativeQueueMeasurement,MeasurementSession,exportMeasurementJSON,exportMeasurementCSV} from './measurement.mjs';
+import {mountInstrumentation} from './instruments.mjs';
 import {createRuntimeClient,runtimeControls} from '../ui/runtime-client.mjs';
 const $=id=>document.getElementById(id);
 const catalog=createPerspectiveCatalog(['architecture','runtime'].map(id=>({owner:'agent-01',requires:[],perspective:{id:'perspective.'+id,name:id,schemaVersion:1,panels:[{id:'panel.'+id,version:1,layout:{region:'center',order:0,visible:true}}],activePanelId:'panel.'+id}})));
@@ -9,6 +11,29 @@ function navigate(id){
 $('architectureTab').onclick=()=>navigate('architecture');$('runtimeTab').onclick=()=>navigate('runtime');
 const client=createRuntimeClient();let profile=null,descriptor=null,active=null,snapshot=null,busy=false,polling=false,timer=null,lastReport=null,epoch=0;
 const message=value=>$('message').textContent=value;
+let measurement=null,instrumentation=null,measurementOperation=null;
+function clearMeasurement(reason='No timestamped observation for this operation.'){
+ instrumentation?.dispose();instrumentation=null;measurement=null;measurementOperation=null;
+ $('measurementStatus').textContent=reason;$('exportMeasurementJSON').disabled=true;$('exportMeasurementCSV').disabled=true;
+}
+function showMeasurement(value){
+ if(measurementOperation===value.operation.id)return;
+ clearMeasurement();measurementOperation=value.operation.id;
+ if(value.report.profile!=='native-core-scenario'){
+  $('measurementStatus').textContent='This profile has no admitted timestamped native measurement projection. Untimed observations remain in the summary.';return;
+ }
+ try{
+  const {workspaceId,projectId,sessionGeneration,id}=value.operation;
+  const identity={version:1,workspaceId,projectId,sessionGeneration,sessionId:id,providerId:descriptor.id,mode:profile.mode};
+  const record=importNativeQueueMeasurement(identity,value.report,descriptor.version);
+  const session=new MeasurementSession({identity:record.identity,provenance:record.provenance,catalog:record.catalog,capacity:record.capacity});
+  for(const event of record.events)session.append(event);
+  const clock={clockDomain:record.events[0].timestamp.clockDomain,nowMs:record.events.at(-1).timestamp.timeMs};
+  instrumentation=mountInstrumentation($('measurementPanel'),session);instrumentation.refresh(clock);measurement=session;
+  $('measurementStatus').textContent='Native queue observation · logical event time only · '+clock.nowMs+' ms';
+  $('exportMeasurementJSON').disabled=false;$('exportMeasurementCSV').disabled=false;
+ }catch(error){clearMeasurement('Measurement unavailable: '+error.message+'; raw summary retained, no fallback.');measurementOperation=value.operation.id;}
+}
 function controls(){
  const available=runtimeControls(descriptor,profile,snapshot,Boolean(active),busy||polling);
  for(const [id,state] of Object.entries(available)){$(id).disabled=!state.enabled;$(id).title=state.reason??''}
@@ -20,7 +45,7 @@ function controls(){
 }
 async function chooseProfile(){
  const requested=$('profile').value,attempt=++epoch;
- profile=client.session?.profiles.find(p=>p.id===requested)??null;descriptor=null;lastReport=null;snapshot=null;
+ profile=client.session?.profiles.find(p=>p.id===requested)??null;descriptor=null;lastReport=null;snapshot=null;clearMeasurement();
  $('report').textContent='No result for selected profile.';controls();
  if(!profile)return;
  try{
@@ -33,7 +58,7 @@ async function chooseProfile(){
  controls();
 }
 $('connect').onclick=async()=>{
- if(active||busy)return;busy=true;descriptor=null;profile=null;lastReport=null;controls();
+ if(active||busy)return;busy=true;descriptor=null;profile=null;lastReport=null;clearMeasurement();controls();
  const token=$('token').value;$('token').value='';
  try{
   const session=await client.connect(token);
@@ -47,7 +72,7 @@ $('profile').onchange=()=>{if(!active)chooseProfile()};
 function display(value){
  snapshot=value;$('operation').textContent=value.operation.status+' · '+(value.cleanupPending?'cleanup/execution pending':'settled')+(value.cancelRequested?' · cancellation requested':'');
  if(value.operation.diagnostics.length)message(value.operation.diagnostics.map(d=>d.code+': '+d.message).join(' · '));
- if(value.report){lastReport=value.report;$('report').textContent=JSON.stringify(value.report,null,2)}
+ if(value.report){lastReport=value.report;$('report').textContent=JSON.stringify(value.report,null,2);showMeasurement(value)}
 }
 async function poll(){
  if(!active||polling)return;polling=true;controls();const operation=active;
@@ -66,7 +91,7 @@ async function poll(){
 }
 $('run').onclick=async()=>{
  if(!runtimeControls(descriptor,profile,snapshot,Boolean(active),busy||polling).run.enabled)return;
- busy=true;lastReport=null;snapshot=null;$('report').textContent='Awaiting actual provider result.';controls();
+ busy=true;lastReport=null;snapshot=null;clearMeasurement();$('report').textContent='Awaiting actual provider result.';controls();
  try{
   const input={providerId:profile.id};
   if(descriptor.capabilities.includes('batch-stimulus'))input.value=Number($('stimulus').value);
@@ -88,7 +113,8 @@ $('stop').onclick=async()=>{
  finally{busy=false;controls();if(timer===null)poll()}
 };
 $('retry').onclick=()=>{if(timer!==null){clearTimeout(timer);timer=null}poll()};
-$('exportSummary').onclick=()=>{
- if(!lastReport)return;const url=URL.createObjectURL(new Blob([JSON.stringify(lastReport,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='zarc-runtime-observed-summary.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-};
+function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+$('exportSummary').onclick=()=>{if(lastReport)download('zarc-runtime-observed-summary.json',JSON.stringify(lastReport,null,2),'application/json')};
+$('exportMeasurementJSON').onclick=()=>{if(measurement)download('zarc-runtime-measurement.json',exportMeasurementJSON(measurement.export()),'application/json')};
+$('exportMeasurementCSV').onclick=()=>{if(measurement)download('zarc-runtime-measurement.csv',exportMeasurementCSV(measurement.export()),'text/csv')};
 controls();

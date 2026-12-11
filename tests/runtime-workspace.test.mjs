@@ -68,6 +68,8 @@ test('workspace browser controls expose fixed provider limits and observed summa
   assert.match(await page.locator('#report').textContent(),/fresh-native-core-scenario/);
   assert.match(await page.locator('#report').textContent(),/NOT RUN/);
   assert.equal(await page.locator('#exportSummary').isDisabled(),false);
+  assert.match(await page.locator('#measurementStatus').textContent(),/no admitted timestamped native measurement projection/);
+  assert.equal(await page.locator('#exportMeasurementJSON').isDisabled(),true);
  }finally{await browser?.close();await host.close()}
 });
 
@@ -118,4 +120,41 @@ test('actual native-service through workspace browser with retained evidence',{
   await host?.close();
   if(!process.env.ZARC_RUNTIME_EVIDENCE)await rm(root,{recursive:true,force:true});
  }
+});
+
+test('actual native-core timestamped measurement through workspace browser',{
+ skip:!process.env.ZARC_SOURCE||!process.env.ZARC_COMMIT||process.platform!=='linux',timeout:300000
+},async()=>{
+ assert.ok(chromium,'Playwright is required for actual workspace verification');
+ const root=await mkdtemp(join(process.env.ZARC_RUNTIME_EVIDENCE??tmpdir(),'zarc-workspace-measurement-'));
+ let host,browser;
+ try{
+  const router=await createRuntimeRouter({configuration:{source:process.env.ZARC_SOURCE,commit:process.env.ZARC_COMMIT,timeout:120},profiles:[{id:'native-core-scenario'},{id:'native-service'}],outputRoot:root,activeSession:()=>scope,authorize:()=>'host-grant-01'});
+  host=await createWorkspaceServer({router,scope,token});
+  browser=await chromium.launch({headless:true,args:['--disable-dev-shm-usage']});
+  const page=await browser.newPage({acceptDownloads:true});
+  await page.goto(host.url);await page.locator('#runtimeTab').click();
+  await page.locator('#token').fill(token);await page.locator('#connect').click();
+  await page.waitForFunction(()=>!document.querySelector('#run').disabled);
+  await page.locator('#profile').selectOption('native-core-scenario');
+  await page.waitForFunction(()=>!document.querySelector('#run').disabled);
+  await page.locator('#run').click();
+  await page.waitForFunction(()=>/succeeded · settled|failed · settled|cancelled · settled/.test(document.querySelector('#operation').textContent),{},{timeout:180000});
+  assert.match(await page.locator('#operation').textContent(),/^succeeded · settled$/);
+  const report=JSON.parse(await page.locator('#report').textContent());
+  assert.equal(report.profile,'native-core-scenario');assert.equal(report.sourceRevision,process.env.ZARC_COMMIT);
+  const observed=report.frames.find(frame=>frame.event==='queue-delivery');
+  assert.ok(Number.isSafeInteger(observed.timestamp_ms));
+  assert.match(await page.locator('#measurementStatus').textContent(),/Native queue observation · logical event time only/);
+  assert.match(await page.locator('#measurementPanel').textContent(),/native-core.logical-event/);
+  const download=page.waitForEvent('download');await page.locator('#exportMeasurementJSON').click();
+  const file=await download;const measurement=JSON.parse(await readFile(await file.path(),'utf8'));
+  assert.equal(measurement.identity.mode,'native-host');assert.equal(measurement.identity.providerId,'native-core-scenario');
+  assert.equal(measurement.provenance.sourceRevision,report.sourceRevision);assert.equal(measurement.provenance.artifactSha256,report.providerSha256);
+  assert.equal(measurement.events.length,4);assert.ok(measurement.events.every(event=>event.timestamp.timeMs===observed.timestamp_ms));
+  assert.deepEqual(measurement.events.filter(event=>event.type==='signal').map(event=>event.payload.value),[observed.code,observed.sequence,observed.epoch]);
+  await page.waitForFunction(()=>!document.querySelector('#profile').disabled);
+  await page.locator('#profile').selectOption('native-service');await page.waitForFunction(()=>!document.querySelector('#run').disabled);
+  assert.equal(await page.locator('#measurementPanel').textContent(),'');assert.equal(await page.locator('#exportMeasurementJSON').isDisabled(),true);
+ }finally{await browser?.close();await host?.close();if(!process.env.ZARC_RUNTIME_EVIDENCE)await rm(root,{recursive:true,force:true})}
 });
