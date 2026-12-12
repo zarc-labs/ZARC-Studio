@@ -1,0 +1,8 @@
+Agent 02 extension SDK initial executed CI evidence
+Observed 2026-12-11 UTC
+PR https://github.com/zarc-labs/ZARC-Studio/pull/113
+Source head b7c636e1c36470bed579a2c7a8faefd0c4635cd9
+Foundation run https://github.com/zarc-labs/ZARC-Studio/actions/runs/48891721703
+Node test summary: 404 total; 378 passed; 1 failed; 25 skipped.
+The failure was ARC-002 reuse catalog classifies all production modules deterministically: missing lab/extension-sdk-v1.mjs. This follow-up adds the new module to the existing catalog rather than weakening the test. The next exact-head full CI must pass before any task is promoted.
+No physical hardware, executable extensions or independent acceptance claimed.

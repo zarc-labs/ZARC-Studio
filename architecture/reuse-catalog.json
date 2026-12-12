@@ -59,12 +59,14 @@
         "lab/simulation-reference.mjs",
         "lab/simulation-sweep.mjs",
         "lab/virtual-hardware.mjs",
-        "lab/vehicle-geometry.mjs"
+        "lab/vehicle-geometry.mjs",
+        "lab/si-motion.mjs"
       ],
       "tests": [
         "tests/simulation-engine.test.mjs",
         "tests/simulation-sweep.test.mjs",
-        "tests/vehicle-geometry.test.mjs"
+        "tests/vehicle-geometry.test.mjs",
+        "tests/si-motion.test.mjs"
       ],
       "rationale": "Reuse deterministic reference simulation; synthetic results never substitute for hardware evidence."
     },
@@ -182,7 +184,9 @@
       ],
       "tests": [
         "tests/cli.test.mjs",
-        "tests/storage.test.mjs"
+        "tests/storage.test.mjs",
+        "tests/agent02-engineering-cli.test.mjs",
+        "tests/extension-sdk-v1.test.mjs"
       ],
       "rationale": "Extend existing CLI entry point and reuse domain functions."
     },
@@ -255,6 +259,18 @@
         "tests/storage.test.mjs"
       ],
       "rationale": "Reuse the bounded local project store for native workspace persistence; it uses the authoritative portable model and cooperative operator lock. Renderer file authority remains absent."
+    },
+    {
+      "id": "declarative-extension-sdk-v1",
+      "decision": "adapter",
+      "layer": "domain",
+      "paths": [
+        "lab/extension-sdk-v1.mjs"
+      ],
+      "tests": [
+        "tests/extension-sdk-v1.test.mjs"
+      ],
+      "rationale": "Versioned bounded declarative discovery and snapshot lifecycle reuse the existing project and package validator; no executable extension or host privileges."
     },
     {
       "id": "legacy-demo",

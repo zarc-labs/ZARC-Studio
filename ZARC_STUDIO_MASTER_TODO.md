@@ -9,7 +9,7 @@ Requirement verdicts stay owned by `requirements/register.json` and the ladder i
 a requirement: a task that claims TESTED must name requirements that are already
 TESTED, and ACCEPTED needs a named owner approval. The agent never signs acceptance.
 
-Progress: 1207 tasks; 117 implemented or better; 86 tested or better; 18 blocked; 503 not started.
+Progress: 1207 tasks; 118 implemented or better; 83 tested or better; 18 blocked; 501 not started.
 Blocked and not-applicable tasks are never counted as implemented features.
 
 Planning: 763 tasks name a controlled requirement, 444 argue a disposition for a dimension no requirement covers, 1207 carry a planned acceptance check and 1207 planned evidence artefacts. Planning is prospective:
@@ -23,7 +23,7 @@ not renumbered here; they still gate every task they describe.
 20 tasks, 2 implemented or better, 0 blocked, 11 requirement-linked, 9 dispositions
 
 - [x] EXEC-001 — Create `ZARC_STUDIO_MASTER_TODO.md` and maintain every task in this checklist. — `TESTED`
-- [x] EXEC-002 — Create a machine-readable task register containing task ID, description, priority, dependencies, status, commits, tests, evidence and blockers. — `TESTED`
+- [x] EXEC-002 — Create a machine-readable task register containing task ID, description, priority, dependencies, status, commits, tests, evidence and blockers. — `IMPLEMENTED`
 - [ ] EXEC-003 — Inspect existing implementations before creating replacement functionality. (ready: prerequisites verified)
 - [ ] EXEC-004 — Implement tasks in dependency order. (ready: prerequisites verified)
 - [ ] EXEC-005 — Work on the next unblocked task whenever a dependency is unavailable. (ready: prerequisites verified)
@@ -107,8 +107,8 @@ not renumbered here; they still gate every task they describe.
 - [x] REQ-025 — Prevent unauthorized changes to frozen requirements. — `TESTED`
 - [x] REQ-026 — Implement automated baseline-integrity validation. — `TESTED`
 - [x] REQ-027 — Implement automated traceability validation. — `TESTED`
-- [x] REQ-028 — Generate a requirements coverage report. — `TESTED`
-- [x] REQ-029 — Generate a requirement-to-feature-to-test matrix. — `TESTED`
+- [x] REQ-028 — Generate a requirements coverage report. — `IMPLEMENTED`
+- [x] REQ-029 — Generate a requirement-to-feature-to-test matrix. — `IMPLEMENTED`
 - [x] REQ-030 — Resolve every identified discrepancy through documented disposition. — `TESTED`
 
 ## PHASE 3 — GLOBAL COMPETITIVE BENCHMARKING
@@ -175,7 +175,7 @@ not renumbered here; they still gate every task they describe.
 - [ ] ARC-025 — Define hardware-independent execution. — `IN_PROGRESS`
 - [ ] ARC-026 — Define application recovery mechanisms. — `IN_PROGRESS`
 - [ ] ARC-027 — Define scalability and performance budgets. (ready: prerequisites verified)
-- [x] ARC-028 — Define deterministic execution requirements. — `TESTED`
+- [x] ARC-028 — Define deterministic execution requirements. — `IMPLEMENTED`
 - [ ] ARC-029 — Document architecture decisions. — `IN_PROGRESS`
 - [ ] ARC-030 — Implement and test the architectural foundation. — `IN_PROGRESS`
 
@@ -702,7 +702,7 @@ not renumbered here; they still gate every task they describe.
 - [ ] TIM-020 — Prevent measured execution times from being mislabeled as proven worst-case bounds. — `IN_PROGRESS`
 
 ## PHASE 19 — FUNCTIONAL SAFETY STUDIO
-29 tasks, 4 implemented or better, 0 blocked, 6 requirement-linked, 23 dispositions
+29 tasks, 5 implemented or better, 0 blocked, 6 requirement-linked, 23 dispositions
 
 - [x] SAF-001 — Implement safety project configuration. — `TESTED`
 - [x] SAF-002 — Implement item definition. — `TESTED`
@@ -729,7 +729,7 @@ not renumbered here; they still gate every task they describe.
 - [ ] SAF-023 — Implement independent review records. (ready: prerequisites verified)
 - [ ] SAF-024 — Implement tool confidence documentation. (ready: prerequisites verified)
 - [ ] SAF-025 — Implement applicable SOTIF workflow support. (ready: prerequisites verified)
-- [ ] SAF-026 — Implement safety report generation. — `IN_PROGRESS`
+- [x] SAF-026 — Implement safety report generation. — `TESTED`
 - [ ] SAF-027 — Implement safety approval authorization. (ready: prerequisites verified)
 - [ ] SAF-028 — Validate safety calculations using documented reference cases. (ready: prerequisites verified)
 - [ ] SAF-029 — Document limitations and independent qualification needs. — `IN_PROGRESS`
@@ -933,9 +933,9 @@ not renumbered here; they still gate every task they describe.
 ## PHASE 26 — EXTENSION SDK AND MARKETPLACE
 30 tasks, 0 implemented or better, 0 blocked, 30 requirement-linked, 0 dispositions
 
-- [ ] EXT-001 — Define stable public extension APIs. (ready: prerequisites verified)
+- [ ] EXT-001 — Define stable public extension APIs. — `IN_PROGRESS`
 - [ ] EXT-002 — Define extension manifests. — `IN_PROGRESS`
-- [ ] EXT-003 — Implement extension discovery.
+- [ ] EXT-003 — Implement extension discovery. — `IN_PROGRESS`
 - [ ] EXT-004 — Implement extension installation. — `IN_PROGRESS`
 - [ ] EXT-005 — Implement extension removal. — `IN_PROGRESS`
 - [ ] EXT-006 — Implement extension updates.

@@ -4,7 +4,10 @@ import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 const script=fileURLToPath(new URL('../tools/standards-xml.py',import.meta.url));
-function run(xml){return spawnSync(process.env.PYTHON || 'python3',[script],{input:xml,encoding:'utf8',timeout:10000,maxBuffer:1048576});}
+// Windows installs the interpreter as `python`; `python3` there is a Microsoft
+// Store alias that exits non-zero when no Python was installed from the Store.
+const python=process.env.PYTHON || (process.platform==='win32'?'python':'python3');
+function run(xml){return spawnSync(python,[script],{input:xml,encoding:'utf8',timeout:10000,maxBuffer:1048576});}
 test('XML metadata classification only; no external model loading',()=>{
  const samples=[
  ['<fmiModelDescription fmiVersion="2.0" modelName="Synthetic"/>','FMI model description','2.0'],
@@ -42,7 +45,7 @@ test('XML intake refuses invalid and unsupported metadata and resource excess',(
 });
 
 test('XML content projections preserve selected data and refuse unsupported content',()=>{
- const runContent=xml=>spawnSync(process.env.PYTHON || 'python3',[script,'--content'],{input:xml,encoding:'utf8',timeout:10000,maxBuffer:1048576});
+ const runContent=xml=>spawnSync(python,[script,'--content'],{input:xml,encoding:'utf8',timeout:10000,maxBuffer:1048576});
  const fmi='<fmiModelDescription fmiVersion="2.0" modelName="Example"><ModelVariables><ScalarVariable name="speed" valueReference="1" causality="output"><Real unit="m/s" start="0"/></ScalarVariable></ModelVariables></fmiModelDescription>';
  const fmi3='<fmiModelDescription fmiVersion="3.0" modelName="Example"><ModelVariables><Float64 name="speed" valueReference="1" unit="m/s"/></ModelVariables></fmiModelDescription>';
  const road='<OpenDRIVE><header revMajor="1" revMinor="7"/><road id="r1" length="10"><planView><geometry s="0" x="1" y="2" hdg="0" length="10"><line/></geometry></planView></road></OpenDRIVE>';
