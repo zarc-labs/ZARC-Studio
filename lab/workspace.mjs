@@ -3,6 +3,7 @@ import {createProject,serializeProject,MAX_PROJECT_BYTES,createProjectWorkspace,
 import {availability} from './domain.mjs';
 import {runtimeMeasurementViews,MeasurementSession,exportMeasurementJSON,exportMeasurementCSV} from './measurement.mjs';
 import {mountInstrumentation} from './instruments.mjs';
+import {makeRenderer} from './renderer.mjs';
 import {createRuntimeClient,runtimeControls} from '../ui/runtime-client.mjs';
 const $=id=>document.getElementById(id);
 const catalog=createPerspectiveCatalog(['architecture','runtime'].map(id=>({owner:'agent-01',requires:[],perspective:{id:'perspective.'+id,name:id,schemaVersion:1,panels:[{id:'panel.'+id,version:1,layout:{region:'center',order:0,visible:true}}],activePanelId:'panel.'+id}})));
@@ -27,8 +28,46 @@ for(const id of Object.keys(views))$(id+'Tab').onclick=()=>navigate(id);
 const client=createRuntimeClient();let profile=null,descriptor=null,active=null,snapshot=null,busy=false,polling=false,timer=null,lastReport=null,epoch=0;
 const message=value=>$('message').textContent=value;
 let measurement=null,instrumentation=null,measurementOperation=null,measurementViews=[];
+let twinRenderer=null,twinFrames=[],twinEpoch=0,twinOpening=false;
+// Fixed illustrative positions; not CAD, motion, wiring or device health.
+const twinTopology={ecus:[
+ {id:'front',xyz:[1.35,.8,-.52],enabled:false},{id:'rear',xyz:[-1.35,.8,.52],enabled:false},
+ {id:'body',xyz:[.8,.72,.72],enabled:false},{id:'power',xyz:[-.8,.72,-.72],enabled:false},
+ {id:'hpc',xyz:[0,1.05,0],enabled:false}
+ ],links:[{from:'body',to:'front'},{from:'power',to:'rear'},{from:'front',to:'hpc'},{from:'rear',to:'hpc'}]};
+function clearNativeTwin(){
+ ++twinEpoch;twinOpening=false;twinRenderer?.dispose();twinRenderer=null;twinFrames=[];
+ $('nativeTwin').hidden=true;$('nativeTwinCanvas').hidden=true;$('nativeTwinOpen').disabled=true;
+ $('nativeTwinValues').textContent='';$('nativeTwinStatus').textContent='No admitted completed P01 observations.';
+}
+function renderNativeTwin(){
+ const f=twinFrames[Number($('nativeTwinGrant').value)-1];if(!f)return;
+ $('nativeTwinValues').textContent='Grant '+f.sequence+' / '+twinFrames.length+' · '+f.logical_ms+' application logical ms\n'+
+  'Front: ADC '+f.front_adc+' · output '+f.front_output+'\nRear: ADC '+f.rear_adc+' · output '+f.rear_output+
+  '\nBody demand '+f.body_demand+' · Power demand '+f.power_demand+' · HPC mask '+f.hpc_bits;
+ twinRenderer?.indicateNativeGrant({front:f.front_output,rear:f.rear_output,body:f.body_demand,power:f.power_demand,hpc:Number(f.hpc_bits!==0)});
+}
+function admitNativeTwin(report){
+ twinFrames=report.frames.map(f=>({...f}));
+ $('nativeTwin').hidden=false;$('nativeTwinGrant').max=String(twinFrames.length);$('nativeTwinGrant').value=String(twinFrames.length);
+ $('nativeTwinOpen').disabled=false;$('nativeTwinStatus').textContent='Completed native batch · declared illustrative geometry · not live device state';
+ renderNativeTwin();
+}
+$('nativeTwinGrant').oninput=renderNativeTwin;
+$('nativeTwinOpen').onclick=async()=>{
+ if(!twinFrames.length||twinRenderer||twinOpening)return;
+ const generation=twinEpoch;twinOpening=true;$('nativeTwinOpen').disabled=true;$('nativeTwinCanvas').hidden=false;
+ let candidate;
+ try{
+  candidate=await makeRenderer($('nativeTwinCanvas'),null,null);
+  if(generation!==twinEpoch){candidate.dispose();return}
+  candidate.setFlows(false);candidate.sync(twinTopology,null);candidate.motion(null);twinRenderer=candidate;
+  renderNativeTwin();$('nativeTwinStatus').textContent='Completed native batch · '+candidate.backend+' · indications, not live health or physical motion';
+ }catch(error){candidate?.dispose();if(generation===twinEpoch){twinRenderer=null;$('nativeTwinCanvas').hidden=true;$('nativeTwinStatus').textContent='3D unavailable: '+error.message+'; native values retained.';$('nativeTwinOpen').disabled=false}}
+ finally{if(generation===twinEpoch)twinOpening=false}
+};
 function clearMeasurement(reason='No timestamped observation for this operation.'){
- instrumentation?.dispose();instrumentation=null;measurement=null;measurementOperation=null;measurementViews=[];
+ clearNativeTwin();instrumentation?.dispose();instrumentation=null;measurement=null;measurementOperation=null;measurementViews=[];
  for(const id of ['measurementRun','measurementClock']){$(id).replaceChildren();$(id).disabled=true;}
  $('measurementSelection').hidden=true;
  $('measurementStatus').textContent=reason;$('exportMeasurementJSON').disabled=true;$('exportMeasurementCSV').disabled=true;
@@ -74,6 +113,7 @@ function showMeasurement(value){
   $('measurementSelection').hidden=false;
   measurementOptions('measurementRun',measurementViews.map(v=>[v.run,v.run==='native'?'Native queue':v.run==='p01'?'Native P01 campaign':v.run==='recorded'?'Recorded capture':'Run '+v.run.toUpperCase()]));
   selectMeasurementRun();
+  if(measurement&&measurementViews.some(v=>v.run==='p01'))admitNativeTwin(value.report);
  }catch(error){clearMeasurement('Measurement unavailable: '+error.message+'; raw summary retained, no fallback.');measurementOperation=value.operation.id;}
 }
 function controls(){

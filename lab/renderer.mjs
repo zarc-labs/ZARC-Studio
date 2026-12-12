@@ -281,6 +281,11 @@ export async function makeRenderer(canvas,onPick,onStats){
   backend,
   sync,
   loadAsset,
+  // Binary indications only, never provider health or physical motion.
+  indicateNativeGrant(values){
+   if(!values||Object.keys(values).length!==5||markers.size!==5||!['front','rear','body','power','hpc'].every(id=>markers.has(id)&&(values[id]===0||values[id]===1)))throw Error('Invalid native indication');
+   for(const [id,marker] of markers)marker.material=values[id]===1?accent:offline;
+  },
   clearAsset(){disposeAsset();apply();report()},
   setFlows(enabled){flows=Boolean(enabled);apply()},
   setView(v){view=v;apply()},

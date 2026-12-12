@@ -74,7 +74,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/replay.mjs` imports: lab/measurement.mjs
 - `lab/source-studio.mjs` imports: core/source-workbench.mjs
 - `lab/topology-studio.mjs` imports: lab/domain.mjs, lab/project.mjs, lab/topology-workspace.mjs
-- `lab/workspace.mjs` imports: core/contracts.mjs, lab/domain.mjs, lab/instruments.mjs, lab/measurement.mjs, lab/project.mjs, ui/runtime-client.mjs
+- `lab/workspace.mjs` imports: core/contracts.mjs, lab/domain.mjs, lab/instruments.mjs, lab/measurement.mjs, lab/project.mjs, lab/renderer.mjs, ui/runtime-client.mjs
 - `requirements/draft-store.mjs` imports: requirements/draft-model.mjs
 - `requirements/explorer.mjs` imports: requirements/artifact-signature.mjs, requirements/draft-model.mjs, requirements/draft-store.mjs, requirements/reqif.mjs, requirements/trace-model.mjs
 
