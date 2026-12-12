@@ -130,6 +130,7 @@ function controls(){
  $('connect').disabled=Boolean(active)||busy;$('token').disabled=Boolean(active)||busy;
  $('stimulus').disabled=!available.run.enabled||!descriptor?.capabilities.includes('batch-stimulus');
  $('retry').disabled=!active||busy||polling;
+ $('p01ProjectSelect').disabled=!client.session?.projectSwitch||Boolean(active)||busy||polling;
  $('exportSummary').disabled=!lastReport;
 }
 async function chooseProfile(){
@@ -809,6 +810,19 @@ $('explorerExport').onclick=()=>{if(inspectedProject)download('zarc-inspected-pr
 $('explorerDetail').tabIndex=-1;
 // Independent native project export. No synthetic snapshot is activated,
 // and no renderer path or command is passed to the host.
+$('p01ProjectSelect').onclick=async()=>{
+ if(!client.session?.projectSwitch||active||busy||polling)return;
+ busy=true;controls();
+ try{
+  const session=await client.switchProject({name:$('p01ProjectName').value,sourceRevision:$('p01ProjectRevision').value.trim(),demands:$('p01ProjectDemands').value});
+  resetNativeWorkspace();
+  $('identity').textContent='Host project '+session.scope.projectId+' · generation '+session.scope.sessionGeneration;
+  $('operation').textContent='New native project selected; no operation started.';
+  await chooseProfile();
+  $('p01ProjectStatus').textContent='Native project selected · generation '+session.scope.sessionGeneration+' · upstream execution NOT RUN.';
+ }catch(error){$('p01ProjectStatus').textContent='Native selection refused: '+error.message+'; reconnect if selection response was interrupted.'}
+ finally{busy=false;controls();nativeWorkspaceControls()}
+};
 $('p01ProjectExport').onclick=()=>{
  try{
   const project=createP01NativeProject({name:$('p01ProjectName').value,sourceRevision:$('p01ProjectRevision').value.trim(),scenario:parseP01DemandSchedule($('p01ProjectDemands').value)});

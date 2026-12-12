@@ -84,6 +84,7 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
  if(!TOKEN.test(token)||!Number.isInteger(port)||port<0||port>65535)throw Error('Invalid local workspace configuration');
  validateBoundedJson(scope);
  const profiles=router.profileIds.map(id=>({id,...RUNTIME_PROFILES[id]}));
+ const session=()=>({version:1,scope:router.getScope?.()??scope,profiles,...(router.projectSwitch?{projectSwitch:true}:{})});
  let origin,closing;
  const server=createServer({requestTimeout:15000,headersTimeout:5000,keepAliveTimeout:2000,maxHeaderSize:8192},async(req,res)=>{
   try{
@@ -91,7 +92,7 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
    if(req.url.startsWith('/api/')){
     if(!matchesToken(req.headers.authorization,token))return reject(res,401,'Local operator token required');
     if((req.headers.origin!==undefined&&req.headers.origin!==origin)||(req.headers['sec-fetch-site']!==undefined&&req.headers['sec-fetch-site']!=='same-origin'))return reject(res,403,'Same-origin request required');
-    if(req.method==='GET'&&req.url==='/api/v1/session')return send(res,200,{version:1,scope,profiles});
+    if(req.method==='GET'&&req.url==='/api/v1/session')return send(res,200,session());
     if(req.method==='GET'&&req.url===workspacePath){
      if(!workspaceStore)return reject(res,404,'Native workspace storage is not configured');
      try{return send(res,200,workspaceResult(await workspaceStore.read()))}catch{return reject(res,409,'Native workspace read refused; inspect operator storage')}
@@ -110,6 +111,12 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
       const result=save?await workspaceStore.save(JSON.stringify(request.workspace),request.expectedSha256):await workspaceStore.restorePrevious(request.expectedSha256);
       return send(res,200,workspaceResult(result));
      }catch{return reject(res,409,'Native workspace write refused; reload the stored revision or inspect operator storage')}
+    }
+    if(req.url==='/api/v1/native-project/select'){
+     if(!router.projectSwitch)return reject(res,404,'Native project switching is not configured');
+     let request;try{request=await body(req)}catch{return reject(res,400,'Invalid native project request')}
+     try{router.selectNativeProject(request);return send(res,200,session())}
+     catch{return reject(res,409,'Native project selection refused; check revision, authorization and operation cleanup')}
     }
     if(!['/api/v1/invoke','/api/v1/observe'].includes(req.url))return reject(res,404,'Unknown local method');
     let value;try{value=await body(req)}catch{return reject(res,400,'Invalid or oversized JSON request')}
@@ -163,7 +170,7 @@ export function configuredProfiles(values){
 }
 // Bind dedicated P01 hosts to the exact operator-pinned project input.
  // Mixed reference hosts keep their explicit reference identity; switching
- // a project requires a new host session, never renderer-supplied paths.
+ // a project requires a new session generation, never renderer-supplied paths.
 export function configuredRuntimeScope(profiles,uuid=randomUUID){
  const p=profiles.length===1&&profiles[0].id==='p01-native'?profiles[0]:null;
  if(p&&!/^[a-f0-9]{64}$/.test(p.options?.p01ProjectSha256??''))throw Error('Trusted pinned P01 project required');
@@ -178,14 +185,14 @@ async function main(){
   'qemu-binary':{type:'string'},'qemu-sha256':{type:'string'},'qemu-board':{type:'string'},
   'qemu-grant-config':{type:'string'},'lockstep-grant-config':{type:'string'},
   'p01-project':{type:'string'},'p01-project-sha256':{type:'string'},
-  'workspace-directory':{type:'string'},
+  'workspace-directory':{type:'string'},'allow-project-switch':{type:'boolean',default:false},
   'authorize-runtime':{type:'boolean',default:false}
  }});
  if(!values['authorize-runtime']||!values.source||!values.commit||!values['output-root']||!values.profile?.length)throw Error('Explicit --authorize-runtime, --source, --commit, --output-root and --profile required');
  const profiles=configuredProfiles(values);
  const scope=configuredRuntimeScope(profiles);
  const grant='host-'+randomBytes(24).toString('hex'),token=randomBytes(32).toString('hex');
- const router=await createRuntimeRouter({configuration:{source:values.source,commit:values.commit,timeout:Number(values.timeout),...(values.python?{python:values.python}:{})},profiles,outputRoot:values['output-root'],activeSession:()=>scope,authorize:()=>grant});
+ const router=await createRuntimeRouter({configuration:{source:values.source,commit:values.commit,timeout:Number(values.timeout),...(values.python?{python:values.python}:{})},profiles,outputRoot:values['output-root'],activeSession:()=>scope,authorize:()=>grant,allowProjectSwitch:values['allow-project-switch']});
  const workspaceStore=values['workspace-directory']?await openWorkspaceStore(values['workspace-directory']):null;
  let host;try{host=await createWorkspaceServer({router,scope,token,port:Number(values.port),workspaceStore})}catch(error){await workspaceStore?.close();throw error}
  console.log('Local workspace: '+host.url);console.log('Operator token (enter in Runtime perspective): '+token);

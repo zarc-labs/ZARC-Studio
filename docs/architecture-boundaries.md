@@ -207,3 +207,5 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - This is a structural check inside one repository. It says nothing about runtime isolation, process boundaries or packaging, which remain unbuilt.
 
 The modern short P01 profile follows the upstream bounded atomic provisional snapshot through authenticated operation polling. Project pin and monotonic matched frame prefixes are checked before rendering; no final campaign digest is assigned until independent retained verification. See [desktop runtime](../desktop/README.md).
+
+An explicitly enabled dedicated P01 host may admit a newly authored fixed-schema short project from Project explorer. Project bytes are retained under a host-generated digest path; the project generation advances only after storage succeeds and active runtime cleanup is settled. This does not convert arbitrary synthetic topologies or grant renderer filesystem authority.
