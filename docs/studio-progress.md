@@ -79,7 +79,7 @@ leaving a blank.
 | Tasks with a planned acceptance check | 1207 / 1207 |
 | Tasks with planned evidence artefacts | 1207 / 1207 |
 | Controlled requirements referenced | 67 / 71 |
-| Controlled features referenced | 12 / 14 |
+| Controlled features referenced | 12 / 21 |
 
 ## Planning coverage by phase
 

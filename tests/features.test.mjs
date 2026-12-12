@@ -28,8 +28,13 @@ test('self-test rejects every mutation class', () => {
 test('the feature specification and matrix agree with this repository', () => {
   const result = run(repo);
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /14 features/);
-  assert.match(result.stdout, /71 requirements in the matrix/);
+  // Both counts are read back from the controlled registers instead of being
+  // typed here, so the assertion checks the tool against the register rather
+  // than against a number that goes stale whenever a feature is added.
+  const featureCount = readFeatures(repo).features.length;
+  const register = JSON.parse(readFileSync(join(repo, 'requirements/register.json'), 'utf8'));
+  assert.match(result.stdout, new RegExp(`^${featureCount} features \\(`));
+  assert.match(result.stdout, new RegExp(`${register.requirements.length} requirements in the matrix`));
   assert.match(result.stdout, /publication consistent/);
 });
 
