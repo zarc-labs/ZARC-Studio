@@ -675,6 +675,14 @@ def native_p01_sustained(runner, root, output, args):
     observed["recording_file_sha256"] = hashes["recording.jsonl"]
     if "host_usage" in report:
         observed["host_usage"] = report["host_usage"]
+    if "grant_host_timing" in report or "one_hour_wall_clock_window" in report:
+        timing = report.get("grant_host_timing")
+        require(type(timing) is dict and "one_hour_wall_clock_window" in report,
+                "Incomplete grant timing evidence")
+        require(file_hash(soak / "run/native/plant-evidence/hpc/grant-host-timing.json") == timing.get("sha256"),
+                "Retained grant timing digest differs")
+        observed["grant_host_timing"] = timing
+        observed["one_hour_wall_clock_window"] = report["one_hour_wall_clock_window"]
     return {"schema": "zarc-studio.native-p01-sustained/1", "report": report, "files": hashes,
             "containment": "PID_AND_NETWORK_NAMESPACE", "acceptance": "NOT RUN"}, observed
 

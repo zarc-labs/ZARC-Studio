@@ -1193,3 +1193,18 @@ export function validateSustainedHostUsage(value){
  }
  return value;
 }
+
+/* Producer-side monotonic evidence. Scope is not physical timing or a verdict. */
+export function validateGrantHostTiming(value,count,wallWindow){
+ const keys=['scope','clock','grants','elapsed_ns','max_grant_interval_ns','sha256','physical_timing'];
+ if(!isPlainObject(value)||Object.keys(value).length!==keys.length||!keys.every(k=>Object.hasOwn(value,k))||
+  value.scope!=='AFTER_ECU_READY_TO_FINAL_COMMITTED_GRANT'||value.clock!=='HOST_MONOTONIC_NS'||
+  !Number.isSafeInteger(count)||count<1||count>3600||value.grants!==count||
+  !Number.isSafeInteger(value.elapsed_ns)||value.elapsed_ns<count||value.elapsed_ns>14400e9||
+  !Number.isSafeInteger(value.max_grant_interval_ns)||value.max_grant_interval_ns<Math.ceil(value.elapsed_ns/count)||value.max_grant_interval_ns>value.elapsed_ns||
+  typeof value.sha256!=='string'||!/^[a-f0-9]{64}$/.test(value.sha256)||value.physical_timing!=='NOT ASSERTED')
+  fail(CODES.INVALID_INPUT,'Invalid producer grant host timing');
+ if(wallWindow!==undefined&&wallWindow!==(count===3600?(value.elapsed_ns>=3600e9?'PASS_SCOPED':'INSUFFICIENT_DURATION'):'NOT RUN'))
+  fail(CODES.INVALID_INPUT,'Invalid one-hour wall-clock window');
+ return value;
+}

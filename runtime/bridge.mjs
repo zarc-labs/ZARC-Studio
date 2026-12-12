@@ -7,7 +7,7 @@ import {open,realpath} from 'node:fs/promises';
 import {constants} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
-import {createProvider,validateSustainedHostUsage} from '../core/contracts.mjs';
+import {createProvider,validateSustainedHostUsage,validateGrantHostTiming} from '../core/contracts.mjs';
 
 const worker=fileURLToPath(new URL('./bridge.py',import.meta.url));
 const profiles=new Set(['native-service','native-core-scenario','native-core','host-guests','host-guest-pair','host-vehicle','host-socket','qemu-vectors','renode-capture','renode-native','qemu-zephyr-native','runtime-qemu-grant','runtime-lockstep','p01-native','p01-sustained']);
@@ -148,6 +148,21 @@ async function verifyArmGrantEvidence(config,result,provider){
   assert(await retainedArtifactDigest(root,name,true)===digest,'Retained ARM grant artifact digest mismatch');
  }
 }
+async function verifyProducerTiming(native,observations,count){
+ const timing=validateGrantHostTiming(observations.grant_host_timing,count),name='plant-evidence/hpc/grant-host-timing.json';
+ assert(observations.captures?.[name]===timing.sha256,'Grant timing capture inventory mismatch');
+ const path=join(native,name);
+ assert(await realpath(path)===path,'Grant timing path is not canonical');
+ const raw=await retainedFile(path);
+ assert(raw.length<=131072&&createHash('sha256').update(raw).digest('hex')===timing.sha256,'Retained grant timing digest mismatch');
+ const value=JSON.parse(raw.toString('utf8')),series=value?.grant_elapsed_ns;
+ assert(value?.schema==='zarc.p01-grant-host-timing/1'&&value.clock===timing.clock&&
+  Object.keys(value).length===3&&Array.isArray(series)&&series.length===count&&
+  series.every((n,i)=>Number.isSafeInteger(n)&&n>(i?series[i-1]:0)&&n<=14400e9),'Invalid retained grant timing sequence');
+ const max=Math.max(...series.map((n,i)=>n-(i?series[i-1]:0)));
+ assert(series.at(-1)===timing.elapsed_ns&&max===timing.max_grant_interval_ns,'Grant timing projection differs');
+ return timing;
+}
 async function verifyP01Evidence(config,result,provider){
  const pin=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
  const review=provider?.review;
@@ -188,6 +203,10 @@ async function verifyP01Evidence(config,result,provider){
   scope:'selected five-node native P01 application grants; not shared emulator or physical time'}),'P01 observation mismatch');
  const captures=['hpc-evidence/hpc-uart.log','hpc-evidence/plant-hpc-uart.log','hpc-evidence/renode-console.log','hpc-evidence/plant-console.log','plant-evidence/hpc/grants.jsonl',
   ...['front','rear','body','power'].map(role=>'plant-evidence/hpc/'+role+'.uart')];
+ if(Object.hasOwn(observations,'grant_host_timing')){
+  await verifyProducerTiming(join(root,'run','native'),observations,count);
+  captures.push('plant-evidence/hpc/grant-host-timing.json');
+ }
  const robot={network:'hpc-results/robot_output.xml',plant:'plant-results/robot_output.xml'};
  assert(observations.captures&&isDeepStrictEqual(Object.keys(observations.captures).sort(),[...captures].sort())&&
   observations.robot&&isDeepStrictEqual(Object.keys(observations.robot).sort(),Object.keys(robot).sort()),'Invalid P01 raw artifact inventory');
@@ -223,6 +242,13 @@ export async function verifySustainedEvidence(config,result,provider){
  const expected=Object.fromEntries(['requested_grants','observed_grants','rows','observed_application_ms','recording_sha256','recording_bytes','campaign_sha256','project_input_sha256'].map(k=>[k,report[k]]));
  expected.recording_file_sha256=digest;
  if(Object.hasOwn(report,'host_usage'))expected.host_usage=validateSustainedHostUsage(report.host_usage);
+ const timingPresent=Object.hasOwn(report,'grant_host_timing')||Object.hasOwn(report,'one_hour_wall_clock_window')||Object.hasOwn(campaign.observations,'grant_host_timing');
+ if(timingPresent){
+  assert(Object.hasOwn(report,'one_hour_wall_clock_window'),'Missing wall-clock window');
+  const timing=validateGrantHostTiming(report.grant_host_timing,count,report.one_hour_wall_clock_window);
+  assert(isDeepStrictEqual(timing,await verifyProducerTiming(join(root,'soak','run','native'),campaign.observations,count)),'Sustained producer timing differs');
+  expected.grant_host_timing=timing;expected.one_hour_wall_clock_window=report.one_hour_wall_clock_window;
+ }
  assert(isDeepStrictEqual(result.observations,expected),'Sustained observation mismatch');
 }
 export async function verifyCompleted(config,result){
