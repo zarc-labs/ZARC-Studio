@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT */
-import test from 'node:test';
+import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {mkdtemp,readFile,rm,mkdir,writeFile,copyFile,symlink} from 'node:fs/promises';

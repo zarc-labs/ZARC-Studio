@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT */
-import test from 'node:test';
+import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {parseDbcProfile,exportDbcProfile,validateSemanticMapping} from '../lab/dbc-profile.mjs';
 const fixture="VERSION \"synthetic-1\"\nNS_ :\nBS_:\nBU_: SyntheticSender SyntheticReceiver\nBO_ 100 ExampleFrame: 8 SyntheticSender\n SG_ ExampleValue : 0|16@1+ (0.25,0) [0|100] \"unit\" SyntheticReceiver\n SG_ ExampleSigned : 16|8@1- (1,-2) [-130|125] \"unit\" SyntheticReceiver\nBO_ 101 ExampleOther: 1 SyntheticSender\n SG_ ExampleFlag : 0|1@1+ (1,0) [0|1] \"\" SyntheticReceiver\n";

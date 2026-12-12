@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT */
-import test from 'node:test';
+import {test} from 'node:test';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 test('offline ODX/PDX metadata subset and negative fixtures',()=>{

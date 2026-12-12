@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT */
-import test from 'node:test';
+import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {inspectLegacyFormat,parseLdfProfile,exportLdfProfile} from '../lab/legacy-format-metadata.mjs';
 function runLegacyVectors(assert,inspect){
