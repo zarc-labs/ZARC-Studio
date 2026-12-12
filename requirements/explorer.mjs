@@ -1,3 +1,4 @@
+import {mountProjectEvidencePanel} from '../ui/runtime-client.mjs';
 import {buildTrace,filterRows,exportCsv} from './trace-model.mjs';
 import {buildApplicability} from './upstream-applicability.mjs';
 const $=id=>document.getElementById(id);
@@ -96,3 +97,6 @@ for(const id of ['projectSearch','projectKind','projectGap'])$(id).addEventListe
 $('exportProjectReport').onclick=()=>download('project-trace-report.json',JSON.stringify(currentProjectTrace(),null,2),'application/json');
 $('compareBaseline').onchange=async()=>{try{if(!pinnedInventory)throw Error('Pinned inventory unavailable');const file=$('compareBaseline').files[0];if(!file)return;if(file.size>5000000)throw Error('Inventory exceeds 5 MB');$('baselineResult').textContent=JSON.stringify(compareInventories(pinnedInventory,JSON.parse(await file.text())),null,2)}catch(e){$('baselineResult').textContent=e.message}finally{$('compareBaseline').value=''}};
 $('checkBaselineFile').onchange=async()=>{try{if(!pinnedInventory)throw Error('Pinned inventory unavailable');const file=$('checkBaselineFile').files[0];if(!file)return;if(file.size>32000000)throw Error('File exceeds 32 MB');$('baselineResult').textContent=JSON.stringify(await verifyInventoryFile(pinnedInventory,file.name,new Uint8Array(await file.arrayBuffer())),null,2)}catch(e){$('baselineResult').textContent=e.message}finally{$('checkBaselineFile').value=''}};
+
+const projectAssociation=mountProjectEvidencePanel({elements:{token:$('associationToken'),load:$('associationLoad'),exportButton:$('associationExport'),status:$('associationStatus')},kind:'requirements-trace',payload:()=>({draft,trace:currentProjectTrace()})});
+globalThis.addEventListener('pagehide',event=>{if(!event.persisted)projectAssociation.close()});

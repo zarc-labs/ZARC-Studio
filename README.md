@@ -70,3 +70,5 @@ Architecture and Topology workbenches can explicitly load/save the active shared
 The shared architecture workbench now supports explicit saved-project build requests against a revision-pinned per-ECU native host composition builder. See [architecture workbench](docs/agent05-architecture-workbench.md) and [desktop setup](desktop/README.md) for scope and retained evidence.
 
 The local Runtime perspective can explicitly reattach to an existing same-session host operation after browser reload; no native run is silently restarted. See [desktop setup](desktop/README.md).
+
+Requirements, measurement, source-development and runtime views support explicit digest-bound saved-project evidence associations. See [project storage](docs/project-storage.md); associations are not proof of source authenticity or acceptance.
