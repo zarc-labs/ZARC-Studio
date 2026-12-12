@@ -1,6 +1,7 @@
 import {ReferenceProvider, Project, availability, samples, validate} from './domain.mjs';
 import {CODES, expect} from '../core/errors.mjs';
 import {SimulationEngine} from './simulation-engine.mjs';
+import {SIMotionProvider, SI_MODEL, SI_LIMITS} from './simulation/si-motion.mjs';
 import {MODEL_KIND, COMPONENTS, CONNECTIONS, PERIPHERAL_LIMITS, initialHardware, normalizeInput, hardwareTick, normalizeHardwareConfig, normalizePeripheralInput, initialPeripherals, peripheralTick} from './virtual-hardware.mjs';
 
 // The current shared provider record (core/contracts.mjs) is a host descriptor;
@@ -20,6 +21,14 @@ export const REFERENCE_METADATA = Object.freeze({modelKind:MODEL_KIND,sourceKind
   vehicleUnits:Object.freeze({timeMs:'ms',speed:'m/s',acceleration:'m/s²',steering:'ratio',brake:'ratio',position:'m',heading:'illustrative angular quantity',energy:'kWh (estimate)'}),
   peripheralLimits:PERIPHERAL_LIMITS,components:COMPONENTS,connections:CONNECTIONS
 });
+export const SI_METADATA=Object.freeze({...REFERENCE_METADATA,vehicleModel:SI_MODEL,
+  fidelity:'Uncalibrated SI point-mass and grip-limited kinematic bicycle',
+  limitations:Object.freeze([...REFERENCE_METADATA.limitations,
+    '15 m/s cap; fixed 2.7 m wheelbase; project drag interpreted as effective area m²; not calibrated',
+    'Energy is positive mechanical traction work, not battery or fuel consumption',
+    'No tire-force dynamics, suspension, validated high-speed handling or real bus timing']),
+  vehicleUnits:Object.freeze({...REFERENCE_METADATA.vehicleUnits,heading:'rad',x:'m',y:'m',yawRate:'rad/s',energy:'kWh (mechanical traction work)'}),
+  motionLimits:SI_LIMITS});
 const expectInput=(c,m)=>expect(c,CODES.INVALID_INPUT,m);
 const sourceFor = id => ({relay:'relay',lamp:'lamp',motor:'motor',fan:'fan',batterySoc:'battery',supplyVoltage:'supply',current:'supply',speedSensor:'speed-sensor',temperatureSensor:'temperature-sensor',voltageSensor:'voltage-sensor'}[id] ?? 'body-ecu');
 
@@ -28,9 +37,9 @@ const sourceFor = id => ({relay:'relay',lamp:'lamp',motor:'motor',fan:'fan',batt
  * Only the fields consumed by the legacy provider are retained after validation.
  */
 export class BehaviouralReferenceProvider {
-  #project; #seed; #hardware; #vehicle; #projectAvailability; #closed=false; #options; #config; #peripherals; #roleEnabled; #history=[]; #historyBytes=0; #checkpointable=true;
-  constructor(options={}){this.#options=options;}
-  get fidelity(){return REFERENCE_METADATA.fidelity;}
+  #project; #seed; #hardware; #vehicle; #projectAvailability; #closed=false; #options; #config; #peripherals; #roleEnabled; #history=[]; #historyBytes=0; #checkpointable=true; #vehicleModel;
+  constructor(options={},vehicleModel='legacy'){expectInput(['legacy',SI_MODEL].includes(vehicleModel),'Unknown motion model');this.#options=options;this.#vehicleModel=vehicleModel;}
+  get fidelity(){return (this.#vehicleModel===SI_MODEL?SI_METADATA:REFERENCE_METADATA).fidelity;}
   initialize(config,seed){
     expectInput(!this.#closed&&!this.#project,'Provider already initialized or closed');
     expectInput(Number.isSafeInteger(seed)&&seed>=0&&seed<=0xffffffff,'Invalid seed');
@@ -41,12 +50,12 @@ export class BehaviouralReferenceProvider {
       ecus:config.ecus.map(({id,enabled})=>({id,enabled})),
       services:config.services.map(({id,ecu,signal,unit,requires})=>({id,ecu,signal,unit,requires:[...requires]}))};
     this.#config=normalizeHardwareConfig(this.#options,this.#project);
+    expectInput(this.#vehicleModel!=='si-motion/1'||this.#config.initial.speed<=SI_LIMITS.maxSpeedMps,'Initial speed outside SI motion domain');
     const used=new Set([...this.#project.services.map(s=>s.ecu),...Object.values(this.#config.roles),...this.#config.ports.map(p=>p.ecu)]);
     this.#project.ecus=this.#project.ecus.filter(e=>used.has(e.id));
     this.#options=null;this.#seed=seed; this.#projectAvailability=availability(this.#project);
     const enabled=new Map(this.#project.ecus.map(e=>[e.id,e.enabled]));
     this.#roleEnabled=Object.fromEntries(Object.entries(this.#config.roles).map(([role,ecu])=>[role,enabled.get(ecu)]));
-    this.#vehicle=new ReferenceProvider();
     return this.reset();
   }
   #admit(){expectInput(this.#project&&!this.#closed,'Provider is not open');}
@@ -57,7 +66,7 @@ export class BehaviouralReferenceProvider {
   }
   validateInput(input){this.#admit();this.#normalize(input);}
   #initial(){
-    const vehicle=new ReferenceProvider();vehicle.state.speed=this.#config.initial.speed;
+    const vehicle=this.#vehicleModel===SI_MODEL?new SIMotionProvider():new ReferenceProvider();vehicle.state.speed=this.#config.initial.speed;
     return {vehicle,hardware:initialHardware(this.#seed,this.#config.initial,this.#roleEnabled),peripherals:initialPeripherals(this.#config,this.#project)};
   }
   reset(){
@@ -70,7 +79,7 @@ export class BehaviouralReferenceProvider {
     vehicle.step(this.#project,{throttle:next.throttle,brake:values.brake,steering:values.steering,friction:values.friction});
     return {hardware:next.state,peripherals:extra};
   }
-  #identity(){return JSON.stringify({provider:REFERENCE_DESCRIPTOR.version,seed:this.#seed,project:this.#project,hardware:this.#config});}
+  #identity(){return JSON.stringify({provider:REFERENCE_DESCRIPTOR.version,seed:this.#seed,project:this.#project,hardware:this.#config,...(this.#vehicleModel===SI_MODEL?{vehicleModel:SI_MODEL}:{})});}
   #bytes(value){return new TextEncoder().encode(JSON.stringify(value)).length;}
   step(dtMs,input){
     this.#admit();expectInput(dtMs===100,'Reference model requires a 100 ms logical step');
@@ -105,11 +114,11 @@ export class BehaviouralReferenceProvider {
   snapshot(){
     this.#admit();const timeMs=this.#vehicle.state.timeMs;
     const hardwareSamples=Object.entries(this.#hardware.signals).map(([id,s])=>({id:'hw.'+id,source:sourceFor(id),unit:s.unit,value:s.value,quality:s.quality,sourceKind:'simulated',clockDomain:'simulation',timestampMs:timeMs}));
-    return structuredClone({metadata:REFERENCE_METADATA,vehicle:this.#vehicle.state,hardware:this.#hardware,
+    return structuredClone({metadata:this.#vehicleModel===SI_MODEL?SI_METADATA:REFERENCE_METADATA,vehicle:this.#vehicle.state,hardware:this.#hardware,
       projectAvailability:this.#projectAvailability,projectSamples:samples(this.#project,this.#vehicle.state),hardwareSamples,peripherals:this.#peripherals,hardwareConfig:this.#config,peripheralSamples:Object.entries(this.#peripherals.signals).map(([id,s])=>({id:'peripheral.'+id,source:this.#config.ports.find(p=>p.id===id).ecu,unit:s.unit,value:s.value,quality:s.quality,sourceKind:'simulated',clockDomain:'simulation',timestampMs:timeMs}))});
   }
   close(){this.#closed=true;this.#project=null;this.#vehicle=null;this.#hardware=null;this.#projectAvailability=null;this.#history=[];this.#peripherals=null;this.#config=null;}
 }
-export function createReferenceSimulation(project=new Project(),{seed=1,hardware={}}={}){
-  return new SimulationEngine(new BehaviouralReferenceProvider(hardware),project instanceof Project?project.snapshot():project,{seed,stepMs:100});
+export function createReferenceSimulation(project=new Project(),{seed=1,hardware={},vehicleModel='legacy'}={}){
+  return new SimulationEngine(new BehaviouralReferenceProvider(hardware,vehicleModel),project instanceof Project?project.snapshot():project,{seed,stepMs:100});
 }
