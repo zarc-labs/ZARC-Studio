@@ -1,0 +1,647 @@
+{
+  "schema": "studio.requirements-quality-review/1",
+  "date": "2026-12-12",
+  "owner_selection": "A",
+  "status": "TRIAGE_COMPLETED_QUALITY_DISPOSITION_PENDING",
+  "basis": {
+    "repository": "zarc-labs/ZARC-Studio",
+    "commit": "1e34144660e0b00f3ee03f0bd39e35e3eb680c22",
+    "files": {
+      "requirements/register.json": "bf863a58a512183b5dc61a412a8c3f718602f4e0",
+      "requirements/trace.json": "be295af42376dce69e0ba673caff1871118f63c7",
+      "docs/requirements-review-phase-c.md": "13294eef7982ae6ccc463f3fe6d4c3a5301310f5",
+      ".github/workflows/verify.yml": "99a6b8d90fdde0cd4510b3eec382852fc5ec6fbd"
+    },
+    "upstream": {
+      "repository": "zarc-labs/ZARC",
+      "commit": "390defaf58e1400c11cd2ce59a3aae27a19ec0f1",
+      "path": "docs/governance/requirements-quality-review-2026-12-12.json",
+      "blob": "fdbcf0918d059e0ce290d3c7beeef4840d8c3a0e"
+    }
+  },
+  "existing_review": {
+    "path": "docs/requirements-review-phase-c.md",
+    "scope": "Existing individualized candidate review; recheck current exact register and evidence before disposition."
+  },
+  "quality_criteria": [
+    "Unique stable ID",
+    "Stakeholder need and owner",
+    "Explicit applicability and claim scope",
+    "Atomic or independently scoped obligations",
+    "Measurable acceptance or documented reviewed allocation",
+    "Controlled terminology",
+    "Bidirectional trace",
+    "No unjustified duplication or contradiction",
+    "No unsupported acceptance or arbitrary restriction"
+  ],
+  "triage": {
+    "counts": {
+      "CONTEXT_QUALIFIER": 0,
+      "CONFIGURATION_OR_AUTHORITY_REFERENCE": 8,
+      "SHORT_ACCEPTANCE": 69
+    },
+    "meaning": "Lexical review signals, not defects. No flag does not imply semantic quality. Legitimate configuration-specific terms must not be mechanically removed.",
+    "records": [
+      {
+        "id": "STU-GOV-001",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-GOV-002",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-GOV-003",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-GOV-004",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-GOV-005",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-UX-001",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-UX-002",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-UX-003",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-UX-004",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-UX-005",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-3D-001",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-3D-002",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-3D-003",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-3D-004",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-3D-005",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-3D-006",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-3D-007",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-ARC-001",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE",
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-ARC-002",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-ARC-003",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-ARC-004",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-ARC-005",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-ARC-006",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE",
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-ARC-007",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-SIG-001",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-SIG-002",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-SIG-003",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-SIG-004",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-SIG-005",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-SIG-006",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-SIG-007",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-SIG-008",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-SIG-009",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-EXT-001",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-EXT-002",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-EXT-003",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-EXT-004",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-EXT-005",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-EXT-006",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE",
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-EXT-007",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE",
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-EXT-008",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-SIM-001",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-SIM-002",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-SIM-003",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-SIM-004",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-SIM-005",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-SIM-006",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE",
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-SIM-007",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-SDV-001",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-SDV-002",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-SDV-003",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-SDV-004",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-TEST-001",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-TEST-002",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-TEST-003",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-TEST-004",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-DATA-001",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-DATA-002",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-DATA-003",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE",
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-DATA-004",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-SAFE-001",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-SAFE-002",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-SAFE-003",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-SAFE-004",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-SAFE-005",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-PERF-001",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE",
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-PERF-002",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-PERF-003",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-DOC-001",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-DOC-002",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE",
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "STU-DOC-003",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      }
+    ]
+  },
+  "priority_reviews": [
+    {
+      "id": "STU-PERF-001",
+      "finding": "Preserve 60 FPS target; define representative workload, host identity and actual frame-time reporting before qualification."
+    },
+    {
+      "id": "STU-PERF-002",
+      "finding": "Qualified interaction latency, offered workload and loss limits remain undefined; allocate measured bounds before acceptance; no invented global target."
+    },
+    {
+      "id": "STU-PERF-003",
+      "finding": "Define exact host matrix, resource minima and dependency/toolchain identities; distinguish browser/Node and native provider scope."
+    },
+    {
+      "id": "STU-GOV-003",
+      "finding": "Preserve compatibility claim boundary; proposed STU-GOV-006 addresses exhaustive per-obligation applicability rather than modifying the upstream source."
+    },
+    {
+      "id": "STU-SIM-005",
+      "finding": "Versioned provider capabilities and time synchronization criteria must be allocated per selected co-simulation profile."
+    }
+  ],
+  "remaining": [
+    "Review each local requirement and proposed addition with accountable owner, stakeholder justification, applicability, acceptance and links; existing register does not encode every quality criterion explicitly.",
+    "Resolve actual findings through controlled amendments and approved allocations; preserve existing valid requirements and evidence rules.",
+    "Run existing normative register verifier and new lexical checker, reconcile publications and trace before formal approval."
+  ],
+  "product_acceptance": "NOT RUN"
+}
