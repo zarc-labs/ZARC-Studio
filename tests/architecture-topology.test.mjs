@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {template,architectures,types} from '../lab/domain.mjs';
 import {ArchitectureProject as Project,inspectArchitecture,compareArchitecture} from '../lab/architecture-topology.mjs';
+import {inspectArchitecture as inspectShared,compareArchitecture as compareShared} from '../lab/architecture-model.mjs';
 test('architecture inspection supports every built-in topology and is deterministic',()=>{
  for(const a of architectures)for(const k of Object.keys(types)){
   const p=template(k,a),before=JSON.stringify(p),report=inspectArchitecture(p);
@@ -58,3 +59,32 @@ test('architecture comparison preserves duplicate link multiplicity in legacy da
  assert.throws(()=>inspectArchitecture({...before,links:[{from:'missing',to:'ecu-0',kind:'network'}]}));
 });
 
+
+test('legacy topology report and shared analysis agree for supported templates and edits',()=>{
+ for(const a of architectures)for(const k of Object.keys(types)){
+  const project=new Project(template(k,a)),before=project.snapshot();
+  project.remove(before.ecus[0].id);
+  const after=project.snapshot();
+  for(const snapshot of [before,after]){
+   const legacy=inspectArchitecture(snapshot),{layout,...shared}=inspectShared(snapshot);
+   assert.ok(layout);assert.equal(Object.hasOwn(legacy,'layout'),false);
+   assert.deepEqual(legacy,shared);
+  }
+  assert.deepEqual(compareArchitecture(before,after),compareShared(before,after));
+ }
+});
+test('disabled shared ECU is not reported as an available same-host network route',()=>{
+ const p=new Project(template('EV','centralized'));
+ p.remove(p.snapshot().ecus[0].id);
+ const report=p.architectureReport();
+ assert.ok(report.dependencies.length>0);
+ assert.ok(report.dependencies.every(d=>d.network==='endpoint-disabled'));
+ assert.ok(report.services.every(s=>!s.available));
+ assert.ok(report.warnings.every(w=>w.code==='DISABLED_ENDPOINT'));
+});
+test('legacy service projection excludes arbitrary extension fields',()=>{
+ const p=template();
+ p.services[0].extension={unreviewed:true};
+ assert.equal(Object.hasOwn(inspectArchitecture(p).services.find(s=>s.id===p.services[0].id),'extension'),false);
+ assert.equal(Object.hasOwn(inspectShared(p).services.find(s=>s.id===p.services[0].id),'extension'),true);
+});

@@ -51,8 +51,8 @@ function numberedLinks(rows){
  const counts=new Map();
  return rows.map(l=>{const k=key(l.kind,l.from,l.to),n=counts.get(k)??0;counts.set(k,n+1);return {...l,key:key(l.kind,l.from,l.to,n)}});
 }
-export function compareArchitecture(before,after){
- const a=inspectArchitecture(before),b=inspectArchitecture(after);
+// Shared comparison for validated reports; callers retain their public report projections.
+export function compareArchitectureReports(a,b){
  const oldServices=new Map(a.services.map(s=>[s.id,s])),newServices=new Map(b.services.map(s=>[s.id,s]));
  return {schema:1,scope:a.scope,kind:{before:a.kind,after:b.kind},architecture:{before:a.architecture,after:b.architecture},
   ecus:diff(a.ecus,b.ecus,v=>v.id),services:diff(a.services,b.services,v=>v.id),
@@ -60,6 +60,9 @@ export function compareArchitecture(before,after){
   newlyUnavailable:a.services.filter(s=>s.available&&newServices.get(s.id)?.available===false).map(s=>s.id),
   newlyAvailable:b.services.filter(s=>s.available&&oldServices.get(s.id)?.available===false).map(s=>s.id),
   warningsBefore:a.warnings,warningsAfter:b.warnings};
+}
+export function compareArchitecture(before,after){
+ return compareArchitectureReports(inspectArchitecture(before),inspectArchitecture(after));
 }
 export function editConnection(project,{action,from,to,kind='network'}){
  if(!(project instanceof Project)||!['add','remove'].includes(action)||!['network','power'].includes(kind))throw Error('Invalid virtual link edit');
