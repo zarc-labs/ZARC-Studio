@@ -12,3 +12,6 @@ The [owner-approved direction](governance/cr-007-device-trust-direction.json) di
 
 ## CR-008 advisory AI direction
 The [owner-approved direction](governance/cr-008-ai-policy-direction.json) records optional, local-first advisory AI with a closed versioned candidate predicate profile, separately authorized external processing and no direct physical control or engineering acceptance authority. The Studio requirement allocation remains candidate; implementation and independently reviewed configuration evidence remain open.
+
+## CR-009 assurance evidence direction
+The [owner-approved direction](governance/cr-009-evidence-scope-direction.json) records shared evidence infrastructure with independently selected and reviewed safety and cybersecurity scopes. Shared artifacts do not imply shared verdicts; source results, independent review and product acceptance remain separate. The Studio requirement allocation is candidate; exact-format view/export integration and qualification remain open.
