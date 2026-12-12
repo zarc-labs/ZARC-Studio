@@ -56,3 +56,5 @@ Additional profiles cover native core tests, host guest processes, vehicle and s
 The trusted local [desktop workspace](desktop/README.md) includes provisional P01 native grant visualization and completed retained-evidence measurement. Static hosting does not run native tools. For the supported native build CLI see [ZARC native project execution](https://github.com/zarc-labs/ZARC/blob/main/simulation/virtual-lab/native-project-execution.md).
 
 For a dedicated switch-enabled P01 host, the existing Project explorer can select an edited short native project without restarting the host; see [native project session selection](desktop/README.md). Static pages remain offline authoring only.
+
+The dedicated local `p01-sustained` profile connects the existing native acquisition, progress and sealed recording/replay path to the modern workspace. See [runtime setup and evidence boundaries](desktop/README.md).

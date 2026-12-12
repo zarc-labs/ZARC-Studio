@@ -810,7 +810,9 @@ export function advanceOperation(previous,changes){
 // Bounded, single-use operation coordinator. The adapter owns real work
 // and process isolation. A request to cancel is not a cancellation verdict;
 // a deadline is failure, and late settlement only clears the cleanup flag.
-export const MAX_OPERATION_TIMEOUT_MS=1800000;
+// The dedicated sustained native profile permits a four-hour operator deadline.
+// Host routing retains the 1800-second limit for all other profiles.
+export const MAX_OPERATION_TIMEOUT_MS=14410000;
 export function createOperationRunner(initial,adapter,{timeoutMs=120000,maxSubscribers=64}={}){
  let operation=createOperation(initial);
  if(operation.status!=='queued'||operation.sequence!==0)fail(CODES.INVALID_INPUT,'Runner requires a new queued operation');

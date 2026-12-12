@@ -10,15 +10,15 @@ import {isDeepStrictEqual} from 'node:util';
 import {createProvider} from '../core/contracts.mjs';
 
 const worker=fileURLToPath(new URL('./bridge.py',import.meta.url));
-const profiles=new Set(['native-service','native-core-scenario','native-core','host-guests','host-guest-pair','host-vehicle','host-socket','qemu-vectors','renode-capture','renode-native','qemu-zephyr-native','runtime-qemu-grant','runtime-lockstep','p01-native']);
+const profiles=new Set(['native-service','native-core-scenario','native-core','host-guests','host-guest-pair','host-vehicle','host-socket','qemu-vectors','renode-capture','renode-native','qemu-zephyr-native','runtime-qemu-grant','runtime-lockstep','p01-native','p01-sustained']);
 const LIMIT=8*1024*1024+4096;
 const refusal='This provider does not expose interactive control through the bridge.';
 const failed=error=>({schema:'zarc-studio.runtime-session/1',state:'FAILED',error:String(error).slice(0,2048),acceptance:'NOT RUN'});
 function assert(ok,message){if(!ok)throw new TypeError(message);}
 function invocation(config,action){
  assert(config&&isAbsolute(config.source)&&/^[a-f0-9]{40}$/.test(config.commit),'Trusted absolute source path and full commit required');
- const timeout=config.timeout??120;
- assert(Number.isInteger(timeout)&&timeout>=1&&timeout<=1800,'Invalid timeout');
+ const timeout=action==='discover'?Math.min(config.timeout??120,1800):config.timeout??120;
+ assert(Number.isInteger(timeout)&&timeout>=1&&timeout<=(config.profile==='p01-sustained'?14400:1800),'Invalid timeout');
  assert(config.python===undefined||isAbsolute(config.python),'Python path must be absolute');
  const args=['-I','-B',worker,action,'--source',config.source,'--commit',config.commit,'--timeout',String(timeout)];
  if(action==='run'){
@@ -34,7 +34,7 @@ function invocation(config,action){
    assert(typeof config.grantConfig==='string'&&isAbsolute(config.grantConfig),'Trusted grant toolchain configuration required');
    args.push('--grant-config',config.grantConfig);
   }
-  if(config.profile==='p01-native'){
+  if(['p01-native','p01-sustained'].includes(config.profile)){
    assert(typeof config.p01Project==='string'&&isAbsolute(config.p01Project)&&/^[a-f0-9]{64}$/.test(config.p01ProjectSha256??''),'Trusted pinned P01 project required');
    args.push('--p01-project',config.p01Project,'--p01-project-sha256',config.p01ProjectSha256);
   }
@@ -196,6 +196,34 @@ async function verifyP01Evidence(config,result,provider){
   assert(pin(digest)&&await retainedArtifactDigest(native,name,true)===digest,'Retained P01 raw capture digest mismatch');
  }
 }
+export async function verifySustainedEvidence(config,result,provider){
+ const pin=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
+ const root=await realpath(config.output);
+ const report=provider.report;
+ assert(provider.schema==='zarc-studio.native-p01-sustained/1'&&provider.containment==='PID_AND_NETWORK_NAMESPACE'&&provider.acceptance==='NOT RUN'&&
+  report?.schema==='zarc.studio-native-soak/1'&&report.source_commit===config.commit&&report.project_input_sha256===config.p01ProjectSha256&&
+  report.acceptance==='NOT RUN'&&report.native_execution==='PASS_SCOPED'&&report.integrity==='PASS_SCOPED','Invalid sustained provider report');
+ const count=report.requested_grants;
+ assert(Number.isSafeInteger(count)&&count>=1&&count<=3600&&report.observed_grants===count&&report.rows===count*19&&
+  report.observed_application_ms===count*1000&&pin(report.recording_sha256)&&report.replay_sha256===report.recording_sha256&&
+  pin(report.campaign_sha256)&&Number.isSafeInteger(report.recording_bytes)&&report.recording_bytes>0&&report.recording_bytes<=64*1024*1024,'Invalid sustained recording population');
+ const get=async name=>JSON.parse((await retainedFile(join(root,name))).toString('utf8'));
+ assert(isDeepStrictEqual(await get('soak/soak-report.json'),report),'Retained sustained report mismatch');
+ const input=await get('project-input.json'),selected=await get('soak/run/project.json');
+ assert(await retainedArtifactDigest(root,'project-input.json',true)===config.p01ProjectSha256&&
+  isDeepStrictEqual(input,selected)&&input.source_commit===config.commit&&input.scenario?.schema==='zarc.p01-sustained-demand/1'&&input.scenario.demands?.length===count,'Sustained project identity mismatch');
+ assert(await retainedArtifactDigest(root,'soak/run/campaign.json',true)===report.campaign_sha256,'Sustained campaign digest mismatch');
+ const campaign=await get('soak/run/campaign.json');
+ assert(campaign.state==='COMPLETED'&&campaign.source_commit===config.commit&&campaign.native_execution==='PASS_SCOPED'&&campaign.network_cleanup==='LOOPBACK_ONLY'&&campaign.acceptance==='NOT RUN'&&
+  campaign.project_sha256===report.project_sha256&&campaign.scenario_sha256===report.scenario_sha256&&campaign.observations?.frame_count===count,'Sustained campaign identity mismatch');
+ const digest=provider.files?.['recording.jsonl'];
+ assert(pin(digest)&&provider.files?.['replay.jsonl']===digest&&
+  await retainedArtifactDigest(root,'soak/recording.jsonl',true)===digest&&
+  await retainedArtifactDigest(root,'soak/replay.jsonl',true)===digest,'Retained sustained recording/replay bytes mismatch');
+ const expected=Object.fromEntries(['requested_grants','observed_grants','rows','observed_application_ms','recording_sha256','recording_bytes','campaign_sha256','project_input_sha256'].map(k=>[k,report[k]]));
+ expected.recording_file_sha256=digest;
+ assert(isDeepStrictEqual(result.observations,expected),'Sustained observation mismatch');
+}
 export async function verifyCompleted(config,result){
  assert(result.state==='COMPLETED'&&result.acceptance==='NOT RUN'&&result.source_revision===config.commit&&result.profile===config.profile&&/^[a-f0-9]{40}$/.test(result.studio_revision),'Invalid completed session identity');
  const evidence=await retainedFile(join(config.output,'provider.json'));
@@ -205,6 +233,7 @@ export async function verifyCompleted(config,result){
  if(config.profile==='runtime-qemu-grant')await verifyArmGrantEvidence(config,result,JSON.parse(evidence.toString('utf8')));
  if(config.profile==='runtime-lockstep')await verifyLockstepEvidence(config,result,JSON.parse(evidence.toString('utf8')));
  if(config.profile==='p01-native')await verifyP01Evidence(config,result,JSON.parse(evidence.toString('utf8')));
+ if(config.profile==='p01-sustained')await verifySustainedEvidence(config,result,JSON.parse(evidence.toString('utf8')));
  if(config.profile==='native-core-scenario'){
   const record=JSON.parse(evidence.toString('utf8'));
   const raw=await retainedFile(join(config.output,'native.stdout.jsonl'));
