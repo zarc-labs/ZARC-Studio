@@ -100,6 +100,7 @@ async function chooseProfile(){
 }
 $('connect').onclick=async()=>{
  if(active||busy)return;busy=true;descriptor=null;profile=null;lastReport=null;clearMeasurement();controls();
+ resetNativeWorkspace();
  const token=$('token').value;$('token').value='';
  try{
   const session=await client.connect(token);
@@ -107,7 +108,7 @@ $('connect').onclick=async()=>{
   $('profile').replaceChildren(...session.profiles.map(p=>{const option=document.createElement('option');option.value=p.id;option.textContent=p.id+' ('+p.mode+')';return option}));
   message('Connected to authorized local host.');await chooseProfile();
  }catch(error){client.disconnect();$('identity').textContent='Not connected.';$('profile').replaceChildren();message(error.message+'; no fallback selected')}
- finally{busy=false;controls()}
+ finally{busy=false;controls();nativeWorkspaceControls()}
 };
 $('profile').onchange=()=>{if(!active)chooseProfile()};
 function renderDiagnostics(diagnostics=[]){
@@ -796,7 +797,48 @@ window.addEventListener('storage',event=>{
  const wasEnabled=explorerRecovery.enabled();explorerRecovery.stop();
  recoveryExplorerControls(wasEnabled?'Recovery stopped because another window changed browser storage. Export current workspace.':undefined);
 });
-renderExplorer();recoveryExplorerControls();
+let nativeRevision=null,nativeKnown=false,nativeState=null,nativeBusy=false,nativeAttempt=0;
+function nativeWorkspaceControls(){
+ const ready=!!client.session&&!nativeBusy;
+ $('explorerNativeRead').disabled=!ready;
+ $('explorerNativeSave').disabled=!ready||!nativeKnown||nativeState==='CORRUPT';
+ $('explorerNativeRestore').disabled=!ready||!nativeKnown;
+}
+function resetNativeWorkspace(){
+ ++nativeAttempt;nativeRevision=null;nativeKnown=false;nativeState=null;nativeBusy=false;
+ $('explorerNativeStatus').textContent='Connect to the authorized host and load/check the native workspace first.';
+ nativeWorkspaceControls();
+}
+async function nativeWorkspaceAction(action){
+ if(nativeBusy||!client.session||(action!=='read'&&!nativeKnown))return;
+ if(action==='restore'&&!window.confirm('Restore the previous disk workspace? The current disk bytes will be preserved by the storage service. Export unsaved in-memory changes first.'))return;
+ const attempt=++nativeAttempt,request=explorerRequest,text=explorerWorkspace.exportText(),revision=nativeRevision;
+ nativeBusy=true;nativeWorkspaceControls();
+ try{
+  const result=await client.workspace(action,revision,action==='save'?JSON.parse(text):undefined);
+  if(attempt!==nativeAttempt)return;
+  // Validate the entire document before accepting any returned revision.
+  let next=null;
+  if(result.state==='VALID'){next=createProjectWorkspace();next.restore(JSON.stringify(result.workspace))}
+  nativeKnown=true;nativeRevision=result.sha256;nativeState=result.state;
+  if(action==='save'){
+   $('explorerNativeStatus').textContent='Native workspace saved · '+result.durability+(explorerWorkspace.exportText()===text?'':' · newer in-memory changes not saved');
+  }else if(result.state==='VALID'){
+   if(request!==explorerRequest||explorerWorkspace.exportText()!==text||!window.confirm('Replace current in-memory configurations with the validated native workspace?')){
+    $('explorerNativeStatus').textContent='Disk revision checked; in-memory workspace unchanged. Save explicitly to replace disk contents.';
+   }else{
+    ++explorerRequest;explorerWorkspace=next;
+    showWorkspaceProject('Native workspace loaded: '+next.list().length+' configurations · not a native runtime session.');
+    $('explorerNativeStatus').textContent='Native workspace loaded · '+(result.durability??'validated disk revision');
+   }
+  }else $('explorerNativeStatus').textContent=result.state==='MISSING'?'Native workspace is missing. Save explicitly to create it.':'Native workspace is corrupt. Save disabled; preserve or restore the previous copy.';
+ }catch(error){if(attempt===nativeAttempt){nativeKnown=false;nativeRevision=null;nativeState=null;$('explorerNativeStatus').textContent='Native workspace operation refused: '+error.message+'. Reload/check before retrying.'}}
+ finally{if(attempt===nativeAttempt){nativeBusy=false;nativeWorkspaceControls()}}
+}
+$('explorerNativeRead').onclick=()=>nativeWorkspaceAction('read');
+$('explorerNativeSave').onclick=()=>nativeWorkspaceAction('save');
+$('explorerNativeRestore').onclick=()=>nativeWorkspaceAction('restore');
+renderExplorer();recoveryExplorerControls();nativeWorkspaceControls();
 
 /* Dock existing panel nodes with CSS only. Keeping the iframe in place preserves
    the lab session; no additional native session or browser window is opened. */
