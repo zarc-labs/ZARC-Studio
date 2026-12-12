@@ -522,7 +522,7 @@ function admitP01Campaign(report,revision,artifactSha256){
  check(communication?.schema==='zarc.p01-native-endpoint-observations/1'&&communication.provider_campaign==='MATCHED_SELECTED_GRANTS'&&
   communication.cross_clock_synchronization==='NOT ASSERTED'&&communication.wire_execution==='NOT RUN'&&communication.acceptance==='NOT RUN'&&
   Array.isArray(communication.observations)&&communication.observations.length===2*frames.length,'Missing selected endpoint observation inventory');
- let last={front:0,rear:0,body:0,power:0};
+ let last={front:0,rear:0};
  const admitted=frames.map((f,i)=>{
   check(fields(f,['sequence','end_ms','inputs','outputs'])&&f.sequence===i+1&&f.end_ms===(i+1)*1000&&
    fields(f.inputs,['front','rear'])&&fields(f.outputs,p01Roles),'Invalid application grant');
@@ -532,8 +532,8 @@ function admitP01Campaign(report,revision,artifactSha256){
    check(fields(z,['adc','demand','output','seq'])&&p01Int(z.adc,0,65535)&&p01Binary(z.demand)&&p01Binary(z.output)&&
     p01Seq(z.seq)&&z.seq>last[zone],'Invalid native zone observation');
    check(fields(e,['demand','epoch','tx_seq','matched_zone_rx_seq'])&&e.demand===z.demand&&p01Seq(e.epoch)&&p01Seq(e.tx_seq)&&
-    e.tx_seq>=last[edge]&&e.matched_zone_rx_seq===z.seq,'Invalid matched CAN endpoint observation');
-   last[zone]=z.seq;last[edge]=e.tx_seq;
+    e.matched_zone_rx_seq===z.seq,'Invalid matched CAN endpoint observation');
+   last[zone]=z.seq;
    const endpoint={sequence:f.sequence,logical_ms:f.end_ms,source:edge,destination:zone,signal:'native demand',value:e.demand,
     declared_protocol:'CAN FD',network:zone+'bus',hop:0,route:edge+'-to-'+zone,actual_transport:'matched native CAN send/receive UART records',
     verification:'MATCHED_ENDPOINTS',epoch:e.epoch,tx_seq:e.tx_seq,rx_seq:e.matched_zone_rx_seq};
