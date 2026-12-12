@@ -68,7 +68,7 @@ def run(source, commit, output, execute):
     require(not git(ROOT, "status", "--porcelain", "--untracked-files=no").strip(),
             "Use a clean Studio checkout")
     studio_commit = git(ROOT, "rev-parse", "HEAD").decode().strip()
-    snapshot = json.loads((ROOT / "requirements/upstream-baseline.json").read_text())
+    snapshot = json.loads((ROOT / "requirements/upstream-baseline.json").read_text(encoding="utf-8"))
     baseline = read_pinned(source, commit, snapshot)
     manifest_digest = digest(baseline["manifest.json"])
     link_bytes = git(source, "show", f"{commit}:{LINKS}")

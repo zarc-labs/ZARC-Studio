@@ -125,8 +125,8 @@ def build(source, commit, output):
     studio_commit = git(ROOT, "rev-parse", "HEAD").decode().strip()
     require(not git(ROOT, "status", "--porcelain", "--untracked-files=no").strip(),
             "Use a clean Studio checkout")
-    snapshot = json.loads((ROOT / "requirements/upstream-baseline.json").read_text())
-    features = json.loads((ROOT / "requirements/features.json").read_text())
+    snapshot = json.loads((ROOT / "requirements/upstream-baseline.json").read_text(encoding="utf-8"))
+    features = json.loads((ROOT / "requirements/features.json").read_text(encoding="utf-8"))
     files = read_pinned(source, commit, snapshot)
     rows = inventory(files, snapshot, features)
     approval = json.loads(files["approval.json"])["decision"]
