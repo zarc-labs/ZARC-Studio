@@ -1,4 +1,4 @@
-import {describe,expect} from './errors.mjs';
+import {CODES,describe,expect} from './errors.mjs';
 
 /* Ordered, bounded notification. Delivery is breadth-first from the queue, so
    a handler that publishes cannot starve the handlers that were already
@@ -21,13 +21,13 @@ export class Bus{
  #errorCount=0;
  #errorLimit;
  constructor({queueLimit=MAX_QUEUE,errorLimit=MAX_ERRORS}={}){
-  expect(Number.isInteger(queueLimit)&&queueLimit>0,'invalid-input','queueLimit must be a positive integer');
-  expect(Number.isInteger(errorLimit)&&errorLimit>0&&errorLimit<=MAX_ERRORS,'invalid-input','errorLimit must be 1-'+MAX_ERRORS);
+  expect(Number.isInteger(queueLimit)&&queueLimit>0,CODES.INVALID_INPUT,'queueLimit must be a positive integer');
+  expect(Number.isInteger(errorLimit)&&errorLimit>0&&errorLimit<=MAX_ERRORS,CODES.INVALID_INPUT,'errorLimit must be 1-'+MAX_ERRORS);
   this.queueLimit=queueLimit;this.#errorLimit=errorLimit;this.reset();
  }
  /** Reset all state: handlers, queue and counters. Must not be called during dispatch. */
  reset(){
-  expect(!this.#draining,'conflict','Cannot reset the bus during dispatch');
+  expect(!this.#draining,CODES.CONFLICT,'Cannot reset the bus during dispatch');
   this.handlers=new Map();this.queue=[];this.delivered=0;this.dropped=0;this.errors=[];this.#errorCount=0;return this;
  }
  /**
@@ -37,8 +37,8 @@ export class Bus{
   * @returns {Function} unsubscribe function; returns false on double-unsubscribe.
   */
  subscribe(topic,handler){
-  expect(typeof topic==='string'&&topic.length>0,'invalid-input','Topic must be a non-empty string');
-  expect(typeof handler==='function','invalid-input','Handler must be a function');
+  expect(typeof topic==='string'&&topic.length>0,CODES.INVALID_INPUT,'Topic must be a non-empty string');
+  expect(typeof handler==='function',CODES.INVALID_INPUT,'Handler must be a function');
   const set=this.handlers.get(topic)||new Set();set.add(handler);this.handlers.set(topic,set);
   /* Report whether this call actually detached the handler, so a double
      unsubscribe is visible rather than reported as a second removal. */
@@ -52,7 +52,7 @@ export class Bus{
   * @returns {boolean} true when the message was enqueued.
   */
  publish(topic,payload){
-  expect(typeof topic==='string'&&topic.length>0,'invalid-input','Topic must be a non-empty string');
+  expect(typeof topic==='string'&&topic.length>0,CODES.INVALID_INPUT,'Topic must be a non-empty string');
   if(this.queue.length>=this.queueLimit){this.dropped+=1;return false}
   this.queue.push({topic,payload});return true;
  }
@@ -68,8 +68,8 @@ export class Bus{
   * @returns {number} the number of messages processed.
   */
  drain(maxDrain=MAX_DRAIN){
-  expect(Number.isInteger(maxDrain)&&maxDrain>0,'invalid-input','maxDrain must be a positive integer');
-  expect(!this.#draining,'conflict','Cannot drain the bus during dispatch');
+  expect(Number.isInteger(maxDrain)&&maxDrain>0,CODES.INVALID_INPUT,'maxDrain must be a positive integer');
+  expect(!this.#draining,CODES.CONFLICT,'Cannot drain the bus during dispatch');
   let processed=0;this.#draining=true;
   try{
    while(this.queue.length&&processed<maxDrain){
