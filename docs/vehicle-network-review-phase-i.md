@@ -13,6 +13,8 @@ ZARC-Studio currently provides a **protocol-neutral, offline observation framewo
 
 **Key findings:**
 
+> **Note:** ZARC upstream file counts verified at commit 2684aa2a (main, December 12, 2026).
+
 - ZARC-Studio has no direct protocol implementations; it offers offline metadata validation, synthetic observation recording, and DBC/LDF parsing.
 - The upstream ZARC repository provides functional reference implementations for Classical CAN, CAN FD, CAN XL, LIN, FlexRay, Automotive Ethernet, ISO-TP, J1939, SOME/IP, DDS, MQTT, CANopen, TSN gate modeling, and gPTP quality monitoring — all as Linux-only fixture experiments.
 - No implementation in either repository constitutes a real bus adapter, hardware driver, or protocol conformance claim.
@@ -294,7 +296,7 @@ There is no unified timing model that spans multiple protocols or provides bus-l
 | ISO-TP | NET-018 | Not in Studio; upstream kernel ISO-TP | Kernel-dependent |
 | J1939 | NET-019 | Not in Studio; upstream passive decoder + vcan | No address claim |
 | Network channel configuration | NET-020 | `createCommunicationChannels` exists | Basic — channel + clock domain only |
-| Message database management | NET-021 | Synthetic message database exists | No DBC import/export round-trip for FD |
+| Message database management | NET-021 | Synthetic message database exists; Studio already has DBC parse/serialize infrastructure in `lab/dbc-profile.mjs` | No DBC import/export round-trip for FD |
 | Signal decoding | NET-022 | Synthetic decode exists; DBC parse exists | Not connected end-to-end |
 | Message monitoring | NET-023 | Instrument panel shows communication events | Read-only display |
 | Signal monitoring | NET-024 | Instrument panel with SVG trend plots | Read-only, 256-sample limit |
