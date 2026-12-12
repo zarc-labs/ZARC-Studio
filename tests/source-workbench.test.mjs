@@ -1,4 +1,4 @@
-import test from 'node:test';
+import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {sourceLanguage,findSource,previewReplacement,parseCompilerDiagnostics,parseRecordedTrace,filterRecordedTrace,exportRecordedTrace} from '../core/source-workbench.mjs';
 
@@ -20,7 +20,7 @@ test('literal source search and replacement preserve editor offsets and input', 
   assert.throws(()=>findSource('a',''),/Empty/);
   assert.throws(()=>findSource('a'.repeat(10001),'a'),/Too many/);
   assert.throws(()=>findSource('é'.repeat(1000001),'a'),/oversized/);
-  assert.throws(()=>previewReplacement('a'.repeat(1000),'a','b'.repeat(4096)),/exceeds/);
+  assert.throws(()=>previewReplacement('a'.repeat(1000),'a','b'.repeat(4096)),/oversized/);
 });
 test('compiler diagnostics retain original log positions and optional column', () => {
   const log='building\nsrc/main.c:12:4: error: invalid type\r\nC:\\work\\a.cpp:7: warning: unused\nfinished';

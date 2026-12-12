@@ -42,8 +42,6 @@ export function findSource(text, needle) {
 export function previewReplacement(text, needle, replacement) {
   bounded(replacement, MAX_QUERY);
   const matches = findSource(text, needle);
-  if (text.length + matches.length * (replacement.length - needle.length) > MAX_BYTES)
-    throw new RangeError('Replacement exceeds text limit');
   const chunks = [];
   let cursor = 0;
   for (const match of matches) {
@@ -207,7 +205,7 @@ const languageWords = Object.freeze({
 });
 export function sourceTokens(text,language) {
   bounded(text);query(language);
-  const words=new Set((Object.hasOwn(languageWords,language)?languageWords[language]:'').split(' '));
+  const words=new Set((Object.hasOwn(languageWords,language)?languageWords[language]:'').split(' ').filter(Boolean));
   const result=[];
   // Whitespace is omitted, so offsets cover only emitted tokens. This is
   // intentionally approximate for raw strings and language-specific syntax.
@@ -235,7 +233,7 @@ export function sourceSymbols(text,language) {
 }
 export function sourceCompletions(text,language,prefix) {
   query(prefix);
-  const words=new Set((Object.hasOwn(languageWords,language)?languageWords[language]:'').split(' '));
+  const words=new Set((Object.hasOwn(languageWords,language)?languageWords[language]:'').split(' ').filter(Boolean));
   for(const token of sourceTokens(text,language))if(token.kind==='identifier')words.add(token.value);
   return Object.freeze([...words].filter(w=>w.startsWith(prefix)&&w!==prefix).sort().slice(0,100));
 }
