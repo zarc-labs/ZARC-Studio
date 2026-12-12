@@ -2,13 +2,15 @@
 import {open} from 'node:fs/promises';
 import {constants} from 'node:fs';
 import {pathToFileURL} from 'node:url';
-import {createProject,parseProject,serializeProject,MAX_PROJECT_BYTES} from '../lab/project.mjs';
+import {createProject,parseProject,serializeProject,MAX_PROJECT_BYTES,createP01NativeProject,parseP01DemandSchedule} from '../lab/project.mjs';
 
 import {Project,validatePackage} from '../lab/domain.mjs';
 import {inspectArchitecture,compareArchitecture} from '../lab/architecture-model.mjs';
 import {sourceLanguage,sourceSymbols,parseCompilerDiagnostics,summarizeRecordedTrace,compareRecordedTraces} from '../core/source-workbench.mjs';
 
 import {discoverExtensionsV1,EXTENSION_SDK_V1} from '../lab/extension-sdk-v1.mjs';
+import {importP01Campaign,MAX_P01_CAMPAIGN_BYTES} from '../lab/measurement.mjs';
+import {webcrypto} from 'node:crypto';
 
 const HELP = `ZARC Studio CLI (local configuration only)
 Usage:
@@ -30,6 +32,9 @@ Usage:
   node cli/main.mjs trace summary FILE CLOCK
   node cli/main.mjs trace compare BEFORE AFTER CLOCK
   node cli/main.mjs service list PROJECT
+  node cli/main.mjs p01 create NAME COMMIT [DEMAND_FILE]
+  node cli/main.mjs p01 inspect CAMPAIGN COMMIT SHA256
+  node cli/main.mjs p01 compare BEFORE BEFORE_SHA256 AFTER AFTER_SHA256 COMMIT
   node cli/main.mjs batch run CONFIG
 
 All data commands print JSON (project changes print a replacement project).
@@ -53,24 +58,68 @@ function createOptions(args) {
   return {name:values['--name'],kind:values['--kind'],architecture:values['--architecture']};
 }
 
-async function readProjectFile(path) {
+async function readBoundedFile(path,limit,message) {
   const handle=await open(path,constants.O_RDONLY | (constants.O_NONBLOCK ?? 0));
   try {
     const info=await handle.stat();
     if (!info.isFile()) throw Error('Expected a regular project file');
-    if (info.size>MAX_PROJECT_BYTES) throw Error('Project exceeds the 2,000,000-byte UTF-8 limit');
-    const buffer=Buffer.alloc(MAX_PROJECT_BYTES+1);
+    if (info.size>limit) throw Error(message);
+    const buffer=Buffer.alloc(limit+1);
     let used=0;
     while (used<buffer.length) {
       const {bytesRead}=await handle.read(buffer,used,buffer.length-used,null);
       if (!bytesRead) break;
       used+=bytesRead;
     }
-    if (used>MAX_PROJECT_BYTES) throw Error('Project exceeds the 2,000,000-byte UTF-8 limit');
-    return new TextDecoder('utf-8',{fatal:true}).decode(buffer.subarray(0,used));
+    if (used>limit) throw Error(message);
+    return buffer.subarray(0,used);
   } finally { await handle.close(); }
 }
 
+const decode=bytes=>new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+const readProjectFile=async path=>decode(await readBoundedFile(path,MAX_PROJECT_BYTES,'Project exceeds the 2,000,000-byte UTF-8 limit'));
+const readCampaign=async(path,commit,sha)=>importP01Campaign(
+ await readBoundedFile(path,MAX_P01_CAMPAIGN_BYTES,'P01 campaign exceeds input bound'),
+ {expectedSourceRevision:commit,expectedSha256:sha,subtle:webcrypto.subtle});
+function campaignSummary({frames,networks,...identity}){
+ const zones=Object.fromEntries(['front','rear'].map(role=>{
+  let outputGrants=0,demandGrants=0,adcMin=65535,adcMax=0;
+  for(const f of frames){const o=f.outputs[role];outputGrants+=o.output;demandGrants+=o.demand;adcMin=Math.min(adcMin,o.adc);adcMax=Math.max(adcMax,o.adc)}
+  return [role,{outputGrants,demandGrants,adcMin,adcMax}];
+ }));
+ return {...identity,schema:'zarc-studio.p01-campaign-inspection/1',grantCount:frames.length,lastLogicalMs:frames.at(-1).end_ms,
+  declaredNetworks:networks,zones,reportedMatchedEndpoints:frames.length*2};
+}
+// Compare reported values only, not physical timing or independent native
+// execution. Keep logical value differences separate from UART identities
+// and host model stimulus; never convert agreement into an acceptance pass.
+function compareCampaigns(before,after){
+ if(before.sourceRevision!==after.sourceRevision||before.scenario!==after.scenario||
+    before.scenarioSha256!==after.scenarioSha256||before.projectSha256!==after.projectSha256||
+    before.frames.length!==after.frames.length)throw Error('P01 comparison requires matching source, project, scenario and grant count');
+ if(before.artifactSha256===after.artifactSha256||before.runId===after.runId)
+  throw Error('P01 comparison requires distinct retained report and run identities');
+ const groups={
+  reportedValues:[...['front','rear'].flatMap(role=>['adc','demand','output'].map(key=>['outputs',role,key])),
+   ['outputs','body','demand'],['outputs','power','demand'],['outputs','hpc','bits']],
+  modelInputs:['front','rear'].map(role=>['inputs',role,'model_adc_input_uv']),
+  sequenceIdentities:[...['front','rear'].map(role=>['outputs',role,'seq']),
+   ...['body','power'].flatMap(role=>['epoch','tx_seq','matched_zone_rx_seq'].map(key=>['outputs',role,key])),
+   ['outputs','hpc','front_seq'],['outputs','hpc','rear_seq']]
+ };
+ const differences={};let differingGrants=0;
+ for(const [name,fields] of Object.entries(groups))differences[name]=Object.fromEntries(fields.map(p=>[p.join('.'),0]));
+ for(let i=0;i<before.frames.length;i++){
+  const a=before.frames[i],b=after.frames[i];let changed=false;
+  for(const [name,fields] of Object.entries(groups))for(const p of fields){
+   if(p.reduce((v,k)=>v[k],a)!==p.reduce((v,k)=>v[k],b)){differences[name][p.join('.')]++;changed=true}
+  }
+  if(changed)differingGrants++;
+ }
+ return {schema:'zarc-studio.p01-campaign-comparison/1',before:campaignSummary(before),after:campaignSummary(after),
+  grantCount:before.frames.length,differingGrants,differences,scope:'RETAINED REPORT VALUES ONLY',
+  independentExecution:'NOT VERIFIED',rawCaptureVerification:'NOT RUN',acceptance:'NOT RUN'};
+}
 
 function expectArgs(rest,count,usage) {
   if(rest.length!==count || rest.some(x=>typeof x!=='string'||!x.length||x.startsWith('-')))
@@ -86,7 +135,8 @@ const output=(out,value)=>out.write(JSON.stringify(value)+'\n');
 const batchCommands=new Set([
   'project create','project validate','architecture validate','architecture report','architecture compare',
   'package discover','package validate','package list','package install','package remove','config normalize',
-  'source symbols','build diagnostics','trace summary','trace compare','service list'
+  'source symbols','build diagnostics','trace summary','trace compare','service list',
+  'p01 create','p01 inspect','p01 compare'
 ]);
 async function executeBatch(path) {
   const config=JSON.parse(await readProjectFile(path));
@@ -205,6 +255,25 @@ export async function run(args,{out=process.stdout,err=process.stderr}={}) {
     if(group==='trace' && command==='compare'){
       expectArgs(rest,3,'trace compare BEFORE AFTER CLOCK');
       output(out,{scope:'RECORDED INPUT ONLY',timestampAccuracy:'UNKNOWN',...compareRecordedTraces(await readProjectFile(rest[0]),await readProjectFile(rest[1]),rest[2])});
+      return 0;
+    }
+    if(group==='p01' && command==='create'){
+      if(rest.length!==2&&rest.length!==3)throw Error('Usage: p01 create NAME COMMIT [DEMAND_FILE]');
+      expectArgs(rest,rest.length,'p01 create NAME COMMIT [DEMAND_FILE]');
+      const scenario=rest.length===3?parseP01DemandSchedule(decode(await readBoundedFile(rest[2],36000,'Demand schedule exceeds input bound'))):null;
+      output(out,createP01NativeProject({name:rest[0],sourceRevision:rest[1],scenario}));
+      return 0;
+    }
+    if(group==='p01' && command==='inspect'){
+      expectArgs(rest,3,'p01 inspect CAMPAIGN COMMIT SHA256');
+      output(out,campaignSummary(await readCampaign(...rest)));
+      return 0;
+    }
+    if(group==='p01' && command==='compare'){
+      expectArgs(rest,5,'p01 compare BEFORE BEFORE_SHA256 AFTER AFTER_SHA256 COMMIT');
+      const [before,beforeSha,after,afterSha,commit]=rest;
+      const a=await readCampaign(before,commit,beforeSha),b=await readCampaign(after,commit,afterSha);
+      output(out,compareCampaigns(a,b));
       return 0;
     }
     if(group==='batch' && command==='run'){

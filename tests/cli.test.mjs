@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import {mkdtempSync,writeFileSync,readFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -80,4 +81,63 @@ test('validation refuses invalid JSON, encoding, oversized and missing files',()
     assert.equal(missing.status,1);
     assert.match(missing.stderr,/ENOENT/);
   } finally {rmSync(dir,{recursive:true,force:true});}
+});
+
+// Explicit upstream-format fixture only; not native execution.
+function p01CampaignFixture(count=2){
+ const roles=['front','rear','body','power','hpc'];
+ const captures=Object.fromEntries(['hpc-evidence/hpc-uart.log','hpc-evidence/plant-hpc-uart.log','hpc-evidence/renode-console.log','hpc-evidence/plant-console.log','plant-evidence/hpc/grants.jsonl',...roles.slice(0,4).map(r=>'plant-evidence/hpc/'+r+'.uart')].map(p=>[p,'c'.repeat(64)]));
+ const nodes=Object.fromEntries(roles.map(r=>[r,{capture:'AVAILABLE',boot_marker_observed:true}]));
+ const frames=[],logical=[],endpoints=[];
+ for(let sequence=1;sequence<=count;sequence++){
+  const front={adc:100,demand:1,output:1,seq:sequence},rear={adc:200,demand:0,output:0,seq:sequence};
+  const inputs={front:{model_adc_input_uv:1000},rear:{model_adc_input_uv:2000}},end_ms=sequence*1000;
+  const edge=(demand)=>({demand,epoch:1,tx_seq:sequence,matched_zone_rx_seq:sequence});
+  frames.push({sequence,end_ms,inputs,outputs:{front,rear,body:edge(1),power:edge(0),hpc:{grant_observed:true,front_seq:sequence,rear_seq:sequence,bits:1}}});
+  logical.push({sequence,end_ms,inputs,hpc_bits:1,outputs:{front:{adc:100,demand:1,output:1},rear:{adc:200,demand:0,output:0}},edge_demands:{body:1,power:0}});
+  for(const [zone,source,value] of [['front','body',1],['rear','power',0]])endpoints.push({sequence,logical_ms:end_ms,source,destination:zone,signal:'native demand',value,declared_protocol:'CAN FD',network:zone+'bus',hop:0,route:source+'-to-'+zone,actual_transport:'matched native CAN send/receive UART records',verification:'MATCHED_ENDPOINTS',epoch:1,tx_seq:sequence,rx_seq:sequence});
+ }
+ return {schema:'zarc.studio-p01-demo/1',source_commit:'a'.repeat(40),run_id:'b'.repeat(32),state:'COMPLETED',native_execution:'PASS_SCOPED',network_cleanup:'LOOPBACK_ONLY',acceptance:'NOT RUN',physical_timing:'NOT ASSERTED',source_authentication:'NOT VERIFIED',scenario:'P01_NETWORK_AND_CONFIGURED_DEMAND',scenario_sha256:'d'.repeat(64),
+ observations:{captures,nodes,frame_count:count,logical_observations:logical,projection:{schema:'zarc.reference-studio/1',quality:'NATIVE_CAPTURE_MATCHED',transport_mode:'P01_NATIVE_UART_AND_PLANT_GRANTS',reverse_authority:false,acceptance:'NOT RUN',target_execution:'NOT CLAIMED',wire_execution:'NOT RUN',frames,steps:count,delivery:{capture_nodes:nodes},topology_basis:'P01_DECLARED_FIXTURE_NOT_WIRE_OBSERVATIONS',topology:{networks:[{id:'frontbus',protocol:'CAN FD',members:['front','body']},{id:'rearbus',protocol:'CAN FD',members:['rear','power']},{id:'p01switch',protocol:'Ethernet',members:['front','rear','hpc']}]},communication:{report:{schema:'zarc.p01-native-endpoint-observations/1',provider_campaign:'MATCHED_SELECTED_GRANTS',cross_clock_synchronization:'NOT ASSERTED',wire_execution:'NOT RUN',acceptance:'NOT RUN',observations:endpoints}}}}};
+}
+
+test('P01 CLI creates the fixed native project and admits bounded demand schedules',()=>{
+ const dir=mkdtempSync(join(tmpdir(),'studio-p01-cli-'));
+ try{
+  const path=join(dir,'schedule.txt'),commit='a'.repeat(40);
+  const blank=call('p01','create','Vehicle',commit);
+  assert.equal(blank.status,0,blank.stderr);assert.equal(JSON.parse(blank.stdout).scenario,null);
+  writeFileSync(path,'1,0\n0,1\n');
+  const result=call('p01','create','Vehicle',commit,path);
+  assert.equal(result.status,0,result.stderr);
+  const project=JSON.parse(result.stdout);assert.equal(project.source_commit,commit);assert.equal(project.nodes.length,5);assert.equal(project.networks.length,3);
+  assert.deepEqual(project.scenario.demands,[{front:1,rear:0},{front:0,rear:1}]);
+  for(const bytes of ['2,0',Buffer.alloc(36001,32),Buffer.from([255])]){
+   writeFileSync(path,bytes);const bad=call('p01','create','Vehicle',commit,path);assert.equal(bad.status,1);assert.equal(bad.stdout,'');
+  }
+  assert.equal(call('p01','create','Vehicle','bad').status,1);
+ }finally{rmSync(dir,{recursive:true,force:true})}
+});
+test('P01 CLI inspects and compares exact pinned historical reports without claiming acceptance',()=>{
+ const dir=mkdtempSync(join(tmpdir(),'studio-p01-report-'));
+ try{
+  const save=(name,report)=>{const path=join(dir,name),raw=JSON.stringify(report);writeFileSync(path,raw);return {path,raw,sha:createHash('sha256').update(raw).digest('hex')}};
+  const first=p01CampaignFixture(),second=structuredClone(first);second.run_id='f'.repeat(32);
+  second.observations.projection.frames[1].outputs.front.adc=110;
+  second.observations.logical_observations[1].outputs.front.adc=110;
+  const a=save('a.json',first),b=save('b.json',second),commit=first.source_commit;
+  const inspected=call('p01','inspect',a.path,commit,a.sha);assert.equal(inspected.status,0,inspected.stderr);
+  const summary=JSON.parse(inspected.stdout);assert.equal(summary.grantCount,2);assert.equal(summary.reportedMatchedEndpoints,4);
+  assert.deepEqual(summary.zones.front,{outputGrants:2,demandGrants:2,adcMin:100,adcMax:100});assert.equal(summary.quality,'unverified');
+  const compared=call('p01','compare',a.path,a.sha,b.path,b.sha,commit);assert.equal(compared.status,0,compared.stderr);
+  const value=JSON.parse(compared.stdout);assert.equal(value.differingGrants,1);assert.equal(value.differences.reportedValues['outputs.front.adc'],1);
+  assert.equal(value.differences.modelInputs['inputs.front.model_adc_input_uv'],0);assert.equal(value.acceptance,'NOT RUN');assert.equal(value.independentExecution,'NOT VERIFIED');
+  const same=call('p01','compare',a.path,a.sha,a.path,a.sha,commit);assert.equal(same.status,1);assert.match(same.stderr,/distinct/);
+  const changed=structuredClone(second);changed.scenario_sha256='0'.repeat(64);const c=save('c.json',changed);
+  const mixed=call('p01','compare',a.path,a.sha,c.path,c.sha,commit);assert.equal(mixed.status,1);assert.match(mixed.stderr,/matching source/);
+  const tampered=call('p01','inspect',b.path,commit,a.sha);assert.equal(tampered.status,1);assert.match(tampered.stderr,/digest mismatch/);
+  const batch=join(dir,'batch.json');writeFileSync(batch,JSON.stringify({version:1,commands:[['p01','inspect',a.path,commit,a.sha]]}));
+  const batched=call('batch','run',batch);assert.equal(batched.status,0,batched.stderr);assert.deepEqual(JSON.parse(batched.stdout).results[0].result,summary);
+  assert.equal(readFileSync(a.path,'utf8'),a.raw);assert.equal(readFileSync(b.path,'utf8'),b.raw);
+ }finally{rmSync(dir,{recursive:true,force:true})}
 });
