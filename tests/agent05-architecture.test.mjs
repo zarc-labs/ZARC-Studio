@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Project,template,types,architectures} from '../lab/domain.mjs';
-import {inspectArchitecture,compareArchitecture,editConnection,buildVariantMatrix,hardwareInspection} from '../lab/architecture-model.mjs';
+import {inspectArchitecture,compareArchitecture,editConnection,buildVariantMatrix,hardwareInspection,portableTopology} from '../lab/architecture-model.mjs';
 import {createReferenceSimulation} from '../lab/simulation-reference.mjs';
 import {createVehicleGeometry} from '../lab/vehicle-geometry.mjs';
 
@@ -81,4 +81,16 @@ test('declared peripheral connections and signals are observed without inferring
   assert.ok(next.signals.some(s=>s.id==='peripheral.pwm-in'&&s.value===3000&&s.quality==='valid'));
   assert.throws(()=>engine.singleStep({ports:{'pwm-in':1234}}));
  }finally{engine.close()}
+});
+
+test('native portable topology export is deterministic across all declared architectures',()=>{
+ const commit='a'.repeat(40);
+ for(const kind of Object.keys(types))for(const architecture of architectures){
+  const p=template(kind,architecture),value=portableTopology(p,commit);
+  assert.equal(value.schema,'zarc.studio-portable-topology/1');assert.equal(value.source_commit,commit);
+  assert.equal(value.services.length,6);assert.equal(value.nodes.length,p.ecus.length);
+  assert.deepEqual(value,portableTopology({...p,ecus:[...p.ecus].reverse(),services:[...p.services].reverse(),links:[...p.links].reverse().map(l=>({...l,from:l.to,to:l.from}))},commit));
+ }
+ const p=template('EV','distributed');assert.throws(()=>portableTopology(p,'main'));
+ p.links.push({...p.links[0],from:p.links[0].to,to:p.links[0].from});assert.throws(()=>portableTopology(p,commit));
 });

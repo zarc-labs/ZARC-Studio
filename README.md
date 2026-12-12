@@ -62,3 +62,5 @@ The dedicated local `p01-sustained` profile connects the existing native acquisi
 The optional trusted [Source Workbench](docs/source-workbench-candidate.md) integrates bounded actual clangd symbol queries, native portable-runtime compilation and opt-in GDB breakpoint execution. Static hosting remains offline.
 
 Pinned portable-runtime source tooling also supports clangd completion, definition and hover against exact imported source bytes. See [Source Workbench](docs/source-workbench-candidate.md).
+
+The architecture workbench now exports revision-bound portable logical topologies for upstream native core composition builds across the five declared architecture families. See [native project execution](https://github.com/zarc-labs/ZARC/blob/main/simulation/virtual-lab/native-project-execution.md).

@@ -1,6 +1,6 @@
 import {Project,template,types,architectures,ecu} from './domain.mjs';
 import {parseProject,serializeProject,MAX_PROJECT_BYTES,createSessionLedger} from './project.mjs';
-import {inspectArchitecture,compareArchitecture,editConnection,buildVariantMatrix,hardwareInspection} from './architecture-model.mjs';
+import {inspectArchitecture,compareArchitecture,editConnection,buildVariantMatrix,hardwareInspection,portableTopology} from './architecture-model.mjs';
 import {createReferenceSimulation} from './simulation-reference.mjs';
 import {makeArchitectureViewport} from './architecture-viewport.mjs';
 
@@ -110,6 +110,7 @@ $('move').onclick=()=>action(()=>changed(()=>project.reposition(selected,['x','y
 $('assign').onclick=()=>action(()=>changed(()=>project.assign($('service').value,$('host').value)));
 for(const [id,operation] of [['connect','add'],['disconnect','remove']])$(id).onclick=()=>action(()=>changed(()=>editConnection(project,{action:operation,from:$('from').value,to:$('to').value,kind:$('linkKind').value})));
 $('exportProject').onclick=()=>action(()=>download('zarc-project.json',serializeProject(project.snapshot())));
+$('exportPortable').onclick=()=>action(()=>{const topology=portableTopology(project.snapshot(),$('portableRevision').value.trim());download('zarc-portable-topology.json',topology);message('Portable topology exported · hash exact downloaded bytes and run upstream builder · native execution NOT RUN.')});
 $('exportReport').onclick=()=>action(()=>download('zarc-architecture-report.json',{schema:1,scope:'declared-virtual-topology',architecture:inspectArchitecture(project.snapshot()),comparison:compareArchitecture(baseline,project.snapshot()),variants:buildVariantMatrix(project.snapshot().kind),hardware:hardwareInspection(engine.snapshot().model),acceptance:'NOT RUN'}));
 $('importProject').onchange=async()=>{
  const input=$('importProject'),file=input.files[0];if(!file)return;const request=ledger.beginReplacement();input.value='';
