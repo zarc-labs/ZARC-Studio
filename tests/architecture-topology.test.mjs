@@ -28,10 +28,13 @@ test('network declaration and service availability stay separate',()=>{
 });
 test('invalid and duplicate connection edits are atomic, undo and redo work',()=>{
  const p=new Project(),before=p.snapshot();
- for(const fn of [()=>p.connect('ecu-0','ecu-0'),()=>p.connect('ecu-0','unknown'),()=>p.connect('ecu-0','ecu-1','unsupported'),()=>p.connect('ecu-0','ecu-1'),()=>p.disconnect('ecu-1','ecu-0')]){
+ /* A declared edge is undirected, so the reversed pair names the same link and is
+    refused as a duplicate instead of being stored a second time. */
+ for(const fn of [()=>p.connect('ecu-0','ecu-0'),()=>p.connect('ecu-0','unknown'),()=>p.connect('ecu-0','ecu-1','unsupported'),()=>p.connect('ecu-0','ecu-1'),()=>p.connect('ecu-1','ecu-0'),()=>p.disconnect('ecu-1','ecu-1'),()=>p.disconnect('ecu-9','ecu-0')]){
   assert.throws(fn);assert.deepEqual(p.snapshot(),before);
  }
- p.disconnect('ecu-0','ecu-1');assert.ok(p.undo());assert.deepEqual(p.snapshot(),before);
+ p.disconnect('ecu-1','ecu-0');assert.equal(p.snapshot().links.length,before.links.length-1);
+ assert.ok(p.undo());assert.deepEqual(p.snapshot(),before);
  assert.ok(p.redo());assert.equal(p.snapshot().links.length,before.links.length-1);
 });
 test('architecture comparison reports allocation, availability and declared link changes',()=>{
