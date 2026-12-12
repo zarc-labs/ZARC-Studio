@@ -1,0 +1,36 @@
+{
+  "repository": "https://github.com/zarc-labs/ZARC",
+  "source_commit": "fc0afd07c0440d4b43b75f773f09936a371efd8d",
+  "files": [
+    {
+      "source": "website/studio.js",
+      "destination": "legacy/portal/website/studio.js",
+      "blob": "2ba7fc9ac1b8784ee142cf7e9344dbf4379f1109"
+    },
+    {
+      "source": "website/studio-workspace.js",
+      "destination": "legacy/portal/website/studio-workspace.js",
+      "blob": "c5fcaea102df49da8a0696bbbb7b32037e4a02e0"
+    },
+    {
+      "source": "tests/test_studio_workspace.py",
+      "destination": "legacy/portal/tests/test_studio_workspace.py",
+      "blob": "69295b04c041ab17a8cca0c1d44a8e63ec90545f"
+    },
+    {
+      "source": "tests/test_studio_portal.py",
+      "destination": "legacy/portal/tests/test_studio_portal.py",
+      "blob": "251b476fcf88ee463b959334a523309717c5dd1b"
+    },
+    {
+      "source": "tests/studio_browser_journey.py",
+      "destination": "legacy/portal/tests/studio_browser_journey.py",
+      "blob": "9946bda77b2adc0b66fad4e168cb0de8cf3677f0"
+    },
+    {
+      "source": "src/website/studio_page.py",
+      "destination": "legacy/portal/studio_page.py",
+      "blob": "c1cb03076b2d42cada2f7c359265374a0ee723ce"
+    }
+  ]
+}
