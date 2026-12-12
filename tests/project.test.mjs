@@ -216,3 +216,16 @@ test('workspace export admits configuration only and refuses oversized individua
  assert.throws(()=>w.restore(JSON.stringify({schema:WORKSPACE_SCHEMA,active:0,projects:[oversized]})),/2,000,000-byte/);
  assert.equal(w.exportText(),before);
 });
+
+test('workspace replacement is isolated, validated and atomic',()=>{
+ const w=createProjectWorkspace();
+ assert.throws(()=>w.replace(workspaceProject('Empty')), /No active/);
+ w.add(workspaceProject('Alpha'));w.add(workspaceProject('Beta'));w.select(0);
+ const before=w.exportText();
+ for(const invalid of [workspaceProject('BETA'),'{broken']){
+  assert.throws(()=>w.replace(invalid));assert.equal(w.exportText(),before);
+ }
+ const replacement=w.replace(workspaceProject('Updated'));replacement.name='outside';
+ assert.equal(w.active().name,'Updated');assert.equal(w.selected(),0);
+ assert.equal(w.select(1).name,'Beta');
+});
