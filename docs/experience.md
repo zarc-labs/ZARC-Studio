@@ -162,3 +162,6 @@ timing is inferred. JSON and canonical CSV exports use the existing
 measurement recording contract and retain the provider digest and project/
 campaign identities. This is completed batch inspection, not live native
 streaming, calibration authority or product acceptance.
+
+### Offline P01 command-line engineering
+The existing local CLI exposes `p01 create NAME COMMIT [DEMAND_FILE]`, `p01 inspect CAMPAIGN COMMIT SHA256` and `p01 compare BEFORE BEFORE_SHA256 AFTER AFTER_SHA256 COMMIT`. Creation reuses the fixed native project authoring contract. Inspection reuses the historical report byte-pin and projection validator. Comparison requires matching source, project, scenario and grant count with distinct report and run identities, and reports per-field differences separately for native values, model inputs and sequence identities. Both reports remain historical and unverified; distinct run identifiers do not prove independent execution. All three commands are offline, print JSON only and can participate in the existing bounded batch command. The source inputs are not modified; no provider, physical execution, or acceptance is claimed.
