@@ -1,0 +1,28 @@
+{
+  "schema": "studio.architecture-simplification-increment/1",
+  "date": "2026-12-12",
+  "step": "5.1",
+  "selection": "A",
+  "status": "CANDIDATE_IMPLEMENTATION",
+  "basis": {
+    "repository": "zarc-labs/ZARC-Studio",
+    "commit": "311b88c7d185a08149c16b27228223212a243306",
+    "files": {
+      "lab/architecture-model.mjs": "e97eec9ec014efa9c6e0ad277dee569bbe47856f",
+      "lab/architecture-topology.mjs": "944dd3875eb8454b898d703ea24e1fb18dcd8c70",
+      "tests/architecture-topology.test.mjs": "4cdc54c60d6d44dc73d0ce2bd410f00558baed10",
+      "requirements/evidence.json": "17b9055db405896d7e752df85e082c93fcd5598c"
+    }
+  },
+  "finding": "Two modules independently implemented declared-network connected components, CPU allocation, dependency classification and topology diffs. The earlier legacy implementation gave same-host precedence even for a disabled ECU; shared architecture-model gives disabled-endpoint precedence.",
+  "change": "Reuse architecture-model inspection and comparison in the legacy topology facade, retain public function/class names, report shape without layout and explicit legacy service projection. Preserve legacy link-edit messages and undo behavior. Align disabled-endpoint precedence.",
+  "scope": "Declared virtual topology only; no physical connectivity, network timing, safety or qualification claim.",
+  "tests": "Added comparative coverage across templates and edits, disabled shared ECU regression and extension-field projection. Existing topology and workspace tests retained.",
+  "execution": "NOT RUN",
+  "limitations": [
+    "No local clone due to DNS resolution; Node suite not executed in this session.",
+    "No matching file pins in inspected requirements/evidence.json; other evidence dependencies require exact-revision reconciliation.",
+    "Complete architecture audit and remaining native workflow integration verification are outstanding."
+  ],
+  "product_acceptance": "NOT RUN"
+}
