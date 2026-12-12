@@ -6,6 +6,8 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {parseArgs} from 'node:util';
 import {createRuntimeRouter,RUNTIME_PROFILES} from './ipc.mjs';
 import {validateBoundedJson} from '../core/contracts.mjs';
+import {openWorkspaceStore} from '../services/storage.mjs';
+import {MAX_WORKSPACE_BYTES} from '../lab/project.mjs';
 
 const MAX_BODY=65536,MAX_STATIC=32*1024*1024;
 const TOKEN=/^[a-f0-9]{64}$/;
@@ -63,14 +65,22 @@ function matchesToken(value,token){
  if(typeof value!=='string'||!value.startsWith('Bearer '))return false;
  const supplied=value.slice(7);return TOKEN.test(supplied)&&timingSafeEqual(Buffer.from(supplied),Buffer.from(token));
 }
-async function body(req){
+async function body(req,limit=MAX_BODY,validate=true){
  if(!/^application\/json(?:\s*;.*)?$/i.test(req.headers['content-type']??''))throw Error('JSON content type required');
- if(req.headers['content-length']!==undefined&&(!/^\d+$/.test(req.headers['content-length'])||Number(req.headers['content-length'])>MAX_BODY))throw Error('Request body exceeds limit');
+ if(req.headers['content-length']!==undefined&&(!/^\d+$/.test(req.headers['content-length'])||Number(req.headers['content-length'])>limit))throw Error('Request body exceeds limit');
  const chunks=[];let size=0;
- for await(const chunk of req){size+=chunk.length;if(size>MAX_BODY)throw Error('Request body exceeds limit');chunks.push(chunk)}
- const value=JSON.parse(Buffer.concat(chunks).toString('utf8'));validateBoundedJson(value);return value;
+ for await(const chunk of req){size+=chunk.length;if(size>limit)throw Error('Request body exceeds limit');chunks.push(chunk)}
+ const value=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks)));if(validate)validateBoundedJson(value);return value;
 }
-export async function createWorkspaceServer({router,scope,token,port=0}){
+const workspacePath='/api/v1/workspace';
+const workspaceLimit=MAX_WORKSPACE_BYTES+2048;
+const workspaceRevision=x=>x===null||typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+function workspaceResult(record){
+ const {state,sha256,workspace}=record;
+ if(!['VALID','MISSING','CORRUPT'].includes(state)||!workspaceRevision(sha256))throw Error('Invalid store result');
+ return {version:1,state,sha256,workspace,changed:record.changed??null,durability:record.durability??null};
+}
+export async function createWorkspaceServer({router,scope,token,port=0,workspaceStore=null}){
  if(!TOKEN.test(token)||!Number.isInteger(port)||port<0||port>65535)throw Error('Invalid local workspace configuration');
  validateBoundedJson(scope);
  const profiles=router.profileIds.map(id=>({id,...RUNTIME_PROFILES[id]}));
@@ -82,7 +92,25 @@ export async function createWorkspaceServer({router,scope,token,port=0}){
     if(!matchesToken(req.headers.authorization,token))return reject(res,401,'Local operator token required');
     if((req.headers.origin!==undefined&&req.headers.origin!==origin)||(req.headers['sec-fetch-site']!==undefined&&req.headers['sec-fetch-site']!=='same-origin'))return reject(res,403,'Same-origin request required');
     if(req.method==='GET'&&req.url==='/api/v1/session')return send(res,200,{version:1,scope,profiles});
+    if(req.method==='GET'&&req.url===workspacePath){
+     if(!workspaceStore)return reject(res,404,'Native workspace storage is not configured');
+     try{return send(res,200,workspaceResult(await workspaceStore.read()))}catch{return reject(res,409,'Native workspace read refused; inspect operator storage')}
+    }
     if(req.method!=='POST'||req.headers.origin!==origin)return reject(res,403,'Same-origin POST required');
+    if([workspacePath+'/save',workspacePath+'/restore'].includes(req.url)){
+     if(!workspaceStore)return reject(res,404,'Native workspace storage is not configured');
+     const save=req.url.endsWith('/save');let request;
+     try{
+      request=await body(req,workspaceLimit,false);
+      const keys=save?['expectedSha256','workspace']:['expectedSha256'];
+      if(!request||typeof request!=='object'||Array.isArray(request)||Object.keys(request).length!==keys.length||!keys.every(k=>Object.hasOwn(request,k))||!workspaceRevision(request.expectedSha256))throw Error('Invalid workspace request');
+      if(save&&(!request.workspace||typeof request.workspace!=='object'||Array.isArray(request.workspace)))throw Error('Invalid workspace document');
+     }catch{return reject(res,400,'Invalid workspace storage request')}
+     try{
+      const result=save?await workspaceStore.save(JSON.stringify(request.workspace),request.expectedSha256):await workspaceStore.restorePrevious(request.expectedSha256);
+      return send(res,200,workspaceResult(result));
+     }catch{return reject(res,409,'Native workspace write refused; reload the stored revision or inspect operator storage')}
+    }
     if(!['/api/v1/invoke','/api/v1/observe'].includes(req.url))return reject(res,404,'Unknown local method');
     let value;try{value=await body(req)}catch{return reject(res,400,'Invalid or oversized JSON request')}
     try{
@@ -106,7 +134,7 @@ export async function createWorkspaceServer({router,scope,token,port=0}){
    closing=(async()=>{
     await new Promise(resolve=>server.close(resolve));
     // Do not report shutdown complete while provider cleanup is pending.
-    while(router.hasPending())await new Promise(resolve=>setTimeout(resolve,100));
+    try{while(router.hasPending())await new Promise(resolve=>setTimeout(resolve,100));}finally{await workspaceStore?.close()}
    })();
   }
   return closing;
@@ -140,6 +168,7 @@ async function main(){
   'firmware-workspace':{type:'string'},'firmware-sdk':{type:'string'},'renode-sha256':{type:'string'},
   'qemu-binary':{type:'string'},'qemu-sha256':{type:'string'},'qemu-board':{type:'string'},
   'qemu-grant-config':{type:'string'},'lockstep-grant-config':{type:'string'},
+  'workspace-directory':{type:'string'},
   'authorize-runtime':{type:'boolean',default:false}
  }});
  if(!values['authorize-runtime']||!values.source||!values.commit||!values['output-root']||!values.profile?.length)throw Error('Explicit --authorize-runtime, --source, --commit, --output-root and --profile required');
@@ -147,10 +176,11 @@ async function main(){
  const grant='host-'+randomBytes(24).toString('hex'),token=randomBytes(32).toString('hex');
  const profiles=configuredProfiles(values);
  const router=await createRuntimeRouter({configuration:{source:values.source,commit:values.commit,timeout:Number(values.timeout),...(values.python?{python:values.python}:{})},profiles,outputRoot:values['output-root'],activeSession:()=>scope,authorize:()=>grant});
- const host=await createWorkspaceServer({router,scope,token,port:Number(values.port)});
+ const workspaceStore=values['workspace-directory']?await openWorkspaceStore(values['workspace-directory']):null;
+ let host;try{host=await createWorkspaceServer({router,scope,token,port:Number(values.port),workspaceStore})}catch(error){await workspaceStore?.close();throw error}
  console.log('Local workspace: '+host.url);console.log('Operator token (enter in Runtime perspective): '+token);
  console.log('Fixed reference scenarios are not the editable synthetic project; no physical network is connected.');
- let stopping=false;const stop=()=>{if(stopping)return;stopping=true;console.log('Requesting shutdown and waiting for provider cleanup');host.close().then(()=>console.log('Local workspace closed'))};
+ let stopping=false;const stop=()=>{if(stopping)return;stopping=true;console.log('Requesting shutdown and waiting for provider cleanup');host.close().then(()=>console.log('Local workspace closed')).catch(error=>{console.error('Workspace close refused: '+error.message);process.exitCode=1})};
  process.on('SIGINT',stop);process.on('SIGTERM',stop);
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url)main().catch(error=>{console.error(error.message);process.exitCode=1});
