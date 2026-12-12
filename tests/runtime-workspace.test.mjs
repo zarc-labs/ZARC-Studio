@@ -530,3 +530,47 @@ test('authorized local workspace transport reuses durable store and exact revisi
   await host.close();host=null;assert.equal((await readdir(root)).includes(WORKSPACE_STORE_FILES.lock),false);
  }finally{if(host)await host.close();else if(store)await store.close();await rm(root,{recursive:true,force:true})}
 });
+
+
+// Browser-independent lifecycle checks against the actual composition-root
+// handler definitions, with controlled timers and a deferred host response.
+test('native workspace autosave serializes revisions, coalesces changes and stops on refusal',async()=>{
+ const source=await readFile(new URL('../lab/workspace.mjs',import.meta.url),'utf8');
+ const start=source.indexOf('let nativeRevision=null'),end=source.indexOf('renderExplorer();recoveryExplorerControls();nativeWorkspaceControls();',start);
+ assert.ok(start>=0&&end>start);
+ const nodes=new Map(),$=id=>{if(!nodes.has(id))nodes.set(id,{disabled:true,textContent:''});return nodes.get(id)};
+ let timerId=0;const timers=new Map();
+ const schedule=fn=>{timers.set(++timerId,fn);return timerId};
+ const cancel=id=>timers.delete(id);
+ const flush=()=>{const jobs=[...timers.values()];timers.clear();for(const job of jobs)job()};
+ const settle=()=>new Promise(resolve=>setImmediate(resolve));
+ const doc=name=>{const w=createProjectWorkspace();w.add(serializeProject(createProject({name,kind:'EV',architecture:'zonal'})));return JSON.parse(w.exportText())};
+ const pin=n=>String(n).repeat(64),result=(name,n)=>({state:'VALID',sha256:pin(n),workspace:doc(name),durability:'FILE_AND_DIRECTORY_SYNCED'});
+ let handler=async()=>result('Alpha',1);const calls=[];
+ const client={session:{scope:{}},workspace:async(...args)=>{calls.push(args);return handler(...args)}};
+ const api=new Function('$','client','createProjectWorkspace','window','setTimeout','clearTimeout','doc',`
+ let explorerWorkspace=createProjectWorkspace(),explorerRequest=0;
+ function showWorkspaceProject(){scheduleNativeAutosave()}
+ ${source.slice(start,end)}
+ return {act:nativeWorkspaceAction,reset:resetNativeWorkspace,change(name){explorerWorkspace.restore(JSON.stringify(doc(name)));++explorerRequest;scheduleNativeAutosave()},state(){return {nativeAutosave,nativeRevision,nativeBusy,nativeKnown}}};
+ `)($,client,createProjectWorkspace,{confirm:()=>true},schedule,cancel,doc);
+ api.reset();api.change('Alpha');assert.equal($('explorerNativeAutoEnable').disabled,true);
+ await api.act('read');assert.equal($('explorerNativeAutoEnable').disabled,false);
+ $('explorerNativeAutoEnable').onclick();assert.equal(api.state().nativeAutosave,true);
+ api.change('Beta');api.change('Gamma');assert.equal(timers.size,1);
+ let complete;handler=()=>new Promise(resolve=>{complete=resolve});
+ flush();assert.equal(calls.at(-1)[1],pin(1));assert.equal(calls.at(-1)[2].projects[0].name,'Gamma');
+ api.change('Delta');assert.equal(timers.size,0);
+ complete(result('Gamma',2));await settle();assert.equal(timers.size,1);
+ handler=async()=>result('Delta',3);flush();await settle();
+ assert.equal(calls.at(-1)[1],pin(2));assert.equal(api.state().nativeRevision,pin(3));
+ api.change('Epsilon');$('explorerNativeAutoStop').onclick();assert.equal(timers.size,0);assert.equal(api.state().nativeAutosave,false);
+ api.change('Delta');$('explorerNativeAutoEnable').onclick();
+ handler=async()=>{throw Error('Stale revision')};api.change('Zeta');flush();await settle();
+ assert.equal(api.state().nativeAutosave,false);assert.equal(api.state().nativeKnown,false);assert.equal(timers.size,0);
+ assert.equal($('explorerNativeSave').disabled,true);
+ handler=async()=>result('Delta',3);await api.act('read');$('explorerNativeAutoEnable').onclick();
+ handler=()=>new Promise(resolve=>{complete=resolve});api.change('Eta');flush();
+ api.reset();complete(result('Eta',4));await settle();
+ assert.equal(api.state().nativeAutosave,false);assert.equal(api.state().nativeRevision,null);assert.equal(timers.size,0);
+});

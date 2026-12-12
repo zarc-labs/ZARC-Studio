@@ -73,7 +73,8 @@ corrupt store refuses replacement. Restore is explicit and retains replaced
 bytes using the existing recovery-file policy. Loading requires confirmation
 before replacing in-memory configurations; a concurrently changed in-memory
 collection is not replaced by a late response. Host shutdown drains admitted
-store operations and releases its lock. This does not yet provide native
-autosave or project-bound runtime execution. Browser recovery remains an
+store operations and releases its lock. This does not yet provide project-bound runtime execution. Browser recovery remains an
 independent opt-in feature. Local HTTP/disk regression definitions are added;
 exact-head Node/browser execution remains required.
+
+Native autosave is now an explicitly enabled, connection-scoped mode in the Project explorer. It can start only when the last validated disk document is identical to the current in-memory workspace. It coalesces admitted edits with a 350 ms delay, performs one save at a time using the last acknowledged SHA-256, and queues newer edits after completion. Manual disk actions are disabled while enabled. Refusal, stale revision, or reconnect stops automatic saves; an in-flight write may finish, but stale responses cannot revive the mode. It is not a guaranteed crash backup or a project-bound execution session. A regression exercises the actual handler definitions with controlled timers and host responses; full browser and disk qualification remains separate.
