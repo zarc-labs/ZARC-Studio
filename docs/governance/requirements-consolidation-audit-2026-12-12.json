@@ -1,0 +1,4031 @@
+{
+  "schema": "studio.requirements-consolidation-audit/1",
+  "date": "2026-12-12",
+  "owner_selection": "A",
+  "status": "STRUCTURAL_PASS_COMPLETED_SEMANTIC_REVIEW_PENDING",
+  "basis": {
+    "repository": "zarc-labs/ZARC-Studio",
+    "commit": "fad465bee0c7458ab3a5c3471e6e88b9ae1f1f78",
+    "files": {
+      "requirements/register.json": "bf863a58a512183b5dc61a412a8c3f718602f4e0",
+      "requirements/trace.json": "be295af42376dce69e0ba673caff1871118f63c7",
+      "requirements/features.json": "4b3e55b78257f398558d360e2e37a588aba8b477",
+      "requirements/upstream-baseline.json": "a10f1338b8194e9c49cf14cbe4db2e448240f6a5",
+      "requirements/authority.json": "5fd4bb3f16ab49b73693ca74c36857d033f8a4c2"
+    },
+    "upstream_audit": {
+      "repository": "zarc-labs/ZARC",
+      "commit": "418e06eca8d6ac66194e33871283b8ebcb8e8615",
+      "path": "docs/governance/requirements-consolidation-audit-2026-12-12.json",
+      "blob": "b7efadc69ca247c2e8cd47087dc50b12b8b47307"
+    }
+  },
+  "coverage": {
+    "studio_requirements": 71,
+    "studio_trace_rows": 71,
+    "features": 21,
+    "studio_requirements_linked": 38,
+    "upstream_requirements_linked": 5,
+    "upstream_clauses_linked": 0,
+    "upstream_applicability_reviewed": 0,
+    "upstream_applicability_pending": 426
+  },
+  "structural_findings": [],
+  "exact_duplicate_statement_groups": [],
+  "authority_status": "DRAFT",
+  "studio_review_queue": [
+    {
+      "id": "STU-GOV-001",
+      "verification_id": "V-STU-GOV-001",
+      "candidate_features": [
+        "STU-FEAT-007"
+      ],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-GOV-002",
+      "verification_id": "V-STU-GOV-002",
+      "candidate_features": [
+        "STU-FEAT-007"
+      ],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-GOV-003",
+      "verification_id": "V-STU-GOV-003",
+      "candidate_features": [
+        "STU-FEAT-008"
+      ],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-GOV-004",
+      "verification_id": "V-STU-GOV-004",
+      "candidate_features": [
+        "STU-FEAT-007"
+      ],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-GOV-005",
+      "verification_id": "V-STU-GOV-005",
+      "candidate_features": [],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-UX-001",
+      "verification_id": "V-STU-UX-001",
+      "candidate_features": [
+        "STU-FEAT-001",
+        "STU-FEAT-014"
+      ],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-UX-002",
+      "verification_id": "V-STU-UX-002",
+      "candidate_features": [],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-UX-003",
+      "verification_id": "V-STU-UX-003",
+      "candidate_features": [],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-UX-004",
+      "verification_id": "V-STU-UX-004",
+      "candidate_features": [
+        "STU-FEAT-012"
+      ],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-UX-005",
+      "verification_id": "V-STU-UX-005",
+      "candidate_features": [
+        "STU-FEAT-001",
+        "STU-FEAT-010",
+        "STU-FEAT-016"
+      ],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-3D-001",
+      "verification_id": "V-STU-3D-001",
+      "candidate_features": [],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-3D-002",
+      "verification_id": "V-STU-3D-002",
+      "candidate_features": [
+        "STU-FEAT-003"
+      ],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-3D-003",
+      "verification_id": "V-STU-3D-003",
+      "candidate_features": [
+        "STU-FEAT-004"
+      ],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-3D-004",
+      "verification_id": "V-STU-3D-004",
+      "candidate_features": [],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-3D-005",
+      "verification_id": "V-STU-3D-005",
+      "candidate_features": [
+        "STU-FEAT-003"
+      ],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-3D-006",
+      "verification_id": "V-STU-3D-006",
+      "candidate_features": [],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-3D-007",
+      "verification_id": "V-STU-3D-007",
+      "candidate_features": [],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-ARC-001",
+      "verification_id": "V-STU-ARC-001",
+      "candidate_features": [
+        "STU-FEAT-001"
+      ],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-ARC-002",
+      "verification_id": "V-STU-ARC-002",
+      "candidate_features": [
+        "STU-FEAT-005"
+      ],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-ARC-003",
+      "verification_id": "V-STU-ARC-003",
+      "candidate_features": [
+        "STU-FEAT-005"
+      ],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-ARC-004",
+      "verification_id": "V-STU-ARC-004",
+      "candidate_features": [
+        "STU-FEAT-001",
+        "STU-FEAT-015"
+      ],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-ARC-005",
+      "verification_id": "V-STU-ARC-005",
+      "candidate_features": [
+        "STU-FEAT-005",
+        "STU-FEAT-015"
+      ],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-ARC-006",
+      "verification_id": "V-STU-ARC-006",
+      "candidate_features": [
+        "STU-FEAT-001",
+        "STU-FEAT-015"
+      ],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-ARC-007",
+      "verification_id": "V-STU-ARC-007",
+      "candidate_features": [],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-SIG-001",
+      "verification_id": "V-STU-SIG-001",
+      "candidate_features": [
+        "STU-FEAT-002"
+      ],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-SIG-002",
+      "verification_id": "V-STU-SIG-002",
+      "candidate_features": [
+        "STU-FEAT-002",
+        "STU-FEAT-016"
+      ],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-SIG-003",
+      "verification_id": "V-STU-SIG-003",
+      "candidate_features": [
+        "STU-FEAT-002",
+        "STU-FEAT-016"
+      ],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-SIG-004",
+      "verification_id": "V-STU-SIG-004",
+      "candidate_features": [],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-SIG-005",
+      "verification_id": "V-STU-SIG-005",
+      "candidate_features": [
+        "STU-FEAT-019"
+      ],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-SIG-006",
+      "verification_id": "V-STU-SIG-006",
+      "candidate_features": [
+        "STU-FEAT-016"
+      ],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-SIG-007",
+      "verification_id": "V-STU-SIG-007",
+      "candidate_features": [
+        "STU-FEAT-016",
+        "STU-FEAT-017"
+      ],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-SIG-008",
+      "verification_id": "V-STU-SIG-008",
+      "candidate_features": [
+        "STU-FEAT-018"
+      ],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-SIG-009",
+      "verification_id": "V-STU-SIG-009",
+      "candidate_features": [],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-EXT-001",
+      "verification_id": "V-STU-EXT-001",
+      "candidate_features": [
+        "STU-FEAT-002"
+      ],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-EXT-002",
+      "verification_id": "V-STU-EXT-002",
+      "candidate_features": [
+        "STU-FEAT-002",
+        "STU-FEAT-012"
+      ],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-EXT-003",
+      "verification_id": "V-STU-EXT-003",
+      "candidate_features": [],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-EXT-004",
+      "verification_id": "V-STU-EXT-004",
+      "candidate_features": [
+        "STU-FEAT-021"
+      ],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-EXT-005",
+      "verification_id": "V-STU-EXT-005",
+      "candidate_features": [],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-EXT-006",
+      "verification_id": "V-STU-EXT-006",
+      "candidate_features": [],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-EXT-007",
+      "verification_id": "V-STU-EXT-007",
+      "candidate_features": [],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-EXT-008",
+      "verification_id": "V-STU-EXT-008",
+      "candidate_features": [],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-SIM-001",
+      "verification_id": "V-STU-SIM-001",
+      "candidate_features": [],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-SIM-002",
+      "verification_id": "V-STU-SIM-002",
+      "candidate_features": [
+        "STU-FEAT-006",
+        "STU-FEAT-017"
+      ],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-SIM-003",
+      "verification_id": "V-STU-SIM-003",
+      "candidate_features": [],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-SIM-004",
+      "verification_id": "V-STU-SIM-004",
+      "candidate_features": [
+        "STU-FEAT-006",
+        "STU-FEAT-017"
+      ],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-SIM-005",
+      "verification_id": "V-STU-SIM-005",
+      "candidate_features": [],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-SIM-006",
+      "verification_id": "V-STU-SIM-006",
+      "candidate_features": [],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-SIM-007",
+      "verification_id": "V-STU-SIM-007",
+      "candidate_features": [],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-SDV-001",
+      "verification_id": "V-STU-SDV-001",
+      "candidate_features": [
+        "STU-FEAT-012"
+      ],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-SDV-002",
+      "verification_id": "V-STU-SDV-002",
+      "candidate_features": [
+        "STU-FEAT-014"
+      ],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-SDV-003",
+      "verification_id": "V-STU-SDV-003",
+      "candidate_features": [
+        "STU-FEAT-020"
+      ],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-SDV-004",
+      "verification_id": "V-STU-SDV-004",
+      "candidate_features": [],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-TEST-001",
+      "verification_id": "V-STU-TEST-001",
+      "candidate_features": [],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-TEST-002",
+      "verification_id": "V-STU-TEST-002",
+      "candidate_features": [
+        "STU-FEAT-010"
+      ],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-TEST-003",
+      "verification_id": "V-STU-TEST-003",
+      "candidate_features": [],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-TEST-004",
+      "verification_id": "V-STU-TEST-004",
+      "candidate_features": [],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-DATA-001",
+      "verification_id": "V-STU-DATA-001",
+      "candidate_features": [
+        "STU-FEAT-011",
+        "STU-FEAT-013"
+      ],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-DATA-002",
+      "verification_id": "V-STU-DATA-002",
+      "candidate_features": [
+        "STU-FEAT-011",
+        "STU-FEAT-013"
+      ],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-DATA-003",
+      "verification_id": "V-STU-DATA-003",
+      "candidate_features": [
+        "STU-FEAT-014"
+      ],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-DATA-004",
+      "verification_id": "V-STU-DATA-004",
+      "candidate_features": [],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-SAFE-001",
+      "verification_id": "V-STU-SAFE-001",
+      "candidate_features": [],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-SAFE-002",
+      "verification_id": "V-STU-SAFE-002",
+      "candidate_features": [
+        "STU-FEAT-010"
+      ],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-SAFE-003",
+      "verification_id": "V-STU-SAFE-003",
+      "candidate_features": [
+        "STU-FEAT-013"
+      ],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-SAFE-004",
+      "verification_id": "V-STU-SAFE-004",
+      "candidate_features": [],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-SAFE-005",
+      "verification_id": "V-STU-SAFE-005",
+      "candidate_features": [],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-PERF-001",
+      "verification_id": "V-STU-PERF-001",
+      "candidate_features": [],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-PERF-002",
+      "verification_id": "V-STU-PERF-002",
+      "candidate_features": [],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-PERF-003",
+      "verification_id": "V-STU-PERF-003",
+      "candidate_features": [
+        "STU-FEAT-009"
+      ],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-DOC-001",
+      "verification_id": "V-STU-DOC-001",
+      "candidate_features": [],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-DOC-002",
+      "verification_id": "V-STU-DOC-002",
+      "candidate_features": [],
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "STU-DOC-003",
+      "verification_id": "V-STU-DOC-003",
+      "candidate_features": [],
+      "semantic_review": "PENDING"
+    }
+  ],
+  "upstream_applicability_queue": [
+    {
+      "id": "ZARC-ENG-001",
+      "kind": "requirement",
+      "candidate_features": [
+        "STU-FEAT-002"
+      ],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-002",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-001",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-003",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-008",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-021",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-007",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-008",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-009",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-AD-01",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-GV-05",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-GV-06",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-GV-07",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PRF-003",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-INT-002",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-034",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-CO-01",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-CO-02",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-022",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-006",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-CH-03",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-SU-02",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SUP-004",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SUP-011",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-AD-03",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-017",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-AD-04",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-EC-01",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-EC-02",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-GV-04",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-EVD-002",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-INT-001",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-TEC-002",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-CO-05",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-012",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SUP-016",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SUP-018",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-OUT-015",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SUP-015",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-041",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-080",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-EC-03",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-039",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-043",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-082",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-029",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-030",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PRF-001",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-EVD-001",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-GOV-001",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-GOV-002",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-STD-002",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-STD-003",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-STD-004",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-STD-005",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-STD-012",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-STD-028",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-STD-031",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-STD-036",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-STD-038",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-STD-059",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-001",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-002",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-007",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-012",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-TEC-001",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SYS-011",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SYS-014",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-003",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-004",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-005",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-009",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-001",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-002",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-032",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SYS-001",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SYS-002",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SYS-005",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SYS-006",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SYS-007",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SYS-008",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-004",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-005",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-006",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-007",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-008",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-009",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-010",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-011",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-012",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-013",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-014",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-015",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-016",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-017",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-019",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-020",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-021",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-023",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-024",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-025",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-026",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-013",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-019",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-003",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-004",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-005",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-006",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-007",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-011",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-012",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-013",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-NET-002",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-NET-003",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-NET-004",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-NET-007",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SYS-003",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SYS-017",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-021",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-001",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-002",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-003",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-004",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-005",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-006",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-007",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-008",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-009",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-010",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-012",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-013",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-014",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-015",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-016",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-017",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-018",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-022",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-023",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-028",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-NET-001",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-001",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-008",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SYS-018",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-024",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-033",
+      "kind": "requirement",
+      "candidate_features": [
+        "STU-FEAT-018"
+      ],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-004",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-002",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-004",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-006",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-009",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-010",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-011",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-016",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-023",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-VE-04",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SYS-004",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-008",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-009",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-028",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-029",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-032",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-015",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-016",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-010",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-025",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-021",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-022",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-033",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-011",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-018",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-TEC-011",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-025",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-033",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-010",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-024",
+      "kind": "requirement",
+      "candidate_features": [
+        "STU-FEAT-015"
+      ],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-035",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-037",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-040",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-AD-02",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PRF-002",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-DX-001",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-DX-002",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-002",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-003",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-034",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-008",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SYS-009",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-029",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-018",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-023",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-HOST-012",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-TEC-010",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SYS-012",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-001",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-022",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-036",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-044",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-074",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-037",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SYS-015",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-018",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-022",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-014",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-018",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-019",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-023",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-025",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-026",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-027",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-HOST-001",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-HOST-002",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-HOST-003",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-HOST-007",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-HOST-008",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-HOST-011",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-HOST-013",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-NET-010",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-004",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-007",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-008",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-014",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-015",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-023",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-048",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-049",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-050",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-053",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-038",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-014",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-016",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-011",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-019",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-020",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-021",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-027",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-029",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-030",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-031",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-HOST-004",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-HOST-005",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-HOST-006",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-HOST-009",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-NET-005",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-NET-006",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-002",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-003",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-006",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-011",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-012",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-013",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-016",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-017",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-018",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-019",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-020",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-021",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-TEC-012",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-TEC-013",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-005",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-014",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-045",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-046",
+      "kind": "requirement",
+      "candidate_features": [
+        "STU-FEAT-016"
+      ],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-047",
+      "kind": "requirement",
+      "candidate_features": [
+        "STU-FEAT-017"
+      ],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-052",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-010",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-011",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-012",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-013",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-014",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-051",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-015",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-006",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-007",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-017",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-019",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-026",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-027",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-005",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-010",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-027",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-028",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-038",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-030",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-HOST-015",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-TEC-004",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-HOST-010",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-HOST-014",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-NET-011",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-001",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-002",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-003",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-004",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-005",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-009",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-010",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-011",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-012",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-013",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-014",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-028",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-024",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-025",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-026",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-029",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-030",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-031",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-033",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-029",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-036",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SUP-006",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-019",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-054",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-056",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-057",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-058",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-059",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-061",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-062",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-063",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-064",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-065",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-067",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-068",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-069",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-070",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-023",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-024",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-TEC-005",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-INT-003",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-EVD-003",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SAF-001",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SEC-001",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-STD-023",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-STD-024",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-STD-048",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-OUT-001",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SYS-010",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-OUT-002",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-006",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-OUT-003",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-OUT-004",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-OUT-005",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-OUT-006",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SUP-014",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-OUT-007",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-OUT-008",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-005",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-OUT-009",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-OUT-010",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-034",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-OUT-011",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-OUT-012",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SUP-001",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-017",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-019",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-020",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-OUT-013",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-OUT-014",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-OUT-016",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SUP-003",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-032",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SUP-017",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-009",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-077",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-TEC-007",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-TEC-008",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-035",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-042",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-081",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-027",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-028",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-TEC-006",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-TEC-009",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-GOV-003",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADP-001",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-STD-008",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-STD-039",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-STD-062",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-STD-063",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-STD-064",
+      "kind": "requirement",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-003.1",
+      "kind": "clause",
+      "parent": "ZARC-VER-003",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-021.1",
+      "kind": "clause",
+      "parent": "ZARC-VER-021",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-AD-01.1",
+      "kind": "clause",
+      "parent": "ZARC-R3-AD-01",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-GV-05.1",
+      "kind": "clause",
+      "parent": "ZARC-R3-GV-05",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-GV-06.1",
+      "kind": "clause",
+      "parent": "ZARC-R3-GV-06",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-GV-07.1",
+      "kind": "clause",
+      "parent": "ZARC-R3-GV-07",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PRF-003.1",
+      "kind": "clause",
+      "parent": "ZARC-PRF-003",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-INT-002.1",
+      "kind": "clause",
+      "parent": "ZARC-INT-002",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-CO-02.1",
+      "kind": "clause",
+      "parent": "ZARC-R3-CO-02",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-022.1",
+      "kind": "clause",
+      "parent": "ZARC-VER-022",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-006.1",
+      "kind": "clause",
+      "parent": "ZARC-ENG-006",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SUP-004.1",
+      "kind": "clause",
+      "parent": "ZARC-SUP-004",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-AD-03.1",
+      "kind": "clause",
+      "parent": "ZARC-R3-AD-03",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-AD-04.1",
+      "kind": "clause",
+      "parent": "ZARC-R3-AD-04",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-EC-01.1",
+      "kind": "clause",
+      "parent": "ZARC-R3-EC-01",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-INT-001.1",
+      "kind": "clause",
+      "parent": "ZARC-INT-001",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-TEC-002.1",
+      "kind": "clause",
+      "parent": "ZARC-TEC-002",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-CO-05.1",
+      "kind": "clause",
+      "parent": "ZARC-R3-CO-05",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-012.1",
+      "kind": "clause",
+      "parent": "ZARC-VER-012",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-041.1",
+      "kind": "clause",
+      "parent": "ZARC-ADOPT-041",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-080.1",
+      "kind": "clause",
+      "parent": "ZARC-ADOPT-080",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-EC-03.1",
+      "kind": "clause",
+      "parent": "ZARC-R3-EC-03",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-039.1",
+      "kind": "clause",
+      "parent": "ZARC-ADOPT-039",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-043.1",
+      "kind": "clause",
+      "parent": "ZARC-ADOPT-043",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-029.1",
+      "kind": "clause",
+      "parent": "ZARC-ENG-029",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-030.1",
+      "kind": "clause",
+      "parent": "ZARC-ENG-030",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PRF-001.1",
+      "kind": "clause",
+      "parent": "ZARC-PRF-001",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-EVD-001.1",
+      "kind": "clause",
+      "parent": "ZARC-EVD-001",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-GOV-001.1",
+      "kind": "clause",
+      "parent": "ZARC-GOV-001",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-GOV-002.1",
+      "kind": "clause",
+      "parent": "ZARC-GOV-002",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-TEC-001.1",
+      "kind": "clause",
+      "parent": "ZARC-TEC-001",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SYS-003.1",
+      "kind": "clause",
+      "parent": "ZARC-SYS-003",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SYS-017.1",
+      "kind": "clause",
+      "parent": "ZARC-SYS-017",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-001.1",
+      "kind": "clause",
+      "parent": "ZARC-PL-001",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-024.1",
+      "kind": "clause",
+      "parent": "ZARC-PL-024",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-016.1",
+      "kind": "clause",
+      "parent": "ZARC-ENG-016",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-052.1",
+      "kind": "clause",
+      "parent": "ZARC-ADOPT-052",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-027.1",
+      "kind": "clause",
+      "parent": "ZARC-ADOPT-027",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-028.1",
+      "kind": "clause",
+      "parent": "ZARC-ADOPT-028",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-029.1",
+      "kind": "clause",
+      "parent": "ZARC-ADOPT-029",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-030.1",
+      "kind": "clause",
+      "parent": "ZARC-ADOPT-030",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-INT-003.1",
+      "kind": "clause",
+      "parent": "ZARC-INT-003",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-EVD-003.1",
+      "kind": "clause",
+      "parent": "ZARC-EVD-003",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SEC-001.1",
+      "kind": "clause",
+      "parent": "ZARC-SEC-001",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-077.1",
+      "kind": "clause",
+      "parent": "ZARC-ADOPT-077",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-GOV-003.1",
+      "kind": "clause",
+      "parent": "ZARC-GOV-003",
+      "candidate_features": [],
+      "applicability": "PENDING",
+      "rationale": null,
+      "reviewer": null
+    }
+  ],
+  "rules": [
+    "Assess every upstream requirement and independently scoped clause as applicable, partially applicable, not applicable with rationale, or pending. A candidate feature link does not establish applicability, and lack of a feature link does not establish non-applicability.",
+    "Maintain explicit local-to-upstream and upstream-to-local traceability; preserve independent clause semantics. Do not copy upstream normative text into the Studio tree.",
+    "Review every local requirement and acceptance criterion; keep actual test results, formal approval and product acceptance distinct.",
+    "After controlled upstream amendments reconcile exact pin and rerun structural and semantic checks; publish synchronized generated documents."
+  ],
+  "limitations": [
+    "No semantic review or formal applicability determination completed in this pass.",
+    "No execution, CI verification or publication generation performed here."
+  ],
+  "product_acceptance": "NOT RUN"
+}
