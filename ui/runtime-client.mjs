@@ -1,6 +1,6 @@
 /* Browser-facing same-origin transport only; authority remains in host. */
 import {createWorkspaceProjectBinding,serializeProject} from '../lab/project.mjs';
-import {createRequest,assertEcho,validateResult,validateBoundedJson,validateSustainedHostUsage,validateGrantHostTiming,validateOperation,createProvider,IPC} from '../core/contracts.mjs';
+import {createRequest,assertEcho,validateResult,validateBoundedJson,validateSustainedHostUsage,validateGrantHostTiming,validateProjectBuildProgress,validateOperation,createProvider,IPC} from '../core/contracts.mjs';
 const TOKEN=/^[a-f0-9]{64}$/,ID=/^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/;
 const SHA=/^[a-f0-9]{40}$/,DIGEST=/^[a-f0-9]{64}$/;
 const need=(ok,message)=>{if(!ok)throw Error(message)};
@@ -124,6 +124,7 @@ export function createRuntimeClient({fetchImpl=globalThis.fetch,requestId=()=>gl
   const job=action==='status'?result.build:result;
   if(job!==null)need(job.version===1&&typeof job.id==='string'&&['PREPARING','RUNNING','COMPLETED','FAILED','CANCELLED'].includes(job.state)&&
    job.context?.scope==='STORED_CONFIGURATION'&&DIGEST.test(job.context.projectSha256)&&DIGEST.test(job.topologySha256)&&job.acceptance==='NOT RUN','Invalid project build status');
+  if(job?.progress)validateProjectBuildProgress(job.progress,job.context.sourceRevision,job.topologySha256,job.progress.mode);
   return job;
  }
  async function recoverable(){

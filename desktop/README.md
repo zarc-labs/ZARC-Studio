@@ -83,4 +83,8 @@ For upstream revisions supplying the producer-side `grant-host-timing.json`, Stu
 
 The shared renderer now reports local advisory hardware hints, a reversible adaptive quality tier and bounded recent p50/p95/p99 visible-frame intervals. Automatic adaptation changes only presentation cost, never the underlying native observation population. Manual high/low modes remain stable; renderer identity and software-renderer hints are not GPU qualification.
 
-Saved-project execution now polls the actual atomic per-ECU build checkpoint when the pinned upstream supports it. The host checks mode, revision, topology digest, deterministic ECU prefix and monotonic phase sequence. Progress is provisional; the completed result independently binds the final checkpoint digest. A missing checkpoint from an older source is not success evidence, and an invalid checkpoint is refused.
+### Provisional per-ECU build progress
+
+The existing project build status panel shows revision- and topology-bound checkpoints from the native producer. The host checks mode, ordered ECU prefix and monotonic stage sequence. A final checkpoint digest is verified when supplied by the pinned producer. Checkpoints do not establish deployment, qualification, cleanup or authorization to resume; older producers without checkpoints remain supported.
+
+Retained-build recovery also checks a supplied final checkpoint digest and compares its ordered ECU outcomes with the native report. A missing, changed or inconsistent checkpoint on a report that claims one requires review; it is not treated as an interrupted job or a valid completed report. Older reports without checkpoint claims retain their prior inspection scope.

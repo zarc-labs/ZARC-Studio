@@ -7,7 +7,7 @@ import {constants} from 'node:fs';
 import {createHash,randomUUID} from 'node:crypto';
 import {createProjectWorkspace,serializeProject} from '../lab/project.mjs';
 import {distributedTopology} from '../lab/architecture-model.mjs';
-import {validateBoundedJson} from '../core/contracts.mjs';
+import {validateBoundedJson,validateProjectBuildProgress} from '../core/contracts.mjs';
 const semantic=new Set(['completion','definition','hover','references','diagnostics','rename-preview']);
 export function admitSemanticQuery(action,query){
  if(!semantic.has(action)){if(query!==undefined)throw Error('Unexpected semantic query');return null}
@@ -127,29 +127,6 @@ async function readRetainedFile(path,max){
   return bytes.subarray(0,length);
  }finally{await file.close()}
 }
-export function admitBuildProgress(value,{sourceRevision,topologySha256,nodeIds,mode,previous=null}){
- const phases=['PREPARING','GENERATING','HOST_VALIDATED','FIRMWARE_BUILT','TARGET_EMULATED','NODE_COMPLETED','VERIFYING'];
- const keys=['schema','source_commit','topology_sha256','sequence','mode','total_nodes','phase','current_node','completed','acceptance'];
- const require=(ok,message)=>{if(!ok)throw Error(message)};
- require(value&&typeof value==='object'&&Object.keys(value).length===keys.length&&keys.every(k=>Object.hasOwn(value,k))&&
-  value.schema==='zarc.distributed-build-progress/1'&&value.source_commit===sourceRevision&&value.topology_sha256===topologySha256&&
-  value.mode===mode&&value.acceptance==='NOT RUN'&&Number.isSafeInteger(value.sequence)&&value.sequence>=1&&value.sequence<=1024&&
-  Array.isArray(nodeIds)&&nodeIds.length>=1&&nodeIds.length<=128&&value.total_nodes===nodeIds.length&&phases.includes(value.phase)&&Array.isArray(value.completed)&&value.completed.length<=nodeIds.length,'Invalid build progress identity');
- const sorted=[...nodeIds].sort(),n=value.completed.length;
- const terminalFirmware=mode==='PER_ECU_RENODE'?'EMULATED_PASS_SCOPED':'GENERATED_NOT_BUILT';
- require(value.completed.every((row,i)=>row&&Object.keys(row).length===3&&row.id===sorted[i]&&row.firmware===terminalFirmware&&['READY','UNAVAILABLE','EMPTY'].includes(row.start)),'Invalid completed ECU prefix');
- const perNode=mode==='PER_ECU_RENODE'?5:3;
- const phaseOffsets={GENERATING:1,HOST_VALIDATED:2,FIRMWARE_BUILT:3,TARGET_EMULATED:4};
- if(value.phase==='PREPARING')require(n===0&&value.sequence===1&&value.current_node===null,'Invalid preparation progress');
- else if(value.phase==='NODE_COMPLETED')require(n>0&&value.sequence===1+n*perNode&&value.current_node===null,'Invalid completed progress');
- else if(value.phase==='VERIFYING')require(n===sorted.length&&value.sequence===2+n*perNode&&value.current_node===null,'Invalid verification progress');
- else require(n<sorted.length&&value.current_node===sorted[n]&&phaseOffsets[value.phase]<perNode&&value.sequence===1+n*perNode+phaseOffsets[value.phase],'Invalid current ECU phase');
- if(previous){
-  require(value.sequence>=previous.sequence&&n>=previous.completed.length&&previous.completed.every((row,i)=>row.id===value.completed[i].id&&row.firmware===value.completed[i].firmware&&row.start===value.completed[i].start),'Regressed build progress');
-  if(value.sequence===previous.sequence)require(value.phase===previous.phase&&value.current_node===previous.current_node&&n===previous.completed.length,'Changed progress at same sequence');
- }
- return JSON.parse(JSON.stringify(value));
-}
 export async function inspectRetainedProjectBuilds(outputRoot,sourceRevision,{active=null}={}){
  const root=await realpath(outputRoot);
  if(!(await stat(root)).isDirectory()||!/^[a-f0-9]{40}$/.test(sourceRevision))throw Error('Trusted retained build root required');
@@ -189,6 +166,15 @@ export async function inspectRetainedProjectBuilds(outputRoot,sourceRevision,{ac
     JSON.stringify(native.nodes.map(n=>n.id).sort())!==JSON.stringify(projected.nodes.map(n=>n.id).sort())||
     !['GENERATED_NOT_BUILT','EMULATED_PASS_SCOPED'].includes(summary.firmware)||
     !native.nodes.every(n=>n.firmware===summary.firmware))throw Error('Retained report identity differs');
+   if(Object.hasOwn(native,'progress_sha256')||Object.hasOwn(summary,'progressSha256')){
+    if(!digest(native.progress_sha256)||summary.progressSha256!==native.progress_sha256)throw Error('Retained checkpoint identity differs');
+    let bytes;
+    try{bytes=await readRetainedFile(join(path,'build/build-progress.json'),65536)}catch{throw Error('Retained checkpoint missing or unreadable')}
+    if(sha(bytes)!==native.progress_sha256)throw Error('Retained checkpoint digest differs');
+    const mode=summary.firmware==='EMULATED_PASS_SCOPED'?'PER_ECU_RENODE':'HOST_COMPOSITION';
+    const progress=validateProjectBuildProgress(JSON.parse(bytes),context.sourceRevision,row.topologySha256,mode,projected.nodes.map(n=>n.id).sort());
+    if(progress.phase!=='VERIFYING'||progress.completed.some((v,i)=>v.id!==native.nodes[i]?.id||v.firmware!==native.nodes[i]?.firmware||v.start!==native.nodes[i]?.observed?.start))throw Error('Retained checkpoint differs from native result');
+   }
    row.reportSha256=reportSha256;row.firmware=summary.firmware;row.nodeCount=summary.nodeCount;
    row.state=context.sourceRevision===sourceRevision?'REPORT_DIGEST_MATCHED':'OTHER_SOURCE_REVISION';
   }catch(error){
@@ -248,28 +234,35 @@ export function createDevelopmentService({source,commit,python='python3',authori
   return channel.request(action,parameter);
  }
  const publicBuild=()=>build?structuredClone(build.summary):null;
- async function observedBuild(){
+ async function checkpoint(job,dir,finalPin=null){
+  const bytes=await readRetainedFile(join(dir,'build/build-progress.json'),65536);
+  const p=validateProjectBuildProgress(JSON.parse(bytes),commit,job.summary.topologySha256,job.mode,job.ids);
+  if(finalPin!==null&&(!digest(finalPin)||sha(bytes)!==finalPin||p.phase!=='VERIFYING'))throw Error('Final checkpoint digest differs');
+  if(finalPin===null&&(!job.pending||job.cancelled||job.summary.state!=='RUNNING'))return;
+  const previous=job.summary.progress;
+  if(previous&&(p.sequence<previous.sequence||JSON.stringify(p.completed.slice(0,previous.completed.length))!==JSON.stringify(previous.completed)||
+   (p.sequence===previous.sequence&&JSON.stringify(p)!==JSON.stringify(previous))))throw Error('Checkpoint regressed or changed');
+  job.summary.progress=p;delete job.summary.progressError;
+ }
+ async function observeProjectBuild(){
   const job=build;
-  if(job?.pending&&job.directory&&job.summary.state==='RUNNING'&&!job.cancelled){
-   try{
-    const raw=await readRetainedFile(join(job.directory,'build/build-progress.json'),65536);
-    if(build===job&&job.pending&&!job.cancelled)job.summary.progress=admitBuildProgress(JSON.parse(raw),{...job.progressContext,previous:job.summary.progress??null});
-   }catch(error){if(error?.code!=='ENOENT'&&build===job&&job.pending)job.summary.progressWarning='Provisional checkpoint refused; final report is independently validated.'}
+  if(job?.pending&&job.dir&&!job.cancelled&&job.summary.state==='RUNNING'){
+   try{await checkpoint(job,job.dir)}
+   catch(error){if(job.pending&&error.code!=='ENOENT')job.summary.progressError='Checkpoint unavailable or invalid; execution status is unchanged'}
   }
   return publicBuild();
  }
  function startProjectBuild(record,expected){
   if(!projectOutputRoot||closing||active||debug||build?.pending||buildCount>=32)throw Error('Project build unavailable or retention limit reached');
-  const input=admitProjectBuild(record,commit,expected),id=randomUUID(),job={pending:true,cancelled:false,child:null,killTimer:null,
-   summary:{version:1,id,state:'PREPARING',context:input.context,topologySha256:input.topologySha256,retained:null,result:null,error:null,acceptance:'NOT RUN'},
-   directory:null,progressContext:{sourceRevision:commit,topologySha256:input.topologySha256,nodeIds:JSON.parse(input.topology).nodes.map(n=>n.id),mode:targetBuild?'PER_ECU_RENODE':'HOST_COMPOSITION'}};
+  const input=admitProjectBuild(record,commit,expected),id=randomUUID(),job={pending:true,cancelled:false,child:null,killTimer:null,dir:null,mode:targetBuild?'PER_ECU_RENODE':'HOST_COMPOSITION',ids:input.project.ecus.map(e=>e.id).sort(),
+   summary:{version:1,id,state:'PREPARING',context:input.context,topologySha256:input.topologySha256,retained:null,result:null,error:null,acceptance:'NOT RUN'}};
   build=job;buildCount++;
   job.done=(async()=>{
    try{
     const root=await realpath(projectOutputRoot),src=await realpath(source),studio=await realpath(fileURLToPath(new URL('..',import.meta.url)));
     if(!outside(root,src)||!outside(src,root)||!outside(root,studio)||!outside(studio,root)||!(await stat(root)).isDirectory())throw Error('Build output must be outside source and Studio');
     if(job.cancelled)throw Error('Cancelled before preparation');
-    const dir=await mkdtemp(join(root,'project-build-'));job.summary.retained=basename(dir);job.directory=dir;
+    const dir=await mkdtemp(join(root,'project-build-'));job.summary.retained=basename(dir);job.dir=dir;
     await writeFile(join(dir,'project.json'),input.projectText,{flag:'wx',mode:0o600});
     await writeFile(join(dir,'topology.json'),input.topology,{flag:'wx',mode:0o600});
     await writeFile(join(dir,'context.json'),JSON.stringify(input.context),{flag:'wx',mode:0o600});
@@ -294,13 +287,7 @@ export function createDevelopmentService({source,commit,python='python3',authori
       (targetBuild&&value.toolSha256?.renode!==targetBuild.renodeSha256)||!['nodeCount','ready','unavailable','empty'].every(k=>Number.isSafeInteger(value[k])&&value[k]>=0)||
       value.nodeCount!==input.project.ecus.length||value.ready+value.unavailable+value.empty!==value.nodeCount)throw Error('Invalid project build result');
     const retained=await readFile(join(dir,'build/report.json'));if(sha(retained)!==value.reportSha256)throw Error('Retained build report differs');
-    if(value.progressSha256!==undefined){
-     const raw=await readRetainedFile(join(dir,'build/build-progress.json'),65536);
-     if(!digest(value.progressSha256)||sha(raw)!==value.progressSha256)throw Error('Retained progress digest differs');
-     const progress=admitBuildProgress(JSON.parse(raw),{...job.progressContext,previous:job.summary.progress??null});
-     if(progress.phase!=='VERIFYING')throw Error('Incomplete terminal build progress');
-     job.summary.progress=progress;
-    }
+    if(Object.hasOwn(value,'progressSha256'))await checkpoint(job,dir,value.progressSha256);
     if(job.cancelled)throw Error('Cancelled before publication');
     job.summary.result=value;job.summary.state='COMPLETED';
    }catch(error){job.summary.state=job.cancelled?'CANCELLED':'FAILED';job.summary.error=String(error.message??error).slice(0,1000)}
@@ -316,7 +303,7 @@ export function createDevelopmentService({source,commit,python='python3',authori
   build.cancelled=true;stopBuild(build);return publicBuild();
  }
  return Object.freeze({actions,sourceRevision:commit,interactiveDebug:authorizeDebug,projectBuild:Boolean(projectOutputRoot),projectBuildMode:targetBuild?'PER_ECU_RENODE':'HOST_COMPOSITION',run,interactive,
-  startProjectBuild,projectBuildStatus:publicBuild,observedBuild,cancelProjectBuild,
+  startProjectBuild,projectBuildStatus:publicBuild,observeProjectBuild,cancelProjectBuild,
   projectBuildHistory:()=>{if(!projectOutputRoot)throw Error('Project build history unavailable');return inspectRetainedProjectBuilds(projectOutputRoot,commit,{active:build?.pending?build.summary.retained:null})},hasPending:()=>active!==null||debug!==null||Boolean(build?.pending),
   async close(){closing=true;const pending=active;if(pending){pending.stop();try{await pending.done}catch{}}await debug?.close();if(build?.pending){build.cancelled=true;stopBuild(build);await build.done}}});
 
