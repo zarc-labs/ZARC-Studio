@@ -75,11 +75,11 @@ leaving a blank.
 |---|---|
 | Tasks naming a controlled requirement | 763 / 1207 |
 | Tasks arguing both disposition dimensions | 444 / 1207 |
-| Tasks naming a controlled feature | 422 / 1207 |
+| Tasks naming a controlled feature | 427 / 1207 |
 | Tasks with a planned acceptance check | 1207 / 1207 |
 | Tasks with planned evidence artefacts | 1207 / 1207 |
 | Controlled requirements referenced | 67 / 71 |
-| Controlled features referenced | 12 / 21 |
+| Controlled features referenced | 16 / 21 |
 
 ## Planning coverage by phase
 
@@ -93,14 +93,14 @@ leaving a blank.
 | PHASE 5 — PROFESSIONAL DESKTOP USER INTERFACE | 45 | 41 | 4 | 20 |
 | PHASE 6 — WORKSPACE AND PROJECT MANAGEMENT | 22 | 22 | 0 | 18 |
 | PHASE 7 — REQUIREMENTS STUDIO | 32 | 31 | 1 | 19 |
-| PHASE 8 — VEHICLE ARCHITECTURE STUDIO | 34 | 33 | 1 | 22 |
+| PHASE 8 — VEHICLE ARCHITECTURE STUDIO | 34 | 33 | 1 | 23 |
 | PHASE 9 — SOURCE CODE DEVELOPMENT STUDIO | 35 | 10 | 25 | 5 |
 | PHASE 10 — BUILD AND TOOLCHAIN STUDIO | 32 | 13 | 19 | 3 |
 | PHASE 11 — HARDWARE AND TARGET STUDIO | 26 | 4 | 22 | 2 |
 | PHASE 12 — DEBUG AND TRACE STUDIO | 35 | 6 | 29 | 2 |
-| PHASE 13 — VEHICLE NETWORK STUDIO | 42 | 17 | 25 | 3 |
+| PHASE 13 — VEHICLE NETWORK STUDIO | 42 | 17 | 25 | 4 |
 | PHASE 14 — DIAGNOSTICS STUDIO | 23 | 7 | 16 | 2 |
-| PHASE 15 — MEASUREMENT AND CALIBRATION STUDIO | 39 | 15 | 24 | 0 |
+| PHASE 15 — MEASUREMENT AND CALIBRATION STUDIO | 39 | 15 | 24 | 2 |
 | PHASE 16 — SIMULATION AND VIRTUAL ECU STUDIO | 39 | 23 | 16 | 10 |
 | PHASE 17 — TEST AND VALIDATION STUDIO | 42 | 18 | 24 | 3 |
 | PHASE 18 — TIMING AND PERFORMANCE ANALYSIS STUDIO | 20 | 5 | 15 | 2 |
@@ -111,7 +111,7 @@ leaving a blank.
 | PHASE 23 — DATA ENGINEERING AND ANALYTICS STUDIO | 20 | 15 | 5 | 9 |
 | PHASE 24 — COLLABORATION AND ENTERPRISE STUDIO | 22 | 16 | 6 | 6 |
 | PHASE 25 — AI ENGINEERING ASSISTANT | 28 | 15 | 13 | 4 |
-| PHASE 26 — EXTENSION SDK AND MARKETPLACE | 30 | 30 | 0 | 6 |
+| PHASE 26 — EXTENSION SDK AND MARKETPLACE | 30 | 30 | 0 | 7 |
 | PHASE 27 — COMMAND-LINE INTERFACE AND AUTOMATION | 25 | 18 | 7 | 11 |
 | PHASE 28 — STANDARDS AND INTEROPERABILITY | 40 | 35 | 5 | 32 |
 | PHASE 29 — REPORTING AND DOCUMENTATION | 33 | 18 | 15 | 6 |

@@ -78,6 +78,17 @@ def check_document(document, requirement_ids, baseline_ids, exists):
                 problems.append(f'{ident} links unknown requirement {requirement}')
         if len(set(links)) != len(links):
             problems.append(f'{ident} repeats a requirement')
+        task_scope = feature.get('task_scope')
+        reason = feature.get('task_scope_reason')
+        if task_scope is not None:
+            if (not isinstance(task_scope, list) or not task_scope or
+                    not all(isinstance(t, str) and re.fullmatch(r'[A-Z]+-\d{3}', t) for t in task_scope) or
+                    len(set(task_scope)) != len(task_scope)):
+                problems.append(f'{ident} has an invalid explicit task scope')
+            if not isinstance(reason, str) or not reason.strip() or len(reason) > 400:
+                problems.append(f'{ident} explicit task scope needs a rationale')
+        elif reason is not None:
+            problems.append(f'{ident} task scope rationale has no scope')
         baseline = feature.get('baseline') or []
         if not isinstance(baseline, list):
             problems.append(f'{ident} baseline must be a list')
@@ -139,6 +150,8 @@ def render(document, register, snapshot):
         lines += ['## Notes', '']
         for feature in notes:
             lines.append(f'- {feature["id"]}: {feature["note"]}')
+            if feature.get('task_scope'):
+                lines.append(f'  - Task scope: {", ".join(feature["task_scope"])}. {feature["task_scope_reason"]}')
         lines.append('')
     lines += [
         '## Requirement-to-feature-to-test matrix',
