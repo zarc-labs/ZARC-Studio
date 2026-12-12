@@ -7,4 +7,17 @@
 <button id="first" type="button">Start</button><button id="previous" type="button">Previous</button><button id="next" type="button">Next</button><button id="last" type="button">End</button>
 <p id="scope" role="status"></p><p id="retention" role="status"></p><h2>Historical signal values</h2><div class="table-wrap"><table><thead><tr><th>Signal</th><th>Source</th><th>Value</th><th>Quality</th><th>Time (ms)</th><th>Sequence</th></tr></thead><tbody id="signals"></tbody></table></div>
 <h2>Consumed events in selected domain</h2><p>Shows at most the last 256 consumed events. The original recording is unchanged.</p><div class="table-wrap"><table><thead><tr><th>Sequence</th><th>Time (ms)</th><th>Type</th><th>Observation</th></tr></thead><tbody id="events"></tbody></table></div></section>
+<section aria-labelledby="p01Heading"><h2 id="p01Heading">Native P01 historical vehicle replay</h2><p>Open the upstream completed campaign.json and supply its independently retained SHA-256 and exact ZARC commit. The five-node schematic displays reported observations, not live controller state. A matched report digest is not raw-capture verification, authentication, physical timing or acceptance.</p>
+<label>Local P01 campaign.json <input id="p01Recording" type="file" accept=".json,application/json"></label>
+<label>Independent campaign SHA-256 <input id="p01Digest" maxlength="64" size="66" spellcheck="false"></label>
+<label>Exact ZARC source commit <input id="p01Revision" maxlength="40" size="42" spellcheck="false"></label>
+<button id="p01Import" type="button">Import campaign</button><p id="p01Status" role="status">Choose campaign and independent pins.</p>
+<section id="p01Controls" hidden><label>Application grant <input id="p01Position" type="range" min="1" value="1"></label><output id="p01PositionLabel" aria-live="polite"></output>
+<button id="p01First" type="button">First grant</button><button id="p01Previous" type="button">Previous grant</button><button id="p01Next" type="button">Next grant</button><button id="p01Last" type="button">Last grant</button>
+<p id="p01Scope" role="status"></p><h3>Declared vehicle topology · historical values, unverified</h3>
+<div class="p01-diagram" role="group" aria-label="Declared five-node P01 schematic">
+<div class="p01-zone"><div class="p01-node" id="p01Node-body">BODY</div><div class="p01-link">CAN FD · frontbus (reported endpoints)</div><div class="p01-node" id="p01Node-front">FRONT</div></div>
+<div class="p01-central"><div class="p01-link">Ethernet · p01switch (declared only)</div><div class="p01-node" id="p01Node-hpc">HPC</div></div>
+<div class="p01-zone"><div class="p01-node" id="p01Node-power">POWER</div><div class="p01-link">CAN FD · rearbus (reported endpoints)</div><div class="p01-node" id="p01Node-rear">REAR</div></div>
+</div><h3>Selected grant values</h3><div class="table-wrap"><table><thead><tr><th>Role</th><th>Observation or model input</th><th>Reported value</th></tr></thead><tbody id="p01Values"></tbody></table></div></section></section>
 </main><script type="module" src="./replay.mjs"></script></body></html>
