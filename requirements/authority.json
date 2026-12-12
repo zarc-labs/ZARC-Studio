@@ -4,7 +4,7 @@
   "upstream": {
     "repository": "https://github.com/zarc-labs/ZARC",
     "requirements_readme_blob": "2f633bb46e5228bd8ceed03b6e11d1f61f384081",
-    "owner_decisions_blob": "3fd0e210e646b6cb2719bbdb13e55f7a1ea43f",
+    "owner_decisions_blob": "3fd0e210e646b6cb2719bbdb13e55d1f7a1ea43f",
     "reviewed": "2026-12-10",
     "note": "Active 5.0.0 terminology revision pending approval; exact upstream commit and normative allocation still required."
   },
