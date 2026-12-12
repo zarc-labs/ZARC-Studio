@@ -72,3 +72,5 @@ The shared architecture workbench now supports explicit saved-project build requ
 The local Runtime perspective can explicitly reattach to an existing same-session host operation after browser reload; no native run is silently restarted. See [desktop setup](desktop/README.md).
 
 Requirements, measurement, source-development and runtime views support explicit digest-bound saved-project evidence associations. See [project storage](docs/project-storage.md); associations are not proof of source authenticity or acceptance.
+
+Saved architecture projects now support an optional operator-authorized per-ECU Renode target-emulation mode and read-only retained build history inspection after a host restart. See [desktop setup](desktop/README.md). These are scoped engineering candidates; general distributed communication, physical deployment and full qualification remain outstanding.
