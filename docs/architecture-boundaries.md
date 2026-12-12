@@ -7,7 +7,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | Layer | Files | May import | Node built-ins | Description |
 | --- | --- | --- | --- | --- |
 | core | 6 | nothing | refused | Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry, and the protocol-version-1 contracts shared by every consumer. Environment-neutral, so no Node built-in may appear here. |
-| domain | 26 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
+| domain | 27 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
 | view | 3 | core, domain | refused | Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state. |
 | app | 10 | core, domain, view, ui | refused | Composition root of the browser application: wires elements, provider and view to the domain. |
 | services | 1 | core, domain | permitted | Workspace, storage and project-session services. File access is authorized by the trusted local operator or host-issued grants; no renderer may import this layer. Only storage.mjs currently exists; workspace.mjs and project-session.mjs are planned (see _planned). |
@@ -18,7 +18,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | legacy | 2 | nothing | refused | The frozen 0.1 Canvas 2D demonstration. Retained as a record; no layer may import it. |
 | tooling | 12 | core, domain, view, app | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. |
 | diagnostics | 5 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 58 | core, domain, view, app, services, ui, cli, desktop, tooling, legacy, runtime, diagnostics | permitted | Node test suite. May observe every layer, including the server-side services and the desktop host it must keep honest, and the legacy demonstration. |
+| test | 59 | core, domain, view, app, services, ui, cli, desktop, tooling, legacy, runtime, diagnostics | permitted | Node test suite. May observe every layer, including the server-side services and the desktop host it must keep honest, and the legacy demonstration. |
 
 ## Members
 
@@ -59,6 +59,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `requirements/draft-model.mjs` imports: none
 - `requirements/reqif.mjs` imports: requirements/draft-model.mjs
 - `requirements/trace-model.mjs` imports: none
+- `requirements/upstream-applicability.mjs` imports: none
 
 ### view
 
@@ -77,7 +78,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/topology-studio.mjs` imports: lab/domain.mjs, lab/project.mjs, lab/topology-workspace.mjs, ui/runtime-client.mjs
 - `lab/workspace.mjs` imports: core/contracts.mjs, lab/domain.mjs, lab/instruments.mjs, lab/measurement.mjs, lab/project.mjs, lab/renderer.mjs, ui/runtime-client.mjs
 - `requirements/draft-store.mjs` imports: requirements/draft-model.mjs
-- `requirements/explorer.mjs` imports: requirements/artifact-signature.mjs, requirements/draft-model.mjs, requirements/draft-store.mjs, requirements/reqif.mjs, requirements/trace-model.mjs
+- `requirements/explorer.mjs` imports: requirements/artifact-signature.mjs, requirements/draft-model.mjs, requirements/draft-store.mjs, requirements/reqif.mjs, requirements/trace-model.mjs, requirements/upstream-applicability.mjs
 
 ### services
 
@@ -188,6 +189,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/storage.test.mjs` imports: lab/project.mjs, services/storage.mjs
 - `tests/tasks.test.mjs` imports: none
 - `tests/topology-workspace.test.mjs` imports: lab/domain.mjs, lab/topology-workspace.mjs
+- `tests/upstream-applicability.test.mjs` imports: requirements/upstream-applicability.mjs
 - `tests/vehicle-geometry.test.mjs` imports: lab/domain.mjs, lab/vehicle-geometry.mjs
 - `tests/vendor.test.mjs` imports: lab/vendor.mjs
 

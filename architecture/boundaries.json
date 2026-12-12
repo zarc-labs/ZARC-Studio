@@ -56,7 +56,8 @@
         "requirements/artifact-signature.mjs",
         "requirements/draft-model.mjs",
         "requirements/reqif.mjs",
-        "requirements/trace-model.mjs"
+        "requirements/trace-model.mjs",
+        "requirements/upstream-applicability.mjs"
       ],
       "may_import": [
         "core"
