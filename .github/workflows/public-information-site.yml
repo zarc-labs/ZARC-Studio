@@ -1,0 +1,52 @@
+name: Publish Studio information site
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'public-site/**'
+      - '.github/workflows/public-information-site.yml'
+permissions:
+  contents: read
+concurrency:
+  group: studio-public-pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check static publication
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          root = Path('public-site')
+          expected = {'index.html', 'sitemap.xml', '.nojekyll'}
+          assert {p.name for p in root.iterdir()} == expected
+          assert all(p.is_file() and not p.is_symlink() for p in root.iterdir())
+          html = (root / 'index.html').read_text(encoding='utf-8')
+          base = 'https://zarc-labs.github.io/ZARC-Studio/'
+          assert '<link rel="canonical" href="' + base + '">' in html
+          assert '<script' not in html.lower()
+          assert '<iframe' not in html.lower()
+          urls = ET.parse(root / 'sitemap.xml').findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')
+          assert [url.text for url in urls] == [base]
+          PY
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public-site
+      - name: Deploy static information site
+        id: deployment
+        uses: actions/deploy-pages@v4
