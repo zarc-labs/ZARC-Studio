@@ -360,6 +360,8 @@
       "docs": [
         "docs/measurement-mdf.md"
       ],
+      "task_scope": ["MCL-032","MCL-039"],
+      "task_scope_reason": "Optional MDF writer and independent-reader evaluation contributes to MDF export and independent-reader interoperability tasks, not every adapter linked to STU-SIG-008.",
       "note": "Selected optional MDF profile only, not full DBC/ARXML/TDF/ODX support, general MDF import, standards conformity or product acceptance."
     },
     {
@@ -413,6 +415,8 @@
         "docs/trust.md",
         "docs/extensions.md"
       ],
+      "task_scope": ["EXT-010"],
+      "task_scope_reason": "The declarative execution boundary contributes to extension isolation. Extension signature verification is a separate task not established by this feature.",
       "note": "Static and internal fixture scope; does not establish a qualified third-party sandbox."
     }
   ]

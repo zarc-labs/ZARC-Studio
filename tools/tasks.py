@@ -255,7 +255,7 @@ def tokens(text):
     return found
 
 
-def check_planning(task, verdicts, feature_owner):
+def check_planning(task, verdicts, feature_owner, feature_scope):
     ident, status = task['id'], task['status']
     requirements = task.get('requirements')
     if not isinstance(requirements, list):
@@ -284,8 +284,11 @@ def check_planning(task, verdicts, feature_owner):
             fail(f'{ident} links unknown feature {feature}')
         if not set(requirements) & feature_owner[feature]:
             fail(f'{ident} links feature {feature}, which shares no requirement with the task')
+        if feature in feature_scope and ident not in feature_scope[feature]:
+            fail(f'{ident} is outside the explicit task scope of {feature}')
     realised = sorted(feature for feature, owned in feature_owner.items()
-                      if owned and owned <= set(requirements) and feature not in features)
+                      if owned and owned <= set(requirements) and feature not in features
+                      and (feature not in feature_scope or ident in feature_scope[feature]))
     if realised:
         fail(f'{ident} realises every requirement of {realised} but does not name the feature')
     acceptance = task.get('acceptance')
@@ -337,6 +340,19 @@ def check_planning(task, verdicts, feature_owner):
 def check_fields(tasks, by_id, requirements, features):
     verdicts = {item['id']: item for item in requirements}
     feature_owner = {item['id']: set(item['requirements']) for item in features}
+    feature_scope = {}
+    for item in features:
+        if 'task_scope' not in item:
+            continue
+        selected = item['task_scope']
+        if (not isinstance(selected, list) or not selected or
+                not all(isinstance(t, str) and t in by_id for t in selected) or
+                len(set(selected)) != len(selected) or
+                not isinstance(item.get('task_scope_reason'), str) or not item['task_scope_reason'].strip()):
+            fail(f'{item["id"]} has an invalid explicit task scope')
+        if any(not feature_owner[item['id']] <= set(by_id[t]['requirements']) for t in selected):
+            fail(f'{item["id"]} task scope includes a task without its requirement links')
+        feature_scope[item['id']] = set(selected)
     for task in tasks:
         ident, status = task['id'], task.get('status')
         if status not in STATUSES:
@@ -380,7 +396,7 @@ def check_fields(tasks, by_id, requirements, features):
                 fail(f'{ident} is ACCEPTED by the agent; only a named owner may sign')
         elif approval:
             fail(f'{ident} carries an approval but is {status}')
-        check_planning(task, verdicts, feature_owner)
+        check_planning(task, verdicts, feature_owner, feature_scope)
     check_cycles(by_id)
 
 
@@ -759,6 +775,12 @@ def self_test():
         target = next(task for task in task_list['tasks'] if realises(task))
         target['features'] = []
 
+    def scoped_feature_outside_task(task_list):
+        scoped = next(item for item in features if item.get('task_scope'))
+        target = next(task for task in task_list['tasks'] if task['id'] not in scoped['task_scope']
+                      and set(scoped['requirements']) <= set(task['requirements']))
+        target['features'] = [scoped['id']]
+
     def disposition_with_requirements(task_list):
         pick(task_list, 'requirements')['disposition'] = {
             'requirements': 'argued anyway', 'features': 'argued anyway'}
@@ -789,6 +811,7 @@ def self_test():
         ('unknown feature', unknown_feature), ('feature without a requirement', feature_without_requirement),
         ('feature sharing no requirement', feature_sharing_no_requirement),
         ('covered requirement without a feature', covered_requirement_without_feature),
+        ('feature outside explicit task scope', scoped_feature_outside_task),
         ('disposition despite a requirement', disposition_with_requirements),
         ('disposition with one dimension', disposition_missing_dimension),
         ('disposition with a blank reason', disposition_blank_reason),

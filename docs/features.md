@@ -50,9 +50,11 @@ All 21 features name at least one Studio requirement and one supporting document
 - STU-FEAT-016: Candidate observation acquisition only; no complete topology reconciliation, physical telemetry qualification or paired execution verdict asserted here.
 - STU-FEAT-017: Reference simulation and retained recording only; complete controlled seed, benign fault replay, and physical correlation remain open.
 - STU-FEAT-018: Selected optional MDF profile only, not full DBC/ARXML/TDF/ODX support, general MDF import, standards conformity or product acceptance.
+  - Task scope: MCL-032, MCL-039. Optional MDF writer and independent-reader evaluation contributes to MDF export and independent-reader interoperability tasks, not every adapter linked to STU-SIG-008.
 - STU-FEAT-019: Limited to admitted vendor definitions and existing fixtures; no generalized diagnostic decoding.
 - STU-FEAT-020: Declared virtual configuration, not measured production service placement.
 - STU-FEAT-021: Static and internal fixture scope; does not establish a qualified third-party sandbox.
+  - Task scope: EXT-010. The declarative execution boundary contributes to extension isolation. Extension signature verification is a separate task not established by this feature.
 
 ## Requirement-to-feature-to-test matrix
 
