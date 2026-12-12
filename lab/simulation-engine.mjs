@@ -56,7 +56,7 @@ export class SimulationEngine {
     const prior = this.#status;
     this.#status = 'paused';
     try { return this.#tick(input); }
-    // #tick sets status to 'failed' only for provider step errors.
+    // #tick sets status to 'failed' for provider execution or observation errors.
     // Admission (validateInput) errors propagate without touching status,
     // so we restore the prior state for any non-failed error here.
     catch (error) { if (this.#status !== 'failed') this.#status = prior; throw error; }
@@ -80,7 +80,14 @@ export class SimulationEngine {
   }
   snapshot() {
     this.#require('ready','running','paused','stopped');
-    return {version:1, status:this.#status, clock:this.#clock.state, model:copy(this.#provider.snapshot())};
+    try {
+      return {version:1, status:this.#status, clock:this.#clock.state, model:copy(this.#provider.snapshot())};
+    } catch (error) {
+      // A caller cannot safely continue a run whose provider cannot report
+      // its state. Keep admission errors outside this failure boundary.
+      this.#status = 'failed';
+      throw error;
+    }
   }
 }
 
