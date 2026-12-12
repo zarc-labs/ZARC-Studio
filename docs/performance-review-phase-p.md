@@ -270,3 +270,5 @@ The recommended path forward is to start with structural performance tests on th
 ## Scoped implementation increment
 
 The native 3D viewport now retains unchanged matched-grant prefixes, skips redundant indication material writes, and suspends scene rendering for hidden documents; frame-time sampling resets on visibility changes. Full hardware GPU, CPU, memory, storage, and communication performance measurements remain outstanding. No performance budget is asserted satisfied by these code changes alone.
+
+The actual native P01 viewport exposes its own WebGL backend, engine graphics identity, rendered frame count, sampled FPS, mean visible frame interval and maximum visible frame interval. Browser qualification now retains these real viewport measurements rather than querying a separate WebGL context. Interval timing includes browser scheduling, not GPU task duration; hardware GPU qualification remains `NOT ASSERTED`.

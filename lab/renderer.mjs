@@ -236,9 +236,9 @@ export async function makeRenderer(canvas,onPick,onStats){
  function report(fps){
   if(typeof onStats!=='function')return;
   if(fps!==undefined)lastFps=Math.max(0,Math.round(fps));
-  onStats({backend,fps:lastFps,quality:degraded?'reduced':'full',mode:qualityMode,scaling,flows:flows&&!reduced?packets.length:0,links:arcs.length,triangles:asset?.triangles??0,materials:asset?.materials??0,wheels:asset?.wheels??0,asset:asset?.title??null});
+  onStats({backend,fps:lastFps,quality:degraded?'reduced':'full',mode:qualityMode,scaling,flows:flows&&!reduced?packets.length:0,links:arcs.length,triangles:asset?.triangles??0,materials:asset?.materials??0,wheels:asset?.wheels??0,asset:asset?.title??null,renderedFrames:totalFrames,meanFrameIntervalMs:totalFrames?visibleFrameMs/totalFrames:null,maxFrameIntervalMs:totalFrames?maxIntervalMs:null});
  }
- let lastFrame=performance.now(),lastFps=0,sinceCheck=0,frameCount=0;
+ let lastFrame=performance.now(),lastFps=0,sinceCheck=0,frameCount=0,totalFrames=0,visibleFrameMs=0,maxIntervalMs=0;
  scene.onBeforeRenderObservable.add(()=>{
   const now=performance.now(),raw=Math.max(.0001,(now-lastFrame)/1000),dt=Math.min(.05,raw);lastFrame=now;
   explode+=(explodeTarget-explode)*Math.min(1,dt*6);
@@ -258,7 +258,7 @@ export async function makeRenderer(canvas,onPick,onStats){
    const position=packet.t*(packet.points.length-1),index=Math.min(packet.points.length-2,Math.floor(position)),fraction=position-index;
    B.Vector3.LerpToRef(packet.points[index],packet.points[index+1],fraction,packet.mesh.position);
   }
-  frameCount++;sinceCheck+=raw;
+  frameCount++;sinceCheck+=raw;totalFrames++;visibleFrameMs+=raw*1000;maxIntervalMs=Math.max(maxIntervalMs,raw*1000);
   if(sinceCheck>=1){
    const fps=frameCount/sinceCheck;frameCount=0;sinceCheck=0;
    if(qualityMode==='auto'){
@@ -298,7 +298,7 @@ export async function makeRenderer(canvas,onPick,onStats){
   },
   quality:setQuality,
   motion(state){motionState=state},
-  stats(){return {backend,mode:qualityMode,scaling,degraded,asset:asset?.title??null,triangles:asset?.triangles??0,links:arcs.length,flows:packets.length}},
+  stats(){const info=engine.getGlInfo?.()??{};return {backend,mode:qualityMode,scaling,degraded,asset:asset?.title??null,triangles:asset?.triangles??0,links:arcs.length,flows:packets.length,renderedFrames:totalFrames,fps:lastFps,meanFrameIntervalMs:totalFrames?visibleFrameMs/totalFrames:null,maxFrameIntervalMs:totalFrames?maxIntervalMs:null,graphics:{vendor:String(info.vendor??'unknown').slice(0,256),renderer:String(info.renderer??'unknown').slice(0,256),version:String(info.version??'unknown').slice(0,256)},hardwareGpuQualification:'NOT ASSERTED'}},
   dispose(){
    globalThis.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',visibility);
    disposeAsset();
