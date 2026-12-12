@@ -141,7 +141,7 @@ class Runner:
                         streams[key.data].extend(data)
                         require(sum(map(len, streams.values())) <= LIMIT, "subprocess output limit exceeded")
             self.check()
-            require(p.returncode == 0, f"command failed ({p.returncode}): {Path(argv[0]).name}: {bytes(streams['stdout'][-1400:]).decode(errors='replace')} {bytes(streams['stderr'][-400:]).decode(errors='replace')}")
+            require(p.returncode == 0, f"command failed ({p.returncode}): {Path(argv[0]).name}: {bytes(streams['stdout'][-1400:]).decode('utf-8', errors='replace')} {bytes(streams['stderr'][-400:]).decode('utf-8', errors='replace')}")
             return bytes(streams["stdout"])
         finally:
             stop_group(p)
@@ -151,9 +151,9 @@ class Runner:
 
 def checkout(runner, root, pin=None):
     root = root.resolve(strict=True)
-    top = Path(runner.run(["git", "rev-parse", "--show-toplevel"], root).decode().strip()).resolve()
+    top = Path(runner.run(["git", "rev-parse", "--show-toplevel"], root).decode("utf-8").strip()).resolve()
     require(top == root, "select the repository root")
-    rev = runner.run(["git", "rev-parse", "HEAD"], root).decode().strip()
+    rev = runner.run(["git", "rev-parse", "HEAD"], root).decode("utf-8").strip()
     require(PIN.fullmatch(rev) and (pin is None or rev == pin), "source revision mismatch")
     require(not runner.run(["git", "status", "--porcelain", "--untracked-files=all"], root).strip(), "checkout is dirty")
     return rev
@@ -227,13 +227,13 @@ def host_tests(runner, root, output, guests):
     runner.run(["cmake", "--build", str(build), "--parallel", "2", "--target", *targets], root)
     artifacts = targets + ([] if guests else ["libnative_observation.so"])
     hashes = {name: file_hash(build / name) for name in artifacts}
-    cache = (build / "CMakeCache.txt").read_text()
+    cache = (build / "CMakeCache.txt").read_text(encoding="utf-8")
     toolchain = {}
     for language in ("C", "CXX"):
         match = re.search(r"^CMAKE_" + language + r"_COMPILER:FILEPATH=(.+)$", cache, re.M)
         require(match is not None, "compiler identity missing from CMake cache")
         compiler = Path(match.group(1)).resolve()
-        toolchain[language] = {"sha256": file_hash(compiler), "version": runner.run([str(compiler), "--version"], root).decode().splitlines()[0]}
+        toolchain[language] = {"sha256": file_hash(compiler), "version": runner.run([str(compiler), "--version"], root).decode("utf-8").splitlines()[0]}
     junit = output / "ctest.xml"
     log = runner.run(["ctest", "--test-dir", str(build), "--output-on-failure", "--no-tests=error", "--timeout", "120", "-R", "^(" + "|".join(cases) + ")$", "--output-junit", str(junit)], root)
     require(junit.stat().st_size <= LIMIT, "CTest evidence too large")
@@ -255,7 +255,7 @@ def native_service(runner, root, output):
     headers = [core / "include/zarc" / name for name in ("core.h", "guest_lifecycle.h", "someip_service.h")]
     hashes = {p.name: file_hash(p) for p in inputs + headers}
     compiler_hash = file_hash(compiler)
-    compiler_version = runner.run([str(compiler), "--version"], root).decode().splitlines()[0]
+    compiler_version = runner.run([str(compiler), "--version"], root).decode("utf-8").splitlines()[0]
     binary = output / "native-service"
     runner.run([str(compiler), "-std=c11", "-Wall", "-Wextra", "-Werror", "-O2", "-I", str(core / "include"), *map(str, inputs), "-o", str(binary)], root)
     executable_hash = file_hash(binary)
@@ -278,7 +278,7 @@ def native_guest_pair(runner, root, output):
     hashes = {p.name: file_hash(p) for p in sources}
     cc = Path(shutil.which("cc")).resolve()
     cxx = Path(shutil.which("c++")).resolve()
-    toolchain = {str(p.name): {"sha256": file_hash(p), "version": runner.run([str(p), "--version"], root).decode().splitlines()[0]} for p in (cc, cxx)}
+    toolchain = {str(p.name): {"sha256": file_hash(p), "version": runner.run([str(p), "--version"], root).decode("utf-8").splitlines()[0]} for p in (cc, cxx)}
     guest, binary = output / "host_guest", output / "native-guest-pair"
     runner.run([str(cc), "-std=c11", "-Wall", "-Wextra", "-Wpedantic", "-Werror", "-UNDEBUG", "-O2", str(sources[1]), str(sources[2]), "-o", str(guest)], root)
     runner.run([str(cxx), "-std=c++17", "-Wall", "-Wextra", "-Wpedantic", "-Werror", "-UNDEBUG", "-O2", "-pthread", "-I", str(provider), "-I", str(include), str(fixture), "-o", str(binary)], root)
@@ -301,7 +301,7 @@ def core_scenario(runner, root, output, value):
     cc = Path(shutil.which("cc")).resolve()
     pins = {p.name: file_hash(p) for p in inputs}
     compiler_pin = file_hash(cc)
-    version = runner.run([str(cc), "--version"], root).decode().splitlines()[0]
+    version = runner.run([str(cc), "--version"], root).decode("utf-8").splitlines()[0]
     binary = output / "native-core-scenario"
     runner.run([str(cc), "-std=c11", "-Wall", "-Wextra", "-Werror", "-pedantic",
                 "-I", str(core / "include"), str(inputs[1]), str(fixture), "-o", str(binary)], root)
@@ -333,7 +333,7 @@ def native_firmware(runner, root, profile, output, args):
     require(namespace_ready(runner, root), "working PID/network namespace containment required")
     require(args.workspace and args.sdk and DIGEST.fullmatch(args.binary_sha256 or ""), "trusted workspace, SDK and emulator digest required")
     workspace, sdk = (Path(p).resolve(strict=True) for p in (args.workspace, args.sdk))
-    require((workspace / ".west").is_dir() and (sdk / "sdk_version").read_text().strip() == "0.17.2", "pinned Zephyr SDK/workspace required")
+    require((workspace / ".west").is_dir() and (sdk / "sdk_version").read_text(encoding="utf-8").strip() == "0.17.2", "pinned Zephyr SDK/workspace required")
     require(all(output != p and p not in output.parents for p in (workspace, sdk)), "output must be outside toolchains")
     zephyr = workspace / "zephyr"
     checkout(runner, zephyr, ZEPHYR_PIN)
@@ -356,7 +356,7 @@ def native_firmware(runner, root, profile, output, args):
         tools["renode-test"] = Path(shutil.which("renode-test")).resolve()
     identity = {k: {"sha256": file_hash(p)} for k,p in tools.items()}
     for key in ("emulator", "compiler", "west"):
-        identity[key]["version"] = runner.run(namespace_command([str(tools[key]), "--version"]), root, env=env).decode(errors="replace")[:4096].strip()
+        identity[key]["version"] = runner.run(namespace_command([str(tools[key]), "--version"]), root, env=env).decode("utf-8", errors="replace")[:4096].strip()
     require(not renode or re.search(r"\b1\.17\.1\b", identity["emulator"]["version"]), "Renode 1.17.1 required")
     # Never leave a cancelled upstream QEMU worktree registered in the user's
     # repository. Its own worktrees belong to this disposable, independent
@@ -371,8 +371,8 @@ def native_firmware(runner, root, profile, output, args):
                 "p=Path(sys.argv[1]); s=ProviderSession(); "
                 "s.configure('renode-native',{'source_root':p,'zephyr_workspace':sys.argv[2],"
                 "'output_dir':sys.argv[3],'variant':sys.argv[4],"
-                "'topology':json.loads((p/'simulation/vehicle/topology-reference.json').read_text()),"
-                "'coverage':json.loads((p/'simulation/vehicle/coverage-matrix.json').read_text())}); "
+                "'topology':json.loads((p/'simulation/vehicle/topology-reference.json').read_text(encoding='utf-8')),"
+                "'coverage':json.loads((p/'simulation/vehicle/coverage-matrix.json').read_text(encoding='utf-8'))}); "
                 "print(json.dumps(s.run_batch(),allow_nan=False))")
         raw = python_call(runner, copy, code, workspace, native, args.variant, contained=True, env=env)
     else:
@@ -422,7 +422,7 @@ def native_grant(runner, root, profile, output, args):
         require(type(value) is str and Path(value).is_absolute(), "trusted absolute toolchain path required")
         return Path(value).resolve(strict=True)
     workspace, sdk = trusted_path("workspace"), trusted_path("sdk")
-    require((workspace / ".west").is_dir() and (sdk / "sdk_version").read_text().strip() == "0.17.2", "pinned SDK/workspace required")
+    require((workspace / ".west").is_dir() and (sdk / "sdk_version").read_text(encoding="utf-8").strip() == "0.17.2", "pinned SDK/workspace required")
     checkout(runner, workspace / "zephyr", ZEPHYR_PIN)
     pins = {}
     tools = {}
@@ -447,7 +447,7 @@ def native_grant(runner, root, profile, output, args):
     if lockstep:
         client = trusted_path("renode_client")
         prefix = trusted_path("silkit_prefix")
-        client_root = Path(runner.run(["git","rev-parse","--show-toplevel"],client).decode().strip()).resolve()
+        client_root = Path(runner.run(["git","rev-parse","--show-toplevel"],client).decode("utf-8").strip()).resolve()
         require(client == client_root / "tools/external_control_client", "select pinned Renode external-control client")
         checkout(runner, client_root, "e91f8232b77f0b73d8f0804da6d2b231be4af046")
         require(tools["registry"].parent.parent == prefix and (prefix / "lib").is_dir(), "registry must belong to selected SIL Kit package")
@@ -456,7 +456,7 @@ def native_grant(runner, root, profile, output, args):
         test_tool = tools["renode"].parent / "renode-test"
         pins["renode_test"] = file_hash(test_tool)
         tools["renode_test"] = test_tool
-        version = contained([tools["renode"],"--version"],copy).decode()
+        version = contained([tools["renode"],"--version"],copy).decode("utf-8")
         require(re.search(r"\b1\.17\.1\b", version), "Renode 1.17.1 required")
         env.update(REGISTRY=str(tools["registry"]), QEMU_RISCV32_BINARY=str(tools["riscv"]),
                    RENODE_CLIENT=str(client), SILKIT_PREFIX=str(prefix),
@@ -521,7 +521,7 @@ def native_grant(runner, root, profile, output, args):
         observed={"frames":frames,"upstream_test":"PASS","scope":"two actual ARM QEMU guests; guest logical grants, not hardware clock"}
     require(all(file_hash(path)==pins[key] for key,path in tools.items()),"grant tool identity changed")
     checkout(runner, workspace/"zephyr", ZEPHYR_PIN)
-    require(runner.run(["git","rev-parse","HEAD"],copy).decode().strip()==args.commit and not runner.run(["git","status","--porcelain","--untracked-files=no"],copy).strip(),"isolated source changed")
+    require(runner.run(["git","rev-parse","HEAD"],copy).decode("utf-8").strip()==args.commit and not runner.run(["git","status","--porcelain","--untracked-files=no"],copy).strip(),"isolated source changed")
     return {"record":report,"source_commit":args.commit,"tool_sha256":pins,"zephyr_commit":ZEPHYR_PIN,"sdk_version":"0.17.2","containment":"PID_AND_NETWORK_NAMESPACE","acceptance":"NOT RUN"}, observed
 
 
