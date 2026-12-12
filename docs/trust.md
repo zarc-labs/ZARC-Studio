@@ -6,3 +6,6 @@ Local synthetic prototype only. No physical vehicle commands, executable vendor 
 No functional safety or cybersecurity certification. Simulation faults are virtual; safety-critical service migrations remain blocked unless separately approved. No autonomous real-world actuation. Distinguish simulated, recorded and physical evidence. Physical monitoring needs owner authorization and read-only admission. Applicable ISO 26262, ISO/SAE 21434, SOTIF and UNECE obligations must be assessed by qualified parties for the selected scope.
 ## Privacy and IP
 Only authorized definitions and data; vendor-private namespaces, local processing, explicit sharing, access controls and configurable retention. Never claim encryption or sandbox guarantees before tests. AI optional and advisory only; no external proprietary data transfer without authorization.
+
+## CR-007 device identity direction
+The [owner-approved direction](governance/cr-007-device-trust-direction.json) distinguishes virtual, software-development and hardware-backed candidate evidence. The Studio trust display must preserve that distinction; artifact signature verification alone is not device attestation. Provider-specific implementation, evidence review and physical authorization remain separate open activities.
