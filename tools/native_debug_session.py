@@ -83,7 +83,12 @@ def command_for(action, request, line_count, breakpoints):
         number = request.get("number")
         require(type(number) is int and number in breakpoints, "Unknown owned breakpoint")
         return "-break-delete %d" % number, False
+    if action == "frame":
+        frame = request.get("frame")
+        require(type(frame) is int and 0 <= frame <= 15, "Invalid stack frame index")
+        return "-stack-select-frame %d" % frame, False
     table = {"next": ("-exec-next", True), "step": ("-exec-step", True),
+             "stack": ("-stack-list-frames 0 15", False),
              "continue": ("-exec-continue", True),
              "variables": ("-stack-list-variables --simple-values", False)}
     require(action in table, "Unsupported debugger action")
@@ -171,7 +176,7 @@ def serve(source, commit):
                         and request["id"] == expected and type(request.get("action")) is str,
                         "Invalid debugger request identity")
                 action = request["action"]
-                extra = {"line"} if action == "break" else {"number"} if action == "delete" else set()
+                extra = {"line"} if action == "break" else {"number"} if action == "delete" else {"frame"} if action == "frame" else set()
                 require(set(request) == {"id", "action"} | extra, "Unexpected debugger request fields")
                 if action == "stop":
                     state = "CLOSED"

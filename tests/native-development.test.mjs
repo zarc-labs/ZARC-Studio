@@ -9,13 +9,13 @@ test('development actions require trusted fixed configuration and separate debug
  assert.throws(()=>createDevelopmentService({source:'relative',commit:'a'.repeat(40)}));
  assert.throws(()=>createDevelopmentService({source:'/trusted/source',commit:'main'}));
  const service=createDevelopmentService({source:'/trusted/source',commit:'a'.repeat(40)});
- assert.deepEqual(service.actions,['symbols','compile','documents','completion','definition','hover']);
+ assert.deepEqual(service.actions,['symbols','compile','documents','completion','definition','hover','references','diagnostics','rename-preview']);
  assert.throws(()=>service.run('debug'));
  assert.throws(()=>service.run('arbitrary command'));
  await service.close();
  assert.throws(()=>service.run('compile'));
  const debug=createDevelopmentService({source:'/trusted/source',commit:'a'.repeat(40),authorizeDebug:true});
- assert.deepEqual(debug.actions,['symbols','compile','documents','completion','definition','hover','debug']);
+ assert.deepEqual(debug.actions,['symbols','compile','documents','completion','definition','hover','references','diagnostics','rename-preview','debug']);
  await debug.close();
 });
 
@@ -72,4 +72,14 @@ test('actual saved-project native build retains exact evidence and refuses concu
   const retained=JSON.parse(await readFile(join(root,result.retained,'context.json'),'utf8'));
   assert.deepEqual(retained,result.context);
  }finally{await service.close();await rm(root,{recursive:true,force:true})}
+});
+
+test('rename preview and stack frame requests are explicitly bounded',()=>{
+ const q={document:'src/runtime/core/src/core.c',sourceSha256:'a'.repeat(64),line:10,character:2,newName:'renamed_symbol'};
+ assert.deepEqual(admitSemanticQuery('rename-preview',q),q);
+ for(const name of ['','not valid','a.b','a'.repeat(65)])assert.throws(()=>admitSemanticQuery('rename-preview',{...q,newName:name}));
+ assert.throws(()=>admitSemanticQuery('references',q));
+ assert.deepEqual(admitDebugAction('stack'),{});
+ assert.deepEqual(admitDebugAction('frame',0),{frame:0});
+ assert.throws(()=>admitDebugAction('frame',16));
 });

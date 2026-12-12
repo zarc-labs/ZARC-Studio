@@ -59,6 +59,34 @@ class SemanticTests(unittest.TestCase):
                 else:
                     self.assertIn("helper", result["hover"])
 
+    @unittest.skipUnless(shutil.which("clangd"), "clangd not installed")
+    def test_real_clangd_references_diagnostics_rename_preview(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            source = root / "src/runtime/core/src/core.c"
+            source.parent.mkdir(parents=True)
+            text = "static int helper(int v) { return v; }\nint main(void) { return helper(2); }\n"
+            source.write_text(text, encoding="utf-8")
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            subprocess.run(["git", "-C", str(root), "add", "src"], check=True)
+            runner = Runner(60)
+            inventory = source_inventory(runner, root)
+            cursor = text.splitlines()[1].index("helper") + 1
+            for action in ("references", "diagnostics", "rename-preview"):
+                output = root / action
+                output.mkdir()
+                result = language_symbols(runner, root, output, source, text, action=action,
+                                          position={"line": 1, "character": cursor},
+                                          inventory=inventory, new_name="renamed_helper")
+                if action == "references":
+                    self.assertGreaterEqual(len(result["locations"]), 2, result)
+                elif action == "diagnostics":
+                    self.assertEqual(result["totalDiagnostics"], 0, result)
+                else:
+                    self.assertGreaterEqual(result["totalEdits"], 2, result)
+                    self.assertFalse(result["applied"])
+                    self.assertEqual(source.read_text(encoding="utf-8"), text)
+
 
 if __name__ == "__main__":
     unittest.main()

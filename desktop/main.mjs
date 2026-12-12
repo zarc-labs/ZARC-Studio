@@ -141,7 +141,7 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
     if(req.url==='/api/v1/development/debug'){
      if(!development?.interactiveDebug)return reject(res,404,'Interactive local debugger is not authorized');
      let value;try{value=await body(req)}catch{return reject(res,400,'Invalid debugger request')}
-     const scope=session().scope,keys=['workspaceId','projectId','sessionGeneration','action',...(value&&['break','delete'].includes(value.action)?['parameter']:[])];
+     const scope=session().scope,keys=['workspaceId','projectId','sessionGeneration','action',...(value&&['break','delete','frame'].includes(value.action)?['parameter']:[])];
      if(!value||Object.keys(value).length!==keys.length||!keys.every(k=>Object.hasOwn(value,k))||
       !['workspaceId','projectId','sessionGeneration'].every(k=>value[k]===scope[k])||router.hasPending())return reject(res,409,'Debugger request refused');
      try{return send(res,200,await development.interactive(value.action,value.parameter))}
@@ -150,7 +150,7 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
     if(req.url==='/api/v1/development/run'){
      if(!development)return reject(res,404,'Native development is not configured');
      let value;try{value=await body(req)}catch{return reject(res,400,'Invalid development request')}
-     const scope=session().scope,keys=['workspaceId','projectId','sessionGeneration','action',...(value&&['completion','definition','hover'].includes(value.action)?['query']:[])];
+     const scope=session().scope,keys=['workspaceId','projectId','sessionGeneration','action',...(value&&['completion','definition','hover','references','diagnostics','rename-preview'].includes(value.action)?['query']:[])];
      if(!value||Object.keys(value).length!==keys.length||!keys.every(k=>Object.hasOwn(value,k))||
       !['workspaceId','projectId','sessionGeneration'].every(k=>value[k]===scope[k])||
       !development.actions.includes(value.action)||router.hasPending()||development.hasPending())return reject(res,409,'Development request refused');
