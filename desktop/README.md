@@ -35,7 +35,7 @@ Use the `p01-native` profile with the operator-pinned project and a ZARC revisio
 
 ### Editable native project session selection
 
-A dedicated `--profile p01-native` host can explicitly enable `--allow-project-switch`. Connect with its token, edit the existing P01 project authoring fields in Project explorer (exact source revision and up to 32 demand grants), then choose **Select for authorized native runtime**. The host generates a fixed-schema project rather than accepting browser paths or provider commands, retains immutable project bytes in its output directory, binds the digest to a new session generation and invalidates old subscriptions. Switching is refused during execution or cleanup; the next run independently re-admits the project upstream. Synthetic workspace storage remains separate; arbitrary topology edits and sustained project switching are not provided here.
+A dedicated `--profile p01-native` or `--profile p01-sustained` host can explicitly enable `--allow-project-switch`. Connect with its token, edit the existing P01 project authoring fields in Project explorer (exact source revision and up to 32 short or 3600 sustained demand grants), then choose **Select for authorized native runtime**. The host generates a fixed-schema project rather than accepting browser paths or provider commands, retains immutable project bytes in its output directory, binds the digest to a new session generation and invalidates old subscriptions. Switching is refused during execution or cleanup; the next run independently re-admits the project upstream. Synthetic workspace storage remains separate; arbitrary topology edits remain unsupported.
 
 ### Sustained native runtime and recording
 
