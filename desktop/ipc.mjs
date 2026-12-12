@@ -6,7 +6,7 @@ import {openSync,closeSync,fstatSync,readSync,realpathSync,writeFileSync,fsyncSy
 import {createP01NativeProject,parseP01DemandSchedule,P01_SCENARIO_SCHEMA,P01_SUSTAINED_SCHEMA} from '../lab/project.mjs';
 import {isDeepStrictEqual} from 'node:util';
 import {CODES,fail,isStudioError} from '../core/errors.mjs';
-import {IPC,MAX_OPERATION_TIMEOUT_MS,isPlainObject,validateGrant,validateInvocation,validateBoundedJson,validateSustainedHostUsage,createProvider,createResource,createOperationRunner,okResult,errorFromCaught} from '../core/contracts.mjs';
+import {IPC,MAX_OPERATION_TIMEOUT_MS,isPlainObject,validateGrant,validateInvocation,validateBoundedJson,validateSustainedHostUsage,validateGrantHostTiming,createProvider,createResource,createOperationRunner,okResult,errorFromCaught} from '../core/contracts.mjs';
 import {discoverRuntime,RuntimeSession} from '../runtime/bridge.mjs';
 
 export const RUNTIME_PROFILES=Object.freeze(Object.fromEntries(Object.entries({
@@ -158,9 +158,13 @@ export function projectSoakProgress(value,pin,previous=null){
  return Object.freeze({version:1,projectInputSha256:pin,requestedGrants:value.requested_grants,observedGrants:value.observed_grants,acceptance:'NOT RUN'});
 }
 function sustainedRecording(value){
- closed(value,['requested_grants','observed_grants','rows','observed_application_ms','recording_sha256','recording_bytes','campaign_sha256','project_input_sha256','recording_file_sha256'],['host_usage']);
+ closed(value,['requested_grants','observed_grants','rows','observed_application_ms','recording_sha256','recording_bytes','campaign_sha256','project_input_sha256','recording_file_sha256'],['host_usage','grant_host_timing','one_hour_wall_clock_window']);
  if(Object.hasOwn(value,'host_usage'))validateSustainedHostUsage(value.host_usage);
  const n=value.requested_grants;
+ if(Object.hasOwn(value,'grant_host_timing')||Object.hasOwn(value,'one_hour_wall_clock_window')){
+  need(Object.hasOwn(value,'one_hour_wall_clock_window'),CODES.INVALID_INPUT,'Missing wall-clock window');
+  validateGrantHostTiming(value.grant_host_timing,n,value.one_hour_wall_clock_window);
+ }
  need(int(n)&&n>=1&&n<=3600&&value.observed_grants===n&&value.rows===n*19&&value.observed_application_ms===n*1000&&
   int(value.recording_bytes)&&value.recording_bytes>0&&value.recording_bytes<=64*1024*1024&&
   ['recording_sha256','campaign_sha256','project_input_sha256','recording_file_sha256'].every(k=>DIGEST.test(value[k]??'')),CODES.INVALID_INPUT,'Invalid sustained recording summary');

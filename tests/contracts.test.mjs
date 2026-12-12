@@ -15,7 +15,7 @@ import {
  createProvider,createPanel,createSelection,createDiagnostic,createPerspective,restoreSession,
  createRequest,okResponse,okResult,errorResponse,errorFromCaught,rolePresentation,
  EXECUTION_VERSION,EXECUTION_MODES,EXECUTION_STATES,EXECUTION_ACTIONS,EXECUTION_EVENT_TYPES,createExecutionIdentity,createExecutionProvider,selectExecutionProvider,executionAvailability,createExecutionRequest,createExecutionEvent,createExecutionCursor,
- validateSustainedHostUsage,MAX_OPERATION_TIMEOUT_MS,createOperationRunner,createPerspectiveCatalog,
+ validateSustainedHostUsage,validateGrantHostTiming,MAX_OPERATION_TIMEOUT_MS,createOperationRunner,createPerspectiveCatalog,
 } from '../core/contracts.mjs';
 import {CODES,StudioError} from '../core/errors.mjs';
 
@@ -779,4 +779,16 @@ test('sustained host resource counters preserve scope and reject physical claims
  assert.deepEqual(validateSustainedHostUsage(usage),usage);
  for(const bad of [{...usage,gpu_resources:'PASS'},{...usage,supervisor:{...counters,user_s:-1}},
   {...usage,reaped_children:{...counters,peak_rss_kib:1.5}},{...usage,extra:true}])assert.throws(()=>validateSustainedHostUsage(bad));
+});
+
+test('grant timing distinguishes logical hours from actual producer windows',()=>{
+ const value={scope:'AFTER_ECU_READY_TO_FINAL_COMMITTED_GRANT',clock:'HOST_MONOTONIC_NS',grants:3600,
+  elapsed_ns:3600e9,max_grant_interval_ns:1e9,sha256:'a'.repeat(64),physical_timing:'NOT ASSERTED'};
+ assert.equal(validateGrantHostTiming(value,3600,'PASS_SCOPED'),value);
+ const fast={...value,elapsed_ns:3000e9};
+ assert.equal(validateGrantHostTiming(fast,3600,'INSUFFICIENT_DURATION'),fast);
+ for(const [timing,count,verdict] of [[fast,3600,'PASS_SCOPED'],[value,3599,'PASS_SCOPED'],
+  [{...value,max_grant_interval_ns:1},3600,'PASS_SCOPED'],[{...value,physical_timing:'PASS'},3600,'PASS_SCOPED'],
+  [{...value,elapsed_ns:Infinity},3600,'PASS_SCOPED'],[{...value,sha256:'bad'},3600,'PASS_SCOPED']])
+  assert.throws(()=>validateGrantHostTiming(timing,count,verdict));
 });

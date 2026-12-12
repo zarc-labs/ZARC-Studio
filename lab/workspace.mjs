@@ -122,7 +122,7 @@ function showMeasurement(value){
   measurementViews=runtimeMeasurementViews(identity,value.report,descriptor.version);
   if(!measurementViews.length){
    const rec=value.report.recording;
-   $('measurementStatus').textContent=rec?'Sealed native recording: '+rec.observed_grants+' grants · '+rec.rows+' rows · recording and matching replay retained by host. Summary export includes digests'+(rec.host_usage?' and scoped Linux host CPU/fault/RSS counters (not ECU or GPU use)':'')+'; acceptance NOT RUN.':'This profile has no admitted timestamped native measurement projection. Untimed observations remain in the summary.';return;
+   $('measurementStatus').textContent=rec?'Sealed native recording: '+rec.observed_grants+' grants · '+rec.rows+' rows · recording and matching replay retained by host. Summary export includes digests'+(rec.host_usage?' and scoped Linux host CPU/fault/RSS counters (not ECU or GPU use)':'')+(rec.grant_host_timing?' · producer wall window '+(rec.grant_host_timing.elapsed_ns/1e9).toFixed(2)+' s · one-hour window '+rec.one_hour_wall_clock_window:' · wall-clock window not supplied')+'; acceptance NOT RUN.':'This profile has no admitted timestamped native measurement projection. Untimed observations remain in the summary.';return;
   }
   $('measurementSelection').hidden=false;
   measurementOptions('measurementRun',measurementViews.map(v=>[v.run,v.run==='native'?'Native queue':v.run==='p01'?'Native P01 campaign':v.run==='recorded'?'Recorded capture':'Run '+v.run.toUpperCase()]));
