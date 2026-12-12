@@ -3,3 +3,11 @@ body{margin:0}main{max-width:76rem;margin:auto;padding:1.5rem}
 input,select,button{font:inherit;margin:.3rem;padding:.3rem}label{display:block;font-weight:600}output{display:block}
 input[type=range]{width:min(90%,40rem)}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left}
 th,td{border-bottom:1px solid GrayText;padding:.5rem;overflow-wrap:anywhere}#scope{overflow-wrap:anywhere}button:disabled{opacity:.5}
+
+#p01Scope{overflow-wrap:anywhere}#p01Digest,#p01Revision{max-width:95%}
+.p01-diagram{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;border:1px solid GrayText;border-radius:.7rem;padding:1rem;margin:1rem 0}
+.p01-zone,.p01-central{display:flex;flex-direction:column;justify-content:center;gap:.5rem;text-align:center;min-width:0}
+.p01-node{border:2px solid GrayText;border-radius:.5rem;padding:.7rem;overflow-wrap:anywhere}
+.p01-node[data-reported-output="1"]{border-style:double;border-width:5px}
+.p01-link{font-size:.85rem;overflow-wrap:anywhere}
+@media(max-width:680px){.p01-diagram{grid-template-columns:1fr}}
