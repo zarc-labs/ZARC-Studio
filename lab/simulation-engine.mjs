@@ -56,7 +56,8 @@ export class SimulationEngine {
     const prior = this.#status;
     this.#status = 'paused';
     try { return this.#tick(input); }
-    // #tick sets status to 'failed' only for provider step errors.
+    // #tick sets status to 'failed' for any error inside its timed section,
+    // which covers provider execution, the clock advance and the observation snapshot.
     // Admission (validateInput) errors propagate without touching status,
     // so we restore the prior state for any non-failed error here.
     catch (error) { if (this.#status !== 'failed') this.#status = prior; throw error; }
