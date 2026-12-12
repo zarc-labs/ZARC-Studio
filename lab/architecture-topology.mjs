@@ -81,5 +81,5 @@ export class ArchitectureProject extends BaseProject {
   architectureReport(){return inspectArchitecture(this.snapshot())}
   compareArchitecture(other){return compareArchitecture(this.snapshot(),other)}
   connect(from,to,kind="network"){this.edit(p=>{if(p.links.some(l=>l.from===from&&l.to===to&&l.kind===kind))fail("Duplicate link");p.links.push({from,to,kind})})}
-  disconnect(from,to,kind="network"){this.edit(p=>{const index=p.links.findIndex(l=>l.from===from&&l.to===to&&l.kind===kind);if(index<0)fail("Unknown link");p.links.splice(index,1)})}
+  disconnect(from,to,kind="network"){this.edit(p=>{const index=p.links.findIndex(l=>l.kind===kind&&((l.from===from&&l.to===to)||(l.from===to&&l.to===from)));if(index<0)fail("Unknown link");p.links.splice(index,1)})}
 }
