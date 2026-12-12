@@ -96,7 +96,7 @@ $('p01Import').onclick=async()=>{
   $('p01Controls').hidden=false;$('p01Status').textContent='Historical report digest matched and selected projection checked. Producer identity and raw captures remain unverified.';renderP01();
  }catch(error){if(token===p01Generation)clearP01('Campaign rejected: '+error.message)}
 };
-for(const id of ['p01Recording','p01Digest','p01Revision'])$(id).addEventListener('change',()=>{++p01Generation;clearP01('Inputs changed; import explicitly to inspect.')});
+for(const id of ['p01Recording','p01Digest','p01Revision'])$(id).addEventListener(id==='p01Recording'?'change':'input',()=>{++p01Generation;clearP01('Inputs changed; import explicitly to inspect.')});
 $('p01Position').addEventListener('input',renderP01);
 $('p01First').onclick=()=>moveP01(1);
 $('p01Previous').onclick=()=>moveP01(Number($('p01Position').value)-1);
