@@ -1,5 +1,5 @@
 import {createPerspectiveCatalog,IPC} from '../core/contracts.mjs';
-import {serializeProject,MAX_PROJECT_BYTES,createProjectWorkspace,MAX_WORKSPACE_BYTES,MAX_WORKSPACE_PROJECTS} from './project.mjs';
+import {createProject,serializeProject,MAX_PROJECT_BYTES,createProjectWorkspace,MAX_WORKSPACE_BYTES,MAX_WORKSPACE_PROJECTS} from './project.mjs';
 import {availability} from './domain.mjs';
 import {importNativeQueueMeasurement,MeasurementSession,exportMeasurementJSON,exportMeasurementCSV} from './measurement.mjs';
 import {mountInstrumentation} from './instruments.mjs';
@@ -19,7 +19,7 @@ function navigate(id){
  applyDock();
  for(const p of Object.keys(views))$(p+'Tab').setAttribute('aria-pressed',String(p===id));
  $('workspaceMain').dataset.view=id;
- $('perspectiveStatus').textContent=({welcome:'Start and help · local workspace',architecture:'Architecture · synthetic project',runtime:'Runtime · host-authorized fixed profiles',notes:'Notes · local plain text · no execution',project:'Project explorer · imported synthetic configuration only',dashboard:'Dashboard · shell state and observed runtime only',split:'Split · independent panels; no duplicated sessions'})[id];
+ $('perspectiveStatus').textContent=({welcome:'Start and help · local workspace',architecture:'Architecture · synthetic project',runtime:'Runtime · host-authorized fixed profiles',notes:'Notes · local plain text · no execution',project:'Project explorer · local synthetic configurations only',dashboard:'Dashboard · shell state and observed runtime only',split:'Split · independent panels; no duplicated sessions'})[id];
  recordView(id);
  if(id==='dashboard')refreshDashboard();
 }
@@ -617,9 +617,9 @@ function renderExplorer(){
  const snapshots=explorerWorkspace.list(),selector=$('explorerProjects');
  selector.replaceChildren(...snapshots.map(project=>{const option=document.createElement('option');option.value=String(project.index);option.textContent=project.name+' · '+project.kind+' / '+project.architecture;return option}));
  if(explorerWorkspace.selected()!==null)selector.value=String(explorerWorkspace.selected());
- selector.disabled=!snapshots.length;$('explorerWorkspaceExport').disabled=!snapshots.length;
+ selector.disabled=!snapshots.length;$('explorerWorkspaceExport').disabled=!snapshots.length;$('explorerCreate').disabled=snapshots.length>=MAX_WORKSPACE_PROJECTS;
  $('explorerCount').textContent=snapshots.length+' of '+MAX_WORKSPACE_PROJECTS+' snapshots open';
- for(const id of ['explorerClear','explorerExport','explorerGroup','explorerFilter'])$(id).disabled=!p;
+ for(const id of ['explorerClear','explorerExport','explorerGroup','explorerFilter','explorerEdit'])$(id).disabled=!p;
  const entries=p?explorerRecords(p,group):[];
  const filtered=entries.filter(row=>!query||(row.id+' '+row.title+' '+row.state+' '+JSON.stringify(row.detail)).toLowerCase().includes(query));
  const count=filtered.length,pages=Math.max(1,Math.ceil(count/EXPLORER_PAGE));explorerPage=Math.min(explorerPage,pages-1);
@@ -650,6 +650,39 @@ function inspectProjectText(text){
  const next=explorerWorkspace.add(text);
  showWorkspaceProject('Validated imported configuration: '+next.name+' · not active or live.');
 }
+$('explorerCreate').onclick=()=>{
+ ++explorerRequest;
+ try{
+  const project=createProject({name:$('explorerNewName').value,kind:$('explorerNewKind').value,architecture:$('explorerNewArchitecture').value});
+  const next=explorerWorkspace.add(serializeProject(project));
+  $('explorerNewName').value='';
+  showWorkspaceProject('Created configuration: '+next.name+' · not active or live.');
+ }catch(error){$('explorerStatus').textContent='Creation refused: '+error.message+'. Existing snapshots unchanged.'}
+};
+let editTarget=null;
+$('explorerEdit').onclick=()=>{
+ if(!inspectedProject||$('explorerEditDialog').open)return;
+ // Invalidate pending imports before binding the exact selected configuration.
+ editTarget={request:++explorerRequest,index:explorerWorkspace.selected(),text:serializeProject(inspectedProject)};
+ $('explorerEditText').value=editTarget.text;
+ $('explorerEditStatus').textContent='Edit configuration JSON; Apply validates the complete candidate.';
+ $('explorerEditDialog').showModal();$('explorerEditText').focus();
+};
+$('explorerEditApply').onclick=()=>{
+ if(!$('explorerEditDialog').open||!editTarget)return;
+ try{
+  if(editTarget.request!==explorerRequest||editTarget.index!==explorerWorkspace.selected()||
+     !inspectedProject||serializeProject(inspectedProject)!==editTarget.text)
+   throw Error('Selection changed; close and reopen the editor');
+  const next=explorerWorkspace.replace($('explorerEditText').value);
+  ++explorerRequest;editTarget=null;$('explorerEditDialog').close();$('explorerEditText').value='';
+  showWorkspaceProject('Updated configuration: '+next.name+' · not active or live.');
+ }catch(error){$('explorerEditStatus').textContent='Edit refused: '+error.message+'. Existing snapshots unchanged.'}
+};
+$('explorerEditCancel').onclick=()=>$('explorerEditDialog').close();
+$('explorerEditDialog').addEventListener('close',()=>{
+ if(!$('explorerEditDialog').open){editTarget=null;$('explorerEditText').value='';}
+});
 $('explorerImport').onchange=async()=>{
  const file=$('explorerImport').files[0];$('explorerImport').value='';if(!file)return;
  const request=++explorerRequest;

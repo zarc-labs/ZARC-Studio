@@ -131,6 +131,27 @@ test('workspace browser controls expose fixed provider limits and observed summa
   await page.locator('#explorerImport').setInputFiles({name:'duplicate.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({...project,name:'EXPLORER TEST'}))});
   await page.waitForFunction(()=>document.querySelector('#explorerStatus').textContent.includes('name conflicts'));
   assert.equal(await page.locator('#explorerRows tr').count(),32);
+  // Actual authoring controls must preserve the other open project on refusal and success.
+  await page.locator('#explorerEdit').click();
+  const original=JSON.parse(await page.locator('#explorerEditText').inputValue());
+  await page.locator('#explorerEditText').fill(JSON.stringify({...original,name:second.name}));
+  await page.locator('#explorerEditApply').click();
+  assert.match(await page.locator('#explorerEditStatus').textContent(),/name conflicts/);
+  assert.equal(await page.locator('#explorerEditDialog').isVisible(),true);
+  await page.locator('#explorerEditText').fill(JSON.stringify({...original,name:'Edited explorer project',ecus:original.ecus.slice(0,4)}));
+  await page.locator('#explorerEditApply').click();
+  assert.equal(await page.locator('#explorerEditDialog').isVisible(),false);
+  assert.equal(await page.locator('#explorerRows tr').count(),4);
+  await page.locator('#explorerProjects').selectOption('1');assert.equal(await page.locator('#explorerRows tr').count(),2);
+  await page.locator('#explorerProjects').selectOption('0');
+  await page.locator('#explorerEdit').click();await page.locator('#explorerEditText').fill('{}');
+  await page.locator('#explorerEditApply').click();assert.match(await page.locator('#explorerEditStatus').textContent(),/Edit refused/);
+  await page.locator('#explorerEditCancel').click();assert.equal(await page.locator('#explorerRows tr').count(),4);
+  await page.locator('#explorerNewName').fill('New template project');await page.locator('#explorerNewKind').selectOption('Hybrid');
+  await page.locator('#explorerNewArchitecture').selectOption('centralized');await page.locator('#explorerCreate').click();
+  assert.match(await page.locator('#explorerCount').textContent(),/3 of 8/);
+  assert.equal(await page.locator('#explorerRows tr').count(),1);
+  await page.locator('#explorerClear').click();await page.locator('#explorerProjects').selectOption('0');
   const portable={schema:'zarc-studio.workspace/1',active:1,projects:[project,second]};
   const payload={name:'workspace.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(portable))};
   page.once('dialog',dialog=>dialog.dismiss());
