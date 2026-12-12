@@ -4,7 +4,7 @@ import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {createHash,webcrypto} from 'node:crypto';
 import assert from 'node:assert/strict';
-import {exportTriggerWindowJSON,importTriggerWindowJSON,replayTriggerWindow,createTriggeredCapture,measurementStatistics,MeasurementSession,signalKey,createSignalCatalog,exportMeasurementJSON,importMeasurementJSON,exportMeasurementCSV,importMeasurementCSV,playback,signalSeries,eventTimeline,correlate,compareRuns,groupSignals,createReferenceMeasurement,importNativeQueueMeasurement,importVendorMeasurement,importRenodeMeasurement,runtimeMeasurementViews,importP01Campaign} from '../lab/measurement.mjs';
+import {exportTriggerWindowJSON,importTriggerWindowJSON,replayTriggerWindow,createTriggeredCapture,measurementStatistics,MeasurementSession,signalKey,createSignalCatalog,exportMeasurementJSON,importMeasurementJSON,exportMeasurementCSV,importMeasurementCSV,playback,signalSeries,eventTimeline,correlate,compareRuns,groupSignals,createReferenceMeasurement,importNativeQueueMeasurement,importVendorMeasurement,importRenodeMeasurement,runtimeMeasurementViews,importP01Campaign,importP01NativeMeasurement} from '../lab/measurement.mjs';
 import {mountInstrumentation} from '../lab/instruments.mjs';
 import {createReferenceSimulation,REFERENCE_DESCRIPTOR} from '../lab/simulation-reference.mjs';
 
@@ -370,4 +370,48 @@ test('P01 replay rejects contradictory grants, endpoint and retained report inve
   const report=p01CampaignFixture();change(report);const bytes=p01Bytes(report);
   await assert.rejects(importP01Campaign(bytes,p01Options(bytes)),reason);
  }
+});
+
+
+function nativeP01MeasurementFixture(count=2){
+ const frames=[];
+ for(let sequence=1;sequence<=count;sequence++){
+  const f={sequence,logical_ms:sequence*1000,clockBasis:'application-logical-grant',projectSha256:'d'.repeat(64),campaignSha256:'e'.repeat(64)};
+  for(const [zone,edge,adc,output] of [['front','body',100,1],['rear','power',200,0]]){
+   Object.assign(f,{[zone+'_adc']:adc,[zone+'_demand']:output,[zone+'_output']:output,[zone+'_seq']:sequence,[zone+'_model_input_uv']:adc*100,
+    [edge+'_demand']:output,[edge+'_epoch']:1,[edge+'_tx_seq']:sequence,[edge+'_matched_zone_rx_seq']:sequence});
+  }
+  Object.assign(f,{hpc_grant_observed:true,hpc_front_seq:sequence,hpc_rear_seq:sequence,hpc_bits:1});
+  frames.push(f);
+ }
+ return {version:1,profile:'p01-native',mode:'emulated',origin:'fresh-native-p01-campaign',sourceRevision:'a'.repeat(40),
+  studioRevision:'b'.repeat(40),providerSha256:'c'.repeat(64),acceptance:'NOT RUN',frames,omissionReason:null};
+}
+test('completed native P01 report becomes a bounded logical-grant measurement and endpoint recording',()=>{
+ const id={...identity,providerId:'p01-native',mode:'emulated'},report=nativeP01MeasurementFixture(32);
+ const [view]=runtimeMeasurementViews(id,report,'1.0.0'),r=view.record;
+ assert.equal(view.run,'p01');assert.deepEqual(view.clocks,[{clockDomain:'p01.application-grant',nowMs:32000}]);
+ assert.equal(r.catalog.length,19);assert.equal(r.events.length,672);assert.equal(r.dropped,0);
+ assert.equal(r.provenance.artifactSha256,report.providerSha256);assert.equal(r.provenance.sourceRevision,report.sourceRevision);
+ assert.match(r.provenance.origin,new RegExp(report.frames[0].projectSha256));assert.match(r.provenance.origin,new RegExp(report.frames[0].campaignSha256));
+ assert.equal(r.catalog.some(d=>d.localId.includes('model')),false);
+ const front=r.catalog.find(d=>d.sourceId==='p01.front.application-grant'&&d.localId==='adc');
+ assert.deepEqual(r.events.filter(e=>e.payload.signalKey===signalKey(front)).map(e=>e.payload.value),Array(32).fill(100));
+ assert.equal(r.events.filter(e=>e.type==='diagnostic'&&e.payload.sender==='body'&&e.payload.receiver==='front').length,32);
+ assert.equal(r.events.filter(e=>e.type==='diagnostic'&&e.payload.channel==='rearbus').length,32);
+ assert.ok(r.events.every(e=>e.timestamp.clockDomain==='p01.application-grant'));
+ assert.deepEqual(importMeasurementJSON(exportMeasurementJSON(r)),r);
+ assert.deepEqual(importMeasurementCSV(exportMeasurementCSV(r)),r);
+});
+test('native P01 measurement refuses incompatible provenance, mixed pins and contradictory grants',()=>{
+ const id={...identity,providerId:'p01-native',mode:'emulated'};
+ for(const change of [r=>r.acceptance='PASS',r=>r.origin='recorded-replay',r=>r.frames[1].projectSha256='f'.repeat(64),
+  r=>r.frames[1].campaignSha256='f'.repeat(64),r=>r.frames[1].logical_ms=1000,r=>r.frames[0].hpc_bits=0,
+  r=>r.frames[0].body_demand=0,r=>r.frames[1].front_seq=1,r=>r.frames[0].rear_model_input_uv=-1,
+  r=>r.frames[0].front_adc=65536,r=>r.frames[0].hpc_grant_observed=false,r=>r.frames[0].extra=0,r=>r.frames=[]]){
+  const report=nativeP01MeasurementFixture();change(report);
+  assert.throws(()=>importP01NativeMeasurement(id,report,'1.0.0'));
+ }
+ assert.throws(()=>importP01NativeMeasurement({...id,mode:'recorded'},nativeP01MeasurementFixture(),'1.0.0'));
+ assert.throws(()=>importP01NativeMeasurement(id,nativeP01MeasurementFixture(33),'1.0.0'));
 });
