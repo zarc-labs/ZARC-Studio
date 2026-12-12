@@ -20,8 +20,15 @@ Published by `tools/features.py` from `requirements/features.json`, the Studio r
 | STU-FEAT-012 | Shared native contracts | PROPOSED | 3 | none | 0 |
 | STU-FEAT-013 | Opaque-grant native protocol | PROPOSED | 3 | none | 0 |
 | STU-FEAT-014 | Admitted desktop and service layers | PROPOSED | 3 | none | 0 |
+| STU-FEAT-015 | Declared topology inspection and comparison | IMPLEMENTED | 3 | ZARC-VER-024 | 2 |
+| STU-FEAT-016 | Bounded native measurement and observation | IMPLEMENTED | 5 | ZARC-ADOPT-046 | 2 |
+| STU-FEAT-017 | Deterministic reference execution and offline replay | IMPLEMENTED | 3 | ZARC-ADOPT-047 | 3 |
+| STU-FEAT-018 | Optional MDF measurement exchange | IMPLEMENTED | 1 | ZARC-CON-033 | 1 |
+| STU-FEAT-019 | Raw and decoded vendor signal admission | IMPLEMENTED | 1 | none | 1 |
+| STU-FEAT-020 | Virtual service placement and unavailable functions | IMPLEMENTED | 1 | none | 2 |
+| STU-FEAT-021 | Declarative extension execution boundary | IMPLEMENTED | 1 | none | 1 |
 
-All 14 features name at least one Studio requirement and one supporting document; 1 claim applicability to a recorded baseline record out of 426 available identifiers.
+All 21 features name at least one Studio requirement and one supporting document; 5 claim applicability to a recorded baseline record out of 426 available identifiers.
 
 ## Notes
 
@@ -39,6 +46,13 @@ All 14 features name at least one Studio requirement and one supporting document
 - STU-FEAT-012: core/contracts.mjs and tests/contracts.test.mjs are written but not executed, so the capability stays a proposal; the field set, not a consumer, decides what is admitted.
 - STU-FEAT-013: No Electron dependency, no path or shell argument and no renderer-issued grant is admitted; cancellation is reported as a request, never as an achieved pass.
 - STU-FEAT-014: The layers are admitted ahead of their files; no desktop, service or CLI file exists yet, and the Electron bare specifier stays unadmitted until a real desktop module needs it.
+- STU-FEAT-015: Declared graph comparison only; no independent comparison to two exact upstream deployment configurations or physical wiring evidence.
+- STU-FEAT-016: Candidate observation acquisition only; no complete topology reconciliation, physical telemetry qualification or paired execution verdict asserted here.
+- STU-FEAT-017: Reference simulation and retained recording only; complete controlled seed, benign fault replay, and physical correlation remain open.
+- STU-FEAT-018: Selected optional MDF profile only, not full DBC/ARXML/TDF/ODX support, general MDF import, standards conformity or product acceptance.
+- STU-FEAT-019: Limited to admitted vendor definitions and existing fixtures; no generalized diagnostic decoding.
+- STU-FEAT-020: Declared virtual configuration, not measured production service placement.
+- STU-FEAT-021: Static and internal fixture scope; does not establish a qualified third-party sandbox.
 
 ## Requirement-to-feature-to-test matrix
 
@@ -55,7 +69,7 @@ Every Studio requirement appears once. A requirement without a feature is planne
 | STU-UX-002 | DRAFT | no feature | none |
 | STU-UX-003 | DRAFT | no feature | none |
 | STU-UX-004 | DRAFT | STU-FEAT-012 | none |
-| STU-UX-005 | DRAFT | STU-FEAT-001, STU-FEAT-010 | tests/domain.test.mjs, tests/evidence.test.mjs |
+| STU-UX-005 | DRAFT | STU-FEAT-001, STU-FEAT-010, STU-FEAT-016 | tests/domain.test.mjs, tests/evidence.test.mjs, tests/measurement.test.mjs, tests/runtime-native-measurement.test.mjs |
 | STU-3D-001 | DRAFT | no feature | none |
 | STU-3D-002 | DRAFT | STU-FEAT-003 | tests/lab.test.mjs |
 | STU-3D-003 | TESTED | STU-FEAT-004 | tests/gltf.test.mjs |
@@ -66,37 +80,37 @@ Every Studio requirement appears once. A requirement without a feature is planne
 | STU-ARC-001 | TESTED | STU-FEAT-001 | tests/domain.test.mjs |
 | STU-ARC-002 | TESTED | STU-FEAT-005 | tests/domain.test.mjs |
 | STU-ARC-003 | TESTED | STU-FEAT-005 | tests/domain.test.mjs |
-| STU-ARC-004 | TESTED | STU-FEAT-001 | tests/domain.test.mjs |
-| STU-ARC-005 | TESTED | STU-FEAT-005 | tests/domain.test.mjs |
-| STU-ARC-006 | TESTED | STU-FEAT-001 | tests/domain.test.mjs |
+| STU-ARC-004 | TESTED | STU-FEAT-001, STU-FEAT-015 | tests/architecture-topology.test.mjs, tests/domain.test.mjs, tests/topology-workspace.test.mjs |
+| STU-ARC-005 | TESTED | STU-FEAT-005, STU-FEAT-015 | tests/architecture-topology.test.mjs, tests/domain.test.mjs, tests/topology-workspace.test.mjs |
+| STU-ARC-006 | TESTED | STU-FEAT-001, STU-FEAT-015 | tests/architecture-topology.test.mjs, tests/domain.test.mjs, tests/topology-workspace.test.mjs |
 | STU-ARC-007 | DRAFT | no feature | none |
 | STU-SIG-001 | TESTED | STU-FEAT-002 | tests/domain.test.mjs, tests/vendor.test.mjs |
-| STU-SIG-002 | TESTED | STU-FEAT-002 | tests/domain.test.mjs, tests/vendor.test.mjs |
-| STU-SIG-003 | TESTED | STU-FEAT-002 | tests/domain.test.mjs, tests/vendor.test.mjs |
+| STU-SIG-002 | TESTED | STU-FEAT-002, STU-FEAT-016 | tests/domain.test.mjs, tests/measurement.test.mjs, tests/runtime-native-measurement.test.mjs, tests/vendor.test.mjs |
+| STU-SIG-003 | TESTED | STU-FEAT-002, STU-FEAT-016 | tests/domain.test.mjs, tests/measurement.test.mjs, tests/runtime-native-measurement.test.mjs, tests/vendor.test.mjs |
 | STU-SIG-004 | DRAFT | no feature | none |
-| STU-SIG-005 | TESTED | no feature | none |
-| STU-SIG-006 | TESTED | no feature | none |
-| STU-SIG-007 | TESTED | no feature | none |
-| STU-SIG-008 | DRAFT | no feature | none |
+| STU-SIG-005 | TESTED | STU-FEAT-019 | tests/vendor.test.mjs |
+| STU-SIG-006 | TESTED | STU-FEAT-016 | tests/measurement.test.mjs, tests/runtime-native-measurement.test.mjs |
+| STU-SIG-007 | TESTED | STU-FEAT-016, STU-FEAT-017 | tests/lab.test.mjs, tests/measurement.test.mjs, tests/runtime-native-measurement.test.mjs, tools/replay-browser-smoke.mjs |
+| STU-SIG-008 | DRAFT | STU-FEAT-018 | tests/test_measurement_mdf.py |
 | STU-SIG-009 | DRAFT | no feature | none |
 | STU-EXT-001 | TESTED | STU-FEAT-002 | tests/domain.test.mjs, tests/vendor.test.mjs |
 | STU-EXT-002 | TESTED | STU-FEAT-002, STU-FEAT-012 | tests/domain.test.mjs, tests/vendor.test.mjs |
 | STU-EXT-003 | DRAFT | no feature | none |
-| STU-EXT-004 | TESTED | no feature | none |
+| STU-EXT-004 | TESTED | STU-FEAT-021 | tests/evidence.test.mjs |
 | STU-EXT-005 | DRAFT | no feature | none |
 | STU-EXT-006 | DRAFT | no feature | none |
 | STU-EXT-007 | DRAFT | no feature | none |
 | STU-EXT-008 | DRAFT | no feature | none |
 | STU-SIM-001 | DRAFT | no feature | none |
-| STU-SIM-002 | TESTED | STU-FEAT-006 | tests/lab.test.mjs |
+| STU-SIM-002 | TESTED | STU-FEAT-006, STU-FEAT-017 | tests/lab.test.mjs, tests/measurement.test.mjs, tools/replay-browser-smoke.mjs |
 | STU-SIM-003 | DRAFT | no feature | none |
-| STU-SIM-004 | TESTED | STU-FEAT-006 | tests/lab.test.mjs |
+| STU-SIM-004 | TESTED | STU-FEAT-006, STU-FEAT-017 | tests/lab.test.mjs, tests/measurement.test.mjs, tools/replay-browser-smoke.mjs |
 | STU-SIM-005 | DRAFT | no feature | none |
 | STU-SIM-006 | DRAFT | no feature | none |
 | STU-SIM-007 | DRAFT | no feature | none |
 | STU-SDV-001 | TESTED | STU-FEAT-012 | none |
 | STU-SDV-002 | DRAFT | STU-FEAT-014 | none |
-| STU-SDV-003 | TESTED | no feature | none |
+| STU-SDV-003 | TESTED | STU-FEAT-020 | tests/evidence.test.mjs, tests/lab.test.mjs |
 | STU-SDV-004 | DRAFT | no feature | none |
 | STU-TEST-001 | DRAFT | no feature | none |
 | STU-TEST-002 | TESTED | STU-FEAT-010 | tests/evidence.test.mjs |
