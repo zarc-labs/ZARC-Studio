@@ -17,7 +17,7 @@ import {
  EXECUTION_VERSION,EXECUTION_MODES,EXECUTION_STATES,EXECUTION_ACTIONS,EXECUTION_EVENT_TYPES,createExecutionIdentity,createExecutionProvider,selectExecutionProvider,executionAvailability,createExecutionRequest,createExecutionEvent,createExecutionCursor,
  MAX_OPERATION_TIMEOUT_MS,createOperationRunner,createPerspectiveCatalog,
 } from '../core/contracts.mjs';
-import {CODES} from '../core/errors.mjs';
+import {CODES,StudioError} from '../core/errors.mjs';
 
 const code=(operation,value)=>{
  try{operation();throw new Error('expected a failure')}
@@ -506,6 +506,32 @@ test('a response echoes the identity it answers and never fakes a failure or a s
  code(()=>validateResponse({...success,sequence:1}),CODES.INVALID_INPUT);
  code(()=>validateResponse({...failure,error:{code:'made-up',message:'x'}}),CODES.INVALID_INPUT);
  code(()=>validateResponse({...failure,error:{code:'conflict',message:'  '}}),CODES.INVALID_INPUT);
+});
+
+/* A resolved code must not be re-derived away on the way into the response, or
+   every boundary that reports a conflict would report an internal failure. */
+test('a resolved error code and message survive response building in every shape',()=>{
+ const asked=createRequest('readResource',request('readResource',{resourceId:'res-1'}));
+ const descriptor=errorResponse(asked,{code:CODES.LIMIT_EXCEEDED,message:'Too many events',details:{count:2}});
+ assert.equal(descriptor.error.code,CODES.LIMIT_EXCEEDED);
+ assert.equal(descriptor.error.message,'Too many events');
+ assert.deepEqual(descriptor.error.details,{count:2});
+ const typed=errorResponse(asked,new StudioError(CODES.CONFLICT,'Revision mismatch',{revision:3}));
+ assert.equal(typed.error.code,CODES.CONFLICT);
+ assert.equal(typed.error.message,'Revision mismatch');
+ assert.deepEqual(typed.error.details,{revision:3});
+ assert.equal(errorFromCaught(asked,new StudioError(CODES.CANCELLED,'Operation was cancelled')).error.code,CODES.CANCELLED);
+ const foreign=errorResponse(asked,Object.assign(new Error('ENOENT here'),{code:'ENOENT'}));
+ assert.equal(foreign.error.code,CODES.INTERNAL);
+ assert.equal(foreign.error.message,'ENOENT here');
+ assert.equal(errorResponse(asked,{code:'made-up',message:'Unlisted'}).error.code,CODES.INTERNAL);
+ assert.equal(errorResponse(asked,'plain text').error.message,'plain text');
+ for(const blank of [null,undefined,{},{code:CODES.CONFLICT},{code:CODES.CONFLICT,message:'   '}]){
+  assert.equal(errorResponse(asked,blank).error.message,'Operation failed');
+ }
+ assert.equal(errorResponse(asked,null).error.code,CODES.INTERNAL);
+ assert.equal(errorResponse(asked,{code:CODES.CONFLICT}).error.code,CODES.CONFLICT);
+ assert.equal(errorResponse(asked,{code:CODES.INTERNAL,message:'x'.repeat(LIMITS.MESSAGE+64)}).error.message.length,LIMITS.MESSAGE);
 });
 
 test('bounded JSON refuses pollution, non-finite numbers and runaway shapes',()=>{
