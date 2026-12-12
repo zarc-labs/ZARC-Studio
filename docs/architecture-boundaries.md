@@ -18,7 +18,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | legacy | 2 | nothing | refused | The frozen 0.1 Canvas 2D demonstration. Retained as a record; no layer may import it. |
 | tooling | 12 | core, domain, view, app | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. |
 | diagnostics | 5 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 59 | core, domain, view, app, services, ui, cli, desktop, tooling, legacy, runtime, diagnostics | permitted | Node test suite. May observe every layer, including the server-side services and the desktop host it must keep honest, and the legacy demonstration. |
+| test | 60 | core, domain, view, app, services, ui, cli, desktop, tooling, legacy, runtime, diagnostics | permitted | Node test suite. May observe every layer, including the server-side services and the desktop host it must keep honest, and the legacy demonstration. |
 
 ## Members
 
@@ -34,7 +34,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 ### domain
 
 - `lab/architecture-model.mjs` imports: lab/domain.mjs
-- `lab/architecture-topology.mjs` imports: lab/domain.mjs
+- `lab/architecture-topology.mjs` imports: lab/architecture-model.mjs, lab/domain.mjs
 - `lab/dbc-profile.mjs` imports: none
 - `lab/domain.mjs` imports: none
 - `lab/extension-sdk-v1.mjs` imports: lab/domain.mjs
@@ -139,7 +139,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/agent06-legacy-formats.test.mjs` imports: lab/legacy-format-metadata.mjs
 - `tests/agent06-standards-inventory.test.mjs` imports: lab/standards-inventory.mjs
 - `tests/agent06-xml-metadata.test.mjs` imports: none
-- `tests/architecture-topology.test.mjs` imports: lab/architecture-topology.mjs, lab/domain.mjs
+- `tests/architecture-topology.test.mjs` imports: lab/architecture-model.mjs, lab/architecture-topology.mjs, lab/domain.mjs
 - `tests/architecture.test.mjs` imports: none
 - `tests/baseline.test.mjs` imports: none
 - `tests/benchmark.test.mjs` imports: none
@@ -156,7 +156,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/extension-sdk-v1.test.mjs` imports: cli/main.mjs, lab/extension-sdk-v1.mjs, lab/project.mjs
 - `tests/features.test.mjs` imports: none
 - `tests/gltf.test.mjs` imports: lab/gltf.mjs
-- `tests/lab.test.mjs` imports: lab/domain.mjs
+- `tests/lab.test.mjs` imports: lab/domain.mjs, lab/renderer.mjs
 - `tests/licence-policy.test.mjs` imports: tools/licence-policy.mjs
 - `tests/licence.test.mjs` imports: tools/licence.mjs
 - `tests/measurement-analysis.test.mjs` imports: lab/measurement-analysis.mjs, lab/measurement-studio.mjs, lab/measurement.mjs
@@ -164,7 +164,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/measurement-inspect.test.mjs` imports: lab/measurement.mjs, tools/measurement-inspect.mjs
 - `tests/measurement-review.test.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs, tools/measurement-review.mjs
 - `tests/measurement.test.mjs` imports: lab/instruments.mjs, lab/measurement.mjs, lab/simulation-reference.mjs
-- `tests/native-development.test.mjs` imports: desktop/development.mjs, lab/project.mjs
+- `tests/native-development.test.mjs` imports: core/contracts.mjs, desktop/development.mjs, lab/project.mjs
 - `tests/native-grant.test.mjs` imports: runtime/bridge.mjs
 - `tests/native-project-switch.test.mjs` imports: desktop/ipc.mjs
 - `tests/network-observations.test.mjs` imports: lab/network-observations.mjs
@@ -172,6 +172,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/p01-sustained-progress.test.mjs` imports: desktop/ipc.mjs, desktop/main.mjs
 - `tests/project.test.mjs` imports: lab/domain.mjs, lab/project.mjs
 - `tests/qa-release-gate.test.mjs` imports: tools/qa-release-gate.mjs
+- `tests/register-provenance.test.mjs` imports: none
 - `tests/requirements-draft.test.mjs` imports: requirements/draft-model.mjs
 - `tests/requirements-exchange.test.mjs` imports: requirements/artifact-signature.mjs, requirements/draft-model.mjs, requirements/reqif.mjs
 - `tests/requirements-explorer.test.mjs` imports: requirements/trace-model.mjs
