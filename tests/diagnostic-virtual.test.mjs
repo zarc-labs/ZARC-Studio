@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT */
-import test from 'node:test';
+import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {simulateDiagnosticBench,interpretRecordedObdSample} from '../diagnostics/virtual-ecu.mjs';
 const bench=samples=>({schema:'zarc-studio.synthetic-ecu/1',datasetId:'bench',samples});
