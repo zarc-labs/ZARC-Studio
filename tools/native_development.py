@@ -28,7 +28,7 @@ def source_inventory(runner, root):
     """Enumerate only tracked portable C runtime files; never follow browser paths."""
     raw = runner.run(["git", "ls-files", "-z", "--", "src/runtime/core/src",
                       "src/runtime/core/include/zarc"], root)
-    paths = [name for name in raw.decode("utf-8").split("\\0") if SOURCE_PATTERN.fullmatch(name)]
+    paths = [name for name in raw.decode("utf-8").split("\0") if SOURCE_PATTERN.fullmatch(name)]
     require(1 <= len(paths) <= 128 and len(set(paths)) == len(paths), "Invalid source inventory")
     inventory = {}
     total = 0
@@ -46,9 +46,9 @@ def semantic_position(text, position):
     require(type(position) is dict and set(position) == {"line", "character"}
             and all(type(position[k]) is int and position[k] >= 0 for k in position),
             "Invalid semantic position")
-    lines = text.split("\\n")
+    lines = text.split("\n")
     line, character = position["line"], position["character"]
-    require(line < len(lines) and character <= len(lines[line].rstrip("\\r").encode("utf-16-le")) // 2,
+    require(line < len(lines) and character <= len(lines[line].rstrip("\r").encode("utf-16-le")) // 2,
             "Semantic position outside source")
     return position
 
