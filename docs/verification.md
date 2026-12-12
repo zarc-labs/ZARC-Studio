@@ -5,9 +5,9 @@ Every product requirement stays DRAFT until the complete acceptance criterion ha
 ## Verdict ladder
 - DRAFT — nothing executed; evidence is NOT RUN.
 - TESTED — an internal test, internal review or browser smoke record covers the complete acceptance criterion. This is an internal claim only.
-- ACCEPTED — requires a named owner approval in `requirements/authority.json` with a manifest digest over the accepted records. The coding agent never writes this state, and an unsupported acceptance is rejected by the validator.
+- ACCEPTED — requires a named owner approval in `requirements/authority.json` with a revision-bound manifest digest over the exact accepted criterion and evidence records. The coding agent never writes this state, and an unsupported acceptance is rejected by the validator.
 
-Distinguish internal test, external independent test, physical validation and formal acceptance; only the first exists here. `python tools/register.py --self-test` exercises ten negative cases of the ladder.
+Distinguish internal test, external independent test, physical validation and formal acceptance; only the first exists here. `python tools/register.py --self-test` exercises the existing ladder cases and the new synthetic provenance cases. `python tests/test_register_provenance.py -v` independently exercises the actual validator on isolated v1/v2 fixtures, including a valid legacy TESTED record, a valid revision-bound record, stale criterion/source refusal and exact approval scope. See [criterion and evidence provenance](criterion-evidence-provenance.md) for the opt-in v2 scheme and migration restrictions. Existing v1 records still require current source pins; no historical evidence is automatically upgraded, and no owner acceptance is claimed.
 ## Gates
 G0 controlled requirements and upstream pin; G1 deterministic offline reference slice and negative tests; G2 qualified renderer and extension contract; G3 admitted signal recording and replay; G4 simulator and architecture validation; G5 independent interoperability and release review. Every gate publishes actual outcomes and unresolved defects. No automatic release on tests alone.
 ## Performance
