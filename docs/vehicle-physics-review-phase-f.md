@@ -109,6 +109,9 @@ energy' = energy + mass × drive × distance / 3600000
 - Drag parameter interpreted as effective area in m² (not dimensionless Cd)
 - No tire relaxation or slip-angle dynamics; combined grip allocation is algebraic
 - Braking gets priority over drive in the grip budget
+
+> **Note:** The SI motion model applies braking priority — when brake is applied, throttle is suppressed (`si-motion.mjs:27`). The equations above assume non-braking conditions.
+
 - No suspension, no roll, no pitch, no vertical dynamics
 - No powertrain model (torque curve, gearbox, efficiency map)
 - Energy is positive mechanical traction work only
@@ -201,7 +204,7 @@ Procedural 3D mesh generation for four vehicle silhouettes (EV, ICE, Hybrid, Com
 | Traction force | `throttle × traction` | m/s² (traction is m/s²) | ✓ acceleration |
 | Brake force | `brake × 7` | m/s² (7 is m/s²) | ✓ acceleration |
 | Drag | `0.008 × drag × speed²` | drag is dimensionless × (m/s)² → m²/s² | **✗ Not acceleration** |
-| Rolling | `0.1 × (speed > 0)` | dimensionless | **✗ Not acceleration** |
+| Rolling | `0.1 × (speed > 0)` | implicit m/s² | **✗ Not acceleration** |
 
 **Finding:** The legacy model has **dimensional inconsistencies**. The drag coefficient 0.008 has implicit units of 1/m, and the rolling resistance 0.1 has implicit units of m/s². These are not documented. The equation works numerically but is not dimensionally transparent.
 
@@ -225,20 +228,22 @@ All quantities in mm, mm/s, mm/s². Integer arithmetic. Internally consistent wi
 
 ## 5. Gap Analysis
 
-### 5.1 Directive Requirements vs. Current Implementation
+### 5.1 Directive Tasks vs. Current Implementation
 
-| Requirement (Phase 16 / STU-SIM) | Status | Current Coverage |
+The Phase 16 directive defines task IDs (SIM-001 through SIM-038) that are distinct from the formal requirement IDs in `requirements/register.json` (STU-SIM-001 through STU-SIM-007). The table below references directive task IDs where no corresponding register requirement exists.
+
+| Directive Task (Phase 16) | Status | Current Coverage |
 |-----------------------------------|--------|------------------|
-| SIM-002: Reference dynamics with documented assumptions | TESTED | ✓ Legacy + SI models with documented limits |
-| SIM-003: Tire, suspension, powertrain, energy, thermal models | DRAFT / NOT RUN | **✗ None implemented** |
-| SIM-006: Roads, traffic, weather, friction, sensor models | DRAFT / NOT RUN | Partial: friction input exists; no road, traffic, weather |
-| SIM-010: Environmental model interfaces | NOT RUN | **✗ Not implemented** |
-| SIM-027: FMI/FMU interoperability | NOT RUN | **✗ Not implemented** |
-| SIM-028: OpenDRIVE interoperability | NOT RUN | **✗ Not implemented** |
-| SIM-029: OpenSCENARIO interoperability | NOT RUN | **✗ Not implemented** |
-| SIM-030: ASAM OSI interoperability | NOT RUN | **✗ Not implemented** |
-| SIM-032: CARLA integration evaluation | NOT RUN | **✗ Not evaluated** |
-| SIM-038: Model validity and fidelity documentation | NOT RUN | Partial: metadata limitations exist |
+| SIM-002: Reference dynamics with documented assumptions | TESTED | ✓ Legacy + SI models with documented limits (see STU-SIM-002) |
+| SIM-003: Tire, suspension, powertrain, energy, thermal models | DRAFT / NOT RUN | **✗ None implemented** (see STU-SIM-003) |
+| SIM-006: Roads, traffic, weather, friction, sensor models | DRAFT / NOT RUN | Partial: friction input exists; no road, traffic, weather (see STU-SIM-006) |
+| Directive task SIM-010: Environmental model interfaces | NOT RUN | **✗ Not implemented** (no corresponding register requirement) |
+| Directive task SIM-027: FMI/FMU interoperability | NOT RUN | **✗ Not implemented** (no corresponding register requirement) |
+| Directive task SIM-028: OpenDRIVE interoperability | NOT RUN | **✗ Not implemented** (no corresponding register requirement) |
+| Directive task SIM-029: OpenSCENARIO interoperability | NOT RUN | **✗ Not implemented** (no corresponding register requirement) |
+| Directive task SIM-030: ASAM OSI interoperability | NOT RUN | **✗ Not implemented** (no corresponding register requirement) |
+| Directive task SIM-032: CARLA integration evaluation | NOT RUN | **✗ Not evaluated** (no corresponding register requirement) |
+| Directive task SIM-038: Model validity and fidelity documentation | NOT RUN | Partial: metadata limitations exist (no corresponding register requirement) |
 
 ### 5.2 Physics Domain Gap Matrix
 
@@ -342,7 +347,7 @@ Based on the current implementation, the following fidelity level is achievable 
 
 > ZARC-Studio provides an **educational behavioural fixture** for vehicle motion simulation. The models are:
 >
-> - **Longitudinal:** Point-mass Euler integration with quadratic drag and rolling resistance. Speed range 0–15 m/s (SI model) or 0–90 m/s (legacy, uncalibrated).
+> - **Longitudinal:** Point-mass Euler integration with quadratic drag and rolling resistance. Speed range 0–15 m/s (SI model) or 0–90 m/s (legacy, uncalibrated). The 0–90 m/s range is a velocity clamp, not a reachable equilibrium — actual top speed depends on powertrain and drag parameters.
 > - **Lateral:** Kinematic bicycle model with fixed wheelbase (2.7 m) and combined-grip curvature limiting. No slip-angle dynamics.
 > - **Vertical:** Not modeled. 3D renderer pitch/roll are visual only.
 > - **Powertrain:** Not modeled. Energy is illustrative mechanical work.
