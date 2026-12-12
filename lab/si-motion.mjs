@@ -1,4 +1,4 @@
-import {availability} from '../domain.mjs';
+import {availability} from './domain.mjs';
 
 // Selected uncalibrated SI point-mass + kinematic bicycle. No tire relaxation,
 // suspension, powertrain or measured vehicle envelope. Integrates a constant

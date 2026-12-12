@@ -1,7 +1,7 @@
 import {ReferenceProvider, Project, availability, samples, validate} from './domain.mjs';
 import {CODES, expect} from '../core/errors.mjs';
 import {SimulationEngine} from './simulation-engine.mjs';
-import {SIMotionProvider, SI_MODEL, SI_LIMITS} from './simulation/si-motion.mjs';
+import {SIMotionProvider, SI_MODEL, SI_LIMITS} from './si-motion.mjs';
 import {MODEL_KIND, COMPONENTS, CONNECTIONS, PERIPHERAL_LIMITS, initialHardware, normalizeInput, hardwareTick, normalizeHardwareConfig, normalizePeripheralInput, initialPeripherals, peripheralTick} from './virtual-hardware.mjs';
 
 // The current shared provider record (core/contracts.mjs) is a host descriptor;
