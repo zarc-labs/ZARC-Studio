@@ -1,0 +1,3433 @@
+{
+  "schema": "studio.upstream-applicability/1",
+  "basis": {
+    "upstream_snapshot_blob": "a10f1338b8194e9c49cf14cbe4db2e448240f6a5",
+    "studio_register_blob": "bf863a58a512183b5dc61a412a8c3f718602f4e0",
+    "upstream_commit": "9800eea6666e158f48b291eda43d99078f0bb36e"
+  },
+  "status": "CANDIDATE_REVIEW",
+  "records": [
+    {
+      "id": "ZARC-ADOPT-001",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-002",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-003",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-004",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-005",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-006",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-007",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-008",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-009",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-010",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-011",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-012",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-013",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-014",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-015",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-016",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-017",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-018",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-019",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-020",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-021",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-022",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-023",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-024",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-025",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-026",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-027",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-028",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-029",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-030",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-031",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-032",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-033",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-034",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-035",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-036",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-037",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-038",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-039",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-040",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-041",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-042",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-043",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-044",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-045",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-046",
+      "kind": "requirement",
+      "disposition": "PARTIAL",
+      "studio_requirement_ids": [
+        "STU-SIG-002",
+        "STU-SIG-003",
+        "STU-UX-005"
+      ],
+      "rationale": "Studio sample metadata, validity and source-kind disclosure contribute to visualization. Actual controller telemetry, complete intended-versus-observed topology reconciliation and physical evidence remain unverified.",
+      "reviewer": "AI-assisted candidate review"
+    },
+    {
+      "id": "ZARC-ADOPT-047",
+      "kind": "requirement",
+      "disposition": "PARTIAL",
+      "studio_requirement_ids": [
+        "STU-SIM-004",
+        "STU-SIG-007"
+      ],
+      "rationale": "Studio reference fixed-step execution and replay contribute to deterministic virtual scenarios. Selected virtual ECU behavior, changed seed, benign fault transitions and applicable correlation remain separate.",
+      "reviewer": "AI-assisted candidate review"
+    },
+    {
+      "id": "ZARC-ADOPT-048",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-049",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-050",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-051",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-052",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-053",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-054",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-056",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-057",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-058",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-059",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-061",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-062",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-063",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-064",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-065",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-067",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-068",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-069",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-070",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-074",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-077",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-080",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-081",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-082",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADP-001",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-001",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-002",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-003",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-004",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-005",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-006",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-007",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-008",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-009",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-010",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-011",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-012",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-013",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-014",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-017",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-019",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-026",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-027",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-028",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-029",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ASR-030",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-001",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-002",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-003",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-004",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-005",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-006",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-007",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-008",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-009",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-010",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-011",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-012",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-013",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-014",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-015",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-016",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-017",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-018",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-019",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-020",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-021",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-022",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-023",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-027",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-028",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-029",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-030",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-031",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-032",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-CON-033",
+      "kind": "requirement",
+      "disposition": "PARTIAL",
+      "studio_requirement_ids": [
+        "STU-SIG-008"
+      ],
+      "rationale": "Admitted engineering-format adapters contribute to the selected exchange boundary. Existing candidate MDF scope does not establish all selected formats, independent consumer verification or conformance.",
+      "reviewer": "AI-assisted candidate review"
+    },
+    {
+      "id": "ZARC-DX-001",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-DX-002",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-001",
+      "kind": "requirement",
+      "disposition": "PARTIAL",
+      "studio_requirement_ids": [
+        "STU-SIG-001"
+      ],
+      "rationale": "Imported vendor signal definitions preserve source provenance and schema identity. The upstream obligation additionally covers each engineering fact, authoritative origin and responsible owner, including conflict handling. Studio signal provenance is only a partial contribution.",
+      "reviewer": "AI-assisted candidate review"
+    },
+    {
+      "id": "ZARC-ENG-002",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-004",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-005",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-006",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-007",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-008",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-009",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-010",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-011",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-012",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-013",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-014",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-015",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-016",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-017",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-018",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-019",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-020",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-021",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-022",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-023",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-024",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-025",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-027",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-028",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-029",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-030",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-032",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-033",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-034",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-035",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-036",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-037",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-038",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-EVD-001",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-EVD-002",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-EVD-003",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-GOV-001",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-GOV-002",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-GOV-003",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-HOST-001",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-HOST-002",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-HOST-003",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-HOST-004",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-HOST-005",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-HOST-006",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-HOST-007",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-HOST-008",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-HOST-009",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-HOST-010",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-HOST-011",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-HOST-012",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-HOST-013",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-HOST-014",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-HOST-015",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-INT-001",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-INT-002",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-INT-003",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-NET-001",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-NET-002",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-NET-003",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-NET-004",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-NET-005",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-NET-006",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-NET-007",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-NET-010",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-NET-011",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-OUT-001",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-OUT-002",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-OUT-003",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-OUT-004",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-OUT-005",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-OUT-006",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-OUT-007",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-OUT-008",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-OUT-009",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-OUT-010",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-OUT-011",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-OUT-012",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-OUT-013",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-OUT-014",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-OUT-015",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-OUT-016",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-001",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-002",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-003",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-004",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-005",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-006",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-007",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-008",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-009",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-010",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-011",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-012",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-013",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-014",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-018",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-019",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-023",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-024",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-025",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PRF-001",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PRF-002",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PRF-003",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-AD-01",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-AD-02",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-AD-03",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-AD-04",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-CH-03",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-CO-01",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-CO-02",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-CO-05",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-EC-01",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-EC-02",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-EC-03",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-GV-04",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-GV-05",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-GV-06",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-GV-07",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-SU-02",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-VE-04",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-001",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-002",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-003",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-004",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-005",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-006",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-007",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-008",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-009",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-010",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-011",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-012",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-013",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-014",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-015",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-016",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-017",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-018",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-019",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-020",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-021",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-022",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-023",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-024",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-025",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-026",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-029",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-033",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-RT-034",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SAF-001",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SEC-001",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-STD-002",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-STD-003",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-STD-004",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-STD-005",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-STD-008",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-STD-012",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-STD-023",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-STD-024",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-STD-028",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-STD-031",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-STD-036",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-STD-038",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-STD-039",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-STD-048",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-STD-059",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-STD-062",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-STD-063",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-STD-064",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SUP-001",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SUP-003",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SUP-004",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SUP-006",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SUP-011",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SUP-014",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SUP-015",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SUP-016",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SUP-017",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SUP-018",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-001",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-002",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-003",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-004",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-005",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-006",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-007",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-008",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-009",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-010",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-011",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-012",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-013",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-014",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-015",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-016",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-018",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-019",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-021",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-023",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-025",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-026",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-027",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-028",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SVC-029",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SYS-001",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SYS-002",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SYS-003",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SYS-004",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SYS-005",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SYS-006",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SYS-007",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SYS-008",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SYS-009",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SYS-010",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SYS-011",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SYS-012",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SYS-014",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SYS-015",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SYS-017",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SYS-018",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-TEC-001",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-TEC-002",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-TEC-004",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-TEC-005",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-TEC-006",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-TEC-007",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-TEC-008",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-TEC-009",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-TEC-010",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-TEC-011",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-TEC-012",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-TEC-013",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-001",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-002",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-003",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-004",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-005",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-006",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-008",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-009",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-010",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-011",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-012",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-014",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-016",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-017",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-019",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-021",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-022",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-023",
+      "kind": "requirement",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-024",
+      "kind": "requirement",
+      "disposition": "PARTIAL",
+      "studio_requirement_ids": [
+        "STU-ARC-004",
+        "STU-ARC-006"
+      ],
+      "rationale": "Studio represents selected configurations and dependency graphs. Agreement with the authoritative ZARC system graph in two exact configurations and conflicting-edge rejection remain distinct obligations.",
+      "reviewer": "AI-assisted candidate review"
+    },
+    {
+      "id": "ZARC-ADOPT-027.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-028.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-029.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-030.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-039.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-041.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-043.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-052.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-077.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ADOPT-080.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-006.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-016.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-029.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-ENG-030.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-EVD-001.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-EVD-003.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-GOV-001.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-GOV-002.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-GOV-003.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-INT-001.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-INT-002.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-INT-003.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-001.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PL-024.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PRF-001.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-PRF-003.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-AD-01.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-AD-03.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-AD-04.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-CO-02.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-CO-05.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-EC-01.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-EC-03.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-GV-05.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-GV-06.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-R3-GV-07.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SEC-001.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SUP-004.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SYS-003.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-SYS-017.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-TEC-001.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-TEC-002.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-003.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-012.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-021.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    },
+    {
+      "id": "ZARC-VER-022.1",
+      "kind": "clause",
+      "disposition": "PENDING",
+      "studio_requirement_ids": [],
+      "rationale": null,
+      "reviewer": null
+    }
+  ]
+}
