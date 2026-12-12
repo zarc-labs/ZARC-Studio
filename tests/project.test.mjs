@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {Project,template,validate,architectures,types} from '../lab/domain.mjs';
-import {MAX_PROJECT_BYTES,createProject,createSessionLedger,parseProject,serializeProject,createProjectWorkspace,WORKSPACE_SCHEMA,MAX_WORKSPACE_PROJECTS,MAX_WORKSPACE_BYTES} from '../lab/project.mjs';
+import {MAX_PROJECT_BYTES,createProject,createSessionLedger,parseProject,serializeProject,createProjectWorkspace,WORKSPACE_SCHEMA,MAX_WORKSPACE_PROJECTS,MAX_WORKSPACE_BYTES,createWorkspaceRecovery,WORKSPACE_RECOVERY_KEY,MAX_WORKSPACE_RECOVERY_BYTES} from '../lab/project.mjs';
 const fixture=()=>readFileSync(new URL('../examples/lab-project.json',import.meta.url),'utf8');
 const vendor=()=>JSON.parse(readFileSync(new URL('../examples/lab-vendor.json',import.meta.url),'utf8'));
 const base=()=>JSON.parse(serializeProject(createProject({name:'Defect base',kind:'EV',architecture:'distributed'})));
@@ -228,4 +228,42 @@ test('workspace replacement is isolated, validated and atomic',()=>{
  const replacement=w.replace(workspaceProject('Updated'));replacement.name='outside';
  assert.equal(w.active().name,'Updated');assert.equal(w.selected(),0);
  assert.equal(w.select(1).name,'Beta');
+});
+
+function recoveryStorage(){
+ const values=new Map();
+ return {getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value),removeItem:key=>values.delete(key)};
+}
+test('workspace recovery is explicit, retains last copy on stop and refuses unclaimed overwrite',()=>{
+ const storage=recoveryStorage(),recovery=createWorkspaceRecovery(storage),w=createProjectWorkspace();
+ w.add(workspaceProject('Alpha'));
+ assert.throws(()=>recovery.save(w.exportText()),/off/);
+ assert.equal(storage.getItem(WORKSPACE_RECOVERY_KEY),null);
+ recovery.enable(w.exportText());assert.equal(recovery.enabled(),true);
+ w.add(workspaceProject('Beta'));recovery.save(w.exportText());recovery.stop();
+ const retained=storage.getItem(WORKSPACE_RECOVERY_KEY);
+ assert.equal(retained,w.exportText());assert.equal(recovery.restore(retained),retained);
+ assert.throws(()=>recovery.enable(w.exportText()),/Retained/);
+ recovery.discard(retained);assert.equal(storage.getItem(WORKSPACE_RECOVERY_KEY),null);
+});
+test('workspace recovery stops on observed competing writes and never deletes changed copies',()=>{
+ const storage=recoveryStorage(),recovery=createWorkspaceRecovery(storage),w=createProjectWorkspace();
+ w.add(workspaceProject('Alpha'));const prior=recovery.enable(w.exportText());
+ w.add(workspaceProject('Beta'));storage.setItem(WORKSPACE_RECOVERY_KEY,w.exportText());
+ assert.throws(()=>recovery.save(prior),/changed/);assert.equal(recovery.enabled(),false);
+ assert.throws(()=>recovery.restore(prior),/changed/);assert.throws(()=>recovery.discard(prior),/changed/);
+ assert.equal(storage.getItem(WORKSPACE_RECOVERY_KEY),w.exportText());
+});
+test('workspace recovery preserves prior valid bytes on validation, quota and UTF-8 limit errors',()=>{
+ const storage=recoveryStorage(),recovery=createWorkspaceRecovery(storage),w=createProjectWorkspace();
+ w.add(workspaceProject('Alpha'));const prior=recovery.enable(w.exportText());
+ assert.throws(()=>recovery.save('{broken'),/Malformed workspace/);
+ assert.equal(recovery.enabled(),false);assert.equal(recovery.retained(),prior);
+ recovery.discard(prior);recovery.enable(w.exportText());
+ assert.throws(()=>recovery.save('é'.repeat(MAX_WORKSPACE_RECOVERY_BYTES/2+1)),/2,000,000-byte/);
+ assert.equal(recovery.retained(),prior);assert.equal(recovery.enabled(),false);
+ recovery.discard(prior);recovery.enable(w.exportText());w.add(workspaceProject('Beta'));
+ storage.setItem=()=>{throw Error('quota exceeded')};
+ assert.throws(()=>recovery.save(w.exportText()),/quota/);assert.equal(recovery.enabled(),false);
+ assert.equal(recovery.retained(),prior);
 });
