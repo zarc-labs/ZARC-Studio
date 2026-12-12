@@ -96,3 +96,20 @@ sustained recording campaign. No synthetic configuration is translated
 or activated, and no arbitrary firmware, network or command is admitted.
 A candidate export does not assert build availability, execution, physical
 qualification or acceptance. Native execution integration remains open.
+
+
+### Historical P01 vehicle replay
+
+The existing offline replay page now includes an independent selected P01
+campaign import. Supply the completed upstream `campaign.json`, its
+independently retained SHA-256, and the exact source commit. The browser
+hashes the exact retained bytes, checks scoped completion and cleanup,
+declared topology, five-node boot/capture inventory, every ordered grant,
+HPC sequence/mask agreement, matched CAN endpoint summaries and the
+redundant logical observations. All 1–3600 admitted grants are available
+for manual navigation in a fixed illustrative five-node schematic and
+table; host model inputs and reported firmware outputs stay separate.
+This does not re-run the native UART oracles, verify raw capture files,
+authenticate the producer, establish live health or infer physical timing.
+The values are explicitly unverified historical report values; acceptance
+is NOT RUN. The original generic measurement replay is unchanged.

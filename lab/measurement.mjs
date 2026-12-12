@@ -470,3 +470,97 @@ export function replayTriggerWindow(window){
  const w=validateTriggerWindow(window);let i=0;
  return Object.freeze({next:()=>i<w.events.length?copy(w.events[i++]):null,reset:()=>{i=0},get position(){return i},get triggerSequence(){return w.triggerSequence},get omittedBefore(){return w.omittedBefore},get state(){return w.state}});
 }
+
+
+// A retained upstream P01 campaign is historical data, not a live provider.
+// A separately supplied SHA-256 binds exact report bytes; it does not prove
+// producer identity, native execution authenticity or raw UART validity.
+// Keep all application grants (up to 3600) as frames rather than silently
+// truncating them to the measurement event-ring limit.
+export const MAX_P01_CAMPAIGN_BYTES=16000000;
+const p01Roles=['front','rear','body','power','hpc'];
+const p01CapturePaths=['hpc-evidence/hpc-uart.log','hpc-evidence/plant-hpc-uart.log',
+ 'hpc-evidence/renode-console.log','hpc-evidence/plant-console.log','plant-evidence/hpc/grants.jsonl',
+ ...p01Roles.slice(0,4).map(role=>'plant-evidence/hpc/'+role+'.uart')];
+const p01Networks=[
+ {id:'frontbus',protocol:'CAN FD',members:['front','body']},
+ {id:'rearbus',protocol:'CAN FD',members:['rear','power']},
+ {id:'p01switch',protocol:'Ethernet',members:['front','rear','hpc']}
+];
+const p01Digest=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+const p01Commit=x=>typeof x==='string'&&/^[a-f0-9]{40}$/.test(x);
+const p01Int=(x,min,max)=>Number.isInteger(x)&&x>=min&&x<=max;
+const p01Binary=x=>x===0||x===1;
+const p01Seq=x=>p01Int(x,1,0xffffffff);
+const p01Same=(a,b)=>{
+ if(a===b)return true;
+ if(Array.isArray(a)||Array.isArray(b))return Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((x,i)=>p01Same(x,b[i]));
+ return plain(a)&&plain(b)&&Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(k=>Object.hasOwn(b,k)&&p01Same(a[k],b[k]));
+};
+function admitP01Campaign(report,revision,artifactSha256){
+ check(p01Commit(revision)&&p01Digest(artifactSha256),'Independent source commit and campaign digest required');
+ check(plain(report)&&report.schema==='zarc.studio-p01-demo/1'&&report.source_commit===revision&&
+  typeof report.run_id==='string'&&/^[a-f0-9]{32}$/.test(report.run_id)&&report.state==='COMPLETED'&&
+  report.native_execution==='PASS_SCOPED'&&report.network_cleanup==='LOOPBACK_ONLY'&&report.acceptance==='NOT RUN'&&
+  report.physical_timing==='NOT ASSERTED'&&report.source_authentication==='NOT VERIFIED','Unsupported P01 campaign identity or recorded result');
+ check(['P01_NETWORK_AND_THERMAL_FIXED','P01_NETWORK_AND_CONFIGURED_DEMAND'].includes(report.scenario)&&
+  (report.scenario==='P01_NETWORK_AND_CONFIGURED_DEMAND'?p01Digest(report.scenario_sha256):report.scenario_sha256===undefined)&&
+  (report.project_sha256===undefined||p01Digest(report.project_sha256)),'Invalid campaign input identities');
+ const observation=report.observations,p=observation?.projection,frames=p?.frames;
+ check(p?.schema==='zarc.reference-studio/1'&&p.quality==='NATIVE_CAPTURE_MATCHED'&&
+  p.transport_mode==='P01_NATIVE_UART_AND_PLANT_GRANTS'&&p.reverse_authority===false&&p.acceptance==='NOT RUN'&&
+  p.target_execution==='NOT CLAIMED'&&p.wire_execution==='NOT RUN'&&
+  Array.isArray(frames)&&frames.length>=1&&frames.length<=3600&&p.steps===frames.length&&observation.frame_count===frames.length&&
+  (report.scenario!=='P01_NETWORK_AND_THERMAL_FIXED'||frames.length===7),'Unsupported P01 projection or frame inventory');
+ check(fields(observation.captures,p01CapturePaths)&&Object.values(observation.captures).every(p01Digest),'Incomplete retained capture digest inventory');
+ check(fields(observation.nodes,p01Roles)&&p01Roles.every(role=>fields(observation.nodes[role],['capture','boot_marker_observed'])&&
+  observation.nodes[role].capture==='AVAILABLE'&&observation.nodes[role].boot_marker_observed===true)&&
+  p01Same(observation.nodes,p.delivery?.capture_nodes),'Incomplete recorded five-node boot marker inventory');
+ check(p.topology_basis==='P01_DECLARED_FIXTURE_NOT_WIRE_OBSERVATIONS'&&p01Same(p.topology?.networks,p01Networks),'Unsupported declared P01 topology');
+ check(Array.isArray(observation.logical_observations)&&observation.logical_observations.length===frames.length,'Missing logical observation inventory');
+ const communication=p.communication?.report;
+ check(communication?.schema==='zarc.p01-native-endpoint-observations/1'&&communication.provider_campaign==='MATCHED_SELECTED_GRANTS'&&
+  communication.cross_clock_synchronization==='NOT ASSERTED'&&communication.wire_execution==='NOT RUN'&&communication.acceptance==='NOT RUN'&&
+  Array.isArray(communication.observations)&&communication.observations.length===2*frames.length,'Missing selected endpoint observation inventory');
+ let last={front:0,rear:0};
+ const admitted=frames.map((f,i)=>{
+  check(fields(f,['sequence','end_ms','inputs','outputs'])&&f.sequence===i+1&&f.end_ms===(i+1)*1000&&
+   fields(f.inputs,['front','rear'])&&fields(f.outputs,p01Roles),'Invalid application grant');
+  for(const [index,[zone,edge]] of [['front','body'],['rear','power']].entries()){
+   const input=f.inputs[zone],z=f.outputs[zone],e=f.outputs[edge];
+   check(fields(input,['model_adc_input_uv'])&&p01Int(input.model_adc_input_uv,0,3300000),'Invalid host model input');
+   check(fields(z,['adc','demand','output','seq'])&&p01Int(z.adc,0,65535)&&p01Binary(z.demand)&&p01Binary(z.output)&&
+    p01Seq(z.seq)&&z.seq>last[zone],'Invalid native zone observation');
+   check(fields(e,['demand','epoch','tx_seq','matched_zone_rx_seq'])&&e.demand===z.demand&&p01Seq(e.epoch)&&p01Seq(e.tx_seq)&&
+    e.matched_zone_rx_seq===z.seq,'Invalid matched CAN endpoint observation');
+   last[zone]=z.seq;
+   const endpoint={sequence:f.sequence,logical_ms:f.end_ms,source:edge,destination:zone,signal:'native demand',value:e.demand,
+    declared_protocol:'CAN FD',network:zone+'bus',hop:0,route:edge+'-to-'+zone,actual_transport:'matched native CAN send/receive UART records',
+    verification:'MATCHED_ENDPOINTS',epoch:e.epoch,tx_seq:e.tx_seq,rx_seq:e.matched_zone_rx_seq};
+   check(p01Same(endpoint,communication.observations[i*2+index]),'Endpoint report disagrees with grant');
+  }
+  const h=f.outputs.hpc;
+  check(fields(h,['grant_observed','front_seq','rear_seq','bits'])&&h.grant_observed===true&&h.front_seq===f.outputs.front.seq&&
+   h.rear_seq===f.outputs.rear.seq&&h.bits===(f.outputs.front.output|(f.outputs.rear.output<<1)),'HPC report disagrees with grant');
+  const logical={sequence:f.sequence,end_ms:f.end_ms,inputs:f.inputs,hpc_bits:h.bits,outputs:Object.fromEntries(['front','rear'].map(role=>{
+   const {adc,demand,output}=f.outputs[role];return [role,{adc,demand,output}];
+  })),edge_demands:{body:f.outputs.body.demand,power:f.outputs.power.demand}};
+  check(p01Same(logical,observation.logical_observations[i]),'Logical observation report disagrees with grant');
+  return copy(f);
+ });
+ return {schema:'zarc-studio.p01-campaign-replay/1',sourceRevision:revision,artifactSha256,runId:report.run_id,
+  scenario:report.scenario,projectSha256:report.project_sha256??null,scenarioSha256:report.scenario_sha256??null,
+  quality:'unverified',timeBasis:'application logical grants, not shared emulator or physical time',
+  reportedNativeResult:'PASS_SCOPED',sourceAuthentication:'NOT VERIFIED',rawCaptureVerification:'NOT RUN',acceptance:'NOT RUN',
+  networks:copy(p01Networks),frames:admitted};
+}
+export async function importP01Campaign(bytes,{expectedSha256,expectedSourceRevision,subtle=globalThis.crypto?.subtle}={}){
+ check(bytes instanceof Uint8Array&&bytes.byteLength>0&&bytes.byteLength<=MAX_P01_CAMPAIGN_BYTES,'P01 campaign exceeds input bound');
+ check(p01Commit(expectedSourceRevision)&&p01Digest(expectedSha256),'Independent source commit and campaign digest required');
+ check(subtle&&typeof subtle.digest==='function','SHA-256 unavailable in this browser context');
+ // Copy before asynchronous hashing: validate exactly the bytes that were hashed.
+ const retained=bytes.slice();
+ const sha=Array.from(new Uint8Array(await subtle.digest('SHA-256',retained)),n=>n.toString(16).padStart(2,'0')).join('');
+ check(sha===expectedSha256,'P01 campaign digest mismatch');
+ return admitP01Campaign(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(retained)),expectedSourceRevision,sha);
+}
