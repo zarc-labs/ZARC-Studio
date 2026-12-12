@@ -117,7 +117,9 @@ $('summary').addEventListener('click',guard(()=>{
 }));
 
 /* Native development is separate from the offline editor. The token stays in memory. */
-let devToken=null,devScope=null,devBusy=false;
+let devToken=null,devScope=null,devBusy=false,devInventory=[],devLocations=[];
+const semanticActions=new Set(['completion','definition','hover']);
+const sourceDigest=async text=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),x=>x.toString(16).padStart(2,'0')).join('');
 async function devRequest(path,payload){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),95000);
  try{
@@ -130,14 +132,16 @@ async function devRequest(path,payload){
 function devControls(){
  $('devConnect').disabled=devBusy;$('devToken').disabled=devBusy;
  $('devAction').disabled=devBusy||!devScope;$('devRun').disabled=devBusy||!devScope;
+ $('devDocument').disabled=devBusy||!devScope||!devInventory.length;
+ $('devLocation').disabled=devBusy||!devLocations.length;$('devJump').disabled=devBusy||!devLocations.length;
 }
 $('devConnect').onclick=guard(async()=>{
  if(devBusy)return;
- devBusy=true;devScope=null;devToken=$('devToken').value;$('devToken').value='';devControls();
+ devBusy=true;devScope=null;devInventory=[];devLocations=[];$('devDocument').replaceChildren();$('devLocation').replaceChildren();devToken=$('devToken').value;$('devToken').value='';devControls();
  try{
   if(!/^[a-f0-9]{64}$/.test(devToken))throw Error('Enter the local operator token');
   const v=await devRequest('/api/v1/development');
-  if(v.version!==1||!v.scope||!Array.isArray(v.actions)||!v.actions.length||!v.actions.every(a=>['symbols','compile','debug'].includes(a)))throw Error('Invalid development session');
+  if(v.version!==1||!v.scope||!Array.isArray(v.actions)||!v.actions.length||!v.actions.every(a=>['symbols','compile','debug','documents','completion','definition','hover'].includes(a)))throw Error('Invalid development session');
   devScope=v.scope;$('devAction').replaceChildren(...v.actions.map(a=>new Option(a,a)));
   $('devStatus').textContent='Connected · pinned local source · '+v.scope.projectId;
  }catch(error){devScope=null;devToken=null;$('devStatus').textContent=error.message}
@@ -147,7 +151,23 @@ $('devRun').onclick=guard(async()=>{
  if(devBusy||!devScope)return;
  const action=$('devAction').value;devBusy=true;devControls();$('devStatus').textContent='Actual local tool running…';
  try{
-  const v=await devRequest('/api/v1/development/run',{...devScope,action});
+  let query,doc;
+  if(semanticActions.has(action)){
+   const selected=devInventory[Number($('devDocument').value)];doc=documents[Number($('documents').value)];
+   if(!selected||!doc||!crypto.subtle||doc.name!==selected.document.split('/').pop()||await sourceDigest(doc.text)!==selected.sourceSha256||documents[Number($('documents').value)]!==doc)throw Error('Import and select the exact pinned source before a semantic query');
+   const prefix=$('source').value.slice(0,$('source').selectionStart),lines=prefix.split('\n');
+   query={document:selected.document,sourceSha256:selected.sourceSha256,line:lines.length-1,character:lines.at(-1).length};
+  }
+  const v=await devRequest('/api/v1/development/run',{...devScope,action,...(query?{query}:{})});
+  if(query&&(documents[Number($('documents').value)]!==doc||v.sourceFile!==query.document||v.sourceSha256!==query.sourceSha256))throw Error('Semantic response no longer matches imported source');
+  devLocations=[];$('devLocation').replaceChildren();
+  if(action==='documents'){
+   if(!Array.isArray(v.documents)||v.documents.length>256||!v.documents.every(d=>typeof d.document==='string'&&/^[a-f0-9]{64}$/.test(d.sourceSha256)))throw Error('Invalid pinned source inventory');
+   devInventory=v.documents;$('devDocument').replaceChildren(...devInventory.map((d,i)=>new Option(d.document,String(i))));
+  }
+  if(action==='definition'&&Array.isArray(v.locations)){
+   devLocations=v.locations;$('devLocation').replaceChildren(...devLocations.map((d,i)=>new Option(d.document+':'+(d.line+1),String(i))));
+  }
   if(v.version!==1||v.action!==action||v.acceptance!=='NOT RUN'||!['COMPLETED','FAILED'].includes(v.state)||!(/^[a-f0-9]{64}$/.test(v.sourceSha256)))throw Error('Invalid native development result');
   $('devResult').textContent=JSON.stringify(v,null,2);$('devStatus').textContent=v.state+' · exact upstream source · acceptance NOT RUN';
   // A diagnostic is linked only to the same imported bytes, not a similarly named edit.
@@ -162,4 +182,16 @@ $('devRun').onclick=guard(async()=>{
   }
  }catch(error){$('devStatus').textContent=error.message+' · reconnect if project session changed'}
  finally{devBusy=false;devControls()}
+});
+
+$('devJump').onclick=guard(async()=>{
+ const loc=devLocations[Number($('devLocation').value)];
+ if(!loc||!Number.isSafeInteger(loc.line)||!Number.isSafeInteger(loc.character))throw Error('No admitted definition');
+ const doc=documents.find(d=>d.name===loc.document.split('/').pop());
+ if(!doc||await sourceDigest(doc.text)!==loc.sourceSha256||!documents.includes(doc)||!devLocations.includes(loc))throw Error('Import the exact pinned definition source first');
+ const lines=doc.text.replace(/\r\n?/g,'\n').split('\n');
+ if(loc.line<0||loc.line>=lines.length||loc.character<0||loc.character>lines[loc.line].length)throw Error('Definition outside source');
+ const offset=lines.slice(0,loc.line).reduce((n,line)=>n+line.length+1,0)+loc.character;
+ $('documents').value=String(documents.indexOf(doc));active();$('source').focus();$('source').setSelectionRange(offset,offset);
+ report('Selected exact pinned semantic definition');
 });
