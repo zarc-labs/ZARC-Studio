@@ -4,7 +4,7 @@ import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
-import {exportTriggerWindowJSON,importTriggerWindowJSON,replayTriggerWindow,createTriggeredCapture,measurementStatistics,MeasurementSession,signalKey,createSignalCatalog,exportMeasurementJSON,importMeasurementJSON,exportMeasurementCSV,importMeasurementCSV,playback,signalSeries,eventTimeline,correlate,compareRuns,groupSignals,createReferenceMeasurement,importNativeQueueMeasurement,importVendorMeasurement,importRenodeMeasurement} from '../lab/measurement.mjs';
+import {exportTriggerWindowJSON,importTriggerWindowJSON,replayTriggerWindow,createTriggeredCapture,measurementStatistics,MeasurementSession,signalKey,createSignalCatalog,exportMeasurementJSON,importMeasurementJSON,exportMeasurementCSV,importMeasurementCSV,playback,signalSeries,eventTimeline,correlate,compareRuns,groupSignals,createReferenceMeasurement,importNativeQueueMeasurement,importVendorMeasurement,importRenodeMeasurement,runtimeMeasurementViews} from '../lab/measurement.mjs';
 import {mountInstrumentation} from '../lab/instruments.mjs';
 import {createReferenceSimulation,REFERENCE_DESCRIPTOR} from '../lab/simulation-reference.mjs';
 
@@ -296,4 +296,25 @@ test('seekable replay preserves recorded identity, consumed prefix and lost-samp
  p.reset();assert.equal(p.position,0);assert.deepEqual(s.export(),original);
  const empty=playback(session().export());assert.equal(empty.inspect({clockDomain:'simulation',nowMs:0}).rows[0].quality,'missing');
  assert.equal(empty.length,0);assert.equal(empty.next(),null);
+});
+
+test('runtime measurement views keep repeated Renode runs and device clocks separate',()=>{
+ const p=renodeFixture(),id=renodeIdentity('operation'),views=runtimeMeasurementViews(id,p,'1.0.0');
+ assert.deepEqual(views.map(v=>v.run),['a','b']);
+ assert.notEqual(views[0].record.identity.sessionId,views[1].record.identity.sessionId);
+ for(const view of views){
+  assert.equal(view.record.events.length,48);assert.equal(view.clocks.length,4);
+  for(const clock of view.clocks)assert.equal(clock.nowMs,Math.max(...view.record.events.filter(e=>e.timestamp.clockDomain===clock.clockDomain).map(e=>e.timestamp.timeMs)));
+  assert.deepEqual(importMeasurementJSON(exportMeasurementJSON(view.record)),view.record);
+  assert.deepEqual(importMeasurementCSV(exportMeasurementCSV(view.record)),view.record);
+ }
+ assert.equal(views[0].clocks.find(c=>c.clockDomain==='renode.body.device-uptime').nowMs,650);
+ assert.equal(views[1].clocks.find(c=>c.clockDomain==='renode.body.device-uptime').nowMs,653);
+ const recorded=runtimeMeasurementViews(renodeIdentity('operation',true),renodeFixture(true),'1.0.0');
+ assert.equal(recorded.length,1);assert.equal(recorded[0].run,'recorded');
+ assert.ok(recorded[0].record.events.every(e=>e.payload.quality==='unverified'));
+ assert.throws(()=>runtimeMeasurementViews(id,renodeFixture(true),'1.0.0'),/provider mismatch/);
+ const bad=structuredClone(p);bad.frames.pop();
+ assert.throws(()=>runtimeMeasurementViews(id,bad,'1.0.0'));
+ assert.deepEqual(runtimeMeasurementViews({...id,providerId:'native-service',mode:'native-host'},{profile:'native-service',mode:'native-host'},'1.0.0'),[]);
 });
