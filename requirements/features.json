@@ -6,10 +6,21 @@
       "name": "Frozen 0.1 Canvas demonstration",
       "summary": "Synthetic Canvas 2D architecture workspace with component selection, removal preview and restore.",
       "state": "TESTED",
-      "requirements": ["STU-UX-001", "STU-UX-005", "STU-ARC-001", "STU-ARC-004", "STU-ARC-006"],
+      "requirements": [
+        "STU-UX-001",
+        "STU-UX-005",
+        "STU-ARC-001",
+        "STU-ARC-004",
+        "STU-ARC-006"
+      ],
       "baseline": [],
-      "tests": ["tests/domain.test.mjs"],
-      "docs": ["docs/feature-status.md", "docs/verification.md"],
+      "tests": [
+        "tests/domain.test.mjs"
+      ],
+      "docs": [
+        "docs/feature-status.md",
+        "docs/verification.md"
+      ],
       "note": "Illustrative projection; not physical telemetry, a validated simulator or a ZARC claim."
     },
     {
@@ -17,10 +28,24 @@
       "name": "Declarative vendor signal admission",
       "summary": "Reads versioned vendor signal documents, preserves namespace, type, unit and provenance, and refuses incompatible manifests.",
       "state": "TESTED",
-      "requirements": ["STU-SIG-001", "STU-SIG-002", "STU-SIG-003", "STU-EXT-001", "STU-EXT-002"],
-      "baseline": ["ZARC-ENG-001"],
-      "tests": ["tests/vendor.test.mjs", "tests/domain.test.mjs"],
-      "docs": ["docs/signals.md", "docs/extensions.md"],
+      "requirements": [
+        "STU-SIG-001",
+        "STU-SIG-002",
+        "STU-SIG-003",
+        "STU-EXT-001",
+        "STU-EXT-002"
+      ],
+      "baseline": [
+        "ZARC-ENG-001"
+      ],
+      "tests": [
+        "tests/vendor.test.mjs",
+        "tests/domain.test.mjs"
+      ],
+      "docs": [
+        "docs/signals.md",
+        "docs/extensions.md"
+      ],
       "note": "Maps to ZARC-ENG-001 only for provenance and owner retention of imported facts."
     },
     {
@@ -28,10 +53,18 @@
       "name": "Virtual Lab viewport",
       "summary": "Locally served Babylon.js WebGL 2 viewport with isolated, exploded and overlay presentation of the reference vehicle.",
       "state": "TESTED",
-      "requirements": ["STU-3D-002", "STU-3D-005"],
+      "requirements": [
+        "STU-3D-002",
+        "STU-3D-005"
+      ],
       "baseline": [],
-      "tests": ["tests/lab.test.mjs"],
-      "docs": ["docs/simulation.md", "docs/verification.md"],
+      "tests": [
+        "tests/lab.test.mjs"
+      ],
+      "docs": [
+        "docs/simulation.md",
+        "docs/verification.md"
+      ],
       "note": "Browser checks are internal smoke on software rasterization, not independent qualification."
     },
     {
@@ -39,10 +72,17 @@
       "name": "Bounded local glTF and GLB import",
       "summary": "Imports admitted local assets with unit and component mapping under size and structure limits.",
       "state": "TESTED",
-      "requirements": ["STU-3D-003"],
+      "requirements": [
+        "STU-3D-003"
+      ],
       "baseline": [],
-      "tests": ["tests/gltf.test.mjs"],
-      "docs": ["docs/feature-status.md", "docs/verification.md"],
+      "tests": [
+        "tests/gltf.test.mjs"
+      ],
+      "docs": [
+        "docs/feature-status.md",
+        "docs/verification.md"
+      ],
       "note": "Admission is structural; imported assets remain synthetic and untrusted."
     },
     {
@@ -50,10 +90,18 @@
       "name": "Reversible architecture transactions",
       "summary": "Virtual ECU removal previews affected services and signals, checks capability compatibility and can be restored.",
       "state": "TESTED",
-      "requirements": ["STU-ARC-002", "STU-ARC-003", "STU-ARC-005"],
+      "requirements": [
+        "STU-ARC-002",
+        "STU-ARC-003",
+        "STU-ARC-005"
+      ],
       "baseline": [],
-      "tests": ["tests/domain.test.mjs"],
-      "docs": ["docs/architecture.md"],
+      "tests": [
+        "tests/domain.test.mjs"
+      ],
+      "docs": [
+        "docs/architecture.md"
+      ],
       "note": "Only the root demonstration model is transactional; the lab viewport is read-only."
     },
     {
@@ -61,10 +109,17 @@
       "name": "Fixed-step reference dynamics",
       "summary": "Deterministic speed, acceleration, steering and position integration with scenario reset.",
       "state": "TESTED",
-      "requirements": ["STU-SIM-002", "STU-SIM-004"],
+      "requirements": [
+        "STU-SIM-002",
+        "STU-SIM-004"
+      ],
       "baseline": [],
-      "tests": ["tests/lab.test.mjs"],
-      "docs": ["docs/simulation.md"],
+      "tests": [
+        "tests/lab.test.mjs"
+      ],
+      "docs": [
+        "docs/simulation.md"
+      ],
       "note": "Reference profile only; no tire, thermal or co-simulation model is claimed."
     },
     {
@@ -72,10 +127,20 @@
       "name": "Register and baseline gates",
       "summary": "Validators that enforce the requirement ladder, the faithful task import and the recorded upstream baseline.",
       "state": "TESTED",
-      "requirements": ["STU-GOV-001", "STU-GOV-002", "STU-GOV-004"],
+      "requirements": [
+        "STU-GOV-001",
+        "STU-GOV-002",
+        "STU-GOV-004"
+      ],
       "baseline": [],
-      "tests": ["tests/requirements.test.mjs", "tests/tasks.test.mjs", "tests/baseline.test.mjs"],
-      "docs": ["docs/governance.md"],
+      "tests": [
+        "tests/requirements.test.mjs",
+        "tests/tasks.test.mjs",
+        "tests/baseline.test.mjs"
+      ],
+      "docs": [
+        "docs/governance.md"
+      ],
       "note": "This feature is tooling only; it cannot approve a requirement or an upstream baseline."
     },
     {
@@ -83,10 +148,17 @@
       "name": "Upstream baseline reconciliation",
       "summary": "Records the ZARC 5.0.0 registers with digests, identifier sets and approval state, and publishes the checks run against them.",
       "state": "IMPLEMENTED",
-      "requirements": ["STU-GOV-003"],
+      "requirements": [
+        "STU-GOV-003"
+      ],
       "baseline": [],
-      "tests": ["tests/baseline.test.mjs"],
-      "docs": ["docs/upstream-baseline.md", "docs/repository-audit.md"],
+      "tests": [
+        "tests/baseline.test.mjs"
+      ],
+      "docs": [
+        "docs/upstream-baseline.md",
+        "docs/repository-audit.md"
+      ],
       "note": "Records the baseline; does not claim upstream approval, which remains PENDING with no signer."
     },
     {
@@ -94,10 +166,16 @@
       "name": "Dependency licence admission",
       "summary": "Admits one dependency against an explicit licence record and fails the gate on any other package.",
       "state": "TESTED",
-      "requirements": ["STU-PERF-003"],
+      "requirements": [
+        "STU-PERF-003"
+      ],
       "baseline": [],
-      "tests": ["tests/licence.test.mjs"],
-      "docs": ["docs/licences.md"],
+      "tests": [
+        "tests/licence.test.mjs"
+      ],
+      "docs": [
+        "docs/licences.md"
+      ],
       "note": "Studio has no LICENSE file of its own; this gate records what is consumed, not what Studio grants."
     },
     {
@@ -105,10 +183,19 @@
       "name": "Evidence separation and honest claims",
       "summary": "Keeps candidate, simulated and independent evidence distinct, and blocks certification-style claims without approved evidence.",
       "state": "TESTED",
-      "requirements": ["STU-TEST-002", "STU-SAFE-002", "STU-UX-005"],
+      "requirements": [
+        "STU-TEST-002",
+        "STU-SAFE-002",
+        "STU-UX-005"
+      ],
       "baseline": [],
-      "tests": ["tests/evidence.test.mjs"],
-      "docs": ["docs/verification.md", "docs/trust.md"],
+      "tests": [
+        "tests/evidence.test.mjs"
+      ],
+      "docs": [
+        "docs/verification.md",
+        "docs/trust.md"
+      ],
       "note": "The agent records internal evidence only; acceptance needs a named owner."
     },
     {
@@ -116,10 +203,19 @@
       "name": "Portable project lifecycle",
       "summary": "Creates named projects, opens validated version-1 project documents and exports configuration-only portable JSON under one shared byte limit.",
       "state": "TESTED",
-      "requirements": ["STU-DATA-001", "STU-DATA-002"],
+      "requirements": [
+        "STU-DATA-001",
+        "STU-DATA-002"
+      ],
       "baseline": [],
-      "tests": ["tests/project.test.mjs", "tools/browser-smoke.mjs"],
-      "docs": ["docs/architecture.md", "lab/README.md"],
+      "tests": [
+        "tests/project.test.mjs",
+        "tools/browser-smoke.mjs"
+      ],
+      "docs": [
+        "docs/architecture.md",
+        "lab/README.md"
+      ],
       "note": "Browser download only: no native filesystem persistence, autosave, multi-project workspaces or migration beyond version 1. Domain tests and one local Chrome 158 browser smoke on software rasterization were executed; internal evidence, not an independent review."
     },
     {
@@ -127,10 +223,17 @@
       "name": "Shared native contracts",
       "summary": "Publishes protocol-version-1 command, resource, operation, provider, panel, selection and diagnostic shapes with closed-field validators and bounded JSON admission for every consumer.",
       "state": "PROPOSED",
-      "requirements": ["STU-UX-004", "STU-SDV-001", "STU-EXT-002"],
+      "requirements": [
+        "STU-UX-004",
+        "STU-SDV-001",
+        "STU-EXT-002"
+      ],
       "baseline": [],
       "tests": [],
-      "docs": ["docs/architecture.md", "docs/interoperability.md"],
+      "docs": [
+        "docs/architecture.md",
+        "docs/interoperability.md"
+      ],
       "note": "core/contracts.mjs and tests/contracts.test.mjs are written but not executed, so the capability stays a proposal; the field set, not a consumer, decides what is admitted."
     },
     {
@@ -138,10 +241,17 @@
       "name": "Opaque-grant native protocol",
       "summary": "Defines the eleven admitted native methods, their exact payload shapes and the request/response envelope, where file access travels as a host-issued opaque grant rather than a path.",
       "state": "PROPOSED",
-      "requirements": ["STU-DATA-001", "STU-DATA-002", "STU-SAFE-003"],
+      "requirements": [
+        "STU-DATA-001",
+        "STU-DATA-002",
+        "STU-SAFE-003"
+      ],
       "baseline": [],
       "tests": [],
-      "docs": ["docs/interoperability.md", "docs/trust.md"],
+      "docs": [
+        "docs/interoperability.md",
+        "docs/trust.md"
+      ],
       "note": "No Electron dependency, no path or shell argument and no renderer-issued grant is admitted; cancellation is reported as a request, never as an achieved pass."
     },
     {
@@ -149,11 +259,161 @@
       "name": "Admitted desktop and service layers",
       "summary": "Admits desktop host, workspace/storage services, professional shell and CLI layers in the checked manifest, so new foundations cannot arrive as unclassified files.",
       "state": "PROPOSED",
-      "requirements": ["STU-UX-001", "STU-DATA-003", "STU-SDV-002"],
+      "requirements": [
+        "STU-UX-001",
+        "STU-DATA-003",
+        "STU-SDV-002"
+      ],
       "baseline": [],
       "tests": [],
-      "docs": ["docs/architecture.md", "docs/operations.md"],
+      "docs": [
+        "docs/architecture.md",
+        "docs/operations.md"
+      ],
       "note": "The layers are admitted ahead of their files; no desktop, service or CLI file exists yet, and the Electron bare specifier stays unadmitted until a real desktop module needs it."
+    },
+    {
+      "id": "STU-FEAT-015",
+      "name": "Declared topology inspection and comparison",
+      "summary": "Candidate logical topology, configuration comparison and reversible network edits.",
+      "state": "IMPLEMENTED",
+      "requirements": [
+        "STU-ARC-004",
+        "STU-ARC-005",
+        "STU-ARC-006"
+      ],
+      "baseline": [
+        "ZARC-VER-024"
+      ],
+      "tests": [
+        "tests/architecture-topology.test.mjs",
+        "tests/topology-workspace.test.mjs"
+      ],
+      "docs": [
+        "docs/topology-inspection.md"
+      ],
+      "note": "Declared graph comparison only; no independent comparison to two exact upstream deployment configurations or physical wiring evidence."
+    },
+    {
+      "id": "STU-FEAT-016",
+      "name": "Bounded native measurement and observation",
+      "summary": "Candidate read-only measurement adapter with source identity, logical time, quality and bounded recording.",
+      "state": "IMPLEMENTED",
+      "requirements": [
+        "STU-SIG-002",
+        "STU-SIG-003",
+        "STU-SIG-006",
+        "STU-SIG-007",
+        "STU-UX-005"
+      ],
+      "baseline": [
+        "ZARC-ADOPT-046"
+      ],
+      "tests": [
+        "tests/measurement.test.mjs",
+        "tests/runtime-native-measurement.test.mjs"
+      ],
+      "docs": [
+        "docs/paired-native-verification.md",
+        "docs/measurement-inspection.md"
+      ],
+      "note": "Candidate observation acquisition only; no complete topology reconciliation, physical telemetry qualification or paired execution verdict asserted here."
+    },
+    {
+      "id": "STU-FEAT-017",
+      "name": "Deterministic reference execution and offline replay",
+      "summary": "Candidate fixed-step reference scenario, recording and clock-specific replay.",
+      "state": "IMPLEMENTED",
+      "requirements": [
+        "STU-SIM-002",
+        "STU-SIM-004",
+        "STU-SIG-007"
+      ],
+      "baseline": [
+        "ZARC-ADOPT-047"
+      ],
+      "tests": [
+        "tests/lab.test.mjs",
+        "tests/measurement.test.mjs",
+        "tools/replay-browser-smoke.mjs"
+      ],
+      "docs": [
+        "docs/simulation.md",
+        "docs/verification.md"
+      ],
+      "note": "Reference simulation and retained recording only; complete controlled seed, benign fault replay, and physical correlation remain open."
+    },
+    {
+      "id": "STU-FEAT-018",
+      "name": "Optional MDF measurement exchange",
+      "summary": "Candidate offline MDF numeric projection, canonical recording and manifest.",
+      "state": "IMPLEMENTED",
+      "requirements": [
+        "STU-SIG-008"
+      ],
+      "baseline": [
+        "ZARC-CON-033"
+      ],
+      "tests": [
+        "tests/test_measurement_mdf.py"
+      ],
+      "docs": [
+        "docs/measurement-mdf.md"
+      ],
+      "note": "Selected optional MDF profile only, not full DBC/ARXML/TDF/ODX support, general MDF import, standards conformity or product acceptance."
+    },
+    {
+      "id": "STU-FEAT-019",
+      "name": "Raw and decoded vendor signal admission",
+      "summary": "Candidate authorized declarative decoding and typed namespace preservation.",
+      "state": "IMPLEMENTED",
+      "requirements": [
+        "STU-SIG-005"
+      ],
+      "baseline": [],
+      "tests": [
+        "tests/vendor.test.mjs"
+      ],
+      "docs": [
+        "docs/signals.md"
+      ],
+      "note": "Limited to admitted vendor definitions and existing fixtures; no generalized diagnostic decoding."
+    },
+    {
+      "id": "STU-FEAT-020",
+      "name": "Virtual service placement and unavailable functions",
+      "summary": "Candidate dependency and placement projection after virtual ECU changes.",
+      "state": "IMPLEMENTED",
+      "requirements": [
+        "STU-SDV-003"
+      ],
+      "baseline": [],
+      "tests": [
+        "tests/evidence.test.mjs",
+        "tests/lab.test.mjs"
+      ],
+      "docs": [
+        "docs/architecture.md"
+      ],
+      "note": "Declared virtual configuration, not measured production service placement."
+    },
+    {
+      "id": "STU-FEAT-021",
+      "name": "Declarative extension execution boundary",
+      "summary": "Candidate declarative data admission without executable or remote extension code.",
+      "state": "IMPLEMENTED",
+      "requirements": [
+        "STU-EXT-004"
+      ],
+      "baseline": [],
+      "tests": [
+        "tests/evidence.test.mjs"
+      ],
+      "docs": [
+        "docs/trust.md",
+        "docs/extensions.md"
+      ],
+      "note": "Static and internal fixture scope; does not establish a qualified third-party sandbox."
     }
   ]
 }
