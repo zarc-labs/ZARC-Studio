@@ -324,6 +324,25 @@ export function importRenodeMeasurement(identity,report,providerVersion,{run}={}
  return s.export();
 }
 
+// Read-only completed runtime projection selection. Each Renode run has a
+// distinct recording identity, and clocks are taken only from its own events.
+export function runtimeMeasurementViews(identity,report,providerVersion){
+ const id=createExecutionIdentity(identity);
+ check(report?.profile===id.providerId&&report.mode===id.mode,'Runtime measurement provider mismatch');
+ let records;
+ if(id.providerId==='native-core-scenario'){
+  records=[{run:'native',record:importNativeQueueMeasurement(id,report,providerVersion)}];
+ }else if(['renode-native','renode-capture'].includes(id.providerId)){
+  const runs=id.providerId==='renode-native'?['a','b']:['recorded'];
+  records=runs.map(run=>({run,record:importRenodeMeasurement({...id,sessionId:id.sessionId+':'+run},report,providerVersion,{run})}));
+ }else return [];
+ return records.map(({run,record})=>{
+  const clocks=new Map();
+  for(const {timestamp:t} of record.events)clocks.set(t.clockDomain,Math.max(clocks.get(t.clockDomain)??0,t.timeMs));
+  return {run,record,clocks:[...clocks].map(([clockDomain,nowMs])=>({clockDomain,nowMs}))};
+ });
+}
+
 // Trigger capture is a selected window, NOT a measurement-recording suffix.
 // Original event sequences are retained; deliberately omitted events are not
 // reported as transport loss. Window counts refer to admitted events, not ms.
