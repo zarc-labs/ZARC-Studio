@@ -1,4 +1,5 @@
 /* Browser-facing same-origin transport only; authority remains in host. */
+import {createWorkspaceProjectBinding,serializeProject} from '../lab/project.mjs';
 import {createRequest,assertEcho,validateResult,validateBoundedJson,validateSustainedHostUsage,validateOperation,createProvider,IPC} from '../core/contracts.mjs';
 const TOKEN=/^[a-f0-9]{64}$/,ID=/^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/;
 const SHA=/^[a-f0-9]{40}$/,DIGEST=/^[a-f0-9]{64}$/;
@@ -118,4 +119,42 @@ export function runtimeControls(descriptor,profile,snapshot,active,busy=false){
  }
  const fixed=denied('Fixed batch/import provider has no interactive control');
  return {run,stop,pause:fixed,reset:fixed,step:fixed};
+}
+
+/* Shared editor handoff. Explicit token, load/replace confirmation, optimistic
+   workspace revision and stale local edit protection. No token persistence. */
+export function mountWorkspaceProjectHandoff({elements,snapshot,install,confirmReplace=globalThis.confirm}){
+ const {token,load,save,status}=elements,client=createRuntimeClient();
+ const binding=createWorkspaceProjectBinding({read:()=>client.workspace('read'),save:(sha,workspace)=>client.workspace('save',sha,workspace)});
+ let busy=false;
+ const controls=()=>{load.disabled=busy;save.disabled=busy||!binding.state();token.disabled=busy};
+ const message=text=>{status.textContent=text;controls()};
+ load.onclick=async()=>{
+  if(busy)return;busy=true;controls();
+  const local=serializeProject(snapshot()),secret=token.value;token.value='';
+  try{
+   binding.invalidate();if(secret)await client.connect(secret);
+   else if(!client.session)throw Error('Enter the local operator token');
+   const selected=await binding.load();
+   if(serializeProject(snapshot())!==local||!confirmReplace('Replace this editor with the stored active project '+selected.name+'?')){
+    binding.invalidate();throw Error('Editor changed or project replacement declined; nothing installed');
+   }
+   install(selected);message('Loaded shared project '+selected.name+' · workspace revision '+binding.state().sha256.slice(0,12));
+  }catch(error){binding.invalidate();message(error.message)}
+  finally{busy=false;controls()}
+ };
+ save.onclick=async()=>{
+  if(busy||!binding.state())return;
+  const submitted=serializeProject(snapshot()),state=binding.state();
+  if(!confirmReplace('Save this editor configuration over the loaded stored project '+state.name+'? Other workspace projects remain unchanged.'))return;
+  busy=true;controls();
+  try{
+   const stored=await binding.save(JSON.parse(submitted));
+   message('Saved shared project '+stored.name+' · revision '+binding.state().sha256.slice(0,12)+
+    (serializeProject(snapshot())===submitted?'':' · newer editor changes not saved'));
+  }catch(error){message('Save refused: '+error.message+' · reload shared project before retrying')}
+  finally{busy=false;controls()}
+ };
+ controls();
+ return Object.freeze({invalidate(){binding.invalidate();message('Local project replaced; load the stored project again before saving.')},close(){binding.invalidate();client.disconnect();controls()}});
 }

@@ -69,12 +69,12 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 ### app
 
 - `lab/app.mjs` imports: lab/domain.mjs, lab/project.mjs, lab/renderer.mjs, lab/simulation-engine.mjs, lab/simulation-reference.mjs, lab/vendor.mjs
-- `lab/architecture-studio.mjs` imports: lab/architecture-model.mjs, lab/architecture-viewport.mjs, lab/domain.mjs, lab/project.mjs, lab/simulation-reference.mjs
+- `lab/architecture-studio.mjs` imports: lab/architecture-model.mjs, lab/architecture-viewport.mjs, lab/domain.mjs, lab/project.mjs, lab/simulation-reference.mjs, ui/runtime-client.mjs
 - `lab/measurement-entry.mjs` imports: lab/measurement-studio.mjs
 - `lab/measurement-studio.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs
 - `lab/replay.mjs` imports: lab/measurement.mjs
 - `lab/source-studio.mjs` imports: core/source-workbench.mjs
-- `lab/topology-studio.mjs` imports: lab/domain.mjs, lab/project.mjs, lab/topology-workspace.mjs
+- `lab/topology-studio.mjs` imports: lab/domain.mjs, lab/project.mjs, lab/topology-workspace.mjs, ui/runtime-client.mjs
 - `lab/workspace.mjs` imports: core/contracts.mjs, lab/domain.mjs, lab/instruments.mjs, lab/measurement.mjs, lab/project.mjs, lab/renderer.mjs, ui/runtime-client.mjs
 - `requirements/draft-store.mjs` imports: requirements/draft-model.mjs
 - `requirements/explorer.mjs` imports: requirements/artifact-signature.mjs, requirements/draft-model.mjs, requirements/draft-store.mjs, requirements/reqif.mjs, requirements/trace-model.mjs
@@ -85,7 +85,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 
 ### ui
 
-- `ui/runtime-client.mjs` imports: core/contracts.mjs
+- `ui/runtime-client.mjs` imports: core/contracts.mjs, lab/project.mjs
 
 ### cli
 

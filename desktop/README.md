@@ -52,3 +52,7 @@ node --test --test-name-pattern='^actual P01 provisional grants through modern 3
 ```
 
 The opt-in test requires genuine provisional observations before completion, advancing grants while the 3D renderer is open, exact final native population and retained screenshots. It records browser WebGL renderer identity; that string is not physical GPU qualification. Use `ZARC_GPU_HEADFUL=1` on an appropriate display host for headful evidence. Missing prerequisites or failed live observation cause failure rather than a synthetic fallback. Sustained reports from revisions providing host resource counters now include scoped Linux CPU/fault/RSS data in Studio's summary, explicitly not ECU or GPU resource evidence. No successful actual P01 browser run is claimed until the gate executes.
+
+### Shared stored project handoff
+
+The Architecture and Topology workbenches now use the same optional trusted workspace store as Project explorer. Create or select a project and save the workspace from Project explorer; in either editor enter the operator token and load the stored active project. Edits save explicitly using the exact loaded workspace SHA-256; a concurrent change is refused and requires reload. Other projects are preserved. Local template/import replacement detaches the binding. This is shared portable configuration storage, not a unified runtime, requirements, source or measurement lifecycle; those remain separately scoped.

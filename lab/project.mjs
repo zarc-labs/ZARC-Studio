@@ -264,3 +264,40 @@ export function parseP01DemandSchedule(text){
  });
  return {schema:lines.length<=32?P01_SCENARIO_SCHEMA:P01_SUSTAINED_SCHEMA,demands};
 }
+
+/* Revision-bound handoff for editors sharing a trusted workspace store.
+   The caller supplies the authorized read/save transport; no file or runtime
+   authority lives in the portable project model. */
+export function createWorkspaceProjectBinding(transport){
+ if(!transport||typeof transport.read!=='function'||typeof transport.save!=='function')throw Error('Workspace transport required');
+ let binding=null,epoch=0,busy=false;
+ const admit=result=>{
+  if(result?.state!=='VALID'||typeof result.sha256!=='string'||!/^[a-f0-9]{64}$/.test(result.sha256))throw Error('Valid stored workspace required');
+  const workspace=createProjectWorkspace();workspace.restore(JSON.stringify(result.workspace));
+  if(!workspace.active())throw Error('Select an active project in the stored workspace first');
+  return {sha256:result.sha256,text:workspace.exportText(),index:workspace.selected(),project:workspace.active()};
+ };
+ return Object.freeze({
+  state:()=>binding?{sha256:binding.sha256,index:binding.index,name:binding.project.name}:null,
+  invalidate(){epoch++;binding=null},
+  async load(){
+   if(busy)throw Error('Workspace handoff is busy');
+   busy=true;const attempt=++epoch;binding=null;
+   try{const next=admit(await transport.read());if(attempt!==epoch)throw Error('Stale workspace load');binding=next;return clone(next.project)}
+   finally{busy=false}
+  },
+  async save(project){
+   if(busy||!binding)throw Error('Load the active stored project before saving');
+   const previous=binding,attempt=epoch;busy=true;
+   try{
+    const workspace=createProjectWorkspace();workspace.restore(previous.text);
+    if(workspace.selected()!==previous.index)throw Error('Stored project selection differs');
+    workspace.replace(serializeProject(project));
+    const text=workspace.exportText(),next=admit(await transport.save(previous.sha256,JSON.parse(text)));
+    if(attempt!==epoch||next.text!==text||next.index!==previous.index)throw Error('Saved workspace differs from submitted project');
+    binding=next;return clone(next.project);
+   }catch(error){binding=null;throw error}
+   finally{busy=false}
+  }
+ });
+}

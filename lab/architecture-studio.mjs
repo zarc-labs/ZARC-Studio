@@ -3,13 +3,14 @@ import {parseProject,serializeProject,MAX_PROJECT_BYTES,createSessionLedger} fro
 import {inspectArchitecture,compareArchitecture,editConnection,buildVariantMatrix,hardwareInspection,portableTopology} from './architecture-model.mjs';
 import {createReferenceSimulation} from './simulation-reference.mjs';
 import {makeArchitectureViewport} from './architecture-viewport.mjs';
+import {mountWorkspaceProjectHandoff} from '../ui/runtime-client.mjs';
 
 const $=id=>document.getElementById(id);
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);return n};
 const svg=(tag,attrs,text)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(text!==undefined)n.textContent=text;return n};
 const ledger=createSessionLedger();
 let project=new Project(),baseline=project.snapshot(),selected=baseline.ecus[0]?.id,engine=createReferenceSimulation(project),viewport=null,preview=null;
-let hardwareConfig={},sequence=0;
+let hardwareConfig={},sequence=0,sharedProject=null;
 const message=t=>$('status').textContent=t;
 const action=fn=>{try{fn()}catch(e){message(e.message)}};
 function options(id,rows){
@@ -99,7 +100,7 @@ function replace(p){
 }
 options('kind',Object.keys(types).map(k=>[k,k]));options('architecture',architectures.map(a=>[a,a]));$('kind').value=baseline.kind;$('architecture').value=baseline.architecture;
 $('component').onchange=()=>select($('component').value);
-$('template').onclick=()=>action(()=>{ledger.beginReplacement();changed(()=>project.load(template($('kind').value,$('architecture').value)))});
+$('template').onclick=()=>action(()=>{ledger.beginReplacement();changed(()=>project.load(template($('kind').value,$('architecture').value)));sharedProject?.invalidate()});
 $('undo').onclick=()=>action(()=>changed(()=>project.undo()));$('redo').onclick=()=>action(()=>changed(()=>project.redo()));
 $('captureBaseline').onclick=()=>{baseline=project.snapshot();render();message('Comparison baseline captured in this session.')};
 $('add').onclick=()=>action(()=>{const name=$('newName').value.trim();let id;do{id='custom-'+(++sequence)}while(project.snapshot().ecus.some(e=>e.id===id));changed(()=>project.add(ecu(id,name,0,0,+$('cpu').value)));select(id)});
@@ -116,7 +117,7 @@ $('importProject').onchange=async()=>{
  const input=$('importProject'),file=input.files[0];if(!file)return;const request=ledger.beginReplacement();input.value='';
  try{if(file.size>MAX_PROJECT_BYTES)throw Error('Project exceeds byte limit');const p=parseProject(await file.text());
   if(!ledger.isReplacement(request))return;if(!confirm('Replace active project and its session state?'))return;
-  if(ledger.isReplacement(request))replace(p);
+  if(ledger.isReplacement(request)){replace(p);sharedProject?.invalidate()}
  }catch(e){if(ledger.isReplacement(request))message(e.message)}
 };
 $('importHardware').onchange=async()=>{
@@ -131,7 +132,8 @@ $('detail').onchange=()=>action(()=>viewport?.setDetail($('detail').value));
 $('camera').onchange=()=>action(()=>viewport?.setCamera($('camera').value));
 $('step').onclick=()=>action(()=>{engine.singleStep({ports:Object.fromEntries([...$('portControls').querySelectorAll('input[data-port]')].map(e=>[e.dataset.port,+e.value])),throttle:+$('throttle').value/100,switch:Number($('lamp').checked),button:Number($('button').checked),analogV:+$('analog').value,pwm:+$('pwm').value});renderHardware()});
 $('resetHardware').onclick=()=>action(()=>{engine.reset();rebuildPortControls();renderHardware()});
+sharedProject=mountWorkspaceProjectHandoff({elements:{token:$('sharedToken'),load:$('sharedLoad'),save:$('sharedSave'),status:$('sharedStatus')},snapshot:()=>project.snapshot(),install:p=>{ledger.beginReplacement();replace(p)}});
 rebuildPortControls();render();renderHardware();
 try{viewport=makeArchitectureViewport($('vehicle'),select);viewport.sync(project.snapshot(),selected)}
 catch(e){viewport?.dispose();viewport=null;$('vehicle').hidden=true;$('fallback').hidden=false;message('3D unavailable: '+e.message)}
-globalThis.addEventListener('pagehide',event=>{if(!event.persisted){viewport?.dispose();engine.close()}});
+globalThis.addEventListener('pagehide',event=>{if(!event.persisted){sharedProject?.close();viewport?.dispose();engine.close()}});
