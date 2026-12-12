@@ -1,0 +1,65 @@
+# Contributing to ZARC Studio
+
+Thank you for your interest in contributing to ZARC Studio. This document describes how to participate in the project.
+
+## Code of Conduct
+
+All participants are expected to uphold the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.md). Please report unacceptable behavior to [conduct@zarc-labs.org](mailto:conduct@zarc-labs.org).
+
+## How to Contribute
+
+### Reporting Bugs
+
+1. Check [existing issues](https://github.com/zarc-labs/ZARC-Studio/issues) to avoid duplicates.
+2. Use the [bug report template](.github/ISSUE_TEMPLATE/bug_report.md) when filing a new issue.
+3. Include your environment details: OS, Node.js version, Python version, and browser if applicable.
+4. Provide minimal reproduction steps and expected vs. actual behavior.
+
+### Suggesting Features
+
+1. Check existing issues and the [roadmap](docs/roadmap.md) for related proposals.
+2. Use the [feature request template](.github/ISSUE_TEMPLATE/feature_request.md).
+3. Describe the problem the feature solves, not just the solution.
+
+### Submitting Pull Requests
+
+1. Create a branch from `main` in the main repository:
+   ```
+   git checkout -b type/short-description
+   ```
+   Use prefixes such as `feat/`, `fix/`, `docs/`, `test/`, or `refactor/`.
+
+2. Install dependencies:
+   ```
+   npm ci --ignore-scripts
+   ```
+
+3. Run the test suite and verification tools before submitting:
+   ```
+   npm test
+   python tools/verify.py
+   python tools/tasks.py
+   ```
+
+4. Ensure your changes pass all verification checks and do not introduce new warnings.
+
+5. Keep pull requests focused. One logical change per PR.
+
+6. Write a clear PR description using the [pull request template](.github/pull_request_template.md). Reference any related issue.
+
+7. Respond to review feedback promptly and constructively.
+
+## Code Standards
+
+- **JavaScript/Modules**: Use ES modules (`.mjs`). Follow the existing module boundary rules documented in [architecture boundaries](docs/architecture-boundaries.md).
+- **Python**: Follow PEP 8. Use type hints where practical. Target Python 3.10+.
+- **Commit messages**: Use imperative mood, concise subject line. Reference issue numbers where applicable.
+- **Tests**: Add or update tests for any behavioral change. The project uses `node --test` for JavaScript and standard Python test tooling.
+
+## Dependency Policy
+
+New dependencies require review. ZARC Studio maintains a strict dependency admission policy — see [dependency licences](docs/licences.md) and the [npm dependency policy](docs/decisions.md) before proposing additions.
+
+## License
+
+By contributing, you agree that your contributions are licensed under the [Apache License 2.0](LICENSE).
