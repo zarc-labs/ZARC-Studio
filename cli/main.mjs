@@ -220,4 +220,4 @@ export async function run(args,{out=process.stdout,err=process.stderr}={}) {
 }
 
 if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href)
-  process.exitCode=await run(process.argv.slice(2));
+  try{process.exitCode=await run(process.argv.slice(2));}catch(error){console.error('studio: '+error.message);process.exitCode=1}
