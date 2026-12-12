@@ -10,7 +10,7 @@ import {isDeepStrictEqual} from 'node:util';
 import {createProvider} from '../core/contracts.mjs';
 
 const worker=fileURLToPath(new URL('./bridge.py',import.meta.url));
-const profiles=new Set(['native-service','native-core-scenario','native-core','host-guests','host-guest-pair','host-vehicle','host-socket','qemu-vectors','renode-capture','renode-native','qemu-zephyr-native','runtime-qemu-grant','runtime-lockstep']);
+const profiles=new Set(['native-service','native-core-scenario','native-core','host-guests','host-guest-pair','host-vehicle','host-socket','qemu-vectors','renode-capture','renode-native','qemu-zephyr-native','runtime-qemu-grant','runtime-lockstep','p01-native']);
 const LIMIT=8*1024*1024+4096;
 const refusal='This provider does not expose interactive control through the bridge.';
 const failed=error=>({schema:'zarc-studio.runtime-session/1',state:'FAILED',error:String(error).slice(0,2048),acceptance:'NOT RUN'});
@@ -33,6 +33,10 @@ function invocation(config,action){
   if(['runtime-qemu-grant','runtime-lockstep'].includes(config.profile)){
    assert(typeof config.grantConfig==='string'&&isAbsolute(config.grantConfig),'Trusted grant toolchain configuration required');
    args.push('--grant-config',config.grantConfig);
+  }
+  if(config.profile==='p01-native'){
+   assert(typeof config.p01Project==='string'&&isAbsolute(config.p01Project)&&/^[a-f0-9]{64}$/.test(config.p01ProjectSha256??''),'Trusted pinned P01 project required');
+   args.push('--p01-project',config.p01Project,'--p01-project-sha256',config.p01ProjectSha256);
   }
   if(['renode-native','qemu-zephyr-native'].includes(config.profile)){
    assert(isAbsolute(config.workspace)&&isAbsolute(config.sdk)&&/^[a-f0-9]{64}$/.test(config.binarySha256??''),'Trusted toolchain paths and pinned emulator digest required');
@@ -144,6 +148,54 @@ async function verifyArmGrantEvidence(config,result,provider){
   assert(await retainedArtifactDigest(root,name,true)===digest,'Retained ARM grant artifact digest mismatch');
  }
 }
+async function verifyP01Evidence(config,result,provider){
+ const pin=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+ const review=provider?.review;
+ assert(provider?.schema==='zarc-studio.native-p01/1'&&provider.source_commit===config.commit&&provider.acceptance==='NOT RUN'&&
+  provider.containment==='PID_AND_NETWORK_NAMESPACE'&&provider.project_input_sha256===config.p01ProjectSha256&&pin(provider.project_input_sha256)&&
+  pin(provider.campaign_sha256)&&pin(provider.project_sha256)&&result.origin==='fresh-native-p01-campaign','Invalid native P01 provider record');
+ const root=await realpath(config.output);
+ const readPinned=async(name,digest)=>{
+  const path=join(root,name);
+  assert(await realpath(path)===path,'P01 evidence is not canonical');
+  const bytes=await retainedFile(path);
+  assert(createHash('sha256').update(bytes).digest('hex')===digest,'Retained P01 artifact digest mismatch');
+  return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+ };
+ const input=await readPinned('project-input.json',provider.project_input_sha256);
+ const project=await readPinned('run/project.json',provider.project_sha256);
+ const campaign=await readPinned('run/campaign.json',provider.campaign_sha256);
+ assert(isDeepStrictEqual(input,project)&&project.schema==='zarc.studio-native-vehicle-project/1'&&project.source_commit===config.commit&&
+  (project.scenario===null||project.scenario?.schema==='zarc.p01-demand/1'&&Array.isArray(project.scenario.demands)&&project.scenario.demands.length>=1&&project.scenario.demands.length<=32),'P01 admitted project differs from pinned input');
+ const count=project.scenario?.demands.length??7;
+ assert(campaign.schema==='zarc.studio-p01-demo/1'&&campaign.source_commit===config.commit&&campaign.state==='COMPLETED'&&
+  campaign.native_execution==='PASS_SCOPED'&&campaign.network_cleanup==='LOOPBACK_ONLY'&&campaign.acceptance==='NOT RUN'&&
+  campaign.physical_timing==='NOT ASSERTED'&&campaign.source_authentication==='NOT VERIFIED'&&campaign.project_sha256===provider.project_sha256&&
+  campaign.project_name===project.name,'Invalid completed P01 campaign');
+ if(project.scenario===null){
+  assert(campaign.scenario==='P01_NETWORK_AND_THERMAL_FIXED'&&!Object.hasOwn(campaign,'scenario_sha256'),'Unexpected P01 scenario');
+ }else{
+  assert(campaign.scenario==='P01_NETWORK_AND_CONFIGURED_DEMAND'&&pin(campaign.scenario_sha256)&&
+   isDeepStrictEqual(await readPinned('run/scenario.json',campaign.scenario_sha256),project.scenario),'Retained P01 scenario differs');
+ }
+ assert(review?.schema==='zarc.p01-retained-campaign-review/1'&&review.source_commit===config.commit&&review.campaign_sha256===provider.campaign_sha256&&
+  review.run_id===campaign.run_id&&review.observed_grants===count&&review.reported_native_execution==='PASS_SCOPED'&&
+  review.retained_projection==='MATCH_SCOPED'&&review.raw_capture_inventory==='MATCH_SCOPED'&&review.acceptance==='NOT RUN','Invalid P01 retained review');
+ const observations=campaign.observations,frames=observations?.projection?.frames;
+ assert(Array.isArray(frames)&&frames.length===count&&observations.frame_count===count&&observations.projection.quality==='NATIVE_CAPTURE_MATCHED'&&
+  observations.projection.reverse_authority===false&&observations.projection.acceptance==='NOT RUN','Invalid P01 observation inventory');
+ assert(isDeepStrictEqual(result.observations,{frames,project_sha256:provider.project_sha256,campaign_sha256:provider.campaign_sha256,
+  scope:'selected five-node native P01 application grants; not shared emulator or physical time'}),'P01 observation mismatch');
+ const captures=['hpc-evidence/hpc-uart.log','hpc-evidence/plant-hpc-uart.log','hpc-evidence/renode-console.log','hpc-evidence/plant-console.log','plant-evidence/hpc/grants.jsonl',
+  ...['front','rear','body','power'].map(role=>'plant-evidence/hpc/'+role+'.uart')];
+ const robot={network:'hpc-results/robot_output.xml',plant:'plant-results/robot_output.xml'};
+ assert(observations.captures&&isDeepStrictEqual(Object.keys(observations.captures).sort(),[...captures].sort())&&
+  observations.robot&&isDeepStrictEqual(Object.keys(observations.robot).sort(),Object.keys(robot).sort()),'Invalid P01 raw artifact inventory');
+ const native=join(root,'run','native');
+ for(const [name,digest] of [...captures.map(name=>[name,observations.captures[name]]),...Object.entries(robot).map(([key,name])=>[name,observations.robot[key]])]){
+  assert(pin(digest)&&await retainedArtifactDigest(native,name,true)===digest,'Retained P01 raw capture digest mismatch');
+ }
+}
 export async function verifyCompleted(config,result){
  assert(result.state==='COMPLETED'&&result.acceptance==='NOT RUN'&&result.source_revision===config.commit&&result.profile===config.profile&&/^[a-f0-9]{40}$/.test(result.studio_revision),'Invalid completed session identity');
  const evidence=await retainedFile(join(config.output,'provider.json'));
@@ -152,6 +204,7 @@ export async function verifyCompleted(config,result){
  assert(isDeepStrictEqual(session,result),'Retained session differs from worker result');
  if(config.profile==='runtime-qemu-grant')await verifyArmGrantEvidence(config,result,JSON.parse(evidence.toString('utf8')));
  if(config.profile==='runtime-lockstep')await verifyLockstepEvidence(config,result,JSON.parse(evidence.toString('utf8')));
+ if(config.profile==='p01-native')await verifyP01Evidence(config,result,JSON.parse(evidence.toString('utf8')));
  if(config.profile==='native-core-scenario'){
   const record=JSON.parse(evidence.toString('utf8'));
   const raw=await retainedFile(join(config.output,'native.stdout.jsonl'));
