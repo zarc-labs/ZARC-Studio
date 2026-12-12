@@ -264,3 +264,17 @@ export function mountProjectEvidencePanel({elements,kind,payload,confirmAssociat
  controls();
  return Object.freeze({close(){closed=true;binding.clear();client.disconnect();controls()}});
 }
+
+/* Fixed same-origin native development transport. Source views do not own network I/O. */
+export async function requestNativeDevelopment(token,path,payload,{fetchImpl=globalThis.fetch}={}){
+ need(typeof token==='string'&&TOKEN.test(token),'Local operator token required');
+ const allowed=payload===undefined?['/api/v1/development']:['/api/v1/development/run','/api/v1/development/debug'];
+ need(allowed.includes(path),'Unknown development method');
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),95000);
+ try{
+  const response=await fetchImpl(path,{method:payload===undefined?'GET':'POST',headers:{Authorization:'Bearer '+token,...(payload===undefined?{}:{'Content-Type':'application/json'})},...(payload===undefined?{}:{body:JSON.stringify(payload)}),cache:'no-store',credentials:'omit',mode:'same-origin',redirect:'error',signal:controller.signal});
+  if(!response.ok||!(response.headers.get('content-type')??'').startsWith('application/json'))throw Error('Native development refused or unavailable ('+response.status+')');
+  const raw=await response.text();if(raw.length>65536)throw Error('Development result exceeds bound');
+  return JSON.parse(raw);
+ }finally{clearTimeout(timer)}
+}

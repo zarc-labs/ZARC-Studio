@@ -7,7 +7,7 @@ import {tmpdir} from 'node:os';
 import {createHash} from 'node:crypto';
 import {createWorkspaceServer,configuredProfiles,configuredRuntimeScope} from '../desktop/main.mjs';
 import {createRuntimeRouter} from '../desktop/ipc.mjs';
-import {createRuntimeClient,runtimeControls,createProjectEvidenceBinding} from '../ui/runtime-client.mjs';
+import {createRuntimeClient,runtimeControls,createProjectEvidenceBinding,requestNativeDevelopment} from '../ui/runtime-client.mjs';
 import {IPC} from '../core/contracts.mjs';
 import {openWorkspaceStore,WORKSPACE_STORE_FILES} from '../services/storage.mjs';
 import {createProjectWorkspace,createProject,serializeProject} from '../lab/project.mjs';
@@ -699,4 +699,20 @@ test('operator evidence association retains exact saved context and payload dige
  current={...context,projectSha256:'d'.repeat(64)};
  await assert.rejects(binding.seal('measurement-report',{value:2}));
  assert.equal(binding.state(),null);
+});
+
+test('native development transport admits only the fixed local methods',async()=>{
+ const token='a'.repeat(64),seen=[];
+ const fetchImpl=async(path,options)=>{seen.push({path,options});return new Response(JSON.stringify({version:1}),{headers:{'content-type':'application/json'}})};
+ await assert.rejects(requestNativeDevelopment(token,'https://example.invalid/',undefined,{fetchImpl}));
+ await assert.rejects(requestNativeDevelopment(token,'/api/v1/development/run',undefined,{fetchImpl}));
+ await assert.rejects(requestNativeDevelopment(token,'/api/v1/development',{}, {fetchImpl}));
+ await assert.rejects(requestNativeDevelopment('invalid','/api/v1/development',undefined,{fetchImpl}));
+ assert.deepEqual(await requestNativeDevelopment(token,'/api/v1/development',undefined,{fetchImpl}),{version:1});
+ assert.deepEqual(await requestNativeDevelopment(token,'/api/v1/development/run',{action:'compile'},{fetchImpl}),{version:1});
+ assert.equal(seen.length,2);
+ for(const call of seen){
+  assert.equal(call.options.mode,'same-origin');assert.equal(call.options.redirect,'error');
+  assert.equal(call.options.credentials,'omit');assert.equal(call.options.headers.Authorization,'Bearer '+token);
+ }
 });

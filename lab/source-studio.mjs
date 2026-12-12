@@ -1,4 +1,4 @@
-import {mountProjectEvidencePanel} from '../ui/runtime-client.mjs';
+import {mountProjectEvidencePanel,requestNativeDevelopment} from '../ui/runtime-client.mjs';
 import {sourceLanguage,searchWorkspace,previewWorkspaceReplacement,applyWorkspaceReplacement,generateSource,bindCompilerDiagnostics,exportRecordedTrace,sourceTokens,sourceSymbols,sourceCompletions,formatSourceWhitespace,conflictMarkers,summarizeRecordedTrace} from '../core/source-workbench.mjs';
 const $=id=>document.getElementById(id);
 let documents=[],preview=null,epoch=0,diagnosticRows=[];
@@ -121,15 +121,7 @@ $('summary').addEventListener('click',guard(()=>{
 let devToken=null,devScope=null,devBusy=false,devInventory=[],devLocations=[],debugState=null,debugAuthorized=false;
 const semanticActions=new Set(['completion','definition','hover','references','diagnostics','rename-preview']);
 const sourceDigest=async text=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),x=>x.toString(16).padStart(2,'0')).join('');
-async function devRequest(path,payload){
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),95000);
- try{
-  const response=await fetch(path,{method:payload===undefined?'GET':'POST',headers:{Authorization:'Bearer '+devToken,...(payload===undefined?{}:{'Content-Type':'application/json'})},...(payload===undefined?{}:{body:JSON.stringify(payload)}),cache:'no-store',credentials:'omit',mode:'same-origin',redirect:'error',signal:controller.signal});
-  if(!response.ok||!(response.headers.get('content-type')??'').startsWith('application/json'))throw Error('Native development refused or unavailable ('+response.status+')');
-  const raw=await response.text();if(raw.length>65536)throw Error('Development result exceeds bound');
-  return JSON.parse(raw);
- }finally{clearTimeout(timer)}
-}
+const devRequest=(path,payload)=>requestNativeDevelopment(devToken,path,payload);
 function devControls(){
  $('devConnect').disabled=devBusy||Boolean(debugState);$('devToken').disabled=devBusy||Boolean(debugState);
  $('devAction').disabled=devBusy||!devScope;$('devRun').disabled=devBusy||!devScope||Boolean(debugState);

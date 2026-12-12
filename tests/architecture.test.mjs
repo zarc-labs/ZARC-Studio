@@ -84,7 +84,7 @@ test('an import cycle is rejected',()=>{
  write(root,'core/errors.mjs',"import {Bus} from './bus.mjs';\n"+source('core/errors.mjs'));
  const result=run(root);
  assert.notEqual(result.status,0);
- assert.match(result.stderr,/import cycle: core\/bus\.mjs -> core\/errors\.mjs -> core\/bus\.mjs/);
+ assert.match(result.stderr,/import cycle: (?:core\/bus\.mjs -> core\/errors\.mjs -> core\/bus\.mjs|core\/errors\.mjs -> core\/bus\.mjs -> core\/errors\.mjs)/);
 });
 
 test('a hand-edited publication is rejected as stale',()=>{

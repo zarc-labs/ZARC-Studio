@@ -62,3 +62,5 @@ The operator-owned portable runtime fixture now has a persistent, bounded GDB/MI
 ### Additional scoped semantic and debugger operations
 
 The exact-source clangd transport now exposes reference navigation, matching publishDiagnostics notifications and a bounded rename preview. Renames are never applied to the pinned checkout: every target must belong to the admitted inventory, every edit is digest-bound, and unsupported or oversized workspace edits are refused. Diagnostics apply to exact imported bytes, not unsaved edits. The owned GDB session can list its first sixteen stack frames and select a frame for local variable inspection. This remains a one-shot C semantic service and single-harness debugger, not persistent multi-language indexing, automatic refactoring, arbitrary memory access or multi-ECU debugging.
+
+Native development requests are now issued by the shared fixed-method same-origin UI transport; the source workbench owns no direct fetch or arbitrary URL. The host still validates authorization, session generation and action. The existing lab no-network guard remains unchanged.
