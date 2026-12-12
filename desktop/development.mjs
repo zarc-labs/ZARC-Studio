@@ -7,11 +7,12 @@ import {createHash,randomUUID} from 'node:crypto';
 import {createProjectWorkspace,serializeProject} from '../lab/project.mjs';
 import {distributedTopology} from '../lab/architecture-model.mjs';
 import {validateBoundedJson} from '../core/contracts.mjs';
-const semantic=new Set(['completion','definition','hover']);
+const semantic=new Set(['completion','definition','hover','references','diagnostics','rename-preview']);
 export function admitSemanticQuery(action,query){
  if(!semantic.has(action)){if(query!==undefined)throw Error('Unexpected semantic query');return null}
- if(!query||typeof query!=='object'||Array.isArray(query)||Object.keys(query).length!==4||
-  !['document','sourceSha256','line','character'].every(k=>Object.hasOwn(query,k))||
+ if(!query||typeof query!=='object'||Array.isArray(query)||Object.keys(query).length!==(action==='rename-preview'?5:4)||
+  !['document','sourceSha256','line','character',...(action==='rename-preview'?['newName']:[])].every(k=>Object.hasOwn(query,k))||
+  (action==='rename-preview'&&(typeof query.newName!=='string'||!/^[A-Za-z_][A-Za-z0-9_]{0,63}$/.test(query.newName)))||
   typeof query.document!=='string'||query.document.length>180||!/^src\/runtime\/core\/(?:src\/[A-Za-z0-9_]+\.c|include\/zarc\/[A-Za-z0-9_]+\.h)$/.test(query.document)||
   typeof query.sourceSha256!=='string'||!/^[a-f0-9]{64}$/.test(query.sourceSha256)||
   ![query.line,query.character].every(n=>Number.isSafeInteger(n)&&n>=0&&n<=524288))throw Error('Exact semantic query required');
@@ -19,9 +20,13 @@ export function admitSemanticQuery(action,query){
 }
 const worker=fileURLToPath(new URL('../tools/native_development.py',import.meta.url));
 const debugWorker=fileURLToPath(new URL('../tools/native_debug_session.py',import.meta.url));
-const debugActions=['start','break','delete','next','step','continue','variables','stop'];
+const debugActions=['start','break','delete','next','step','continue','variables','stack','frame','stop'];
 export function admitDebugAction(action,parameter){
  if(!debugActions.includes(action))throw Error('Unknown local debugger action');
+ if(action==='frame'){
+  if(!Number.isSafeInteger(parameter)||parameter<0||parameter>15)throw Error('Invalid stack frame index');
+  return {frame:parameter};
+ }
  if(action==='break'||action==='delete'){
   if(!Number.isSafeInteger(parameter)||parameter<1||parameter>524288)throw Error('Invalid local debugger parameter');
   return action==='break'?{line:parameter}:{number:parameter};
@@ -104,7 +109,7 @@ function outside(root,other){
 }
 export function createDevelopmentService({source,commit,python='python3',authorizeDebug=false,projectOutputRoot=null}){
  if(!isAbsolute(source)||!/^[a-f0-9]{40}$/.test(commit)||!(python==='python3'||isAbsolute(python)))throw Error('Trusted source development configuration required');
- const actions=Object.freeze(['symbols','compile','documents','completion','definition','hover',...(authorizeDebug?['debug']:[])]);
+ const actions=Object.freeze(['symbols','compile','documents','completion','definition','hover','references','diagnostics','rename-preview',...(authorizeDebug?['debug']:[])]);
  let active=null,closing=false,debug=null,build=null,buildCount=0;
  function run(action,query){
   if(closing||active||debug||build?.pending||!actions.includes(action))throw Error('Development action unavailable');

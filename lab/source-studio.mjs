@@ -118,7 +118,7 @@ $('summary').addEventListener('click',guard(()=>{
 
 /* Native development is separate from the offline editor. The token stays in memory. */
 let devToken=null,devScope=null,devBusy=false,devInventory=[],devLocations=[],debugState=null,debugAuthorized=false;
-const semanticActions=new Set(['completion','definition','hover']);
+const semanticActions=new Set(['completion','definition','hover','references','diagnostics','rename-preview']);
 const sourceDigest=async text=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),x=>x.toString(16).padStart(2,'0')).join('');
 async function devRequest(path,payload){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),95000);
@@ -136,7 +136,7 @@ function devControls(){
  $('devLocation').disabled=devBusy||!devLocations.length;$('devJump').disabled=devBusy||!devLocations.length;
  $('interactiveDebug').hidden=!debugAuthorized;
  $('debugStart').disabled=devBusy||!debugAuthorized||Boolean(debugState);
- for(const id of ['debugBreak','debugDelete','debugNext','debugStep','debugContinue','debugVariables'])$(id).disabled=devBusy||debugState!=='STOPPED';
+ for(const id of ['debugBreak','debugDelete','debugNext','debugStep','debugContinue','debugVariables','debugStack','debugFrame'])$(id).disabled=devBusy||debugState!=='STOPPED';
  $('debugStop').disabled=devBusy||!debugState;
 }
 $('devConnect').onclick=guard(async()=>{
@@ -145,7 +145,7 @@ $('devConnect').onclick=guard(async()=>{
  try{
   if(!/^[a-f0-9]{64}$/.test(devToken))throw Error('Enter the local operator token');
   const v=await devRequest('/api/v1/development');
-  if(v.version!==1||!v.scope||!Array.isArray(v.actions)||!v.actions.length||!v.actions.every(a=>['symbols','compile','debug','documents','completion','definition','hover'].includes(a)))throw Error('Invalid development session');
+  if(v.version!==1||!v.scope||!Array.isArray(v.actions)||!v.actions.length||!v.actions.every(a=>['symbols','compile','debug','documents',...semanticActions].includes(a)))throw Error('Invalid development session');
   devScope=v.scope;debugAuthorized=v.interactiveDebug===true;$('devAction').replaceChildren(...v.actions.map(a=>new Option(a,a)));
   $('devStatus').textContent='Connected · pinned local source · '+v.scope.projectId;
  }catch(error){devScope=null;devToken=null;$('devStatus').textContent=error.message}
@@ -160,7 +160,7 @@ $('devRun').onclick=guard(async()=>{
    const selected=devInventory[Number($('devDocument').value)];doc=documents[Number($('documents').value)];
    if(!selected||!doc||!crypto.subtle||doc.name!==selected.document.split('/').pop()||await sourceDigest(doc.text)!==selected.sourceSha256||documents[Number($('documents').value)]!==doc)throw Error('Import and select the exact pinned source before a semantic query');
    const prefix=$('source').value.slice(0,$('source').selectionStart),lines=prefix.split('\n');
-   query={document:selected.document,sourceSha256:selected.sourceSha256,line:lines.length-1,character:lines.at(-1).length};
+   query={document:selected.document,sourceSha256:selected.sourceSha256,line:lines.length-1,character:lines.at(-1).length,...(action==='rename-preview'?{newName:$('devRename').value.trim()}:{})};
   }
   const v=await devRequest('/api/v1/development/run',{...devScope,action,...(query?{query}:{})});
   if(query&&(documents[Number($('documents').value)]!==doc||v.sourceFile!==query.document||v.sourceSha256!==query.sourceSha256))throw Error('Semantic response no longer matches imported source');
@@ -169,8 +169,8 @@ $('devRun').onclick=guard(async()=>{
    if(!Array.isArray(v.documents)||v.documents.length>256||!v.documents.every(d=>typeof d.document==='string'&&/^[a-f0-9]{64}$/.test(d.sourceSha256)))throw Error('Invalid pinned source inventory');
    devInventory=v.documents;$('devDocument').replaceChildren(...devInventory.map((d,i)=>new Option(d.document,String(i))));
   }
-  if(action==='definition'&&Array.isArray(v.locations)){
-   devLocations=v.locations;$('devLocation').replaceChildren(...devLocations.map((d,i)=>new Option(d.document+':'+(d.line+1),String(i))));
+  if((['definition','references'].includes(action)&&Array.isArray(v.locations))||action==='diagnostics'&&Array.isArray(v.diagnostics)||action==='rename-preview'&&Array.isArray(v.renamePreview)){
+   devLocations=v.locations??v.diagnostics??v.renamePreview;$('devLocation').replaceChildren(...devLocations.map((d,i)=>new Option(d.document+':'+(d.line+1),String(i))));
   }
   if(v.version!==1||v.action!==action||v.acceptance!=='NOT RUN'||!['COMPLETED','FAILED'].includes(v.state)||!(/^[a-f0-9]{64}$/.test(v.sourceSha256)))throw Error('Invalid native development result');
   $('devResult').textContent=JSON.stringify(v,null,2);$('devStatus').textContent=v.state+' · exact upstream source · acceptance NOT RUN';
@@ -200,12 +200,12 @@ $('devJump').onclick=guard(async()=>{
  report('Selected exact pinned semantic definition');
 });
 
-for(const [id,action] of [['debugStart','start'],['debugBreak','break'],['debugDelete','delete'],['debugNext','next'],['debugStep','step'],['debugContinue','continue'],['debugVariables','variables'],['debugStop','stop']]){
+for(const [id,action] of [['debugStart','start'],['debugBreak','break'],['debugDelete','delete'],['debugNext','next'],['debugStep','step'],['debugContinue','continue'],['debugVariables','variables'],['debugStack','stack'],['debugFrame','frame'],['debugStop','stop']]){
  $(id).onclick=guard(async()=>{
   if(devBusy||!devScope||!debugAuthorized)return;
   devBusy=true;devControls();$('debugStatus').textContent='Local debugger action running…';
   try{
-   const parameter=action==='break'?Number($('debugLine').value):action==='delete'?Number($('debugNumber').value):undefined;
+   const parameter=action==='break'?Number($('debugLine').value):action==='delete'?Number($('debugNumber').value):action==='frame'?Number($('debugFrameNumber').value):undefined;
    const result=await devRequest('/api/v1/development/debug',{...devScope,action,...(parameter===undefined?{}:{parameter})});
    if(result.action!==action||result.acceptance!=='NOT RUN'||!['STOPPED','EXITED','CLOSED'].includes(result.state))throw Error('Invalid debugger response');
    debugState=result.state==='CLOSED'?null:result.state;

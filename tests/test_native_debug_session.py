@@ -19,6 +19,8 @@ class DebugContractTests(unittest.TestCase):
         self.assertEqual(command_for("step", {}, 20, {1}), ("-exec-step", True))
         self.assertEqual(command_for("variables", {}, 20, {1}), ("-stack-list-variables --simple-values", False))
         self.assertEqual(command_for("continue", {}, 20, {1}), ("-exec-continue", True))
+        self.assertEqual(command_for("stack", {}, 20, {1}), ("-stack-list-frames 0 15", False))
+        self.assertEqual(command_for("frame", {"frame": 0}, 20, {1}), ("-stack-select-frame 0", False))
 
     def test_refusals(self):
         for action, request in (("break", {"line": 0}), ("break", {"line": 21}),

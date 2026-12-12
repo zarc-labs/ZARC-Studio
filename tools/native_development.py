@@ -20,7 +20,7 @@ from runtime.bridge import Runner, checkout, file_hash, require, stop_group, bui
 SOURCE = "src/runtime/core/src/core.c"
 HEADER = "src/runtime/core/include/zarc/core.h"
 LIMIT = 2 * 1024 * 1024
-SEMANTIC_ACTIONS = ("completion", "definition", "hover")
+SEMANTIC_ACTIONS = ("completion", "definition", "hover", "references", "diagnostics", "rename-preview")
 SOURCE_PATTERN = re.compile(r"src/runtime/core/(?:src/[A-Za-z0-9_]+\.c|include/zarc/[A-Za-z0-9_]+\.h)")
 
 
@@ -54,7 +54,7 @@ def semantic_position(text, position):
 
 
 def language_symbols(runner, root, output, source, text, *, action="symbols",
-                     position=None, inventory=None):
+                     position=None, inventory=None, new_name=None):
     """Actual clangd request against an exact revision-bound portable C document."""
     clangd = shutil.which("clangd")
     require(clangd is not None, "clangd unavailable")
@@ -143,7 +143,26 @@ def language_symbols(runner, root, output, source, text, *, action="symbols",
         else:
             require(action in SEMANTIC_ACTIONS and inventory is not None, "Unsupported semantic action")
             params = {"textDocument": document, "position": semantic_position(text, position)}
-            actual = request(2, "textDocument/" + action, params)
+            if action == "references":
+                params["context"] = {"includeDeclaration": True}
+            if action == "rename-preview":
+                require(type(new_name) is str and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,63}", new_name),
+                        "Invalid identifier for rename preview")
+                params["newName"] = new_name
+            actual = None
+            if action == "diagnostics":
+                for _ in range(256):
+                    message = receive()
+                    if message.get("method") == "textDocument/publishDiagnostics":
+                        payload = message.get("params", {})
+                        if payload.get("uri") == source.as_uri():
+                            actual = payload.get("diagnostics")
+                            break
+                    if "id" in message and "method" in message:
+                        send({"id": message["id"], "error": {"code": -32601, "message": "Unsupported client request"}})
+                require(type(actual) is list, "No matching clangd diagnostics notification")
+            else:
+                actual = request(2, "textDocument/" + ("rename" if action == "rename-preview" else action), params)
             if action == "completion":
                 items = actual.get("items") if type(actual) is dict else actual
                 require(items is None or type(items) is list, "Invalid clangd completion result")
@@ -154,7 +173,7 @@ def language_symbols(runner, root, output, source, text, *, action="symbols",
                                          "detail": str(item.get("detail", ""))[:200]}
                                         for item in items[:80] if type(item) is dict and type(item.get("label")) is str],
                              "totalItems": len(items)}
-            elif action == "definition":
+            elif action in ("definition", "references"):
                 locations = actual if type(actual) is list else ([] if actual is None else [actual])
                 admitted = {(root / name).as_uri(): name for name in inventory}
                 result = []
@@ -173,6 +192,40 @@ def language_symbols(runner, root, output, source, text, *, action="symbols",
                     result.append({"document": target, "sourceSha256": inventory[target],
                                    "line": start["line"], "character": start["character"]})
                 projected = {"locations": result, "totalLocations": len(locations)}
+            elif action == "diagnostics":
+                rows = []
+                for item in actual[:60]:
+                    require(type(item) is dict and type(item.get("range")) is dict
+                            and type(item.get("message")) is str, "Invalid clangd diagnostic")
+                    start = semantic_position(text, item["range"]["start"])
+                    end = semantic_position(text, item["range"]["end"])
+                    rows.append({"document": str(source.relative_to(root)), "sourceSha256": inventory[str(source.relative_to(root))],
+                                 "line": start["line"], "character": start["character"],
+                                 "endLine": end["line"], "endCharacter": end["character"],
+                                 "severity": item.get("severity", 1), "message": item["message"][:400]})
+                projected = {"diagnostics": rows, "totalDiagnostics": len(actual)}
+            elif action == "rename-preview":
+                require(type(actual) is dict and set(actual) == {"changes"}
+                        and type(actual["changes"]) is dict, "Unsupported or unavailable workspace rename edit")
+                admitted = {(root / name).as_uri(): name for name in inventory}
+                edits = []
+                for uri, values in sorted(actual["changes"].items()):
+                    require(uri in admitted and type(values) is list, "Rename crosses admitted source inventory")
+                    target = admitted[uri]
+                    target_text = (root / target).read_text(encoding="utf-8")
+                    for edit in values:
+                        require(len(edits) < 60 and type(edit) is dict and set(edit) == {"range", "newText"}
+                                and edit["newText"] == new_name, "Unsupported or oversized rename edit")
+                        start = semantic_position(target_text, edit["range"]["start"])
+                        end = semantic_position(target_text, edit["range"]["end"])
+                        require((start["line"], start["character"]) <= (end["line"], end["character"]),
+                                "Reversed rename range")
+                        edits.append({"document": target, "sourceSha256": inventory[target],
+                                      "line": start["line"], "character": start["character"],
+                                      "endLine": end["line"], "endCharacter": end["character"],
+                                      "newText": new_name})
+                require(edits, "No rename edits returned")
+                projected = {"renamePreview": edits, "totalEdits": len(edits), "applied": False}
             else:
                 require(actual is None or type(actual) is dict, "Invalid clangd hover result")
                 content = None if actual is None else actual.get("contents")
@@ -202,7 +255,8 @@ def execute(root, revision, action, query=None):
     inventory = source_inventory(runner, root) if action in (*SEMANTIC_ACTIONS, "documents") else None
     selected = SOURCE
     if action in SEMANTIC_ACTIONS:
-        require(type(query) is dict and set(query) == {"document", "sourceSha256", "line", "character"},
+        fields = {"document", "sourceSha256", "line", "character"} | ({"newName"} if action == "rename-preview" else set())
+        require(type(query) is dict and set(query) == fields,
                 "Exact semantic query required")
         selected = query["document"]
         require(type(selected) is str and selected in inventory
@@ -225,7 +279,8 @@ def execute(root, revision, action, query=None):
         elif action == "symbols" or action in SEMANTIC_ACTIONS:
             position = None if query is None else {k: query[k] for k in ("line", "character")}
             report.update(language_symbols(runner, root, output, source, text, action=action,
-                                           position=position, inventory=inventory), state="COMPLETED")
+                                           position=position, inventory=inventory,
+                                           new_name=None if query is None else query.get("newName")), state="COMPLETED")
         else:
             require(action in ("compile", "debug"), "Unsupported development action")
             try:
