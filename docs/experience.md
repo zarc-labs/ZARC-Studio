@@ -143,3 +143,5 @@ this change. Batch cancellation is cooperative at the existing supervisor
 boundary, not interactive control or a physical timing guarantee. Full
 project-bound sessions, sustained acquisition and live visualization remain
 separate. The added Python/Node/HTTP regressions use explicit fixtures.
+
+P01 discovery additionally refuses a missing or inaccessible TAP character device inside the unchanged containment. The ordinary minimal device namespace may not provide this prerequisite. This probe grants no capabilities and does not establish that the isolated runner has the required network-administration authorization. Such a runner must be qualified separately; no attempt is made to relax the host containment or automatically provision elevated access.
