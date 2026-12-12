@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: MIT
+name: P01 observation viewer migration
+on:
+  pull_request:
+    paths:
+      - 'legacy/p01/**'
+      - '.github/workflows/p01-view.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  viewer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      ZARC_COMMIT: 84f405c1ca2e8b6b9e4a416296f83c0d38682282
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Run read-only observation contract with actual upstream parser
+        run: |
+          set -euo pipefail
+          git clone --no-checkout https://github.com/zarc-labs/ZARC.git "$RUNNER_TEMP/p01-zarc"
+          git -C "$RUNNER_TEMP/p01-zarc" checkout --detach "$ZARC_COMMIT"
+          ZARC_SOURCE="$RUNNER_TEMP/p01-zarc" python3 -B legacy/p01/test_p01_view.py -v
