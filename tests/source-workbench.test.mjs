@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {sourceLanguage,findSource,previewReplacement,parseCompilerDiagnostics,parseRecordedTrace,filterRecordedTrace,exportRecordedTrace,searchWorkspace,previewWorkspaceReplacement,applyWorkspaceReplacement,lineChange,generateSource,compareRecordedTraces,sourceTokens,sourceSymbols,sourceCompletions,formatSourceWhitespace,conflictMarkers,summarizeRecordedTrace} from '../core/source-workbench.mjs';
+import {sourceLanguage,findSource,previewReplacement,parseCompilerDiagnostics,parseRecordedTrace,filterRecordedTrace,exportRecordedTrace,searchWorkspace,previewWorkspaceReplacement,applyWorkspaceReplacement,lineChange,generateSource,compareRecordedTraces,bindCompilerDiagnostics,sourceTokens,sourceSymbols,sourceCompletions,formatSourceWhitespace,conflictMarkers,summarizeRecordedTrace} from '../core/source-workbench.mjs';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 
@@ -161,4 +161,15 @@ test('explicit opt-in actual GDB test on a local fixed fixture',t=>{
   assert.equal(result.observedValue,41);
   assert.equal(result.normalExit,true);
   assert.equal(result.physicalHardware,false);
+});
+
+
+test('retained compiler diagnostics bind exact imported lines without basename guessing',()=>{
+ const docs=[{name:'main.c',text:'int a;\r\n🚗 bad;\r\n'},{name:'other.c',text:'line'}];
+ const log='main.c:2:5: error: bad\n/path/main.c:2: error: foreign\nother.c:3: warning: missing\nmain.c:3: note: end';
+ const result=bindCompilerDiagnostics(docs,log);
+ assert.deepEqual(result.map(d=>d.binding),['line-only','unresolved','out-of-range','line-only']);
+ assert.equal(docs[0].text.slice(result[0].start,result[0].end),'🚗 bad;');
+ assert.equal(result[1].documentIndex,null);assert.equal(result[2].start,null);assert.equal(result[3].start,result[3].end);
+ assert.throws(()=>bindCompilerDiagnostics([...docs,docs[0]],log),/Invalid document identity/);
 });
