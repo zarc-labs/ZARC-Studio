@@ -1,5 +1,5 @@
 import {createPerspectiveCatalog,IPC} from '../core/contracts.mjs';
-import {createProject,serializeProject,MAX_PROJECT_BYTES,createProjectWorkspace,MAX_WORKSPACE_BYTES,MAX_WORKSPACE_PROJECTS} from './project.mjs';
+import {createProject,serializeProject,MAX_PROJECT_BYTES,createProjectWorkspace,MAX_WORKSPACE_BYTES,MAX_WORKSPACE_PROJECTS,createWorkspaceRecovery,WORKSPACE_RECOVERY_KEY} from './project.mjs';
 import {availability} from './domain.mjs';
 import {importNativeQueueMeasurement,MeasurementSession,exportMeasurementJSON,exportMeasurementCSV} from './measurement.mjs';
 import {mountInstrumentation} from './instruments.mjs';
@@ -601,6 +601,7 @@ inspectRecovery();
 const EXPLORER_PAGE=32;
 let inspectedProject=null,explorerRequest=0,explorerPage=0,explorerSelection=null;
 let explorerWorkspace=createProjectWorkspace();
+const explorerRecovery=createWorkspaceRecovery({getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value),removeItem:key=>localStorage.removeItem(key)});
 function explorerRecords(project,group){
  if(!project)return [];
  if(group==='ecus')return project.ecus.map(e=>({id:e.id,title:e.name,state:e.enabled?'Declared enabled':'Declared disabled',detail:{id:e.id,name:e.name,enabled:e.enabled,cpu:e.cpu,cost:e.cost,position:e.xyz,capabilities:e.capabilities}}));
@@ -645,6 +646,7 @@ function renderExplorer(){
 function showWorkspaceProject(message){
  inspectedProject=explorerWorkspace.active();explorerPage=0;explorerSelection=null;$('explorerGroup').value='ecus';$('explorerFilter').value='';
  renderExplorer();$('explorerStatus').textContent=message;
+ if(explorerRecovery.enabled())saveExplorerRecovery();
 }
 function inspectProjectText(text){
  const next=explorerWorkspace.add(text);
@@ -724,7 +726,51 @@ $('explorerWorkspaceImport').onchange=async()=>{
 };
 $('explorerExport').onclick=()=>{if(inspectedProject)download('zarc-inspected-project.json',serializeProject(inspectedProject),'application/json')};
 $('explorerDetail').tabIndex=-1;
-renderExplorer();
+function recoveryExplorerControls(message){
+ let retained=false,available=true;
+ try{retained=explorerRecovery.retained()!==null}catch{available=false}
+ const enabled=explorerRecovery.enabled();
+ $('explorerRecoveryEnable').disabled=!available||enabled||retained;
+ $('explorerRecoveryStop').disabled=!enabled;
+ $('explorerRecoveryRestore').disabled=!available||enabled||!retained;
+ $('explorerRecoveryDiscard').disabled=!available||enabled||!retained;
+ $('explorerRecoveryStatus').textContent=message??(!available?'Browser storage unavailable. Export manually.':enabled?'Recovery enabled for this session.':retained?'Retained copy available; restore or delete it before enabling.':'Recovery off; no retained copy.');
+}
+function saveExplorerRecovery(){
+ try{explorerRecovery.save(explorerWorkspace.exportText());recoveryExplorerControls('Recovery updated. Export a separate backup.')}
+ catch(error){recoveryExplorerControls('Recovery stopped: '+error.message+'. Export current workspace.')}
+}
+$('explorerRecoveryEnable').onclick=()=>{
+ if(!window.confirm('Store this workspace configuration unencrypted in local browser storage for this session? Only enable for non-sensitive projects on a trusted device.'))return;
+ try{explorerRecovery.enable(explorerWorkspace.exportText());recoveryExplorerControls('Recovery enabled and initial copy saved. Export a separate backup.')}
+ catch(error){recoveryExplorerControls('Recovery refused: '+error.message)}
+};
+$('explorerRecoveryStop').onclick=()=>{explorerRecovery.stop();recoveryExplorerControls('Recovery stopped. Last retained copy remains until explicitly deleted.')};
+$('explorerRecoveryRestore').onclick=()=>{
+ try{
+  const raw=explorerRecovery.retained();explorerRecovery.restore(raw);
+  if(!window.confirm('Replace current workspace with the retained local configuration? Export current changes first.'))return;
+  const next=createProjectWorkspace();next.restore(explorerRecovery.restore(raw));
+  // Restore remains disabled for automatic writes. A retained copy is not
+  // silently adopted as permission to begin a new recovery session.
+  ++explorerRequest;explorerWorkspace=next;
+  showWorkspaceProject('Local recovery restored: '+next.list().length+' snapshots.');
+  recoveryExplorerControls('Restored in memory. Recovery remains off; delete the retained copy before enabling again.');
+ }catch(error){recoveryExplorerControls('Recovery restore refused: '+error.message)}
+};
+$('explorerRecoveryDiscard').onclick=()=>{
+ try{
+  const raw=explorerRecovery.retained();
+  if(!window.confirm('Delete only the retained workspace recovery copy? Open projects remain in memory.'))return;
+  explorerRecovery.discard(raw);recoveryExplorerControls('Recovery copy deleted. Open projects unchanged.');
+ }catch(error){recoveryExplorerControls('Recovery deletion refused: '+error.message)}
+};
+window.addEventListener('storage',event=>{
+ if(event.key!==WORKSPACE_RECOVERY_KEY&&event.key!==null)return;
+ const wasEnabled=explorerRecovery.enabled();explorerRecovery.stop();
+ recoveryExplorerControls(wasEnabled?'Recovery stopped because another window changed browser storage. Export current workspace.':undefined);
+});
+renderExplorer();recoveryExplorerControls();
 
 /* Dock existing panel nodes with CSS only. Keeping the iframe in place preserves
    the lab session; no additional native session or browser window is opened. */
