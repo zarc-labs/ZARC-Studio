@@ -86,3 +86,20 @@ export function hardwareInspection(model){
   connections:[...Object.entries(model.hardware.connections).map(([id,status])=>({id,status,kind:'fixture'})),...Object.entries(model.peripherals.connections).map(([id,status])=>({id,status,kind:'peripheral'}))],signals:rows,
   limitations:[...model.metadata.limitations]};
 }
+
+/* Export the exact declared logical topology consumed by the upstream portable
+   core builder. It is not a conversion to ECU-specific firmware or wiring. */
+export function portableTopology(snapshot,sourceRevision){
+ validate(snapshot);
+ if(typeof sourceRevision!=='string'||!/^[a-f0-9]{40}$/.test(sourceRevision))throw Error('Exact lowercase ZARC commit required');
+ if(snapshot.ecus.length<1||snapshot.services.length<1||snapshot.services.length>8)throw Error('Portable core supports 1–8 logical services');
+ const keys=new Set();
+ const links=snapshot.links.map(l=>{
+  const [from,to]=[l.from,l.to].sort(order),key=JSON.stringify([l.kind,from,to]);
+  if(keys.has(key))throw Error('Duplicate declared link');
+  keys.add(key);return {from,to,kind:l.kind};
+ }).sort((a,b)=>order(key(a.kind,a.from,a.to),key(b.kind,b.from,b.to)));
+ return {schema:'zarc.studio-portable-topology/1',source_commit:sourceRevision,architecture:snapshot.architecture,kind:snapshot.kind,
+  nodes:sorted(snapshot.ecus).map(e=>({id:e.id,enabled:e.enabled})),
+  services:sorted(snapshot.services).map(s=>({id:s.id,ecu:s.ecu,requires:[...new Set(s.requires)].sort(order)})),links};
+}
