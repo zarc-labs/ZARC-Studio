@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {sourceLanguage,findSource,previewReplacement,parseCompilerDiagnostics,parseRecordedTrace,filterRecordedTrace,exportRecordedTrace} from '../core/source-workbench.mjs';
+import {sourceLanguage,findSource,previewReplacement,parseCompilerDiagnostics,parseRecordedTrace,filterRecordedTrace,exportRecordedTrace,searchWorkspace,previewWorkspaceReplacement,applyWorkspaceReplacement,lineChange,generateSource,compareRecordedTraces,sourceTokens,sourceSymbols,sourceCompletions,formatSourceWhitespace,conflictMarkers,summarizeRecordedTrace} from '../core/source-workbench.mjs';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 
 test('recognises common embedded source and configuration names', () => {
   for (const [name,language] of Object.entries({
@@ -54,7 +56,6 @@ test('invalid trace scope, unknown fields, time and size fail closed', () => {
   assert.throws(()=>filterRecordedTrace(trace,'run-a',{startUs:5,endUs:4}),/Invalid trace window/);
 });
 
-import {searchWorkspace,previewWorkspaceReplacement,applyWorkspaceReplacement,lineChange,generateSource,compareRecordedTraces} from '../core/source-workbench.mjs';
 test('workspace replacement is explicit and refuses stale snapshots atomically',()=>{
   const docs=[{name:'a.c',text:'int a;'},{name:'b.c',text:'int b;'}];
   assert.equal(searchWorkspace(docs,'int').length,2);
@@ -83,8 +84,6 @@ test('trace comparison reports positional time and content differences',()=>{
   assert.throws(()=>compareRecordedTraces(trace,trace,'other'),/Invalid trace/);
 });
 
-import {spawnSync} from 'node:child_process';
-import {fileURLToPath} from 'node:url';
 const buildTool=fileURLToPath(new URL('../tools/source_build.py',import.meta.url));
 // Windows installs the interpreter as `python`; `python3` there is a Microsoft
 // Store alias that exits non-zero when no Python was installed from the Store.
@@ -115,7 +114,6 @@ test('available native compiler produces real fixed-fixture provenance',t=>{
   }
 });
 
-import {sourceTokens,sourceSymbols,sourceCompletions,formatSourceWhitespace,conflictMarkers,summarizeRecordedTrace} from '../core/source-workbench.mjs';
 test('lexical assistance reports exact UTF-16 ranges, declarations and completions',()=>{
   const text='// 🚗\nclass Engine { const torque = 42; }';
   const tokens=sourceTokens(text,'javascript');
