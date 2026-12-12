@@ -6,22 +6,20 @@ import {mountMeasurementStudio} from '../lab/measurement-studio.mjs';
 import {MeasurementSession,signalKey} from '../lab/measurement.mjs';
 
 function testPure(){
- const ensure=(condition,message)=>{if(!condition)throw new Error(message);};
- const rejects=fn=>{let rejected=false;try{fn()}catch{rejected=true}ensure(rejected,'Expected rejection');};
  const series=(values,step=10)=>({identity:{workspaceId:'w',projectId:'p',sessionId:'s'},provenance:{origin:'fixture'},definition:{type:'number',clockDomain:'logical',unit:'V'},points:values.map((v,i)=>({sequence:i,timestamp:{clockDomain:'logical',timeMs:i*step},quality:v===null?'missing':'valid',value:v}))});
  const a=series([0,1,0,-1,0,1,0,-1]),s=frequencySpectrum(a);
- ensure(Math.abs(s.bins[2].frequencyHz-25)<1e-10&&Math.abs(s.bins[2].amplitude-1)<1e-10,'Sine spectrum');
- ensure(Math.abs(frequencySpectrum(series([3,3,3,3])).bins[0].amplitude-3)<1e-10,'DC spectrum');
- rejects(()=>frequencySpectrum(series([1,2,null,4])));
- const irregular=series([1,2,3,4]);irregular.points[3].timestamp.timeMs=31;rejects(()=>frequencySpectrum(irregular));
+ assert.ok(Math.abs(s.bins[2].frequencyHz-25)<1e-10&&Math.abs(s.bins[2].amplitude-1)<1e-10,'Sine spectrum');
+ assert.ok(Math.abs(frequencySpectrum(series([3,3,3,3])).bins[0].amplitude-3)<1e-10,'DC spectrum');
+ assert.throws(()=>frequencySpectrum(series([1,2,null,4])));
+ const irregular=series([1,2,3,4]);irregular.points[3].timestamp.timeMs=31;assert.throws(()=>frequencySpectrum(irregular));
  const derived=deriveSeries(series([1,2,null,4]),series([2,0,3]),'ratio');
- ensure(derived.points[0].value===0.5&&derived.points[1].quality==='invalid'&&derived.points[2].quality==='invalid'&&derived.points[3].quality==='missing','Derived quality');
- const wrong=series([1,2]);wrong.definition.unit='A';rejects(()=>deriveSeries(a,wrong,'add'));
+ assert.ok(derived.points[0].value===0.5&&derived.points[1].quality==='invalid'&&derived.points[2].quality==='invalid'&&derived.points[3].quality==='missing','Derived quality');
+ const wrong=series([1,2]);wrong.definition.unit='A';assert.throws(()=>deriveSeries(a,wrong,'add'));
  const d={schema:'zarc-studio.offline-calibration/1',datasetId:'fixture',revision:1,parameters:[{id:'map',unit:'V',min:0,max:10,axes:[{unit:'s',points:[0,1]},{unit:'K',points:[270,280]}],values:[1,2,3,4]}]};
  const e=editCalibration(d,'map',2,5);
- ensure(d.parameters[0].values[2]===3&&e.revision===2&&compareCalibration(d,e).rows[0].right===5,'Calibration immutable edit/diff');
- rejects(()=>editCalibration(d,'map',2,11));rejects(()=>editCalibration(d,'map',4,1));
- const bad=JSON.parse(JSON.stringify(d));bad.parameters[0].axes[0].points=[1,1];rejects(()=>validateCalibration(bad));
+ assert.ok(d.parameters[0].values[2]===3&&e.revision===2&&compareCalibration(d,e).rows[0].right===5,'Calibration immutable edit/diff');
+ assert.throws(()=>editCalibration(d,'map',2,11));assert.throws(()=>editCalibration(d,'map',4,1));
+ const bad=JSON.parse(JSON.stringify(d));bad.parameters[0].axes[0].points=[1,1];assert.throws(()=>validateCalibration(bad));
 }
 test('offline analysis and calibration positive and rejection vectors',testPure);
 test('real measurement session adapters preserve declared clock and provenance',()=>{
