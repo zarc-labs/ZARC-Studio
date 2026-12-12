@@ -163,6 +163,24 @@ test('workspace browser controls expose fixed provider limits and observed summa
   await page.waitForFunction(()=>document.querySelector('#explorerStatus').textContent.includes('Validated workspace restored'));
   assert.equal(await page.locator('#explorerProjects').inputValue(),'1');
   assert.equal(await page.locator('#explorerRows tr').count(),2);
+  // Opt-in configuration recovery, no persistence before explicit consent.
+  const recoveryKey='zarc-studio.workspace-recovery.v1';
+  assert.equal(await page.evaluate(k=>localStorage.getItem(k),recoveryKey),null);
+  await page.locator('#projectPane .recovery-panel summary').click();
+  page.once('dialog',dialog=>dialog.dismiss());await page.locator('#explorerRecoveryEnable').click();
+  assert.equal(await page.evaluate(k=>localStorage.getItem(k),recoveryKey),null);
+  page.once('dialog',dialog=>dialog.accept());await page.locator('#explorerRecoveryEnable').click();
+  assert.equal(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)).active,recoveryKey),1);
+  await page.locator('#explorerProjects').selectOption('0');
+  assert.equal(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)).active,recoveryKey),0);
+  await page.locator('#explorerRecoveryStop').click();
+  await page.locator('#explorerProjects').selectOption('1');
+  page.once('dialog',dialog=>dialog.accept());await page.locator('#explorerRecoveryRestore').click();
+  assert.equal(await page.locator('#explorerProjects').inputValue(),'0');
+  assert.equal(await page.locator('#explorerRecoveryEnable').isDisabled(),true);
+  page.once('dialog',dialog=>dialog.accept());await page.locator('#explorerRecoveryDiscard').click();
+  assert.equal(await page.evaluate(k=>localStorage.getItem(k),recoveryKey),null);
+  await page.locator('#explorerProjects').selectOption('1');
   const download=page.waitForEvent('download');
   await page.locator('#explorerWorkspaceExport').click();
   assert.equal((await download).suggestedFilename(),'zarc-inspection-workspace.json');
