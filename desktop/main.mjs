@@ -100,6 +100,11 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
      try{return send(res,200,{...storedProjectContext(await workspaceStore.read(),sourceRevision).context,projectBuild:development?.projectBuild===true,projectBuildMode:development?.projectBuildMode??null})}
      catch{return reject(res,409,'Select a valid stored active project')}
     }
+    if(req.method==='GET'&&req.url==='/api/v1/project-build/history'){
+     if(!development?.projectBuild)return reject(res,404,'Project build history unavailable');
+     try{return send(res,200,{version:1,records:await development.projectBuildHistory(),acceptance:'NOT RUN'})}
+     catch{return reject(res,409,'Retained build history requires operator review')}
+    }
     if(req.method==='GET'&&req.url==='/api/v1/project-build'){
      if(!development?.projectBuild)return reject(res,404,'Project build unavailable');
      return send(res,200,{version:1,build:development.projectBuildStatus()});

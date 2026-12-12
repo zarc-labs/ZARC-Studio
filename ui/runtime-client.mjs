@@ -107,6 +107,14 @@ export function createRuntimeClient({fetchImpl=globalThis.fetch,requestId=()=>gl
    DIGEST.test(value.workspaceSha256)&&DIGEST.test(value.projectSha256)&&SHA.test(value.sourceRevision)&&Number.isSafeInteger(value.projectIndex)&&value.projectIndex>=0&&typeof value.projectBuild==='boolean','Invalid stored project context');
   return value;
  }
+ async function projectBuildHistory(){
+  need(session&&token,'Connect to local host first');const attempt=generation;
+  const result=await json('/api/v1/project-build/history',token);
+  need(attempt===generation&&result?.version===1&&result.acceptance==='NOT RUN'&&Array.isArray(result.records)&&result.records.length<=128&&result.records.every(r=>
+   /^project-build-[A-Za-z0-9]{6}$/.test(r.retained)&&['ACTIVE_IN_THIS_HOST','UNSEALED_OR_INTERRUPTED','REPORT_DIGEST_MATCHED','OTHER_SOURCE_REVISION','REVIEW_REQUIRED'].includes(r.state)&&r.acceptance==='NOT RUN'&&
+   [r.projectSha256,r.topologySha256,r.reportSha256].every(v=>v===null||DIGEST.test(v))&&(r.sourceRevision===null||SHA.test(r.sourceRevision))),'Invalid retained build history');
+  return result.records;
+ }
  async function projectBuild(action,value){
   need(session&&token,'Connect to local host first');const attempt=generation;
   need(['status','start','cancel'].includes(action),'Unknown build action');
@@ -132,7 +140,7 @@ export function createRuntimeClient({fetchImpl=globalThis.fetch,requestId=()=>gl
    current.profiles.some(p=>p.id===result.profileId)&&ID.test(result.subscription),'Invalid recovered operation');
   return result;
  }
- return Object.freeze({connect,invoke,observe,workspace,switchProject,projectContext,projectBuild,recoverable,recoverOperation,disconnect(){generation++;token=null;session=null},get session(){return session}});
+ return Object.freeze({connect,invoke,observe,workspace,switchProject,projectContext,projectBuild,projectBuildHistory,recoverable,recoverOperation,disconnect(){generation++;token=null;session=null},get session(){return session}});
 }
 // This workspace admits only fixed runtime batch/import operations. It does
 // not implement interactive native pause, reset or step.
@@ -188,7 +196,7 @@ export function mountWorkspaceProjectHandoff({elements,snapshot,install,confirmR
   finally{busy=false;controls()}
  };
  controls();
- return Object.freeze({context:()=>client.projectContext(),build:(action,value)=>client.projectBuild(action,value),invalidate(){binding.invalidate();message('Local project replaced; load the stored project again before saving.')},close(){binding.invalidate();client.disconnect();controls()}});
+ return Object.freeze({context:()=>client.projectContext(),build:(action,value)=>client.projectBuild(action,value),buildHistory:()=>client.projectBuildHistory(),invalidate(){binding.invalidate();message('Local project replaced; load the stored project again before saving.')},close(){binding.invalidate();client.disconnect();controls()}});
 }
 
 /* Exact stored configuration identity for opt-in local evidence association.

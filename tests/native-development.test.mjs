@@ -1,10 +1,11 @@
+import {createHash} from 'node:crypto';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,readFile,rm} from 'node:fs/promises';
+import {mkdtemp,readFile,rm,mkdir,writeFile,symlink} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {createProjectWorkspace,createProject,serializeProject} from '../lab/project.mjs';
-import {createDevelopmentService,admitSemanticQuery,admitDebugAction,storedProjectContext,admitProjectBuild} from '../desktop/development.mjs';
+import {createDevelopmentService,admitSemanticQuery,admitDebugAction,storedProjectContext,admitProjectBuild,inspectRetainedProjectBuilds} from '../desktop/development.mjs';
 test('development actions require trusted fixed configuration and separate debugger opt-in',async()=>{
  assert.throws(()=>createDevelopmentService({source:'relative',commit:'a'.repeat(40)}));
  assert.throws(()=>createDevelopmentService({source:'/trusted/source',commit:'main'}));
@@ -89,4 +90,28 @@ test('project target emulation must be configured by the trusted host',async()=>
  for(const targetBuild of [{},{workspace:'/trusted/zephyr',sdk:'/trusted/sdk',renodeSha256:'bad'},{workspace:'relative',sdk:'/trusted/sdk',renodeSha256:'a'.repeat(64)}])assert.throws(()=>createDevelopmentService({...config,targetBuild}));
  const service=createDevelopmentService({...config,targetBuild:{workspace:'/trusted/zephyr',sdk:'/trusted/sdk',renodeSha256:'a'.repeat(64)}});
  assert.equal(service.projectBuildMode,'PER_ECU_RENODE');await service.close();
+});
+
+test('retained build recovery never promotes missing or changed reports',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'studio-build-history-'));
+ try{
+  const commit='a'.repeat(40),path=join(root,'project-build-Ab1234'),sha=x=>createHash('sha256').update(x).digest('hex');
+  await mkdir(join(path,'build'),{recursive:true});
+  const project='{"name":"fixture"}',topology=JSON.stringify({nodes:[{id:'one'}]});
+  const context={version:1,scope:'STORED_CONFIGURATION',acceptance:'NOT RUN',sourceRevision:commit,workspaceSha256:'b'.repeat(64),projectSha256:sha(project)};
+  for(const [name,value] of [['project.json',project],['topology.json',topology],['context.json',JSON.stringify(context)]])await writeFile(join(path,name),value);
+  let [row]=await inspectRetainedProjectBuilds(root,commit);
+  assert.equal(row.state,'UNSEALED_OR_INTERRUPTED');
+  const native={schema:'zarc.distributed-topology-build/1',source_commit:commit,topology_sha256:sha(topology),native_host_execution:'PASS_SCOPED',deployment:'NOT RUN',network_execution:'NOT RUN',acceptance:'NOT RUN',nodes:[{id:'one',firmware:'GENERATED_NOT_BUILT'}]};
+  const raw=JSON.stringify(native);
+  await writeFile(join(path,'build/report.json'),raw);
+  const summary={version:1,sourceRevision:commit,projectSha256:sha(project),topologySha256:sha(topology),reportSha256:sha(raw),nodeCount:1,
+   nativeHostExecution:'PASS_SCOPED',deployment:'NOT RUN',networkExecution:'NOT RUN',acceptance:'NOT RUN',firmware:'GENERATED_NOT_BUILT'};
+  await writeFile(join(path,'studio-build.json'),JSON.stringify(summary));
+  [row]=await inspectRetainedProjectBuilds(root,commit);assert.equal(row.state,'REPORT_DIGEST_MATCHED');assert.equal(row.reportSha256,sha(raw));
+  [row]=await inspectRetainedProjectBuilds(root,'c'.repeat(40));assert.equal(row.state,'OTHER_SOURCE_REVISION');
+  [row]=await inspectRetainedProjectBuilds(root,commit,{active:'project-build-Ab1234'});assert.equal(row.state,'ACTIVE_IN_THIS_HOST');
+  await writeFile(join(path,'build/report.json'),raw+' ');[row]=await inspectRetainedProjectBuilds(root,commit);assert.equal(row.state,'REVIEW_REQUIRED');
+  await symlink(path,join(root,'project-build-Xy1234'));const rows=await inspectRetainedProjectBuilds(root,commit);assert.equal(rows.find(r=>r.retained==='project-build-Xy1234').state,'REVIEW_REQUIRED');
+ }finally{await rm(root,{recursive:true,force:true})}
 });
