@@ -27,3 +27,5 @@ The shared local workspace now supplies a revision-bound active-project context 
 The saved-project build panel shows the trusted host's build mode. `HOST_COMPOSITION` exercises the portable core on the host. An explicitly provisioned `PER_ECU_RENODE` host compiles and executes the generated target images independently; no new renderer-supplied paths or physical deployment permissions are added. See [desktop setup](../desktop/README.md).
 
 The build history view can inspect retained report identities after restarting the host. Missing terminal reports are never reconstructed as successful; retained report checks are separate from re-execution and cleanup evidence.
+
+The actual saved-project build checkpoint panel reports the last admitted provisional stage and completed ECU prefix from the exact selected topology. The terminal build summary pins and verifies the final checkpoint where supported. Recovery independently checks this claim after restart; absent or changed claimed checkpoints require review. See [desktop setup](../desktop/README.md).

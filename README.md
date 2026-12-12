@@ -76,3 +76,5 @@ Requirements, measurement, source-development and runtime views support explicit
 Saved architecture projects now support an optional operator-authorized per-ECU Renode target-emulation mode and read-only retained build history inspection after a host restart. See [desktop setup](desktop/README.md). These are scoped engineering candidates; general distributed communication, physical deployment and full qualification remain outstanding.
 
 The [approved paired engineering work-package scope](docs/governance/engineering-work-packages.md) records the ten user-approved implementation targets; it is not acceptance evidence.
+
+See the [revision-bound engineering closure status](docs/governance/engineering-closure-status.md) for the latest recorded integration review and outstanding qualification. The [criterion/evidence provenance candidate](docs/criterion-evidence-provenance.md) defines a proposed stronger record identity; it does not migrate or approve existing evidence.
