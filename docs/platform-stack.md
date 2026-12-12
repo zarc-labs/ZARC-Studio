@@ -62,3 +62,7 @@ requirement status, signature, release verdict or binary admission is implied.
 ## CR-011 host support direction
 
 The [owner-approved candidate host matrix](governance/cr-011-host-support-direction.json) records six OS/architecture targets for portable engineering and browser/Node workflows. This does not qualify any combination or select a native desktop framework. Exact browser/GPU capability, versions, resource minima, installer behavior and offline scope require measured qualification, with provider-specific Linux requirements kept separate.
+
+## Owner direction — reuse-first technology selection
+
+The [shared approved policy](governance/reuse-first-technology-selection-2026-12-12.json) retains the current browser/Node and Babylon.js composition. Reuse existing code before introducing new frameworks or dependencies; require a measured, requirement-linked comparison and applicable distribution review for any change. Existing platform-stack checks remain authoritative for their stated scope. Native packaging and alternative framework qualification remain open.
