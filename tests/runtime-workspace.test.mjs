@@ -462,3 +462,44 @@ test('requirements studio browser: explicit local save, reload, stale save refus
   await context.close();
  }finally{await browser?.close();await host.close()}
 });
+
+
+test('workspace exposes existing grant profiles through trusted configuration and bounded summaries (fixture)',async()=>{
+ const profiles=configuredProfiles({profile:['runtime-qemu-grant','runtime-lockstep'],'qemu-grant-config':'/trusted/arm.json','lockstep-grant-config':'/trusted/lockstep.json'});
+ assert.deepEqual(profiles,[{id:'runtime-qemu-grant',options:{grantConfig:'/trusted/arm.json'}},{id:'runtime-lockstep',options:{grantConfig:'/trusted/lockstep.json'}}]);
+ let serial=0;const admitted=[];
+ const armFrames=[0,1,2].map(sequence=>({sequence,a_epoch:sequence===0?1:2,b_epoch:1,a_available:sequence!==2,b_available:true,b_observed_value:10752}));
+ const lockstep={clock:{grants:10,last_ns:500000000},combined:{captured_ns:0,request_ns:0,relay_ns:100000000,response_ns:200000000},native_app:{qemu_cortex_m3:'zarc.runtime.native_application',qemu_riscv32:'zarc.runtime.native_application'},qemu_time_domain:'logical guest, not emulator hardware clock',scope:'selected native runtime campaign'};
+ const dependencies={resolveOutputRoot:async p=>p,discover:async()=>({source_revision:commit,descriptors:profiles.map(p=>({...descriptor,id:p.id}))}),newId:()=>String(++serial),makeSession:config=>{
+  admitted.push(config);
+  const arm=config.profile==='runtime-qemu-grant';
+  return {cancel:()=>false,start:async()=>({...completed,profile:config.profile,origin:arm?'fresh-native-qemu-grant-campaign':'fresh-native-synchronized-campaign',observations:arm?{frames:armFrames,upstream_test:'PASS',scope:'two actual ARM QEMU guests; guest logical grants, not hardware clock'}:lockstep})};
+ }};
+ const config={configuration:{source:'/trusted/source',commit},profiles,outputRoot:'/trusted/output',activeSession:()=>scope,authorize:()=>'host-grant-01'};
+ for(const grantConfig of [undefined,'relative.json'])await assert.rejects(createRuntimeRouter({...config,profiles:[{id:'runtime-lockstep',options:{grantConfig}}]},dependencies),/Trusted absolute grant configuration/);
+ const router=await createRuntimeRouter(config,dependencies);const host=await createWorkspaceServer({router,scope,token});
+ try{
+  let id=0;const client=createRuntimeClient({requestId:()=>String(++id),fetchImpl:(path,options)=>fetch(host.origin+path,{...options,headers:{...options.headers,Origin:host.origin}})});
+  const session=await client.connect(token);
+  assert.deepEqual(session.profiles.map(p=>[p.id,p.mode]),profiles.map(p=>[p.id,'emulated']));
+  for(const p of session.profiles){
+   const {provider}=await client.invoke(IPC.PROVIDER_CAPABILITIES,{providerId:p.id});
+   assert.equal(runtimeControls(provider,p,null,false).run.enabled,true);
+   assert.equal(runtimeControls(provider,p,null,false).step.enabled,false);
+   await assert.rejects(client.invoke(IPC.START_OPERATION,{kind:'runtime.run',input:{providerId:p.id,grantConfig:'/foreign.json'}}));
+   const {operation}=await client.invoke(IPC.START_OPERATION,{kind:'runtime.run',input:{providerId:p.id}});
+   const {subscription}=await client.invoke(IPC.SUBSCRIBE_OPERATION,{operationId:operation.id});
+   let value;
+   for(let i=0;i<30;i++){value=await client.observe(subscription,operation.id,p.id);if(!value.cleanupPending)break;await new Promise(r=>setTimeout(r,10))}
+   assert.equal(value.operation.status,'succeeded');assert.equal(value.cleanupPending,false);assert.equal(value.report.acceptance,'NOT RUN');
+   if(p.id==='runtime-qemu-grant')assert.deepEqual(value.report.frames,armFrames);
+   else{
+    assert.equal(value.report.frames.length,4);assert.deepEqual(value.report.frames[0],{kind:'clock-fixture-summary',clockBasis:'logical-grants',grants:10,last_ns:500000000});
+    assert.equal(value.report.frames[1].clockBasis,'separate-logical-grants');assert.equal(value.report.frames[1].response_ns,200000000);
+    assert.deepEqual(value.report.frames.slice(2).map(f=>f.board),['qemu_cortex_m3','qemu_riscv32']);
+   }
+   await client.invoke(IPC.UNSUBSCRIBE_OPERATION,{subscription});
+  }
+  assert.deepEqual(admitted.map(c=>c.grantConfig),['/trusted/arm.json','/trusted/lockstep.json']);
+ }finally{await host.close()}
+});
