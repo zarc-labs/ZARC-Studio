@@ -14,7 +14,7 @@ export function importVendorCapture(packages,data){
    if(value!==null&&!Number.isFinite(value))throw Error('Non-numeric vendor sample');
    return {id:m.id+'/v'+s.schemaVersion+'/'+s.id,originalId:s.id,providerVersion:m.version,schemaVersion:s.schemaVersion,source:m.id,unit:s.unit,timestampMs:frame.timestampMs,clockDomain:data.clockDomain,sourceKind:'recorded',quality:value===null?'unavailable':'valid',value}
   });
-  r.add(samples)
+  r.add(samples);
  }
- return r
+ return r;
 }
