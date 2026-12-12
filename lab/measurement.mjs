@@ -326,12 +326,69 @@ export function importRenodeMeasurement(identity,report,providerVersion,{run}={}
 
 // Read-only completed runtime projection selection. Each Renode run has a
 // distinct recording identity, and clocks are taken only from its own events.
+// Completed P01 batches expose one application-grant clock, not a joined
+// device clock. The host-model voltage is retained in the runtime summary
+// but deliberately excluded from the native measurement signal catalog.
+export function importP01NativeMeasurement(identity,report,providerVersion){
+ const id=createExecutionIdentity(identity);
+ check(id.providerId==='p01-native'&&id.mode==='emulated'&&
+  fields(report,['version','profile','mode','origin','sourceRevision','studioRevision','providerSha256','acceptance','frames','omissionReason'])&&
+  report.version===1&&report.profile===id.providerId&&report.mode===id.mode&&report.origin==='fresh-native-p01-campaign'&&
+  report.acceptance==='NOT RUN'&&report.omissionReason===null&&p01Commit(report.sourceRevision)&&p01Commit(report.studioRevision)&&
+  p01Digest(report.providerSha256)&&Array.isArray(report.frames)&&report.frames.length>=1&&report.frames.length<=32,'Unsupported native P01 measurement report');
+ const first=report.frames[0],project=first?.projectSha256,campaign=first?.campaignSha256;
+ check(p01Digest(project)&&p01Digest(campaign),'Missing native P01 project or campaign identity');
+ const clockDomain='p01.application-grant';
+ const spec=[];
+ const add=(role,localId,min,max,unit='1')=>spec.push({role,field:role+'_'+localId,
+  definition:{namespace:'zarc.p01-native',schemaVersion:1,localId,sourceId:'p01.'+role+'.application-grant',
+   clockDomain,type:'integer',unit,min,max,staleAfterMs:null}});
+ for(const role of ['front','rear']){
+  add(role,'adc',0,65535,'count');add(role,'demand',0,1);add(role,'output',0,1);add(role,'seq',1,0xffffffff);
+ }
+ for(const role of ['body','power']){
+  add(role,'demand',0,1);add(role,'epoch',1,0xffffffff);add(role,'tx_seq',1,0xffffffff);add(role,'matched_zone_rx_seq',1,0xffffffff);
+ }
+ add('hpc','front_seq',1,0xffffffff);add('hpc','rear_seq',1,0xffffffff);add('hpc','bits',0,3);
+ const keys=['sequence','logical_ms','clockBasis','projectSha256','campaignSha256','front_model_input_uv','rear_model_input_uv','hpc_grant_observed',...spec.map(x=>x.field)];
+ const previous={front:0,rear:0};
+ for(const [index,f] of report.frames.entries()){
+  check(fields(f,keys)&&f.sequence===index+1&&f.logical_ms===(index+1)*1000&&f.clockBasis==='application-logical-grant'&&
+   f.projectSha256===project&&f.campaignSha256===campaign&&f.hpc_grant_observed===true&&
+   p01Int(f.front_model_input_uv,0,3300000)&&p01Int(f.rear_model_input_uv,0,3300000)&&
+   spec.every(x=>p01Int(f[x.field],x.definition.min,x.definition.max)),'Invalid native P01 grant measurement');
+  for(const [zone,edge] of [['front','body'],['rear','power']]){
+   check(f[zone+'_seq']>previous[zone]&&f[zone+'_seq']===f[edge+'_matched_zone_rx_seq']&&
+    f[zone+'_demand']===f[edge+'_demand']&&f['hpc_'+zone+'_seq']===f[zone+'_seq'],'Native P01 endpoint measurement mismatch');
+   previous[zone]=f[zone+'_seq'];
+  }
+  check(f.hpc_bits===(f.front_output|(f.rear_output<<1)),'Native P01 output mask mismatch');
+ }
+ const session=new MeasurementSession({identity:id,provenance:{providerVersion,sourceRevision:report.sourceRevision,
+  artifactSha256:report.providerSha256,origin:'Scoped native P01 batch; logical grants only; project '+project+'; campaign '+campaign},
+  catalog:spec.map(x=>x.definition),capacity:report.frames.length*(spec.length+2)});
+ let sequence=0;
+ for(const f of report.frames){
+  const timestamp={clockDomain,timeMs:f.logical_ms};
+  for(const {field,definition:d} of spec)session.append({version:1,identity:id,sequence:sequence++,timestamp,type:'signal',
+   payload:{schema:'zarc-studio.measurement/1',signalKey:signalKey(d),quality:'valid',value:f[field]}});
+  for(const [sender,receiver,channel] of [['body','front','frontbus'],['power','rear','rearbus']])
+   session.append({version:1,identity:id,sequence:sequence++,timestamp,type:'diagnostic',
+    payload:{schema:'zarc-studio.observed-event/1',kind:'communication',sourceId:'p01.'+sender+'.application-grant',
+     eventId:'matched-endpoint-'+f.sequence,quality:'valid',sender,receiver,channel,
+     label:'Matched native CAN endpoint observation; application grant time, not wire timing'}});
+ }
+ return session.export();
+}
+
 export function runtimeMeasurementViews(identity,report,providerVersion){
  const id=createExecutionIdentity(identity);
  check(report?.profile===id.providerId&&report.mode===id.mode,'Runtime measurement provider mismatch');
  let records;
  if(id.providerId==='native-core-scenario'){
   records=[{run:'native',record:importNativeQueueMeasurement(id,report,providerVersion)}];
+ }else if(id.providerId==='p01-native'){
+  records=[{run:'p01',record:importP01NativeMeasurement(id,report,providerVersion)}];
  }else if(['renode-native','renode-capture'].includes(id.providerId)){
   const runs=id.providerId==='renode-native'?['a','b']:['recorded'];
   records=runs.map(run=>({run,record:importRenodeMeasurement({...id,sessionId:id.sessionId+':'+run},report,providerVersion,{run})}));
