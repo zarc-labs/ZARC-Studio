@@ -163,3 +163,53 @@ export function createProjectWorkspace(){
   }
  });
 }
+
+
+/* Optional configuration-only recovery. Storage is supplied by the caller.
+   Comparison before writing detects observed changes, not an atomic
+   cross-window transaction. Never enable automatically or replace a retained
+   copy on enable. Stop retains the last copy; deletion is a separate action. */
+export const WORKSPACE_RECOVERY_KEY='zarc-studio.workspace-recovery.v1';
+export const MAX_WORKSPACE_RECOVERY_BYTES=2000000;
+export function createWorkspaceRecovery(storage){
+ let enabled=false,last=null;
+ const read=()=>storage.getItem(WORKSPACE_RECOVERY_KEY);
+ function checked(text){
+  if(typeof text!=='string'||text.length>MAX_WORKSPACE_RECOVERY_BYTES||
+     size(text)>MAX_WORKSPACE_RECOVERY_BYTES)throw Error('Recovery exceeds the 2,000,000-byte UTF-8 limit');
+  const workspace=createProjectWorkspace();workspace.restore(text);
+  const canonical=workspace.exportText();
+  if(size(canonical)>MAX_WORKSPACE_RECOVERY_BYTES)throw Error('Recovery exceeds the 2,000,000-byte UTF-8 limit');
+  return canonical;
+ }
+ function stop(){enabled=false;last=null}
+ function save(text){
+  if(!enabled)throw Error('Workspace recovery is off');
+  try{
+   const canonical=checked(text);
+   if(read()!==last)throw Error('Recovery copy changed; no overwrite');
+   if(canonical!==last){storage.setItem(WORKSPACE_RECOVERY_KEY,canonical);last=canonical}
+   return canonical;
+  }catch(error){stop();throw error}
+ }
+ return Object.freeze({
+  enabled:()=>enabled,
+  retained:read,
+  enable(text){
+   if(enabled)throw Error('Workspace recovery is already enabled');
+   if(read()!==null)throw Error('Retained recovery copy must be handled first');
+   enabled=true;last=null;return save(text);
+  },
+  save,stop,
+  restore(expected){
+   if(enabled)throw Error('Stop recovery before restoring');
+   if(expected===null||read()!==expected)throw Error('Recovery copy missing or changed');
+   return checked(expected);
+  },
+  discard(expected){
+   if(enabled)throw Error('Stop recovery before deleting');
+   if(expected===null||read()!==expected)throw Error('Recovery copy missing or changed');
+   storage.removeItem(WORKSPACE_RECOVERY_KEY);
+  }
+ });
+}
