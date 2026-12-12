@@ -58,3 +58,7 @@ the existing architecture test file.
 The assessment does not measure throughput, startup, memory, GPU performance,
 installation, upgrade, uninstallation or cross-platform behavior. No
 requirement status, signature, release verdict or binary admission is implied.
+
+## CR-011 host support direction
+
+The [owner-approved candidate host matrix](governance/cr-011-host-support-direction.json) records six OS/architecture targets for portable engineering and browser/Node workflows. This does not qualify any combination or select a native desktop framework. Exact browser/GPU capability, versions, resource minima, installer behavior and offline scope require measured qualification, with provider-specific Linux requirements kept separate.
