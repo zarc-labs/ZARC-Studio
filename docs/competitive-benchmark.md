@@ -2,7 +2,7 @@
 
 Published by `tools/benchmark.py` from `requirements/benchmark.json`. Every capability below is a paraphrased statement from a public source with an access date, and every Studio statement is about this repository. Nothing here is a hands-on evaluation, a measurement of a vendor product, or a ranking.
 
-Evaluated: 1 of 26 families. Partial: 1. Not evaluated: 24. Unevaluated families contribute no claims and no conclusions.
+Evaluated: 3 of 26 families. Partial: 2. Not evaluated: 21. Unevaluated families contribute no claims and no conclusions.
 
 ## Product targets (BEN-030)
 
@@ -25,12 +25,12 @@ Targets are goals, not results: `not measured` means no run has been recorded, a
 | BEN-002 | Vector CANalyzer | Vector Informatik | NOT_EVALUATED | 0 | 0 |
 | BEN-003 | Vector CANape | Vector Informatik | NOT_EVALUATED | 0 | 0 |
 | BEN-004 | Vector vTESTstudio | Vector Informatik | NOT_EVALUATED | 0 | 0 |
-| BEN-005 | ETAS INCA | ETAS | NOT_EVALUATED | 0 | 0 |
+| BEN-005 | ETAS INCA | ETAS | EVALUATED | 1 | 1 |
 | BEN-006 | ETAS ISOLAR | ETAS | NOT_EVALUATED | 0 | 0 |
 | BEN-007 | dSPACE ControlDesk | dSPACE | NOT_EVALUATED | 0 | 0 |
 | BEN-008 | dSPACE AutomationDesk | dSPACE | NOT_EVALUATED | 0 | 0 |
-| BEN-009 | dSPACE VEOS and ConfigurationDesk | dSPACE | NOT_EVALUATED | 0 | 0 |
-| BEN-010 | MATLAB, Simulink and Stateflow | MathWorks | NOT_EVALUATED | 0 | 0 |
+| BEN-009 | dSPACE VEOS and ConfigurationDesk | dSPACE | PARTIAL | 1 | 2 |
+| BEN-010 | MATLAB, Simulink and Stateflow | MathWorks | PARTIAL | 2 | 2 |
 | BEN-011 | Elektrobit engineering tools | Elektrobit | NOT_EVALUATED | 0 | 0 |
 | BEN-012 | PREEvision | Vector Informatik | NOT_EVALUATED | 0 | 0 |
 | BEN-013 | Siemens Polarion and Capital | Siemens | NOT_EVALUATED | 0 | 0 |
@@ -41,7 +41,7 @@ Targets are goals, not results: `not measured` means no run has been recorded, a
 | BEN-018 | TASKING and Green Hills development environments | TASKING, Green Hills Software | NOT_EVALUATED | 0 | 0 |
 | BEN-019 | Synopsys virtual prototyping tools | Synopsys | NOT_EVALUATED | 0 | 0 |
 | BEN-020 | VS Code and Eclipse Theia | Microsoft, Eclipse Foundation | NOT_EVALUATED | 0 | 0 |
-| BEN-021 | Renode and QEMU | Antmicro, QEMU project | PARTIAL | 1 | 4 |
+| BEN-021 | Renode and QEMU | Antmicro, QEMU project | EVALUATED | 2 | 5 |
 | BEN-022 | Eclipse SDV projects | Eclipse Foundation | NOT_EVALUATED | 0 | 0 |
 | BEN-023 | AUTOSAR Classic and Adaptive ecosystems | AUTOSAR | NOT_EVALUATED | 0 | 0 |
 | BEN-024 | COVESA and SOAFEE ecosystems | COVESA, SOAFEE | NOT_EVALUATED | 0 | 0 |
@@ -71,7 +71,64 @@ Studio position:
 
 Note: Reviewed from the public product page only; no licence, price, qualification or measurement was obtained. Vendor claims and access dates are retained from the historical benchmark; only the Studio-side assessment was refreshed by repository inspection. No new vendor execution or source re-review is claimed.
 
-### BEN-021 Renode and QEMU (PARTIAL)
+### BEN-005 ETAS INCA (EVALUATED)
+
+ETAS, measurement and calibration.
+
+- ETAS describes an INCA workflow covering database management, measurement, calibration, evaluation of measurement files and dynamometer connection. [1]
+
+Sources:
+
+1. [ETAS INCA calibration training overview](https://www.etas.com/en/support-training/etas-academy/inca-calibration/), accessed 2026-12-12.
+
+Studio position:
+
+- Studio revision `c549beb10133ab68852dcc90bdb5ba9b5fe4f04e` provides bounded recording, signal analysis, comparison and JSON/CSV exchange (`lab/measurement.mjs`). This overlaps with offline measurement analysis, not an operating INCA calibration workflow.
+- The reviewed paths do not demonstrate live ECU parameter calibration, a dynamometer connection or INCA interoperability.
+
+Note: Scope is the publicly documented measurement and calibration workflow, not an assessment of all INCA options. No product execution, licence, cost or performance comparison.
+
+### BEN-009 dSPACE VEOS and ConfigurationDesk (PARTIAL)
+
+dSPACE, virtual validation.
+
+- dSPACE describes VEOS as a PC-based platform for simulating models, virtual ECUs and network communication. [1]
+- The product documentation describes FMI support and optional coupling with a dSPACE HIL simulator for mixed real and virtual ECU runs. [1]
+
+Sources:
+
+1. [dSPACE VEOS product documentation](https://www.dspace.com/en/ltd/home/products/sw/simulation_software/veos.cfm), accessed 2026-12-12.
+
+Studio position:
+
+- Studio revision `c549beb10133ab68852dcc90bdb5ba9b5fe4f04e` has a trusted-host bridge for revision-pinned native and emulator batches (`runtime/README.md`). The bridge does not provide renderer control or physical-device access.
+- Studio lists FMI/FMU for evaluation, not admitted support, in `docs/interoperability.md`; this review did not establish general model integration, hybrid HIL or VEOS compatibility.
+
+Pending: ConfigurationDesk was not reviewed.
+
+Note: VEOS-only source review. No installation, product execution, licence, cost or comparative measurement.
+
+### BEN-010 MATLAB, Simulink and Stateflow (PARTIAL)
+
+MathWorks, model-based design.
+
+- MathWorks describes Simulink as a graphical block-diagram environment with libraries and numerical solvers for multidomain modeling. [1]
+- The automotive examples include model-based simulation and migration to service-oriented architecture. [2]
+
+Sources:
+
+1. [MathWorks Simulink documentation](https://www.mathworks.com/help/simulink/index.html), accessed 2026-12-12.
+2. [MathWorks automotive application examples](https://www.mathworks.com/help/simulink/automotive-applications.html), accessed 2026-12-12.
+
+Studio position:
+
+- Studio revision `c549beb10133ab68852dcc90bdb5ba9b5fe4f04e` documents fixed-step educational and selectable bounded SI motion candidates (`docs/simulation.md`). These are scoped reference models rather than a general multidomain graphical modeling environment.
+
+Pending: MATLAB and Stateflow were not separately reviewed.
+
+Note: Simulink documentation only. No installation, product execution, licence, cost or comparative measurement.
+
+### BEN-021 Renode and QEMU (EVALUATED)
 
 Antmicro, QEMU project, open-source emulation.
 
@@ -79,19 +136,19 @@ Antmicro, QEMU project, open-source emulation.
 - States that system emulation provides a virtual model of an entire machine, including CPU, memory and emulated devices, to run a guest operating system. [1]
 - States that user-mode emulation launches processes compiled for one CPU on another CPU. [1]
 - Lists standalone utilities, including a disk image utility, alongside the emulators. [1]
+- Renode documents Robot Framework integration for automated tests, including noninteractive runs in CI. [2]
 
 Sources:
 
 1. [About QEMU](https://www.qemu.org/docs/master/about/), accessed 2026-12-11.
+2. [Renode testing documentation](https://renode.readthedocs.io/en/latest/introduction/testing.html), accessed 2026-12-12.
 
 Studio position:
 
 - Studio at `aff8daf8652298caa0271f9a66b581d011c6981a` integrates pinned upstream QEMU vectors, fixed Zephyr-QEMU and Renode firmware profiles, recorded capture import and the synchronized runtime campaign (`runtime/README.md`, `runtime/grant-campaign.md`, `runtime/bridge.py`). The browser model remains separately labelled synthetic.
 - Studio orchestrates fixed provider workloads rather than implementing a general machine emulator; arbitrary guest configuration, synchronized interactive control and physical equivalence are outside the demonstrated scope. Exact-revision provider evidence and independent qualification are still required.
 
-Pending: Renode has not been reviewed from public documentation, so the family is partial.
-
-Note: Licence terms were not read; the QEMU licence page is linked from the reviewed document but has not been recorded here. Vendor claims and access dates are retained from the historical benchmark; only the Studio-side assessment was refreshed by repository inspection. No new vendor execution or source re-review is claimed.
+Note: Historical QEMU source and Studio-side assessment retained; Renode public testing documentation was reviewed on the recorded access date. This is coverage of both named tools at documentation level only; no new execution, licence review or comparative measurement.
 
 ## Method and limits
 
