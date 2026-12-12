@@ -44,7 +44,7 @@ class MI:
                 require(data, "GDB closed before response")
                 self.buffer.extend(data)
 
-    def request(self, command, running=False):
+    def request(self, command, running=False, exiting=False):
         self.token += 1
         require(self.token <= MAX_COMMANDS + 8, "Debugger command inventory exhausted")
         token = str(self.token)
@@ -60,7 +60,7 @@ class MI:
             if line.startswith(token + "^"):
                 result = line[len(token):]
                 require(not result.startswith("^error"), "GDB refused command: " + result[:1024])
-                require(result.startswith("^running" if running else "^done"), "Unexpected GDB/MI result")
+                require(result.startswith("^exit" if exiting else "^running" if running else "^done"), "Unexpected GDB/MI result")
             elif line.startswith("*stopped,"):
                 stopped = line
             if len(lines) < 80:
@@ -154,6 +154,7 @@ def serve(source, commit):
 
         try:
             mi.request("-gdb-set pagination off")
+            mi.request("-gdb-set confirm off")
             result, _, _ = mi.request("-break-insert zarc_admit")
             breakpoint(result)
             result, stopped, lines = mi.request("-exec-run", running=True)
@@ -195,8 +196,9 @@ def serve(source, commit):
                 expected += 1
             else:
                 raise ValueError("Debugger command inventory exhausted")
-            # Close the owned inferior before reporting a closed session.
-            stop_group(process)
+            # Ask GDB to close its owned inferior and verify debugger exit.
+            mi.request("-gdb-exit", exiting=True)
+            require(process.wait(timeout=5) == 0, "GDB did not exit cleanly")
             checkout(runner, source, commit)
             checkout(runner, STUDIO, studio_revision)
             require(pins == {p.name: file_hash(p) for p in inputs}

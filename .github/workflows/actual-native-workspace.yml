@@ -9,6 +9,8 @@ on:
       - 'lab/workspace*'
       - 'tests/runtime-workspace.test.mjs'
       - 'tests/test_native_development.py'
+      - 'tests/test_native_debug_session.py'
+      - 'tools/native_debug_session.py'
       - 'tests/native-development.test.mjs'
       - 'tools/native_development.py'
       - 'lab/source-studio*'
@@ -23,6 +25,8 @@ on:
       - 'lab/workspace*'
       - 'tests/runtime-workspace.test.mjs'
       - 'tests/test_native_development.py'
+      - 'tests/test_native_debug_session.py'
+      - 'tools/native_debug_session.py'
       - 'tests/native-development.test.mjs'
       - 'tools/native_development.py'
       - 'lab/source-studio*'
@@ -63,6 +67,7 @@ jobs:
           sudo apt-get install -y clangd
           command -v clangd
           python3 -B tests/test_native_development.py -v
+          python3 -B tests/test_native_debug_session.py -v
           node --test tests/native-development.test.mjs
       - name: Run genuine workspace browser scenario and require executed test
         run: |
