@@ -7,18 +7,18 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | Layer | Files | May import | Node built-ins | Description |
 | --- | --- | --- | --- | --- |
 | core | 6 | nothing | refused | Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry, and the protocol-version-1 contracts shared by every consumer. Environment-neutral, so no Node built-in may appear here. |
-| domain | 25 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
+| domain | 26 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
 | view | 3 | core, domain | refused | Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state. |
 | app | 10 | core, domain, view, ui | refused | Composition root of the browser application: wires elements, provider and view to the domain. |
 | services | 1 | core, domain | permitted | Workspace, storage and project-session services. File access is authorized by the trusted local operator or host-issued grants; no renderer may import this layer. Only storage.mjs currently exists; workspace.mjs and project-session.mjs are planned (see _planned). |
 | ui | 1 | core, domain | refused | Professional shell: commands, panels and themes. Environment-neutral presentation over immutable contracts; never reaches the filesystem and never decides authorization. Only runtime-client.mjs currently exists; shell.mjs, commands.mjs, panels.mjs, and themes.mjs are planned (see _planned). |
 | cli | 2 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
-| desktop | 2 | core, domain, services, ui, runtime | permitted | Desktop host: main process, inter-process protocol and IPC adapters. Only main.mjs and ipc.mjs currently exist; protocol.mjs is planned (see _planned). Only ES modules are classified, so a CommonJS preload under desktop/ is outside this manifest and outside the check; until tools/architecture.py gains a CommonJS-aware resolver, the preload require() graph is unverified and the native boundary must not be called enforced. |
+| desktop | 3 | core, domain, services, ui, runtime | permitted | Desktop host: main process, inter-process protocol and IPC adapters. The main.mjs, ipc.mjs and development.mjs modules currently exist; protocol.mjs is planned (see _planned). Only ES modules are classified, so a CommonJS preload under desktop/ is outside this manifest and outside the check; until tools/architecture.py gains a CommonJS-aware resolver, the preload require() graph is unverified and the native boundary must not be called enforced. |
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | legacy | 2 | nothing | refused | The frozen 0.1 Canvas 2D demonstration. Retained as a record; no layer may import it. |
 | tooling | 12 | core, domain, view, app | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. |
 | diagnostics | 5 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 53 | core, domain, view, app, services, ui, cli, desktop, tooling, legacy, runtime, diagnostics | permitted | Node test suite. May observe every layer, including the server-side services and the desktop host it must keep honest, and the legacy demonstration. |
+| test | 58 | core, domain, view, app, services, ui, cli, desktop, tooling, legacy, runtime, diagnostics | permitted | Node test suite. May observe every layer, including the server-side services and the desktop host it must keep honest, and the legacy demonstration. |
 
 ## Members
 
@@ -44,6 +44,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/measurement.mjs` imports: core/contracts.mjs, lab/simulation-reference.mjs, lab/vendor.mjs
 - `lab/network-observations.mjs` imports: lab/measurement.mjs
 - `lab/project.mjs` imports: lab/domain.mjs
+- `lab/retention-policy.mjs` imports: none
 - `lab/safety-project.mjs` imports: requirements/draft-model.mjs
 - `lab/si-motion.mjs` imports: lab/domain.mjs
 - `lab/simulation-engine.mjs` imports: core/clock.mjs, core/errors.mjs
@@ -93,8 +94,9 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 
 ### desktop
 
-- `desktop/ipc.mjs` imports: core/contracts.mjs, core/errors.mjs, runtime/bridge.mjs
-- `desktop/main.mjs` imports: core/contracts.mjs, desktop/ipc.mjs, lab/project.mjs, services/storage.mjs
+- `desktop/development.mjs` imports: core/contracts.mjs
+- `desktop/ipc.mjs` imports: core/contracts.mjs, core/errors.mjs, lab/project.mjs, runtime/bridge.mjs
+- `desktop/main.mjs` imports: core/contracts.mjs, desktop/development.mjs, desktop/ipc.mjs, lab/project.mjs, services/storage.mjs
 
 ### runtime
 
@@ -161,14 +163,19 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/measurement-inspect.test.mjs` imports: lab/measurement.mjs, tools/measurement-inspect.mjs
 - `tests/measurement-review.test.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs, tools/measurement-review.mjs
 - `tests/measurement.test.mjs` imports: lab/instruments.mjs, lab/measurement.mjs, lab/simulation-reference.mjs
+- `tests/native-development.test.mjs` imports: desktop/development.mjs
 - `tests/native-grant.test.mjs` imports: runtime/bridge.mjs
+- `tests/native-project-switch.test.mjs` imports: desktop/ipc.mjs
 - `tests/network-observations.test.mjs` imports: lab/network-observations.mjs
+- `tests/p01-live.test.mjs` imports: desktop/ipc.mjs
+- `tests/p01-sustained-progress.test.mjs` imports: desktop/ipc.mjs, desktop/main.mjs
 - `tests/project.test.mjs` imports: lab/domain.mjs, lab/project.mjs
 - `tests/qa-release-gate.test.mjs` imports: tools/qa-release-gate.mjs
 - `tests/requirements-draft.test.mjs` imports: requirements/draft-model.mjs
 - `tests/requirements-exchange.test.mjs` imports: requirements/artifact-signature.mjs, requirements/draft-model.mjs, requirements/reqif.mjs
 - `tests/requirements-explorer.test.mjs` imports: requirements/trace-model.mjs
 - `tests/requirements.test.mjs` imports: none
+- `tests/retention-policy.test.mjs` imports: lab/retention-policy.mjs
 - `tests/runtime-bridge.test.mjs` imports: runtime/bridge.mjs
 - `tests/runtime-host-routing.test.mjs` imports: core/contracts.mjs, desktop/ipc.mjs
 - `tests/runtime-native-measurement.test.mjs` imports: core/contracts.mjs, desktop/ipc.mjs, lab/measurement.mjs
@@ -205,9 +212,3 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - The check parses static `import`, re-export and literal dynamic `import()` forms. It does not evaluate computed module specifiers, so a path built at run time would escape the check; there are none today.
 - Layer membership is expressed by directory and file patterns, not by symbol, so a legal edge can still carry an unsuitable symbol.
 - This is a structural check inside one repository. It says nothing about runtime isolation, process boundaries or packaging, which remain unbuilt.
-
-The modern short P01 profile follows the upstream bounded atomic provisional snapshot through authenticated operation polling. Project pin and monotonic matched frame prefixes are checked before rendering; no final campaign digest is assigned until independent retained verification. See [desktop runtime](../desktop/README.md).
-
-An explicitly enabled dedicated P01 host may admit a newly authored fixed-schema short project from Project explorer. Project bytes are retained under a host-generated digest path; the project generation advances only after storage succeeds and active runtime cleanup is settled. This does not convert arbitrary synthetic topologies or grant renderer filesystem authority.
-
-Sustained P01 recording uses a separate dedicated emulated profile; bounded complete-grant progress is provisional. Final summary publication verifies retained source/project identity, native campaign and matching recording/replay bytes. The full recording remains in the host evidence store; no physical timing or acceptance is inferred.
