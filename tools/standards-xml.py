@@ -1,5 +1,7 @@
 """Read bounded offline XML metadata. Never resolve external references or execute models."""
 import json
+import math
+import re
 import sys
 import xml.etree.ElementTree as ET
 
@@ -17,7 +19,6 @@ def inspect_xml(data):
     if "\x00" in text or "<!DOCTYPE" in text.upper() or "<!ENTITY" in text.upper():
         raise ValueError("DTD, entities and NUL are refused")
     # Reject alternate encoding declarations rather than allowing parser-dependent interpretation.
-    import re
     declaration = re.match(r"\s*<\?xml\s+([^?]*)\?>", text)
     if declaration:
         encoding = re.search(r"\bencoding\s*=\s*(['\"])(.*?)\1", declaration.group(1), re.I)
@@ -121,8 +122,6 @@ def inspect_xml(data):
 
 def project_xml(data):
     """Project selected engineering content; never execute or resolve models."""
-    import math
-    import re
     info = inspect_xml(data)
     root = ET.fromstring(data.decode("utf-8-sig"))
     ns = info["namespace"]
