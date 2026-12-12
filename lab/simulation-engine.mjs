@@ -80,7 +80,14 @@ export class SimulationEngine {
   }
   snapshot() {
     this.#require('ready','running','paused','stopped');
-    return {version:1, status:this.#status, clock:this.#clock.state, model:copy(this.#provider.snapshot())};
+    try {
+      return {version:1, status:this.#status, clock:this.#clock.state, model:copy(this.#provider.snapshot())};
+    } catch (error) {
+      // A caller cannot safely continue a run whose provider cannot report
+      // its state. Keep admission errors outside this failure boundary.
+      this.#status = 'failed';
+      throw error;
+    }
   }
 }
 

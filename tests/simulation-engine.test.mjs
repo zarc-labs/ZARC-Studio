@@ -21,6 +21,42 @@ test('provider-independent lifecycle and exact clock, no renderer or wall time',
  assert.equal(e.snapshot().clock.elapsedMs,40);e.reset();assert.equal(e.snapshot().model.ticks,0);assert.equal(e.snapshot().clock.ticks,0);
  e.close();e.close();assert.ok(closed);assert.throws(()=>e.start());
 });
+test('provider observation failures invalidate every lifecycle operation until reset',()=>{
+ const actions=[
+  [()=>{},e=>e.start()],
+  [e=>e.start(),e=>e.pause()],
+  [e=>{e.start();e.pause()},e=>e.resume()],
+  [e=>e.start(),e=>e.stop()],
+  [()=>{},e=>e.reset()],
+  [()=>{},e=>e.restore({version:1,stepMs:100,ticks:0,provider:{}})],
+  [()=>{},e=>e.snapshot()],
+  [e=>e.start(),e=>e.step()],
+ ];
+ for(const [prepare,observe] of actions){
+  let failSnapshot=false;
+  const provider={
+   initialize(){},reset(){},step(){},close(){},restore(){},
+   snapshot(){if(failSnapshot)throw Error('observation unavailable');return {ok:true}},
+  };
+  const engine=new SimulationEngine(provider,{});
+  prepare(engine);
+  failSnapshot=true;
+  assert.throws(()=>observe(engine),/observation unavailable/);
+  assert.equal(engine.status,'failed');
+  assert.throws(()=>engine.start(),/not admitted in failed/);
+  failSnapshot=false;
+  assert.deepEqual(engine.reset().model,{ok:true});
+  assert.equal(engine.status,'ready');
+  engine.close();
+ }
+ const engine=new SimulationEngine({
+  initialize(){},reset(){},step(){},close(){},
+  snapshot(){return {nonserializable:()=>{}}},
+ },{});
+ assert.throws(()=>engine.start(),{name:'DataCloneError'});
+ assert.equal(engine.status,'failed');
+});
+
 test('same project, seed and inputs yield identical full frames after reset',()=>{
  const inputs=Array.from({length:80},(_,i)=>({...input,button:i%2,throttle:i<50?.5:0,brake:i>=50?.3:0,faults:i===12?[fault('speed-sensor','stale',4)]:[]}));
  const e=createReferenceSimulation(new Project(),{seed:123});const a=replayScenario(e,inputs,{captureLimit:80});const b=replayScenario(e,inputs,{captureLimit:80});
