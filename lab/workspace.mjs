@@ -1,7 +1,7 @@
 import {createPerspectiveCatalog,IPC} from '../core/contracts.mjs';
 import {createProject,serializeProject,MAX_PROJECT_BYTES,createProjectWorkspace,MAX_WORKSPACE_BYTES,MAX_WORKSPACE_PROJECTS,createWorkspaceRecovery,WORKSPACE_RECOVERY_KEY} from './project.mjs';
 import {availability} from './domain.mjs';
-import {importNativeQueueMeasurement,MeasurementSession,exportMeasurementJSON,exportMeasurementCSV} from './measurement.mjs';
+import {runtimeMeasurementViews,MeasurementSession,exportMeasurementJSON,exportMeasurementCSV} from './measurement.mjs';
 import {mountInstrumentation} from './instruments.mjs';
 import {createRuntimeClient,runtimeControls} from '../ui/runtime-client.mjs';
 const $=id=>document.getElementById(id);
@@ -26,27 +26,53 @@ function navigate(id){
 for(const id of Object.keys(views))$(id+'Tab').onclick=()=>navigate(id);
 const client=createRuntimeClient();let profile=null,descriptor=null,active=null,snapshot=null,busy=false,polling=false,timer=null,lastReport=null,epoch=0;
 const message=value=>$('message').textContent=value;
-let measurement=null,instrumentation=null,measurementOperation=null;
+let measurement=null,instrumentation=null,measurementOperation=null,measurementViews=[];
 function clearMeasurement(reason='No timestamped observation for this operation.'){
- instrumentation?.dispose();instrumentation=null;measurement=null;measurementOperation=null;
+ instrumentation?.dispose();instrumentation=null;measurement=null;measurementOperation=null;measurementViews=[];
+ for(const id of ['measurementRun','measurementClock']){$(id).replaceChildren();$(id).disabled=true;}
+ $('measurementSelection').hidden=true;
  $('measurementStatus').textContent=reason;$('exportMeasurementJSON').disabled=true;$('exportMeasurementCSV').disabled=true;
 }
+function measurementOptions(id,values){
+ const el=$(id);el.replaceChildren(...values.map(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;return option}));
+ el.disabled=values.length<2;
+}
+function renderMeasurement(){
+ try{
+  const view=measurementViews.find(v=>v.run===$('measurementRun').value);
+  if(!view)throw Error('No admitted measurement run');
+  const clock=view.clocks.find(c=>c.clockDomain===$('measurementClock').value);
+  if(!clock)throw Error('No admitted observation clock');
+  const record=view.record;
+  const session=new MeasurementSession({identity:record.identity,provenance:record.provenance,catalog:record.catalog,capacity:record.capacity});
+  for(const event of record.events)session.append(event);
+  instrumentation?.dispose();instrumentation=mountInstrumentation($('measurementPanel'),session);
+  instrumentation.refresh(clock);measurement=session;
+  $('measurementStatus').textContent=view.run==='native'?'Native queue observation · logical event time only · '+clock.nowMs+' ms':
+   (view.run==='recorded'?'Retained Renode capture · unverified recorded values':'Native Renode firmware observation · run '+view.run.toUpperCase())+' · independent ECU uptime · '+clock.nowMs+' ms · not physical or synchronized time';
+  $('exportMeasurementJSON').disabled=false;$('exportMeasurementCSV').disabled=false;
+ }catch(error){const id=measurementOperation;clearMeasurement('Measurement unavailable: '+error.message+'; raw summary retained, no fallback.');measurementOperation=id;}
+}
+function selectMeasurementRun(){
+ const view=measurementViews.find(v=>v.run===$('measurementRun').value);
+ measurementOptions('measurementClock',(view?.clocks??[]).map(c=>[c.clockDomain,c.clockDomain]));
+ renderMeasurement();
+}
+$('measurementRun').onchange=selectMeasurementRun;
+$('measurementClock').onchange=renderMeasurement;
 function showMeasurement(value){
  if(measurementOperation===value.operation.id)return;
  clearMeasurement();measurementOperation=value.operation.id;
- if(value.report.profile!=='native-core-scenario'){
-  $('measurementStatus').textContent='This profile has no admitted timestamped native measurement projection. Untimed observations remain in the summary.';return;
- }
  try{
   const {workspaceId,projectId,sessionGeneration,id}=value.operation;
   const identity={version:1,workspaceId,projectId,sessionGeneration,sessionId:id,providerId:descriptor.id,mode:profile.mode};
-  const record=importNativeQueueMeasurement(identity,value.report,descriptor.version);
-  const session=new MeasurementSession({identity:record.identity,provenance:record.provenance,catalog:record.catalog,capacity:record.capacity});
-  for(const event of record.events)session.append(event);
-  const clock={clockDomain:record.events[0].timestamp.clockDomain,nowMs:record.events.at(-1).timestamp.timeMs};
-  instrumentation=mountInstrumentation($('measurementPanel'),session);instrumentation.refresh(clock);measurement=session;
-  $('measurementStatus').textContent='Native queue observation · logical event time only · '+clock.nowMs+' ms';
-  $('exportMeasurementJSON').disabled=false;$('exportMeasurementCSV').disabled=false;
+  measurementViews=runtimeMeasurementViews(identity,value.report,descriptor.version);
+  if(!measurementViews.length){
+   $('measurementStatus').textContent='This profile has no admitted timestamped native measurement projection. Untimed observations remain in the summary.';return;
+  }
+  $('measurementSelection').hidden=false;
+  measurementOptions('measurementRun',measurementViews.map(v=>[v.run,v.run==='native'?'Native queue':v.run==='recorded'?'Recorded capture':'Run '+v.run.toUpperCase()]));
+  selectMeasurementRun();
  }catch(error){clearMeasurement('Measurement unavailable: '+error.message+'; raw summary retained, no fallback.');measurementOperation=value.operation.id;}
 }
 function controls(){
