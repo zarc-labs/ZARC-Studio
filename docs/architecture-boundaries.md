@@ -94,7 +94,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 ### desktop
 
 - `desktop/ipc.mjs` imports: core/contracts.mjs, core/errors.mjs, runtime/bridge.mjs
-- `desktop/main.mjs` imports: core/contracts.mjs, desktop/ipc.mjs
+- `desktop/main.mjs` imports: core/contracts.mjs, desktop/ipc.mjs, lab/project.mjs, services/storage.mjs
 
 ### runtime
 
@@ -172,7 +172,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/runtime-bridge.test.mjs` imports: runtime/bridge.mjs
 - `tests/runtime-host-routing.test.mjs` imports: core/contracts.mjs, desktop/ipc.mjs
 - `tests/runtime-native-measurement.test.mjs` imports: core/contracts.mjs, desktop/ipc.mjs, lab/measurement.mjs
-- `tests/runtime-workspace.test.mjs` imports: core/contracts.mjs, desktop/ipc.mjs, desktop/main.mjs, ui/runtime-client.mjs
+- `tests/runtime-workspace.test.mjs` imports: core/contracts.mjs, desktop/ipc.mjs, desktop/main.mjs, lab/project.mjs, services/storage.mjs, ui/runtime-client.mjs
 - `tests/safety-project.test.mjs` imports: lab/safety-project.mjs
 - `tests/si-motion.test.mjs` imports: lab/domain.mjs, lab/si-motion.mjs, lab/simulation-engine.mjs, lab/simulation-reference.mjs
 - `tests/simulation-engine.test.mjs` imports: core/contracts.mjs, lab/domain.mjs, lab/simulation-engine.mjs, lab/simulation-reference.mjs, lab/virtual-hardware.mjs
