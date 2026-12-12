@@ -115,3 +115,51 @@ $('format').addEventListener('click',guard(()=>{
 $('summary').addEventListener('click',guard(()=>{
   $('trace-summary').textContent=JSON.stringify(summarizeRecordedTrace($('trace').value,$('clock').value),null,2);
 }));
+
+/* Native development is separate from the offline editor. The token stays in memory. */
+let devToken=null,devScope=null,devBusy=false;
+async function devRequest(path,payload){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),95000);
+ try{
+  const response=await fetch(path,{method:payload===undefined?'GET':'POST',headers:{Authorization:'Bearer '+devToken,...(payload===undefined?{}:{'Content-Type':'application/json'})},...(payload===undefined?{}:{body:JSON.stringify(payload)}),cache:'no-store',credentials:'omit',mode:'same-origin',redirect:'error',signal:controller.signal});
+  if(!response.ok||!(response.headers.get('content-type')??'').startsWith('application/json'))throw Error('Native development refused or unavailable ('+response.status+')');
+  const raw=await response.text();if(raw.length>65536)throw Error('Development result exceeds bound');
+  return JSON.parse(raw);
+ }finally{clearTimeout(timer)}
+}
+function devControls(){
+ $('devConnect').disabled=devBusy;$('devToken').disabled=devBusy;
+ $('devAction').disabled=devBusy||!devScope;$('devRun').disabled=devBusy||!devScope;
+}
+$('devConnect').onclick=guard(async()=>{
+ if(devBusy)return;
+ devBusy=true;devScope=null;devToken=$('devToken').value;$('devToken').value='';devControls();
+ try{
+  if(!/^[a-f0-9]{64}$/.test(devToken))throw Error('Enter the local operator token');
+  const v=await devRequest('/api/v1/development');
+  if(v.version!==1||!v.scope||!Array.isArray(v.actions)||!v.actions.length||!v.actions.every(a=>['symbols','compile','debug'].includes(a)))throw Error('Invalid development session');
+  devScope=v.scope;$('devAction').replaceChildren(...v.actions.map(a=>new Option(a,a)));
+  $('devStatus').textContent='Connected · pinned local source · '+v.scope.projectId;
+ }catch(error){devScope=null;devToken=null;$('devStatus').textContent=error.message}
+ finally{devBusy=false;devControls()}
+});
+$('devRun').onclick=guard(async()=>{
+ if(devBusy||!devScope)return;
+ const action=$('devAction').value;devBusy=true;devControls();$('devStatus').textContent='Actual local tool running…';
+ try{
+  const v=await devRequest('/api/v1/development/run',{...devScope,action});
+  if(v.version!==1||v.action!==action||v.acceptance!=='NOT RUN'||!['COMPLETED','FAILED'].includes(v.state)||!(/^[a-f0-9]{64}$/.test(v.sourceSha256)))throw Error('Invalid native development result');
+  $('devResult').textContent=JSON.stringify(v,null,2);$('devStatus').textContent=v.state+' · exact upstream source · acceptance NOT RUN';
+  // A diagnostic is linked only to the same imported bytes, not a similarly named edit.
+  if(typeof v.log==='string'&&action==='compile'){
+   const doc=documents.find(d=>d.name==='core.c');
+   if(doc&&globalThis.crypto?.subtle){
+    const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(doc.text))),x=>x.toString(16).padStart(2,'0')).join('');
+    if(hash===v.sourceSha256&&documents.includes(doc)){
+     $('log').value=v.log;clearDiagnosticBindings();$('diagnostics').click();
+    }
+   }
+  }
+ }catch(error){$('devStatus').textContent=error.message+' · reconnect if project session changed'}
+ finally{devBusy=false;devControls()}
+});
