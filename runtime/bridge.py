@@ -186,6 +186,17 @@ def namespace_ready(runner, root):
         return False
 
 
+def p01_namespace_device_ready(runner, root):
+    """Report a missing TAP device without changing containment or privileges."""
+    code = ("import os,stat; p='/dev/net/tun'; "
+            "print(int(os.path.exists(p) and stat.S_ISCHR(os.stat(p).st_mode) "
+            "and os.access(p,os.R_OK|os.W_OK)))")
+    try:
+        return runner.run(namespace_command([sys.executable, "-I", "-B", "-c", code]), root).strip() == b"1"
+    except (ValueError, OSError):
+        return False
+
+
 def discovery(runner, root, pin):
     rev = checkout(runner, root, pin)
     providers = {}
@@ -207,6 +218,8 @@ def discovery(runner, root, pin):
                 containment = namespace_ready(runner, root)
             if not containment:
                 missing.append("working PID/network namespace containment")
+            elif name == "p01-native" and not p01_namespace_device_ready(runner, root):
+                missing.append("admitted TAP device inside existing containment")
         providers[name] = {"mode": "replay" if name == "renode-capture" else "batch", "origin": origin,
                            "execution_mode": "recorded" if name == "renode-capture" else ("emulated" if name in FIRMWARE or name == "qemu-vectors" else "native-host"),
                            "health": "unavailable" if missing else "unknown", "missing": missing,
