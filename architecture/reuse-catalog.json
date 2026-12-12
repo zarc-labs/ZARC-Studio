@@ -124,6 +124,18 @@
       "rationale": "Reuse draft and exchange models; preserve normative records and evidence verdicts."
     },
     {
+      "id": "upstream-applicability",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "requirements/upstream-applicability.mjs"
+      ],
+      "tests": [
+        "tests/upstream-applicability.test.mjs"
+      ],
+      "rationale": "Reuse the read-only applicability view that binds a candidate ledger to exact Git blob identity of the pinned upstream snapshot and the Studio register; blob identity is not authentication, every disposition stays CANDIDATE ONLY, and no product acceptance or independent approval follows."
+    },
+    {
       "id": "presentation",
       "decision": "adapter",
       "layer": "view",
@@ -205,6 +217,18 @@
       "rationale": "Keep native operations behind host contracts and grants; no unqualified hardware claims."
     },
     {
+      "id": "native-development-service",
+      "decision": "adapter",
+      "layer": "desktop",
+      "paths": [
+        "desktop/development.mjs"
+      ],
+      "tests": [
+        "tests/native-development.test.mjs"
+      ],
+      "rationale": "Reuse the host-side admission of fixed local source development behind bounded contracts: absolute pinned source and revision, portable source paths only, separate debugger opt-in and rejected non-NOT RUN results; it is not arbitrary execution and implies no hardware or qualification claim."
+    },
+    {
       "id": "runtime",
       "decision": "adapter",
       "layer": "runtime",
@@ -271,6 +295,18 @@
         "tests/extension-sdk-v1.test.mjs"
       ],
       "rationale": "Versioned bounded declarative discovery and snapshot lifecycle reuse the existing project and package validator; no executable extension or host privileges."
+    },
+    {
+      "id": "retention-policy",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/retention-policy.mjs"
+      ],
+      "tests": [
+        "tests/retention-policy.test.mjs"
+      ],
+      "rationale": "Reuse the pure expiry review for retained data classes; it reports a candidate only and never carries deletion or external transfer authority."
     },
     {
       "id": "legacy-demo",
