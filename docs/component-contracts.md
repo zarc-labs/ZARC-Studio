@@ -48,12 +48,12 @@ Components are classified by reuse decision in `architecture/reuse-catalog.json`
 | `safety-project` | domain | reuse | `lab/safety-project.mjs` | Offline safety project records |
 | `presentation` | view | adapter | `lab/architecture-viewport.mjs`, `lab/instruments.mjs`, `lab/renderer.mjs` | Presentation adapters at view boundary |
 | `browser-composition` | app | adapter | `lab/app.mjs`, `lab/architecture-studio.mjs`, `lab/measurement-entry.mjs`, `lab/measurement-studio.mjs`, `lab/replay.mjs`, `lab/source-studio.mjs`, `lab/topology-studio.mjs`, `lab/workspace.mjs`, `requirements/draft-store.mjs`, `requirements/explorer.mjs` | Entry points; do not duplicate domain rules |
-| `host-client` | ui | adapter | `ui/runtime-client.mjs` | Same-origin client adapter; host is authority |
+| `host-client` | ui | adapter | `ui/runtime-client.mjs` | Same-origin client adapter; host is authority. Planned, not yet implemented: `ui/shell.mjs`, `ui/commands.mjs`, `ui/panels.mjs`, `ui/themes.mjs` |
 | `cli` | cli | adapter | `cli/main.mjs`, `cli/workspace.mjs` | CLI entry points reusing domain functions |
-| `native-host` | desktop | adapter | `desktop/ipc.mjs`, `desktop/main.mjs` | Native operations behind host contracts |
+| `native-host` | desktop | adapter | `desktop/ipc.mjs`, `desktop/main.mjs` | Native operations behind host contracts. Planned, not yet implemented: `desktop/protocol.mjs` |
 | `runtime` | runtime | adapter | `runtime/bridge.mjs` | Upstream provider bridge |
 | `diagnostics` | diagnostics | adapter | `diagnostics/app.mjs`, `diagnostics/lifecycle.mjs`, `diagnostics/review.mjs`, `diagnostics/view.mjs`, `diagnostics/virtual-ecu.mjs` | Offline diagnostics boundary |
-| `project-storage` | services | reuse | `services/storage.mjs` | Bounded local project store |
+| `project-storage` | services | reuse | `services/storage.mjs` | Bounded local project store. Planned, not yet implemented: `services/workspace.mjs`, `services/project-session.mjs` |
 | `declarative-extension-sdk-v1` | domain | adapter | `lab/extension-sdk-v1.mjs` | Bounded declarative discovery |
 | `legacy-demo` | legacy | retain-only | `src/app.mjs`, `src/domain.mjs` | Frozen historical demonstration |
 
@@ -78,7 +78,7 @@ app (composition root, studios, workspace)
 The view layer receives **immutable snapshots** of the project state. The renderer never modifies engineering state. The contract is:
 
 1. The domain produces a snapshot via `Project.snapshot()` or `serializeProject()`.
-2. The snapshot is a plain JavaScript object (deep-cloned, no references).
+2. The snapshot is a plain JavaScript object (deep-cloned, no references). Deep cloning uses `JSON.parse(JSON.stringify(x))`; `undefined` values, `Date` objects, and `BigInt` are lost in round-trips.
 3. The view receives the snapshot via `renderer.sync(snapshot, selectedId)`.
 4. The view may read any field but must not mutate the snapshot or retain references that outlive the sync call.
 

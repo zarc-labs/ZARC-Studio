@@ -24,7 +24,8 @@ Key invariants:
 - `MAX_STEP_MS = 250` — a single delta is clamped to 250ms before accumulation.
 - `MAX_TICKS = 64` — a single `advance()` fires at most 64 ticks.
 - Excess pending time beyond `maxTicks * stepMs` is moved to `droppedMs`.
-- `step()` is a deliberate logical step, not wall time.
+- `step()` is a deliberate logical step, not wall time. It returns `{stepMs, ticks, elapsedMs, pendingMs, droppedMs}`.
+- Input validation: `advance()` refuses negative or non-finite deltas as invalid-input errors.
 - The same sequence of `advance(delta)` calls produces the same `elapsedMs` on every host.
 
 ## Rationale

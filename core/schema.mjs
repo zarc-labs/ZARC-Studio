@@ -5,12 +5,6 @@ import {CODES,StudioError,fail} from './errors.mjs';
    a registered step. There is no best-effort upgrade: an unregistered version
    is refused, which is what keeps a silently reinterpreted file out of the
    project. */
-/**
- * Versioned document contracts. A document is admitted only when its name and
- * integer version are registered, and it reaches a newer version only through
- * a registered step. There is no best-effort upgrade: an unregistered version
- * is refused, which keeps a silently reinterpreted file out of the project.
- */
 const NAME=/^[a-z][a-z0-9-]{1,39}$/;
 /**
  * Registry of named, versioned document schemas. Each version may carry a

@@ -24,4 +24,4 @@ Use **native ES modules** exclusively. Every `.mjs` file uses `import` and `expo
 - **Positive:** No build configuration, no bundler version to track, no source-map drift.
 - **Positive:** The same modules are testable in Node.js and runnable in the browser.
 - **Negative:** The browser loads many small files over HTTP; acceptable for local development.
-- **Negative:** CommonJS modules under `desktop/` are outside the architecture check.
+- **Negative:** Should a CommonJS module be added under `desktop/`, it would fall outside the architecture check.

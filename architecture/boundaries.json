@@ -1,6 +1,12 @@
 {
   "schema": 1,
   "note": "Machine-checked layering. tools/architecture.py resolves every import in the covered trees and refuses an edge that the source layer does not declare, a bare specifier that is not admitted for that file, a Node built-in outside the tooling layers, and a cycle.",
+  "_planned": {
+    "note": "Files listed here are planned but do not yet exist on disk. They are NOT classified or checked by tools/architecture.py.",
+    "services": ["services/workspace.mjs", "services/project-session.mjs"],
+    "desktop": ["desktop/protocol.mjs"],
+    "ui": ["ui/shell.mjs", "ui/commands.mjs", "ui/panels.mjs", "ui/themes.mjs"]
+  },
   "layers": [
     {
       "id": "core",
@@ -84,11 +90,9 @@
     },
     {
       "id": "services",
-      "description": "Workspace, storage and project-session services. File access is authorized by the trusted local operator or host-issued grants; no renderer may import this layer. The admitted modules are named one by one: workspace.mjs, storage.mjs, project-session.mjs.",
+      "description": "Workspace, storage and project-session services. File access is authorized by the trusted local operator or host-issued grants; no renderer may import this layer. Only storage.mjs currently exists; workspace.mjs and project-session.mjs are planned (see _planned).",
       "files": [
-        "services/workspace.mjs",
-        "services/storage.mjs",
-        "services/project-session.mjs"
+        "services/storage.mjs"
       ],
       "may_import": [
         "core",
@@ -98,12 +102,8 @@
     },
     {
       "id": "ui",
-      "description": "Professional shell: commands, panels and themes. Environment-neutral presentation over immutable contracts; never reaches the filesystem and never decides authorization. The admitted modules are named one by one: shell.mjs, commands.mjs, panels.mjs, themes.mjs. The runtime-client.mjs adapter transports only same-origin local requests; authorization remains in the host.",
+      "description": "Professional shell: commands, panels and themes. Environment-neutral presentation over immutable contracts; never reaches the filesystem and never decides authorization. Only runtime-client.mjs currently exists; shell.mjs, commands.mjs, panels.mjs, and themes.mjs are planned (see _planned).",
       "files": [
-        "ui/shell.mjs",
-        "ui/commands.mjs",
-        "ui/panels.mjs",
-        "ui/themes.mjs",
         "ui/runtime-client.mjs"
       ],
       "may_import": [
@@ -129,10 +129,9 @@
     },
     {
       "id": "desktop",
-      "description": "Desktop host: main process, inter-process protocol and IPC adapters. The admitted modules are named one by one: main.mjs, protocol.mjs, ipc.mjs. Only ES modules are classified, so a CommonJS preload under desktop/ is outside this manifest and outside the check; until tools/architecture.py gains a CommonJS-aware resolver, the preload require() graph is unverified and the native boundary must not be called enforced.",
+      "description": "Desktop host: main process, inter-process protocol and IPC adapters. Only main.mjs and ipc.mjs currently exist; protocol.mjs is planned (see _planned). Only ES modules are classified, so a CommonJS preload under desktop/ is outside this manifest and outside the check; until tools/architecture.py gains a CommonJS-aware resolver, the preload require() graph is unverified and the native boundary must not be called enforced.",
       "files": [
         "desktop/main.mjs",
-        "desktop/protocol.mjs",
         "desktop/ipc.mjs"
       ],
       "may_import": [

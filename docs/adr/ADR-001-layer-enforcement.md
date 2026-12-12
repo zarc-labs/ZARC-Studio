@@ -21,7 +21,7 @@ Layering is a **machine-checked invariant**, not a convention. Every ES module i
 - An import cycle.
 - A hand-edited `docs/architecture-boundaries.md` (the publication is generated from the manifest).
 
-The dependency direction is strictly downward: `core` imports nothing; `domain` imports only `core`; `view` imports `core` and `domain`; `app` imports `core`, `domain`, `view`, and `ui`; `services` imports `core` and `domain`; `ui` imports `core` and `domain`; `runtime` imports only `core`; `cli` and `desktop` may import `services` and `runtime`; `test` may observe all layers.
+The dependency direction is strictly downward: `core` imports nothing; `domain` imports only `core`; `view` imports `core` and `domain`; `app` imports `core`, `domain`, `view`, and `ui`; `services` imports `core` and `domain`; `ui` imports `core` and `domain`; `runtime` imports only `core`; `cli` imports `core`, `domain`, `services`, and `runtime`; `desktop` imports `core`, `domain`, `services`, `ui`, and `runtime`; `test` may observe all layers.
 
 The `legacy` layer is frozen and imported by nothing. The `diagnostics` layer is self-contained and imports nothing outside itself.
 

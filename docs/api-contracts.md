@@ -80,7 +80,8 @@ export class Bus {
   get dropped(): number;
   get errors(): Array<{topic, reason}>;
   get discardedErrors(): number;
-  get state(): {delivered, dropped, pending, errors, topics};
+  // state.errors: number (cumulative discarded error count) — distinct from get errors(): Array<{topic, reason}> (current bounded error records)
+  get state(): {delivered, dropped, pending, errors: number, topics};
 }
 ```
 
@@ -139,6 +140,9 @@ export const PAYLOAD_SCHEMAS;
 
 // Save policy (stated once, not advice)
 export const SAVE_POLICY;
+
+// Document field names (used internally by validateDocument)
+export const DOCUMENT_FIELDS;
 
 // Validation functions
 export function isPlainObject(value): boolean;
@@ -283,6 +287,7 @@ export const MAX_PROJECT_BYTES = 2_000_000;
 export function createProject({name, kind, architecture}): snapshot;
 export function parseProject(text: string): snapshot;
 export function serializeProject(snapshot): string;
+export function createSessionLedger(project): ledger;  // session-scoped operation ledger for a project snapshot
 ```
 
 ### Additional Domain Modules

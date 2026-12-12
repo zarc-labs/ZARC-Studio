@@ -47,7 +47,7 @@ isStudioError(value)                   // true if value is a StudioError
 - `core/errors.mjs` defines the taxonomy and throws.
 - `core/clock.mjs` uses `expect()` for input validation and throws `LIMIT_EXCEEDED` for clock exhaustion.
 - `core/bus.mjs` isolates handler failures: a throwing handler is recorded in `errors[]` and the remaining handlers and messages still run. The bus never propagates handler exceptions to the publisher.
-- `core/schema.mjs` throws `UNSUPPORTED_VERSION` for unregistered versions, `CONFLICT` for downgrade attempts, `INTERNAL` for migration step bugs.
+- `core/schema.mjs` throws `UNSUPPORTED_VERSION` for unregistered versions, `CONFLICT` for downgrade attempts, `CONFLICT` when a migration step function throws an exception, and `INTERNAL` when a migration step produces a document with the wrong version number.
 - `core/contracts.mjs` throws `INVALID_INPUT` for shape violations, `LIMIT_EXCEEDED` for budget violations, `UNSUPPORTED_VERSION` for protocol version mismatches, `CONFLICT` for state conflicts (identity changes between updates, terminal status rollback).
 
 ### 2.2 Domain Layer (`lab/`)
@@ -80,7 +80,7 @@ isStudioError(value)                   // true if value is a StudioError
 
 - `openProjectStore()` throws if the directory is not absolute, not a directory, or already locked.
 - `save()` throws if the expected SHA-256 does not match (stale revision), if the current project is corrupt, or if the previous project is corrupt.
-- `close()` drains pending operations before releasing the lock.
+- `close()` stops admitting new operations, waits for all in-flight operations to complete, then releases the lock.
 
 ### 2.6 Runtime Layer (`runtime/bridge.mjs`)
 
@@ -139,7 +139,7 @@ isStudioError(value)                   // true if value is a StudioError
 
 ### 4.1 Core → Domain
 
-Core errors (`StudioError`) propagate directly. Domain modules import `core/errors.mjs` and use `fail()` and `expect()`. A core error thrown in a domain context carries its stable code.
+Domain modules throw plain `Error` with descriptive messages. Only `lab/simulation-engine.mjs` imports `core/errors.mjs` and uses `expect()` for input validation. The `fail()` in `lab/domain.mjs` is a local helper that throws plain `Error`, not `StudioError`. A core error thrown in a domain context carries its stable code only when the domain module explicitly imports `core/errors.mjs`.
 
 ### 4.2 Domain → App
 
