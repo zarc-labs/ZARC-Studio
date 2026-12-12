@@ -56,3 +56,5 @@ The opt-in test requires genuine provisional observations before completion, adv
 ### Shared stored project handoff
 
 The Architecture and Topology workbenches now use the same optional trusted workspace store as Project explorer. Create or select a project and save the workspace from Project explorer; in either editor enter the operator token and load the stored active project. Edits save explicitly using the exact loaded workspace SHA-256; a concurrent change is refused and requires reload. Other projects are preserved. Local template/import replacement detaches the binding. This is shared portable configuration storage, not a unified runtime, requirements, source or measurement lifecycle; those remain separately scoped.
+
+The opt-in local debug authorization also exposes a bounded persistent GDB/MI session in Source Workbench: pinned portable-core harness, core.c breakpoints, stepping, continue, local variables and explicit close. This does not support arbitrary binaries, firmware attachment or physical hardware.

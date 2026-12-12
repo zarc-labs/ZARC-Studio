@@ -94,7 +94,7 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
     if(!matchesToken(req.headers.authorization,token))return reject(res,401,'Local operator token required');
     if((req.headers.origin!==undefined&&req.headers.origin!==origin)||(req.headers['sec-fetch-site']!==undefined&&req.headers['sec-fetch-site']!=='same-origin'))return reject(res,403,'Same-origin request required');
     if(req.method==='GET'&&req.url==='/api/v1/session')return send(res,200,session());
-    if(req.method==='GET'&&req.url==='/api/v1/development')return development?send(res,200,{version:1,actions:development.actions,scope:session().scope}):reject(res,404,'Native development is not configured');
+    if(req.method==='GET'&&req.url==='/api/v1/development')return development?send(res,200,{version:1,actions:development.actions,scope:session().scope,...(development.interactiveDebug?{interactiveDebug:true}:{})}):reject(res,404,'Native development is not configured');
     if(req.method==='GET'&&req.url===workspacePath){
      if(!workspaceStore)return reject(res,404,'Native workspace storage is not configured');
      try{return send(res,200,workspaceResult(await workspaceStore.read()))}catch{return reject(res,409,'Native workspace read refused; inspect operator storage')}
@@ -113,6 +113,15 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
       const result=save?await workspaceStore.save(JSON.stringify(request.workspace),request.expectedSha256):await workspaceStore.restorePrevious(request.expectedSha256);
       return send(res,200,workspaceResult(result));
      }catch{return reject(res,409,'Native workspace write refused; reload the stored revision or inspect operator storage')}
+    }
+    if(req.url==='/api/v1/development/debug'){
+     if(!development?.interactiveDebug)return reject(res,404,'Interactive local debugger is not authorized');
+     let value;try{value=await body(req)}catch{return reject(res,400,'Invalid debugger request')}
+     const scope=session().scope,keys=['workspaceId','projectId','sessionGeneration','action',...(value&&['break','delete'].includes(value.action)?['parameter']:[])];
+     if(!value||Object.keys(value).length!==keys.length||!keys.every(k=>Object.hasOwn(value,k))||
+      !['workspaceId','projectId','sessionGeneration'].every(k=>value[k]===scope[k])||router.hasPending())return reject(res,409,'Debugger request refused');
+     try{return send(res,200,await development.interactive(value.action,value.parameter))}
+     catch{return reject(res,409,'Debugger action refused or failed')}
     }
     if(req.url==='/api/v1/development/run'){
      if(!development)return reject(res,404,'Native development is not configured');

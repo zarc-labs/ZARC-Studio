@@ -117,7 +117,7 @@ $('summary').addEventListener('click',guard(()=>{
 }));
 
 /* Native development is separate from the offline editor. The token stays in memory. */
-let devToken=null,devScope=null,devBusy=false,devInventory=[],devLocations=[];
+let devToken=null,devScope=null,devBusy=false,devInventory=[],devLocations=[],debugState=null,debugAuthorized=false;
 const semanticActions=new Set(['completion','definition','hover']);
 const sourceDigest=async text=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),x=>x.toString(16).padStart(2,'0')).join('');
 async function devRequest(path,payload){
@@ -130,25 +130,29 @@ async function devRequest(path,payload){
  }finally{clearTimeout(timer)}
 }
 function devControls(){
- $('devConnect').disabled=devBusy;$('devToken').disabled=devBusy;
- $('devAction').disabled=devBusy||!devScope;$('devRun').disabled=devBusy||!devScope;
+ $('devConnect').disabled=devBusy||Boolean(debugState);$('devToken').disabled=devBusy||Boolean(debugState);
+ $('devAction').disabled=devBusy||!devScope;$('devRun').disabled=devBusy||!devScope||Boolean(debugState);
  $('devDocument').disabled=devBusy||!devScope||!devInventory.length;
  $('devLocation').disabled=devBusy||!devLocations.length;$('devJump').disabled=devBusy||!devLocations.length;
+ $('interactiveDebug').hidden=!debugAuthorized;
+ $('debugStart').disabled=devBusy||!debugAuthorized||Boolean(debugState);
+ for(const id of ['debugBreak','debugDelete','debugNext','debugStep','debugContinue','debugVariables'])$(id).disabled=devBusy||debugState!=='STOPPED';
+ $('debugStop').disabled=devBusy||!debugState;
 }
 $('devConnect').onclick=guard(async()=>{
  if(devBusy)return;
- devBusy=true;devScope=null;devInventory=[];devLocations=[];$('devDocument').replaceChildren();$('devLocation').replaceChildren();devToken=$('devToken').value;$('devToken').value='';devControls();
+ devBusy=true;devScope=null;debugAuthorized=false;devInventory=[];devLocations=[];$('devDocument').replaceChildren();$('devLocation').replaceChildren();devToken=$('devToken').value;$('devToken').value='';devControls();
  try{
   if(!/^[a-f0-9]{64}$/.test(devToken))throw Error('Enter the local operator token');
   const v=await devRequest('/api/v1/development');
   if(v.version!==1||!v.scope||!Array.isArray(v.actions)||!v.actions.length||!v.actions.every(a=>['symbols','compile','debug','documents','completion','definition','hover'].includes(a)))throw Error('Invalid development session');
-  devScope=v.scope;$('devAction').replaceChildren(...v.actions.map(a=>new Option(a,a)));
+  devScope=v.scope;debugAuthorized=v.interactiveDebug===true;$('devAction').replaceChildren(...v.actions.map(a=>new Option(a,a)));
   $('devStatus').textContent='Connected · pinned local source · '+v.scope.projectId;
  }catch(error){devScope=null;devToken=null;$('devStatus').textContent=error.message}
  finally{devBusy=false;devControls()}
 });
 $('devRun').onclick=guard(async()=>{
- if(devBusy||!devScope)return;
+ if(devBusy||!devScope||debugState)return;
  const action=$('devAction').value;devBusy=true;devControls();$('devStatus').textContent='Actual local tool running…';
  try{
   let query,doc;
@@ -195,3 +199,22 @@ $('devJump').onclick=guard(async()=>{
  $('documents').value=String(documents.indexOf(doc));active();$('source').focus();$('source').setSelectionRange(offset,offset);
  report('Selected exact pinned semantic definition');
 });
+
+for(const [id,action] of [['debugStart','start'],['debugBreak','break'],['debugDelete','delete'],['debugNext','next'],['debugStep','step'],['debugContinue','continue'],['debugVariables','variables'],['debugStop','stop']]){
+ $(id).onclick=guard(async()=>{
+  if(devBusy||!devScope||!debugAuthorized)return;
+  devBusy=true;devControls();$('debugStatus').textContent='Local debugger action running…';
+  try{
+   const parameter=action==='break'?Number($('debugLine').value):action==='delete'?Number($('debugNumber').value):undefined;
+   const result=await devRequest('/api/v1/development/debug',{...devScope,action,...(parameter===undefined?{}:{parameter})});
+   if(result.action!==action||result.acceptance!=='NOT RUN'||!['STOPPED','EXITED','CLOSED'].includes(result.state))throw Error('Invalid debugger response');
+   debugState=result.state==='CLOSED'?null:result.state;
+   $('debugResult').textContent=JSON.stringify(result,null,2);$('debugStatus').textContent=result.state+' · pinned local harness · acceptance NOT RUN';
+  }catch(error){
+   // A lost response cannot establish the inferior state. Permit explicit close.
+   if(action==='stop')debugState=null;
+   else debugState='UNKNOWN';
+   $('debugStatus').textContent=error.message+' · session state not confirmed';
+  }finally{devBusy=false;devControls()}
+ });
+}

@@ -59,7 +59,7 @@ For a dedicated switch-enabled P01 host, the existing Project explorer can selec
 
 The dedicated local `p01-sustained` profile connects the existing native acquisition, progress and sealed recording/replay path to the modern workspace. See [runtime setup and evidence boundaries](desktop/README.md).
 
-The optional trusted [Source Workbench](docs/source-workbench-candidate.md) integrates bounded actual clangd symbol queries, native portable-runtime compilation and opt-in GDB breakpoint execution. Static hosting remains offline.
+The optional trusted [Source Workbench](docs/source-workbench-candidate.md) integrates bounded actual clangd symbol queries, native portable-runtime compilation and opt-in interactive local GDB debugging of a fixed portable-core harness. Static hosting remains offline.
 
 Pinned portable-runtime source tooling also supports clangd completion, definition and hover against exact imported source bytes. See [Source Workbench](docs/source-workbench-candidate.md).
 
