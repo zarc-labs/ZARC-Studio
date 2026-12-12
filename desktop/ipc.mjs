@@ -15,6 +15,8 @@ export const RUNTIME_PROFILES=Object.freeze(Object.fromEntries(Object.entries({
  'host-vehicle':['native-host','fresh-compiled-reference-fixture'],
  'host-socket':['native-host','fresh-compiled-reference-fixture'],
  'qemu-vectors':['emulated','fresh-native-target-vector-test'],
+ 'runtime-qemu-grant':['emulated','fresh-native-qemu-grant-campaign'],
+ 'runtime-lockstep':['emulated','fresh-native-synchronized-campaign'],
  'renode-native':['emulated','fresh-native-firmware-fixture'],
  'qemu-zephyr-native':['emulated','fresh-native-firmware-fixture'],
  'renode-capture':['recorded','recorded-replay']
@@ -45,7 +47,12 @@ const pairFields={sequence:int,a_epoch:int,b_epoch:int,a_available:bool,b_availa
 const coreEvents=['composed','started','request-admitted','request-repeated','queue-delivery','faulted','stopped'];
 function admittedFrames(profile,observations){
  if(['renode-native','renode-capture','qemu-zephyr-native','qemu-vectors'].includes(profile))return firmwareFrames(profile,observations);
- if(!['native-service','native-core-scenario','host-guest-pair'].includes(profile))return null;
+ if(profile==='runtime-lockstep')return lockstepFrames(observations);
+ if(!['native-service','native-core-scenario','host-guest-pair','runtime-qemu-grant'].includes(profile))return null;
+ if(profile==='runtime-qemu-grant'){
+  closed(observations,['frames','upstream_test','scope']);
+  need(observations.upstream_test==='PASS'&&observations.scope==='two actual ARM QEMU guests; guest logical grants, not hardware clock',CODES.INVALID_INPUT,'Invalid ARM grant observation scope');
+ }
  const frames=observations?.frames;
  need(Array.isArray(frames)&&frames.length===(profile==='native-core-scenario'?coreEvents.length:3),CODES.INVALID_INPUT,'Unexpected native observation population');
  return Object.freeze(frames.map((value,index)=>{
@@ -60,6 +67,24 @@ function admittedFrames(profile,observations){
   else Object.assign(fields,{code:int,sequence:int,epoch:int,timestamp_ms:int});
   return frame(value,fields);
  }));
+}
+// These are two distinct selected fixture summaries, not a joined time
+// series. Neither contains a physical or shared emulator hardware clock.
+function lockstepFrames(observations){
+ closed(observations,['clock','combined','native_app','qemu_time_domain','scope']);
+ need(observations.scope==='selected native runtime campaign'&&observations.qemu_time_domain==='logical guest, not emulator hardware clock',CODES.INVALID_INPUT,'Invalid synchronized scope');
+ const clock=frame(observations.clock,{grants:v=>v===10,last_ns:v=>v===500000000});
+ const tick=v=>int(v)&&v>=0&&v<=800000000;
+ const c=frame(observations.combined,{captured_ns:tick,request_ns:tick,relay_ns:tick,response_ns:tick});
+ need(c.request_ns%50000000===0&&c.request_ns<=c.captured_ns&&c.captured_ns<=c.request_ns+50000000&&c.relay_ns===c.request_ns+100000000&&c.response_ns===c.relay_ns+100000000,CODES.INVALID_INPUT,'Invalid combined grant relationships');
+ closed(observations.native_app,['qemu_cortex_m3','qemu_riscv32']);
+ need(Object.values(observations.native_app).every(v=>v==='zarc.runtime.native_application'),CODES.INVALID_INPUT,'Invalid selected native application inventory');
+ return Object.freeze([
+  Object.freeze({kind:'clock-fixture-summary',clockBasis:'logical-grants',...clock}),
+  Object.freeze({kind:'combined-fixture-summary',clockBasis:'separate-logical-grants',...c}),
+  Object.freeze({kind:'native-application-result',board:'qemu_cortex_m3',test:'zarc.runtime.native_application'}),
+  Object.freeze({kind:'native-application-result',board:'qemu_riscv32',test:'zarc.runtime.native_application'})
+ ]);
 }
 // Only small, fixed, provider-verified projections cross the host boundary.
 const roles=['sensor','gateway','body','observer'];
@@ -112,13 +137,14 @@ function projectReport(result,profile,commit){
  validateBoundedJson(report);return report;
 }
 function profileOptions(id,options){
- const firmware=['renode-native','qemu-zephyr-native'].includes(id);
- closed(options,[],id==='qemu-vectors'?['arm','riscv']:id==='renode-capture'?['capture','pins','variant']:id==='renode-native'?['workspace','sdk','binarySha256','variant']:id==='qemu-zephyr-native'?['workspace','sdk','binarySha256','binary','board']:[]);
+ const firmware=['renode-native','qemu-zephyr-native'].includes(id),grant=['runtime-qemu-grant','runtime-lockstep'].includes(id);
+ closed(options,[],id==='qemu-vectors'?['arm','riscv']:id==='renode-capture'?['capture','pins','variant']:id==='renode-native'?['workspace','sdk','binarySha256','variant']:id==='qemu-zephyr-native'?['workspace','sdk','binarySha256','binary','board']:grant?['grantConfig']:[]);
  if(firmware){
   need(typeof options.workspace==='string'&&isAbsolute(options.workspace)&&typeof options.sdk==='string'&&isAbsolute(options.sdk)&&typeof options.binarySha256==='string'&&DIGEST.test(options.binarySha256),CODES.INVALID_INPUT,'Trusted firmware toolchain and digest required');
   if(id==='renode-native')need(['baseline','revised'].includes(options.variant??'baseline'),CODES.INVALID_INPUT,'Unsupported Renode variant');
   else need(typeof options.binary==='string'&&isAbsolute(options.binary)&&['qemu_cortex_m3','qemu_riscv32'].includes(options.board??'qemu_cortex_m3'),CODES.INVALID_INPUT,'Trusted QEMU binary and supported board required');
  }
+ if(grant)need(typeof options.grantConfig==='string'&&isAbsolute(options.grantConfig),CODES.INVALID_INPUT,'Trusted absolute grant configuration required');
  if(id==='qemu-vectors')need(DIGEST.test(options.arm??'')&&DIGEST.test(options.riscv??''),CODES.INVALID_INPUT,'Operator-pinned emulator digests required');
  if(id==='renode-capture')need(typeof options.capture==='string'&&isAbsolute(options.capture)&&typeof options.pins==='string'&&isAbsolute(options.pins)&&['baseline','revised'].includes(options.variant??'baseline'),CODES.INVALID_INPUT,'Trusted recording and digest file required');
  return Object.freeze({...options});
