@@ -182,12 +182,16 @@ function launch(config,action,attach=()=>{}){
   child.on('close',async(code,signal)=>{
    finished=true;clearTimeout(watchdog);
    try{
-    const result=JSON.parse(Buffer.concat(out).toString('utf8'));
+    const raw=Buffer.concat(out).toString('utf8');
+    let result;try{result=JSON.parse(raw)}catch{resolve(failed(problem??'Supervisor produced invalid JSON output'));return}
     if(problem)resolve(failed(problem));
     else if(action==='discover'&&code===0&&result.source_revision===config.commit)resolve(result);
     else if(action==='run'&&result.schema==='zarc-studio.runtime-session/1'&&result.acceptance==='NOT RUN'&&code===0&&result.state==='COMPLETED')resolve(await verifyCompleted(config,result));
     else if(action==='run'&&result.schema==='zarc-studio.runtime-session/1'&&result.acceptance==='NOT RUN'&&((code===130&&result.state==='CANCELLED')||(code===1&&['FAILED','TIMED_OUT'].includes(result.state))))resolve(result);
-    else resolve(failed('Invalid supervisor result or exit: '+code+'/'+signal));
+    else{
+     const detail=result&&typeof result==='object'?[result.schema,result.state,result.acceptance].join('/'):'non-object';
+     resolve(failed('Supervisor result refused (exit '+code+'/'+signal+', result: '+detail+')'));
+    }
    }catch(error){resolve(failed(problem??String(error).slice(0,2048)));}
   });
  });
