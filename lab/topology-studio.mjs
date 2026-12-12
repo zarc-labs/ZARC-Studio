@@ -2,8 +2,9 @@
 import {createTopologyWorkspace} from './topology-workspace.mjs';
 import {MAX_PROJECT_BYTES} from './project.mjs';
 import {architectures,types} from './domain.mjs';
+import {mountWorkspaceProjectHandoff} from '../ui/runtime-client.mjs';
 const $=id=>document.getElementById(id);
-const workspace=createTopologyWorkspace();
+const workspace=createTopologyWorkspace();let sharedProject=null;
 const NS='http://www.w3.org/2000/svg';
 function node(tag,text){const e=document.createElement(tag);if(text!==undefined)e.textContent=String(text);return e}
 function svg(tag,attrs,text){const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(text!==undefined)e.textContent=text;return e}
@@ -43,7 +44,7 @@ function render(){
 function action(fn){try{const result=fn();render();$('status').textContent=result===false?'No change.':'Updated offline configuration.'}catch(error){$('status').textContent=String(error.message||error)}}
 function download(name,text){const url=URL.createObjectURL(new Blob([text],{type:'application/json'}));const a=node('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 options('kind',Object.keys(types).map(x=>[x,x]));options('architecture',architectures.map(x=>[x,x]));$('kind').value='EV';$('architecture').value='zonal';
-$('new').addEventListener('click',()=>{if(confirm('Replace the current offline topology and its undo history?'))action(()=>workspace.newTemplate($('kind').value,$('architecture').value))});
+$('new').addEventListener('click',()=>{if(confirm('Replace the current offline topology and its undo history?'))action(()=>{workspace.newTemplate($('kind').value,$('architecture').value);sharedProject?.invalidate()})});
 for(const id of ['connect','disconnect'])$(id).addEventListener('click',()=>action(()=>workspace[id]($('from').value,$('to').value,$('kind-link').value)));
 $('undo').addEventListener('click',()=>action(()=>workspace.undo()));$('redo').addEventListener('click',()=>action(()=>workspace.redo()));
 $('baseline').addEventListener('click',()=>action(()=>workspace.setBaseline()));
@@ -55,7 +56,9 @@ $('import').addEventListener('change',async event=>{
  try{
   if(file.size>MAX_PROJECT_BYTES)throw Error('Project exceeds the 2,000,000-byte limit.');
   const text=await file.text();if(!workspace.isCurrentImport(token))return;
-  action(()=>workspace.installImport(token,text,p=>confirm('Replace the current topology with '+p.name+'?')));
+  action(()=>{const installed=workspace.installImport(token,text,p=>confirm('Replace the current topology with '+p.name+'?'));if(installed)sharedProject?.invalidate();return installed});
  }catch(error){if(workspace.isCurrentImport(token))$('status').textContent=String(error.message||error)}
-});
+}); 
+sharedProject=mountWorkspaceProjectHandoff({elements:{token:$('sharedToken'),load:$('sharedLoad'),save:$('sharedSave'),status:$('sharedStatus')},snapshot:()=>workspace.snapshot(),install:p=>{const token=workspace.beginImport();if(!workspace.installImport(token,JSON.stringify(p),()=>true))throw Error('Shared project installation failed');render()}});
+globalThis.addEventListener('pagehide',event=>{if(!event.persisted)sharedProject?.close()});
 render();

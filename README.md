@@ -64,3 +64,5 @@ The optional trusted [Source Workbench](docs/source-workbench-candidate.md) inte
 Pinned portable-runtime source tooling also supports clangd completion, definition and hover against exact imported source bytes. See [Source Workbench](docs/source-workbench-candidate.md).
 
 The architecture workbench now exports revision-bound portable logical topologies for upstream native core composition builds across the five declared architecture families. See [native project execution](https://github.com/zarc-labs/ZARC/blob/main/simulation/virtual-lab/native-project-execution.md).
+
+Architecture and Topology workbenches can explicitly load/save the active shared local workspace project using revision-checked storage; see [desktop setup](desktop/README.md).

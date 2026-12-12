@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {Project,template,validate,architectures,types} from '../lab/domain.mjs';
-import {MAX_PROJECT_BYTES,createProject,createSessionLedger,parseProject,serializeProject,createProjectWorkspace,WORKSPACE_SCHEMA,MAX_WORKSPACE_PROJECTS,MAX_WORKSPACE_BYTES,createWorkspaceRecovery,WORKSPACE_RECOVERY_KEY,MAX_WORKSPACE_RECOVERY_BYTES,createP01NativeProject,parseP01DemandSchedule,P01_PROJECT_SCHEMA,P01_SCENARIO_SCHEMA,P01_SUSTAINED_SCHEMA} from '../lab/project.mjs';
+import {createWorkspaceProjectBinding,MAX_PROJECT_BYTES,createProject,createSessionLedger,parseProject,serializeProject,createProjectWorkspace,WORKSPACE_SCHEMA,MAX_WORKSPACE_PROJECTS,MAX_WORKSPACE_BYTES,createWorkspaceRecovery,WORKSPACE_RECOVERY_KEY,MAX_WORKSPACE_RECOVERY_BYTES,createP01NativeProject,parseP01DemandSchedule,P01_PROJECT_SCHEMA,P01_SCENARIO_SCHEMA,P01_SUSTAINED_SCHEMA} from '../lab/project.mjs';
 const fixture=()=>readFileSync(new URL('../examples/lab-project.json',import.meta.url),'utf8');
 const vendor=()=>JSON.parse(readFileSync(new URL('../examples/lab-vendor.json',import.meta.url),'utf8'));
 const base=()=>JSON.parse(serializeProject(createProject({name:'Defect base',kind:'EV',architecture:'distributed'})));
@@ -293,4 +293,19 @@ test('native project demand schedules reject unsupported values and enforce upst
   {scenario:{schema:P01_SCENARIO_SCHEMA,demands:[{front:0,rear:1,extra:0}]}},
   {scenario:{schema:P01_SCENARIO_SCHEMA,demands:Array.from({length:33},()=>({front:1,rear:0}))}},
   {scenario:{...sustained,demands:[...sustained.demands,{front:0,rear:1}]}}])assert.throws(()=>createP01NativeProject({...base,...change}));
+});
+
+test('shared editor handoff preserves other projects and rejects stale storage revision',async()=>{
+ const store=createProjectWorkspace();store.add(serializeProject(createProject({name:'One'})));store.add(serializeProject(createProject({name:'Two'})));
+ let text=store.exportText(),revision='a'.repeat(64),saves=0;
+ const response=()=>({state:'VALID',sha256:revision,workspace:JSON.parse(text)});
+ const transport={read:async()=>response(),save:async(expected,document)=>{
+  if(expected!==revision)throw Error('stale');text=JSON.stringify(document);revision=String(++saves).padStart(64,'0');return response()
+ }};
+ const first=createWorkspaceProjectBinding(transport),second=createWorkspaceProjectBinding(transport);
+ const a=await first.load(),b=await second.load();assert.equal(a.name,'Two');assert.equal(b.name,'Two');
+ await first.save({...a,name:'Edited'});assert.equal(JSON.parse(text).projects[0].name,'One');
+ assert.equal(JSON.parse(text).projects[1].name,'Edited');assert.equal(JSON.parse(text).active,1);
+ await assert.rejects(second.save({...b,name:'Other edit'}),/stale/);assert.equal(second.state(),null);
+ const latest=await second.load();assert.equal(latest.name,'Edited');second.invalidate();await assert.rejects(second.save(latest));
 });
