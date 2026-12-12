@@ -6,6 +6,50 @@ import {parseAsset} from './gltf.mjs';
 const MAX_ARCS=96,MAX_FLOWS=16,MAX_ASSET_BYTES=8388608;
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
 
+// Hints are local estimates, not measured hardware capacity or a GPU verdict.
+export function createAdaptiveQuality({hardwareConcurrency=null,deviceMemory=null,softwareRendererHint=false,webGLVersion=2}={}){
+ const known=(n,min,max)=>typeof n==='number'&&Number.isFinite(n)&&n>=min&&n<=max;
+ const cpu=known(hardwareConcurrency,1,1024)?Math.floor(hardwareConcurrency):null;
+ const ram=known(deviceMemory,.25,1024)?deviceMemory:null;
+ const initial=softwareRendererHint===true||webGLVersion!==2||cpu!==null&&cpu<=4||ram!==null&&ram<=4?2:
+  cpu!==null&&cpu>=8&&ram!==null&&ram>=8?0:1;
+ const presets=Object.freeze([
+  Object.freeze({tier:0,scaling:1,bloom:true,dynamicShadows:true,flowLimit:16}),
+  Object.freeze({tier:1,scaling:1.5,bloom:false,dynamicShadows:true,flowLimit:8}),
+  Object.freeze({tier:2,scaling:2,bloom:false,dynamicShadows:false,flowLimit:4}),
+  Object.freeze({tier:3,scaling:2.5,bloom:false,dynamicShadows:false,flowLimit:0})
+ ]);
+ let mode='auto',tier=initial,slow=0,fast=0;
+ const settings=()=>presets[tier];
+ const reset=()=>{slow=0;fast=0};
+ return Object.freeze({
+  hints:Object.freeze({hardwareConcurrency:cpu,deviceMemoryGiB:ram,softwareRendererHint:softwareRendererHint===true,
+   webGLVersion:webGLVersion===2?2:1,classification:'ADVISORY_LOCAL_HINTS'}),
+  settings,
+  setMode(next){mode=['auto','high','low'].includes(next)?next:'auto';tier=mode==='high'?0:mode==='low'?2:initial;reset();return settings()},
+  reset,
+  sample(fps){
+   if(mode!=='auto'||typeof fps!=='number'||!Number.isFinite(fps)||fps<=0)return settings();
+   if(fps<36){slow++;fast=0}else if(fps>56){fast++;slow=0}else reset();
+   if(slow>=2&&tier<3){tier++;reset()}
+   else if(fast>=5&&tier>0){tier--;reset()}
+   return settings();
+  }
+ });
+}
+export function createFrameIntervalWindow(capacity=240){
+ if(!Number.isSafeInteger(capacity)||capacity<1||capacity>1024)throw RangeError('Invalid frame window capacity');
+ const values=new Float64Array(capacity);let size=0,index=0;
+ return Object.freeze({
+  push(ms){if(typeof ms!=='number'||!Number.isFinite(ms)||ms<=0)throw RangeError('Invalid frame interval');
+   values[index]=ms;index=(index+1)%capacity;size=Math.min(capacity,size+1)},
+  reset(){size=0;index=0},
+  stats(){const sorted=Array.from(values.subarray(0,size)).sort((a,b)=>a-b);
+   const p=q=>size?sorted[Math.ceil(q*size)-1]:null;
+   return {samples:size,p50Ms:p(.5),p95Ms:p(.95),p99Ms:p(.99),scope:'RECENT_VISIBLE_FRAME_INTERVALS'}}
+ });
+}
+
 function studioEnvironment(B,scene){
  const size=32,faces=[],axes=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
  for(const axis of axes){
@@ -57,6 +101,10 @@ export async function makeRenderer(canvas,onPick,onStats){
  const B=globalThis.BABYLON;if(!B)throw Error('Local Babylon.js not installed');
  const engine=new B.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true,powerPreference:'high-performance'});
  const backend=engine.webGLVersion===2?'WebGL2':'WebGL';
+ const glInfo=engine.getGlInfo?.()??{};
+ const adaptive=createAdaptiveQuality({hardwareConcurrency:globalThis.navigator?.hardwareConcurrency,
+  deviceMemory:globalThis.navigator?.deviceMemory,softwareRendererHint:/swiftshader|llvmpipe|softpipe|software renderer/i.test(String(glInfo.renderer??'')),webGLVersion:engine.webGLVersion});
+ const frameWindow=createFrameIntervalWindow();let intervalStats=frameWindow.stats();
  const scene=new B.Scene(engine);scene.clearColor=new B.Color4(.026,.043,.066,1);
  try{scene.environmentTexture=studioEnvironment(B,scene);scene.environmentIntensity=1.15}catch(e){scene.environmentTexture=null}
  const camera=new B.ArcRotateCamera('engineering',-Math.PI/3.4,1.12,6.0,new B.Vector3(0,.7,0),scene);
@@ -122,7 +170,7 @@ export async function makeRenderer(canvas,onPick,onStats){
  }
  let markers=new Map(),arcs=[],packets=[],snapshot=null,selected=null,view='xray',asset=null,assetRoot=null,explode=0,explodeTarget=0;
  const assetSurfaces=new Map(),assetTextures=[],assetWheels=[];
- let qualityMode='auto',scaling=1,flows=true,reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches??false;
+ let qualityMode='auto',scaling=1,flowLimit=MAX_FLOWS,flows=true,reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches??false;
  let motionState=null,pitch=0,roll=0,spin=0,degraded=false;
  function dataUrl(image){let binary='';for(const byte of image.bytes)binary+=String.fromCharCode(byte);return 'data:'+image.mimeType+';base64,'+btoa(binary)}
  // Authored glTF materials are rendered as declared: base colour, metallic, roughness, texture,
@@ -157,7 +205,7 @@ export async function makeRenderer(canvas,onPick,onStats){
   for(const [id,marker] of markers)marker.setEnabled(!hideMarkers&&(view!=='isolated'||id===selected));
   const showArcs=view==='xray'||view==='network';
   for(const arc of arcs)arc.mesh.setEnabled(showArcs&&snapshot.links.indexOf(arc.link)<MAX_ARCS);
-  for(const packet of packets)packet.mesh.setEnabled(showArcs&&flows&&!reduced);
+  for(const [index,packet] of packets.entries())packet.mesh.setEnabled(showArcs&&flows&&!reduced&&index<flowLimit);
   dais.setEnabled(view!=='network');
  }
  function sync(p,id){
@@ -226,21 +274,25 @@ export async function makeRenderer(canvas,onPick,onStats){
   report();
   return {...asset};
  }
+ function applyQuality(settings){
+  if(scaling!==settings.scaling){scaling=settings.scaling;engine.setHardwareScalingLevel(scaling)}
+  degraded=settings.tier>0;
+  if(pipeline&&pipeline.bloomEnabled!==settings.bloom)pipeline.bloomEnabled=settings.bloom;
+  if(shadows){try{shadows.getShadowMap().refreshRate=settings.dynamicShadows?B.RenderTargetTexture.REFRESHRATE_RENDER_ONEVERYFRAME:B.RenderTargetTexture.REFRESHRATE_RENDER_ONCE}catch(e){}}
+  if(flowLimit!==settings.flowLimit){flowLimit=settings.flowLimit;apply()}
+ }
  function setQuality(mode){
   qualityMode=['auto','high','low'].includes(mode)?mode:'auto';
-  const scalingLevel=qualityMode==='low'?2:1;scaling=scalingLevel;engine.setHardwareScalingLevel(scalingLevel);
-  degraded=qualityMode==='low';
-  if(pipeline)pipeline.bloomEnabled=qualityMode!=='low';
-  if(shadows){try{shadows.getShadowMap().refreshRate=qualityMode==='low'?B.RenderTargetTexture.REFRESHRATE_RENDER_ONCE:B.RenderTargetTexture.REFRESHRATE_RENDER_ONEVERYFRAME}catch(e){}}
+  applyQuality(adaptive.setMode(qualityMode));report();
  }
  function report(fps){
-  if(typeof onStats!=='function')return;
   if(fps!==undefined)lastFps=Math.max(0,Math.round(fps));
-  onStats({backend,fps:lastFps,quality:degraded?'reduced':'full',mode:qualityMode,scaling,flows:flows&&!reduced?packets.length:0,links:arcs.length,triangles:asset?.triangles??0,materials:asset?.materials??0,wheels:asset?.wheels??0,asset:asset?.title??null,renderedFrames:totalFrames,meanFrameIntervalMs:totalFrames?visibleFrameMs/totalFrames:null,maxFrameIntervalMs:totalFrames?maxIntervalMs:null});
+  if(typeof onStats!=='function')return;
+  onStats({backend,fps:lastFps,quality:degraded?'reduced':'full',mode:qualityMode,scaling,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,links:arcs.length,triangles:asset?.triangles??0,materials:asset?.materials??0,wheels:asset?.wheels??0,asset:asset?.title??null,renderedFrames:totalFrames,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier});
  }
- let lastFrame=performance.now(),lastFps=0,sinceCheck=0,frameCount=0,totalFrames=0,visibleFrameMs=0,maxIntervalMs=0;
+ let lastFrame=null,lastFps=0,sinceCheck=0,frameCount=0,totalFrames=0,totalIntervals=0,visibleFrameMs=0,maxIntervalMs=0;
  scene.onBeforeRenderObservable.add(()=>{
-  const now=performance.now(),raw=Math.max(.0001,(now-lastFrame)/1000),dt=Math.min(.05,raw);lastFrame=now;
+  const now=performance.now(),raw=lastFrame===null?null:Math.max(.0001,(now-lastFrame)/1000),dt=Math.min(.05,raw??1/60);lastFrame=now;
   explode+=(explodeTarget-explode)*Math.min(1,dt*6);
   for(const p of parts){if(Math.abs(p.explode.y)>0&&p.mesh.isEnabled())p.mesh.position.y=p.base.y+p.explode.y*explode}
   for(const [id,marker] of markers){marker.position.y=marker.metadata.y+explode*.95;marker.rotation.y+=dt*.6;const pulse=id===selected?1+Math.sin(now/260)*.08:1;marker.scaling.set(pulse,1,pulse)}
@@ -253,19 +305,17 @@ export async function makeRenderer(canvas,onPick,onStats){
    for(const pivot of wheelPivots)pivot.rotation.y=-motionState.steering*.42;
    for(const wheel of assetWheels)wheel.pivot.rotation[wheel.axis]=spin*wheel.sign;
   }
-  if(flows&&!reduced)for(const packet of packets){
+  if(flows&&!reduced)for(const packet of packets.slice(0,flowLimit)){
    packet.t=(packet.t+dt*packet.speed)%1;
    const position=packet.t*(packet.points.length-1),index=Math.min(packet.points.length-2,Math.floor(position)),fraction=position-index;
    B.Vector3.LerpToRef(packet.points[index],packet.points[index+1],fraction,packet.mesh.position);
   }
-  frameCount++;sinceCheck+=raw;totalFrames++;visibleFrameMs+=raw*1000;maxIntervalMs=Math.max(maxIntervalMs,raw*1000);
+  totalFrames++;
+  if(raw!==null){frameCount++;sinceCheck+=raw;totalIntervals++;visibleFrameMs+=raw*1000;maxIntervalMs=Math.max(maxIntervalMs,raw*1000);frameWindow.push(raw*1000)}
   if(sinceCheck>=1){
-   const fps=frameCount/sinceCheck;frameCount=0;sinceCheck=0;
-   if(qualityMode==='auto'){
-    if(fps<36&&scaling<2.5){scaling=Math.min(2.5,scaling+.5);engine.setHardwareScalingLevel(scaling);degraded=true}
-    else if(fps>56&&scaling>1){scaling=Math.max(1,scaling-.5);engine.setHardwareScalingLevel(scaling);degraded=scaling>1}
-    if(fps<26&&pipeline&&pipeline.bloomEnabled){pipeline.bloomEnabled=false;try{shadows&&(shadows.getShadowMap().refreshRate=B.RenderTargetTexture.REFRESHRATE_RENDER_ONCE)}catch(e){}}
-   }
+   const fps=frameCount/sinceCheck;frameCount=0;sinceCheck=0;intervalStats=frameWindow.stats();
+   const prior=adaptive.settings();const next=adaptive.sample(fps);
+   if(prior!==next)applyQuality(next);
    report(fps);
   }
  });
@@ -275,10 +325,11 @@ export async function makeRenderer(canvas,onPick,onStats){
   if(id&&typeof onPick==='function')onPick(id);
  });
  engine.runRenderLoop(()=>{if(!document.hidden)scene.render()});
- const visibility=()=>{lastFrame=performance.now();sinceCheck=0;frameCount=0;if(!document.hidden)engine.resize()};
+ const visibility=()=>{lastFrame=null;sinceCheck=0;frameCount=0;lastFps=0;adaptive.reset();frameWindow.reset();intervalStats=frameWindow.stats();if(!document.hidden)engine.resize()};
  document.addEventListener('visibilitychange',visibility);
  const resize=()=>engine.resize();
  globalThis.addEventListener('resize',resize);
+ applyQuality(adaptive.settings());
  return {
   backend,
   sync,
@@ -298,7 +349,7 @@ export async function makeRenderer(canvas,onPick,onStats){
   },
   quality:setQuality,
   motion(state){motionState=state},
-  stats(){const info=engine.getGlInfo?.()??{};return {backend,mode:qualityMode,scaling,degraded,asset:asset?.title??null,triangles:asset?.triangles??0,links:arcs.length,flows:packets.length,renderedFrames:totalFrames,fps:lastFps,meanFrameIntervalMs:totalFrames?visibleFrameMs/totalFrames:null,maxFrameIntervalMs:totalFrames?maxIntervalMs:null,graphics:{vendor:String(info.vendor??'unknown').slice(0,256),renderer:String(info.renderer??'unknown').slice(0,256),version:String(info.version??'unknown').slice(0,256)},hardwareGpuQualification:'NOT ASSERTED'}},
+  stats(){const info=engine.getGlInfo?.()??{};return {backend,mode:qualityMode,scaling,degraded,asset:asset?.title??null,triangles:asset?.triangles??0,links:arcs.length,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,renderedFrames:totalFrames,fps:lastFps,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier,graphics:{vendor:String(info.vendor??'unknown').slice(0,256),renderer:String(info.renderer??'unknown').slice(0,256),version:String(info.version??'unknown').slice(0,256)},hardwareGpuQualification:'NOT ASSERTED'}},
   dispose(){
    globalThis.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',visibility);
    disposeAsset();

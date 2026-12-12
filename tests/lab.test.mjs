@@ -1,3 +1,4 @@
+import {createAdaptiveQuality,createFrameIntervalWindow} from '../lab/renderer.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Project,ReferenceProvider,Recorder,template,validate,availability,samples,scenario,architectures,types,ecu} from '../lab/domain.mjs';
@@ -79,4 +80,28 @@ test('project rejects cyclic dependencies',()=>{
 test('invalid recording quality rejected',()=>{
  const r=new Recorder();
  assert.throws(()=>r.add([{id:'speed',source:'ecu',unit:'m/s',timestampMs:0,clockDomain:'simulation',sourceKind:'simulated',quality:'valid',value:null}]));
+});
+
+test('adaptive rendering starts from local hints, degrades with hysteresis and restores effects',()=>{
+ const low=createAdaptiveQuality({hardwareConcurrency:2,deviceMemory:2,webGLVersion:2});
+ assert.equal(low.settings().tier,2);assert.equal(low.sample(30).tier,2);assert.equal(low.sample(30).tier,3);
+ assert.equal(low.settings().flowLimit,0);
+ for(let i=0;i<4;i++)assert.equal(low.sample(60).tier,3);
+ assert.equal(low.sample(60).tier,2);
+ for(let i=0;i<10;i++)low.sample(60);
+ assert.equal(low.settings().tier,0);assert.equal(low.settings().bloom,true);assert.equal(low.settings().dynamicShadows,true);
+ assert.equal(low.setMode('low').scaling,2);for(let i=0;i<10;i++)low.sample(60);assert.equal(low.settings().tier,2);
+ assert.equal(low.setMode('high').tier,0);for(let i=0;i<10;i++)low.sample(20);assert.equal(low.settings().tier,0);
+ assert.equal(createAdaptiveQuality({hardwareConcurrency:16,deviceMemory:16,softwareRendererHint:true}).settings().tier,2);
+ assert.equal(createAdaptiveQuality({hardwareConcurrency:16,deviceMemory:16}).settings().tier,0);
+ assert.equal(createAdaptiveQuality({hardwareConcurrency:NaN,deviceMemory:Infinity}).hints.hardwareConcurrency,null);
+});
+test('recent visible frame intervals are bounded and use nearest-rank percentiles',()=>{
+ const window=createFrameIntervalWindow(4);
+ assert.equal(window.stats().p95Ms,null);
+ for(const ms of [10,20,30,40,50])window.push(ms);
+ assert.deepEqual(window.stats(),{samples:4,p50Ms:30,p95Ms:50,p99Ms:50,scope:'RECENT_VISIBLE_FRAME_INTERVALS'});
+ for(const v of [0,-1,Infinity,NaN,'20'])assert.throws(()=>window.push(v));
+ window.reset();assert.equal(window.stats().samples,0);
+ assert.throws(()=>createFrameIntervalWindow(1025));
 });
