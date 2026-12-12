@@ -74,8 +74,8 @@ def build(source, commit, output):
     studio_commit = base.git(root, "rev-parse", "HEAD").decode().strip()
     base.require(not base.git(root, "status", "--porcelain", "--untracked-files=no").strip(),
                  "Clean Studio checkout required")
-    snapshot = json.loads((root / "requirements/upstream-baseline.json").read_text())
-    features = json.loads((root / "requirements/features.json").read_text())
+    snapshot = json.loads((root / "requirements/upstream-baseline.json").read_text(encoding="utf-8"))
+    features = json.loads((root / "requirements/features.json").read_text(encoding="utf-8"))
     files = base.read_pinned(source, commit, snapshot)
     obligations = base.inventory(files, snapshot, features)
     ids = {r["requirement_id"] for r in obligations}
