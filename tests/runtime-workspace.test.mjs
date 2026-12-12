@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,readFile,readdir,rm} from 'node:fs/promises';
+import {mkdtemp,readFile,readdir,rm,writeFile} from 'node:fs/promises';
 import {existsSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
@@ -610,4 +610,61 @@ test('dedicated P01 runtime session is bound to the exact pinned project input',
  assert.equal(configuredRuntimeScope([{...profile,options:{...profile.options,p01ProjectSha256:'b'.repeat(64)}}],uuid).projectId,'p01-'+'b'.repeat(64));
  assert.match(configuredRuntimeScope([profile,{id:'native-service'}],uuid).projectId,/^reference-/);
  assert.throws(()=>configuredRuntimeScope([{id:'p01-native',options:{}}],uuid),/Trusted pinned/);
+});
+
+/* Provisioned actual emulator -> observation -> Babylon viewport qualification.
+   Explicit opt-in; fixture sessions and synthetic fallback are not admitted. */
+test('actual P01 provisional grants through modern 3D viewport',{
+ skip:process.env.ZARC_NATIVE_P01!=='1',timeout:1500000
+},async()=>{
+ assert.ok(chromium,'Playwright required');
+ for(const key of ['ZARC_SOURCE','ZARC_COMMIT','ZARC_P01_PROJECT','ZARC_P01_PROJECT_SHA256','ZARC_RUNTIME_EVIDENCE'])
+  assert.ok(process.env[key],key+' required for actual native evidence');
+ const raw=await readFile(process.env.ZARC_P01_PROJECT);
+ assert.equal(createHash('sha256').update(raw).digest('hex'),process.env.ZARC_P01_PROJECT_SHA256);
+ const project=JSON.parse(raw);
+ assert.equal(project.scenario?.schema,'zarc.p01-demand/1');
+ assert.equal(project.scenario.demands.length,32,'Use a 32-grant project for the live qualification');
+ const profiles=[{id:'p01-native',options:{p01Project:process.env.ZARC_P01_PROJECT,p01ProjectSha256:process.env.ZARC_P01_PROJECT_SHA256}}];
+ const nativeScope=configuredRuntimeScope(profiles),root=await mkdtemp(join(process.env.ZARC_RUNTIME_EVIDENCE,'zarc-p01-browser-'));
+ let host,browser;
+ try{
+  const router=await createRuntimeRouter({configuration:{source:process.env.ZARC_SOURCE,commit:process.env.ZARC_COMMIT,timeout:1200},profiles,outputRoot:root,activeSession:()=>nativeScope,authorize:()=>'host-grant-01'});
+  host=await createWorkspaceServer({router,scope:nativeScope,token});
+  browser=await chromium.launch({headless:process.env.ZARC_GPU_HEADFUL!=='1',args:['--disable-dev-shm-usage']});
+  const page=await browser.newPage({acceptDownloads:true});
+  await page.goto(host.url);await page.locator('#runtimeTab').click();
+  await page.locator('#token').fill(token);await page.locator('#connect').click();
+  await page.waitForFunction(()=>!document.querySelector('#run').disabled,{},{timeout:30000});
+  await page.locator('#run').click();
+  await page.waitForFunction(()=>document.querySelector('#nativeTwinStatus').textContent.startsWith('Provisional native capture'),{},{timeout:1200000});
+  assert.match(await page.locator('#operation').textContent(),/^running/);
+  const first=Number(await page.locator('#nativeTwinGrant').getAttribute('max'));
+  assert.ok(first>0&&first<32,'Live renderer must observe before final grant');
+  await page.locator('#nativeTwinOpen').click();
+  await page.waitForFunction(()=>document.querySelector('#nativeTwinStatus').textContent.includes('WebGL')||
+   document.querySelector('#nativeTwinStatus').textContent.includes('WebGPU'),{},{timeout:30000});
+  assert.equal(await page.locator('#nativeTwinCanvas').isVisible(),true);
+  await page.waitForFunction(first=>document.querySelector('#nativeTwinStatus').textContent.startsWith('Provisional native capture')&&
+   Number(document.querySelector('#nativeTwinGrant').max)>first,first,{timeout:120000});
+  await page.screenshot({path:join(root,'provisional-native-3d.png')});
+  const graphics=await page.evaluate(()=>{
+   const c=document.createElement('canvas'),gl=c.getContext('webgl2');
+   if(!gl)return {webgl2:false};
+   const ext=gl.getExtension('WEBGL_debug_renderer_info');
+   return {webgl2:true,version:gl.getParameter(gl.VERSION),renderer:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):null,
+    vendor:ext?gl.getParameter(ext.UNMASKED_VENDOR_WEBGL):null};
+  });
+  assert.equal(graphics.webgl2,true);
+  // Renderer strings alone cannot prove physical GPU execution. Record actual browser identity.
+  await writeFile(join(root,'graphics.json'),JSON.stringify({...graphics,hardwareGpuQualification:'NOT ASSERTED'},null,2));
+  await page.waitForFunction(()=>/succeeded · settled|failed · settled|cancelled · settled/.test(document.querySelector('#operation').textContent),{},{timeout:1200000});
+  assert.match(await page.locator('#operation').textContent(),/^succeeded · settled/);
+  const report=JSON.parse(await page.locator('#report').textContent());
+  assert.equal(report.profile,'p01-native');assert.equal(report.frames.length,32);assert.equal(report.acceptance,'NOT RUN');
+  assert.equal(report.sourceRevision,process.env.ZARC_COMMIT);
+  assert.match(await page.locator('#nativeTwinStatus').textContent(),/^Completed native batch/);
+  await page.screenshot({path:join(root,'completed-native-3d.png')});
+  await writeFile(join(root,'browser-summary.json'),JSON.stringify(report,null,2));
+ }finally{await browser?.close();await host?.close()}
 });

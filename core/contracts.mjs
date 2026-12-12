@@ -1178,3 +1178,18 @@ export function createExecutionCursor(identity){
   get nextSequence(){return next}
  });
 }
+
+/* Scoped host metrics from the sustained native recorder, never ECU/GPU use. */
+export function validateSustainedHostUsage(value){
+ const exact=(v,keys)=>isPlainObject(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
+ if(!exact(value,['scope','peak_rss_scope','ecu_resources','gpu_resources','supervisor','reaped_children'])||
+  value.scope!=='LINUX_HOST_SUPERVISOR_AND_REAPED_CHILDREN'||value.peak_rss_scope!=='PROCESS_LIFETIME_HIGH_WATER_NOT_AGGREGATE'||
+  value.ecu_resources!=='NOT MEASURED'||value.gpu_resources!=='NOT MEASURED')fail(CODES.INVALID_INPUT,'Invalid sustained host resource scope');
+ for(const k of ['supervisor','reaped_children']){
+  const v=value[k];
+  if(!exact(v,['user_s','system_s','peak_rss_kib','major_faults','minor_faults'])||
+   !['user_s','system_s'].every(n=>typeof v[n]==='number'&&Number.isFinite(v[n])&&v[n]>=0)||
+   !['peak_rss_kib','major_faults','minor_faults'].every(n=>Number.isSafeInteger(v[n])&&v[n]>=0))fail(CODES.INVALID_INPUT,'Invalid sustained host resource counters');
+ }
+ return value;
+}
