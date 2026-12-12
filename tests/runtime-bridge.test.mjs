@@ -263,3 +263,34 @@ test('ARM grant retained artifact and lifecycle verification (synthetic fixture)
   await save();await verifyCompleted(config,result);
  }finally{await rm(output,{recursive:true,force:true});}
 });
+
+
+test('P01 completed session binds pinned project, campaign and every selected capture (fixture)',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'studio-p01-evidence-'));
+ try{
+  const commit='a'.repeat(40),project={schema:'zarc.studio-native-vehicle-project/1',source_commit:commit,name:'P01 fixture',scenario:{schema:'zarc.p01-demand/1',demands:[{front:1,rear:0}]}};
+  const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
+  const write=async(path,value)=>{const target=join(root,path);await mkdir(dirname(target),{recursive:true});const raw=Buffer.from(JSON.stringify(value));await writeFile(target,raw);return hash(raw)};
+  const inputPin=await write('project-input.json',project),projectPin=await write('run/project.json',project),scenarioPin=await write('run/scenario.json',project.scenario);
+  const captures={};
+  for(const name of ['hpc-evidence/hpc-uart.log','hpc-evidence/plant-hpc-uart.log','hpc-evidence/renode-console.log','hpc-evidence/plant-console.log','plant-evidence/hpc/grants.jsonl',...['front','rear','body','power'].map(role=>'plant-evidence/hpc/'+role+'.uart')])captures[name]=await write('run/native/'+name,{fixture:name});
+  const robot={network:await write('run/native/hpc-results/robot_output.xml',{fixture:'network'}),plant:await write('run/native/plant-results/robot_output.xml',{fixture:'plant'})};
+  const frames=[{explicit_fixture:true}];
+  const campaign={schema:'zarc.studio-p01-demo/1',source_commit:commit,run_id:'b'.repeat(32),state:'COMPLETED',native_execution:'PASS_SCOPED',network_cleanup:'LOOPBACK_ONLY',acceptance:'NOT RUN',physical_timing:'NOT ASSERTED',source_authentication:'NOT VERIFIED',project_sha256:projectPin,project_name:project.name,scenario:'P01_NETWORK_AND_CONFIGURED_DEMAND',scenario_sha256:scenarioPin,observations:{captures,robot,frame_count:1,projection:{frames,quality:'NATIVE_CAPTURE_MATCHED',reverse_authority:false,acceptance:'NOT RUN'}}};
+  const campaignPin=await write('run/campaign.json',campaign);
+  const review={schema:'zarc.p01-retained-campaign-review/1',source_commit:commit,campaign_sha256:campaignPin,run_id:campaign.run_id,observed_grants:1,reported_native_execution:'PASS_SCOPED',retained_projection:'MATCH_SCOPED',raw_capture_inventory:'MATCH_SCOPED',acceptance:'NOT RUN'};
+  const provider={schema:'zarc-studio.native-p01/1',source_commit:commit,project_input_sha256:inputPin,project_sha256:projectPin,campaign_sha256:campaignPin,review,containment:'PID_AND_NETWORK_NAMESPACE',acceptance:'NOT RUN'};
+  const result={schema:'zarc-studio.runtime-session/1',state:'COMPLETED',profile:'p01-native',origin:'fresh-native-p01-campaign',source_revision:commit,studio_revision:'c'.repeat(40),provider_sha256:await write('provider.json',provider),acceptance:'NOT RUN',observations:{frames,project_sha256:projectPin,campaign_sha256:campaignPin,scope:'selected five-node native P01 application grants; not shared emulator or physical time'}};
+  await write('session.json',result);
+  const config={profile:'p01-native',commit,output:root,p01ProjectSha256:inputPin};
+  assert.deepEqual(await verifyCompleted(config,result),result);
+  await assert.rejects(verifyCompleted({...config,p01ProjectSha256:'0'.repeat(64)},result),/provider record/);
+  const raw='run/native/plant-evidence/hpc/front.uart',original=await readFile(join(root,raw));
+  await writeFile(join(root,raw),'changed');
+  await assert.rejects(verifyCompleted(config,result),/raw capture digest mismatch/);
+  await writeFile(join(root,raw),original);
+  const inconsistent={...result,observations:{...result.observations,frames:[{other:true}]}};
+  await write('session.json',inconsistent);
+  await assert.rejects(verifyCompleted(config,inconsistent),/observation mismatch/);
+ }finally{await rm(root,{recursive:true,force:true})}
+});
