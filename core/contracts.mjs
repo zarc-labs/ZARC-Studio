@@ -974,10 +974,17 @@ export function okResponse(request,data){
  return frozen(response);
 }
 
+/* The error is either a StudioError, any other Error, or an already resolved
+   {code,message} descriptor such as the one errorFromCaught builds below. A
+   catalogued code always survives, so a resolved code is never flattened to
+   internal; a blank or missing message falls back to a stable sentence instead
+   of reaching the response validator as text. */
 export function errorResponse(request,error){
  validateRequest(request);
- const code=codeOf(error);
- const message=error instanceof Error&&typeof error.message==='string'?error.message:String(error??'Operation failed');
+ const record=error!==null&&typeof error==='object';
+ const code=isStudioError(error)?error.code:record&&ERROR_CODES.includes(error.code)?error.code:CODES.INTERNAL;
+ const raw=record?error.message:String(error??'Operation failed');
+ const message=typeof raw==='string'&&raw.trim()?raw.slice(0,LIMITS.MESSAGE):'Operation failed';
  const body={
   protocolVersion:PROTOCOL_VERSION,
   requestId:request.requestId,
@@ -987,13 +994,14 @@ export function errorResponse(request,error){
   ok:false,
   error:{code,message},
  };
- if(isStudioError(error)&&error.details!==undefined&&error.details!==null)body.error.details=error.details;
+ if(record&&error.details!==undefined&&error.details!==null)body.error.details=error.details;
  validateResponse(body);
  return frozen(body);
 }
 
 /* A caught failure becomes a response with the stable code of the failure.
-   Only the message is carried, and only up to the documented limit. */
+   Only the message is carried, and only up to the documented limit. The
+   descriptor shape is deliberate: errorResponse preserves a catalogued code. */
 export function errorFromCaught(request,caught){
  const message=caught instanceof Error&&typeof caught.message==='string'&&caught.message.trim()
   ?caught.message.slice(0,LIMITS.MESSAGE)
