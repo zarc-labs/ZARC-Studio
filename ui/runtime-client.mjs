@@ -15,18 +15,18 @@ function admitSession(value){
 }
 export function createRuntimeClient({fetchImpl=globalThis.fetch,requestId=()=>globalThis.crypto.randomUUID()}={}){
  let token=null,session=null,generation=0;
- async function json(path,secret,payload){
+ async function json(path,secret,payload,{limit=2000000,bounded=true}={}){
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
   try{
    const response=await fetchImpl(path,{method:payload===undefined?'GET':'POST',headers:{Authorization:'Bearer '+secret,...(payload===undefined?{}:{'Content-Type':'application/json'})},...(payload===undefined?{}:{body:JSON.stringify(payload)}),cache:'no-store',credentials:'omit',mode:'same-origin',redirect:'error',signal:controller.signal});
    need(response.ok,'Local host request refused ('+response.status+')');
    need((response.headers.get('content-type')??'').startsWith('application/json'),'Local host did not return JSON');
-   const length=response.headers.get('content-length');if(length!==null)need(Number(length)<=2000000,'Host response exceeds contract limit');
+   const length=response.headers.get('content-length');if(length!==null)need(Number(length)<=limit,'Host response exceeds contract limit');
    const reader=response.body?.getReader();
    need(reader,'Host response body unavailable');
    const decoder=new TextDecoder('utf-8',{fatal:true});let size=0,text='';
-   try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;need(size<=2000000,'Host response exceeds contract limit');text+=decoder.decode(value,{stream:true})}text+=decoder.decode()}finally{reader.releaseLock()}
-   const value=JSON.parse(text);validateBoundedJson(value);return value;
+   try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;need(size<=limit,'Host response exceeds contract limit');text+=decoder.decode(value,{stream:true})}text+=decoder.decode()}finally{reader.releaseLock()}
+   const value=JSON.parse(text);if(bounded)validateBoundedJson(value);return value;
   }finally{clearTimeout(timer)}
  }
  async function connect(secret){
@@ -55,7 +55,21 @@ export function createRuntimeClient({fetchImpl=globalThis.fetch,requestId=()=>gl
   }
   return snapshot;
  }
- return Object.freeze({connect,invoke,observe,disconnect(){generation++;token=null;session=null},get session(){return session}});
+ async function workspace(action,expectedSha256,document){
+  need(session&&token,'Connect to the local host first');const attempt=generation;
+  need(['read','save','restore'].includes(action),'Unknown workspace action');
+  if(action!=='read')need(expectedSha256===null||typeof expectedSha256==='string'&&DIGEST.test(expectedSha256),'Expected native workspace revision required');
+  const path='/api/v1/workspace'+(action==='read'?'':'/'+action);
+  const payload=action==='read'?undefined:action==='save'?{expectedSha256,workspace:document}:{expectedSha256};
+  const value=await json(path,token,payload,{limit:8002048,bounded:false});
+  need(attempt===generation,'Stale native workspace response');
+  need(fields(value,['version','state','sha256','workspace','changed','durability'])&&value.version===1&&['VALID','MISSING','CORRUPT'].includes(value.state)&&
+   (value.state==='MISSING'?value.sha256===null:typeof value.sha256==='string'&&DIGEST.test(value.sha256))&&
+   (value.state==='VALID'?value.workspace&&typeof value.workspace==='object'&&!Array.isArray(value.workspace):value.workspace===null)&&
+   (value.changed===null||typeof value.changed==='boolean')&&[null,'UNCHANGED','FILE_AND_DIRECTORY_SYNCED','FILE_SYNCED_DIRECTORY_UNCONFIRMED'].includes(value.durability),'Invalid native workspace response');
+  return value;
+ }
+ return Object.freeze({connect,invoke,observe,workspace,disconnect(){generation++;token=null;session=null},get session(){return session}});
 }
 // This workspace admits only fixed runtime batch/import operations. It does
 // not implement interactive native pause, reset or step.
