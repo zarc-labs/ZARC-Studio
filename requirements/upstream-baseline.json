@@ -16,7 +16,7 @@
   },
   "signature_present": false,
   "counts": {
-    "activation_conditions": 131,
+    "activation_conditions": 111,
     "clauses": 46,
     "historical_mapping_rows": 267,
     "needs": 54,
