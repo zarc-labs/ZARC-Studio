@@ -28,7 +28,8 @@ for(const id of Object.keys(views))$(id+'Tab').onclick=()=>navigate(id);
 const client=createRuntimeClient();let profile=null,descriptor=null,active=null,snapshot=null,busy=false,polling=false,timer=null,lastReport=null,epoch=0;
 const message=value=>$('message').textContent=value;
 let measurement=null,instrumentation=null,measurementOperation=null,measurementViews=[];
-let twinRenderer=null,twinFrames=[],twinEpoch=0,twinOpening=false,twinLive=false,twinRequested=0;
+let twinRenderer=null,twinFrames=[],twinEpoch=0,twinOpening=false,twinLive=false,twinRequested=0,twinRendered=null;
+let recoveryRows=[];
 // Fixed illustrative positions; not CAD, motion, wiring or device health.
 const twinTopology={ecus:[
  {id:'front',xyz:[1.35,.8,-.52],enabled:false},{id:'rear',xyz:[-1.35,.8,.52],enabled:false},
@@ -36,12 +37,14 @@ const twinTopology={ecus:[
  {id:'hpc',xyz:[0,1.05,0],enabled:false}
  ],links:[{from:'body',to:'front'},{from:'power',to:'rear'},{from:'front',to:'hpc'},{from:'rear',to:'hpc'}]};
 function clearNativeTwin(){
- ++twinEpoch;twinOpening=false;twinRenderer?.dispose();twinRenderer=null;twinFrames=[];twinLive=false;twinRequested=0;
+ ++twinEpoch;twinOpening=false;twinRenderer?.dispose();twinRenderer=null;twinFrames=[];twinLive=false;twinRequested=0;twinRendered=null;
  $('nativeTwin').hidden=true;$('nativeTwinCanvas').hidden=true;$('nativeTwinOpen').disabled=true;
  $('nativeTwinValues').textContent='';$('nativeTwinStatus').textContent='No admitted P01 observations.';
 }
 function renderNativeTwin(){
  const f=twinFrames[Number($('nativeTwinGrant').value)-1];if(!f)return;
+ const key=JSON.stringify([f.sequence,twinLive,twinRequested,twinFrames.length,f.front_adc,f.rear_adc,f.front_output,f.rear_output,f.body_demand,f.power_demand,f.hpc_bits]);
+ if(twinRendered===key)return;twinRendered=key;
  $('nativeTwinValues').textContent='Grant '+f.sequence+' / '+(twinLive?twinRequested:twinFrames.length)+' · '+f.logical_ms+' application logical ms\n'+
   'Front: ADC '+f.front_adc+' · output '+f.front_output+'\nRear: ADC '+f.rear_adc+' · output '+f.rear_output+
   '\nBody demand '+f.body_demand+' · Power demand '+f.power_demand+' · HPC mask '+f.hpc_bits;
@@ -53,8 +56,11 @@ function twinStatus(){
 }
 function admitNativeTwin(report,live=false){
  const follow=Number($('nativeTwinGrant').value)===twinFrames.length||!twinFrames.length;
+ const previousLength=twinFrames.length,previousLive=twinLive;
  twinLive=live;twinRequested=live?report.requestedGrants:report.frames.length;
- twinFrames=report.frames.map(f=>({...f}));
+ if(live&&previousLive&&report.frames.length>=previousLength&&report.frames.slice(0,previousLength).every((f,i)=>JSON.stringify(f)===JSON.stringify(twinFrames[i]))){
+  for(const f of report.frames.slice(previousLength))twinFrames.push({...f});
+ }else{twinFrames=report.frames.map(f=>({...f}));twinRendered=null}
  $('nativeTwin').hidden=false;$('nativeTwinGrant').max=String(twinFrames.length);
  if(follow||Number($('nativeTwinGrant').value)>twinFrames.length)$('nativeTwinGrant').value=String(twinFrames.length);
  $('nativeTwinOpen').disabled=Boolean(twinRenderer)||twinOpening;twinStatus();
@@ -68,7 +74,7 @@ $('nativeTwinOpen').onclick=async()=>{
  try{
   candidate=await makeRenderer($('nativeTwinCanvas'),null,null);
   if(generation!==twinEpoch){candidate.dispose();return}
-  candidate.setFlows(false);candidate.sync(twinTopology,null);candidate.motion(null);twinRenderer=candidate;
+  candidate.setFlows(false);candidate.sync(twinTopology,null);candidate.motion(null);twinRenderer=candidate;twinRendered=null;
   renderNativeTwin();twinStatus();
  }catch(error){candidate?.dispose();if(generation===twinEpoch){twinRenderer=null;$('nativeTwinCanvas').hidden=true;$('nativeTwinStatus').textContent='3D unavailable: '+error.message+'; native values retained.';$('nativeTwinOpen').disabled=false}}
  finally{if(generation===twinEpoch)twinOpening=false}
@@ -131,6 +137,8 @@ function controls(){
  $('connect').disabled=Boolean(active)||busy;$('token').disabled=Boolean(active)||busy;
  $('stimulus').disabled=!available.run.enabled||!descriptor?.capabilities.includes('batch-stimulus');
  $('retry').disabled=!active||busy||polling;
+ $('recoveryRefresh').disabled=!client.session||Boolean(active)||busy||polling;
+ $('recoveryAttach').disabled=!client.session||Boolean(active)||busy||polling||!recoveryRows.length;
  $('p01ProjectSelect').disabled=!client.session?.projectSwitch||Boolean(active)||busy||polling;
  $('exportSummary').disabled=!lastReport;
 }
@@ -150,7 +158,7 @@ async function chooseProfile(){
 }
 $('connect').onclick=async()=>{
  if(active||busy)return;busy=true;descriptor=null;profile=null;lastReport=null;clearMeasurement();controls();
- resetNativeWorkspace();
+ resetNativeWorkspace();recoveryRows=[];$('recoveryOperation').replaceChildren();
  const token=$('token').value;$('token').value='';
  try{
   const session=await client.connect(token);
@@ -217,6 +225,29 @@ $('stop').onclick=async()=>{
  finally{busy=false;controls();if(timer===null)poll()}
 };
 $('retry').onclick=()=>{if(timer!==null){clearTimeout(timer);timer=null}poll()};
+$('recoveryRefresh').onclick=async()=>{
+ if(!client.session||active||busy||polling)return;busy=true;controls();
+ try{
+  recoveryRows=await client.recoverable();
+  $('recoveryOperation').replaceChildren(...recoveryRows.map(o=>new Option(o.operationId+' · '+o.profileId+' · '+o.status,o.operationId)));
+  message(recoveryRows.length?'Recoverable operations belong to the current host/project session only.':'No recoverable operation in the current host/project session.');
+ }catch(error){recoveryRows=[];$('recoveryOperation').replaceChildren();message(error.message)}
+ finally{busy=false;controls()}
+};
+$('recoveryAttach').onclick=async()=>{
+ if(!client.session||active||busy||polling)return;
+ const selected=recoveryRows.find(o=>o.operationId===$('recoveryOperation').value);if(!selected)return;
+ if(!confirm('Reattach to this retained host operation? This replaces its previous observation subscriptions; it does not start or cancel execution.'))return;
+ busy=true;controls();
+ try{
+  const result=await client.recoverOperation(selected.operationId);
+  $('profile').value=result.profileId;await chooseProfile();
+  if(!descriptor||profile?.id!==result.profileId)throw Error('Recovered provider is not admitted');
+  active={id:result.operationId,profileId:result.profileId,subscription:result.subscription};
+  message('Reattached to retained host operation; no execution restarted.');
+ }catch(error){message(error.message+' · refresh recovery inventory before retrying')}
+ finally{busy=false;controls();if(active)poll()}
+};
 function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 $('exportSummary').onclick=()=>{if(lastReport)download('zarc-runtime-observed-summary.json',JSON.stringify(lastReport,null,2),'application/json')};
 $('exportMeasurementJSON').onclick=()=>{if(measurement)download('zarc-runtime-measurement.json',exportMeasurementJSON(measurement.export()),'application/json')};

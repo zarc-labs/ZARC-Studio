@@ -668,3 +668,22 @@ test('actual P01 provisional grants through modern 3D viewport',{
   await writeFile(join(root,'browser-summary.json'),JSON.stringify(report,null,2));
  }finally{await browser?.close();await host?.close()}
 });
+
+test('explicit operation recovery transfers only current scoped subscriptions without starting execution',async()=>{
+ const host=await fixture();
+ try{
+  let seq=0;
+  const makeClient=()=>createRuntimeClient({requestId:()=>String(++seq),fetchImpl:(path,options)=>fetch(host.origin+path,{...options,headers:{...options.headers,Origin:host.origin}})});
+  const first=makeClient(),second=makeClient();await first.connect(token);await second.connect(token);
+  const {operation}=await first.invoke(IPC.START_OPERATION,{kind:'runtime.run',input:{providerId:'native-service'}});
+  const {subscription}=await first.invoke(IPC.SUBSCRIBE_OPERATION,{operationId:operation.id});
+  const inventory=await second.recoverable();assert.equal(inventory.length,1);assert.equal(inventory[0].operationId,operation.id);
+  const recovered=await second.recoverOperation(operation.id);assert.equal(recovered.profileId,'native-service');
+  assert.notEqual(recovered.subscription,subscription);
+  await assert.rejects(first.observe(subscription,operation.id,'native-service'));
+  const result=await second.observe(recovered.subscription,operation.id,'native-service');
+  assert.equal(result.operation.id,operation.id);
+  assert.equal((await second.recoverable()).length,1);
+  await assert.rejects(second.recoverOperation('run-unknown'));
+ }finally{await host.close()}
+});

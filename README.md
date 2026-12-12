@@ -68,3 +68,5 @@ The architecture workbench now exports revision-bound portable logical topologie
 Architecture and Topology workbenches can explicitly load/save the active shared local workspace project using revision-checked storage; see [desktop setup](desktop/README.md).
 
 The shared architecture workbench now supports explicit saved-project build requests against a revision-pinned per-ECU native host composition builder. See [architecture workbench](docs/agent05-architecture-workbench.md) and [desktop setup](desktop/README.md) for scope and retained evidence.
+
+The local Runtime perspective can explicitly reattach to an existing same-session host operation after browser reload; no native run is silently restarted. See [desktop setup](desktop/README.md).

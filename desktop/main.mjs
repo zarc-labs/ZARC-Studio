@@ -123,6 +123,11 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
       return send(res,200,workspaceResult(result));
      }catch{return reject(res,409,'Native workspace write refused; reload the stored revision or inspect operator storage')}
     }
+    if(req.url==='/api/v1/runtime-recovery/list'||req.url==='/api/v1/runtime-recovery/attach'){
+     let value;try{value=await body(req)}catch{return reject(res,400,'Invalid runtime recovery request')}
+     try{return send(res,200,req.url.endsWith('/list')?{version:1,operations:router.recoverable(value)}:{version:1,...router.recover(value)})}
+     catch{return reject(res,409,'Runtime recovery refused; reconnect to current project session')}
+    }
     if(req.url==='/api/v1/project-build/start'){
      if(!workspaceStore||!development?.projectBuild)return reject(res,404,'Project build unavailable');
      let expected;try{expected=await body(req)}catch{return reject(res,400,'Invalid project build request')}
