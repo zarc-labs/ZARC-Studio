@@ -673,6 +673,8 @@ def native_p01_sustained(runner, root, output, args):
     observed = {key: report[key] for key in ("requested_grants", "observed_grants", "rows",
         "observed_application_ms", "recording_sha256", "recording_bytes", "campaign_sha256", "project_input_sha256")}
     observed["recording_file_sha256"] = hashes["recording.jsonl"]
+    if "host_usage" in report:
+        observed["host_usage"] = report["host_usage"]
     return {"schema": "zarc-studio.native-p01-sustained/1", "report": report, "files": hashes,
             "containment": "PID_AND_NETWORK_NAMESPACE", "acceptance": "NOT RUN"}, observed
 

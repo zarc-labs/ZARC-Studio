@@ -7,7 +7,7 @@ import {open,realpath} from 'node:fs/promises';
 import {constants} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
-import {createProvider} from '../core/contracts.mjs';
+import {createProvider,validateSustainedHostUsage} from '../core/contracts.mjs';
 
 const worker=fileURLToPath(new URL('./bridge.py',import.meta.url));
 const profiles=new Set(['native-service','native-core-scenario','native-core','host-guests','host-guest-pair','host-vehicle','host-socket','qemu-vectors','renode-capture','renode-native','qemu-zephyr-native','runtime-qemu-grant','runtime-lockstep','p01-native','p01-sustained']);
@@ -222,6 +222,7 @@ export async function verifySustainedEvidence(config,result,provider){
   await retainedArtifactDigest(root,'soak/replay.jsonl',true)===digest,'Retained sustained recording/replay bytes mismatch');
  const expected=Object.fromEntries(['requested_grants','observed_grants','rows','observed_application_ms','recording_sha256','recording_bytes','campaign_sha256','project_input_sha256'].map(k=>[k,report[k]]));
  expected.recording_file_sha256=digest;
+ if(Object.hasOwn(report,'host_usage'))expected.host_usage=validateSustainedHostUsage(report.host_usage);
  assert(isDeepStrictEqual(result.observations,expected),'Sustained observation mismatch');
 }
 export async function verifyCompleted(config,result){

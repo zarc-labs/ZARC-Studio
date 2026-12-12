@@ -42,3 +42,13 @@ A dedicated `--profile p01-native` or `--profile p01-sustained` host can explici
 Configure a dedicated `--profile p01-sustained --timeout 10800` with the same `--p01-project` and `--p01-project-sha256` flags as the short profile. The project must have an explicit sustained demand schedule (up to 3600 grants); with `--allow-project-switch`, the authoring panel generates the sustained schema even for shorter schedules. The existing upstream recorder runs in the admitted PID/network namespace. The operation panel shows provisional complete-grant progress, not a seal or timing verdict. On success the summary includes recording/replay agreement, row count and retained file digests; complete recording.jsonl, replay.jsonl and campaign evidence stay in the operator-selected output directory. Long deadlines are restricted to a dedicated sustained profile. No 3600-grant execution or physical acceptance is claimed by this implementation.
 
 For explicitly authorized local source tooling, add `--authorize-development` (and `--authorize-local-debug` only when intended). The [Source Workbench](../docs/source-workbench-candidate.md) uses actual pinned-source clangd document symbols, compilation and a fixed native GDB breakpoint. The token never becomes a path or command grant. Runtime and development execution are mutually excluded.
+
+### Actual P01 browser and resource evidence gate
+
+On an operator-provisioned Linux host with the exact current ZARC checkout, matching five-node firmware inventory, working existing namespace/TAP containment, local Babylon dependency and Playwright Chromium, supply a pinned 32-grant short project. Set `ZARC_NATIVE_P01=1`, `ZARC_SOURCE`, `ZARC_COMMIT`, `ZARC_P01_PROJECT`, `ZARC_P01_PROJECT_SHA256` and an existing external `ZARC_RUNTIME_EVIDENCE` directory. Run:
+
+```sh
+node --test --test-name-pattern='^actual P01 provisional grants through modern 3D viewport$' tests/runtime-workspace.test.mjs
+```
+
+The opt-in test requires genuine provisional observations before completion, advancing grants while the 3D renderer is open, exact final native population and retained screenshots. It records browser WebGL renderer identity; that string is not physical GPU qualification. Use `ZARC_GPU_HEADFUL=1` on an appropriate display host for headful evidence. Missing prerequisites or failed live observation cause failure rather than a synthetic fallback. Sustained reports from revisions providing host resource counters now include scoped Linux CPU/fault/RSS data in Studio's summary, explicitly not ECU or GPU resource evidence. No successful actual P01 browser run is claimed until the gate executes.

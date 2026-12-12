@@ -15,7 +15,7 @@ import {
  createProvider,createPanel,createSelection,createDiagnostic,createPerspective,restoreSession,
  createRequest,okResponse,okResult,errorResponse,errorFromCaught,rolePresentation,
  EXECUTION_VERSION,EXECUTION_MODES,EXECUTION_STATES,EXECUTION_ACTIONS,EXECUTION_EVENT_TYPES,createExecutionIdentity,createExecutionProvider,selectExecutionProvider,executionAvailability,createExecutionRequest,createExecutionEvent,createExecutionCursor,
- MAX_OPERATION_TIMEOUT_MS,createOperationRunner,createPerspectiveCatalog,
+ validateSustainedHostUsage,MAX_OPERATION_TIMEOUT_MS,createOperationRunner,createPerspectiveCatalog,
 } from '../core/contracts.mjs';
 import {CODES,StudioError} from '../core/errors.mjs';
 
@@ -770,4 +770,13 @@ test('published execution v1 fixture admits all four declared modes and determin
  assert.equal(cursor.nextSequence,1);
  for(const event of fixture.events.slice(1))assert.deepEqual(cursor.accept(event),event);
  assert.equal(cursor.nextSequence,fixture.events.length);
+});
+
+test('sustained host resource counters preserve scope and reject physical claims',()=>{
+ const counters={user_s:1.5,system_s:0.25,peak_rss_kib:4096,major_faults:0,minor_faults:8};
+ const usage={scope:'LINUX_HOST_SUPERVISOR_AND_REAPED_CHILDREN',peak_rss_scope:'PROCESS_LIFETIME_HIGH_WATER_NOT_AGGREGATE',
+  ecu_resources:'NOT MEASURED',gpu_resources:'NOT MEASURED',supervisor:counters,reaped_children:{...counters}};
+ assert.deepEqual(validateSustainedHostUsage(usage),usage);
+ for(const bad of [{...usage,gpu_resources:'PASS'},{...usage,supervisor:{...counters,user_s:-1}},
+  {...usage,reaped_children:{...counters,peak_rss_kib:1.5}},{...usage,extra:true}])assert.throws(()=>validateSustainedHostUsage(bad));
 });
