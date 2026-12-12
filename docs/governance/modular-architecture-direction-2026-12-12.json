@@ -1,0 +1,71 @@
+{
+  "schema": "zarc.modular-architecture-direction/1",
+  "date": "2026-12-12",
+  "step": "5.2",
+  "selection": "A",
+  "status": "OWNER_DIRECTION_CONFIRMED",
+  "direction": "Strict modular architecture, explicit responsibilities, stable interfaces, controlled dependencies and minimal cross-layer coupling; preserve existing native platform and validated boundaries.",
+  "basis": {
+    "repository": "zarc-labs/ZARC-Studio",
+    "commit": "c7d0df737195b34590b0c91507e8a9d4edc8c26a",
+    "manifest_blob": "64e87fe9f0670dd7a02e7219dbf0e6f6cde605c2",
+    "publication_blob": "b3463b836412749b8a3153973d59dbdafbd46bd8",
+    "prior_publication_commit": "cc29eec2fce63d94543b37fb9e5f3a372eda293d"
+  },
+  "studio": {
+    "layers": [
+      "core",
+      "domain",
+      "view",
+      "app",
+      "services",
+      "ui",
+      "cli",
+      "desktop",
+      "runtime",
+      "legacy",
+      "tooling",
+      "diagnostics",
+      "test"
+    ],
+    "member_count": 133,
+    "projected_relative_edges": 214,
+    "changed_covered_sources_reviewed": [
+      "core/contracts.mjs",
+      "desktop/development.mjs",
+      "desktop/ipc.mjs",
+      "desktop/main.mjs",
+      "lab/architecture-model.mjs",
+      "lab/architecture-studio.mjs",
+      "lab/architecture-topology.mjs",
+      "lab/renderer.mjs",
+      "lab/source-studio.mjs",
+      "lab/workspace.mjs",
+      "runtime/bridge.mjs",
+      "tests/architecture-topology.test.mjs",
+      "tests/architecture.test.mjs",
+      "tests/contracts.test.mjs",
+      "tests/lab.test.mjs",
+      "tests/native-development.test.mjs",
+      "tests/runtime-workspace.test.mjs",
+      "ui/runtime-client.mjs",
+      "tests/register-provenance.test.mjs"
+    ],
+    "publication_members_changed": [
+      "lab/architecture-topology.mjs",
+      "tests/architecture-topology.test.mjs",
+      "tests/lab.test.mjs",
+      "tests/native-development.test.mjs",
+      "tests/register-provenance.test.mjs"
+    ],
+    "projection_check": "Layer permissions and acyclicity checked against prior published graph with changed relative imports reconciled; full Python generation and test suite NOT RUN.",
+    "limitations": "Existing validator covers top-level ES modules and recognized literal imports; not full runtime isolation, CommonJS, computed imports or native provider qualification."
+  },
+  "rules": [
+    "Keep existing layer IDs and approved native boundaries. L0-L7 is a conceptual view, not a renaming or mandatory wrapper around each capability.",
+    "No mandatory Studio dependency for embedded execution; keep host filesystem and provider access outside browser/domain authority.",
+    "No circular source dependencies, uncontrolled cross-layer access, duplicated hardware ownership or direct AI/visualization physical authority.",
+    "Use existing architecture validators and regenerate derived publications when imports change; preserve public interfaces and normative allocations."
+  ],
+  "acceptance": "NOT RUN"
+}
