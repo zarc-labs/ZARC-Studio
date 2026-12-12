@@ -261,3 +261,24 @@ export function summarizeRecordedTrace(text,clock) {
     kinds:Object.freeze([...counts.entries()].sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0).map(([kind,count])=>Object.freeze({kind,count}))),
     timestampAccuracy:'UNKNOWN',provenance:'recorded-input'});
 }
+
+
+// Resolve diagnostics only to exact imported document identities. No path
+// access, basename guessing, compiler invocation or unverified column mapping.
+export function bindCompilerDiagnostics(documents,log){
+ const docs=documentSet(documents),byName=new Map(docs.map((d,i)=>[d.name,{...d,index:i}]));
+ const spans=new Map();
+ return Object.freeze(parseCompilerDiagnostics(log).map(d=>{
+  const doc=byName.get(d.file);
+  if(!doc)return Object.freeze({...d,binding:'unresolved',documentIndex:null,start:null,end:null});
+  if(!spans.has(doc.name)){
+   const rows=[];let offset=0;
+   for(const row of lines(doc.text)){
+    const end=offset+row.length;rows.push({start:offset,end});offset=end+(doc.text.slice(end,end+2)==='\r\n'?2:1);
+   }
+   spans.set(doc.name,rows);
+  }
+  const span=spans.get(doc.name)[d.line-1];
+  return Object.freeze({...d,binding:span?'line-only':'out-of-range',documentIndex:doc.index,start:span?.start??null,end:span?.end??null});
+ }));
+}
