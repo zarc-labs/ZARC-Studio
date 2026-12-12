@@ -31,6 +31,10 @@ STATUSES = ('DRAFT', 'TESTED', 'ACCEPTED')
 KINDS = {'INTERNAL TEST': 'internal-test', 'INTERNAL REVIEW': 'internal-review', 'BROWSER SMOKE': 'browser-smoke'}
 FIELDS = ('id', 'domain', 'statement', 'acceptance', 'verification_id', 'method', 'status', 'evidence')
 RECORD_FIELDS = ('verification_id', 'kind', 'state', 'source', 'environment', 'input', 'expected', 'actual', 'limitations', 'reviewer', 'timestamp')
+CRITERION_FIELDS = ('id', 'domain', 'statement', 'acceptance', 'verification_id', 'method')
+EVIDENCE_V1 = 'studio.evidence/1'
+EVIDENCE_V2 = 'studio.evidence/2'
+APPROVAL_V2 = 'studio.approval/2'
 
 
 class RegisterError(Exception):
@@ -48,6 +52,57 @@ def digest(path):
 def tree_digest(files):
     canon = '\n'.join(f'{path} {sha}' for path, sha in sorted(files.items()))
     return hashlib.sha256(canon.encode()).hexdigest()
+
+
+def canonical_digest(domain, value):
+    """Versioned digest of canonical JSON; exact text, no Unicode normalization."""
+    try:
+        # Keep the canonical value domain independent of floating-point formatting.
+        def check(value):
+            if isinstance(value, dict):
+                if not all(isinstance(key, str) for key in value):
+                    fail('Canonical JSON object keys must be strings')
+                for child in value.values():
+                    check(child)
+            elif isinstance(value, list):
+                for child in value:
+                    check(child)
+            elif value is not None and type(value) not in (str, bool, int):
+                fail('Canonical JSON permits only strings, booleans, integers and null')
+        check(value)
+        encoded = json.dumps(value, sort_keys=True, ensure_ascii=True,
+                             separators=(',', ':'), allow_nan=False).encode('ascii')
+    except (TypeError, ValueError, UnicodeError) as error:
+        fail(f'Invalid canonical JSON: {error}')
+    return hashlib.sha256(domain.encode('ascii') + b'\n' + encoded).hexdigest()
+
+
+def criterion_digest(item):
+    return canonical_digest('studio.criterion/1', {key: item[key] for key in CRITERION_FIELDS})
+
+
+def evidence_record_digest(record):
+    # The self digest is the only excluded field; unknown fields remain bound.
+    return canonical_digest(EVIDENCE_V2, {key: value for key, value in record.items()
+                                        if key != 'record_sha256'})
+
+
+def check_provenance(item, record):
+    if record.get('criterion_sha256') != criterion_digest(item):
+        fail(f"{item['verification_id']} criterion revision is stale or missing")
+    if record.get('record_sha256') != evidence_record_digest(record):
+        fail(f"{item['verification_id']} evidence record digest is stale or missing")
+
+
+def approval_scope(reqs, by_vid):
+    scope = []
+    for item in sorted((x for x in reqs if x['status'] == 'ACCEPTED'), key=lambda x: x['id']):
+        record = by_vid[item['verification_id']]
+        check_provenance(item, record)
+        scope.append({'requirement_id': item['id'],
+                      'criterion_sha256': record['criterion_sha256'],
+                      'record_sha256': record['record_sha256']})
+    return scope
 
 
 def load(path):
@@ -93,6 +148,9 @@ def check_trace(reqs, trace):
 
 
 def check_evidence(reqs, evidence):
+    schema = evidence.get('schema', EVIDENCE_V1)
+    if schema not in (EVIDENCE_V1, EVIDENCE_V2):
+        fail('Unknown evidence schema')
     records = evidence.get('records')
     if not isinstance(records, list):
         fail('Evidence file has no record list')
@@ -118,6 +176,12 @@ def check_evidence(reqs, evidence):
             fail(f"{record['verification_id']} kind {record['kind']} does not match {item['evidence']}")
         if record['state'] != item['status']:
             fail(f"{record['verification_id']} state {record['state']} does not match {item['status']}")
+        if schema == EVIDENCE_V2:
+            check_provenance(item, record)
+        elif 'criterion_sha256' in record or 'record_sha256' in record:
+            fail(f"{record['verification_id']} bound evidence requires schema {EVIDENCE_V2}")
+        elif item['status'] == 'ACCEPTED':
+            fail('Legacy evidence cannot establish a new ACCEPTED decision')
         source = record['source']
         files = source.get('files') if isinstance(source, dict) else None
         if not files:
@@ -147,10 +211,12 @@ def check_acceptance(reqs, by_vid, authority):
             fail(f'Owner approval is missing {key}')
     if sorted(approval.get('requirements') or []) != sorted(accepted):
         fail('Owner approval does not name exactly the accepted requirements')
-    manifest = hashlib.sha256('\n'.join(
-        f"{item['id']} {tree_digest(by_vid[item['verification_id']]['source']['files'])}"
-        for item in sorted((x for x in reqs if x['status'] == 'ACCEPTED'), key=lambda x: x['id'])
-    ).encode()).hexdigest()
+    if approval.get('schema') != APPROVAL_V2:
+        fail('ACCEPTED requirements need revision-bound owner approval')
+    scope = approval_scope(reqs, by_vid)
+    if approval.get('scope') != scope:
+        fail('Owner approval scope does not bind exactly the reviewed criterion and evidence records')
+    manifest = canonical_digest(APPROVAL_V2, scope)
     if approval['manifest_sha256'] != manifest:
         fail('Owner approval manifest is stale')
     return len(accepted)
@@ -185,6 +251,47 @@ def render(reqs):
         cells = [item[key].replace('|', '\\|') for key in ('id', 'domain', 'statement', 'acceptance', 'verification_id', 'status', 'evidence')]
         lines.append('| ' + ' | '.join(cells) + ' |')
     return '\n'.join(lines) + '\n'
+
+
+def provenance_self_test():
+    """Synthetic fixtures only: does not read or modify controlled evidence."""
+    item = dict(id='STU-FIXTURE', domain='Fixture', statement='Exact café',
+                acceptance='Expected 1', verification_id='V-FIXTURE',
+                method='test', status='ACCEPTED', evidence='INTERNAL TEST')
+    record = dict(verification_id='V-FIXTURE', kind='internal-test', state='ACCEPTED',
+                  actual='1', source={'files': {'a': 'digest'}, 'tree': 'tree'},
+                  criterion_sha256=criterion_digest(item))
+    record['record_sha256'] = evidence_record_digest(record)
+    by_vid = {'V-FIXTURE': record}
+    scope = approval_scope([item], by_vid)
+    authority = {'owner_approval': {'schema': APPROVAL_V2, 'authority': 'synthetic fixture',
+                 'timestamp': '2000-01-01T00:00:00Z', 'requirements': ['STU-FIXTURE'],
+                 'scope': scope, 'manifest_sha256': canonical_digest(APPROVAL_V2, scope)}}
+    assert check_acceptance([item], by_vid, authority) == 1
+    assert criterion_digest(dict(reversed(list(item.items())))) == criterion_digest(item)
+    assert evidence_record_digest(dict(reversed(list(record.items())))) == record['record_sha256']
+    assert criterion_digest(dict(item, status='TESTED', evidence='INTERNAL REVIEW')) == criterion_digest(item)
+
+    def rejected(name, operation):
+        try:
+            operation()
+        except RegisterError:
+            return
+        fail(f'Provenance self-test case not rejected: {name}')
+
+    for key in CRITERION_FIELDS:
+        rejected(key, lambda: check_provenance(dict(item, **{key: item[key] + ' changed'}), record))
+    for key in ('actual', 'kind', 'state', 'source', 'criterion_sha256'):
+        rejected(key, lambda: check_provenance(item, dict(record, **{key: 'changed'})))
+    rejected('additional record field', lambda: check_provenance(item, dict(record, extra='changed')))
+    rejected('missing binding', lambda: check_provenance(item, {'verification_id': 'V-FIXTURE'}))
+    revised = dict(record, actual='different result')
+    revised['record_sha256'] = evidence_record_digest(revised)
+    rejected('approval of different record', lambda: check_acceptance([item], {'V-FIXTURE': revised}, authority))
+    rejected('legacy approval', lambda: check_acceptance([item], by_vid,
+             {'owner_approval': dict(authority['owner_approval'], schema='studio.approval/1')}))
+    rejected('float in canonical payload', lambda: canonical_digest('fixture/1', {'value': 1.5}))
+    print('Provenance synthetic regression checks passed; no actual evidence or approval created')
 
 
 def self_test():
@@ -253,9 +360,13 @@ def self_test():
     ):
         case(name, mutate)
     print(f'{len(cases)} negative cases rejected; ladder enforced')
+    provenance_self_test()
 
 
 def main(argv):
+    if '--provenance-self-test' in argv:
+        provenance_self_test()
+        return 0
     if '--self-test' in argv:
         self_test()
         return 0
