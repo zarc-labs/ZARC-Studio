@@ -28,7 +28,7 @@ for(const id of Object.keys(views))$(id+'Tab').onclick=()=>navigate(id);
 const client=createRuntimeClient();let profile=null,descriptor=null,active=null,snapshot=null,busy=false,polling=false,timer=null,lastReport=null,epoch=0;
 const message=value=>$('message').textContent=value;
 let measurement=null,instrumentation=null,measurementOperation=null,measurementViews=[];
-let twinRenderer=null,twinFrames=[],twinEpoch=0,twinOpening=false;
+let twinRenderer=null,twinFrames=[],twinEpoch=0,twinOpening=false,twinLive=false,twinRequested=0;
 // Fixed illustrative positions; not CAD, motion, wiring or device health.
 const twinTopology={ecus:[
  {id:'front',xyz:[1.35,.8,-.52],enabled:false},{id:'rear',xyz:[-1.35,.8,.52],enabled:false},
@@ -36,21 +36,28 @@ const twinTopology={ecus:[
  {id:'hpc',xyz:[0,1.05,0],enabled:false}
  ],links:[{from:'body',to:'front'},{from:'power',to:'rear'},{from:'front',to:'hpc'},{from:'rear',to:'hpc'}]};
 function clearNativeTwin(){
- ++twinEpoch;twinOpening=false;twinRenderer?.dispose();twinRenderer=null;twinFrames=[];
+ ++twinEpoch;twinOpening=false;twinRenderer?.dispose();twinRenderer=null;twinFrames=[];twinLive=false;twinRequested=0;
  $('nativeTwin').hidden=true;$('nativeTwinCanvas').hidden=true;$('nativeTwinOpen').disabled=true;
- $('nativeTwinValues').textContent='';$('nativeTwinStatus').textContent='No admitted completed P01 observations.';
+ $('nativeTwinValues').textContent='';$('nativeTwinStatus').textContent='No admitted P01 observations.';
 }
 function renderNativeTwin(){
  const f=twinFrames[Number($('nativeTwinGrant').value)-1];if(!f)return;
- $('nativeTwinValues').textContent='Grant '+f.sequence+' / '+twinFrames.length+' · '+f.logical_ms+' application logical ms\n'+
+ $('nativeTwinValues').textContent='Grant '+f.sequence+' / '+(twinLive?twinRequested:twinFrames.length)+' · '+f.logical_ms+' application logical ms\n'+
   'Front: ADC '+f.front_adc+' · output '+f.front_output+'\nRear: ADC '+f.rear_adc+' · output '+f.rear_output+
   '\nBody demand '+f.body_demand+' · Power demand '+f.power_demand+' · HPC mask '+f.hpc_bits;
  twinRenderer?.indicateNativeGrant({front:f.front_output,rear:f.rear_output,body:f.body_demand,power:f.power_demand,hpc:Number(f.hpc_bits!==0)});
 }
-function admitNativeTwin(report){
+function twinStatus(){
+ $('nativeTwinStatus').textContent=(twinLive?'Provisional native capture · '+twinFrames.length+' / '+twinRequested+' application grants · acceptance NOT RUN':'Completed native batch')+
+  (twinRenderer?' · '+twinRenderer.backend:'')+' · illustrative indications, not physical timing or health';
+}
+function admitNativeTwin(report,live=false){
+ const follow=Number($('nativeTwinGrant').value)===twinFrames.length||!twinFrames.length;
+ twinLive=live;twinRequested=live?report.requestedGrants:report.frames.length;
  twinFrames=report.frames.map(f=>({...f}));
- $('nativeTwin').hidden=false;$('nativeTwinGrant').max=String(twinFrames.length);$('nativeTwinGrant').value=String(twinFrames.length);
- $('nativeTwinOpen').disabled=false;$('nativeTwinStatus').textContent='Completed native batch · declared illustrative geometry · not live device state';
+ $('nativeTwin').hidden=false;$('nativeTwinGrant').max=String(twinFrames.length);
+ if(follow||Number($('nativeTwinGrant').value)>twinFrames.length)$('nativeTwinGrant').value=String(twinFrames.length);
+ $('nativeTwinOpen').disabled=Boolean(twinRenderer)||twinOpening;twinStatus();
  renderNativeTwin();
 }
 $('nativeTwinGrant').oninput=renderNativeTwin;
@@ -62,12 +69,12 @@ $('nativeTwinOpen').onclick=async()=>{
   candidate=await makeRenderer($('nativeTwinCanvas'),null,null);
   if(generation!==twinEpoch){candidate.dispose();return}
   candidate.setFlows(false);candidate.sync(twinTopology,null);candidate.motion(null);twinRenderer=candidate;
-  renderNativeTwin();$('nativeTwinStatus').textContent='Completed native batch · '+candidate.backend+' · indications, not live health or physical motion';
+  renderNativeTwin();twinStatus();
  }catch(error){candidate?.dispose();if(generation===twinEpoch){twinRenderer=null;$('nativeTwinCanvas').hidden=true;$('nativeTwinStatus').textContent='3D unavailable: '+error.message+'; native values retained.';$('nativeTwinOpen').disabled=false}}
  finally{if(generation===twinEpoch)twinOpening=false}
 };
-function clearMeasurement(reason='No timestamped observation for this operation.'){
- clearNativeTwin();instrumentation?.dispose();instrumentation=null;measurement=null;measurementOperation=null;measurementViews=[];
+function clearMeasurement(reason='No timestamped observation for this operation.',preserveTwin=false){
+ if(!preserveTwin)clearNativeTwin();instrumentation?.dispose();instrumentation=null;measurement=null;measurementOperation=null;measurementViews=[];
  for(const id of ['measurementRun','measurementClock']){$(id).replaceChildren();$(id).disabled=true;}
  $('measurementSelection').hidden=true;
  $('measurementStatus').textContent=reason;$('exportMeasurementJSON').disabled=true;$('exportMeasurementCSV').disabled=true;
@@ -102,7 +109,7 @@ $('measurementRun').onchange=selectMeasurementRun;
 $('measurementClock').onchange=renderMeasurement;
 function showMeasurement(value){
  if(measurementOperation===value.operation.id)return;
- clearMeasurement();measurementOperation=value.operation.id;
+ clearMeasurement(undefined,twinLive&&value.report?.profile==='p01-native');measurementOperation=value.operation.id;
  try{
   const {workspaceId,projectId,sessionGeneration,id}=value.operation;
   const identity={version:1,workspaceId,projectId,sessionGeneration,sessionId:id,providerId:descriptor.id,mode:profile.mode};
@@ -145,7 +152,7 @@ $('connect').onclick=async()=>{
  const token=$('token').value;$('token').value='';
  try{
   const session=await client.connect(token);
-  $('identity').textContent='Host reference project '+session.scope.projectId+' · generation '+session.scope.sessionGeneration;
+  $('identity').textContent='Host project '+session.scope.projectId+' · generation '+session.scope.sessionGeneration;
   $('profile').replaceChildren(...session.profiles.map(p=>{const option=document.createElement('option');option.value=p.id;option.textContent=p.id+' ('+p.mode+')';return option}));
   message('Connected to authorized local host.');await chooseProfile();
  }catch(error){client.disconnect();$('identity').textContent='Not connected.';$('profile').replaceChildren();message(error.message+'; no fallback selected')}
@@ -161,6 +168,11 @@ function display(value){
  snapshot=value;$('operation').textContent=value.operation.status+' · '+(value.cleanupPending?'cleanup/execution pending':'settled')+(value.cancelRequested?' · cancellation requested':'');
  renderDiagnostics(value.operation.diagnostics);
  if(value.operation.diagnostics.length)message(value.operation.diagnostics.map(d=>d.code+': '+d.message).join(' · '));
+ if(value.live)admitNativeTwin(value.live,true);
+ else if(twinLive&&!value.report){
+  if(value.operation.status!=='running'||value.cancelRequested)clearNativeTwin();
+  else $('nativeTwinStatus').textContent='Last provisional observation · new snapshot unavailable · not live device health';
+ }
  if(value.report){lastReport=value.report;$('report').textContent=JSON.stringify(value.report,null,2);showMeasurement(value)}
 }
 async function poll(){
@@ -175,7 +187,7 @@ async function poll(){
    try{await client.invoke(IPC.UNSUBSCRIBE_OPERATION,{subscription:operation.subscription})}catch(error){message('Terminal result retained; subscription cleanup failed: '+error.message)}
    active=null;
   }
- }catch(error){message('Observation unavailable: '+error.message+'. Retry observation; no synthetic fallback.')}
+ }catch(error){if(twinLive)$('nativeTwinStatus').textContent='Observation connection interrupted · last provisional frame only';message('Observation unavailable: '+error.message+'. Retry observation; no synthetic fallback.')}
  finally{polling=false;controls()}
 }
 $('run').onclick=async()=>{

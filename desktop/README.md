@@ -28,3 +28,7 @@ After provisioning the exact upstream toolchain as documented in ../runtime/READ
     npm run start:workspace -- --authorize-runtime --source /absolute/ZARC --commit 9800eea6666e158f48b291eda43d99078f0bb36e --output-root /absolute/evidence --timeout 1790 --profile qemu-zephyr-native --firmware-workspace /absolute/zephyr-workspace --firmware-sdk /absolute/zephyr-sdk --qemu-binary /usr/bin/qemu-system-arm --qemu-sha256 "$ARM_SHA256" --qemu-board qemu_cortex_m3
 
 Profiles are fixed batches. Actual firmware observations are projected into a bounded summary; host paths remain private. Firmware workspace tests require provisioned Linux containment and emulator prerequisites.
+
+### Provisional native P01 observation
+
+Use the `p01-native` profile with the operator-pinned project and a ZARC revision containing `p01_live.py`. The modern Runtime workspace follows bounded matched native application grants through the existing authenticated polling transport. Open the 3D view after the first grant; the slider follows the latest grant unless an earlier grant is selected. Provisional frames have no final campaign digest and are not exported as verified evidence. A failed, cancelled or interrupted connection is explicitly marked; final measurement/export remains gated on independently validated completion. This is not physical timing, vehicle motion, interactive control or native qualification.
