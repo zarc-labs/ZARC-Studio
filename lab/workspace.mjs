@@ -674,6 +674,7 @@ function showWorkspaceProject(message){
  inspectedProject=explorerWorkspace.active();explorerPage=0;explorerSelection=null;$('explorerGroup').value='ecus';$('explorerFilter').value='';
  renderExplorer();$('explorerStatus').textContent=message;
  if(explorerRecovery.enabled())saveExplorerRecovery();
+ scheduleNativeAutosave();
 }
 function inspectProjectText(text){
  const next=explorerWorkspace.add(text);
@@ -798,19 +799,36 @@ window.addEventListener('storage',event=>{
  recoveryExplorerControls(wasEnabled?'Recovery stopped because another window changed browser storage. Export current workspace.':undefined);
 });
 let nativeRevision=null,nativeKnown=false,nativeState=null,nativeBusy=false,nativeAttempt=0;
+let nativeAutosave=false,nativeTimer=null,nativeDiskText=null;
 function nativeWorkspaceControls(){
  const ready=!!client.session&&!nativeBusy;
- $('explorerNativeRead').disabled=!ready;
- $('explorerNativeSave').disabled=!ready||!nativeKnown||nativeState==='CORRUPT';
- $('explorerNativeRestore').disabled=!ready||!nativeKnown;
+ $('explorerNativeRead').disabled=!ready||nativeAutosave;
+ $('explorerNativeSave').disabled=!ready||nativeAutosave||!nativeKnown||nativeState==='CORRUPT';
+ $('explorerNativeRestore').disabled=!ready||nativeAutosave||!nativeKnown;
+ $('explorerNativeAutoEnable').disabled=!ready||nativeAutosave||nativeState!=='VALID'||nativeDiskText!==explorerWorkspace.exportText();
+ $('explorerNativeAutoStop').disabled=!nativeAutosave;
+}
+function stopNativeAutosave(){
+ nativeAutosave=false;
+ if(nativeTimer!==null){clearTimeout(nativeTimer);nativeTimer=null}
+}
+function scheduleNativeAutosave(){
+ if(nativeTimer!==null){clearTimeout(nativeTimer);nativeTimer=null}
+ if(nativeAutosave&&client.session&&nativeKnown&&!nativeBusy&&nativeState==='VALID'&&nativeDiskText!==explorerWorkspace.exportText()){
+  nativeTimer=setTimeout(()=>{nativeTimer=null;void nativeWorkspaceAction('save',true)},350);
+ }
+ nativeWorkspaceControls();
 }
 function resetNativeWorkspace(){
- ++nativeAttempt;nativeRevision=null;nativeKnown=false;nativeState=null;nativeBusy=false;
+ stopNativeAutosave();
+ ++nativeAttempt;nativeRevision=null;nativeKnown=false;nativeState=null;nativeDiskText=null;nativeBusy=false;
  $('explorerNativeStatus').textContent='Connect to the authorized host and load/check the native workspace first.';
  nativeWorkspaceControls();
 }
-async function nativeWorkspaceAction(action){
- if(nativeBusy||!client.session||(action!=='read'&&!nativeKnown))return;
+async function nativeWorkspaceAction(action,automatic=false){
+ if(nativeBusy||!client.session||(action!=='read'&&!nativeKnown)||automatic!==nativeAutosave||
+    (automatic&&(action!=='save'||nativeState!=='VALID'))||
+    (action==='save'&&nativeState==='CORRUPT'))return;
  if(action==='restore'&&!window.confirm('Restore the previous disk workspace? The current disk bytes will be preserved by the storage service. Export unsaved in-memory changes first.'))return;
  const attempt=++nativeAttempt,request=explorerRequest,text=explorerWorkspace.exportText(),revision=nativeRevision;
  nativeBusy=true;nativeWorkspaceControls();
@@ -820,9 +838,12 @@ async function nativeWorkspaceAction(action){
   // Validate the entire document before accepting any returned revision.
   let next=null;
   if(result.state==='VALID'){next=createProjectWorkspace();next.restore(JSON.stringify(result.workspace))}
-  nativeKnown=true;nativeRevision=result.sha256;nativeState=result.state;
+  const diskText=next?.exportText()??null;
+  if(action==='save'&&(result.state!=='VALID'||diskText!==text))throw Error('Saved document does not match submitted workspace');
+  nativeKnown=true;nativeRevision=result.sha256;nativeState=result.state;nativeDiskText=diskText;
   if(action==='save'){
-   $('explorerNativeStatus').textContent='Native workspace saved · '+result.durability+(explorerWorkspace.exportText()===text?'':' · newer in-memory changes not saved');
+   $('explorerNativeStatus').textContent=(automatic?'Native autosave completed':'Native workspace saved')+' · '+result.durability+
+    (explorerWorkspace.exportText()===text?'':nativeAutosave?' · newer changes queued':' · newer in-memory changes not saved');
   }else if(result.state==='VALID'){
    if(request!==explorerRequest||explorerWorkspace.exportText()!==text||!window.confirm('Replace current in-memory configurations with the validated native workspace?')){
     $('explorerNativeStatus').textContent='Disk revision checked; in-memory workspace unchanged. Save explicitly to replace disk contents.';
@@ -832,12 +853,22 @@ async function nativeWorkspaceAction(action){
     $('explorerNativeStatus').textContent='Native workspace loaded · '+(result.durability??'validated disk revision');
    }
   }else $('explorerNativeStatus').textContent=result.state==='MISSING'?'Native workspace is missing. Save explicitly to create it.':'Native workspace is corrupt. Save disabled; preserve or restore the previous copy.';
- }catch(error){if(attempt===nativeAttempt){nativeKnown=false;nativeRevision=null;nativeState=null;$('explorerNativeStatus').textContent='Native workspace operation refused: '+error.message+'. Reload/check before retrying.'}}
- finally{if(attempt===nativeAttempt){nativeBusy=false;nativeWorkspaceControls()}}
+ }catch(error){if(attempt===nativeAttempt){stopNativeAutosave();nativeKnown=false;nativeRevision=null;nativeState=null;nativeDiskText=null;$('explorerNativeStatus').textContent='Native workspace operation refused: '+error.message+'. Autosave stopped; reload/check before retrying.'}}
+ finally{if(attempt===nativeAttempt){nativeBusy=false;scheduleNativeAutosave()}}
 }
 $('explorerNativeRead').onclick=()=>nativeWorkspaceAction('read');
 $('explorerNativeSave').onclick=()=>nativeWorkspaceAction('save');
 $('explorerNativeRestore').onclick=()=>nativeWorkspaceAction('restore');
+$('explorerNativeAutoEnable').onclick=()=>{
+ if($('explorerNativeAutoEnable').disabled||!client.session||nativeBusy||nativeAutosave||nativeState!=='VALID'||nativeDiskText!==explorerWorkspace.exportText())return;
+ if(!window.confirm('Automatically save future admitted workspace changes to the selected native directory? The existing workspace must already match disk. This is not a guaranteed crash backup.'))return;
+ nativeAutosave=true;$('explorerNativeStatus').textContent='Native autosave enabled for this connection.';
+ scheduleNativeAutosave();
+};
+$('explorerNativeAutoStop').onclick=()=>{
+ stopNativeAutosave();nativeWorkspaceControls();
+ $('explorerNativeStatus').textContent=nativeBusy?'Native autosave stopped; the already admitted save may finish.':'Native autosave stopped. Last disk revision retained.';
+};
 renderExplorer();recoveryExplorerControls();nativeWorkspaceControls();
 
 /* Dock existing panel nodes with CSS only. Keeping the iframe in place preserves
