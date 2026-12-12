@@ -74,3 +74,7 @@ The saved project identity endpoint is available with workspace storage and a tr
 #### Architecture-to-target emulation
 
 An operator may configure saved-project builds with `--authorize-project-target-emulation --firmware-workspace <absolute path> --firmware-sdk <absolute path> --renode-sha256 <64 hex>` in addition to the authorized development, workspace and output-root arguments. The fixed profile validates Zephyr/SDK/Renode identities, requires existing PID/network namespace containment, compiles each selected ECU and executes it independently in Renode. The renderer cannot select commands, paths or flash hardware. The build summary reports `PER_ECU_RENODE` mode and `EMULATED_PASS_SCOPED` only after the actual retained native report validates. Target logs remain in the job directory. Cross-ECU communication, target synchronization and physical acceptance remain separate.
+
+#### Retained build recovery after host restart
+
+The saved-project build panel can inspect the operator's bounded `project-build-*` directories even in a new host session. It checks retained project, topology and report identities and refuses redirected paths. `REPORT_DIGEST_MATCHED` indicates only the retained report bytes and selected identity fields match; it is not a new execution, verification of all artifact bytes, or cleanup/acceptance evidence. Incomplete jobs are `UNSEALED_OR_INTERRUPTED`, inconsistent jobs require review, and a different upstream revision remains separately identified. No automatic replay, resume, deletion or physical deployment occurs.

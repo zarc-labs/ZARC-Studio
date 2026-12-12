@@ -143,6 +143,7 @@ let buildContext=null,buildTimer=null,buildId=null,buildBusy=false;
 function buildControls(){
  $('buildRead').disabled=buildBusy;$('buildStart').disabled=buildBusy||!buildContext?.projectBuild;
  $('buildCancel').disabled=buildBusy||!buildId;
+ $('buildHistory').disabled=buildBusy||!buildContext?.projectBuild;
 }
 function showBuild(job){
  if(!job){$('buildStatus').textContent='No project build in this host session.';buildId=null;return}
@@ -171,6 +172,12 @@ $('buildStart').onclick=async()=>{
  buildBusy=true;buildControls();
  try{const {workspaceSha256,projectSha256,projectIndex}=buildContext;showBuild(await sharedProject.build('start',{workspaceSha256,projectSha256,projectIndex}))}
  catch(error){buildContext=null;$('buildStatus').textContent=error.message+' · reload stored identity before retrying'}
+ finally{buildBusy=false;buildControls()}
+};
+$('buildHistory').onclick=async()=>{
+ if(buildBusy||!buildContext?.projectBuild)return;buildBusy=true;buildControls();
+ try{$('buildHistoryResult').textContent=JSON.stringify(await sharedProject.buildHistory(),null,2)}
+ catch(error){$('buildHistoryResult').textContent=error.message}
  finally{buildBusy=false;buildControls()}
 };
 $('buildCancel').onclick=async()=>{

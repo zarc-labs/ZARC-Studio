@@ -2,7 +2,8 @@
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {isAbsolute,join,basename,relative} from 'node:path';
-import {realpath,mkdtemp,writeFile,readFile,stat} from 'node:fs/promises';
+import {realpath,mkdtemp,writeFile,readFile,stat,lstat,open,opendir} from 'node:fs/promises';
+import {constants} from 'node:fs';
 import {createHash,randomUUID} from 'node:crypto';
 import {createProjectWorkspace,serializeProject} from '../lab/project.mjs';
 import {distributedTopology} from '../lab/architecture-model.mjs';
@@ -107,6 +108,74 @@ export function admitProjectBuild(record,sourceRevision,expected){
 function outside(root,other){
  const r=relative(root,other);return r!==''&&(r==='..'||r.startsWith('../')||isAbsolute(r));
 }
+/* Recovery is inspection only. A surviving report does not prove that the
+   previous supervisor completed cleanup, or authorize a new execution. */
+const retainedBuildName=/^project-build-[A-Za-z0-9]{6}$/;
+async function readRetainedFile(path,max){
+ if(await realpath(path)!==path)throw Error('Retained path redirected');
+ const file=await open(path,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);
+ try{
+  const metadata=await file.stat();
+  if(!metadata.isFile()||metadata.size<1||metadata.size>max)throw Error('Retained file outside bounds');
+  const bytes=Buffer.alloc(metadata.size+1);
+  let length=0;
+  while(length<bytes.length){
+   const {bytesRead}=await file.read(bytes,length,bytes.length-length,length);
+   if(!bytesRead)break;length+=bytesRead;
+  }
+  if(length!==metadata.size)throw Error('Retained file changed during inspection');
+  return bytes.subarray(0,length);
+ }finally{await file.close()}
+}
+export async function inspectRetainedProjectBuilds(outputRoot,sourceRevision,{active=null}={}){
+ const root=await realpath(outputRoot);
+ if(!(await stat(root)).isDirectory()||!/^[a-f0-9]{40}$/.test(sourceRevision))throw Error('Trusted retained build root required');
+ const directory=await opendir(root),names=[];
+ let scanned=0;
+ for await(const entry of directory){
+  if(++scanned>4096)throw Error('Retained output inventory exceeds inspection limit');
+  if(retainedBuildName.test(entry.name))names.push(entry.name);
+ }
+ if(names.length>128)throw Error('Retained build count exceeds inspection limit; use a separate operator output root');
+ const result=[];
+ for(const name of names.sort()){
+  const path=join(root,name);
+  const row={retained:name,state:'UNSEALED_OR_INTERRUPTED',projectSha256:null,topologySha256:null,sourceRevision:null,
+   reportSha256:null,firmware:null,nodeCount:null,acceptance:'NOT RUN'};
+  if(name===active){result.push({...row,state:'ACTIVE_IN_THIS_HOST'});continue}
+  try{
+   if(!(await lstat(path)).isDirectory()||await realpath(path)!==path)throw Error('Retained directory redirected');
+   const context=JSON.parse(await readRetainedFile(join(path,'context.json'),16384));
+   if(context.version!==1||context.scope!=='STORED_CONFIGURATION'||context.acceptance!=='NOT RUN'||
+    !digest(context.projectSha256)||!digest(context.workspaceSha256)||!/^[a-f0-9]{40}$/.test(context.sourceRevision))throw Error('Invalid retained context');
+   const project=await readRetainedFile(join(path,'project.json'),2000000);
+   const topology=await readRetainedFile(join(path,'topology.json'),262144);
+   if(sha(project)!==context.projectSha256)throw Error('Retained project digest differs');
+   row.projectSha256=context.projectSha256;row.topologySha256=sha(topology);row.sourceRevision=context.sourceRevision;
+   const projected=JSON.parse(topology),summary=JSON.parse(await readRetainedFile(join(path,'studio-build.json'),65536));
+   validateBoundedJson(summary);
+   const nativeBytes=await readRetainedFile(join(path,'build/report.json'),2000000);
+   const native=JSON.parse(nativeBytes),reportSha256=sha(nativeBytes);
+   if(summary.version!==1||summary.sourceRevision!==context.sourceRevision||summary.projectSha256!==row.projectSha256||
+    summary.topologySha256!==row.topologySha256||summary.reportSha256!==reportSha256||
+    summary.acceptance!=='NOT RUN'||summary.networkExecution!=='NOT RUN'||summary.deployment!=='NOT RUN'||summary.nativeHostExecution!=='PASS_SCOPED'||
+    native.schema!=='zarc.distributed-topology-build/1'||native.source_commit!==context.sourceRevision||
+    native.topology_sha256!==row.topologySha256||native.acceptance!=='NOT RUN'||native.network_execution!=='NOT RUN'||
+    native.deployment!=='NOT RUN'||native.native_host_execution!=='PASS_SCOPED'||
+    !Array.isArray(native.nodes)||!Array.isArray(projected.nodes)||native.nodes.length!==summary.nodeCount||
+    JSON.stringify(native.nodes.map(n=>n.id).sort())!==JSON.stringify(projected.nodes.map(n=>n.id).sort())||
+    !['GENERATED_NOT_BUILT','EMULATED_PASS_SCOPED'].includes(summary.firmware)||
+    !native.nodes.every(n=>n.firmware===summary.firmware))throw Error('Retained report identity differs');
+   row.reportSha256=reportSha256;row.firmware=summary.firmware;row.nodeCount=summary.nodeCount;
+   row.state=context.sourceRevision===sourceRevision?'REPORT_DIGEST_MATCHED':'OTHER_SOURCE_REVISION';
+  }catch(error){
+   // A missing summary can be an interrupted build. Never reconstruct success.
+   if(error?.code!=='ENOENT')row.state='REVIEW_REQUIRED';
+  }
+  result.push(row);
+ }
+ return result;
+}
 export function createDevelopmentService({source,commit,python='python3',authorizeDebug=false,projectOutputRoot=null,targetBuild=null}){
  if(!isAbsolute(source)||!/^[a-f0-9]{40}$/.test(commit)||!(python==='python3'||isAbsolute(python)))throw Error('Trusted source development configuration required');
  if(targetBuild!==null&&(!projectOutputRoot||!isAbsolute(targetBuild.workspace??'')||!isAbsolute(targetBuild.sdk??'')||!digest(targetBuild.renodeSha256)))throw Error('Explicit trusted target build configuration required');
@@ -206,7 +275,8 @@ export function createDevelopmentService({source,commit,python='python3',authori
   build.cancelled=true;stopBuild(build);return publicBuild();
  }
  return Object.freeze({actions,sourceRevision:commit,interactiveDebug:authorizeDebug,projectBuild:Boolean(projectOutputRoot),projectBuildMode:targetBuild?'PER_ECU_RENODE':'HOST_COMPOSITION',run,interactive,
-  startProjectBuild,projectBuildStatus:publicBuild,cancelProjectBuild,hasPending:()=>active!==null||debug!==null||Boolean(build?.pending),
+  startProjectBuild,projectBuildStatus:publicBuild,cancelProjectBuild,
+  projectBuildHistory:()=>{if(!projectOutputRoot)throw Error('Project build history unavailable');return inspectRetainedProjectBuilds(projectOutputRoot,commit,{active:build?.pending?build.summary.retained:null})},hasPending:()=>active!==null||debug!==null||Boolean(build?.pending),
   async close(){closing=true;const pending=active;if(pending){pending.stop();try{await pending.done}catch{}}await debug?.close();if(build?.pending){build.cancelled=true;stopBuild(build);await build.done}}});
 
 }
