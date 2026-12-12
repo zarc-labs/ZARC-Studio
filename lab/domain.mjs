@@ -81,7 +81,7 @@ function createLabDomain(){
    const a=availability(p),s=this.state,dt=.1,t=a.drive?throttle:0,b=a.brake?brake:0,turn=a.steer?steering:0;
    const acceleration=t*p.parameters.traction*friction-b*7*friction-.008*p.parameters.drag*s.speed*s.speed-0.1*(s.speed>0);
    const speed=Math.max(0,Math.min(90,s.speed+acceleration*dt));
-   this.state={timeMs:s.timeMs+100,speed,acceleration:(speed-s.speed)/dt,steering:turn,brake:b,position:s.position+speed*dt,heading:s.heading+turn*speed*.006,energy:s.energy+Math.max(0,t*speed*p.parameters.mass*.001)*dt/3600};
+   this.state={timeMs:s.timeMs+100,speed,acceleration:(speed-s.speed)/dt,steering:turn,brake:b,position:s.position+speed*dt,heading:s.heading+turn*speed*.006,energy:s.energy+Math.max(0,t*p.parameters.traction*p.parameters.mass*speed*.001)*dt/3600};
    return cp(this.state)
   }
  }
