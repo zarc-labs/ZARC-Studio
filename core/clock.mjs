@@ -4,7 +4,9 @@ import {CODES,expect} from './errors.mjs';
    same sequence of deltas produces the same sequence of ticks on every host,
    which is what makes a recorded scenario reproducible. */
 /** Maximum wall-time delta (ms) accepted per {@link Clock#advance} call; larger deltas are clamped. */
-export const MAX_STEP_MS=250,MAX_TICKS=64;
+export const MAX_STEP_MS=250;
+/** Default maximum number of fixed steps per {@link Clock#advance} call. */
+export const MAX_TICKS=64;
 /**
  * Deterministic fixed-step logical clock. Wall time is an input, never a
  * source: the same sequence of deltas produces the same sequence of ticks
@@ -16,7 +18,9 @@ export class Clock{
   expect(Number.isInteger(maxTicks)&&maxTicks>0&&maxTicks<=MAX_TICKS,'invalid-input','maxTicks must be 1-'+MAX_TICKS);
   this.stepMs=stepMs;this.maxTicks=maxTicks;this.reset();
  }
+ /** Reset all counters and ticks. @returns {this} */
  reset(){this.elapsedMs=0;this.ticks=0;this.pendingMs=0;this.droppedMs=0;return this}
+ /** @private Advance one internal tick; throws when the safe-integer range is exhausted. */
  #tick(){
   const next=this.ticks+1,elapsed=next*this.stepMs;
   expect(Number.isSafeInteger(next)&&Number.isFinite(elapsed),CODES.LIMIT_EXCEEDED,'Logical clock range exhausted');
