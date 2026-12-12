@@ -1,0 +1,30 @@
+# Code Owners for ZARC Studio
+#
+# These owners are automatically requested for review when a pull request
+# touches the listed paths. See GOVERNANCE.md for the full review process.
+
+# Core modules and contracts
+/core/ @zarc-labs/maintainers
+
+# Lab (virtual engineering environment)
+/lab/ @zarc-labs/maintainers
+
+# Runtime bridge
+/runtime/ @zarc-labs/maintainers
+
+# Requirements and architecture
+/requirements/ @zarc-labs/maintainers
+/architecture/ @zarc-labs/maintainers
+/docs/architecture-boundaries.md @zarc-labs/maintainers
+
+# Tests
+/tests/ @zarc-labs/maintainers
+
+# Tools and verification
+/tools/ @zarc-labs/maintainers
+
+# Governance and project files
+/GOVERNANCE.md @zarc-labs/maintainers
+/CONTRIBUTING.md @zarc-labs/maintainers
+/CODE_OF_CONDUCT.md @zarc-labs/maintainers
+/SECURITY.md @zarc-labs/maintainers
