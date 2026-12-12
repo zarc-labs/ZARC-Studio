@@ -97,7 +97,7 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
     if(req.method==='GET'&&req.url==='/api/v1/development')return development?send(res,200,{version:1,actions:development.actions,scope:session().scope,...(development.interactiveDebug?{interactiveDebug:true}:{})}):reject(res,404,'Native development is not configured');
     if(req.method==='GET'&&req.url==='/api/v1/project-context'){
      if(!workspaceStore||typeof sourceRevision!=='string'||!/^[a-f0-9]{40}$/.test(sourceRevision))return reject(res,404,'Stored project context unavailable');
-     try{return send(res,200,{...storedProjectContext(await workspaceStore.read(),sourceRevision).context,projectBuild:development?.projectBuild===true})}
+     try{return send(res,200,{...storedProjectContext(await workspaceStore.read(),sourceRevision).context,projectBuild:development?.projectBuild===true,projectBuildMode:development?.projectBuildMode??null})}
      catch{return reject(res,409,'Select a valid stored active project')}
     }
     if(req.method==='GET'&&req.url==='/api/v1/project-build'){
@@ -239,15 +239,16 @@ async function main(){
   'qemu-grant-config':{type:'string'},'lockstep-grant-config':{type:'string'},
   'p01-project':{type:'string'},'p01-project-sha256':{type:'string'},
   'workspace-directory':{type:'string'},'allow-project-switch':{type:'boolean',default:false},
-  'authorize-runtime':{type:'boolean',default:false},'authorize-development':{type:'boolean',default:false},'authorize-local-debug':{type:'boolean',default:false}
+  'authorize-runtime':{type:'boolean',default:false},'authorize-development':{type:'boolean',default:false},'authorize-local-debug':{type:'boolean',default:false},'authorize-project-target-emulation':{type:'boolean',default:false}
  }});
  if(!values['authorize-runtime']||!values.source||!values.commit||!values['output-root']||!values.profile?.length)throw Error('Explicit --authorize-runtime, --source, --commit, --output-root and --profile required');
+ if(values['authorize-project-target-emulation']&&(!values['authorize-development']||!values['workspace-directory']||!values['firmware-workspace']||!values['firmware-sdk']||!values['renode-sha256']))throw Error('Project target emulation requires development, workspace storage, firmware workspace, SDK and Renode SHA-256');
  const profiles=configuredProfiles(values);
  const scope=configuredRuntimeScope(profiles);
  const grant='host-'+randomBytes(24).toString('hex'),token=randomBytes(32).toString('hex');
  const router=await createRuntimeRouter({configuration:{source:values.source,commit:values.commit,timeout:Number(values.timeout),...(values.python?{python:values.python}:{})},profiles,outputRoot:values['output-root'],activeSession:()=>scope,authorize:()=>grant,allowProjectSwitch:values['allow-project-switch']});
  const workspaceStore=values['workspace-directory']?await openWorkspaceStore(values['workspace-directory']):null;
- const development=values['authorize-development']?createDevelopmentService({source:values.source,commit:values.commit,python:values.python??'python3',authorizeDebug:values['authorize-local-debug'],projectOutputRoot:values['workspace-directory']?values['output-root']:null}):null;
+ const development=values['authorize-development']?createDevelopmentService({source:values.source,commit:values.commit,python:values.python??'python3',authorizeDebug:values['authorize-local-debug'],projectOutputRoot:values['workspace-directory']?values['output-root']:null,targetBuild:values['authorize-project-target-emulation']?{workspace:values['firmware-workspace'],sdk:values['firmware-sdk'],renodeSha256:values['renode-sha256']}:null}):null;
  let host;try{host=await createWorkspaceServer({router,scope,token,port:Number(values.port),workspaceStore,development,sourceRevision:values.commit})}catch(error){await workspaceStore?.close();throw error}
  console.log('Local workspace: '+host.url);console.log('Operator token (enter in Runtime perspective): '+token);
  console.log(scope.projectId.startsWith('p01-')?'Runtime session bound to exact P01 input SHA-256: '+scope.projectId.slice(4):'Fixed reference scenarios are not the editable synthetic project.');

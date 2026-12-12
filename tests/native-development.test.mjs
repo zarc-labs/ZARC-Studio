@@ -68,7 +68,7 @@ test('actual saved-project native build retains exact evidence and refuses concu
   assert.equal(result.state,'COMPLETED',JSON.stringify(result));
   assert.equal(result.id,start.id);assert.equal(result.context.projectSha256,projectSha256);
   assert.equal(result.result.nodeCount,6);assert.equal(result.result.nativeHostExecution,'PASS_SCOPED');
-  assert.equal(result.result.deployment,'NOT RUN');assert.equal(result.result.networkExecution,'NOT RUN');
+  assert.equal(result.result.deployment,'NOT RUN');assert.equal(result.result.networkExecution,'NOT RUN');assert.equal(result.result.targetEmulation,'NOT RUN');
   const retained=JSON.parse(await readFile(join(root,result.retained,'context.json'),'utf8'));
   assert.deepEqual(retained,result.context);
  }finally{await service.close();await rm(root,{recursive:true,force:true})}
@@ -82,4 +82,11 @@ test('rename preview and stack frame requests are explicitly bounded',()=>{
  assert.deepEqual(admitDebugAction('stack'),{});
  assert.deepEqual(admitDebugAction('frame',0),{frame:0});
  assert.throws(()=>admitDebugAction('frame',16));
+});
+
+test('project target emulation must be configured by the trusted host',async()=>{
+ const config={source:'/trusted/source',commit:'a'.repeat(40),projectOutputRoot:'/trusted/output'};
+ for(const targetBuild of [{},{workspace:'/trusted/zephyr',sdk:'/trusted/sdk',renodeSha256:'bad'},{workspace:'relative',sdk:'/trusted/sdk',renodeSha256:'a'.repeat(64)}])assert.throws(()=>createDevelopmentService({...config,targetBuild}));
+ const service=createDevelopmentService({...config,targetBuild:{workspace:'/trusted/zephyr',sdk:'/trusted/sdk',renodeSha256:'a'.repeat(64)}});
+ assert.equal(service.projectBuildMode,'PER_ECU_RENODE');await service.close();
 });

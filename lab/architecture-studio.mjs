@@ -167,7 +167,7 @@ $('buildRead').onclick=async()=>{
 };
 $('buildStart').onclick=async()=>{
  if(buildBusy||!buildContext?.projectBuild)return;
- if(!confirm('Build the exact saved active workspace project '+buildContext.name+'? Unsaved editor changes are not included.'))return;
+ if(!confirm('Build the exact saved active workspace project '+buildContext.name+' using '+(buildContext.projectBuildMode??'HOST_COMPOSITION')+'? Unsaved editor changes are not included.'))return;
  buildBusy=true;buildControls();
  try{const {workspaceSha256,projectSha256,projectIndex}=buildContext;showBuild(await sharedProject.build('start',{workspaceSha256,projectSha256,projectIndex}))}
  catch(error){buildContext=null;$('buildStatus').textContent=error.message+' · reload stored identity before retrying'}

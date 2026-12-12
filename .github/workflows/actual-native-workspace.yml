@@ -75,8 +75,8 @@ jobs:
           python3 -B tests/test_native_development.py -v
           ZARC_TEST_INTERACTIVE_GDB=1 python3 -B tests/test_native_debug_session.py -v
           git clone --no-checkout https://github.com/zarc-labs/ZARC.git "$RUNNER_TEMP/project-build-source"
-          git -C "$RUNNER_TEMP/project-build-source" checkout --detach cc63835a71e897e6a2a9610e99a5787e85facfdf
-          ZARC_PROJECT_BUILD_SOURCE="$RUNNER_TEMP/project-build-source" ZARC_PROJECT_BUILD_COMMIT=cc63835a71e897e6a2a9610e99a5787e85facfdf node --test tests/native-development.test.mjs
+          git -C "$RUNNER_TEMP/project-build-source" checkout --detach da4acfd720bb9d4358ef723045fc21610d09aaaf
+          ZARC_PROJECT_BUILD_SOURCE="$RUNNER_TEMP/project-build-source" ZARC_PROJECT_BUILD_COMMIT=da4acfd720bb9d4358ef723045fc21610d09aaaf node --test tests/native-development.test.mjs
       - name: Run genuine workspace browser scenario and require executed test
         run: |
           set -euo pipefail
