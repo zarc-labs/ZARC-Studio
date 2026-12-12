@@ -89,6 +89,6 @@ export class Bus{
  get pending(){return this.queue.length}
  /** Number of error records that were evicted to stay within the error limit. */
  get discardedErrors(){return this.#errorCount-this.errors.length}
- /** Aggregate state: delivered, dropped, pending, errors and sorted topic list. */
+ /** Aggregate state: delivered, dropped, pending, cumulative error count and sorted topic list. */
  get state(){return{delivered:this.delivered,dropped:this.dropped,pending:this.queue.length,errors:this.#errorCount,topics:[...this.handlers.keys()].sort()}}
 }

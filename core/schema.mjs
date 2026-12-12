@@ -49,6 +49,9 @@ export class SchemaRegistry{
  /**
   * Admit a document at a specific version. Runs the registered validator
   * if one exists.
+  * @param {string} name — registered schema name.
+  * @param {number} version — integer version to admit.
+  * @param {object} document — payload to validate and return.
   * @returns {object} the admitted document.
   */
  admit(name,version,document){
@@ -65,6 +68,9 @@ export class SchemaRegistry{
  /**
   * Migrate a document from its current version to a target version, one
   * registered step at a time. Each intermediate is validated.
+  * @param {string} name — registered schema name.
+  * @param {object} document — document with an integer `version` field.
+  * @param {number} target — destination version.
   * @returns {{ document: object, from: number, to: number, applied: number[] }}
   */
  migrate(name,document,target){

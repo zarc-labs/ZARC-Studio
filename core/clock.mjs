@@ -4,7 +4,9 @@ import {CODES,expect} from './errors.mjs';
    same sequence of deltas produces the same sequence of ticks on every host,
    which is what makes a recorded scenario reproducible. */
 /** Maximum wall-time delta (ms) accepted per {@link Clock#advance} call; larger deltas are clamped. */
-export const MAX_STEP_MS=250,MAX_TICKS=64;
+export const MAX_STEP_MS=250;
+/** Default maximum number of fixed steps per {@link Clock#advance} call. */
+export const MAX_TICKS=64;
 /**
  * Deterministic fixed-step logical clock. Wall time is an input, never a
  * source: the same sequence of deltas produces the same sequence of ticks
