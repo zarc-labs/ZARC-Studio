@@ -9,6 +9,8 @@ import {createWorkspaceServer,configuredProfiles} from '../desktop/main.mjs';
 import {createRuntimeRouter} from '../desktop/ipc.mjs';
 import {createRuntimeClient,runtimeControls} from '../ui/runtime-client.mjs';
 import {IPC} from '../core/contracts.mjs';
+import {openWorkspaceStore,WORKSPACE_STORE_FILES} from '../services/storage.mjs';
+import {createProjectWorkspace,createProject,serializeProject} from '../lab/project.mjs';
 
 const scope={workspaceId:'workspace-1',projectId:'reference-1',sessionGeneration:1},token='a'.repeat(64),commit='b'.repeat(40);
 const descriptor={id:'native-service',version:'1.0.0',health:'unknown',authorization:{state:'not-requested',grantId:null},capabilities:['run-batch','observe'],unsupported:[]};
@@ -502,4 +504,29 @@ test('workspace exposes existing grant profiles through trusted configuration an
   }
   assert.deepEqual(admitted.map(c=>c.grantConfig),['/trusted/arm.json','/trusted/lockstep.json']);
  }finally{await host.close()}
+});
+
+
+test('authorized local workspace transport reuses durable store and exact revisions',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'studio-native-workspace-'));let host,store;
+ const config={profileIds:['native-service'],close(){},hasPending:()=>false};
+ const document=name=>{const w=createProjectWorkspace();w.add(serializeProject(createProject({name,kind:'EV',architecture:'zonal'})));return JSON.parse(w.exportText())};
+ try{
+  store=await openWorkspaceStore(root);host=await createWorkspaceServer({router:config,scope,token,workspaceStore:store});
+  const get=(path,options)=>fetch(host.origin+path,options);
+  assert.equal((await get('/api/v1/workspace')).status,401);
+  assert.equal((await get('/api/v1/workspace',{headers:{Authorization:'Bearer '+token,Origin:'https://example.invalid'}})).status,403);
+  const client=createRuntimeClient({fetchImpl:(path,options)=>get(path,{...options,headers:{...options.headers,Origin:host.origin}})});
+  await client.connect(token);
+  const missing=await client.workspace('read');assert.equal(missing.state,'MISSING');
+  const first=await client.workspace('save',null,document('Alpha'));assert.equal(first.state,'VALID');
+  await assert.rejects(client.workspace('save',null,document('Stale')),/409/);
+  const rejected=await get('/api/v1/workspace/save',{method:'POST',headers:{Authorization:'Bearer '+token,Origin:host.origin,'Content-Type':'application/json'},body:JSON.stringify({expectedSha256:first.sha256,workspace:document('Wrong'),path:'/other'})});assert.equal(rejected.status,400);
+  const second=await client.workspace('save',first.sha256,document('Beta'));
+  assert.equal((await client.workspace('read')).workspace.projects[0].name,'Beta');
+  const restored=await client.workspace('restore',second.sha256);assert.equal(restored.sha256,first.sha256);
+  assert.equal(restored.workspace.projects[0].name,'Alpha');
+  assert.equal(JSON.parse(await readFile(join(root,WORKSPACE_STORE_FILES.recovery),'utf8')).projects[0].name,'Beta');
+  await host.close();host=null;assert.equal((await readdir(root)).includes(WORKSPACE_STORE_FILES.lock),false);
+ }finally{if(host)await host.close();else if(store)await store.close();await rm(root,{recursive:true,force:true})}
 });

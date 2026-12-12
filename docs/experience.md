@@ -59,3 +59,21 @@ The modern workspace reuses the admitted Renode measurement adapter for complete
 
 ### Existing synchronized runtime campaigns
 The local operator launcher now accepts the fixed `runtime-qemu-grant` and `runtime-lockstep` profiles. Supply their separate absolute configuration files with `--qemu-grant-config` and `--lockstep-grant-config`; their schemas differ and the existing Python bridge validates the pinned toolchain and isolated execution. The renderer cannot select configuration paths or change commands. The ARM profile projects the existing three guest lifecycle observations; the lockstep profile projects separately labelled logical clock and combined-fixture summaries plus the two admitted native application results. These are completed batch reports, not a live interactive simulation, a common hardware clock or full product acceptance. Full retained evidence stays in the operator-selected output directory. No new provider or containment mechanism is introduced. Actual native execution remains subject to toolchain availability and exact-revision testing.
+
+
+### Operator-selected native workspace storage
+Launch the existing authorized loopback workspace with an optional absolute
+`--workspace-directory` pointing to an existing trusted local directory.
+The host holds the existing workspace store lock for the server lifetime.
+The Project explorer offers explicit load/check, save and previous-revision
+restore through the existing authenticated same-origin client. The directory
+and file names are never supplied by a renderer. Saves use the last observed
+SHA-256 revision and the full admitted configuration collection; a stale or
+corrupt store refuses replacement. Restore is explicit and retains replaced
+bytes using the existing recovery-file policy. Loading requires confirmation
+before replacing in-memory configurations; a concurrently changed in-memory
+collection is not replaced by a late response. Host shutdown drains admitted
+store operations and releases its lock. This does not yet provide native
+autosave or project-bound runtime execution. Browser recovery remains an
+independent opt-in feature. Local HTTP/disk regression definitions are added;
+exact-head Node/browser execution remains required.
