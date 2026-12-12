@@ -403,10 +403,31 @@ export async function createRuntimeRouter({configuration,profiles,outputRoot,act
   const result=Object.freeze({...snapshot,report:snapshot.operation.status==='succeeded'?entry.report:null,...(live?{live}:{}),...(progress?{progress}:{})});
   validateBoundedJson(result);return result;
  }
+ function recoverable(input){
+  closed(input,scopeFields);const scope=checkScope(input);reconcile();
+  const result=[];
+  for(const entry of operations.values()){
+   if(!same(entry.scope,scope)||provider(entry.profile,scope).authorization.state!=='granted')continue;
+   const value=entry.runner.observe();
+   result.push({operationId:entry.id,profileId:entry.profile,status:value.operation.status,cleanupPending:value.cleanupPending,
+    reportAvailable:value.operation.status==='succeeded'&&entry.report!==null});
+  }
+  return result;
+ }
+ function recover(input){
+  closed(input,[...scopeFields,'operationId']);const scope=checkScope(input);reconcile();
+  const entry=operation(input.operationId,scope);
+  const replaced=[...subscriptions].filter(([,candidate])=>candidate===entry).map(([id])=>id);
+  need(subscriptions.size-replaced.length<MAX_SUBSCRIPTIONS,CODES.LIMIT_EXCEEDED,'Runtime subscription limit reached');
+  const subscription='sub-'+newId();need(validId(subscription)&&!subscriptions.has(subscription),CODES.INTERNAL,'Invalid host subscription identifier');
+  for(const id of replaced)subscriptions.delete(id);
+  subscriptions.set(subscription,entry);
+  return {operationId:entry.id,profileId:entry.profile,subscription};
+ }
  function close(){
   closedHost=true;subscriptions.clear();
   for(const entry of operations.values())if(entry.runner.observe().cleanupPending){try{entry.runner.requestCancel()}catch{/* cleanup remains pending */}}
   return [...operations.values()].map(entry=>entry.runner.observe());
  }
- return Object.freeze({invoke,observe,reconcile,close,getScope:current,projectSwitch:allowProjectSwitch,selectNativeProject,hasPending:()=>[...operations.values()].some(e=>e.runner.observe().cleanupPending),profileIds:Object.freeze([...configs.keys()])});
+ return Object.freeze({invoke,observe,reconcile,recoverable,recover,close,getScope:current,projectSwitch:allowProjectSwitch,selectNativeProject,hasPending:()=>[...operations.values()].some(e=>e.runner.observe().cleanupPending),profileIds:Object.freeze([...configs.keys()])});
 }

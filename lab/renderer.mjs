@@ -274,7 +274,9 @@ export async function makeRenderer(canvas,onPick,onStats){
   const id=info.pickInfo?.pickedMesh?.metadata?.ecu;
   if(id&&typeof onPick==='function')onPick(id);
  });
- engine.runRenderLoop(()=>scene.render());
+ engine.runRenderLoop(()=>{if(!document.hidden)scene.render()});
+ const visibility=()=>{lastFrame=performance.now();sinceCheck=0;frameCount=0;if(!document.hidden)engine.resize()};
+ document.addEventListener('visibilitychange',visibility);
  const resize=()=>engine.resize();
  globalThis.addEventListener('resize',resize);
  return {
@@ -284,7 +286,7 @@ export async function makeRenderer(canvas,onPick,onStats){
   // Binary indications only, never provider health or physical motion.
   indicateNativeGrant(values){
    if(!values||Object.keys(values).length!==5||markers.size!==5||!['front','rear','body','power','hpc'].every(id=>markers.has(id)&&(values[id]===0||values[id]===1)))throw Error('Invalid native indication');
-   for(const [id,marker] of markers)marker.material=values[id]===1?accent:offline;
+   for(const [id,marker] of markers){const material=values[id]===1?accent:offline;if(marker.material!==material)marker.material=material}
   },
   clearAsset(){disposeAsset();apply();report()},
   setFlows(enabled){flows=Boolean(enabled);apply()},
@@ -298,7 +300,7 @@ export async function makeRenderer(canvas,onPick,onStats){
   motion(state){motionState=state},
   stats(){return {backend,mode:qualityMode,scaling,degraded,asset:asset?.title??null,triangles:asset?.triangles??0,links:arcs.length,flows:packets.length}},
   dispose(){
-   globalThis.removeEventListener('resize',resize);
+   globalThis.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',visibility);
    disposeAsset();
    for(const p of parts)p.mesh.dispose();
    for(const arc of arcs)arc.mesh.dispose();

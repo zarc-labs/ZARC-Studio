@@ -117,7 +117,22 @@ export function createRuntimeClient({fetchImpl=globalThis.fetch,requestId=()=>gl
    job.context?.scope==='STORED_CONFIGURATION'&&DIGEST.test(job.context.projectSha256)&&DIGEST.test(job.topologySha256)&&job.acceptance==='NOT RUN','Invalid project build status');
   return job;
  }
- return Object.freeze({connect,invoke,observe,workspace,switchProject,projectContext,projectBuild,disconnect(){generation++;token=null;session=null},get session(){return session}});
+ async function recoverable(){
+  need(session&&token,'Connect to local host first');const current=session,attempt=generation;
+  const result=await json('/api/v1/runtime-recovery/list',token,{...current.scope});
+  need(attempt===generation&&result?.version===1&&Array.isArray(result.operations)&&result.operations.length<=16&&result.operations.every(o=>
+   fields(o,['operationId','profileId','status','cleanupPending','reportAvailable'])&&ID.test(o.operationId)&&current.profiles.some(p=>p.id===o.profileId)&&
+   ['queued','running','succeeded','failed','cancelled'].includes(o.status)&&typeof o.cleanupPending==='boolean'&&typeof o.reportAvailable==='boolean'),'Invalid recoverable operations');
+  return result.operations;
+ }
+ async function recoverOperation(operationId){
+  need(session&&token&&typeof operationId==='string'&&ID.test(operationId),'Valid current operation required');const current=session,attempt=generation;
+  const result=await json('/api/v1/runtime-recovery/attach',token,{...current.scope,operationId});
+  need(attempt===generation&&fields(result,['version','operationId','profileId','subscription'])&&result.version===1&&result.operationId===operationId&&
+   current.profiles.some(p=>p.id===result.profileId)&&ID.test(result.subscription),'Invalid recovered operation');
+  return result;
+ }
+ return Object.freeze({connect,invoke,observe,workspace,switchProject,projectContext,projectBuild,recoverable,recoverOperation,disconnect(){generation++;token=null;session=null},get session(){return session}});
 }
 // This workspace admits only fixed runtime batch/import operations. It does
 // not implement interactive native pause, reset or step.

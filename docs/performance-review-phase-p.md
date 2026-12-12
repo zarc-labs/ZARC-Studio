@@ -266,3 +266,7 @@ The codebase has sound structural foundations for performance: bounded queues, b
 The adaptive quality system in the renderer is the most mature performance mechanism; it correctly responds to frame rate pressure but has never been measured against a defined workload on defined hardware.
 
 The recommended path forward is to start with structural performance tests on the headless core (which can run in CI without GPU hardware), then add renderer instrumentation and a reference host definition, and finally implement the repeatable benchmark and regression gate infrastructure.
+
+## Scoped implementation increment
+
+The native 3D viewport now retains unchanged matched-grant prefixes, skips redundant indication material writes, and suspends scene rendering for hidden documents; frame-time sampling resets on visibility changes. Full hardware GPU, CPU, memory, storage, and communication performance measurements remain outstanding. No performance budget is asserted satisfied by these code changes alone.
