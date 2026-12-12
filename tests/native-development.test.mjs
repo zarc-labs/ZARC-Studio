@@ -5,7 +5,7 @@ import {mkdtemp,readFile,rm,mkdir,writeFile,symlink} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {createProjectWorkspace,createProject,serializeProject} from '../lab/project.mjs';
-import {createDevelopmentService,admitSemanticQuery,admitDebugAction,storedProjectContext,admitProjectBuild,inspectRetainedProjectBuilds} from '../desktop/development.mjs';
+import {createDevelopmentService,admitSemanticQuery,admitDebugAction,storedProjectContext,admitProjectBuild,inspectRetainedProjectBuilds,admitBuildProgress} from '../desktop/development.mjs';
 test('development actions require trusted fixed configuration and separate debugger opt-in',async()=>{
  assert.throws(()=>createDevelopmentService({source:'relative',commit:'a'.repeat(40)}));
  assert.throws(()=>createDevelopmentService({source:'/trusted/source',commit:'main'}));
@@ -68,6 +68,7 @@ test('actual saved-project native build retains exact evidence and refuses concu
   const result=service.projectBuildStatus();
   assert.equal(result.state,'COMPLETED',JSON.stringify(result));
   assert.equal(result.id,start.id);assert.equal(result.context.projectSha256,projectSha256);
+  if(result.result.progressSha256){assert.equal(result.progress.phase,'VERIFYING');assert.equal(result.progress.completed.length,6);assert.equal(createHash('sha256').update(await readFile(join(root,result.retained,'build/build-progress.json'))).digest('hex'),result.result.progressSha256)}
   assert.equal(result.result.nodeCount,6);assert.equal(result.result.nativeHostExecution,'PASS_SCOPED');
   assert.equal(result.result.deployment,'NOT RUN');assert.equal(result.result.networkExecution,'NOT RUN');assert.equal(result.result.targetEmulation,'NOT RUN');
   const retained=JSON.parse(await readFile(join(root,result.retained,'context.json'),'utf8'));
@@ -114,4 +115,17 @@ test('retained build recovery never promotes missing or changed reports',async()
   await writeFile(join(path,'build/report.json'),raw+' ');[row]=await inspectRetainedProjectBuilds(root,commit);assert.equal(row.state,'REVIEW_REQUIRED');
   await symlink(path,join(root,'project-build-Xy1234'));const rows=await inspectRetainedProjectBuilds(root,commit);assert.equal(rows.find(r=>r.retained==='project-build-Xy1234').state,'REVIEW_REQUIRED');
  }finally{await rm(root,{recursive:true,force:true})}
+});
+
+test('native build checkpoints require exact identity and a deterministic completed prefix',()=>{
+ const context={sourceRevision:'a'.repeat(40),topologySha256:'b'.repeat(64),nodeIds:['rear','front'],mode:'HOST_COMPOSITION'};
+ const p={schema:'zarc.distributed-build-progress/1',source_commit:context.sourceRevision,topology_sha256:context.topologySha256,sequence:1,mode:context.mode,total_nodes:2,phase:'PREPARING',current_node:null,completed:[],acceptance:'NOT RUN'};
+ const first=admitBuildProgress(p,context);
+ const done={...p,sequence:4,phase:'NODE_COMPLETED',completed:[{id:'front',firmware:'GENERATED_NOT_BUILT',start:'READY'}]};
+ assert.equal(admitBuildProgress(done,{...context,previous:first}).completed.length,1);
+ for(const bad of [{...done,source_commit:'c'.repeat(40)},{...done,sequence:3},{...done,completed:[{...done.completed[0],id:'rear'}]},{...done,acceptance:'PASS'},{...done,phase:'VERIFYING'}])assert.throws(()=>admitBuildProgress(bad,context));
+ assert.throws(()=>admitBuildProgress(p,{...context,previous:done}));
+ const target={...context,mode:'PER_ECU_RENODE'},running={...p,mode:target.mode,sequence:5,phase:'TARGET_EMULATED',current_node:'front'};
+ assert.equal(admitBuildProgress(running,target).current_node,'front');
+ assert.throws(()=>admitBuildProgress(running,context));
 });

@@ -78,6 +78,11 @@ def execute(args):
             and result["native_host_execution"] == "PASS_SCOPED"
             and result["deployment"] == result["network_execution"] == result["acceptance"] == "NOT RUN",
             "Unexpected native build evidence")
+    progress_pin = result.get("progress_sha256")
+    if progress_pin is not None:
+        require(re.fullmatch(r"[a-f0-9]{64}", progress_pin) and
+                file_hash(job / "build/build-progress.json") == progress_pin,
+                "Retained progress digest differs")
     planned = read_json(topology)
     require(sorted(n["id"] for n in result["nodes"]) == sorted(n["id"] for n in planned["nodes"]),
             "Native build node population differs")
@@ -100,6 +105,8 @@ def execute(args):
               "firmware": expected_firmware, "targetEmulation": "PASS_SCOPED" if target else "NOT RUN",
               "toolSha256": tool_identity, "deployment": "NOT RUN",
               "networkExecution": "NOT RUN", "acceptance": "NOT RUN"}
+    if progress_pin is not None:
+        report["progressSha256"] = progress_pin
     with (job / "studio-build.json").open("x", encoding="utf-8") as stream:
         json.dump(report, stream, sort_keys=True, allow_nan=False)
     return report
