@@ -37,8 +37,12 @@ For revision-bound local checks when hosted logs are unavailable, see [local int
 
 | Requirement | Source and verification candidate | Remaining evidence |
 | --- | --- | --- |
-| STU-SIM-001 | `lab/simulation/si-motion.mjs`, `lab/simulation-reference.mjs`, `tests/si-motion.test.mjs` — selectable model, clock ownership, reset and fidelity metadata | Exact integrated-head tests, independent review and acceptance remain open. |
+| STU-SIM-001 | `lab/si-motion.mjs`, `lab/simulation-reference.mjs`, `tests/si-motion.test.mjs` — selectable model, clock ownership, reset and fidelity metadata | Exact integrated-head tests, independent review and acceptance remain open. |
 | STU-3D-005 | `lab/app.mjs` consumes completed solver snapshots and labels model fidelity; existing rendering cadence is independent | Exact browser journey and independent verification remain open for the new model. |
 
 These are candidate source/test links only. The controlled requirements register
 and trace verdicts are unchanged; no test execution or upstream conformance is claimed.
+
+## SI integration correction
+
+PR 126 push CI: the three new SI unit cases passed; 400 Node tests passed and five failed overall. Foundation and Virtual Lab browser gates failed; synthetic integration and offline replay passed. The physics module now lives in the existing top-level domain inventory and is explicitly served by the loopback host. Updated architecture and reuse publications and HTTP admission checks retain the restricted host boundary. Prior source-bound requirement records affected by the changes are archived in `evidence/historical-si-motion-invalidated-20261212.json`; current verdicts return to DRAFT / NOT RUN, not silently re-pinned. Full integrated-head verification remains required.
