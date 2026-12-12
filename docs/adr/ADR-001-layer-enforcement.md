@@ -1,4 +1,4 @@
-# ADR-001: Enforced seven-layer architecture
+# ADR-001: Enforced thirteen-layer architecture
 
 ## Status
 
