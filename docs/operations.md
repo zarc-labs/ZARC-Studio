@@ -1,7 +1,22 @@
 # Operations
 
 ## Development
-Python 3.10+ and Node 22+; no third-party dependencies for prototype. Run `python tools/verify.py` and `node --test tests/*.test.mjs`. Generate requirements using `python tools/verify.py --generate`. Serve only on loopback with Python http.server as described in README. Stop server with Ctrl+C. Do not expose private project files via this server.
+Python 3.10+ and Node 22+; the virtual lab uses the pinned Babylon.js dependency in `package-lock.json`. Install with `npm ci --ignore-scripts` and check `node tools/licence.mjs --check`. Run `python tools/verify.py` and `node --test tests/*.test.mjs`. Generate requirements using `python tools/verify.py --generate`. Serve only on loopback with Python http.server as described in README. Stop server with Ctrl+C. Do not expose private project files via this server.
+
+## Reproduce dependency installation offline (Linux candidate)
+
+From a clean committed checkout with Bash, Git, GNU core utilities, Python and Node/npm available, run:
+
+```sh
+bash tools/verify-offline-install.sh build/offline-install-evidence
+python -B tests/test_offline_install.py -v
+```
+
+The first command performs the ordinary online locked installation in the checkout (replaces `node_modules`), seeds a new private temporary npm cache, verifies the cache, copies the unchanged manifests to a new temporary directory and runs `npm ci --offline --ignore-scripts --no-audit --no-fund` using that cache. It checks dependency inventory and compares the installed trees. Use a new evidence path every time; an existing report is never overwritten. The cache and restored working copy are removed afterwards. No cache or third-party dependency is distributed by this runner.
+
+Inspect `final-stage.txt` and `exit-code.txt`, source and toolchain identities, seed/cache/restore logs, both inventories and the tree-comparison report. Zero means the scoped restoration succeeded. Missing or nonzero results are not a pass. The local fixture test uses only a loopback registry and checks that restoration needs no additional fixture request, install scripts are disabled, source drift is refused and failed seed acquisition is retained.
+
+This is npm offline-mode restoration, not OS-level network isolation, long-term cache qualification or approval of an offline distribution bundle. Playwright, browsers, native toolchains and OS packages are outside the npm runtime lockfile; their installation qualification remains separate. See [verification](verification.md).
 
 ## Local Studio CLI (candidate)
 
