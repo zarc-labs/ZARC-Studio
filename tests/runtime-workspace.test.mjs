@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtemp,readFile,readdir,rm} from 'node:fs/promises';
+import {existsSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {createHash} from 'node:crypto';
@@ -74,8 +75,13 @@ test('real local HTTP transport carries authorized operations and provenance thr
   client.disconnect();await assert.rejects(client.invoke(IPC.PROVIDER_CAPABILITIES,{providerId:profile.id}),/Connect/);
  }finally{await host.close()}
 });
-let chromium;try{({chromium}=await import('playwright'))}catch{/* optional existing browser gate */}
-test('workspace browser controls expose fixed provider limits and observed summary (fixture)',{skip:!chromium,timeout:120000},async()=>{
+let chromium,browserGate='Playwright is not available on this host';
+try{({chromium}=await import('playwright'))}catch{/* optional existing browser gate */}
+// The module is only half the precondition: a checkout that has Playwright but
+// no downloaded browser must report the same explicit skip as one without
+// Playwright, instead of failing part-way through the scenario in launch().
+if(chromium){try{browserGate=existsSync(chromium.executablePath())?false:'The Playwright chromium binary is not installed'}catch{browserGate='The Playwright chromium executable is not resolvable'}}
+test('workspace browser controls expose fixed provider limits and observed summary (fixture)',{skip:browserGate,timeout:120000},async()=>{
  const host=await fixture();let browser;
  try{
   browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});const page=await browser.newPage();
@@ -355,7 +361,7 @@ for(const profile of ['renode-native','qemu-zephyr-native']){
  });
 }
 
-test('requirements studio browser: explicit local save, reload, stale save refusal and ReqIF roundtrip',{skip:!chromium,timeout:60000},async()=>{
+test('requirements studio browser: explicit local save, reload, stale save refusal and ReqIF roundtrip',{skip:browserGate,timeout:60000},async()=>{
  const host=await fixture();let browser;
  try{
   browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});const context=await browser.newContext();

@@ -210,9 +210,15 @@ test('synchronized evidence inventory and retained artifact validation (syntheti
   await save();await verifyCompleted(config,result);
   const changed=join(root,paths[0]);await writeFile(changed,'tampered');
   await assert.rejects(verifyCompleted(config,result),/artifact digest mismatch/);
-  await writeFile(changed,paths[0]);await rm(changed);await symlink(join(root,paths[1]),changed);
-  await assert.rejects(verifyCompleted(config,result),/canonical local file/);
-  await rm(changed);await writeFile(changed,paths[0]);
+  await writeFile(changed,paths[0]);
+  // Creating a symlink needs a privilege Windows withholds from an unelevated
+  // process, so the non-canonical-file case runs where the platform allows it;
+  // every other assertion in this sequence is unaffected.
+  if(process.platform!=='win32'){
+   await rm(changed);await symlink(join(root,paths[1]),changed);
+   await assert.rejects(verifyCompleted(config,result),/canonical local file/);
+   await rm(changed);await writeFile(changed,paths[0]);
+  }
   delete artifacts[paths[0]];await save();
   await assert.rejects(verifyCompleted(config,result),/artifact inventory/);
   artifacts[paths[0]]=hash(paths[0]);await save();
@@ -249,8 +255,10 @@ test('ARM grant retained artifact and lifecycle verification (synthetic fixture)
   await save();await verifyCompleted(config,result);
   for(const path of paths){const target=join(output,path);await writeFile(target,'changed');await assert.rejects(verifyCompleted(config,result),/artifact digest mismatch/);await writeFile(target,path);}
   await writeFile(rawPath,'{}');await assert.rejects(verifyCompleted(config,result),/capture digest mismatch/);await save();
-  const binary=join(output,paths[2]);await rm(binary);await symlink(join(output,paths[1]),binary);
-  await assert.rejects(verifyCompleted(config,result),/canonical local file/);await rm(binary);await writeFile(binary,paths[2]);
+  if(process.platform!=='win32'){
+   const binary=join(output,paths[2]);await rm(binary);await symlink(join(output,paths[1]),binary);
+   await assert.rejects(verifyCompleted(config,result),/canonical local file/);await rm(binary);await writeFile(binary,paths[2]);
+  }
   frames[2].b_epoch=2;await save();await assert.rejects(verifyCompleted(config,result),/lifecycle/);frames[2].b_epoch=1;
   await save();await verifyCompleted(config,result);
  }finally{await rm(output,{recursive:true,force:true});}
