@@ -145,3 +145,20 @@ project-bound sessions, sustained acquisition and live visualization remain
 separate. The added Python/Node/HTTP regressions use explicit fixtures.
 
 P01 discovery additionally refuses a missing or inaccessible TAP character device inside the unchanged containment. The ordinary minimal device namespace may not provide this prerequisite. This probe grants no capabilities and does not establish that the isolated runner has the required network-administration authorization. Such a runner must be qualified separately; no attempt is made to relax the host containment or automatically provision elevated access.
+
+
+### Native P01 measurement projection in the Runtime perspective
+
+Completed authorized short P01 batches now feed the existing measurement
+session and instrumentation rather than only the JSON result. The selected
+projection retains 19 native scalar values and two matched CAN endpoint
+events per application grant (maximum 672 events, no truncation for the
+32-grant profile). It validates the exact source, campaign and project
+identities, grant sequence, endpoint relationships and HPC output mask.
+The host-model ADC input voltages remain in the runtime summary, not the
+native signal catalog. The sole observation clock is the application grant
+clock; no device-uptime, shared emulator clock, wire timing or physical
+timing is inferred. JSON and canonical CSV exports use the existing
+measurement recording contract and retain the provider digest and project/
+campaign identities. This is completed batch inspection, not live native
+streaming, calibration authority or product acceptance.
