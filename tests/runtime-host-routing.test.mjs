@@ -36,7 +36,9 @@ test('trusted runtime routing admits only configured and authorized profiles',as
  assert.equal(r.invoke(invocation(IPC.START_OPERATION,{kind:'runtime.run',input:{providerId:'native-service',value:1}})).ok,false);
  f.allow(false);assert.equal(run(r).ok,false);assert.equal(f.created.length,0);
  f.allow(true);const started=run(r);assert.equal(started.ok,true);
- assert.equal(f.created[0].source,'/trusted/source');assert.equal(f.created[0].output,'/trusted/output/run-1');
+ // The host builds the run directory with the platform separator, so the
+ // expectation is derived the same way rather than hard-coding one spelling.
+ assert.equal(f.created[0].source,'/trusted/source');assert.equal(f.created[0].output,join('/trusted/output','run-1'));
  assert.equal(run(r).ok,false);f.finish(completed());await flush();r.close();
 });
 
