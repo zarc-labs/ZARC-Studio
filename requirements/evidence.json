@@ -8,9 +8,9 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "requirements/authority.json": "47acfc77a6c34ed7ef4fc84f4864aa16de98266f4d51d02f54fc3f812cc23830"
+          "requirements/authority.json": "b18c7a57948e07cf89c11c92ec70c7e525feb02e44b4dc2701bbe260fe64b83e"
         },
-        "tree": "1e3ab0b9a18b32eabe4b047257fd267e8d7aeff544cbd47d0c17e6d504de2566"
+        "tree": "31f6e3cd606cb3de5777713a98ddb3c7e1e83105f4746462b5b2d83dd6e35edb"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
       "input": "git ls-files over the published tree plus requirements/authority.json, which pins the reviewed upstream blobs instead of vendoring them",
@@ -46,9 +46,9 @@
       "source": {
         "files": {
           "tools/register.py": "9cf3265ba84c566974cf04c43d33d9f04d175b53b3f2028ed20cf2908ba9be51",
-          "requirements/authority.json": "47acfc77a6c34ed7ef4fc84f4864aa16de98266f4d51d02f54fc3f812cc23830"
+          "requirements/authority.json": "b18c7a57948e07cf89c11c92ec70c7e525feb02e44b4dc2701bbe260fe64b83e"
         },
-        "tree": "5df1d387a31eac2907bb28818dab01028b62522118a5629f00b6e1b3fcd490cc"
+        "tree": "3704cd61280d92caf1ca6b76d4bd15513df77f3d9b998200fdb5750cb5233143"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
       "input": "The evidence ladder in tools/register.py, the classification text in docs/verification.md, and the self-test case that attempts ACCEPTED without owner approval",
@@ -83,10 +83,10 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/domain.mjs": "57e7d1798e911f2a0253b069296b9f0cd16a2343bfead52891b62a82368e6ddd",
+          "lab/domain.mjs": "3c84d72e914d5adc5dc02a1a246f08781d2555a2926af46195da370a87f13155",
           "tests/evidence.test.mjs": "c6a3439d5300d1f9ef55592910bd1093693d99ae7ff83264b1326971c059b25d"
         },
-        "tree": "36ec023fcc224952ebdc9eaefc3fcd01f2350136256ceed2df333fd90bed4839"
+        "tree": "ad28593a93440133b2b230f977060d067d5e1cd19614a10ed025df29d02ea34b"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
       "input": "Install examples/lab-vendor.json, build an ECU from its declared 'zone' type, add it, reposition it to [2,1.4,-1], assign service 'energy' to it and validate the graph",
@@ -102,11 +102,11 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/domain.mjs": "57e7d1798e911f2a0253b069296b9f0cd16a2343bfead52891b62a82368e6ddd",
-          "tests/lab.test.mjs": "271099a5fdab7302a964f7347b3dc5724ddc8bc45daac9ca741c3b7ef14ca19b",
+          "lab/domain.mjs": "3c84d72e914d5adc5dc02a1a246f08781d2555a2926af46195da370a87f13155",
+          "tests/lab.test.mjs": "df3a88dbe15864f4066d3bf06d72343b01955c185d816025a1817da5366f87be",
           "tests/evidence.test.mjs": "c6a3439d5300d1f9ef55592910bd1093693d99ae7ff83264b1326971c059b25d"
         },
-        "tree": "3e3392cf860c6d005e24f63339eee930bb70a9c51cad4016dc3055719d0fcd1f"
+        "tree": "3d035418b027c10609a0bc784fc125f43333f56a73d661c9547aad2773b3afc4"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
       "input": "preview('ecu-0') on the default project, which hosts all six services, then preview('ecu-1') on the ECU hosting the drive service",
@@ -122,10 +122,10 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/domain.mjs": "57e7d1798e911f2a0253b069296b9f0cd16a2343bfead52891b62a82368e6ddd",
+          "lab/domain.mjs": "3c84d72e914d5adc5dc02a1a246f08781d2555a2926af46195da370a87f13155",
           "tests/evidence.test.mjs": "c6a3439d5300d1f9ef55592910bd1093693d99ae7ff83264b1326971c059b25d"
         },
-        "tree": "36ec023fcc224952ebdc9eaefc3fcd01f2350136256ceed2df333fd90bed4839"
+        "tree": "ad28593a93440133b2b230f977060d067d5e1cd19614a10ed025df29d02ea34b"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
       "input": "Template every vehicle kind against every architecture and compare the declared host graph",
@@ -141,11 +141,11 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/domain.mjs": "57e7d1798e911f2a0253b069296b9f0cd16a2343bfead52891b62a82368e6ddd",
-          "tests/lab.test.mjs": "271099a5fdab7302a964f7347b3dc5724ddc8bc45daac9ca741c3b7ef14ca19b",
+          "lab/domain.mjs": "3c84d72e914d5adc5dc02a1a246f08781d2555a2926af46195da370a87f13155",
+          "tests/lab.test.mjs": "df3a88dbe15864f4066d3bf06d72343b01955c185d816025a1817da5366f87be",
           "tests/evidence.test.mjs": "c6a3439d5300d1f9ef55592910bd1093693d99ae7ff83264b1326971c059b25d"
         },
-        "tree": "3e3392cf860c6d005e24f63339eee930bb70a9c51cad4016dc3055719d0fcd1f"
+        "tree": "3d035418b027c10609a0bc784fc125f43333f56a73d661c9547aad2773b3afc4"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
       "input": "Apply a valid change, then undo and redo it and compare snapshots",
@@ -161,11 +161,11 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/domain.mjs": "57e7d1798e911f2a0253b069296b9f0cd16a2343bfead52891b62a82368e6ddd",
-          "lab/vendor.mjs": "aee710ea5720da6490a4bdf485679ae38bb8bf0e78006fabfb1296b787c16388",
+          "lab/domain.mjs": "3c84d72e914d5adc5dc02a1a246f08781d2555a2926af46195da370a87f13155",
+          "lab/vendor.mjs": "5a18dfafd8436314d0c467423bbadc8ca1d68e7270911cb98d3792b4c50d5211",
           "tests/evidence.test.mjs": "c6a3439d5300d1f9ef55592910bd1093693d99ae7ff83264b1326971c059b25d"
         },
-        "tree": "8ad1864c4592f93032a0d60b956c1ef064ca3fa65ffcf59c5a72426265da15b3"
+        "tree": "ad1cac53d02c448f9ff667f6bb48c1a6b9f31144aaf3241c1e2190faf1a02f33"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
       "input": "Install two packages whose local signal is both named wheelSpeed (fictional.supplier v1 rad/s and fictional.supplier.thermal v2 km/h) and import one capture for each",
@@ -181,10 +181,10 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/domain.mjs": "57e7d1798e911f2a0253b069296b9f0cd16a2343bfead52891b62a82368e6ddd",
+          "lab/domain.mjs": "3c84d72e914d5adc5dc02a1a246f08781d2555a2926af46195da370a87f13155",
           "tests/evidence.test.mjs": "c6a3439d5300d1f9ef55592910bd1093693d99ae7ff83264b1326971c059b25d"
         },
-        "tree": "36ec023fcc224952ebdc9eaefc3fcd01f2350136256ceed2df333fd90bed4839"
+        "tree": "ad28593a93440133b2b230f977060d067d5e1cd19614a10ed025df29d02ea34b"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
       "input": "Submit samples with the timestamp, clock domain, source kind and quality each removed in turn, plus an empty clock domain and an unknown quality",
@@ -200,10 +200,10 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/domain.mjs": "57e7d1798e911f2a0253b069296b9f0cd16a2343bfead52891b62a82368e6ddd",
+          "lab/domain.mjs": "3c84d72e914d5adc5dc02a1a246f08781d2555a2926af46195da370a87f13155",
           "tests/evidence.test.mjs": "c6a3439d5300d1f9ef55592910bd1093693d99ae7ff83264b1326971c059b25d"
         },
-        "tree": "36ec023fcc224952ebdc9eaefc3fcd01f2350136256ceed2df333fd90bed4839"
+        "tree": "ad28593a93440133b2b230f977060d067d5e1cd19614a10ed025df29d02ea34b"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
       "input": "Remove the ECU hosting the drive service and inspect the emitted samples",
@@ -219,10 +219,10 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/vendor.mjs": "aee710ea5720da6490a4bdf485679ae38bb8bf0e78006fabfb1296b787c16388",
-          "tests/vendor.test.mjs": "4803bbb7e5b81e38ebbb89bb4228c13c267b6537687d588bb48b917e42155984"
+          "lab/vendor.mjs": "5a18dfafd8436314d0c467423bbadc8ca1d68e7270911cb98d3792b4c50d5211",
+          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d"
         },
-        "tree": "e5b866f7c9b5f0c0eaf3533c4a0fe07696383cb5922b092c412cb2d78ed80462"
+        "tree": "2ba9a4d05d9a3f47a25ed09f54d84e0be442a43c1d96c46db639e443908282c8"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
       "input": "Import a vendor capture containing an undeclared signal name and a capture whose package version does not match the installed definition",
@@ -238,10 +238,10 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/domain.mjs": "57e7d1798e911f2a0253b069296b9f0cd16a2343bfead52891b62a82368e6ddd",
+          "lab/domain.mjs": "3c84d72e914d5adc5dc02a1a246f08781d2555a2926af46195da370a87f13155",
           "tests/evidence.test.mjs": "c6a3439d5300d1f9ef55592910bd1093693d99ae7ff83264b1326971c059b25d"
         },
-        "tree": "36ec023fcc224952ebdc9eaefc3fcd01f2350136256ceed2df333fd90bed4839"
+        "tree": "ad28593a93440133b2b230f977060d067d5e1cd19614a10ed025df29d02ea34b"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
       "input": "Push 1300 frames into a Recorder bounded to 1200 frames and export",
@@ -257,10 +257,10 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/domain.mjs": "57e7d1798e911f2a0253b069296b9f0cd16a2343bfead52891b62a82368e6ddd",
+          "lab/domain.mjs": "3c84d72e914d5adc5dc02a1a246f08781d2555a2926af46195da370a87f13155",
           "tests/evidence.test.mjs": "c6a3439d5300d1f9ef55592910bd1093693d99ae7ff83264b1326971c059b25d"
         },
-        "tree": "36ec023fcc224952ebdc9eaefc3fcd01f2350136256ceed2df333fd90bed4839"
+        "tree": "ad28593a93440133b2b230f977060d067d5e1cd19614a10ed025df29d02ea34b"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
       "input": "Record 12 deterministic steps of the reference provider and round-trip the recording",
@@ -276,10 +276,10 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/domain.mjs": "57e7d1798e911f2a0253b069296b9f0cd16a2343bfead52891b62a82368e6ddd",
+          "lab/domain.mjs": "3c84d72e914d5adc5dc02a1a246f08781d2555a2926af46195da370a87f13155",
           "tests/evidence.test.mjs": "c6a3439d5300d1f9ef55592910bd1093693d99ae7ff83264b1326971c059b25d"
         },
-        "tree": "36ec023fcc224952ebdc9eaefc3fcd01f2350136256ceed2df333fd90bed4839"
+        "tree": "ad28593a93440133b2b230f977060d067d5e1cd19614a10ed025df29d02ea34b"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
       "input": "Step the reference provider from rest with 0.5 throttle, then coast, brake from rest, and step with reduced friction",
@@ -295,10 +295,10 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/domain.mjs": "57e7d1798e911f2a0253b069296b9f0cd16a2343bfead52891b62a82368e6ddd",
-          "tests/lab.test.mjs": "271099a5fdab7302a964f7347b3dc5724ddc8bc45daac9ca741c3b7ef14ca19b"
+          "lab/domain.mjs": "3c84d72e914d5adc5dc02a1a246f08781d2555a2926af46195da370a87f13155",
+          "tests/lab.test.mjs": "df3a88dbe15864f4066d3bf06d72343b01955c185d816025a1817da5366f87be"
         },
-        "tree": "63d406f1379bceae208f669867ecbcfec7d90e208787c2d2de8c642428369ee1"
+        "tree": "f91600cac449de764f3f9d1f3202fc3eb03bea84157ed084fe6b2a1a2a311dcd"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
       "input": "Run the same 20-step input sequence twice through scenario() on one project",
@@ -314,11 +314,11 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/domain.mjs": "57e7d1798e911f2a0253b069296b9f0cd16a2343bfead52891b62a82368e6ddd",
+          "lab/domain.mjs": "3c84d72e914d5adc5dc02a1a246f08781d2555a2926af46195da370a87f13155",
           "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
           "tests/evidence.test.mjs": "c6a3439d5300d1f9ef55592910bd1093693d99ae7ff83264b1326971c059b25d"
         },
-        "tree": "2a5277cd2f21ed9ba74a64b256fcb9d5b19e4a574242d6cbf75576bde105fd66"
+        "tree": "af8658369eb89427ccf605e9bdb46a461a1bcb2abef2cdc5e224615526a04e78"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
       "input": "Install two independent declarative packages through the documented manifest contract without touching core files",
@@ -334,11 +334,11 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/domain.mjs": "57e7d1798e911f2a0253b069296b9f0cd16a2343bfead52891b62a82368e6ddd",
+          "lab/domain.mjs": "3c84d72e914d5adc5dc02a1a246f08781d2555a2926af46195da370a87f13155",
           "schemas/extension.schema.json": "040a9440f274b6a77430252da00cf615ea50b766333db271f956100ee0c310b7",
           "tests/evidence.test.mjs": "c6a3439d5300d1f9ef55592910bd1093693d99ae7ff83264b1326971c059b25d"
         },
-        "tree": "87277419c955f6d2ab0f759f7c6484a145e73c7c4805225df8c631eb06c5e230"
+        "tree": "4e16483843df2ce33e61996506ffce5dec5abd5ffaaae2e2d5f4bd1fba746801"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
       "input": "Mutate a valid manifest eleven ways: remove dependencies or capabilities, declare a dependency, a non-admitted or empty capability, a permission, an upper-case or dotless id, a non-semver version and an unknown field",
@@ -354,11 +354,11 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/domain.mjs": "57e7d1798e911f2a0253b069296b9f0cd16a2343bfead52891b62a82368e6ddd",
-          "lab/vendor.mjs": "aee710ea5720da6490a4bdf485679ae38bb8bf0e78006fabfb1296b787c16388",
+          "lab/domain.mjs": "3c84d72e914d5adc5dc02a1a246f08781d2555a2926af46195da370a87f13155",
+          "lab/vendor.mjs": "5a18dfafd8436314d0c467423bbadc8ca1d68e7270911cb98d3792b4c50d5211",
           "tests/evidence.test.mjs": "c6a3439d5300d1f9ef55592910bd1093693d99ae7ff83264b1326971c059b25d"
         },
-        "tree": "8ad1864c4592f93032a0d60b956c1ef064ca3fa65ffcf59c5a72426265da15b3"
+        "tree": "ad1cac53d02c448f9ff667f6bb48c1a6b9f31144aaf3241c1e2190faf1a02f33"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
       "input": "Scan every lab module for eval, new Function, dynamic import and network APIs, and attempt to install packages with permissions or non-admitted capabilities",
@@ -374,10 +374,10 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/domain.mjs": "57e7d1798e911f2a0253b069296b9f0cd16a2343bfead52891b62a82368e6ddd",
+          "lab/domain.mjs": "3c84d72e914d5adc5dc02a1a246f08781d2555a2926af46195da370a87f13155",
           "tests/evidence.test.mjs": "c6a3439d5300d1f9ef55592910bd1093693d99ae7ff83264b1326971c059b25d"
         },
-        "tree": "36ec023fcc224952ebdc9eaefc3fcd01f2350136256ceed2df333fd90bed4839"
+        "tree": "ad28593a93440133b2b230f977060d067d5e1cd19614a10ed025df29d02ea34b"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
       "input": "Assign the drive service to an unknown host, a host declaring only the ui capability, a zero-CPU host and a disabled host, then to a compatible host",
@@ -393,10 +393,10 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/domain.mjs": "57e7d1798e911f2a0253b069296b9f0cd16a2343bfead52891b62a82368e6ddd",
+          "lab/domain.mjs": "3c84d72e914d5adc5dc02a1a246f08781d2555a2926af46195da370a87f13155",
           "tests/evidence.test.mjs": "c6a3439d5300d1f9ef55592910bd1093693d99ae7ff83264b1326971c059b25d"
         },
-        "tree": "36ec023fcc224952ebdc9eaefc3fcd01f2350136256ceed2df333fd90bed4839"
+        "tree": "ad28593a93440133b2b230f977060d067d5e1cd19614a10ed025df29d02ea34b"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
       "input": "Load a distributed project, inspect its links, service requirements and compare().declaredLinks, then submit a dangling link and a power-kind link",
@@ -412,10 +412,10 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/domain.mjs": "57e7d1798e911f2a0253b069296b9f0cd16a2343bfead52891b62a82368e6ddd",
+          "lab/domain.mjs": "3c84d72e914d5adc5dc02a1a246f08781d2555a2926af46195da370a87f13155",
           "tests/evidence.test.mjs": "c6a3439d5300d1f9ef55592910bd1093693d99ae7ff83264b1326971c059b25d"
         },
-        "tree": "36ec023fcc224952ebdc9eaefc3fcd01f2350136256ceed2df333fd90bed4839"
+        "tree": "ad28593a93440133b2b230f977060d067d5e1cd19614a10ed025df29d02ea34b"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
       "input": "Serialise a project with an installed package and a reassigned service to JSON and reload it, then submit version 2, a missing parameters block, an empty ECU list and an unknown vehicle kind",
@@ -431,9 +431,9 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "docs/feature-status.md": "e28351dd5ee25c7509ab33f14e318879957e26fe98767c1095398c1f15e0edf2"
+          "docs/feature-status.md": "2395525ee3db48c503e511e038aaf26a4c6190e0fad6bf0e63b81f3f1a7c9ba2"
         },
-        "tree": "63eeacd79ed747b9f60e46b1154735b29c4e12c9d27d9bd02d6361d6838825be"
+        "tree": "fe07622e82e6245caf3220c61c59924f8b105953bb315f8e402db5b552b54ddf"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
       "input": "Review of the feature catalog against test evidence after the 2026-12-11 evidence batches",
@@ -449,10 +449,10 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/domain.mjs": "57e7d1798e911f2a0253b069296b9f0cd16a2343bfead52891b62a82368e6ddd",
+          "lab/domain.mjs": "3c84d72e914d5adc5dc02a1a246f08781d2555a2926af46195da370a87f13155",
           "tests/evidence.test.mjs": "c6a3439d5300d1f9ef55592910bd1093693d99ae7ff83264b1326971c059b25d"
         },
-        "tree": "36ec023fcc224952ebdc9eaefc3fcd01f2350136256ceed2df333fd90bed4839"
+        "tree": "ad28593a93440133b2b230f977060d067d5e1cd19614a10ed025df29d02ea34b"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
       "input": "Inspect every service in the default fixture for identity, interface, deployment, dependency and resource metadata, then compare() before and after removing a host",
@@ -468,10 +468,10 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/domain.mjs": "57e7d1798e911f2a0253b069296b9f0cd16a2343bfead52891b62a82368e6ddd",
+          "lab/domain.mjs": "3c84d72e914d5adc5dc02a1a246f08781d2555a2926af46195da370a87f13155",
           "tests/evidence.test.mjs": "c6a3439d5300d1f9ef55592910bd1093693d99ae7ff83264b1326971c059b25d"
         },
-        "tree": "36ec023fcc224952ebdc9eaefc3fcd01f2350136256ceed2df333fd90bed4839"
+        "tree": "ad28593a93440133b2b230f977060d067d5e1cd19614a10ed025df29d02ea34b"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
       "input": "Preview then remove the ECU hosting steer and brake in the default fixture and inspect placement, availability, samples and the rendering path",
@@ -488,9 +488,9 @@
       "source": {
         "files": {
           "docs/trust.md": "3f8cd15b6fea74fb4a53a96bb5191894c6311b5d1eda0c0fc080355d40042172",
-          "docs/feature-status.md": "e28351dd5ee25c7509ab33f14e318879957e26fe98767c1095398c1f15e0edf2"
+          "docs/feature-status.md": "2395525ee3db48c503e511e038aaf26a4c6190e0fad6bf0e63b81f3f1a7c9ba2"
         },
-        "tree": "fd39f24189e448a8e6a7e2c540c88aba4bec1472df61b992f38cfc65ccea38d7"
+        "tree": "8e2184e976b08ea04da3406cc8dcc45ad5c38c69b2dcafc40f5fe5b5e2e54747"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
       "input": "Scan every committed document for certification, compliance, ASIL and qualification claims and check each hit against its context",
