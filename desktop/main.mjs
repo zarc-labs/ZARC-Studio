@@ -127,12 +127,14 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
     if(req.url==='/api/v1/native-project/select'){
      if(!router.projectSwitch)return reject(res,404,'Native project switching is not configured');
      let request;try{request=await body(req,MAX_BODY,false)}catch{return reject(res,400,'Invalid native project request')}
+     if(development?.hasPending())return reject(res,409,'Native development operation is active');
      try{router.selectNativeProject(request);return send(res,200,session())}
      catch{return reject(res,409,'Native project selection refused; check revision, authorization and operation cleanup')}
     }
     if(!['/api/v1/invoke','/api/v1/observe'].includes(req.url))return reject(res,404,'Unknown local method');
     let value;try{value=await body(req)}catch{return reject(res,400,'Invalid or oversized JSON request')}
     try{
+     if(req.url==='/api/v1/invoke'&&development?.hasPending())return reject(res,409,'Native development operation is active');
      const result=req.url==='/api/v1/invoke'?router.invoke(value):router.observe(value);
      validateBoundedJson(result);return send(res,200,result);
     }catch{return reject(res,400,'Local request refused')}
