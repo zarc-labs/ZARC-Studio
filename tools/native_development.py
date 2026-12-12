@@ -29,7 +29,7 @@ def source_inventory(runner, root):
     raw = runner.run(["git", "ls-files", "-z", "--", "src/runtime/core/src",
                       "src/runtime/core/include/zarc"], root)
     paths = [name for name in raw.decode("utf-8").split("\0") if SOURCE_PATTERN.fullmatch(name)]
-    require(1 <= len(paths) <= 128 and len(set(paths)) == len(paths), "Invalid source inventory")
+    require(1 <= len(paths) <= 256 and len(set(paths)) == len(paths), "Invalid source inventory")
     inventory = {}
     total = 0
     for name in sorted(paths):
@@ -120,7 +120,8 @@ def language_symbols(runner, root, output, source, text, *, action="symbols",
 
     try:
         os.set_blocking(process.stdin.fileno(), False)
-        request(1, "initialize", {"processId": None, "rootUri": root.as_uri(), "capabilities": {}})
+        request(1, "initialize", {"processId": None, "rootUri": root.as_uri(),
+                                  "capabilities": {"general": {"positionEncodings": ["utf-16"]}}})
         send({"method": "initialized", "params": {}})
         send({"method": "textDocument/didOpen", "params": {"textDocument": {
             "uri": source.as_uri(), "languageId": "c", "version": 1, "text": text}}})
