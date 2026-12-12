@@ -57,12 +57,14 @@
       "paths": [
         "lab/simulation-engine.mjs",
         "lab/simulation-reference.mjs",
+        "lab/simulation-sweep.mjs",
         "lab/virtual-hardware.mjs",
         "lab/vehicle-geometry.mjs",
         "lab/si-motion.mjs"
       ],
       "tests": [
         "tests/simulation-engine.test.mjs",
+        "tests/simulation-sweep.test.mjs",
         "tests/vehicle-geometry.test.mjs",
         "tests/si-motion.test.mjs"
       ],
