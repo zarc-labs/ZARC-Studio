@@ -88,7 +88,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 
 ### cli
 
-- `cli/main.mjs` imports: core/source-workbench.mjs, lab/architecture-model.mjs, lab/domain.mjs, lab/extension-sdk-v1.mjs, lab/project.mjs
+- `cli/main.mjs` imports: core/source-workbench.mjs, lab/architecture-model.mjs, lab/domain.mjs, lab/extension-sdk-v1.mjs, lab/measurement.mjs, lab/project.mjs
 - `cli/workspace.mjs` imports: services/storage.mjs
 
 ### desktop
