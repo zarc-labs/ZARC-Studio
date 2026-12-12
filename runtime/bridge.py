@@ -29,6 +29,7 @@ PROFILES = {
     "renode-capture": ("recorded-replay", ()),
     "runtime-qemu-grant": ("fresh-native-qemu-grant-campaign", ("bwrap", "west", "cmake", "cc", "c++")),
     "runtime-lockstep": ("fresh-native-synchronized-campaign", ("bwrap", "west", "cmake", "cc", "c++", "renode-test", "ip")),
+    "p01-native": ("fresh-native-p01-campaign", ("bwrap", "bash", "git", "ip", "sudo", "sha256sum", "renode-test", "qemu-system-aarch64", "python3")),
     "renode-native": ("fresh-native-firmware-fixture", ("bwrap", "west", "renode", "renode-test")),
     "qemu-zephyr-native": ("fresh-native-firmware-fixture", ("bwrap", "west")),
 }
@@ -45,6 +46,7 @@ SOURCE_PATHS = {
     "renode-capture": "src/engineering/simulation/provider.py",
     "runtime-qemu-grant": "simulation/providers/runtime-qemu/test_provider.cpp",
     "runtime-lockstep": "simulation/providers/runtime-lockstep/run-native-isolated.sh",
+    "p01-native": "src/engineering/simulation/p01_demo.py",
     "renode-native": "src/engineering/simulation/provider_session.py",
     "qemu-zephyr-native": "src/engineering/simulation/qemu_provider.py",
 }
@@ -53,7 +55,9 @@ BLOCKED = {
 }
 
 GRANT_PROFILES = {"runtime-qemu-grant", "runtime-lockstep"}
-FIRMWARE = {"renode-native", "qemu-zephyr-native"} | GRANT_PROFILES
+FIRMWARE = {"renode-native", "qemu-zephyr-native", "p01-native"} | GRANT_PROFILES
+P01_PROJECT_LIMIT = 32768
+P01_SCOPE = "selected five-node native P01 application grants; not shared emulator or physical time"
 ZEPHYR_PIN = "413b789deb391d3a37d06b463288a5fe765ee57e"
 ROLES = {"sensor", "gateway", "body", "observer"}
 
@@ -190,6 +194,14 @@ def discovery(runner, root, pin):
         missing = [d for d in deps if not shutil.which(d)]
         if not (root / SOURCE_PATHS[name]).is_file():
             missing.append("source:" + SOURCE_PATHS[name])
+        if name == "p01-native":
+            for path in ("src/engineering/simulation/p01_project.py",
+                         "src/engineering/simulation/p01_retained.py",
+                         "simulation/renode/run-p01-hpc.sh",
+                         "build/p01-network-evidence/images.sha256",
+                         "build/p01-hpc-evidence/images.sha256"):
+                if not (root / path).is_file():
+                    missing.append("source or provisioned artifact:" + path)
         if name in FIRMWARE and not missing:
             if containment is None:
                 containment = namespace_ready(runner, root)
@@ -525,7 +537,63 @@ def native_grant(runner, root, profile, output, args):
     return {"record":report,"source_commit":args.commit,"tool_sha256":pins,"zephyr_commit":ZEPHYR_PIN,"sdk_version":"0.17.2","containment":"PID_AND_NETWORK_NAMESPACE","acceptance":"NOT RUN"}, observed
 
 
+def native_p01(runner, root, output, args):
+    """Run only the existing short native project inside existing containment."""
+    require(namespace_ready(runner, root), "working PID/network namespace containment required")
+    project = args.p01_project
+    pin = args.p01_project_sha256
+    require(project and project.is_absolute() and project.is_file() and not project.is_symlink()
+            and type(pin) is str and DIGEST.fullmatch(pin), "trusted pinned P01 project required")
+    with project.open("rb") as stream:
+        raw = stream.read(P01_PROJECT_LIMIT + 1)
+    require(0 < len(raw) <= P01_PROJECT_LIMIT and hashlib.sha256(raw).hexdigest() == pin,
+            "P01 project digest or size mismatch")
+    retained = output / "project-input.json"
+    with retained.open("xb") as stream:
+        stream.write(raw)
+    # Reserve time for the existing native runner's process cleanup. Never
+    # extend the outer supervisor deadline or retry outside containment.
+    remaining = int(runner.deadline - time.monotonic()) - 25
+    require(remaining >= 30, "insufficient time for native P01 campaign and cleanup")
+    code = (
+        "from pathlib import Path; "
+        "from engineering.simulation.p01_project import read; "
+        "from engineering.simulation.p01_demo import P01Demo, require; "
+        "from engineering.simulation.p01_retained import verify_retained; "
+        "from engineering.simulation.lockstep_native_campaign import digest, canonical; "
+        "root=Path(sys.argv[1]); commit=sys.argv[2]; output=Path(sys.argv[3]); project=Path(sys.argv[4]); "
+        "selected=read(project,root,commit); plan=selected['scenario']; "
+        "require(plan is None or plan['schema']=='zarc.p01-demand/1','short P01 project required'); "
+        "demo=P01Demo(root,commit,output,int(sys.argv[5]),project=project); "
+        "require(demo.project==selected,'P01 project changed during admission'); "
+        "report=demo.run(); require(report['state']=='COMPLETED','native P01 did not complete'); "
+        "pin=digest(canonical(report)+b'\\n'); "
+        "print(json.dumps(verify_retained(output,root,commit,pin),allow_nan=False))")
+    run = output / "run"
+    review = python_call(runner, root, code, args.commit, run, retained, remaining, contained=True)
+    require(type(review) is dict and review.get("schema") == "zarc.p01-retained-campaign-review/1"
+            and review.get("source_commit") == args.commit and review.get("reported_native_execution") == "PASS_SCOPED"
+            and review.get("retained_projection") == review.get("raw_capture_inventory") == "MATCH_SCOPED"
+            and review.get("acceptance") == "NOT RUN" and type(review.get("observed_grants")) is int
+            and 1 <= review["observed_grants"] <= 32, "invalid retained P01 review")
+    campaign = read_json(run / "campaign.json")
+    campaign_pin = file_hash(run / "campaign.json")
+    project_pin = file_hash(run / "project.json")
+    require(review.get("campaign_sha256") == campaign_pin and review.get("run_id") == campaign.get("run_id")
+            and campaign.get("project_sha256") == project_pin
+            and file_hash(retained) == pin, "native P01 retained input or campaign mismatch")
+    frames = campaign["observations"]["projection"]["frames"]
+    require(type(frames) is list and len(frames) == review["observed_grants"], "native P01 frame count mismatch")
+    return {"schema": "zarc-studio.native-p01/1", "source_commit": args.commit,
+            "project_input_sha256": pin, "project_sha256": project_pin,
+            "campaign_sha256": campaign_pin, "review": review,
+            "containment": "PID_AND_NETWORK_NAMESPACE", "acceptance": "NOT RUN"}, {
+            "frames": frames, "project_sha256": project_pin, "campaign_sha256": campaign_pin, "scope": P01_SCOPE}
+
+
 def execute(runner, root, profile, output, args):
+    if profile == "p01-native":
+        return native_p01(runner, root, output, args)
     if profile in GRANT_PROFILES:
         return native_grant(runner, root, profile, output, args)
     if profile in FIRMWARE:
@@ -577,6 +645,8 @@ def main():
     p.add_argument("--arm")
     p.add_argument("--riscv")
     p.add_argument("--grant-config", type=Path)
+    p.add_argument("--p01-project", type=Path)
+    p.add_argument("--p01-project-sha256")
     p.add_argument("--workspace", type=Path)
     p.add_argument("--sdk", type=Path)
     p.add_argument("--binary", type=Path)
@@ -603,6 +673,8 @@ def main():
             print(json.dumps(info))
             return 0
         require(args.profile and args.output, "profile and new output directory required")
+        require((args.p01_project is None and args.p01_project_sha256 is None) or args.profile == "p01-native",
+                "P01 project options belong only to p01-native")
         require(args.value is None or (args.profile == "native-core-scenario" and 0 <= args.value <= 100), "batch request value is admitted only by native-core-scenario (0..100)")
         require(not info["providers"][args.profile]["missing"], "required tools or source unavailable: " + ", ".join(info["providers"][args.profile]["missing"]))
         studio = Path(__file__).resolve().parents[1]
