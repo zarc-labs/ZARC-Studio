@@ -211,8 +211,14 @@ def check_cycles(edges):
         trail.append(node)
         for target in sorted(edges.get(node) or ()):
             if state.get(target) == 'open':
-                start = trail.index(target)
-                problems.append('import cycle: ' + ' -> '.join(trail[start:] + [target]))
+                cycle = trail[trail.index(target):]
+                # Rotate the cycle so it is named from its lexicographically first
+                # member. Which node the walk enters from depends on unrelated
+                # imports elsewhere in the tree, so without this the same illegal
+                # graph would be reported under different rotations.
+                pivot = min(range(len(cycle)), key=lambda index: cycle[index])
+                cycle = cycle[pivot:] + cycle[:pivot]
+                problems.append('import cycle: ' + ' -> '.join(cycle + [cycle[0]]))
             elif target not in state:
                 visit(target)
         trail.pop()
