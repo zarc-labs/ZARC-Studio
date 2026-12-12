@@ -6,8 +6,8 @@ import {tmpdir} from 'node:os';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
-import {createProject,serializeProject,MAX_PROJECT_BYTES} from '../lab/project.mjs';
-import {openProjectStore,readPortableProjectFile,PROJECT_STORE_FILES as F} from '../services/storage.mjs';
+import {createProject,serializeProject,MAX_PROJECT_BYTES,createProjectWorkspace,MAX_WORKSPACE_BYTES} from '../lab/project.mjs';
+import {openProjectStore,readPortableProjectFile,PROJECT_STORE_FILES as F,openWorkspaceStore,readPortableWorkspaceFile,WORKSPACE_STORE_FILES as W} from '../services/storage.mjs';
 const project=name=>serializeProject(createProject({name,kind:'EV',architecture:'zonal'}));
 const hash=value=>createHash('sha256').update(value).digest('hex');
 async function directory(run){
@@ -121,4 +121,59 @@ test('trusted operator CLI supports read, save, stale refusal and explicit resto
  assert.equal(JSON.parse(restore.stdout).project.name,'Alpha');
  assert.equal(await readFile(join(root,F.recovery),'utf8'),project('Beta'));
  assert.equal((await readdir(root)).includes(F.lock),false);
+}));
+
+const workspace=(...names)=>{const w=createProjectWorkspace();for(const name of names)w.add(project(name));return w.exportText()};
+test('PRJ-006 durable workspace saves independently of single projects and restores previous revisions',()=>directory(async root=>{
+ const single=await openProjectStore(root);let multi;
+ try{
+  multi=await openWorkspaceStore(root);
+  await assert.rejects(openWorkspaceStore(root),/directory is locked/);
+  const one=await single.save(project('Single'),null);
+  assert.deepEqual(await multi.read(),{state:'MISSING',sha256:null,workspace:null});
+  const a=await multi.save(workspace('Alpha','Beta'),null);
+  assert.equal(a.sha256,hash(workspace('Alpha','Beta')));assert.equal(a.workspace.active,1);
+  assert.equal((await multi.save(workspace('Alpha','Beta'),a.sha256)).changed,false);
+  await assert.rejects(multi.save(workspace('Wrong'),null),/Stale project revision/);
+  const b=await multi.save(workspace('Gamma'),a.sha256);
+  assert.equal(await readFile(join(root,W.previous),'utf8'),workspace('Alpha','Beta'));
+  const restored=await multi.restorePrevious(b.sha256);
+  assert.equal(restored.sha256,a.sha256);assert.deepEqual(restored.workspace.projects.map(p=>p.name),['Alpha','Beta']);
+  assert.equal(await readFile(join(root,W.recovery),'utf8'),workspace('Gamma'));
+  assert.equal((await single.read()).sha256,one.sha256);
+ }finally{try{if(multi)await multi.close()}finally{await single.close()}}
+ const reopened=await openWorkspaceStore(root);try{assert.equal((await reopened.read()).workspace.projects.length,2)}finally{await reopened.close()}
+ assert.equal((await readdir(root)).includes(W.lock),false);
+}));
+test('workspace admission, size, stale revision, and corrupt recovery preserve durable state',()=>directory(async root=>{
+ const multi=await openWorkspaceStore(root);
+ try{
+  const a=await multi.save(workspace('Alpha'),null);
+  const before=await readFile(join(root,W.project),'utf8');
+  for(const invalid of ['{broken',JSON.stringify({...JSON.parse(before),active:99}), 'x'.repeat(MAX_WORKSPACE_BYTES+1)]){
+   await assert.rejects(multi.save(invalid,a.sha256));assert.equal(await readFile(join(root,W.project),'utf8'),before);
+  }
+  const b=await multi.save(workspace('Beta'),a.sha256);
+  await writeFile(join(root,W.project),Buffer.from([0xff]));
+  const corrupt=await multi.read();assert.equal(corrupt.state,'CORRUPT');
+  await assert.rejects(multi.restorePrevious(b.sha256),/Stale/);
+  await assert.rejects(multi.save(workspace('Replacement'),corrupt.sha256),/Current workspace is corrupt/);
+  const recovered=await multi.restorePrevious(corrupt.sha256);
+  assert.equal(recovered.workspace.projects[0].name,'Alpha');
+  assert.deepEqual(await readFile(join(root,W.recovery)),Buffer.from([0xff]));
+ }finally{await multi.close()}
+}));
+test('trusted workspace CLI round-trips a portable collection, refuses stale writes and restores',()=>directory(async root=>{
+ const cli=fileURLToPath(new URL('../cli/workspace.mjs',import.meta.url));
+ const call=(...args)=>spawnSync(process.execPath,[cli,...args],{encoding:'utf8',timeout:15000});
+ const input=join(root,'input.json');await writeFile(input,workspace('Alpha','Beta'));
+ assert.equal(await readPortableWorkspaceFile(input),workspace('Alpha','Beta'));
+ assert.equal(JSON.parse(call('workspace-read',root).stdout).state,'MISSING');
+ const first=call('workspace-save',root,input,'none');assert.equal(first.status,0,first.stderr);
+ const a=JSON.parse(first.stdout);await writeFile(input,workspace('Gamma'));
+ assert.equal(call('workspace-save',root,input,'none').status,1);
+ const second=call('workspace-save',root,input,a.sha256);assert.equal(second.status,0,second.stderr);
+ const b=JSON.parse(second.stdout);const restored=call('workspace-restore',root,b.sha256);
+ assert.equal(restored.status,0,restored.stderr);assert.deepEqual(JSON.parse(restored.stdout).workspace.projects.map(p=>p.name),['Alpha','Beta']);
+ assert.equal((await readdir(root)).includes(W.lock),false);
 }));
