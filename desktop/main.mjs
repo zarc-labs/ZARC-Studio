@@ -102,7 +102,7 @@ export async function createWorkspaceServer({router,scope,token,port=0}){
  origin='http://127.0.0.1:'+server.address().port;
  function close(){
   if(!closing){
-   router.close();
+   try{router.close()}catch{/* router shutdown errors are non-fatal */}
    closing=(async()=>{
     await new Promise(resolve=>server.close(resolve));
     // Do not report shutdown complete while provider cleanup is pending.

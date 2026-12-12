@@ -23,4 +23,4 @@ export async function runWorkspace(args,{out=process.stdout,err=process.stderr}=
  out.write(JSON.stringify(result)+'\n');return 0;
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url)
- process.exitCode=await runWorkspace(process.argv.slice(2));
+ try{process.exitCode=await runWorkspace(process.argv.slice(2));}catch(error){console.error('workspace: '+error.message);process.exitCode=1}
