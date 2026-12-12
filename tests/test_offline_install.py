@@ -1,0 +1,115 @@
+"""Linux/Bash regression for the offline dependency installation evidence runner."""
+# SPDX-License-Identifier: MIT
+import base64
+import functools
+import hashlib
+import http.server
+import io
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tarfile
+import tempfile
+import threading
+import unittest
+
+SCRIPT = Path(__file__).resolve().parents[1] / "tools/verify-offline-install.sh"
+
+
+class OfflineInstallTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name) / "workspace"
+        self.root.mkdir()
+        (self.root / "tools").mkdir()
+        shutil.copyfile(SCRIPT, self.root / "tools/verify-offline-install.sh")
+        self.registry = Path(temporary.name) / "registry"
+        self.registry.mkdir()
+        self.requests = []
+        observed = self.requests
+
+        class Handler(http.server.SimpleHTTPRequestHandler):
+            def do_GET(self):
+                observed.append(self.path)
+                super().do_GET()
+
+            def log_message(self, *_):
+                pass
+
+        self.server = http.server.ThreadingHTTPServer(
+            ("127.0.0.1", 0), functools.partial(Handler, directory=str(self.registry)))
+        thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(thread.join, 5)
+        self.addCleanup(self.server.shutdown)
+        address = f"http://127.0.0.1:{self.server.server_port}"
+        self.env = dict(os.environ, npm_config_registry=address, npm_config_audit="false",
+                        npm_config_fund="false", npm_config_fetch_retries="0")
+        # A lifecycle script would fail installation if the ignore-scripts policy regressed.
+        manifest = {"name": "zarc-test-fixture", "version": "1.0.0",
+                    "scripts": {"install": 'node -e "process.exit(99)"'}}
+        tarball = self.registry / "fixture.tgz"
+        with tarfile.open(tarball, "w:gz") as archive:
+            for name, raw in (("package/package.json", json.dumps(manifest).encode()),
+                              ("package/index.js", b"module.exports = 42;\n")):
+                entry = tarfile.TarInfo(name)
+                entry.size = len(raw)
+                archive.addfile(entry, io.BytesIO(raw))
+        integrity = "sha512-" + base64.b64encode(hashlib.sha512(tarball.read_bytes()).digest()).decode()
+        package = {"name": "offline-test", "version": "1.0.0", "private": True,
+                   "dependencies": {"zarc-test-fixture": "1.0.0"}}
+        lock = {"name": package["name"], "version": package["version"], "lockfileVersion": 3,
+                "requires": True, "packages": {"": package, "node_modules/zarc-test-fixture": {
+                    "version": "1.0.0", "resolved": address + "/fixture.tgz",
+                    "integrity": integrity, "hasInstallScript": True}}}
+        for name, value in (("package.json", package), ("package-lock.json", lock)):
+            (self.root / name).write_text(json.dumps(value) + "\n", encoding="utf-8")
+        self.git("init", "-q")
+        self.git("add", "package.json", "package-lock.json", "tools/verify-offline-install.sh")
+        self.git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                 "commit", "-qm", "synthetic fixture")
+
+    def git(self, *args):
+        subprocess.run(["git", *args], cwd=self.root, check=True, capture_output=True, timeout=15)
+
+    def invoke(self, name):
+        return subprocess.run(["bash", "tools/verify-offline-install.sh", name], cwd=self.root,
+                              env=self.env, text=True, capture_output=True, timeout=90)
+
+    def status(self, name, stage, code):
+        evidence = self.root / name
+        self.assertEqual((evidence / "final-stage.txt").read_text().strip(), stage)
+        self.assertEqual((evidence / "exit-code.txt").read_text().strip(), str(code))
+
+    def test_seed_and_fresh_offline_restore(self):
+        result = self.invoke("evidence")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.status("evidence", "complete", 0)
+        self.assertEqual(self.requests, ["/fixture.tgz"])
+        self.assertEqual((self.root / "evidence/install-differences.txt").read_text(), "")
+        self.assertNotEqual(self.invoke("evidence").returncode, 0)
+        self.status("evidence", "complete", 0)
+
+    def test_source_drift_refused_before_install(self):
+        package = self.root / "package.json"
+        package.write_text(package.read_text() + "\n", encoding="utf-8")
+        result = self.invoke("evidence")
+        self.assertNotEqual(result.returncode, 0)
+        self.status("evidence", "source-identity", result.returncode)
+        self.assertEqual(self.requests, [])
+
+    def test_missing_package_retains_seed_failure(self):
+        (self.registry / "fixture.tgz").unlink()
+        result = self.invoke("evidence")
+        self.assertNotEqual(result.returncode, 0)
+        self.status("evidence", "seed-cache", result.returncode)
+        self.assertTrue((self.root / "evidence/seed-install.log").is_file())
+        self.assertFalse((self.root / "evidence/offline-install.log").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()
