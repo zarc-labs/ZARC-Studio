@@ -117,11 +117,11 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
     if(req.url==='/api/v1/development/run'){
      if(!development)return reject(res,404,'Native development is not configured');
      let value;try{value=await body(req)}catch{return reject(res,400,'Invalid development request')}
-     const scope=session().scope,keys=['workspaceId','projectId','sessionGeneration','action'];
+     const scope=session().scope,keys=['workspaceId','projectId','sessionGeneration','action',...(value&&['completion','definition','hover'].includes(value.action)?['query']:[])];
      if(!value||Object.keys(value).length!==keys.length||!keys.every(k=>Object.hasOwn(value,k))||
       !['workspaceId','projectId','sessionGeneration'].every(k=>value[k]===scope[k])||
       !development.actions.includes(value.action)||router.hasPending()||development.hasPending())return reject(res,409,'Development request refused');
-     try{return send(res,200,await development.run(value.action))}catch{return reject(res,409,'Development tool failed or unavailable')}
+     try{return send(res,200,await development.run(value.action,value.query))}catch{return reject(res,409,'Development tool failed or unavailable')}
     }
     if(development?.hasPending()&&['/api/v1/invoke','/api/v1/native-project/select'].includes(req.url))return reject(res,409,'Native development operation is active');
     if(req.url==='/api/v1/native-project/select'){

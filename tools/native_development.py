@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import re
 from pathlib import Path
 import select
 import shutil
@@ -19,15 +20,48 @@ from runtime.bridge import Runner, checkout, file_hash, require, stop_group, bui
 SOURCE = "src/runtime/core/src/core.c"
 HEADER = "src/runtime/core/include/zarc/core.h"
 LIMIT = 2 * 1024 * 1024
+SEMANTIC_ACTIONS = ("completion", "definition", "hover")
+SOURCE_PATTERN = re.compile(r"src/runtime/core/(?:src/[A-Za-z0-9_]+\.c|include/zarc/[A-Za-z0-9_]+\.h)")
 
 
-def language_symbols(runner, root, output, source, text):
-    """Actual clangd JSON-RPC documentSymbol for one operator-pinned source."""
+def source_inventory(runner, root):
+    """Enumerate only tracked portable C runtime files; never follow browser paths."""
+    raw = runner.run(["git", "ls-files", "-z", "--", "src/runtime/core/src",
+                      "src/runtime/core/include/zarc"], root)
+    paths = [name for name in raw.decode("utf-8").split("\\0") if SOURCE_PATTERN.fullmatch(name)]
+    require(1 <= len(paths) <= 128 and len(set(paths)) == len(paths), "Invalid source inventory")
+    inventory = {}
+    total = 0
+    for name in sorted(paths):
+        path = root / name
+        require(path.resolve() == path and path.is_file() and path.stat().st_size <= 512 * 1024,
+                "Invalid pinned source file")
+        total += path.stat().st_size
+        require(total <= LIMIT, "Portable runtime inventory exceeds bound")
+        inventory[name] = file_hash(path)
+    return inventory
+
+
+def semantic_position(text, position):
+    require(type(position) is dict and set(position) == {"line", "character"}
+            and all(type(position[k]) is int and position[k] >= 0 for k in position),
+            "Invalid semantic position")
+    lines = text.split("\\n")
+    line, character = position["line"], position["character"]
+    require(line < len(lines) and character <= len(lines[line].rstrip("\\r").encode("utf-16-le")) // 2,
+            "Semantic position outside source")
+    return position
+
+
+def language_symbols(runner, root, output, source, text, *, action="symbols",
+                     position=None, inventory=None):
+    """Actual clangd request against an exact revision-bound portable C document."""
     clangd = shutil.which("clangd")
     require(clangd is not None, "clangd unavailable")
-    db = [{"directory": str(root), "file": str(source),
+    files = [root / name for name in inventory if name.endswith(".c")] if inventory else [source]
+    db = [{"directory": str(root), "file": str(path),
            "arguments": ["cc", "-std=c11", "-I", str(root / "src/runtime/core/include"),
-                         "-c", str(source)]}]
+                         "-c", str(path)]} for path in files]
     (output / "compile_commands.json").write_text(json.dumps(db), encoding="utf-8")
     process = subprocess.Popen([clangd, "--background-index=false", "--clang-tidy=false",
                                 "--enable-config=false", "--compile-commands-dir=" + str(output)],
@@ -90,29 +124,70 @@ def language_symbols(runner, root, output, source, text):
         send({"method": "initialized", "params": {}})
         send({"method": "textDocument/didOpen", "params": {"textDocument": {
             "uri": source.as_uri(), "languageId": "c", "version": 1, "text": text}}})
-        symbols = request(2, "textDocument/documentSymbol", {"textDocument": {"uri": source.as_uri()}})
-        require(type(symbols) is list, "No clangd document symbol result")
-        result = []
-        for symbol in symbols[:100]:
-            if "location" in symbol and symbol["location"].get("uri") != source.as_uri():
-                continue
-            loc = symbol.get("selectionRange", symbol.get("location", {}).get("range"))
-            require(type(loc) is dict and type(loc.get("start")) is dict, "Invalid symbol range")
-            start = loc["start"]
-            require(type(symbol.get("name")) is str and type(start.get("line")) is int
-                    and 0 <= start["line"] < len(text.splitlines()), "Invalid symbol location")
-            result.append({"name": symbol["name"][:200], "line": start["line"] + 1})
+        document = {"uri": source.as_uri()}
+        if action == "symbols":
+            symbols = request(2, "textDocument/documentSymbol", {"textDocument": document})
+            require(type(symbols) is list, "No clangd document symbol result")
+            result = []
+            for symbol in symbols[:100]:
+                if "location" in symbol and symbol["location"].get("uri") != source.as_uri():
+                    continue
+                loc = symbol.get("selectionRange", symbol.get("location", {}).get("range"))
+                require(type(loc) is dict and type(loc.get("start")) is dict, "Invalid symbol range")
+                start = loc["start"]
+                require(type(symbol.get("name")) is str and type(start.get("line")) is int
+                        and 0 <= start["line"] < len(text.splitlines()), "Invalid symbol location")
+                result.append({"name": symbol["name"][:200], "line": start["line"] + 1})
+            projected = {"symbols": result, "totalSymbols": len(symbols)}
+        else:
+            require(action in SEMANTIC_ACTIONS and inventory is not None, "Unsupported semantic action")
+            params = {"textDocument": document, "position": semantic_position(text, position)}
+            actual = request(2, "textDocument/" + action, params)
+            if action == "completion":
+                items = actual.get("items") if type(actual) is dict else actual
+                require(items is None or type(items) is list, "Invalid clangd completion result")
+                items = items or []
+                # Suggestions are displayed only; no server commands or edits are applied.
+                projected = {"items": [{"label": item["label"][:200],
+                                         "kind": item.get("kind") if type(item.get("kind")) is int else None,
+                                         "detail": str(item.get("detail", ""))[:200]}
+                                        for item in items[:80] if type(item) is dict and type(item.get("label")) is str],
+                             "totalItems": len(items)}
+            elif action == "definition":
+                locations = actual if type(actual) is list else ([] if actual is None else [actual])
+                admitted = {(root / name).as_uri(): name for name in inventory}
+                result = []
+                for item in locations[:80]:
+                    if type(item) is not dict:
+                        continue
+                    target = admitted.get(item.get("uri", item.get("targetUri")))
+                    loc = item.get("range", item.get("targetSelectionRange"))
+                    if target is None or type(loc) is not dict:
+                        continue
+                    start = loc.get("start")
+                    if type(start) is not dict:
+                        continue
+                    target_text = (root / target).read_text(encoding="utf-8")
+                    semantic_position(target_text, start)
+                    result.append({"document": target, "sourceSha256": inventory[target],
+                                   "line": start["line"], "character": start["character"]})
+                projected = {"locations": result, "totalLocations": len(locations)}
+            else:
+                require(actual is None or type(actual) is dict, "Invalid clangd hover result")
+                content = None if actual is None else actual.get("contents")
+                # Plain text/JSON display only; never render Markdown HTML or follow links.
+                projected = {"hover": "" if content is None else json.dumps(content, ensure_ascii=False)[:4000]}
         request(3, "shutdown", None)
         send({"method": "exit"})
         process.wait(timeout=3)
-        return {"symbols": result, "totalSymbols": len(symbols), "languageServer": "clangd"}
+        return dict(projected, languageServer="clangd")
     finally:
         stop_group(process)
         process.stdin.close()
         process.stdout.close()
 
 
-def execute(root, revision, action):
+def execute(root, revision, action, query=None):
     cancelled = False
     def on_signal(*_):
         nonlocal cancelled
@@ -123,18 +198,33 @@ def execute(root, revision, action):
     root = Path(root).resolve(strict=True)
     checkout(runner, root, revision)
     studio_revision = checkout(runner, STUDIO)
-    source = root / SOURCE
+    inventory = source_inventory(runner, root) if action in (*SEMANTIC_ACTIONS, "documents") else None
+    selected = SOURCE
+    if action in SEMANTIC_ACTIONS:
+        require(type(query) is dict and set(query) == {"document", "sourceSha256", "line", "character"},
+                "Exact semantic query required")
+        selected = query["document"]
+        require(type(selected) is str and selected in inventory
+                and inventory[selected] == query["sourceSha256"], "Source identity mismatch")
+    else:
+        require(query is None, "Query belongs only to semantic actions")
+    source = root / selected
     require(source.resolve() == source and source.stat().st_size <= 512 * 1024,
             "Invalid pinned source file")
     pin, header = file_hash(source), file_hash(root / HEADER)
     text = source.read_text(encoding="utf-8")
     report = {"version": 1, "action": action, "sourceRevision": revision,
-              "studioRevision": studio_revision, "sourceFile": SOURCE, "sourceSha256": pin,
+              "studioRevision": studio_revision, "sourceFile": selected, "sourceSha256": pin,
               "headerSha256": header, "acceptance": "NOT RUN", "physicalHardware": False}
     with tempfile.TemporaryDirectory(prefix="studio-native-development-") as directory:
         output = Path(directory)
-        if action == "symbols":
-            report.update(language_symbols(runner, root, output, source, text), state="COMPLETED")
+        if action == "documents":
+            report.update(documents=[{"document": name, "sourceSha256": sha}
+                                     for name, sha in inventory.items()], state="COMPLETED")
+        elif action == "symbols" or action in SEMANTIC_ACTIONS:
+            position = None if query is None else {k: query[k] for k in ("line", "character")}
+            report.update(language_symbols(runner, root, output, source, text, action=action,
+                                           position=position, inventory=inventory), state="COMPLETED")
         else:
             require(action in ("compile", "debug"), "Unsupported development action")
             try:
@@ -168,13 +258,16 @@ def execute(root, revision, action):
         checkout(runner, root, revision)
         checkout(runner, STUDIO, studio_revision)
         require(pin == file_hash(source) and header == file_hash(root / HEADER), "Source identity changed")
+        if inventory is not None:
+            require(source_inventory(runner, root) == inventory, "Semantic source inventory changed")
         runner.check()
     return report
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("symbols", "compile", "debug"))
+    parser.add_argument("action", choices=("symbols", "compile", "debug", "documents", *SEMANTIC_ACTIONS))
+    parser.add_argument("--query", help="Bounded exact-document semantic query JSON")
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--commit", required=True)
     parser.add_argument("--authorize-local-development", action="store_true", required=True)
@@ -183,7 +276,9 @@ def main():
     if args.action == "debug" and not args.authorize_local_debug:
         parser.error("Explicit local debug authorization required")
     try:
-        print(json.dumps(execute(args.source, args.commit, args.action), allow_nan=False))
+        require(args.query is None or len(args.query) <= 1024, "Semantic query exceeds bound")
+        query = None if args.query is None else json.loads(args.query)
+        print(json.dumps(execute(args.source, args.commit, args.action, query), allow_nan=False))
         return 0
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError, Cancelled, Deadline) as error:
         print(json.dumps({"state": "FAILED", "error": str(error)[:2000], "acceptance": "NOT RUN"}))
