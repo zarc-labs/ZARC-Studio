@@ -139,8 +139,10 @@ export function groupSignals(record,keys){
  check(Array.isArray(keys)&&keys.length<=MAX_SIGNALS&&new Set(keys).size===keys.length&&keys.every(k=>defs.has(k)),'Unknown or duplicate group signal');
  return keys.map(k=>copy(defs.get(k)));
 }
-export function signalSeries(record,key){
- const r=validateRecording(record),d=index(r.catalog).get(key);check(d,'Unknown signal');
+export function signalSeries(record,key){return seriesFromValidatedRecording(validateRecording(record),key);}
+// Internal callers that already validated the recording reuse the same snapshot.
+function seriesFromValidatedRecording(r,key){
+ const d=index(r.catalog).get(key);check(d,'Unknown signal');
  return {definition:d,identity:r.identity,provenance:r.provenance,points:r.events.filter(e=>e.type==='signal'&&e.payload.signalKey===key).map(e=>({sequence:e.sequence,timestamp:e.timestamp,quality:e.payload.quality,value:e.payload.value}))};
 }
 export function eventTimeline(record,clockDomain,{kind=null}={}){
@@ -457,7 +459,7 @@ export function createTriggeredCapture({identity,provenance:origin,catalog,trigg
 // magnitude before averaging/squaring to avoid avoidable floating overflow.
 // No interpolation, time weighting, clock conversion or missing-value fill.
 export function measurementStatistics(record,key){
- const series=signalSeries(record,key),r=validateRecording(record);
+ const r=validateRecording(record),series=seriesFromValidatedRecording(r,key);
  check(['number','integer'].includes(series.definition.type),'Statistics require a numeric signal');
  const qualityCounts=Object.fromEntries(QUALITY.map(q=>[q,0]));
  const values=[];

@@ -40,6 +40,8 @@ node --test tests/measurement-inspect.test.mjs
 
 Tests use explicitly synthetic fixtures and do not constitute native runtime or physical test evidence. The measurement module and its independent instrumentation tests remain owned by the measurement workstream.
 
+The measurement module's `measurementStatistics` validates and copies the full recording once per call, then derives the signal series from that same validated snapshot. The public `signalSeries` API still independently validates its input. Regression coverage in `tests/measurement.test.mjs` checks quality and retention, snapshot isolation and invalid-record refusal. Removing a redundant validation pass is a source-level optimization, not a measured runtime or memory benchmark.
+
 ## Protocol-neutral communication observation adapter
 
 `lab/network-observations.mjs` defines a candidate offline read-only API for
