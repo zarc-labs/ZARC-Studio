@@ -41,6 +41,8 @@ export class SimulationEngine {
   #tick(input) {
     check(this.#clock.state.ticks < MAX_SESSION_TICKS, 'Session tick limit exceeded; reset required', CODES.LIMIT_EXCEEDED);
     // Admission failures do not advance time or invalidate a running session.
+    // validateInput is called outside the try-catch so that validation errors
+    // propagate without setting status to 'failed'.
     this.#provider.validateInput?.(input);
     try {
       this.#provider.step(this.#clock.stepMs, input);
@@ -54,6 +56,9 @@ export class SimulationEngine {
     const prior = this.#status;
     this.#status = 'paused';
     try { return this.#tick(input); }
+    // #tick sets status to 'failed' only for provider step errors.
+    // Admission (validateInput) errors propagate without touching status,
+    // so we restore the prior state for any non-failed error here.
     catch (error) { if (this.#status !== 'failed') this.#status = prior; throw error; }
   }
   /** Checkpoints are optional provider capabilities, distinct from observations.
