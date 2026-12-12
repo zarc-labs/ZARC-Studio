@@ -12,6 +12,15 @@
 # Runtime bridge
 /runtime/ @zarc-labs/maintainers
 
+# Desktop application
+/desktop/ @zarc-labs/maintainers
+
+# Diagnostics and inspection
+/diagnostics/ @zarc-labs/maintainers
+
+# Services
+/services/ @zarc-labs/maintainers
+
 # Requirements and architecture
 /requirements/ @zarc-labs/maintainers
 /architecture/ @zarc-labs/maintainers
@@ -22,6 +31,9 @@
 
 # Tools and verification
 /tools/ @zarc-labs/maintainers
+
+# CI/CD workflows
+/.github/workflows/ @zarc-labs/maintainers
 
 # Governance and project files
 /GOVERNANCE.md @zarc-labs/maintainers

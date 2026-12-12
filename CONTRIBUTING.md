@@ -23,7 +23,7 @@ All participants are expected to uphold the [Contributor Covenant Code of Conduc
 
 ### Submitting Pull Requests
 
-1. Fork the repository and create a branch from `main`:
+1. Create a branch from `main` in the main repository:
    ```
    git checkout -b type/short-description
    ```
@@ -41,7 +41,7 @@ All participants are expected to uphold the [Contributor Covenant Code of Conduc
    python tools/tasks.py
    ```
 
-4. Ensure your changes pass lint and do not introduce new warnings.
+4. Ensure your changes pass all verification checks and do not introduce new warnings.
 
 5. Keep pull requests focused. One logical change per PR.
 
