@@ -14,7 +14,7 @@ import time
 
 STUDIO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(STUDIO))
-from runtime.bridge import Runner, checkout, file_hash, require, stop_group, build_core_scenario
+from runtime.bridge import Runner, checkout, file_hash, require, stop_group, build_core_scenario, CommandFailed, Cancelled, Deadline
 
 SOURCE = "src/runtime/core/src/core.c"
 HEADER = "src/runtime/core/include/zarc/core.h"
@@ -94,6 +94,8 @@ def language_symbols(runner, root, output, source, text):
         require(type(symbols) is list, "No clangd document symbol result")
         result = []
         for symbol in symbols[:100]:
+            if "location" in symbol and symbol["location"].get("uri") != source.as_uri():
+                continue
             loc = symbol.get("selectionRange", symbol.get("location", {}).get("range"))
             require(type(loc) is dict and type(loc.get("start")) is dict, "Invalid symbol range")
             start = loc["start"]
@@ -140,7 +142,8 @@ def execute(root, revision, action):
                     runner, root, output, debug=action == "debug")
             except (ValueError, RuntimeError) as error:
                 # The actual diagnostic is retained; no success or fallback is invented.
-                report.update(state="FAILED", log=str(error).replace(str(source), "core.c")[:4000])
+                log = error.stderr.decode("utf-8", "replace") if isinstance(error, CommandFailed) else str(error)
+                report.update(state="FAILED", log=log.replace(str(source), "core.c")[:4000])
             else:
                 report.update(state="COMPLETED", compilerVersion=version[:200],
                               compilerSha256=compiler_pin, artifactSha256=binary_pin,
@@ -182,7 +185,7 @@ def main():
     try:
         print(json.dumps(execute(args.source, args.commit, args.action), allow_nan=False))
         return 0
-    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
+    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError, Cancelled, Deadline) as error:
         print(json.dumps({"state": "FAILED", "error": str(error)[:2000], "acceptance": "NOT RUN"}))
         return 1
 
