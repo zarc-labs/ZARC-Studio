@@ -5,9 +5,29 @@ import {CODES,StudioError,fail} from './errors.mjs';
    a registered step. There is no best-effort upgrade: an unregistered version
    is refused, which is what keeps a silently reinterpreted file out of the
    project. */
+/**
+ * Versioned document contracts. A document is admitted only when its name and
+ * integer version are registered, and it reaches a newer version only through
+ * a registered step. There is no best-effort upgrade: an unregistered version
+ * is refused, which keeps a silently reinterpreted file out of the project.
+ */
 const NAME=/^[a-z][a-z0-9-]{1,39}$/;
+/**
+ * Registry of named, versioned document schemas. Each version may carry a
+ * `validate` function (admission check) and a `step` function (one-version
+ * migration upgrade).
+ */
 export class SchemaRegistry{
  constructor(){this.schemas=new Map()}
+ /**
+  * Register one version of a named schema.
+  * @param {string} name — lower-case kebab-case schema name.
+  * @param {number} version — positive integer version.
+  * @param {object} [options]
+  * @param {Function} [options.validate] — returns true to admit, or a string reason to refuse.
+  * @param {Function} [options.step] — migrates a document from `version` to `version+1`.
+  * @returns {this}
+  */
  register(name,version,{validate,step}={}){
   if(!NAME.test(String(name||'')))fail(CODES.INVALID_INPUT,'Schema name must be lower-case kebab-case',{name});
   if(!Number.isInteger(version)||version<1)fail(CODES.INVALID_INPUT,'Schema version must be a positive integer',{version});
@@ -18,12 +38,19 @@ export class SchemaRegistry{
   known.set(version,{validate:validate||null,step:step||null});this.schemas.set(name,known);
   return this;
  }
+ /** Return the sorted list of registered versions for a named schema. */
  versions(name){
   const known=this.schemas.get(name);
   if(!known)fail(CODES.UNKNOWN_IDENTIFIER,'Unknown schema '+name,{name});
   return [...known.keys()].sort((left,right)=>left-right);
  }
+ /** Return the latest registered version for a named schema. */
  latest(name){const all=this.versions(name);return all[all.length-1]}
+ /**
+  * Admit a document at a specific version. Runs the registered validator
+  * if one exists.
+  * @returns {object} the admitted document.
+  */
  admit(name,version,document){
   const known=this.schemas.get(name);
   if(!known)fail(CODES.UNKNOWN_IDENTIFIER,'Unknown schema '+name,{name});
@@ -35,6 +62,11 @@ export class SchemaRegistry{
  /* Upgrade one version at a time so that every intermediate step is a
     registered function, not an implicit assumption about the gap. Validate
     the source and every produced document, including a no-op migration. */
+ /**
+  * Migrate a document from its current version to a target version, one
+  * registered step at a time. Each intermediate is validated.
+  * @returns {{ document: object, from: number, to: number, applied: number[] }}
+  */
  migrate(name,document,target){
   const known=this.schemas.get(name);
   if(!known)fail(CODES.UNKNOWN_IDENTIFIER,'Unknown schema '+name,{name});
@@ -57,4 +89,5 @@ export class SchemaRegistry{
   return{ document:working, from, to:target, applied};
  }
 }
+/** Shared global schema registry instance. */
 export const schemas=new SchemaRegistry();
