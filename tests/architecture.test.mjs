@@ -84,7 +84,11 @@ test('an import cycle is rejected',()=>{
  write(root,'core/errors.mjs',"import {Bus} from './bus.mjs';\n"+source('core/errors.mjs'));
  const result=run(root);
  assert.notEqual(result.status,0);
- assert.match(result.stderr,/import cycle: (?:core\/bus\.mjs -> core\/errors\.mjs -> core\/bus\.mjs|core\/errors\.mjs -> core\/bus\.mjs -> core\/errors\.mjs)/);
+ /* The walk reaches the fixture cycle through cli/main.mjs -> lab/measurement.mjs ->
+    core/contracts.mjs -> core/errors.mjs, so this also pins that the tool names a
+    cycle from its lexicographically first member rather than from the node it
+    entered, which any unrelated import elsewhere in the tree would rotate. */
+ assert.match(result.stderr,/import cycle: core\/bus\.mjs -> core\/errors\.mjs -> core\/bus\.mjs/);
 });
 
 test('a hand-edited publication is rejected as stale',()=>{
