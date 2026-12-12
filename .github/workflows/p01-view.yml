@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: MIT
+name: P01 observation viewer migration
+on:
+  pull_request:
+    paths:
+      - 'legacy/p01/**'
+      - '.github/workflows/p01-view.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  viewer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      ZARC_COMMIT: 84f405c1ca2e8b6b9e4a416296f83c0d38682282
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Run read-only observation contract with actual upstream parser
+        run: |
+          set -euo pipefail
+          git clone --no-checkout https://github.com/zarc-labs/ZARC.git "$RUNNER_TEMP/p01-zarc"
+          git -C "$RUNNER_TEMP/p01-zarc" checkout --detach "$ZARC_COMMIT"
+          ZARC_SOURCE="$RUNNER_TEMP/p01-zarc" python3 -B legacy/p01/test_p01_view.py -v
+      - name: Verify the split product parser and Studio viewer together
+        env:
+          ZARC_COMMIT: 9b809786e0d583659135342a831ffb1c5389d940
+        run: |
+          set -euo pipefail
+          git -C "$RUNNER_TEMP/p01-zarc" checkout --detach "$ZARC_COMMIT"
+          ZARC_SOURCE="$RUNNER_TEMP/p01-zarc" python3 -B legacy/p01/test_p01_view.py -v
+          python3 -B "$RUNNER_TEMP/p01-zarc/simulation/virtual-lab/verification/test_p01_observations.py" -v
+          mkdir -p "$RUNNER_TEMP/p01-captures"
+          printf '%s\n' 'ZARC-P01-PLANT front adc=42 demand=1 output=0 seq=9' > "$RUNNER_TEMP/p01-captures/front.uart"
+          python3 -B "$RUNNER_TEMP/p01-zarc/simulation/virtual-lab/verification/p01_observations.py" --captures "$RUNNER_TEMP/p01-captures" --guest "$RUNNER_TEMP/p01-guest.uart" --snapshot "$RUNNER_TEMP/p01-snapshot.json"
+          python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert r["nodes"]["front"]["last_sample"]["adc"] == 42' "$RUNNER_TEMP/p01-snapshot.json"
+          test ! -e "$RUNNER_TEMP/p01-zarc/simulation/virtual-lab/visualization/p01-studio.html"
