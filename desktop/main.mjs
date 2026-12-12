@@ -119,6 +119,8 @@ export function configuredProfiles(values){
  return values.profile.map(id=>{
   if(!Object.hasOwn(RUNTIME_PROFILES,id))throw Error('Unknown runtime profile: '+id);
   if(id==='qemu-vectors')return {id,options:{arm:values.arm,riscv:values.riscv}};
+  if(id==='runtime-qemu-grant')return {id,options:{grantConfig:values['qemu-grant-config']}};
+  if(id==='runtime-lockstep')return {id,options:{grantConfig:values['lockstep-grant-config']}};
   if(id==='renode-capture')return {id,options:{capture:values.capture,pins:values.pins,variant:values.variant??'baseline'}};
   if(id==='renode-native'||id==='qemu-zephyr-native'){
    const options={workspace:values['firmware-workspace'],sdk:values['firmware-sdk'],
@@ -137,6 +139,7 @@ async function main(){
   arm:{type:'string'},riscv:{type:'string'},capture:{type:'string'},pins:{type:'string'},variant:{type:'string'},
   'firmware-workspace':{type:'string'},'firmware-sdk':{type:'string'},'renode-sha256':{type:'string'},
   'qemu-binary':{type:'string'},'qemu-sha256':{type:'string'},'qemu-board':{type:'string'},
+  'qemu-grant-config':{type:'string'},'lockstep-grant-config':{type:'string'},
   'authorize-runtime':{type:'boolean',default:false}
  }});
  if(!values['authorize-runtime']||!values.source||!values.commit||!values['output-root']||!values.profile?.length)throw Error('Explicit --authorize-runtime, --source, --commit, --output-root and --profile required');
