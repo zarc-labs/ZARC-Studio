@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: MIT
+name: Legacy desktop migration
+on:
+  pull_request:
+    paths:
+      - 'legacy/desktop/**'
+      - '.github/workflows/legacy-desktop.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      ZARC_COMMIT: d539364134d053e6cfa90414160c538985fdb836
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Provision original desktop test prerequisites
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb xauth python3-tk poppler-utils
+      - name: Checkout trusted product revision
+        run: |
+          set -euo pipefail
+          git clone --no-checkout https://github.com/zarc-labs/ZARC.git "$RUNNER_TEMP/desktop-zarc"
+          git -C "$RUNNER_TEMP/desktop-zarc" checkout --detach "$ZARC_COMMIT"
+          echo "ZARC_SOURCE=$RUNNER_TEMP/desktop-zarc" >> "$GITHUB_ENV"
+          echo "PYTHONPATH=$GITHUB_WORKSPACE:$RUNNER_TEMP/desktop-zarc/src:$RUNNER_TEMP/desktop-zarc" >> "$GITHUB_ENV"
+      - name: Check revision-paired desktop launch
+        run: |
+          set -euo pipefail
+          STUDIO_COMMIT="$(git rev-parse HEAD)"
+          /usr/bin/python3 -B legacy/desktop/launch.py --source "$ZARC_SOURCE" --commit "$ZARC_COMMIT" --studio-commit "$STUDIO_COMMIT" --check
+          if /usr/bin/python3 -B legacy/desktop/launch.py --source "$ZARC_SOURCE" --commit 0000000000000000000000000000000000000000 --studio-commit "$STUDIO_COMMIT" --check; then
+            echo "Incorrect source commit was accepted"
+            exit 1
+          fi
+      - name: Run original desktop regression tests
+        run: /usr/bin/python3 -B -m unittest legacy.desktop.test_desktop -v
+      - name: Exercise original Tk recording journey
+        env:
+          ZARC_STUDIO_GUI_TEST: '1'
+        run: xvfb-run -a /usr/bin/python3 -B -m unittest legacy.desktop.test_recording_gui -v
