@@ -1,0 +1,65 @@
+# SPDX-License-Identifier: MIT
+name: ZARC linked unit campaign
+on:
+  pull_request:
+    paths:
+      - 'tools/linked_unit_campaign.py'
+      - 'tests/test_linked_unit_campaign.py'
+      - '.github/workflows/linked-unit-campaign.yml'
+      - 'requirements/upstream-baseline.json'
+  workflow_dispatch:
+    inputs:
+      zarc_commit:
+        description: Exact trusted ZARC Git commit
+        required: true
+        default: '84f405c1ca2e8b6b9e4a416296f83c0d38682282'
+      execute:
+        description: Provision tools and execute all upstream linked unit selectors
+        type: boolean
+        default: true
+permissions:
+  contents: read
+jobs:
+  campaign:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      ZARC_COMMIT: ${{ inputs.zarc_commit || '84f405c1ca2e8b6b9e4a416296f83c0d38682282' }}
+      EXECUTE_CAMPAIGN: ${{ inputs.execute || false }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Test the allocation rules
+        run: python3 -B tests/test_linked_unit_campaign.py
+      - name: Checkout the exact upstream revision and generate the plan
+        run: |
+          set -euo pipefail
+          [[ "$ZARC_COMMIT" =~ ^[a-f0-9]{40}$ ]]
+          git clone --no-checkout https://github.com/zarc-labs/ZARC.git "$RUNNER_TEMP/linked-zarc"
+          git -C "$RUNNER_TEMP/linked-zarc" checkout --detach "$ZARC_COMMIT"
+          echo "ZARC_SOURCE=$RUNNER_TEMP/linked-zarc" >> "$GITHUB_ENV"
+          python3 -B tools/linked_unit_campaign.py --source "$RUNNER_TEMP/linked-zarc" --commit "$ZARC_COMMIT" --output "$RUNNER_TEMP/unit-plan"
+      - name: Provision upstream-declared host tools
+        if: env.EXECUTE_CAMPAIGN == 'true'
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang lld poppler-utils
+          python3 -m pip install --require-hashes --only-binary=:all: -r "$ZARC_SOURCE/.github/dependencies/native-verification-requirements.txt"
+          python3 -m pip install --only-binary=:all: -r "$ZARC_SOURCE/.github/dependencies/platform-verification-requirements.txt"
+          python3 -m pip install --only-binary=:all: --index-url https://download.pytorch.org/whl/cpu 'torch==2.10.0+cpu'
+      - name: Execute the official upstream requirement-linked unit tests
+        if: env.EXECUTE_CAMPAIGN == 'true'
+        run: python3 -B tools/linked_unit_campaign.py --source "$ZARC_SOURCE" --commit "$ZARC_COMMIT" --output "$RUNNER_TEMP/unit-execution" --execute
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: zarc-linked-unit-campaign
+          path: |
+            ${{ runner.temp }}/unit-plan/
+            ${{ runner.temp }}/unit-execution/
+          if-no-files-found: warn
