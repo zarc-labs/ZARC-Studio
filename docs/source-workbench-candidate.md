@@ -1,7 +1,7 @@
 # Source workbench — Agent 07 candidate
 
 Scope: headless, local text-processing primitives in `core/source-workbench.mjs`.
-They are not a complete IDE, native build runner or debugger.
+The offline editor is not a complete IDE; optional pinned-source development actions are available from the trusted host below.
 
 | Task | Candidate contribution | Remaining boundary |
 | --- | --- | --- |
@@ -10,7 +10,7 @@ They are not a complete IDE, native build runner or debugger.
 | BLD-021–BLD-022 | Parse conventional GCC/Clang diagnostic locations and retain log line numbers | Toolchain execution and UI navigation |
 | DBG-024, DBG-031–DBG-032 | Parse, filter and export a recorded timeline using a declared clock | Recording providers, visualization and target verification |
 
-No filesystem or process access, executable expressions, remote transport or hardware controls are introduced. Callers must supply authorized text. The trace format is candidate-only NDJSON with exactly clock, kind, label and timeUs; timeUs is a nonnegative safe integer relative to one declared clock, nondecreasing. This is not a timestamp accuracy or synchronization claim. Diagnostic paths are display strings, not access grants. Source offsets are UTF-16 code units. Unrecognized diagnostic lines remain in the original log.
+The offline editor introduces no filesystem or process access, executable expressions, remote transport or hardware controls. Callers must supply authorized text. The trace format is candidate-only NDJSON with exactly clock, kind, label and timeUs; timeUs is a nonnegative safe integer relative to one declared clock, nondecreasing. This is not a timestamp accuracy or synchronization claim. Diagnostic paths are display strings, not access grants. Source offsets are UTF-16 code units. Unrecognized diagnostic lines remain in the original log.
 
 Limits: 2,000,000 UTF-8 bytes per input/output, 10,000 rows or matches, 4,096 bytes per query/label. Refusal leaves input unchanged.
 
@@ -18,7 +18,7 @@ Repeatable candidate verification: `node --test tests/source-workbench.test.mjs`
 
 ## Local workbench and native fixture
 
-Start the existing local synthetic-only development server with `npm start` and open `http://127.0.0.1:8760/lab/source-studio.html`. Import authorized UTF-8 files, choose a document, edit it in memory, preview a literal replacement across all imported documents and explicitly apply it, or download a copy. Duplicate names are refused. Generated source templates have version 1; the Python test template deliberately skips its placeholder rather than reporting false success. No original file is modified. The page has no local host API or debugger access. This is a basic editor, not a professional IDE; approximate lexical highlighting, declaration discovery, prefix completion and whitespace trimming are available; LSP, semantic navigation, language-aware formatting and refactoring remain unimplemented.
+Start the existing local synthetic-only development server with `npm start` and open `http://127.0.0.1:8760/lab/source-studio.html`. Import authorized UTF-8 files, choose a document, edit it in memory, preview a literal replacement across all imported documents and explicitly apply it, or download a copy. Duplicate names are refused. Generated source templates have version 1; the Python test template deliberately skips its placeholder rather than reporting false success. No original file is modified. On static hosting the page has no local host API or debugger access. This is a basic editor, not a professional IDE; approximate lexical highlighting, declaration discovery, prefix completion and whitespace trimming are available; General LSP completion, semantic navigation, language-aware formatting and refactoring remain unimplemented; the optional host offers bounded clangd document symbols.
 
 Trusted operator CLI (not accessible from the browser):
 
@@ -28,7 +28,7 @@ python3 tools/source_build.py build-fixture --compiler gcc --variant debug --aut
 python3 tools/source_build.py build-fixture --compiler clang --variant release --authorize-local-compiler
 ```
 
-Discovery reports executable availability only; it is not toolchain qualification. The fixed C fixture is compiled into a temporary object using installed GCC or Clang, with a 30-second compile timeout. It records source and artifact hashes, compiler version, flags and byte size; the object is deleted with the temporary directory and never executed. No general workspace build, cross compiler, signing, SBOM, cache, dependency locking or DAP adapter is admitted. CMake, Ninja, Cargo, west and other debugger discovery does not imply integration. No physical target is supported. This fixture is not production build or acceptance evidence.
+Discovery reports executable availability only; it is not toolchain qualification. The fixed C fixture is compiled into a temporary object using installed GCC or Clang, with a 30-second compile timeout. It records source and artifact hashes, compiler version, flags and byte size; the object is deleted with the temporary directory and never executed. The fixture command admits no general workspace build, cross compiler, signing, SBOM, cache, dependency locking or DAP adapter. CMake, Ninja, Cargo, west and other debugger discovery does not imply integration. No physical target is supported. This fixture is not production build or acceptance evidence.
 
 The workspace API additionally provides exact line-change windows, immutable multi-document replacement previews (refusing stale source snapshots) and versioned deterministic template generation. Recorded traces can be compared positionally on the same declared clock. This is not semantic trace alignment, synchronization or timestamp accuracy verification.
 
@@ -46,3 +46,7 @@ python3 tools/source_build.py debug-fixture --compiler gcc --authorize-local-deb
 The first command compares actual object hashes from two separate temporary builds; it reports equality rather than assuming it. The second requires an installed GDB and compiler and launches only the built-in synthetic local program, verifies the expected breakpoint variable and normal exit, and records a bounded log. It accepts no executable path, target address, process ID, remote debugger connection or user commands. It requires a local environment that allows debugging one's own processes. Set `ZARC_TEST_LOCAL_GDB=1` for the opt-in integration test when explicitly authorized. No physical target, full DAP session, RTOS-aware debug, or independent qualification is implied.
 
 This branch is integrated as development work at owner request without waiting for Actions. Test definitions are not test execution evidence; no task or requirement status is promoted on that basis.
+
+### Authorized actual portable runtime development
+
+The optional trusted desktop host now accepts `--authorize-development` and separately `--authorize-local-debug`. Open `/lab/source-studio.html` on that host and enter the operator token. The host can request actual clangd document symbols for the pinned upstream core.c, compile the existing native core scenario using its real runtime library, and optionally run a fixed local GDB breakpoint at zarc_admit. Results retain the exact ZARC and Studio revisions and source/artifact identities. Compiler logs are associated with the imported core.c only if its bytes match the source digest. No renderer-supplied path, executable, source write, arbitrary command, device connection or process attachment is allowed. The static editor remains offline. These are bounded actions, not a general LSP completion engine, interactive DAP debugger, arbitrary workspace build, firmware flashing or independent qualification.

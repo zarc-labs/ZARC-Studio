@@ -72,6 +72,12 @@ class Deadline(Exception):
     pass
 
 
+class CommandFailed(ValueError):
+    def __init__(self, message, stderr):
+        super().__init__(message)
+        self.stderr = stderr
+
+
 def require(ok, message):
     if not ok:
         raise ValueError(message)
@@ -148,7 +154,8 @@ class Runner:
                         streams[key.data].extend(data)
                         require(sum(map(len, streams.values())) <= LIMIT, "subprocess output limit exceeded")
             self.check()
-            require(p.returncode == 0, f"command failed ({p.returncode}): {Path(argv[0]).name}: {bytes(streams['stdout'][-1400:]).decode('utf-8', errors='replace')} {bytes(streams['stderr'][-400:]).decode('utf-8', errors='replace')}")
+            if p.returncode != 0:
+                raise CommandFailed(f"command failed ({p.returncode}): {Path(argv[0]).name}: {bytes(streams['stdout'][-1400:]).decode('utf-8', errors='replace')} {bytes(streams['stderr'][-400:]).decode('utf-8', errors='replace')}", bytes(streams['stderr'][:4096]))
             return bytes(streams["stdout"])
         finally:
             stop_group(p)
@@ -322,19 +329,27 @@ def native_guest_pair(runner, root, output):
     return record, {"frames": frames, "stimuli": ["send fixed value 42 to guest b", "restart guest a independently", "stop guest a; advance guest b"], "scope": "two actual local host guest processes; not target QEMU execution"}
 
 
-def core_scenario(runner, root, output, value):
-    require(type(value) is int and 0 <= value <= 100, "batch value must be 0..100")
+def build_core_scenario(runner, root, output, *, debug=False):
+    """Compile the actual portable runtime and the existing fixed host harness."""
     core = root / "src/runtime/core"
     fixture = Path(__file__).parent / "fixtures/native_core_scenario.c"
     inputs = [fixture, core / "src/core.c", core / "include/zarc/core.h"]
+    require(shutil.which("cc") is not None, "C compiler unavailable")
     cc = Path(shutil.which("cc")).resolve()
     pins = {p.name: file_hash(p) for p in inputs}
     compiler_pin = file_hash(cc)
     version = runner.run([str(cc), "--version"], root).decode("utf-8").splitlines()[0]
     binary = output / "native-core-scenario"
     runner.run([str(cc), "-std=c11", "-Wall", "-Wextra", "-Werror", "-pedantic",
+                *(["-g", "-O0"] if debug else []),
                 "-I", str(core / "include"), str(inputs[1]), str(fixture), "-o", str(binary)], root)
     binary_pin = file_hash(binary)
+    return binary, inputs, cc, pins, compiler_pin, version, binary_pin
+
+
+def core_scenario(runner, root, output, value):
+    require(type(value) is int and 0 <= value <= 100, "batch value must be 0..100")
+    binary, inputs, cc, pins, compiler_pin, version, binary_pin = build_core_scenario(runner, root, output)
     stdout = runner.run([str(binary), str(value)], root)
     frames = [json.loads(line) for line in stdout.splitlines()]
     expected = [
