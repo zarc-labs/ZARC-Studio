@@ -48,6 +48,17 @@ class ObligationsTest(unittest.TestCase):
         self.assertEqual(b["studio_assessment"], "NOT ASSESSED")
         self.assertEqual(a["source_evidence"], "NOT RUN")
 
+    def test_clause_feature_mapping_is_not_inherited(self):
+        self.features["features"][0]["baseline"] = ["A.1"]
+        a, b = gate.inventory(self.files, self.snapshot, self.features)
+        self.assertEqual(a["studio_candidates"], [])
+        self.assertEqual(a["clauses"][0]["studio_candidates"][0]["feature_id"], "F")
+        self.assertEqual(a["clauses"][0]["studio_candidates"][0]["status"], "CANDIDATE LINK ONLY")
+        self.assertEqual(b["studio_candidates"], [])
+        self.features["features"][0]["baseline"].append("A.1")
+        with self.assertRaises(ValueError):
+            gate.inventory(self.files, self.snapshot, self.features)
+
     def test_missing_trace(self):
         self.files["trace.csv"] = csv_bytes(["Requirement_ID", "Verification_ID", "Method", "Evidence"],
                                             [["A", "V-A", "Analysis, Test and HIL", "NOT RUN"]])
