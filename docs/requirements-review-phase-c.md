@@ -71,7 +71,7 @@ ZARC Studio's requirements register contains 71 requirements across 14 domains. 
 | STU-3D-001 | Interactive 3D vehicle with orbit, zoom, component selection | DRAFT | NOT RUN | **Clear.** Babylon.js viewport exists in lab/renderer.mjs but interactive selection is not formally tested. |
 | STU-3D-002 | Transparent, isolated, exploded and architecture overlay views | DRAFT | NOT RUN | **Clear.** Feature STU-FEAT-003 claims TESTED for viewport but evidence is browser smoke only. |
 | STU-3D-003 | Import admitted glTF/GLB assets with units and component mappings | TESTED | INTERNAL TEST | **Clear.** 12 parser tests pass. Well-defined admission limits. |
-| STU-3D-004 | Vehicle templates: EV, ICE, hybrid, commercial | DRAFT | NOT RUN | **Clear.** Template infrastructure exists in domain.mjs with 4 vehicle kinds. Commercial not yet present. |
+| STU-3D-004 | Vehicle templates: EV, ICE, hybrid, commercial | DRAFT | NOT RUN | **Clear.** Template infrastructure exists in domain.mjs with all four vehicle kinds (EV, ICE, Hybrid, Commercial) defined. |
 | STU-3D-005 | Decouple render timing from simulation and telemetry | DRAFT | NOT RUN | **Clear.** Feature STU-FEAT-003 links this but no formal test of timing decoupling exists. |
 | STU-3D-006 | Adaptive graphics and non-3D fallback | DRAFT | NOT RUN | **Clear.** No fallback implementation exists. Future work. |
 | STU-3D-007 | Cockpit, chase, engineering cameras and optional XR | DRAFT | NOT RUN | **Clear.** Camera system not implemented. XR explicitly separated ("qualify XR separately"). |
@@ -186,6 +186,8 @@ ZARC Studio's requirements register contains 71 requirements across 14 domains. 
 
 Legend: **Impl** = Implementation file(s), **Test** = Test file(s), **Evid** = Evidence state, **Gap** = Missing element
 
+> **Architecture layer taxonomy:** Layer assignments (domain, view, tooling, app, etc.) reference the layer definitions in `architecture/boundaries.json`.
+
 | Req ID | Domain | Architecture Layer | Implementation | Test | Evidence | Gap |
 |---|---|---|---|---|---|---|
 | STU-GOV-001 | Governance | tooling | tools/register.py, requirements/authority.json | tests/requirements.test.mjs | INTERNAL REVIEW | — |
@@ -193,19 +195,19 @@ Legend: **Impl** = Implementation file(s), **Test** = Test file(s), **Evid** = E
 | STU-GOV-003 | Governance | domain | requirements/draft-model.mjs | tests/baseline.test.mjs | NOT RUN | Evidence record needed |
 | STU-GOV-004 | Governance | tooling | tools/register.py | tests/requirements.test.mjs, tests/tasks.test.mjs | NOT RUN | Regeneration test needed |
 | STU-GOV-005 | Governance | — | — | — | NOT RUN | No release process exists |
-| STU-UX-001 | Experience | ui | ui/shell.mjs (partial) | — | NOT RUN | No preset switching implemented |
+| STU-UX-001 | Experience | ui | — (no shell module exists; gap) | — | NOT RUN | No preset switching implemented |
 | STU-UX-002 | Experience | — | — | — | NOT RUN | No accessibility implementation |
 | STU-UX-003 | Experience | — | — | — | NOT RUN | No accessibility implementation |
-| STU-UX-004 | Experience | ui, core | ui/panels.mjs, core/contracts.mjs | tests/contracts.test.mjs | NOT RUN | Contracts not executed |
+| STU-UX-004 | Experience | ui, core | core/contracts.mjs (ui/panels.mjs does not exist; gap) | tests/contracts.test.mjs | NOT RUN | Contracts not executed |
 | STU-UX-005 | Experience | domain | lab/domain.mjs | tests/evidence.test.mjs | NOT RUN | Needs formal verification |
 | STU-3D-001 | Digital twin | view | lab/renderer.mjs, lab/architecture-viewport.mjs | tests/lab.test.mjs | NOT RUN | Interactive selection untested |
 | STU-3D-002 | Digital twin | view | lab/renderer.mjs | tests/lab.test.mjs | NOT RUN | View modes not formally tested |
 | STU-3D-003 | Digital twin | domain | lab/gltf.mjs | tests/gltf.test.mjs | INTERNAL TEST | — |
-| STU-3D-004 | Digital twin | domain | lab/domain.mjs | tests/domain.test.mjs | NOT RUN | Commercial template missing |
+| STU-3D-004 | Digital twin | domain | lab/domain.mjs | tests/domain.test.mjs | NOT RUN | Template infrastructure exists but preset switching not implemented |
 | STU-3D-005 | Digital twin | view, domain | lab/renderer.mjs, lab/domain.mjs | tests/lab.test.mjs | NOT RUN | Timing decoupling untested |
 | STU-3D-006 | Digital twin | — | — | — | NOT RUN | Not implemented |
 | STU-3D-007 | Digital twin | — | — | — | NOT RUN | Not implemented |
-| STU-ARC-001 | Architecture | domain | lab/domain.mjs | tests/evidence.test.mjs | INTERNAL TEST | — |
+| STU-ARC-001 | Architecture | domain | lab/domain.mjs | tests/evidence.test.mjs, tests/domain.test.mjs | INTERNAL TEST | — |
 | STU-ARC-002 | Architecture | domain | lab/domain.mjs | tests/lab.test.mjs, tests/evidence.test.mjs | INTERNAL TEST | — |
 | STU-ARC-003 | Architecture | domain | lab/domain.mjs | tests/evidence.test.mjs | INTERNAL TEST | — |
 | STU-ARC-004 | Architecture | domain | lab/domain.mjs | tests/evidence.test.mjs | INTERNAL TEST | — |
@@ -296,7 +298,7 @@ These have some code but are missing key capabilities:
 | STU-UX-005 | Source labels in domain model | Formal verification not run |
 | STU-3D-001 | Babylon viewport renders | Interactive component selection untested |
 | STU-3D-002 | View modes in renderer | Not formally tested |
-| STU-3D-004 | Four vehicle kinds in domain | Commercial vehicle missing |
+| STU-3D-004 | Four vehicle kinds in domain | All four kinds (EV, ICE, Hybrid, Commercial) defined in domain.mjs; preset switching not implemented |
 | STU-3D-005 | Renderer exists | Timing decoupling not demonstrated |
 | STU-ARC-007 | compare() function | BOM, wiring, energy comparisons missing |
 | STU-SIG-004 | Measurement module exists | No plot UI, filtering, or event markers |
@@ -324,6 +326,7 @@ A systematic comparison found **no true duplications**. The following near-overl
 | STU-UX-005 / STU-TEST-002 | Both address data provenance | **Complementary.** UX-005 is about user-facing labels; TEST-002 is about evidence classification in the verification pipeline. |
 | STU-SAFE-003 / STU-EXT-004 | Both address extension isolation | **Complementary.** SAFE-003 covers resource budgets and validation; EXT-004 covers execution denial. Different scopes. |
 | STU-DATA-001 / STU-DATA-002 | Both address project storage | **Complementary.** DATA-001 is about save/load portability; DATA-002 is about ownership and transmission denial. |
+| STU-SIG-006 / STU-SIM-002 | Both address deterministic data flow | **Complementary.** SIG-006 focuses on bounded queues, data loss and drop counters in the signal pipeline; SIM-002 focuses on analytic deterministic in the simulation reference provider. Different domains, different acceptance criteria. |
 
 ---
 
@@ -337,6 +340,7 @@ A systematic comparison found **no true duplications**. The following near-overl
 | STU-SIG-008 | "Other declared formats" is open-ended | List specific formats beyond DBC, ARXML, MDF or reference an admission register |
 | STU-DOC-001 | "Independent walkthrough" lacks criteria | Define who qualifies as "independent" and what constitutes a recorded result |
 | STU-UX-002 | "Meaningful accessible labels" is subjective | Reference WCAG 2.1 Level AA as the measurable standard |
+| STU-DATA-001 | Statement mentions "migration" but acceptance criterion describes rejection of unsupported versions | Align statement and acceptance criterion — either clarify that migration is out of scope (and rename statement to "versioned save/load with explicit rejection") or add a migration acceptance path |
 
 ---
 
@@ -355,10 +359,10 @@ The following DRAFT requirements have implementation and test coverage but lack 
 
 ### 7.2 Requirements Correctly at DRAFT
 
-The remaining 41 DRAFT requirements correctly remain DRAFT because:
+The remaining 45 DRAFT requirements correctly remain DRAFT because:
 - No implementation exists (12 requirements in Section 4.1)
 - Implementation is partial and key capabilities are missing (18 requirements in Section 4.2)
-- Evidence has not been executed despite some infrastructure existing (11 requirements)
+- Evidence has not been executed despite some infrastructure existing (15 requirements)
 
 ### 7.3 TESTED Requirements That Are Solid
 
@@ -374,7 +378,7 @@ All 26 TESTED requirements have corresponding evidence records in evidence.json 
 |---|---|---|
 | STU-REQ-001 | Governance | Bidirectional traceability between requirements and upstream ZARC IDs. Currently no requirement explicitly mandates that every STU-* requirement maps to an upstream ZARC-ENG-* ID. |
 | STU-CI-001 | Delivery | CI pipeline SHALL execute all tests and publish results as evidence. Currently CI exists but is not a stated requirement. |
-| STU-MIG-001 | Projects | Project migration between versions SHALL preserve data and report changes. Currently STU-DATA-001 mentions migration but rejects unsupported versions rather than migrating. |
+| STU-MIG-001 | Projects | Project migration between versions SHALL preserve data and report changes. Currently STU-DATA-001 mentions migration but rejects unsupported versions rather than migrating. **Note:** STU-DATA-001 already mentions migration in its statement. Before creating a separate STU-MIG-001, recommend strengthening STU-DATA-001's acceptance criterion to explicitly cover migration behavior (e.g. "SHALL migrate data from N-1 versions or reject with a user-visible reason"). If the acceptance criterion is strengthened, STU-MIG-001 may become unnecessary. |
 
 ### 8.2 Requirements That Could Be Split
 
@@ -416,8 +420,8 @@ The features.json register defines 14 features. Coverage of the 71 requirements:
 | STU-FEAT-013 Native protocol | PROPOSED | STU-DATA-001, STU-DATA-002, STU-SAFE-003 |
 | STU-FEAT-014 Desktop/service layers | PROPOSED | STU-UX-001, STU-DATA-003, STU-SDV-002 |
 
-**Requirements with no feature link (35 requirements):**
-STU-GOV-005, STU-UX-002, STU-UX-003, STU-3D-001, STU-3D-004, STU-3D-006, STU-3D-007, STU-ARC-007, STU-SIG-004, STU-SIG-008, STU-SIG-009, STU-EXT-003, STU-EXT-005, STU-EXT-006, STU-EXT-007, STU-EXT-008, STU-SIM-001, STU-SIM-003, STU-SIM-005, STU-SIM-006, STU-SIM-007, STU-SDV-004, STU-TEST-001, STU-TEST-003, STU-TEST-004, STU-DATA-003, STU-DATA-004, STU-SAFE-001, STU-SAFE-003, STU-SAFE-004, STU-SAFE-005, STU-PERF-001, STU-PERF-002, STU-DOC-001, STU-DOC-002
+**Requirements with no feature link (39 requirements):**
+STU-GOV-005, STU-UX-002, STU-UX-003, STU-3D-001, STU-3D-004, STU-3D-006, STU-3D-007, STU-ARC-007, STU-SIG-004, STU-SIG-008, STU-SIG-009, STU-EXT-003, STU-EXT-005, STU-EXT-006, STU-EXT-007, STU-EXT-008, STU-SIM-001, STU-SIM-003, STU-SIM-005, STU-SIM-006, STU-SIM-007, STU-SDV-004, STU-TEST-001, STU-TEST-003, STU-TEST-004, STU-DATA-003, STU-DATA-004, STU-SAFE-001, STU-SAFE-004, STU-SAFE-005, STU-PERF-001, STU-PERF-002, STU-DOC-001, STU-DOC-002
 
 ---
 
@@ -439,7 +443,7 @@ The trace-model.mjs buildTrace function was reviewed for correctness:
 | Evidence records | 26 (36.6%) |
 | Missing trace | 0 |
 | Missing evidence | 45 (63.4%) |
-| No feature link | 35 (49.3%) |
+| No feature link | 39 (54.9%) |
 | Upstream requirements | Defined in baseline |
 | Upstream feature-linked | Partial (ZARC-ENG-001 only) |
 
@@ -458,7 +462,7 @@ The trace-model.mjs buildTrace function was reviewed for correctness:
 5. **Priority actions for advancing requirements:**
    - Create evidence records for the 4 requirements identified in Section 7.1
    - Define "qualified host" and "qualified limits" for performance requirements
-   - Link remaining 35 unlinked requirements to features or document why they have no feature
+   - Link remaining 39 unlinked requirements to features or document why they have no feature
    - Execute a regeneration test for STU-GOV-004
    - Complete the upstream normative allocation for STU-GOV-003
 
