@@ -24,7 +24,7 @@
       "requirement_id": "STU-GOV-004",
       "verification_id": "V-STU-GOV-004",
       "method": "test/review",
-      "evidence": "INTERNAL TEST"
+      "evidence": "NOT RUN"
     },
     {
       "requirement_id": "STU-GOV-005",
@@ -36,7 +36,7 @@
       "requirement_id": "STU-UX-001",
       "verification_id": "V-STU-UX-001",
       "method": "test/review",
-      "evidence": "BROWSER SMOKE"
+      "evidence": "NOT RUN"
     },
     {
       "requirement_id": "STU-UX-002",
@@ -60,7 +60,7 @@
       "requirement_id": "STU-UX-005",
       "verification_id": "V-STU-UX-005",
       "method": "test/review",
-      "evidence": "BROWSER SMOKE"
+      "evidence": "NOT RUN"
     },
     {
       "requirement_id": "STU-3D-001",
@@ -72,7 +72,7 @@
       "requirement_id": "STU-3D-002",
       "verification_id": "V-STU-3D-002",
       "method": "test/review",
-      "evidence": "BROWSER SMOKE"
+      "evidence": "NOT RUN"
     },
     {
       "requirement_id": "STU-3D-003",
@@ -84,13 +84,13 @@
       "requirement_id": "STU-3D-004",
       "verification_id": "V-STU-3D-004",
       "method": "test/review",
-      "evidence": "BROWSER SMOKE"
+      "evidence": "NOT RUN"
     },
     {
       "requirement_id": "STU-3D-005",
       "verification_id": "V-STU-3D-005",
       "method": "test/review",
-      "evidence": "BROWSER SMOKE"
+      "evidence": "NOT RUN"
     },
     {
       "requirement_id": "STU-3D-006",
@@ -240,7 +240,7 @@
       "requirement_id": "STU-EXT-007",
       "verification_id": "V-STU-EXT-007",
       "method": "test/review",
-      "evidence": "INTERNAL TEST"
+      "evidence": "NOT RUN"
     },
     {
       "requirement_id": "STU-EXT-008",
@@ -348,7 +348,7 @@
       "requirement_id": "STU-DATA-002",
       "verification_id": "V-STU-DATA-002",
       "method": "test/review",
-      "evidence": "BROWSER SMOKE"
+      "evidence": "NOT RUN"
     },
     {
       "requirement_id": "STU-DATA-003",
