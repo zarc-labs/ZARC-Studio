@@ -9,3 +9,6 @@ Only authorized definitions and data; vendor-private namespaces, local processin
 
 ## CR-007 device identity direction
 The [owner-approved direction](governance/cr-007-device-trust-direction.json) distinguishes virtual, software-development and hardware-backed candidate evidence. The Studio trust display must preserve that distinction; artifact signature verification alone is not device attestation. Provider-specific implementation, evidence review and physical authorization remain separate open activities.
+
+## CR-008 advisory AI direction
+The [owner-approved direction](governance/cr-008-ai-policy-direction.json) records optional, local-first advisory AI with a closed versioned candidate predicate profile, separately authorized external processing and no direct physical control or engineering acceptance authority. The Studio requirement allocation remains candidate; implementation and independently reviewed configuration evidence remain open.
