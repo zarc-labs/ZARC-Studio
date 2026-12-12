@@ -97,6 +97,16 @@ try{
  await page.locator('#simStep').click();await page.locator('#loadCheckpoint').setInputFiles({name:'checkpoint.json',mimeType:'application/json',buffer:checkpointBytes});
  await page.waitForFunction(()=>document.querySelector('#simulationStatus').textContent.includes('paused · 100 ms'));
  await page.locator('#hwSwitch').uncheck();await page.locator('#reset').click();
+ await page.locator('#motionModel').selectOption('si-motion/1');
+ assert.match(await page.locator('#simulationStatus').textContent(),/Uncalibrated SI/);
+ await page.locator('#simStep').click();
+ assert.match(await page.locator('#simulationStatus').textContent(),/paused · 100 ms/);
+ assert.match(await page.locator('#metrics').textContent(),/Yaw rate/);
+ await page.locator('#test').click();assert.match(await page.locator('#result').textContent(),/"yawRate":/);
+ await page.locator('#motionModel').selectOption('legacy');
+ assert.match(await page.locator('#simulationStatus').textContent(),/ready · 0 ms/);
+ assert.ok(!(await page.locator('#metrics').textContent()).includes('Yaw rate'));
+ assert.equal(await page.locator('#report').isDisabled(),true);
  await page.locator('#loadHardware').setInputFiles('examples/simulation-hardware.json');
  await page.waitForFunction(()=>document.querySelector('#customPorts [data-port="command"]'));
  await page.locator('#customPorts [data-port="command"]').fill('1234');

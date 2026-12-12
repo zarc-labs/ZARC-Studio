@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: MIT
+name: Legacy Studio authoring migration
+on:
+  pull_request:
+    paths:
+      - 'legacy/portal/**'
+      - '.github/workflows/legacy-portal.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  legacy-portal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      ZARC_COMMIT: fc0afd07c0440d4b43b75f773f09936a371efd8d
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Checkout exact upstream product fixtures
+        run: |
+          set -euo pipefail
+          git clone --no-checkout https://github.com/zarc-labs/ZARC.git "$RUNNER_TEMP/legacy-zarc"
+          git -C "$RUNNER_TEMP/legacy-zarc" checkout --detach "$ZARC_COMMIT"
+          echo "ZARC_SOURCE=$RUNNER_TEMP/legacy-zarc" >> "$GITHUB_ENV"
+          echo "PYTHONPATH=$RUNNER_TEMP/legacy-zarc/src:$RUNNER_TEMP/legacy-zarc" >> "$GITHUB_ENV"
+      - name: Require existing contract regressions
+        run: |
+          set -euo pipefail
+          command -v node
+          python3 -B legacy/portal/tests/test_studio_workspace.py -v
+          python3 -B legacy/portal/tests/test_studio_portal.py -v
+      - name: Build standalone Studio portal and exercise existing browser journey
+        run: |
+          set -euo pipefail
+          python3 -B legacy/portal/build.py --source "$ZARC_SOURCE" --commit "$ZARC_COMMIT" --output "$RUNNER_TEMP/legacy-studio-site"
+          python3 -B legacy/portal/tests/studio_browser_journey.py "$RUNNER_TEMP/legacy-studio-site"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success()
+        with:
+          name: legacy-studio-authoring-portal
+          path: ${{ runner.temp }}/legacy-studio-site/
+          if-no-files-found: error

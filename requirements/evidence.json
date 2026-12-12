@@ -40,25 +40,6 @@
       "timestamp": "2026-12-11T00:25:29Z"
     },
     {
-      "verification_id": "V-STU-GOV-004",
-      "kind": "internal-test",
-      "state": "TESTED",
-      "source": {
-        "files": {
-          "tools/register.py": "9cf3265ba84c566974cf04c43d33d9f04d175b53b3f2028ed20cf2908ba9be51",
-          "docs/requirements.md": "1a505625f707ada62a3829f2cb05860ec46d63defd8a9345feb59eaddf8356a9"
-        },
-        "tree": "37ab77bd5c70504d484f1a54cd65b03dae7f76449f76699b74d614249257320a"
-      },
-      "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
-      "input": "python tools/register.py --generate followed by a byte comparison, and python tools/register.py on the committed tree",
-      "expected": "Regeneration reproduces docs/requirements.md byte for byte; a hand edit to the publication or an unregenerated register change is reported as drift",
-      "actual": "Regeneration was byte identical (tests/requirements.test.mjs asserts this) and the committed publication validates; drift is reported as \"Publication drift: run python tools/register.py --generate\"",
-      "limitations": "Byte equality is established on one platform; the table is documentation only and confers no acceptance.",
-      "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:25:29Z"
-    },
-    {
       "verification_id": "V-STU-TEST-002",
       "kind": "internal-review",
       "state": "TESTED",
@@ -388,29 +369,6 @@
       "timestamp": "2026-12-11T00:25:29Z"
     },
     {
-      "verification_id": "V-STU-EXT-007",
-      "kind": "internal-test",
-      "state": "TESTED",
-      "source": {
-        "files": {
-          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
-          "lab/app.mjs": "ed1912a29c33b49221d64b2b0edbeee92524eb6a8f058de136489971271e4dbd",
-          "lab/index.html": "f7b7f052d4e2441c58244d479a8caaa2e87ab8da76d156d50da3b68e364a5968",
-          "lab/virtual-hardware.mjs": "b33191d53160ebf22ec8ca1786f1847d9b75f5e64187a9151365324268812ccb",
-          "tests/evidence.test.mjs": "c6a3439d5300d1f9ef55592910bd1093693d99ae7ff83264b1326971c059b25d",
-          "tools/browser-smoke.mjs": "d210dfe00dd63b9b319a865e93aeed622cc72b9ac89e196017c0913f04ea82f9"
-        },
-        "tree": "adb0d53771839c0e85dbd9d26683f7c4802603288ed3e2d791f5ca5591f177a8"
-      },
-      "environment": "GitHub Actions ubuntu-24.04, Node v22.23.5, Python 3.12.16, Playwright 1.58.2 Chromium, WebGL2 software rasterization",
-      "input": "Focused node --test tests/simulation-engine.test.mjs tests/lab.test.mjs tests/evidence.test.mjs plus the complete browser smoke; local vendor fixture and capture import.",
-      "expected": "An approved local package installs without network access and its licensing metadata survives",
-      "actual": "All 45 focused tests passed, including the fixture licensing/protocol metadata assertion. Browser fixture import and offline request-blocking assertions passed. CI run https://github.com/zarc-labs/ZARC-Studio/actions/runs/48843260718; retained run.json and diagnostic artifact https://github.com/zarc-labs/ZARC-Studio/actions/runs/48843260718/artifacts/16555545146. Tested revision cda82895c5d1c6396238ada17c9b64883a0eb404.",
-      "limitations": "Offline operation is established by the content security policy, the source scan and the smoke request blocking, not by a captured trace on a disconnected machine; there is no signature, private registry or licence enforcement. The browser evidence is one internal CI run; no independent review.",
-      "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T18:07:08Z"
-    },
-    {
       "verification_id": "V-STU-ARC-003",
       "kind": "internal-test",
       "state": "TESTED",
@@ -466,29 +424,6 @@
       "limitations": "There is no migration path: unsupported versions are rejected rather than upgraded. Saving is a browser download and the on-disk format has no version beyond 1.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
       "timestamp": "2026-12-11T00:25:29Z"
-    },
-    {
-      "verification_id": "V-STU-DATA-002",
-      "kind": "browser-smoke",
-      "state": "TESTED",
-      "source": {
-        "files": {
-          "lab/app.mjs": "ed1912a29c33b49221d64b2b0edbeee92524eb6a8f058de136489971271e4dbd",
-          "lab/index.html": "f7b7f052d4e2441c58244d479a8caaa2e87ab8da76d156d50da3b68e364a5968",
-          "lab/simulation-engine.mjs": "938c08074e4bc7618a55466c6ec09c93b2ec475725fb85ce4b5650c0febbb808",
-          "lab/simulation-reference.mjs": "46aaa8ce3422883f3b46ea9ff1769c64541c8f61097566c312baaec999dce129",
-          "lab/virtual-hardware.mjs": "b33191d53160ebf22ec8ca1786f1847d9b75f5e64187a9151365324268812ccb",
-          "tools/browser-smoke.mjs": "d210dfe00dd63b9b319a865e93aeed622cc72b9ac89e196017c0913f04ea82f9"
-        },
-        "tree": "92ef35ca4cf1bf96ef30c6287394ec477631c3699a54844d25ae6c55ca83eacb"
-      },
-      "environment": "GitHub Actions ubuntu-24.04, Node v22.23.5, Python 3.12.16, Playwright 1.58.2 Chromium, WebGL2 software rasterization",
-      "input": "Complete browser smoke against a local static server on 127.0.0.1:8760; non-local requests blocked and counted; local project, recording, hardware configuration and checkpoint import/export.",
-      "expected": "The offline workflow completes with no external runtime request",
-      "actual": "The browser run exited zero; every assertion and digest check passed, including the empty externalRequests and pageErrors assertions. CI run https://github.com/zarc-labs/ZARC-Studio/actions/runs/48843260718; retained run.json and diagnostic artifact https://github.com/zarc-labs/ZARC-Studio/actions/runs/48843260718/artifacts/16555545146. Tested revision cda82895c5d1c6396238ada17c9b64883a0eb404.",
-      "limitations": "One internal software-rasterized CI run, not an independent review. Offline behaviour is enforced by the test browser and the content security policy, not by a captured trace on a disconnected machine. The CI server is local; this is not physical network isolation. Selected downloaded JSON and diagnostics are retained in the run artifact.",
-      "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T18:07:08Z"
     },
     {
       "verification_id": "V-STU-DOC-003",
@@ -564,110 +499,6 @@
       "limitations": "This is a documentation review, not a legal review. It cannot detect claims in generated artifacts outside the repository or in future edits.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
       "timestamp": "2026-12-11T10:25:18Z"
-    },
-    {
-      "verification_id": "V-STU-UX-005",
-      "kind": "browser-smoke",
-      "state": "TESTED",
-      "source": {
-        "files": {
-          "lab/app.mjs": "ed1912a29c33b49221d64b2b0edbeee92524eb6a8f058de136489971271e4dbd",
-          "lab/index.html": "f7b7f052d4e2441c58244d479a8caaa2e87ab8da76d156d50da3b68e364a5968",
-          "lab/simulation-reference.mjs": "46aaa8ce3422883f3b46ea9ff1769c64541c8f61097566c312baaec999dce129",
-          "lab/virtual-hardware.mjs": "b33191d53160ebf22ec8ca1786f1847d9b75f5e64187a9151365324268812ccb",
-          "tools/browser-smoke.mjs": "d210dfe00dd63b9b319a865e93aeed622cc72b9ac89e196017c0913f04ea82f9"
-        },
-        "tree": "814590065afba604b9b5b8a13804be7436de0caacfb58b0a6c76daf1cb300aff"
-      },
-      "environment": "GitHub Actions ubuntu-24.04, Node v22.23.5, Python 3.12.16, Playwright 1.58.2 Chromium, WebGL2 software rasterization",
-      "input": "Browser smoke switches recorded vendor replay and synthetic simulation, checks source labels and wheelSpeed, and exercises synthetic hardware sample inspection.",
-      "expected": "Each relevant view discloses whether the data are simulated or recorded",
-      "actual": "The full browser smoke passed source-label, replay, synthetic return and hardware inspection assertions. The new hardware panel identifies samples as synthetic behavioural. CI run https://github.com/zarc-labs/ZARC-Studio/actions/runs/48843260718; retained run.json and diagnostic artifact https://github.com/zarc-labs/ZARC-Studio/actions/runs/48843260718/artifacts/16555545146. Tested revision cda82895c5d1c6396238ada17c9b64883a0eb404.",
-      "limitations": "Telemetry and the hardware inspection panel disclose synthetic/recorded provenance; other views have limited disclosure. No live acquisition source exists, so live disclosure is untested. One internal software-rasterized CI run in which the disclosure assertions are interleaved with lifecycle assertions rather than isolated in their own run.",
-      "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T18:07:08Z"
-    },
-    {
-      "verification_id": "V-STU-UX-001",
-      "kind": "browser-smoke",
-      "state": "TESTED",
-      "source": {
-        "files": {
-          "lab/app.mjs": "ed1912a29c33b49221d64b2b0edbeee92524eb6a8f058de136489971271e4dbd",
-          "tools/browser-smoke.mjs": "d210dfe00dd63b9b319a865e93aeed622cc72b9ac89e196017c0913f04ea82f9"
-        },
-        "tree": "aa169771022a7defe4c6b8a9c80ce6242a3bd9047fe9e05b1e944af14051f206"
-      },
-      "environment": "GitHub Actions ubuntu-24.04, Node v22.23.5, Python 3.12.16, Playwright 1.58.2 Chromium, WebGL2 software rasterization",
-      "input": "Browser smoke switches all six workspace roles, comparing inspector, samples and asset status to the baseline and collecting six distinct guides.",
-      "expected": "Each role keeps the same project and presents its own guidance",
-      "actual": "All role-switch identity and guidance assertions passed in the full browser smoke. CI run https://github.com/zarc-labs/ZARC-Studio/actions/runs/48843260718; retained run.json and diagnostic artifact https://github.com/zarc-labs/ZARC-Studio/actions/runs/48843260718/artifacts/16555545146. Tested revision cda82895c5d1c6396238ada17c9b64883a0eb404.",
-      "limitations": "State comparison covers the inspector, sample list and asset status, not the whole project. Roles change guidance text only, so role-specific tools are untested. One internal software-rasterized CI run.",
-      "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T18:07:08Z"
-    },
-    {
-      "verification_id": "V-STU-3D-002",
-      "kind": "browser-smoke",
-      "state": "TESTED",
-      "source": {
-        "files": {
-          "lab/app.mjs": "ed1912a29c33b49221d64b2b0edbeee92524eb6a8f058de136489971271e4dbd",
-          "lab/renderer.mjs": "6eff48bd982efcbe4a557d8de5cc27b14bcb8526a1acf1cf95ac251b4aabb5ef",
-          "tools/browser-smoke.mjs": "d210dfe00dd63b9b319a865e93aeed622cc72b9ac89e196017c0913f04ea82f9"
-        },
-        "tree": "75348fa4612b7537186d5f92e8c4e69ebdaac9ba1f763f8e21b0082a22e19c80"
-      },
-      "environment": "GitHub Actions ubuntu-24.04, Node v22.23.5, Python 3.12.16, Playwright 1.58.2 Chromium, WebGL2 software rasterization",
-      "input": "Browser smoke selects solid, xray, exploded, isolated and network views, hashes canvas screenshots and compares the engineering state.",
-      "expected": "Each view renders a distinct frame and no view mutates engineering state",
-      "actual": "All five mode assertions passed, with at least four distinct frame hashes and unchanged engineering panels; the runner reported WebGL2 and 15 fps adaptive reduced. CI run https://github.com/zarc-labs/ZARC-Studio/actions/runs/48843260718; retained run.json and diagnostic artifact https://github.com/zarc-labs/ZARC-Studio/actions/runs/48843260718/artifacts/16555545146. Tested revision cda82895c5d1c6396238ada17c9b64883a0eb404.",
-      "limitations": "Distinctness is a screenshot hash, not visual assessment; animation can also change frames, so a mode could differ without being visually correct. Software rasterization and one local run only.",
-      "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T18:07:08Z"
-    },
-    {
-      "verification_id": "V-STU-3D-004",
-      "kind": "browser-smoke",
-      "state": "TESTED",
-      "source": {
-        "files": {
-          "lab/app.mjs": "ed1912a29c33b49221d64b2b0edbeee92524eb6a8f058de136489971271e4dbd",
-          "lab/domain.mjs": "57e7d1798e911f2a0253b069296b9f0cd16a2343bfead52891b62a82368e6ddd",
-          "tools/browser-smoke.mjs": "d210dfe00dd63b9b319a865e93aeed622cc72b9ac89e196017c0913f04ea82f9"
-        },
-        "tree": "5bbf46209ed714ad8db047bc79b6a03dae0249c4925be0f1fb7fddeb838fab88"
-      },
-      "environment": "GitHub Actions ubuntu-24.04, Node v22.23.5, Python 3.12.16, Playwright 1.58.2 Chromium, WebGL2 software rasterization",
-      "input": "Browser smoke applies all 20 vehicle-kind/architecture combinations and verifies controller labels.",
-      "expected": "Every admitted template opens and reports its host graph",
-      "actual": "The complete browser run and focused architecture fixture tests passed; the 20 combinations and expected controller naming assertions passed. CI run https://github.com/zarc-labs/ZARC-Studio/actions/runs/48843260718; retained run.json and diagnostic artifact https://github.com/zarc-labs/ZARC-Studio/actions/runs/48843260718/artifacts/16555545146. Tested revision cda82895c5d1c6396238ada17c9b64883a0eb404.",
-      "limitations": "The check covers template application and host naming, not visible differences between vehicle kinds; kind parameters are covered by the domain fixture. One internal software-rasterized CI run only.",
-      "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T18:07:08Z"
-    },
-    {
-      "verification_id": "V-STU-3D-005",
-      "kind": "browser-smoke",
-      "state": "TESTED",
-      "source": {
-        "files": {
-          "lab/app.mjs": "ed1912a29c33b49221d64b2b0edbeee92524eb6a8f058de136489971271e4dbd",
-          "lab/domain.mjs": "57e7d1798e911f2a0253b069296b9f0cd16a2343bfead52891b62a82368e6ddd",
-          "lab/simulation-engine.mjs": "938c08074e4bc7618a55466c6ec09c93b2ec475725fb85ce4b5650c0febbb808",
-          "lab/simulation-reference.mjs": "46aaa8ce3422883f3b46ea9ff1769c64541c8f61097566c312baaec999dce129",
-          "lab/virtual-hardware.mjs": "b33191d53160ebf22ec8ca1786f1847d9b75f5e64187a9151365324268812ccb",
-          "tools/browser-smoke.mjs": "d210dfe00dd63b9b319a865e93aeed622cc72b9ac89e196017c0913f04ea82f9"
-        },
-        "tree": "0541b84edfdff57cfbd42861a548826f2d80b532000a9c5035a8a00dd09222e7"
-      },
-      "environment": "GitHub Actions ubuntu-24.04, Node v22.23.5, Python 3.12.16, Playwright 1.58.2 Chromium, WebGL2 software rasterization",
-      "input": "Browser smoke executes the same scenario with auto, low and high rendering quality; focused tests compare complete logical frames across pauses, inspections, single steps, reset and two separate Node processes.",
-      "expected": "Deterministic simulation output does not change with render quality",
-      "actual": "The browser scenario result was byte-identical across render quality settings; all 45 focused unit/regression tests passed, including seeded replay and cadence independence. CI run https://github.com/zarc-labs/ZARC-Studio/actions/runs/48843260718; retained run.json and diagnostic artifact https://github.com/zarc-labs/ZARC-Studio/actions/runs/48843260718/artifacts/16555545146. Tested revision cda82895c5d1c6396238ada17c9b64883a0eb404.",
-      "limitations": "Render quality is a proxy for frame rate; the frame rate itself is not instrumented and only the synchronous scenario path was compared. One internal software-rasterized CI run only.",
-      "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T18:07:08Z"
     }
   ]
 }

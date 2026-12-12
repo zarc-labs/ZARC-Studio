@@ -86,23 +86,26 @@ test('trace comparison reports positional time and content differences',()=>{
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 const buildTool=fileURLToPath(new URL('../tools/source_build.py',import.meta.url));
+// Windows installs the interpreter as `python`; `python3` there is a Microsoft
+// Store alias that exits non-zero when no Python was installed from the Store.
+const python=process.platform==='win32'?'python':'python3';
 test('operator CLI discovers installed tools and requires explicit build authorization',()=>{
-  const discovery=spawnSync('python3',[buildTool,'discover'],{encoding:'utf8',timeout:15000});
+  const discovery=spawnSync(python,[buildTool,'discover'],{encoding:'utf8',timeout:15000});
   assert.equal(discovery.status,0,discovery.stderr);
   const tools=JSON.parse(discovery.stdout);
   assert.equal(typeof tools.gcc.available,'boolean');
   assert.equal(typeof tools.gdb.available,'boolean');
-  const denied=spawnSync('python3',[buildTool,'build-fixture','--compiler','gcc','--variant','debug'],{encoding:'utf8',timeout:15000});
+  const denied=spawnSync(python,[buildTool,'build-fixture','--compiler','gcc','--variant','debug'],{encoding:'utf8',timeout:15000});
   assert.notEqual(denied.status,0);
 });
 test('available native compiler produces real fixed-fixture provenance',t=>{
-  const discovery=spawnSync('python3',[buildTool,'discover'],{encoding:'utf8',timeout:15000});
+  const discovery=spawnSync(python,[buildTool,'discover'],{encoding:'utf8',timeout:15000});
   assert.equal(discovery.status,0,discovery.stderr);
   const tools=JSON.parse(discovery.stdout);
   const compiler=tools.gcc.available?'gcc':tools.clang.available?'clang':null;
   if(!compiler){t.skip('No admitted host C compiler installed');return}
   for(const variant of ['debug','release']){
-    const result=spawnSync('python3',[buildTool,'build-fixture','--compiler',compiler,'--variant',variant,'--authorize-local-compiler'],{encoding:'utf8',timeout:45000});
+    const result=spawnSync(python,[buildTool,'build-fixture','--compiler',compiler,'--variant',variant,'--authorize-local-compiler'],{encoding:'utf8',timeout:45000});
     assert.equal(result.status,0,result.stderr);
     const evidence=JSON.parse(result.stdout);
     assert.equal(evidence.variant,variant);
@@ -138,23 +141,23 @@ test('recorded timeline summary preserves evidence boundary',()=>{
 });
 
 test('native rebuild comparison measures the actual object hashes',t=>{
-  const discovery=spawnSync('python3',[buildTool,'discover'],{encoding:'utf8',timeout:15000});
+  const discovery=spawnSync(python,[buildTool,'discover'],{encoding:'utf8',timeout:15000});
   assert.equal(discovery.status,0,discovery.stderr);
   const tools=JSON.parse(discovery.stdout);
   const compiler=tools.gcc.available?'gcc':tools.clang.available?'clang':null;
   if(!compiler){t.skip('No admitted host C compiler installed');return}
-  const run=spawnSync('python3',[buildTool,'verify-fixture','--compiler',compiler,'--variant','release','--authorize-local-compiler'],{encoding:'utf8',timeout:85000});
+  const run=spawnSync(python,[buildTool,'verify-fixture','--compiler',compiler,'--variant','release','--authorize-local-compiler'],{encoding:'utf8',timeout:85000});
   assert.equal(run.status,0,run.stderr);
   const data=JSON.parse(run.stdout);
   assert.equal(data.identicalObject,data.first.artifactSha256===data.second.artifactSha256);
 });
 test('fixed GDB demo requires explicit local debug authorization',()=>{
-  const denied=spawnSync('python3',[buildTool,'debug-fixture','--compiler','gcc'],{encoding:'utf8',timeout:15000});
+  const denied=spawnSync(python,[buildTool,'debug-fixture','--compiler','gcc'],{encoding:'utf8',timeout:15000});
   assert.notEqual(denied.status,0);
 });
 test('explicit opt-in actual GDB test on a local fixed fixture',t=>{
   if(process.env.ZARC_TEST_LOCAL_GDB!=='1'){t.skip('Explicit local GDB authorization not enabled');return}
-  const run=spawnSync('python3',[buildTool,'debug-fixture','--compiler','gcc','--authorize-local-debug'],{encoding:'utf8',timeout:85000});
+  const run=spawnSync(python,[buildTool,'debug-fixture','--compiler','gcc','--authorize-local-debug'],{encoding:'utf8',timeout:85000});
   assert.equal(run.status,0,run.stderr);
   const result=JSON.parse(run.stdout);
   assert.equal(result.observedValue,41);

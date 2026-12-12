@@ -10,8 +10,8 @@ different claims; blocked and not-applicable work is excluded from both.
 | Tasks imported from the directive | 1207 |
 | Not started | 501 |
 | In progress | 569 |
-| Implemented, not yet tested | 31 |
-| Tested | 87 |
+| Implemented, not yet tested | 35 |
+| Tested | 83 |
 | Verified | 0 |
 | Awaiting independent review | 0 |
 | Accepted | 0 |

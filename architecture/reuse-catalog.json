@@ -58,11 +58,13 @@
         "lab/simulation-engine.mjs",
         "lab/simulation-reference.mjs",
         "lab/virtual-hardware.mjs",
-        "lab/vehicle-geometry.mjs"
+        "lab/vehicle-geometry.mjs",
+        "lab/si-motion.mjs"
       ],
       "tests": [
         "tests/simulation-engine.test.mjs",
-        "tests/vehicle-geometry.test.mjs"
+        "tests/vehicle-geometry.test.mjs",
+        "tests/si-motion.test.mjs"
       ],
       "rationale": "Reuse deterministic reference simulation; synthetic results never substitute for hardware evidence."
     },

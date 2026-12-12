@@ -1,8 +1,14 @@
-# ZARC Studio | clean-room foundation
+# ZARC Studio | Visual vehicle engineering and simulation
 
 Status: the root demonstration is frozen at 0.1.0-draft and the virtual lab candidate in `lab/` is 0.3.0-draft. Neither is an approved baseline or a ZARC implementation/conformance claim.
 
 Studio is a vendor-neutral, local-first visual engineering environment for authorized synthetic, recorded and read-only live vehicle information. Product scope is controlled by [register](requirements/register.json) and [authority](requirements/authority.json). Upstream ZARC remains separate. No formal freeze or license change is implied.
+
+## Explore ZARC Studio
+
+ZARC Studio is a development candidate for software-defined vehicle (SDV) engineering, virtual vehicle exploration, vehicle signals, electrical/electronic (E/E) architecture visualization and reproducible software verification. The local synthetic demonstration and virtual lab provide a starting point for students, embedded software developers and automotive engineers. Current capabilities and limitations are listed in [feature status](docs/feature-status.md).
+
+The upstream [ZARC project](https://github.com/zarc-labs/ZARC) provides automotive engineering requirements, architecture and candidate runtime software. See the [ZARC engineering portal](https://zarc-labs.github.io/ZARC/) and [ZARC Labs organization](https://github.com/zarc-labs). Studio is a separate product with its own scope and approval state.
 
 ## Start here
 - [Vision and scope](docs/vision.md)

@@ -33,6 +33,8 @@ test('loopback transport rejects missing token, foreign origin and non-admitted 
   assert.equal((await get('/lab/workspace.html')).status,200);
   assert.match(await (await get('/lab/workspace.html')).text(),/Local runtime and retained evidence/);
   assert.equal((await get('/lab/index.html')).status,200);
+  assert.equal((await get('/lab/si-motion.mjs')).status,200);
+  assert.equal((await get('/lab/si-motion.mjs',{method:'POST',body:'{}'})).status,404);
   // Additional independently opened offline workbenches retain existing host policy.
   for(const path of ["/lab/architecture-studio.html","/lab/architecture-studio.css","/lab/architecture-studio.mjs","/lab/architecture-model.mjs","/lab/architecture-viewport.mjs","/lab/replay.html","/lab/replay.css","/lab/replay.mjs"]){
    const response=await get(path);assert.equal(response.status,200,path);
