@@ -1,0 +1,522 @@
+/* ==========================================================================
+   ZARC Studio — Design Tokens (Phase E)
+   ==========================================================================
+   Shared design tokens for consistent theming across all pages.
+   This file is additive; existing pages retain their own styles.
+   Pages can opt in by adding: <link rel="stylesheet" href="design-tokens.css">
+   
+   Usage:
+   - Dark theme is the default (color-scheme: dark)
+   - Set data-theme="light" on :root for light mode
+   - Set data-theme="contrast" on :root for high-contrast mode
+   - Set data-theme="system" to follow OS preference
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Color Tokens — Dark (default)
+   -------------------------------------------------------------------------- */
+:root {
+  color-scheme: dark;
+
+  /* Brand / Accent */
+  --zarc-accent:          #65e8c1;
+  --zarc-accent-hover:    #4dd4ab;
+  --zarc-accent-subtle:   #164b48;
+  --zarc-accent-text:     #0b111c;
+
+  /* Semantic colors */
+  --zarc-primary:         #65e8c1;
+  --zarc-secondary:       #7b9cc0;
+  --zarc-success:         #4ade80;
+  --zarc-warning:         #ffdc99;
+  --zarc-error:           #f87171;
+  --zarc-info:            #7dd3fc;
+
+  /* Surfaces */
+  --zarc-bg-base:         #0b111c;
+  --zarc-bg-surface:      #131e2d;
+  --zarc-bg-elevated:     #1d3043;
+  --zarc-bg-overlay:      rgba(0, 0, 0, 0.7);
+
+  /* Text */
+  --zarc-text-primary:    #e8f0fa;
+  --zarc-text-secondary:  #b4c6d9;
+  --zarc-text-muted:      #a7bacd;
+  --zarc-text-disabled:   #6b7f94;
+  --zarc-text-inverse:    #0b111c;
+
+  /* Borders */
+  --zarc-border-subtle:   #1e3248;
+  --zarc-border-default:  #26394c;
+  --zarc-border-strong:   #425973;
+  --zarc-border-focus:    var(--zarc-accent);
+
+  /* Controls */
+  --zarc-control-bg:      #1d3043;
+  --zarc-control-border:  #425973;
+  --zarc-control-text:    #f1f7ff;
+  --zarc-control-disabled: 0.42;
+
+  /* Status badges */
+  --zarc-badge-bg:        transparent;
+  --zarc-badge-border:    #347563;
+  --zarc-badge-text:      var(--zarc-accent);
+}
+
+/* --------------------------------------------------------------------------
+   Color Tokens — Light
+   -------------------------------------------------------------------------- */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --zarc-accent:          #075b49;
+  --zarc-accent-hover:    #054a3a;
+  --zarc-accent-subtle:   #d1fae5;
+  --zarc-accent-text:     #ffffff;
+
+  --zarc-primary:         #075b49;
+  --zarc-secondary:       #3b6a94;
+  --zarc-success:         #16a34a;
+  --zarc-warning:         #854500;
+  --zarc-error:           #dc2626;
+  --zarc-info:            #0369a1;
+
+  --zarc-bg-base:         #f8fafc;
+  --zarc-bg-surface:      #edf2f7;
+  --zarc-bg-elevated:     #ffffff;
+  --zarc-bg-overlay:      rgba(0, 0, 0, 0.5);
+
+  --zarc-text-primary:    #152337;
+  --zarc-text-secondary:  #374b61;
+  --zarc-text-muted:      #4a6178;
+  --zarc-text-disabled:   #94a3b8;
+  --zarc-text-inverse:    #f8fafc;
+
+  --zarc-border-subtle:   #e2e8f0;
+  --zarc-border-default:  #cbd5e1;
+  --zarc-border-strong:   #63758a;
+  --zarc-border-focus:    var(--zarc-accent);
+
+  --zarc-control-bg:      #ffffff;
+  --zarc-control-border:  #63758a;
+  --zarc-control-text:    #152337;
+  --zarc-control-disabled: 0.5;
+
+  --zarc-badge-border:    #075b49;
+  --zarc-badge-text:      var(--zarc-accent);
+}
+
+/* --------------------------------------------------------------------------
+   Color Tokens — High Contrast
+   -------------------------------------------------------------------------- */
+:root[data-theme="contrast"] {
+  color-scheme: dark;
+
+  --zarc-accent:          #ffff00;
+  --zarc-accent-hover:    #ffff66;
+  --zarc-accent-subtle:   #333300;
+  --zarc-accent-text:     #000000;
+
+  --zarc-primary:         #ffff00;
+  --zarc-secondary:       #00ffff;
+  --zarc-success:         #00ff00;
+  --zarc-warning:         #ffff00;
+  --zarc-error:           #ff0000;
+  --zarc-info:            #00ffff;
+
+  --zarc-bg-base:         #000000;
+  --zarc-bg-surface:      #000000;
+  --zarc-bg-elevated:     #000000;
+  --zarc-bg-overlay:      rgba(0, 0, 0, 0.9);
+
+  --zarc-text-primary:    #ffffff;
+  --zarc-text-secondary:  #ffffff;
+  --zarc-text-muted:      #ffffff;
+  --zarc-text-disabled:   #808080;
+  --zarc-text-inverse:    #000000;
+
+  --zarc-border-subtle:   #ffffff;
+  --zarc-border-default:  #ffffff;
+  --zarc-border-strong:   #ffffff;
+  --zarc-border-focus:    #ffff00;
+
+  --zarc-control-bg:      #000000;
+  --zarc-control-border:  #ffffff;
+  --zarc-control-text:    #ffffff;
+  --zarc-control-disabled: 0.5;
+
+  --zarc-badge-border:    #ffff00;
+  --zarc-badge-text:      #ffff00;
+}
+
+/* --------------------------------------------------------------------------
+   Color Tokens — System (follow OS)
+   -------------------------------------------------------------------------- */
+@media (prefers-color-scheme: light) {
+  :root[data-theme="system"] {
+    color-scheme: light;
+
+    --zarc-accent:          #075b49;
+    --zarc-accent-hover:    #054a3a;
+    --zarc-accent-subtle:   #d1fae5;
+    --zarc-accent-text:     #ffffff;
+
+    --zarc-primary:         #075b49;
+    --zarc-secondary:       #3b6a94;
+    --zarc-success:         #16a34a;
+    --zarc-warning:         #854500;
+    --zarc-error:           #dc2626;
+    --zarc-info:            #0369a1;
+
+    --zarc-bg-base:         #f8fafc;
+    --zarc-bg-surface:      #edf2f7;
+    --zarc-bg-elevated:     #ffffff;
+    --zarc-bg-overlay:      rgba(0, 0, 0, 0.5);
+
+    --zarc-text-primary:    #152337;
+    --zarc-text-secondary:  #374b61;
+    --zarc-text-muted:      #4a6178;
+    --zarc-text-disabled:   #94a3b8;
+    --zarc-text-inverse:    #f8fafc;
+
+    --zarc-border-subtle:   #e2e8f0;
+    --zarc-border-default:  #cbd5e1;
+    --zarc-border-strong:   #63758a;
+    --zarc-border-focus:    var(--zarc-accent);
+
+    --zarc-control-bg:      #ffffff;
+    --zarc-control-border:  #63758a;
+    --zarc-control-text:    #152337;
+    --zarc-control-disabled: 0.5;
+
+    --zarc-badge-border:    #075b49;
+    --zarc-badge-text:      var(--zarc-accent);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Typography Tokens
+   -------------------------------------------------------------------------- */
+:root {
+  /* Font families */
+  --zarc-font-sans:       system-ui, -apple-system, "Segoe UI", sans-serif;
+  --zarc-font-mono:       ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, Consolas, monospace;
+
+  /* Font sizes (rem-based, assuming 16px root) */
+  --zarc-text-xs:         0.75rem;    /* 12px */
+  --zarc-text-sm:         0.84rem;    /* ~13.4px */
+  --zarc-text-base:       0.9375rem;  /* 15px — matches current lab */
+  --zarc-text-md:         1rem;       /* 16px */
+  --zarc-text-lg:         1.15rem;    /* ~18.4px */
+  --zarc-text-xl:         1.25rem;    /* 20px */
+  --zarc-text-2xl:        1.45rem;    /* ~23px */
+  --zarc-text-3xl:        1.6rem;     /* ~25.6px */
+
+  /* Font weights */
+  --zarc-font-normal:     400;
+  --zarc-font-medium:     500;
+  --zarc-font-semibold:   600;
+  --zarc-font-bold:       700;
+  --zarc-font-extrabold:  800;
+
+  /* Line heights */
+  --zarc-leading-tight:   1.2;
+  --zarc-leading-normal:  1.5;
+  --zarc-leading-relaxed: 1.7;
+
+  /* Letter spacing */
+  --zarc-tracking-tight:  -0.01em;
+  --zarc-tracking-normal: 0;
+  --zarc-tracking-wide:   0.07em;
+  --zarc-tracking-wider:  0.12em;
+  --zarc-tracking-widest: 0.13em;
+}
+
+/* Large text mode */
+:root[data-text="large"] {
+  --zarc-text-base: 1.1875rem; /* 19px */
+}
+
+/* --------------------------------------------------------------------------
+   Spacing Tokens
+   -------------------------------------------------------------------------- */
+:root {
+  --zarc-space-1:   0.25rem;  /* 4px */
+  --zarc-space-2:   0.5rem;   /* 8px */
+  --zarc-space-3:   0.75rem;  /* 12px */
+  --zarc-space-4:   1rem;     /* 16px */
+  --zarc-space-5:   1.25rem;  /* 20px */
+  --zarc-space-6:   1.5rem;   /* 24px */
+  --zarc-space-8:   2rem;     /* 32px */
+  --zarc-space-10:  2.5rem;   /* 40px */
+  --zarc-space-12:  3rem;     /* 48px */
+
+  /* Semantic spacing */
+  --zarc-gap-xs:      var(--zarc-space-1);
+  --zarc-gap-sm:      var(--zarc-space-2);
+  --zarc-gap-md:      var(--zarc-space-3);
+  --zarc-gap-lg:      var(--zarc-space-4);
+  --zarc-gap-xl:      var(--zarc-space-6);
+
+  --zarc-padding-xs:  var(--zarc-space-1) var(--zarc-space-2);
+  --zarc-padding-sm:  var(--zarc-space-2) var(--zarc-space-3);
+  --zarc-padding-md:  var(--zarc-space-3) var(--zarc-space-4);
+  --zarc-padding-lg:  var(--zarc-space-4) var(--zarc-space-5);
+  --zarc-padding-xl:  var(--zarc-space-5) var(--zarc-space-6);
+}
+
+/* Compact density */
+:root[data-density="compact"] {
+  --zarc-gap-xs:    0.125rem;
+  --zarc-gap-sm:    var(--zarc-space-1);
+  --zarc-gap-md:    var(--zarc-space-2);
+  --zarc-gap-lg:    var(--zarc-space-3);
+  --zarc-gap-xl:    var(--zarc-space-4);
+}
+
+/* --------------------------------------------------------------------------
+   Border & Radius Tokens
+   -------------------------------------------------------------------------- */
+:root {
+  --zarc-radius-none: 0;
+  --zarc-radius-sm:   4px;
+  --zarc-radius-md:   6px;
+  --zarc-radius-lg:   8px;
+  --zarc-radius-xl:   12px;
+  --zarc-radius-2xl:  16px;
+  --zarc-radius-full: 9999px;
+
+  /* Border widths */
+  --zarc-border-width-thin:   1px;
+  --zarc-border-width-medium: 2px;
+  --zarc-border-width-thick:  3px;
+
+  /* Elevation / Shadows */
+  --zarc-shadow-none:   none;
+  --zarc-shadow-sm:     0 1px 2px rgba(0, 0, 0, 0.2);
+  --zarc-shadow-md:     0 4px 6px rgba(0, 0, 0, 0.25);
+  --zarc-shadow-lg:     0 10px 15px rgba(0, 0, 0, 0.3);
+  --zarc-shadow-xl:     0 20px 25px rgba(0, 0, 0, 0.35);
+  --zarc-shadow-focus:  0 0 0 3px rgba(101, 232, 193, 0.3);
+}
+
+/* --------------------------------------------------------------------------
+   Focus Indicator Tokens
+   -------------------------------------------------------------------------- */
+:root {
+  --zarc-focus-width:   2px;
+  --zarc-focus-offset:  3px;
+  --zarc-focus-color:   var(--zarc-accent);
+  --zarc-focus-style:   solid;
+}
+
+/* --------------------------------------------------------------------------
+   Transition Tokens
+   -------------------------------------------------------------------------- */
+:root {
+  --zarc-transition-fast:    100ms ease;
+  --zarc-transition-normal:  200ms ease;
+  --zarc-transition-slow:    300ms ease;
+  --zarc-transition-colors:  color 200ms ease, background-color 200ms ease, border-color 200ms ease;
+}
+
+/* Reduce motion */
+:root[data-motion="reduced"] *,
+:root[data-motion="reduced"] *::before,
+:root[data-motion="reduced"] *::after {
+  scroll-behavior: auto !important;
+  animation-duration: 0s !important;
+  transition-duration: 0s !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Sizing Tokens
+   -------------------------------------------------------------------------- */
+:root {
+  --zarc-size-control-min:  36px;
+  --zarc-size-control-md:   40px;
+  --zarc-size-control-lg:   48px;
+
+  --zarc-sidebar-width:     235px;
+  --zarc-sidebar-min:       180px;
+  --zarc-sidebar-max:       280px;
+
+  --zarc-canvas-height:     420px;
+  --zarc-canvas-height-sm:  320px;
+  --zarc-canvas-height-lg:  min(72vh, 640px);
+
+  --zarc-max-content:       1100px;
+  --zarc-max-wide:          1600px;
+}
+
+/* --------------------------------------------------------------------------
+   Z-Index Tokens
+   -------------------------------------------------------------------------- */
+:root {
+  --zarc-z-base:      0;
+  --zarc-z-dropdown:  10;
+  --zarc-z-sticky:    20;
+  --zarc-z-overlay:   50;
+  --zarc-z-modal:     100;
+  --zarc-z-popover:   150;
+  --zarc-z-toast:     200;
+}
+
+/* --------------------------------------------------------------------------
+   Shared Component Patterns (opt-in)
+   -------------------------------------------------------------------------- */
+
+/* Skip link */
+.zarc-skip-link {
+  position: absolute;
+  top: var(--zarc-space-2);
+  left: var(--zarc-space-2);
+  transform: translateY(-200%);
+  z-index: var(--zarc-z-modal);
+  padding: var(--zarc-padding-md);
+  background: var(--zarc-bg-base);
+  color: var(--zarc-text-primary);
+  border: var(--zarc-border-width-medium) solid var(--zarc-border-focus);
+  border-radius: var(--zarc-radius-md);
+  text-decoration: none;
+  font-weight: var(--zarc-font-semibold);
+}
+
+.zarc-skip-link:focus {
+  transform: none;
+  outline: var(--zarc-focus-width) var(--zarc-focus-style) var(--zarc-focus-color);
+  outline-offset: var(--zarc-focus-offset);
+}
+
+/* Focus-visible utility */
+.zarc-focusable:focus-visible {
+  outline: var(--zarc-focus-width) var(--zarc-focus-style) var(--zarc-focus-color);
+  outline-offset: var(--zarc-focus-offset);
+}
+
+/* Surface patterns */
+.zarc-surface {
+  background: var(--zarc-bg-surface);
+  border: var(--zarc-border-width-thin) solid var(--zarc-border-default);
+  border-radius: var(--zarc-radius-xl);
+  padding: var(--zarc-space-4);
+  min-width: 0;
+}
+
+.zarc-surface--elevated {
+  background: var(--zarc-bg-elevated);
+}
+
+/* Control patterns */
+.zarc-control {
+  font: inherit;
+  background: var(--zarc-control-bg);
+  color: var(--zarc-control-text);
+  border: var(--zarc-border-width-thin) solid var(--zarc-control-border);
+  border-radius: var(--zarc-radius-md);
+  padding: var(--zarc-space-2) var(--zarc-space-3);
+  min-height: var(--zarc-size-control-min);
+  max-width: 100%;
+}
+
+.zarc-control:focus-visible {
+  outline: var(--zarc-focus-width) var(--zarc-focus-style) var(--zarc-focus-color);
+  outline-offset: var(--zarc-focus-offset);
+}
+
+.zarc-control:disabled {
+  opacity: var(--zarc-control-disabled);
+  cursor: not-allowed;
+}
+
+/* Button patterns */
+.zarc-btn {
+  font: inherit;
+  background: var(--zarc-control-bg);
+  color: var(--zarc-control-text);
+  border: var(--zarc-border-width-thin) solid var(--zarc-control-border);
+  border-radius: var(--zarc-radius-md);
+  padding: var(--zarc-space-2) var(--zarc-space-4);
+  min-height: var(--zarc-size-control-min);
+  cursor: pointer;
+  transition: var(--zarc-transition-colors);
+}
+
+.zarc-btn:hover:not(:disabled) {
+  border-color: var(--zarc-accent);
+}
+
+.zarc-btn:focus-visible {
+  outline: var(--zarc-focus-width) var(--zarc-focus-style) var(--zarc-focus-color);
+  outline-offset: var(--zarc-focus-offset);
+}
+
+.zarc-btn:disabled {
+  opacity: var(--zarc-control-disabled);
+  cursor: not-allowed;
+}
+
+.zarc-btn--primary {
+  background: var(--zarc-accent);
+  color: var(--zarc-accent-text);
+  border-color: var(--zarc-accent);
+}
+
+.zarc-btn--primary:hover:not(:disabled) {
+  background: var(--zarc-accent-hover);
+}
+
+/* Status message */
+.zarc-status-msg {
+  font-size: var(--zarc-text-sm);
+  color: var(--zarc-text-muted);
+  min-height: 1.4em;
+}
+
+.zarc-status-msg--warning {
+  color: var(--zarc-warning);
+}
+
+.zarc-status-msg--error {
+  color: var(--zarc-error);
+}
+
+.zarc-status-msg--success {
+  color: var(--zarc-success);
+}
+
+/* Badge / Tag */
+.zarc-badge {
+  font-size: var(--zarc-text-xs);
+  letter-spacing: var(--zarc-tracking-wide);
+  color: var(--zarc-badge-text);
+  border: var(--zarc-border-width-thin) solid var(--zarc-badge-border);
+  border-radius: var(--zarc-radius-full);
+  padding: var(--zarc-space-2) var(--zarc-space-3);
+}
+
+/* Hidden utility */
+[hidden] {
+  display: none !important;
+}
+
+/* Responsive container */
+.zarc-container {
+  max-width: var(--zarc-max-content);
+  margin-inline: auto;
+  padding: var(--zarc-space-4);
+}
+
+.zarc-container--wide {
+  max-width: var(--zarc-max-wide);
+}
