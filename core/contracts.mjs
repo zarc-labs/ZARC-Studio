@@ -1208,3 +1208,29 @@ export function validateGrantHostTiming(value,count,wallWindow){
   fail(CODES.INVALID_INPUT,'Invalid one-hour wall-clock window');
  return value;
 }
+
+/* Provisional build checkpoints never grant execution or recovery authority. */
+export function validateProjectBuildProgress(value,sourceRevision,topologySha256,mode,expectedIds=null){
+ const reject=()=>{throw Error('Invalid project build checkpoint')};
+ const closed=(v,keys)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
+ const id=v=>typeof v==='string'&&/^[A-Za-z0-9][A-Za-z0-9._/-]{0,95}$/.test(v);
+ const modes={HOST_COMPOSITION:[3,'GENERATED_NOT_BUILT'],ZEPHYR_BUILD:[4,'BUILT_NOT_EXECUTED'],PER_ECU_RENODE:[5,'EMULATED_PASS_SCOPED']};
+ if(!closed(value,['schema','source_commit','topology_sha256','sequence','mode','total_nodes','phase','current_node','completed','acceptance'])||
+  value.schema!=='zarc.distributed-build-progress/1'||! /^[a-f0-9]{40}$/.test(sourceRevision)||! /^[a-f0-9]{64}$/.test(topologySha256)||
+  value.source_commit!==sourceRevision||value.topology_sha256!==topologySha256||value.mode!==mode||!Object.hasOwn(modes,mode)||value.acceptance!=='NOT RUN')reject();
+ const n=value.total_nodes,c=value.completed,[steps,firmware]=modes[mode];
+ if(!Number.isSafeInteger(n)||n<1||n>128||!Array.isArray(c)||c.length>n||
+  c.some((v,i)=>!closed(v,['id','firmware','start'])||!id(v.id)||v.firmware!==firmware||!['READY','UNAVAILABLE','EMPTY'].includes(v.start)||(i>0&&c[i-1].id>=v.id)))reject();
+ if(expectedIds!==null&&(!Array.isArray(expectedIds)||expectedIds.length!==n||expectedIds.some((v,i)=>!id(v)||(i>0&&expectedIds[i-1]>=v))||c.some((v,i)=>v.id!==expectedIds[i])))reject();
+ let seq;
+ if(value.phase==='PREPARING'){if(c.length||value.current_node!==null)reject();seq=1}
+ else if(value.phase==='NODE_COMPLETED'){if(!c.length||value.current_node!==null)reject();seq=1+c.length*steps}
+ else if(value.phase==='VERIFYING'){if(c.length!==n||value.current_node!==null)reject();seq=2+n*steps}
+ else{
+  const offset={GENERATING:1,HOST_VALIDATED:2,FIRMWARE_BUILT:3,TARGET_EMULATED:4}[value.phase];
+  if(!Number.isSafeInteger(offset)||offset>=steps||c.length>=n||!id(value.current_node)||(c.length&&c.at(-1).id>=value.current_node)||(expectedIds!==null&&value.current_node!==expectedIds[c.length]))reject();
+  seq=1+c.length*steps+offset;
+ }
+ if(value.sequence!==seq)reject();
+ return value;
+}

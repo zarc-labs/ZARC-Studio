@@ -100,6 +100,17 @@ def execute(args):
               "firmware": expected_firmware, "targetEmulation": "PASS_SCOPED" if target else "NOT RUN",
               "toolSha256": tool_identity, "deployment": "NOT RUN",
               "networkExecution": "NOT RUN", "acceptance": "NOT RUN"}
+    if "progress_sha256" in result:
+        progress_path = job / "build/build-progress.json"
+        progress = read_json(progress_path)
+        require(file_hash(progress_path) == result["progress_sha256"]
+                and progress["source_commit"] == args.commit
+                and progress["topology_sha256"] == args.topology_sha256
+                and progress["phase"] == "VERIFYING"
+                and progress["completed"] == [{"id": n["id"], "firmware": n["firmware"],
+                                               "start": n["observed"]["start"]} for n in result["nodes"]],
+                "Final checkpoint differs from native build evidence")
+        report["progressSha256"] = result["progress_sha256"]
     with (job / "studio-build.json").open("x", encoding="utf-8") as stream:
         json.dump(report, stream, sort_keys=True, allow_nan=False)
     return report

@@ -107,7 +107,7 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
     }
     if(req.method==='GET'&&req.url==='/api/v1/project-build'){
      if(!development?.projectBuild)return reject(res,404,'Project build unavailable');
-     return send(res,200,{version:1,build:development.projectBuildStatus()});
+     return send(res,200,{version:1,build:await development.observeProjectBuild()});
     }
     if(req.method==='GET'&&req.url===workspacePath){
      if(!workspaceStore)return reject(res,404,'Native workspace storage is not configured');

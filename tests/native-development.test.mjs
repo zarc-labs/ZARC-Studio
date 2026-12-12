@@ -115,3 +115,11 @@ test('retained build recovery never promotes missing or changed reports',async()
   await symlink(path,join(root,'project-build-Xy1234'));const rows=await inspectRetainedProjectBuilds(root,commit);assert.equal(rows.find(r=>r.retained==='project-build-Xy1234').state,'REVIEW_REQUIRED');
  }finally{await rm(root,{recursive:true,force:true})}
 });
+
+test('project build checkpoints are revision-bound ordered prefixes',async()=>{
+ const {validateProjectBuildProgress:validate}=await import('../core/contracts.mjs');
+ const revision='a'.repeat(40),pin='b'.repeat(64),mode='HOST_COMPOSITION',ids=['ecu-1','ecu-2'];
+ const p={schema:'zarc.distributed-build-progress/1',source_commit:revision,topology_sha256:pin,sequence:5,mode,total_nodes:2,phase:'GENERATING',current_node:'ecu-2',completed:[{id:'ecu-1',firmware:'GENERATED_NOT_BUILT',start:'READY'}],acceptance:'NOT RUN'};
+ assert.equal(validate(p,revision,pin,mode,ids),p);
+ for(const bad of [{...p,sequence:6},{...p,current_node:'ecu-1'},{...p,topology_sha256:'c'.repeat(64)},{...p,acceptance:'PASS'},{...p,completed:[{...p.completed[0],firmware:'EMULATED_PASS_SCOPED'}]}])assert.throws(()=>validate(bad,revision,pin,mode,ids));
+});
