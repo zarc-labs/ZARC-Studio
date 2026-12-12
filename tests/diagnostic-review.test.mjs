@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT */
-import test from 'node:test';
+import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {validateDataset,createDiagnosticReview,runDiagnosticChecks} from '../diagnostics/review.mjs';
 const fixture=()=>({schema:'zarc-studio.synthetic-diagnostics/1',origin:'SYNTHETIC',datasetId:'example',ecus:[{id:'body',label:'Body model',state:'UNKNOWN'}],definitions:[{code:'local-1',label:'Synthetic observation'}],faults:[{id:'f1',ecu:'body',code:'local-1',state:'ACTIVE',freezeFrame:[{name:'example',value:12,unit:'percent'}]},{id:'f2',ecu:'body',code:'unlisted',state:'UNKNOWN',freezeFrame:null}],messages:[{sequence:0,timeMs:2,ecu:'body',label:'Synthetic read'},{sequence:1,timeMs:3,ecu:'body',label:'Synthetic response'}]});

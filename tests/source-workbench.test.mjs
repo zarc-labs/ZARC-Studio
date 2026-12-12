@@ -1,4 +1,4 @@
-import test from 'node:test';
+import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {sourceLanguage,findSource,previewReplacement,parseCompilerDiagnostics,parseRecordedTrace,filterRecordedTrace,exportRecordedTrace} from '../core/source-workbench.mjs';
 

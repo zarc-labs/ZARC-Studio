@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT */
-import test from 'node:test';
+import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createTopologyWorkspace} from '../lab/topology-workspace.mjs';
 import {template} from '../lab/domain.mjs';

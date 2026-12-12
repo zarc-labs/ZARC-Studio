@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT */
-import test from 'node:test';
+import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {parseDatasetText,buildReviewModel,compareDatasets,renderReview} from '../diagnostics/view.mjs';
 const fixture=()=>({schema:'zarc-studio.synthetic-diagnostics/1',origin:'SYNTHETIC',datasetId:'example',ecus:[{id:'body',label:'<b>Body</b>',state:'UNKNOWN'}],definitions:[],faults:[{id:'f',ecu:'body',code:'unlisted',state:'UNKNOWN',freezeFrame:null}],messages:[]});
