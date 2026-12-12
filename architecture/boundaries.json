@@ -32,6 +32,7 @@
         "lab/measurement.mjs",
         "lab/network-observations.mjs",
         "lab/project.mjs",
+        "lab/retention-policy.mjs",
         "lab/safety-project.mjs",
         "lab/si-motion.mjs",
         "lab/simulation-engine.mjs",
