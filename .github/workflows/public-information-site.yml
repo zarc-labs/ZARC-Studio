@@ -29,10 +29,14 @@ jobs:
           from pathlib import Path
           import xml.etree.ElementTree as ET
           root = Path('public-site')
-          expected = {'index.html', 'sitemap.xml', '.nojekyll'}
+          expected = {'index.html', 'sitemap.xml', '.nojekyll', 'zarc-studio-hero.webp'}
           assert {p.name for p in root.iterdir()} == expected
           assert all(p.is_file() and not p.is_symlink() for p in root.iterdir())
+          artwork = (root / 'zarc-studio-hero.webp').read_bytes()
+          assert artwork[:4] == b'RIFF' and artwork[8:12] == b'WEBP'
+          assert int.from_bytes(artwork[4:8], 'little') + 8 == len(artwork)
           html = (root / 'index.html').read_text(encoding='utf-8')
+          assert 'src="zarc-studio-hero.webp"' in html
           base = 'https://zarc-labs.github.io/ZARC-Studio/'
           assert '<link rel="canonical" href="' + base + '">' in html
           assert '<script' not in html.lower()

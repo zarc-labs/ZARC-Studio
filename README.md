@@ -1,5 +1,9 @@
 # ZARC Studio | Visual vehicle engineering and simulation
 
+![ZARC Studio — visual digital twin for vehicle engineering](public-site/zarc-studio-hero.webp)
+
+*Concept artwork illustrating the visual digital twin vision; not a product screenshot or acceptance claim.*
+
 Status: the root demonstration is frozen at 0.1.0-draft and the virtual lab candidate in `lab/` is 0.3.0-draft. Neither is an approved baseline or a ZARC implementation/conformance claim.
 
 Studio is a vendor-neutral, local-first visual engineering environment for authorized synthetic, recorded and read-only live vehicle information. Product scope is controlled by [register](requirements/register.json) and [authority](requirements/authority.json). Upstream ZARC remains separate. No formal freeze or license change is implied.
