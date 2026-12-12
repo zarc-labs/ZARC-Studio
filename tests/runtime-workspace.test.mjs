@@ -5,7 +5,7 @@ import {existsSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {createHash} from 'node:crypto';
-import {createWorkspaceServer,configuredProfiles} from '../desktop/main.mjs';
+import {createWorkspaceServer,configuredProfiles,configuredRuntimeScope} from '../desktop/main.mjs';
 import {createRuntimeRouter} from '../desktop/ipc.mjs';
 import {createRuntimeClient,runtimeControls} from '../ui/runtime-client.mjs';
 import {IPC} from '../core/contracts.mjs';
@@ -600,4 +600,14 @@ test('workspace launches only an operator-pinned P01 project and projects observ
   assert.equal(admitted[0].p01Project,'/trusted/p01.json');assert.equal(admitted[0].p01ProjectSha256,'d'.repeat(64));
   await client.invoke(IPC.UNSUBSCRIBE_OPERATION,{subscription});
  }finally{await host.close()}
+});
+
+
+test('dedicated P01 runtime session is bound to the exact pinned project input',()=>{
+ let serial=0;const uuid=()=>String(++serial),pin='a'.repeat(64),profile={id:'p01-native',options:{p01Project:'/trusted/p01.json',p01ProjectSha256:pin}};
+ const a=configuredRuntimeScope([profile],uuid),b=configuredRuntimeScope([profile],uuid);
+ assert.equal(a.projectId,'p01-'+pin);assert.equal(a.projectId,b.projectId);assert.notEqual(a.workspaceId,b.workspaceId);assert.equal(a.sessionGeneration,1);
+ assert.equal(configuredRuntimeScope([{...profile,options:{...profile.options,p01ProjectSha256:'b'.repeat(64)}}],uuid).projectId,'p01-'+'b'.repeat(64));
+ assert.match(configuredRuntimeScope([profile,{id:'native-service'}],uuid).projectId,/^reference-/);
+ assert.throws(()=>configuredRuntimeScope([{id:'p01-native',options:{}}],uuid),/Trusted pinned/);
 });
