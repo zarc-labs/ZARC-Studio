@@ -1,0 +1,140 @@
+{
+  "schema": "studio.historical-task-evidence/1",
+  "source_commit": "1c0e9735fb1ae97438475d35ea8bc496f53d0551",
+  "reason": "Current linked requirement verdict is DRAFT after source evidence invalidation; historical task records retained, current source remains implemented.",
+  "records": [
+    {
+      "id": "EXEC-002",
+      "phase": "0. MASTER EXECUTION INSTRUCTIONS",
+      "priority": "P0",
+      "priority_default": true,
+      "description": "Create a machine-readable task register containing task ID, description, priority, dependencies, status, commits, tests, evidence and blockers.",
+      "status": "TESTED",
+      "dependencies": [],
+      "commit": null,
+      "tests": [
+        "node --test tests/tasks.test.mjs",
+        "python tools/tasks.py --self-test",
+        "python tools/tasks.py"
+      ],
+      "evidence": [
+        "ZARC_STUDIO_MASTER_TODO.md and docs/studio-progress.md are generated from requirements/tasks.json",
+        "8 node tests and 18 validator negative cases reject reworded, dropped, fabricated and self-signed tasks"
+      ],
+      "blocker": null,
+      "requirements": [
+        "STU-GOV-002",
+        "STU-GOV-004"
+      ],
+      "approval": null,
+      "features": [
+        "STU-FEAT-007"
+      ],
+      "acceptance": [
+        "EXEC-002: Create a machine-readable task register containing task ID, description, priority, dependencies, status, commits, tests, evidence and blockers. A reviewer can repeat it and the recorded run is linked.",
+        "EXEC-002: a second run with the same inputs reproduces the recorded result."
+      ],
+      "expected_evidence": [
+        "evidence/tasks/exec-002.txt"
+      ],
+      "disposition": null
+    },
+    {
+      "id": "REQ-028",
+      "phase": "PHASE 2 — REQUIREMENTS BASELINE AND GOVERNANCE",
+      "priority": "P0",
+      "priority_default": false,
+      "description": "Generate a requirements coverage report.",
+      "status": "TESTED",
+      "dependencies": [],
+      "commit": null,
+      "tests": [
+        "tests/baseline.test.mjs"
+      ],
+      "evidence": [
+        "evidence/phase2-baseline.txt"
+      ],
+      "blocker": null,
+      "requirements": [
+        "STU-GOV-004"
+      ],
+      "approval": null,
+      "features": [
+        "STU-FEAT-007"
+      ],
+      "acceptance": [
+        "REQ-028: Generate a requirements coverage report. A reviewer can repeat it and the recorded run is linked.",
+        "REQ-028: a second run with the same inputs reproduces the recorded result."
+      ],
+      "expected_evidence": [
+        "evidence/tasks/req-028.txt"
+      ],
+      "disposition": null
+    },
+    {
+      "id": "REQ-029",
+      "phase": "PHASE 2 — REQUIREMENTS BASELINE AND GOVERNANCE",
+      "priority": "P0",
+      "priority_default": false,
+      "description": "Generate a requirement-to-feature-to-test matrix.",
+      "status": "TESTED",
+      "dependencies": [],
+      "commit": null,
+      "tests": [
+        "tests/baseline.test.mjs",
+        "tests/features.test.mjs"
+      ],
+      "evidence": [
+        "evidence/phase2-baseline.txt"
+      ],
+      "blocker": null,
+      "requirements": [
+        "STU-GOV-004"
+      ],
+      "approval": null,
+      "features": [
+        "STU-FEAT-007"
+      ],
+      "acceptance": [
+        "REQ-029: Generate a requirement-to-feature-to-test matrix. A reviewer can repeat it and the recorded run is linked.",
+        "REQ-029: a second run with the same inputs reproduces the recorded result."
+      ],
+      "expected_evidence": [
+        "evidence/tasks/req-029.txt"
+      ],
+      "disposition": null
+    },
+    {
+      "id": "ARC-028",
+      "phase": "PHASE 4 — PLATFORM ARCHITECTURE",
+      "priority": "P0",
+      "priority_default": false,
+      "description": "Define deterministic execution requirements.",
+      "status": "TESTED",
+      "dependencies": [],
+      "commit": null,
+      "tests": [
+        "node --test tests/core.test.mjs"
+      ],
+      "evidence": [
+        "evidence/phase4-architecture-foundation-2026-12-11.txt",
+        "Deterministic fixed-step clock: clamped deltas, accounted drops, identical state for identical input"
+      ],
+      "blocker": null,
+      "requirements": [
+        "STU-SIM-004",
+        "STU-3D-005"
+      ],
+      "approval": null,
+      "features": [],
+      "acceptance": [
+        "ARC-028: Define deterministic execution requirements. A reviewer can repeat it and the recorded run is linked.",
+        "ARC-028: a second run with the same inputs reproduces the recorded result."
+      ],
+      "expected_evidence": [
+        "evidence/tasks/arc-028.txt"
+      ],
+      "disposition": null
+    }
+  ]
+}

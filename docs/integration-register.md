@@ -46,3 +46,7 @@ and trace verdicts are unchanged; no test execution or upstream conformance is c
 ## SI integration correction
 
 PR 126 push CI: the three new SI unit cases passed; 400 Node tests passed and five failed overall. Foundation and Virtual Lab browser gates failed; synthetic integration and offline replay passed. The physics module now lives in the existing top-level domain inventory and is explicitly served by the loopback host. Updated architecture and reuse publications and HTTP admission checks retain the restricted host boundary. Prior source-bound requirement records affected by the changes are archived in `evidence/historical-si-motion-invalidated-20261212.json`; current verdicts return to DRAFT / NOT RUN, not silently re-pinned. Full integrated-head verification remains required.
+
+## Task and publication consistency correction
+
+Corrected main revision 1c0e9735: Foundation and Virtual Lab identified stale task verdicts and a stale competitive benchmark publication. Four directly affected tasks return to IMPLEMENTED pending current requirement evidence. Their prior records are retained in `evidence/historical-task-verdicts-invalidated-20261212.json`. Generated task progress and benchmark views reflect the current registers; no validation gate is relaxed. Owner direction is recorded separately in `docs/requirements-approval-direction.md`; acceptance remains evidence-bound.
