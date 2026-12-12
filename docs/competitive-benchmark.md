@@ -8,8 +8,8 @@ Evaluated: 1 of 26 families. Partial: 1. Not evaluated: 24. Unevaluated families
 
 | Target | Target statement | Measure | Acceptance | Requirement | Status |
 | --- | --- | --- | --- | --- | --- |
-| T1 | Local-first by default | external network origins referenced by the served application | zero unauthorized external origins across all served engineering views, including the local workspace | STU-DATA-002 (TESTED) | not measured |
-| T2 | Disclosed data provenance | data-bearing views that state simulated, recorded or live | every data-bearing view carries the label | STU-UX-005 (TESTED) | not measured |
+| T1 | Local-first by default | external network origins referenced by the served application | zero unauthorized external origins across all served engineering views, including the local workspace | STU-DATA-002 (DRAFT) | not measured |
+| T2 | Disclosed data provenance | data-bearing views that state simulated, recorded or live | every data-bearing view carries the label | STU-UX-005 (DRAFT) | not measured |
 | T3 | Admitted dependency set | third-party runtime dependencies admitted by the licence gate | no dependency outside docs/licences.md | STU-PERF-003 (DRAFT) | not measured |
 | T4 | Keyboard-operable core workflows | core workflows operable without a pointing device | every core workflow documented as keyboard operable | STU-UX-002 (DRAFT) | not measured |
 | T5 | Qualified frame rate | frames per second on a named host with a described workload | a recorded measurement exists before any 60 FPS claim is made | STU-PERF-001 (DRAFT) | not measured |
