@@ -190,3 +190,77 @@ export function mountWorkspaceProjectHandoff({elements,snapshot,install,confirmR
  controls();
  return Object.freeze({context:()=>client.projectContext(),build:(action,value)=>client.projectBuild(action,value),invalidate(){binding.invalidate();message('Local project replaced; load the stored project again before saving.')},close(){binding.invalidate();client.disconnect();controls()}});
 }
+
+/* Exact stored configuration identity for opt-in local evidence association.
+   This does not confer source/measurement authenticity or runtime authority. */
+const projectIdentityKeys=['workspaceSha256','projectSha256','projectIndex','name','architecture','kind','sourceRevision'];
+const sameProjectContext=(a,b)=>a&&b&&projectIdentityKeys.every(k=>a[k]===b[k]);
+const associationKinds=['requirements-trace','measurement-report','source-development','runtime-summary'];
+export function createProjectEvidenceBinding({read,digest}){
+ if(typeof read!=='function'||typeof digest!=='function')throw Error('Project evidence binding requires context and digest');
+ let bound=null,generation=0;
+ function check(context){
+  need(context?.version===1&&context.scope==='STORED_CONFIGURATION'&&context.acceptance==='NOT RUN'&&
+   DIGEST.test(context.workspaceSha256)&&DIGEST.test(context.projectSha256)&&SHA.test(context.sourceRevision)&&
+   Number.isSafeInteger(context.projectIndex)&&context.projectIndex>=0&&typeof context.name==='string'&&context.name.length>0&&context.name.length<=100&&
+   ['distributed','domain','zonal','centralized','hybrid'].includes(context.architecture)&&['EV','ICE','Hybrid','Commercial'].includes(context.kind),'Invalid project context');
+  return Object.freeze(Object.fromEntries(projectIdentityKeys.map(key=>[key,context[key]])));
+ }
+ return Object.freeze({
+  async load(){
+   const attempt=++generation;bound=null;const next=check(await read());
+   need(attempt===generation,'Project context changed during load');bound=next;return bound;
+  },
+  state:()=>bound,
+  clear(){++generation;bound=null},
+  async seal(kind,payload){
+   need(bound&&associationKinds.includes(kind),'Load an active stored project before associating evidence');
+   const attempt=generation,context=bound;
+   need(payload&&typeof payload==='object'&&!Array.isArray(payload),'Evidence must be a JSON object');
+   const text=JSON.stringify(payload);const bytes=new TextEncoder().encode(text);
+   need(bytes.length>0&&bytes.length<=5000000,'Evidence exceeds 5,000,000 bytes');
+   const verify=async()=>{
+    const current=check(await read());
+    if(attempt!==generation||!sameProjectContext(context,current)){
+     if(attempt===generation){bound=null;++generation}
+     throw Error('Stored project changed; reload before associating evidence');
+    }
+   };
+   await verify();
+   const payloadSha256=await digest(bytes);
+   need(attempt===generation&&DIGEST.test(payloadSha256),'Evidence digest unavailable or association replaced');
+   await verify();
+   return {schema:'zarc.studio-project-evidence/1',kind,project:context,association:'OPERATOR_DECLARED',payloadEncoding:'UTF-8 JSON text',
+    payloadSha256,payloadText:text,sourceAuthentication:'NOT VERIFIED',acceptance:'NOT RUN'};
+  }
+ });
+}
+export function mountProjectEvidencePanel({elements,kind,payload,confirmAssociate=globalThis.confirm}){
+ const {token,load,exportButton,status}=elements,client=createRuntimeClient();
+ const binding=createProjectEvidenceBinding({read:()=>client.projectContext(),digest:async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('')});
+ let busy=false,closed=false;
+ const controls=()=>{load.disabled=busy||closed;token.disabled=busy||closed;exportButton.disabled=busy||closed||!binding.state()};
+ load.onclick=async()=>{
+  if(busy||closed)return;busy=true;controls();
+  const secret=token.value;token.value='';
+  try{
+   binding.clear();if(secret)await client.connect(secret);else if(!client.session)throw Error('Enter the local operator token');
+   const context=await binding.load();status.textContent='Stored project '+context.name+' · revision '+context.projectSha256.slice(0,12)+' · explicit association only';
+  }catch(error){binding.clear();status.textContent=error.message}
+  finally{busy=false;controls()}
+ };
+ exportButton.onclick=async()=>{
+  if(busy||closed||!binding.state())return;busy=true;controls();
+  try{
+   const context=binding.state(),value=payload();
+   if(!confirmAssociate('Associate this local evidence with the exact saved project '+context.name+'? This does not verify its origin or confer acceptance.'))return;
+   const envelope=await binding.seal(kind,value);if(closed)return;
+   const url=URL.createObjectURL(new Blob([JSON.stringify(envelope,null,2)],{type:'application/json'})),a=document.createElement('a');
+   a.href=url;a.download='zarc-project-'+kind+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+   status.textContent='Exported operator-declared association · '+envelope.payloadSha256.slice(0,12)+' · acceptance NOT RUN';
+  }catch(error){status.textContent=error.message}
+  finally{busy=false;controls()}
+ };
+ controls();
+ return Object.freeze({close(){closed=true;binding.clear();client.disconnect();controls()}});
+}
