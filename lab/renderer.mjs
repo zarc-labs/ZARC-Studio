@@ -292,6 +292,18 @@ export async function makeRenderer(canvas,onPick,onStats){
   quality:setQuality,
   motion(state){motionState=state},
   stats(){return {backend,mode:qualityMode,scaling,degraded,asset:asset?.title??null,triangles:asset?.triangles??0,links:arcs.length,flows:packets.length}},
-  dispose(){globalThis.removeEventListener('resize',resize);disposeAsset();engine.dispose()}
+  dispose(){
+   globalThis.removeEventListener('resize',resize);
+   disposeAsset();
+   for(const p of parts)p.mesh.dispose();
+   for(const arc of arcs)arc.mesh.dispose();
+   for(const packet of packets)packet.mesh.dispose();
+   for(const m of markers.values())m.dispose();
+   ground.material?.dispose();
+   ground.dispose();dais.dispose();
+   for(const mat of [paint,trim,glass,rubber,rimMat,accent,ringMat,offline,selectedMat])mat.dispose();
+   try{scene.dispose()}catch(e){}
+   engine.dispose();
+  }
  };
 }
