@@ -2,6 +2,8 @@
 import {randomUUID} from 'node:crypto';
 import {isAbsolute,join} from 'node:path';
 import {realpath,stat} from 'node:fs/promises';
+import {openSync,closeSync,fstatSync,readSync,realpathSync,constants} from 'node:fs';
+import {isDeepStrictEqual} from 'node:util';
 import {CODES,fail,isStudioError} from '../core/errors.mjs';
 import {IPC,MAX_OPERATION_TIMEOUT_MS,isPlainObject,validateGrant,validateInvocation,validateBoundedJson,createProvider,createResource,createOperationRunner,okResult,errorFromCaught} from '../core/contracts.mjs';
 import {discoverRuntime,RuntimeSession} from '../runtime/bridge.mjs';
@@ -94,16 +96,17 @@ const variants=['baseline','revised'];
 const bounded=(min,max)=>v=>int(v)&&v>=min&&v<=max;
 // Keep observed firmware and host-model stimulus separate. Application
 // grant time is neither an emulator hardware clock nor physical timing.
-function p01Frames(observations){
- closed(observations,['frames','project_sha256','campaign_sha256','scope']);
- need(DIGEST.test(observations.project_sha256??'')&&DIGEST.test(observations.campaign_sha256??'')&&
-  observations.scope==='selected five-node native P01 application grants; not shared emulator or physical time'&&
+function p01Frames(observations,live=false){
+ closed(observations,live?['frames','project_input_sha256']:['frames','project_sha256','campaign_sha256','scope']);
+ need((live?DIGEST.test(observations.project_input_sha256??''):
+  DIGEST.test(observations.project_sha256??'')&&DIGEST.test(observations.campaign_sha256??'')&&
+  observations.scope==='selected five-node native P01 application grants; not shared emulator or physical time')&&
   Array.isArray(observations.frames)&&observations.frames.length>=1&&observations.frames.length<=32,CODES.INVALID_INPUT,'Invalid P01 observation scope');
  const binary=v=>v===0||v===1,seq=bounded(1,0xffffffff),last={front:0,rear:0};
  return Object.freeze(observations.frames.map((f,i)=>{
   closed(f,['sequence','end_ms','inputs','outputs']);closed(f.inputs,['front','rear']);closed(f.outputs,['front','rear','body','power','hpc']);
   need(f.sequence===i+1&&f.end_ms===(i+1)*1000,CODES.INVALID_INPUT,'Invalid P01 application grant');
-  const result={sequence:f.sequence,logical_ms:f.end_ms,clockBasis:'application-logical-grant',projectSha256:observations.project_sha256,campaignSha256:observations.campaign_sha256};
+  const result={sequence:f.sequence,logical_ms:f.end_ms,clockBasis:'application-logical-grant',...(live?{projectInputSha256:observations.project_input_sha256}:{projectSha256:observations.project_sha256,campaignSha256:observations.campaign_sha256})};
   for(const [zone,edge] of [['front','body'],['rear','power']]){
    const input=frame(f.inputs[zone],{model_adc_input_uv:bounded(0,3300000)});
    const z=frame(f.outputs[zone],{adc:bounded(0,65535),demand:binary,output:binary,seq});
@@ -119,6 +122,31 @@ function p01Frames(observations){
   for(const [k,v] of Object.entries(h))result['hpc_'+k]=v;
   return Object.freeze(result);
  }));
+}
+// This contract intentionally has no campaign digest or qualification verdict.
+export function projectP01Live(value,pin,previous=null){
+ closed(value,['schema','project_input_sha256','requested_grants','frames','acceptance']);
+ need(value.schema==='zarc.p01-live-observation/1'&&DIGEST.test(pin??'')&&value.project_input_sha256===pin&&
+  value.acceptance==='NOT RUN'&&int(value.requested_grants)&&value.requested_grants>=1&&value.requested_grants<=32&&
+  Array.isArray(value.frames)&&value.frames.length>=1&&value.frames.length<=value.requested_grants,CODES.INVALID_INPUT,'Invalid provisional P01 snapshot');
+ const frames=p01Frames({frames:value.frames,project_input_sha256:pin},true);
+ if(previous)need(previous.requestedGrants===value.requested_grants&&previous.frames.length<=frames.length&&
+  isDeepStrictEqual(previous.frames,frames.slice(0,previous.frames.length)),CODES.CONFLICT,'Provisional P01 prefix changed');
+ return Object.freeze({version:1,quality:'PROVISIONAL_NATIVE_CAPTURE',projectInputSha256:pin,requestedGrants:value.requested_grants,frames,acceptance:'NOT RUN'});
+}
+function readP01Live(root,id,pin,previous){
+ let fd;
+ try{
+  const path=join(root,id,'live.json');
+  if(realpathSync(path)!==path)return null;
+  fd=openSync(path,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);
+  const info=fstatSync(fd);
+  if(!info.isFile()||info.size<1||info.size>65536)return null;
+  const bytes=Buffer.alloc(info.size);let offset=0;
+  while(offset<bytes.length){const count=readSync(fd,bytes,offset,bytes.length-offset,null);if(!count)return null;offset+=count}
+  if(readSync(fd,Buffer.alloc(1),0,1,null)!==0)return null;
+  return projectP01Live(JSON.parse(bytes.toString('utf8')),pin,previous);
+ }catch{return null}finally{if(fd!==undefined)closeSync(fd)}
 }
 function firmwareFrames(profile,observations){
  const result=[];
@@ -256,7 +284,7 @@ export async function createRuntimeRouter({configuration,profiles,outputRoot,act
   need(![...operations.values()].some(entry=>entry.runner.observe().cleanupPending),CODES.CONFLICT,'Runtime operation or cleanup still active');
   const id='run-'+newId();need(validId(id)&&!operations.has(id),CODES.INTERNAL,'Invalid host operation identifier');
   const session=makeSession({...config,...configs.get(profile),profile,output:join(root,id),...(Object.hasOwn(input,'value')?{value:input.value}:{})});
-  const entry={id,scope,profile,report:null,runner:null};
+  const entry={id,scope,profile,report:null,runner:null,live:null};
   const initial={id,...scope,sequence:0,status:'queued',progress:null,cancellable:descriptor.capabilities.includes('cancel'),diagnostics:[]};
   const diagnostic=(code,message)=>({severity:'error',code,message,resourceId:null,location:null,providerId:profile,operationId:id});
   entry.runner=createOperationRunner(initial,{
@@ -307,7 +335,13 @@ export async function createRuntimeRouter({configuration,profiles,outputRoot,act
  function observe(input){
   closed(input,[...scopeFields,'subscription']);const scope=checkScope(input);reconcile();
   const entry=subscriptions.get(input.subscription);need(entry&&same(entry.scope,scope),CODES.UNKNOWN_IDENTIFIER,'Unknown runtime subscription');authorized(entry.profile,scope);
-  const snapshot=entry.runner.observe(),result=Object.freeze({...snapshot,report:snapshot.operation.status==='succeeded'?entry.report:null});
+  const snapshot=entry.runner.observe();
+  let live=null;
+  if(entry.profile==='p01-native'&&snapshot.operation.status==='running'&&!snapshot.cancelRequested){
+   live=readP01Live(root,entry.id,configs.get(entry.profile).p01ProjectSha256,entry.live);
+   if(live)entry.live=live;
+  }
+  const result=Object.freeze({...snapshot,report:snapshot.operation.status==='succeeded'?entry.report:null,...(live?{live}:{})});
   validateBoundedJson(result);return result;
  }
  function close(){

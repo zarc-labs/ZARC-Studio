@@ -205,3 +205,5 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - The check parses static `import`, re-export and literal dynamic `import()` forms. It does not evaluate computed module specifiers, so a path built at run time would escape the check; there are none today.
 - Layer membership is expressed by directory and file patterns, not by symbol, so a legal edge can still carry an unsuitable symbol.
 - This is a structural check inside one repository. It says nothing about runtime isolation, process boundaries or packaging, which remain unbuilt.
+
+The modern short P01 profile follows the upstream bounded atomic provisional snapshot through authenticated operation polling. Project pin and monotonic matched frame prefixes are checked before rendering; no final campaign digest is assigned until independent retained verification. See [desktop runtime](../desktop/README.md).

@@ -47,8 +47,17 @@ export function createRuntimeClient({fetchImpl=globalThis.fetch,requestId=()=>gl
   need(session&&token,'Connect to the local host first');const current=session,attempt=generation;
   const snapshot=await json('/api/v1/observe',token,{...current.scope,subscription});
   need(attempt===generation,'Stale observation');
-  need(fields(snapshot,['operation','cleanupPending','cancelRequested','report'])&&typeof snapshot.cleanupPending==='boolean'&&typeof snapshot.cancelRequested==='boolean','Invalid operation observation');
+  need(fields(snapshot,Object.hasOwn(snapshot,'live')?['operation','cleanupPending','cancelRequested','report','live']:['operation','cleanupPending','cancelRequested','report'])&&typeof snapshot.cleanupPending==='boolean'&&typeof snapshot.cancelRequested==='boolean','Invalid operation observation');
   validateOperation(snapshot.operation);need(same(snapshot.operation,current.scope)&&snapshot.operation.id===operationId,'Foreign operation observation');
+  if(Object.hasOwn(snapshot,'live')){
+   const live=snapshot.live;
+   need(profileId==='p01-native'&&snapshot.operation.status==='running'&&!snapshot.cancelRequested&&snapshot.report===null&&
+    fields(live,['version','quality','projectInputSha256','requestedGrants','frames','acceptance'])&&live.version===1&&live.quality==='PROVISIONAL_NATIVE_CAPTURE'&&
+    typeof live.projectInputSha256==='string'&&DIGEST.test(live.projectInputSha256)&&live.acceptance==='NOT RUN'&&
+    Number.isSafeInteger(live.requestedGrants)&&live.requestedGrants>=1&&live.requestedGrants<=32&&Array.isArray(live.frames)&&live.frames.length>=1&&live.frames.length<=live.requestedGrants&&
+    (!current.scope.projectId.startsWith('p01-')||current.scope.projectId==='p01-'+live.projectInputSha256)&&
+    live.frames.every((f,i)=>f.sequence===i+1&&f.logical_ms===(i+1)*1000&&f.projectInputSha256===live.projectInputSha256&&!Object.hasOwn(f,'campaignSha256')),'Invalid provisional native observations');
+  }
   if(snapshot.report!==null){
    const report=snapshot.report,profile=current.profiles.find(p=>p.id===profileId);
    need(snapshot.operation.status==='succeeded'&&profile&&fields(report,['version','profile','mode','origin','sourceRevision','studioRevision','providerSha256','acceptance','frames','omissionReason'])&&report.version===1&&report.profile===profile.id&&report.mode===profile.mode&&report.origin===profile.origin&&typeof report.sourceRevision==='string'&&SHA.test(report.sourceRevision)&&typeof report.studioRevision==='string'&&SHA.test(report.studioRevision)&&typeof report.providerSha256==='string'&&DIGEST.test(report.providerSha256)&&report.acceptance==='NOT RUN'&&(Array.isArray(report.frames)||report.frames===null),'Invalid runtime provenance');

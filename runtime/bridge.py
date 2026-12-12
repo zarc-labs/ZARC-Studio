@@ -207,6 +207,7 @@ def discovery(runner, root, pin):
             missing.append("source:" + SOURCE_PATHS[name])
         if name == "p01-native":
             for path in ("src/engineering/simulation/p01_project.py",
+                         "src/engineering/simulation/p01_live.py",
                          "src/engineering/simulation/p01_retained.py",
                          "simulation/renode/run-p01-hpc.sh",
                          "build/p01-network-evidence/images.sha256",
@@ -572,6 +573,7 @@ def native_p01(runner, root, output, args):
         "from pathlib import Path; "
         "from engineering.simulation.p01_project import read; "
         "from engineering.simulation.p01_demo import P01Demo, require; "
+        "from engineering.simulation.p01_live import run_observed; "
         "from engineering.simulation.p01_retained import verify_retained; "
         "from engineering.simulation.lockstep_native_campaign import digest, canonical; "
         "root=Path(sys.argv[1]); commit=sys.argv[2]; output=Path(sys.argv[3]); project=Path(sys.argv[4]); "
@@ -579,11 +581,11 @@ def native_p01(runner, root, output, args):
         "require(plan is None or plan['schema']=='zarc.p01-demand/1','short P01 project required'); "
         "demo=P01Demo(root,commit,output,int(sys.argv[5]),project=project); "
         "require(demo.project==selected,'P01 project changed during admission'); "
-        "report=demo.run(); require(report['state']=='COMPLETED','native P01 did not complete'); "
+        "report=run_observed(demo,output.parent/'live.json',sys.argv[6]); require(report['state']=='COMPLETED','native P01 did not complete'); "
         "pin=digest(canonical(report)+b'\\n'); "
         "print(json.dumps(verify_retained(output,root,commit,pin),allow_nan=False))")
     run = output / "run"
-    review = python_call(runner, root, code, args.commit, run, retained, remaining, contained=True)
+    review = python_call(runner, root, code, args.commit, run, retained, remaining, pin, contained=True)
     require(type(review) is dict and review.get("schema") == "zarc.p01-retained-campaign-review/1"
             and review.get("source_commit") == args.commit and review.get("reported_native_execution") == "PASS_SCOPED"
             and review.get("retained_projection") == review.get("raw_capture_inventory") == "MATCH_SCOPED"
