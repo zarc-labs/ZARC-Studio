@@ -19,7 +19,7 @@
 | CI workflows | 17 | 37 |
 | Documentation files | 55 | 361 |
 | Source modules (runtime) | 6 core .mjs + 46 lab .mjs + 10 app .mjs | 416 Python + 117 C headers + 59 C sources |
-| Test files | 53 .mjs + 6 .py = 59 | 403 .py |
+| Test files | 53 .mjs + 8 .py = 61 | 403 .py |
 | Requirements | 71 (26 TESTED, 45 DRAFT by status; 0 ACCEPTED) | 380 at v5.0.0 |
 | Tasks | 1,207 | — |
 | Features | 14 | — |
@@ -33,7 +33,7 @@
 | Classification | Count |
 |---|---|
 | Active source (layers + lab HTML/CSS) | 65 |
-| Active test | 59 |
+| Active test | 61 |
 | Tooling / CI | 47 |
 | Documentation (docs/ + READMEs) | 55 |
 | Evidence / artifact | 43 |
@@ -695,7 +695,7 @@ The ZARC repo's TODO/FIXME matches are all legitimate: HTML placeholder attribut
 
 - **71 product requirements:** 26 TESTED, 45 DRAFT by status; no `verdict` field exists; 0 ACCEPTED, owner approval null.
 - **1,207 directive tasks:** 83 TESTED, 35 IMPLEMENTED, 569 IN_PROGRESS, 501 NOT_STARTED, 18 BLOCKED, 1 NOT_APPLICABLE.
-- **53 Node test files + 6 Python test files = 59 test files.** Architecture check passes: 13 layers, 121 classified files, 176 edges.
+- **53 Node test files + 8 Python test files = 61 test files.** Architecture check passes: 13 layers, 121 classified files, 176 edges.
 - **17 workflows** covering lab browser, replay browser, runtime bridge, native measurement, paired native, lockstep, and more.
 - **1 runtime dependency:** Babylon.js 7.54.3 (Apache-2.0); browser tooling is dev-only; Python is stdlib-only.
 - **55 documentation files**, all resolving.
