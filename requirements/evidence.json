@@ -1,6 +1,6 @@
 {
   "schema": "studio.evidence/1",
-  "note": "One record per executed verification; source pins bind the actual reviewed inputs. Thirteen criteria were re-recorded from scoped execution on 12 December 2026. The eleven records whose pinned sources changed after that batch were re-derived the same day by re-executing each criterion against the current tree: the full test suite passed, the register self-test rejected all ten negative cases, and the upstream separation, vendor refusal, manifest mutation, snapshot round trip, ECU removal, catalog legend and documentation claim checks were confirmed individually. Two unaffected records retain their original provenance. Prior records preserved in Git history at e8808f58b609571485ce950d4d10b738f009b242. No owner acceptance is claimed.",
+  "note": "One record per executed verification; source pins bind the actual reviewed inputs. Thirteen criteria were re-recorded from scoped execution on 12 December 2026. The eleven records whose pinned sources changed after that batch were re-derived the same day by re-executing each criterion against the current tree: the full test suite passed, the register self-test rejected all ten negative cases, and the upstream separation, vendor refusal, manifest mutation, snapshot round trip, ECU removal, catalog legend and documentation claim checks were confirmed individually. Two unaffected records retain their original provenance. Prior records preserved in Git history at e8808f58b609571485ce950d4d10b738f009b242. No owner acceptance is claimed. Two records that pinned the pre-provenance validator (V-STU-GOV-002 and V-STU-TEST-002) were subsequently re-recorded from five actually executed isolated synthetic unit tests against the exact replacement validator on 12 December 2026; no current full-suite pass is claimed by this increment. Their prior records remain at dbb81f3c15604e97b1cecbd5badca63b71408a53.",
   "records": [
     {
       "verification_id": "V-STU-GOV-001",
@@ -26,18 +26,18 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "tools/register.py": "9cf3265ba84c566974cf04c43d33d9f04d175b53b3f2028ed20cf2908ba9be51",
-          "tests/requirements.test.mjs": "93162393b935de785e8a9819d11259df8f634481a533aac528d1140a840450a3"
+          "tools/register.py": "49270c0985e8e5368d3ddae069e1bbfdb35b8f88b7d955baa2de703a6f07dcd4",
+          "tests/test_register_provenance.py": "113336170524ca52517ec4cc889e9ea9978ff6e7d2cacdce665858bb3ea5ceda"
         },
-        "tree": "5b9f286dca21f904cd8c2c1aacef81e2ba9916e3ec8406c585759d4b20600da1"
+        "tree": "18f3592540c8f7848f3d2d69774193eb2042d67b3e87a39608921ca7e596f711"
       },
-      "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
-      "input": "python tools/register.py --self-test, which mutates copies of the real register, trace and evidence in memory",
-      "expected": "Each defect is rejected: missing field, duplicate ID, dangling trace, DRAFT with evidence, TESTED without a record, kind mismatch, stale source hash, ACCEPTED without approval, orphan record, unknown status",
-      "actual": "All 10 negative cases rejected; the committed register validates with 71 unique IDs and 71 unique verification IDs",
-      "limitations": "Synthetic mutations of the real register; the validator and its tests are internal artefacts and have not been independently reviewed.",
+      "environment": "Python 3.13.5, Debian GNU/Linux 13 (trixie), isolated exact-blob synthetic fixtures; no complete checkout",
+      "input": "python tests/test_register_provenance.py -v; exact candidate validator and test blobs; missing requirement ID, duplicate requirement/verification IDs, dangling trace and evidence identifiers",
+      "expected": "Validator detects missing, duplicate and dangling IDs; valid v1 and v2 synthetic TESTED records remain valid",
+      "actual": "All five unittest methods passed. The targeted missing, duplicate and dangling ID cases raised the expected RegisterError messages; both synthetic TESTED schemas validated",
+      "limitations": "Synthetic fixture-level execution of the criterion, not a complete checkout, full live-register validation, CI run or independent review. Previous record remains in Git history.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:25:29Z"
+      "timestamp": "2026-12-12T22:04:13Z"
     },
     {
       "verification_id": "V-STU-TEST-002",
@@ -45,18 +45,18 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "tools/register.py": "9cf3265ba84c566974cf04c43d33d9f04d175b53b3f2028ed20cf2908ba9be51",
-          "requirements/authority.json": "b18c7a57948e07cf89c11c92ec70c7e525feb02e44b4dc2701bbe260fe64b83e"
+          "tools/register.py": "49270c0985e8e5368d3ddae069e1bbfdb35b8f88b7d955baa2de703a6f07dcd4",
+          "tests/test_register_provenance.py": "113336170524ca52517ec4cc889e9ea9978ff6e7d2cacdce665858bb3ea5ceda"
         },
-        "tree": "3704cd61280d92caf1ca6b76d4bd15513df77f3d9b998200fdb5750cb5233143"
+        "tree": "18f3592540c8f7848f3d2d69774193eb2042d67b3e87a39608921ca7e596f711"
       },
-      "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
-      "input": "The evidence ladder in tools/register.py, the classification text in docs/verification.md, and the self-test case that attempts ACCEPTED without owner approval",
-      "expected": "Candidate internal evidence is separated from owner acceptance; an ACCEPTED verdict without a named owner approval and matching manifest is rejected",
-      "actual": "Three recorded evidence kinds are distinguished (internal test, internal review, browser smoke) and a DRAFT requirement carries none; ACCEPTED without approval is rejected by the validator; authority.json records owner_approval as null, so no requirement is accepted",
-      "limitations": "Classification is enforced by schema, not audited by an independent party; physical-validation and independent-test evidence classes do not exist yet.",
+      "environment": "Python 3.13.5, Debian GNU/Linux 13 (trixie), isolated exact-blob synthetic fixtures; no complete checkout",
+      "input": "Review of exact tools/register.py evidence kinds and approval checks; python tests/test_register_provenance.py -v (classification, legacy refusal, missing and changed approval scope cases)",
+      "expected": "Candidate internal evidence is separated from owner acceptance; unsupported evidence classification and missing or mismatched approval are refused",
+      "actual": "All five unittest methods passed. A DRAFT with evidence and unsupported physical evidence kind were refused. Legacy ACCEPTED, absent owner approval and changed approval scope were rejected; a synthetic exact v2 scope was validated. Only internal test, internal review and browser smoke are admitted evidence kinds",
+      "limitations": "Synthetic validation and internal source review only. Actual independent/physical evidence classes are not admitted and remain unqualified; no owner signature, full repository validation or product acceptance established. Previous record remains in Git history.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-12T15:26:54Z"
+      "timestamp": "2026-12-12T22:04:13Z"
     },
     {
       "verification_id": "V-STU-3D-003",
