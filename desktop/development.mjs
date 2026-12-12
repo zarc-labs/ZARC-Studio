@@ -1,7 +1,11 @@
 /* Explicit operator-authorized fixed local source development, not arbitrary execution. */
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {isAbsolute} from 'node:path';
+import {isAbsolute,join,basename,relative} from 'node:path';
+import {realpath,mkdtemp,writeFile,readFile,stat} from 'node:fs/promises';
+import {createHash,randomUUID} from 'node:crypto';
+import {createProjectWorkspace,serializeProject} from '../lab/project.mjs';
+import {distributedTopology} from '../lab/architecture-model.mjs';
 import {validateBoundedJson} from '../core/contracts.mjs';
 const semantic=new Set(['completion','definition','hover']);
 export function admitSemanticQuery(action,query){
@@ -78,12 +82,32 @@ function debugChannel(python,args,commit){
  }
  return Object.freeze({request,done,async close(){terminate();await done}});
 }
-export function createDevelopmentService({source,commit,python='python3',authorizeDebug=false}){
+const sha=value=>createHash('sha256').update(value).digest('hex');
+const digest=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
+const projectWorker=fileURLToPath(new URL('../tools/project_build.py',import.meta.url));
+export function storedProjectContext(record,sourceRevision){
+ if(record?.state!=='VALID'||!digest(record.sha256)||!/^[a-f0-9]{40}$/.test(sourceRevision))throw Error('Valid stored workspace and exact source revision required');
+ const workspace=createProjectWorkspace();workspace.restore(JSON.stringify(record.workspace));
+ const project=workspace.active();if(!project)throw Error('Select an active stored project');
+ const projectText=serializeProject(project);
+ return {context:{version:1,workspaceSha256:record.sha256,projectSha256:sha(projectText),projectIndex:workspace.selected(),
+  name:project.name,architecture:project.architecture,kind:project.kind,sourceRevision,scope:'STORED_CONFIGURATION',acceptance:'NOT RUN'},project,projectText};
+}
+export function admitProjectBuild(record,sourceRevision,expected){
+ const selected=storedProjectContext(record,sourceRevision),{context}=selected;
+ if(!expected||Object.keys(expected).length!==3||!['workspaceSha256','projectSha256','projectIndex'].every(k=>Object.hasOwn(expected,k)&&expected[k]===context[k]))throw Error('Stored project changed; reload context before building');
+ const topology=JSON.stringify(distributedTopology(selected.project,sourceRevision),null,2);
+ return {...selected,topology,topologySha256:sha(topology)};
+}
+function outside(root,other){
+ const r=relative(root,other);return r!==''&&(r==='..'||r.startsWith('../')||isAbsolute(r));
+}
+export function createDevelopmentService({source,commit,python='python3',authorizeDebug=false,projectOutputRoot=null}){
  if(!isAbsolute(source)||!/^[a-f0-9]{40}$/.test(commit)||!(python==='python3'||isAbsolute(python)))throw Error('Trusted source development configuration required');
  const actions=Object.freeze(['symbols','compile','documents','completion','definition','hover',...(authorizeDebug?['debug']:[])]);
- let active=null,closing=false,debug=null;
+ let active=null,closing=false,debug=null,build=null,buildCount=0;
  function run(action,query){
-  if(closing||active||debug||!actions.includes(action))throw Error('Development action unavailable');
+  if(closing||active||debug||build?.pending||!actions.includes(action))throw Error('Development action unavailable');
   const admitted=admitSemanticQuery(action,query);
   const args=['-I','-B',worker,action,'--source',source,'--commit',commit,'--authorize-local-development',...(action==='debug'?['--authorize-local-debug']:[]),...(admitted?['--query',JSON.stringify(admitted)]:[])];
   const child=spawn(python,args,{stdio:['ignore','pipe','pipe'],shell:false});
@@ -109,7 +133,7 @@ export function createDevelopmentService({source,commit,python='python3',authori
   active={done,stop};return done.finally(()=>{active=null});
  }
  async function interactive(action,parameter){
-  if(!authorizeDebug||closing||active)throw Error('Interactive local debugger is not authorized or busy');
+  if(!authorizeDebug||closing||active||build?.pending)throw Error('Interactive local debugger is not authorized or busy');
   admitDebugAction(action,parameter);
   if(action==='start'){
    if(debug)throw Error('An interactive debugger session is already active');
@@ -125,7 +149,57 @@ export function createDevelopmentService({source,commit,python='python3',authori
   }
   return channel.request(action,parameter);
  }
- return Object.freeze({actions,interactiveDebug:authorizeDebug,run,interactive,hasPending:()=>active!==null||debug!==null,
-  async close(){closing=true;const pending=active;if(pending){pending.stop();try{await pending.done}catch{}}await debug?.close()}});
+ const publicBuild=()=>build?structuredClone(build.summary):null;
+ function startProjectBuild(record,expected){
+  if(!projectOutputRoot||closing||active||debug||build?.pending||buildCount>=32)throw Error('Project build unavailable or retention limit reached');
+  const input=admitProjectBuild(record,commit,expected),id=randomUUID(),job={pending:true,cancelled:false,child:null,killTimer:null,
+   summary:{version:1,id,state:'PREPARING',context:input.context,topologySha256:input.topologySha256,retained:null,result:null,error:null,acceptance:'NOT RUN'}};
+  build=job;buildCount++;
+  job.done=(async()=>{
+   try{
+    const root=await realpath(projectOutputRoot),src=await realpath(source),studio=await realpath(fileURLToPath(new URL('..',import.meta.url)));
+    if(!outside(root,src)||!outside(src,root)||!outside(root,studio)||!outside(studio,root)||!(await stat(root)).isDirectory())throw Error('Build output must be outside source and Studio');
+    if(job.cancelled)throw Error('Cancelled before preparation');
+    const dir=await mkdtemp(join(root,'project-build-'));job.summary.retained=basename(dir);
+    await writeFile(join(dir,'project.json'),input.projectText,{flag:'wx',mode:0o600});
+    await writeFile(join(dir,'topology.json'),input.topology,{flag:'wx',mode:0o600});
+    await writeFile(join(dir,'context.json'),JSON.stringify(input.context),{flag:'wx',mode:0o600});
+    if(job.cancelled)throw Error('Cancelled before execution');
+    job.summary.state='RUNNING';
+    const child=spawn(python,['-I','-B',projectWorker,'--source',source,'--commit',commit,'--job',dir,'--project-sha256',input.context.projectSha256,'--topology-sha256',input.topologySha256],{stdio:['ignore','pipe','pipe'],shell:false});
+    job.child=child;
+    const value=await new Promise((resolve,reject)=>{
+     let output=[],size=0,error=null;
+     const deadline=setTimeout(()=>{error=Error('Project build deadline exceeded');stopBuild(job)},910000);
+     const collect=(chunk,keep)=>{size+=chunk.length;if(size>65536){error=Error('Project build output limit');stopBuild(job)}else if(keep)output.push(chunk)};
+     child.stdout.on('data',c=>collect(c,true));child.stderr.on('data',c=>collect(c,false));child.on('error',e=>{error=e});
+     child.on('close',code=>{
+      clearTimeout(deadline);if(job.killTimer!==null)clearTimeout(job.killTimer);job.child=null;
+      try{if(error)throw error;const response=JSON.parse(Buffer.concat(output).toString('utf8'));if(code!==0)throw Error(response.error??'Native project build failed');resolve(response)}catch(e){reject(e)}
+     });
+    });
+    validateBoundedJson(value);
+    if(value.version!==1||value.sourceRevision!==commit||value.projectSha256!==input.context.projectSha256||value.topologySha256!==input.topologySha256||
+      !digest(value.reportSha256)||value.nativeHostExecution!=='PASS_SCOPED'||value.acceptance!=='NOT RUN'||value.networkExecution!=='NOT RUN'||value.deployment!=='NOT RUN'||
+      value.firmware!=='GENERATED_NOT_BUILT'||!['nodeCount','ready','unavailable','empty'].every(k=>Number.isSafeInteger(value[k])&&value[k]>=0)||
+      value.nodeCount!==input.project.ecus.length||value.ready+value.unavailable+value.empty!==value.nodeCount)throw Error('Invalid project build result');
+    const retained=await readFile(join(dir,'build/report.json'));if(sha(retained)!==value.reportSha256)throw Error('Retained build report differs');
+    if(job.cancelled)throw Error('Cancelled before publication');
+    job.summary.result=value;job.summary.state='COMPLETED';
+   }catch(error){job.summary.state=job.cancelled?'CANCELLED':'FAILED';job.summary.error=String(error.message??error).slice(0,1000)}
+   finally{job.pending=false}
+  })();
+  return publicBuild();
+ }
+ function stopBuild(job){
+  if(job.child){job.child.kill('SIGTERM');if(job.killTimer===null)job.killTimer=setTimeout(()=>job.child?.kill('SIGKILL'),15000)}
+ }
+ function cancelProjectBuild(id){
+  if(!build?.pending||build.summary.id!==id)throw Error('No matching active build');
+  build.cancelled=true;stopBuild(build);return publicBuild();
+ }
+ return Object.freeze({actions,sourceRevision:commit,interactiveDebug:authorizeDebug,projectBuild:Boolean(projectOutputRoot),run,interactive,
+  startProjectBuild,projectBuildStatus:publicBuild,cancelProjectBuild,hasPending:()=>active!==null||debug!==null||Boolean(build?.pending),
+  async close(){closing=true;const pending=active;if(pending){pending.stop();try{await pending.done}catch{}}await debug?.close();if(build?.pending){build.cancelled=true;stopBuild(build);await build.done}}});
 
 }

@@ -1,6 +1,6 @@
 import {Project,template,types,architectures,ecu} from './domain.mjs';
 import {parseProject,serializeProject,MAX_PROJECT_BYTES,createSessionLedger} from './project.mjs';
-import {inspectArchitecture,compareArchitecture,editConnection,buildVariantMatrix,hardwareInspection,portableTopology} from './architecture-model.mjs';
+import {inspectArchitecture,compareArchitecture,editConnection,buildVariantMatrix,hardwareInspection,portableTopology,distributedTopology} from './architecture-model.mjs';
 import {createReferenceSimulation} from './simulation-reference.mjs';
 import {makeArchitectureViewport} from './architecture-viewport.mjs';
 import {mountWorkspaceProjectHandoff} from '../ui/runtime-client.mjs';
@@ -112,6 +112,7 @@ $('assign').onclick=()=>action(()=>changed(()=>project.assign($('service').value
 for(const [id,operation] of [['connect','add'],['disconnect','remove']])$(id).onclick=()=>action(()=>changed(()=>editConnection(project,{action:operation,from:$('from').value,to:$('to').value,kind:$('linkKind').value})));
 $('exportProject').onclick=()=>action(()=>download('zarc-project.json',serializeProject(project.snapshot())));
 $('exportPortable').onclick=()=>action(()=>{const topology=portableTopology(project.snapshot(),$('portableRevision').value.trim());download('zarc-portable-topology.json',topology);message('Portable topology exported · hash exact downloaded bytes and run upstream builder · native execution NOT RUN.')});
+$('exportDistributed').onclick=()=>action(()=>{const topology=distributedTopology(project.snapshot(),$('portableRevision').value.trim());download('zarc-distributed-topology.json',topology);message('Per-ECU candidate topology exported · native execution NOT RUN.')});
 $('exportReport').onclick=()=>action(()=>download('zarc-architecture-report.json',{schema:1,scope:'declared-virtual-topology',architecture:inspectArchitecture(project.snapshot()),comparison:compareArchitecture(baseline,project.snapshot()),variants:buildVariantMatrix(project.snapshot().kind),hardware:hardwareInspection(engine.snapshot().model),acceptance:'NOT RUN'}));
 $('importProject').onchange=async()=>{
  const input=$('importProject'),file=input.files[0];if(!file)return;const request=ledger.beginReplacement();input.value='';
@@ -137,3 +138,45 @@ rebuildPortControls();render();renderHardware();
 try{viewport=makeArchitectureViewport($('vehicle'),select);viewport.sync(project.snapshot(),selected)}
 catch(e){viewport?.dispose();viewport=null;$('vehicle').hidden=true;$('fallback').hidden=false;message('3D unavailable: '+e.message)}
 globalThis.addEventListener('pagehide',event=>{if(!event.persisted){sharedProject?.close();viewport?.dispose();engine.close()}});
+
+let buildContext=null,buildTimer=null,buildId=null,buildBusy=false;
+function buildControls(){
+ $('buildRead').disabled=buildBusy;$('buildStart').disabled=buildBusy||!buildContext?.projectBuild;
+ $('buildCancel').disabled=buildBusy||!buildId;
+}
+function showBuild(job){
+ if(!job){$('buildStatus').textContent='No project build in this host session.';buildId=null;return}
+ $('buildResult').textContent=JSON.stringify(job,null,2);$('buildStatus').textContent=job.state+' · stored project '+job.context.name+' · acceptance NOT RUN';
+ buildId=['PREPARING','RUNNING'].includes(job.state)?job.id:null;
+ if(buildId&&buildTimer===null)buildTimer=setTimeout(()=>{buildTimer=null;void refreshBuild()},1000);
+}
+async function refreshBuild(){
+ if(buildBusy)return;
+ buildBusy=true;buildControls();
+ try{showBuild(await sharedProject.build('status'))}catch(error){$('buildStatus').textContent=error.message+' · retry status, retained evidence is not discarded'}
+ finally{buildBusy=false;buildControls()}
+}
+$('buildRead').onclick=async()=>{
+ if(buildBusy)return;buildBusy=true;buildControls();
+ try{
+  buildContext=await sharedProject.context();
+  $('buildIdentity').textContent=JSON.stringify(buildContext,null,2);
+  showBuild(await sharedProject.build('status'));
+ }catch(error){buildContext=null;$('buildStatus').textContent=error.message+' · load shared workspace with operator token first'}
+ finally{buildBusy=false;buildControls()}
+};
+$('buildStart').onclick=async()=>{
+ if(buildBusy||!buildContext?.projectBuild)return;
+ if(!confirm('Build the exact saved active workspace project '+buildContext.name+'? Unsaved editor changes are not included.'))return;
+ buildBusy=true;buildControls();
+ try{const {workspaceSha256,projectSha256,projectIndex}=buildContext;showBuild(await sharedProject.build('start',{workspaceSha256,projectSha256,projectIndex}))}
+ catch(error){buildContext=null;$('buildStatus').textContent=error.message+' · reload stored identity before retrying'}
+ finally{buildBusy=false;buildControls()}
+};
+$('buildCancel').onclick=async()=>{
+ if(buildBusy||!buildId)return;buildBusy=true;buildControls();
+ try{showBuild(await sharedProject.build('cancel',{id:buildId}))}catch(error){$('buildStatus').textContent=error.message}
+ finally{buildBusy=false;buildControls()}
+};
+globalThis.addEventListener('pagehide',()=>{if(buildTimer!==null)clearTimeout(buildTimer)});
+buildControls();

@@ -5,7 +5,7 @@ import {readFile,stat} from 'node:fs/promises';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {parseArgs} from 'node:util';
 import {createRuntimeRouter,RUNTIME_PROFILES} from './ipc.mjs';
-import {createDevelopmentService} from './development.mjs';
+import {createDevelopmentService,storedProjectContext} from './development.mjs';
 import {validateBoundedJson} from '../core/contracts.mjs';
 import {openWorkspaceStore} from '../services/storage.mjs';
 import {MAX_WORKSPACE_BYTES} from '../lab/project.mjs';
@@ -95,6 +95,15 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
     if((req.headers.origin!==undefined&&req.headers.origin!==origin)||(req.headers['sec-fetch-site']!==undefined&&req.headers['sec-fetch-site']!=='same-origin'))return reject(res,403,'Same-origin request required');
     if(req.method==='GET'&&req.url==='/api/v1/session')return send(res,200,session());
     if(req.method==='GET'&&req.url==='/api/v1/development')return development?send(res,200,{version:1,actions:development.actions,scope:session().scope,...(development.interactiveDebug?{interactiveDebug:true}:{})}):reject(res,404,'Native development is not configured');
+    if(req.method==='GET'&&req.url==='/api/v1/project-context'){
+     if(!workspaceStore||!development)return reject(res,404,'Stored project context unavailable');
+     try{return send(res,200,{...storedProjectContext(await workspaceStore.read(),development.sourceRevision).context,projectBuild:development.projectBuild===true})}
+     catch{return reject(res,409,'Select a valid stored active project')}
+    }
+    if(req.method==='GET'&&req.url==='/api/v1/project-build'){
+     if(!development?.projectBuild)return reject(res,404,'Project build unavailable');
+     return send(res,200,{version:1,build:development.projectBuildStatus()});
+    }
     if(req.method==='GET'&&req.url===workspacePath){
      if(!workspaceStore)return reject(res,404,'Native workspace storage is not configured');
      try{return send(res,200,workspaceResult(await workspaceStore.read()))}catch{return reject(res,409,'Native workspace read refused; inspect operator storage')}
@@ -113,6 +122,21 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
       const result=save?await workspaceStore.save(JSON.stringify(request.workspace),request.expectedSha256):await workspaceStore.restorePrevious(request.expectedSha256);
       return send(res,200,workspaceResult(result));
      }catch{return reject(res,409,'Native workspace write refused; reload the stored revision or inspect operator storage')}
+    }
+    if(req.url==='/api/v1/project-build/start'){
+     if(!workspaceStore||!development?.projectBuild)return reject(res,404,'Project build unavailable');
+     let expected;try{expected=await body(req)}catch{return reject(res,400,'Invalid project build request')}
+     if(router.hasPending()||development.hasPending())return reject(res,409,'Engineering execution is active');
+     try{
+      const record=await workspaceStore.read();
+      if(router.hasPending()||development.hasPending())return reject(res,409,'Engineering execution is active');
+      return send(res,200,development.startProjectBuild(record,expected));
+     }catch{return reject(res,409,'Project build refused; reload active stored revision')}
+    }
+    if(req.url==='/api/v1/project-build/cancel'){
+     if(!development?.projectBuild)return reject(res,404,'Project build unavailable');
+     try{const value=await body(req);if(!value||Object.keys(value).length!==1||typeof value.id!=='string')throw Error('Invalid build identity');return send(res,200,development.cancelProjectBuild(value.id))}
+     catch{return reject(res,409,'Project build cancellation refused')}
     }
     if(req.url==='/api/v1/development/debug'){
      if(!development?.interactiveDebug)return reject(res,404,'Interactive local debugger is not authorized');
@@ -218,7 +242,7 @@ async function main(){
  const grant='host-'+randomBytes(24).toString('hex'),token=randomBytes(32).toString('hex');
  const router=await createRuntimeRouter({configuration:{source:values.source,commit:values.commit,timeout:Number(values.timeout),...(values.python?{python:values.python}:{})},profiles,outputRoot:values['output-root'],activeSession:()=>scope,authorize:()=>grant,allowProjectSwitch:values['allow-project-switch']});
  const workspaceStore=values['workspace-directory']?await openWorkspaceStore(values['workspace-directory']):null;
- const development=values['authorize-development']?createDevelopmentService({source:values.source,commit:values.commit,python:values.python??'python3',authorizeDebug:values['authorize-local-debug']}):null;
+ const development=values['authorize-development']?createDevelopmentService({source:values.source,commit:values.commit,python:values.python??'python3',authorizeDebug:values['authorize-local-debug'],projectOutputRoot:values['workspace-directory']?values['output-root']:null}):null;
  let host;try{host=await createWorkspaceServer({router,scope,token,port:Number(values.port),workspaceStore,development})}catch(error){await workspaceStore?.close();throw error}
  console.log('Local workspace: '+host.url);console.log('Operator token (enter in Runtime perspective): '+token);
  console.log(scope.projectId.startsWith('p01-')?'Runtime session bound to exact P01 input SHA-256: '+scope.projectId.slice(4):'Fixed reference scenarios are not the editable synthetic project.');
