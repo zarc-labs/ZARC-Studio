@@ -3,10 +3,13 @@ import {constants} from 'node:fs';
 import {open,lstat,realpath,rename,unlink} from 'node:fs/promises';
 import {isAbsolute,join} from 'node:path';
 import {createHash,randomBytes,randomUUID} from 'node:crypto';
-import {parseProject,serializeProject,MAX_PROJECT_BYTES} from '../lab/project.mjs';
+import {parseProject,serializeProject,MAX_PROJECT_BYTES,createProjectWorkspace,MAX_WORKSPACE_BYTES} from '../lab/project.mjs';
 
 export const PROJECT_STORE_FILES=Object.freeze({
  project:'project.json',previous:'project.previous.json',recovery:'project.recovery.json',lock:'.zarc-studio.lock'
+});
+export const WORKSPACE_STORE_FILES=Object.freeze({
+ project:'workspace.json',previous:'workspace.previous.json',recovery:'workspace.recovery.json',lock:'.zarc-studio-workspace.lock'
 });
 const sha256=bytes=>createHash('sha256').update(bytes).digest('hex');
 const digestPattern=/^[a-f0-9]{64}$/;
@@ -46,13 +49,32 @@ async function readRecord(path,limit=MAX_PROJECT_BYTES){
   return {bytes,sha256:sha256(bytes)};
  }finally{await file.close()}
 }
-function describe(record){
- if(!record)return {state:'MISSING',sha256:null,project:null};
+const projectCodec=Object.freeze({
+ key:'project', label:'project',files:PROJECT_STORE_FILES,limit:MAX_PROJECT_BYTES,
+ parse:parseProject,serialize:serializeProject
+});
+function parseWorkspace(text){
+ const workspace=createProjectWorkspace();
+ workspace.restore(text);
+ return JSON.parse(workspace.exportText());
+}
+function serializeWorkspace(value){
+ const workspace=createProjectWorkspace();
+ workspace.restore(JSON.stringify(value));
+ return workspace.exportText();
+}
+const workspaceCodec=Object.freeze({
+ key:'workspace',label:'workspace',files:WORKSPACE_STORE_FILES,limit:MAX_WORKSPACE_BYTES,
+ parse:parseWorkspace,serialize:serializeWorkspace
+});
+function describe(record,codec){
+ const key=codec.key;
+ if(!record)return {state:'MISSING',sha256:null,[key]:null};
  try{
   const text=new TextDecoder('utf-8',{fatal:true}).decode(record.bytes);
-  const project=parseProject(text);serializeProject(project);
-  return {state:'VALID',sha256:record.sha256,project};
- }catch(error){return {state:'CORRUPT',sha256:record.sha256,project:null,reason:error.message}}
+  const value=codec.parse(text);codec.serialize(value);
+  return {state:'VALID',sha256:record.sha256,[key]:value};
+ }catch(error){return {state:'CORRUPT',sha256:record.sha256,[key]:null,reason:error.message}}
 }
 async function syncDirectory(root){
  let handle;
@@ -60,23 +82,26 @@ async function syncDirectory(root){
  catch{return false}
  finally{if(handle)await handle.close().catch(()=>{})}
 }
-export async function readPortableProjectFile(path){
- if(typeof path!=='string'||!isAbsolute(path))throw Error('Select an absolute project file');
- const record=await readRecord(path);
- if(!record)throw Error('Selected project file is missing');
- const state=describe(record);
- if(state.state!=='VALID')throw Error('Selected project file is invalid: '+state.reason);
- return serializeProject(state.project);
+async function readPortableFile(path,codec){
+ if(typeof path!=='string'||!isAbsolute(path))throw Error('Select an absolute '+codec.label+' file');
+ const record=await readRecord(path,codec.limit);
+ if(!record)throw Error('Selected '+codec.label+' file is missing');
+ const state=describe(record,codec);
+ if(state.state!=='VALID')throw Error('Selected '+codec.label+' file is invalid: '+state.reason);
+ return codec.serialize(state[codec.key]);
 }
+export const readPortableProjectFile=path=>readPortableFile(path,projectCodec);
+export const readPortableWorkspaceFile=path=>readPortableFile(path,workspaceCodec);
 
 /* The root is chosen explicitly by the local operator. The lock coordinates
    instances of this service, not arbitrary writers or an adversarial filesystem.
    An interrupted owner leaves a lock for explicit operator recovery. */
-export async function openProjectStore(directory){
- if(typeof directory!=='string'||!isAbsolute(directory))throw Error('Select an existing absolute project directory');
+async function openDocumentStore(directory,codec){
+ const label=codec.label;
+ if(typeof directory!=='string'||!isAbsolute(directory))throw Error('Select an existing absolute '+label+' directory');
  const root=await realpath(directory),rootStat=await lstat(root,{bigint:true});
  if(!rootStat.isDirectory())throw Error('Selected project directory is not a directory');
- const path=key=>join(root,PROJECT_STORE_FILES[key]);
+ const path=key=>join(root,codec.files[key]);
  const token=randomBytes(32).toString('hex'),tokenBytes=Buffer.from(token,'ascii');
  const lock=path('lock');
  let handle;
@@ -112,7 +137,7 @@ export async function openProjectStore(directory){
    file=await open(temp,'wx',0o600);created=true;
    await file.writeFile(bytes);await file.sync();await file.close();file=null;
    await assertOwned();
-   requireExpected(await readRecord(destination),expected);
+   requireExpected(await readRecord(destination,codec.limit),expected);
    // All cooperative writers hold the same lock. A non-cooperating process can
    // still change the name after the last check; this is not a hostile-root CAS.
    await rename(temp,destination);created=false;
@@ -122,25 +147,25 @@ export async function openProjectStore(directory){
    if(created)await unlink(temp).catch(()=>{});
   }
  }
- async function current(){return readRecord(path('project'))}
- async function previous(){return readRecord(path('previous'))}
+ async function current(){return readRecord(path('project'),codec.limit)}
+ async function previous(){return readRecord(path('previous'),codec.limit)}
  return Object.freeze({
-  read:()=>enqueue(async()=>describe(await current())),
+  read:()=>enqueue(async()=>describe(await current(),codec)),
   save(text,expectedSha256){
    return enqueue(async()=>{
     checkExpected(expectedSha256);
-    const project=parseProject(text),bytes=Buffer.from(serializeProject(project),'utf8');
+    const value=codec.parse(text),bytes=Buffer.from(codec.serialize(value),'utf8');
     const before=await current();requireExpected(before,expectedSha256);
-    if(before&&describe(before).state!=='VALID')throw Error('Current project is corrupt; use explicit recovery');
-    if(before?.sha256===sha256(bytes))return {...describe(before),changed:false,durability:'UNCHANGED'};
+    if(before&&describe(before,codec).state!=='VALID')throw Error('Current '+label+' is corrupt; use explicit recovery');
+    if(before?.sha256===sha256(bytes))return {...describe(before,codec),changed:false,durability:'UNCHANGED'};
     let backupDurability=null;
     if(before){
      const old=await previous();
-     if(old&&describe(old).state!=='VALID')throw Error('Previous project is corrupt; preserve it before saving');
+     if(old&&describe(old,codec).state!=='VALID')throw Error('Previous '+label+' is corrupt; preserve it before saving');
      if(old?.sha256!==before.sha256)backupDurability=await replaceFile(path('previous'),before.bytes,old?.sha256??null);
     }
     const durability=await replaceFile(path('project'),bytes,expectedSha256);
-    return {state:'VALID',sha256:sha256(bytes),project,changed:true,durability,backupDurability};
+    return {state:'VALID',sha256:sha256(bytes),[codec.key]:value,changed:true,durability,backupDurability};
    });
   },
   restorePrevious(expectedSha256){
@@ -148,15 +173,15 @@ export async function openProjectStore(directory){
     checkExpected(expectedSha256);
     const before=await current();requireExpected(before,expectedSha256);
     const backup=await previous();
-    if(!backup||describe(backup).state!=='VALID')throw Error('No valid previous project to restore');
-    if(before?.sha256===backup.sha256)return {...describe(backup),changed:false,durability:'UNCHANGED'};
+    if(!backup||describe(backup,codec).state!=='VALID')throw Error('No valid previous '+label+' to restore');
+    if(before?.sha256===backup.sha256)return {...describe(backup,codec),changed:false,durability:'UNCHANGED'};
     let recoveryDurability=null;
     if(before){
      if(await namedStat(path('recovery')))throw Error('Recovery copy already exists; preserve or move it explicitly first');
      recoveryDurability=await replaceFile(path('recovery'),before.bytes,null);
     }
     const durability=await replaceFile(path('project'),backup.bytes,expectedSha256);
-    return {...describe(backup),changed:true,durability,recoveryDurability};
+    return {...describe(backup,codec),changed:true,durability,recoveryDurability};
    });
   },
   close(){
@@ -167,3 +192,6 @@ export async function openProjectStore(directory){
   }
  });
 }
+
+export const openProjectStore=directory=>openDocumentStore(directory,projectCodec);
+export const openWorkspaceStore=directory=>openDocumentStore(directory,workspaceCodec);
