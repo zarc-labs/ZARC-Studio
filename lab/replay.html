@@ -3,8 +3,8 @@
 <body><main><h1>Offline measurement replay</h1><p>Inspect a local JSON or canonical CSV recording. No provider is started, no data is uploaded and no timing is inferred across clock domains.</p>
 <label for="recording">Local recording (maximum 16 MB)</label><input id="recording" type="file" accept=".json,.csv"><p id="status" role="status">Choose a recording.</p>
 <section id="controls" hidden><label for="clock">Clock domain</label><select id="clock"></select>
-<label for="position">Consumed retained events</label><input id="position" type="range" min="0" value="0"><output id="positionLabel" for="position"></output>
+<label for="position">Consumed retained events</label><input id="position" type="range" min="0" value="0"><output id="positionLabel" for="position" aria-live="polite"></output>
 <button id="first" type="button">Start</button><button id="previous" type="button">Previous</button><button id="next" type="button">Next</button><button id="last" type="button">End</button>
-<p id="scope"></p><p id="retention"></p><h2>Historical signal values</h2><div class="table-wrap"><table><thead><tr><th>Signal</th><th>Source</th><th>Value</th><th>Quality</th><th>Time (ms)</th><th>Sequence</th></tr></thead><tbody id="signals"></tbody></table></div>
+<p id="scope" role="status"></p><p id="retention" role="status"></p><h2>Historical signal values</h2><div class="table-wrap"><table><thead><tr><th>Signal</th><th>Source</th><th>Value</th><th>Quality</th><th>Time (ms)</th><th>Sequence</th></tr></thead><tbody id="signals"></tbody></table></div>
 <h2>Consumed events in selected domain</h2><p>Shows at most the last 256 consumed events. The original recording is unchanged.</p><div class="table-wrap"><table><thead><tr><th>Sequence</th><th>Time (ms)</th><th>Type</th><th>Observation</th></tr></thead><tbody id="events"></tbody></table></div></section>
 </main><script type="module" src="./replay.mjs"></script></body></html>
