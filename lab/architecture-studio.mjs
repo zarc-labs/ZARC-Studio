@@ -147,7 +147,7 @@ function buildControls(){
 }
 function showBuild(job){
  if(!job){$('buildStatus').textContent='No project build in this host session.';buildId=null;return}
- $('buildResult').textContent=JSON.stringify(job,null,2);$('buildStatus').textContent=job.state+' · stored project '+job.context.name+(job.progress?' · '+job.progress.phase+' · '+job.progress.completed.length+'/'+job.progress.total_nodes+' ECUs':'')+' · acceptance NOT RUN';
+ $('buildResult').textContent=JSON.stringify(job,null,2);$('buildStatus').textContent=job.state+' · stored project '+job.context.name+(job.progress?' · '+job.progress.phase+' · '+job.progress.completed.length+'/'+job.progress.total_nodes+' ECUs (provisional checkpoint)':'')+' · acceptance NOT RUN';
  buildId=['PREPARING','RUNNING'].includes(job.state)?job.id:null;
  if(buildId&&buildTimer===null)buildTimer=setTimeout(()=>{buildTimer=null;void refreshBuild()},1000);
 }

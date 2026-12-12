@@ -166,6 +166,15 @@ export async function inspectRetainedProjectBuilds(outputRoot,sourceRevision,{ac
     JSON.stringify(native.nodes.map(n=>n.id).sort())!==JSON.stringify(projected.nodes.map(n=>n.id).sort())||
     !['GENERATED_NOT_BUILT','EMULATED_PASS_SCOPED'].includes(summary.firmware)||
     !native.nodes.every(n=>n.firmware===summary.firmware))throw Error('Retained report identity differs');
+   if(Object.hasOwn(native,'progress_sha256')||Object.hasOwn(summary,'progressSha256')){
+    if(!digest(native.progress_sha256)||summary.progressSha256!==native.progress_sha256)throw Error('Retained checkpoint identity differs');
+    let bytes;
+    try{bytes=await readRetainedFile(join(path,'build/build-progress.json'),65536)}catch{throw Error('Retained checkpoint missing or unreadable')}
+    if(sha(bytes)!==native.progress_sha256)throw Error('Retained checkpoint digest differs');
+    const mode=summary.firmware==='EMULATED_PASS_SCOPED'?'PER_ECU_RENODE':'HOST_COMPOSITION';
+    const progress=validateProjectBuildProgress(JSON.parse(bytes),context.sourceRevision,row.topologySha256,mode,projected.nodes.map(n=>n.id).sort());
+    if(progress.phase!=='VERIFYING'||progress.completed.some((v,i)=>v.id!==native.nodes[i]?.id||v.firmware!==native.nodes[i]?.firmware||v.start!==native.nodes[i]?.observed?.start))throw Error('Retained checkpoint differs from native result');
+   }
    row.reportSha256=reportSha256;row.firmware=summary.firmware;row.nodeCount=summary.nodeCount;
    row.state=context.sourceRevision===sourceRevision?'REPORT_DIGEST_MATCHED':'OTHER_SOURCE_REVISION';
   }catch(error){
@@ -229,6 +238,7 @@ export function createDevelopmentService({source,commit,python='python3',authori
   const bytes=await readRetainedFile(join(dir,'build/build-progress.json'),65536);
   const p=validateProjectBuildProgress(JSON.parse(bytes),commit,job.summary.topologySha256,job.mode,job.ids);
   if(finalPin!==null&&(!digest(finalPin)||sha(bytes)!==finalPin||p.phase!=='VERIFYING'))throw Error('Final checkpoint digest differs');
+  if(finalPin===null&&(!job.pending||job.cancelled||job.summary.state!=='RUNNING'))return;
   const previous=job.summary.progress;
   if(previous&&(p.sequence<previous.sequence||JSON.stringify(p.completed.slice(0,previous.completed.length))!==JSON.stringify(previous.completed)||
    (p.sequence===previous.sequence&&JSON.stringify(p)!==JSON.stringify(previous))))throw Error('Checkpoint regressed or changed');
@@ -236,7 +246,7 @@ export function createDevelopmentService({source,commit,python='python3',authori
  }
  async function observeProjectBuild(){
   const job=build;
-  if(job?.pending&&job.dir){
+  if(job?.pending&&job.dir&&!job.cancelled&&job.summary.state==='RUNNING'){
    try{await checkpoint(job,job.dir)}
    catch(error){if(job.pending&&error.code!=='ENOENT')job.summary.progressError='Checkpoint unavailable or invalid; execution status is unchanged'}
   }

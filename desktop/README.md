@@ -86,3 +86,5 @@ The shared renderer now reports local advisory hardware hints, a reversible adap
 ### Provisional per-ECU build progress
 
 The existing project build status panel shows revision- and topology-bound checkpoints from the native producer. The host checks mode, ordered ECU prefix and monotonic stage sequence. A final checkpoint digest is verified when supplied by the pinned producer. Checkpoints do not establish deployment, qualification, cleanup or authorization to resume; older producers without checkpoints remain supported.
+
+Retained-build recovery also checks a supplied final checkpoint digest and compares its ordered ECU outcomes with the native report. A missing, changed or inconsistent checkpoint on a report that claims one requires review; it is not treated as an interrupted job or a valid completed report. Older reports without checkpoint claims retain their prior inspection scope.

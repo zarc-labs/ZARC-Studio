@@ -68,6 +68,8 @@ test('actual saved-project native build retains exact evidence and refuses concu
   const result=service.projectBuildStatus();
   assert.equal(result.state,'COMPLETED',JSON.stringify(result));
   assert.equal(result.id,start.id);assert.equal(result.context.projectSha256,projectSha256);
+  if(process.env.ZARC_REQUIRE_BUILD_CHECKPOINT==='1')assert.match(result.result.progressSha256,/^[a-f0-9]{64}$/);
+  if(result.result.progressSha256){assert.equal(result.progress.phase,'VERIFYING');assert.equal(result.progress.completed.length,6);assert.equal(createHash('sha256').update(await readFile(join(root,result.retained,'build/build-progress.json'))).digest('hex'),result.result.progressSha256)}
   assert.equal(result.result.nodeCount,6);assert.equal(result.result.nativeHostExecution,'PASS_SCOPED');
   assert.equal(result.result.deployment,'NOT RUN');assert.equal(result.result.networkExecution,'NOT RUN');assert.equal(result.result.targetEmulation,'NOT RUN');
   const retained=JSON.parse(await readFile(join(root,result.retained,'context.json'),'utf8'));
@@ -102,15 +104,21 @@ test('retained build recovery never promotes missing or changed reports',async()
   for(const [name,value] of [['project.json',project],['topology.json',topology],['context.json',JSON.stringify(context)]])await writeFile(join(path,name),value);
   let [row]=await inspectRetainedProjectBuilds(root,commit);
   assert.equal(row.state,'UNSEALED_OR_INTERRUPTED');
-  const native={schema:'zarc.distributed-topology-build/1',source_commit:commit,topology_sha256:sha(topology),native_host_execution:'PASS_SCOPED',deployment:'NOT RUN',network_execution:'NOT RUN',acceptance:'NOT RUN',nodes:[{id:'one',firmware:'GENERATED_NOT_BUILT'}]};
+  const checkpoint=JSON.stringify({schema:'zarc.distributed-build-progress/1',source_commit:commit,topology_sha256:sha(topology),sequence:5,mode:'HOST_COMPOSITION',total_nodes:1,phase:'VERIFYING',current_node:null,completed:[{id:'one',firmware:'GENERATED_NOT_BUILT',start:'READY'}],acceptance:'NOT RUN'});
+  await writeFile(join(path,'build/build-progress.json'),checkpoint);
+  const native={schema:'zarc.distributed-topology-build/1',source_commit:commit,topology_sha256:sha(topology),native_host_execution:'PASS_SCOPED',deployment:'NOT RUN',network_execution:'NOT RUN',acceptance:'NOT RUN',progress_sha256:sha(checkpoint),nodes:[{id:'one',firmware:'GENERATED_NOT_BUILT',observed:{start:'READY'}}]};
   const raw=JSON.stringify(native);
   await writeFile(join(path,'build/report.json'),raw);
-  const summary={version:1,sourceRevision:commit,projectSha256:sha(project),topologySha256:sha(topology),reportSha256:sha(raw),nodeCount:1,
+  const summary={version:1,sourceRevision:commit,projectSha256:sha(project),topologySha256:sha(topology),reportSha256:sha(raw),progressSha256:sha(checkpoint),nodeCount:1,
    nativeHostExecution:'PASS_SCOPED',deployment:'NOT RUN',networkExecution:'NOT RUN',acceptance:'NOT RUN',firmware:'GENERATED_NOT_BUILT'};
   await writeFile(join(path,'studio-build.json'),JSON.stringify(summary));
   [row]=await inspectRetainedProjectBuilds(root,commit);assert.equal(row.state,'REPORT_DIGEST_MATCHED');assert.equal(row.reportSha256,sha(raw));
   [row]=await inspectRetainedProjectBuilds(root,'c'.repeat(40));assert.equal(row.state,'OTHER_SOURCE_REVISION');
   [row]=await inspectRetainedProjectBuilds(root,commit,{active:'project-build-Ab1234'});assert.equal(row.state,'ACTIVE_IN_THIS_HOST');
+  await writeFile(join(path,'build/build-progress.json'),checkpoint+' ');[row]=await inspectRetainedProjectBuilds(root,commit);assert.equal(row.state,'REVIEW_REQUIRED');
+  await writeFile(join(path,'build/build-progress.json'),checkpoint);
+  await rm(join(path,'build/build-progress.json'));[row]=await inspectRetainedProjectBuilds(root,commit);assert.equal(row.state,'REVIEW_REQUIRED');
+  await writeFile(join(path,'build/build-progress.json'),checkpoint);
   await writeFile(join(path,'build/report.json'),raw+' ');[row]=await inspectRetainedProjectBuilds(root,commit);assert.equal(row.state,'REVIEW_REQUIRED');
   await symlink(path,join(root,'project-build-Xy1234'));const rows=await inspectRetainedProjectBuilds(root,commit);assert.equal(rows.find(r=>r.retained==='project-build-Xy1234').state,'REVIEW_REQUIRED');
  }finally{await rm(root,{recursive:true,force:true})}
