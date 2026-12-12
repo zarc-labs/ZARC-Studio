@@ -30,6 +30,7 @@ PROFILES = {
     "runtime-qemu-grant": ("fresh-native-qemu-grant-campaign", ("bwrap", "west", "cmake", "cc", "c++")),
     "runtime-lockstep": ("fresh-native-synchronized-campaign", ("bwrap", "west", "cmake", "cc", "c++", "renode-test", "ip")),
     "p01-native": ("fresh-native-p01-campaign", ("bwrap", "bash", "git", "ip", "sudo", "sha256sum", "renode-test", "qemu-system-aarch64", "python3")),
+    "p01-sustained": ("fresh-native-p01-sustained-recording", ("bwrap", "bash", "git", "ip", "sudo", "sha256sum", "renode-test", "qemu-system-aarch64", "python3")),
     "renode-native": ("fresh-native-firmware-fixture", ("bwrap", "west", "renode", "renode-test")),
     "qemu-zephyr-native": ("fresh-native-firmware-fixture", ("bwrap", "west")),
 }
@@ -47,6 +48,7 @@ SOURCE_PATHS = {
     "runtime-qemu-grant": "simulation/providers/runtime-qemu/test_provider.cpp",
     "runtime-lockstep": "simulation/providers/runtime-lockstep/run-native-isolated.sh",
     "p01-native": "src/engineering/simulation/p01_demo.py",
+    "p01-sustained": "src/engineering/simulation/studio_native_soak.py",
     "renode-native": "src/engineering/simulation/provider_session.py",
     "qemu-zephyr-native": "src/engineering/simulation/qemu_provider.py",
 }
@@ -55,7 +57,8 @@ BLOCKED = {
 }
 
 GRANT_PROFILES = {"runtime-qemu-grant", "runtime-lockstep"}
-FIRMWARE = {"renode-native", "qemu-zephyr-native", "p01-native"} | GRANT_PROFILES
+P01_PROFILES = {"p01-native", "p01-sustained"}
+FIRMWARE = {"renode-native", "qemu-zephyr-native"} | P01_PROFILES | GRANT_PROFILES
 P01_PROJECT_LIMIT = 32768
 P01_SCOPE = "selected five-node native P01 application grants; not shared emulator or physical time"
 ZEPHYR_PIN = "413b789deb391d3a37d06b463288a5fe765ee57e"
@@ -116,7 +119,7 @@ def stop_group(process):
 class Runner:
     def __init__(self, timeout, cancel=lambda: False):
         require(sys.platform.startswith("linux"), "Linux process-group supervision required")
-        require(type(timeout) is int and 1 <= timeout <= 1800, "timeout must be 1..1800 seconds")
+        require(type(timeout) is int and 1 <= timeout <= 14400, "timeout must be 1..14400 seconds")
         self.deadline = time.monotonic() + timeout
         self.cancel = cancel
 
@@ -205,7 +208,7 @@ def discovery(runner, root, pin):
         missing = [d for d in deps if not shutil.which(d)]
         if not (root / SOURCE_PATHS[name]).is_file():
             missing.append("source:" + SOURCE_PATHS[name])
-        if name == "p01-native":
+        if name in P01_PROFILES:
             for path in ("src/engineering/simulation/p01_project.py",
                          "src/engineering/simulation/p01_live.py",
                          "src/engineering/simulation/p01_retained.py",
@@ -219,7 +222,7 @@ def discovery(runner, root, pin):
                 containment = namespace_ready(runner, root)
             if not containment:
                 missing.append("working PID/network namespace containment")
-            elif name == "p01-native" and not p01_namespace_device_ready(runner, root):
+            elif name in P01_PROFILES and not p01_namespace_device_ready(runner, root):
                 missing.append("admitted TAP device inside existing containment")
         providers[name] = {"mode": "replay" if name == "renode-capture" else "batch", "origin": origin,
                            "execution_mode": "recorded" if name == "renode-capture" else ("emulated" if name in FIRMWARE or name == "qemu-vectors" else "native-host"),
@@ -606,7 +609,62 @@ def native_p01(runner, root, output, args):
             "frames": frames, "project_sha256": project_pin, "campaign_sha256": campaign_pin, "scope": P01_SCOPE}
 
 
+def native_p01_sustained(runner, root, output, args):
+    """Run the existing native acquisition/record/replay path in containment."""
+    require(namespace_ready(runner, root), "working PID/network namespace containment required")
+    project, pin = args.p01_project, args.p01_project_sha256
+    require(project and project.is_absolute() and project.is_file() and not project.is_symlink()
+            and type(pin) is str and DIGEST.fullmatch(pin), "trusted pinned P01 project required")
+    limit = 256 * 1024 + 32768
+    with project.open("rb") as stream:
+        raw = stream.read(limit + 1)
+    require(0 < len(raw) <= limit and hashlib.sha256(raw).hexdigest() == pin,
+            "sustained project digest or size mismatch")
+    retained = output / "project-input.json"
+    with retained.open("xb") as stream:
+        stream.write(raw)
+    remaining = int(runner.deadline - time.monotonic()) - 120
+    require(remaining >= 30, "insufficient time for sustained campaign and cleanup")
+    code = (
+        "from pathlib import Path; "
+        "from engineering.simulation.p01_project import read; "
+        "from engineering.simulation.studio_native_soak import run,SCHEMA; "
+        "from engineering.simulation.p01_live import publish; "
+        "from engineering.simulation.p01_demo import require; "
+        "root=Path(sys.argv[1]); commit=sys.argv[2]; out=Path(sys.argv[3]); "
+        "project=Path(sys.argv[4]); pin=sys.argv[5]; "
+        "selected=read(project,root,commit); plan=selected['scenario']; "
+        "require(plan is not None and plan['schema']==SCHEMA,'sustained schedule required'); "
+        "progress=lambda n,total: publish(out.parent/'live-soak.json',"
+        "{'schema':'zarc.p01-soak-progress/1','project_input_sha256':pin,"
+        "'requested_grants':total,'observed_grants':n,'acceptance':'NOT RUN'}); "
+        "result=run(root,commit,out,timeout=int(sys.argv[6]),project=project,project_sha256=pin,on_progress=progress); "
+        "require(result['native_execution']==result['integrity']=='PASS_SCOPED','sustained native recording did not pass'); "
+        "print(json.dumps(result,allow_nan=False))")
+    soak = output / "soak"
+    report = python_call(runner, root, code, args.commit, soak, retained, pin, remaining, contained=True)
+    require(report == read_json(soak / "soak-report.json") and report.get("schema") == "zarc.studio-native-soak/1"
+            and report.get("source_commit") == args.commit and report.get("project_input_sha256") == pin
+            and report.get("native_execution") == report.get("integrity") == "PASS_SCOPED"
+            and report.get("acceptance") == "NOT RUN", "invalid sustained native report")
+    count = report.get("requested_grants")
+    require(type(count) is int and 1 <= count <= 3600 and report.get("observed_grants") == count
+            and report.get("rows") == count * 19 and report.get("observed_application_ms") == count * 1000
+            and report.get("recording_sha256") == report.get("replay_sha256"), "incomplete sustained recording")
+    hashes = {name: file_hash(soak / name) for name in ("recording.jsonl", "replay.jsonl")}
+    require(hashes["recording.jsonl"] == hashes["replay.jsonl"] and file_hash(retained) == pin
+            and file_hash(soak / "run/campaign.json") == report.get("campaign_sha256"),
+            "sustained retained evidence mismatch")
+    observed = {key: report[key] for key in ("requested_grants", "observed_grants", "rows",
+        "observed_application_ms", "recording_sha256", "recording_bytes", "campaign_sha256", "project_input_sha256")}
+    observed["recording_file_sha256"] = hashes["recording.jsonl"]
+    return {"schema": "zarc-studio.native-p01-sustained/1", "report": report, "files": hashes,
+            "containment": "PID_AND_NETWORK_NAMESPACE", "acceptance": "NOT RUN"}, observed
+
+
 def execute(runner, root, profile, output, args):
+    if profile == "p01-sustained":
+        return native_p01_sustained(runner, root, output, args)
     if profile == "p01-native":
         return native_p01(runner, root, output, args)
     if profile in GRANT_PROFILES:
@@ -681,6 +739,7 @@ def main():
     signal.signal(signal.SIGINT, on_signal)
     try:
         require(PIN.fullmatch(args.commit), "full source commit required")
+        require(args.timeout <= 1800 or args.profile == "p01-sustained", "extended timeout requires sustained P01 profile")
         runner = Runner(args.timeout, lambda: cancelled)
         root = args.source.resolve(strict=True)
         info = discovery(runner, root, args.commit)
@@ -688,8 +747,8 @@ def main():
             print(json.dumps(info))
             return 0
         require(args.profile and args.output, "profile and new output directory required")
-        require((args.p01_project is None and args.p01_project_sha256 is None) or args.profile == "p01-native",
-                "P01 project options belong only to p01-native")
+        require((args.p01_project is None and args.p01_project_sha256 is None) or args.profile in P01_PROFILES,
+                "P01 project options belong only to P01 profiles")
         require(args.value is None or (args.profile == "native-core-scenario" and 0 <= args.value <= 100), "batch request value is admitted only by native-core-scenario (0..100)")
         require(not info["providers"][args.profile]["missing"], "required tools or source unavailable: " + ", ".join(info["providers"][args.profile]["missing"]))
         studio = Path(__file__).resolve().parents[1]

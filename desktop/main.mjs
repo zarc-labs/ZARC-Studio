@@ -114,7 +114,7 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
     }
     if(req.url==='/api/v1/native-project/select'){
      if(!router.projectSwitch)return reject(res,404,'Native project switching is not configured');
-     let request;try{request=await body(req)}catch{return reject(res,400,'Invalid native project request')}
+     let request;try{request=await body(req,MAX_BODY,false)}catch{return reject(res,400,'Invalid native project request')}
      try{router.selectNativeProject(request);return send(res,200,session())}
      catch{return reject(res,409,'Native project selection refused; check revision, authorization and operation cleanup')}
     }
@@ -156,7 +156,7 @@ export function configuredProfiles(values){
   if(id==='qemu-vectors')return {id,options:{arm:values.arm,riscv:values.riscv}};
   if(id==='runtime-qemu-grant')return {id,options:{grantConfig:values['qemu-grant-config']}};
   if(id==='runtime-lockstep')return {id,options:{grantConfig:values['lockstep-grant-config']}};
-  if(id==='p01-native')return {id,options:{p01Project:values['p01-project'],p01ProjectSha256:values['p01-project-sha256']}};
+  if(['p01-native','p01-sustained'].includes(id))return {id,options:{p01Project:values['p01-project'],p01ProjectSha256:values['p01-project-sha256']}};
   if(id==='renode-capture')return {id,options:{capture:values.capture,pins:values.pins,variant:values.variant??'baseline'}};
   if(id==='renode-native'||id==='qemu-zephyr-native'){
    const options={workspace:values['firmware-workspace'],sdk:values['firmware-sdk'],
@@ -172,7 +172,7 @@ export function configuredProfiles(values){
  // Mixed reference hosts keep their explicit reference identity; switching
  // a project requires a new session generation, never renderer-supplied paths.
 export function configuredRuntimeScope(profiles,uuid=randomUUID){
- const p=profiles.length===1&&profiles[0].id==='p01-native'?profiles[0]:null;
+ const p=profiles.length===1&&['p01-native','p01-sustained'].includes(profiles[0].id)?profiles[0]:null;
  if(p&&!/^[a-f0-9]{64}$/.test(p.options?.p01ProjectSha256??''))throw Error('Trusted pinned P01 project required');
  return Object.freeze({workspaceId:'workspace-'+uuid(),projectId:p?'p01-'+p.options.p01ProjectSha256:'reference-'+uuid(),sessionGeneration:1});
 }

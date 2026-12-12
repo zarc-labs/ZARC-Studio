@@ -115,7 +115,8 @@ function showMeasurement(value){
   const identity={version:1,workspaceId,projectId,sessionGeneration,sessionId:id,providerId:descriptor.id,mode:profile.mode};
   measurementViews=runtimeMeasurementViews(identity,value.report,descriptor.version);
   if(!measurementViews.length){
-   $('measurementStatus').textContent='This profile has no admitted timestamped native measurement projection. Untimed observations remain in the summary.';return;
+   const rec=value.report.recording;
+   $('measurementStatus').textContent=rec?'Sealed native recording: '+rec.observed_grants+' grants · '+rec.rows+' rows · recording and matching replay retained by host. Summary export includes digests; acceptance NOT RUN.':'This profile has no admitted timestamped native measurement projection. Untimed observations remain in the summary.';return;
   }
   $('measurementSelection').hidden=false;
   measurementOptions('measurementRun',measurementViews.map(v=>[v.run,v.run==='native'?'Native queue':v.run==='p01'?'Native P01 campaign':v.run==='recorded'?'Recorded capture':'Run '+v.run.toUpperCase()]));
@@ -167,6 +168,7 @@ function renderDiagnostics(diagnostics=[]){
 }
 function display(value){
  snapshot=value;$('operation').textContent=value.operation.status+' · '+(value.cleanupPending?'cleanup/execution pending':'settled')+(value.cancelRequested?' · cancellation requested':'');
+ if(value.progress)$('operation').textContent+=' · '+value.progress.observedGrants+' / '+value.progress.requestedGrants+' matched grants consumed (provisional; seal pending)';
  renderDiagnostics(value.operation.diagnostics);
  if(value.operation.diagnostics.length)message(value.operation.diagnostics.map(d=>d.code+': '+d.message).join(' · '));
  if(value.live)admitNativeTwin(value.live,true);
