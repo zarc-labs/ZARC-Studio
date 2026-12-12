@@ -6,7 +6,7 @@ Studio is a vendor-neutral, local-first visual engineering environment for autho
 
 ## Explore ZARC Studio
 
-ZARC Studio is a development candidate for software-defined vehicle (SDV) engineering, virtual vehicle exploration, vehicle signals, electrical/electronic (E/E) architecture visualization and reproducible software verification. The local synthetic demonstration and virtual lab provide a starting point for students, embedded software developers and automotive engineers. Current capabilities and limitations are listed in [feature status](docs/feature-status.md).
+ZARC Studio is a development candidate for software-defined vehicle (SDV) engineering, virtual vehicle exploration, vehicle signals, electrical/electronic (E/E) architecture visualization and reproducible software verification. The local synthetic demonstration and virtual lab provide a starting point for students, embedded software developers and automotive engineers. The [feature-status snapshot](docs/feature-status.md) describes the prototype; its aggregate count is historical. For current requirement and evidence status, use the [generated requirements register](docs/requirements.md). For task progress, use the [generated task dashboard](docs/studio-progress.md).
 
 The upstream [ZARC project](https://github.com/zarc-labs/ZARC) provides automotive engineering requirements, architecture and candidate runtime software. See the [ZARC engineering portal](https://zarc-labs.github.io/ZARC/) and [ZARC Labs organization](https://github.com/zarc-labs). Studio is a separate product with its own scope and approval state.
 
@@ -19,7 +19,7 @@ The upstream [ZARC project](https://github.com/zarc-labs/ZARC) provides automoti
 - [Roadmap](docs/roadmap.md), [governance](docs/governance.md), [operations](docs/operations.md), [interoperability](docs/interoperability.md), [risk register](docs/risks.md)
 - [Master implementation TODO](ZARC_STUDIO_MASTER_TODO.md) and [task progress](docs/studio-progress.md), both generated from [the task register](requirements/tasks.json)
 - [Competitive benchmark](docs/competitive-benchmark.md): sourced partial competitor review and unmeasured product targets
-- [Repository audit](docs/repository-audit.md): upstream reconciliation, feature inventories, technical debt and dependency map
+- [Historical repository audit](docs/repository-audit.md): revision-pinned Phase 1 snapshot, not current project status
 - [Upstream baseline](docs/upstream-baseline.md): recorded digests, integrity checks and approval state of the ZARC 5.0.0 registers
 - [Studio features](docs/features.md): feature identifiers, requirement mappings and the requirement-to-feature-to-test matrix; [change control](docs/change-control.md) covers baseline and feature changes
 
