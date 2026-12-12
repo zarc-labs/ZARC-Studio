@@ -416,6 +416,19 @@ for(const profile of ['renode-native','qemu-zephyr-native']){
    const light=profile==='renode-native'?report.frames.find(f=>f.run==='a'&&f.role==='body'&&f.sequence===1):report.frames.find(f=>f.variant==='baseline'&&f.sequence===1);
    assert.equal(light.duty,50);
    assert.ok(report.frames.every(f=>!Object.hasOwn(f,'path')));
+   if(profile==='renode-native'){
+    await page.waitForFunction(()=>!document.querySelector('#exportMeasurementJSON').disabled);
+    assert.deepEqual(await page.locator('#measurementRun option').allTextContents(),['Run A','Run B']);
+    await page.locator('#measurementRun').selectOption('b');
+    await page.locator('#measurementClock').selectOption('renode.body.device-uptime');
+    assert.match(await page.locator('#measurementStatus').textContent(),/run B · independent ECU uptime/);
+    const capture=page.waitForEvent('download');await page.locator('#exportMeasurementJSON').click();
+    const recorded=JSON.parse(await readFile(await (await capture).path(),'utf8'));
+    assert.equal(recorded.events.length,48);assert.match(recorded.identity.sessionId,/:b$/);
+    assert.equal(recorded.provenance.artifactSha256,report.providerSha256);
+    assert.equal(new Set(recorded.events.map(e=>e.timestamp.clockDomain)).size,4);
+    assert.match(await page.locator('#measurementPanel').textContent(),/renode.body.device-uptime/);
+   }else assert.equal(await page.locator('#exportMeasurementJSON').isDisabled(),true);
    const download=page.waitForEvent('download');await page.locator('#exportSummary').click();
    assert.deepEqual(JSON.parse(await readFile(await (await download).path(),'utf8')),report);
    const entries=await readdir(root,{withFileTypes:true});assert.equal(entries.length,1);
