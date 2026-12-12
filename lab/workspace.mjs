@@ -39,7 +39,7 @@ const twinTopology={ecus:[
 function clearNativeTwin(){
  ++twinEpoch;twinOpening=false;twinRenderer?.dispose();twinRenderer=null;twinFrames=[];twinLive=false;twinRequested=0;twinRendered=null;
  $('nativeTwin').hidden=true;$('nativeTwinCanvas').hidden=true;$('nativeTwinOpen').disabled=true;
- $('nativeTwinValues').textContent='';$('nativeTwinStatus').textContent='No admitted P01 observations.';
+ $('nativeTwinValues').textContent='';$('nativeTwinPerformance').textContent='No renderer measurements.';$('nativeTwinStatus').textContent='No admitted P01 observations.';
 }
 function renderNativeTwin(){
  const f=twinFrames[Number($('nativeTwinGrant').value)-1];if(!f)return;
@@ -72,10 +72,10 @@ $('nativeTwinOpen').onclick=async()=>{
  const generation=twinEpoch;twinOpening=true;$('nativeTwinOpen').disabled=true;$('nativeTwinCanvas').hidden=false;
  let candidate;
  try{
-  candidate=await makeRenderer($('nativeTwinCanvas'),null,null);
+  candidate=await makeRenderer($('nativeTwinCanvas'),null,()=>{if(generation===twinEpoch&&twinRenderer)$('nativeTwinPerformance').textContent=JSON.stringify(twinRenderer.stats(),null,2)});
   if(generation!==twinEpoch){candidate.dispose();return}
   candidate.setFlows(false);candidate.sync(twinTopology,null);candidate.motion(null);twinRenderer=candidate;twinRendered=null;
-  renderNativeTwin();twinStatus();
+  renderNativeTwin();twinStatus();$('nativeTwinPerformance').textContent=JSON.stringify(twinRenderer.stats(),null,2);
  }catch(error){candidate?.dispose();if(generation===twinEpoch){twinRenderer=null;$('nativeTwinCanvas').hidden=true;$('nativeTwinStatus').textContent='3D unavailable: '+error.message+'; native values retained.';$('nativeTwinOpen').disabled=false}}
  finally{if(generation===twinEpoch)twinOpening=false}
 };

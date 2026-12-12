@@ -648,16 +648,12 @@ test('actual P01 provisional grants through modern 3D viewport',{
   await page.waitForFunction(first=>document.querySelector('#nativeTwinStatus').textContent.startsWith('Provisional native capture')&&
    Number(document.querySelector('#nativeTwinGrant').max)>first,first,{timeout:120000});
   await page.screenshot({path:join(root,'provisional-native-3d.png')});
-  const graphics=await page.evaluate(()=>{
-   const c=document.createElement('canvas'),gl=c.getContext('webgl2');
-   if(!gl)return {webgl2:false};
-   const ext=gl.getExtension('WEBGL_debug_renderer_info');
-   return {webgl2:true,version:gl.getParameter(gl.VERSION),renderer:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):null,
-    vendor:ext?gl.getParameter(ext.UNMASKED_VENDOR_WEBGL):null};
-  });
-  assert.equal(graphics.webgl2,true);
-  // Renderer strings alone cannot prove physical GPU execution. Record actual browser identity.
-  await writeFile(join(root,'graphics.json'),JSON.stringify({...graphics,hardwareGpuQualification:'NOT ASSERTED'},null,2));
+  await page.waitForFunction(()=>{try{const stats=JSON.parse(document.querySelector('#nativeTwinPerformance').textContent);return stats.backend==='WebGL2'&&stats.renderedFrames>0&&stats.fps>0}catch{return false}},{},{timeout:30000});
+  const graphics=JSON.parse(await page.locator('#nativeTwinPerformance').textContent());
+  assert.equal(graphics.backend,'WebGL2');assert.ok(graphics.renderedFrames>0&&graphics.meanFrameIntervalMs>0);
+  assert.equal(graphics.hardwareGpuQualification,'NOT ASSERTED');
+  // Record the actual viewport's renderer identity and sampled intervals, not a second unrelated context.
+  await writeFile(join(root,'graphics.json'),JSON.stringify(graphics,null,2));
   await page.waitForFunction(()=>/succeeded · settled|failed · settled|cancelled · settled/.test(document.querySelector('#operation').textContent),{},{timeout:1200000});
   assert.match(await page.locator('#operation').textContent(),/^succeeded · settled/);
   const report=JSON.parse(await page.locator('#report').textContent());
