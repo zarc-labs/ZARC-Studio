@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createDevelopmentService,admitSemanticQuery,admitDebugAction} from '../desktop/development.mjs';
+import {mkdtemp,readFile,rm} from 'node:fs/promises';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {createProjectWorkspace,createProject,serializeProject} from '../lab/project.mjs';
+import {createDevelopmentService,admitSemanticQuery,admitDebugAction,storedProjectContext,admitProjectBuild} from '../desktop/development.mjs';
 test('development actions require trusted fixed configuration and separate debugger opt-in',async()=>{
  assert.throws(()=>createDevelopmentService({source:'relative',commit:'a'.repeat(40)}));
  assert.throws(()=>createDevelopmentService({source:'/trusted/source',commit:'main'}));
@@ -29,4 +33,43 @@ test('interactive debugger actions are bounded and explicitly authorized',async(
  for(const [action,value] of [['break',0],['delete',1.5],['attach',undefined],['variables','expression']])assert.throws(()=>admitDebugAction(action,value));
  const service=createDevelopmentService({source:'/trusted/source',commit:'a'.repeat(40)});
  await assert.rejects(service.interactive('start'));await service.close();
+});
+
+test('saved project build binds exact selected project and refuses stale revision',()=>{
+ const ws=createProjectWorkspace();ws.add(serializeProject(createProject({name:'one'})));ws.add(serializeProject(createProject({name:'two'})));
+ const record={state:'VALID',sha256:'a'.repeat(64),workspace:JSON.parse(ws.exportText())};
+ const selected=storedProjectContext(record,'b'.repeat(40));
+ const {workspaceSha256,projectSha256,projectIndex}=selected.context;
+ assert.equal(projectIndex,1);assert.equal(selected.project.name,'two');
+ const expected={workspaceSha256,projectSha256,projectIndex};
+ const input=admitProjectBuild(record,'b'.repeat(40),expected);
+ assert.equal(JSON.parse(input.topology).source_commit,'b'.repeat(40));
+ assert.equal(input.topologySha256.length,64);
+ assert.throws(()=>admitProjectBuild(record,'b'.repeat(40),{...expected,projectIndex:0}));
+ assert.throws(()=>admitProjectBuild({...record,sha256:'c'.repeat(64)},'b'.repeat(40),expected));
+ assert.throws(()=>admitProjectBuild(record,'b'.repeat(40),{...expected,path:'/other'}));
+});
+
+test('actual saved-project native build retains exact evidence and refuses concurrent execution',{
+ skip:!process.env.ZARC_PROJECT_BUILD_SOURCE||!process.env.ZARC_PROJECT_BUILD_COMMIT,timeout:180000
+},async()=>{
+ const root=await mkdtemp(join(tmpdir(),'studio-project-build-test-'));
+ const commit=process.env.ZARC_PROJECT_BUILD_COMMIT;
+ const service=createDevelopmentService({source:process.env.ZARC_PROJECT_BUILD_SOURCE,commit,projectOutputRoot:root});
+ try{
+  const ws=createProjectWorkspace();ws.add(serializeProject(createProject({name:'Pinned build',architecture:'distributed'})));
+  const record={state:'VALID',sha256:'a'.repeat(64),workspace:JSON.parse(ws.exportText())};
+  const {workspaceSha256,projectSha256,projectIndex}=storedProjectContext(record,commit).context;
+  const expected={workspaceSha256,projectSha256,projectIndex},start=service.startProjectBuild(record,expected);
+  assert.throws(()=>service.startProjectBuild(record,expected));
+  assert.throws(()=>service.run('compile'));
+  for(let i=0;i<1200&&service.hasPending();i++)await new Promise(r=>setTimeout(r,100));
+  const result=service.projectBuildStatus();
+  assert.equal(result.state,'COMPLETED',JSON.stringify(result));
+  assert.equal(result.id,start.id);assert.equal(result.context.projectSha256,projectSha256);
+  assert.equal(result.result.nodeCount,6);assert.equal(result.result.nativeHostExecution,'PASS_SCOPED');
+  assert.equal(result.result.deployment,'NOT RUN');assert.equal(result.result.networkExecution,'NOT RUN');
+  const retained=JSON.parse(await readFile(join(root,result.retained,'context.json'),'utf8'));
+  assert.deepEqual(retained,result.context);
+ }finally{await service.close();await rm(root,{recursive:true,force:true})}
 });

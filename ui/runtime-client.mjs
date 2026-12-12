@@ -100,7 +100,24 @@ export function createRuntimeClient({fetchImpl=globalThis.fetch,requestId=()=>gl
    (value.changed===null||typeof value.changed==='boolean')&&[null,'UNCHANGED','FILE_AND_DIRECTORY_SYNCED','FILE_SYNCED_DIRECTORY_UNCONFIRMED'].includes(value.durability),'Invalid native workspace response');
   return value;
  }
- return Object.freeze({connect,invoke,observe,workspace,switchProject,disconnect(){generation++;token=null;session=null},get session(){return session}});
+ async function projectContext(){
+  need(session&&token,'Connect to local host first');const attempt=generation;
+  const value=await json('/api/v1/project-context',token);
+  need(attempt===generation&&value?.version===1&&value.scope==='STORED_CONFIGURATION'&&value.acceptance==='NOT RUN'&&
+   DIGEST.test(value.workspaceSha256)&&DIGEST.test(value.projectSha256)&&SHA.test(value.sourceRevision)&&Number.isSafeInteger(value.projectIndex)&&value.projectIndex>=0&&typeof value.projectBuild==='boolean','Invalid stored project context');
+  return value;
+ }
+ async function projectBuild(action,value){
+  need(session&&token,'Connect to local host first');const attempt=generation;
+  need(['status','start','cancel'].includes(action),'Unknown build action');
+  const result=await json('/api/v1/project-build'+(action==='status'?'':'/'+action),token,action==='status'?undefined:value);
+  need(attempt===generation,'Stale project build response');
+  const job=action==='status'?result.build:result;
+  if(job!==null)need(job.version===1&&typeof job.id==='string'&&['PREPARING','RUNNING','COMPLETED','FAILED','CANCELLED'].includes(job.state)&&
+   job.context?.scope==='STORED_CONFIGURATION'&&DIGEST.test(job.context.projectSha256)&&DIGEST.test(job.topologySha256)&&job.acceptance==='NOT RUN','Invalid project build status');
+  return job;
+ }
+ return Object.freeze({connect,invoke,observe,workspace,switchProject,projectContext,projectBuild,disconnect(){generation++;token=null;session=null},get session(){return session}});
 }
 // This workspace admits only fixed runtime batch/import operations. It does
 // not implement interactive native pause, reset or step.
@@ -156,5 +173,5 @@ export function mountWorkspaceProjectHandoff({elements,snapshot,install,confirmR
   finally{busy=false;controls()}
  };
  controls();
- return Object.freeze({invalidate(){binding.invalidate();message('Local project replaced; load the stored project again before saving.')},close(){binding.invalidate();client.disconnect();controls()}});
+ return Object.freeze({context:()=>client.projectContext(),build:(action,value)=>client.projectBuild(action,value),invalidate(){binding.invalidate();message('Local project replaced; load the stored project again before saving.')},close(){binding.invalidate();client.disconnect();controls()}});
 }

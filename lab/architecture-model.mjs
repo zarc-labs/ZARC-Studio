@@ -89,10 +89,11 @@ export function hardwareInspection(model){
 
 /* Export the exact declared logical topology consumed by the upstream portable
    core builder. It is not a conversion to ECU-specific firmware or wiring. */
-export function portableTopology(snapshot,sourceRevision){
+function topologyExport(snapshot,sourceRevision,distributed){
  validate(snapshot);
  if(typeof sourceRevision!=='string'||!/^[a-f0-9]{40}$/.test(sourceRevision))throw Error('Exact lowercase ZARC commit required');
- if(snapshot.ecus.length<1||snapshot.services.length<1||snapshot.services.length>8)throw Error('Portable core supports 1–8 logical services');
+ if(snapshot.ecus.length<1||snapshot.services.length<1||(!distributed&&snapshot.services.length>8))throw Error('Portable core supports 1–8 logical services; distributed profile supports 1–256 total');
+ if(distributed&&snapshot.ecus.some(e=>snapshot.services.filter(s=>s.ecu===e.id).length>8))throw Error('An individual ECU exceeds the eight-service runtime limit');
  const keys=new Set();
  const links=snapshot.links.map(l=>{
   const [from,to]=[l.from,l.to].sort(order),key=JSON.stringify([l.kind,from,to]);
@@ -103,3 +104,6 @@ export function portableTopology(snapshot,sourceRevision){
   nodes:sorted(snapshot.ecus).map(e=>({id:e.id,enabled:e.enabled})),
   services:sorted(snapshot.services).map(s=>({id:s.id,ecu:s.ecu,requires:[...new Set(s.requires)].sort(order)})),links};
 }
+
+export const portableTopology=(snapshot,sourceRevision)=>topologyExport(snapshot,sourceRevision,false);
+export const distributedTopology=(snapshot,sourceRevision)=>topologyExport(snapshot,sourceRevision,true);

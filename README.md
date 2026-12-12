@@ -66,3 +66,5 @@ Pinned portable-runtime source tooling also supports clangd completion, definiti
 The architecture workbench now exports revision-bound portable logical topologies for upstream native core composition builds across the five declared architecture families. See [native project execution](https://github.com/zarc-labs/ZARC/blob/main/simulation/virtual-lab/native-project-execution.md).
 
 Architecture and Topology workbenches can explicitly load/save the active shared local workspace project using revision-checked storage; see [desktop setup](desktop/README.md).
+
+The shared architecture workbench now supports explicit saved-project build requests against a revision-pinned per-ECU native host composition builder. See [architecture workbench](docs/agent05-architecture-workbench.md) and [desktop setup](desktop/README.md) for scope and retained evidence.

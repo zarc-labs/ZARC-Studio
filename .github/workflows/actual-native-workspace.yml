@@ -13,6 +13,9 @@ on:
       - 'tools/native_debug_session.py'
       - 'tests/native-development.test.mjs'
       - 'tools/native_development.py'
+      - 'tools/project_build.py'
+      - 'lab/architecture-model.mjs'
+      - 'lab/architecture-studio*'
       - 'lab/source-studio*'
       - '.github/workflows/actual-native-workspace.yml'
   push:
@@ -29,6 +32,9 @@ on:
       - 'tools/native_debug_session.py'
       - 'tests/native-development.test.mjs'
       - 'tools/native_development.py'
+      - 'tools/project_build.py'
+      - 'lab/architecture-model.mjs'
+      - 'lab/architecture-studio*'
       - 'lab/source-studio*'
       - '.github/workflows/actual-native-workspace.yml'
   workflow_dispatch:
@@ -68,7 +74,9 @@ jobs:
           command -v clangd
           python3 -B tests/test_native_development.py -v
           ZARC_TEST_INTERACTIVE_GDB=1 python3 -B tests/test_native_debug_session.py -v
-          node --test tests/native-development.test.mjs
+          git clone --no-checkout https://github.com/zarc-labs/ZARC.git "$RUNNER_TEMP/project-build-source"
+          git -C "$RUNNER_TEMP/project-build-source" checkout --detach cc63835a71e897e6a2a9610e99a5787e85facfdf
+          ZARC_PROJECT_BUILD_SOURCE="$RUNNER_TEMP/project-build-source" ZARC_PROJECT_BUILD_COMMIT=cc63835a71e897e6a2a9610e99a5787e85facfdf node --test tests/native-development.test.mjs
       - name: Run genuine workspace browser scenario and require executed test
         run: |
           set -euo pipefail

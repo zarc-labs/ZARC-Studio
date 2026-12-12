@@ -94,7 +94,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 
 ### desktop
 
-- `desktop/development.mjs` imports: core/contracts.mjs
+- `desktop/development.mjs` imports: core/contracts.mjs, lab/architecture-model.mjs, lab/project.mjs
 - `desktop/ipc.mjs` imports: core/contracts.mjs, core/errors.mjs, lab/project.mjs, runtime/bridge.mjs
 - `desktop/main.mjs` imports: core/contracts.mjs, desktop/development.mjs, desktop/ipc.mjs, lab/project.mjs, services/storage.mjs
 
@@ -163,7 +163,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/measurement-inspect.test.mjs` imports: lab/measurement.mjs, tools/measurement-inspect.mjs
 - `tests/measurement-review.test.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs, tools/measurement-review.mjs
 - `tests/measurement.test.mjs` imports: lab/instruments.mjs, lab/measurement.mjs, lab/simulation-reference.mjs
-- `tests/native-development.test.mjs` imports: desktop/development.mjs
+- `tests/native-development.test.mjs` imports: desktop/development.mjs, lab/project.mjs
 - `tests/native-grant.test.mjs` imports: runtime/bridge.mjs
 - `tests/native-project-switch.test.mjs` imports: desktop/ipc.mjs
 - `tests/network-observations.test.mjs` imports: lab/network-observations.mjs
