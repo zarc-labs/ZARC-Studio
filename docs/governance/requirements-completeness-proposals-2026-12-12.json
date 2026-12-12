@@ -1,0 +1,107 @@
+{
+  "schema": "studio.requirements-completeness-proposals/1",
+  "date": "2026-12-12",
+  "owner_selection": "A",
+  "status": "PROPOSAL_ONLY",
+  "basis": {
+    "repository": "zarc-labs/ZARC-Studio",
+    "commit": "a91becc3db1925f0c58895fa86533ee782df6286",
+    "files": {
+      "requirements/register.json": "bf863a58a512183b5dc61a412a8c3f718602f4e0",
+      "requirements/upstream-baseline.json": "a10f1338b8194e9c49cf14cbe4db2e448240f6a5",
+      "docs/governance/requirements-consolidation-audit-2026-12-12.json": "234294ded38e4de75d3ef404f2212f4a18e215bd",
+      "docs/governance/cr-016-security-monitoring-direction.json": "09faf86b7acaa4cf95aee697cd1f19479ca2f328",
+      "docs/governance/cr-017-sotif-applicability-direction.json": "681dcb15e83bf1faae3bb0a727dbaf58c0079da0"
+    },
+    "upstream": {
+      "repository": "zarc-labs/ZARC",
+      "commit": "785e5c7756b75b431996d6c8703cd1c4ed5b9d56",
+      "path": "docs/governance/requirements-completeness-proposals-2026-12-12.json",
+      "blob": "06b676455a71a40a99f3ece00f83f3b43f26401e"
+    }
+  },
+  "direction": "No artificial requirement count cap; preserve valid requirements and assess all upstream obligations. Candidate additions do not alter active registers or imply upstream acceptance.",
+  "proposed_requirements": [
+    {
+      "id": "STU-GOV-006",
+      "domain": "Governance",
+      "owner_role": "Quality Owner",
+      "stakeholder_need_candidate": "Traceable and independently reviewable upstream applicability across every requirement and independently scoped clause",
+      "upstream_need_refs": [
+        "N11",
+        "N43",
+        "N47"
+      ],
+      "applicability": "All controlled upstream baseline revisions",
+      "statement": "Studio SHALL maintain an explicit, version-bound applicability disposition for every upstream requirement and independently scoped clause, with justified exclusions, bidirectional links for applicable contributions, and unresolved gaps identified rather than silently omitted.",
+      "acceptance": "Compare a pinned upstream inventory with the applicability register; reject missing, duplicate, dangling or stale records, unreasoned exclusions and inconsistent reverse links. Demonstrate applicable, partially applicable, justified not-applicable and pending cases; pending cases cannot establish conformance.",
+      "verification_id": "V-STU-GOV-006",
+      "method": "test/review",
+      "related": [
+        "STU-GOV-001",
+        "STU-GOV-002",
+        "STU-GOV-003"
+      ],
+      "status": "PROPOSED",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-SAFE-006",
+      "domain": "Safety and Security",
+      "owner_role": "Security Owner",
+      "stakeholder_need_candidate": "Review admitted security events without unnecessary disclosure or physical response authority",
+      "upstream_need_refs": [
+        "N19",
+        "N25"
+      ],
+      "applicability": "Selected security monitoring and incident-analysis workflows",
+      "statement": "Studio SHALL provide a read-only review of admitted security-event and incident evidence that preserves declared source identity, event quality, evidence class, loss indicators and review state, subject to approved retention and disclosure policy.",
+      "acceptance": "Import synthetic valid, unavailable, incomplete and malformed event records; preserve declared provenance and loss counts, refuse unauthorized export, display unresolved review state and demonstrate that the view grants neither physical response nor independent acceptance authority.",
+      "verification_id": "V-STU-SAFE-006",
+      "method": "test/review",
+      "related": [
+        "STU-SAFE-004",
+        "STU-SAFE-001",
+        "STU-SAFE-002",
+        "STU-DATA-002",
+        "STU-DATA-003",
+        "STU-SIG-006",
+        "STU-TEST-002"
+      ],
+      "upstream_candidate": "ZARC-SEC-002",
+      "status": "PROPOSED",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "STU-SAFE-007",
+      "domain": "Safety and Security",
+      "owner_role": "Safety Owner",
+      "stakeholder_need_candidate": "Review intended-functionality limitations and scenario evidence without inferring qualification",
+      "upstream_need_refs": [
+        "N52",
+        "N20"
+      ],
+      "applicability": "Selected intended-functionality safety analysis workflows",
+      "statement": "Studio SHALL support recording and reviewing configuration-bound intended-functionality safety applicability, allocated assumptions, limitations, scenario coverage and unresolved risks, preserving the distinction between candidate analysis and independently reviewed evidence.",
+      "acceptance": "Exercise synthetic applicable, justified non-applicable and unresolved cases; validate configuration identity and linked scenarios, retain unknown scope and failed results, refuse unsupported acceptance and distinguish virtual from required physical evidence. Independent review remains external to advisory tooling.",
+      "verification_id": "V-STU-SAFE-007",
+      "method": "test/review",
+      "related": [
+        "STU-SAFE-002",
+        "STU-SAFE-005",
+        "STU-SIM-006",
+        "STU-TEST-001",
+        "STU-TEST-002"
+      ],
+      "upstream_candidate": "ZARC-SAF-002",
+      "status": "PROPOSED",
+      "evidence": "NOT RUN"
+    }
+  ],
+  "remaining": [
+    "Complete semantic review of every existing Studio requirement and all upstream applicability records; review candidate additions for overlap, atomicity, actual stakeholder needs, measurable acceptance and verified allocation.",
+    "Reconcile any upstream revision through the controlled baseline pin; keep proposed IDs separate until approved.",
+    "Update controlled registers, traces, generated publications and validation under the approved change process."
+  ],
+  "product_acceptance": "NOT RUN"
+}
