@@ -70,3 +70,7 @@ After a browser reload, reconnect using the current operator token and choose **
 The P01 browser gate retains renderer-reported graphics identity and actual viewport frame interval statistics. It requires WebGL2 and positive rendered frame count/FPS; software rendering is not promoted to hardware GPU qualification.
 
 The saved project identity endpoint is available with workspace storage and a trusted source revision independently of development authorization. Local evidence panels associate an exact saved revision only on explicit operator confirmation; no runtime binding or acceptance is inferred.
+
+#### Architecture-to-target emulation
+
+An operator may configure saved-project builds with `--authorize-project-target-emulation --firmware-workspace <absolute path> --firmware-sdk <absolute path> --renode-sha256 <64 hex>` in addition to the authorized development, workspace and output-root arguments. The fixed profile validates Zephyr/SDK/Renode identities, requires existing PID/network namespace containment, compiles each selected ECU and executes it independently in Renode. The renderer cannot select commands, paths or flash hardware. The build summary reports `PER_ECU_RENODE` mode and `EMULATED_PASS_SCOPED` only after the actual retained native report validates. Target logs remain in the job directory. Cross-ECU communication, target synchronization and physical acceptance remain separate.

@@ -2,14 +2,16 @@
 # SPDX-License-Identifier: MIT
 import argparse
 import json
+import os
 from pathlib import Path
+import shutil
 import re
 import signal
 import sys
 
 STUDIO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(STUDIO))
-from runtime.bridge import Runner, checkout, file_hash, require, python_call, read_json
+from runtime.bridge import Runner, checkout, file_hash, require, python_call, read_json, namespace_ready, ZEPHYR_PIN
 
 
 def execute(args):
@@ -19,7 +21,8 @@ def execute(args):
         cancelled = True
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, stop)
-    runner = Runner(900, lambda: cancelled)
+    target = args.target_emulation
+    runner = Runner(10800 if target else 900, lambda: cancelled)
     source = args.source.resolve(strict=True)
     job = args.job.resolve(strict=True)
     studio_revision = checkout(runner, STUDIO)
@@ -29,11 +32,46 @@ def execute(args):
     project, topology = job / "project.json", job / "topology.json"
     require(file_hash(project) == args.project_sha256 and file_hash(topology) == args.topology_sha256,
             "Build input digest changed")
+    environment = None
+    extra = []
+    tool_identity = {}
+    if target:
+        require(args.workspace and args.sdk and re.fullmatch(r"[a-f0-9]{64}", args.renode_sha256 or ""),
+                "Trusted firmware workspace, SDK and Renode digest required")
+        workspace, sdk = (Path(p).resolve(strict=True) for p in (args.workspace, args.sdk))
+        require(all(p != job and p not in job.parents and job not in p.parents for p in (workspace, sdk)),
+                "External toolchain output required")
+        require((workspace / ".west").is_dir() and
+                (sdk / "sdk_version").read_text(encoding="utf-8").strip() == "0.17.2",
+                "Pinned Zephyr SDK/workspace required")
+        checkout(runner, workspace / "zephyr", ZEPHYR_PIN)
+        require(namespace_ready(runner, source), "Working PID/network namespace containment required")
+        selected = {"renode": shutil.which("renode"), "renode-test": shutil.which("renode-test"),
+                    "west": shutil.which("west"),
+                    "arm-cc": sdk / "arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc"}
+        require(all(selected.values()), "Provisioned firmware tools required")
+        selected = {k: Path(p).resolve(strict=True) for k, p in selected.items()}
+        tool_identity = {k: file_hash(p) for k, p in selected.items()}
+        require(tool_identity["renode"] == args.renode_sha256, "Renode executable identity mismatch")
+        version = runner.run([str(selected["renode"]), "--version"], source).decode("utf-8", errors="replace")
+        require(re.search(r"\b1\.17\.1\b", version), "Renode 1.17.1 required")
+        environment = dict(os.environ, ZEPHYR_BASE=str(workspace / "zephyr"),
+                           ZEPHYR_SDK_INSTALL_DIR=str(sdk), ZEPHYR_TOOLCHAIN_VARIANT="zephyr")
+        extra = [workspace]
+    else:
+        require(not (args.workspace or args.sdk or args.renode_sha256), "Unexpected target configuration")
     result = python_call(runner, source,
         "from pathlib import Path; from engineering.simulation.distributed_topology_build import execute; "
-        "r=execute(Path(sys.argv[1]),sys.argv[2],Path(sys.argv[3]),sys.argv[4],Path(sys.argv[5])); "
+        "r=execute(Path(sys.argv[1]),sys.argv[2],Path(sys.argv[3]),sys.argv[4],Path(sys.argv[5]),"
+        "zephyr_workspace=Path(sys.argv[6]) if len(sys.argv)>6 else None,renode=len(sys.argv)>6); "
         "print(json.dumps(r,allow_nan=False))",
-        args.commit, topology, args.topology_sha256, job / "build")
+        args.commit, topology, args.topology_sha256, job / "build", *extra,
+        contained=target, env=environment)
+    if target:
+        checkout(runner, workspace / "zephyr", ZEPHYR_PIN)
+        require(tool_identity == {k: file_hash(p) for k, p in selected.items()} and
+                all(result.get("tool_sha256", {}).get(k) == tool_identity[k] for k in ("renode", "renode-test", "west")),
+                "Target tool identities changed or differ from native report")
     retained = job / "build/report.json"
     require(result == read_json(retained) and result["schema"] == "zarc.distributed-topology-build/1"
             and result["source_commit"] == args.commit and result["topology_sha256"] == args.topology_sha256
@@ -43,8 +81,11 @@ def execute(args):
     planned = read_json(topology)
     require(sorted(n["id"] for n in result["nodes"]) == sorted(n["id"] for n in planned["nodes"]),
             "Native build node population differs")
+    expected_firmware = "EMULATED_PASS_SCOPED" if target else "GENERATED_NOT_BUILT"
+    require(result.get("target_emulation", "NOT RUN") == ("PASS_SCOPED" if target else "NOT RUN"),
+            "Unexpected target execution result")
     for node in result["nodes"]:
-        require(node["firmware"] == "GENERATED_NOT_BUILT", "Unexpected firmware execution claim")
+        require(node["firmware"] == expected_firmware, "Unexpected firmware execution claim")
     checkout(runner, source, args.commit)
     checkout(runner, STUDIO, studio_revision)
     require(file_hash(project) == args.project_sha256 and file_hash(topology) == args.topology_sha256,
@@ -56,7 +97,8 @@ def execute(args):
               "unavailable": sum(n["observed"]["start"] == "UNAVAILABLE" for n in result["nodes"]),
               "empty": sum(n["observed"]["start"] == "EMPTY" for n in result["nodes"]),
               "hostElapsedS": result["host_elapsed_s"], "nativeHostExecution": "PASS_SCOPED",
-              "firmware": "GENERATED_NOT_BUILT", "deployment": "NOT RUN",
+              "firmware": expected_firmware, "targetEmulation": "PASS_SCOPED" if target else "NOT RUN",
+              "toolSha256": tool_identity, "deployment": "NOT RUN",
               "networkExecution": "NOT RUN", "acceptance": "NOT RUN"}
     with (job / "studio-build.json").open("x", encoding="utf-8") as stream:
         json.dump(report, stream, sort_keys=True, allow_nan=False)
@@ -70,6 +112,10 @@ def main():
     parser.add_argument("--job", type=Path, required=True)
     parser.add_argument("--project-sha256", required=True)
     parser.add_argument("--topology-sha256", required=True)
+    parser.add_argument("--target-emulation", action="store_true")
+    parser.add_argument("--workspace", type=Path)
+    parser.add_argument("--sdk", type=Path)
+    parser.add_argument("--renode-sha256")
     args = parser.parse_args()
     try:
         require(all(re.fullmatch(r"[a-f0-9]{64}", s) for s in

@@ -107,8 +107,9 @@ export function admitProjectBuild(record,sourceRevision,expected){
 function outside(root,other){
  const r=relative(root,other);return r!==''&&(r==='..'||r.startsWith('../')||isAbsolute(r));
 }
-export function createDevelopmentService({source,commit,python='python3',authorizeDebug=false,projectOutputRoot=null}){
+export function createDevelopmentService({source,commit,python='python3',authorizeDebug=false,projectOutputRoot=null,targetBuild=null}){
  if(!isAbsolute(source)||!/^[a-f0-9]{40}$/.test(commit)||!(python==='python3'||isAbsolute(python)))throw Error('Trusted source development configuration required');
+ if(targetBuild!==null&&(!projectOutputRoot||!isAbsolute(targetBuild.workspace??'')||!isAbsolute(targetBuild.sdk??'')||!digest(targetBuild.renodeSha256)))throw Error('Explicit trusted target build configuration required');
  const actions=Object.freeze(['symbols','compile','documents','completion','definition','hover','references','diagnostics','rename-preview',...(authorizeDebug?['debug']:[])]);
  let active=null,closing=false,debug=null,build=null,buildCount=0;
  function run(action,query){
@@ -171,11 +172,11 @@ export function createDevelopmentService({source,commit,python='python3',authori
     await writeFile(join(dir,'context.json'),JSON.stringify(input.context),{flag:'wx',mode:0o600});
     if(job.cancelled)throw Error('Cancelled before execution');
     job.summary.state='RUNNING';
-    const child=spawn(python,['-I','-B',projectWorker,'--source',source,'--commit',commit,'--job',dir,'--project-sha256',input.context.projectSha256,'--topology-sha256',input.topologySha256],{stdio:['ignore','pipe','pipe'],shell:false});
+    const child=spawn(python,['-I','-B',projectWorker,'--source',source,'--commit',commit,'--job',dir,'--project-sha256',input.context.projectSha256,'--topology-sha256',input.topologySha256,...(targetBuild?['--target-emulation','--workspace',targetBuild.workspace,'--sdk',targetBuild.sdk,'--renode-sha256',targetBuild.renodeSha256]:[])],{stdio:['ignore','pipe','pipe'],shell:false});
     job.child=child;
     const value=await new Promise((resolve,reject)=>{
      let output=[],size=0,error=null;
-     const deadline=setTimeout(()=>{error=Error('Project build deadline exceeded');stopBuild(job)},910000);
+     const deadline=setTimeout(()=>{error=Error('Project build deadline exceeded');stopBuild(job)},targetBuild?10810000:910000);
      const collect=(chunk,keep)=>{size+=chunk.length;if(size>65536){error=Error('Project build output limit');stopBuild(job)}else if(keep)output.push(chunk)};
      child.stdout.on('data',c=>collect(c,true));child.stderr.on('data',c=>collect(c,false));child.on('error',e=>{error=e});
      child.on('close',code=>{
@@ -186,7 +187,8 @@ export function createDevelopmentService({source,commit,python='python3',authori
     validateBoundedJson(value);
     if(value.version!==1||value.sourceRevision!==commit||value.projectSha256!==input.context.projectSha256||value.topologySha256!==input.topologySha256||
       !digest(value.reportSha256)||value.nativeHostExecution!=='PASS_SCOPED'||value.acceptance!=='NOT RUN'||value.networkExecution!=='NOT RUN'||value.deployment!=='NOT RUN'||
-      value.firmware!=='GENERATED_NOT_BUILT'||!['nodeCount','ready','unavailable','empty'].every(k=>Number.isSafeInteger(value[k])&&value[k]>=0)||
+      value.firmware!==(targetBuild?'EMULATED_PASS_SCOPED':'GENERATED_NOT_BUILT')||value.targetEmulation!==(targetBuild?'PASS_SCOPED':'NOT RUN')||
+      (targetBuild&&value.toolSha256?.renode!==targetBuild.renodeSha256)||!['nodeCount','ready','unavailable','empty'].every(k=>Number.isSafeInteger(value[k])&&value[k]>=0)||
       value.nodeCount!==input.project.ecus.length||value.ready+value.unavailable+value.empty!==value.nodeCount)throw Error('Invalid project build result');
     const retained=await readFile(join(dir,'build/report.json'));if(sha(retained)!==value.reportSha256)throw Error('Retained build report differs');
     if(job.cancelled)throw Error('Cancelled before publication');
@@ -203,7 +205,7 @@ export function createDevelopmentService({source,commit,python='python3',authori
   if(!build?.pending||build.summary.id!==id)throw Error('No matching active build');
   build.cancelled=true;stopBuild(build);return publicBuild();
  }
- return Object.freeze({actions,sourceRevision:commit,interactiveDebug:authorizeDebug,projectBuild:Boolean(projectOutputRoot),run,interactive,
+ return Object.freeze({actions,sourceRevision:commit,interactiveDebug:authorizeDebug,projectBuild:Boolean(projectOutputRoot),projectBuildMode:targetBuild?'PER_ECU_RENODE':'HOST_COMPOSITION',run,interactive,
   startProjectBuild,projectBuildStatus:publicBuild,cancelProjectBuild,hasPending:()=>active!==null||debug!==null||Boolean(build?.pending),
   async close(){closing=true;const pending=active;if(pending){pending.stop();try{await pending.done}catch{}}await debug?.close();if(build?.pending){build.cancelled=true;stopBuild(build);await build.done}}});
 
