@@ -14,3 +14,7 @@ A feature in `requirements/features.json` names its Studio requirements, any rec
 
 ## What this process cannot do
 No step in this repository can approve an upstream baseline, sign a Studio requirement as ACCEPTED, or turn internal test evidence into independent qualification. Those acts need a named owner outside the agent, recorded with an approval and a digest.
+
+## Independent baseline lifecycle
+
+The [owner-approved lifecycle direction and current compatibility matrix](governance/requirements-baseline-lifecycle-2026-12-12.json) distinguish the independently versioned Studio specification from the pinned ZARC baseline. Each future baseline amendment preserves retired identities and predecessor/successor dispositions, records scope and impact, reconciles the direct applicability ledger, and withholds affected evidence reuse pending review. Regenerate publications and verify exact revision identities before obtaining authenticated requirements approval. Product acceptance remains separate. Never move a published tag. The matrix records candidate trace coverage, not verified compatibility.
