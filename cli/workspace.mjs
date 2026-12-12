@@ -10,8 +10,10 @@ export async function runWorkspace(args,{out=process.stdout,err=process.stderr}=
  try{
   if(!args.length||(args.length===1&&['--help','-h','help'].includes(args[0]))){out.write(HELP);return 0}
   const [action,directory,fileOrDigest,digest]=args;
-  if(!directory||directory.startsWith('-')||!((action==='read'&&args.length===2)||(action==='save'&&args.length===4)||(action==='restore'&&args.length===3)))
-   throw Error('Invalid workspace command; use --help');
+  const expectedLengths={read:2,save:4,restore:3};
+  if(!['read','save','restore'].includes(action))throw Error('Unknown workspace action: '+action+'; use --help');
+  if(args.length!==expectedLengths[action])throw Error('Usage: workspace '+action+' requires '+(expectedLengths[action]-1)+' argument(s); use --help');
+  if(!directory||directory.startsWith('-'))throw Error('Workspace directory must be a non-option path; use --help');
   const input=action==='save'?await readPortableProjectFile(resolve(fileOrDigest)):null;
   store=await openProjectStore(resolve(directory));
   if(action==='read')result=await store.read();
