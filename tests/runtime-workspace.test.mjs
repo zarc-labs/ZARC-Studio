@@ -574,3 +574,30 @@ test('native workspace autosave serializes revisions, coalesces changes and stop
  api.reset();complete(result('Eta',4));await settle();
  assert.equal(api.state().nativeAutosave,false);assert.equal(api.state().nativeRevision,null);assert.equal(timers.size,0);
 });
+
+
+test('workspace launches only an operator-pinned P01 project and projects observed grants (fixture)',async()=>{
+ const profiles=configuredProfiles({profile:['p01-native'],'p01-project':'/trusted/p01.json','p01-project-sha256':'d'.repeat(64)});
+ assert.deepEqual(profiles,[{id:'p01-native',options:{p01Project:'/trusted/p01.json',p01ProjectSha256:'d'.repeat(64)}}]);
+ let serial=0,admitted=[];
+ const zone={adc:500,demand:1,output:1,seq:1},edge={demand:1,epoch:1,tx_seq:1,matched_zone_rx_seq:1};
+ const nativeFrame={sequence:1,end_ms:1000,inputs:{front:{model_adc_input_uv:3000},rear:{model_adc_input_uv:4000}},outputs:{front:zone,rear:zone,body:edge,power:edge,hpc:{grant_observed:true,front_seq:1,rear_seq:1,bits:3}}};
+ const observations={frames:[nativeFrame],project_sha256:'e'.repeat(64),campaign_sha256:'f'.repeat(64),scope:'selected five-node native P01 application grants; not shared emulator or physical time'};
+ const config={configuration:{source:'/trusted/source',commit},profiles,outputRoot:'/trusted/output',activeSession:()=>scope,authorize:()=>'host-grant-01'};
+ const deps={resolveOutputRoot:async p=>p,discover:async()=>({source_revision:commit,descriptors:[{...descriptor,id:'p01-native'}]}),newId:()=>String(++serial),makeSession:c=>{admitted.push(c);return {cancel:()=>false,start:async()=>({...completed,profile:'p01-native',origin:'fresh-native-p01-campaign',observations})}}};
+ await assert.rejects(createRuntimeRouter({...config,profiles:[{id:'p01-native',options:{p01Project:'/trusted/p01.json'}}]},deps),/Trusted pinned P01 project/);
+ const host=await createWorkspaceServer({router:await createRuntimeRouter(config,deps),scope,token});
+ try{
+  let id=0;const client=createRuntimeClient({requestId:()=>String(++id),fetchImpl:(path,options)=>fetch(host.origin+path,{...options,headers:{...options.headers,Origin:host.origin}})});
+  const session=await client.connect(token);
+  assert.deepEqual(session.profiles,[{id:'p01-native',mode:'emulated',origin:'fresh-native-p01-campaign'}]);
+  await assert.rejects(client.invoke(IPC.START_OPERATION,{kind:'runtime.run',input:{providerId:'p01-native',p01Project:'/foreign.json'}}));
+  const {operation}=await client.invoke(IPC.START_OPERATION,{kind:'runtime.run',input:{providerId:'p01-native'}});
+  const {subscription}=await client.invoke(IPC.SUBSCRIBE_OPERATION,{operationId:operation.id});
+  let value;for(let i=0;i<30;i++){value=await client.observe(subscription,operation.id,'p01-native');if(!value.cleanupPending)break;await new Promise(r=>setTimeout(r,10))}
+  assert.equal(value.operation.status,'succeeded');assert.equal(value.report.acceptance,'NOT RUN');
+  const f=value.report.frames[0];assert.equal(f.front_adc,500);assert.equal(f.front_model_input_uv,3000);assert.equal(f.hpc_bits,3);assert.equal(f.logical_ms,1000);assert.equal(f.projectSha256,'e'.repeat(64));assert.equal(f.campaignSha256,'f'.repeat(64));
+  assert.equal(admitted[0].p01Project,'/trusted/p01.json');assert.equal(admitted[0].p01ProjectSha256,'d'.repeat(64));
+  await client.invoke(IPC.UNSUBSCRIBE_OPERATION,{subscription});
+ }finally{await host.close()}
+});

@@ -149,6 +149,7 @@ export function configuredProfiles(values){
   if(id==='qemu-vectors')return {id,options:{arm:values.arm,riscv:values.riscv}};
   if(id==='runtime-qemu-grant')return {id,options:{grantConfig:values['qemu-grant-config']}};
   if(id==='runtime-lockstep')return {id,options:{grantConfig:values['lockstep-grant-config']}};
+  if(id==='p01-native')return {id,options:{p01Project:values['p01-project'],p01ProjectSha256:values['p01-project-sha256']}};
   if(id==='renode-capture')return {id,options:{capture:values.capture,pins:values.pins,variant:values.variant??'baseline'}};
   if(id==='renode-native'||id==='qemu-zephyr-native'){
    const options={workspace:values['firmware-workspace'],sdk:values['firmware-sdk'],
@@ -168,6 +169,7 @@ async function main(){
   'firmware-workspace':{type:'string'},'firmware-sdk':{type:'string'},'renode-sha256':{type:'string'},
   'qemu-binary':{type:'string'},'qemu-sha256':{type:'string'},'qemu-board':{type:'string'},
   'qemu-grant-config':{type:'string'},'lockstep-grant-config':{type:'string'},
+  'p01-project':{type:'string'},'p01-project-sha256':{type:'string'},
   'workspace-directory':{type:'string'},
   'authorize-runtime':{type:'boolean',default:false}
  }});

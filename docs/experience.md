@@ -113,3 +113,35 @@ This does not re-run the native UART oracles, verify raw capture files,
 authenticate the producer, establish live health or infer physical timing.
 The values are explicitly unverified historical report values; acceptance
 is NOT RUN. The original generic measurement replay is unchanged.
+
+
+### Direct selected native P01 batch operation
+
+The modern authorized Runtime perspective now exposes `p01-native`.
+The operator configures a bounded short native project exported from Studio
+and independently retained SHA-256 using `--p01-project ABSOLUTE_PATH` and
+`--p01-project-sha256 DIGEST` alongside the existing `--source`, `--commit`,
+`--output-root`, `--profile p01-native`, `--authorize-runtime` and an
+appropriate `--timeout` (maximum 1800 seconds). The renderer selects only
+the configured profile. No renderer path, command, elevation, alternate
+runner or physical access is admitted. The existing supervisor requires
+working PID/network namespace containment and retains the exact pinned
+project bytes. Inside containment the upstream P01 project validator and
+native runner independently admit the project and revision-pinned images;
+the existing retained campaign verifier re-derives the complete selected
+projection. The Node host also checks the report, input and raw capture
+digests before displaying a bounded set of completed application grants.
+Host model inputs remain explicitly separate from firmware observations.
+
+This profile admits the upstream default case or 1–32 explicit short
+grants, not sustained projects. The provisioned isolated Linux environment
+must satisfy the upstream runner's existing networking, tool, privilege and
+cleanup preconditions *inside* the existing containment; otherwise execution
+fails closed. No change to those preconditions or fallback outside containment
+is made. Actual native execution on such a host is not yet demonstrated by
+this change. Batch cancellation is cooperative at the existing supervisor
+boundary, not interactive control or a physical timing guarantee. Full
+project-bound sessions, sustained acquisition and live visualization remain
+separate. The added Python/Node/HTTP regressions use explicit fixtures.
+
+P01 discovery additionally refuses a missing or inaccessible TAP character device inside the unchanged containment. The ordinary minimal device namespace may not provide this prerequisite. This probe grants no capabilities and does not establish that the isolated runner has the required network-administration authorization. Such a runner must be qualified separately; no attempt is made to relax the host containment or automatically provision elevated access.
