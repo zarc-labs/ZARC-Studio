@@ -1,0 +1,266 @@
+{
+  "schema": "studio.stakeholder-validation-queue/1",
+  "date": "2026-12-12",
+  "basis": {
+    "repository": "zarc-labs/ZARC-Studio",
+    "commit": "0f451dc1ba9275275b74c1690629b990b8a010e8",
+    "register_blob": "bf863a58a512183b5dc61a412a8c3f718602f4e0",
+    "upstream_direction": {
+      "repository": "zarc-labs/ZARC",
+      "commit": "69caf40afefe516208e62f9d2cd8a73f005bfeaf",
+      "path": "docs/governance/worldwide-stakeholder-validation-2026-12-12.json",
+      "blob": "390a99316c61ca897388770c6481edee282e05a8"
+    }
+  },
+  "coverage": [
+    {
+      "region": "Europe",
+      "role": "OEM engineers",
+      "requirement_id": "STU-UX-001",
+      "status": "OPEN",
+      "owner_role": "Product Owner",
+      "individual_owner": null,
+      "source_ref": null,
+      "confirmation": null,
+      "next_step": "Obtain lawful dated evidence and voluntary scoped workflow feedback; record exact limitations and applicable requirements."
+    },
+    {
+      "region": "Europe",
+      "role": "OEM engineers",
+      "requirement_id": "STU-GOV-003",
+      "status": "OPEN",
+      "owner_role": "Product Owner",
+      "individual_owner": null,
+      "source_ref": null,
+      "confirmation": null,
+      "next_step": "Obtain lawful dated evidence and voluntary scoped workflow feedback; record exact limitations and applicable requirements."
+    },
+    {
+      "region": "North America",
+      "role": "Independent developers",
+      "requirement_id": "STU-EXT-008",
+      "status": "OPEN",
+      "owner_role": "Product Owner",
+      "individual_owner": null,
+      "source_ref": null,
+      "confirmation": null,
+      "next_step": "Obtain lawful dated evidence and voluntary scoped workflow feedback; record exact limitations and applicable requirements."
+    },
+    {
+      "region": "North America",
+      "role": "Independent developers",
+      "requirement_id": "STU-DOC-001",
+      "status": "OPEN",
+      "owner_role": "Product Owner",
+      "individual_owner": null,
+      "source_ref": null,
+      "confirmation": null,
+      "next_step": "Obtain lawful dated evidence and voluntary scoped workflow feedback; record exact limitations and applicable requirements."
+    },
+    {
+      "region": "China",
+      "role": "Software providers",
+      "requirement_id": "STU-EXT-006",
+      "status": "OPEN",
+      "owner_role": "Product Owner",
+      "individual_owner": null,
+      "source_ref": null,
+      "confirmation": null,
+      "next_step": "Obtain lawful dated evidence and voluntary scoped workflow feedback; record exact limitations and applicable requirements."
+    },
+    {
+      "region": "China",
+      "role": "Software providers",
+      "requirement_id": "STU-EXT-008",
+      "status": "OPEN",
+      "owner_role": "Product Owner",
+      "individual_owner": null,
+      "source_ref": null,
+      "confirmation": null,
+      "next_step": "Obtain lawful dated evidence and voluntary scoped workflow feedback; record exact limitations and applicable requirements."
+    },
+    {
+      "region": "India",
+      "role": "Students and researchers",
+      "requirement_id": "STU-DOC-002",
+      "status": "OPEN",
+      "owner_role": "Product Owner",
+      "individual_owner": null,
+      "source_ref": null,
+      "confirmation": null,
+      "next_step": "Obtain lawful dated evidence and voluntary scoped workflow feedback; record exact limitations and applicable requirements."
+    },
+    {
+      "region": "India",
+      "role": "Students and researchers",
+      "requirement_id": "STU-UX-001",
+      "status": "OPEN",
+      "owner_role": "Product Owner",
+      "individual_owner": null,
+      "source_ref": null,
+      "confirmation": null,
+      "next_step": "Obtain lawful dated evidence and voluntary scoped workflow feedback; record exact limitations and applicable requirements."
+    },
+    {
+      "region": "Japan",
+      "role": "Supplier engineering",
+      "requirement_id": "STU-GOV-003",
+      "status": "OPEN",
+      "owner_role": "Product Owner",
+      "individual_owner": null,
+      "source_ref": null,
+      "confirmation": null,
+      "next_step": "Obtain lawful dated evidence and voluntary scoped workflow feedback; record exact limitations and applicable requirements."
+    },
+    {
+      "region": "Japan",
+      "role": "Supplier engineering",
+      "requirement_id": "STU-EXT-006",
+      "status": "OPEN",
+      "owner_role": "Product Owner",
+      "individual_owner": null,
+      "source_ref": null,
+      "confirmation": null,
+      "next_step": "Obtain lawful dated evidence and voluntary scoped workflow feedback; record exact limitations and applicable requirements."
+    },
+    {
+      "region": "South Korea",
+      "role": "Tool vendors",
+      "requirement_id": "STU-EXT-008",
+      "status": "OPEN",
+      "owner_role": "Product Owner",
+      "individual_owner": null,
+      "source_ref": null,
+      "confirmation": null,
+      "next_step": "Obtain lawful dated evidence and voluntary scoped workflow feedback; record exact limitations and applicable requirements."
+    },
+    {
+      "region": "South Korea",
+      "role": "Tool vendors",
+      "requirement_id": "STU-GOV-003",
+      "status": "OPEN",
+      "owner_role": "Product Owner",
+      "individual_owner": null,
+      "source_ref": null,
+      "confirmation": null,
+      "next_step": "Obtain lawful dated evidence and voluntary scoped workflow feedback; record exact limitations and applicable requirements."
+    },
+    {
+      "region": "Southeast Asia",
+      "role": "Independent developers",
+      "requirement_id": "STU-DOC-001",
+      "status": "OPEN",
+      "owner_role": "Product Owner",
+      "individual_owner": null,
+      "source_ref": null,
+      "confirmation": null,
+      "next_step": "Obtain lawful dated evidence and voluntary scoped workflow feedback; record exact limitations and applicable requirements."
+    },
+    {
+      "region": "Southeast Asia",
+      "role": "Independent developers",
+      "requirement_id": "STU-DOC-002",
+      "status": "OPEN",
+      "owner_role": "Product Owner",
+      "individual_owner": null,
+      "source_ref": null,
+      "confirmation": null,
+      "next_step": "Obtain lawful dated evidence and voluntary scoped workflow feedback; record exact limitations and applicable requirements."
+    },
+    {
+      "region": "South America",
+      "role": "Commercial vehicle engineers",
+      "requirement_id": "STU-UX-001",
+      "status": "OPEN",
+      "owner_role": "Product Owner",
+      "individual_owner": null,
+      "source_ref": null,
+      "confirmation": null,
+      "next_step": "Obtain lawful dated evidence and voluntary scoped workflow feedback; record exact limitations and applicable requirements."
+    },
+    {
+      "region": "South America",
+      "role": "Commercial vehicle engineers",
+      "requirement_id": "STU-DOC-002",
+      "status": "OPEN",
+      "owner_role": "Product Owner",
+      "individual_owner": null,
+      "source_ref": null,
+      "confirmation": null,
+      "next_step": "Obtain lawful dated evidence and voluntary scoped workflow feedback; record exact limitations and applicable requirements."
+    },
+    {
+      "region": "Africa",
+      "role": "Users with constrained connectivity and accessibility needs",
+      "requirement_id": "STU-UX-002",
+      "status": "OPEN",
+      "owner_role": "Product Owner",
+      "individual_owner": null,
+      "source_ref": null,
+      "confirmation": null,
+      "next_step": "Obtain lawful dated evidence and voluntary scoped workflow feedback; record exact limitations and applicable requirements."
+    },
+    {
+      "region": "Africa",
+      "role": "Users with constrained connectivity and accessibility needs",
+      "requirement_id": "STU-DOC-002",
+      "status": "OPEN",
+      "owner_role": "Product Owner",
+      "individual_owner": null,
+      "source_ref": null,
+      "confirmation": null,
+      "next_step": "Obtain lawful dated evidence and voluntary scoped workflow feedback; record exact limitations and applicable requirements."
+    },
+    {
+      "region": "Middle East",
+      "role": "Emerging vehicle manufacturers",
+      "requirement_id": "STU-UX-001",
+      "status": "OPEN",
+      "owner_role": "Product Owner",
+      "individual_owner": null,
+      "source_ref": null,
+      "confirmation": null,
+      "next_step": "Obtain lawful dated evidence and voluntary scoped workflow feedback; record exact limitations and applicable requirements."
+    },
+    {
+      "region": "Middle East",
+      "role": "Emerging vehicle manufacturers",
+      "requirement_id": "STU-GOV-003",
+      "status": "OPEN",
+      "owner_role": "Product Owner",
+      "individual_owner": null,
+      "source_ref": null,
+      "confirmation": null,
+      "next_step": "Obtain lawful dated evidence and voluntary scoped workflow feedback; record exact limitations and applicable requirements."
+    },
+    {
+      "region": "Oceania",
+      "role": "Researchers and independent reviewers",
+      "requirement_id": "STU-DOC-003",
+      "status": "OPEN",
+      "owner_role": "Product Owner",
+      "individual_owner": null,
+      "source_ref": null,
+      "confirmation": null,
+      "next_step": "Obtain lawful dated evidence and voluntary scoped workflow feedback; record exact limitations and applicable requirements."
+    },
+    {
+      "region": "Oceania",
+      "role": "Researchers and independent reviewers",
+      "requirement_id": "STU-DOC-002",
+      "status": "OPEN",
+      "owner_role": "Product Owner",
+      "individual_owner": null,
+      "source_ref": null,
+      "confirmation": null,
+      "next_step": "Obtain lawful dated evidence and voluntary scoped workflow feedback; record exact limitations and applicable requirements."
+    }
+  ],
+  "limitations": [
+    "Illustrative initial sampling plan only; not exhaustive or statistically representative.",
+    "No public research, partner confirmation, customer outreach or independent assessment executed in this increment.",
+    "Retain separate Studio product validation and authorized evidence sources. Extend coverage across all local requirements after semantic review."
+  ],
+  "stakeholder_validation": "NOT RUN",
+  "product_acceptance": "NOT RUN"
+}
