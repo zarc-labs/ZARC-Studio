@@ -72,6 +72,12 @@ class Deadline(Exception):
     pass
 
 
+class CommandFailed(ValueError):
+    def __init__(self, message, stderr):
+        super().__init__(message)
+        self.stderr = stderr
+
+
 def require(ok, message):
     if not ok:
         raise ValueError(message)
@@ -148,7 +154,8 @@ class Runner:
                         streams[key.data].extend(data)
                         require(sum(map(len, streams.values())) <= LIMIT, "subprocess output limit exceeded")
             self.check()
-            require(p.returncode == 0, f"command failed ({p.returncode}): {Path(argv[0]).name}: {bytes(streams['stdout'][-1400:]).decode('utf-8', errors='replace')} {bytes(streams['stderr'][-400:]).decode('utf-8', errors='replace')}")
+            if p.returncode != 0:
+                raise CommandFailed(f"command failed ({p.returncode}): {Path(argv[0]).name}: {bytes(streams['stdout'][-1400:]).decode('utf-8', errors='replace')} {bytes(streams['stderr'][-400:]).decode('utf-8', errors='replace')}", bytes(streams['stderr'][:4096]))
             return bytes(streams["stdout"])
         finally:
             stop_group(p)
@@ -327,6 +334,7 @@ def build_core_scenario(runner, root, output, *, debug=False):
     core = root / "src/runtime/core"
     fixture = Path(__file__).parent / "fixtures/native_core_scenario.c"
     inputs = [fixture, core / "src/core.c", core / "include/zarc/core.h"]
+    require(shutil.which("cc") is not None, "C compiler unavailable")
     cc = Path(shutil.which("cc")).resolve()
     pins = {p.name: file_hash(p) for p in inputs}
     compiler_pin = file_hash(cc)
