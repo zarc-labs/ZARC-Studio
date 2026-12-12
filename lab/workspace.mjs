@@ -1,5 +1,5 @@
 import {createPerspectiveCatalog,IPC} from '../core/contracts.mjs';
-import {parseProject,serializeProject,MAX_PROJECT_BYTES} from './project.mjs';
+import {serializeProject,MAX_PROJECT_BYTES,createProjectWorkspace,MAX_WORKSPACE_BYTES,MAX_WORKSPACE_PROJECTS} from './project.mjs';
 import {availability} from './domain.mjs';
 import {importNativeQueueMeasurement,MeasurementSession,exportMeasurementJSON,exportMeasurementCSV} from './measurement.mjs';
 import {mountInstrumentation} from './instruments.mjs';
@@ -600,6 +600,7 @@ inspectRecovery();
    runtime files, filesystem paths, or unvalidated data. */
 const EXPLORER_PAGE=32;
 let inspectedProject=null,explorerRequest=0,explorerPage=0,explorerSelection=null;
+let explorerWorkspace=createProjectWorkspace();
 function explorerRecords(project,group){
  if(!project)return [];
  if(group==='ecus')return project.ecus.map(e=>({id:e.id,title:e.name,state:e.enabled?'Declared enabled':'Declared disabled',detail:{id:e.id,name:e.name,enabled:e.enabled,cpu:e.cpu,cost:e.cost,position:e.xyz,capabilities:e.capabilities}}));
@@ -613,6 +614,11 @@ function explorerRecords(project,group){
 }
 function renderExplorer(){
  const p=inspectedProject,group=$('explorerGroup').value||'ecus',query=$('explorerFilter').value.trim().toLowerCase();
+ const snapshots=explorerWorkspace.list(),selector=$('explorerProjects');
+ selector.replaceChildren(...snapshots.map(project=>{const option=document.createElement('option');option.value=String(project.index);option.textContent=project.name+' · '+project.kind+' / '+project.architecture;return option}));
+ if(explorerWorkspace.selected()!==null)selector.value=String(explorerWorkspace.selected());
+ selector.disabled=!snapshots.length;$('explorerWorkspaceExport').disabled=!snapshots.length;
+ $('explorerCount').textContent=snapshots.length+' of '+MAX_WORKSPACE_PROJECTS+' snapshots open';
  for(const id of ['explorerClear','explorerExport','explorerGroup','explorerFilter'])$(id).disabled=!p;
  const entries=p?explorerRecords(p,group):[];
  const filtered=entries.filter(row=>!query||(row.id+' '+row.title+' '+row.state+' '+JSON.stringify(row.detail)).toLowerCase().includes(query));
@@ -636,12 +642,13 @@ function renderExplorer(){
  $('explorerDetail').textContent=selected?JSON.stringify(selected.detail,null,2):'No record selected.';
  if(dashboardReady)refreshDashboard();
 }
+function showWorkspaceProject(message){
+ inspectedProject=explorerWorkspace.active();explorerPage=0;explorerSelection=null;$('explorerGroup').value='ecus';$('explorerFilter').value='';
+ renderExplorer();$('explorerStatus').textContent=message;
+}
 function inspectProjectText(text){
- const next=parseProject(text);
- // Confirm the same snapshot can be exported under the existing byte policy.
- serializeProject(next);
- inspectedProject=next;explorerPage=0;explorerSelection=null;$('explorerGroup').value='ecus';$('explorerFilter').value='';
- renderExplorer();$('explorerStatus').textContent='Validated imported configuration: '+next.name+' · not active or live.';
+ const next=explorerWorkspace.add(text);
+ showWorkspaceProject('Validated imported configuration: '+next.name+' · not active or live.');
 }
 $('explorerImport').onchange=async()=>{
  const file=$('explorerImport').files[0];$('explorerImport').value='';if(!file)return;
@@ -655,7 +662,33 @@ $('explorerGroup').onchange=()=>{explorerPage=0;explorerSelection=null;renderExp
 $('explorerFilter').addEventListener('input',()=>{explorerPage=0;explorerSelection=null;renderExplorer()});
 $('explorerPrevious').onclick=()=>{explorerPage=Math.max(0,explorerPage-1);renderExplorer()};
 $('explorerNext').onclick=()=>{explorerPage++;renderExplorer()};
-$('explorerClear').onclick=()=>{++explorerRequest;inspectedProject=null;explorerPage=0;explorerSelection=null;$('explorerFilter').value='';renderExplorer();$('explorerStatus').textContent='Snapshot closed.'};
+$('explorerClear').onclick=()=>{
+ ++explorerRequest;const next=explorerWorkspace.close();
+ showWorkspaceProject(next?'Snapshot closed. Inspecting '+next.name+' · not active or live.':'Snapshot closed.');
+};
+$('explorerProjects').onchange=()=>{
+ ++explorerRequest;
+ try{const next=explorerWorkspace.select(Number($('explorerProjects').value));showWorkspaceProject('Inspecting '+next.name+' · not active or live.')}
+ catch(error){renderExplorer();$('explorerStatus').textContent='Selection refused: '+error.message}
+};
+$('explorerWorkspaceExport').onclick=()=>{
+ download('zarc-inspection-workspace.json',explorerWorkspace.exportText(),'application/json');
+ $('explorerStatus').textContent='Workspace export requested. Verify and retain the downloaded file.';
+};
+$('explorerWorkspaceImport').onchange=async()=>{
+ const file=$('explorerWorkspaceImport').files[0];$('explorerWorkspaceImport').value='';if(!file)return;
+ const request=++explorerRequest;
+ try{
+  const text=await readNoteFile(file,MAX_WORKSPACE_BYTES);if(request!==explorerRequest)return;
+  const next=createProjectWorkspace();next.restore(text);
+  if(explorerWorkspace.list().length&&!window.confirm('Replace all open inspection snapshots with this workspace file?')){
+   $('explorerStatus').textContent='Workspace restore cancelled. Existing snapshots unchanged.';return;
+  }
+  if(request!==explorerRequest)return;
+  explorerWorkspace=next;
+  showWorkspaceProject('Validated workspace restored: '+next.list().length+' snapshots · configuration only.');
+ }catch(error){if(request===explorerRequest)$('explorerStatus').textContent='Workspace import refused: '+error.message+'. Existing snapshots unchanged.'}
+};
 $('explorerExport').onclick=()=>{if(inspectedProject)download('zarc-inspected-project.json',serializeProject(inspectedProject),'application/json')};
 $('explorerDetail').tabIndex=-1;
 renderExplorer();

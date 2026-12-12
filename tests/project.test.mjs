@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {Project,template,validate,architectures,types} from '../lab/domain.mjs';
-import {MAX_PROJECT_BYTES,createProject,createSessionLedger,parseProject,serializeProject} from '../lab/project.mjs';
+import {MAX_PROJECT_BYTES,createProject,createSessionLedger,parseProject,serializeProject,createProjectWorkspace,WORKSPACE_SCHEMA,MAX_WORKSPACE_PROJECTS,MAX_WORKSPACE_BYTES} from '../lab/project.mjs';
 const fixture=()=>readFileSync(new URL('../examples/lab-project.json',import.meta.url),'utf8');
 const vendor=()=>JSON.parse(readFileSync(new URL('../examples/lab-vendor.json',import.meta.url),'utf8'));
 const base=()=>JSON.parse(serializeProject(createProject({name:'Defect base',kind:'EV',architecture:'distributed'})));
@@ -158,4 +158,61 @@ test('a same-session edit supersedes pending replacements without advancing the 
  assert.equal(ledger.isReplacement(edit),true);
  assert.equal(ledger.session(),0);
  assert.equal(ledger.isRead(vendor),true);
+});
+
+const workspaceProject=name=>serializeProject(createProject({name,kind:'EV',architecture:'zonal'}));
+test('PRJ-006 multi-project workspace selects, closes and round-trips independent configurations',()=>{
+ const w=createProjectWorkspace();
+ assert.equal(w.active(),null);assert.deepEqual(w.list(),[]);
+ w.add(workspaceProject('Alpha'));w.add(workspaceProject('Beta'));
+ assert.deepEqual(w.list().map(p=>p.name),['Alpha','Beta']);
+ assert.equal(w.selected(),1);assert.equal(w.active().name,'Beta');
+ const first=w.select(0);first.name='external mutation';
+ assert.equal(w.active().name,'Alpha');
+ const text=w.exportText(),restored=createProjectWorkspace();
+ restored.restore(text);assert.equal(restored.exportText(),text);
+ assert.equal(restored.active().name,'Alpha');assert.equal(restored.close().name,'Beta');
+ assert.equal(restored.close(),null);assert.equal(restored.selected(),null);
+ const empty=restored.exportText();restored.restore(empty);assert.equal(restored.exportText(),empty);
+});
+test('workspace duplicate, invalid graph, invalid selection and unsupported schema are transactional',()=>{
+ const w=createProjectWorkspace();w.add(workspaceProject('Alpha'));w.add(workspaceProject('Beta'));
+ const before=w.exportText();
+ for(const [action,pattern] of [
+  [()=>w.add(workspaceProject('ALPHA')),/name conflicts/],
+  [()=>w.add('{bad'),/Malformed project/],
+  [()=>w.select(-1),/Invalid workspace project selection/],
+  [()=>w.select(1.5),/Invalid workspace project selection/],
+  [()=>w.restore('{bad'),/Malformed workspace/],
+  [()=>w.restore(JSON.stringify({schema:'unsupported',active:0,projects:[]})),/workspace schema/],
+  [()=>w.restore(JSON.stringify({schema:WORKSPACE_SCHEMA,active:null,projects:[JSON.parse(workspaceProject('A'))]})),/Invalid active/],
+  [()=>w.restore(JSON.stringify({schema:WORKSPACE_SCHEMA,active:0,projects:[]})),/Invalid active/],
+  [()=>w.restore(JSON.stringify({schema:WORKSPACE_SCHEMA,active:0,projects:[JSON.parse(workspaceProject('A')),{version:1}]})),/Invalid project/],
+  [()=>w.restore(JSON.stringify({...JSON.parse(before),token:'not workspace data'})),/workspace schema/],
+  [()=>w.restore(JSON.stringify({...JSON.parse(before),projects:[JSON.parse(workspaceProject('Same')),JSON.parse(workspaceProject('same'))]})),/name conflicts/],
+ ]){
+  assert.throws(action,pattern);assert.equal(w.exportText(),before);
+ }
+});
+test('workspace project-count and UTF-8 byte bounds refuse excess input without partial publication',()=>{
+ const w=createProjectWorkspace();
+ for(let i=0;i<MAX_WORKSPACE_PROJECTS;i++)w.add(workspaceProject('Project '+i));
+ const before=w.exportText();
+ assert.throws(()=>w.add(workspaceProject('Overflow')),/at most eight/);
+ const tooMany={...JSON.parse(before),projects:[...JSON.parse(before).projects,JSON.parse(workspaceProject('Overflow'))]};
+ assert.throws(()=>w.restore(JSON.stringify(tooMany)),/at most eight/);
+ assert.throws(()=>w.restore('é'.repeat(MAX_WORKSPACE_BYTES/2+1)),/8,000,000-byte/);
+ assert.equal(w.exportText(),before);
+});
+test('workspace export admits configuration only and refuses oversized individual projects',()=>{
+ const w=createProjectWorkspace();
+ const project=JSON.parse(workspaceProject('Portable'));
+ w.add(JSON.stringify({...project,report:{frames:[1]},provider:{token:'not portable'},history:[1]}));
+ const exported=JSON.parse(w.exportText());assert.deepEqual(Object.keys(exported.projects[0]),configKeys);
+ assert.equal(exported.projects[0].report,undefined);
+ const before=w.exportText(),oversized=createProject({name:'Too big',kind:'EV',architecture:'zonal'});
+ oversized.ecus[0].capabilities.push(...Array(1000).fill('longcapability'));
+ for(let i=0;i<299;i++)oversized.ecus[0].capabilities.push(...Array(1000).fill('longcapability'));
+ assert.throws(()=>w.restore(JSON.stringify({schema:WORKSPACE_SCHEMA,active:0,projects:[oversized]})),/2,000,000-byte/);
+ assert.equal(w.exportText(),before);
 });
