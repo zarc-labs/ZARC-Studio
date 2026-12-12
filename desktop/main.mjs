@@ -81,7 +81,7 @@ function workspaceResult(record){
  if(!['VALID','MISSING','CORRUPT'].includes(state)||!workspaceRevision(sha256))throw Error('Invalid store result');
  return {version:1,state,sha256,workspace,changed:record.changed??null,durability:record.durability??null};
 }
-export async function createWorkspaceServer({router,scope,token,port=0,workspaceStore=null,development=null}){
+export async function createWorkspaceServer({router,scope,token,port=0,workspaceStore=null,development=null,sourceRevision=development?.sourceRevision??null}){
  if(!TOKEN.test(token)||!Number.isInteger(port)||port<0||port>65535)throw Error('Invalid local workspace configuration');
  validateBoundedJson(scope);
  const profiles=router.profileIds.map(id=>({id,...RUNTIME_PROFILES[id]}));
@@ -96,8 +96,8 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
     if(req.method==='GET'&&req.url==='/api/v1/session')return send(res,200,session());
     if(req.method==='GET'&&req.url==='/api/v1/development')return development?send(res,200,{version:1,actions:development.actions,scope:session().scope,...(development.interactiveDebug?{interactiveDebug:true}:{})}):reject(res,404,'Native development is not configured');
     if(req.method==='GET'&&req.url==='/api/v1/project-context'){
-     if(!workspaceStore||!development)return reject(res,404,'Stored project context unavailable');
-     try{return send(res,200,{...storedProjectContext(await workspaceStore.read(),development.sourceRevision).context,projectBuild:development.projectBuild===true})}
+     if(!workspaceStore||typeof sourceRevision!=='string'||!/^[a-f0-9]{40}$/.test(sourceRevision))return reject(res,404,'Stored project context unavailable');
+     try{return send(res,200,{...storedProjectContext(await workspaceStore.read(),sourceRevision).context,projectBuild:development?.projectBuild===true})}
      catch{return reject(res,409,'Select a valid stored active project')}
     }
     if(req.method==='GET'&&req.url==='/api/v1/project-build'){
@@ -248,7 +248,7 @@ async function main(){
  const router=await createRuntimeRouter({configuration:{source:values.source,commit:values.commit,timeout:Number(values.timeout),...(values.python?{python:values.python}:{})},profiles,outputRoot:values['output-root'],activeSession:()=>scope,authorize:()=>grant,allowProjectSwitch:values['allow-project-switch']});
  const workspaceStore=values['workspace-directory']?await openWorkspaceStore(values['workspace-directory']):null;
  const development=values['authorize-development']?createDevelopmentService({source:values.source,commit:values.commit,python:values.python??'python3',authorizeDebug:values['authorize-local-debug'],projectOutputRoot:values['workspace-directory']?values['output-root']:null}):null;
- let host;try{host=await createWorkspaceServer({router,scope,token,port:Number(values.port),workspaceStore,development})}catch(error){await workspaceStore?.close();throw error}
+ let host;try{host=await createWorkspaceServer({router,scope,token,port:Number(values.port),workspaceStore,development,sourceRevision:values.commit})}catch(error){await workspaceStore?.close();throw error}
  console.log('Local workspace: '+host.url);console.log('Operator token (enter in Runtime perspective): '+token);
  console.log(scope.projectId.startsWith('p01-')?'Runtime session bound to exact P01 input SHA-256: '+scope.projectId.slice(4):'Fixed reference scenarios are not the editable synthetic project.');
  console.log('No physical network is connected.');

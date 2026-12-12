@@ -7,7 +7,7 @@ import {tmpdir} from 'node:os';
 import {createHash} from 'node:crypto';
 import {createWorkspaceServer,configuredProfiles,configuredRuntimeScope} from '../desktop/main.mjs';
 import {createRuntimeRouter} from '../desktop/ipc.mjs';
-import {createRuntimeClient,runtimeControls} from '../ui/runtime-client.mjs';
+import {createRuntimeClient,runtimeControls,createProjectEvidenceBinding} from '../ui/runtime-client.mjs';
 import {IPC} from '../core/contracts.mjs';
 import {openWorkspaceStore,WORKSPACE_STORE_FILES} from '../services/storage.mjs';
 import {createProjectWorkspace,createProject,serializeProject} from '../lab/project.mjs';
@@ -682,4 +682,21 @@ test('explicit operation recovery transfers only current scoped subscriptions wi
   assert.equal((await second.recoverable()).length,1);
   await assert.rejects(second.recoverOperation('run-unknown'));
  }finally{await host.close()}
+});
+
+test('operator evidence association retains exact saved context and payload digest; stale context refused',async()=>{
+ const context={version:1,scope:'STORED_CONFIGURATION',acceptance:'NOT RUN',workspaceSha256:'a'.repeat(64),projectSha256:'b'.repeat(64),
+  projectIndex:0,name:'Stored',architecture:'zonal',kind:'EV',sourceRevision:'c'.repeat(40),projectBuild:false};
+ let current=context;
+ const binding=createProjectEvidenceBinding({read:async()=>current,digest:async bytes=>createHash('sha256').update(bytes).digest('hex')});
+ await assert.rejects(binding.seal('measurement-report',{value:1}));
+ await binding.load();
+ const envelope=await binding.seal('measurement-report',{sourceAuthentication:'NOT VERIFIED',value:1});
+ assert.equal(envelope.project.projectSha256,context.projectSha256);
+ assert.equal(envelope.payloadSha256,createHash('sha256').update(envelope.payloadText).digest('hex'));
+ assert.equal(envelope.association,'OPERATOR_DECLARED');
+ assert.equal(envelope.acceptance,'NOT RUN');
+ current={...context,projectSha256:'d'.repeat(64)};
+ await assert.rejects(binding.seal('measurement-report',{value:2}));
+ assert.equal(binding.state(),null);
 });

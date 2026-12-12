@@ -2,6 +2,8 @@
 import {importMeasurementJSON,importMeasurementCSV,signalKey,signalSeries,measurementStatistics,compareRuns,playback} from './measurement.mjs';
 import {measurementReport,measurementSpectrum,deriveMeasurement,validateCalibration,editCalibration,calibrationTable,compareCalibration,createArchive,calibrationGeometry,measurementCursor,measurementCadence,filterMeasurement} from './measurement-analysis.mjs';
 
+import {mountProjectEvidencePanel} from '../ui/runtime-client.mjs';
+
 export function mountMeasurementStudio(root){
  const doc=root.ownerDocument, $=id=>root.querySelector('#'+id);
  let record=null,comparison=null,dataset=null,originalDataset=null,notes=[],archive=createArchive(),disposed=false;
@@ -104,5 +106,6 @@ export function mountMeasurementStudio(root){
  $('edit-cell').onclick=run(()=>{const index=$('cell-index').value,value=$('cell-value').value;if(!/^\d+$/.test(index)||!value.trim())throw Error('Enter a cell index and numeric value');dataset=editCalibration(needDataset(),$('parameter-select').value,Number(index),Number(value));renderCalibration();status('Offline revision '+dataset.revision+'; no target write or approval.');});
  $('calibration-diff').onclick=run(()=>show(compareCalibration(originalDataset,needDataset())));
  $('calibration-export').onclick=run(()=>download('zarc-offline-calibration.json',needDataset()));
- return Object.freeze({dispose(){disposed=true;record=null;comparison=null;dataset=null;originalDataset=null;notes=[];archive=createArchive();for(const e of root.querySelectorAll('button,select,input')){e.onclick=null;e.onchange=null;e.disabled=true;}}});
+ const association=$('associationLoad')?mountProjectEvidencePanel({elements:{token:$('associationToken'),load:$('associationLoad'),exportButton:$('associationExport'),status:$('associationStatus')},kind:'measurement-report',payload:()=>measurementReport(needRecord(),notes)}):null;
+ return Object.freeze({dispose(){association?.close();disposed=true;record=null;comparison=null;dataset=null;originalDataset=null;notes=[];archive=createArchive();for(const e of root.querySelectorAll('button,select,input')){e.onclick=null;e.onchange=null;e.disabled=true;}}});
 }

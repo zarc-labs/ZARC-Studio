@@ -4,7 +4,7 @@ import {availability} from './domain.mjs';
 import {runtimeMeasurementViews,MeasurementSession,exportMeasurementJSON,exportMeasurementCSV} from './measurement.mjs';
 import {mountInstrumentation} from './instruments.mjs';
 import {makeRenderer} from './renderer.mjs';
-import {createRuntimeClient,runtimeControls} from '../ui/runtime-client.mjs';
+import {createRuntimeClient,runtimeControls,mountProjectEvidencePanel} from '../ui/runtime-client.mjs';
 const $=id=>document.getElementById(id);
 const catalog=createPerspectiveCatalog(['architecture','runtime'].map(id=>({owner:'agent-01',requires:[],perspective:{id:'perspective.'+id,name:id,schemaVersion:1,panels:[{id:'panel.'+id,version:1,layout:{region:'center',order:0,visible:true}}],activePanelId:'panel.'+id}})));
 const views=Object.freeze({
@@ -1027,3 +1027,6 @@ for(const id of dashboardIds){
 for(const [id,view] of [['Project','project'],['Runtime','runtime'],['Notes','notes']])$('dashboard'+id+'Open').onclick=()=>{navigate(view);$(view+'Tab').focus()};
 $('dashboardNoticeOpen').onclick=()=>{if(preferences.activity==='hidden')savePreferences({...preferences,activity:'left'});$('activityRuntimeOpen').focus()};
 dashboardReady=true;refreshDashboard();
+
+const runtimeAssociation=mountProjectEvidencePanel({elements:{token:$('associationToken'),load:$('associationLoad'),exportButton:$('associationExport'),status:$('associationStatus')},kind:'runtime-summary',payload:()=>{if(!lastReport)throw Error('A completed runtime report is required');return lastReport}});
+globalThis.addEventListener('pagehide',event=>{if(!event.persisted)runtimeAssociation.close()});

@@ -1,3 +1,4 @@
+import {mountProjectEvidencePanel} from '../ui/runtime-client.mjs';
 import {sourceLanguage,searchWorkspace,previewWorkspaceReplacement,applyWorkspaceReplacement,generateSource,bindCompilerDiagnostics,exportRecordedTrace,sourceTokens,sourceSymbols,sourceCompletions,formatSourceWhitespace,conflictMarkers,summarizeRecordedTrace} from '../core/source-workbench.mjs';
 const $=id=>document.getElementById(id);
 let documents=[],preview=null,epoch=0,diagnosticRows=[];
@@ -141,7 +142,7 @@ function devControls(){
 }
 $('devConnect').onclick=guard(async()=>{
  if(devBusy)return;
- devBusy=true;devScope=null;debugAuthorized=false;devInventory=[];devLocations=[];$('devDocument').replaceChildren();$('devLocation').replaceChildren();devToken=$('devToken').value;$('devToken').value='';devControls();
+ devBusy=true;devScope=null;retainedDevelopment=null;debugAuthorized=false;devInventory=[];devLocations=[];$('devDocument').replaceChildren();$('devLocation').replaceChildren();devToken=$('devToken').value;$('devToken').value='';devControls();
  try{
   if(!/^[a-f0-9]{64}$/.test(devToken))throw Error('Enter the local operator token');
   const v=await devRequest('/api/v1/development');
@@ -173,7 +174,7 @@ $('devRun').onclick=guard(async()=>{
    devLocations=v.locations??v.diagnostics??v.renamePreview;$('devLocation').replaceChildren(...devLocations.map((d,i)=>new Option(d.document+':'+(d.line+1),String(i))));
   }
   if(v.version!==1||v.action!==action||v.acceptance!=='NOT RUN'||!['COMPLETED','FAILED'].includes(v.state)||!(/^[a-f0-9]{64}$/.test(v.sourceSha256)))throw Error('Invalid native development result');
-  $('devResult').textContent=JSON.stringify(v,null,2);$('devStatus').textContent=v.state+' · exact upstream source · acceptance NOT RUN';
+  retainedDevelopment=v;$('devResult').textContent=JSON.stringify(v,null,2);$('devStatus').textContent=v.state+' · exact upstream source · acceptance NOT RUN';
   // A diagnostic is linked only to the same imported bytes, not a similarly named edit.
   if(typeof v.log==='string'&&action==='compile'){
    const doc=documents.find(d=>d.name==='core.c');
@@ -209,7 +210,7 @@ for(const [id,action] of [['debugStart','start'],['debugBreak','break'],['debugD
    const result=await devRequest('/api/v1/development/debug',{...devScope,action,...(parameter===undefined?{}:{parameter})});
    if(result.action!==action||result.acceptance!=='NOT RUN'||!['STOPPED','EXITED','CLOSED'].includes(result.state))throw Error('Invalid debugger response');
    debugState=result.state==='CLOSED'?null:result.state;
-   $('debugResult').textContent=JSON.stringify(result,null,2);$('debugStatus').textContent=result.state+' · pinned local harness · acceptance NOT RUN';
+   retainedDevelopment=result;$('debugResult').textContent=JSON.stringify(result,null,2);$('debugStatus').textContent=result.state+' · pinned local harness · acceptance NOT RUN';
   }catch(error){
    // A lost response cannot establish the inferior state. Permit explicit close.
    if(action==='stop')debugState=null;
@@ -218,3 +219,7 @@ for(const [id,action] of [['debugStart','start'],['debugBreak','break'],['debugD
   }finally{devBusy=false;devControls()}
  });
 }
+
+let retainedDevelopment=null;
+const sourceAssociation=mountProjectEvidencePanel({elements:{token:$('associationToken'),load:$('associationLoad'),exportButton:$('associationExport'),status:$('associationStatus')},kind:'source-development',payload:()=>{if(!retainedDevelopment)throw Error('Run a completed source development action first');return retainedDevelopment}});
+globalThis.addEventListener('pagehide',event=>{if(!event.persisted)sourceAssociation.close()});
