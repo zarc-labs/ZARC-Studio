@@ -438,3 +438,16 @@ test('completed P01 3D presentation follows selected grants and disposes stale r
  const pending=$('nativeTwinOpen').onclick();api.clearNativeTwin();complete({dispose(){disposed++}});await pending;
  assert.equal(disposed,2);assert.equal($('nativeTwin').hidden,true);
 });
+
+test('statistics and series preserve the same validated snapshot and refuse invalid recordings',()=>{
+ const s=session({capacity:3});s.append(signal(0,0,3));s.append(signal(1,1,7));s.append(signal(2,2,null,{quality:'missing'}));
+ const record=s.export(),before=JSON.stringify(record),key=signalKey(speed);
+ const series=signalSeries(record,key),stats=measurementStatistics(record,key);
+ assert.deepEqual(stats.definition,series.definition);assert.deepEqual(stats.provenance,series.provenance);
+ assert.equal(stats.retainedSamples,series.points.length);assert.equal(stats.mean,5);assert.equal(stats.qualityCounts.missing,1);
+ stats.definition.localId='changed';series.points[0].value=99;
+ assert.equal(JSON.stringify(record),before);
+ const invalid=JSON.parse(before);invalid.events[1].sequence=0;
+ assert.throws(()=>measurementStatistics(invalid,key));assert.throws(()=>signalSeries(invalid,key));
+ assert.throws(()=>measurementStatistics(record,'unknown'));assert.throws(()=>signalSeries(record,'unknown'));
+});
