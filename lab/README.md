@@ -32,3 +32,7 @@ Layout presets (Engineering, Architecture, Telemetry, Presentation) hide or emph
 Regression tests in `tests/` cover the domain, lab, vendor, project document, replacement ordering and asset-parser behaviour, including rejection cases. The browser workflow installs the declared dependencies and a pinned Playwright Chromium, blocks every non-local request, then checks renderer initialization, measured frame rate, view and layout switching, local GLB import, anchor application, removal/undo, vendor capture, recording, scenario execution and project export. It uploads a screenshot and diagnostics as artifacts. Results are internal smoke evidence on software rasterization; no GPU, accessibility, XR or formal qualification is claimed. See docs/premium-3d.md and evidence/README.md.
 
 The authoritative requirement register and foundation manifest are unchanged in their statements and IDs; verdicts follow the evidence ladder in `requirements/evidence.json`, and none is accepted. The manifest describes the original 0.1 snapshot. Neither this increment nor the original baseline is formal product acceptance.
+
+## Optional native workspace
+
+The synthetic lab remains separate from the [trusted local engineering workspace](../desktop/README.md). Native P01 project selection, provisional 3D grant observation and sustained recording use dedicated host profiles. The [Source Workbench](../docs/source-workbench-candidate.md) also supports explicitly authorized pinned-source development actions. Static hosting does not execute these tools.

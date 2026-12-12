@@ -1,6 +1,6 @@
 # ZARC Studio runtime bridge (Agent 02)
 
-Host-side, Linux-only initial implementation. The bridge invokes selected existing ZARC providers rather than replacing their runtime logic. It never falls back to JavaScript. No GUI, renderer, or physical-device access is included. This is development evidence, not product acceptance or an approved runtime ICD.
+Host-side, Linux-only initial implementation. The bridge invokes selected existing ZARC providers rather than replacing their runtime logic. It never falls back to JavaScript. The bridge itself remains host-only; the optional authenticated desktop workspace presents admitted results. No physical-device access is included. This is development evidence, not product acceptance or an approved runtime ICD.
 
 ## Reproduce locally, offline after provisioning
 
@@ -32,6 +32,8 @@ Use a fresh output directory outside both repositories for every run. The local 
 | qemu-zephyr-native | fresh-native-firmware-fixture | Upstream ProviderSession Zephyr board batch, verified ELF and UART digests; requires provisioned pinned SDK/workspace, trusted emulator and working namespace containment. |
 | runtime-qemu-grant | fresh-native-qemu-grant-campaign | Fixed actual ARM QEMU two-guest logical grant batch, independent restart and shutdown, with retained firmware, executable, logs and raw capture verification. Requires host-owned --grant-config. |
 | runtime-lockstep | fresh-native-synchronized-campaign | Selected upstream Renode/SIL Kit/ARM and RV32 QEMU synchronized batch, with retained artifact verification. Requires host-owned --grant-config. Native execution verification remains outstanding for the integrated candidate. |
+| p01-native | fresh native P01 campaign | Dedicated pinned fixed-topology project, provisional matched grants and independently verified completion. |
+| p01-sustained | fresh native P01 sustained recording | Dedicated pinned sustained schedule, progress, retained recording and replay agreement. |
 | renode-capture | recorded-replay | Existing validated four-node UART capture, requires --capture, --pins (JSON role-to-SHA256 map selected independently), --variant baseline/revised. Producer authenticity is not verified. |
 
 Native firmware batch launch is admitted only after the actual bubblewrap PID and network namespace preflight succeeds. Detached upstream child groups are bounded by the PID namespace and die-with-parent; the firmware verification gate exercises cancellation and timeout against a deliberately detached test child. These profiles fail closed if namespace creation is unavailable. The network namespace prevents external network access; the local tools and source checkout remain trusted, and the filesystem is not a security sandbox. The fixed synchronized lockstep and ARM QEMU grant batches are available through the trusted runtime bridge, not as interactive Studio controls. All initial profiles are fixed batch or recorded import; arbitrary step, stimuli, reset and physical-health capabilities are refused. Native-service fixed stimuli and their observed effects are retained; native-core-scenario accepts a bounded batch request value, not live device authority; service discovery is not SOME/IP wire execution. The multi-process host guest campaign is distinct from the in-process logical node scenario.
@@ -77,3 +79,7 @@ New owned paths: runtime/bridge.py, runtime/bridge.mjs, runtime/fixtures/, runti
 ## Authorized host routing
 
 The trusted host composition module `desktop/ipc.mjs` admits fixed operator-configured profiles and checks the active project session and authorization before launch, polling, cancellation or evidence access. Firmware tool paths and digests are host-only options; renderer requests cannot choose them. The router projects closed, bounded actual native-service, core, guest-pair, Renode UART, Zephyr QEMU and QEMU vector observations. Renode replay remains recorded origin. Raw artifacts and paths stay host-side. The router is not a GUI, authenticated transport, or OS sandbox; caller authentication must be enforced by the host transport. Interactive controls remain explicitly unavailable. Runtime CI exercises actual firmware routing after provisioned firmware verification; the separate host-router workflow exercises the native service route.
+
+## Modern P01 integration
+
+See [desktop workspace setup](../desktop/README.md) for short and sustained profiles, explicit project switching, provisional observations and final evidence. See [upstream fixed-project compilation](https://github.com/zarc-labs/ZARC/blob/main/simulation/virtual-lab/native-project-execution.md). The historical examples above refer to their original reference revision; select a clean revision containing the newer P01 entry points for the new profiles.
