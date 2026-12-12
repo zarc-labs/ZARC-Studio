@@ -1,3 +1,11 @@
+/* Lab domain model: virtual vehicle reference, project validation, simulation
+   provider and recording. The domain is self-contained — every export is
+   created inside a closure factory and destructured at the module boundary,
+   so the internal helpers stay private.
+
+   Vehicle presets, ECU layouts and service definitions are educational
+   references. The simulation is longitudinal + kinematic yaw only; it is
+   not a physical qualification. */
 function createLabDomain(){
  const cp=x=>JSON.parse(JSON.stringify(x));
  const fail=m=>{throw new Error(m)};

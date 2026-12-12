@@ -27,6 +27,12 @@ function checked(source){
    generation they started in plus a per-input request identity, so a read begun
    before a replacement is dropped, while cancelling or rejecting a replacement
    leaves current-session reads valid. */
+/**
+ * Session ledger tracks replacement and read identity so that asynchronous
+ * reads bind the session generation they started in, and a replacement
+ * request may supersede a slower older one without touching the active session.
+ * @returns {{ session: Function, beginReplacement: Function, isReplacement: Function, beginRead: Function, isRead: Function, commit: Function }}
+ */
 export function createSessionLedger(){
  let session=0,replacement=0;const reads=new Map();
  return {
@@ -39,6 +45,11 @@ export function createSessionLedger(){
  };
 }
 
+/**
+ * Create a new portable project document from a template.
+ * @param {{ name: string, kind?: string, architecture?: string }} [options]
+ * @returns {object} a validated, cloned project document.
+ */
 export function createProject({name,kind,architecture}={}){
  const title=typeof name==='string'?name.trim():'';
  if(!title||title.length>100)throw new Error('Project name must be 1-100 characters after trimming whitespace');
@@ -47,6 +58,11 @@ export function createProject({name,kind,architecture}={}){
  snapshot.name=title;
  return clone(checked(snapshot));
 }
+/**
+ * Parse and validate a JSON text into a portable project document.
+ * @param {string} text — UTF-8 JSON text, at most {@link MAX_PROJECT_BYTES} bytes.
+ * @returns {object} validated project document.
+ */
 export function parseProject(text){
  if(typeof text!=='string')throw new Error('Project document must be JSON text');
  checkSize(text);
@@ -56,6 +72,11 @@ export function parseProject(text){
  if(source.version!==1)throw new Error('Unsupported project version: expected 1, received '+JSON.stringify(source.version));
  return checked(source);
 }
+/**
+ * Validate and serialise a project document to JSON text.
+ * @param {object} snapshot — project document to serialise.
+ * @returns {string} JSON text within {@link MAX_PROJECT_BYTES}.
+ */
 export function serializeProject(snapshot){
  const document=checked(snapshot);
  const text=JSON.stringify(document,null,2);

@@ -3,7 +3,13 @@ import {CODES,expect} from './errors.mjs';
 /* Deterministic fixed-step time. Wall time is an input, never a source: the
    same sequence of deltas produces the same sequence of ticks on every host,
    which is what makes a recorded scenario reproducible. */
+/** Maximum wall-time delta (ms) accepted per {@link Clock#advance} call; larger deltas are clamped. */
 export const MAX_STEP_MS=250,MAX_TICKS=64;
+/**
+ * Deterministic fixed-step logical clock. Wall time is an input, never a
+ * source: the same sequence of deltas produces the same sequence of ticks
+ * on every host, which keeps recorded scenarios reproducible.
+ */
 export class Clock{
  constructor({stepMs=10,maxTicks=MAX_TICKS}={}){
   expect(Number.isFinite(stepMs)&&stepMs>0,'invalid-input','Step must be a positive number of milliseconds');
@@ -18,9 +24,14 @@ export class Clock{
  }
  /* A deliberate logical step is not wall time. Keep any partial wall-time
     remainder and dropped-time diagnostics unchanged. */
+ /** Advance the clock by one fixed step. @returns {object} clock state snapshot. */
  step(){this.#tick();return this.state}
- /* A delta is clamped before it is accumulated: a suspended tab or a paused
-    debugger must not fast-forward the simulation by minutes. */
+ /**
+  * Accumulate a wall-time delta, clamped to {@link MAX_STEP_MS}, and fire
+  * as many fixed steps as the accumulated remainder admits.
+  * @param {number} deltaMs — non-negative finite milliseconds.
+  * @returns {number} the number of fixed steps that fired.
+  */
  advance(deltaMs){
   expect(Number.isFinite(deltaMs),'invalid-input','Delta must be a finite number of milliseconds');
   expect(deltaMs>=0,'invalid-input','Delta must not be negative',{deltaMs});
@@ -33,11 +44,21 @@ export class Clock{
   if(this.pendingMs>=this.stepMs){const excess=Math.floor(this.pendingMs/this.stepMs)*this.stepMs;this.pendingMs-=excess;this.droppedMs+=excess}
   return fired;
  }
+ /** Elapsed time expressed in seconds. @returns {number} */
  get seconds(){return this.elapsedMs/1000}
+ /** Current clock state: step size, tick count, elapsed, pending and dropped milliseconds. */
  get state(){return{stepMs:this.stepMs,ticks:this.ticks,elapsedMs:this.elapsedMs,pendingMs:this.pendingMs,droppedMs:this.droppedMs}}
 }
 /* Run a fixed number of steps against a sink; used by tests and by headless
    scenarios that need an exact tick count rather than a wall-clock bound. */
+/**
+ * Run a fixed number of logical steps against an optional sink callback.
+ * Used by tests and by headless scenarios that need an exact tick count.
+ * @param {Clock} clock
+ * @param {Function|null} sink — called with (state, index) per step, or null.
+ * @param {number} steps — positive safe integer.
+ * @returns {object} final clock state.
+ */
 export function runSteps(clock,sink,steps){
  expect(Number.isSafeInteger(steps)&&steps>0,'invalid-input','steps must be a positive safe integer');
  expect(clock instanceof Clock,'invalid-input','clock must be a Clock');
