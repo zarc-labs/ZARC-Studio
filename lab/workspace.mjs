@@ -49,6 +49,7 @@ function renderMeasurement(){
   instrumentation?.dispose();instrumentation=mountInstrumentation($('measurementPanel'),session);
   instrumentation.refresh(clock);measurement=session;
   $('measurementStatus').textContent=view.run==='native'?'Native queue observation · logical event time only · '+clock.nowMs+' ms':
+   view.run==='p01'?'Completed native P01 observations · application logical grants · '+clock.nowMs+' ms · not physical or shared emulator time':
    (view.run==='recorded'?'Retained Renode capture · unverified recorded values':'Native Renode firmware observation · run '+view.run.toUpperCase())+' · independent ECU uptime · '+clock.nowMs+' ms · not physical or synchronized time';
   $('exportMeasurementJSON').disabled=false;$('exportMeasurementCSV').disabled=false;
  }catch(error){const id=measurementOperation;clearMeasurement('Measurement unavailable: '+error.message+'; raw summary retained, no fallback.');measurementOperation=id;}
@@ -71,7 +72,7 @@ function showMeasurement(value){
    $('measurementStatus').textContent='This profile has no admitted timestamped native measurement projection. Untimed observations remain in the summary.';return;
   }
   $('measurementSelection').hidden=false;
-  measurementOptions('measurementRun',measurementViews.map(v=>[v.run,v.run==='native'?'Native queue':v.run==='recorded'?'Recorded capture':'Run '+v.run.toUpperCase()]));
+  measurementOptions('measurementRun',measurementViews.map(v=>[v.run,v.run==='native'?'Native queue':v.run==='p01'?'Native P01 campaign':v.run==='recorded'?'Recorded capture':'Run '+v.run.toUpperCase()]));
   selectMeasurementRun();
  }catch(error){clearMeasurement('Measurement unavailable: '+error.message+'; raw summary retained, no fallback.');measurementOperation=value.operation.id;}
 }
