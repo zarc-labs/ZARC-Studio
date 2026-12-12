@@ -1,6 +1,6 @@
-import {sourceLanguage,searchWorkspace,previewWorkspaceReplacement,applyWorkspaceReplacement,generateSource,parseCompilerDiagnostics,exportRecordedTrace,sourceTokens,sourceSymbols,sourceCompletions,formatSourceWhitespace,conflictMarkers,summarizeRecordedTrace} from '../core/source-workbench.mjs';
+import {sourceLanguage,searchWorkspace,previewWorkspaceReplacement,applyWorkspaceReplacement,generateSource,bindCompilerDiagnostics,exportRecordedTrace,sourceTokens,sourceSymbols,sourceCompletions,formatSourceWhitespace,conflictMarkers,summarizeRecordedTrace} from '../core/source-workbench.mjs';
 const $=id=>document.getElementById(id);
-let documents=[],preview=null,epoch=0;
+let documents=[],preview=null,epoch=0,diagnosticRows=[];
 const cap=2_000_000;
 const invalidate=()=>{preview=null;$('apply').disabled=true};
 function report(message){$('status').textContent=message}
@@ -17,7 +17,7 @@ function active(){
 }
 function admit(next){
   searchWorkspace(next,'\u0000');
-  documents=next;invalidate();
+  documents=next;invalidate();clearDiagnosticBindings();
 }
 $('files').addEventListener('change',guard(async()=>{
   const ticket=++epoch,files=Array.from($('files').files);
@@ -49,7 +49,7 @@ $('preview').addEventListener('click',guard(()=>{
 }));
 $('apply').addEventListener('click',guard(()=>{
   if(!preview)throw Error('Preview required');
-  documents=applyWorkspaceReplacement(documents,preview);invalidate();active();report('Replacement applied in memory');
+  documents=applyWorkspaceReplacement(documents,preview);invalidate();clearDiagnosticBindings();active();report('Replacement applied in memory');
 }));
 $('generate').addEventListener('click',guard(()=>{
   const g=generateSource($('template').value,$('name').value);
@@ -61,9 +61,30 @@ $('download').addEventListener('click',guard(()=>{
   const url=URL.createObjectURL(new Blob([d.text],{type:'text/plain;charset=utf-8'}));
   const a=document.createElement('a');a.href=url;a.download=d.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }));
+function clearDiagnosticBindings(){
+ diagnosticRows=[];$('diagnosticLocations').replaceChildren();$('diagnosticJump').disabled=true;
+ $('diagnostic-result').textContent='Parse the retained log against the current imported document snapshot.';
+}
+$('log').addEventListener('input',clearDiagnosticBindings);
 $('diagnostics').addEventListener('click',guard(()=>{
-  $('diagnostic-result').textContent=JSON.stringify(parseCompilerDiagnostics($('log').value),null,2);
+ clearDiagnosticBindings();
+ diagnosticRows=bindCompilerDiagnostics(documents,$('log').value);
+ $('diagnostic-result').textContent=JSON.stringify(diagnosticRows,null,2);
+ $('diagnosticLocations').replaceChildren(...diagnosticRows.map((d,i)=>new Option(d.severity+' · '+d.file+':'+d.line+' · '+d.binding,String(i))));
+ $('diagnosticJump').disabled=diagnosticRows[0]?.binding!=='line-only';
 }));
+$('diagnosticLocations').onchange=()=>{$('diagnosticJump').disabled=diagnosticRows[Number($('diagnosticLocations').value)]?.binding!=='line-only'};
+$('diagnosticJump').onclick=guard(()=>{
+ const d=diagnosticRows[Number($('diagnosticLocations').value)];
+ if(!d||d.binding!=='line-only')throw Error('No exact imported line binding');
+ $('documents').value=String(d.documentIndex);active();
+ // Textarea values normalize CRLF to LF, unlike the retained source text.
+ const original=documents[d.documentIndex].text;
+ const start=original.slice(0,d.start).replace(/\r\n?/g,'\n').length;
+ const end=original.slice(0,d.end).replace(/\r\n?/g,'\n').length;
+ $('source').focus();$('source').setSelectionRange(start,end);
+ report('Selected imported source line; retained log is not proof of a matching build revision.');
+});
 $('filter').addEventListener('click',guard(()=>{
   $('trace-result').textContent=exportRecordedTrace($('trace').value,$('clock').value,{kind:$('kind').value||null});
 }));
