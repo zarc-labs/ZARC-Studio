@@ -2,9 +2,9 @@
 import {test} from 'node:test';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
-import {createHash} from 'node:crypto';
+import {createHash,webcrypto} from 'node:crypto';
 import assert from 'node:assert/strict';
-import {exportTriggerWindowJSON,importTriggerWindowJSON,replayTriggerWindow,createTriggeredCapture,measurementStatistics,MeasurementSession,signalKey,createSignalCatalog,exportMeasurementJSON,importMeasurementJSON,exportMeasurementCSV,importMeasurementCSV,playback,signalSeries,eventTimeline,correlate,compareRuns,groupSignals,createReferenceMeasurement,importNativeQueueMeasurement,importVendorMeasurement,importRenodeMeasurement,runtimeMeasurementViews} from '../lab/measurement.mjs';
+import {exportTriggerWindowJSON,importTriggerWindowJSON,replayTriggerWindow,createTriggeredCapture,measurementStatistics,MeasurementSession,signalKey,createSignalCatalog,exportMeasurementJSON,importMeasurementJSON,exportMeasurementCSV,importMeasurementCSV,playback,signalSeries,eventTimeline,correlate,compareRuns,groupSignals,createReferenceMeasurement,importNativeQueueMeasurement,importVendorMeasurement,importRenodeMeasurement,runtimeMeasurementViews,importP01Campaign} from '../lab/measurement.mjs';
 import {mountInstrumentation} from '../lab/instruments.mjs';
 import {createReferenceSimulation,REFERENCE_DESCRIPTOR} from '../lab/simulation-reference.mjs';
 
@@ -317,4 +317,57 @@ test('runtime measurement views keep repeated Renode runs and device clocks sepa
  const bad=structuredClone(p);bad.frames.pop();
  assert.throws(()=>runtimeMeasurementViews(id,bad,'1.0.0'));
  assert.deepEqual(runtimeMeasurementViews({...id,providerId:'native-service',mode:'native-host'},{profile:'native-service',mode:'native-host'},'1.0.0'),[]);
+});
+
+
+// Explicit synthetic upstream-format fixture: no native run is claimed.
+function p01CampaignFixture(count=2){
+ const roles=['front','rear','body','power','hpc'];
+ const captures=Object.fromEntries(['hpc-evidence/hpc-uart.log','hpc-evidence/plant-hpc-uart.log','hpc-evidence/renode-console.log','hpc-evidence/plant-console.log','plant-evidence/hpc/grants.jsonl',...roles.slice(0,4).map(r=>'plant-evidence/hpc/'+r+'.uart')].map(p=>[p,'c'.repeat(64)]));
+ const nodes=Object.fromEntries(roles.map(r=>[r,{capture:'AVAILABLE',boot_marker_observed:true}]));
+ const frames=[],logical=[],endpoints=[];
+ for(let sequence=1;sequence<=count;sequence++){
+  const front={adc:100,demand:1,output:1,seq:sequence},rear={adc:200,demand:0,output:0,seq:sequence};
+  const inputs={front:{model_adc_input_uv:1000},rear:{model_adc_input_uv:2000}},end_ms=sequence*1000;
+  const edge=(demand)=>({demand,epoch:1,tx_seq:sequence,matched_zone_rx_seq:sequence});
+  frames.push({sequence,end_ms,inputs,outputs:{front,rear,body:edge(1),power:edge(0),hpc:{grant_observed:true,front_seq:sequence,rear_seq:sequence,bits:1}}});
+  logical.push({sequence,end_ms,inputs,hpc_bits:1,outputs:{front:{adc:100,demand:1,output:1},rear:{adc:200,demand:0,output:0}},edge_demands:{body:1,power:0}});
+  for(const [zone,source,value] of [['front','body',1],['rear','power',0]])endpoints.push({sequence,logical_ms:end_ms,source,destination:zone,signal:'native demand',value,declared_protocol:'CAN FD',network:zone+'bus',hop:0,route:source+'-to-'+zone,actual_transport:'matched native CAN send/receive UART records',verification:'MATCHED_ENDPOINTS',epoch:1,tx_seq:sequence,rx_seq:sequence});
+ }
+ return {schema:'zarc.studio-p01-demo/1',source_commit:'a'.repeat(40),run_id:'b'.repeat(32),state:'COMPLETED',native_execution:'PASS_SCOPED',network_cleanup:'LOOPBACK_ONLY',acceptance:'NOT RUN',physical_timing:'NOT ASSERTED',source_authentication:'NOT VERIFIED',scenario:'P01_NETWORK_AND_CONFIGURED_DEMAND',scenario_sha256:'d'.repeat(64),
+ observations:{captures,nodes,frame_count:count,logical_observations:logical,projection:{schema:'zarc.reference-studio/1',quality:'NATIVE_CAPTURE_MATCHED',transport_mode:'P01_NATIVE_UART_AND_PLANT_GRANTS',reverse_authority:false,acceptance:'NOT RUN',target_execution:'NOT CLAIMED',wire_execution:'NOT RUN',frames,steps:count,delivery:{capture_nodes:nodes},topology_basis:'P01_DECLARED_FIXTURE_NOT_WIRE_OBSERVATIONS',topology:{networks:[{id:'frontbus',protocol:'CAN FD',members:['front','body']},{id:'rearbus',protocol:'CAN FD',members:['rear','power']},{id:'p01switch',protocol:'Ethernet',members:['front','rear','hpc']}]},communication:{report:{schema:'zarc.p01-native-endpoint-observations/1',provider_campaign:'MATCHED_SELECTED_GRANTS',cross_clock_synchronization:'NOT ASSERTED',wire_execution:'NOT RUN',acceptance:'NOT RUN',observations:endpoints}}}}};
+}
+const p01Bytes=report=>new TextEncoder().encode(JSON.stringify(report));
+const p01Options=bytes=>({expectedSourceRevision:'a'.repeat(40),expectedSha256:createHash('sha256').update(bytes).digest('hex'),subtle:webcrypto.subtle});
+test('retained P01 replay admits full grant population with exact byte pin and unverified provenance',async()=>{
+ const report=p01CampaignFixture(3600),bytes=p01Bytes(report),options=p01Options(bytes),value=await importP01Campaign(bytes,options);
+ assert.equal(value.frames.length,3600);assert.equal(value.frames.at(-1).end_ms,3600000);
+ assert.equal(value.quality,'unverified');assert.equal(value.rawCaptureVerification,'NOT RUN');assert.equal(value.sourceAuthentication,'NOT VERIFIED');
+ assert.equal(value.acceptance,'NOT RUN');assert.equal(value.artifactSha256,options.expectedSha256);
+ assert.deepEqual(value.frames[0],report.observations.projection.frames[0]);
+ assert.equal(value.frames[0].inputs.front.model_adc_input_uv,1000);
+ assert.equal(value.frames[0].outputs.front.adc,100);
+ await assert.rejects(importP01Campaign(bytes,{...options,expectedSha256:'0'.repeat(64)}),/digest mismatch/);
+ await assert.rejects(importP01Campaign(bytes,{...options,expectedSourceRevision:'f'.repeat(40)}),/identity/);
+});
+test('P01 replay rejects contradictory grants, endpoint and retained report inventories even with matching byte pins',async()=>{
+ const cases=[
+  [p=>p.state='CANCELLED',/identity/],
+  [p=>p.acceptance='PASS',/identity/],
+  [p=>p.observations.frame_count=1,/frame inventory/],
+  [p=>p.observations.projection.frames[1].end_ms=1000,/application grant/],
+  [p=>p.observations.projection.frames[1].outputs.front.seq=1,/native zone/],
+  [p=>p.observations.projection.frames[0].outputs.body.demand=0,/CAN endpoint/],
+  [p=>p.observations.projection.frames[0].outputs.hpc.bits=3,/HPC report/],
+  [p=>p.observations.logical_observations[0].edge_demands.body=0,/Logical observation/],
+  [p=>p.observations.projection.communication.report.observations[0].value=0,/Endpoint report/],
+  [p=>delete p.observations.captures['plant-evidence/hpc/front.uart'],/capture digest/],
+  [p=>p.observations.nodes.body.boot_marker_observed=false,/boot marker/],
+  [p=>p.observations.projection.topology.networks[0].members.push('hpc'),/topology/],
+  [p=>p.observations.projection.reverse_authority=true,/projection/]
+ ];
+ for(const [change,reason] of cases){
+  const report=p01CampaignFixture();change(report);const bytes=p01Bytes(report);
+  await assert.rejects(importP01Campaign(bytes,p01Options(bytes)),reason);
+ }
 });
