@@ -17,6 +17,13 @@ SPEC.loader.exec_module(bridge)
 
 @unittest.skipUnless(sys.platform.startswith('linux'), 'Linux runner required')
 class BridgeTests(unittest.TestCase):
+    def test_p01_discovery_does_not_claim_missing_tap_device(self):
+        runner = SimpleNamespace(run=lambda argv, cwd: b"0\n")
+        with patch.object(bridge, "namespace_command", side_effect=lambda argv: argv):
+            self.assertFalse(bridge.p01_namespace_device_ready(runner, Path.cwd()))
+            runner.run = lambda argv, cwd: b"1\n"
+            self.assertTrue(bridge.p01_namespace_device_ready(runner, Path.cwd()))
+
     def test_p01_project_pin_containment_and_review_boundary(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
