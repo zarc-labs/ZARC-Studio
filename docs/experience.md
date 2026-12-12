@@ -78,3 +78,21 @@ independent opt-in feature. Local HTTP/disk regression definitions are added;
 exact-head Node/browser execution remains required.
 
 Native autosave is now an explicitly enabled, connection-scoped mode in the Project explorer. It can start only when the last validated disk document is identical to the current in-memory workspace. It coalesces admitted edits with a 350 ms delay, performs one save at a time using the last acknowledged SHA-256, and queues newer edits after completion. Manual disk actions are disabled while enabled. Refusal, stale revision, or reconnect stops automatic saves; an in-flight write may finish, but stale responses cannot revive the mode. It is not a guaranteed crash backup or a project-bound execution session. A regression exercises the actual handler definitions with controlled timers and host responses; full browser and disk qualification remains separate.
+
+
+### Selected native P01 project authoring
+
+The Project explorer includes an independent authoring/export panel for the
+existing upstream `zarc.studio-native-vehicle-project/1` contract. The
+fixed four Renode ECU and one QEMU HPC allocation and three native networks
+mirror ZARC's `engineering.simulation.p01_project` contract at
+`ffa7de5cc8f8f3d9ad7581cb14651967742c67fd`. The user supplies an exact
+source revision and optional bounded binary two-zone demand schedule;
+1–32 grants use the short scenario schema, 33–3600 use the sustained schema.
+Blank input uses the upstream default case. The compact JSON export must
+be independently admitted by the selected upstream source and runner
+(`p01_demo --project`); the sustained profile requires the applicable
+sustained recording campaign. No synthetic configuration is translated
+or activated, and no arbitrary firmware, network or command is admitted.
+A candidate export does not assert build availability, execution, physical
+qualification or acceptance. Native execution integration remains open.

@@ -213,3 +213,54 @@ export function createWorkspaceRecovery(storage){
   }
  });
 }
+
+
+/* Selected native P01 export contract, mirrored from ZARC
+   engineering.simulation.p01_project and the p01_thermal scenario validator.
+   This is a separate fixed native project, never a conversion of synthetic
+   ECU/service allocations. The exact upstream checkout must re-admit it. */
+export const P01_PROJECT_SCHEMA='zarc.studio-native-vehicle-project/1';
+export const P01_SCENARIO_SCHEMA='zarc.p01-demand/1';
+export const P01_SUSTAINED_SCHEMA='zarc.p01-sustained-demand/1';
+export function createP01NativeProject({name,sourceRevision,scenario=null}={}){
+ if(typeof name!=='string'||!/^[ -~]{1,80}$/.test(name)||!name.trim())throw Error('Native project name must contain 1–80 printable ASCII characters');
+ if(typeof sourceRevision!=='string'||!/^[a-f0-9]{40}$/.test(sourceRevision))throw Error('Exact lowercase ZARC source commit required');
+ let selected=null;
+ if(scenario!==null){
+  if(!scenario||typeof scenario!=='object'||Array.isArray(scenario)||Object.keys(scenario).length!==2||
+   !Object.hasOwn(scenario,'schema')||!Object.hasOwn(scenario,'demands')||
+   ![P01_SCENARIO_SCHEMA,P01_SUSTAINED_SCHEMA].includes(scenario.schema))throw Error('Invalid P01 demand scenario');
+  const maximum=scenario.schema===P01_SCENARIO_SCHEMA?32:3600;
+  if(!Array.isArray(scenario.demands)||scenario.demands.length<1||scenario.demands.length>maximum)
+   throw Error('Scenario requires 1–'+maximum+' grants');
+  const demands=[];
+  for(const row of scenario.demands){
+   if(!row||typeof row!=='object'||Array.isArray(row)||Object.keys(row).length!==2||
+      !Object.hasOwn(row,'front')||!Object.hasOwn(row,'rear')||
+      ![0,1].includes(row.front)||![0,1].includes(row.rear))throw Error('Each grant requires binary front and rear demand');
+   demands.push({front:row.front,rear:row.rear});
+  }
+  selected={schema:scenario.schema,demands};
+ }
+ const nodes=['front','rear','body','power'].map(role=>({role,provider:'renode',board:'nucleo_h743zi',firmware:'build/p01-network/'+role+'/zephyr/zephyr.elf'}));
+ nodes.push({role:'hpc',provider:'qemu',board:'arm64-virt',firmware:'build/p01-hpc/buildroot/images/Image',rootfs:'build/p01-hpc/buildroot/images/rootfs.ext4'});
+ return {schema:P01_PROJECT_SCHEMA,name,source_commit:sourceRevision,nodes,networks:[
+  {id:'frontbus',protocol:'CAN FD',members:['front','body']},
+  {id:'rearbus',protocol:'CAN FD',members:['rear','power']},
+  {id:'p01switch',protocol:'Ethernet',members:['front','rear','hpc']}
+ ],scenario:selected};
+}
+// A bounded text input avoids accepting arbitrary JSON fields, provider
+// commands or firmware paths. Blank input selects the upstream default case.
+export function parseP01DemandSchedule(text){
+ if(typeof text!=='string'||text.length>36000)throw Error('Demand schedule exceeds input bound');
+ if(!text.trim())return null;
+ const lines=text.trim().split(/\r?\n/);
+ if(lines.length>3600)throw Error('Scenario supports at most 3600 grants');
+ const demands=lines.map((line,index)=>{
+  const match=/^\s*([01])\s*,\s*([01])\s*$/.exec(line);
+  if(!match)throw Error('Invalid demand at line '+(index+1)+'; expected front,rear (0 or 1)');
+  return {front:Number(match[1]),rear:Number(match[2])};
+ });
+ return {schema:lines.length<=32?P01_SCENARIO_SCHEMA:P01_SUSTAINED_SCHEMA,demands};
+}

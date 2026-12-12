@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {Project,template,validate,architectures,types} from '../lab/domain.mjs';
-import {MAX_PROJECT_BYTES,createProject,createSessionLedger,parseProject,serializeProject,createProjectWorkspace,WORKSPACE_SCHEMA,MAX_WORKSPACE_PROJECTS,MAX_WORKSPACE_BYTES,createWorkspaceRecovery,WORKSPACE_RECOVERY_KEY,MAX_WORKSPACE_RECOVERY_BYTES} from '../lab/project.mjs';
+import {MAX_PROJECT_BYTES,createProject,createSessionLedger,parseProject,serializeProject,createProjectWorkspace,WORKSPACE_SCHEMA,MAX_WORKSPACE_PROJECTS,MAX_WORKSPACE_BYTES,createWorkspaceRecovery,WORKSPACE_RECOVERY_KEY,MAX_WORKSPACE_RECOVERY_BYTES,createP01NativeProject,parseP01DemandSchedule,P01_PROJECT_SCHEMA,P01_SCENARIO_SCHEMA,P01_SUSTAINED_SCHEMA} from '../lab/project.mjs';
 const fixture=()=>readFileSync(new URL('../examples/lab-project.json',import.meta.url),'utf8');
 const vendor=()=>JSON.parse(readFileSync(new URL('../examples/lab-vendor.json',import.meta.url),'utf8'));
 const base=()=>JSON.parse(serializeProject(createProject({name:'Defect base',kind:'EV',architecture:'distributed'})));
@@ -266,4 +266,31 @@ test('workspace recovery preserves prior valid bytes on validation, quota and UT
  storage.setItem=()=>{throw Error('quota exceeded')};
  assert.throws(()=>recovery.save(w.exportText()),/quota/);assert.equal(recovery.enabled(),false);
  assert.equal(recovery.retained(),prior);
+});
+
+test('selected P01 native project export matches the fixed upstream contract',()=>{
+ const sourceRevision='a'.repeat(40),scenario=parseP01DemandSchedule('1,0\r\n 0,1 ');
+ const p=createP01NativeProject({name:'Demo',sourceRevision,scenario});
+ assert.deepEqual(p,{schema:P01_PROJECT_SCHEMA,name:'Demo',source_commit:sourceRevision,nodes:[
+  ...['front','rear','body','power'].map(role=>({role,provider:'renode',board:'nucleo_h743zi',firmware:'build/p01-network/'+role+'/zephyr/zephyr.elf'})),
+  {role:'hpc',provider:'qemu',board:'arm64-virt',firmware:'build/p01-hpc/buildroot/images/Image',rootfs:'build/p01-hpc/buildroot/images/rootfs.ext4'}
+ ],networks:[{id:'frontbus',protocol:'CAN FD',members:['front','body']},{id:'rearbus',protocol:'CAN FD',members:['rear','power']},{id:'p01switch',protocol:'Ethernet',members:['front','rear','hpc']}],
+ scenario:{schema:P01_SCENARIO_SCHEMA,demands:[{front:1,rear:0},{front:0,rear:1}]}});
+ scenario.demands[0].front=0;assert.equal(p.scenario.demands[0].front,1);
+ p.nodes[0].firmware='changed';assert.notEqual(createP01NativeProject({name:'Demo',sourceRevision}).nodes[0].firmware,'changed');
+ assert.equal(createP01NativeProject({name:'Demo',sourceRevision}).scenario,null);
+});
+test('native project demand schedules reject unsupported values and enforce upstream bounds',()=>{
+ const base={name:'Demo',sourceRevision:'b'.repeat(40)};
+ assert.equal(parseP01DemandSchedule('   '),null);
+ for(const text of ['2,0','1,true','1,0\n\n0,1','1,0,1', '0,1\n'.repeat(3601)])assert.throws(()=>parseP01DemandSchedule(text));
+ assert.equal(parseP01DemandSchedule('0,1\n'.repeat(32)).schema,P01_SCENARIO_SCHEMA);
+ assert.equal(parseP01DemandSchedule('0,1\n'.repeat(33)).schema,P01_SUSTAINED_SCHEMA);
+ const sustained=parseP01DemandSchedule('0,1\n'.repeat(3600));
+ assert.equal(createP01NativeProject({...base,scenario:sustained}).scenario.demands.length,3600);
+ for(const change of [{name:'é'},{name:' '},{name:'a'.repeat(81)},{sourceRevision:'abc'},{sourceRevision:'A'.repeat(40)},
+  {scenario:{schema:P01_SCENARIO_SCHEMA,demands:[{front:true,rear:0}]}},
+  {scenario:{schema:P01_SCENARIO_SCHEMA,demands:[{front:0,rear:1,extra:0}]}},
+  {scenario:{schema:P01_SCENARIO_SCHEMA,demands:Array.from({length:33},()=>({front:1,rear:0}))}},
+  {scenario:{...sustained,demands:[...sustained.demands,{front:0,rear:1}]}}])assert.throws(()=>createP01NativeProject({...base,...change}));
 });

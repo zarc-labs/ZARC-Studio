@@ -1,5 +1,5 @@
 import {createPerspectiveCatalog,IPC} from '../core/contracts.mjs';
-import {createProject,serializeProject,MAX_PROJECT_BYTES,createProjectWorkspace,MAX_WORKSPACE_BYTES,MAX_WORKSPACE_PROJECTS,createWorkspaceRecovery,WORKSPACE_RECOVERY_KEY} from './project.mjs';
+import {createProject,serializeProject,MAX_PROJECT_BYTES,createProjectWorkspace,MAX_WORKSPACE_BYTES,MAX_WORKSPACE_PROJECTS,createWorkspaceRecovery,WORKSPACE_RECOVERY_KEY,createP01NativeProject,parseP01DemandSchedule} from './project.mjs';
 import {availability} from './domain.mjs';
 import {runtimeMeasurementViews,MeasurementSession,exportMeasurementJSON,exportMeasurementCSV} from './measurement.mjs';
 import {mountInstrumentation} from './instruments.mjs';
@@ -754,6 +754,15 @@ $('explorerWorkspaceImport').onchange=async()=>{
 };
 $('explorerExport').onclick=()=>{if(inspectedProject)download('zarc-inspected-project.json',serializeProject(inspectedProject),'application/json')};
 $('explorerDetail').tabIndex=-1;
+// Independent native project export. No synthetic snapshot is activated,
+// and no renderer path or command is passed to the host.
+$('p01ProjectExport').onclick=()=>{
+ try{
+  const project=createP01NativeProject({name:$('p01ProjectName').value,sourceRevision:$('p01ProjectRevision').value.trim(),scenario:parseP01DemandSchedule($('p01ProjectDemands').value)});
+  download('zarc-p01-native-project.json',JSON.stringify(project),'application/json');
+  $('p01ProjectStatus').textContent='Exported fixed five-node candidate · '+(project.scenario?project.scenario.demands.length+' logical grants':'upstream default case')+' · upstream admission and execution NOT RUN.';
+ }catch(error){$('p01ProjectStatus').textContent='Native project export refused: '+error.message}
+};
 function recoveryExplorerControls(message){
  let retained=false,available=true;
  try{retained=explorerRecovery.retained()!==null}catch{available=false}
