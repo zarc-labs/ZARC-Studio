@@ -154,15 +154,15 @@ $('devRun').onclick=guard(async()=>{
   let query,doc;
   if(semanticActions.has(action)){
    const selected=devInventory[Number($('devDocument').value)];doc=documents[Number($('documents').value)];
-   if(!selected||!doc||!crypto.subtle||doc.name!==selected.document.split('/').pop()||await sourceDigest(doc.text)!==selected.sourceSha256||!documents.includes(doc))throw Error('Import and select the exact pinned source before a semantic query');
+   if(!selected||!doc||!crypto.subtle||doc.name!==selected.document.split('/').pop()||await sourceDigest(doc.text)!==selected.sourceSha256||documents[Number($('documents').value)]!==doc)throw Error('Import and select the exact pinned source before a semantic query');
    const prefix=$('source').value.slice(0,$('source').selectionStart),lines=prefix.split('\n');
    query={document:selected.document,sourceSha256:selected.sourceSha256,line:lines.length-1,character:lines.at(-1).length};
   }
   const v=await devRequest('/api/v1/development/run',{...devScope,action,...(query?{query}:{})});
-  if(query&&(!documents.includes(doc)||v.sourceFile!==query.document||v.sourceSha256!==query.sourceSha256))throw Error('Semantic response no longer matches imported source');
+  if(query&&(documents[Number($('documents').value)]!==doc||v.sourceFile!==query.document||v.sourceSha256!==query.sourceSha256))throw Error('Semantic response no longer matches imported source');
   devLocations=[];$('devLocation').replaceChildren();
   if(action==='documents'){
-   if(!Array.isArray(v.documents)||v.documents.length>128||!v.documents.every(d=>typeof d.document==='string'&&/^[a-f0-9]{64}$/.test(d.sourceSha256)))throw Error('Invalid pinned source inventory');
+   if(!Array.isArray(v.documents)||v.documents.length>256||!v.documents.every(d=>typeof d.document==='string'&&/^[a-f0-9]{64}$/.test(d.sourceSha256)))throw Error('Invalid pinned source inventory');
    devInventory=v.documents;$('devDocument').replaceChildren(...devInventory.map((d,i)=>new Option(d.document,String(i))));
   }
   if(action==='definition'&&Array.isArray(v.locations)){
