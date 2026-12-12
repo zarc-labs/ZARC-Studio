@@ -27,3 +27,18 @@ jobs:
           git clone --no-checkout https://github.com/zarc-labs/ZARC.git "$RUNNER_TEMP/vehicle-zarc"
           git -C "$RUNNER_TEMP/vehicle-zarc" checkout --detach "$ZARC_COMMIT"
           ZARC_SOURCE="$RUNNER_TEMP/vehicle-zarc" python3 -B legacy/vehicle/test_vehicle_view.py -v
+      - name: Verify the exact ZARC observation split candidate
+        env:
+          ZARC_COMMIT: 0c39ac1c102b8cc9ca4d1aa7fc68ac8094422de2
+        run: |
+          set -euo pipefail
+          git -C "$RUNNER_TEMP/vehicle-zarc" checkout --detach "$ZARC_COMMIT"
+          ZARC_SOURCE="$RUNNER_TEMP/vehicle-zarc" python3 -B legacy/vehicle/test_vehicle_view.py -v
+          export PYTHONPATH="$RUNNER_TEMP/vehicle-zarc/src:$RUNNER_TEMP/vehicle-zarc"
+          python3 -B "$RUNNER_TEMP/vehicle-zarc/simulation/virtual-lab/visualization/test_vehicle_observations.py" -v
+          python3 -B "$RUNNER_TEMP/vehicle-zarc/simulation/virtual-lab/visualization/test_vehicle_live_view.py" -v
+          bash -n "$RUNNER_TEMP/vehicle-zarc/docker/entrypoint.sh"
+          python3 -B "$RUNNER_TEMP/vehicle-zarc/simulation/virtual-lab/visualization/vehicle_observations.py" --trace "$RUNNER_TEMP/no-vehicle.jsonl" --snapshot "$RUNNER_TEMP/vehicle-snapshot.json"
+          python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["capture"] == "MISSING"' "$RUNNER_TEMP/vehicle-snapshot.json"
+          test ! -e "$RUNNER_TEMP/vehicle-zarc/simulation/virtual-lab/visualization/vehicle-studio.html"
+          test ! -e "$RUNNER_TEMP/vehicle-zarc/simulation/virtual-lab/visualization/vehicle-live-3d.html"
