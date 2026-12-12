@@ -80,6 +80,11 @@ export function compareArchitecture(before,after){
 export class ArchitectureProject extends BaseProject {
   architectureReport(){return inspectArchitecture(this.snapshot())}
   compareArchitecture(other){return compareArchitecture(this.snapshot(),other)}
-  connect(from,to,kind="network"){this.edit(p=>{if(p.links.some(l=>l.from===from&&l.to===to&&l.kind===kind))fail("Duplicate link");p.links.push({from,to,kind})})}
+  // A declared network edge is undirected: inspectArchitecture walks it both
+  // ways, so the reversed pair names the same link. Match it in either order on
+  // the way in, exactly as disconnect and the domain model already do, or a
+  // reversed declaration would store a second edge that a single disconnect
+  // leaves behind.
+  connect(from,to,kind="network"){this.edit(p=>{if(p.links.some(l=>l.kind===kind&&((l.from===from&&l.to===to)||(l.from===to&&l.to===from))))fail("Duplicate link");p.links.push({from,to,kind})})}
   disconnect(from,to,kind="network"){this.edit(p=>{const index=p.links.findIndex(l=>l.kind===kind&&((l.from===from&&l.to===to)||(l.from===to&&l.to===from)));if(index<0)fail("Unknown link");p.links.splice(index,1)})}
 }
