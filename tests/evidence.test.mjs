@@ -93,7 +93,8 @@ test('reference dynamics match hand-computed analytic values',()=>{
  assert.ok(Math.abs(a.acceleration-2.05)<1e-12);
  assert.ok(Math.abs(a.speed-.205)<1e-12);
  assert.ok(Math.abs(a.position-.0205)<1e-12);
- assert.ok(Math.abs(a.energy-5.267361111111111e-6)<1e-12);
+ // Positive mechanical traction work: force [N] times discrete travel [m] / J per kWh.
+ assert.ok(Math.abs(a.energy-(1850*2.05*.0205/3600000))<1e-12);
  const b=new ReferenceProvider().step(p,{throttle:.5,brake:0,steering:.5});
  // From rest the only terms are traction and steering; drag and rolling resistance act once moving.
  assert.ok(Math.abs(b.speed-.205)<1e-12);
@@ -103,11 +104,14 @@ test('reference dynamics match hand-computed analytic values',()=>{
  const rolling=-.1-.008*p.parameters.drag*Math.pow(.205,2);
  assert.ok(Math.abs(c.acceleration-rolling)<1e-12);
  assert.ok(Math.abs(c.speed-(.205+rolling*.1))<1e-12);
+ assert.equal(c.energy,a.energy);
  const d=new ReferenceProvider().step(p,{throttle:0,brake:.7,steering:0});
  assert.equal(d.speed,0);
  assert.equal(d.acceleration,0);
+ assert.equal(d.energy,0);
  const e=new ReferenceProvider().step(p,{throttle:.5,brake:0,steering:0,friction:.3});
  assert.ok(Math.abs(e.acceleration-.615)<1e-12);
+ assert.ok(Math.abs(e.energy-(1850*.615*.00615/3600000))<1e-12);
 });
 test('manifest fields required by the published schema are enforced',()=>{
  const p=new Project(),ok={...vendor};
