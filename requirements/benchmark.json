@@ -141,13 +141,27 @@
       "tool": "ETAS INCA",
       "vendor": "ETAS",
       "category": "measurement and calibration",
-      "state": "NOT_EVALUATED",
-      "sources": [],
-      "capabilities": [],
-      "studio_gap": [],
+      "state": "EVALUATED",
+      "sources": [
+        {
+          "url": "https://www.etas.com/en/support-training/etas-academy/inca-calibration/",
+          "title": "ETAS INCA calibration training overview",
+          "accessed": "2026-12-12"
+        }
+      ],
+      "capabilities": [
+        {
+          "claim": "ETAS describes an INCA workflow covering database management, measurement, calibration, evaluation of measurement files and dynamometer connection.",
+          "source": 0
+        }
+      ],
+      "studio_gap": [
+        "Studio revision `c549beb10133ab68852dcc90bdb5ba9b5fe4f04e` provides bounded recording, signal analysis, comparison and JSON/CSV exchange (`lab/measurement.mjs`). This overlaps with offline measurement analysis, not an operating INCA calibration workflow.",
+        "The reviewed paths do not demonstrate live ECU parameter calibration, a dynamometer connection or INCA interoperability."
+      ],
       "restrictions": [],
       "pending": "",
-      "note": ""
+      "note": "Scope is the publicly documented measurement and calibration workflow, not an assessment of all INCA options. No product execution, licence, cost or performance comparison."
     },
     {
       "id": "BEN-006",
@@ -193,26 +207,66 @@
       "tool": "dSPACE VEOS and ConfigurationDesk",
       "vendor": "dSPACE",
       "category": "virtual validation",
-      "state": "NOT_EVALUATED",
-      "sources": [],
-      "capabilities": [],
-      "studio_gap": [],
+      "state": "PARTIAL",
+      "sources": [
+        {
+          "url": "https://www.dspace.com/en/ltd/home/products/sw/simulation_software/veos.cfm",
+          "title": "dSPACE VEOS product documentation",
+          "accessed": "2026-12-12"
+        }
+      ],
+      "capabilities": [
+        {
+          "claim": "dSPACE describes VEOS as a PC-based platform for simulating models, virtual ECUs and network communication.",
+          "source": 0
+        },
+        {
+          "claim": "The product documentation describes FMI support and optional coupling with a dSPACE HIL simulator for mixed real and virtual ECU runs.",
+          "source": 0
+        }
+      ],
+      "studio_gap": [
+        "Studio revision `c549beb10133ab68852dcc90bdb5ba9b5fe4f04e` has a trusted-host bridge for revision-pinned native and emulator batches (`runtime/README.md`). The bridge does not provide renderer control or physical-device access.",
+        "Studio lists FMI/FMU for evaluation, not admitted support, in `docs/interoperability.md`; this review did not establish general model integration, hybrid HIL or VEOS compatibility."
+      ],
       "restrictions": [],
-      "pending": "",
-      "note": ""
+      "pending": "ConfigurationDesk was not reviewed.",
+      "note": "VEOS-only source review. No installation, product execution, licence, cost or comparative measurement."
     },
     {
       "id": "BEN-010",
       "tool": "MATLAB, Simulink and Stateflow",
       "vendor": "MathWorks",
       "category": "model-based design",
-      "state": "NOT_EVALUATED",
-      "sources": [],
-      "capabilities": [],
-      "studio_gap": [],
+      "state": "PARTIAL",
+      "sources": [
+        {
+          "url": "https://www.mathworks.com/help/simulink/index.html",
+          "title": "MathWorks Simulink documentation",
+          "accessed": "2026-12-12"
+        },
+        {
+          "url": "https://www.mathworks.com/help/simulink/automotive-applications.html",
+          "title": "MathWorks automotive application examples",
+          "accessed": "2026-12-12"
+        }
+      ],
+      "capabilities": [
+        {
+          "claim": "MathWorks describes Simulink as a graphical block-diagram environment with libraries and numerical solvers for multidomain modeling.",
+          "source": 0
+        },
+        {
+          "claim": "The automotive examples include model-based simulation and migration to service-oriented architecture.",
+          "source": 1
+        }
+      ],
+      "studio_gap": [
+        "Studio revision `c549beb10133ab68852dcc90bdb5ba9b5fe4f04e` documents fixed-step educational and selectable bounded SI motion candidates (`docs/simulation.md`). These are scoped reference models rather than a general multidomain graphical modeling environment."
+      ],
       "restrictions": [],
-      "pending": "",
-      "note": ""
+      "pending": "MATLAB and Stateflow were not separately reviewed.",
+      "note": "Simulink documentation only. No installation, product execution, licence, cost or comparative measurement."
     },
     {
       "id": "BEN-011",
@@ -349,12 +403,17 @@
       "tool": "Renode and QEMU",
       "vendor": "Antmicro, QEMU project",
       "category": "open-source emulation",
-      "state": "PARTIAL",
+      "state": "EVALUATED",
       "sources": [
         {
           "url": "https://www.qemu.org/docs/master/about/",
           "title": "About QEMU",
           "accessed": "2026-12-11"
+        },
+        {
+          "url": "https://renode.readthedocs.io/en/latest/introduction/testing.html",
+          "title": "Renode testing documentation",
+          "accessed": "2026-12-12"
         }
       ],
       "capabilities": [
@@ -373,6 +432,10 @@
         {
           "claim": "Lists standalone utilities, including a disk image utility, alongside the emulators.",
           "source": 0
+        },
+        {
+          "claim": "Renode documents Robot Framework integration for automated tests, including noninteractive runs in CI.",
+          "source": 1
         }
       ],
       "studio_gap": [
@@ -380,8 +443,8 @@
         "Studio orchestrates fixed provider workloads rather than implementing a general machine emulator; arbitrary guest configuration, synchronized interactive control and physical equivalence are outside the demonstrated scope. Exact-revision provider evidence and independent qualification are still required."
       ],
       "restrictions": [],
-      "pending": "Renode has not been reviewed from public documentation, so the family is partial.",
-      "note": "Licence terms were not read; the QEMU licence page is linked from the reviewed document but has not been recorded here. Vendor claims and access dates are retained from the historical benchmark; only the Studio-side assessment was refreshed by repository inspection. No new vendor execution or source re-review is claimed."
+      "pending": "",
+      "note": "Historical QEMU source and Studio-side assessment retained; Renode public testing documentation was reviewed on the recorded access date. This is coverage of both named tools at documentation level only; no new execution, licence review or comparative measurement."
     },
     {
       "id": "BEN-022",
