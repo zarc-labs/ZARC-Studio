@@ -7,7 +7,7 @@ import {constants} from 'node:fs';
 import {createHash,randomUUID} from 'node:crypto';
 import {createProjectWorkspace,serializeProject} from '../lab/project.mjs';
 import {distributedTopology} from '../lab/architecture-model.mjs';
-import {validateBoundedJson} from '../core/contracts.mjs';
+import {validateBoundedJson,validateProjectBuildProgress} from '../core/contracts.mjs';
 const semantic=new Set(['completion','definition','hover','references','diagnostics','rename-preview']);
 export function admitSemanticQuery(action,query){
  if(!semantic.has(action)){if(query!==undefined)throw Error('Unexpected semantic query');return null}
@@ -225,9 +225,26 @@ export function createDevelopmentService({source,commit,python='python3',authori
   return channel.request(action,parameter);
  }
  const publicBuild=()=>build?structuredClone(build.summary):null;
+ async function checkpoint(job,dir,finalPin=null){
+  const bytes=await readRetainedFile(join(dir,'build/build-progress.json'),65536);
+  const p=validateProjectBuildProgress(JSON.parse(bytes),commit,job.summary.topologySha256,job.mode,job.ids);
+  if(finalPin!==null&&(!digest(finalPin)||sha(bytes)!==finalPin||p.phase!=='VERIFYING'))throw Error('Final checkpoint digest differs');
+  const previous=job.summary.progress;
+  if(previous&&(p.sequence<previous.sequence||JSON.stringify(p.completed.slice(0,previous.completed.length))!==JSON.stringify(previous.completed)||
+   (p.sequence===previous.sequence&&JSON.stringify(p)!==JSON.stringify(previous))))throw Error('Checkpoint regressed or changed');
+  job.summary.progress=p;delete job.summary.progressError;
+ }
+ async function observeProjectBuild(){
+  const job=build;
+  if(job?.pending&&job.dir){
+   try{await checkpoint(job,job.dir)}
+   catch(error){if(job.pending&&error.code!=='ENOENT')job.summary.progressError='Checkpoint unavailable or invalid; execution status is unchanged'}
+  }
+  return publicBuild();
+ }
  function startProjectBuild(record,expected){
   if(!projectOutputRoot||closing||active||debug||build?.pending||buildCount>=32)throw Error('Project build unavailable or retention limit reached');
-  const input=admitProjectBuild(record,commit,expected),id=randomUUID(),job={pending:true,cancelled:false,child:null,killTimer:null,
+  const input=admitProjectBuild(record,commit,expected),id=randomUUID(),job={pending:true,cancelled:false,child:null,killTimer:null,dir:null,mode:targetBuild?'PER_ECU_RENODE':'HOST_COMPOSITION',ids:input.project.ecus.map(e=>e.id).sort(),
    summary:{version:1,id,state:'PREPARING',context:input.context,topologySha256:input.topologySha256,retained:null,result:null,error:null,acceptance:'NOT RUN'}};
   build=job;buildCount++;
   job.done=(async()=>{
@@ -235,7 +252,7 @@ export function createDevelopmentService({source,commit,python='python3',authori
     const root=await realpath(projectOutputRoot),src=await realpath(source),studio=await realpath(fileURLToPath(new URL('..',import.meta.url)));
     if(!outside(root,src)||!outside(src,root)||!outside(root,studio)||!outside(studio,root)||!(await stat(root)).isDirectory())throw Error('Build output must be outside source and Studio');
     if(job.cancelled)throw Error('Cancelled before preparation');
-    const dir=await mkdtemp(join(root,'project-build-'));job.summary.retained=basename(dir);
+    const dir=await mkdtemp(join(root,'project-build-'));job.summary.retained=basename(dir);job.dir=dir;
     await writeFile(join(dir,'project.json'),input.projectText,{flag:'wx',mode:0o600});
     await writeFile(join(dir,'topology.json'),input.topology,{flag:'wx',mode:0o600});
     await writeFile(join(dir,'context.json'),JSON.stringify(input.context),{flag:'wx',mode:0o600});
@@ -260,6 +277,7 @@ export function createDevelopmentService({source,commit,python='python3',authori
       (targetBuild&&value.toolSha256?.renode!==targetBuild.renodeSha256)||!['nodeCount','ready','unavailable','empty'].every(k=>Number.isSafeInteger(value[k])&&value[k]>=0)||
       value.nodeCount!==input.project.ecus.length||value.ready+value.unavailable+value.empty!==value.nodeCount)throw Error('Invalid project build result');
     const retained=await readFile(join(dir,'build/report.json'));if(sha(retained)!==value.reportSha256)throw Error('Retained build report differs');
+    if(Object.hasOwn(value,'progressSha256'))await checkpoint(job,dir,value.progressSha256);
     if(job.cancelled)throw Error('Cancelled before publication');
     job.summary.result=value;job.summary.state='COMPLETED';
    }catch(error){job.summary.state=job.cancelled?'CANCELLED':'FAILED';job.summary.error=String(error.message??error).slice(0,1000)}
@@ -275,7 +293,7 @@ export function createDevelopmentService({source,commit,python='python3',authori
   build.cancelled=true;stopBuild(build);return publicBuild();
  }
  return Object.freeze({actions,sourceRevision:commit,interactiveDebug:authorizeDebug,projectBuild:Boolean(projectOutputRoot),projectBuildMode:targetBuild?'PER_ECU_RENODE':'HOST_COMPOSITION',run,interactive,
-  startProjectBuild,projectBuildStatus:publicBuild,cancelProjectBuild,
+  startProjectBuild,projectBuildStatus:publicBuild,observeProjectBuild,cancelProjectBuild,
   projectBuildHistory:()=>{if(!projectOutputRoot)throw Error('Project build history unavailable');return inspectRetainedProjectBuilds(projectOutputRoot,commit,{active:build?.pending?build.summary.retained:null})},hasPending:()=>active!==null||debug!==null||Boolean(build?.pending),
   async close(){closing=true;const pending=active;if(pending){pending.stop();try{await pending.done}catch{}}await debug?.close();if(build?.pending){build.cancelled=true;stopBuild(build);await build.done}}});
 

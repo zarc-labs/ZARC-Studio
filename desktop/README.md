@@ -82,3 +82,7 @@ The saved-project build panel can inspect the operator's bounded `project-build-
 For upstream revisions supplying the producer-side `grant-host-timing.json`, Studio independently verifies its retained digest and ordered samples and surfaces the host observation window and one-hour window result. Older source revisions without that field remain usable without claiming wall-clock qualification. Boot and post-run cleanup time are excluded; neither a logical hour nor a host observation span establishes physical real-time guarantees.
 
 The shared renderer now reports local advisory hardware hints, a reversible adaptive quality tier and bounded recent p50/p95/p99 visible-frame intervals. Automatic adaptation changes only presentation cost, never the underlying native observation population. Manual high/low modes remain stable; renderer identity and software-renderer hints are not GPU qualification.
+
+### Provisional per-ECU build progress
+
+The existing project build status panel shows revision- and topology-bound checkpoints from the native producer. The host checks mode, ordered ECU prefix and monotonic stage sequence. A final checkpoint digest is verified when supplied by the pinned producer. Checkpoints do not establish deployment, qualification, cleanup or authorization to resume; older producers without checkpoints remain supported.
