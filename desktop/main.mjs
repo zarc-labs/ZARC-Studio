@@ -161,6 +161,14 @@ export function configuredProfiles(values){
   return {id,options:{}};
  });
 }
+// Bind dedicated P01 hosts to the exact operator-pinned project input.
+ // Mixed reference hosts keep their explicit reference identity; switching
+ // a project requires a new host session, never renderer-supplied paths.
+export function configuredRuntimeScope(profiles,uuid=randomUUID){
+ const p=profiles.length===1&&profiles[0].id==='p01-native'?profiles[0]:null;
+ if(p&&!/^[a-f0-9]{64}$/.test(p.options?.p01ProjectSha256??''))throw Error('Trusted pinned P01 project required');
+ return Object.freeze({workspaceId:'workspace-'+uuid(),projectId:p?'p01-'+p.options.p01ProjectSha256:'reference-'+uuid(),sessionGeneration:1});
+}
 async function main(){
  const {values}=parseArgs({options:{
   source:{type:'string'},commit:{type:'string'},'output-root':{type:'string'},profile:{type:'string',multiple:true},
@@ -174,14 +182,15 @@ async function main(){
   'authorize-runtime':{type:'boolean',default:false}
  }});
  if(!values['authorize-runtime']||!values.source||!values.commit||!values['output-root']||!values.profile?.length)throw Error('Explicit --authorize-runtime, --source, --commit, --output-root and --profile required');
- const scope=Object.freeze({workspaceId:'workspace-'+randomUUID(),projectId:'reference-'+randomUUID(),sessionGeneration:1});
- const grant='host-'+randomBytes(24).toString('hex'),token=randomBytes(32).toString('hex');
  const profiles=configuredProfiles(values);
+ const scope=configuredRuntimeScope(profiles);
+ const grant='host-'+randomBytes(24).toString('hex'),token=randomBytes(32).toString('hex');
  const router=await createRuntimeRouter({configuration:{source:values.source,commit:values.commit,timeout:Number(values.timeout),...(values.python?{python:values.python}:{})},profiles,outputRoot:values['output-root'],activeSession:()=>scope,authorize:()=>grant});
  const workspaceStore=values['workspace-directory']?await openWorkspaceStore(values['workspace-directory']):null;
  let host;try{host=await createWorkspaceServer({router,scope,token,port:Number(values.port),workspaceStore})}catch(error){await workspaceStore?.close();throw error}
  console.log('Local workspace: '+host.url);console.log('Operator token (enter in Runtime perspective): '+token);
- console.log('Fixed reference scenarios are not the editable synthetic project; no physical network is connected.');
+ console.log(scope.projectId.startsWith('p01-')?'Runtime session bound to exact P01 input SHA-256: '+scope.projectId.slice(4):'Fixed reference scenarios are not the editable synthetic project.');
+ console.log('No physical network is connected.');
  let stopping=false;const stop=()=>{if(stopping)return;stopping=true;console.log('Requesting shutdown and waiting for provider cleanup');host.close().then(()=>console.log('Local workspace closed')).catch(error=>{console.error('Workspace close refused: '+error.message);process.exitCode=1})};
  process.on('SIGINT',stop);process.on('SIGTERM',stop);
 }
