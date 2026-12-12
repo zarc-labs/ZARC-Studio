@@ -1,0 +1,67 @@
+# SPDX-License-Identifier: MIT
+name: ZARC browser cutover compatibility
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/zarc-browser-cutover.yml'
+      - 'legacy/portal/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-cutover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      ZARC_COMMIT: dc72d0c32bedb972975c16be4702c3d9dc3fc605
+      ZARC_BASE: 84f405c1ca2e8b6b9e4a416296f83c0d38682282
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Provision publication and native host tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends poppler-utils
+      - name: Checkout the exact ZARC cleanup candidate
+        run: |
+          set -euo pipefail
+          git clone --no-checkout https://github.com/zarc-labs/ZARC.git "$RUNNER_TEMP/cutover-zarc"
+          git -C "$RUNNER_TEMP/cutover-zarc" checkout --detach "$ZARC_COMMIT"
+          test "$(git -C "$RUNNER_TEMP/cutover-zarc" rev-parse HEAD)" = "$ZARC_COMMIT"
+          git -C "$RUNNER_TEMP/cutover-zarc" diff --exit-code "$ZARC_BASE" "$ZARC_COMMIT" -- docs/requirements/5.0.0 src/runtime
+          for p in website/studio.js website/studio-workspace.js tests/test_studio_workspace.py tests/test_studio_portal.py tests/studio_browser_journey.py; do
+            test ! -e "$RUNNER_TEMP/cutover-zarc/$p"
+          done
+          echo "ZARC_SOURCE=$RUNNER_TEMP/cutover-zarc" >> "$GITHUB_ENV"
+          echo "PYTHONPATH=$RUNNER_TEMP/cutover-zarc/src:$RUNNER_TEMP/cutover-zarc" >> "$GITHUB_ENV"
+      - name: Build and verify ZARC publication without legacy editor files
+        run: |
+          set -euo pipefail
+          cd "$ZARC_SOURCE"
+          python3 -B -m unittest tests.test_studio_portal_link -v
+          python3 -B -m engineering publication build --output "$RUNNER_TEMP/cutover-site"
+          python3 -B -m engineering publication verify "$RUNNER_TEMP/cutover-site"
+      - name: Run relocated editor contract and original browser tests
+        run: |
+          set -euo pipefail
+          python3 -B legacy/portal/tests/test_studio_workspace.py -v
+          python3 -B legacy/portal/tests/test_studio_portal.py -v
+          python3 -B legacy/portal/build.py --source "$ZARC_SOURCE" --commit "$ZARC_COMMIT" --output "$RUNNER_TEMP/cutover-editor"
+          python3 -B legacy/portal/tests/studio_browser_journey.py "$RUNNER_TEMP/cutover-editor"
+      - name: Verify actual native execution remains available
+        run: python3 -B tools/paired_native.py --source "$ZARC_SOURCE" --commit "$ZARC_COMMIT" --output "$RUNNER_TEMP/cutover-native"
+      - name: Retain native candidate evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: zarc-browser-cutover-native
+          path: ${{ runner.temp }}/cutover-native/
+          if-no-files-found: warn
