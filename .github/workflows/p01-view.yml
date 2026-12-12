@@ -27,3 +27,16 @@ jobs:
           git clone --no-checkout https://github.com/zarc-labs/ZARC.git "$RUNNER_TEMP/p01-zarc"
           git -C "$RUNNER_TEMP/p01-zarc" checkout --detach "$ZARC_COMMIT"
           ZARC_SOURCE="$RUNNER_TEMP/p01-zarc" python3 -B legacy/p01/test_p01_view.py -v
+      - name: Verify the split product parser and Studio viewer together
+        env:
+          ZARC_COMMIT: 9b809786e0d583659135342a831ffb1c5389d940
+        run: |
+          set -euo pipefail
+          git -C "$RUNNER_TEMP/p01-zarc" checkout --detach "$ZARC_COMMIT"
+          ZARC_SOURCE="$RUNNER_TEMP/p01-zarc" python3 -B legacy/p01/test_p01_view.py -v
+          python3 -B "$RUNNER_TEMP/p01-zarc/simulation/virtual-lab/verification/test_p01_observations.py" -v
+          mkdir -p "$RUNNER_TEMP/p01-captures"
+          printf '%s\n' 'ZARC-P01-PLANT front adc=42 demand=1 output=0 seq=9' > "$RUNNER_TEMP/p01-captures/front.uart"
+          python3 -B "$RUNNER_TEMP/p01-zarc/simulation/virtual-lab/verification/p01_observations.py" --captures "$RUNNER_TEMP/p01-captures" --guest "$RUNNER_TEMP/p01-guest.uart" --snapshot "$RUNNER_TEMP/p01-snapshot.json"
+          python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert r["nodes"]["front"]["last_sample"]["adc"] == 42' "$RUNNER_TEMP/p01-snapshot.json"
+          test ! -e "$RUNNER_TEMP/p01-zarc/simulation/virtual-lab/visualization/p01-studio.html"
