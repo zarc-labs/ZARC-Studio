@@ -30,3 +30,21 @@ test('missing trace is explicit and CSV escapes formulas and quotes',()=>{
  const csv=exportCsv([{id:'=1+1',statement:'a,"b"'}]);
  assert.ok(csv.includes('"\'=1+1"'));assert.ok(csv.includes('"a,""b"""'));
 });
+
+test('direct clause links are separate from requirement links and reverse evidence is not a verdict',()=>{
+ const d=load(),f=d[3].features[0],clause=d[4].ids.clauses[0];
+ f.baseline.push(clause);
+ const m=buildTrace(...d),r=m.upstreamRows.find(x=>x.id===clause);
+ assert.equal(r.kind,'clause');assert.deepEqual(r.featureIds,[f.id]);
+ assert.deepEqual(r.studioRequirementIds,[...f.requirements].sort());
+ assert.equal(m.counts.upstreamClausesLinked,1);
+ assert.equal(m.counts.upstreamClauses,d[4].ids.clauses.length);
+ for(const row of m.rows){
+  for(const path of row.tests) assert.ok(m.reverse.candidateTests[path].includes(row.id));
+  for(const path of row.docs) assert.ok(m.reverse.supportingDocs[path].includes(row.id));
+  for(const path of row.evidenceInputs) assert.ok(m.reverse.recordedEvidenceInputs[path].includes(row.id));
+  assert.deepEqual(m.reverse.verificationIds[row.verificationId],[row.id]);
+  assert.equal(row.integrity,row.evidencePresent?'NOT CHECKED':'NO RECORD');
+ }
+ d[3].features[0].baseline.push(clause);assert.throws(()=>buildTrace(...d),/duplicate feature link/);
+});

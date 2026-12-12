@@ -91,15 +91,19 @@ def inventory(files, snapshot, features):
             "requirement": clause["Requirement"], "acceptance": clause["Acceptance"],
             "assessment": "NOT ASSESSED; separate clause-level acceptance review required",
         })
-    candidates = {ident: [] for ident in req}
+    candidates = {ident: [] for ident in (*req, *clauses)}
     for f in index(features["features"], "id").values():
         require(isinstance(f["baseline"], list) and isinstance(f["tests"], list),
                 "Malformed feature mapping")
-        for ident in set(f["baseline"]):
+        require(len(f["baseline"]) == len(set(f["baseline"])), "Duplicate baseline feature link")
+        for ident in f["baseline"]:
             require(ident in candidates, f"Unknown upstream feature link: {ident}")
             candidates[ident].append({"feature_id": f["id"], "test_paths": sorted(set(f["tests"])),
                                       "scope_note": f.get("note", ""),
                                       "status": "CANDIDATE LINK ONLY"})
+    for children in by_parent.values():
+        for clause in children:
+            clause["studio_candidates"] = candidates[clause["clause_id"]]
     rows = []
     for ident, r in sorted(req.items()):
         t = trace[ident]
@@ -135,6 +139,8 @@ def build(source, commit, output):
         "clauses": sum(len(r["clauses"]) for r in rows),
         "candidate_feature_links": sum(bool(r["studio_candidates"]) for r in rows),
         "unassessed_requirements": sum(not r["studio_candidates"] for r in rows),
+        "candidate_clause_feature_links": sum(bool(c["studio_candidates"]) for r in rows for c in r["clauses"]),
+        "unassessed_clauses": sum(not c["studio_candidates"] for r in rows for c in r["clauses"]),
         "requirements_with_hil": sum(r["hil_obligation"] for r in rows),
         "requirements_with_test_or_simulation": sum(r["virtual_execution_candidate"] for r in rows),
         "verification_methods": dict(Counter(r["official_method"] for r in rows)),
