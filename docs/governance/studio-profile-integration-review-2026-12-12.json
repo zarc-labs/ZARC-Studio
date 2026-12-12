@@ -1,0 +1,69 @@
+{
+  "schema": "studio.profile-integration-review/1",
+  "date": "2026-12-12",
+  "basis": {
+    "repository": "zarc-labs/ZARC-Studio",
+    "commit": "05fe63b943a78a95cb71ba651debefc08cf1389d",
+    "register_blob": "bf863a58a512183b5dc61a412a8c3f718602f4e0",
+    "upstream": {
+      "repository": "zarc-labs/ZARC",
+      "commit": "01e2d00578f54f9c971608e28e95fc1059a84b3f",
+      "path": "docs/governance/minimal-core-profile-direction-2026-12-12.json",
+      "blob": "92427fe63948128d1e7f6f32038c22386875cb92"
+    }
+  },
+  "direction": "Studio visualizes candidate compositions, never replaces native configuration authority; no mandatory embedded runtime dependency.",
+  "review_queue": [
+    {
+      "id": "STU-ARC-003",
+      "review": "PENDING",
+      "verification": "NOT RUN"
+    },
+    {
+      "id": "STU-ARC-004",
+      "review": "PENDING",
+      "verification": "NOT RUN"
+    },
+    {
+      "id": "STU-ARC-007",
+      "review": "PENDING",
+      "verification": "NOT RUN"
+    },
+    {
+      "id": "STU-EXT-001",
+      "review": "PENDING",
+      "verification": "NOT RUN"
+    },
+    {
+      "id": "STU-EXT-002",
+      "review": "PENDING",
+      "verification": "NOT RUN"
+    },
+    {
+      "id": "STU-EXT-004",
+      "review": "PENDING",
+      "verification": "NOT RUN"
+    },
+    {
+      "id": "STU-SIM-001",
+      "review": "PENDING",
+      "verification": "NOT RUN"
+    },
+    {
+      "id": "STU-SAFE-005",
+      "review": "PENDING",
+      "verification": "NOT RUN"
+    },
+    {
+      "id": "STU-PERF-003",
+      "review": "PENDING",
+      "verification": "NOT RUN"
+    }
+  ],
+  "remaining": [
+    "Review declared capability and dependency validation against upstream profile selections.",
+    "Display candidate budgets and unresolved allocations without implying measured resource usage or profile admission.",
+    "Qualify selected providers and configurations with exact evidence; keep Studio UI, simulation and physical authority distinct."
+  ],
+  "product_acceptance": "NOT RUN"
+}
