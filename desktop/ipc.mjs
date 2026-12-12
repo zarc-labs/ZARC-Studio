@@ -1,8 +1,9 @@
 /* Trusted host composition: no renderer paths, commands or provider fallback. */
-import {randomUUID} from 'node:crypto';
+import {randomUUID,createHash} from 'node:crypto';
 import {isAbsolute,join} from 'node:path';
 import {realpath,stat} from 'node:fs/promises';
-import {openSync,closeSync,fstatSync,readSync,realpathSync,constants} from 'node:fs';
+import {openSync,closeSync,fstatSync,readSync,realpathSync,writeFileSync,fsyncSync,constants} from 'node:fs';
+import {createP01NativeProject,parseP01DemandSchedule,P01_SCENARIO_SCHEMA} from '../lab/project.mjs';
 import {isDeepStrictEqual} from 'node:util';
 import {CODES,fail,isStudioError} from '../core/errors.mjs';
 import {IPC,MAX_OPERATION_TIMEOUT_MS,isPlainObject,validateGrant,validateInvocation,validateBoundedJson,createProvider,createResource,createOperationRunner,okResult,errorFromCaught} from '../core/contracts.mjs';
@@ -215,7 +216,7 @@ async function resolveOutputRoot(path){
 
 // Dependency injection is trusted host-side only; production defaults to
 // actual discoverRuntime and RuntimeSession. Tests identify their fixtures.
-export async function createRuntimeRouter({configuration,profiles,outputRoot,activeSession,authorize},dependencies={}){
+export async function createRuntimeRouter({configuration,profiles,outputRoot,activeSession,authorize,allowProjectSwitch=false},dependencies={}){
  closed(configuration,['source','commit'],['timeout','python']);
  need(typeof configuration.source==='string'&&isAbsolute(configuration.source)&&typeof configuration.commit==='string'&&SHA.test(configuration.commit),CODES.INVALID_INPUT,'Pinned local source required');
  const timeout=configuration.timeout??120;
@@ -248,8 +249,41 @@ export async function createRuntimeRouter({configuration,profiles,outputRoot,act
   for(const capability of ['pause','step','reset'])if(!capabilities.includes(capability)&&!unsupported.some(x=>x.capability===capability))unsupported.push({capability,reason:'Fixed batch/import provider has no interactive '+capability});
   descriptors.set(id,createProvider({...descriptor,capabilities,unsupported}));
  }
- const operations=new Map(),subscriptions=new Map();let closedHost=false;
- const current=()=>identity(activeSession());
+ const operations=new Map(),subscriptions=new Map();let closedHost=false,selectedScope=null;
+ need(typeof allowProjectSwitch==='boolean'&&(!allowProjectSwitch||configs.size===1&&configs.has('p01-native')),CODES.INVALID_INPUT,'Native switching requires a dedicated P01 host');
+ const current=()=>identity(selectedScope??activeSession());
+ function selectNativeProject(input){
+  need(allowProjectSwitch,CODES.CONFLICT,'Native project switching is not authorized by host');
+  closed(input,[...scopeFields,'name','sourceRevision','demands']);
+  const scope=checkScope(input);authorized('p01-native',scope);
+  need(![...operations.values()].some(e=>e.runner.observe().cleanupPending),CODES.CONFLICT,'Finish runtime operation and cleanup before switching');
+  need(input.sourceRevision===config.commit,CODES.CONFLICT,'Project revision differs from pinned ZARC source');
+  const scenario=parseP01DemandSchedule(input.demands);
+  need(scenario===null||scenario.schema===P01_SCENARIO_SCHEMA,CODES.INVALID_INPUT,'Short P01 profile admits at most 32 grants');
+  const project=createP01NativeProject({name:input.name,sourceRevision:input.sourceRevision,scenario});
+  const bytes=Buffer.from(JSON.stringify(project),'utf8'),pin=createHash('sha256').update(bytes).digest('hex');
+  if(scope.projectId==='p01-'+pin)return scope;
+  need(scope.sessionGeneration<Number.MAX_SAFE_INTEGER,CODES.LIMIT_EXCEEDED,'Session generation exhausted');
+  const path=join(root,'project-'+pin+'.json');
+  let fd;
+  try{
+   fd=openSync(path,constants.O_WRONLY|constants.O_CREAT|constants.O_EXCL|constants.O_NOFOLLOW,0o600);
+   writeFileSync(fd,bytes);fsyncSync(fd);
+  }catch(error){
+   if(error.code!=='EEXIST')throw error;
+   if(fd!==undefined){closeSync(fd);fd=undefined}
+   need(realpathSync(path)===path,CODES.CONFLICT,'Project location mismatch');
+   fd=openSync(path,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);
+   const info=fstatSync(fd);
+   need(info.isFile()&&info.size===bytes.length,CODES.CONFLICT,'Retained project size mismatch');
+   const actual=Buffer.alloc(info.size);let offset=0;
+   while(offset<actual.length){const n=readSync(fd,actual,offset,actual.length-offset,null);need(n>0,CODES.CONFLICT,'Retained project truncated');offset+=n}
+   need(actual.equals(bytes)&&readSync(fd,Buffer.alloc(1),0,1,null)===0,CODES.CONFLICT,'Retained project changed');
+  }finally{if(fd!==undefined)closeSync(fd)}
+  configs.set('p01-native',profileOptions('p01-native',{p01Project:path,p01ProjectSha256:pin}));
+  selectedScope=Object.freeze({...scope,projectId:'p01-'+pin,sessionGeneration:scope.sessionGeneration+1});
+  reconcile();return selectedScope;
+ }
  function checkScope(request){
   need(!closedHost,CODES.CONFLICT,'Runtime host is closed');
   const scope=identity(request);need(same(scope,current()),CODES.CONFLICT,'Stale or foreign project session');return scope;
@@ -349,5 +383,5 @@ export async function createRuntimeRouter({configuration,profiles,outputRoot,act
   for(const entry of operations.values())if(entry.runner.observe().cleanupPending){try{entry.runner.requestCancel()}catch{/* cleanup remains pending */}}
   return [...operations.values()].map(entry=>entry.runner.observe());
  }
- return Object.freeze({invoke,observe,reconcile,close,hasPending:()=>[...operations.values()].some(e=>e.runner.observe().cleanupPending),profileIds:Object.freeze([...configs.keys()])});
+ return Object.freeze({invoke,observe,reconcile,close,getScope:current,projectSwitch:allowProjectSwitch,selectNativeProject,hasPending:()=>[...operations.values()].some(e=>e.runner.observe().cleanupPending),profileIds:Object.freeze([...configs.keys()])});
 }

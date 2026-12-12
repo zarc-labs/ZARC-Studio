@@ -7,11 +7,11 @@ const fields=(value,keys)=>value&&typeof value==='object'&&!Array.isArray(value)
 const scopeKeys=['workspaceId','projectId','sessionGeneration'];
 const same=(a,b)=>scopeKeys.every(k=>a[k]===b[k]);
 function admitSession(value){
- need(fields(value,['version','scope','profiles'])&&value.version===1&&fields(value.scope,scopeKeys)&&typeof value.scope.workspaceId==='string'&&ID.test(value.scope.workspaceId)&&typeof value.scope.projectId==='string'&&ID.test(value.scope.projectId)&&Number.isSafeInteger(value.scope.sessionGeneration)&&value.scope.sessionGeneration>=0,'Invalid host session');
+ need(fields(value,Object.hasOwn(value,'projectSwitch')?['version','scope','profiles','projectSwitch']:['version','scope','profiles'])&&(!Object.hasOwn(value,'projectSwitch')||value.projectSwitch===true)&&value.version===1&&fields(value.scope,scopeKeys)&&typeof value.scope.workspaceId==='string'&&ID.test(value.scope.workspaceId)&&typeof value.scope.projectId==='string'&&ID.test(value.scope.projectId)&&Number.isSafeInteger(value.scope.sessionGeneration)&&value.scope.sessionGeneration>=0,'Invalid host session');
  need(Array.isArray(value.profiles)&&value.profiles.length>0&&value.profiles.length<=16,'Invalid host profile list');
  for(const p of value.profiles)need(fields(p,['id','mode','origin'])&&typeof p.id==='string'&&ID.test(p.id)&&['native-host','emulated','recorded'].includes(p.mode)&&typeof p.origin==='string'&&p.origin.length>0&&p.origin.length<=200,'Invalid host profile');
  need(new Set(value.profiles.map(p=>p.id)).size===value.profiles.length,'Duplicate host profile');
- return Object.freeze({version:1,scope:Object.freeze({...value.scope}),profiles:Object.freeze(value.profiles.map(p=>Object.freeze({...p})))});
+ return Object.freeze({version:1,scope:Object.freeze({...value.scope}),profiles:Object.freeze(value.profiles.map(p=>Object.freeze({...p}))),...(value.projectSwitch?{projectSwitch:true}:{})});
 }
 export function createRuntimeClient({fetchImpl=globalThis.fetch,requestId=()=>globalThis.crypto.randomUUID()}={}){
  let token=null,session=null,generation=0;
@@ -64,6 +64,15 @@ export function createRuntimeClient({fetchImpl=globalThis.fetch,requestId=()=>gl
   }
   return snapshot;
  }
+ async function switchProject({name,sourceRevision,demands}){
+  need(session&&token&&session.projectSwitch,'Native switching is not configured');
+  const current=session,attempt=generation;
+  const next=admitSession(await json('/api/v1/native-project/select',token,{...current.scope,name,sourceRevision,demands}));
+  need(attempt===generation,'Stale native project response');
+  need(next.projectSwitch&&next.scope.workspaceId===current.scope.workspaceId&&next.scope.projectId.startsWith('p01-')&&
+   (same(next.scope,current.scope)||next.scope.sessionGeneration===current.scope.sessionGeneration+1),'Foreign native project selection');
+  ++generation;session=next;return session;
+ }
  async function workspace(action,expectedSha256,document){
   need(session&&token,'Connect to the local host first');const attempt=generation;
   need(['read','save','restore'].includes(action),'Unknown workspace action');
@@ -78,7 +87,7 @@ export function createRuntimeClient({fetchImpl=globalThis.fetch,requestId=()=>gl
    (value.changed===null||typeof value.changed==='boolean')&&[null,'UNCHANGED','FILE_AND_DIRECTORY_SYNCED','FILE_SYNCED_DIRECTORY_UNCONFIRMED'].includes(value.durability),'Invalid native workspace response');
   return value;
  }
- return Object.freeze({connect,invoke,observe,workspace,disconnect(){generation++;token=null;session=null},get session(){return session}});
+ return Object.freeze({connect,invoke,observe,workspace,switchProject,disconnect(){generation++;token=null;session=null},get session(){return session}});
 }
 // This workspace admits only fixed runtime batch/import operations. It does
 // not implement interactive native pause, reset or step.
