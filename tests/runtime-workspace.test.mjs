@@ -207,7 +207,7 @@ test('workspace browser controls expose fixed provider limits and observed summa
   await page.locator('#noteName').fill('Review notes');await page.locator('#noteNew').click();
   await page.locator('#primaryNote').fill('first');await page.locator('#primaryNote').fill('second');
   assert.equal(await page.evaluate(()=>localStorage.getItem('zarc-studio.scratch-recovery.v1')),null);
-  await page.locator('.recovery-panel summary').click();page.once('dialog',dialog=>dialog.accept());await page.locator('#recoveryEnable').click();
+  await page.locator('#notesPane .recovery-panel summary').click();page.once('dialog',dialog=>dialog.accept());await page.locator('#recoveryEnable').click();
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('zarc-studio.scratch-recovery.v1')).documents[0].text),'second');
   page.once('dialog',dialog=>dialog.accept());await page.locator('#recoveryDiscard').click();
   assert.equal(await page.evaluate(()=>localStorage.getItem('zarc-studio.scratch-recovery.v1')),null);
