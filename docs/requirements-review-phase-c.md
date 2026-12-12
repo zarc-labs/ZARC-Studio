@@ -420,7 +420,7 @@ The features.json register defines 14 features. Coverage of the 71 requirements:
 | STU-FEAT-013 Native protocol | PROPOSED | STU-DATA-001, STU-DATA-002, STU-SAFE-003 |
 | STU-FEAT-014 Desktop/service layers | PROPOSED | STU-UX-001, STU-DATA-003, STU-SDV-002 |
 
-**Requirements with no feature link (39 requirements):**
+**Requirements with no feature link (38 requirements):**
 STU-GOV-005, STU-UX-002, STU-UX-003, STU-3D-001, STU-3D-004, STU-3D-006, STU-3D-007, STU-ARC-007, STU-SIG-004, STU-SIG-008, STU-SIG-009, STU-EXT-003, STU-EXT-005, STU-EXT-006, STU-EXT-007, STU-EXT-008, STU-SIM-001, STU-SIM-003, STU-SIM-005, STU-SIM-006, STU-SIM-007, STU-SDV-004, STU-TEST-001, STU-TEST-003, STU-TEST-004, STU-DATA-003, STU-DATA-004, STU-SAFE-001, STU-SAFE-004, STU-SAFE-005, STU-PERF-001, STU-PERF-002, STU-DOC-001, STU-DOC-002
 
 ---
@@ -443,7 +443,7 @@ The trace-model.mjs buildTrace function was reviewed for correctness:
 | Evidence records | 26 (36.6%) |
 | Missing trace | 0 |
 | Missing evidence | 45 (63.4%) |
-| No feature link | 39 (54.9%) |
+| No feature link | 38 (53.5%) |
 | Upstream requirements | Defined in baseline |
 | Upstream feature-linked | Partial (ZARC-ENG-001 only) |
 
