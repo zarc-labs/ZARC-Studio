@@ -129,6 +129,13 @@ export function createProjectWorkspace(){
    publish([...projects,next],projects.length);
    return clone(next);
   },
+  replace(text){
+   if(active===null)throw Error('No active workspace project to replace');
+   const next=workspaceSnapshot(parseProject(text));
+   const candidates=projects.map((p,index)=>index===active?next:p);
+   publish(candidates,active);
+   return clone(next);
+  },
   select(index){
    if(!Number.isInteger(index)||index<0||index>=projects.length)throw Error('Invalid workspace project selection');
    active=index;return clone(projects[index]);
