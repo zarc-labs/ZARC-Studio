@@ -32,3 +32,13 @@ Snapshot basis: Studio `d737c2732ae8485f7a8d27f4451bae78f8faf04d`. Relevant task
 ## Local Foundation preflight
 
 For revision-bound local checks when hosted logs are unavailable, see [local integration preflight](local-integration-preflight.md). It is not a replacement for required hosted gates, independent review or acceptance.
+
+## SI motion source candidate
+
+| Requirement | Source and verification candidate | Remaining evidence |
+| --- | --- | --- |
+| STU-SIM-001 | `lab/simulation/si-motion.mjs`, `lab/simulation-reference.mjs`, `tests/si-motion.test.mjs` — selectable model, clock ownership, reset and fidelity metadata | Exact integrated-head tests, independent review and acceptance remain open. |
+| STU-3D-005 | `lab/app.mjs` consumes completed solver snapshots and labels model fidelity; existing rendering cadence is independent | Exact browser journey and independent verification remain open for the new model. |
+
+These are candidate source/test links only. The controlled requirements register
+and trace verdicts are unchanged; no test execution or upstream conformance is claimed.
