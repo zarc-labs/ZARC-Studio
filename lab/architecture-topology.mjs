@@ -46,8 +46,8 @@ export function inspectArchitecture(p){
    services:services.map(s=>({id:s.id,name:s.name,ecu:s.ecu,signal:s.signal,unit:s.unit,
     cpu:s.cpu,version:s.version,requires:[...s.requires].sort(),available:available[s.id]})),
    links,networkComponents:components,dependencies,
-   warnings:dependencies.filter(d=>d.network==="no-declared-path").map(d=>({
-    code:"NO_DECLARED_NETWORK_PATH",fromService:d.fromService,toService:d.toService
+   warnings:dependencies.filter(d=>d.network==="no-declared-path"||d.network==="endpoint-disabled").map(d=>({
+    code:d.network==="no-declared-path"?"NO_DECLARED_NETWORK_PATH":"DISABLED_ENDPOINT",fromService:d.fromService,toService:d.toService
    }))
   };
  }
