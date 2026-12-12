@@ -34,7 +34,7 @@
      already finished or that was declared non-cancellable, and an accepted
      request is not reported as an already cancelled operation.
 */
-import {CODES,codeOf,fail} from './errors.mjs';
+import {CODES,codeOf,fail,isStudioError} from './errors.mjs';
 
 export const PROTOCOL_VERSION=1;
 export const CONTRACT_VERSION=1;
@@ -976,6 +976,8 @@ export function okResponse(request,data){
 
 export function errorResponse(request,error){
  validateRequest(request);
+ const code=codeOf(error);
+ const message=error instanceof Error&&typeof error.message==='string'?error.message:String(error??'Operation failed');
  const body={
   protocolVersion:PROTOCOL_VERSION,
   requestId:request.requestId,
@@ -983,9 +985,9 @@ export function errorResponse(request,error){
   projectId:request.projectId,
   sessionGeneration:request.sessionGeneration,
   ok:false,
-  error:{code:error.code,message:error.message},
+  error:{code,message},
  };
- if(error.details!==undefined&&error.details!==null)body.error.details=error.details;
+ if(isStudioError(error)&&error.details!==undefined&&error.details!==null)body.error.details=error.details;
  validateResponse(body);
  return frozen(body);
 }

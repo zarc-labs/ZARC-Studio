@@ -22,7 +22,10 @@ export class StudioError extends Error{
   super(message);this.name='StudioError';this.code=code;this.details=details===undefined?null:details;
  }
 }
-/** @param {unknown} value — true when the value is a {@link StudioError}. */
+/**
+ * @param {unknown} value
+ * @returns {boolean} true when the value is a {@link StudioError}.
+ */
 export const isStudioError=value=>value instanceof StudioError;
 /** Extract the error code from a caught value; non-StudioError values return {@link CODES.INTERNAL}. */
 export const codeOf=value=>isStudioError(value)?value.code:CODES.INTERNAL;
