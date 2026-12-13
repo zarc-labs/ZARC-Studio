@@ -33,6 +33,8 @@ Requires Node.js 22+ and Python 3.10+. `npm ci --ignore-scripts` installs the si
 The 0.1 demonstration remains an illustrative Canvas 2D projection with synthetic motion and signals, component selection, removal preview/commit, restore and declarative vendor signal examples. The 0.3 candidate in `lab/` is a locally served Babylon.js WebGL 2 viewport with bounded local glTF/GLB import. Neither is physical telemetry, a validated simulator or a production plugin sandbox. See [verification](docs/verification.md) and [feature status](docs/feature-status.md); browser checks are internal smoke evidence, not independent qualification. No executable vendor code or hardware connection is supported.
 
 
+Run `node tools/reference-performance.mjs` from a clean tracked checkout to measure the fixed synthetic reference workload on each of the five architecture templates. Foundation retains the host metrics, raw step intervals and deterministic output digests as a scoped artifact. See [performance verification](docs/verification.md#reference-host-performance-campaign); this is not native, GPU or physical qualification.
+
 For the Linux Foundation verification of a new-directory installation from a seeded npm cache, see [offline dependency installation](docs/operations.md#reproduce-dependency-installation-offline-linux-candidate). This is separate from offline browser operation and does not qualify native or browser-tool installation.
 
 ## Run genuine ZARC software without hardware
