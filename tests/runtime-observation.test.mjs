@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {projectReferenceHostFrames} from '../core/contracts.mjs';
-import {describeRuntimeCapabilities,runtimeResourceEvidence,createRuntimeReportView,filterRuntimeReportRows,inspectRuntimeMemorySummary,runtimeReportSeries,runtimeReportReplay,runtimeSeriesPlot,createProvisionalP01Series,inspectVirtualDeploymentObservation,compareVirtualDeploymentObservations,inspectHostDomainObservations,inspectHostWorkloadEvidence,hostWorkloadPage,compareRuntimeReportViews,inspectDiagnosticClockEvidence} from '../studio/runtime-observation.mjs';
+import {describeRuntimeCapabilities,runtimeResourceEvidence,createRuntimeReportView,filterRuntimeReportRows,inspectRuntimeMemorySummary,runtimeReportSeries,runtimeReportReplay,runtimeSeriesPlot,createProvisionalP01Series,inspectVirtualDeploymentObservation,compareVirtualDeploymentObservations,inspectHostDomainObservations,inspectHostWorkloadEvidence,hostWorkloadPage,compareRuntimeReportViews,inspectDiagnosticClockEvidence,inspectHostProcessorEvidence} from '../studio/runtime-observation.mjs';
 
 const profile={id:'p01-sustained',mode:'emulated'};
 const counters={user_s:0,system_s:1.25,peak_rss_kib:123,major_faults:0,minor_faults:7};
@@ -394,4 +394,32 @@ test('diagnostic evidence rejects fabricated order, protected fields, unsafe clo
  r=diagFixture();r.clock_anchors[0].reference_ms=Number.MAX_SAFE_INTEGER+1;await assert.rejects(inspectDiag(r),/clock anchor/);
  r=diagFixture();r.clock_anchors[0].reference_ms=101;await assert.rejects(inspectDiag(r),/calibration pin mismatch/);
  const f=memoryFile(diagFixture());await assert.rejects(inspectDiagnosticClockEvidence(f.text,'0'.repeat(64),{digest:memoryHash}),/pin mismatch/);
+});
+
+function processorFixture(){
+ const before={user:10,nice:2,system:3,idle:100,iowait:1,irq:4,softirq:5,steal:6},after={user:12,nice:3,system:5,idle:104,iowait:2,irq:5,softirq:6,steal:7};
+ return {schema:'zarc.host-processor-observations/1',scope:'HOST_ONLY',workload_id:'fixture',declared_source_commit:'a'.repeat(40),declared_configuration_sha256:'b'.repeat(64),workload_result:'COMPLETED',workload_error:null,clock:'HOST_MONOTONIC_NS',
+ before_window_ns:[0,1],workload_window_ns:[2,102],after_window_ns:[103,104],process_cpu_ns:150,calling_thread_cpu_ns:50,cores:[{core:0,before,after,delta:{ticks:Object.fromEntries(Object.keys(before).map(k=>[k,after[k]-before[k]])),total_ticks:13,active_ticks:7},status:'OBSERVED',reason:null},{core:1,before:null,after:null,delta:null,status:'UNAVAILABLE',reason:'selected core missing at sampling boundary'}],
+ thermal_zones:[{zone:0,before:{type:'fixture',temperature_millicelsius:42000},after:{type:'fixture',temperature_millicelsius:43000},status:'OBSERVED',reason:null}],
+ core_scope:'WHOLE_HOST_CORE_ACCOUNTING',thermal_scope:'TWO_DRIVER_POINT_SAMPLES',calibration:'NOT VERIFIED',counter_continuity:'NOT VERIFIED',target_attribution:'NOT AVAILABLE',acceptance:'NOT RUN'};
+}
+const inspectProcessor=async r=>{const f=memoryFile(r);return inspectHostProcessorEvidence(f.text,f.pin,{digest:memoryHash});};
+test('host processor inspection preserves exact core ticks, calling-thread scope and thermal point samples',async()=>{
+ const v=await inspectProcessor(processorFixture());
+ assert.equal(v.cores[0].activeFraction,7/13);assert.equal(v.cores[1].activeFraction,null);
+ assert.equal(v.summary.average_process_core_equivalents,1.5);assert.equal(v.summary.calling_thread_cpu_to_wall_ratio,0.5);
+ assert.equal(v.thermals[0].beforeMilliC,42000);assert.equal(v.thermals[0].afterMilliC,43000);assert.equal(v.record.target_attribution,'NOT AVAILABLE');
+});
+test('host processor evidence rejects counter resets, incorrect active totals, changed thermal identity and unsafe clocks',async()=>{
+ let r=processorFixture();r.cores[0].after.iowait=0;await assert.rejects(inspectProcessor(r),/counter decreased/);
+ r=processorFixture();r.cores[0].delta.active_ticks=8;await assert.rejects(inspectProcessor(r),/activity total mismatch/);
+ r=processorFixture();r.thermal_zones[0].after.type='different';await assert.rejects(inspectProcessor(r),/sensor identity/);
+ r=processorFixture();r.after_window_ns[0]=100;await assert.rejects(inspectProcessor(r),/Nonmonotonic/);
+ r=processorFixture();r.cores[0].before.user=Number.MAX_SAFE_INTEGER+1;await assert.rejects(inspectProcessor(r),/selected core or counters/);
+});
+test('missing host processor data stays unavailable rather than becoming zero or target measurements',async()=>{
+ let r=processorFixture();r.calling_thread_cpu_ns=null;r.thermal_zones[0]={zone:0,before:null,after:null,status:'UNAVAILABLE',reason:'OSError'};
+ const v=await inspectProcessor(r);assert.equal(v.summary.calling_thread_cpu_to_wall_ratio,null);assert.equal(v.thermals[0].afterMilliC,null);
+ r.target_attribution='ECU';await assert.rejects(inspectProcessor(r),/scope/);
+ r=processorFixture();r.cores[1].delta={ticks:{},total_ticks:0,active_ticks:0};await assert.rejects(inspectProcessor(r),/must not supply/);
 });
