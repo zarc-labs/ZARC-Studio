@@ -39,6 +39,19 @@ import {mountAssemblyGeometry} from './electronic-assembly.mjs';
 const MAX_ARCS=96,MAX_FLOWS=16,MAX_ASSET_BYTES=8388608;
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
 
+// Only merge non-pickable static tubes with identical material and visibility.
+export function batchStaticLinks(arcs,activeMaterial,root,merge){
+ const groups=new Map(),batches=[];
+ for(const arc of arcs){const key=arc.link.kind+':'+(arc.mesh.material===activeMaterial?'active':'offline');let group=groups.get(key);if(!group){group=[];groups.set(key,group);}group.push(arc);}
+ for(const group of groups.values()){
+  const meshes=group.map(a=>a.mesh),kind=group[0].link.kind;let merged=null;
+  if(meshes.length>1&&typeof merge==='function')try{merged=merge(meshes);}catch{/* preserve individual geometry on unsupported merge */}
+  if(merged&&!meshes.includes(merged)){merged.name='batched '+kind;merged.material=meshes[0].material;merged.isPickable=false;merged.alpha=.55;merged.parent=root;for(const mesh of meshes)mesh.dispose();batches.push({kind,mesh:merged});}
+  else for(const mesh of meshes){mesh.parent=root;batches.push({kind,mesh});}
+ }
+ return batches;
+}
+
 export function referenceDetailForTier(tier,mode='auto'){
  if(!Number.isInteger(tier)||tier<0||tier>3)throw RangeError('Invalid quality tier');
  return tier>=2?'low':tier===0&&['ultra','cinematic'].includes(mode)?'high':'standard';
@@ -349,7 +362,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   const disc=B.MeshBuilder.CreateCylinder('rim',{diameter:.44,height:.32,tessellation:20},scene);disc.material=rimMat;disc.parent=axle;
   wheelPivots.push(pivot);wheelSpin.push(axle);
  }
- let markers=new Map(),arcs=[],packets=[],snapshot=null,selected=null,additionalSelection=new Set(),view='xray',asset=null,assetRoot=null,explode=0,explodeTarget=0;
+ let markers=new Map(),arcCount=0,arcBatches=[],packets=[],snapshot=null,selected=null,additionalSelection=new Set(),view='xray',asset=null,assetRoot=null,explode=0,explodeTarget=0;
  let authoredKind=null,authoredDetail=null,desiredDetail='standard',componentId='',componentIsolated=false,authoredParts=[],authoredMaterials=new Map(),authoredTextures=[],topologyKey=null,groupFilter='',orbit=false,projection='perspective',userReduced=false;
  function setProjection(value){wake();if(!['perspective','orthographic'].includes(value))throw Error('Invalid projection');projection=value;camera.mode=value==='orthographic'?B.Camera.ORTHOGRAPHIC_CAMERA:B.Camera.PERSPECTIVE_CAMERA;updateOrtho();}
  function updateOrtho(){if(projection!=='orthographic')return;const ratio=Math.max(.1,engine.getRenderWidth()/Math.max(1,engine.getRenderHeight())),height=camera.radius*.42;camera.orthoTop=height;camera.orthoBottom=-height;camera.orthoLeft=-height*ratio;camera.orthoRight=height*ratio;}
@@ -426,7 +439,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   const hideMarkers=view==='solid',ecuMap=new Map(snapshot.ecus.map(e=>[e.id,e])),servicesByEcu=new Map(),serviceMap=new Map(),serviceMemo=new Map();for(const s of snapshot.services){serviceMap.set(s.id,s);let group=servicesByEcu.get(s.ecu);if(!group){group=[];servicesByEcu.set(s.ecu,group);}group.push(s);}const serviceAvailable=key=>{if(serviceMemo.has(key))return serviceMemo.get(key);const s=serviceMap.get(key),v=!!s&&ecuMap.get(s.ecu)?.enabled===true&&s.requires.every(serviceAvailable);serviceMemo.set(key,v);return v;};
   for(const [id,marker] of markers){marker.setEnabled(!hideMarkers&&(view!=='isolated'||id===selected||additionalSelection.has(id)));if(authoredGeometry){const ecu=ecuMap.get(id);let material=ecu.enabled?accent:offline;if(ecu.enabled&&view==='allocation'){const amount=(servicesByEcu.get(id)??[]).reduce((sum,s)=>sum+s.cpu,0),ratio=ecu.cpu>0?amount/ecu.cpu:null;material=ratio===null?(amount>0?allocationOver:offline):ratio>1?allocationOver:ratio>=.8?allocationHigh:ratio>=.5?allocationMid:allocationLow;}if(ecu.enabled&&view==='services'){const services=servicesByEcu.get(id)??[];material=services.length===0?offline:services.every(s=>serviceAvailable(s.id))?allocationLow:services.some(s=>serviceAvailable(s.id))?allocationHigh:allocationOver;}marker.material=id===selected||additionalSelection.has(id)?selectedMat:material;}}
   const showArcs=view==='xray'||view==='network'||view==='power';
-  for(const arc of arcs)arc.mesh.setEnabled(showArcs&&(view!=='power'||arc.link.kind==='power'));
+  for(const batch of arcBatches)batch.mesh.setEnabled(showArcs&&(view!=='power'||batch.kind==='power'));
   for(const [index,packet] of packets.entries())packet.mesh.setEnabled(showArcs&&view!=='power'&&flows&&!reduced&&!userReduced&&index<flowLimit);
   const electronics=engineeringAssembly?.active()===true;root.setEnabled(!electronics);if(electronics&&assetRoot)assetRoot.setEnabled(false);dais.setEnabled(!electronics&&view!=='network'&&lighting==='engineering');
  }
@@ -434,10 +447,11 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   const key=JSON.stringify([p.kind,p.ecus.map(e=>[e.id,e.xyz,e.enabled]),p.links]);snapshot=p;selected=id;if(authoredGeometry)buildAuthored(p.kind);
   if(key===topologyKey){for(const e of p.ecus){const m=markers.get(e.id);if(m)m.material=e.id===id?selectedMat:e.enabled?accent:offline;}apply();return;}
   topologyKey=key;for(const m of markers.values()){shadows?.removeShadowCaster(m);m.dispose();}markers=new Map();
-  for(const arc of arcs)arc.mesh.dispose();arcs=[];
+  for(const batch of arcBatches)batch.mesh.dispose();arcCount=0;arcBatches=[];const arcs=[];
   for(const packet of packets)packet.mesh.dispose();packets=[];
+  let markerPrototype=null,packetPrototype=null;
   for(const e of p.ecus){
-   const m=B.MeshBuilder.CreateCylinder('ECU '+e.id,{diameter:.34,height:.11,tessellation:24},scene);
+   const m=markerPrototype?.clone('ECU '+e.id,null,true)??B.MeshBuilder.CreateCylinder('ECU '+e.id,{diameter:.34,height:.11,tessellation:24},scene);markerPrototype??=m;
    m.position.set(e.xyz[0],e.xyz[1],e.xyz[2]);m.parent=root;m.metadata={ecu:e.id,y:e.xyz[1]};m.material=e.id===id?selectedMat:e.enabled?accent:offline;m.isPickable=true;cast(m);
    markers.set(e.id,m);
   }
@@ -449,14 +463,17 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    mid.y+=.28+start.subtract(end).length()*.12;
    const curve=B.Curve3.CreateQuadraticBezier(start,mid,end,16),points=curve.getPoints();
    const mesh=B.MeshBuilder.CreateTube('flow',{path:points,radius:.012,tessellation:6,cap:B.Mesh.CAP_NONE},scene);
-   mesh.parent=root;mesh.material=a.enabled&&b.enabled?accent:offline;mesh.isPickable=false;mesh.alpha=.55;
+   mesh.material=a.enabled&&b.enabled?accent:offline;mesh.isPickable=false;mesh.alpha=.55;
    arcs.push({link,mesh,points});
    if(packets.length<MAX_FLOWS){
-    const sphere=B.MeshBuilder.CreateSphere('packet',{diameter:.075,segments:6},scene);
+    const sphere=packetPrototype?.clone('packet',null,true)??B.MeshBuilder.CreateSphere('packet',{diameter:.075,segments:6},scene);packetPrototype??=sphere;
     sphere.parent=root;sphere.material=a.enabled&&b.enabled?accent:offline;sphere.isPickable=false;
     packets.push({mesh:sphere,points,t:i/(limit||1),speed:.22+((i*37)%9)*.01});
    }
   }
+  // Non-pickable static tubes with identical material and visibility are safe to batch.
+  // Merge before parenting so the current vehicle world transform is not baked twice.
+  arcCount=arcs.length;arcBatches=batchStaticLinks(arcs,accent,root,typeof B.Mesh.MergeMeshes==='function'?meshes=>B.Mesh.MergeMeshes(meshes,false,true):null);
   apply();
  }
  function disposeAsset(){
@@ -472,23 +489,23 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   if(assetJob)throw Error('Asset import already in progress');
   if(!file||!Number.isSafeInteger(file.size)||file.size<=0||typeof file.arrayBuffer!=='function')throw Error('No local asset selected');
   if(file.size>MAX_ASSET_BYTES)throw Error('Asset exceeds the admitted size limit');
-  const controller=new AbortController(),signal=controller.signal;
+  const controller=new AbortController(),signal=controller.signal,started=performance.now(),timings={readMs:null,parseAndDigestMs:null,textureDecodeMs:null,geometryUploadMs:null,geometryBatches:0,totalMs:null};
   const cancel=()=>controller.abort();
   if(externalSignal?.aborted)cancel();
   externalSignal?.addEventListener('abort',cancel,{once:true});
   assetJob=controller;wake();
   try{
    checkAssetSignal(signal);onProgress('reading',0);
-   const bytes=new Uint8Array(await readLocalAsset(file,signal,onProgress));
+   const bytes=new Uint8Array(await readLocalAsset(file,signal,onProgress));timings.readMs=performance.now()-started;
    checkAssetSignal(signal);
    if(bytes.byteLength!==file.size||bytes.byteLength>MAX_ASSET_BYTES)throw Error('Asset length changed');
    onProgress('validating',null);
-   const {value:parsed,sha256,decodedSha256,compression,decodedBytes,execution:assetProcessing}=await processLocalAsset(bytes,{signal});
+   const parseStart=performance.now();const {value:parsed,sha256,decodedSha256,compression,decodedBytes,execution:assetProcessing}=await processLocalAsset(bytes,{signal});timings.parseAndDigestMs=performance.now()-parseStart;
    checkAssetSignal(signal);
    groupFilter='';componentId='';componentIsolated=false;disposeAsset();
    assetRoot=new B.TransformNode('asset',scene);assetRoot.parent=shell;assetRoot.setEnabled(false);
    const bindings=parsed.texturePlan.bindings;onProgress('textures',bindings.length?0:1);
-   let decoded=0;
+   let decoded=0;const textureStart=performance.now();
    // Decode only admitted embedded images; do not make a remote request.
    for(const binding of bindings){
     const image=parsed.images[binding.source];
@@ -503,8 +520,10 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
     });
     checkAssetSignal(signal);onProgress('textures',++decoded/bindings.length);
    }
-   onProgress('geometry',null);
+   timings.textureDecodeMs=performance.now()-textureStart;onProgress('geometry',0);
+  const geometryStart=performance.now();let batchStart=geometryStart,uploaded=0;
   for(const geometry of parsed.meshes){
+   checkAssetSignal(signal);
    const mesh=new B.Mesh(geometry.name,scene),data=new B.VertexData();mesh.parent=assetRoot;
    // glTF is right-handed and Babylon is left-handed: mirror z, then reverse winding so
    // declared front faces stay front faces under back-face culling.
@@ -521,9 +540,10 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
     pivot.position.set(px,py,-pz);pivot.parent=assetRoot;mesh.parent=pivot;mesh.position.set(-px,-py,pz);
     assetWheels.push({pivot,axis:geometry.wheel.axle,sign:geometry.wheel.axle==='z'?-1:1,radius:geometry.wheel.radius});
    }else mesh.parent=assetRoot;
+   uploaded++;if(uploaded===parsed.meshes.length||uploaded%4===0||performance.now()-batchStart>=8){timings.geometryBatches++;onProgress('geometry',uploaded/parsed.meshes.length);if(uploaded<parsed.meshes.length){await new Promise(resolve=>setTimeout(resolve,0));checkAssetSignal(signal);batchStart=performance.now();}}
   }
-  checkAssetSignal(signal);
-  asset={description:describeAsset(parsed),sha256,decodedSha256,compression,decodedBytes,assetProcessing,title:parsed.title,revision:parsed.revision,units:parsed.units,triangles:parsed.triangles,materials:parsed.materials,images:parsed.images.length,textureBindings:bindings.length,textureBindingPixels:parsed.texturePlan.pixels,wheels:assetWheels.length,anchors:parsed.anchors.map(a=>({ecuId:a.ecuId,xyz:[a.xyz[0],a.xyz[1],-a.xyz[2]]}))};
+  timings.geometryUploadMs=performance.now()-geometryStart;checkAssetSignal(signal);
+  timings.totalMs=performance.now()-started;asset={description:describeAsset(parsed),sha256,decodedSha256,compression,decodedBytes,assetProcessing,processingTimings:{...timings},title:parsed.title,revision:parsed.revision,units:parsed.units,triangles:parsed.triangles,materials:parsed.materials,images:parsed.images.length,textureBindings:bindings.length,textureBindingPixels:parsed.texturePlan.pixels,wheels:assetWheels.length,anchors:parsed.anchors.map(a=>({ecuId:a.ecuId,xyz:[a.xyz[0],a.xyz[1],-a.xyz[2]]}))};
   apply();
   report();
   onProgress('complete',1);
@@ -546,7 +566,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
  function report(fps){
   if(fps!==undefined)lastFps=Math.max(0,Math.round(fps));
   if(typeof onStats!=='function')return;
-  onStats({backend,idle,fps:lastFps,quality:degraded?'reduced':'full',mode:qualityMode,scaling,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,links:arcs.length,triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,wheels:asset?.wheels??0,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,environmentMode,ambientOcclusion:aoState,walkthrough,videoResolution:videoSize?{width:videoSize.width,height:videoSize.height}:null,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),webGPUProbe:{...webGPUProbe},renderedFrames:totalFrames,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier});
+  onStats({backend,idle,fps:lastFps,quality:degraded?'reduced':'full',mode:qualityMode,scaling,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,links:arcCount,linkDrawMeshes:arcBatches.length,triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,wheels:asset?.wheels??0,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,environmentMode,ambientOcclusion:aoState,walkthrough,videoResolution:videoSize?{width:videoSize.width,height:videoSize.height}:null,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),webGPUProbe:{...webGPUProbe},renderedFrames:totalFrames,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier});
  }
  let lastFrame=null,lastFps=0,sinceCheck=0,frameCount=0,totalFrames=0,totalIntervals=0,visibleFrameMs=0,maxIntervalMs=0;
  scene.onBeforeRenderObservable.add(()=>{
@@ -692,13 +712,13 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   },
   quality:setQuality,
   motion(state){if(state!==motionState)wake(700);motionState=state},
-  stats(){const info=engine.getGlInfo?.()??{};return {backend,idle,renderLoopRunning:loopController.running,mode:qualityMode,scaling,degraded,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,environmentMode,ambientOcclusion:aoState,walkthrough,videoResolution:videoSize?{width:videoSize.width,height:videoSize.height}:null,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),webGPUProbe:{...webGPUProbe},triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,proceduralNormalTextures:asset?0:authoredTextures.length,links:arcs.length,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,renderedFrames:totalFrames,fps:lastFps,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,recentFrameSamplesMs:frameWindow.samples(),renderWidth:engine.getRenderWidth(),renderHeight:engine.getRenderHeight(),hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier,graphics:{vendor:String(info.vendor??'unknown').slice(0,256),renderer:String(info.renderer??'unknown').slice(0,256),version:String(info.version??'unknown').slice(0,256)},hardwareGpuQualification:'NOT ASSERTED'}},
+  stats(){const info=engine.getGlInfo?.()??{};return {backend,idle,renderLoopRunning:loopController.running,mode:qualityMode,scaling,degraded,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,environmentMode,ambientOcclusion:aoState,walkthrough,videoResolution:videoSize?{width:videoSize.width,height:videoSize.height}:null,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),webGPUProbe:{...webGPUProbe},triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,proceduralNormalTextures:asset?0:authoredTextures.length,assetProcessing:asset?.assetProcessing??null,assetProcessingTimings:asset?.processingTimings?{...asset.processingTimings}:null,links:arcCount,linkDrawMeshes:arcBatches.length,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,renderedFrames:totalFrames,fps:lastFps,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,recentFrameSamplesMs:frameWindow.samples(),renderWidth:engine.getRenderWidth(),renderHeight:engine.getRenderHeight(),hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier,graphics:{vendor:String(info.vendor??'unknown').slice(0,256),renderer:String(info.renderer??'unknown').slice(0,256),version:String(info.version??'unknown').slice(0,256)},hardwareGpuQualification:'NOT ASSERTED'}},
   dispose(){
    disposed=true;beginEnvironmentChange();opacityTargets.clear();try{ao?.dispose(false);}catch{}loopController.dispose();viewportObserver?.disconnect();if(restored)engine.onContextRestoredObservable?.remove(restored);for(const cancel of [...pendingCaptures])cancel();
    globalThis.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',visibility);for(const name of ['pointerdown','pointermove','pointerup','wheel','keydown'])canvas.removeEventListener(name,cameraWake);
    assetJob?.abort();engineeringAssembly?.dispose();disposeAsset();clearAuthored();
    for(const p of parts)p.mesh.dispose();
-   for(const arc of arcs)arc.mesh.dispose();
+   for(const batch of arcBatches)batch.mesh.dispose();
    for(const packet of packets)packet.mesh.dispose();
    for(const m of markers.values())m.dispose();
    ground.material?.dispose();
