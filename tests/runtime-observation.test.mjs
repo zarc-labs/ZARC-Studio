@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {describeRuntimeCapabilities,runtimeResourceEvidence,createRuntimeReportView,filterRuntimeReportRows} from '../studio/runtime-observation.mjs';
+import {createHash} from 'node:crypto';
+import {describeRuntimeCapabilities,runtimeResourceEvidence,createRuntimeReportView,filterRuntimeReportRows,inspectRuntimeMemorySummary} from '../studio/runtime-observation.mjs';
 
 const profile={id:'p01-sustained',mode:'emulated'};
 const counters={user_s:0,system_s:1.25,peak_rss_kib:123,major_faults:0,minor_faults:7};
@@ -90,4 +91,36 @@ test('lockstep summaries stay separate and are not mapped to elapsed time',()=>{
  const v=createRuntimeReportView(id,reportFor(id,[{kind:'clock-fixture-summary',clockBasis:'logical-grants',grants:10,last_ns:500000000},{kind:'combined-fixture-summary',clockBasis:'separate-logical-grants',captured_ns:10,request_ns:0,relay_ns:100,response_ns:200}]),'1.0.0');
  assert.equal(v.rows[0].timeMs,null);assert.equal(v.rows[1].timeMs,null);
  assert.notEqual(v.rows[0].component,v.rows[1].component);
+});
+
+const memoryPin='e'.repeat(64);
+const memoryRow={region_id:'stack-a',kind:'stack',allocated_bytes:1024,observed_peak_bytes:512,sample_count:2,first_sample_ms:0,last_sample_ms:5,max_sample_gap_ms:5,sampling_window_complete:true,result:'OBSERVED_WITHIN_BUDGET'};
+const memoryReport={schema:'zarc.runtime-memory-summary/1',source_commit:'a'.repeat(40),image_sha256:'b'.repeat(64),allocation_sha256:'c'.repeat(64),workload_sha256:'d'.repeat(64),clock_id:'ecu-local',plan_sha256:'f'.repeat(64),observations_sha256:'1'.repeat(64),rows:[memoryRow],result:'OBSERVED_WITHIN_BUDGET',scope:'SUPPLIED_SAMPLES_ONLY',acceptance:'NOT RUN',limitations:['Collector not verified.','Sampled maxima only.','No physical acceptance.']};
+const canonical=v=>Array.isArray(v)?'['+v.map(canonical).join(',')+']':v!==null&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}':JSON.stringify(v);
+const memoryHash=text=>createHash('sha256').update(text,'utf8').digest('hex');
+const memoryFile=(record,pin=memoryHash(canonical(record)))=>({text:JSON.stringify({record,record_sha256:pin}),pin});
+test('pinned memory summary preserves scoped observed peak and explicit non-authentication',async()=>{
+ const f=memoryFile(memoryReport),v=await inspectRuntimeMemorySummary(f.text,f.pin,{digest:memoryHash});
+ assert.equal(v.record.rows[0].observed_peak_bytes,512);
+ assert.equal(v.sourceAuthentication,'NOT VERIFIED');
+ assert.equal(v.association,'OFFLINE_SUPPLIED_EVIDENCE');
+ assert.equal(v.recordSha256,f.pin);
+ assert.equal(v.acceptance,'NOT RUN');
+});
+test('missing samples remain null, over-budget is not hidden',async()=>{
+ const missing={...memoryRow,region_id:'pool-a',kind:'pool',observed_peak_bytes:null,sample_count:0,first_sample_ms:null,last_sample_ms:null,max_sample_gap_ms:null,sampling_window_complete:false,result:'INCOMPLETE'};
+ const over={...memoryRow,observed_peak_bytes:2048,result:'OBSERVED_OVER_BUDGET'};
+ const f=memoryFile({...memoryReport,rows:[missing,over],result:'OBSERVED_OVER_BUDGET'});
+ const v=await inspectRuntimeMemorySummary(f.text,f.pin,{digest:memoryHash});
+ assert.equal(v.record.rows[0].observed_peak_bytes,null);
+ assert.equal(v.record.rows[1].observed_peak_bytes,2048);
+});
+test('memory summary refuses foreign pins, tampering, unsafe clocks and inconsistent results',async()=>{
+ const f=memoryFile(memoryReport);
+ await assert.rejects(inspectRuntimeMemorySummary(f.text,memoryPin,{digest:memoryHash}),/pin mismatch/);
+ await assert.rejects(inspectRuntimeMemorySummary(f.text.replace('512','513'),f.pin,{digest:memoryHash}),/digest mismatch/);
+ const bad=memoryFile({...memoryReport,rows:[{...memoryRow,last_sample_ms:Number.MAX_SAFE_INTEGER+1}]});
+ await assert.rejects(inspectRuntimeMemorySummary(bad.text,bad.pin,{digest:memoryHash}),/Invalid sampled memory observation/);
+ const wrong=memoryFile({...memoryReport,result:'INCOMPLETE'});
+ await assert.rejects(inspectRuntimeMemorySummary(wrong.text,wrong.pin,{digest:memoryHash}),/Inconsistent memory summary result/);
 });

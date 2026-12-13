@@ -134,3 +134,57 @@ export function filterRuntimeReportRows(view,{component='',query=''}={}){
  const term=query.toLowerCase().trim();
  return view.rows.filter(r=>(!component||r.component===component)&&(!term||[r.kind,r.component,JSON.stringify(r.values)].some(v=>v.toLowerCase().includes(term))));
 }
+
+// Offline ZARC runtime-memory-summary/1 inspection. Integrity of the supplied
+// record and an operator pin is checked; this is not authenticated runtime
+// acquisition, verification of the sampling plan, or physical qualification.
+export const MAX_RUNTIME_MEMORY_BYTES=262144;
+const memoryFields=(value,keys)=>value!==null&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length===keys.length&&keys.every(k=>Object.hasOwn(value,k));
+const memoryDigest=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
+const memoryName=v=>typeof v==='string'&&/^[A-Za-z0-9_.-]{1,80}$/.test(v);
+const memoryUint=(v,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
+const memoryRequire=(ok,msg)=>{if(!ok)throw Error(msg);};
+function canonicalMemory(value){
+ if(Array.isArray(value))return '['+value.map(canonicalMemory).join(',')+']';
+ if(value!==null&&typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonicalMemory(value[k])).join(',')+'}';
+ return JSON.stringify(value);
+}
+async function memorySha256(text){
+ const bytes=await globalThis.crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+ return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+}
+export async function inspectRuntimeMemorySummary(text,expectedRecordSha256,{digest=memorySha256}={}){
+ memoryRequire(typeof text==='string'&&text.length<=MAX_RUNTIME_MEMORY_BYTES&&memoryDigest(expectedRecordSha256),'Bounded memory summary and independent record SHA-256 pin required');
+ const envelope=JSON.parse(text);
+ memoryRequire(memoryFields(envelope,['record','record_sha256'])&&envelope.record_sha256===expectedRecordSha256,'Runtime memory record pin mismatch');
+ const r=envelope.record;
+ const fields=['schema','source_commit','image_sha256','allocation_sha256','workload_sha256','clock_id','plan_sha256','observations_sha256','rows','result','scope','acceptance','limitations'];
+ memoryRequire(memoryFields(r,fields)&&r.schema==='zarc.runtime-memory-summary/1'&&r.scope==='SUPPLIED_SAMPLES_ONLY'&&r.acceptance==='NOT RUN'&&
+  typeof r.source_commit==='string'&&/^[a-f0-9]{40}$/.test(r.source_commit)&&memoryName(r.clock_id)&&
+  ['image_sha256','allocation_sha256','workload_sha256','plan_sha256','observations_sha256'].every(k=>memoryDigest(r[k]))&&
+  Array.isArray(r.rows)&&r.rows.length>=1&&r.rows.length<=256&&Array.isArray(r.limitations)&&r.limitations.length===3&&
+  r.limitations.every(v=>typeof v==='string'&&/^[ -~]{1,256}$/.test(v)),'Invalid runtime memory summary identity or inventory');
+ const rowFields=['region_id','kind','allocated_bytes','observed_peak_bytes','sample_count','first_sample_ms','last_sample_ms','max_sample_gap_ms','sampling_window_complete','result'];
+ let previous='',samples=0,over=false,incomplete=false;
+ for(const row of r.rows){
+  memoryRequire(memoryFields(row,rowFields)&&memoryName(row.region_id)&&row.region_id>previous&&['stack','pool'].includes(row.kind)&&
+   memoryUint(row.allocated_bytes,2**32)&&row.allocated_bytes>0&&memoryUint(row.sample_count,100000)&&typeof row.sampling_window_complete==='boolean','Invalid memory region inventory');
+  previous=row.region_id;samples+=row.sample_count;
+  memoryRequire(samples<=100000,'Memory sample population exceeds producer limit');
+  const count=row.sample_count,first=row.first_sample_ms,last=row.last_sample_ms,gap=row.max_sample_gap_ms,peak=row.observed_peak_bytes;
+  if(count===0)memoryRequire(peak===null&&first===null&&last===null&&gap===null&&!row.sampling_window_complete,'Invalid missing memory observation');
+  else{
+   memoryRequire(memoryUint(peak,2**32)&&memoryUint(first)&&memoryUint(last)&&last>=first,'Invalid sampled memory observation');
+   if(count===1)memoryRequire(first===last&&gap===null&&!row.sampling_window_complete,'Invalid single memory sample');
+   else memoryRequire(last-first>=count-1&&memoryUint(gap)&&gap>=Math.ceil((last-first)/(count-1))&&gap<=last-first,'Invalid sampled memory timing');
+  }
+  const result=peak!==null&&peak>row.allocated_bytes?'OBSERVED_OVER_BUDGET':!row.sampling_window_complete?'INCOMPLETE':'OBSERVED_WITHIN_BUDGET';
+  memoryRequire(row.result===result,'Inconsistent memory region result');
+  over||=result==='OBSERVED_OVER_BUDGET';incomplete||=result==='INCOMPLETE';
+ }
+ memoryRequire(r.result===(over?'OBSERVED_OVER_BUDGET':incomplete?'INCOMPLETE':'OBSERVED_WITHIN_BUDGET'),'Inconsistent memory summary result');
+ memoryRequire(await digest(canonicalMemory(r))===expectedRecordSha256,'Runtime memory summary digest mismatch');
+ return {schema:'zarc-studio.runtime-memory-inspection/1',recordSha256:expectedRecordSha256,sourceAuthentication:'NOT VERIFIED',association:'OFFLINE_SUPPLIED_EVIDENCE',
+  interpretation:'Supplied sampled stack/pool maxima only; sampling plan, collector authority and source identity not independently verified. Not live ECU memory or continuous high-water bounds.',
+  record:r,acceptance:'NOT RUN'};
+}
