@@ -51,8 +51,8 @@
       "id": "WP10-006",
       "severity": "P1",
       "ownerRole": "Requirements/verification",
-      "finding": "0 source-trace records have blob differences or absent paths. Historical evidence is not invalidated automatically.",
-      "closure": "Review affected source and re-execute criteria; preserve historical evidence.",
+      "finding": "The executed Git blob comparison found zero mismatching recorded source-trace pins. However, the candidate trace records and internal evidence are not independent criterion execution, and requirement-specific negative and boundary test mappings have not been established.",
+      "closure": "Review trace sufficiency for every criterion, add explicit negative and boundary cases, and execute independently. Preserve historical evidence.",
       "status": "OPEN",
       "classification": "Qualification or verification gap; not an asserted product runtime failure"
     },
