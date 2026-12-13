@@ -25,7 +25,7 @@ function initialState(m) {
     Array.isArray(m.events) && m.events.length<=2000);
   const members = new Map(m.initialMembers.map(x=>[x.subject,clone(x)]));
   check(members.size===m.initialMembers.length && [...members.values()].some(x=>x.role==='administrator'));
-  return {members,comments:new Map(),proposals:new Map(),tasks:new Map(),snapshots:new Map(),ids:new Map(),commits:new Map(),pending:null};
+  return {members,teams:new Map([...members.values()].filter(m=>m.team!==null).map(m=>[m.team,{teamId:m.team,label:m.team}])),comments:new Map(),proposals:new Map(),tasks:new Map(),snapshots:new Map(),ids:new Map(),commits:new Map(),pending:null};
 }
 
 function apply(s,e) {
@@ -56,11 +56,20 @@ function apply(s,e) {
       s.pending=null;
       break;
     }
+    case 'team':
+      need(admin);
+      check(exact(p,['teamId','label']) && id(p.teamId) && str(p.label));
+      check(s.teams.has(p.teamId)||s.teams.size<256);
+      s.teams.set(p.teamId,clone(p));
+      break;
     case 'membership':
       need(admin);
       check(exact(p,['subject','role','team']) && id(p.subject) && p.subject!==e.actor &&
         (p.role===null ? p.team===null : member(p)));
-      if(p.role===null) s.members.delete(p.subject); else s.members.set(p.subject,clone(p));
+      if(p.role===null) s.members.delete(p.subject); else {
+        check(p.team===null||s.teams.has(p.team));
+        s.members.set(p.subject,clone(p));
+      }
       check(s.members.size<=256);
       break;
     case 'comment':
@@ -74,11 +83,22 @@ function apply(s,e) {
         str(p.summary) && str(p.proposedText) && !s.proposals.has(p.proposalId));
       s.proposals.set(p.proposalId,{...clone(p),author:e.actor,state:'PROPOSED',review:null});
       break;
+    case 'revise-proposal': {
+      need(writer);
+      check(exact(p,['proposalId','target','summary','proposedText']) && id(p.proposalId) && target(p.target) &&
+        str(p.summary) && str(p.proposedText));
+      const q=s.proposals.get(p.proposalId);
+      check(q&&q.author===e.actor&&['CHANGES_REQUESTED','REJECTED'].includes(q.state));
+      s.proposals.set(p.proposalId,{...clone(p),author:e.actor,state:'PROPOSED',review:null});
+      break;
+    }
     case 'request-review': {
       need(writer);
       check(exact(p,['proposalId','reviewer']) && id(p.proposalId) && id(p.reviewer));
       const q=s.proposals.get(p.proposalId), r=s.members.get(p.reviewer);
-      check(q && q.state==='PROPOSED' && q.author===e.actor && p.reviewer!==e.actor &&
+      const former=q?.reviewer?s.members.get(q.reviewer):null;
+      const reassign=q?.state==='IN_REVIEW'&&(!former||!['reviewer','administrator'].includes(former.role));
+      check(q && (q.state==='PROPOSED'||reassign) && q.author===e.actor && p.reviewer!==e.actor &&
         r && ['reviewer','administrator'].includes(r.role));
       q.state='IN_REVIEW'; q.reviewer=p.reviewer;
       break;
@@ -146,7 +166,7 @@ export function newCollaborationMetadata(projectId,initialMembers) {
 export function collaborationState(m) {
   const s=replay(m);
   return {projectId:m.projectId,sequence:m.events.length,
-    members:[...s.members.values()],comments:[...s.comments.values()],
+    members:[...s.members.values()],teams:[...s.teams.values()],comments:[...s.comments.values()],
     proposals:[...s.proposals.values()],tasks:[...s.tasks.values()],snapshots:[...s.snapshots.values()],
     commits:[...s.commits.values()],pending:clone(s.pending),activity:clone(m.events)};
 }
