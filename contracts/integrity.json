@@ -1,0 +1,104 @@
+{
+  "schema": "zarc.studio-contract-integrity/1.0.0",
+  "purpose": "Byte pins for the ZARC interface package vendored under contracts/zarc-interfaces. contracts/contract-package.mjs re-computes every digest from the vendored bytes and refuses a mismatch, so a vendored copy that drifts from the published contract fails the gate instead of silently validating against a local dialect.",
+  "source_repository": "zarc-labs/ZARC",
+  "source_commit": "88b4c24d6cc326a2728a52a55839cb502b414cfc",
+  "package": "zarc.interfaces/schemas",
+  "coverage_manifest": "contracts/zarc-interfaces/coverage-manifest.json",
+  "digest_method": {
+    "git_blob": "SHA-1 over 'blob <byte length>\\0' then the bytes, the same identity ZARC governance pins use, so a pin can be checked against either repository.",
+    "sha256": "SHA-256 over the exact bytes."
+  },
+  "files": {
+    "interfaces/schemas/coverage-manifest.json": {
+      "vendored_path": "contracts/zarc-interfaces/coverage-manifest.json",
+      "bytes": 31907,
+      "git_blob": "8aa46b33a0118a2cd49507b5feeb44ad654be59b",
+      "sha256": "56014a96558c954980683eec5b3b2982dd67f63b5db8fc61239875cd33825d8f"
+    },
+    "interfaces/schemas/engineering-exchange/delivery.json": {
+      "vendored_path": "contracts/zarc-interfaces/engineering-exchange/delivery.json",
+      "bytes": 6547,
+      "git_blob": "d7fc54c0f0013a63def86912b30d84865991aadb",
+      "sha256": "0f47cbf0ce13b20e0a9a6721f38746ce540e613699d5f473776b01f33e4594fa"
+    },
+    "interfaces/schemas/local-engineering/case.schema.json": {
+      "vendored_path": "contracts/zarc-interfaces/local-engineering/case.schema.json",
+      "bytes": 3212,
+      "git_blob": "1f03944a062df0488f3e8c4dfa73861f35b57cda",
+      "sha256": "6ab9ca814f6715d433174a293c6d7008bb3a2f30054cd9750ef8e16a24e3b40e"
+    },
+    "interfaces/schemas/local-engineering/change-request.schema.json": {
+      "vendored_path": "contracts/zarc-interfaces/local-engineering/change-request.schema.json",
+      "bytes": 1394,
+      "git_blob": "47e4c03a6ba968d15441d94aaec9eabe12ecbe50",
+      "sha256": "bbb9cc7915bb7f44c3246eb2ff837cc25011e2364c9afa41fc6e4eccf4659873"
+    },
+    "interfaces/schemas/local-engineering/conformance.schema.json": {
+      "vendored_path": "contracts/zarc-interfaces/local-engineering/conformance.schema.json",
+      "bytes": 2177,
+      "git_blob": "559cdd946567c53f2bedc4756e23659bdc8481e9",
+      "sha256": "16192e4689bb2e0c81c00752d3c0d1f807c7d96be869e3cd4c242850f5a40079"
+    },
+    "interfaces/schemas/local-engineering/design.schema.json": {
+      "vendored_path": "contracts/zarc-interfaces/local-engineering/design.schema.json",
+      "bytes": 1074,
+      "git_blob": "5ec8546c6f1ef4d29a7f0741fbf3824496f9327c",
+      "sha256": "fdf3a60ac318bb6bec4191d01130e927ab2413cf040127640f7f934d3bd67939"
+    },
+    "interfaces/schemas/local-engineering/evidence.schema.json": {
+      "vendored_path": "contracts/zarc-interfaces/local-engineering/evidence.schema.json",
+      "bytes": 2774,
+      "git_blob": "b8eaa4997babd7924fe00042a042efde5a665bd1",
+      "sha256": "12e885729b169153ff281a0859aa4e4eba76d1e97c0c360de4be6e7e427bcc85"
+    },
+    "interfaces/schemas/local-engineering/exchange-package.schema.json": {
+      "vendored_path": "contracts/zarc-interfaces/local-engineering/exchange-package.schema.json",
+      "bytes": 6024,
+      "git_blob": "276a4961591da123608ae447278a9d6438f510c4",
+      "sha256": "e7fbea3a5316e77d8d95fe85c1ba65c1b69ff4481a02837f5afa18a9ff8cfcbb"
+    },
+    "interfaces/schemas/local-engineering/inventory.schema.json": {
+      "vendored_path": "contracts/zarc-interfaces/local-engineering/inventory.schema.json",
+      "bytes": 2583,
+      "git_blob": "de733ac719bfe051e6f94a8def50bc7c2a2e52d7",
+      "sha256": "0b55db423a4a42ad0d5507fd23367b5c80a07306995cfbeca20eaf2c88d8e008"
+    },
+    "interfaces/schemas/local-engineering/needs.schema.json": {
+      "vendored_path": "contracts/zarc-interfaces/local-engineering/needs.schema.json",
+      "bytes": 711,
+      "git_blob": "fb3fb9d2dcfa2f4e09bed8fb1d0bcacd1845100e",
+      "sha256": "3e1323d7457c0edd629f19ee3ae15e14f17635747cc70c775891f8e5ff1cd620"
+    },
+    "interfaces/schemas/local-engineering/permissions.schema.json": {
+      "vendored_path": "contracts/zarc-interfaces/local-engineering/permissions.schema.json",
+      "bytes": 1744,
+      "git_blob": "199c6aee1b8ad14f20065ad0f279ce47c3d09682",
+      "sha256": "2dba237c65a3cc78755e4bc00a021dcfd322a67bb12fc39ced7206fe39007988"
+    },
+    "interfaces/schemas/local-engineering/registry.json": {
+      "vendored_path": "contracts/zarc-interfaces/local-engineering/registry.json",
+      "bytes": 1260,
+      "git_blob": "9fd21b0bd5a258e33127530c14063b9d158a09eb",
+      "sha256": "ebfae2bc61baf9600e0d83e93c1e64afa5e199bee023549efa11b7bbecf53a9d"
+    },
+    "interfaces/schemas/local-engineering/requirements.schema.json": {
+      "vendored_path": "contracts/zarc-interfaces/local-engineering/requirements.schema.json",
+      "bytes": 1541,
+      "git_blob": "bee4160a66fbaa9b10ae4fc5ec94abf70aac3998",
+      "sha256": "6e0df6dfbb2c939ab6d262c76c10f49fa850b341ea7d227d0f5291acd8f20abf"
+    },
+    "interfaces/schemas/local-engineering/verification.schema.json": {
+      "vendored_path": "contracts/zarc-interfaces/local-engineering/verification.schema.json",
+      "bytes": 1566,
+      "git_blob": "129c3e5da7c8f8cca27d7e068f76902fc4bd67bc",
+      "sha256": "19c06cd153741ec3596411f201bdbce7c0a4a5babe15d4669ab8f7eff52728a8"
+    },
+    "interfaces/schemas/local-engineering/workspace.schema.json": {
+      "vendored_path": "contracts/zarc-interfaces/local-engineering/workspace.schema.json",
+      "bytes": 2543,
+      "git_blob": "7f7c893f3040c99983e8ecbc12007db19ba6262e",
+      "sha256": "d519a8bcb6b34909693b46a4b9148079f9a25ae35f95f30ff0af8159cb8e2d5e"
+    }
+  }
+}

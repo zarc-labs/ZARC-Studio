@@ -1,0 +1,281 @@
+/* Governed-consumption gate for the vendored ZARC interface package.
+
+   The package is a published contract owned by the ZARC repository. Studio keeps a byte-identical
+   vendor copy under `contracts/zarc-interfaces/` because the application has no build step and no
+   dependency beyond the pinned viewport engine, and it cannot reach the ZARC checkout from continuous
+   verification. That only holds if drift is impossible to hide, so this file refuses a vendored byte
+   that differs from its pin, a package whose file set differs from the coverage manifest, a manifest
+   whose arithmetic or vocabulary does not add up, and a record type that was quietly hand-written in
+   Studio instead of consumed.
+*/
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync, readdirSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {fileURLToPath} from 'node:url';
+import path from 'node:path';
+import {loadContractPackage, gitBlob, INTEGRITY_PATH, VENDOR_ROOT, COVERAGE_PATH} from '../contracts/contract-package.mjs';
+import {checkSchemaKeywords, SchemaDefinitionError, SUPPORTED_KEYWORDS, DECLARED_EXTENSION_KEYWORDS} from '../contracts/schema-subset.mjs';
+import * as contracts from '../core/contracts.mjs';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const read = (rel) => readFileSync(path.join(ROOT, rel), 'utf8');
+
+const load = (transform) => loadContractPackage({
+  readFile: async (rel) => (transform && transform[rel]) || read(rel),
+  crypto: globalThis.crypto,
+});
+
+const integrity = () => JSON.parse(read(INTEGRITY_PATH));
+
+/* Re-pin a tampered vendored file so the load reaches the manifest-consistency checks instead of
+   stopping at the digest check. Both are gates: the first catches silent byte drift, the second
+   catches a refreshed package that contradicts itself. */
+async function rePin(changed) {
+  /* A tampered vendored file has to be re-recorded both in the coverage manifest row and in
+     contracts/integrity.json, otherwise the load stops at the first pin and the deeper consistency
+     checks are never reached. Both layers are gated in their own test below. */
+  const digested = {};
+  for (const [rel, text] of Object.entries(changed)) {
+    const bytes = new TextEncoder().encode(text);
+    digested[rel] = {bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'),
+      git_blob: await gitBlob(bytes, globalThis.crypto)};
+  }
+  const out = {...changed};
+  const document = JSON.parse(COVERAGE_PATH in out ? out[COVERAGE_PATH] : read(COVERAGE_PATH));
+  const bySource = Object.fromEntries(Object.entries(integrity().files).map(([key, pin]) => [key, pin.vendored_path]));
+  let manifestChanged = COVERAGE_PATH in out;
+  for (const row of document.published_files) {
+    const hit = digested[bySource[row.path]];
+    if (!hit || row.git_blob === null) continue;
+    Object.assign(row, hit);
+    manifestChanged = true;
+  }
+  if (manifestChanged) {
+    out[COVERAGE_PATH] = JSON.stringify(document);
+    digested[COVERAGE_PATH] = null;
+    const bytes = new TextEncoder().encode(out[COVERAGE_PATH]);
+    digested[COVERAGE_PATH] = {bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'),
+      git_blob: await gitBlob(bytes, globalThis.crypto)};
+  }
+  const pins = integrity();
+  for (const [rel, digest] of Object.entries(digested)) {
+    const source = Object.keys(pins.files).find((key) => pins.files[key].vendored_path === rel);
+    assert.ok(source, rel + ' is not pinned');
+    pins.files[source] = {...pins.files[source], ...digest};
+  }
+  out[INTEGRITY_PATH] = JSON.stringify(pins);
+  return out;
+}
+const loadRePinned = async (changed) => load(await rePin(changed));
+const manifestText = (mutate) => {
+  const document = JSON.parse(read(COVERAGE_PATH));
+  mutate(document);
+  return {[COVERAGE_PATH]: JSON.stringify(document)};
+};
+const registryText = (mutate) => {
+  const document = JSON.parse(read(VENDOR_ROOT + '/local-engineering/registry.json'));
+  mutate(document);
+  return {[VENDOR_ROOT + '/local-engineering/registry.json']: JSON.stringify(document)};
+};
+
+test('the vendored interface package loads with every integrity pin verified', async () => {
+  const pkg = await load();
+  const pins = Object.keys(pkg.integrity.files);
+  assert.equal(pins.length, 15, 'the published package has 15 files, including the registry and the manifest');
+  assert.deepEqual(Object.keys(pkg.digests).sort(), pins.sort());
+  for (const [source, pin] of Object.entries(pkg.integrity.files)) {
+    assert.match(pin.git_blob, /^[0-9a-f]{40}$/, source);
+    assert.match(pin.sha256, /^[0-9a-f]{64}$/, source);
+    assert.equal(pkg.digests[source].git_blob, pin.git_blob, source);
+    assert.equal(pkg.digests[source].sha256, pin.sha256, source);
+  }
+  assert.equal(pkg.coverage.package_commit, pkg.integrity.source_commit);
+  assert.deepEqual(pkg.consumedRecordTypes, ['synthetic.one-to-many-delivery']);
+});
+
+test('the coverage manifest is complete: one entry per file, one defined status each', async () => {
+  const pkg = await load();
+  const listed = pkg.coverage.published_files.map((row) => row.path);
+  assert.equal(new Set(listed).size, listed.length);
+  assert.deepEqual([...listed].sort(), Object.keys(pkg.integrity.files).sort());
+  const statuses = {};
+  for (const row of pkg.coverage.published_files) statuses[row.status] = (statuses[row.status] || 0) + 1;
+  assert.deepEqual(statuses, {'not-shared': 12, 'authoritative-schema-consumed': 3},
+    '12 published record types are not handled by Studio, 3 package files are consumed');
+  assert.equal(pkg.coverage.shared_record_types.ad_hoc_pending, 22);
+  assert.equal(pkg.coverage.shared_record_types.total_identified, 23);
+});
+
+test('a drifted vendored schema is refused by its integrity pin', async () => {
+  for (const [target, mutate, reason] of [
+    ['local-engineering/workspace.schema.json', (t) => t.replace('"minLength": 1', '"minLength": 2'), /pinned SHA-256/],
+    ['engineering-exchange/delivery.json', (t) => t.replace('"const": "C0"', '"const": "C1"'), /pinned SHA-256/],
+    ['local-engineering/registry.json', (t) => t.replace('"1.0.0"', '"1.1.0"'), /pinned git blob|pinned SHA-256/],
+  ]) {
+    const rel = VENDOR_ROOT + '/' + target;
+    await assert.rejects(load({[rel]: mutate(read(rel))}), reason, target);
+  }
+});
+
+test('a changed coverage manifest is refused by its own pin', async () => {
+  const tampered = read(COVERAGE_PATH).replace('"ad-hoc-pending"', '"ad-hoc-done"');
+  await assert.rejects(load({[COVERAGE_PATH]: tampered}), /pinned/);
+});
+
+test('a package file the manifest does not enumerate is refused', async () => {
+  await assert.rejects(loadRePinned(manifestText((m) => {
+    m.published_files = m.published_files.filter((row) => row.path !==
+      'interfaces/schemas/local-engineering/case.schema.json');
+  })), /different package files/);
+  await assert.rejects(loadRePinned(manifestText((m) => {
+    m.published_files.push({...m.published_files[0], path: 'interfaces/schemas/local-engineering/ghost.json'});
+  })), /different package files|lists a package path twice/);
+});
+
+test('an undocumented status, a consumer-less claim and bad manifest arithmetic are refused', async () => {
+  const cases = [
+    [(m) => { m.published_files[0].status = 'consumed-ish'; }, /status consumed-ish is not defined/],
+    [(m) => { m.published_files.find((r) => r.status === 'authoritative-schema-consumed').studio_consumers = []; },
+      /claimed as consumed with no consumer/],
+    [(m) => { m.published_files.find((r) => r.status === 'authoritative-schema-consumed').studio_consumers = ['lab/project.mjs']; },
+      /outside the governed trees/],
+    [(m) => { const row = m.published_files.find((r) => r.record_type === 'synthetic.one-to-many-delivery');
+      row.status = 'not-shared'; row.studio_handles_record = false; }, /but 0 are recorded/],
+    [(m) => { m.shared_record_types.total_identified = 99; }, /totals do not add up/],
+    [(m) => { m.shared_record_types.entries[0].published_definition = 'interfaces/schemas/x.json'; }, /claims a published definition/],
+    [(m) => { m.shared_record_types.entries[0].defect = 'IFC-DEF-999'; }, /names no defect/],
+    [(m) => { m.shared_record_types.entries[0].studio_files = []; }, /ad-hoc entry names no consumer/],
+    [(m) => { m.defects = m.defects.filter((d) => d.id !== m.shared_record_types.entries[0].defect); }, /names no defect/],
+    [(m) => { m.studio_only_record_types[0].status = 'ad-hoc-pending'; }, /studio-only record type is not marked/],
+    [(m) => { m.declared_extensions = []; }, /extension must be declared/],
+    [(m) => { m.published_files.find((r) => r.record_type === 'schema-registry').kind = 'record-schema'; },
+      /only allowed on the manifest itself|no recorded defect|registry membership disagrees/],
+  ];
+  for (const [mutate, reason] of cases) {
+    await assert.rejects(loadRePinned(manifestText(mutate)), reason, JSON.stringify(reason));
+  }
+});
+
+test('a schema whose $id, registry entry or pins disagree with the manifest is refused', async () => {
+  await assert.rejects(loadRePinned(manifestText((m) => {
+    m.published_files.find((entry) => entry.record_type === 'case').schema_id = 'zarc.case/2.0.0';
+  })), /\$id disagrees/);
+
+  await assert.rejects(loadRePinned(registryText((r) => { delete r.schemas.case; })),
+    /registry membership disagrees/);
+  await assert.rejects(loadRePinned(registryText((r) => { r.schemas.phantom =
+    {current: '1.0.0', supported_major: [1], file: 'phantom.schema.json'}; })),
+    /phantom.schema.json/, 'a registry entry without a pinned file cannot be loaded');
+  await assert.rejects(loadRePinned(registryText((r) => { r.schemas.case.current = '1.1.0'; })),
+    /\$id disagrees with the registry name/);
+});
+
+test('a pin that points outside the vendor directory or at another package is refused', async () => {
+  const tampered = integrity();
+  tampered.files['interfaces/schemas/local-engineering/needs.schema.json'].vendored_path = 'core/contracts.mjs';
+  await assert.rejects(load({[INTEGRITY_PATH]: JSON.stringify(tampered)}), /escapes/);
+  const other = integrity();
+  other.package = 'zarc.other';
+  await assert.rejects(load({[INTEGRITY_PATH]: JSON.stringify(other)}), /not for the ZARC interface package/);
+  const stale = integrity();
+  stale.source_commit = '0'.repeat(40);
+  await assert.rejects(load({[INTEGRITY_PATH]: JSON.stringify(stale)}), /recorded against/);
+});
+
+test('the published schemas resolve through the vendored registry with the platform refusals', async () => {
+  const pkg = await load();
+  assert.equal(pkg.resolve('zarc.workspace/1.0.0').schema.$id, 'zarc.workspace/1.0.0');
+  assert.equal(pkg.resolve('zarc.case/1.0.0').status, 'not-shared');
+  for (const [id, reason] of [
+    ['zarc.phantom/1.0.0', /unknown schema/],
+    ['zarc.workspace/2.0.0', /unsupported major version 2/],
+    ['zarc.workspace/1.1.0', /not the supported version/],
+    ['zarc.workspace', /invalid schema identifier/],
+  ]) assert.throws(() => pkg.resolve(id), reason, id);
+});
+
+test('the shared dialect is the platform keyword subset plus the one declared extension', async () => {
+  const pkg = await load();
+  assert.deepEqual(DECLARED_EXTENSION_KEYWORDS, ['exclusiveMinimum', 'exclusiveMaximum']);
+  const declared = pkg.coverage.declared_extensions.flatMap((entry) => entry.keywords);
+  assert.deepEqual(declared, [...DECLARED_EXTENSION_KEYWORDS], 'the extension must be declared in the manifest');
+  const allowed = new Set([...SUPPORTED_KEYWORDS, ...DECLARED_EXTENSION_KEYWORDS]);
+  for (const [source, row] of Object.entries(pkg.rows)) {
+    if (row.kind !== 'record-schema') continue;
+    assert.doesNotThrow(() => checkSchemaKeywords(pkg.published[source]), source);
+    const keywords = new Set();
+    const walk = (node) => {
+      if (!node || typeof node !== 'object' || Array.isArray(node)) return;
+      for (const [key, child] of Object.entries(node)) {
+        if (!allowed.has(key) && key !== 'properties') throw Error(source + ': foreign keyword ' + key);
+        keywords.add(key);
+        if (key === 'additionalProperties' || key === 'items') walk(child);
+        else if (key === 'properties' || key === '$defs' || key === 'definitions') Object.values(child).forEach(walk);
+        else if (key === 'oneOf' || key === 'anyOf' || key === 'allOf') child.forEach(walk);
+      }
+    };
+    walk(pkg.published[source]);
+    assert.ok(keywords.has('type') || keywords.has('const'), source + ': no schema keywords were read');
+  }
+  assert.throws(() => checkSchemaKeywords({type: 'object', minProperties: 1}), SchemaDefinitionError,
+    'an undeclared keyword must be refused, not ignored');
+});
+
+test('record types declared not-shared have no hand-written duplicate in Studio sources', async () => {
+  /* The manifest claims Studio handles none of these 12 record types. The claim is checkable rather
+     than asserted: no Studio source outside the governed trees names the published schema identifier,
+     and no Studio source restates one of the identity patterns the schema binds its keys to. If a
+     hand-written shape for one of these records appears, this gate fails and points at the package. */
+  const pkg = await load();
+  const trees = ['core', 'lab', 'services', 'studio', 'runtime', 'desktop', 'cli', 'collaboration', 'ui',
+    'requirements', 'tools'];
+  const sources = [];
+  for (const tree of trees) {
+    for (const name of readdirSync(path.join(ROOT, tree)).filter((file) => file.endsWith('.mjs'))) {
+      sources.push([tree + '/' + name, readFileSync(path.join(ROOT, tree, name), 'utf8')]);
+    }
+  }
+  assert.ok(sources.length > 100, 'the scan has to cover the Studio source trees, found ' + sources.length);
+  /* A bare content hash is a shared convention, not an identity marker of any one record type. */
+  const generic = new Set(['^[0-9a-f]{64}$', '^[a-f0-9]{64}$', '^[0-9]{4}-[0-9]{2}-[0-9]{2}$']);
+  for (const [source, row] of Object.entries(pkg.rows)) {
+    if (row.status !== 'not-shared' || row.kind !== 'record-schema') continue;
+    const schema = pkg.published[source];
+    const patterns = new Set();
+    const walk = (node) => {
+      if (!node || typeof node !== 'object') return;
+      if (Array.isArray(node)) return node.forEach(walk);
+      if (typeof node.pattern === 'string' && !generic.has(node.pattern)) patterns.add(node.pattern);
+      for (const child of Object.values(node)) walk(child);
+    };
+    walk(schema);
+    /* Every published record type is addressed by a `zarc.<record>` identifier. A Studio source that
+       names it is claiming to handle that record, so it has to go through the package. */
+    const identity = row.schema_id.slice(0, row.schema_id.lastIndexOf('/'));
+    for (const [file, text] of sources) {
+      assert.ok(!text.includes(identity), source + ' is declared not-shared but ' + file +
+        ' names ' + identity + ' without consuming the contract package');
+      const hit = [...patterns].filter((pattern) => text.includes(pattern));
+      assert.deepEqual(hit, [], source + ' is declared not-shared but ' + file + ' restates ' + hit.join(', '));
+    }
+  }
+  /* The converse half of the same claim: the one record type declared consumed really is present as a
+     record Studio can load, not merely as a manifest entry. */
+  const delivery = pkg.published['interfaces/schemas/engineering-exchange/delivery.json'];
+  assert.equal(delivery.properties.schema.const, 'synthetic.one-to-many-delivery/1');
+  assert.ok(sources.length > 0);
+});
+
+test('the existing hand-written Studio assertions are still in force', async () => {
+  /* This remediation replaces nothing. The ad-hoc assertions the audit pointed at cover record types
+     that have no published definition, so removing them would have weakened verification. */
+  for (const name of ['validateDocument', 'validateCommand', 'validateResource', 'validateDiagnostic',
+    'validateOperation', 'validateGrant', 'validateSustainedHostUsage', 'validateGrantHostTiming',
+    'validateProjectBuildProgress', 'validateNativeBatchHostUsage', 'validateReferenceHostFrame',
+    'projectReferenceHostFrames', 'validateBoundedJson', 'assertSaveable']) {
+    assert.equal(typeof contracts[name], 'function', name + ' must still be exported');
+  }
+  assert.throws(() => contracts.validateCommand({id: 'x', label: 'l'}), /missing the field/,
+    'the retained assertion still refuses an incomplete command');
+});

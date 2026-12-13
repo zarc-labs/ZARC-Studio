@@ -1,0 +1,18 @@
+{
+  "schema": "zarc.schema-registry/1.0.0",
+  "api_version": "1.0.0",
+  "schemas": {
+    "workspace": {"current": "1.0.0", "supported_major": [1], "file": "workspace.schema.json"},
+    "needs": {"current": "1.0.0", "supported_major": [1], "file": "needs.schema.json"},
+    "inventory": {"current": "1.0.0", "supported_major": [1], "file": "inventory.schema.json"},
+    "requirements": {"current": "1.0.0", "supported_major": [1], "file": "requirements.schema.json"},
+    "design": {"current": "1.0.0", "supported_major": [1], "file": "design.schema.json"},
+    "verification": {"current": "1.0.0", "supported_major": [1], "file": "verification.schema.json"},
+    "evidence": {"current": "1.0.0", "supported_major": [1], "file": "evidence.schema.json"},
+    "permissions": {"current": "1.0.0", "supported_major": [1], "file": "permissions.schema.json"},
+    "change-request": {"current": "1.0.0", "supported_major": [1], "file": "change-request.schema.json"},
+    "conformance": {"current": "1.0.0", "supported_major": [1], "file": "conformance.schema.json"},
+    "exchange-package": {"current": "1.0.0", "supported_major": [1], "file": "exchange-package.schema.json"},
+    "case": {"current": "1.0.0", "supported_major": [1], "file": "case.schema.json"}
+  }
+}
