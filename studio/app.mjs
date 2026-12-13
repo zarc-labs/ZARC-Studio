@@ -31,6 +31,7 @@ import {replacementTypes,planEcuReplacement} from './ecu-replacement.mjs';
 import {planServiceAllocation} from './service-allocation.mjs';
 import {createNestedDock,initialNestedDock} from './nested-docking.mjs';
 import {createScratchRecovery,summarizeScratchCheckpoint} from './scratch-recovery.mjs';
+import {createLayoutRecovery} from './layout-recovery.mjs';
 let languageStorage;try{languageStorage=globalThis.localStorage;}catch{}
 const i18n=createI18n({storage:languageStorage,preferredLanguages:navigator.languages??[navigator.language]});
 const t=(key,params)=>i18n.t(key,params);
@@ -117,9 +118,19 @@ bindSplitter('leftSplitter','explorerWidth','x',()=>($('panelArrangement').value
 $('resetLayout').onclick=()=>{panelState={explorer:true,inspector:true,monitor:true};$('explorerWidth').value='210';$('inspectorWidth').value='248';$('monitorHeight').value='150';$('panelArrangement').value='standard';applyDisplay();globalThis.dispatchEvent(new Event('resize'));};
 $('settings').onclick=()=>$('settingsDialog').showModal();
 function layoutSnapshot(){return validateLayout({version:1,page,secondary:secondaryPage,tabs:openPages,splitDirection:$('splitDirection').value,splitRatio:Number($('splitRatio').value),explorer:Number($('explorerWidth').value),inspector:Number($('inspectorWidth').value),monitorHeight:Number($('monitorHeight').value),arrangement:$('panelArrangement').value,panels:panelState,...(nestedDock.enabled?{nested:nestedDock.snapshot()}:{} )});}
+const currentLayoutRecovery=createLayoutRecovery({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)},validateLayout);
+let layoutRetentionTimer=null;
+function currentLayoutControls(message){try{const enabled=currentLayoutRecovery.enabled(),retained=currentLayoutRecovery.retained()!==null;$('layoutRemember').disabled=enabled||retained;$('layoutForget').disabled=!retained;$('currentLayoutStatus').textContent=message??(enabled?'Current layout retention on.':retained?'Retained layout available; forget it to enable again.':'Current layout retention off.');}catch{$('layoutRemember').disabled=$('layoutForget').disabled=true;$('currentLayoutStatus').textContent='Local layout retention unavailable.';}}
+function stopLayoutTimer(){if(layoutRetentionTimer!==null){clearInterval(layoutRetentionTimer);layoutRetentionTimer=null;}}
+function checkpointLayout(){if(!currentLayoutRecovery.enabled())return;try{currentLayoutRecovery.save(layoutSnapshot());}catch(e){stopLayoutTimer();currentLayoutControls('Layout retention stopped: '+e.message);}}
+function startLayoutTimer(){stopLayoutTimer();layoutRetentionTimer=setInterval(checkpointLayout,2000);}
+function resumeCurrentLayout(){try{const saved=currentLayoutRecovery.resume();if(saved){restoreLayout(saved);startLayoutTimer();currentLayoutControls('Retained current layout restored.');}else currentLayoutControls();}catch(e){currentLayoutRecovery.stop();stopLayoutTimer();currentLayoutControls('Retained layout not restored: '+e.message);}}
+$('layoutRemember').onclick=()=>guard(()=>{try{currentLayoutRecovery.enable(layoutSnapshot());startLayoutTimer();}finally{currentLayoutControls();}});
+$('layoutForget').onclick=()=>guard(()=>{const raw=currentLayoutRecovery.retained();if(raw!==null&&confirm('Forget the retained current layout and stop automatic layout restoration?')){currentLayoutRecovery.forget(raw);stopLayoutTimer();}currentLayoutControls();});
+
 function refreshLayouts(){opts('layoutPreset',namedLayouts.map((v,i)=>[String(i),v.name]));$('layoutLoad').disabled=$('layoutRemove').disabled=!namedLayouts.length;$('layoutStatus').textContent=namedLayouts.length+' named layouts · local display preferences only';}
 function persistLayouts(next){try{localStorage.setItem('zarc.next.layouts.v1',json(next));}catch(e){throw Error('Cannot save local layout: '+e.message);}namedLayouts=next;refreshLayouts();}
-function restoreLayout(raw){const v=validateLayout(raw);nestedDock.disable();page=v.page;secondaryPage=v.secondary;openPages=v.tabs.slice();if(v.nested){nestedDock.enable(v.nested,v.page);syncNestedDock();}$('splitDirection').value=v.splitDirection;$('splitRatio').value=v.splitRatio;panelState={...v.panels};$('explorerWidth').value=v.explorer;$('inspectorWidth').value=v.inspector;$('monitorHeight').value=v.monitorHeight;$('panelArrangement').value=v.arrangement;document.body.classList.remove('focus','presentation');$('focus').setAttribute('aria-pressed','false');$('presentation').setAttribute('aria-pressed','false');applyDisplay();renderPages();globalThis.dispatchEvent(new Event('resize'));}
+function restoreLayout(raw){const v=validateLayout(raw);nestedDock.disable();page=v.page;secondaryPage=v.secondary;openPages=v.tabs.slice();if(requestedWorkspace)history.replaceState(null,'','#workspace='+page);if(v.nested){nestedDock.enable(v.nested,v.page);syncNestedDock();}$('splitDirection').value=v.splitDirection;$('splitRatio').value=v.splitRatio;panelState={...v.panels};$('explorerWidth').value=v.explorer;$('inspectorWidth').value=v.inspector;$('monitorHeight').value=v.monitorHeight;$('panelArrangement').value=v.arrangement;document.body.classList.remove('focus','presentation');$('focus').setAttribute('aria-pressed','false');$('presentation').setAttribute('aria-pressed','false');applyDisplay();renderPages();globalThis.dispatchEvent(new Event('resize'));}
 let appliedRolePreset=null;
 function refreshRolePresetStatus(){const select=$('roleWorkspacePreset');const option=[...select.options].find(o=>o.value===appliedRolePreset);$('rolePresetStatus').textContent=option?t('rolePresetApplied',{name:option.textContent}):'';}
 $('applyRoleWorkspacePreset').onclick=()=>guard(()=>{const select=$('roleWorkspacePreset');restoreLayout(workspacePreset(select.value));if(requestedWorkspace)history.replaceState(null,'','#workspace='+page);appliedRolePreset=select.value;refreshRolePresetStatus();});
@@ -614,7 +625,7 @@ function startNativeDock(){
   }catch(e){notify('Dock offer refused: '+e.message);}finally{if(offer)try{await nativeDock.ack(offer.ticket,accepted);}catch(e){notify('Dock acknowledgement unavailable: '+e.message);}dockPolling=false;}};
  nativeDockTimer=setInterval(()=>void poll(),500);void poll();
 }
-window.addEventListener('pagehide',event=>{if(!event.persisted){checkpointScratch();clearInterval(scratchTimer);if(nativeDockTimer!==null)clearInterval(nativeDockTimer);appClosed=true;assetTextJob?.abort();if(timer!==null)clearInterval(timer);stopReplay();cancelScenario('Page closed');stopVideo();renderer?.dispose();engine.close();native.close();projectServices.close();development.close();engineering.close();assistant?.close();stopVideo();closeDetached();}});
+window.addEventListener('pagehide',event=>{if(!event.persisted){checkpointScratch();checkpointLayout();stopLayoutTimer();clearInterval(scratchTimer);if(nativeDockTimer!==null)clearInterval(nativeDockTimer);appClosed=true;assetTextJob?.abort();if(timer!==null)clearInterval(timer);stopReplay();cancelScenario('Page closed');stopVideo();renderer?.dispose();engine.close();native.close();projectServices.close();development.close();engineering.close();assistant?.close();stopVideo();closeDetached();}});
 const languageSelect=$('interfaceLanguage');
 languageSelect.replaceChildren(new Option(t('auto'),'auto'),...Object.entries(languages).map(([code,name])=>{const option=new Option(name,code);option.lang=code;return option;}));
 languageSelect.value=i18n.preference;
@@ -667,7 +678,7 @@ function ensureGraphics(){
   }catch(e){if(appClosed)return;graphicsFailed=true;pendingAssembly=null;performance.mark('studio-renderer-unavailable');$('renderFallback').hidden=false;$('renderState').textContent='3D unavailable';$('asset').disabled=true;$('assetClear').disabled=true;graphicsControls();throw e;}
  });
 }
-shellReady=true;if(visiblePage('vehicle')&&!$('vehicleViewport').hidden)ensureGraphics();startNativeDock();
+resumeCurrentLayout();shellReady=true;if(visiblePage('vehicle')&&!$('vehicleViewport').hidden)ensureGraphics();startNativeDock();
 let nativeDocumentCandidate=null;
 const nativeReview=$('nativeDocumentReview');
 nativeReview.addEventListener('close',()=>{nativeDocumentCandidate=null;$('nativeDocumentRows').replaceChildren();$('nativeDocumentSummary').textContent='';$('nativeDocumentError').textContent='';if(!appClosed)$('workbench').focus({preventScroll:true});});
