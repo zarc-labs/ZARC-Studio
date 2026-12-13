@@ -41,5 +41,28 @@ export async function buildScenarioRegressionPackage(baseline,current,subtle=glo
   if(hash.byteLength!==32)throw Error('Invalid SHA-256 digest');
   manifest.push({name,bytes:bytes.length,sha256:Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('')});
  }
- return {schema:'zarc-studio.synthetic-regression-package/1',classification:'UNSIGNED_LOCAL_SYNTHETIC_RECORDS',encoding:'UTF-8 encoded embedded JSON text; not original imported file bytes',manifest,files};
+ const result={schema:'zarc-studio.synthetic-regression-package/1',classification:'UNSIGNED_LOCAL_SYNTHETIC_RECORDS',encoding:'UTF-8 encoded embedded JSON text; not original imported file bytes',manifest,files};if(encoder.encode(JSON.stringify(result,null,2)).length>MAX_REGRESSION_PACKAGE_BYTES)throw Error('Serialized evidence package exceeds import size limit');return result;
+}
+
+export const MAX_REGRESSION_PACKAGE_BYTES=64000000;
+const packageNames=Object.freeze(['baseline.json','current.json','comparison.json']);
+const exactKeys=(v,keys)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
+/* Inspect exported packages without granting source authority or importing project state. */
+export async function inspectScenarioRegressionPackage(text,subtle=globalThis.crypto?.subtle){
+ if(typeof text!=='string'||text.length>MAX_REGRESSION_PACKAGE_BYTES||new TextEncoder().encode(text).length>MAX_REGRESSION_PACKAGE_BYTES)throw Error('Regression package exceeds admitted size');
+ if(typeof subtle?.digest!=='function')throw Error('SHA-256 unavailable; package not inspected');
+ const p=JSON.parse(text);
+ if(!exactKeys(p,['schema','classification','encoding','manifest','files'])||p.schema!=='zarc-studio.synthetic-regression-package/1'||p.classification!=='UNSIGNED_LOCAL_SYNTHETIC_RECORDS'||p.encoding!=='UTF-8 encoded embedded JSON text; not original imported file bytes'||!exactKeys(p.files,packageNames)||!Array.isArray(p.manifest)||p.manifest.length!==packageNames.length)throw Error('Invalid unsigned regression package');
+ const encoder=new TextEncoder(),names=new Set(),parsed={},verified=[];let total=0;
+ for(const entry of p.manifest){
+  if(!exactKeys(entry,['name','bytes','sha256'])||!packageNames.includes(entry.name)||names.has(entry.name)||!Number.isSafeInteger(entry.bytes)||entry.bytes<1||!/^[a-f0-9]{64}$/.test(entry.sha256)||typeof p.files[entry.name]!=='string')throw Error('Invalid or duplicate manifest entry');
+  names.add(entry.name);const bytes=encoder.encode(p.files[entry.name]);total+=bytes.length;
+  if(total>32000000||bytes.length!==entry.bytes)throw Error('Embedded content length or budget mismatch');
+  const hash=await subtle.digest('SHA-256',bytes);
+  if(hash.byteLength!==32||Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('')!==entry.sha256)throw Error('Embedded content SHA-256 mismatch: '+entry.name);
+  parsed[entry.name]=JSON.parse(p.files[entry.name]);verified.push({...entry});
+ }
+ const computed=compareScenarioRuns(parsed['baseline.json'],parsed['current.json']);
+ if(json(computed)!==json(parsed['comparison.json']))throw Error('Embedded comparison differs from recomputed retained-record comparison');
+ return {schema:'zarc-studio.synthetic-regression-inspection/1',classification:'UNSIGNED_CONTENT_CONSISTENCY_ONLY',integrity:'MATCH',sourceAuthentication:'NOT VERIFIED',execution:'NOT VERIFIED',acceptance:'NOT RUN',manifest:verified,comparison:computed};
 }

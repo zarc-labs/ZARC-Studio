@@ -1,0 +1,5 @@
+# STU-TEST-004 — regression package inspection increment
+
+Extends the existing synthetic regression export with bounded local re-import inspection. The inspector checks exact manifest inventory, embedded byte lengths and SHA-256, reconstructs the comparison from both retained reports and refuses mismatched comparisons even if their manifest digest was regenerated. The package is unsigned; content consistency is not source authentication, proof of execution or formal acceptance. Inspection does not change the active project. Stale asynchronous inspection results are discarded after project/generation changes, a new file operation or explicit clear. Scenario assertion edits and running scenarios participate in the unload guard.
+
+Added round-trip, tampered byte, rehashed inconsistent comparison, malformed inventory and unavailable digest tests. Static syntax and literal DOM checks passed in connector execution. Full Node/browser execution is not claimed by this commit; local Git DNS remains blocked. STU-TEST-004 remains DRAFT / NOT RUN pending appropriate executed verification.

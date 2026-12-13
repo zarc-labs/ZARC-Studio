@@ -22,7 +22,7 @@ import {mountMeasurementTools} from './measurement-tools.mjs';
 import {mountAssistant} from './assistant-workspace.mjs';
 import {admitMetadataChange} from '../core/assistant-context.mjs';
 import {rankSearch,declaredResources,anchorSeparation,boundedPlot,validateViewpoint,expandScenario,validateLayout,overlayRows,accessibleSamplePage,accessibleCamera,createPlotAxis,projectPlotSegments,createRetainedSeriesCache,createPresentationLatch,appendMediaCue,mediaCompanionText,validateScenarioAssertions,evaluateScenarioAssertions} from './analysis.mjs';
-import {admitScenarioRun,compareScenarioRuns,buildScenarioRegressionPackage} from './scenario-regression.mjs';
+import {admitScenarioRun,compareScenarioRuns,buildScenarioRegressionPackage,inspectScenarioRegressionPackage,MAX_REGRESSION_PACKAGE_BYTES} from './scenario-regression.mjs';
 
 import {createI18n,bindLocale,languages} from './i18n.mjs';
 import {mountVirtualWindow} from './virtual-window.mjs';
@@ -163,7 +163,7 @@ const twinGraph=text('section','');twinGraph.setAttribute('aria-label','Engineer
 const twin=mountTwin({graphRoot:twinGraph,root:$('engineeringHierarchy'),inspector:twinInspector,pick:id=>pick(id,true),download,guard,projectIdentity:()=>projectId,openVehicle:()=>navigate('vehicle'),openTrace:async link=>{if(!trace)await $('loadTrace').onclick();if(!trace||trace.version!==link.revision)throw Error('Link revision does not match the loaded Studio register');const rows=trace.rows.filter(r=>link.kind==='requirement'?r.id===link.id:link.kind==='verification'?r.verificationId===link.id:r.evidenceInputs.includes(link.id));if(rows.length!==1)throw Error('Link unavailable or ambiguous in the controlled Studio register');navigate('requirements');$('traceFilter').value=rows[0].id;renderTrace();},visualize:spec=>{if(spec&&graphicsFailed)throw Error('3D unavailable; hierarchy remains available');if(spec)setWalkthrough(false);pendingAssembly=spec;renderer?.setEngineeringAssembly(spec);if(spec)$('twinModeLegend').textContent=spec.imported?'USER-SUPPLIED GEOMETRY · normalized display, not verified physical CAD or runtime evidence':'SCHEMATIC REFERENCE ASSEMBLY · not actual CAD or runtime evidence';else renderTwinOverlay(project.snapshot());}});
 function stop(){if(timer!==null){clearInterval(timer);timer=null;}if(['running','paused'].includes(engine.status))observation=engine.stop();renderTelemetry();}
 function finishCapture(){if(capturing&&capture){lastCapture=capture.export();captureDirty=true;if(capture.triggerWindow){capture.finishTrigger();lastTrigger=capture.triggerWindow();triggerDirty=true;}capturing=false;capture=null;}}
-function resetModel(candidate=createReferenceSimulation(project,{vehicleModel:'si-motion/1'})){engineering.configurationChanged();development.invalidate();cancelScenario('Configuration changed');stop();finishCapture();engine.close();engine=candidate;observation=engine.snapshot();trend=[];referenceDisplay.invalidate();referenceDisplayControls();$('liveSampleTable').replaceChildren();$('liveTableStatus').textContent='Reference changed. Request a new sample table.';generation++;assistant?.refreshScope();triggerCatalogGeneration=null;scenarioReport=null;scenarioBaseline=null;resetScenarioRegression();$('scenarioStatus').textContent='NOT RUN for current configuration';$('scenarioProgress').value=0;$('scenarioExport').disabled=true;$('scenarioResult').textContent='NOT RUN for current configuration';renderTelemetry();}
+function resetModel(candidate=createReferenceSimulation(project,{vehicleModel:'si-motion/1'})){engineering.configurationChanged();development.invalidate();cancelScenario('Configuration changed');stop();finishCapture();engine.close();engine=candidate;observation=engine.snapshot();trend=[];referenceDisplay.invalidate();referenceDisplayControls();$('liveSampleTable').replaceChildren();$('liveTableStatus').textContent='Reference changed. Request a new sample table.';generation++;assistant?.refreshScope();triggerCatalogGeneration=null;scenarioReport=null;scenarioBaseline=null;resetScenarioRegression();clearRegressionInspection();$('scenarioStatus').textContent='NOT RUN for current configuration';$('scenarioProgress').value=0;$('scenarioExport').disabled=true;$('scenarioResult').textContent='NOT RUN for current configuration';renderTelemetry();}
 function mutate(fn,revert=()=>project.undo()){if(capturing||video||assetBusy)throw Error(t('finishRecordingEdit'));if(engine.status==='running')throw Error(t('pauseSimulationEdit'));fn();let next;try{next=createReferenceSimulation(project,{vehicleModel:'si-motion/1'});workspace.replace(serializeProject(project.snapshot()));}catch(e){next?.close();revert();throw Error('Configuration refused: '+e.message);}dirty=true;savedIds.delete(projectId);workspaceDirty=true;resetModel(next);renderProject();persistRecovery();}
 let viewpoints=[],lastTrigger=null,triggerDirty=false,triggerCatalogGeneration=null,scenarioJob=null,scenarioDirty=false,scenarioAssertionsDirty=false,scenarioBaseline=null,scenarioRegression=null;
 const defaultScenario='[{"steps":50,"throttle":0.65,"friction":1},{"steps":50,"brake":0.7,"friction":1}]';
@@ -328,6 +328,8 @@ $('scenarioRun').onclick=()=>guard(()=>{if(scenarioJob)return;const segments=sce
  worker.onmessage=event=>{if(scenarioJob!==job||projectId!==job.projectId||generation!==job.generation||event.data?.id!==id)return;const m=event.data;if(m.kind==='progress'&&Number.isInteger(m.completed)&&m.completed>=0&&m.completed<=total&&m.total===total){$('scenarioProgress').value=m.completed;return;}if(m.kind==='error'){fail(m.message);return;}if(m.kind!=='result'||m.output?.final?.clock?.elapsedMs!==total*100||!Array.isArray(m.output.frames)){fail('Invalid worker result');return;}let assertionReview;try{assertionReview=evaluateScenarioAssertions(assertions,m.output,total);}catch(e){fail(e.message);return;}worker.terminate();scenarioJob=null;scenarioReport={classification:'Synthetic internal candidate; not formal verification',runId:id,project:p,scenario:kind,segments,assertionReview,output:m.output};$('scenarioResult').textContent=json({classification:scenarioReport.classification,final:m.output.final.model.vehicle,frames:m.output.frames.length,dropped:m.output.dropped,assertionReview});$('scenarioProgress').value=total;$('scenarioStatus').textContent='Completed '+total+' logical steps · assertions '+assertionReview.status+' · acceptance NOT RUN';scenarioControls();};worker.onerror=e=>fail(e.message||'Worker unavailable');worker.postMessage({kind:'synthetic-scenario',id,project:p,segments});});
 $('scenarioCancel').onclick=()=>cancelScenario();$('scenarioExport').onclick=()=>{if(scenarioReport)download('zarc-scenario.json',json(scenarioReport));};
 $('scenarioDefinition').oninput=()=>{scenarioDirty=true;$('scenario').value='custom';};
+let regressionInspectionEpoch=0;
+function clearRegressionInspection(){regressionInspectionEpoch++;$('scenarioPackageStatus').textContent='No package inspected.';$('scenarioPackageResult').textContent='';}
 function resetScenarioRegression(){
  scenarioRegression=null;$('scenarioRegressionRows').replaceChildren();$('scenarioRegressionExport').disabled=true;
  $('scenarioRegressionCompare').disabled=!scenarioBaseline||!scenarioReport||Boolean(scenarioJob);
@@ -347,6 +349,17 @@ $('scenarioRegressionCompare').onclick=()=>guard(()=>{
 $('scenarioRegressionExport').onclick=()=>guard(async()=>{
  const selection=scenarioRegression;if(!selection)return;const pkg=await buildScenarioRegressionPackage(selection.baseline,selection.current);
  if(scenarioRegression!==selection)return;download('zarc-synthetic-regression-package.json',json(pkg));
+});
+$('scenarioPackageClear').onclick=clearRegressionInspection;
+onFile('scenarioPackageOpen',MAX_REGRESSION_PACKAGE_BYTES,async data=>{
+ const epoch=++regressionInspectionEpoch,owner=projectId,revision=generation,requestEpoch=fileEpoch;
+ $('scenarioPackageResult').textContent='';$('scenarioPackageStatus').textContent='Checking embedded record hashes and recomputing comparison…';
+ try{
+  const inspected=await inspectScenarioRegressionPackage(data);
+  if(epoch!==regressionInspectionEpoch||owner!==projectId||revision!==generation||requestEpoch!==fileEpoch)return;
+  $('scenarioPackageStatus').textContent='Embedded hashes match; retained comparison '+inspected.comparison.status+' · unsigned · execution NOT VERIFIED · acceptance NOT RUN.';
+  $('scenarioPackageResult').textContent=json(inspected);
+ }catch(e){if(epoch!==regressionInspectionEpoch||owner!==projectId||revision!==generation||requestEpoch!==fileEpoch)return;$('scenarioPackageStatus').textContent='Package refused: '+e.message;throw e;}
 });
 $('scenarioAssertions').oninput=()=>{scenarioAssertionsDirty=true;};
 $('scenarioAssertionsExport').onclick=()=>guard(()=>{download('zarc-scenario-assertions.json',json(validateScenarioAssertions(JSON.parse($('scenarioAssertions').value))));scenarioAssertionsDirty=false;});
@@ -563,7 +576,7 @@ $('assetClear').onclick=()=>guard(()=>{if(assetBusy)return;renderer?.clearAsset(
 let drawFrame=null;function schedulePlots(){if(drawFrame!==null)return;drawFrame=requestAnimationFrame(()=>{drawFrame=null;livePlot();if(visiblePage('measurement'))guard(drawRecorded);});}
 new ResizeObserver(schedulePlots).observe($('livePlot'));
 window.addEventListener('resize',schedulePlots);
-window.addEventListener('beforeunload',event=>{if(workspaceDirty||dirty||sourceDirty||sourceDocs.some(d=>d.dirty)||triggerDirty||scenarioDirty||capturing||captureDirty||calibrationDirty||notesDirty||draft.dirty()||[...projectArtifacts.entries()].some(([id,a])=>id!==projectId&&hasScratch(a))||development.active()||engineering.active()||engineering.dirty()||measurementTools.dirty()||twin.dirty()||video){event.preventDefault();event.returnValue='';}});
+window.addEventListener('beforeunload',event=>{if(workspaceDirty||dirty||sourceDirty||sourceDocs.some(d=>d.dirty)||triggerDirty||scenarioDirty||scenarioAssertionsDirty||scenarioJob||capturing||captureDirty||calibrationDirty||notesDirty||draft.dirty()||[...projectArtifacts.entries()].some(([id,a])=>id!==projectId&&hasScratch(a))||development.active()||engineering.active()||engineering.dirty()||measurementTools.dirty()||twin.dirty()||video){event.preventDefault();event.returnValue='';}});
 const scratchTimer=setInterval(checkpointScratch,5000);
 const nativeDock=globalThis.zarcNativeDock;let nativeDockTimer=null,dockBusy=false,dockPolling=false;
 const sameDock=(a,b)=>a&&b&&a.sha256===b.sha256&&a.index===b.index;
