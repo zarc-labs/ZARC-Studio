@@ -31,12 +31,12 @@ test('missing trace is explicit and CSV escapes formulas and quotes',()=>{
  assert.ok(csv.includes('"\'=1+1"'));assert.ok(csv.includes('"a,""b"""'));
 });
 
-test('direct clause links are separate from requirement links and reverse evidence is not a verdict',()=>{
+test('feature clause context is separate from direct links and reverse evidence is not a verdict',()=>{
  const d=load(),f=d[3].features[0],clause=d[4].ids.clauses[0];
  f.baseline.push(clause);
  const m=buildTrace(...d),r=m.upstreamRows.find(x=>x.id===clause);
  assert.equal(r.kind,'clause');assert.deepEqual(r.featureIds,[f.id]);
- assert.deepEqual(r.studioRequirementIds,[...f.requirements].sort());
+ assert.equal(r.studioRequirementIds,null);assert.deepEqual(r.featureStudioRequirementIds,[...f.requirements].sort());
  assert.equal(m.counts.upstreamClausesLinked,1);
  assert.equal(m.counts.upstreamClauses,d[4].ids.clauses.length);
  for(const row of m.rows){
@@ -47,4 +47,21 @@ test('direct clause links are separate from requirement links and reverse eviden
   assert.equal(row.integrity,row.evidencePresent?'NOT CHECKED':'NO RECORD');
  }
  d[3].features[0].baseline.push(clause);assert.throws(()=>buildTrace(...d),/duplicate feature link/);
+});
+
+
+test('direct mapping cannot inherit unrelated feature requirements',()=>{
+ const d=load(),f=d[3].features.find(f=>f.requirements.length>1);
+ const id=d[4].ids.requirements[0],local=f.requirements[0],other=f.requirements[1];
+ f.baseline=[id];
+ const byId=new Map([...d[4].ids.requirements.map(id=>[id,{id,kind:'requirement',disposition:'PENDING',studio_requirement_ids:[]}]),...d[4].ids.clauses.map(id=>[id,{id,kind:'clause',disposition:'PENDING',studio_requirement_ids:[]}])]);
+ byId.set(id,{id,kind:'requirement',disposition:'PARTIAL',studio_requirement_ids:[local]});
+ const a={authority:'CANDIDATE ONLY',byId},m=buildTrace(...d,a),u=m.upstreamRows.find(x=>x.id===id);
+ assert.deepEqual(u.studioRequirementIds,[local]);assert.ok(u.featureStudioRequirementIds.includes(other));
+ assert.deepEqual(m.reverse.upstream[id],[local]);assert.ok(m.reverse.featureUpstream[id].includes(other));
+ assert.deepEqual(m.rows.find(x=>x.id===local).directUpstreamIds,[id]);
+ assert.deepEqual(m.rows.find(x=>x.id===other).directUpstreamIds,[]);
+ assert.equal(m.directApplicability,'CANDIDATE ONLY');
+ assert.ok(exportCsv(m.rows).includes('"featureUpstreamIds","directUpstreamIds"'));
+ byId.delete(id);assert.throws(()=>buildTrace(...d,a),/invalid direct applicability/);
 });
