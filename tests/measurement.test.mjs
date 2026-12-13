@@ -451,3 +451,46 @@ test('statistics and series preserve the same validated snapshot and refuse inva
  assert.throws(()=>measurementStatistics(invalid,key));assert.throws(()=>signalSeries(invalid,key));
  assert.throws(()=>measurementStatistics(record,'unknown'));assert.throws(()=>signalSeries(record,'unknown'));
 });
+
+
+test('circular retention preserves sequence, evicted signal count and latest observations across many wraps',()=>{
+ for(const capacity of [1,3,10]){
+  const s=session({capacity});const events=[];
+  for(let i=0;i<53;i++){
+   const e=i%3===0?communication(i,i):signal(i,i,i);
+   events.push(e);s.append(e);
+   const r=s.export(),dropped=Math.max(0,events.length-capacity);
+   assert.deepEqual(r.events,events.slice(dropped));
+   assert.equal(r.dropped,dropped);
+   assert.equal(r.droppedSignals,events.slice(0,dropped).filter(e=>e.type==='signal').length);
+   const latest=events.filter(e=>e.type==='signal').at(-1);
+   const row=s.monitor({clockDomain:'simulation',nowMs:i})[0];
+   assert.equal(row.sequence,latest?.sequence??null);
+   assert.equal(row.retained,Boolean(latest&&latest.sequence>=dropped));
+   if(r.events.length)r.events[0].payload.quality='invalid';
+   assert.deepEqual(s.export().events,events.slice(dropped));
+  }
+  const r=s.export();assert.deepEqual(importMeasurementJSON(exportMeasurementJSON(r)),r);
+ }
+});
+
+
+test('indexed replay matches full prefix across clock domains, seeks and bounded event tails',()=>{
+ const s=session({capacity:100});
+ for(let i=0;i<60;i++)s.append(i%4===0?communication(i,i,'other'):i%4===1?signal(i,i,i,{clockDomain:'other',key:signalKey(other)}):signal(i,i,i));
+ const r=s.export(),p=playback(r);
+ for(const position of [0,1,59,60,14,2,60,0]){
+  p.seek(position);
+  for(const clockDomain of ['simulation','other','absent']){
+   const prefix=r.events.slice(0,position).filter(e=>e.timestamp.clockDomain===clockDomain);
+   const nowMs=prefix.at(-1)?.timestamp.timeMs??0;
+   assert.equal(p.clockTime(clockDomain),nowMs);
+   const full=p.inspect({clockDomain,nowMs}),tail=p.inspect({clockDomain,nowMs,eventLimit:3});
+   assert.deepEqual(full.events,prefix);assert.deepEqual(tail.events,prefix.slice(-3));assert.deepEqual(tail.rows,full.rows);
+   assert.deepEqual(p.inspect({clockDomain,nowMs,eventLimit:0}).events,[]);
+   for(const row of full.rows){const latest=prefix.filter(e=>e.type==='signal'&&e.payload.signalKey===signalKey(row.definition)).at(-1);assert.equal(row.sequence,latest?.sequence??null);}
+   if(nowMs>0)assert.throws(()=>p.inspect({clockDomain,nowMs:nowMs-1,eventLimit:0}),/predates/);
+  }
+ }
+ assert.throws(()=>p.inspect({clockDomain:'simulation',nowMs:0,eventLimit:-1}),/limit/);
+});

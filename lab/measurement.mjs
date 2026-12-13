@@ -78,7 +78,7 @@ function validateRecording(r){
  return copy(r);
 }
 export class MeasurementSession{
- #identity;#provenance;#catalog;#defs;#cursor;#capacity;#events=[];#dropped=0;#droppedSignals=0;#latest=new Map();
+ #identity;#provenance;#catalog;#defs;#cursor;#capacity;#events=[];#head=0;#dropped=0;#droppedSignals=0;#latest=new Map();
  constructor({identity,provenance:origin,catalog,capacity=1200}){
   this.#identity=createExecutionIdentity(identity);this.#provenance=provenance(origin);this.#catalog=createSignalCatalog(catalog);
   this.#defs=index(this.#catalog);this.#cursor=createExecutionCursor(this.#identity);this.#capacity=limit(capacity);
@@ -86,11 +86,10 @@ export class MeasurementSession{
  append(event){
   const e=admit(event,this.#identity,this.#defs);
   this.#cursor.accept(e);
-  if(this.#events.length===this.#capacity){if(this.#events.shift().type==='signal')this.#droppedSignals++;this.#dropped++;}
-  this.#events.push(e);
+  if(this.#events.length===this.#capacity){if(this.#events[this.#head].type==='signal')this.#droppedSignals++;this.#dropped++;this.#events[this.#head]=e;this.#head=(this.#head+1)%this.#capacity;}else this.#events.push(e);
   if(e.type==='signal')this.#latest.set(e.payload.signalKey,e);
  }
- export(){return copy({schema:'zarc-studio.measurement-recording/1',identity:this.#identity,provenance:this.#provenance,catalog:this.#catalog,capacity:this.#capacity,dropped:this.#dropped,droppedSignals:this.#droppedSignals,events:this.#events});}
+ export(){return copy({schema:'zarc-studio.measurement-recording/1',identity:this.#identity,provenance:this.#provenance,catalog:this.#catalog,capacity:this.#capacity,dropped:this.#dropped,droppedSignals:this.#droppedSignals,events:this.#head===0?this.#events:[...this.#events.slice(this.#head),...this.#events.slice(0,this.#head)]});}
  // The caller supplies a clock-domain timestamp, never wall-clock guessing.
  monitor({clockDomain,nowMs,connected=true}){
   check(domain(clockDomain)&&counter(nowMs)&&typeof connected==='boolean','Explicit monitor clock required');
@@ -111,28 +110,30 @@ export function exportMeasurementJSON(record){const output=JSON.stringify(valida
 // Position is the number of retained events consumed, not a time or sequence.
 export function playback(record){
  const r=validateRecording(record);let i=0;
+ const byClock=new Map(),bySignal=new Map();
+ function add(map,key,event){let events=map.get(key);if(!events){events=[];map.set(key,events);}events.push(event);}
+ for(const e of r.events){add(byClock,e.timestamp.clockDomain,e);if(e.type==='signal')add(bySignal,e.payload.signalKey,e);}
+ function prefixLength(events){let lo=0,hi=events.length;const boundary=r.dropped+i;while(lo<hi){const mid=lo+Math.floor((hi-lo)/2);if(events[mid].sequence<boundary)lo=mid+1;else hi=mid;}return lo;}
+ function lastConsumed(events){return events[prefixLength(events)-1];}
+ function clockTime(clockDomain){check(domain(clockDomain),'Explicit replay clock required');return lastConsumed(byClock.get(clockDomain)??[])?.timestamp.timeMs??0;}
  function seek(position){
   check(counter(position)&&position<=r.events.length,'Replay position outside retained recording');
   i=position;return i;
  }
- function inspect({clockDomain,nowMs}){
+ function inspect({clockDomain,nowMs,eventLimit=null}){
   check(domain(clockDomain)&&counter(nowMs),'Explicit replay clock required');
-  const latest=new Map(),events=[];
-  for(let n=0;n<i;n++){
-   const e=r.events[n];
-   if(e.timestamp.clockDomain!==clockDomain)continue;
-   check(e.timestamp.timeMs<=nowMs,'Replay clock predates consumed observation');
-   events.push(e);
-   if(e.type==='signal')latest.set(e.payload.signalKey,e);
-  }
+  check(eventLimit===null||counter(eventLimit)&&eventLimit<=MAX_EVENTS,'Invalid replay event limit');
+  const clockEvents=byClock.get(clockDomain)??[],end=prefixLength(clockEvents);
+  check(end===0||clockEvents[end-1].timestamp.timeMs<=nowMs,'Replay clock predates consumed observation');
+  const events=clockEvents.slice(eventLimit===null?0:Math.max(0,end-eventLimit),end);
   const rows=r.catalog.filter(d=>d.clockDomain===clockDomain).map(d=>{
-   const e=latest.get(signalKey(d));
+   const e=lastConsumed(bySignal.get(signalKey(d))??[]);
    const quality=!e?(r.droppedSignals>0?'unknown':'missing'):e.payload.quality==='valid'&&d.staleAfterMs!==null&&nowMs-e.timestamp.timeMs>d.staleAfterMs?'stale':e.payload.quality;
    return {definition:d,identity:r.identity,provenance:r.provenance,timestamp:e?.timestamp??null,sequence:e?.sequence??null,retained:!!e,quality,value:quality==='valid'?e.payload.value:null,observation:e??null};
   });
   return copy({schema:'zarc-studio.measurement-replay-view/1',interpretation:'Historical retained recording; not live execution',identity:r.identity,provenance:r.provenance,clockDomain,nowMs,position:i,length:r.events.length,dropped:r.dropped,droppedSignals:r.droppedSignals,firstRetainedSequence:r.events[0]?.sequence??null,lastConsumedSequence:i?r.events[i-1].sequence:null,rows,events});
  }
- return Object.freeze({next:()=>i<r.events.length?copy(r.events[i++]):null,reset:()=>{seek(0);},seek,inspect,get position(){return i;},get length(){return r.events.length;},get dropped(){return r.dropped;},get droppedSignals(){return r.droppedSignals;}});
+ return Object.freeze({next:()=>i<r.events.length?copy(r.events[i++]):null,reset:()=>{seek(0);},seek,inspect,clockTime,get position(){return i;},get length(){return r.events.length;},get dropped(){return r.dropped;},get droppedSignals(){return r.droppedSignals;}});
 }
 export function groupSignals(record,keys){
  const r=validateRecording(record),defs=index(r.catalog);
