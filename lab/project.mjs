@@ -4,7 +4,12 @@ import {template,validate} from './domain.mjs';
    Captures, reports, assets, undo history and simulation state are session data
    and never travel with a project. Import and export share one UTF-8 byte cap. */
 export const MAX_PROJECT_BYTES=2000000;
-const FIELDS=['version','name','kind','architecture','parameters','ecus','services','links','packages'];
+const PROJECT_CONFIGURATION=Object.freeze(['version','name','kind','architecture','parameters','ecus','services','links','packages']);
+/* Persistence scope declaration. Single source of truth for what a portable
+   project or workspace document carries and which session state it deliberately
+   does not. The Studio UI, docs/project-storage.md and the scope tests read this
+   declaration instead of restating it (STUDIO-REV-000007). */
+export const PROJECT_CONFIGURATION_FIELDS=PROJECT_CONFIGURATION;
 const encoder=new TextEncoder();
 const size=text=>encoder.encode(text).length;
 const clone=value=>JSON.parse(JSON.stringify(value));
@@ -12,7 +17,7 @@ function checkSize(text){const bytes=size(text);if(bytes>MAX_PROJECT_BYTES)throw
 function configuration(source){
  if(!source||typeof source!=='object'||Array.isArray(source))throw new Error('Project document must be a JSON object');
  const copy=clone(source),document={};
- for(const key of FIELDS)document[key]=copy[key];
+ for(const key of PROJECT_CONFIGURATION_FIELDS)document[key]=copy[key];
  return document;
 }
 function checked(source){
@@ -121,6 +126,56 @@ export function resolveArchitectureRestore(stage,current,projectId){
 export const WORKSPACE_SCHEMA='zarc-studio.workspace/1';
 export const MAX_WORKSPACE_PROJECTS=8;
 export const MAX_WORKSPACE_BYTES=8000000;
+/* Exactly the top-level members a workspace document carries. Workspace restore
+   admits no other key, so nothing outside this list can travel with a workspace. */
+export const WORKSPACE_DOCUMENT_FIELDS=Object.freeze(['schema','active','projects']);
+/* Session state the workspace document deliberately does not carry. Every entry
+   is a category the running Studio can observe for itself; the optional
+   configuration-only recovery and the explicit scratch checkpoint are the only
+   browser-storage paths, both opt-in, and neither retains the full list. */
+export const WORKSPACE_SESSION_STATE_TRANSIENT=Object.freeze([
+ {key:'projectConfiguration',label:'project configuration edits',retained:'export or the native workspace store'},
+ {key:'scratchSourceDocuments',label:'local scratch source documents',retained:'explicit download, or the opt-in scratch checkpoint'},
+ {key:'projectNotes',label:'project notes',retained:'explicit export, or the opt-in scratch checkpoint'},
+ {key:'otherProjectScratch',label:'scratch work held for the other open projects',retained:'nothing; it lives only in this browser tab'},
+ {key:'measurementRecordings',label:'measurement recordings opened or installed in this session',retained:'explicit export'},
+ {key:'signalCaptures',label:'reference signal captures',retained:'explicit export'},
+ {key:'triggerWindows',label:'trigger windows',retained:'explicit export'},
+ {key:'calibrationDocuments',label:'calibration edits',retained:'explicit export'},
+ {key:'scenarioDefinitions',label:'scenario definitions and assertions',retained:'explicit export'},
+ {key:'measurementToolState',label:'measurement tool working selections',retained:'nothing'},
+ {key:'requirementsDrafts',label:'local requirement draft changes',retained:'explicit submission to a selected register'},
+ {key:'engineeringAnnotations',label:'engineering and safety annotations',retained:'explicit export'},
+ {key:'twinWorkingModel',label:'digital twin working edits',retained:'nothing'},
+ {key:'viewpoints',label:'saved viewpoints',retained:'nothing'},
+ {key:'mediaRecordings',label:'renderer video recordings',retained:'explicit export'},
+ {key:'activeOperations',label:'in-progress builds, captures, scenario runs and native operations',retained:'nothing'},
+ {key:'presentationLayout',label:'workspace layout and panels',retained:'opt-in layout retention, or a named layout'}
+].map(entry=>Object.freeze(entry)));
+export const WORKSPACE_TRANSIENT_KEYS=Object.freeze(WORKSPACE_SESSION_STATE_TRANSIENT.map(entry=>entry.key));
+/**
+ * Map observed session categories onto the declaration, in declaration order.
+ * An undeclared key is a wiring fault and fails loudly rather than being shown
+ * as though it were a documented category.
+ * @param {string[]} activeKeys — keys the running session reports as present or modified.
+ * @returns {{keys: string[], labels: string[], message: string}} frozen summary; empty when nothing is at risk.
+ */
+export function describeUnsavedSessionState(activeKeys){
+ if(!Array.isArray(activeKeys))throw new Error('Session state keys must be a list');
+ const declared=new Set(WORKSPACE_TRANSIENT_KEYS),unknown=activeKeys.filter(key=>!declared.has(key));
+ if(unknown.length)throw new Error('Undeclared session state: '+unknown.join(', '));
+ const selected=WORKSPACE_SESSION_STATE_TRANSIENT.filter(entry=>activeKeys.includes(entry.key));
+ const keys=Object.freeze(selected.map(entry=>entry.key)),labels=Object.freeze(selected.map(entry=>entry.label));
+ return Object.freeze({keys,labels,message:keys.length
+  ?'Not retained after restart: '+labels.join(', ')+'. Export or explicitly save each one before closing.'
+  :''});
+}
+/** Plain-language scope statement built from the declaration, for UI and docs. */
+export function workspaceScopeStatement(){
+ return 'Workspace documents persist { '+WORKSPACE_DOCUMENT_FIELDS.join(', ')+' } with each project limited to the '+PROJECT_CONFIGURATION_FIELDS.length+
+  ' admitted configuration fields. They never carry: '+WORKSPACE_SESSION_STATE_TRANSIENT.map(entry=>entry.label).join(', ')+
+  '. Optional browser recovery and the scratch checkpoint are configuration-only or explicitly limited, and are off until you enable them.';
+}
 
 function workspaceText(projects,active){
  const text=JSON.stringify({schema:WORKSPACE_SCHEMA,active,projects});
@@ -183,7 +238,7 @@ export function createProjectWorkspace(){
    if(size(text)>MAX_WORKSPACE_BYTES)throw Error('Workspace exceeds the 8,000,000-byte UTF-8 limit');
    let source;try{source=JSON.parse(text)}catch{throw Error('Malformed workspace JSON')}
    if(!source||typeof source!=='object'||Array.isArray(source)||
-    Object.keys(source).length!==3||!['schema','active','projects'].every(k=>Object.hasOwn(source,k))||
+    Object.keys(source).length!==WORKSPACE_DOCUMENT_FIELDS.length||!WORKSPACE_DOCUMENT_FIELDS.every(k=>Object.hasOwn(source,k))||
     source.schema!==WORKSPACE_SCHEMA||!Array.isArray(source.projects))
     throw Error('Unsupported or invalid workspace schema');
    if(source.projects.length>MAX_WORKSPACE_PROJECTS)throw Error('Workspace supports at most eight projects');
