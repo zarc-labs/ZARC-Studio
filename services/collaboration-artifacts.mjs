@@ -6,6 +6,7 @@ export const MAX_ARTIFACT_BYTES=128_000;
 const ID=/^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/;
 const SHA=/^[a-f0-9]{64}$/;
 export const artifactId=x=>typeof x==='string'&&ID.test(x);
+export const entityId=(kind,value)=>kind==='component'?typeof value==='string'&&/^[A-Za-z0-9][A-Za-z0-9._:/-]{0,95}$/.test(value):artifactId(value);
 const sha=x=>typeof x==='string'&&SHA.test(x);
 const exact=(x,keys)=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&
  Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
@@ -55,7 +56,7 @@ export function artifactTargetCurrent(target,artifacts,headRevision) {
 export function assertEntityBinding(target,{projectId,project,revision,artifacts}) {
  if(target?.revision!==revision)conflict('Entity belongs to a historical project revision');
  if(target.kind==='project'||target.kind==='component'){
-  if(!exact(target,['kind','id','revision'])||!artifactId(target.id))invalid('Invalid project or component reference');
+  if(!exact(target,['kind','id','revision'])||!entityId(target.kind,target.id))invalid('Invalid project or component reference');
   if(target.kind==='project'&&target.id===projectId)return;
   if(target.kind==='component'&&Array.isArray(project?.ecus)&&project.ecus.some(e=>e.id===target.id))return;
   invalid('Entity does not exist in admitted project configuration');
