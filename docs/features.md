@@ -123,7 +123,7 @@ Every Studio requirement appears once. A requirement without a feature is planne
 | STU-DATA-003 | DRAFT | STU-FEAT-014 | none |
 | STU-DATA-004 | DRAFT | no feature | none |
 | STU-SAFE-001 | DRAFT | no feature | none |
-| STU-SAFE-002 | TESTED | STU-FEAT-010 | tests/evidence.test.mjs |
+| STU-SAFE-002 | DRAFT | STU-FEAT-010 | tests/evidence.test.mjs |
 | STU-SAFE-003 | DRAFT | STU-FEAT-013 | none |
 | STU-SAFE-004 | DRAFT | no feature | none |
 | STU-SAFE-005 | DRAFT | no feature | none |
