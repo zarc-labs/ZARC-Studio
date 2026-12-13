@@ -250,8 +250,8 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   for(const [role,m] of authoredMaterials){m.material.wireframe=wire;const transparent=['paint','glass','interior'].includes(role);setAlpha(m.material,transparent?(view==='xray'||overlay?Math.min(m.alpha,role==='paint'?.16:.22):view==='exploded'?Math.min(m.alpha,.7):m.alpha):m.alpha);}
   if(assetRoot)assetRoot.setEnabled(Boolean(asset)&&view!=='network'&&view!=='isolated');
   explodeTarget=view==='exploded'?1:0;
-  const hideMarkers=view==='solid',enabledMap=new Map(snapshot.ecus.map(e=>[e.id,e.enabled])),serviceMap=new Map(snapshot.services.map(s=>[s.id,s])),serviceMemo=new Map();const serviceAvailable=key=>{if(serviceMemo.has(key))return serviceMemo.get(key);const s=serviceMap.get(key),v=!!s&&enabledMap.get(s.ecu)===true&&s.requires.every(serviceAvailable);serviceMemo.set(key,v);return v;};
-  for(const [id,marker] of markers){marker.setEnabled(!hideMarkers&&(view!=='isolated'||id===selected||additionalSelection.has(id)));if(authoredGeometry){const ecu=snapshot.ecus.find(e=>e.id===id);let material=ecu.enabled?accent:offline;if(ecu.enabled&&view==='allocation'){const amount=snapshot.services.filter(s=>s.ecu===id).reduce((sum,s)=>sum+s.cpu,0),ratio=ecu.cpu>0?amount/ecu.cpu:null;material=ratio===null?(amount>0?allocationOver:offline):ratio>1?allocationOver:ratio>=.8?allocationHigh:ratio>=.5?allocationMid:allocationLow;}if(ecu.enabled&&view==='services'){const services=snapshot.services.filter(s=>s.ecu===id);material=services.length===0?offline:services.every(s=>serviceAvailable(s.id))?allocationLow:services.some(s=>serviceAvailable(s.id))?allocationHigh:allocationOver;}marker.material=id===selected||additionalSelection.has(id)?selectedMat:material;}}
+  const hideMarkers=view==='solid',ecuMap=new Map(snapshot.ecus.map(e=>[e.id,e])),servicesByEcu=new Map(),serviceMap=new Map(),serviceMemo=new Map();for(const s of snapshot.services){serviceMap.set(s.id,s);let group=servicesByEcu.get(s.ecu);if(!group){group=[];servicesByEcu.set(s.ecu,group);}group.push(s);}const serviceAvailable=key=>{if(serviceMemo.has(key))return serviceMemo.get(key);const s=serviceMap.get(key),v=!!s&&ecuMap.get(s.ecu)?.enabled===true&&s.requires.every(serviceAvailable);serviceMemo.set(key,v);return v;};
+  for(const [id,marker] of markers){marker.setEnabled(!hideMarkers&&(view!=='isolated'||id===selected||additionalSelection.has(id)));if(authoredGeometry){const ecu=ecuMap.get(id);let material=ecu.enabled?accent:offline;if(ecu.enabled&&view==='allocation'){const amount=(servicesByEcu.get(id)??[]).reduce((sum,s)=>sum+s.cpu,0),ratio=ecu.cpu>0?amount/ecu.cpu:null;material=ratio===null?(amount>0?allocationOver:offline):ratio>1?allocationOver:ratio>=.8?allocationHigh:ratio>=.5?allocationMid:allocationLow;}if(ecu.enabled&&view==='services'){const services=servicesByEcu.get(id)??[];material=services.length===0?offline:services.every(s=>serviceAvailable(s.id))?allocationLow:services.some(s=>serviceAvailable(s.id))?allocationHigh:allocationOver;}marker.material=id===selected||additionalSelection.has(id)?selectedMat:material;}}
   const showArcs=view==='xray'||view==='network'||view==='power';
   for(const arc of arcs)arc.mesh.setEnabled(showArcs&&(view!=='power'||arc.link.kind==='power'));
   for(const [index,packet] of packets.entries())packet.mesh.setEnabled(showArcs&&view!=='power'&&flows&&!reduced&&!userReduced&&index<flowLimit);
@@ -268,9 +268,9 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    m.position.set(e.xyz[0],e.xyz[1],e.xyz[2]);m.parent=root;m.metadata={ecu:e.id,y:e.xyz[1]};m.material=e.id===id?selectedMat:e.enabled?accent:offline;m.isPickable=true;cast(m);
    markers.set(e.id,m);
   }
-  const limit=Math.min(p.links.length,MAX_ARCS);
+  const limit=Math.min(p.links.length,MAX_ARCS),ecuMap=new Map(p.ecus.map(e=>[e.id,e]));
   for(let i=0;i<limit;i++){
-   const link=p.links[i],a=p.ecus.find(e=>e.id===link.from),b=p.ecus.find(e=>e.id===link.to);
+   const link=p.links[i],a=ecuMap.get(link.from),b=ecuMap.get(link.to);
    if(!a||!b)continue;
    const start=new B.Vector3(...a.xyz),end=new B.Vector3(...b.xyz),mid=B.Vector3.Center(start,end);
    mid.y+=.28+start.subtract(end).length()*.12;
@@ -379,7 +379,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   const now=performance.now(),raw=lastFrame===null?null:Math.max(.0001,(now-lastFrame)/1000),dt=Math.min(.05,raw??1/60);lastFrame=now;
   explode+=(explodeTarget-explode)*(reduced||userReduced?1:Math.min(1,dt*6));if(orbit&&!reduced&&!userReduced)camera.alpha+=dt*.15;updateOrtho();
   for(const p of parts){if(Math.abs(p.explode.y)>0&&p.mesh.isEnabled())p.mesh.position.y=p.base.y+p.explode.y*explode}
-  for(const p of authoredParts)if(p.mesh.isEnabled()){p.mesh.position.copyFrom(p.base.add(p.offset.scale(explode)));if(p.wheel&&motionState)p.mesh.rotation.z=-spin*.36/p.wheel.radius;}
+  for(const p of authoredParts)if(p.mesh.isEnabled()){p.mesh.position.set(p.base.x+p.offset.x*explode,p.base.y+p.offset.y*explode,p.base.z+p.offset.z*explode);if(p.wheel&&motionState)p.mesh.rotation.z=-spin*.36/p.wheel.radius;}
   for(const [id,marker] of markers){marker.position.y=marker.metadata.y+explode*.95;if(!reduced&&!userReduced)marker.rotation.y+=dt*.6;const pulse=(id===selected||additionalSelection.has(id))&&!reduced&&!userReduced?1+Math.sin(now/260)*.08:1;marker.scaling.set(pulse,1,pulse)}
   if(motionState){
    const targetPitch=clamp(-motionState.acceleration*.012,-.05,.05),targetRoll=clamp(-motionState.steering*motionState.speed*.0014,-.07,.07);
@@ -391,7 +391,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    for(const pivot of wheelPivots)pivot.rotation.y=-motionState.steering*.42;
    for(const wheel of assetWheels)wheel.pivot.rotation[wheel.axis]=spin*.36/wheel.radius*wheel.sign;
   }
-  if(flows&&!reduced&&!userReduced)for(const packet of packets.slice(0,flowLimit)){
+  if(flows&&!reduced&&!userReduced)for(let i=0,n=Math.min(packets.length,flowLimit);i<n;i++){const packet=packets[i];
    packet.t=(packet.t+dt*packet.speed)%1;
    const position=packet.t*(packet.points.length-1),index=Math.min(packet.points.length-2,Math.floor(position)),fraction=position-index;
    B.Vector3.LerpToRef(packet.points[index],packet.points[index+1],fraction,packet.mesh.position);
