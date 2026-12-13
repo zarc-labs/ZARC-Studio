@@ -113,7 +113,8 @@ export function createRuntimeClient({fetchImpl=globalThis.fetch,requestId=()=>gl
   const result=await json('/api/v1/project-build/history',token);
   need(attempt===generation&&result?.version===1&&result.acceptance==='NOT RUN'&&Array.isArray(result.records)&&result.records.length<=128&&result.records.every(r=>
    /^project-build-[A-Za-z0-9]{6}$/.test(r.retained)&&['ACTIVE_IN_THIS_HOST','UNSEALED_OR_INTERRUPTED','REPORT_DIGEST_MATCHED','OTHER_SOURCE_REVISION','REVIEW_REQUIRED'].includes(r.state)&&r.acceptance==='NOT RUN'&&
-   [r.projectSha256,r.topologySha256,r.reportSha256].every(v=>v===null||DIGEST.test(v))&&(r.sourceRevision===null||SHA.test(r.sourceRevision))),'Invalid retained build history');
+   [r.projectSha256,r.topologySha256,r.reportSha256].every(v=>v===null||DIGEST.test(v))&&(r.sourceRevision===null||SHA.test(r.sourceRevision))&&
+   (!Object.hasOwn(r,'artifactVerification')&&!Object.hasOwn(r,'artifactCount')||['NOT RUN','NOT_AVAILABLE','MATCHED','INCOMPLETE_LIMIT','REVIEW_REQUIRED'].includes(r.artifactVerification)&&Number.isSafeInteger(r.artifactCount)&&r.artifactCount>=0&&r.artifactCount<=1536&&(r.artifactVerification!=='MATCHED'||r.artifactCount>0))),'Invalid retained build history');
   return result.records;
  }
  async function projectBuild(action,value){

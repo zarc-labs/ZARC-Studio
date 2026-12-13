@@ -110,9 +110,12 @@ test('retained build recovery never promotes missing or changed reports',async()
   const raw=JSON.stringify(native);
   await writeFile(join(path,'build/report.json'),raw);
   const summary={version:1,sourceRevision:commit,projectSha256:sha(project),topologySha256:sha(topology),reportSha256:sha(raw),progressSha256:sha(checkpoint),nodeCount:1,
-   nativeHostExecution:'PASS_SCOPED',deployment:'NOT RUN',networkExecution:'NOT RUN',acceptance:'NOT RUN',firmware:'GENERATED_NOT_BUILT'};
+   nativeHostExecution:'PASS_SCOPED',deployment:'NOT RUN',networkExecution:'NOT RUN',acceptance:'NOT RUN',firmware:'GENERATED_NOT_BUILT',targetEmulation:'NOT RUN',ready:1,unavailable:0,empty:0};
   await writeFile(join(path,'studio-build.json'),JSON.stringify(summary));
-  [row]=await inspectRetainedProjectBuilds(root,commit);assert.equal(row.state,'REPORT_DIGEST_MATCHED');assert.equal(row.reportSha256,sha(raw));
+  [row]=await inspectRetainedProjectBuilds(root,commit);assert.equal(row.state,'REPORT_DIGEST_MATCHED');assert.equal(row.reportSha256,sha(raw));assert.equal(row.artifactVerification,'NOT_AVAILABLE');
+  await writeFile(join(path,'studio-build.json'),JSON.stringify({...summary,ready:0,empty:1}));
+  [row]=await inspectRetainedProjectBuilds(root,commit);assert.equal(row.state,'REVIEW_REQUIRED');
+  await writeFile(join(path,'studio-build.json'),JSON.stringify(summary));
   [row]=await inspectRetainedProjectBuilds(root,'c'.repeat(40));assert.equal(row.state,'OTHER_SOURCE_REVISION');
   [row]=await inspectRetainedProjectBuilds(root,commit,{active:'project-build-Ab1234'});assert.equal(row.state,'ACTIVE_IN_THIS_HOST');
   await writeFile(join(path,'build/build-progress.json'),checkpoint+' ');[row]=await inspectRetainedProjectBuilds(root,commit);assert.equal(row.state,'REVIEW_REQUIRED');
@@ -120,6 +123,16 @@ test('retained build recovery never promotes missing or changed reports',async()
   await rm(join(path,'build/build-progress.json'));[row]=await inspectRetainedProjectBuilds(root,commit);assert.equal(row.state,'REVIEW_REQUIRED');
   await writeFile(join(path,'build/build-progress.json'),checkpoint);
   await writeFile(join(path,'build/report.json'),raw+' ');[row]=await inspectRetainedProjectBuilds(root,commit);assert.equal(row.state,'REVIEW_REQUIRED');
+  // A report with the current artifact inventory must also match the actual retained files.
+  const artifacts=['composition.c','composition','observed.json','zephyr-app/main.c','zephyr-app/prj.conf','zephyr-app/CMakeLists.txt'];
+  const ecu=join(path,'build','ecu-000');await mkdir(join(ecu,'zephyr-app'),{recursive:true});
+  for(const name of artifacts)await writeFile(join(ecu,name),name);
+  const extended={...native,nodes:[{...native.nodes[0],directory:'ecu-000',artifacts:Object.fromEntries(artifacts.map(name=>[name,sha(name)]))}]};
+  const extendedRaw=JSON.stringify(extended);
+  await writeFile(join(path,'build/report.json'),extendedRaw);
+  await writeFile(join(path,'studio-build.json'),JSON.stringify({...summary,reportSha256:sha(extendedRaw)}));
+  [row]=await inspectRetainedProjectBuilds(root,commit);assert.equal(row.state,'REPORT_DIGEST_MATCHED');assert.equal(row.artifactVerification,'MATCHED');assert.equal(row.artifactCount,6);
+  await rm(join(ecu,'composition'));[row]=await inspectRetainedProjectBuilds(root,commit);assert.equal(row.state,'REVIEW_REQUIRED');assert.equal(row.artifactVerification,'REVIEW_REQUIRED');
   await symlink(path,join(root,'project-build-Xy1234'));const rows=await inspectRetainedProjectBuilds(root,commit);assert.equal(rows.find(r=>r.retained==='project-build-Xy1234').state,'REVIEW_REQUIRED');
  }finally{await rm(root,{recursive:true,force:true})}
 });
