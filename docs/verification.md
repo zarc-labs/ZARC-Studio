@@ -24,3 +24,7 @@ The gates and the Node suite run on Linux and on an unelevated Windows host. Two
 ## Owner direction — continuous comprehensive verification
 
 The [shared approved direction](governance/continuous-verification-direction-2026-12-12.json) retains the Studio evidence ladder and requires continuous requirements-based positive, negative, boundary, integration and regression verification for the allocated scope. Preserve the exact source and configuration basis, explicit exclusions and raw outcomes. Virtual observations, independent assessment, physical qualification and formal product acceptance remain distinct. Queued or missing required results cannot pass a gate. No new evidence or verdict is created by this direction.
+
+## Scoped semantic rename regression
+
+Run `node --test tests/semantic-rename.test.mjs` for atomic imported-copy edits, CRLF preservation, stale and missing source refusal, range bounds, overlapping edits and identity ambiguity. The four isolated unit tests passed for the merged WP-05 increment. The UI requires explicit confirmation, rejects a changed workspace and does not write host source files. Real browser/clangd integration, persistent indexing and general multi-language refactoring remain unqualified. See [Source Workbench](source-workbench-candidate.md).
