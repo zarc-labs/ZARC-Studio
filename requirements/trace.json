@@ -108,37 +108,260 @@
       "requirement_id": "STU-ARC-001",
       "verification_id": "V-STU-ARC-001",
       "method": "test/review",
-      "evidence": "INTERNAL TEST"
+      "evidence": "INTERNAL TEST",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
+        "scope": "Declared types, add/reposition, rehost, removal and graph validation; dedicated replacement and physical effects remain open.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "67300b835349652aa5dd6c551a4f0a16635625ff"
+        },
+        "source": [
+          {
+            "path": "lab/domain.mjs",
+            "selector": "  add(e){",
+            "blob": "c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa"
+          },
+          {
+            "path": "lab/domain.mjs",
+            "selector": "  reposition(id,xyz){",
+            "blob": "c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa"
+          },
+          {
+            "path": "lab/domain.mjs",
+            "selector": "  remove(id){",
+            "blob": "c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/evidence.test.mjs",
+            "selector": "declared ECU types can be added, repositioned and rehosted without editing core",
+            "blob": "bc6d3701cc39145b19032dc1949276557dcdf19d"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "51793db7beccbcc03df5e2fdb36e77398036e4f7"
+        }
+      }
     },
     {
       "requirement_id": "STU-ARC-002",
       "verification_id": "V-STU-ARC-002",
       "method": "test/review",
-      "evidence": "INTERNAL TEST"
+      "evidence": "INTERNAL TEST",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
+        "scope": "Declared affected services and signals; broader impact not modelled.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "67300b835349652aa5dd6c551a4f0a16635625ff"
+        },
+        "source": [
+          {
+            "path": "lab/domain.mjs",
+            "selector": "  preview(id){",
+            "blob": "c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa"
+          },
+          {
+            "path": "lab/domain.mjs",
+            "selector": "  remove(id){",
+            "blob": "c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/lab.test.mjs",
+            "selector": "transitive removal, no preview mutation, reversible transaction",
+            "blob": "552b5f67c41d717799e5d8a6a31a7a4898b7b98c"
+          },
+          {
+            "path": "tests/evidence.test.mjs",
+            "selector": "a removed source yields unavailable with no fabricated value",
+            "blob": "bc6d3701cc39145b19032dc1949276557dcdf19d"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "51793db7beccbcc03df5e2fdb36e77398036e4f7"
+        }
+      }
     },
     {
       "requirement_id": "STU-ARC-003",
       "verification_id": "V-STU-ARC-003",
       "method": "test/review",
-      "evidence": "INTERNAL TEST"
+      "evidence": "INTERNAL TEST",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
+        "scope": "Declared capability, enabled state, CPU and graph checks; full safety/timing constraints remain open.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "67300b835349652aa5dd6c551a4f0a16635625ff"
+        },
+        "source": [
+          {
+            "path": "lab/domain.mjs",
+            "selector": "  assign(service,host){",
+            "blob": "c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa"
+          },
+          {
+            "path": "lab/domain.mjs",
+            "selector": " function validate(p){",
+            "blob": "c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/evidence.test.mjs",
+            "selector": "incompatible reassignment is rejected and a compatible host is accepted",
+            "blob": "bc6d3701cc39145b19032dc1949276557dcdf19d"
+          },
+          {
+            "path": "tests/lab.test.mjs",
+            "selector": "incompatible placement leaves project unchanged",
+            "blob": "552b5f67c41d717799e5d8a6a31a7a4898b7b98c"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "51793db7beccbcc03df5e2fdb36e77398036e4f7"
+        }
+      }
     },
     {
       "requirement_id": "STU-ARC-004",
       "verification_id": "V-STU-ARC-004",
       "method": "test/review",
-      "evidence": "INTERNAL TEST"
+      "evidence": "INTERNAL TEST",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
+        "scope": "Five declared architectures; physical topology qualification open.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "67300b835349652aa5dd6c551a4f0a16635625ff"
+        },
+        "source": [
+          {
+            "path": "lab/domain.mjs",
+            "selector": " function template(kind=",
+            "blob": "c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/evidence.test.mjs",
+            "selector": "the five architectures differ in graph semantics and all four kinds validate",
+            "blob": "bc6d3701cc39145b19032dc1949276557dcdf19d"
+          },
+          {
+            "path": "tests/lab.test.mjs",
+            "selector": "twenty valid vehicle architecture fixtures",
+            "blob": "552b5f67c41d717799e5d8a6a31a7a4898b7b98c"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "51793db7beccbcc03df5e2fdb36e77398036e4f7"
+        }
+      }
     },
     {
       "requirement_id": "STU-ARC-005",
       "verification_id": "V-STU-ARC-005",
       "method": "test/review",
-      "evidence": "INTERNAL TEST"
+      "evidence": "INTERNAL TEST",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
+        "scope": "In-memory transactions; durable collaborative history not established.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "67300b835349652aa5dd6c551a4f0a16635625ff"
+        },
+        "source": [
+          {
+            "path": "lab/domain.mjs",
+            "selector": "  undo(){",
+            "blob": "c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa"
+          },
+          {
+            "path": "lab/domain.mjs",
+            "selector": "  redo(){",
+            "blob": "c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa"
+          },
+          {
+            "path": "lab/domain.mjs",
+            "selector": "  snapshot(){",
+            "blob": "c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/lab.test.mjs",
+            "selector": "transitive removal, no preview mutation, reversible transaction",
+            "blob": "552b5f67c41d717799e5d8a6a31a7a4898b7b98c"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "51793db7beccbcc03df5e2fdb36e77398036e4f7"
+        }
+      }
     },
     {
       "requirement_id": "STU-ARC-006",
       "verification_id": "V-STU-ARC-006",
       "method": "test/review",
-      "evidence": "INTERNAL TEST"
+      "evidence": "INTERNAL TEST",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
+        "scope": "Declared network, power links and software dependencies; not solved electrical or live topology.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "67300b835349652aa5dd6c551a4f0a16635625ff"
+        },
+        "source": [
+          {
+            "path": "lab/domain.mjs",
+            "selector": " function template(kind=",
+            "blob": "c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa"
+          },
+          {
+            "path": "lab/domain.mjs",
+            "selector": " function validate(p){",
+            "blob": "c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa"
+          },
+          {
+            "path": "lab/domain.mjs",
+            "selector": "  compare(){",
+            "blob": "c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/evidence.test.mjs",
+            "selector": "declared links and service dependencies are inspectable per component",
+            "blob": "bc6d3701cc39145b19032dc1949276557dcdf19d"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "51793db7beccbcc03df5e2fdb36e77398036e4f7"
+        }
+      }
     },
     {
       "requirement_id": "STU-ARC-007",
@@ -150,19 +373,123 @@
       "requirement_id": "STU-SIG-001",
       "verification_id": "V-STU-SIG-001",
       "method": "test/review",
-      "evidence": "INTERNAL TEST"
+      "evidence": "INTERNAL TEST",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
+        "scope": "Namespace, version, original identity, unit and recorded provenance; no raw vendor transport decoding.",
+        "design": {
+          "path": "docs/signals.md",
+          "blob": "3513c0bddfc918fe6177d2c27e7934440db06837"
+        },
+        "source": [
+          {
+            "path": "lab/domain.mjs",
+            "selector": " function validatePackage(m){",
+            "blob": "c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa"
+          },
+          {
+            "path": "lab/vendor.mjs",
+            "selector": "export function importVendorCapture(packages,data){",
+            "blob": "0bdfc4990873129fa4b15b545cd30514053107f7"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/evidence.test.mjs",
+            "selector": "two vendor packages may use the same local signal name with independent identity",
+            "blob": "bc6d3701cc39145b19032dc1949276557dcdf19d"
+          },
+          {
+            "path": "tests/vendor.test.mjs",
+            "selector": "vendor recording preserves namespace, unit, original identity, clock and unavailable samples",
+            "blob": "c6aa31b46c35b2d65271a3c38ec43ecd055f31d3"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "51793db7beccbcc03df5e2fdb36e77398036e4f7"
+        }
+      }
     },
     {
       "requirement_id": "STU-SIG-002",
       "verification_id": "V-STU-SIG-002",
       "method": "test/review",
-      "evidence": "INTERNAL TEST"
+      "evidence": "INTERNAL TEST",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
+        "scope": "Recorder admission of required sample metadata; other providers require separate review.",
+        "design": {
+          "path": "docs/signals.md",
+          "blob": "3513c0bddfc918fe6177d2c27e7934440db06837"
+        },
+        "source": [
+          {
+            "path": "lab/domain.mjs",
+            "selector": "  add(frame){",
+            "blob": "c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa"
+          },
+          {
+            "path": "lab/domain.mjs",
+            "selector": " function samples(p,state){",
+            "blob": "c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/evidence.test.mjs",
+            "selector": "samples missing timestamp, clock domain, source kind or quality are rejected",
+            "blob": "bc6d3701cc39145b19032dc1949276557dcdf19d"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "51793db7beccbcc03df5e2fdb36e77398036e4f7"
+        }
+      }
     },
     {
       "requirement_id": "STU-SIG-003",
       "verification_id": "V-STU-SIG-003",
       "method": "test/review",
-      "evidence": "INTERNAL TEST"
+      "evidence": "INTERNAL TEST",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
+        "scope": "Unavailable source yields null; invalid/stale producer behavior remains separate.",
+        "design": {
+          "path": "docs/signals.md",
+          "blob": "3513c0bddfc918fe6177d2c27e7934440db06837"
+        },
+        "source": [
+          {
+            "path": "lab/domain.mjs",
+            "selector": " function samples(p,state){",
+            "blob": "c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa"
+          },
+          {
+            "path": "lab/domain.mjs",
+            "selector": " function availability(p){",
+            "blob": "c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/evidence.test.mjs",
+            "selector": "a removed source yields unavailable with no fabricated value",
+            "blob": "bc6d3701cc39145b19032dc1949276557dcdf19d"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "51793db7beccbcc03df5e2fdb36e77398036e4f7"
+        }
+      }
     },
     {
       "requirement_id": "STU-SIG-004",
@@ -180,13 +507,94 @@
       "requirement_id": "STU-SIG-006",
       "verification_id": "V-STU-SIG-006",
       "method": "test/review",
-      "evidence": "INTERNAL TEST"
+      "evidence": "INTERNAL TEST",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
+        "scope": "Bounded retention and drop counter; producer backpressure remains open.",
+        "design": {
+          "path": "docs/signals.md",
+          "blob": "3513c0bddfc918fe6177d2c27e7934440db06837"
+        },
+        "source": [
+          {
+            "path": "lab/domain.mjs",
+            "selector": " class Recorder{",
+            "blob": "c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa"
+          },
+          {
+            "path": "lab/domain.mjs",
+            "selector": "  add(frame){",
+            "blob": "c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/evidence.test.mjs",
+            "selector": "the recorder bounds a stressed queue and reports every drop",
+            "blob": "bc6d3701cc39145b19032dc1949276557dcdf19d"
+          },
+          {
+            "path": "tests/lab.test.mjs",
+            "selector": "bounded recording and round trip",
+            "blob": "552b5f67c41d717799e5d8a6a31a7a4898b7b98c"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "51793db7beccbcc03df5e2fdb36e77398036e4f7"
+        }
+      }
     },
     {
       "requirement_id": "STU-SIG-007",
       "verification_id": "V-STU-SIG-007",
       "method": "test/review",
-      "evidence": "INTERNAL TEST"
+      "evidence": "INTERNAL TEST",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
+        "scope": "Exact fixture recording round trip; playback synchronization remains separate.",
+        "design": {
+          "path": "docs/signals.md",
+          "blob": "3513c0bddfc918fe6177d2c27e7934440db06837"
+        },
+        "source": [
+          {
+            "path": "lab/domain.mjs",
+            "selector": " class Recorder{",
+            "blob": "c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa"
+          },
+          {
+            "path": "lab/domain.mjs",
+            "selector": "  static import(record){",
+            "blob": "c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa"
+          },
+          {
+            "path": "lab/domain.mjs",
+            "selector": "  export(){return {version:1,frames:",
+            "blob": "c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/evidence.test.mjs",
+            "selector": "recording round trip preserves order, identity, clock and provenance",
+            "blob": "bc6d3701cc39145b19032dc1949276557dcdf19d"
+          },
+          {
+            "path": "tests/lab.test.mjs",
+            "selector": "bounded recording and round trip",
+            "blob": "552b5f67c41d717799e5d8a6a31a7a4898b7b98c"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "51793db7beccbcc03df5e2fdb36e77398036e4f7"
+        }
+      }
     },
     {
       "requirement_id": "STU-SIG-008",
@@ -204,7 +612,50 @@
       "requirement_id": "STU-EXT-001",
       "verification_id": "V-STU-EXT-001",
       "method": "test/review",
-      "evidence": "INTERNAL TEST"
+      "evidence": "INTERNAL TEST",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
+        "scope": "Local declarative install/uninstall and namespaced packages; no executable or remote discovery.",
+        "design": {
+          "path": "docs/extensions.md",
+          "blob": "636f3affa7e3a03c26f9af1e59264db962b9fe5a"
+        },
+        "source": [
+          {
+            "path": "lab/domain.mjs",
+            "selector": " function validatePackage(m){",
+            "blob": "c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa"
+          },
+          {
+            "path": "lab/domain.mjs",
+            "selector": "  install(m){",
+            "blob": "c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa"
+          },
+          {
+            "path": "lab/domain.mjs",
+            "selector": "  uninstall(id){",
+            "blob": "c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/lab.test.mjs",
+            "selector": "vendor namespace packages and rejection",
+            "blob": "552b5f67c41d717799e5d8a6a31a7a4898b7b98c"
+          },
+          {
+            "path": "tests/evidence.test.mjs",
+            "selector": "two vendor packages may use the same local signal name with independent identity",
+            "blob": "bc6d3701cc39145b19032dc1949276557dcdf19d"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "51793db7beccbcc03df5e2fdb36e77398036e4f7"
+        }
+      }
     },
     {
       "requirement_id": "STU-EXT-002",
@@ -258,7 +709,40 @@
       "requirement_id": "STU-SIM-002",
       "verification_id": "V-STU-SIM-002",
       "method": "test/review",
-      "evidence": "INTERNAL TEST"
+      "evidence": "INTERNAL TEST",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
+        "scope": "Legacy educational analytic fixture; physical model validation not established.",
+        "design": {
+          "path": "docs/simulation.md",
+          "blob": "86900f678348551cacbf422d07e2017d7619fd6a"
+        },
+        "source": [
+          {
+            "path": "lab/domain.mjs",
+            "selector": "  step(p,input){",
+            "blob": "c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa"
+          },
+          {
+            "path": "lab/domain.mjs",
+            "selector": " class ReferenceProvider{",
+            "blob": "c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/evidence.test.mjs",
+            "selector": "reference dynamics match hand-computed analytic values",
+            "blob": "bc6d3701cc39145b19032dc1949276557dcdf19d"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "51793db7beccbcc03df5e2fdb36e77398036e4f7"
+        }
+      }
     },
     {
       "requirement_id": "STU-SIM-003",
@@ -270,7 +754,40 @@
       "requirement_id": "STU-SIM-004",
       "verification_id": "V-STU-SIM-004",
       "method": "test/review",
-      "evidence": "INTERNAL TEST"
+      "evidence": "INTERNAL TEST",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
+        "scope": "Identical fixed-step input sequence repeats; full seeded scenarios, recovery and co-simulation remain open.",
+        "design": {
+          "path": "docs/simulation.md",
+          "blob": "86900f678348551cacbf422d07e2017d7619fd6a"
+        },
+        "source": [
+          {
+            "path": "lab/domain.mjs",
+            "selector": " function scenario(project,inputs,provider=",
+            "blob": "c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa"
+          },
+          {
+            "path": "lab/domain.mjs",
+            "selector": "  step(p,input){",
+            "blob": "c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/lab.test.mjs",
+            "selector": "deterministic scenario and provenance",
+            "blob": "552b5f67c41d717799e5d8a6a31a7a4898b7b98c"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "51793db7beccbcc03df5e2fdb36e77398036e4f7"
+        }
+      }
     },
     {
       "requirement_id": "STU-SIM-005",
@@ -294,7 +811,45 @@
       "requirement_id": "STU-SDV-001",
       "verification_id": "V-STU-SDV-001",
       "method": "test/review",
-      "evidence": "INTERNAL TEST"
+      "evidence": "INTERNAL TEST",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
+        "scope": "Declared service metadata, host, dependencies and CPU, with logical availability; typed interface and actual deployment/health remain separate.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "67300b835349652aa5dd6c551a4f0a16635625ff"
+        },
+        "source": [
+          {
+            "path": "lab/domain.mjs",
+            "selector": " function template(kind=",
+            "blob": "c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa"
+          },
+          {
+            "path": "lab/domain.mjs",
+            "selector": " function availability(p){",
+            "blob": "c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa"
+          },
+          {
+            "path": "lab/domain.mjs",
+            "selector": "  compare(){",
+            "blob": "c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/evidence.test.mjs",
+            "selector": "service fixtures expose identity, interface, deployment, dependency and resource metadata",
+            "blob": "bc6d3701cc39145b19032dc1949276557dcdf19d"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "51793db7beccbcc03df5e2fdb36e77398036e4f7"
+        }
+      }
     },
     {
       "requirement_id": "STU-SDV-002",

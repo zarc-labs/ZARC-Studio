@@ -1,7 +1,7 @@
 # Simulation
 
 ## Reference model
-Educational longitudinal point-mass approximation: acceleration = 3*throttle - 6*brake - 0.02*speed; Euler integration, speed clamped at zero. Steering changes heading with simple speed-scaled rate. No validated tires, ABS, steering geometry, battery, thermal, crash or safety model. Model time fixed at 100 ms for prototype. Reset must reproduce the same starting state; wall time and renderer are irrelevant to fixed-step output.
+Legacy educational longitudinal point-mass approximation: acceleration = t*T*f - 7*b*f - 0.008*D*v*v - 0.1*(v>0), where T and D are vehicle parameters and f is road friction. Semi-implicit Euler integration uses a 100 ms step, clamps speed to [0,90] m/s, reports acceleration as speed difference divided by the step, advances position using the new speed, and changes heading by turn*speed*0.006. Positive mechanical traction work is mass*t*T*f*distance/3600000 kWh. No validated tires, ABS, steering geometry, battery, thermal, crash or safety model. Reset must reproduce the same starting state; wall time and renderer are irrelevant to fixed-step output. See ReferenceProvider.step in lab/domain.mjs and its analytic fixture in tests/evidence.test.mjs.
 ## Future provider contract
 Describe fidelity and units; initialize(config, seed), reset(), step(dt, inputs), snapshot(), close(). Coordinator owns logical time; providers expose deterministic capability and failure/timeout. Co-simulation selects explicit solver, ordering, interpolation and rollback policy. Advanced fidelity requires calibration, independent reference datasets, uncertainty and model-domain evidence.
 ## ECU architecture
