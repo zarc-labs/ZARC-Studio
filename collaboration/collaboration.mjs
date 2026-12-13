@@ -72,7 +72,8 @@ async function refresh(first=false,quiet=false) {
  if(!client)return;
  const old=workflow?.sequence??null;
  try {
-  const next=await client.call('read'),events=await client.call('workflow');
+  const result=await client.call('workspace'),next=result.snapshot,events=result.workflow;
+  if(!next||!events||events.currentRevision!==next.sha256)throw Error('Inconsistent workspace revision');
   if(events.projectId!==scope.projectId||events.subject!==scope.subject&&scope.subject!==null)throw Error('Project or identity mismatch');
   if(first) {
    scope.subject=events.subject;outbox=createCollaborationOutbox(scope);
