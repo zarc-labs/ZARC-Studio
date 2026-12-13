@@ -120,7 +120,8 @@
       "description": "Reusable browser runtime transport and explicit local draft storage. Never decides native authorization.",
       "files": [
         "ui/runtime-client.mjs",
-        "requirements/draft-store.mjs"
+        "requirements/draft-store.mjs",
+        "ui/native-workspace-client.mjs"
       ],
       "may_import": [
         "core",
@@ -145,7 +146,7 @@
     },
     {
       "id": "desktop",
-      "description": "Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; isolated native main with a narrowly scoped one-shot document preload. CommonJS preload is reviewed by its dedicated test, not the ES-module graph. Structural checks do not qualify native process isolation.",
+      "description": "Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; isolated native main with explicit one-shot document and local storage-only grants. CommonJS preloads have dedicated tests outside the ES-module graph. Structural checks do not qualify native process isolation.",
       "files": [
         "desktop/main.mjs",
         "desktop/ipc.mjs",
@@ -155,7 +156,8 @@
         "desktop/window-manager.mjs",
         "desktop/native-session.mjs",
         "desktop/native-shell.mjs",
-        "desktop/native-documents.mjs"
+        "desktop/native-documents.mjs",
+        "desktop/native-workspace.mjs"
       ],
       "may_import": [
         "core",

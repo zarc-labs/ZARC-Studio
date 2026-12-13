@@ -10,11 +10,11 @@ export function nativeDocumentKind(path,explicit=null){
  if(!Object.hasOwn(limits,kind)||explicit!==null&&explicit!==kind)throw Error('Unsupported or mismatched portable document type');return kind;
 }
 export function parseNativeLaunch(args){
- const {values,positionals}=parseArgs({args,allowPositionals:true,options:{'studio-url':{type:'string'},port:{type:'string',default:'8760'},document:{type:'string'}}});
+ const {values,positionals}=parseArgs({args,allowPositionals:true,options:{'studio-url':{type:'string'},port:{type:'string',default:'8760'},document:{type:'string'},'choose-workspace':{type:'boolean',default:false}}});
  if(positionals.length>1||values.document!==undefined&&positionals.length)throw Error('Open one portable document at a time');
  const document=values.document??positionals[0]??null;if(document!==null)nativeDocumentKind(document);
- if(document&&values['studio-url'])throw Error('Native documents require the owned local Studio host');
- return {studioURL:values['studio-url']??null,port:values.port,document};
+ if((document||values['choose-workspace'])&&values['studio-url'])throw Error('Native documents require the owned local Studio host');
+ return {studioURL:values['studio-url']??null,port:values.port,document,chooseWorkspace:values['choose-workspace']};
 }
 export function validateNativeDocument(value){
  if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).length!==3||!['version','kind','text'].every(k=>Object.hasOwn(value,k))||value.version!==1||typeof value.kind!=='string'||!Object.hasOwn(limits,value.kind)||typeof value.text!=='string'||!value.text.length||Buffer.byteLength(value.text,'utf8')>limits[value.kind])throw Error('Invalid portable document handoff');

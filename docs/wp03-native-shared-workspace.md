@@ -1,0 +1,9 @@
+# Native shared saved workspace candidate
+
+Launch the owned local shell with `npm run start:desktop -- --choose-workspace` (or pass the same flag to the packaged executable). Select an existing local folder in the native dialog. Cancellation leaves ordinary independent offline windows. External-host mode cannot request the grant. The existing durable workspace store opens once and retains its lock until application shutdown; its lock recovery rules are unchanged.
+
+In Project Studio, Load/check displays the disk state. Initialize only a missing workspace, explicitly load a saved active configuration, and save against its exact SHA-256 revision. Each admitted window can bind to the same saved workspace. Refocus or periodic visible-window checks invalidate stale bindings without overwriting local edits. Export local edits before replacing a changed configuration; automatic merge is not provided. Opt-in selection shares only ECU IDs bound to the exact saved revision. A different or unsaved revision does not participate.
+
+The native main process grants only managed main frames at the owned loopback origin. No path, token, generic IPC, shell execution, build, arbitrary filesystem or runtime grant is exposed. Fixed typed operations cover workspace read/revision/save/restore and revision-bound selection. The HTTP host does not receive this store. Document import remains one-shot and is exposed only for staged document windows. Grants are revoked on close, renderer loss and load failure.
+
+Six isolated Node tests of the authority, client and preload passed locally with a fixture store; this is not a real Electron or disk integration run. The added launch-choice test is provided for execution with the existing native document tests. Production Electron security and real multi-window/storage verification remain NOT RUN. Unsaved scratch is not shared or automatically recovered.
