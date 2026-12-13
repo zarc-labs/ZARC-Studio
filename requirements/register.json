@@ -619,8 +619,8 @@
       "acceptance": "Review release text and evidence links.",
       "verification_id": "V-STU-SAFE-002",
       "method": "test/review",
-      "status": "TESTED",
-      "evidence": "INTERNAL REVIEW"
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
     },
     {
       "id": "STU-SAFE-003",
