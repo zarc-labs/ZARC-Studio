@@ -6,7 +6,7 @@ export function mountTwin({root,inspector,pick,download,guard,projectIdentity,vi
  const btn=(label,fn)=>{const n=el('button',label);n.type='button';n.onclick=()=>guard(fn);return n;};
  const label=(title,input)=>{const n=el('label',title);n.append(input);return n;};
  const query=el('input');query.type='search';query.maxLength=256;query.placeholder='ID, kind or name';
- const status=el('p'),results=el('div'),navigation=el('div'),details=el('div'),comparison=el('pre'),diffView=el('pre');
+ const status=el('p'),results=el('div'),navigation=el('div'),details=el('div'),comparison=el('pre'),diffView=el('pre');root.lang='en';inspector.lang='en';navigation.setAttribute('role','group');navigation.setAttribute('aria-label','Hierarchy path and children');results.setAttribute('role','group');results.setAttribute('aria-label','Hierarchy search results');
  status.setAttribute('role','status');
  const file=el('input');file.type='file';file.accept='.json,application/json';
  const other=el('input');other.type='file';other.accept='.json,application/json';
@@ -16,10 +16,11 @@ export function mountTwin({root,inspector,pick,download,guard,projectIdentity,vi
   if(link&&active===ref){const host=active.host(id);if(host!==null&&host!==lastHost){lastHost=host;pick(host);return;}}
   render();
  }
- function navButton(n){const b=btn(n.kind+' · '+n.name,()=>choose(n.id));b.setAttribute('aria-pressed',String(n.id===id));return b;}
+ function navButton(n){const b=btn(n.kind+' · '+n.name,()=>choose(n.id));b.dataset.twinFocus='node:'+n.id;b.setAttribute('aria-pressed',String(n.id===id));return b;}
  function render(){
   if(!active)return;
-  status.textContent=(active===ref?'Reference / declared configuration · no runtime evidence':'USER-SUPPLIED dataset · all source assertions unverified')+' · '+(active===ref?'active project':'imported document');
+  const focused=document.activeElement,scope=navigation.contains(focused)?navigation:results.contains(focused)?results:details.contains(focused)?details:null,focusKey=scope?focused.dataset.twinFocus??null:null;
+  const nextStatus=(active===ref?'Reference / declared configuration · no runtime evidence':'USER-SUPPLIED dataset · all source assertions unverified')+' · '+(active===ref?'active project':'imported document');if(status.textContent!==nextStatus)status.textContent=nextStatus;
   const current=active.node(id),path=active.path(id);
   navigation.replaceChildren(el('strong','Hierarchy path'),...path.map(navButton));
   const childIds=active.children(id);navigation.append(el('strong','Children ('+childIds.length+')'),...childIds.slice(0,100).map(cid=>navButton(active.node(cid))));
@@ -27,10 +28,10 @@ export function mountTwin({root,inspector,pick,download,guard,projectIdentity,vi
   const matches=query.value.trim()?active.search(query.value,offset,50):{rows:[],total:0};
   results.replaceChildren(el('p',query.value.trim()?matches.total+' matches · '+(matches.rows.length?offset+1:0)+'–'+(offset+matches.rows.length):'Enter a query to search all components.'),...matches.rows.map(navButton));
   const previous=btn('Previous results',()=>{offset=Math.max(0,offset-50);render();}),next=btn('Next results',()=>{offset+=50;render();});
-  previous.disabled=offset===0;next.disabled=offset+matches.rows.length>=matches.total;results.append(previous,next);
+  previous.dataset.twinFocus='previous';next.dataset.twinFocus='next';previous.disabled=offset===0;next.disabled=offset+matches.rows.length>=matches.total;results.append(previous,next);
   const related=active.relationships(id);
-  const heading=el('h3',current.name+' · '+current.kind);
-  const add=el('input');add.type='checkbox';add.checked=selection.has(id);add.onchange=()=>{if(add.checked){if(selection.size>=20){add.checked=false;return;}selection.add(id);}else selection.delete(id);render();};
+  const heading=el('h3',current.name+' · '+current.kind);heading.tabIndex=-1;heading.dataset.twinFocus='heading';
+  const add=el('input');add.type='checkbox';add.dataset.twinFocus='compare-checkbox';add.checked=selection.has(id);add.onchange=()=>{if(add.checked){if(selection.size>=20){add.checked=false;return;}selection.add(id);}else selection.delete(id);render();};
   const item=el('pre',JSON.stringify({id:current.id,classification:active===ref?current.classification:'user-supplied (asserted '+current.classification+')',source:current.source,properties:current.properties,links:current.links,linkState:'References only; not resolved or accepted'},null,2));
   details.replaceChildren(heading,item,label('Include in comparison (max 20)',add),el('h4','Relationships ('+related.length+')'));
   for(const link of current.links)details.append(btn('Find '+link.kind+' '+link.id,()=>openTrace(link)));
@@ -41,7 +42,7 @@ export function mountTwin({root,inspector,pick,download,guard,projectIdentity,vi
   const host=active===ref?active.host(id):null;
   if(host){details.append(btn(assemblyOpen?'Return to vehicle':'Inspect reference assembly in 3D',()=>{if(assemblyOpen){assemblyOpen=false;visualize(null);}else{visualize({host,id,exploded,isolated});assemblyOpen=true;openVehicle();}render();}));if(assemblyOpen){details.append(el('p','3D assembly: schematic reference only · not actual PCB CAD.'),btn(exploded?'Collapse assembly':'Explode assembly',()=>{exploded=!exploded;render();}),btn(isolated?'Show all parts':'Isolate selected geometry',()=>{isolated=!isolated;render();}));visualize({host,id,exploded,isolated});}}
   else if(assemblyOpen){assemblyOpen=false;visualize(null);}
-  inspector.replaceChildren(details,comparison);
+  inspector.replaceChildren(details,comparison);if(focusKey){const candidates=[...scope.querySelectorAll('[data-twin-focus]')].filter(n=>!n.disabled);(candidates.find(n=>n.dataset.twinFocus===focusKey)??candidates.find(n=>n.dataset.twinFocus==='node:'+id)??candidates[0]??heading).focus({preventScroll:true});}
  }
  function install(next){if(assemblyOpen){assemblyOpen=false;visualize(null);}active=next;id=next.root;offset=0;selection.clear();query.value='';comparison.textContent='';diffView.textContent='';render();}
  async function read(input){const f=input.files[0];input.value='';if(!f)return null;if(f.size>MAX_BYTES)throw Error('Twin file exceeds size limit');return parse(await f.text());}
