@@ -51,7 +51,7 @@ export function expandScenario(segments){
  return out;
 }
 
-const layoutPages=['vehicle','architecture','hardware','software','simulation','measurement','diagnostics','requirements','verification','project'];
+const layoutPages=['vehicle','architecture','hardware','software','simulation','measurement','diagnostics','requirements','verification','project','assistant'];
 export function validateLayout(value){
  const bounded=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max;
  if(!value||value.version!==1||!Array.isArray(value.tabs)||value.tabs.length<1||value.tabs.length>layoutPages.length||new Set(value.tabs).size!==value.tabs.length||!value.tabs.every(p=>layoutPages.includes(p))||!value.tabs.includes(value.page)||(value.secondary!==null&&(!value.tabs.includes(value.secondary)||value.secondary===value.page))||!bounded(value.explorer,160,340)||!bounded(value.inspector,200,380)||!bounded(value.monitorHeight,100,360)||!['standard','reverse'].includes(value.arrangement)||!value.panels||!['explorer','inspector','monitor'].every(k=>typeof value.panels[k]==='boolean'))throw Error('Invalid Studio layout');
