@@ -36,3 +36,5 @@ test('display recovery uses one consistent display snapshot for every window',()
  removed=true;calls=0;const n=changes.length;m.recoverDisplays();assert.equal(calls,1);assert.equal(changes.length,n+1);
  assert.equal(a.getNormalBounds().x,0);assert.equal(b.getNormalBounds().x,0);
 });
+
+test('keyboard window cycling wraps and restores minimized targets',()=>{const {m}=fixture();assert.equal(m.cycle(),false);const a=m.open('vehicle'),b=m.open('software'),c=m.open('measurement');let focused=a;for(const win of [a,b,c]){win.isFocused=()=>focused===win;win.focus=()=>{focused=win;};win.minimized=false;win.isMinimized=()=>win.minimized;win.restore=()=>{win.minimized=false;};}b.minimized=true;assert.equal(m.cycle(1),true);assert.equal(focused,b);assert.equal(b.minimized,false);m.cycle(1);assert.equal(focused,c);m.cycle(1);assert.equal(focused,a);m.cycle(-1);assert.equal(focused,c);assert.throws(()=>m.cycle(0));});

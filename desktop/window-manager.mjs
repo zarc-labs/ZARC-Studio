@@ -45,6 +45,7 @@ export function createWindowManager({BrowserWindow,dialog,screen,origin,onChange
   win.once('ready-to-show',()=>win.show());win.loadURL(workspaceURL(origin,page)).catch(()=>{if(!win.isDestroyed())dialog.showMessageBox(win,{type:'error',message:'Workspace host unavailable. Check the trusted local host and reopen the window.'});});changed();return win;
  }
  function recoverDisplays(){const work=displays();const updates=[...windows.values()].map(({win})=>({win,current:win.getNormalBounds()})).map(({win,current})=>({win,current,next:recoverWindowBounds(current,work)}));recovering=true;try{for(const {win,current,next} of updates){if(Object.keys(next).some(k=>next[k]!==current[k]))win.setBounds(next);}}finally{recovering=false;changed();}}
+ function cycle(direction=1){if(direction!==1&&direction!==-1)throw Error('Invalid window cycle direction');const list=[...windows.values()].map(e=>e.win);if(!list.length)return false;const current=list.findIndex(win=>win.isFocused()),index=current<0?(direction===1?0:list.length-1):(current+direction+list.length)%list.length;const next=list[index];if(next.isMinimized())next.restore();next.focus();return true;}
  function restore(session){const v=validateWindowSession(session),pending=v.windows.filter(record=>!windows.has(record.id));if(windows.size+pending.length>10)throw Error('Native window limit reached');const work=displays();for(const record of pending)recoverWindowBounds(record.bounds,work);recovering=true;try{for(const record of pending)open(record.page,record);}finally{recovering=false;changed();}}
- return Object.freeze({open,records,recoverDisplays,restore,size:()=>windows.size});
+ return Object.freeze({open,records,recoverDisplays,restore,cycle,size:()=>windows.size});
 }
