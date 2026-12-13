@@ -1,4 +1,5 @@
 /* Project-scoped durable collaboration metadata. Engineering approval is not certification. */
+import {createHash} from 'node:crypto';
 const ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/;
 const SHA = /^[a-f0-9]{64}$/;
 export const METADATA_LIMIT = 4_000_000;
@@ -108,8 +109,9 @@ function apply(s,e) {
     }
     case 'snapshot':
       need(writer);
-      check(exact(p,['snapshotId','revision','label']) && id(p.snapshotId) && sha(p.revision) &&
-        str(p.label) && !s.snapshots.has(p.snapshotId));
+      check(exact(p,['snapshotId','revision','label','projectText']) && id(p.snapshotId) && sha(p.revision) &&
+        str(p.label) && typeof p.projectText==='string' && new TextEncoder().encode(p.projectText).length<=2_000_000 &&
+        createHash('sha256').update(p.projectText,'utf8').digest('hex')===p.revision && !s.snapshots.has(p.snapshotId));
       s.snapshots.set(p.snapshotId,{...clone(p),actor:e.actor,at:e.at});
       break;
     default: invalid();
