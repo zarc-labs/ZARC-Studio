@@ -13,8 +13,93 @@ export function referenceDetailForTier(tier,mode='auto'){
  return tier>=2?'low':tier===0&&['ultra','cinematic'].includes(mode)?'high':'standard';
 }
 export const IMAGE_WIDTHS=Object.freeze([1280,1920,2560,3840]);
-export const VEHICLE_VIEWS=Object.freeze(['xray','solid','wireframe','exploded','isolated','network','power','allocation','services']);
+export const VEHICLE_VIEWS=Object.freeze(['xray','solid','wireframe','transparent','exploded','isolated','network','power','allocation','services']);
+export const WALK_ACTIONS=Object.freeze(['forward','back','left','right','up','down','yawLeft','yawRight','pitchUp','pitchDown']);
+export function advanceWalkPose(pose,action,step=.2){
+ if(!pose||!Number.isFinite(pose.alpha)||!Number.isFinite(pose.beta)||pose.beta<.05||pose.beta>Math.PI-.05||!Number.isFinite(pose.radius)||pose.radius<1.2||pose.radius>24||!Array.isArray(pose.target)||pose.target.length!==3||!pose.target.every(Number.isFinite)||!WALK_ACTIONS.includes(action)||!Number.isFinite(step)||step<=0||step>1)throw Error('Invalid walkthrough movement');
+ const radial=(alpha,beta)=>[Math.cos(alpha)*Math.sin(beta),Math.cos(beta),Math.sin(alpha)*Math.sin(beta)];
+ const old=radial(pose.alpha,pose.beta),eye=pose.target.map((v,i)=>v+old[i]*pose.radius);
+ let alpha=pose.alpha,beta=pose.beta;
+ if(action==='yawLeft')alpha+=step;
+ if(action==='yawRight')alpha-=step;
+ if(action==='pitchUp')beta=clamp(beta+step,.05,Math.PI-.05);
+ if(action==='pitchDown')beta=clamp(beta-step,.05,Math.PI-.05);
+ const dirs={forward:old.map(v=>-v),back:old,left:[Math.sin(alpha),0,-Math.cos(alpha)],right:[-Math.sin(alpha),0,Math.cos(alpha)],up:[0,1,0],down:[0,-1,0]};
+ const move=dirs[action];if(move)for(let i=0;i<3;i++)eye[i]+=move[i]*step;
+ const next=radial(alpha,beta),target=eye.map((v,i)=>v-next[i]*pose.radius);
+ if(eye.some(v=>Math.abs(v)>50)||target.some(v=>Math.abs(v)>100))throw Error('Walkthrough boundary reached');
+ return {alpha,beta,radius:pose.radius,target,projection:'perspective'};
+}
+export function approachOpacity(current,target,seconds,instant=false){
+ if(![current,target,seconds].every(Number.isFinite)||current<0||current>1||target<0||target>1||seconds<0)throw Error('Invalid opacity transition');
+ const next=instant?target:current+(target-current)*Math.min(1,seconds*12);
+ return Math.abs(next-target)<.002?target:next;
+}
+export async function inspectWebGPU(gpu=globalThis.navigator?.gpu,timeoutMs=1500){
+ if(!gpu||typeof gpu.requestAdapter!=='function')return {state:'unavailable'};
+ if(!Number.isFinite(timeoutMs)||timeoutMs<1||timeoutMs>5000)throw Error('Invalid adapter probe timeout');
+ let timer;try{
+  const result=await Promise.race([Promise.resolve().then(()=>gpu.requestAdapter()),new Promise(resolve=>{timer=setTimeout(()=>resolve('timeout'),timeoutMs);})]);
+  if(result==='timeout')return {state:'timeout'};
+  if(!result)return {state:'no-adapter'};
+  return {state:'adapter-present',fallbackAdapter:typeof result.isFallbackAdapter==='boolean'?result.isFallbackAdapter:null};
+ }catch{return {state:'adapter-error'};}finally{clearTimeout(timer);}
+}
+export function videoDimensions(width){
+ if(!IMAGE_WIDTHS.includes(width))throw Error('Unsupported capture width');
+ return {width,height:width*9/16,bitrate:width===3840?12000000:width===2560?8000000:4000000};
+}
 
+// Bounded Radiance RGBE equirectangular HDRI decoder, no external codec or URL.
+export function decodeRadianceHdr(bytes){
+ if(!(bytes instanceof Uint8Array)||bytes.length<32||bytes.length>8388608)throw Error('HDRI size outside admitted bounds');
+ let pos=0,lines=0;
+ function line(){if(++lines>64)throw Error('HDRI header too long');let start=pos;while(pos<bytes.length&&bytes[pos]!==10){if(pos-start>512||bytes[pos]>127)throw Error('Invalid HDRI header');pos++;}if(pos>=bytes.length)throw Error('Truncated HDRI header');const value=String.fromCharCode(...bytes.subarray(start,pos)).replace(/\r$/,'');pos++;return value;}
+ if(!['#?RADIANCE','#?RGBE'].includes(line()))throw Error('Unsupported HDRI signature');
+ let format=false;for(let value=line();value!=='';value=line()){if(value==='FORMAT=32-bit_rle_rgbe')format=true;}
+ if(!format)throw Error('Only RGBE Radiance format is admitted');
+ const match=/^-Y ([1-9][0-9]*) \+X ([1-9][0-9]*)$/.exec(line());
+ if(!match)throw Error('Unsupported HDRI orientation');
+ const height=Number(match[1]),width=Number(match[2]);if(width>4096||height>2048||width*height>4194304||width!==height*2)throw Error('HDRI resolution outside admitted 2:1 pixel budget');
+ const rgb=new Float32Array(width*height*3),scan=new Uint8Array(width*4);
+ for(let y=0;y<height;y++){
+  if(width>=8){
+   if(pos+4>bytes.length||bytes[pos]!==2||bytes[pos+1]!==2||((bytes[pos+2]<<8)|bytes[pos+3])!==width)throw Error('Unsupported or truncated HDRI scanline');pos+=4;
+   for(let channel=0;channel<4;channel++){
+    let x=0;while(x<width){
+     if(pos>=bytes.length)throw Error('Truncated HDRI packet');
+     const code=bytes[pos++],count=code>128?code-128:code;
+     if(!count||x+count>width)throw Error('Invalid HDRI packet length');
+     if(code>128){if(pos>=bytes.length)throw Error('Truncated HDRI run');scan.fill(bytes[pos++],channel*width+x,channel*width+x+count);}
+     else{if(pos+count>bytes.length)throw Error('Truncated HDRI literals');scan.set(bytes.subarray(pos,pos+count),channel*width+x);pos+=count;}x+=count;
+    }
+   }
+  }else{
+   if(pos+width*4>bytes.length)throw Error('Truncated small HDRI scanline');
+   for(let x=0;x<width;x++)for(let c=0;c<4;c++)scan[c*width+x]=bytes[pos++];
+  }
+  for(let x=0;x<width;x++){
+   const exponent=scan[3*width+x],scale=exponent?2**(exponent-136):0;
+   for(let c=0;c<3;c++){const value=scan[c*width+x]*scale;if(!Number.isFinite(value)||value>65504)throw Error('HDRI radiance outside finite admitted range');rgb[(y*width+x)*3+c]=value;}
+  }
+ }
+ if(pos!==bytes.length)throw Error('Unexpected HDRI trailing bytes');
+ return {width,height,rgb};
+}
+const cubeDirections=[(u,v)=>[1,v,-u],(u,v)=>[-1,v,u],(u,v)=>[u,1,-v],(u,v)=>[u,-1,v],(u,v)=>[u,v,1],(u,v)=>[-u,v,-1]];
+export function radianceCubeFaces(image,size=128){
+ if(!image||!Number.isInteger(image.width)||!Number.isInteger(image.height)||image.width!==image.height*2||!(image.rgb instanceof Float32Array)||image.rgb.length!==image.width*image.height*3||![64,128,256].includes(size))throw Error('Invalid HDRI cube input');
+ const {width,height,rgb}=image;
+ return cubeDirections.map(direction=>{
+  const face=new Float32Array(size*size*4);
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+   const d=direction(2*(x+.5)/size-1,1-2*(y+.5)/size),length=Math.hypot(...d),lon=Math.atan2(d[2],d[0]),lat=Math.asin(d[1]/length);
+   const sx=(lon/(2*Math.PI)+.5)*width-.5,sy=clamp((.5-lat/Math.PI)*height-.5,0,height-1),x0=Math.floor(sx),y0=Math.floor(sy),fx=sx-x0,fy=sy-y0,x1=(x0+1+width)%width,xw=(x0+width)%width,y1=Math.min(height-1,y0+1),i=(y*size+x)*4;
+   for(let c=0;c<3;c++){const top=rgb[(y0*width+xw)*3+c]*(1-fx)+rgb[(y0*width+x1)*3+c]*fx,bottom=rgb[(y1*width+xw)*3+c]*(1-fx)+rgb[(y1*width+x1)*3+c]*fx;face[i+c]=top*(1-fy)+bottom*fy;}face[i+3]=1;
+  }
+  return face;
+ });
+}
 // Cancellation stops browser file reads when supported; the fallback discards late results.
 function checkAssetSignal(signal){if(signal.aborted)throw new DOMException('Asset import cancelled','AbortError');}
 function readLocalAsset(file,signal,onProgress){
@@ -89,21 +174,21 @@ export function createRenderLoopController(engine,frame){
 }
 
 // Authored low-resolution procedural studio lighting. LDR approximation, not an HDR scan.
-function studioEnvironment(B,scene){
- const size=64,faces=[];
+function studioEnvironment(B,scene,hdr=false){
+ const size=hdr?128:64,faces=[];
  const directions=[(u,v)=>[1,v,-u],(u,v)=>[-1,v,u],(u,v)=>[u,1,-v],(u,v)=>[u,-1,v],(u,v)=>[u,v,1],(u,v)=>[-u,v,-1]];
  const lobe=(d,a,p)=>Math.pow(Math.max(0,d[0]*a[0]+d[1]*a[1]+d[2]*a[2]),p);
  for(const direction of directions){
-  const face=new Uint8Array(size*size*4);
+  const face=hdr?new Float32Array(size*size*4):new Uint8Array(size*size*4);
   for(let y=0;y<size;y++)for(let x=0;x<size;x++){
    const u=x/(size-1)*2-1,v=1-y/(size-1)*2,raw=direction(u,v),length=Math.hypot(...raw),d=raw.map(n=>n/length);
    const up=Math.max(0,d[1]),horizon=Math.exp(-Math.abs(d[1])*6),softbox=lobe(d,[.60,.8,0],18)*180+lobe(d,[-.6,.64,-.48],24)*130,strip=lobe(d,[0,.6,.8],12)*65,base=12+up*30+horizon*18;
-   const i=(y*size+x)*4;face[i]=clamp(base+softbox+strip*.55,0,255);face[i+1]=clamp(base*1.12+softbox*.97+strip*.8,0,255);face[i+2]=clamp(base*1.35+softbox*.91+strip,0,255);face[i+3]=255;
+   const i=(y*size+x)*4;if(hdr){face[i]=base/255+(softbox+strip*.55)/55;face[i+1]=base*1.12/255+(softbox*.97+strip*.8)/55;face[i+2]=base*1.35/255+(softbox*.91+strip)/55;face[i+3]=1;}else{face[i]=clamp(base+softbox+strip*.55,0,255);face[i+1]=clamp(base*1.12+softbox*.97+strip*.8,0,255);face[i+2]=clamp(base*1.35+softbox*.91+strip,0,255);face[i+3]=255;}
   }
   faces.push(face);
  }
- const texture=new B.RawCubeTexture(scene,faces,size,B.Constants.TEXTUREFORMAT_RGBA,B.Constants.TEXTURETYPE_UNSIGNED_BYTE,true,false,B.Constants.TEXTURE_TRILINEAR_SAMPLINGMODE);
- texture.gammaSpace=true;return texture;
+ const texture=new B.RawCubeTexture(scene,faces,size,B.Constants.TEXTUREFORMAT_RGBA,hdr?B.Constants.TEXTURETYPE_FLOAT:B.Constants.TEXTURETYPE_UNSIGNED_BYTE,true,false,B.Constants.TEXTURE_TRILINEAR_SAMPLINGMODE);
+ texture.gammaSpace=!hdr;return texture;
 }
 
 function gridTexture(B,scene){
@@ -138,21 +223,23 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
  const B=globalThis.BABYLON;if(!B)throw Error('Local Babylon.js not installed');
  const engine=new B.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true,powerPreference:'high-performance'});
  const backend=engine.webGLVersion===2?'WebGL2':'WebGL';
+ let webGPUProbe={state:'not-probed'};
  const glInfo=engine.getGlInfo?.()??{};
  const adaptive=createAdaptiveQuality({hardwareConcurrency:globalThis.navigator?.hardwareConcurrency,
   deviceMemory:globalThis.navigator?.deviceMemory,softwareRendererHint:/swiftshader|llvmpipe|softpipe|software renderer/i.test(String(glInfo.renderer??'')),webGLVersion:engine.webGLVersion});
  const frameWindow=createFrameIntervalWindow();let intervalStats=frameWindow.stats();
  const scene=new B.Scene(engine);scene.clearColor=new B.Color4(.026,.043,.066,1);
- try{scene.environmentTexture=studioEnvironment(B,scene);scene.environmentIntensity=1.15}catch(e){scene.environmentTexture=null}
+ let environmentMode='none',environmentProvenance=null,environmentGeneration=0;
+ try{scene.environmentTexture=studioEnvironment(B,scene);scene.environmentIntensity=1.15;environmentMode='procedural-ldr'}catch(e){scene.environmentTexture=null}
  const camera=new B.ArcRotateCamera('engineering',-Math.PI/3.4,1.12,6.0,new B.Vector3(0,.7,0),scene);
  camera.attachControl(canvas,true);camera.lowerRadiusLimit=1.2;camera.upperRadiusLimit=24;camera.wheelDeltaPercentage=.02;
- camera.lowerBetaLimit=.05;camera.upperBetaLimit=Math.PI-.05;camera.panningSensibility=900;
+ camera.lowerBetaLimit=.05;camera.upperBetaLimit=Math.PI-.05;camera.panningSensibility=900;camera.minZ=.025;
  const hemi=new B.HemisphericLight('ambient',new B.Vector3(0,1,0),scene);hemi.intensity=.42;hemi.diffuse=new B.Color3(.76,.85,.98);hemi.groundColor=new B.Color3(.07,.09,.12);
  const key=new B.DirectionalLight('key',new B.Vector3(-.45,-1,.7),scene);key.intensity=2.6;key.diffuse=new B.Color3(1,.97,.92);
  key.position=new B.Vector3(3.6,7.6,-5.4);
  const rim=new B.DirectionalLight('rim',new B.Vector3(.7,-.35,-.9),scene);rim.intensity=.7;rim.diffuse=new B.Color3(.45,.75,1);
  const fill=new B.DirectionalLight('fill',new B.Vector3(-.2,-.4,-1),scene);fill.intensity=.4;fill.diffuse=new B.Color3(.75,.82,1);
- let pipeline=null,shadows=null;
+ let pipeline=null,shadows=null,ao=null,aoRequested=false,aoState='off';
  try{
   shadows=new B.ShadowGenerator(1024,key);shadows.useBlurExponentialShadowMap=true;shadows.blurKernel=24;shadows.darkness=.4;
  }catch(e){shadows=null}
@@ -164,6 +251,14 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   pipeline.imageProcessing.vignetteEnabled=true;pipeline.imageProcessing.vignetteWeight=1.2;pipeline.imageProcessing.vignetteStretch=.4;
   pipeline.bloomEnabled=true;pipeline.bloomThreshold=1;pipeline.bloomWeight=.12;pipeline.bloomKernel=48;pipeline.bloomScale=.5;
  }catch(e){pipeline=null}
+ function updateAO(){
+  const wanted=aoRequested&&adaptive.settings().tier<=1;
+  if(!wanted){if(ao){try{scene.postProcessRenderPipelineManager.detachCamerasFromRenderPipeline('studio-ao',[camera]);ao.dispose(true);}catch{}ao=null;}aoState=aoRequested?'reduced-quality':'off';return;}
+  if(ao||aoState==='unavailable')return;
+  if(engine.webGLVersion!==2||typeof B.SSAO2RenderingPipeline!=='function'||B.SSAO2RenderingPipeline.IsSupported===false){aoState='unavailable';return;}
+  try{ao=new B.SSAO2RenderingPipeline('studio-ao',scene,{ssaoRatio:.5,blurRatio:.5},[camera]);ao.radius=.45;ao.totalStrength=.8;ao.samples=8;aoState='enabled';}
+  catch(e){try{ao?.dispose(false);}catch{}ao=null;aoState='unavailable';}
+ }
  function pbr(name,hex,options={}){
   const m=new B.PBRMaterial(name,scene);m.albedoColor=B.Color3.FromHexString(hex);m.metallic=options.metallic??.6;m.roughness=options.roughness??.35;
   if(options.texture)m.albedoTexture=options.texture;
@@ -190,7 +285,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
  const parts=[],wheelPivots=[],wheelSpin=[];
  let engineeringAssembly=null,vehicleCamera=null;
  function setEngineeringAssembly(spec){
-  if(spec){if(!engineeringAssembly)engineeringAssembly=mountAssemblyGeometry({B,scene,pbr,selectedMaterial:selectedMat,wake});if(!engineeringAssembly.active()){vehicleCamera={target:camera.target.clone(),radius:camera.radius,alpha:camera.alpha,beta:camera.beta};camera.setTarget(new B.Vector3(0,.35,0));camera.radius=2.3;camera.alpha=-Math.PI/3;camera.beta=.85;}engineeringAssembly.set(spec);root.setEnabled(false);}
+  if(spec){if(walkthrough){walkthrough=false;camera.attachControl(canvas,true);}if(!engineeringAssembly)engineeringAssembly=mountAssemblyGeometry({B,scene,pbr,selectedMaterial:selectedMat,wake});if(!engineeringAssembly.active()){vehicleCamera={target:camera.target.clone(),radius:camera.radius,alpha:camera.alpha,beta:camera.beta};camera.setTarget(new B.Vector3(0,.35,0));camera.radius=2.3;camera.alpha=-Math.PI/3;camera.beta=.85;}engineeringAssembly.set(spec);root.setEnabled(false);}
   else if(engineeringAssembly?.active()){engineeringAssembly.set(null);root.setEnabled(true);if(vehicleCamera){camera.setTarget(vehicleCamera.target);camera.radius=vehicleCamera.radius;camera.alpha=vehicleCamera.alpha;camera.beta=vehicleCamera.beta;vehicleCamera=null;}}
   updateOrtho();apply();
  }
@@ -217,7 +312,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
  let authoredKind=null,authoredDetail=null,desiredDetail='standard',componentId='',componentIsolated=false,authoredParts=[],authoredMaterials=new Map(),authoredTextures=[],topologyKey=null,groupFilter='',orbit=false,projection='perspective',userReduced=false;
  function setProjection(value){wake();if(!['perspective','orthographic'].includes(value))throw Error('Invalid projection');projection=value;camera.mode=value==='orthographic'?B.Camera.ORTHOGRAPHIC_CAMERA:B.Camera.PERSPECTIVE_CAMERA;updateOrtho();}
  function updateOrtho(){if(projection!=='orthographic')return;const ratio=Math.max(.1,engine.getRenderWidth()/Math.max(1,engine.getRenderHeight())),height=camera.radius*.42;camera.orthoTop=height;camera.orthoBottom=-height;camera.orthoLeft=-height*ratio;camera.orthoRight=height*ratio;}
- function clearAuthored(){for(const p of authoredParts){shadows?.removeShadowCaster(p.mesh);p.mesh.dispose();}for(const m of authoredMaterials.values())m.material.dispose();for(const texture of authoredTextures)texture.dispose();authoredTextures=[];authoredParts=[];authoredMaterials.clear();authoredKind=null;authoredDetail=null;}
+ function clearAuthored(){for(const p of authoredParts){shadows?.removeShadowCaster(p.mesh);p.mesh.dispose();}for(const m of authoredMaterials.values()){opacityTargets.delete(m.material);m.material.dispose();}for(const texture of authoredTextures)texture.dispose();authoredTextures=[];authoredParts=[];authoredMaterials.clear();authoredKind=null;authoredDetail=null;}
  function buildAuthored(kind){
   if(!authoredGeometry||(kind===authoredKind&&desiredDetail===authoredDetail))return;
   const geometry=createVehicleGeometry(kind,{detail:desiredDetail}),sameKind=kind===authoredKind;
@@ -227,6 +322,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   if(!geometry.components.some(p=>p.group===groupFilter))groupFilter='';
   for(const [role,spec] of Object.entries(geometry.materials)){const material=new B.PBRMaterial('authored-'+role,scene);material.albedoColor=new B.Color3(...spec.baseColor.slice(0,3));material.metallic=spec.metallic;material.roughness=spec.roughness;material.backFaceCulling=!spec.doubleSided;material.twoSidedLighting=spec.doubleSided;if(role==='lamp'){material.emissiveColor=new B.Color3(.38,.72,1);material.emissiveIntensity=.9;}if(role==='paint'){material.clearCoat.isEnabled=true;material.clearCoat.intensity=.7;material.clearCoat.roughness=.09;}if(['paint','rubber','interior','grille','trim'].includes(role)){try{const texture=authoredNormalTexture(B,scene,role);material.bumpTexture=texture;material.bumpTexture.level=role==='paint'?.12:role==='rubber'?.65:.35;authoredTextures.push(texture);}catch{}}authoredMaterials.set(role,{material,alpha:spec.baseColor[3]});}
   for(const part of geometry.components){const mesh=new B.Mesh('authored-'+part.id,scene),data=new B.VertexData();data.positions=part.positions.map((v,i)=>i%3===2?-v:v);data.normals=part.normals.map((v,i)=>i%3===2?-v:v);data.indices=part.indices.slice();for(let i=0;i<data.indices.length;i+=3){const tmp=data.indices[i+1];data.indices[i+1]=data.indices[i+2];data.indices[i+2]=tmp;}data.uvs=part.uvs;data.applyToMesh(mesh);const base=new B.Vector3(part.transform.translation[0],part.transform.translation[1],-part.transform.translation[2]),offset=new B.Vector3(part.explodeOffset[0],part.explodeOffset[1],-part.explodeOffset[2]);mesh.position.copyFrom(base);mesh.material=authoredMaterials.get(part.role).material;mesh.parent=part.wheel?root:shell;mesh.receiveShadows=true;mesh.isPickable=false;cast(mesh);authoredParts.push({mesh,base,offset,id:part.id,name:part.name,group:part.group,role:part.role,wheel:part.wheel??null,triangles:part.indices.length/3});}authoredKind=kind;authoredDetail=geometry.detail;}
+ const opacityTargets=new Map();let walkthrough=false,videoSize=null;
  const assetSurfaces=new Map(),assetTextures=[],assetWheels=[],defaultAssetSurface=Object.freeze({name:'default glTF',baseColor:[1,1,1,1],metallic:1,roughness:1,doubleSided:false,texture:null,alphaMode:'OPAQUE'});let assetJob=null,disposed=false;
  let qualityMode='auto',scaling=1,flowLimit=MAX_FLOWS,flows=true,reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches??false;
  let motionState=null,pitch=0,roll=0,spin=0,degraded=false,idleEnabled=false,forcedContinuous=false,idle=false,wakeUntil=performance.now()+1500;
@@ -250,14 +346,17 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   setAlpha(material,surface.alphaMode==='BLEND'?baseAlpha:1);
   return material;
  }
- function setAlpha(material,value){
-  material.alpha=value;material.transparencyMode=value<1?B.Material.MATERIAL_ALPHABLEND:B.Material.MATERIAL_OPAQUE;
+ function setAlpha(material,value){material.alpha=value;material.transparencyMode=value<1?B.Material.MATERIAL_ALPHABLEND:B.Material.MATERIAL_OPAQUE;}
+ function targetAlpha(material,value){
+  if(reduced||userReduced||!snapshot){opacityTargets.delete(material);setAlpha(material,value);}
+  else if(Math.abs(material.alpha-value)>.002){opacityTargets.set(material,value);}
+  else {opacityTargets.delete(material);setAlpha(material,value);}
  }
  function apply(){
   wake();if(!snapshot)return;
-  const wire=view==='wireframe',solid=view==='solid'||wire,overlay=['power','allocation','services'].includes(view),alpha=(view==='xray'||overlay)?.24:view==='exploded'?.6:solid?1:view==='isolated'?.2:0,glassAlpha=view==='solid'?.45:view==='exploded'?.38:.18;
-  setAlpha(paint,alpha);setAlpha(glass,glassAlpha);for(const material of [paint,glass,trim,rubber,rimMat])material.wireframe=wire;
-  for(const surface of assetSurfaces.values()){surface.material.wireframe=wire;setAlpha(surface.material,Math.min(1,(surface.translucent?glassAlpha:alpha)*surface.baseAlpha));}
+  const wire=view==='wireframe',solid=view==='solid'||wire,overlay=['power','allocation','services'].includes(view),alpha=view==='transparent'?.30:(view==='xray'||overlay)?.24:view==='exploded'?.6:solid?1:view==='isolated'?.2:0,glassAlpha=view==='solid'?.45:view==='exploded'?.38:.18;
+  targetAlpha(paint,alpha);targetAlpha(glass,glassAlpha);for(const mat of [trim,rubber,rimMat])targetAlpha(mat,view==='transparent'?.30:1);for(const material of [paint,glass,trim,rubber,rimMat])material.wireframe=wire;
+  for(const surface of assetSurfaces.values()){surface.material.wireframe=wire;targetAlpha(surface.material,Math.min(1,(surface.translucent?glassAlpha:alpha)*surface.baseAlpha));}
   const procedural=!asset&&view!=='network'&&view!=='isolated';
   for(const p of parts)p.mesh.setEnabled(procedural&&!authoredParts.length);
   for(const w of wheelPivots)w.setEnabled(procedural&&!authoredParts.length);
@@ -266,7 +365,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    p.mesh.setEnabled(procedural&&(!groupFilter||p.group===groupFilter)&&(!componentIsolated||chosen));
    p.mesh.renderOutline=chosen;p.mesh.outlineColor=new B.Color3(1,.72,.24);p.mesh.outlineWidth=.008;
   }
-  for(const [role,m] of authoredMaterials){m.material.wireframe=wire;const transparent=['paint','glass','interior'].includes(role);setAlpha(m.material,transparent?(view==='xray'||overlay?Math.min(m.alpha,role==='paint'?.16:.22):view==='exploded'?Math.min(m.alpha,.7):m.alpha):m.alpha);}
+  for(const [role,m] of authoredMaterials){m.material.wireframe=wire;const transparent=['paint','glass','interior'].includes(role);targetAlpha(m.material,view==='transparent'?Math.min(m.alpha,.30):transparent?(view==='xray'||overlay?Math.min(m.alpha,role==='paint'?.16:.22):view==='exploded'?Math.min(m.alpha,.7):m.alpha):m.alpha);}
   if(assetRoot)assetRoot.setEnabled(Boolean(asset)&&view!=='network'&&view!=='isolated');
   explodeTarget=view==='exploded'?1:0;
   const hideMarkers=view==='solid',ecuMap=new Map(snapshot.ecus.map(e=>[e.id,e])),servicesByEcu=new Map(),serviceMap=new Map(),serviceMemo=new Map();for(const s of snapshot.services){serviceMap.set(s.id,s);let group=servicesByEcu.get(s.ecu);if(!group){group=[];servicesByEcu.set(s.ecu,group);}group.push(s);}const serviceAvailable=key=>{if(serviceMemo.has(key))return serviceMemo.get(key);const s=serviceMap.get(key),v=!!s&&ecuMap.get(s.ecu)?.enabled===true&&s.requires.every(serviceAvailable);serviceMemo.set(key,v);return v;};
@@ -306,7 +405,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   apply();
  }
  function disposeAsset(){
-  for(const surface of assetSurfaces.values())surface.material.dispose();assetSurfaces.clear();
+  for(const surface of assetSurfaces.values()){opacityTargets.delete(surface.material);surface.material.dispose();}assetSurfaces.clear();
   for(const texture of assetTextures)texture.dispose();assetTextures.length=0;
   if(assetRoot)for(const mesh of assetRoot.getChildMeshes())mesh.dispose();
   for(const wheel of assetWheels)wheel.pivot.dispose();assetWheels.length=0;
@@ -378,7 +477,8 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   finally{externalSignal?.removeEventListener('abort',cancel);if(assetJob===controller)assetJob=null;}
  }
  function applyQuality(settings){wake();desiredDetail=referenceDetailForTier(settings.tier,qualityMode);
-  if(scaling!==settings.scaling){scaling=settings.scaling;engine.setHardwareScalingLevel(scaling)}
+  if(!videoSize&&scaling!==settings.scaling){scaling=settings.scaling;engine.setHardwareScalingLevel(scaling)}
+  updateAO();
   degraded=settings.tier>0;
   if(pipeline&&pipeline.bloomEnabled!==settings.bloom)pipeline.bloomEnabled=settings.bloom;
   if(shadows){try{shadows.getShadowMap().refreshRate=settings.dynamicShadows?B.RenderTargetTexture.REFRESHRATE_RENDER_ONEVERYFRAME:B.RenderTargetTexture.REFRESHRATE_RENDER_ONCE}catch(e){}}
@@ -391,11 +491,12 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
  function report(fps){
   if(fps!==undefined)lastFps=Math.max(0,Math.round(fps));
   if(typeof onStats!=='function')return;
-  onStats({backend,idle,fps:lastFps,quality:degraded?'reduced':'full',mode:qualityMode,scaling,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,links:arcs.length,triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,wheels:asset?.wheels??0,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),renderedFrames:totalFrames,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier});
+  onStats({backend,idle,fps:lastFps,quality:degraded?'reduced':'full',mode:qualityMode,scaling,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,links:arcs.length,triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,wheels:asset?.wheels??0,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,environmentMode,ambientOcclusion:aoState,walkthrough,videoResolution:videoSize?{width:videoSize.width,height:videoSize.height}:null,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),webGPUProbe:{...webGPUProbe},renderedFrames:totalFrames,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier});
  }
  let lastFrame=null,lastFps=0,sinceCheck=0,frameCount=0,totalFrames=0,totalIntervals=0,visibleFrameMs=0,maxIntervalMs=0;
  scene.onBeforeRenderObservable.add(()=>{
   const now=performance.now(),raw=lastFrame===null?null:Math.max(.0001,(now-lastFrame)/1000),dt=Math.min(.05,raw??1/60);lastFrame=now;
+  for(const [material,target] of opacityTargets){const value=approachOpacity(material.alpha,target,dt,reduced||userReduced);setAlpha(material,value);if(value===target)opacityTargets.delete(material);}
   explode+=(explodeTarget-explode)*(reduced||userReduced?1:Math.min(1,dt*6));if(orbit&&!reduced&&!userReduced)camera.alpha+=dt*.15;updateOrtho();
   for(const p of parts){if(Math.abs(p.explode.y)>0&&p.mesh.isEnabled())p.mesh.position.y=p.base.y+p.explode.y*explode}
   for(const p of authoredParts)if(p.mesh.isEnabled()){p.mesh.position.set(p.base.x+p.offset.x*explode,p.base.y+p.offset.y*explode,p.base.z+p.offset.z*explode);if(p.wheel&&motionState)p.mesh.rotation.z=-spin*.36/p.wheel.radius;}
@@ -419,7 +520,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   if(raw!==null){frameCount++;sinceCheck+=raw;totalIntervals++;visibleFrameMs+=raw*1000;maxIntervalMs=Math.max(maxIntervalMs,raw*1000);frameWindow.push(raw*1000)}
   if(sinceCheck>=1){
    const fps=frameCount/sinceCheck;frameCount=0;sinceCheck=0;intervalStats=frameWindow.stats();
-   const prior=adaptive.settings();const next=adaptive.sample(fps);
+   const prior=adaptive.settings();const next=videoSize?prior:adaptive.sample(fps);
    if(prior!==next)applyQuality(next);
    report(fps);
   }
@@ -432,11 +533,11 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   if(id&&typeof onPick==='function')onPick(id);
  });
  let firstProjectFrame=false;
- const frame=()=>{if(!visibleViewport()){lastFrame=null;loopController.suspend();return;}const animated=orbit&&!reduced&&!userReduced||(['xray','network'].includes(view)&&flows&&!reduced&&!userReduced&&packets.length>0);const shouldRender=!idleEnabled||forcedContinuous||animated||assetJob!==null||pendingCaptures.size>0||performance.now()<wakeUntil;if(!shouldRender){if(!idle){idle=true;lastFrame=null;sinceCheck=0;frameCount=0;frameWindow.reset();intervalStats=frameWindow.stats();report(0);}loopController.suspend();return;}if(idle){idle=false;lastFrame=null;sinceCheck=0;frameCount=0;}if(authoredGeometry&&snapshot&&authoredDetail!==desiredDetail){buildAuthored(snapshot.kind);apply();report();}scene.render();if(snapshot&&!firstProjectFrame){firstProjectFrame=true;performance.mark('studio-first-project-frame');}};
+ const frame=()=>{if(!visibleViewport()){lastFrame=null;loopController.suspend();return;}const animated=opacityTargets.size>0||orbit&&!reduced&&!userReduced||(['xray','network'].includes(view)&&flows&&!reduced&&!userReduced&&packets.length>0);const shouldRender=!idleEnabled||forcedContinuous||animated||assetJob!==null||videoSize!==null||pendingCaptures.size>0||performance.now()<wakeUntil;if(!shouldRender){if(!idle){idle=true;lastFrame=null;sinceCheck=0;frameCount=0;frameWindow.reset();intervalStats=frameWindow.stats();report(0);}loopController.suspend();return;}if(idle){idle=false;lastFrame=null;sinceCheck=0;frameCount=0;}if(authoredGeometry&&snapshot&&authoredDetail!==desiredDetail){buildAuthored(snapshot.kind);apply();report();}scene.render();if(snapshot&&!firstProjectFrame){firstProjectFrame=true;performance.mark('studio-first-project-frame');}};
  loopController=createRenderLoopController(engine,frame);if(visibleViewport())loopController.resume();
- const visibility=()=>{lastFrame=null;sinceCheck=0;frameCount=0;lastFps=0;adaptive.reset();frameWindow.reset();intervalStats=frameWindow.stats();if(visibleViewport()){engine.resize();wake();}else loopController.suspend();};
+ const visibility=()=>{lastFrame=null;sinceCheck=0;frameCount=0;lastFps=0;adaptive.reset();frameWindow.reset();intervalStats=frameWindow.stats();if(visibleViewport()){if(!videoSize)engine.resize();wake();}else loopController.suspend();};
  document.addEventListener('visibilitychange',visibility);
- const resize=()=>{if(visibleViewport()){engine.resize();updateOrtho();wake();}else loopController.suspend();};
+ const resize=()=>{if(visibleViewport()){if(!videoSize)engine.resize();updateOrtho();wake();}else loopController.suspend();};
  globalThis.addEventListener('resize',resize);
  const viewportObserver=typeof ResizeObserver==='function'?new ResizeObserver(resize):null;viewportObserver?.observe(canvas);
  const restored=engine.onContextRestoredObservable?.add(()=>wake(1500));
@@ -466,6 +567,15 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   },
   componentSelection(){return {id:componentId,isolated:componentIsolated};},
   setProjection,
+  setWalkthrough(enabled){wake();enabled=Boolean(enabled);if(enabled===walkthrough)return;walkthrough=enabled;if(walkthrough){orbit=false;setProjection('perspective');camera.detachControl();camera.inertialAlphaOffset=camera.inertialBetaOffset=camera.inertialRadiusOffset=camera.inertialPanningX=camera.inertialPanningY=0;}else camera.attachControl(canvas,true);},
+  walk(action,step){if(!walkthrough)throw Error('Enable walkthrough first');wake();const next=advanceWalkPose({alpha:camera.alpha,beta:camera.beta,radius:camera.radius,target:camera.target.asArray()},action,step);camera.setTarget(new B.Vector3(...next.target));camera.alpha=next.alpha;camera.beta=next.beta;camera.radius=next.radius;},
+  async probeWebGPU(){webGPUProbe=await inspectWebGPU();if(!disposed)report();return {...webGPUProbe,activeBackend:backend,webGPUStartup:'not-admitted; local compiler dependencies not packaged'};},
+  setEnvironment(mode){wake();environmentGeneration++;if(!['ldr','hdr'].includes(mode))throw Error('Unknown environment mode');const caps=engine.getCaps();if(mode==='hdr'&&(!caps.textureFloat||!caps.textureFloatLinearFiltering))throw Error('Floating-point filtered environment unavailable; LDR retained');let texture;try{texture=studioEnvironment(B,scene,mode==='hdr');}catch(e){texture?.dispose();throw Error('Environment creation failed; previous environment retained');}const prior=scene.environmentTexture;scene.environmentTexture=texture;prior?.dispose();environmentMode='procedural-'+mode;environmentProvenance=null;report();return environmentMode;},
+  async loadEnvironment(file,{source,license,attribution=null}={}){if(disposed)throw Error('Renderer disposed');if(!file||!Number.isSafeInteger(file.size)||file.size<32||file.size>8388608||typeof file.arrayBuffer!=='function')throw Error('HDRI file outside size budget');if(typeof source!=='string'||!source.trim()||source.length>500||typeof license!=='string'||!license.trim()||license.length>250||attribution!==null&&(typeof attribution!=='string'||attribution.length>500))throw Error('Declare HDRI source and licence before import');const caps=engine.getCaps();if(!caps.textureFloat||!caps.textureFloatLinearFiltering)throw Error('Floating-point filtered environment unavailable');const generation=++environmentGeneration,bytes=new Uint8Array(await file.arrayBuffer());if(bytes.length!==file.size)throw Error('HDRI byte length changed');const image=decodeRadianceHdr(bytes),sha256=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');if(disposed||generation!==environmentGeneration)throw Error('HDRI import superseded');const size=256,faces=radianceCubeFaces(image,size),texture=new B.RawCubeTexture(scene,faces,size,B.Constants.TEXTUREFORMAT_RGBA,B.Constants.TEXTURETYPE_FLOAT,true,false,B.Constants.TEXTURE_TRILINEAR_SAMPLINGMODE);texture.gammaSpace=false;const prior=scene.environmentTexture;scene.environmentTexture=texture;prior?.dispose();environmentMode='local-hdri';environmentProvenance={classification:'USER_SUPPLIED_UNVERIFIED',file:String(file.name??'local.hdr'),bytes:bytes.length,sha256,source:source.trim(),license:license.trim(),attribution,licenseVerified:false,width:image.width,height:image.height,cubeSize:size};wake();report();return {...environmentProvenance};},
+  environmentProvenance(){return environmentProvenance?{...environmentProvenance}:null;},
+  setAmbientOcclusion(enabled){aoRequested=Boolean(enabled);updateAO();wake();report();return aoState;},
+  beginVideo(width){if(videoSize)throw Error('Capture already active');const size=videoDimensions(width);videoSize=size;try{engine.setHardwareScalingLevel(1);scaling=1;engine.setSize(size.width,size.height,true);if(engine.getRenderWidth()!==size.width||engine.getRenderHeight()!==size.height)throw Error('Requested render resolution unavailable');updateOrtho();wake();scene.render();return {...size};}catch(e){videoSize=null;applyQuality(adaptive.settings());engine.resize();throw e;}},
+  endVideo(){if(!videoSize)return;videoSize=null;applyQuality(adaptive.settings());engine.resize();updateOrtho();wake();},
   setSection(axis,offset){wake();if(!['off','x','y','z'].includes(axis)||!Number.isFinite(offset)||Math.abs(offset)>3)throw Error('Invalid section');scene.clipPlane=axis==='off'?null:new B.Plane(axis==='x'?1:0,axis==='y'?1:0,axis==='z'?1:0,-offset);},
   groups(){return asset?[]:[...new Set(authoredParts.map(p=>p.group))].sort()},
   groupSelection(){return groupFilter;},
@@ -486,7 +596,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   setExposure(value){wake();if(!Number.isFinite(value)||value<.5||value>2)throw Error('Invalid exposure');if(pipeline)pipeline.imageProcessing.exposure=value;else scene.imageProcessingConfiguration.exposure=value;},
   setReducedMotion(value){wake();userReduced=Boolean(value);if(userReduced)orbit=false;},
   setIdleRendering(value){idleEnabled=Boolean(value);wake();},setContinuous(value){forcedContinuous=Boolean(value);wake();},
-  setOrbit(enabled){wake();if(enabled&&(reduced||userReduced))throw Error('Orbit unavailable with reduced motion');orbit=Boolean(enabled);},
+  setOrbit(enabled){wake();if(enabled&&(reduced||userReduced||walkthrough))throw Error('Orbit unavailable with reduced motion or walkthrough');orbit=Boolean(enabled);},
   viewpoint(){return {alpha:Math.atan2(Math.sin(camera.alpha),Math.cos(camera.alpha)),beta:camera.beta,radius:camera.radius,target:camera.target.asArray(),projection}},
   restoreViewpoint(v){if(!v||![v.alpha,v.beta,v.radius,...(v.target??[])].every(Number.isFinite)||v.target?.length!==3||v.beta<.05||v.beta>Math.PI-.05||v.radius<1.2||v.radius>24||v.target.some(n=>Math.abs(n)>100))throw Error('Invalid viewpoint');camera.setTarget(new B.Vector3(...v.target));camera.alpha=v.alpha;camera.beta=v.beta;camera.radius=v.radius;setProjection(v.projection);},
   captureImage(width){
@@ -508,13 +618,14 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    else if(v==='front'){camera.setTarget(new B.Vector3(0,.7,0));camera.alpha=0;camera.beta=Math.PI/2;camera.radius=6;}
    else if(v==='rear'){camera.setTarget(new B.Vector3(0,.7,0));camera.alpha=Math.PI;camera.beta=Math.PI/2;camera.radius=6.5;}
    else if(v==='low-front'){camera.setTarget(new B.Vector3(.2,.65,0));camera.alpha=-Math.PI/5;camera.beta=1.43;camera.radius=7;}
-   else if(v==='cockpit'){camera.setTarget(new B.Vector3(-.6,1.2,0));camera.alpha=0;camera.beta=1.45;camera.radius=1.5;}else throw Error('Unknown camera preset');updateOrtho();
+   else if(v==='cockpit'){camera.setTarget(new B.Vector3(-.6,1.2,0));camera.alpha=0;camera.beta=1.45;camera.radius=1.5;}
+   else if(v==='interior'){const commercial=snapshot?.kind==='Commercial',hybrid=snapshot?.kind==='Hybrid';const eye=new B.Vector3(commercial?.98:-.40,commercial?1.82:hybrid?1.42:1.24,.32);camera.setTarget(eye.add(new B.Vector3(1.5,0,0)));camera.alpha=Math.PI;camera.beta=Math.PI/2;camera.radius=1.5;setProjection('perspective');}else throw Error('Unknown camera preset');updateOrtho();
   },
   quality:setQuality,
   motion(state){if(state!==motionState)wake(700);motionState=state},
-  stats(){const info=engine.getGlInfo?.()??{};return {backend,idle,renderLoopRunning:loopController.running,mode:qualityMode,scaling,degraded,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,proceduralNormalTextures:asset?0:authoredTextures.length,links:arcs.length,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,renderedFrames:totalFrames,fps:lastFps,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,recentFrameSamplesMs:frameWindow.samples(),renderWidth:engine.getRenderWidth(),renderHeight:engine.getRenderHeight(),hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier,graphics:{vendor:String(info.vendor??'unknown').slice(0,256),renderer:String(info.renderer??'unknown').slice(0,256),version:String(info.version??'unknown').slice(0,256)},hardwareGpuQualification:'NOT ASSERTED'}},
+  stats(){const info=engine.getGlInfo?.()??{};return {backend,idle,renderLoopRunning:loopController.running,mode:qualityMode,scaling,degraded,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,environmentMode,ambientOcclusion:aoState,walkthrough,videoResolution:videoSize?{width:videoSize.width,height:videoSize.height}:null,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),webGPUProbe:{...webGPUProbe},triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,proceduralNormalTextures:asset?0:authoredTextures.length,links:arcs.length,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,renderedFrames:totalFrames,fps:lastFps,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,recentFrameSamplesMs:frameWindow.samples(),renderWidth:engine.getRenderWidth(),renderHeight:engine.getRenderHeight(),hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier,graphics:{vendor:String(info.vendor??'unknown').slice(0,256),renderer:String(info.renderer??'unknown').slice(0,256),version:String(info.version??'unknown').slice(0,256)},hardwareGpuQualification:'NOT ASSERTED'}},
   dispose(){
-   disposed=true;loopController.dispose();viewportObserver?.disconnect();if(restored)engine.onContextRestoredObservable?.remove(restored);for(const cancel of [...pendingCaptures])cancel();
+   disposed=true;environmentGeneration++;opacityTargets.clear();try{ao?.dispose(false);}catch{}loopController.dispose();viewportObserver?.disconnect();if(restored)engine.onContextRestoredObservable?.remove(restored);for(const cancel of [...pendingCaptures])cancel();
    globalThis.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',visibility);for(const name of ['pointerdown','pointermove','pointerup','wheel','keydown'])canvas.removeEventListener(name,cameraWake);
    assetJob?.abort();engineeringAssembly?.dispose();disposeAsset();clearAuthored();
    for(const p of parts)p.mesh.dispose();

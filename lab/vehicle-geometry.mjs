@@ -625,3 +625,36 @@ export function createVehicleGeometry(kind,options={}){
  }
  return {version:1,kind,units:'m',detail,bounds:{min:min.map(round),max:max.map(round)},components,materials:materialsFor(kind)};
 }
+
+// Deterministic GLB serialization of our own reference assembly. No OEM geometry or ECU
+// association is added; component names and groups remain illustrative metadata.
+export function encodeReferenceGlb(kind,detail='high'){
+ const model=createVehicleGeometry(kind,{detail}),chunks=[],views=[],accessors=[],meshes=[],nodes=[];
+ const roles=Object.keys(model.materials),materials=roles.map(role=>{
+  const m=model.materials[role];
+  return {name:role,pbrMetallicRoughness:{baseColorFactor:m.baseColor,metallicFactor:m.metallic,roughnessFactor:m.roughness},doubleSided:m.doubleSided,alphaMode:m.baseColor[3]<1?'BLEND':'OPAQUE'};
+ });
+ let offset=0;
+ function add(values,components,type,integer=false,bounds=false){
+  const bytes=new Uint8Array(values.length*4),view=new DataView(bytes.buffer);
+  for(let i=0;i<values.length;i++)integer?view.setUint32(i*4,values[i],true):view.setFloat32(i*4,values[i],true);
+  const bufferView=views.length;views.push({buffer:0,byteOffset:offset,byteLength:bytes.length,target:integer?34963:34962});chunks.push(bytes);offset+=bytes.length;
+  const accessor={bufferView,componentType:integer?5125:5126,count:values.length/components,type};
+  if(bounds){accessor.min=Array(components).fill(Infinity);accessor.max=Array(components).fill(-Infinity);for(let i=0;i<values.length;i++){const value=integer?view.getUint32(i*4,true):view.getFloat32(i*4,true),axis=i%components;accessor.min[axis]=Math.min(accessor.min[axis],value);accessor.max[axis]=Math.max(accessor.max[axis],value);}}
+  const index=accessors.length;accessors.push(accessor);return index;
+ }
+ for(const p of model.components){
+  const attributes={POSITION:add(p.positions,3,'VEC3',false,true),NORMAL:add(p.normals,3,'VEC3'),TEXCOORD_0:add(p.uvs,2,'VEC2')};
+  const indices=add(p.indices,1,'SCALAR',true,true),mesh=meshes.length;
+  meshes.push({name:p.id,primitives:[{attributes,indices,material:roles.indexOf(p.role),mode:4}]});
+  nodes.push({name:p.name,mesh,translation:p.transform.translation,extras:{referenceComponent:p.id,referenceGroup:p.group}});
+ }
+ const gltf={asset:{version:'2.0',generator:'ZARC Studio authored reference geometry',copyright:'Repository-authored reference; see Apache-2.0 LICENSE',extras:{zarc:{units:'m',title:'ZARC '+kind+' '+detail+' fictional reference',revision:'reference-glb/1'}}},scene:0,scenes:[{nodes:nodes.map((_,i)=>i)}],nodes,meshes,materials,buffers:[{byteLength:offset}],bufferViews:views,accessors};
+ const json=new TextEncoder().encode(JSON.stringify(gltf)),jsonLength=Math.ceil(json.length/4)*4,total=12+8+jsonLength+8+offset;
+ if(total>geometryLimits.bytes)throw Error('Generated GLB exceeds reference budget');
+ const bytes=new Uint8Array(total),view=new DataView(bytes.buffer);
+ view.setUint32(0,0x46546c67,true);view.setUint32(4,2,true);view.setUint32(8,total,true);view.setUint32(12,jsonLength,true);view.setUint32(16,0x4e4f534a,true);
+ bytes.fill(32,20,20+jsonLength);bytes.set(json,20);const binaryStart=20+jsonLength;view.setUint32(binaryStart,offset,true);view.setUint32(binaryStart+4,0x004e4942,true);
+ let cursor=binaryStart+8;for(const chunk of chunks){bytes.set(chunk,cursor);cursor+=chunk.length;}
+ return bytes;
+}
