@@ -1,6 +1,6 @@
 {
   "schema": "studio.evidence/1",
-  "note": "One record per executed verification; source pins bind the actual reviewed inputs. Thirteen criteria were re-recorded from scoped execution on 12 December 2026. The eleven records whose pinned sources changed after that batch were re-derived the same day by re-executing each criterion against the current tree: the full test suite passed, the register self-test rejected all ten negative cases, and the upstream separation, vendor refusal, manifest mutation, snapshot round trip, ECU removal, catalog legend and documentation claim checks were confirmed individually. Two unaffected records retain their original provenance. Prior records preserved in Git history at e8808f58b609571485ce950d4d10b738f009b242. No owner acceptance is claimed. Two records that pinned the pre-provenance validator (V-STU-GOV-002 and V-STU-TEST-002) were subsequently re-recorded from five actually executed isolated synthetic unit tests against the exact replacement validator on 12 December 2026; no current full-suite pass is claimed by this increment. Their prior records remain at dbb81f3c15604e97b1cecbd5badca63b71408a53. On 2026-12-13 the fifteen internal test records pinning changed tests/lab.test.mjs were re-executed against exact source bytes in an isolated ECMAScript harness, with the imported renderer and glTF dependencies pinned. Historical records retained at adabfe6852738d55d449f8fe56a1a416387ffe0c. The separate SAFE-002 documentation review is not refreshed here.",
+  "note": "One record per executed verification; source pins bind the actual reviewed inputs. Thirteen criteria were re-recorded from scoped execution on 12 December 2026. The eleven records whose pinned sources changed after that batch were re-derived the same day by re-executing each criterion against the current tree: the full test suite passed, the register self-test rejected all ten negative cases, and the upstream separation, vendor refusal, manifest mutation, snapshot round trip, ECU removal, catalog legend and documentation claim checks were confirmed individually. Two unaffected records retain their original provenance. Prior records preserved in Git history at e8808f58b609571485ce950d4d10b738f009b242. No owner acceptance is claimed. Two records that pinned the pre-provenance validator (V-STU-GOV-002 and V-STU-TEST-002) were subsequently re-recorded from five actually executed isolated synthetic unit tests against the exact replacement validator on 12 December 2026; no current full-suite pass is claimed by this increment. Their prior records remain at dbb81f3c15604e97b1cecbd5badca63b71408a53. On 2026-12-13 the fifteen internal test records pinning changed tests/lab.test.mjs were re-executed against exact source bytes in an isolated ECMAScript harness, with the imported renderer and glTF dependencies pinned. Historical records retained at adabfe6852738d55d449f8fe56a1a416387ffe0c. The separate SAFE-002 documentation review is not refreshed here. On 2026-12-13 the stale V-STU-SAFE-002 record was withdrawn from active evidence, not repinned. Historical record preserved in Git at 184c3ea80a84d20923a3d6cddf1e1cd0f7b0061d (evidence blob 3c0ec6b85a212c455c83e3dc5837736c3051245b). The current trust document denies certification and a scoped review of the public-facing text found no contrary claim, but the complete criterion review and exact-revision integrated validation were not established. STU-SAFE-002 is DRAFT / NOT RUN pending that review; all other records are unchanged.",
   "records": [
     {
       "verification_id": "V-STU-GOV-001",
@@ -579,25 +579,6 @@
       "expected": "Removal exposes the affected placement and the unavailable functions, and undo restores the state",
       "actual": "preview('ecu-2') reports exactly the services brake and steer; after removal steer and brake are unavailable while drive stays available; the services still name ecu-2 as their host and the steering sample reports unavailable; the lab inspector and the browser smoke both report the removed state; undo restores the prior snapshot",
       "limitations": "Visualization is the inspector list and the availability markers in the lab page; there is no topology diagram of service placement.",
-      "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-12T15:26:54Z"
-    },
-    {
-      "verification_id": "V-STU-SAFE-002",
-      "kind": "internal-review",
-      "state": "TESTED",
-      "source": {
-        "files": {
-          "docs/trust.md": "3f8cd15b6fea74fb4a53a96bb5191894c6311b5d1eda0c0fc080355d40042172",
-          "docs/feature-status.md": "2395525ee3db48c503e511e038aaf26a4c6190e0fad6bf0e63b81f3f1a7c9ba2"
-        },
-        "tree": "8e2184e976b08ea04da3406cc8dcc45ad5c38c69b2dcafc40f5fe5b5e2e54747"
-      },
-      "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
-      "input": "Scan every committed document for certification, compliance, ASIL and qualification claims and check each hit against its context",
-      "expected": "No document claims certified safety, cybersecurity or product acceptance without approved evidence",
-      "actual": "No certification claim exists. docs/trust.md states there is no functional safety or cybersecurity certification and that obligations must be assessed by qualified parties; the feature catalog marks qualified safety, cybersecurity, performance and conformance as Planned and not assessed; remaining hits are requirement statements or qualified-host phrasing. Re-scanned on 2026-12-12 after the catalog gained the project lifecycle row, which claims prototype status only.",
-      "limitations": "This is a documentation review, not a legal review. It cannot detect claims in generated artifacts outside the repository or in future edits.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
       "timestamp": "2026-12-12T15:26:54Z"
     }
