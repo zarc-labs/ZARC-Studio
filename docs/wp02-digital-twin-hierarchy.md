@@ -34,3 +34,6 @@ Seven hierarchy/geometry/controller test bodies and two native observation test 
 
 ## Remaining data dependencies and validation
 Real ECU schematics, PCB layout/stackup/netlists, processor/SoC inventories, memory maps, linker/ELF data, peripheral assignments, RTOS/process/thread/task inventories, scheduling/trace events, power/net connectivity, actual CAD assets and authenticated source records must be supplied by legitimate engineering sources. They are not fabricated. Format-specific importers, durable asset identity registry, independently authenticated evidence, richer graph visualization, real browser integration verification and full qualification remain open. No safety, conformity or product acceptance is claimed.
+
+## Concurrent integration
+Reapplied the WP02 changes onto Studio main 6a4a5c6245a366e11394511f87045fffec0a3c47, preserving concurrent visualization, runtime resource reporting, workspace and localization changes. Added the four new ES modules to the native host static asset allowlist. The earlier targeted test results apply to the WP02 module content; full integrated browser and repository verification remains outstanding. New WP02 controls are currently English; whole-product localization is separately scoped.
