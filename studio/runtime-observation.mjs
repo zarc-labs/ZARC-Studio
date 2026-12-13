@@ -8,7 +8,11 @@ export function describeRuntimeCapabilities(profile,descriptor){
  if(d.id!==profile.id)throw Error('Provider identity mismatch');
  const offered=d.capabilities.length?d.capabilities.join(', '):'none';
  const refused=d.unsupported.map(x=>x.capability+': UNAVAILABLE — '+x.reason);
- return [profile.mode+' · version '+d.version+' · '+d.health+' · authorization '+d.authorization.state,
+ // The bridge protocol is stated as advertised or explicitly not advertised.
+ const protocol=d.protocol?' · bridge protocol '+d.protocol.state
+  +(d.protocol.version?' '+d.protocol.version:' — '+d.protocol.reason):'';
+ return [profile.mode+' · version '+(d.version===null?'none advertised':d.version)+protocol
+  +' · '+d.health+' · authorization '+d.authorization.state,
   'Advertised capabilities: '+offered,...refused].join('\n');
 }
 

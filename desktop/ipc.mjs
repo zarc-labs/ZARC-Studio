@@ -300,7 +300,9 @@ export async function createRuntimeRouter({configuration,profiles,outputRoot,act
   if(!descriptor){
    causes.set(id,cause);
    hostLog('Studio runtime provider '+id+' unavailable: cause='+cause);
-   descriptor=createProvider({id,version:'1.0.0',health:'unavailable',authorization:{state:'not-requested',grantId:null},capabilities:[],unsupported:[{capability:'run-batch',reason:'Configured provider unavailable [cause='+cause+']'}]});
+   descriptor=createProvider({id,version:null,
+    protocol:{state:'absent',version:null,reason:'No provider descriptor was produced for this pinned revision'},
+    health:'unavailable',authorization:{state:'not-requested',grantId:null},capabilities:[],unsupported:[{capability:'run-batch',reason:'Configured provider unavailable [cause='+cause+']'}]});
   }
   const capabilities=[...descriptor.capabilities],unsupported=[...descriptor.unsupported];
   const canRun=capabilities.includes(RUNTIME_PROFILES[id].mode==='recorded'?'import-recorded':'run-batch');
