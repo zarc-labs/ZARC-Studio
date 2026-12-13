@@ -1,5 +1,5 @@
 /* Optional trusted-service collaboration boundary. Not a network endpoint. */
-import {appendCollaborationEvent,collaborationState,serializeCollaborationMetadata} from './collaboration-metadata.mjs';
+import {appendCollaborationEvent,collaborationState,serializeCollaborationMetadata,assertCollaborationRevision} from './collaboration-metadata.mjs';
 const ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/;
 const SHA = /^[a-f0-9]{64}$/;
 const roles = new Set(['viewer', 'contributor', 'reviewer', 'administrator']);
@@ -48,7 +48,10 @@ export function createCollaborationService({enabled = false, authenticate, proje
       const role = metadata ? collaborationState(metadata.metadata).members.find(m=>m.subject===subject)?.role
         : project.membership.get(subject);
       if (!role || (allowed && !allowed.has(role))) deny();
-      if (metadata) metadata=await reconcile(project,metadata);
+      if (metadata) {
+        metadata=await reconcile(project,metadata);
+        assertCollaborationRevision(metadata.metadata,(await current(project)).sha256);
+      }
       return operation(project, subject, metadata);
     });
     const settled=result.finally(()=>{project.pendingOperations--;});
@@ -96,7 +99,11 @@ export function createCollaborationService({enabled = false, authenticate, proje
   return Object.freeze({
     workflow: (credential,id) => run(credential,id,null,async (project,subject,record) => {
       if (!record) fail('PROJECT_UNAVAILABLE','Durable collaboration metadata not configured');
-      return {subject,...collaborationState(record.metadata)};
+      const revision=(await current(project)).sha256;
+      const state=collaborationState(record.metadata);
+      const annotate=item=>({...item,revisionStatus:item.target.revision===revision?'CURRENT':'HISTORICAL'});
+      return {subject,...state,currentRevision:revision,comments:state.comments.map(annotate),
+        proposals:state.proposals.map(annotate),tasks:state.tasks.map(annotate)};
     }),
     event: (credential,id,request) => run(credential,id,null,async (project,subject,record) => {
       if (!request || typeof request !== 'object' || Object.keys(request).length!==4 ||
@@ -110,6 +117,12 @@ export function createCollaborationService({enabled = false, authenticate, proje
       if (!prior && ['comment','propose','revise-proposal','assign','snapshot'].includes(request.type)) {
         const revision=request.type==='snapshot'?request.payload?.revision:request.payload?.target?.revision;
         if ((await current(project)).sha256!==revision) fail('CONFLICT','Target revision is stale');
+      }
+      if(!prior && ['request-review','review'].includes(request.type)) {
+        const proposal=collaborationState(record.metadata).proposals.find(p=>p.proposalId===request.payload?.proposalId);
+        if(!proposal) fail('INVALID_INPUT','Known proposal required');
+        if(proposal.target.revision!==(await current(project)).sha256)
+          fail('CONFLICT','Proposal is historical; revise against the current project before requesting or recording review');
       }
       if(request.type==='snapshot') {
         const p=request.payload;
