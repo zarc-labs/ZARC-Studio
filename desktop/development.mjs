@@ -8,6 +8,7 @@ import {createHash,randomUUID} from 'node:crypto';
 import {createProjectWorkspace,serializeProject} from '../lab/project.mjs';
 import {distributedTopology} from '../lab/architecture-model.mjs';
 import {validateBoundedJson,validateProjectBuildProgress} from '../core/contracts.mjs';
+import {reconcileBuildOutcomes,verifyBuildArtifacts} from './build-evidence.mjs';
 const semantic=new Set(['completion','definition','hover','references','diagnostics','rename-preview']);
 export function admitSemanticQuery(action,query){
  if(!semantic.has(action)){if(query!==undefined)throw Error('Unexpected semantic query');return null}
@@ -111,12 +112,12 @@ function outside(root,other){
 /* Recovery is inspection only. A surviving report does not prove that the
    previous supervisor completed cleanup, or authorize a new execution. */
 const retainedBuildName=/^project-build-[A-Za-z0-9]{6}$/;
-async function readRetainedFile(path,max){
+async function readRetainedFile(path,max,min=1){
  if(await realpath(path)!==path)throw Error('Retained path redirected');
  const file=await open(path,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);
  try{
   const metadata=await file.stat();
-  if(!metadata.isFile()||metadata.size<1||metadata.size>max)throw Error('Retained file outside bounds');
+  if(!metadata.isFile()||metadata.size<min||metadata.size>max)throw Error('Retained file outside bounds');
   const bytes=Buffer.alloc(metadata.size+1);
   let length=0;
   while(length<bytes.length){
@@ -137,11 +138,11 @@ export async function inspectRetainedProjectBuilds(outputRoot,sourceRevision,{ac
   if(retainedBuildName.test(entry.name))names.push(entry.name);
  }
  if(names.length>128)throw Error('Retained build count exceeds inspection limit; use a separate operator output root');
- const result=[];
- for(const name of names.sort()){
+ const result=[],artifactBudget={remaining:256*1024*1024};
+ for(const name of names.sort()){ 
   const path=join(root,name);
   const row={retained:name,state:'UNSEALED_OR_INTERRUPTED',projectSha256:null,topologySha256:null,sourceRevision:null,
-   reportSha256:null,firmware:null,nodeCount:null,acceptance:'NOT RUN'};
+   reportSha256:null,firmware:null,nodeCount:null,artifactVerification:'NOT RUN',artifactCount:0,acceptance:'NOT RUN'};
   if(name===active){result.push({...row,state:'ACTIVE_IN_THIS_HOST'});continue}
   try{
    if(!(await lstat(path)).isDirectory()||await realpath(path)!==path)throw Error('Retained directory redirected');
@@ -166,6 +167,7 @@ export async function inspectRetainedProjectBuilds(outputRoot,sourceRevision,{ac
     JSON.stringify(native.nodes.map(n=>n.id).sort())!==JSON.stringify(projected.nodes.map(n=>n.id).sort())||
     !['GENERATED_NOT_BUILT','EMULATED_PASS_SCOPED'].includes(summary.firmware)||
     !native.nodes.every(n=>n.firmware===summary.firmware))throw Error('Retained report identity differs');
+   reconcileBuildOutcomes(summary,native,projected);
    if(Object.hasOwn(native,'progress_sha256')||Object.hasOwn(summary,'progressSha256')){
     if(!digest(native.progress_sha256)||summary.progressSha256!==native.progress_sha256)throw Error('Retained checkpoint identity differs');
     let bytes;
@@ -176,10 +178,13 @@ export async function inspectRetainedProjectBuilds(outputRoot,sourceRevision,{ac
     if(progress.phase!=='VERIFYING'||progress.completed.some((v,i)=>v.id!==native.nodes[i]?.id||v.firmware!==native.nodes[i]?.firmware||v.start!==native.nodes[i]?.observed?.start))throw Error('Retained checkpoint differs from native result');
    }
    row.reportSha256=reportSha256;row.firmware=summary.firmware;row.nodeCount=summary.nodeCount;
-   row.state=context.sourceRevision===sourceRevision?'REPORT_DIGEST_MATCHED':'OTHER_SOURCE_REVISION';
+   row.artifactVerification='REVIEW_REQUIRED';
+   const artifacts=await verifyBuildArtifacts(join(path,'build'),native,(name,max)=>readRetainedFile(name,max,0),artifactBudget);
+   row.artifactVerification=artifacts.state;row.artifactCount=artifacts.count;
+   row.state=artifacts.state==='INCOMPLETE_LIMIT'?'REVIEW_REQUIRED':context.sourceRevision===sourceRevision?'REPORT_DIGEST_MATCHED':'OTHER_SOURCE_REVISION';
   }catch(error){
    // A missing summary can be an interrupted build. Never reconstruct success.
-   if(error?.code!=='ENOENT')row.state='REVIEW_REQUIRED';
+   if(error?.code!=='ENOENT'||row.artifactVerification==='REVIEW_REQUIRED')row.state='REVIEW_REQUIRED';
   }
   result.push(row);
  }
