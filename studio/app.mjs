@@ -358,6 +358,7 @@ let assistantSourceScope='',assistantSourceIds=new Map();
   scope:()=>workspaceId+':'+projectId+':'+generation,
   notes:{read:()=>$('notes').value,write:value=>{$('notes').value=value;notesDirty=true;}},
   source:{read:id=>assistantSourceId()===id?$('sourceText').value:null,write:(id,value)=>{if(assistantSourceId()!==id)throw Error('Select the same scratch source document.');$('sourceText').value=value;sourceDirty=true;commitSource();invalidateSourceTools();sourcePosition();renderSourceDocs();}},
+  configuration:{validate:p=>{if(p.target!=='config')return false;try{parseProject(p.before);parseProject(p.after);return true;}catch{return false;}}},
   getContext:kinds=>{const revision=workspaceId+':'+projectId+':'+generation,items=[];
    const add=(id,kind,label,content)=>{if(content!==undefined&&content!==null)items.push({id,kind,label,revision,text:String(content)});};
    if(kinds.includes('configuration'))add('config','configuration','Active declared configuration',serializeProject(project.snapshot()));
