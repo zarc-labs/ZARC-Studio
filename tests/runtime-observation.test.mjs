@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {describeRuntimeCapabilities,runtimeResourceEvidence,createRuntimeReportView,filterRuntimeReportRows,inspectRuntimeMemorySummary} from '../studio/runtime-observation.mjs';
+import {describeRuntimeCapabilities,runtimeResourceEvidence,createRuntimeReportView,filterRuntimeReportRows,inspectRuntimeMemorySummary,runtimeReportSeries,runtimeReportReplay,runtimeSeriesPlot} from '../studio/runtime-observation.mjs';
 
 const profile={id:'p01-sustained',mode:'emulated'};
 const counters={user_s:0,system_s:1.25,peak_rss_kib:123,major_faults:0,minor_faults:7};
@@ -123,4 +123,42 @@ test('memory summary refuses foreign pins, tampering, unsafe clocks and inconsis
  await assert.rejects(inspectRuntimeMemorySummary(bad.text,bad.pin,{digest:memoryHash}),/Invalid sampled memory observation/);
  const wrong=memoryFile({...memoryReport,result:'INCOMPLETE'});
  await assert.rejects(inspectRuntimeMemorySummary(wrong.text,wrong.pin,{digest:memoryHash}),/Inconsistent memory summary result/);
+});
+
+test('historical replay keeps original frame order and full report immutable',()=>{
+ const id=identity('runtime-qemu-grant','emulated');
+ const f={sequence:0,a_epoch:1,b_epoch:1,a_available:true,b_available:false,b_observed_value:0};
+ const view=createRuntimeReportView(id,reportFor(id,[f,{...f,sequence:1,b_observed_value:4}]),'1.0.0');
+ assert.equal(runtimeReportReplay(view,0).rows.length,0);
+ assert.equal(runtimeReportReplay(view,1).rows.length,2);
+ assert.equal(runtimeReportReplay(view,2).rows.length,4);
+ assert.equal(view.rows.length,4);
+ assert.throws(()=>runtimeReportReplay(view,3));
+ const series=runtimeReportSeries(view).find(s=>s.component==='guest-b'&&s.field==='observed_value');
+ const plot=runtimeSeriesPlot(series,2);
+ assert.equal(plot.xLabel,'Report ordinal (not time)');
+ assert.equal(plot.points[0].value,0);
+ assert.equal(plot.points[1].value,4);
+ assert.equal(runtimeSeriesPlot(series,0).points.length,0);
+});
+test('Renode numeric plots never join independent clocks and preserve actual source time',()=>{
+ const id=identity('renode-native','emulated');
+ const f={run:'a',role:'sensor',sequence:0,device_uptime_ms:10,button:false,duty:0,captureSha256:'d'.repeat(64)};
+ const v=createRuntimeReportView(id,reportFor(id,[f,{...f,role:'body'},{...f,sequence:1,device_uptime_ms:15,duty:20}]),'1.0.0');
+ const s=runtimeReportSeries(v).filter(x=>x.field==='duty');
+ assert.equal(s.length,2);
+ assert.notEqual(s[0].clock,s[1].clock);
+ assert.equal(runtimeSeriesPlot(s[0],3).points[1].timeMs,15);
+ assert.equal(runtimeSeriesPlot(s[1],3).points.length,1);
+});
+test('boolean false and missing series are distinct; nonmonotonic clocks rejected',()=>{
+ const id=identity('renode-native','emulated');
+ const f={run:'a',role:'sensor',sequence:0,device_uptime_ms:10,button:false,duty:0,captureSha256:'d'.repeat(64)};
+ const v=createRuntimeReportView(id,reportFor(id,[f]),'1.0.0');
+ const s=runtimeReportSeries(v).find(x=>x.field==='button');
+ assert.equal(runtimeSeriesPlot(s,1).points[0].value,false);
+ assert.equal(runtimeSeriesPlot(s,1).min,0);
+ assert.equal(runtimeSeriesPlot(s,1).max,1);
+ const bad=createRuntimeReportView(id,reportFor(id,[f,{...f,sequence:1,device_uptime_ms:9}]),'1.0.0');
+ assert.throws(()=>runtimeReportSeries(bad),/Nonmonotonic/);
 });
