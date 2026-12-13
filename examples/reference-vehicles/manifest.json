@@ -1,0 +1,53 @@
+{
+  "schema": "zarc-studio.reference-vehicles/1",
+  "classification": "REPOSITORY_AUTHORED_ILLUSTRATIVE",
+  "source": "lab/vehicle-geometry.mjs::encodeReferenceGlb",
+  "sourceBlob": "6b778ff5ffc21b2354782a71cbd9783173d53d0a",
+  "license": "Apache-2.0",
+  "attribution": "ZARC Studio repository-authored reference geometry",
+  "manufacturerAssets": false,
+  "physicalAccuracy": "NOT ASSERTED",
+  "detail": "high",
+  "assets": [
+    {
+      "kind": "EV",
+      "path": "examples/reference-vehicles/ev.glb",
+      "bytes": 639444,
+      "sha256": "ba9c89417ad435f2bfa553cdedeab784976cd3cfcb12214109d9d788e9f77082",
+      "gitBlob": "8a40ed74ca92ee4dd9db9e38c9444f2a410e5601",
+      "triangles": 14684,
+      "components": 41,
+      "materials": 8
+    },
+    {
+      "kind": "ICE",
+      "path": "examples/reference-vehicles/ice.glb",
+      "bytes": 639964,
+      "sha256": "983c6a8bd2db5ab4d7fc4866f42a2c294ff023725c34aa7d7384861077805000",
+      "gitBlob": "7cf8a466304a80dfefc4510e75a1c7130381e2ec",
+      "triangles": 14696,
+      "components": 41,
+      "materials": 8
+    },
+    {
+      "kind": "Hybrid",
+      "path": "examples/reference-vehicles/hybrid.glb",
+      "bytes": 646216,
+      "sha256": "b5f5df2b251df656bd0148c31508b2eb13b7741dfe99f74719cecd192f3c0617",
+      "gitBlob": "9e75b05a33da58c8e4eece34771868a407ec7a47",
+      "triangles": 14768,
+      "components": 42,
+      "materials": 8
+    },
+    {
+      "kind": "Commercial",
+      "path": "examples/reference-vehicles/commercial.glb",
+      "bytes": 696560,
+      "sha256": "bd34ccbddb3d05349688aba705520ca8ef0f91ea6eea9f0ef8241402ec17f9d0",
+      "gitBlob": "e657553725d012e9f20003acdceace28b363967d",
+      "triangles": 16688,
+      "components": 41,
+      "materials": 8
+    }
+  ]
+}

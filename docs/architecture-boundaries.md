@@ -15,9 +15,9 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | cli | 2 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
 | desktop | 8 | core, domain, services, ui, runtime | permitted | Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; the candidate Electron main module is isolated from renderer code, with no preload bridge. Structural checks do not qualify native process isolation. |
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
-| tooling | 21 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
+| tooling | 22 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 4 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 86 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 87 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 
 ## Members
 
@@ -134,6 +134,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/measurement-archive.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs, tools/measurement-inspect.mjs
 - `tools/measurement-inspect.mjs` imports: lab/measurement.mjs
 - `tools/measurement-review.mjs` imports: lab/measurement-analysis.mjs, tools/measurement-archive.mjs
+- `tools/native-release.mjs` imports: requirements/artifact-signature.mjs
 - `tools/performance-harness.mjs` imports: none
 - `tools/qa-browser-controls.mjs` imports: none
 - `tools/qa-control-snapshot-fixture.mjs` imports: tools/qa-control-snapshot.mjs
@@ -201,6 +202,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/native-development.test.mjs` imports: core/contracts.mjs, desktop/development.mjs, lab/project.mjs
 - `tests/native-grant.test.mjs` imports: runtime/bridge.mjs
 - `tests/native-project-switch.test.mjs` imports: desktop/ipc.mjs
+- `tests/native-release.test.mjs` imports: tools/native-release.mjs
 - `tests/native-session.test.mjs` imports: desktop/native-session.mjs
 - `tests/native-twin-observations.test.mjs` imports: lab/measurement.mjs, lab/native-twin-observations.mjs
 - `tests/native-window-manager.test.mjs` imports: desktop/window-manager.mjs

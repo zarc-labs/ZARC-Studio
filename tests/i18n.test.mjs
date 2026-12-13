@@ -39,9 +39,9 @@ test('migrated catalog keys have explicit source bindings (not a whole-product s
  const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
  const html=read('index.html'),app=read('studio/app.mjs'),core=read('studio/i18n.mjs');
  const used=new Set([...html.matchAll(/data-i18n(?:-aria|-title|-placeholder)?="([^"]+)"/g)].map(m=>m[1]));
- for(const file of [app,core,read('studio/engineering.mjs'),read('studio/measurement-tools.mjs')])for(const m of file.matchAll(/\b(?:t|plural)\('([^']+)'/g))used.add(m[1]);
+ for(const file of [app,core,...['engineering','measurement-tools','runtime','project-services','requirements','development'].map(n=>read('studio/'+n+'.mjs'))])for(const m of file.matchAll(/\b(?:t|plural)\('([^']+)'/g))used.add(m[1]);
  for(const m of html.matchAll(/data-page="([^"]+)"/g))used.add(m[1]);
- for(const key of ['toggleExplorer','toggleInspector','toggleMonitor','runPause','stopReference','results.one'])used.add(key);
+ for(const key of ['toggleExplorer','toggleInspector','toggleMonitor','runPause','stopReference','results.one','playRetained','pausePlayback','detachMonitor','closeDetached'])used.add(key);
  for(const key of Object.keys(catalogs.en))assert.ok(used.has(key),'unused key '+key);
  for(const key of used)assert.ok(Object.hasOwn(catalogs.en,key),'unknown key '+key);
 });
@@ -58,4 +58,12 @@ test('locale formatting keeps the canonical numeric value unchanged',()=>{
  assert.equal(i.number(value),'1.234,5');assert.equal(i.number(value,{},'en'),'1,234.5');
  assert.equal(value,1234.5);assert.match(i.unit(12.5,'kilometer-per-hour',{maximumFractionDigits:1}),/12,5/);
  assert.equal(i.date(new Date('2026-12-13T12:00:00Z'),{year:'numeric',timeZone:'UTC'}),'2026');
+});
+
+test('localized detached observation and source-position labels preserve canonical values',()=>{
+ const i=createI18n({preferredLanguages:['ar']});
+ assert.ok(i.t('monitorSource',{time:'123 ms',state:'NOT RUN'}).includes('123 ms'));
+ assert.ok(i.t('monitorSource',{time:'123 ms',state:'NOT RUN'}).includes('NOT RUN'));
+ assert.ok(i.t('sourcePosition',{line:1,column:2,language:'C++'}).includes('C++'));
+ assert.ok(i.t('confirmFreezeDraft').length>0);
 });

@@ -1,0 +1,43 @@
+{
+  "schema": "wp09-extracted-v8-twin-search-benchmark/1",
+  "baseRevision": "73977bc25ecf095bbafeaf23402e94ad75e5d97e",
+  "candidateRevision": "be27c352112e28903a9c9d32fdc1ab55082f5b9b",
+  "scope": "fetched model functions in connector V8 isolate; Date.now integer ms; hardware unavailable; repeated same-query pagination; index setup excluded",
+  "dataset": {
+    "nodes": 20000,
+    "edges": 0,
+    "queries": 20,
+    "pageSize": 50
+  },
+  "warmups": 2,
+  "repetitions": 10,
+  "samples": {
+    "before": [
+      213,
+      225,
+      179,
+      199,
+      180,
+      177,
+      174,
+      180,
+      161,
+      200
+    ],
+    "after": [
+      1,
+      1,
+      0,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1,
+      0
+    ]
+  },
+  "assertions": 131,
+  "parity": "PASS",
+  "acceptance": "NOT RUN"
+}

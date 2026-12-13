@@ -14,7 +14,7 @@ const report={schema:'zarc-studio.visualization-diagnostic/1',revision:execFileS
 const errors=[],external=[];let browser;
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 try{
- for(const path of ['lab/renderer.mjs','lab/vehicle-geometry.mjs','lab/gltf.mjs','lab/domain.mjs','node_modules/babylonjs/babylon.js','examples/lab-asset.glb']){
+ for(const path of ['lab/renderer.mjs','lab/vehicle-geometry.mjs','lab/gltf.mjs','lab/domain.mjs','node_modules/babylonjs/babylon.js','examples/lab-asset.glb','examples/reference-vehicles/ev.glb','examples/reference-vehicles/ice.glb','examples/reference-vehicles/hybrid.glb','examples/reference-vehicles/commercial.glb','examples/reference-vehicles/manifest.json']){
   const served=await fetch(origin+'/'+path);assert.equal(served.status,200,path);
   const bytes=Buffer.from(await served.arrayBuffer());assert.deepEqual(bytes,readFileSync(path),path);report.sources[path]=sha(bytes);
  }
@@ -40,9 +40,9 @@ try{
   },kind);
   await page.waitForFunction(()=>testRenderer.stats().detail==='high');
   const controls=await page.evaluate(()=>{
-   const r=testRenderer,views=['xray','solid','wireframe','exploded','isolated','network','power','allocation','services'],cameras=['engineering','chase','cockpit','top','side','front','rear','low-front'];
+   const r=testRenderer,views=['xray','solid','wireframe','transparent','exploded','isolated','network','power','allocation','services'],cameras=['engineering','chase','cockpit','interior','top','side','front','rear','low-front'];
    for(const v of views)r.setView(v);r.setView('solid');
-   for(const c of cameras)r.setCamera(c);r.setCamera('engineering');
+   for(const c of cameras)r.setCamera(c);r.setCamera('interior');r.setWalkthrough(true);const start=r.viewpoint();for(const action of ['forward','back','left','right','up','down','yawLeft','yawRight','pitchUp','pitchDown'])r.walk(action,.1);const end=r.viewpoint();if(start.radius!==end.radius)throw Error('Walkthrough changed radius');r.setWalkthrough(false);r.setCamera('engineering');
    for(const l of ['engineering','night','softbox'])r.setLighting(l);
    for(const group of r.groups())r.setGroup(group);r.setGroup('');
    for(const p of r.geometryInventory()){r.setComponent(p.id);r.setComponent(p.id,true);if(r.componentSelection().id!==p.id)throw Error('Component identity lost');}r.setComponent('');
@@ -51,7 +51,8 @@ try{
    r.setProjection('orthographic');const v=r.viewpoint();r.setProjection('perspective');r.restoreViewpoint(v);
    if(r.viewpoint().projection!=='orthographic')throw Error('Projection restore failed');r.setProjection('perspective');
    r.setSelection(['ecu-0']);r.focusEcu('ecu-0');r.setSelection([]);r.setCamera('engineering');
-   return {views,cameras,components:r.geometryInventory().length,groups:r.groups()};
+   const ao=r.setAmbientOcclusion(true);r.setAmbientOcclusion(false);let hdr;try{hdr=r.setEnvironment('hdr');r.setEnvironment('ldr');}catch(e){hdr=String(e);}
+   return {views,cameras,components:r.geometryInventory().length,groups:r.groups(),ao,hdr};
   });
   report.checks.push({kind,controls,status:'completed without exception; appearance not reviewed'});
   for(const [mode,detail] of [['battery','low'],['high','standard'],['cinematic','high']]){
@@ -70,6 +71,29 @@ try{
    report.captures.push({kind,width,height:width*9/16,file,bytes:bytes.length,sha256:sha(bytes),review:'NOT REVIEWED'});
   }
  }
+ report.webGPU=await page.evaluate(()=>testRenderer.probeWebGPU());
+ // Record actual render buffer into a local browser encoder, then decode its metadata.
+ // Capture 1080p, 1440p and 4K briefly; unsupported combinations are explicit failures.
+ report.video=[];
+ for(const width of [1920,2560,3840]){
+  const video=await page.evaluate(async width=>{
+   const r=testRenderer,canvas=document.querySelector('canvas'),size=r.beginVideo(width);
+   let stream,recorder;
+   try{
+    stream=canvas.captureStream(30);recorder=new MediaRecorder(stream,{videoBitsPerSecond:size.bitrate});const chunks=[];
+    const recorded=new Promise((resolve,reject)=>{recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};recorder.onerror=()=>reject(Error('Encoder failed'));recorder.onstop=()=>resolve(new Blob(chunks,{type:recorder.mimeType}));});
+    recorder.start(250);await new Promise(resolve=>setTimeout(resolve,1500));recorder.stop();const blob=await recorded;if(!blob.size)throw Error('Encoder returned no bytes');
+    const url=URL.createObjectURL(blob),player=document.createElement('video');player.muted=true;
+    try{await new Promise((resolve,reject)=>{const timeout=setTimeout(()=>reject(Error('Video metadata timeout')),10000);player.onloadedmetadata=()=>{clearTimeout(timeout);resolve();};player.onerror=()=>{clearTimeout(timeout);reject(Error('Video decode failed'));};player.src=url;});
+     const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob);});
+     return {requested:size,encodedWidth:player.videoWidth,encodedHeight:player.videoHeight,mimeType:blob.type,bytes:blob.size,data};
+    }finally{player.removeAttribute('src');player.load();URL.revokeObjectURL(url);}
+   }finally{if(recorder?.state==='recording')recorder.stop();for(const track of stream?.getTracks()??[])track.stop();r.endVideo();}
+  },width);
+  assert.equal(video.encodedWidth,width);assert.equal(video.encodedHeight,width*9/16);
+  const bytes=Buffer.from(video.data.split(',')[1],'base64'),file='cinematic-'+width+'.'+(video.mimeType.includes('mp4')?'mp4':'webm');writeFileSync(join(output,file),bytes);
+  delete video.data;report.video.push({...video,file,sha256:sha(bytes),review:'NOT REVIEWED'});
+ }
  const asset=await page.evaluate(async()=>{
   const r=testRenderer,bytes=await (await fetch('/examples/lab-asset.glb')).arrayBuffer(),file=new File([bytes],'fixture.glb'),stages=[];
   const result=await r.loadAsset(file,{onProgress:(stage,fraction)=>stages.push({stage,fraction})});
@@ -79,9 +103,9 @@ try{
   const controller=new AbortController();controller.abort();let cancelled=false;
   try{await r.loadAsset(file,{signal:controller.signal});}catch(e){cancelled=e.name==='AbortError';}
   if(!cancelled||r.stats().asset!==null)throw Error('Asset cancellation did not restore fallback');
-  r.clearAsset();return {result,stages,rejected,cancelled};
+  r.clearAsset();const reference=[];for(const kind of ['ev','ice','hybrid','commercial']){const file=new File([await (await fetch('/examples/reference-vehicles/'+kind+'.glb')).arrayBuffer()],kind+'.glb');const loaded=await r.loadAsset(file);reference.push({kind,sha256:loaded.sha256,triangles:loaded.triangles});r.clearAsset();}return {result,stages,rejected,cancelled,reference};
  });
- assert.equal(asset.result.sha256,report.sources['examples/lab-asset.glb']);report.checks.push({asset,status:'passed'});
+ assert.equal(asset.result.sha256,report.sources['examples/lab-asset.glb']);for(const item of asset.reference)assert.equal(item.sha256,report.sources['examples/reference-vehicles/'+item.kind+'.glb']);report.checks.push({asset,status:'passed'});
  await page.evaluate(()=>testRenderer.dispose());
  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);report.status='executed; independent visual review required';
 } catch(e){report.error=String(e);process.exitCode=1;}

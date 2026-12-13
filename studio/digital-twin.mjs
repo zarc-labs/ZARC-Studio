@@ -40,9 +40,9 @@ export function mountTwin({root,inspector,pick,download,guard,projectIdentity,vi
   const nextStatus=(active===ref?'Reference / declared configuration · no runtime evidence':'USER-SUPPLIED dataset · all source assertions unverified')+' · '+(active===ref?'active project':'imported document')+(active===imported&&signatureEvidence?' · signature verified against operator-pinned key; independent source trust not established':'');if(status.textContent!==nextStatus)status.textContent=nextStatus;
   const current=active.node(id),path=active.path(id);
   navigation.replaceChildren(el('strong','Hierarchy path'),...path.map(navButton));
-  const childIds=active.children(id);childOffset=Math.min(childOffset,Math.max(0,Math.floor((childIds.length-1)/100)*100));navigation.append(el('strong','Children ('+childIds.length+')'),...childIds.slice(childOffset,childOffset+100).map(cid=>navButton(active.node(cid))));
+  let children=active.childrenPage(id,childOffset,100);const clamped=Math.min(childOffset,Math.max(0,Math.floor((children.total-1)/100)*100));if(clamped!==childOffset){childOffset=clamped;children=active.childrenPage(id,childOffset,100);}navigation.append(el('strong','Children ('+children.total+')'),...children.rows.map(navButton));
   function browse(root,total,offset,update,key){if(total<=100)return;const range=el('p',(offset+1)+'–'+Math.min(offset+100,total)+' of '+total);range.setAttribute('role','status');const prev=btn('Previous '+key,()=>{update(Math.max(0,offset-100));render();},key+'-previous'),next=btn('Next '+key,()=>{update(offset+100);render();},key+'-next');prev.disabled=offset===0;next.disabled=offset+100>=total;root.append(range,prev,next);}
-  browse(navigation,childIds.length,childOffset,n=>{childOffset=n;},'children');
+  browse(navigation,children.total,childOffset,n=>{childOffset=n;},'children');
   const matches=query.value.trim()?active.search(query.value,offset,50):{rows:[],total:0};
   results.replaceChildren(el('p',query.value.trim()?matches.total+' matches · '+(matches.rows.length?offset+1:0)+'–'+(offset+matches.rows.length):'Enter a query to search all components.'),...matches.rows.map(navButton));
   const previous=btn('Previous results',()=>{offset=Math.max(0,offset-50);render();}),next=btn('Next results',()=>{offset+=50;render();});
