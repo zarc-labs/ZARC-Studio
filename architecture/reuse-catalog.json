@@ -526,9 +526,10 @@
         "desktop/native-shell.mjs"
       ],
       "tests": [
-        "tests/architecture.test.mjs"
+        "tests/architecture.test.mjs",
+        "tests/package-entrypoint-declaration.test.mjs"
       ],
-      "rationale": "Retain the optional Electron shell only as package.json's main entry; it imports the undeclared electron package, no ES-module-graph test imports or executes it, and the sole automated review today is the structural boundary check that resolves its declared imports and pins its electron admission."
+      "rationale": "Retain the optional Electron shell as the candidate-only entry package.json declares as main; it imports the undeclared electron package, no ES-module-graph test imports or executes it, and the automated review today is the structural boundary check that resolves its declared imports plus the manifest declaration test that refuses any main entry or script backed by an unadmitted runtime without candidate-only labelling."
     },
     {
       "id": "native-workspace-authority",
