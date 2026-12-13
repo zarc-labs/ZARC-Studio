@@ -82,3 +82,5 @@ Exact companion helper bodies and both test bodies executed in connector JS runt
 
 ## Continuation 7 — localized accessibility controls and manual qualification procedure
 Baseline d2823e0e4c7164f3163e772987ba06d9a344e8ce. Added 27 provisional controls across all 13 supported locales (351 strings) for nested docking, reference/native observation freeze, media review and native document confirmation, and table paging. Language change refreshes the reference status and native hold control; nested layout rendering is invalidated on language change. Remaining English dynamic prose is explicitly marked where changed. Catalog key counts and placeholder parity passed for all locales in connector JavaScript runtime. Added automated locale assertions and a manual qualification procedure with actual result fields; no manual test executed. Local git ls-remote was retried and failed with GitHub DNS resolution. No claim of complete localization, reviewed translation accuracy or WCAG conformance.
+
+Reconciled concurrent remote main e3247a82a259b2b5e1c907ce90d2fa1204b4c705; preserved scratch recovery and service allocation work. Full qualification remains outstanding.
