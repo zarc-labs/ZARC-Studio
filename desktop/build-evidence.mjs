@@ -57,7 +57,7 @@ export async function verifyBuildArtifacts(root, native, read, budget) {
   for (const file of files) {
     if (budget.remaining === 0) return {state:'INCOMPLETE_LIMIT',count};
     const bytes = await read(file.path,Math.min(64*1024*1024,budget.remaining));
-    if (!(bytes instanceof Uint8Array) || bytes.byteLength < 1 || bytes.byteLength > budget.remaining) fail();
+    if (!(bytes instanceof Uint8Array) || bytes.byteLength > budget.remaining) fail();
     budget.remaining -= bytes.byteLength;
     if (hash(bytes) !== file.pin) fail();
     count++;
