@@ -35,8 +35,19 @@ test('exact explicit offline proposals; ambiguous and unsupported changes refuse
  r=await run('configuration-proposal',[item('configuration',{name:'Old',ecus:[],services:[]})],JSON.stringify({name:'New'}));assert.equal(JSON.parse(r.proposal.after).name,'New');
  r=await run('configuration-proposal',[item('configuration',{name:'Old',ecus:[],services:[]})],JSON.stringify({name:'New',ecus:[]}));assert.equal(r.proposal,null);
 });
-test('all declared task handlers return bounded unverified assistance without context',async()=>{
- for(const task of ['document-search','requirement-explanation','architecture-explanation','dependency-analysis','configuration-review','hardware-allocation','code-explanation','compiler-diagnostics','measurement-interpretation','simulation-explanation','traceability','test-suggestions','documentation','review-summary','configuration-proposal','source-proposal']){
+test('all twenty declared task handlers return bounded unverified assistance without context',async()=>{
+ for(const task of ['document-search','requirement-explanation','architecture-explanation','dependency-analysis','configuration-review','hardware-allocation','code-explanation','compiler-diagnostics','measurement-interpretation','simulation-explanation','traceability','test-suggestions','documentation','review-summary','configuration-proposal','source-proposal','requirement-quality','architecture-suggestions','log-summary','evidence-search']){
   const r=await run(task,[]);assert.ok(r.answer.length>0&&r.answer.length<=12000);assert.deepEqual(r.citations,[]);assert.equal(r.proposal,null);assert.match(r.uncertainty,/No test/);
  }
+});
+
+test('requirements quality and evidence search flag review gaps without a verdict',async()=>{
+ const x=item('requirement',{id:'R-2',statement:'System shall be fast',acceptance:'',verificationId:'V-2',recordedEvidence:'NOT RUN',integrity:'NOT CHECKED',evidenceInputs:['evidence/fixture.json'],directTestSelectors:['tests/fixture.test.mjs::candidate']});
+ const q=await run('requirement-quality',[x]);assert.match(q.answer,/ambiguous terms: fast/);assert.match(q.answer,/missing acceptance criterion/);assert.equal(q.proposal,null);
+ const e=await run('evidence-search',[x]);assert.match(e.answer,/evidence\/fixture.json/);assert.match(e.answer,/NOT RUN/);assert.equal(e.proposal,null);
+});
+test('architecture comparisons use declared capacity only and log summaries are bounded',async()=>{
+ const x=item('configuration',{name:'Fixture',architecture:'zonal',ecus:[{id:'a',cpu:100,enabled:false,capabilities:['simulation']},{id:'b',cpu:100,enabled:true,capabilities:['simulation']},{id:'c',cpu:15,enabled:true,capabilities:['simulation']}],services:[{id:'s',ecu:'a',cpu:30,requires:[]}],links:[]});
+ const a=await run('architecture-suggestions',[x]);assert.match(a.answer,/non-enabled declared ECU a/);assert.match(a.answer,/b remaining after hypothetical move 70/);assert.doesNotMatch(a.answer,/c remaining after hypothetical move/);assert.equal(a.proposal,null);
+ const l=await run('log-summary',[item('diagnostic','error: first\nwarning: second\nordinary')]);assert.match(l.answer,/error=1/);assert.match(l.answer,/warning=1/);assert.match(l.answer,/unclassified=1/);
 });

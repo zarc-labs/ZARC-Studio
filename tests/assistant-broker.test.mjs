@@ -61,3 +61,23 @@ test('operator-selected audit file survives broker closure',async()=>{
  assert.equal(JSON.stringify(events).includes('"question"'),false);
  }finally{b?.close();rmSync(dir,{recursive:true,force:true});}
 });
+
+test('production launch requires explicit reviewed model profile',()=>{
+ const env={ZARC_AI_ENDPOINT:'http://127.0.0.1:11434/v1/chat/completions',ZARC_AI_MODEL:'test'};
+ assert.throws(()=>configuredAssistant(env,false,true));assert.throws(()=>configuredAssistant({...env,ZARC_AI_ADMISSION_JSON:'null'},false,true));
+ assert.equal(configuredAssistant(env,false,false),null);
+ const profile={schema:'zarc.studio.model-admission/1',providerId:'fixture',model:'test',modelRevision:'test-v1',endpoint:env.ZARC_AI_ENDPOINT,processingRegion:'operator-local',dataRightsRef:'fixture/data',evaluationRef:'fixture/eval',reviewRef:'fixture/review',retention:'operator-controlled',expiresAt:Date.now()+60000,tasks:['document-search'],contextKinds:['notes']};
+ const b=configuredAssistant({...env,ZARC_AI_ADMISSION_JSON:JSON.stringify(profile)},false,true);
+ try{assert.deepEqual(b.state().destination.admission,profile);}finally{b.close();}
+});
+test('profile scope, identity echo and expiry enforced before and after dispatch',async()=>{
+ const endpoint='http://127.0.0.1:11434/v1/chat/completions';let time=1000,calls=0,model='wrong';
+ const profile={schema:'zarc.studio.model-admission/1',providerId:'fixture',model:'test',modelRevision:'test-v1',endpoint,processingRegion:'operator-local',dataRightsRef:'fixture/data',evaluationRef:'fixture/eval',reviewRef:'fixture/review',retention:'operator-controlled',expiresAt:2000,tasks:['document-search'],contextKinds:['notes']};
+ const b=createAssistantBroker({mode:'local',endpoint,model:'test',profile,now:()=>time,fetcher:async()=>{calls++;return new Response(JSON.stringify({model,choices:[{finish_reason:'stop',message:{content:JSON.stringify(output)}}]}));}});
+ const run=p=>b.run({scope:'p',id:p.id,fingerprint:p.fingerprint,approved:true});
+ assert.throws(()=>b.prepare({scope:'p',request:{...request,task:'documentation'}}));assert.equal(calls,0);
+ let p=b.prepare({scope:'p',request});await assert.rejects(run(p));assert.equal(calls,1);
+ model='test-v1';p=b.prepare({scope:'p',request});assert.deepEqual(await run(p),output);assert.equal(calls,2);
+ assert.equal(b.state().transportObservations.completedRequests,2);assert.match(b.state().audit[0].modelAdmission,/^[a-f0-9]{64}$/);
+ p=b.prepare({scope:'p',request});time=2000;await assert.rejects(run(p));assert.equal(calls,2);assert.equal(b.state().budgetExhausted,true);b.close();
+});

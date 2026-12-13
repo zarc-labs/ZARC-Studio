@@ -247,14 +247,14 @@ async function main(){
  }});
  if(!values['authorize-runtime']||!values.source||!values.commit||!values['output-root']||!values.profile?.length)throw Error('Explicit --authorize-runtime, --source, --commit, --output-root and --profile required');
  if(values['authorize-project-target-emulation']&&(!values['authorize-development']||!values['workspace-directory']||!values['firmware-workspace']||!values['firmware-sdk']||!values['renode-sha256']))throw Error('Project target emulation requires development, workspace storage, firmware workspace, SDK and Renode SHA-256');
- const assistantBroker=configuredAssistant(process.env,values['authorize-ai-cloud'],values['authorize-ai-local']);
+ let assistantBroker=null;try{assistantBroker=configuredAssistant(process.env,values['authorize-ai-cloud'],values['authorize-ai-local']);}catch{console.error('Optional AI model admission refused; non-AI engineering remains available.');}
  const profiles=configuredProfiles(values);
  const scope=configuredRuntimeScope(profiles);
  const grant='host-'+randomBytes(24).toString('hex'),token=randomBytes(32).toString('hex');
  const router=await createRuntimeRouter({configuration:{source:values.source,commit:values.commit,timeout:Number(values.timeout),...(values.python?{python:values.python}:{})},profiles,outputRoot:values['output-root'],activeSession:()=>scope,authorize:()=>grant,allowProjectSwitch:values['allow-project-switch']});
  const workspaceStore=values['workspace-directory']?await openWorkspaceStore(values['workspace-directory']):null;
  const development=values['authorize-development']?createDevelopmentService({source:values.source,commit:values.commit,python:values.python??'python3',authorizeDebug:values['authorize-local-debug'],projectOutputRoot:values['workspace-directory']?values['output-root']:null,targetBuild:values['authorize-project-target-emulation']?{workspace:values['firmware-workspace'],sdk:values['firmware-sdk'],renodeSha256:values['renode-sha256']}:null}):null;
- let host;try{host=await createWorkspaceServer({router,scope,token,port:Number(values.port),workspaceStore,development,assistantBroker,sourceRevision:values.commit})}catch(error){await workspaceStore?.close();throw error}
+ let host;try{host=await createWorkspaceServer({router,scope,token,port:Number(values.port),workspaceStore,development,assistantBroker,sourceRevision:values.commit})}catch(error){assistantBroker?.close();await workspaceStore?.close();throw error}
  console.log('ZARC Studio: '+host.origin+'/');console.log('Operator token (enter in Runtime perspective): '+token);
  console.log(scope.projectId.startsWith('p01-')?'Runtime session bound to exact P01 input SHA-256: '+scope.projectId.slice(4):'Fixed reference scenarios are not the editable synthetic project.');
  console.log('No physical network is connected.');

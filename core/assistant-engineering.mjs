@@ -49,19 +49,41 @@ export function createEngineeringProvider(){
   switch(request.task){
    case 'document-search':for(const x of excerpts(items,request.question))cite(x,short(x.label,160)+': '+short(x.text,600));break;
    case 'requirement-explanation':
+   case 'requirement-quality':
    case 'traceability':
    case 'test-suggestions':
     for(const [x,p] of reqs.slice(0,8)){
      cite(x,short(p.id,100)+': '+short(p.statement,600));
      if(request.task==='requirement-explanation')cite(x,'Declared acceptance: '+short(p.acceptance,500)+'; verification method: '+short(p.method,100)+'.');
+     if(request.task==='requirement-quality'){
+      const statement=str(p.statement),acceptance=str(p.acceptance);
+      const ambiguous=[...new Set((statement+' '+acceptance).match(/\b(?:appropriate|adequate|reasonable|suitable|fast|easy|robust|efficient|as needed|where possible|etc)\b/gi)??[])];
+      cite(x,'Draft quality review: '+(!statement.trim()?'missing statement; ':'')+(!acceptance.trim()?'missing acceptance criterion; ':'')+(!/\bshall\b/i.test(statement)?'normative SHALL not detected; ':'')+(ambiguous.length?'review potentially ambiguous terms: '+ambiguous.slice(0,8).join(', ')+'; ':'')+'check measurable conditions, boundaries, observable outcomes and verification method. This heuristic does not establish a requirements defect or modify the baseline.');
+     }
      if(request.task==='traceability')cite(x,'Verification ID '+short(p.verificationId,100)+'; trace '+(p.tracePresent===true?'recorded':'not established')+'; evidence '+(p.evidencePresent===true?'record present':'not established')+'; integrity '+short(p.integrity,80)+'; gaps: '+arr(p.gaps).map(g=>short(g,80)).join(', ')+'.');
      if(request.task==='test-suggestions')cite(x,'NOT RUN — draft test: derive inputs, observable outputs and expected outcomes from '+short(p.acceptance,400)+'. Review boundary and invalid-input cases; record actual results independently.');
     }break;
    case 'architecture-explanation':case 'dependency-analysis':case 'configuration-review':case 'hardware-allocation':configReport(request.task);break;
+   case 'architecture-suggestions':
+    configReport('configuration-review');
+    for(const [x,p] of configs){
+     const ecus=records(p.ecus),services=records(p.services);
+     for(const e of ecus.filter(e=>e.enabled!==true&&services.some(s=>s.ecu===e.id)).slice(0,8))cite(x,'Review services assigned to non-enabled declared ECU '+short(e.id,80)+'. Consider availability and dependency impacts before moving them.');
+     for(const service of services.slice(0,8)){
+      if(!finite(service.cpu)||service.cpu<0)continue;
+      const candidates=ecus.filter(e=>e.id!==service.ecu&&e.enabled===true&&arr(e.capabilities).includes('simulation')&&finite(e.cpu)&&e.cpu>=0).map(e=>{const assigned=services.filter(s=>s.ecu===e.id);return {e,headroom:assigned.every(s=>finite(s.cpu)&&s.cpu>=0)?e.cpu-assigned.reduce((n,s)=>n+s.cpu,0):NaN};}).filter(v=>finite(v.headroom)&&v.headroom>=service.cpu).sort((a,b)=>b.headroom-a.headroom);
+      if(candidates.length)cite(x,'Declared-capacity comparison for '+short(service.id,80)+': '+candidates.slice(0,3).map(v=>short(v.e.id,80)+' remaining after hypothetical move '+(v.headroom-service.cpu)).join('; ')+'. Not an admitted allocation; review dependencies, links, timing and safety separately.');
+     }
+    }break;
    case 'code-explanation':
     for(const x of selected('source'))cite(x,short(x.label,160)+': '+x.text.split('\n').length+' lines; selected source excerpt:\n'+short(x.text,900)+'\nNo parsing, execution or behavioral proof performed.');break;
    case 'compiler-diagnostics':
     for(const x of selected('diagnostic')){const rows=x.text.split('\n').filter(l=>/\b(error|warning|note|fatal)\b/i.test(l)).slice(0,10);cite(x,rows.length?'Reported diagnostic lines:\n'+rows.map(l=>short(l,200)).join('\n'):'No recognized diagnostic markers in selected log.');}break;
+   case 'log-summary':
+    for(const x of selected('diagnostic').concat(selected('document'))){const rows=x.text.split(/\r?\n/),counts={fatal:0,error:0,warning:0,note:0,info:0,unclassified:0},examples=[];for(const row of rows){const m=row.match(/\b(fatal|error|warning|note|info)\b/i);const k=m?m[1].toLowerCase():'unclassified';counts[k]++;if(m&&examples.length<6)examples.push(short(row,200));}cite(x,'Selected log lines '+rows.length+'; keyword categories (not verified severity): '+Object.entries(counts).map(([k,v])=>k+'='+v).join(', ')+'.');if(examples.length)cite(x,'Selected reported examples:\n'+examples.join('\n'));}break;
+   case 'evidence-search':
+    for(const [x,p] of reqs.slice(0,8)){cite(x,short(p.id,100)+' verification '+short(p.verificationId,100)+'; recorded status '+short(p.recordedEvidence,100)+'; integrity '+short(p.integrity,80)+'. References do not establish acceptance.');for(const v of arr(p.evidenceInputs).concat(arr(p.directTestSelectors)).filter(v=>typeof v==='string').slice(0,6))cite(x,'Recorded reference: '+short(v,250));}
+    for(const x of excerpts(selected('document'),request.question))cite(x,'Indexed excerpt (unverified evidence): '+short(x.label,160)+': '+short(x.text,450));break;
    case 'measurement-interpretation':
     for(const x of selected('measurement')){const p=parse(x);if(!p)continue;const d=p.definition??{},s=p.statistics??{};cite(x,'Selected signal '+short(d.localId,100)+'; unit '+short(d.unit,80)+'; clock '+short(d.clockDomain,100)+'. Retained window samples '+(finite(p.retainedWindowSamples)?p.retainedWindowSamples:'unknown')+'; omitted from context '+(finite(p.omittedWindowSamples)?p.omittedWindowSamples:'unknown')+'.');
      for(const k of ['validSamples','retainedSamples','min','max','mean','rms','populationStdDev','recordingDroppedEvents'])if(finite(s[k]))cite(x,'Reported full-retained-signal statistic '+k+': '+s[k]+'.');}

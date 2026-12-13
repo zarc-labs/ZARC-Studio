@@ -69,6 +69,14 @@ def run():
         send.click()
         expect(page.locator('#assistant-after')).to_have_text('int value=2;')
         assert page.evaluate('fixture.source') == 'int value=1;'
+        page.evaluate("fixture.source='int changed=1;'")
+        button('Approve change to scratch source').click()
+        expect(page.locator('#assistant-error')).to_contain_text('Engineering context changed since')
+        assert page.evaluate('fixture.source') == 'int changed=1;'
+        page.evaluate("fixture.source='int value=1;'")
+        prepare.click()
+        send.click()
+        expect(page.locator('#assistant-after')).to_have_text('int value=2;')
         button('Approve change to scratch source').click()
         assert page.evaluate('fixture.source') == 'int value=2;'
         button('Rollback last scratch edit').click()
