@@ -2,7 +2,7 @@
 // Declarative only: no external buffers, no scripts, no texture fetch, no KHR extensions.
 // Produces engine-neutral geometry so the domain and browser tests never require a GPU.
 
-export const assetLimits=Object.freeze({bytes:8388608,nodes:256,meshes:64,primitives:128,triangles:300000,anchors:64,chunks:3,buffers:4,materials:32,images:8,imageBytes:2097152});
+export const assetLimits=Object.freeze({bytes:8388608,nodes:256,meshes:64,primitives:128,triangles:300000,anchors:64,chunks:3,buffers:4,materials:32,images:8,imageBytes:2097152,imageDimension:4096,imagePixels:4194304,totalImagePixels:8388608});
 
 const GLB_MAGIC=0x46546c67,CHUNK_JSON=0x4e4f534a,CHUNK_BIN=0x004e4942;
 const FLOAT=5126,UINT16=5123,UINT32=5125,UINT8=5121;
@@ -55,9 +55,44 @@ function decodeBase64(uri){
  return out;
 }
 
+// Inspect bounded embedded image headers before browser decoding or GPU allocation.
+export function embeddedImageDimensions(bytes,mimeType){
+ const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+ if(mimeType==='image/png'){
+  if(bytes.length<33||![137,80,78,71,13,10,26,10].every((v,i)=>bytes[i]===v)||view.getUint32(8)!==13||view.getUint32(12)!==0x49484452)fail('Invalid PNG texture header');
+  return {width:view.getUint32(16),height:view.getUint32(20)};
+ }
+ if(mimeType==='image/jpeg'){
+  if(bytes.length<4||bytes[0]!==255||bytes[1]!==216)fail('Invalid JPEG texture header');
+  let offset=2;
+  while(offset<bytes.length){
+   if(bytes[offset++]!==255)fail('Invalid JPEG texture marker');
+   while(offset<bytes.length&&bytes[offset]===255)offset++;
+   if(offset>=bytes.length)break;
+   const marker=bytes[offset++];
+   if(marker===0xda||marker===0xd9)break;
+   if(marker===0x01||marker>=0xd0&&marker<=0xd7)continue;
+   if(offset+2>bytes.length)break;
+   const length=view.getUint16(offset);
+   if(length<2||offset+length>bytes.length)fail('Invalid JPEG texture segment');
+   if([0xc0,0xc1,0xc2,0xc3,0xc5,0xc6,0xc7,0xc9,0xca,0xcb,0xcd,0xce,0xcf].includes(marker)){
+    if(length<8)fail('Invalid JPEG frame header');
+    return {width:view.getUint16(offset+5),height:view.getUint16(offset+3)};
+   }
+   offset+=length;
+  }
+  fail('JPEG texture has no supported frame header');
+ }
+ fail('Unsupported texture type');
+}
 function imagesOf(gltf,buffers,limits){
  const list=gltf.images??[];
  if(!Array.isArray(list)||list.length>limits.images)fail('Unsupported image count');
+ let totalPixels=0;
+ function admitted(mimeType,bytes){const {width,height}=embeddedImageDimensions(bytes,mimeType),pixels=width*height;totalPixels+=pixels;
+  if(width<1||height<1||width>limits.imageDimension||height>limits.imageDimension||pixels>limits.imagePixels||totalPixels>limits.totalImagePixels)fail('Asset texture exceeds the admitted pixel budget');
+  return {mimeType,byteLength:bytes.length,bytes,width,height};
+ }
  return list.map(image=>{
   if(!image||typeof image!=='object')fail('Invalid asset image');
   if(image.bufferView!==undefined){
@@ -65,15 +100,15 @@ function imagesOf(gltf,buffers,limits){
    const view=(gltf.bufferViews??[])[image.bufferView],buffer=view?buffers[view.buffer]:null;
    if(!view||!buffer)fail('Image without an available buffer view');
    const start=view.byteOffset??0,length=view.byteLength;
-   if(!Number.isSafeInteger(start)||!Number.isSafeInteger(length)||start+length>buffer.byteLength)fail('Image buffer view exceeds its buffer');
+   if(!Number.isSafeInteger(start)||start<0||!Number.isSafeInteger(length)||length<1||start+length>buffer.byteLength)fail('Image buffer view exceeds its buffer');
    if(length>limits.imageBytes)fail('Asset texture exceeds the admitted size limit');
-   return {mimeType:image.mimeType,byteLength:length,bytes:buffer.subarray(start,start+length)};
+   return admitted(image.mimeType,buffer.subarray(start,start+length));
   }
   const uri=image.uri,match=typeof uri==='string'?/^data:(image\/(?:png|jpeg));base64,([A-Za-z0-9+/=]+)$/.exec(uri):null;
   if(!match)fail('External textures are not admitted');
   const bytes=decodeBase64(match[2]);
   if(bytes.length>limits.imageBytes)fail('Asset texture exceeds the admitted size limit');
-  return {mimeType:match[1],byteLength:bytes.length,bytes};
+  return admitted(match[1],bytes);
  });
 }
 

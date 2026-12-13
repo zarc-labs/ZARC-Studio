@@ -74,7 +74,7 @@ test('the four kinds are four physically different vehicles',()=>{
 });
 
 test('low and standard detail stay inside the published budgets and keep the silhouette',()=>{
- assert.deepEqual([...DETAIL_LEVELS],['low','standard']);
+ assert.deepEqual([...DETAIL_LEVELS],['low','standard','high']);
  assert.equal(geometryLimits.bytes,8388608);
  for(const kind of KINDS){
   const standard=createVehicleGeometry(kind),low=createVehicleGeometry(kind,{detail:'low'});
@@ -320,3 +320,12 @@ test('the document is JSON-safe data with no functions, cycles or non-finite num
 });
 
 test('detailed fictional vehicle groups expose cabin, brakes, suspension, powertrain and sensor assemblies',()=>{for(const kind of KINDS){const x=createVehicleGeometry(kind);for(const id of ['front-seats','dashboard','steering-control','brake-discs','suspension','powertrain-detail','sensor-housings'])assert.ok(x.components.some(p=>p.id===id),kind+': '+id);assert.equal(x.components.some(p=>p.id==='rear-seat'),kind!=='Commercial');}});
+
+ test('high tessellation retains component identity and bounded silhouette for all four kinds',()=>{
+ for(const kind of KINDS){const low=createVehicleGeometry(kind,{detail:'low'}),standard=createVehicleGeometry(kind),high=createVehicleGeometry(kind,{detail:'high'});
+ assert.ok(triangles(high)>triangles(standard)&&triangles(standard)>triangles(low));
+ assert.ok(triangles(high)<=geometryLimits.triangles.high);assert.ok(byteFloor(high)<geometryLimits.bytes);assert.ok(high.components.length<=geometryLimits.components);
+ assert.deepEqual(high.components.map(p=>p.id),standard.components.map(p=>p.id));assert.deepEqual(low.components.map(p=>p.id),standard.components.map(p=>p.id));
+ for(const bound of ['min','max'])for(const axis of [0,1,2])assert.ok(Math.abs(high.bounds[bound][axis]-standard.bounds[bound][axis])<.06);
+ }
+ });

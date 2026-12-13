@@ -36,3 +36,6 @@ Record actual OS, browser/desktop build, assistive-technology version, repositor
 
 ## Remaining work / release decision
 No complete parity assertion, no accessibility certification, no manual screen-reader test, no browser/CI pass, no full native or cross-platform verification. This PR must remain draft until reviewed and verified; additional defects are expected from the first browser scan. The criterion matrix separately records uncertain applicability and NOT RUN. Preserve branch protections and do not mark the work package complete or merge unverified changes. Other feature branches may change the shell concurrently; recheck current main and re-run tests on the final merge candidate.
+
+## Concurrent integration
+Reconciled with remote main 8c479fadffe566154ad504f7317132aaeacabad3 using non-overlapping line hunks against the exact shared ancestor. Preserved runtime, visualization, desktop and performance changes; their expanded controls must be included in the outstanding browser and manual audit. No integrated tests were executed in this session.
