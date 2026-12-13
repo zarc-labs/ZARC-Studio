@@ -1,6 +1,7 @@
 /* Local synthetic regression review. No qualification, signatures or native control. */
 import {validate} from '../lab/domain.mjs';
 import {expandScenario,validateScenarioAssertions,evaluateScenarioAssertions} from './analysis.mjs';
+export const MAX_REGRESSION_PACKAGE_BYTES=72000000;
 const label='Synthetic internal candidate; not formal verification';
 const fields=Object.freeze({speed:'m/s',acceleration:'m/s²',position:'m',heading:'rad',energy:'kWh'});
 const json=value=>JSON.stringify(value);
@@ -41,7 +42,7 @@ export async function buildScenarioRegressionPackage(baseline,current,subtle=glo
   if(hash.byteLength!==32)throw Error('Invalid SHA-256 digest');
   manifest.push({name,bytes:bytes.length,sha256:Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('')});
  }
- return {schema:'zarc-studio.synthetic-regression-package/1',classification:'UNSIGNED_LOCAL_SYNTHETIC_RECORDS',encoding:'UTF-8 encoded embedded JSON text; not original imported file bytes',manifest,files};
+ const result={schema:'zarc-studio.synthetic-regression-package/1',classification:'UNSIGNED_LOCAL_SYNTHETIC_RECORDS',encoding:'UTF-8 encoded embedded JSON text; not original imported file bytes',manifest,files};if(encoder.encode(JSON.stringify(result,null,2)).length>MAX_REGRESSION_PACKAGE_BYTES)throw Error('Serialized evidence package exceeds import size limit');return result;
 }
 
 // Verify the embedded UTF-8 bytes before interpreting any report. A consistent
@@ -74,5 +75,5 @@ export async function verifyScenarioRegressionPackage(pkg,subtle=globalThis.cryp
  }
  const read=name=>JSON.parse(files.get(name).content),comparison=compareScenarioRuns(read('baseline.json'),read('current.json'));
  if(json(comparison)!==json(read('comparison.json')))throw Error('Embedded comparison differs from recomputed retained results');
- return {schema:'zarc-studio.synthetic-regression-package-review/1',classification:'UNSIGNED_CONTENT_CONSISTENCY_ONLY',integrity:'VERIFIED',authenticity:'NOT VERIFIED',acceptance:'NOT RUN',manifest:verified,comparison};
+ return {schema:'zarc-studio.synthetic-regression-package-review/1',classification:'UNSIGNED_CONTENT_CONSISTENCY_ONLY',integrity:'VERIFIED',authenticity:'NOT VERIFIED',execution:'NOT VERIFIED',acceptance:'NOT RUN',manifest:verified,comparison};
 }

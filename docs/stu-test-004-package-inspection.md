@@ -1,0 +1,5 @@
+# Regression package lifecycle reconciliation
+
+The parallel PR #414 independently implemented the package verifier while PR #416 was in progress. This reconciliation retains the merged verifier and its stronger immutable input-copy logic; no duplicate implementation or conflicting UI is introduced. It integrates the unique lifecycle and export-boundary fixes from PR #416: shared outer file size limit, export size refusal, explicit execution NOT VERIFIED disclosure, invalidation of pending review after reset or newer file operation, unload protection for unexported scenario assertions and running scenarios, and refusal to switch or edit the project while a scenario is active.
+
+The earlier candidate's five test bodies and 40 assertions passed in an isolated V8 harness with JSON clone, UTF-8, SHA-256 and assertion shims. That evidence applies only to the earlier candidate, not native WebCrypto or browser execution. The reconciled implementation is covered by the existing verifier tests plus the execution status assertion; syntax checked. Full Node/browser execution remains NOT RUN locally. No requirement or acceptance state promoted.
