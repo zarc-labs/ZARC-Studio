@@ -1,5 +1,7 @@
 /* Presentation-only desktop layout model. No project data or native authority. */
-const pages=new Set(['vehicle','architecture','hardware','software','simulation','measurement','diagnostics','requirements','verification','project','assistant']);
+// The native shell and presentation reducer admit the same named perspectives.
+export const desktopWorkspacePages=Object.freeze(['vehicle','architecture','hardware','software','simulation','measurement','diagnostics','requirements','verification','project','assistant']);
+const pages=new Set(desktopWorkspacePages);
 const id=v=>typeof v==='string'&&/^[a-zA-Z0-9_-]{1,64}$/.test(v);
 const int=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max;
 const exact=(v,keys)=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));

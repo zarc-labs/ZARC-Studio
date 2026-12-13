@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {EventEmitter} from 'node:events';
-import {localWorkspaceOrigin,workspaceURL,admittedNavigation,admittedRequest,validateWindowSession,createWindowManager} from '../desktop/window-manager.mjs';
+import {readFileSync} from 'node:fs';
+import {localWorkspaceOrigin,workspaceURL,admittedNavigation,admittedRequest,validateWindowSession,createWindowManager,workspacePages} from '../desktop/window-manager.mjs';
 const origin='http://127.0.0.1:8760',primary={id:1,workArea:{x:0,y:0,width:1920,height:1080}},left={id:2,workArea:{x:-1280,y:0,width:1280,height:1024}};
 class Window extends EventEmitter{
  constructor(opts){super();this.opts=opts;this.bounds=Object.fromEntries(['x','y','width','height'].map(k=>[k,opts[k]]));const wc=this.webContents=new EventEmitter(),session=wc.session=new EventEmitter();session.setPermissionRequestHandler=fn=>session.request=fn;session.setPermissionCheckHandler=fn=>session.check=fn;session.webRequest={onBeforeRequest:fn=>session.filter=fn};wc.setWindowOpenHandler=fn=>wc.popup=fn;}
@@ -38,3 +39,11 @@ test('display recovery uses one consistent display snapshot for every window',()
 });
 
 test('keyboard window cycling wraps and restores minimized targets',()=>{const {m}=fixture();assert.equal(m.cycle(),false);const a=m.open('vehicle'),b=m.open('software'),c=m.open('measurement');let focused=a;for(const win of [a,b,c]){win.isFocused=()=>focused===win;win.focus=()=>{focused=win;};win.minimized=false;win.isMinimized=()=>win.minimized;win.restore=()=>{win.minimized=false;};}b.minimized=true;assert.equal(m.cycle(1),true);assert.equal(focused,b);assert.equal(b.minimized,false);m.cycle(1);assert.equal(focused,c);m.cycle(1);assert.equal(focused,a);m.cycle(-1);assert.equal(focused,c);assert.throws(()=>m.cycle(0));});
+
+test('native perspective catalog tracks actual modern frontend and admits assistant window records',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8'),pages=[...html.matchAll(/data-page="([^"]+)"/g)].map(m=>m[1]);
+ assert.deepEqual([...workspacePages].sort(),pages.sort());assert.equal(workspaceURL(origin,'assistant'),origin+'/#workspace=assistant');
+ assert.equal(admittedNavigation(origin,origin+'/#workspace=assistant'),true);
+ const {m}=fixture(),w=m.open('assistant');assert.equal(w.url,origin+'/#workspace=assistant');assert.equal(m.records().windows[0].page,'assistant');
+ assert.equal(w.opts.webPreferences.nodeIntegration,false);assert.equal(w.opts.webPreferences.sandbox,true);
+});
