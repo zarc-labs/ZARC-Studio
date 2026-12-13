@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {importP01NativeMeasurement} from '../lab/measurement.mjs';
-import {nativeRoleObservation} from '../lab/native-twin-observations.mjs';
+import {nativeRoleObservation,nativeMeasurementHierarchy} from '../lab/native-twin-observations.mjs';
 
 // Synthetic test fixture copied from the repository's existing P01 measurement test.
 // This is not a native execution record and cannot establish actual provider evidence.
@@ -37,4 +37,15 @@ test('unavailable timestamp does not fabricate a zero or carry forward stale dat
  assert.ok(v.roles.flatMap(r=>r.signals).every(s=>s.quality==='unavailable'&&s.value===null));
  assert.throws(()=>nativeRoleObservation(record,-1));
  const invalid=JSON.parse(JSON.stringify(record));invalid.identity.providerId='unadmitted';assert.throws(()=>nativeRoleObservation(invalid,1000));
+});
+
+test('native inventory keeps exact session, clock, source and all retained values',()=>{
+ const report=nativeP01MeasurementFixture(),record=importP01NativeMeasurement(identity,report,'1.0.0');
+ const t=nativeMeasurementHierarchy(record),clocks=t.inventory();
+ assert.equal(clocks.length,1);assert.equal(clocks[0].id,'p01.application-grant');assert.deepEqual(clocks[0].times,[1000,2000]);
+ const source='p01.front.application-grant',v=t.at(clocks[0].id,1000,source);
+ assert.equal(t.identity().sessionId,'run-1');assert.equal(t.provenance().artifactSha256,report.providerSha256);
+ assert.equal(v.signals.find(s=>s.id==='adc').observations[0].value,100);
+ assert.ok(t.at(clocks[0].id,999,source).signals.every(s=>s.quality==='unavailable'&&s.observations.length===0));
+ assert.throws(()=>t.at('unknown',1000,source));assert.throws(()=>t.at(clocks[0].id,-1,source));
 });
