@@ -73,7 +73,9 @@
         "lab/architecture-viewport.mjs",
         "lab/instruments.mjs",
         "lab/renderer.mjs",
-        "lab/electronic-assembly.mjs"
+        "lab/electronic-assembly.mjs",
+        "lab/asset-worker.mjs",
+        "lab/asset-worker-client.mjs"
       ],
       "may_import": [
         "core",
