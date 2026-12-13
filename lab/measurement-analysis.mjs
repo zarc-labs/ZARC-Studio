@@ -185,21 +185,24 @@ export function calibrationGeometry(dataset,parameterId){
 }
 
 /** A retained, domain-local historical cursor. No cross-clock conversion or interpolation. */
-export function measurementCursor(record,clockDomain,timeMs,keys=null){
- const r=importMeasurementJSON(exportMeasurementJSON(record));
- check(typeof clockDomain==='string'&&r.catalog.some(d=>d.clockDomain===clockDomain)&&Number.isSafeInteger(timeMs)&&timeMs>=0,'Invalid cursor clock or time');
- const domain=r.catalog.filter(d=>d.clockDomain===clockDomain),byKey=new Map(domain.map(d=>[signalKey(d),d]));
- const selected=keys===null?[...byKey.keys()]:keys;
- check(Array.isArray(selected)&&selected.length<=256&&new Set(selected).size===selected.length&&selected.every(k=>byKey.has(k)),'Unknown, duplicate or cross-clock cursor signal');
- const latest=new Map();
- for(const event of r.events)if(event.type==='signal'&&event.timestamp.clockDomain===clockDomain&&event.timestamp.timeMs<=timeMs)latest.set(event.payload.signalKey,event);
- return copy({schema:'zarc-studio.measurement-cursor/1',identity:r.identity,provenance:r.provenance,clockDomain,timeMs,evictedEvents:r.dropped,evictedSignalSamples:r.droppedSignals,signals:selected.map(key=>{
-  const definition=byKey.get(key),e=latest.get(key);
-  if(!e)return {key,definition,sequence:null,timestamp:null,quality:r.droppedSignals?'unknown':'missing',value:null};
-  const quality=e.payload.quality==='valid'&&definition.staleAfterMs!==null&&timeMs-e.timestamp.timeMs>definition.staleAfterMs?'stale':e.payload.quality;
-  return {key,definition,sequence:e.sequence,timestamp:e.timestamp,quality,value:quality==='valid'?e.payload.value:null};
- }),interpretation:'Latest retained observations at or before domain-local cursor; no inferred synchronization'});
+export function createMeasurementCursor(record){
+ const r=importMeasurementJSON(exportMeasurementJSON(record)),domains=new Map(),series=new Map();
+ for(const d of r.catalog){let keys=domains.get(d.clockDomain);if(!keys){keys=new Map();domains.set(d.clockDomain,keys);}keys.set(signalKey(d),d);}
+ for(const e of r.events)if(e.type==='signal'){let points=series.get(e.payload.signalKey);if(!points){points=[];series.set(e.payload.signalKey,points);}points.push(e);}
+ function latestAt(points,timeMs){let lo=0,hi=points.length;while(lo<hi){const mid=lo+Math.floor((hi-lo)/2);if(points[mid].timestamp.timeMs<=timeMs)lo=mid+1;else hi=mid;}return points[lo-1];}
+ return function inspect(clockDomain,timeMs,keys=null){
+  check(typeof clockDomain==='string'&&domains.has(clockDomain)&&Number.isSafeInteger(timeMs)&&timeMs>=0,'Invalid cursor clock or time');
+  const byKey=domains.get(clockDomain),selected=keys===null?[...byKey.keys()]:keys;
+  check(Array.isArray(selected)&&selected.length<=256&&new Set(selected).size===selected.length&&selected.every(k=>byKey.has(k)),'Unknown, duplicate or cross-clock cursor signal');
+  return copy({schema:'zarc-studio.measurement-cursor/1',identity:r.identity,provenance:r.provenance,clockDomain,timeMs,evictedEvents:r.dropped,evictedSignalSamples:r.droppedSignals,signals:selected.map(key=>{
+   const definition=byKey.get(key),e=latestAt(series.get(key)??[],timeMs);
+   if(!e)return {key,definition,sequence:null,timestamp:null,quality:r.droppedSignals?'unknown':'missing',value:null};
+   const quality=e.payload.quality==='valid'&&definition.staleAfterMs!==null&&timeMs-e.timestamp.timeMs>definition.staleAfterMs?'stale':e.payload.quality;
+   return {key,definition,sequence:e.sequence,timestamp:e.timestamp,quality,value:quality==='valid'?e.payload.value:null};
+  }),interpretation:'Latest retained observations at or before domain-local cursor; no inferred synchronization'});
+ };
 }
+export function measurementCursor(record,clockDomain,timeMs,keys=null){return createMeasurementCursor(record)(clockDomain,timeMs,keys);}
 /** Report missing positions only on an explicit caller-declared periodic grid.
  * Absence is not transport-loss evidence; the boundaries are the first/last retained samples. */
 export function measurementCadence(record,key,periodMs){

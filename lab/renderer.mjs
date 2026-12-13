@@ -3,6 +3,7 @@
 // candidate must not request. Imported assets are parsed by lab/gltf.mjs before any GPU work.
 import {parseAsset} from './gltf.mjs';
 import {createVehicleGeometry} from './vehicle-geometry.mjs';
+import {mountAssemblyGeometry} from './electronic-assembly.mjs';
 
 const MAX_ARCS=96,MAX_FLOWS=16,MAX_ASSET_BYTES=8388608;
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
@@ -71,6 +72,7 @@ export function createFrameIntervalWindow(capacity=240){
   push(ms){if(typeof ms!=='number'||!Number.isFinite(ms)||ms<=0)throw RangeError('Invalid frame interval');
    values[index]=ms;index=(index+1)%capacity;size=Math.min(capacity,size+1)},
   reset(){size=0;index=0},
+  samples(){const start=size===capacity?index:0;return Array.from({length:size},(_,i)=>values[(start+i)%capacity]);},
   stats(){const sorted=Array.from(values.subarray(0,size)).sort((a,b)=>a-b);
    const p=q=>size?sorted[Math.ceil(q*size)-1]:null;
    return {samples:size,p50Ms:p(.5),p95Ms:p(.95),p99Ms:p(.99),scope:'RECENT_VISIBLE_FRAME_INTERVALS'}}
@@ -123,7 +125,7 @@ function contactShadow(B,scene){
  return plane;
 }
 
-export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false}={}){
+export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false,onEngineeringPick=null}={}){
  const B=globalThis.BABYLON;if(!B)throw Error('Local Babylon.js not installed');
  const engine=new B.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true,powerPreference:'high-performance'});
  const backend=engine.webGLVersion===2?'WebGL2':'WebGL';
@@ -177,6 +179,12 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
  let lighting='engineering';
  const root=new B.TransformNode('vehicle',scene),shell=new B.TransformNode('shell',scene);shell.parent=root;
  const parts=[],wheelPivots=[],wheelSpin=[];
+ let engineeringAssembly=null,vehicleCamera=null;
+ function setEngineeringAssembly(spec){
+  if(spec){if(!engineeringAssembly)engineeringAssembly=mountAssemblyGeometry({B,scene,pbr,selectedMaterial:selectedMat,wake});if(!engineeringAssembly.active()){vehicleCamera={target:camera.target.clone(),radius:camera.radius,alpha:camera.alpha,beta:camera.beta};camera.setTarget(new B.Vector3(0,.35,0));camera.radius=2.3;camera.alpha=-Math.PI/3;camera.beta=.85;}engineeringAssembly.set(spec);root.setEnabled(false);}
+  else if(engineeringAssembly?.active()){engineeringAssembly.set(null);root.setEnabled(true);if(vehicleCamera){camera.setTarget(vehicleCamera.target);camera.radius=vehicleCamera.radius;camera.alpha=vehicleCamera.alpha;camera.beta=vehicleCamera.beta;vehicleCamera=null;}}
+  updateOrtho();apply();
+ }
  function cast(mesh){if(!mesh||!shadows)return;try{shadows.addShadowCaster(mesh)}catch(e){}}
  function part(name,size,pos,material,explode){
   const mesh=B.MeshBuilder.CreateBox(name,{width:size[0],height:size[1],depth:size[2]},scene);
@@ -250,12 +258,12 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   for(const [role,m] of authoredMaterials){m.material.wireframe=wire;const transparent=['paint','glass','interior'].includes(role);setAlpha(m.material,transparent?(view==='xray'||overlay?Math.min(m.alpha,role==='paint'?.16:.22):view==='exploded'?Math.min(m.alpha,.7):m.alpha):m.alpha);}
   if(assetRoot)assetRoot.setEnabled(Boolean(asset)&&view!=='network'&&view!=='isolated');
   explodeTarget=view==='exploded'?1:0;
-  const hideMarkers=view==='solid',enabledMap=new Map(snapshot.ecus.map(e=>[e.id,e.enabled])),serviceMap=new Map(snapshot.services.map(s=>[s.id,s])),serviceMemo=new Map();const serviceAvailable=key=>{if(serviceMemo.has(key))return serviceMemo.get(key);const s=serviceMap.get(key),v=!!s&&enabledMap.get(s.ecu)===true&&s.requires.every(serviceAvailable);serviceMemo.set(key,v);return v;};
-  for(const [id,marker] of markers){marker.setEnabled(!hideMarkers&&(view!=='isolated'||id===selected||additionalSelection.has(id)));if(authoredGeometry){const ecu=snapshot.ecus.find(e=>e.id===id);let material=ecu.enabled?accent:offline;if(ecu.enabled&&view==='allocation'){const amount=snapshot.services.filter(s=>s.ecu===id).reduce((sum,s)=>sum+s.cpu,0),ratio=ecu.cpu>0?amount/ecu.cpu:null;material=ratio===null?(amount>0?allocationOver:offline):ratio>1?allocationOver:ratio>=.8?allocationHigh:ratio>=.5?allocationMid:allocationLow;}if(ecu.enabled&&view==='services'){const services=snapshot.services.filter(s=>s.ecu===id);material=services.length===0?offline:services.every(s=>serviceAvailable(s.id))?allocationLow:services.some(s=>serviceAvailable(s.id))?allocationHigh:allocationOver;}marker.material=id===selected||additionalSelection.has(id)?selectedMat:material;}}
+  const hideMarkers=view==='solid',ecuMap=new Map(snapshot.ecus.map(e=>[e.id,e])),servicesByEcu=new Map(),serviceMap=new Map(),serviceMemo=new Map();for(const s of snapshot.services){serviceMap.set(s.id,s);let group=servicesByEcu.get(s.ecu);if(!group){group=[];servicesByEcu.set(s.ecu,group);}group.push(s);}const serviceAvailable=key=>{if(serviceMemo.has(key))return serviceMemo.get(key);const s=serviceMap.get(key),v=!!s&&ecuMap.get(s.ecu)?.enabled===true&&s.requires.every(serviceAvailable);serviceMemo.set(key,v);return v;};
+  for(const [id,marker] of markers){marker.setEnabled(!hideMarkers&&(view!=='isolated'||id===selected||additionalSelection.has(id)));if(authoredGeometry){const ecu=ecuMap.get(id);let material=ecu.enabled?accent:offline;if(ecu.enabled&&view==='allocation'){const amount=(servicesByEcu.get(id)??[]).reduce((sum,s)=>sum+s.cpu,0),ratio=ecu.cpu>0?amount/ecu.cpu:null;material=ratio===null?(amount>0?allocationOver:offline):ratio>1?allocationOver:ratio>=.8?allocationHigh:ratio>=.5?allocationMid:allocationLow;}if(ecu.enabled&&view==='services'){const services=servicesByEcu.get(id)??[];material=services.length===0?offline:services.every(s=>serviceAvailable(s.id))?allocationLow:services.some(s=>serviceAvailable(s.id))?allocationHigh:allocationOver;}marker.material=id===selected||additionalSelection.has(id)?selectedMat:material;}}
   const showArcs=view==='xray'||view==='network'||view==='power';
   for(const arc of arcs)arc.mesh.setEnabled(showArcs&&(view!=='power'||arc.link.kind==='power'));
   for(const [index,packet] of packets.entries())packet.mesh.setEnabled(showArcs&&view!=='power'&&flows&&!reduced&&!userReduced&&index<flowLimit);
-  dais.setEnabled(view!=='network'&&lighting==='engineering');
+  const electronics=engineeringAssembly?.active()===true;root.setEnabled(!electronics);if(electronics&&assetRoot)assetRoot.setEnabled(false);dais.setEnabled(!electronics&&view!=='network'&&lighting==='engineering');
  }
  function sync(p,id){
   const key=JSON.stringify([p.kind,p.ecus.map(e=>[e.id,e.xyz,e.enabled]),p.links]);snapshot=p;selected=id;if(authoredGeometry)buildAuthored(p.kind);
@@ -268,9 +276,9 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    m.position.set(e.xyz[0],e.xyz[1],e.xyz[2]);m.parent=root;m.metadata={ecu:e.id,y:e.xyz[1]};m.material=e.id===id?selectedMat:e.enabled?accent:offline;m.isPickable=true;cast(m);
    markers.set(e.id,m);
   }
-  const limit=Math.min(p.links.length,MAX_ARCS);
+  const limit=Math.min(p.links.length,MAX_ARCS),ecuMap=new Map(p.ecus.map(e=>[e.id,e]));
   for(let i=0;i<limit;i++){
-   const link=p.links[i],a=p.ecus.find(e=>e.id===link.from),b=p.ecus.find(e=>e.id===link.to);
+   const link=p.links[i],a=ecuMap.get(link.from),b=ecuMap.get(link.to);
    if(!a||!b)continue;
    const start=new B.Vector3(...a.xyz),end=new B.Vector3(...b.xyz),mid=B.Vector3.Center(start,end);
    mid.y+=.28+start.subtract(end).length()*.12;
@@ -379,7 +387,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   const now=performance.now(),raw=lastFrame===null?null:Math.max(.0001,(now-lastFrame)/1000),dt=Math.min(.05,raw??1/60);lastFrame=now;
   explode+=(explodeTarget-explode)*(reduced||userReduced?1:Math.min(1,dt*6));if(orbit&&!reduced&&!userReduced)camera.alpha+=dt*.15;updateOrtho();
   for(const p of parts){if(Math.abs(p.explode.y)>0&&p.mesh.isEnabled())p.mesh.position.y=p.base.y+p.explode.y*explode}
-  for(const p of authoredParts)if(p.mesh.isEnabled()){p.mesh.position.copyFrom(p.base.add(p.offset.scale(explode)));if(p.wheel&&motionState)p.mesh.rotation.z=-spin*.36/p.wheel.radius;}
+  for(const p of authoredParts)if(p.mesh.isEnabled()){p.mesh.position.set(p.base.x+p.offset.x*explode,p.base.y+p.offset.y*explode,p.base.z+p.offset.z*explode);if(p.wheel&&motionState)p.mesh.rotation.z=-spin*.36/p.wheel.radius;}
   for(const [id,marker] of markers){marker.position.y=marker.metadata.y+explode*.95;if(!reduced&&!userReduced)marker.rotation.y+=dt*.6;const pulse=(id===selected||additionalSelection.has(id))&&!reduced&&!userReduced?1+Math.sin(now/260)*.08:1;marker.scaling.set(pulse,1,pulse)}
   if(motionState){
    const targetPitch=clamp(-motionState.acceleration*.012,-.05,.05),targetRoll=clamp(-motionState.steering*motionState.speed*.0014,-.07,.07);
@@ -391,7 +399,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    for(const pivot of wheelPivots)pivot.rotation.y=-motionState.steering*.42;
    for(const wheel of assetWheels)wheel.pivot.rotation[wheel.axis]=spin*.36/wheel.radius*wheel.sign;
   }
-  if(flows&&!reduced&&!userReduced)for(const packet of packets.slice(0,flowLimit)){
+  if(flows&&!reduced&&!userReduced)for(let i=0,n=Math.min(packets.length,flowLimit);i<n;i++){const packet=packets[i];
    packet.t=(packet.t+dt*packet.speed)%1;
    const position=packet.t*(packet.points.length-1),index=Math.min(packet.points.length-2,Math.floor(position)),fraction=position-index;
    B.Vector3.LerpToRef(packet.points[index],packet.points[index+1],fraction,packet.mesh.position);
@@ -407,10 +415,13 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
  });
  scene.onPointerObservable.add(info=>{
   if(info.type!==B.PointerEventTypes.POINTERPICK)return;
+  const engineeringId=info.pickInfo?.pickedMesh?.metadata?.engineeringId;
+   if(engineeringId&&typeof onEngineeringPick==='function'){onEngineeringPick(engineeringId);return;}
   const id=info.pickInfo?.pickedMesh?.metadata?.ecu;
   if(id&&typeof onPick==='function')onPick(id);
  });
- engine.runRenderLoop(()=>{if(document.hidden||!canvas.isConnected||canvas.clientWidth<=0||canvas.clientHeight<=0){lastFrame=null;return;}const animated=orbit&&!reduced&&!userReduced||(['xray','network'].includes(view)&&flows&&!reduced&&!userReduced&&packets.length>0);const shouldRender=!idleEnabled||forcedContinuous||animated||performance.now()<wakeUntil;if(!shouldRender){if(!idle){idle=true;lastFrame=null;sinceCheck=0;frameCount=0;frameWindow.reset();intervalStats=frameWindow.stats();report(0);}return;}if(idle){idle=false;lastFrame=null;sinceCheck=0;frameCount=0;}if(authoredGeometry&&snapshot&&authoredDetail!==desiredDetail){buildAuthored(snapshot.kind);apply();report();}scene.render();});
+ let firstProjectFrame=false;
+ engine.runRenderLoop(()=>{if(document.hidden||!canvas.isConnected||canvas.clientWidth<=0||canvas.clientHeight<=0){lastFrame=null;return;}const animated=orbit&&!reduced&&!userReduced||(['xray','network'].includes(view)&&flows&&!reduced&&!userReduced&&packets.length>0);const shouldRender=!idleEnabled||forcedContinuous||animated||performance.now()<wakeUntil;if(!shouldRender){if(!idle){idle=true;lastFrame=null;sinceCheck=0;frameCount=0;frameWindow.reset();intervalStats=frameWindow.stats();report(0);}return;}if(idle){idle=false;lastFrame=null;sinceCheck=0;frameCount=0;}if(authoredGeometry&&snapshot&&authoredDetail!==desiredDetail){buildAuthored(snapshot.kind);apply();report();}scene.render();if(snapshot&&!firstProjectFrame){firstProjectFrame=true;performance.mark('studio-first-project-frame');}});
  const visibility=()=>{lastFrame=null;sinceCheck=0;frameCount=0;lastFps=0;adaptive.reset();frameWindow.reset();intervalStats=frameWindow.stats();if(!document.hidden){engine.resize();wake();}};
  document.addEventListener('visibilitychange',visibility);
  const resize=()=>{engine.resize();updateOrtho();wake()};
@@ -419,6 +430,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
  return {
   backend,
   sync,
+  setEngineeringAssembly,
   loadAsset,
   // Binary indications only, never provider health or physical motion.
   indicateNativeGrant(values){
@@ -476,11 +488,11 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   },
   quality:setQuality,
   motion(state){if(state!==motionState)wake(700);motionState=state},
-  stats(){const info=engine.getGlInfo?.()??{};return {backend,idle,mode:qualityMode,scaling,degraded,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,proceduralNormalTextures:asset?0:authoredTextures.length,links:arcs.length,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,renderedFrames:totalFrames,fps:lastFps,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier,graphics:{vendor:String(info.vendor??'unknown').slice(0,256),renderer:String(info.renderer??'unknown').slice(0,256),version:String(info.version??'unknown').slice(0,256)},hardwareGpuQualification:'NOT ASSERTED'}},
+  stats(){const info=engine.getGlInfo?.()??{};return {backend,idle,mode:qualityMode,scaling,degraded,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,proceduralNormalTextures:asset?0:authoredTextures.length,links:arcs.length,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,renderedFrames:totalFrames,fps:lastFps,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,recentFrameSamplesMs:frameWindow.samples(),renderWidth:engine.getRenderWidth(),renderHeight:engine.getRenderHeight(),hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier,graphics:{vendor:String(info.vendor??'unknown').slice(0,256),renderer:String(info.renderer??'unknown').slice(0,256),version:String(info.version??'unknown').slice(0,256)},hardwareGpuQualification:'NOT ASSERTED'}},
   dispose(){
    disposed=true;
    globalThis.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',visibility);for(const name of ['pointerdown','pointermove','pointerup','wheel','keydown'])canvas.removeEventListener(name,cameraWake);
-   assetJob?.abort();disposeAsset();clearAuthored();
+   assetJob?.abort();engineeringAssembly?.dispose();disposeAsset();clearAuthored();
    for(const p of parts)p.mesh.dispose();
    for(const arc of arcs)arc.mesh.dispose();
    for(const packet of packets)packet.mesh.dispose();
