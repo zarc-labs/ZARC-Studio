@@ -1066,18 +1066,18 @@
         "scope": "Portable version-1 configuration round trip and rejection of unsupported or oversized documents; native persistence integration, migration to other versions and independent qualification remain separate.",
         "design": {
           "path": "docs/project-storage.md",
-          "blob": "82a41528a79a3c14f5bc89fd943f72a73d09d21d"
+          "blob": "2dc66ed9194d6bced86a38d83b0e1bedd318d924"
         },
         "source": [
           {
             "path": "lab/project.mjs",
             "selector": "export function parseProject(text){",
-            "blob": "b4014f4eb8f10f8c4067761cbc582a50a1b650b3"
+            "blob": "1612f2c1a648666ae8d0c664f1952f6744037e4e"
           },
           {
             "path": "lab/project.mjs",
             "selector": "export function serializeProject(snapshot){",
-            "blob": "b4014f4eb8f10f8c4067761cbc582a50a1b650b3"
+            "blob": "1612f2c1a648666ae8d0c664f1952f6744037e4e"
           }
         ],
         "tests": [

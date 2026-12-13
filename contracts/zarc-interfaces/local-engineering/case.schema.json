@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "zarc.case/1.0.0",
+  "title": "H0 acceptance case manifest",
+  "type": "object",
+  "required": ["schema", "case_id", "title", "trace", "workspace"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "zarc.case/1.0.0"},
+    "case_id": {"enum": ["H0-01", "H0-02", "H0-03", "H0-04"]},
+    "title": {"type": "string", "minLength": 1},
+    "trace": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^ZARC-[A-Z0-9-]+$"}},
+    "workspace": {"type": "string", "minLength": 1},
+    "expected_inventory": {"type": "string"},
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "network": {"type": "string"},
+        "workspace_access": {"type": "string"},
+        "host": {"type": "string"}
+      }
+    },
+    "stimuli": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["stimulus_id", "description", "mutation", "expected"],
+        "additionalProperties": false,
+        "properties": {
+          "stimulus_id": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$"},
+          "description": {"type": "string", "minLength": 1},
+          "mutation": {
+            "type": "object",
+            "required": ["op", "path"],
+            "additionalProperties": false,
+            "properties": {
+              "op": {"enum": ["corrupt_bytes", "delete_pointer", "set_pointer", "append_pointer"]},
+              "path": {"type": "string", "minLength": 1},
+              "pointer": {"type": "string"},
+              "value": {}
+            }
+          },
+          "expected": {
+            "type": "object",
+            "required": ["verdict"],
+            "additionalProperties": false,
+            "properties": {
+              "verdict": {"enum": ["PASS", "FAIL"]},
+              "required_codes": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+              "required_warnings": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+              "forbidden_codes": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}
+            }
+          }
+        }
+      }
+    },
+    "change_case": {"type": "string"},
+    "expected_affected": {"type": "array", "items": {"type": "string"}},
+    "expected_unaffected": {"type": "array", "items": {"type": "string"}},
+    "expected_unresolved": {"type": "array", "items": {"type": "string"}},
+    "expected_invalidated_evidence": {"type": "array", "items": {"type": "string"}},
+    "expected_preserved_evidence": {"type": "array", "items": {"type": "string"}},
+    "expected_held_evidence": {"type": "array", "items": {"type": "string"}},
+    "permission_case": {
+      "type": "object",
+      "required": ["permitted_role", "denied_role", "protected_field", "forbidden_value"],
+      "additionalProperties": false,
+      "properties": {
+        "permitted_role": {"type": "string"},
+        "denied_role": {"type": "string"},
+        "protected_field": {"type": "string"},
+        "forbidden_value": {"type": ["string", "number", "integer", "boolean"]},
+        "denial_reason": {"type": "string"}
+      }
+    }
+  }
+}
