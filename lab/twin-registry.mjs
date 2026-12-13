@@ -40,3 +40,20 @@ export function parseAssetRegistry(input){
  need(typeof input==='string'&&input.length<=MAX_REGISTRY_BYTES&&size(input)<=MAX_REGISTRY_BYTES,'Registry exceeds portable limit');
  return createAssetRegistry(JSON.parse(input));
 }
+
+// Additive merge. An existing coordinate may be repeated only with exactly the
+// same association and stated basis. Never silently replace a disputed identity.
+export function mergeAssetRegistries(base,incoming){
+ const left=createAssetRegistry(base),right=createAssetRegistry(incoming);
+ const bindings=left.document().bindings,known=new Map(bindings.map(b=>[key(b),b]));
+ let added=0,repeated=0;
+ for(const b of right.document().bindings){
+  const prior=known.get(key(b));
+  if(prior){
+   need(['assetId','datasetId','revision','nodeId','kind','basis'].every(k=>prior[k]===b[k]),'Conflicting asset association; independent resolution required');
+   repeated++;continue;
+  }
+  known.set(key(b),b);bindings.push(b);added++;
+ }
+ return {registry:createAssetRegistry({schema:REGISTRY_SCHEMA,bindings}),added,repeated};
+}

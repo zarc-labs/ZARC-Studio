@@ -1,5 +1,6 @@
 /* Project-scoped durable collaboration metadata. Engineering approval is not certification. */
 import {createHash} from 'node:crypto';
+import {createAssetRegistry,mergeAssetRegistries,REGISTRY_SCHEMA} from '../lab/twin-registry.mjs';
 const ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/;
 const SHA = /^[a-f0-9]{64}$/;
 export const METADATA_LIMIT = 4_000_000;
@@ -26,7 +27,7 @@ function initialState(m) {
     Array.isArray(m.events) && m.events.length<=2000);
   const members = new Map(m.initialMembers.map(x=>[x.subject,clone(x)]));
   check(members.size===m.initialMembers.length && [...members.values()].some(x=>x.role==='administrator'));
-  return {version:m.version,headRevision:m.initialProjectSha256??null,members,teams:new Map([...members.values()].filter(m=>m.team!==null).map(m=>[m.team,{teamId:m.team,label:m.team}])),comments:new Map(),proposals:new Map(),tasks:new Map(),snapshots:new Map(),ids:new Map(),commits:new Map(),pending:null};
+  return {version:m.version,headRevision:m.initialProjectSha256??null,members,teams:new Map([...members.values()].filter(m=>m.team!==null).map(m=>[m.team,{teamId:m.team,label:m.team}])),comments:new Map(),proposals:new Map(),tasks:new Map(),snapshots:new Map(),ids:new Map(),commits:new Map(),pending:null,assetRegistry:{schema:REGISTRY_SCHEMA,bindings:[]}};
 }
 
 function apply(s,e) {
@@ -136,6 +137,17 @@ function apply(s,e) {
       task.state=p.state;
       break;
     }
+    case 'asset-registry-merge': {
+      need(admin);
+      check(s.version===2&&exact(p,['revision','registry'])&&sha(p.revision)&&p.revision===s.headRevision&&
+        plain(p.registry)&&Array.isArray(p.registry.bindings)&&p.registry.bindings.length>=1&&p.registry.bindings.length<=128&&
+        new TextEncoder().encode(JSON.stringify(p.registry)).length<=128000);
+      let incoming;
+      try{incoming=createAssetRegistry(p.registry).document();}catch{invalid();}
+      try{s.assetRegistry=mergeAssetRegistries(s.assetRegistry,incoming).registry.document();}
+      catch{conflict();}
+      break;
+    }
     case 'snapshot':
       need(writer);
       check(exact(p,['snapshotId','revision','label','projectText']) && id(p.snapshotId) && sha(p.revision) &&
@@ -179,7 +191,7 @@ export function collaborationState(m) {
     revisionBinding:m.version===2?'ANCHORED':'LEGACY',
     members:[...s.members.values()],teams:[...s.teams.values()],comments:[...s.comments.values()],
     proposals:[...s.proposals.values()],tasks:[...s.tasks.values()],snapshots:[...s.snapshots.values()],
-    commits:[...s.commits.values()],pending:clone(s.pending),activity:clone(m.events)};
+    commits:[...s.commits.values()],pending:clone(s.pending),assetRegistry:clone(s.assetRegistry),activity:clone(m.events)};
 }
 // Migration is an explicit operator decision, never a silent rewrite or rebase.
 export function anchorCollaborationMetadata(m,initialSha256,currentSha256) {

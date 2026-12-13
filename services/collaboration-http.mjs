@@ -62,6 +62,7 @@ const assets=new Map([
   ['/collaboration.mjs',['collaboration.mjs','text/javascript; charset=utf-8']],
   ['/collaboration.css',['collaboration.css','text/css; charset=utf-8']],
   ['/client.mjs',['client.mjs','text/javascript; charset=utf-8']],
+  ['/lab/twin-registry.mjs',['../lab/twin-registry.mjs','text/javascript; charset=utf-8']],
   ['/lab/project.mjs',['../lab/project.mjs','text/javascript; charset=utf-8']],
   ['/lab/domain.mjs',['../lab/domain.mjs','text/javascript; charset=utf-8']],
   ['/lab/architecture-model.mjs',['../lab/architecture-model.mjs','text/javascript; charset=utf-8']],
