@@ -247,7 +247,7 @@ async function main(){
  }});
  if(!values['authorize-runtime']||!values.source||!values.commit||!values['output-root']||!values.profile?.length)throw Error('Explicit --authorize-runtime, --source, --commit, --output-root and --profile required');
  if(values['authorize-project-target-emulation']&&(!values['authorize-development']||!values['workspace-directory']||!values['firmware-workspace']||!values['firmware-sdk']||!values['renode-sha256']))throw Error('Project target emulation requires development, workspace storage, firmware workspace, SDK and Renode SHA-256');
- const assistantBroker=configuredAssistant(process.env,values['authorize-ai-cloud'],values['authorize-ai-local']);
+ let assistantBroker=null;try{assistantBroker=configuredAssistant(process.env,values['authorize-ai-cloud'],values['authorize-ai-local']);}catch{console.error('Optional AI model admission refused; non-AI engineering remains available.');}
  const profiles=configuredProfiles(values);
  const scope=configuredRuntimeScope(profiles);
  const grant='host-'+randomBytes(24).toString('hex'),token=randomBytes(32).toString('hex');
