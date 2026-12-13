@@ -31,8 +31,12 @@ export function histogram(points,bins=16){
  if(!Number.isSafeInteger(bins)||bins<1||bins>64||!Array.isArray(points))throw Error('Invalid histogram request');
  let min=Infinity,max=-Infinity,count=0;for(const p of points)if(finitePoint(p)){min=Math.min(min,p.value);max=Math.max(max,p.value);count++;}
  if(!count)return {count:0,bins:[]};if(max===min)return {count,bins:[{lower:min,upper:max,count}]};
- const step=(max-min)/bins,rows=Array.from({length:bins},(_,i)=>({lower:min+i*step,upper:i===bins-1?max:min+(i+1)*step,count:0}));
- for(const p of points)if(finitePoint(p))rows[Math.min(bins-1,Math.floor((p.value-min)/step))].count++;
+ // Interpolate finite bin boundaries without overflowing a full signed span or
+ // dividing by an underflowed step. Half-open bins; the final bin includes max.
+ const span=max-min,edge=i=>{if(i===0)return min;if(i===bins)return max;const t=i/bins;return Number.isFinite(span)?min+span*t:min*(1-t)+max*t;};
+ const edges=Array.from({length:bins+1},(_,i)=>edge(i));
+ const rows=Array.from({length:bins},(_,i)=>({lower:edges[i],upper:edges[i+1],count:0}));
+ for(const p of points)if(finitePoint(p)){let left=0,right=bins-1;while(left<right){const mid=left+Math.floor((right-left)/2);if(p.value<edges[mid+1])right=mid;else left=mid+1;}rows[left].count++;}
  return {count,bins:rows};
 }
 export function validateViewpoint(v){
@@ -78,4 +82,14 @@ export function accessibleCamera(values,projection){
  const [alpha,beta,radius,x,y,z]=values;
  if(beta<.05||beta>Math.PI-.05)throw Error('Elevation must be between 0.05 and pi minus 0.05 radians');
  return validateViewpoint({alpha,beta,radius,target:[x,y,z],projection});
+}
+
+// Build once per immutable retained signal snapshot. Equal timestamps remain in
+// original observation order; both endpoints are inclusive.
+export function createRetainedRangeIndex(points){
+ if(!Array.isArray(points)||points.length>10000)throw Error('Invalid retained signal series');
+ const snapshot=points.slice(),times=[];let previous=-1;
+ for(const p of snapshot){const t=p?.timestamp?.timeMs;if(!Number.isSafeInteger(t)||t<0||t<previous)throw Error('Invalid retained signal timestamp order');times.push(t);previous=t;}
+ function bound(value,upper){let lo=0,hi=times.length;while(lo<hi){const mid=lo+Math.floor((hi-lo)/2);if(times[mid]<value||(upper&&times[mid]===value))lo=mid+1;else hi=mid;}return lo;}
+ return function within(range){if(!Array.isArray(range)||range.length!==2||!range.every(Number.isFinite)||range[0]>range[1])throw Error('Invalid retained time window');return snapshot.slice(bound(range[0],false),bound(range[1],true));};
 }
