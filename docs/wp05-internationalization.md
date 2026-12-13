@@ -41,7 +41,5 @@ Full extraction of static/dynamic strings from all ten workbenches, translated v
 - Reconciled concurrent main afea15572bb504884f521ebf742eb10047ad4acb; preserved upstream project and verification controls.
 
 ## WP05 continuation — graphics, development and native document review
-- Baseline 872f8ed2e8705d3dbdf3bdba25a961e1fb1afb1d. Added 61 used catalog keys across all 13 languages (624 total keys per locale; 8112 messages). Translated visualization and media controls, architecture and vendor-signal tools, development controls and native document review approval/cancel labels. Localized dynamic orbit, ECU state, docking and frozen display labels and retained their underlying state transitions.
-- Verified exact DOM identifier and select-option value preservation, catalog completeness, placeholder consistency and application syntax. Remaining static and dynamic messages, including runtime controls and native window/menu strings, still require migration and actual browser and professional linguistic validation.
-
-- Reconciled concurrent main 59f71c29c25f26c00105f7842d44d2fde74a73e6; retained upstream graphics and architecture controls.
+- Reconciled concurrent accessibility changes on 0de2aa2a6d1d18ad9e51ceaf3bc606ba8a68213a; reused upstream docking, freeze, media and approval translations rather than duplicating keys. Added 47 used keys beyond those upstream changes; 637 keys per locale across 13 locales. Translated graphics/media, architecture, development, native review explanation and dynamic orbit, ECU and frozen-time labels without altering state transitions or approval semantics.
+- Preserved DOM IDs and option values exactly, checked catalog and placeholder parity, and parsed app syntax. Native review table data remains in its source language. Full browser, native menus and professional linguistic validation remain open.

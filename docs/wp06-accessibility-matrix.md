@@ -77,3 +77,6 @@ Baseline: 4e60b4aa5b1cf2167f9ca3dc165407372a24ab91; implementation candidate: 26
 
 ## Continuation 6 evidence
 1.1.1/1.2.1: reviewable, independently downloadable operator text companions and timed scene descriptions for silent recordings; no automatic equivalence assertion. 2.4.3/3.3.4: native document preview, explicit approval and cancellation; 3.3.1/4.1.3: review errors and capture status; tests added for native handoff cancel/approve and pure companion functions. Full browser, Electron and manual AT evidence outstanding.
+
+## Continuation 7 evidence
+3.1.1/3.1.2/2.5.3/4.1.2: 27 provisional control translations across 13 locales with matching placeholders and explicit English fallbacks; source and structural catalog checks only. Added manual qualification protocol for all outstanding workflow categories. Actual screen-reader, native, rendered browser and artifact-specific media results remain NOT RUN.
