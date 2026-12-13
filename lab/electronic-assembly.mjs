@@ -1,4 +1,4 @@
-import {readBoardPolygon} from './twin-imports.mjs';
+import {readBoardPolygon,triangulateBoardRegion} from './twin-imports.mjs';
 // Repository-authored schematic geometry. Dimensions are display units, not PCB/CAD measurements.
 export function referenceAssemblyParts(ecuId){
  if(typeof ecuId!=='string'||!ecuId.length||ecuId.length>96)throw Error('Invalid ECU identity');
@@ -43,6 +43,7 @@ export function importedBoardParts(twin){
  if(!board||doc.origin!=='user-supplied')throw Error('No admitted imported board inventory');
  const nodes=new Map(doc.nodes.map(n=>[n.id,n])),raw=[],layers=doc.nodes.filter(n=>n.kind==='layer'&&typeof n.properties.layerOrdinal==='number'&&n.name.endsWith('.Cu')).sort((a,b)=>a.properties.layerOrdinal-b.properties.layerOrdinal);
  const depth=new Map(layers.map((n,i)=>[n.name,layers.length===1?.34:.34-.24*i/(layers.length-1)]));
+ const outline=doc.nodes.find(n=>n.kind==='board-outline'&&n.properties.contourRole!=='cutout'),cutouts=doc.nodes.filter(n=>n.kind==='board-outline'&&n.properties.contourRole==='cutout');
  const finite=(...v)=>v.every(n=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<=1e6);
  const positive=n=>finite(n)&&n>0;
  const layerY=l=>depth.get(l);
@@ -56,8 +57,9 @@ export function importedBoardParts(twin){
  for(const n of doc.nodes){const p=n.properties;
   if(n.kind==='board-outline'||n.kind==='copper-fill'){
    const y=n.kind==='board-outline'?.22:layerY(p.layer);if(y===undefined)continue;
-   const polygon=readBoardPolygon(p);
-   push({id:n.id,name:n.name,polygon,y:n.kind==='board-outline'?y:y-.004,material:n.kind==='board-outline'?'board':'copper',explode:n.kind==='board-outline'?0:y});
+   if(n.kind==='board-outline'&&p.contourRole==='cutout')continue;
+   const simple=readBoardPolygon(p),polygon=n.kind==='board-outline'?triangulateBoardRegion(simple.points,cutouts.map(h=>readBoardPolygon(h.properties).points)):simple;
+   push({id:n.id,name:n.name,polygon,y:n.kind==='board-outline'?y:y-.004,material:n.kind==='board-outline'?'board':'copper',explode:n.kind==='board-outline'?0:y,substrate:n.kind==='board-outline'});
   }else if(n.kind==='trace-segment'){
    const points=p.curve==='three-point circular arc'?boardArcPoints(p):[[p.x1Mm,p.y1Mm],[p.x2Mm,p.y2Mm]];
    for(let i=1;i<points.length;i++)trace(n,points[i-1],points[i]);
@@ -82,12 +84,32 @@ export function importedBoardParts(twin){
  let minX=Infinity,maxX=-Infinity,minZ=Infinity,maxZ=-Infinity;
  for(const p of raw){if(p.polygon){for(const [x,z] of p.polygon.points){minX=Math.min(minX,x);maxX=Math.max(maxX,x);minZ=Math.min(minZ,z);maxZ=Math.max(maxZ,z);}continue;}const ext=Math.hypot(p.w,p.h)/2;minX=Math.min(minX,p.x-ext);maxX=Math.max(maxX,p.x+ext);minZ=Math.min(minZ,p.z-ext);maxZ=Math.max(maxZ,p.z+ext);}
  const span=Math.max(maxX-minX,maxZ-minZ,1),scale=1.6/span,cx=(minX+maxX)/2,cz=(minZ+maxZ)/2;
+ const thickness=board.properties.declaredThicknessMm,hasThickness=positive(thickness);
  const parts=raw.map(p=>{if(p.polygon){
   const positions=p.polygon.points.flatMap(([x,z])=>[(x-cx)*scale,0,(z-cz)*scale]),normals=p.polygon.points.flatMap(()=>[0,1,0]),indices=p.polygon.indices.slice();
   for(let i=0;i<indices.length;i+=3)[indices[i+1],indices[i+2]]=[indices[i+2],indices[i+1]];
-  return {id:p.id,name:p.name,positions,normals,indices,position:[0,p.y,0],material:p.material,explode:p.explode,doubleSided:true};
+  // Keep solid substrate conditional on actual declared thickness. The
+  // separate copper layers remain schematic. No unmodeled drill is subtracted.
+  if(p.substrate&&hasThickness){
+   const half=thickness*scale/2;
+   for(let i=1;i<positions.length;i+=3)positions[i]=half;
+   const count=positions.length/3,upper=positions.slice(),top=indices.slice();
+   positions.push(...upper.map((v,i)=>i%3===1?-half:v));normals.push(...Array.from({length:count},()=>[0,-1,0]).flat());
+   for(let i=0;i<top.length;i+=3)indices.push(top[i]+count,top[i+2]+count,top[i+1]+count);
+   const area=r=>r.reduce((sum,a,i)=>{const b=r[(i+1)%r.length];return sum+a[0]*b[1]-b[0]*a[1]},0);
+   for(const [ri,ring] of p.polygon.rings.entries()){
+    const ordered=(area(ring)>0)===(ri===0)?ring:ring.slice().reverse();
+    for(let i=0;i<ordered.length;i++){
+     const a=ordered[i],b=ordered[(i+1)%ordered.length],dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz),nx=dz/length,nz=-dx/length;
+     const k=positions.length/3,ax=(a[0]-cx)*scale,az=(a[1]-cz)*scale,bx=(b[0]-cx)*scale,bz=(b[1]-cz)*scale;
+     positions.push(ax,half,az,bx,half,bz,bx,-half,bz,ax,-half,az);for(let j=0;j<4;j++)normals.push(nx,0,nz);
+     indices.push(k,k+1,k+2,k,k+2,k+3);
+    }
+   }
+  }
+  return {id:p.id,name:p.name,positions,normals,indices,position:[0,p.y,0],material:p.material,explode:p.explode,doubleSided:true,declaredThicknessMm:p.substrate&&hasThickness?thickness:null};
  }return {id:p.id,name:p.name,size:[p.marker?.025:Math.max(p.w*scale,.0005),p.via?.24:p.marker?.025:.006,p.marker?.025:Math.max(p.h*scale,.0005)],position:[(p.x-cx)*scale,p.y,(p.z-cz)*scale],material:p.material,explode:p.explode,rotation:p.rotation??0,round:p.round===true};});
- return {parts,scale,omittedBackPads:doc.nodes.filter(n=>n.kind==='pad'&&nodes.get(n.parent)?.properties.layer!=='F.Cu').length,description:'User-supplied PCB projection; normalized XY, schematic layer spacing and footprint markers. Simple source outline and stored copper polygons only; no holes, DRC or flipped pad reconstruction.'};
+ return {parts,scale,omittedBackPads:doc.nodes.filter(n=>n.kind==='pad'&&nodes.get(n.parent)?.properties.layer!=='F.Cu').length,description:'User-supplied PCB projection; normalized XY, schematic layer spacing and footprint markers. Explicit outline cutouts and declared substrate thickness where available; drill holes, DRC and flipped pads not reconstructed.'};
 }
 // A local glTF asset uses its exact admitted triangles, not bounding boxes.
 // Display normalization is uniform; material appearance is schematic.
