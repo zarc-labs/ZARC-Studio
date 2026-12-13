@@ -28,3 +28,7 @@ The [shared approved direction](governance/continuous-verification-direction-202
 ## Scoped semantic rename regression
 
 Run `node --test tests/semantic-rename.test.mjs` for atomic imported-copy edits, CRLF preservation, stale and missing source refusal, range bounds, overlapping edits and identity ambiguity. The four isolated unit tests passed for the merged WP-05 increment. The UI requires explicit confirmation, rejects a changed workspace and does not write host source files. Real browser/clangd integration, persistent indexing and general multi-language refactoring remain unqualified. See [Source Workbench](source-workbench-candidate.md).
+
+## Retained ECU artifact inspection
+
+Run `node --test tests/build-evidence.test.mjs tests/native-development.test.mjs` for outcome reconciliation, artifact identity and retained-build history regressions. Five scoped artifact/outcome tests passed for the WP-09 increment. Filesystem integration and actual native execution qualification are separate; an artifact match does not establish a new execution or safe automatic resumption. See [retained build recovery](../desktop/README.md#retained-build-recovery-after-host-restart).
