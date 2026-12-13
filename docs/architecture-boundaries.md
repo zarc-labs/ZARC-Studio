@@ -9,15 +9,15 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | core | 10 | nothing | refused | Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry, and the protocol-version-1 contracts shared by every consumer. Environment-neutral, so no Node built-in may appear here. |
 | domain | 29 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
 | view | 4 | core, domain | refused | Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state. |
-| studio | 12 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
-| services | 2 | core, domain | permitted | Workspace, storage and project-session services. File access is authorized by the trusted local operator or host-issued grants; no renderer may import this layer. Storage and the explicitly authorized assistant broker exist; workspace.mjs and project-session.mjs are planned (see _planned). |
+| studio | 14 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
+| services | 4 | core, domain | permitted | Trusted local storage and opt-in collaboration candidate services. No renderer imports or implicit filesystem authority; workspace and project-session services remain planned. |
 | ui | 2 | core, domain | refused | Reusable browser runtime transport and explicit local draft storage. Never decides native authorization. |
 | cli | 2 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
-| desktop | 4 | core, domain, services, ui, runtime | permitted | Desktop host: main process, inter-process protocol and IPC adapters. The main.mjs, ipc.mjs, development.mjs and build-evidence.mjs modules currently exist; protocol.mjs is planned (see _planned). Only ES modules are classified, so a CommonJS preload under desktop/ is outside this manifest and outside the check; until tools/architecture.py gains a CommonJS-aware resolver, the preload require() graph is unverified and the native boundary must not be called enforced. |
+| desktop | 8 | core, domain, services, ui, runtime | permitted | Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; the candidate Electron main module is isolated from renderer code, with no preload bridge. Structural checks do not qualify native process isolation. |
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
-| tooling | 14 | core, domain, view | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. |
+| tooling | 21 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 4 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 73 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 84 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 
 ## Members
 
@@ -39,7 +39,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/architecture-model.mjs` imports: lab/domain.mjs
 - `lab/architecture-topology.mjs` imports: lab/architecture-model.mjs, lab/domain.mjs
 - `lab/dbc-profile.mjs` imports: none
-- `lab/digital-twin.mjs` imports: none
+- `lab/digital-twin.mjs` imports: lab/dbc-profile.mjs
 - `lab/domain.mjs` imports: none
 - `lab/extension-sdk-v1.mjs` imports: lab/domain.mjs
 - `lab/gltf.mjs` imports: none
@@ -76,11 +76,13 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 ### studio
 
 - `studio/analysis.mjs` imports: none
-- `studio/app.mjs` imports: core/source-workbench.mjs, diagnostics/view.mjs, lab/architecture-model.mjs, lab/domain.mjs, lab/measurement-analysis.mjs, lab/measurement.mjs, lab/project.mjs, lab/renderer.mjs, lab/simulation-reference.mjs, requirements/trace-model.mjs, studio/analysis.mjs, studio/assistant-workspace.mjs, studio/development.mjs, studio/digital-twin.mjs, studio/engineering.mjs, studio/measurement-tools.mjs, studio/project-services.mjs, studio/requirements.mjs, studio/runtime.mjs
+- `studio/app.mjs` imports: core/source-workbench.mjs, diagnostics/view.mjs, lab/architecture-model.mjs, lab/domain.mjs, lab/measurement-analysis.mjs, lab/measurement.mjs, lab/project.mjs, lab/renderer.mjs, lab/simulation-reference.mjs, lab/vehicle-geometry.mjs, requirements/trace-model.mjs, studio/analysis.mjs, studio/assistant-workspace.mjs, studio/development.mjs, studio/digital-twin.mjs, studio/engineering.mjs, studio/i18n.mjs, studio/measurement-tools.mjs, studio/project-services.mjs, studio/requirements.mjs, studio/runtime.mjs
 - `studio/assistant-workspace.mjs` imports: core/assistant-policy.mjs
 - `studio/development.mjs` imports: core/semantic-rename.mjs, ui/runtime-client.mjs
-- `studio/digital-twin.mjs` imports: lab/digital-twin.mjs
+- `studio/digital-twin.mjs` imports: lab/digital-twin.mjs, requirements/artifact-signature.mjs
 - `studio/engineering.mjs` imports: lab/architecture-model.mjs, lab/dbc-profile.mjs, lab/network-observations.mjs, lab/safety-project.mjs
+- `studio/i18n-catalogs.mjs` imports: none
+- `studio/i18n.mjs` imports: studio/i18n-catalogs.mjs
 - `studio/measurement-tools.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs, studio/analysis.mjs
 - `studio/project-services.mjs` imports: core/saved-project-build.mjs, lab/project.mjs, ui/runtime-client.mjs
 - `studio/requirements.mjs` imports: requirements/draft-model.mjs, requirements/draft-store.mjs, requirements/reqif.mjs
@@ -91,6 +93,8 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 ### services
 
 - `services/assistant-broker.mjs` imports: core/assistant-policy.mjs
+- `services/collaboration-http.mjs` imports: none
+- `services/collaboration.mjs` imports: none
 - `services/storage.mjs` imports: lab/project.mjs
 
 ### ui
@@ -109,6 +113,10 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `desktop/development.mjs` imports: core/contracts.mjs, desktop/build-evidence.mjs, lab/architecture-model.mjs, lab/project.mjs
 - `desktop/ipc.mjs` imports: core/contracts.mjs, core/errors.mjs, lab/project.mjs, runtime/bridge.mjs
 - `desktop/main.mjs` imports: core/contracts.mjs, core/project-context.mjs, desktop/development.mjs, desktop/ipc.mjs, lab/project.mjs, services/assistant-broker.mjs, services/storage.mjs
+- `desktop/native-session.mjs` imports: desktop/window-manager.mjs
+- `desktop/native-shell.mjs` imports: desktop/main.mjs, desktop/native-session.mjs, desktop/window-manager.mjs
+- `desktop/window-manager.mjs` imports: desktop/workspace-layout.mjs
+- `desktop/workspace-layout.mjs` imports: none
 
 ### runtime
 
@@ -116,7 +124,8 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 
 ### tooling
 
-- `tools/browser-smoke.mjs` imports: none
+- `tools/accessibility-browser.mjs` imports: none
+- `tools/browser-smoke.mjs` imports: tools/qa-control-snapshot.mjs
 - `tools/licence-policy.mjs` imports: none
 - `tools/licence.mjs` imports: tools/licence-policy.mjs
 - `tools/make-asset.mjs` imports: none
@@ -125,11 +134,17 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/measurement-review.mjs` imports: lab/measurement-analysis.mjs, tools/measurement-archive.mjs
 - `tools/performance-harness.mjs` imports: none
 - `tools/qa-browser-controls.mjs` imports: none
+- `tools/qa-control-snapshot-fixture.mjs` imports: tools/qa-control-snapshot.mjs
+- `tools/qa-control-snapshot.mjs` imports: none
 - `tools/qa-release-gate.mjs` imports: none
 - `tools/reference-performance.mjs` imports: lab/domain.mjs, lab/simulation-reference.mjs, tools/performance-harness.mjs
 - `tools/replay-browser-smoke.mjs` imports: lab/measurement.mjs
 - `tools/safety-project.mjs` imports: lab/safety-project.mjs
 - `tools/simulation-headless.mjs` imports: lab/domain.mjs, lab/simulation-engine.mjs, lab/simulation-reference.mjs, lab/simulation-sweep.mjs
+- `tools/visualization-qualification.mjs` imports: none
+- `tools/wp09-browser-benchmark.mjs` imports: none
+- `tools/wp09-measurement-benchmark.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs
+- `tools/wp09-overlay-benchmark.mjs` imports: studio/analysis.mjs
 
 ### diagnostics
 
@@ -154,8 +169,11 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/benchmark.test.mjs` imports: none
 - `tests/build-evidence.test.mjs` imports: desktop/build-evidence.mjs
 - `tests/cli.test.mjs` imports: lab/project.mjs
+- `tests/collaboration-storage.test.mjs` imports: lab/project.mjs, services/collaboration.mjs, services/storage.mjs
+- `tests/collaboration.test.mjs` imports: services/collaboration-http.mjs, services/collaboration.mjs
 - `tests/contracts.test.mjs` imports: core/contracts.mjs, core/errors.mjs
 - `tests/core.test.mjs` imports: core/bus.mjs, core/clock.mjs, core/errors.mjs, core/schema.mjs
+- `tests/desktop-workspace-layout.test.mjs` imports: desktop/workspace-layout.mjs
 - `tests/diagnostic-lifecycle.test.mjs` imports: diagnostics/lifecycle.mjs
 - `tests/diagnostic-odx.test.mjs` imports: none
 - `tests/diagnostic-review.test.mjs` imports: diagnostics/review.mjs
@@ -167,6 +185,8 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/extension-sdk-v1.test.mjs` imports: cli/main.mjs, lab/extension-sdk-v1.mjs, lab/project.mjs
 - `tests/features.test.mjs` imports: none
 - `tests/gltf.test.mjs` imports: lab/gltf.mjs
+- `tests/i18n-browser.test.mjs` imports: desktop/main.mjs, studio/i18n-catalogs.mjs
+- `tests/i18n.test.mjs` imports: studio/i18n-catalogs.mjs, studio/i18n.mjs
 - `tests/lab.test.mjs` imports: lab/domain.mjs, lab/renderer.mjs
 - `tests/licence-policy.test.mjs` imports: tools/licence-policy.mjs
 - `tests/licence.test.mjs` imports: tools/licence.mjs
@@ -178,7 +198,9 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/native-development.test.mjs` imports: core/contracts.mjs, desktop/development.mjs, lab/project.mjs
 - `tests/native-grant.test.mjs` imports: runtime/bridge.mjs
 - `tests/native-project-switch.test.mjs` imports: desktop/ipc.mjs
+- `tests/native-session.test.mjs` imports: desktop/native-session.mjs
 - `tests/native-twin-observations.test.mjs` imports: lab/measurement.mjs, lab/native-twin-observations.mjs
+- `tests/native-window-manager.test.mjs` imports: desktop/window-manager.mjs
 - `tests/network-observations.test.mjs` imports: lab/network-observations.mjs
 - `tests/next-studio.test.mjs` imports: desktop/main.mjs, studio/analysis.mjs, studio/engineering.mjs
 - `tests/p01-live.test.mjs` imports: desktop/ipc.mjs
@@ -213,6 +235,10 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/upstream-applicability.test.mjs` imports: requirements/upstream-applicability.mjs
 - `tests/vehicle-geometry.test.mjs` imports: lab/domain.mjs, lab/vehicle-geometry.mjs
 - `tests/vendor.test.mjs` imports: lab/vendor.mjs
+- `tests/visualization-controls.test.mjs` imports: lab/gltf.mjs, lab/renderer.mjs
+- `tests/wp06-accessibility.test.mjs` imports: studio/analysis.mjs
+- `tests/wp09-overlay-performance.test.mjs` imports: studio/analysis.mjs
+- `tests/wp09-renderer-frame.test.mjs` imports: lab/renderer.mjs
 
 ## Admitted bare specifiers
 
@@ -221,6 +247,11 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `playwright` in `tests/runtime-workspace.test.mjs`: Optional browser integration fixture test in the existing browser verification environment.
 - `playwright` in `tools/qa-browser-controls.mjs`: Agent 12 synthetic browser controls and renderer fallback regression runner.
 - `playwright` in `tests/next-studio.test.mjs`: New vehicle-centric frontend browser journey in the existing browser verification environment.
+- `electron` in `desktop/native-shell.mjs`: Optional operator-supplied native candidate; not an admitted default runtime dependency or release qualification.
+- `playwright` in `tests/i18n-browser.test.mjs`, `tools/accessibility-browser.mjs`, `tools/qa-control-snapshot-fixture.mjs`, `tools/visualization-qualification.mjs`, `tools/wp09-browser-benchmark.mjs`: Optional browser verification runners already introduced by concurrent work packages.
+- `axe-core` in `tools/accessibility-browser.mjs`: Optional accessibility verification runner, not a renderer dependency.
+- `/lab/renderer.mjs` in `tools/visualization-qualification.mjs`: Browser-origin dynamic import inside a visualization qualification test.
+- `/lab/domain.mjs` in `tools/visualization-qualification.mjs`: Browser-origin dynamic import inside a visualization qualification test.
 
 ## Rules enforced here
 

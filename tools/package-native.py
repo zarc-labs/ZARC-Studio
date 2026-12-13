@@ -1,0 +1,237 @@
+#!/usr/bin/env python3
+"""Unsigned native packaging candidate. No downloads, publishing or signing."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path, PurePosixPath
+import plistlib
+import re
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+APP_PATHS = ('index.html', 'package.json', 'package-lock.json', 'LICENSE', 'desktop', 'core', 'lab', 'requirements', 'studio', 'diagnostics', 'runtime', 'services', 'ui', 'docs/requirements.md')
+TARGETS = {'windows-x64': ('win32', 'x64'), 'linux-x64': ('linux', 'x64'), 'linux-arm64': ('linux', 'arm64'), 'macos-x64': ('darwin', 'x64'), 'macos-arm64': ('darwin', 'arm64')}
+
+
+def digest(path):
+    with path.open('rb') as stream:
+        return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+
+def run(*args, cwd=None, env=None):
+    subprocess.run(args, cwd=cwd, env=env, check=True)
+
+
+def command(name):
+    result = shutil.which(name)
+    if not result:
+        raise RuntimeError(f'Required operator-installed tool unavailable: {name}')
+    return result
+
+
+def archive_path(name):
+    if not name or '\\' in name or ':' in name or name.startswith('/'):
+        raise ValueError('Unsafe archive path')
+    pieces = name.rstrip('/').split('/')
+    if any(p in ('', '.', '..') for p in pieces):
+        raise ValueError('Unsafe archive path')
+    return PurePosixPath(*pieces)
+
+
+def inside_link(path, target):
+    if not target or target.startswith('/') or '\\' in target or ':' in target:
+        raise ValueError('Unsafe archive link')
+    stack = list(path.parent.parts)
+    for piece in target.split('/'):
+        if piece in ('', '.'):
+            continue
+        if piece == '..':
+            if not stack:
+                raise ValueError('Archive link escapes root')
+            stack.pop()
+        else:
+            stack.append(piece)
+    if not stack:
+        raise ValueError('Archive link resolves to root')
+    return PurePosixPath(*stack)
+
+
+def extract(archive, root, *, symlinks=False):
+    """Extract to a new private root; links only after every regular file."""
+    root.mkdir()
+    seen = set()
+    links = []
+    with zipfile.ZipFile(archive) as source:
+        for entry in source.infolist():
+            rel = archive_path(entry.filename)
+            if rel in seen:
+                raise ValueError('Duplicate archive entry')
+            seen.add(rel)
+            destination = root.joinpath(*rel.parts)
+            mode = entry.external_attr >> 16
+            kind = stat.S_IFMT(mode)
+            if kind == stat.S_IFLNK:
+                if not symlinks or entry.file_size > 4096:
+                    raise ValueError('Archive link refused')
+                target = source.read(entry).decode('utf-8')
+                inside_link(rel, target)
+                links.append((destination, target))
+                continue
+            if kind not in (0, stat.S_IFREG, stat.S_IFDIR):
+                raise ValueError('Unsupported archive entry')
+            if entry.is_dir():
+                destination.mkdir(parents=True, exist_ok=True)
+            else:
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                with source.open(entry) as inp, destination.open('xb') as out:
+                    shutil.copyfileobj(inp, out)
+                destination.chmod(0o755 if mode & 0o111 else 0o644)
+    for destination, target in links:
+        if destination.parent.resolve() != destination.parent.absolute():
+            raise ValueError('Archive link parent traverses another link')
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.symlink_to(target)
+    for destination, _ in links:
+        resolved = destination.resolve(strict=True)
+        if not resolved.is_relative_to(root.resolve()):
+            raise ValueError('Archive link escapes root')
+
+
+def manifest(app, runtime_sha, target, revision):
+    lock = json.loads((app / 'package-lock.json').read_text(encoding='utf-8'))
+    return {'schema': 1, 'sourceRevision': revision, 'target': target, 'electronArchiveSha256': runtime_sha,
+            'npmPackages': [{ 'path': name, 'version': value.get('version'), 'integrity': value.get('integrity')}
+                            for name, value in sorted(lock['packages'].items()) if name],
+            'signing': 'NOT_SIGNED', 'qualification': 'NOT_RUN', 'updates': 'MANUAL_REVIEWED_REINSTALL_ONLY'}
+
+
+def stage_app(source_zip, app, runtime_sha, target, revision, env):
+    extract(source_zip, app)
+    run(command('npm.cmd' if os.name == 'nt' else 'npm'), 'ci', '--offline', '--ignore-scripts', '--omit=dev', cwd=app, env=env)
+    inventory = manifest(app, runtime_sha, target, revision)
+    (app / 'native-build-inventory.json').write_text(json.dumps(inventory, indent=2) + '\n', encoding='utf-8')
+
+
+def linux_package(runtime, output, arch, epoch):
+    package = runtime.parent / 'deb-root'
+    destination = package / 'opt/zarc-studio'
+    destination.parent.mkdir(parents=True)
+    shutil.move(str(runtime), destination)
+    (destination / 'electron').rename(destination / 'zarc-studio')
+    control = package / 'DEBIAN'
+    control.mkdir()
+    (control / 'control').write_text(f'Package: zarc-studio\nVersion: 0.3.0~draft\nArchitecture: {arch}\nMaintainer: ZARC Labs\nDepends: libgtk-3-0, libnss3, libasound2, libgbm1, libxss1\nDescription: ZARC Studio unsigned native engineering candidate\n', encoding='utf-8')
+    desktop = package / 'usr/share/applications/zarc-studio.desktop'
+    desktop.parent.mkdir(parents=True)
+    desktop.write_text('[Desktop Entry]\nType=Application\nName=ZARC Studio\nExec=/opt/zarc-studio/zarc-studio\nTerminal=false\nCategories=Development;Engineering;\n', encoding='utf-8')
+    for path in package.rglob('*'):
+        if not path.is_symlink():
+            os.utime(path, (epoch, epoch))
+    run(command('dpkg-deb'), '--root-owner-group', '--build', str(package), str(output), env=dict(os.environ, SOURCE_DATE_EPOCH=str(epoch)))
+
+
+def windows_package(runtime, output):
+    (runtime / 'electron.exe').rename(runtime / 'ZARC-Studio.exe')
+    # Do not let an installer or uninstaller recursively remove user data.
+    def literal(path):
+        value = str(path).replace('/', '\\')
+        if any(c in value for c in ('\r', '\n', '"')):
+            raise ValueError('Unsupported installer filename')
+        return value.replace('$', '$$')
+
+    files = sorted(p.relative_to(runtime) for p in runtime.rglob('*') if p.is_file())
+    directories = sorted((p.relative_to(runtime) for p in runtime.rglob('*') if p.is_dir()), key=lambda p: (-len(p.parts), str(p)))
+    deletes = '\n'.join(' Delete "$INSTDIR\\' + literal(p) + '"' for p in files)
+    removals = '\n'.join(' RMDir "$INSTDIR\\' + literal(p) + '"' for p in directories)
+    script = runtime.parent / 'installer.nsi'
+    script.write_text('''Unicode true
+Name "ZARC Studio native candidate"
+OutFile "${OUTFILE}"
+InstallDir "$LOCALAPPDATA\\ZARC-Studio-Candidate\\0.3.0"
+RequestExecutionLevel user
+Page instfiles
+Section "Install"
+ SetOutPath "$INSTDIR"
+ File /r "${STAGE}\\*"
+ CreateShortCut "$DESKTOP\\ZARC Studio Candidate.lnk" "$INSTDIR\\ZARC-Studio.exe"
+ WriteUninstaller "$INSTDIR\\Uninstall.exe"
+SectionEnd
+Section "Uninstall"
+ Delete "$DESKTOP\\ZARC Studio Candidate.lnk"
+''' + deletes + '\n Delete "$INSTDIR\\Uninstall.exe"\n' + removals + '\n RMDir "$INSTDIR"\nSectionEnd\n', encoding='utf-8')
+    run(command('makensis'), f'/DSTAGE={runtime}', f'/DOUTFILE={output}', str(script))
+
+
+def macos_package(runtime, output):
+    app = runtime / 'Electron.app'
+    destination = runtime / 'ZARC Studio.app'
+    app.rename(destination)
+    info = destination / 'Contents/Info.plist'
+    with info.open('rb') as stream:
+        metadata = plistlib.load(stream)
+    metadata.update(CFBundleName='ZARC Studio', CFBundleDisplayName='ZARC Studio', CFBundleIdentifier='org.zarc-labs.studio.candidate', CFBundleShortVersionString='0.3.0')
+    with info.open('wb') as stream:
+        plistlib.dump(metadata, stream)
+    run(command('hdiutil'), 'create', '-volname', 'ZARC Studio Candidate', '-srcfolder', str(destination), '-format', 'UDZO', str(output))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--target', required=True, choices=TARGETS)
+    parser.add_argument('--revision', required=True, help='Full reviewed Git commit SHA')
+    parser.add_argument('--runtime-zip', required=True, type=Path, help='Operator-reviewed official Electron distribution ZIP')
+    parser.add_argument('--runtime-sha256', required=True, help='SHA-256 from independently verified release metadata')
+    parser.add_argument('--output-dir', required=True, type=Path)
+    args = parser.parse_args()
+    platform, architecture = TARGETS[args.target]
+    if sys.platform != platform:
+        parser.error('Build the candidate on the target OS')
+    if not re.fullmatch(r'[0-9a-f]{40}', args.revision) or not re.fullmatch(r'[0-9a-f]{64}', args.runtime_sha256):
+        parser.error('Full source and runtime digests required')
+    runtime_zip = args.runtime_zip.resolve(strict=True)
+    if not re.fullmatch(r'electron-v[0-9]+\.[0-9]+\.[0-9]+-' + re.escape(platform) + '-' + re.escape(architecture) + r'\.zip', runtime_zip.name):
+        parser.error('Use the reviewed official Electron release ZIP for the chosen target')
+    if digest(runtime_zip) != args.runtime_sha256:
+        parser.error('Electron archive digest differs from approved input')
+    git = command('git')
+    epoch = int(subprocess.check_output([git, 'show', '-s', '--format=%ct', args.revision], cwd=ROOT, text=True).strip())
+    env = dict(os.environ, SOURCE_DATE_EPOCH=str(epoch))
+    output_dir = args.output_dir.resolve()
+    output_dir.mkdir(parents=True, exist_ok=True)
+    suffix = {'win32': '.exe', 'linux': '.deb', 'darwin': '.dmg'}[platform]
+    output = output_dir / f'zarc-studio-{args.revision[:12]}-{args.target}-unsigned{suffix}'
+    if output.exists():
+        parser.error('Output already exists; choose an empty output directory')
+    with tempfile.TemporaryDirectory(prefix='zarc-native-') as name:
+        work = Path(name)
+        runtime = work / 'runtime'
+        extract(runtime_zip, runtime, symlinks=platform == 'darwin')
+        resource = runtime / ('Electron.app/Contents/Resources' if platform == 'darwin' else 'resources')
+        if not resource.is_dir() or not (runtime / {'win32':'electron.exe','linux':'electron','darwin':'Electron.app/Contents/MacOS/Electron'}[platform]).is_file():
+            raise RuntimeError('Unexpected Electron distribution layout')
+        default_app = resource / 'default_app.asar'
+        if default_app.is_file():
+            default_app.unlink()
+        source_zip = work / 'source.zip'
+        run(git, 'archive', '--format=zip', '-o', str(source_zip), args.revision, *APP_PATHS, cwd=ROOT)
+        stage_app(source_zip, resource / 'app', args.runtime_sha256, args.target, args.revision, env)
+        inventory = (resource / 'app/native-build-inventory.json').read_text(encoding='utf-8')
+        if platform == 'linux':
+            linux_package(runtime, output, {'x64':'amd64','arm64':'arm64'}[architecture], epoch)
+        elif platform == 'win32':
+            windows_package(runtime, output)
+        else:
+            macos_package(runtime, output)
+    output.with_suffix(output.suffix + '.sha256').write_text(f'{digest(output)}  {output.name}\n', encoding='utf-8')
+    output.with_suffix(output.suffix + '.inventory.json').write_text(inventory, encoding='utf-8')
+    print(f'Unsigned candidate: {output}')
+
+
+if __name__ == '__main__':
+    main()

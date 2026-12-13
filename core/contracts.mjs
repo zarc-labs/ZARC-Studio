@@ -1234,3 +1234,16 @@ export function validateProjectBuildProgress(value,sourceRevision,topologySha256
  if(value.sequence!==seq)reject();
  return value;
 }
+
+/* Scoped host batch counters. CPU time / wall window is an average host
+   core-equivalent ratio, never a per-core, ECU or scheduler measurement. */
+export function validateNativeBatchHostUsage(value){
+ const counts=['user_us','system_us','minor_faults','major_faults','voluntary_switches','involuntary_switches'];
+ const keys=['schema','scope','clock','elapsed_ns',...counts,'acceptance'];
+ if(!isPlainObject(value)||Object.keys(value).length!==keys.length||!keys.every(k=>Object.hasOwn(value,k))||
+  value.schema!=='zarc-studio.native-batch-host-usage/1'||value.scope!=='LINUX_REAPED_CHILDREN_DURING_SINGLE_NATIVE_INVOCATION'||
+  value.clock!=='HOST_MONOTONIC_NS'||value.acceptance!=='NOT RUN'||!Number.isSafeInteger(value.elapsed_ns)||
+  value.elapsed_ns<=0||value.elapsed_ns>1810e9||!counts.every(k=>Number.isSafeInteger(value[k])&&value[k]>=0))
+  fail(CODES.INVALID_INPUT,'Invalid native batch host resource counters');
+ return value;
+}

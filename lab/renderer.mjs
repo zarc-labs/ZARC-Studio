@@ -1,7 +1,7 @@
 // Renderer candidate: locally installed Babylon.js only; never reads physical inputs.
 // WebGL 2 is used deliberately: WebGPU in the UMD build pulls external wasm, which this offline
 // candidate must not request. Imported assets are parsed by lab/gltf.mjs before any GPU work.
-import {parseAsset} from './gltf.mjs';
+import {parseAsset,describeAsset} from './gltf.mjs';
 import {createVehicleGeometry} from './vehicle-geometry.mjs';
 import {mountAssemblyGeometry} from './electronic-assembly.mjs';
 
@@ -77,6 +77,15 @@ export function createFrameIntervalWindow(capacity=240){
    const p=q=>size?sorted[Math.ceil(q*size)-1]:null;
    return {samples:size,p50Ms:p(.5),p95Ms:p(.95),p99Ms:p(.99),scope:'RECENT_VISIBLE_FRAME_INTERVALS'}}
  });
+}
+
+// Start/stop one engine callback without accumulating callbacks or restarting after disposal.
+export function createRenderLoopController(engine,frame){
+ if(typeof engine?.runRenderLoop!=='function'||typeof engine?.stopRenderLoop!=='function'||typeof frame!=='function')throw TypeError('Invalid render-loop controller');
+ let running=false,closed=false;
+ const resume=()=>{if(closed||running)return false;running=true;try{engine.runRenderLoop(frame);}catch(e){running=false;throw e;}return true;};
+ const suspend=()=>{if(!running)return false;running=false;engine.stopRenderLoop(frame);return true;};
+ return Object.freeze({resume,suspend,dispose(){closed=true;suspend();},get running(){return running;}});
 }
 
 // Authored low-resolution procedural studio lighting. LDR approximation, not an HDR scan.
@@ -221,7 +230,9 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
  const assetSurfaces=new Map(),assetTextures=[],assetWheels=[],defaultAssetSurface=Object.freeze({name:'default glTF',baseColor:[1,1,1,1],metallic:1,roughness:1,doubleSided:false,texture:null,alphaMode:'OPAQUE'});let assetJob=null,disposed=false;
  let qualityMode='auto',scaling=1,flowLimit=MAX_FLOWS,flows=true,reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches??false;
  let motionState=null,pitch=0,roll=0,spin=0,degraded=false,idleEnabled=false,forcedContinuous=false,idle=false,wakeUntil=performance.now()+1500;
- function wake(ms=1000){wakeUntil=Math.max(wakeUntil,performance.now()+ms);}
+ let loopController=null;const pendingCaptures=new Set();
+ const visibleViewport=()=>!document.hidden&&canvas.isConnected&&canvas.clientWidth>0&&canvas.clientHeight>0;
+ function wake(ms=1000){if(disposed)return;wakeUntil=Math.max(wakeUntil,performance.now()+ms);if(visibleViewport())loopController?.resume();}
  const cameraWake=()=>wake(1500);for(const name of ['pointerdown','pointermove','pointerup','wheel','keydown'])canvas.addEventListener(name,cameraWake,{passive:true});
  function dataUrl(image){let binary='';for(const byte of image.bytes)binary+=String.fromCharCode(byte);return 'data:'+image.mimeType+';base64,'+btoa(binary)}
  // Authored glTF materials are rendered as declared: base colour, metallic, roughness, texture,
@@ -311,7 +322,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   const cancel=()=>controller.abort();
   if(externalSignal?.aborted)cancel();
   externalSignal?.addEventListener('abort',cancel,{once:true});
-  assetJob=controller;
+  assetJob=controller;wake();
   try{
    checkAssetSignal(signal);onProgress('reading',0);
    const bytes=new Uint8Array(await readLocalAsset(file,signal,onProgress));
@@ -358,7 +369,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    }else mesh.parent=assetRoot;
   }
   checkAssetSignal(signal);
-  asset={sha256,title:parsed.title,revision:parsed.revision,units:parsed.units,triangles:parsed.triangles,materials:parsed.materials,images:parsed.images.length,wheels:assetWheels.length,anchors:parsed.anchors.map(a=>({ecuId:a.ecuId,xyz:[a.xyz[0],a.xyz[1],-a.xyz[2]]}))};
+  asset={description:describeAsset(parsed),sha256,title:parsed.title,revision:parsed.revision,units:parsed.units,triangles:parsed.triangles,materials:parsed.materials,images:parsed.images.length,wheels:assetWheels.length,anchors:parsed.anchors.map(a=>({ecuId:a.ecuId,xyz:[a.xyz[0],a.xyz[1],-a.xyz[2]]}))};
   apply();
   report();
   onProgress('complete',1);
@@ -421,11 +432,14 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   if(id&&typeof onPick==='function')onPick(id);
  });
  let firstProjectFrame=false;
- engine.runRenderLoop(()=>{if(document.hidden||!canvas.isConnected||canvas.clientWidth<=0||canvas.clientHeight<=0){lastFrame=null;return;}const animated=orbit&&!reduced&&!userReduced||(['xray','network'].includes(view)&&flows&&!reduced&&!userReduced&&packets.length>0);const shouldRender=!idleEnabled||forcedContinuous||animated||performance.now()<wakeUntil;if(!shouldRender){if(!idle){idle=true;lastFrame=null;sinceCheck=0;frameCount=0;frameWindow.reset();intervalStats=frameWindow.stats();report(0);}return;}if(idle){idle=false;lastFrame=null;sinceCheck=0;frameCount=0;}if(authoredGeometry&&snapshot&&authoredDetail!==desiredDetail){buildAuthored(snapshot.kind);apply();report();}scene.render();if(snapshot&&!firstProjectFrame){firstProjectFrame=true;performance.mark('studio-first-project-frame');}});
- const visibility=()=>{lastFrame=null;sinceCheck=0;frameCount=0;lastFps=0;adaptive.reset();frameWindow.reset();intervalStats=frameWindow.stats();if(!document.hidden){engine.resize();wake();}};
+ const frame=()=>{if(!visibleViewport()){lastFrame=null;loopController.suspend();return;}const animated=orbit&&!reduced&&!userReduced||(['xray','network'].includes(view)&&flows&&!reduced&&!userReduced&&packets.length>0);const shouldRender=!idleEnabled||forcedContinuous||animated||assetJob!==null||pendingCaptures.size>0||performance.now()<wakeUntil;if(!shouldRender){if(!idle){idle=true;lastFrame=null;sinceCheck=0;frameCount=0;frameWindow.reset();intervalStats=frameWindow.stats();report(0);}loopController.suspend();return;}if(idle){idle=false;lastFrame=null;sinceCheck=0;frameCount=0;}if(authoredGeometry&&snapshot&&authoredDetail!==desiredDetail){buildAuthored(snapshot.kind);apply();report();}scene.render();if(snapshot&&!firstProjectFrame){firstProjectFrame=true;performance.mark('studio-first-project-frame');}};
+ loopController=createRenderLoopController(engine,frame);if(visibleViewport())loopController.resume();
+ const visibility=()=>{lastFrame=null;sinceCheck=0;frameCount=0;lastFps=0;adaptive.reset();frameWindow.reset();intervalStats=frameWindow.stats();if(visibleViewport()){engine.resize();wake();}else loopController.suspend();};
  document.addEventListener('visibilitychange',visibility);
- const resize=()=>{engine.resize();updateOrtho();wake()};
+ const resize=()=>{if(visibleViewport()){engine.resize();updateOrtho();wake();}else loopController.suspend();};
  globalThis.addEventListener('resize',resize);
+ const viewportObserver=typeof ResizeObserver==='function'?new ResizeObserver(resize):null;viewportObserver?.observe(canvas);
+ const restored=engine.onContextRestoredObservable?.add(()=>wake(1500));
  applyQuality(adaptive.settings());
  return {
   backend,
@@ -435,7 +449,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   // Binary indications only, never provider health or physical motion.
   indicateNativeGrant(values){
    if(!values||Object.keys(values).length!==5||markers.size!==5||!['front','rear','body','power','hpc'].every(id=>markers.has(id)&&(values[id]===0||values[id]===1)))throw Error('Invalid native indication');
-   for(const [id,marker] of markers){const material=values[id]===1?accent:offline;if(marker.material!==material)marker.material=material}
+   for(const [id,marker] of markers){const material=values[id]===1?accent:offline;if(marker.material!==material)marker.material=material}wake();
   },
   cancelAsset(){assetJob?.abort();},
   clearAsset(){assetJob?.abort();disposeAsset();apply();report()},
@@ -475,7 +489,17 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   setOrbit(enabled){wake();if(enabled&&(reduced||userReduced))throw Error('Orbit unavailable with reduced motion');orbit=Boolean(enabled);},
   viewpoint(){return {alpha:Math.atan2(Math.sin(camera.alpha),Math.cos(camera.alpha)),beta:camera.beta,radius:camera.radius,target:camera.target.asArray(),projection}},
   restoreViewpoint(v){if(!v||![v.alpha,v.beta,v.radius,...(v.target??[])].every(Number.isFinite)||v.target?.length!==3||v.beta<.05||v.beta>Math.PI-.05||v.radius<1.2||v.radius>24||v.target.some(n=>Math.abs(n)>100))throw Error('Invalid viewpoint');camera.setTarget(new B.Vector3(...v.target));camera.alpha=v.alpha;camera.beta=v.beta;camera.radius=v.radius;setProjection(v.projection);},
-  captureImage(width){if(!IMAGE_WIDTHS.includes(width)||!canvas.clientWidth||!canvas.clientHeight)throw Error('Open the visible viewport before exporting');if(typeof B.Tools.CreateScreenshotUsingRenderTarget!=='function')throw Error('Screenshot unavailable on this renderer');return new Promise((resolve,reject)=>{let settled=false;const timeout=setTimeout(()=>{if(!settled){settled=true;reject(Error('Renderer did not return an image'));}},20000);try{B.Tools.CreateScreenshotUsingRenderTarget(engine,camera,{width,height:width*9/16},data=>{if(settled)return;settled=true;clearTimeout(timeout);if(typeof data!=='string'||!data.startsWith('data:image/png;base64,'))reject(Error('Invalid renderer image'));else resolve(data);},'image/png');}catch(e){clearTimeout(timeout);settled=true;reject(e);}})},
+  captureImage(width){
+   if(disposed||!IMAGE_WIDTHS.includes(width)||!visibleViewport())throw Error('Open the visible viewport before exporting');
+   if(typeof B.Tools.CreateScreenshotUsingRenderTarget!=='function')throw Error('Screenshot unavailable on this renderer');
+   return new Promise((resolve,reject)=>{
+    let settled=false,timeout=null;
+    const finish=(error,data)=>{if(settled)return;settled=true;clearTimeout(timeout);pendingCaptures.delete(cancel);if(error)reject(error);else resolve(data);};
+    const cancel=()=>finish(Error('Renderer disposed before screenshot completed'));
+    pendingCaptures.add(cancel);wake();timeout=setTimeout(()=>finish(Error('Renderer did not return an image')),20000);
+    try{B.Tools.CreateScreenshotUsingRenderTarget(engine,camera,{width,height:width*9/16},data=>{if(typeof data!=='string'||!data.startsWith('data:image/png;base64,'))finish(Error('Invalid renderer image'));else finish(null,data);},'image/png');}catch(e){finish(e);}
+   });
+  },
   setCamera(v){wake();
    if(v==='engineering'){camera.setTarget(new B.Vector3(0,.7,0));camera.alpha=-Math.PI/3.4;camera.beta=1.12;camera.radius=6.0;}
    else if(v==='chase'){camera.setTarget(new B.Vector3(0,.7,0));camera.alpha=Math.PI;camera.beta=1.2;camera.radius=6.4;}
@@ -488,9 +512,9 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   },
   quality:setQuality,
   motion(state){if(state!==motionState)wake(700);motionState=state},
-  stats(){const info=engine.getGlInfo?.()??{};return {backend,idle,mode:qualityMode,scaling,degraded,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,proceduralNormalTextures:asset?0:authoredTextures.length,links:arcs.length,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,renderedFrames:totalFrames,fps:lastFps,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,recentFrameSamplesMs:frameWindow.samples(),renderWidth:engine.getRenderWidth(),renderHeight:engine.getRenderHeight(),hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier,graphics:{vendor:String(info.vendor??'unknown').slice(0,256),renderer:String(info.renderer??'unknown').slice(0,256),version:String(info.version??'unknown').slice(0,256)},hardwareGpuQualification:'NOT ASSERTED'}},
+  stats(){const info=engine.getGlInfo?.()??{};return {backend,idle,renderLoopRunning:loopController.running,mode:qualityMode,scaling,degraded,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,proceduralNormalTextures:asset?0:authoredTextures.length,links:arcs.length,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,renderedFrames:totalFrames,fps:lastFps,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,recentFrameSamplesMs:frameWindow.samples(),renderWidth:engine.getRenderWidth(),renderHeight:engine.getRenderHeight(),hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier,graphics:{vendor:String(info.vendor??'unknown').slice(0,256),renderer:String(info.renderer??'unknown').slice(0,256),version:String(info.version??'unknown').slice(0,256)},hardwareGpuQualification:'NOT ASSERTED'}},
   dispose(){
-   disposed=true;
+   disposed=true;loopController.dispose();viewportObserver?.disconnect();if(restored)engine.onContextRestoredObservable?.remove(restored);for(const cancel of [...pendingCaptures])cancel();
    globalThis.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',visibility);for(const name of ['pointerdown','pointermove','pointerup','wheel','keydown'])canvas.removeEventListener(name,cameraWake);
    assetJob?.abort();engineeringAssembly?.dispose();disposeAsset();clearAuthored();
    for(const p of parts)p.mesh.dispose();

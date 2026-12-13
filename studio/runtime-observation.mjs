@@ -1,6 +1,6 @@
 /* Read-only projection of already admitted native runtime reports.
    No sampling, clock conversion, transport authority or qualification. */
-import {createProvider,validateSustainedHostUsage,validateGrantHostTiming,createExecutionIdentity,validateBoundedJson} from '../core/contracts.mjs';
+import {createProvider,validateSustainedHostUsage,validateGrantHostTiming,validateNativeBatchHostUsage,createExecutionIdentity,validateBoundedJson} from '../core/contracts.mjs';
 
 export function describeRuntimeCapabilities(profile,descriptor){
  if(!profile||!descriptor)return 'Provider capabilities UNAVAILABLE';
@@ -33,6 +33,20 @@ export function runtimeResourceEvidence(profile,report){
   ...lines,'Host CPU time / peak RSS / page faults: UNAVAILABLE','Host monotonic grant timing: UNAVAILABLE'].join('\n');
  if(!profile||report.version!==1||report.profile!==profile.id||report.mode!==profile.mode||report.acceptance!=='NOT RUN')
   throw Error('Runtime resource report identity mismatch');
+ if(Object.hasOwn(report,'hostBatchUsage')){
+  if(!['native-service','native-core-scenario'].includes(report.profile))throw Error('Host batch resource counters on wrong profile');
+  const h=validateNativeBatchHostUsage(report.hostBatchUsage);
+  const average=(h.user_us/h.elapsed_ns+h.system_us/h.elapsed_ns)*1000;
+  return ['Completed historical native batch report; not live measurements or product acceptance.',
+   'Source revision: '+report.sourceRevision,'Provider artifact SHA-256: '+report.providerSha256,
+   'Host scope: '+h.scope,'Host monotonic invocation window (launch, drain, cleanup): '+h.elapsed_ns+' ns',
+   'Reaped child user CPU time: '+h.user_us+' µs','Reaped child system CPU time: '+h.system_us+' µs',
+   'Average host CPU core equivalents across invocation window: '+average.toFixed(6)+' (not per-core utilization)',
+   'Minor page faults: '+h.minor_faults,'Major page faults: '+h.major_faults,
+   'Voluntary context switches: '+h.voluntary_switches,'Involuntary context switches: '+h.involuntary_switches,
+   'Invocation-specific RSS: UNAVAILABLE','Per-thread scheduling timeline: UNAVAILABLE',...lines,
+   'No target CPU time or physical clock mapping asserted.'].join('\n');
+ }
  if(report.profile!=='p01-sustained')return ['No resource-counter projection for this profile.',...lines,
   'Host CPU time / peak RSS / page faults: UNAVAILABLE','Host monotonic grant timing: UNAVAILABLE'].join('\n');
  const r=report.recording;
@@ -187,4 +201,40 @@ export async function inspectRuntimeMemorySummary(text,expectedRecordSha256,{dig
  return {schema:'zarc-studio.runtime-memory-inspection/1',recordSha256:expectedRecordSha256,sourceAuthentication:'NOT VERIFIED',association:'OFFLINE_SUPPLIED_EVIDENCE',
   interpretation:'Supplied sampled stack/pool maxima only; sampling plan, collector authority and source identity not independently verified. Not live ECU memory or continuous high-water bounds.',
   record:r,acceptance:'NOT RUN'};
+}
+
+// Replay over report ordinals only. A source clock is used for a plot only
+// within the exact component/field/domain series; never join clock domains.
+export function runtimeReportSeries(view){
+ viewNeed(view?.schema==='zarc-studio.runtime-report-view/1'&&Array.isArray(view.rows)&&view.rows.length<=160,'Invalid report series source');
+ const series=new Map();
+ for(const row of view.rows){
+  viewNeed(viewUInt(row.ordinal)&&viewText(row.component)&&row.quality==='RETAINED_HOST_ADMITTED'&&
+   (row.clock===null?row.timeMs===null:viewText(row.clock)&&viewUInt(row.timeMs))&&row.values&&typeof row.values==='object','Invalid report series row');
+  for(const [field,value] of Object.entries(row.values)){
+   if(typeof value!=='boolean'&&!Number.isSafeInteger(value))continue;
+   const key=JSON.stringify([row.component,row.clock,field,typeof value]);
+   if(!series.has(key))series.set(key,{key,component:row.component,field,clock:row.clock,type:typeof value,points:[]});
+   const s=series.get(key),previous=s.points.at(-1);
+   viewNeed(!previous||row.ordinal>previous.ordinal&&(row.clock===null||row.timeMs>=previous.timeMs),'Nonmonotonic report series');
+   s.points.push({ordinal:row.ordinal,timeMs:row.timeMs,value});
+  }
+ }
+ return [...series.values()];
+}
+export function runtimeReportReplay(view,position){
+ viewNeed(view?.schema==='zarc-studio.runtime-report-view/1'&&Array.isArray(view.rows)&&view.rows.length<=160,'Invalid report replay source');
+ const length=view.report.frames?.length??0;
+ viewNeed(viewUInt(length)&&length<=32&&viewUInt(position)&&position<=length,'Replay position outside report');
+ return {...view,rows:view.rows.filter(row=>row.ordinal<position),position,length};
+}
+// Produce chart coordinates for discrete observations only, no interpolation,
+// hold-last-value, or time mapping. Boolean signals use the explicit 0/1 axis.
+export function runtimeSeriesPlot(series,position){
+ viewNeed(series&&Array.isArray(series.points)&&series.points.length<=32&&viewUInt(position)&&position<=32,'Invalid plot request');
+ const points=series.points.filter(p=>p.ordinal<position);
+ if(!points.length)return {points:[],xLabel:series.clock??'Report ordinal (not time)',min:null,max:null};
+ const values=points.map(p=>Number(p.value)),min=series.type==='boolean'?0:Math.min(...values),max=series.type==='boolean'?1:Math.max(...values);
+ const x=points.map(p=>series.clock===null?p.ordinal:p.timeMs),lo=Math.min(...x),hi=Math.max(...x);
+ return {xLabel:series.clock===null?'Report ordinal (not time)':series.clock+' (ms)',min,max,points:points.map((p,i)=>({...p,x:lo===hi?160:20+280*(x[i]-lo)/(hi-lo),y:min===max?60:110-100*(values[i]-min)/(max-min)}))};
 }
