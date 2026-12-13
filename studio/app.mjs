@@ -544,7 +544,41 @@ new ResizeObserver(schedulePlots).observe($('livePlot'));
 window.addEventListener('resize',schedulePlots);
 window.addEventListener('beforeunload',event=>{if(workspaceDirty||dirty||sourceDirty||sourceDocs.some(d=>d.dirty)||triggerDirty||scenarioDirty||capturing||captureDirty||calibrationDirty||notesDirty||draft.dirty()||[...projectArtifacts.entries()].some(([id,a])=>id!==projectId&&hasScratch(a))||development.active()||engineering.active()||engineering.dirty()||measurementTools.dirty()||twin.dirty()||video){event.preventDefault();event.returnValue='';}});
 const scratchTimer=setInterval(checkpointScratch,5000);
-window.addEventListener('pagehide',event=>{if(!event.persisted){checkpointScratch();clearInterval(scratchTimer);appClosed=true;assetTextJob?.abort();if(timer!==null)clearInterval(timer);stopReplay();cancelScenario('Page closed');stopVideo();renderer?.dispose();engine.close();native.close();projectServices.close();development.close();engineering.close();assistant?.close();stopVideo();closeDetached();}});
+const nativeDock=globalThis.zarcNativeDock;let nativeDockTimer=null,dockBusy=false,dockPolling=false;
+const sameDock=(a,b)=>a&&b&&a.sha256===b.sha256&&a.index===b.index;
+function dockQuiet(){return !capturing&&!video&&!assetBusy&&!hdriBusy&&!development.active()&&!engineering.active()&&!draft.busy()&&!['running','paused'].includes(engine.status);}
+function dockNoScratch(){const a=currentArtifacts();return !hasScratch(a)&&!a.sourceDocs.some(d=>d.text||d.name!=='main.c')&&!a.notes&&!a.recording&&!a.lastCapture&&!a.comparison&&!a.calibration&&!a.lastTrigger&&!a.diagnosticModel&&!a.additionalEcus.length&&!a.viewpoints.length;}
+async function requestDock(mode){
+ if(!nativeDock||dockBusy||dockPolling)throw Error('Native docking unavailable or busy');
+ const binding=projectServices.dockBinding(),perspective=page,layout=json(layoutSnapshot()),identity=projectId;
+ if(!binding||!dockQuiet())throw Error('Load or save the current shared project and stop active work before docking.');
+ if(mode==='detach'&&openPages.length<2)throw Error('Keep at least one source tab open.');
+ if(mode==='reattach'&&(openPages.length!==1||workspace.list().length!==1||!dockNoScratch()))throw Error('Reattach a single-tab, single-project window without local scratch; export or retain local work first.');
+ dockBusy=true;try{
+  const result=await nativeDock[mode](perspective,binding.sha256,binding.index);
+  if(result?.version!==1||result.status!=='accepted'){notify('Dock transfer not completed; source retained.');return;}
+  if(identity!==projectId||layout!==json(layoutSnapshot())||!sameDock(binding,projectServices.dockBinding())||!dockQuiet()){notify('Destination opened; source changed during transfer and remains open.');return;}
+  if(mode==='detach'){if(nestedDock.enabled)nestedDock.closeTab(perspective);else $('tabClose').onclick();notify('Saved perspective detached; local scratch remains in this window.');}
+  else if(dockNoScratch())await nativeDock.close(result.ticket);else notify('Local scratch changed; source remains open.');
+ }finally{dockBusy=false;}
+}
+function startNativeDock(){
+ if(!nativeDock)return;
+ const initialId=projectId,initialText=serializeProject(project.snapshot());
+ const stillFresh=()=>projectId===initialId&&serializeProject(project.snapshot())===initialText&&workspace.list().length===1&&dockQuiet()&&dockNoScratch();
+ $('nativeDetachTab').hidden=$('nativeReattachTab').hidden=false;
+ $('nativeDetachTab').onclick=()=>guard(()=>requestDock('detach'));$('nativeReattachTab').onclick=()=>guard(()=>requestDock('reattach'));
+ const poll=async()=>{if(dockPolling||dockBusy||appClosed)return;dockPolling=true;let offer=null,accepted=false;try{
+   const response=await nativeDock.take();offer=response?.offer;if(!offer)return;
+   if(response.version!==1||!['detach','reattach'].includes(offer.mode)||!pages.includes(offer.page)||typeof offer.ticket!=='string')throw Error('Invalid dock offer');
+   if(offer.mode==='detach'&&!sameDock(projectServices.dockBinding(),offer))await projectServices.adoptDock(offer,stillFresh);
+   if(!sameDock(projectServices.dockBinding(),offer)||!dockQuiet())throw Error('Destination is not bound to the same saved project');
+   if(offer.mode==='reattach'&&!confirm('Accept the '+pageLabel(offer.page)+' perspective in this saved-project window?'))return;
+   navigate(offer.page);accepted=true;
+  }catch(e){notify('Dock offer refused: '+e.message);}finally{if(offer)try{await nativeDock.ack(offer.ticket,accepted);}catch(e){notify('Dock acknowledgement unavailable: '+e.message);}dockPolling=false;}};
+ nativeDockTimer=setInterval(()=>void poll(),500);void poll();
+}
+window.addEventListener('pagehide',event=>{if(!event.persisted){checkpointScratch();clearInterval(scratchTimer);if(nativeDockTimer!==null)clearInterval(nativeDockTimer);appClosed=true;assetTextJob?.abort();if(timer!==null)clearInterval(timer);stopReplay();cancelScenario('Page closed');stopVideo();renderer?.dispose();engine.close();native.close();projectServices.close();development.close();engineering.close();assistant?.close();stopVideo();closeDetached();}});
 const languageSelect=$('interfaceLanguage');
 languageSelect.replaceChildren(new Option(t('auto'),'auto'),...Object.entries(languages).map(([code,name])=>{const option=new Option(name,code);option.lang=code;return option;}));
 languageSelect.value=i18n.preference;
@@ -597,7 +631,7 @@ function ensureGraphics(){
   }catch(e){if(appClosed)return;graphicsFailed=true;pendingAssembly=null;performance.mark('studio-renderer-unavailable');$('renderFallback').hidden=false;$('renderState').textContent='3D unavailable';$('asset').disabled=true;$('assetClear').disabled=true;graphicsControls();throw e;}
  });
 }
-shellReady=true;if(visiblePage('vehicle')&&!$('vehicleViewport').hidden)ensureGraphics();
+shellReady=true;if(visiblePage('vehicle')&&!$('vehicleViewport').hidden)ensureGraphics();startNativeDock();
 let nativeDocumentCandidate=null;
 const nativeReview=$('nativeDocumentReview');
 nativeReview.addEventListener('close',()=>{nativeDocumentCandidate=null;$('nativeDocumentRows').replaceChildren();$('nativeDocumentSummary').textContent='';$('nativeDocumentError').textContent='';if(!appClosed)$('workbench').focus({preventScroll:true});});
