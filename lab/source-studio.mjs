@@ -1,5 +1,6 @@
 import {mountProjectEvidencePanel,requestNativeDevelopment} from '../ui/runtime-client.mjs';
 import {sourceLanguage,searchWorkspace,previewWorkspaceReplacement,applyWorkspaceReplacement,generateSource,bindCompilerDiagnostics,exportRecordedTrace,sourceTokens,sourceSymbols,sourceCompletions,formatSourceWhitespace,conflictMarkers,summarizeRecordedTrace} from '../core/source-workbench.mjs';
+import {applySemanticRename} from '../core/semantic-rename.mjs';
 const $=id=>document.getElementById(id);
 let documents=[],preview=null,epoch=0,diagnosticRows=[];
 const cap=2_000_000;
@@ -19,6 +20,7 @@ function active(){
 function admit(next){
   searchWorkspace(next,'\u0000');
   documents=next;invalidate();clearDiagnosticBindings();
+  pendingRename=null;devControls();
 }
 $('files').addEventListener('change',guard(async()=>{
   const ticket=++epoch,files=Array.from($('files').files);
@@ -50,7 +52,7 @@ $('preview').addEventListener('click',guard(()=>{
 }));
 $('apply').addEventListener('click',guard(()=>{
   if(!preview)throw Error('Preview required');
-  documents=applyWorkspaceReplacement(documents,preview);invalidate();clearDiagnosticBindings();active();report('Replacement applied in memory');
+  admit(applyWorkspaceReplacement(documents,preview));active();report('Replacement applied in memory');
 }));
 $('generate').addEventListener('click',guard(()=>{
   const g=generateSource($('template').value,$('name').value);
@@ -118,7 +120,7 @@ $('summary').addEventListener('click',guard(()=>{
 }));
 
 /* Native development is separate from the offline editor. The token stays in memory. */
-let devToken=null,devScope=null,devBusy=false,devInventory=[],devLocations=[],debugState=null,debugAuthorized=false;
+let devToken=null,devScope=null,devBusy=false,devInventory=[],devLocations=[],debugState=null,debugAuthorized=false,pendingRename=null;
 const semanticActions=new Set(['completion','definition','hover','references','diagnostics','rename-preview']);
 const sourceDigest=async text=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),x=>x.toString(16).padStart(2,'0')).join('');
 const devRequest=(path,payload)=>requestNativeDevelopment(devToken,path,payload);
@@ -126,6 +128,7 @@ function devControls(){
  $('devConnect').disabled=devBusy||Boolean(debugState);$('devToken').disabled=devBusy||Boolean(debugState);
  $('devAction').disabled=devBusy||!devScope;$('devRun').disabled=devBusy||!devScope||Boolean(debugState);
  $('devDocument').disabled=devBusy||!devScope||!devInventory.length;
+ $('devApplyRename').disabled=devBusy||!pendingRename||Boolean(debugState);
  $('devLocation').disabled=devBusy||!devLocations.length;$('devJump').disabled=devBusy||!devLocations.length;
  $('interactiveDebug').hidden=!debugAuthorized;
  $('debugStart').disabled=devBusy||!debugAuthorized||Boolean(debugState);
@@ -134,7 +137,7 @@ function devControls(){
 }
 $('devConnect').onclick=guard(async()=>{
  if(devBusy)return;
- devBusy=true;devScope=null;retainedDevelopment=null;debugAuthorized=false;devInventory=[];devLocations=[];$('devDocument').replaceChildren();$('devLocation').replaceChildren();devToken=$('devToken').value;$('devToken').value='';devControls();
+ devBusy=true;devScope=null;pendingRename=null;retainedDevelopment=null;debugAuthorized=false;devInventory=[];devLocations=[];$('devDocument').replaceChildren();$('devLocation').replaceChildren();devToken=$('devToken').value;$('devToken').value='';devControls();
  try{
   if(!/^[a-f0-9]{64}$/.test(devToken))throw Error('Enter the local operator token');
   const v=await devRequest('/api/v1/development');
@@ -146,7 +149,7 @@ $('devConnect').onclick=guard(async()=>{
 });
 $('devRun').onclick=guard(async()=>{
  if(devBusy||!devScope||debugState)return;
- const action=$('devAction').value;devBusy=true;devControls();$('devStatus').textContent='Actual local tool running…';
+ const action=$('devAction').value;pendingRename=null;devBusy=true;devControls();$('devStatus').textContent='Actual local tool running…';
  try{
   let query,doc;
   if(semanticActions.has(action)){
@@ -157,6 +160,7 @@ $('devRun').onclick=guard(async()=>{
   }
   const v=await devRequest('/api/v1/development/run',{...devScope,action,...(query?{query}:{})});
   if(query&&(documents[Number($('documents').value)]!==doc||v.sourceFile!==query.document||v.sourceSha256!==query.sourceSha256))throw Error('Semantic response no longer matches imported source');
+  if(v.version!==1||v.action!==action||v.acceptance!=='NOT RUN'||!['COMPLETED','FAILED'].includes(v.state)||!(/^[a-f0-9]{64}$/.test(v.sourceSha256)))throw Error('Invalid native development result');
   devLocations=[];$('devLocation').replaceChildren();
   if(action==='documents'){
    if(!Array.isArray(v.documents)||v.documents.length>256||!v.documents.every(d=>typeof d.document==='string'&&/^[a-f0-9]{64}$/.test(d.sourceSha256)))throw Error('Invalid pinned source inventory');
@@ -165,7 +169,7 @@ $('devRun').onclick=guard(async()=>{
   if((['definition','references'].includes(action)&&Array.isArray(v.locations))||action==='diagnostics'&&Array.isArray(v.diagnostics)||action==='rename-preview'&&Array.isArray(v.renamePreview)){
    devLocations=v.locations??v.diagnostics??v.renamePreview;$('devLocation').replaceChildren(...devLocations.map((d,i)=>new Option(d.document+':'+(d.line+1),String(i))));
   }
-  if(v.version!==1||v.action!==action||v.acceptance!=='NOT RUN'||!['COMPLETED','FAILED'].includes(v.state)||!(/^[a-f0-9]{64}$/.test(v.sourceSha256)))throw Error('Invalid native development result');
+  if(action==='rename-preview'&&v.state==='COMPLETED'&&v.applied===false&&Array.isArray(v.renamePreview)&&v.renamePreview.length)pendingRename={report:v,identifier:query.newName,scope:devScope};
   retainedDevelopment=v;$('devResult').textContent=JSON.stringify(v,null,2);$('devStatus').textContent=v.state+' · exact upstream source · acceptance NOT RUN';
   // A diagnostic is linked only to the same imported bytes, not a similarly named edit.
   if(typeof v.log==='string'&&action==='compile'){
@@ -178,6 +182,23 @@ $('devRun').onclick=guard(async()=>{
    }
   }
  }catch(error){$('devStatus').textContent=error.message+' · reconnect if project session changed'}
+ finally{devBusy=false;devControls()}
+});
+
+$('devRename').addEventListener('input',()=>{pendingRename=null;devControls()});
+$('devApplyRename').onclick=guard(async()=>{
+ if(devBusy||debugState||!pendingRename)return;
+ const candidate=pendingRename,snapshot=documents;
+ if(candidate.scope!==devScope||candidate.identifier!==$('devRename').value.trim())throw Error('Request a new semantic rename preview');
+ if(!window.confirm('Apply the displayed semantic rename to all matching imported copies only?'))return;
+ devBusy=true;devControls();
+ try{
+  const next=await applySemanticRename(snapshot,candidate.report,candidate.identifier,sourceDigest);
+  if(documents!==snapshot||pendingRename!==candidate||devScope!==candidate.scope)throw Error('Workspace or preview changed during rename');
+  const selected=Number($('documents').value);
+  admit(next);retainedDevelopment=null;devLocations=[];$('devLocation').replaceChildren();show(selected);
+  $('devStatus').textContent='Rename applied to imported copies only · download to retain · request fresh exact-source evidence before further semantic queries';
+ }catch(error){$('devStatus').textContent=error.message}
  finally{devBusy=false;devControls()}
 });
 
