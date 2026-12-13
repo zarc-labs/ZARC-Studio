@@ -103,11 +103,11 @@ export function createCollaborationService({enabled = false, authenticate, proje
           !['operationId','expectedSequence','type','payload'].every(k=>Object.hasOwn(request,k)))
         fail('INVALID_INPUT','Closed workflow event required');
       if (!record) fail('PROJECT_UNAVAILABLE','Durable collaboration metadata not configured');
-      if(!['membership','comment','propose','request-review','review','assign','task-state','snapshot'].includes(request.type) ||
+      if(!['membership','team','comment','propose','revise-proposal','request-review','review','assign','task-state','snapshot'].includes(request.type) ||
          !validId(request.operationId) || request.operationId.startsWith('sys:'))
         fail('INVALID_INPUT','Unknown or reserved workflow event');
       const prior=record.metadata.events.find(e=>e.actor===subject&&e.id===request.operationId);
-      if (!prior && ['comment','propose','assign','snapshot'].includes(request.type)) {
+      if (!prior && ['comment','propose','revise-proposal','assign','snapshot'].includes(request.type)) {
         const revision=request.type==='snapshot'?request.payload?.revision:request.payload?.target?.revision;
         if ((await current(project)).sha256!==revision) fail('CONFLICT','Target revision is stale');
       }
