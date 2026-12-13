@@ -18,8 +18,8 @@
      count. */
 
 export const VEHICLE_KINDS=Object.freeze(['EV','ICE','Hybrid','Commercial']);
-export const DETAIL_LEVELS=Object.freeze(['low','standard']);
-export const geometryLimits=Object.freeze({components:48,triangles:{low:12000,standard:32000},bytes:8388608});
+export const DETAIL_LEVELS=Object.freeze(['low','standard','high']);
+export const geometryLimits=Object.freeze({components:48,triangles:{low:12000,standard:32000,high:48000},bytes:8388608});
 
 const TAU=Math.PI*2;
 const round=value=>{const out=+value.toFixed(6);return out===0?0:out};
@@ -263,7 +263,8 @@ function archBand(s,{centre,radius,thickness,halfWidth,from,to,segments}){
 // standard cap so one vehicle remains a small fraction of the 8 MiB asset admission.
 const DETAIL={
  low:{sections:14,ring:12,roofSections:10,arch:8,wheel:18,rim:14,spokes:6,panelU:2,panelV:2,glassRun:.68},
- standard:{sections:22,ring:18,roofSections:16,arch:14,wheel:26,rim:22,spokes:10,panelU:4,panelV:3,glassRun:.62}
+ standard:{sections:22,ring:18,roofSections:16,arch:14,wheel:26,rim:22,spokes:10,panelU:4,panelV:3,glassRun:.62},
+ high:{sections:40,ring:36,roofSections:28,arch:28,wheel:48,rim:40,spokes:10,panelU:8,panelV:6,glassRun:.62}
 };
 
 /* Four authored silhouettes. The domain architecture is deliberately absent: architecture
