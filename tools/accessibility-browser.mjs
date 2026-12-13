@@ -16,7 +16,7 @@ const tags=['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa'];
 try{
  for(const path of ['index.html','studio/app.mjs','studio/style.css']){const disk=readFileSync(path),res=await fetch(origin+'/'+path);assert.equal(res.status,200);assert.deepEqual(Buffer.from(await res.arrayBuffer()),disk);report.sources[path]=createHash('sha256').update(disk).digest('hex');}
  browser=await chromium.launch({headless:true,args:['--disable-dev-shm-usage']});
- const context=await browser.newContext({viewport:{width:1600,height:1000},reducedMotion:'reduce',acceptDownloads:true,serviceWorkers:'block'}),page=await context.newPage();
+ const context=await browser.newContext({viewport:{width:1600,height:1000},locale:'en-US',reducedMotion:'reduce',acceptDownloads:true,serviceWorkers:'block'}),page=await context.newPage();
  page.on('pageerror',e=>report.errors.push(e.message));
  await page.route('**/*',route=>{const u=new URL(route.request().url());return u.origin===origin||['data:','blob:'].includes(u.protocol)?route.continue():route.abort();});
  const press=async(id,key='Enter')=>{await page.locator('#'+id).focus();await page.keyboard.press(key);};

@@ -1,0 +1,3 @@
+# Initial coverage
+
+Studio register: 71 rows; upstream catalog: 380 rows; directive checklist: 1207 rows; world-class reconciliation: 27 sections. These separate scopes overlap. Independent runtime criteria executed: 0. No validated functional pass-rate or completeness percentage can be calculated. 0 source-trace mismatch requirements; 0 unmapped upstream candidate records. See [matrix](master-verification-matrix.json) and [executed source review](executed-review.json). Dynamic controls and granular requirement-specific positive/negative/boundary tests are incomplete. All untested cases remain NOT_RUN.
