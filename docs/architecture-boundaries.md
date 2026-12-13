@@ -17,7 +17,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | tooling | 37 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 4 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 141 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 142 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 
 ## Members
@@ -101,7 +101,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `studio/project-services.mjs` imports: core/saved-project-build.mjs, core/workspace-selection.mjs, lab/project.mjs, ui/native-workspace-client.mjs, ui/runtime-client.mjs
 - `studio/requirements.mjs` imports: requirements/draft-model.mjs, requirements/draft-store.mjs, requirements/reqif.mjs
 - `studio/runtime-observation.mjs` imports: core/contracts.mjs
-- `studio/runtime.mjs` imports: core/contracts.mjs, lab/measurement.mjs, lab/native-twin-observations.mjs, lab/project.mjs, lab/renderer.mjs, studio/analysis.mjs, studio/runtime-observation.mjs, ui/runtime-client.mjs
+- `studio/runtime.mjs` imports: core/contracts.mjs, lab/architecture-model.mjs, lab/measurement.mjs, lab/native-twin-observations.mjs, lab/project.mjs, lab/renderer.mjs, studio/analysis.mjs, studio/runtime-observation.mjs, ui/runtime-client.mjs
 - `studio/scenario-regression.mjs` imports: lab/domain.mjs, studio/analysis.mjs
 - `studio/scenario-worker.mjs` imports: lab/simulation-reference.mjs, lab/simulation-sweep.mjs, studio/analysis.mjs
 - `studio/scratch-recovery.mjs` imports: none
@@ -261,7 +261,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/measurement-plot-projection.test.mjs` imports: studio/analysis.mjs
 - `tests/measurement-presentation-range.test.mjs` imports: studio/analysis.mjs
 - `tests/measurement-review.test.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs, tools/measurement-review.mjs
-- `tests/measurement.test.mjs` imports: lab/instruments.mjs, lab/measurement.mjs, lab/simulation-reference.mjs
+- `tests/measurement.test.mjs` imports: lab/architecture-model.mjs, lab/instruments.mjs, lab/measurement.mjs, lab/simulation-reference.mjs
 - `tests/native-crash-recovery.test.mjs` imports: desktop/window-manager.mjs
 - `tests/native-development.test.mjs` imports: core/contracts.mjs, desktop/development.mjs, lab/project.mjs
 - `tests/native-dock.test.mjs` imports: desktop/native-dock.mjs
@@ -271,6 +271,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/native-release.test.mjs` imports: tools/native-release.mjs
 - `tests/native-session.test.mjs` imports: desktop/native-session.mjs
 - `tests/native-twin-observations.test.mjs` imports: lab/measurement.mjs, lab/native-twin-observations.mjs
+- `tests/native-twin-topology.test.mjs` imports: lab/architecture-model.mjs, lab/domain.mjs
 - `tests/native-window-manager.test.mjs` imports: desktop/window-manager.mjs
 - `tests/native-workspace-authority.test.mjs` imports: desktop/native-workspace.mjs
 - `tests/native-workspace-client.test.mjs` imports: ui/native-workspace-client.mjs
