@@ -16,7 +16,7 @@ const MAX_BODY=65536,MAX_STATIC=32*1024*1024;
 const TOKEN=/^[a-f0-9]{64}$/;
 const assets=new Map([
  ['/','index.html'],['/index.html','index.html'],
- ...['app','digital-twin','runtime','runtime-observation','project-services','requirements','development','analysis','scenario-worker','engineering','measurement-tools','i18n','i18n-catalogs','assistant-workspace'].map(n=>['/studio/'+n+'.mjs','studio/'+n+'.mjs']),['/studio/style.css','studio/style.css'],
+ ...['app','digital-twin','runtime','runtime-observation','project-services','requirements','development','analysis','scenario-worker','engineering','measurement-tools','i18n','i18n-catalogs','assistant-workspace','collaboration-launch'].map(n=>['/studio/'+n+'.mjs','studio/'+n+'.mjs']),['/studio/style.css','studio/style.css'],
  ...['domain','digital-twin','electronic-assembly','native-twin-observations','project','renderer','vendor','gltf','vehicle-geometry','simulation-engine','simulation-reference','si-motion','virtual-hardware','measurement','instruments','topology-workspace','architecture-topology','measurement-analysis','architecture-model','architecture-viewport','dbc-profile','safety-project','network-observations','simulation-sweep'].map(n=>['/lab/'+n+'.mjs','lab/'+n+'.mjs']),
  ...['errors','contracts','clock','bus','schema','semantic-rename','project-context','saved-project-build','source-workbench','assistant-policy'].map(n=>['/core/'+n+'.mjs','core/'+n+'.mjs']),
  ...['view','review','virtual-ecu'].map(n=>['/diagnostics/'+n+'.mjs','diagnostics/'+n+'.mjs']),
