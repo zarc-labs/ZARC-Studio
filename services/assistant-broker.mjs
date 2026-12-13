@@ -18,6 +18,7 @@ export function createAssistantBroker({mode,endpoint,model,credential=null,maxRe
  function prepare(value){
   if(closed||active||used>=maxRequests||!isClosed(value,['scope','request'])||typeof value.scope!=='string'||!/^[A-Za-z0-9._:-]{1,180}$/.test(value.scope))fail();
   const request=validateRequest(value.request);
+  if(credential&&JSON.stringify(request).includes(credential))fail();
   if(JSON.stringify(request)!==JSON.stringify(value.request))fail();
   const fingerprint=digest({destination,scope:value.scope,request});
   pending={id:randomUUID(),scope:value.scope,request,fingerprint,expires:now()+120000};
@@ -32,6 +33,7 @@ export function createAssistantBroker({mode,endpoint,model,credential=null,maxRe
    if(!response.ok||!response.body||controller.signal.aborted)fail();
    const reader=response.body.getReader(),decoder=new TextDecoder('utf-8',{fatal:true});let size=0,raw='';
    try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>MAX_RESPONSE){controller.abort();fail();}raw+=decoder.decode(value,{stream:true});}raw+=decoder.decode();}finally{try{await reader.cancel();}catch{}reader.releaseLock();}
+   if(credential&&raw.includes(credential))fail();
    const envelope=JSON.parse(raw),choice=envelope?.choices;
    if(!Array.isArray(choice)||choice.length!==1||choice[0]?.message?.tool_calls||choice[0]?.message?.function_call||typeof choice[0]?.message?.content!=='string'||controller.signal.aborted||choice[0]?.finish_reason!=='stop')fail();
    const output=JSON.parse(choice[0].message.content);validateOutput(output,job.request);
