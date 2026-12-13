@@ -3,34 +3,12 @@ import {createServer} from 'node:http';
 import {createServer as createHttpsServer} from 'node:https';
 import {isIP} from 'node:net';
 import {readFile} from 'node:fs/promises';
-import {createHash} from 'node:crypto';
+export {createConfiguredAuthenticator} from './collaboration-credentials.mjs';
 
 const HEX = /^[a-f0-9]{64}$/;
 const SUBJECT = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/;
 const MAX_BODY = 4_000_000;
-const digest = value => createHash('sha256').update(value, 'utf8').digest('hex');
 const isHex = value => typeof value === 'string' && HEX.test(value);
-
-// Provisioned by the trusted operator; identities never originate in a request.
-// Raw credentials are not retained, and an expired or removed credential fails.
-export function createConfiguredAuthenticator({credentials, now = Date.now} = {}) {
-  if (!Array.isArray(credentials) || typeof now !== 'function') throw Error('Credential configuration required');
-  const records = new Map();
-  for (const {subject, tokenSha256, expiresAt} of credentials) {
-    if (typeof subject !== 'string' || !SUBJECT.test(subject) || !isHex(tokenSha256) ||
-        !Number.isSafeInteger(expiresAt) || records.has(tokenSha256))
-      throw Error('Invalid collaboration credential');
-    records.set(tokenSha256, {subject, expiresAt});
-  }
-  return Object.freeze({
-    authenticate(token) {
-      if (!isHex(token)) return null;
-      const record = records.get(digest(token));
-      return record && record.expiresAt > now() ? record.subject : null;
-    },
-    revoke(tokenSha256) { return records.delete(tokenSha256); }
-  });
-}
 
 function send(res, status, value) {
   const bytes = Buffer.from(JSON.stringify(value));
