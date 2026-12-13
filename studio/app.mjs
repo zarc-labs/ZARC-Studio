@@ -721,14 +721,20 @@ let assistantMetadataUndo=null;
    return items;}
  });}catch{$('assistantWorkspace').textContent='Optional assistant unavailable. Other engineering workspaces remain available.';}
 graphicsControls();renderAssetProvenance();scenarioControls();refreshLayouts();applyDisplay();renderProject();renderSourceDocs();renderTelemetry();recoveryControls();scratchControls();if(requestedWorkspace)navigate(requestedWorkspace);else renderPages();refreshLanguage();performance.mark('studio-interactive-ready');
+// The admitted 3D engine is loaded from the installed dependency, never a remote CDN. This is the
+// single source of the runtime path: tools/graphics-dependency.mjs --check binds it to the declared
+// dependency in package.json/package-lock.json, so the string below cannot drift unverified.
+const graphicsEnginePath='../node_modules/babylonjs/babylon.js',graphicsInstallCommand='npm ci --ignore-scripts';
+function graphicsEngineMessage(path){return 'The admitted 3D engine is not installed, so the digital twin cannot render. '+path+' could not be fetched, and a clean checkout does not carry it: it comes from the single declared dependency. Run `'+graphicsInstallCommand+'` in the repository root (README, "Run the new ZARC Studio") and reload. This is a missing dependency, not a degraded graphics mode. The explorer, inspector and every other engineering workspace remain available.';}
+function graphicsDegraded(error){const fallback=$('renderFallback');if(!fallback.dataset.authored)fallback.dataset.authored=fallback.textContent;fallback.textContent=error.engineMissing?graphicsEngineMessage(graphicsEnginePath):fallback.dataset.authored;fallback.hidden=false;$('renderState').textContent=error.engineMissing?'3D unavailable · '+graphicsInstallCommand:'3D unavailable';}
 function loadBabylon(){
  if(globalThis.BABYLON)return Promise.resolve();
  return new Promise((resolve,reject)=>{
-  const script=document.createElement('script');script.src=new URL('../node_modules/babylonjs/babylon.js',import.meta.url).href;script.async=true;
+  const script=document.createElement('script');script.src=new URL(graphicsEnginePath,import.meta.url).href;script.async=true;
   const timer=setTimeout(()=>finish(Error('Local graphics library load timed out')),30000);
   function finish(error){clearTimeout(timer);script.onload=script.onerror=null;if(error){script.remove();reject(error);}else resolve();}
   script.onload=()=>finish(globalThis.BABYLON?null:Error('Local graphics library unavailable'));
-  script.onerror=()=>finish(Error('Local graphics library could not be loaded'));
+  script.onerror=()=>finish(Object.assign(Error('Admitted graphics engine is not installed: '+graphicsEnginePath+' could not be fetched; run '+graphicsInstallCommand),{engineMissing:true}));
   document.head.append(script);
  });
 }
@@ -741,7 +747,7 @@ function ensureGraphics(){
    await loadBabylon();if(appClosed)return;
    const {makeRenderer}=await import('../lab/renderer.mjs');if(appClosed)return;
    const candidate=await makeRenderer($('vehicleCanvas'),pick,s=>{$('renderState').textContent=s.backend+' · '+(s.idle?'Idle · no GPU frames':s.fps+' FPS')+' · '+s.qualityTier+' · '+(s.asset??('authored reference geometry · '+(s.detail??'initializing')));$('aoStatus').textContent=s.ambientOcclusion??'off';$('environmentStatus').textContent=s.environmentMode??'none';if(renderer&&s.detail!==renderedDetail){renderedDetail=s.detail;refreshGeometryGroups();}},{authoredGeometry:true,onEngineeringPick:id=>guard(()=>twin.pickGeometry(id))});if(appClosed){candidate.dispose();return;}renderer=candidate;renderer.sync(project.snapshot(),selected);renderer.setView($('vehicleView').value);renderTwinOverlay(project.snapshot());renderer.quality($('quality').value);renderer.motion(observation.model.vehicle);if(pendingAssembly)renderer.setEngineeringAssembly(pendingAssembly);graphicsControls();applyDisplay();performance.mark('studio-renderer-ready');
-  }catch(e){if(appClosed)return;graphicsFailed=true;pendingAssembly=null;performance.mark('studio-renderer-unavailable');$('renderFallback').hidden=false;$('renderState').textContent='3D unavailable';$('asset').disabled=true;$('assetClear').disabled=true;graphicsControls();throw e;}
+  }catch(e){if(appClosed)return;graphicsFailed=true;pendingAssembly=null;performance.mark('studio-renderer-unavailable');graphicsDegraded(e);$('asset').disabled=true;$('assetClear').disabled=true;graphicsControls();throw e;}
  });
 }
 resumeCurrentLayout();shellReady=true;if(visiblePage('vehicle')&&!$('vehicleViewport').hidden)ensureGraphics();startNativeDock();
