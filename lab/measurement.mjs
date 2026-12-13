@@ -78,7 +78,7 @@ function validateRecording(r){
  return copy(r);
 }
 export class MeasurementSession{
- #identity;#provenance;#catalog;#defs;#cursor;#capacity;#events=[];#dropped=0;#droppedSignals=0;#latest=new Map();
+ #identity;#provenance;#catalog;#defs;#cursor;#capacity;#events=[];#head=0;#dropped=0;#droppedSignals=0;#latest=new Map();
  constructor({identity,provenance:origin,catalog,capacity=1200}){
   this.#identity=createExecutionIdentity(identity);this.#provenance=provenance(origin);this.#catalog=createSignalCatalog(catalog);
   this.#defs=index(this.#catalog);this.#cursor=createExecutionCursor(this.#identity);this.#capacity=limit(capacity);
@@ -86,11 +86,10 @@ export class MeasurementSession{
  append(event){
   const e=admit(event,this.#identity,this.#defs);
   this.#cursor.accept(e);
-  if(this.#events.length===this.#capacity){if(this.#events.shift().type==='signal')this.#droppedSignals++;this.#dropped++;}
-  this.#events.push(e);
+  if(this.#events.length===this.#capacity){if(this.#events[this.#head].type==='signal')this.#droppedSignals++;this.#dropped++;this.#events[this.#head]=e;this.#head=(this.#head+1)%this.#capacity;}else this.#events.push(e);
   if(e.type==='signal')this.#latest.set(e.payload.signalKey,e);
  }
- export(){return copy({schema:'zarc-studio.measurement-recording/1',identity:this.#identity,provenance:this.#provenance,catalog:this.#catalog,capacity:this.#capacity,dropped:this.#dropped,droppedSignals:this.#droppedSignals,events:this.#events});}
+ export(){return copy({schema:'zarc-studio.measurement-recording/1',identity:this.#identity,provenance:this.#provenance,catalog:this.#catalog,capacity:this.#capacity,dropped:this.#dropped,droppedSignals:this.#droppedSignals,events:this.#head===0?this.#events:[...this.#events.slice(this.#head),...this.#events.slice(0,this.#head)]});}
  // The caller supplies a clock-domain timestamp, never wall-clock guessing.
  monitor({clockDomain,nowMs,connected=true}){
   check(domain(clockDomain)&&counter(nowMs)&&typeof connected==='boolean','Explicit monitor clock required');
