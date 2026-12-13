@@ -19,12 +19,26 @@ const finitePoint=p=>Number.isFinite(p?.time)&&Number.isFinite(p?.value);
 export function boundedPlot(points,maxPoints=1000){
  if(!Array.isArray(points)||!Number.isSafeInteger(maxPoints)||maxPoints<8||maxPoints>16000)throw Error('Invalid plot budget');
  let lo=Infinity,hi=-Infinity,start=Infinity,end=-Infinity,count=0;
- for(const p of points){if(Number.isFinite(p?.time)){start=Math.min(start,p.time);end=Math.max(end,p.time);}if(finitePoint(p)){lo=Math.min(lo,p.value);hi=Math.max(hi,p.value);count++;}}
- if(points.length<=maxPoints)return {points:points.slice(),lo:count?lo:null,hi:count?hi:null,start:Number.isFinite(start)?start:null,end:Number.isFinite(end)?end:null,validCount:count,originalCount:points.length};
- const span=Math.ceil(points.length/Math.max(1,Math.floor(maxPoints/4))),out=[];
- for(let i=0;i<points.length;i+=span){let first=-1,last=-1,min=-1,max=-1,gap=false;for(let j=i;j<Math.min(points.length,i+span);j++){const p=points[j];if(!finitePoint(p)){gap=true;continue;}if(first<0)first=j;last=j;if(min<0||p.value<points[min].value)min=j;if(max<0||p.value>points[max].value)max=j;}
- if(gap){out.push({time:points[i]?.time??null,value:null});continue;}
- if(first>=0)for(const j of [...new Set([first,min,max,last])].sort((a,b)=>a-b))out.push(points[j]);}
+ const downsample=points.length>maxPoints,span=downsample?Math.ceil(points.length/Math.max(1,Math.floor(maxPoints/4))):Math.max(1,points.length),out=downsample?[]:points.slice();
+ for(let i=0;i<points.length;i+=span){
+  let first=-1,last=-1,min=-1,max=-1,gap=false;const stop=Math.min(points.length,i+span);
+  for(let j=i;j<stop;j++){
+   const p=points[j],time=p?.time,value=p?.value;
+   if(Number.isFinite(time)){start=Math.min(start,time);end=Math.max(end,time);}
+   if(!Number.isFinite(time)||!Number.isFinite(value)){gap=true;continue;}
+   lo=Math.min(lo,value);hi=Math.max(hi,value);count++;
+   if(!downsample)continue;
+   if(first<0)first=j;last=j;
+   if(min<0||value<points[min].value)min=j;if(max<0||value>points[max].value)max=j;
+  }
+  if(!downsample)continue;
+  if(gap){out.push({time:points[i]?.time??null,value:null});continue;}
+  if(first>=0){
+   out.push(points[first]);const left=Math.min(min,max),right=Math.max(min,max);
+   if(left>first&&left<last)out.push(points[left]);if(right>left&&right>first&&right<last)out.push(points[right]);
+   if(last>first)out.push(points[last]);
+  }
+ }
  return {points:out,lo:count?lo:null,hi:count?hi:null,start:Number.isFinite(start)?start:null,end:Number.isFinite(end)?end:null,validCount:count,originalCount:points.length};
 }
 export function histogram(points,bins=16){
