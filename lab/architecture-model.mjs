@@ -42,6 +42,24 @@ export function inspectArchitecture(snapshot){
    code:d.network==='no-declared-path'?'NO_DECLARED_NETWORK_PATH':'DISABLED_ENDPOINT',fromService:d.fromService,toService:d.toService
   }))};
 }
+// Read-only component projection of the validated architecture inspection.
+// Network and electrical edges are undirected declarations; software edges
+// retain prerequisite -> dependent direction and actual declared host/path.
+export function componentDependencyView(report,ecuId){
+ const component=report.ecus.find(e=>e.id===ecuId);
+ if(!component)return {component:null,network:[],electrical:[],software:[]};
+ const attached=report.links.filter(l=>l.from===ecuId||l.to===ecuId);
+ const software=report.dependencies.filter(d=>d.fromEcu===ecuId||d.toEcu===ecuId);
+ return {component:{id:component.id,name:component.name,enabled:component.enabled},
+  network:attached.filter(l=>l.kind==='network').map(l=>({...l})),
+  electrical:attached.filter(l=>l.kind==='power').map(l=>({...l})),
+  software:software.map(d=>({...d}))};
+}
+export function filterDeclaredLinks(links,layer){
+ if(!['all','network','power'].includes(layer))throw Error('Unknown declared connection layer');
+ return links.filter(l=>layer==='all'||l.kind===layer);
+}
+
 function diff(oldRows,newRows,id){
  const a=new Map(oldRows.map(v=>[id(v),v])),b=new Map(newRows.map(v=>[id(v),v]));
  return {added:[...b.keys()].filter(k=>!a.has(k)).sort(order),removed:[...a.keys()].filter(k=>!b.has(k)).sort(order),
