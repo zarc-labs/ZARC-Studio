@@ -927,7 +927,7 @@
       "requirement_id": "STU-SAFE-002",
       "verification_id": "V-STU-SAFE-002",
       "method": "test/review",
-      "evidence": "INTERNAL REVIEW"
+      "evidence": "NOT RUN"
     },
     {
       "requirement_id": "STU-SAFE-003",
