@@ -28,7 +28,8 @@ test('editor changes during preflight refuse the save',async()=>{
  await assert.rejects(saveAndStartProjectBuild(f.args),/No save or build requested/);assert.ok(!f.calls.includes('save'));
 });
 test('failed save does not attempt build or assume rollback',async()=>{
- const f=fixture();f.args.save=async()=>{throw Error('response lost')};await assert.rejects(saveAndStartProjectBuild(f.args),/Save outcome unconfirmed; no build requested/);assert.ok(!f.calls.includes('start'));
+ const f=fixture();f.args.save=async()=>{throw Error('response lost')};
+ await assert.rejects(saveAndStartProjectBuild(f.args),/Save outcome unconfirmed; no build requested/);assert.ok(!f.calls.includes('start'));
 });
 test('changed editor, binding, source revision or stored bytes after save refuse start',async()=>{
  for(const change of [f=>f.edit(),f=>f.invalidate(),f=>f.setContext({...f.after,sourceRevision:'e'.repeat(40)}),f=>f.setContext({...f.after,projectSha256:'e'.repeat(64)}),f=>f.setContext({...f.after,projectBuildMode:'PER_ECU_RENODE'})]){
