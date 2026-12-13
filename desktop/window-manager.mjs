@@ -45,6 +45,7 @@ export function createWindowManager({BrowserWindow,dialog,screen,origin,onChange
   win.once('ready-to-show',()=>win.show());win.loadURL(workspaceURL(origin,page)).catch(()=>{if(!win.isDestroyed())dialog.showMessageBox(win,{type:'error',message:'Workspace host unavailable. Check the trusted local host and reopen the window.'});});changed();return win;
  }
  function recoverDisplays(){recovering=true;try{for(const {win} of windows.values()){const current=win.getNormalBounds(),next=recoverWindowBounds(current,displays());if(Object.keys(next).some(k=>next[k]!==current[k]))win.setBounds(next);}}finally{recovering=false;changed();}}
+ function cycle(direction=1){if(direction!==1&&direction!==-1)throw Error('Invalid window cycle direction');const list=[...windows.values()].map(e=>e.win);if(!list.length)return false;const current=list.findIndex(win=>win.isFocused()),index=current<0?(direction===1?0:list.length-1):(current+direction+list.length)%list.length;const next=list[index];if(next.isMinimized())next.restore();next.focus();return true;}
  function restore(session){const v=validateWindowSession(session);recovering=true;try{for(const record of v.windows)if(!windows.has(record.id))open(record.page,record);}finally{recovering=false;changed();}}
- return Object.freeze({open,records,recoverDisplays,restore,size:()=>windows.size});
+ return Object.freeze({open,records,recoverDisplays,restore,cycle,size:()=>windows.size});
 }
