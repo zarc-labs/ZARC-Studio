@@ -1,0 +1,150 @@
+/* Project-scoped durable collaboration metadata. Engineering approval is not certification. */
+const ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/;
+const SHA = /^[a-f0-9]{64}$/;
+export const METADATA_LIMIT = 4_000_000;
+const roles = ['viewer','contributor','reviewer','administrator'];
+const kinds = ['project','requirement','component','source'];
+const id = x => typeof x === 'string' && ID.test(x);
+const sha = x => typeof x === 'string' && SHA.test(x);
+const str = x => typeof x === 'string' && x.length > 0 && x.length <= 8000;
+const clone = x => structuredClone(x);
+const plain = x => x !== null && typeof x === 'object' && !Array.isArray(x);
+const exact = (x, keys) => plain(x) && Object.keys(x).length === keys.length && keys.every(k=>Object.hasOwn(x,k));
+const error = (code,message) => { throw Object.assign(new Error(message),{code}); };
+const invalid = () => error('INVALID_INPUT','Invalid collaboration metadata');
+const denied = () => error('ACCESS_DENIED','Project access denied');
+const conflict = () => error('CONFLICT','Collaboration state changed; reload explicitly');
+const check = x => { if (!x) invalid(); };
+const member = m => exact(m,['subject','role','team']) && id(m.subject) && roles.includes(m.role) && (m.team===null || id(m.team));
+const target = t => exact(t,['kind','id','revision']) && kinds.includes(t.kind) && id(t.id) && sha(t.revision);
+
+function initialState(m) {
+  check(exact(m,['version','projectId','initialMembers','events']) && m.version===1 && id(m.projectId) &&
+    Array.isArray(m.initialMembers) && m.initialMembers.length<=256 && m.initialMembers.every(member) &&
+    Array.isArray(m.events) && m.events.length<=2000);
+  const members = new Map(m.initialMembers.map(x=>[x.subject,clone(x)]));
+  check(members.size===m.initialMembers.length && [...members.values()].some(x=>x.role==='administrator'));
+  return {members,comments:new Map(),proposals:new Map(),tasks:new Map(),snapshots:new Map(),ids:new Map()};
+}
+
+function apply(s,e) {
+  check(exact(e,['sequence','id','actor','at','type','payload']) && id(e.id) && id(e.actor) &&
+    Number.isSafeInteger(e.at) && e.at>=0 && typeof e.type==='string' && plain(e.payload));
+  const actor = s.members.get(e.actor);
+  if (!actor) denied();
+  const key = e.actor+'\0'+e.id;
+  check(!s.ids.has(key));
+  const p=e.payload, admin=actor.role==='administrator', writer=admin||actor.role==='contributor';
+  const reviewer=admin||actor.role==='reviewer';
+  const need=allowed=>{if(!allowed)denied();};
+  switch(e.type) {
+    case 'membership':
+      need(admin);
+      check(exact(p,['subject','role','team']) && id(p.subject) && p.subject!==e.actor &&
+        (p.role===null ? p.team===null : member(p)));
+      if(p.role===null) s.members.delete(p.subject); else s.members.set(p.subject,clone(p));
+      check(s.members.size<=256);
+      break;
+    case 'comment':
+      need(writer||reviewer);
+      check(exact(p,['target','text']) && target(p.target) && str(p.text));
+      s.comments.set(key,{...clone(p),actor:e.actor,at:e.at});
+      break;
+    case 'propose':
+      need(writer);
+      check(exact(p,['proposalId','target','summary','proposedText']) && id(p.proposalId) && target(p.target) &&
+        str(p.summary) && str(p.proposedText) && !s.proposals.has(p.proposalId));
+      s.proposals.set(p.proposalId,{...clone(p),author:e.actor,state:'PROPOSED',review:null});
+      break;
+    case 'request-review': {
+      need(writer);
+      check(exact(p,['proposalId','reviewer']) && id(p.proposalId) && id(p.reviewer));
+      const q=s.proposals.get(p.proposalId), r=s.members.get(p.reviewer);
+      check(q && q.state==='PROPOSED' && q.author===e.actor && p.reviewer!==e.actor &&
+        r && ['reviewer','administrator'].includes(r.role));
+      q.state='IN_REVIEW'; q.reviewer=p.reviewer;
+      break;
+    }
+    case 'review': {
+      need(reviewer);
+      check(exact(p,['proposalId','decision','reason']) && id(p.proposalId) &&
+        ['APPROVED','CHANGES_REQUESTED','REJECTED'].includes(p.decision) && str(p.reason));
+      const q=s.proposals.get(p.proposalId);
+      check(q && q.state==='IN_REVIEW' && q.reviewer===e.actor && q.author!==e.actor);
+      q.state=p.decision;
+      q.review={reviewer:e.actor,reason:p.reason,at:e.at,scope:'ENGINEERING REVIEW ONLY — NOT SAFETY CERTIFICATION'};
+      break;
+    }
+    case 'assign':
+      need(writer);
+      check(exact(p,['taskId','assignee','target','summary']) && id(p.taskId) && id(p.assignee) &&
+        s.members.has(p.assignee) && target(p.target) && str(p.summary) && !s.tasks.has(p.taskId));
+      s.tasks.set(p.taskId,{...clone(p),author:e.actor,state:'OPEN'});
+      break;
+    case 'task-state': {
+      check(exact(p,['taskId','state']) && id(p.taskId) && ['OPEN','IN_PROGRESS','DONE'].includes(p.state));
+      const task=s.tasks.get(p.taskId);
+      check(task);
+      need(admin||task.assignee===e.actor||task.author===e.actor);
+      task.state=p.state;
+      break;
+    }
+    case 'snapshot':
+      need(writer);
+      check(exact(p,['snapshotId','revision','label']) && id(p.snapshotId) && sha(p.revision) &&
+        str(p.label) && !s.snapshots.has(p.snapshotId));
+      s.snapshots.set(p.snapshotId,{...clone(p),actor:e.actor,at:e.at});
+      break;
+    default: invalid();
+  }
+  s.ids.set(key,e);
+}
+
+function replay(m) {
+  const s=initialState(m);
+  for (const [i,e] of m.events.entries()) {
+    check(e?.sequence===i+1);
+    apply(s,e);
+  }
+  return s;
+}
+
+export function parseCollaborationMetadata(text) {
+  check(typeof text==='string' && new TextEncoder().encode(text).length<=METADATA_LIMIT);
+  let m; try {m=JSON.parse(text);} catch {invalid();}
+  replay(m);
+  return m;
+}
+export function serializeCollaborationMetadata(m) {
+  const text=JSON.stringify(m);
+  parseCollaborationMetadata(text);
+  return text;
+}
+export function newCollaborationMetadata(projectId,initialMembers) {
+  const m={version:1,projectId,initialMembers:clone(initialMembers),events:[]};
+  replay(m); return m;
+}
+export function collaborationState(m) {
+  const s=replay(m);
+  return {projectId:m.projectId,sequence:m.events.length,
+    members:[...s.members.values()],comments:[...s.comments.values()],
+    proposals:[...s.proposals.values()],tasks:[...s.tasks.values()],snapshots:[...s.snapshots.values()],
+    activity:clone(m.events)};
+}
+export function appendCollaborationEvent(m,{actor,at,expectedSequence,operationId,type,payload}) {
+  const s=replay(m);
+  if (!s.members.has(actor)) denied();
+  check(id(operationId) && Number.isSafeInteger(expectedSequence) && expectedSequence>=0);
+  const existing=s.ids.get(actor+'\0'+operationId);
+  if(existing) {
+    if(existing.type!==type||JSON.stringify(existing.payload)!==JSON.stringify(payload)) conflict();
+    return {metadata:m,event:clone(existing),repeated:true};
+  }
+  if(m.events.length!==expectedSequence) conflict();
+  if(m.events.length>=2000) error('PROJECT_UNAVAILABLE','Metadata retention limit reached');
+  const event={sequence:m.events.length+1,id:operationId,actor,at,type,payload:clone(payload)};
+  apply(s,event);
+  const metadata={...m,events:[...m.events,event]};
+  serializeCollaborationMetadata(metadata);
+  return {metadata,event:clone(event),repeated:false};
+}
