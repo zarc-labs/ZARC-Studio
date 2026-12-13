@@ -51,6 +51,8 @@ test('revision discovery and actual native runtime session',{skip:!enabled,timeo
   const raw=await readFile(join(output,'provider.json'));
   assert.equal(createHash('sha256').update(raw).digest('hex'),result.provider_sha256);
   assert.equal(JSON.parse(raw).frames.length,3);
+  assert.deepEqual(result.observations.host_batch_usage,JSON.parse(raw).host_batch_usage);
+  assert.ok(result.observations.host_batch_usage.elapsed_ns>0);
   await retain(output,'native-service',['native-service']);
   await writeFile(join(output,'provider.json'),'{}');
   await assert.rejects(verifyCompleted({...config,profile:'native-service',output},result),/digest mismatch/);

@@ -162,3 +162,17 @@ test('boolean false and missing series are distinct; nonmonotonic clocks rejecte
  const bad=createRuntimeReportView(id,reportFor(id,[f,{...f,sequence:1,device_uptime_ms:9}]),'1.0.0');
  assert.throws(()=>runtimeReportSeries(bad),/Nonmonotonic/);
 });
+
+test('native batch displays scoped host counters, not ECU or per-thread telemetry',()=>{
+ const p={id:'native-service',mode:'native-host'};
+ const hostBatchUsage={schema:'zarc-studio.native-batch-host-usage/1',scope:'LINUX_REAPED_CHILDREN_DURING_SINGLE_NATIVE_INVOCATION',clock:'HOST_MONOTONIC_NS',elapsed_ns:2000000,user_us:500,system_us:100,minor_faults:2,major_faults:0,voluntary_switches:1,involuntary_switches:0,acceptance:'NOT RUN'};
+ const r={version:1,profile:p.id,mode:p.mode,acceptance:'NOT RUN',sourceRevision:'a'.repeat(40),providerSha256:'b'.repeat(64),hostBatchUsage};
+ const s=runtimeResourceEvidence(p,r);
+ assert.match(s,/core equivalents across invocation window: 0.300000/);
+ assert.match(s,/Invocation-specific RSS: UNAVAILABLE/);
+ assert.match(s,/Per-thread scheduling timeline: UNAVAILABLE/);
+ assert.throws(()=>runtimeResourceEvidence(p,{...r,hostBatchUsage:{...hostBatchUsage,elapsed_ns:0}}));
+ assert.throws(()=>runtimeResourceEvidence(p,{...r,hostBatchUsage:{...hostBatchUsage,user_us:-1}}));
+ assert.throws(()=>runtimeResourceEvidence(p,{...r,hostBatchUsage:{...hostBatchUsage,clock:'ECU'}}));
+ assert.throws(()=>runtimeResourceEvidence({id:'host-socket',mode:'native-host'},{...r,profile:'host-socket'}),/wrong profile/);
+});
