@@ -110,3 +110,30 @@ function topologyExport(snapshot,sourceRevision,distributed){
 
 export const portableTopology=(snapshot,sourceRevision)=>topologyExport(snapshot,sourceRevision,false);
 export const distributedTopology=(snapshot,sourceRevision)=>topologyExport(snapshot,sourceRevision,true);
+
+// Declared configuration comparison; no physical wiring, power or price evidence.
+// Missing assumptions remain null, including when a configured count is zero.
+export function architectureTradeoff(snapshot,assumptions={}){
+ validate(snapshot);
+ const keys=['routeMultiplier','wireCostPerM','enabledEcuWatts','durationHours'];
+ if(!assumptions||typeof assumptions!=='object'||Array.isArray(assumptions)||Object.keys(assumptions).some(k=>!keys.includes(k)))throw Error('Unknown comparison assumption');
+ const limits={routeMultiplier:[1,100],wireCostPerM:[0,1e8],enabledEcuWatts:[0,1e5],durationHours:[0,1e5]};
+ const a={};for(const k of keys){const v=Object.hasOwn(assumptions,k)?assumptions[k]:null;const [lo,hi]=limits[k];if(v!==null&&(typeof v!=='number'||!Number.isFinite(v)||v<lo||v>hi))throw Error('Invalid comparison assumption: '+k);a[k]=v;}
+ const ecus=sorted(snapshot.ecus),em=new Map(ecus.map(e=>[e.id,e])),enabled=ecus.filter(e=>e.enabled);
+ const routes=snapshot.links.map(l=>{const from=em.get(l.from),to=em.get(l.to);return {kind:l.kind,from:l.from,to:l.to,anchorM:Math.hypot(...from.xyz.map((x,i)=>x-to.xyz[i]))};});
+ const sum=(rows,fn)=>rows.reduce((n,x)=>n+fn(x),0);
+ const anchorNetworkM=sum(routes.filter(r=>r.kind==='network'),r=>r.anchorM),anchorPowerM=sum(routes.filter(r=>r.kind==='power'),r=>r.anchorM);
+ const estimatedWireM=a.routeMultiplier===null?null:(anchorNetworkM+anchorPowerM)*a.routeMultiplier;
+ const wireCost=estimatedWireM===null||a.wireCostPerM===null?null:estimatedWireM*a.wireCostPerM;
+ const ecuCost=sum(ecus,e=>e.cost),enabledPowerW=a.enabledEcuWatts===null?null:enabled.length*a.enabledEcuWatts;
+ const energyKWh=enabledPowerW===null||a.durationHours===null?null:enabledPowerW*a.durationHours/1000;
+ return {schema:'zarc-studio.architecture-tradeoff/1',scope:'DECLARED_CONFIGURATION_AND_EXPLICIT_ASSUMPTIONS',name:snapshot.name,kind:snapshot.kind,architecture:snapshot.architecture,
+  assumptions:a,bom:ecus.map(e=>({id:e.id,name:e.name,enabled:e.enabled,quantity:1,declaredCost:e.cost})),
+  configuredEcus:ecus.length,enabledEcus:enabled.length,services:snapshot.services.length,networkLinks:routes.filter(r=>r.kind==='network').length,powerLinks:routes.filter(r=>r.kind==='power').length,
+  declaredCpu:sum(ecus,e=>e.cpu),allocatedCpu:sum(snapshot.services,s=>s.cpu),enabledCpu:sum(enabled,e=>e.cpu),
+  anchorNetworkM,anchorPowerM,estimatedWireM,ecuCost,wireCost,totalIllustrativeCost:wireCost===null?null:ecuCost+wireCost,enabledPowerW,energyKWh,
+  limitations:['ECU BOM is a configured inventory, not a procurement BOM.','CPU values are declared budget units, not throughput or utilization.','Anchor distances are straight-line reference positions, not routed cable or verified CAD. Each declared link counts separately.','Wire cost uses the same unspecified illustrative cost units as declared ECU cost; no currency or market price is inferred.','Energy is a constant assumed load for enabled ECUs only; no vehicle energy, thermal behavior or physical measurement is claimed.']};
+}
+export function compareArchitectureTradeoffs(current,assumptions={}){
+ return [architectureTradeoff(current,assumptions),...['distributed','domain','zonal','centralized','hybrid'].map(kind=>architectureTradeoff(template(current.kind,kind),assumptions))];
+}

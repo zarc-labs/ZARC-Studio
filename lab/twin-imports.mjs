@@ -120,8 +120,8 @@ export function fromKicadBoard(input,scope){
  const b=builder(scope,'KiCad PCB inspection profile'),U='unavailable';
  b.add('domain','vehicle','domain','Unmapped electronics',{},U);b.add('subsystem','domain','subsystem','Unmapped electronics subsystem',{},U);b.add('zone','subsystem','zone','No zone mapping',{},U);b.add('ecu','zone','ecu','No ECU mapping',{},U);b.add('assembly','ecu','assembly','Imported board assembly',{},U);
  const general=record(root,'general',false),setup=record(root,'setup',false),stackup=setup?record(setup,'stackup',false):null;
- const omitted=root.slice(1).filter(x=>!Array.isArray(x)||!['version','generator','generator_version','general','paper','title_block','layers','setup','net','footprint','segment','via'].includes(x[0])).length;
- b.add('pcb','assembly','pcb','User-supplied PCB',{formatVersion:version,coordinateUnit:'mm',declaredThicknessMm:general?optionalNumber(general,'thickness'):null,stackupDeclared:!!stackup,omittedTopLevelRecords:omitted,scope:'Partial inspection; no DRC, copper fill, arcs, graphics or verified physical connectivity'});
+ const omitted=root.slice(1).filter(x=>!Array.isArray(x)||!['version','generator','generator_version','general','paper','title_block','layers','setup','net','footprint','segment','via','arc'].includes(x[0])).length;
+ b.add('pcb','assembly','pcb','User-supplied PCB',{formatVersion:version,coordinateUnit:'mm',declaredThicknessMm:general?optionalNumber(general,'thickness'):null,stackupDeclared:!!stackup,omittedTopLevelRecords:omitted,scope:'Partial inspection; no DRC, copper fill, graphics or verified physical connectivity'});
  const layers=new Map(),nets=new Map(),refs=new Set();
  const layerRows=section(root,'layers');need(layerRows.length>0&&layerRows.length<=128,'Layer inventory limit');
  for(const l of layerRows){
@@ -173,7 +173,7 @@ export function fromKicadBoard(input,scope){
    connect(p,pid);
   }
  }
- const tracks=root.slice(1).filter(x=>tag(x,'segment')||tag(x,'via'));need(tracks.length<=12000,'Track inventory limit');
+ const tracks=root.slice(1).filter(x=>tag(x,'segment')||tag(x,'via')||tag(x,'arc'));need(tracks.length<=12000,'Track inventory limit');
  const ids=new Set();
  for(const [i,t] of tracks.entries()){
   const rawId=field(t,'uuid',false)??field(t,'tstamp',false),tid=t[0]+'/'+(rawId?encodeURIComponent(rawId):'ordinal-'+i);
@@ -181,6 +181,12 @@ export function fromKicadBoard(input,scope){
   if(t[0]==='segment'){
    const start=vector(t,'start',2),end=vector(t,'end',2),width=number(field(t,'width'),{positive:true}),layer=field(t,'layer');
    need(layers.has(layer),'Unknown segment layer');b.add(tid,'pcb','trace-segment','Straight track '+i,{x1Mm:start[0],y1Mm:start[1],x2Mm:end[0],y2Mm:end[1],widthMm:width,layer,sourceObjectId:rawId});
+  }else if(t[0]==='arc'){
+   const start=vector(t,'start',2),mid=vector(t,'mid',2),end=vector(t,'end',2),width=number(field(t,'width'),{positive:true}),layer=field(t,'layer');
+   need(layers.has(layer),'Unknown arc layer');
+   const [ax,ay]=start,[bx,by]=mid,[cx,cy]=end;
+   need(Math.abs((bx-ax)*(cy-ay)-(by-ay)*(cx-ax))>1e-10,'Degenerate arc');
+   b.add(tid,'pcb','trace-segment','Curved track '+i,{x1Mm:ax,y1Mm:ay,xMidMm:bx,yMidMm:by,x2Mm:cx,y2Mm:cy,widthMm:width,layer,sourceObjectId:rawId,curve:'three-point circular arc'});
   }else{
    const at=vector(t,'at',2),diameter=number(field(t,'size'),{positive:true}),drill=number(field(t,'drill'),{positive:true}),ls=record(t,'layers');
    need(drill<=diameter&&ls.length===3&&ls.slice(1).every(v=>layers.has(v)),'Invalid via layer or dimensions');
