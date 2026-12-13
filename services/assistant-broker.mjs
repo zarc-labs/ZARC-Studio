@@ -26,7 +26,11 @@ const TASK_GUIDANCE=Object.freeze({
  'documentation':'Draft documentation with evidence boundaries; notes proposal only when applicable.',
  'review-summary':'Separate confirmed supplied observations, open questions and recommendations.',
  'configuration-proposal':'Propose a complete replacement JSON text against the exact selected configuration; mark all changes unapproved. For engineering field changes use a distinct project display name so a separate synthetic candidate can be created without replacing the original.',
- 'source-proposal':'Propose exact scratch source replacement only, with rationale; do not execute, merge or deploy.'
+ 'source-proposal':'Propose exact scratch source replacement only, with rationale; do not execute, merge or deploy.',
+ 'requirement-quality':'Identify ambiguous wording, missing measurable conditions or unclear acceptance in selected requirements. Do not edit the baseline.',
+ 'architecture-suggestions':'Compare declared virtual topology and resource tradeoffs; identify assumptions and human review needs. No physical suitability or safety acceptance.',
+ 'log-summary':'Summarize only selected recorded diagnostic lines, distinguish reported messages from inferred causes and identify missing context.',
+ 'evidence-search':'Find selected trace/evidence references or indexed excerpts; distinguish recorded references from independently verified evidence, never create a verdict.'
 });
 export function openAssistantAudit(path){
  if(typeof path!=='string'||!isAbsolute(path)||path.length>4096)fail();
