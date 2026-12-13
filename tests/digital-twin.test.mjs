@@ -104,3 +104,19 @@ test('strict portable byte cap applies to generated datasets as well as input',(
  raw.nodes[0].properties.note='😀';
  assert.equal(parse(JSON.stringify(raw)).node('vehicle').properties.note,'😀');
 });
+
+test('large immutable hierarchy search and sibling windows preserve order and isolation',()=>{
+ const d=reference(fixture()).document();
+ for(let i=0;i<15000;i++)d.nodes.push({id:'extra:'+i,parent:'ecu:a',kind:'component',name:i%2?'Sample power':'Sample motion',classification:'user-supplied',source:'fixture',properties:{},links:[]});
+ const t=model(d),ids=t.children('ecu:a');
+ for(const offset of [0,100,1000,14999,20000]){
+  const page=t.childrenPage('ecu:a',offset,100);
+  assert.equal(page.total,ids.length);
+  assert.deepEqual(page.rows,ids.slice(offset,offset+100).map(id=>t.node(id)));
+ }
+ const q='sample power',matches=d.nodes.filter(n=>[n.id,n.name,n.kind,n.classification].join(' ').toLowerCase().includes('sample')&&[n.id,n.name,n.kind,n.classification].join(' ').toLowerCase().includes('power'));
+ for(const offset of [0,50,500,7000,20000])assert.deepEqual(t.search(q,offset,50),{total:matches.length,rows:matches.slice(offset,offset+50)});
+ const first=t.search(q,0,1);first.rows[0].name='changed';assert.equal(t.search(' SAMPLE   POWER ',0,1).rows[0].name,'Sample power');
+ assert.equal(t.search('not found').total,0);assert.equal(t.search(q).total,matches.length);
+ assert.throws(()=>t.childrenPage('ecu:a',-1));assert.throws(()=>t.childrenPage('ecu:a',0,501));assert.throws(()=>t.childrenPage('missing'));
+});
