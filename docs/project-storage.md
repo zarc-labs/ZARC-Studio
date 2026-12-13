@@ -60,6 +60,62 @@ A native project directory owns one project configuration. A future managed work
 
 Internal execution evidence: [ARC-007](../evidence/tasks/arc-007.txt), [backup/restore candidate](../evidence/tasks/prj-012.txt), [locking candidate](../evidence/tasks/prj-017.txt). Foundation executed eight storage regression groups; these are not cross-platform, power-loss, or independent qualification.
 
+## Session state and restart
+
+The persistence scope is declared once in code — `WORKSPACE_DOCUMENT_FIELDS`,
+`PROJECT_CONFIGURATION_FIELDS` and `WORKSPACE_SESSION_STATE_TRANSIENT` in
+`lab/project.mjs` — and both the Studio interface and this page read that
+declaration instead of restating it. `tests/workspace-persistence-scope.test.mjs`
+fails if the three drift apart.
+
+**What survives a restart.** A workspace document carries `schema`, `active` and
+`projects`, and each project carries only the nine admitted configuration fields
+`version`, `name`, `kind`, `architecture`, `parameters`, `ecus`, `services`,
+`links` and `packages`. Workspace restore rejects any document with an additional
+top-level member, so nothing outside that envelope can be written to
+`workspace.json`, to the native workspace store, or to the optional browser
+recovery copy. Engineering data written by the native host is the same
+configuration document.
+
+**What does not survive a restart.** Reopening a project does not restore session
+working state. Studio states this in the footer as an explicit warning that names
+the categories currently held only in the open tab
+(`#sessionScopeWarning`), and repeats the full scope on the Project perspective
+(`#persistenceScope`). The declared categories are:
+
+- `projectConfiguration` — project configuration edits until you export them or the
+  native workspace store saves them.
+- `scratchSourceDocuments` — local source text; export it explicitly, or enable the
+  opt-in scratch checkpoint.
+- `projectNotes` — notes; export them explicitly, or enable the scratch checkpoint.
+- `otherProjectScratch` — work held in memory for projects that are not active.
+- `measurementRecordings`, `signalCaptures`, `triggerWindows` — recordings, captures
+  and trigger windows; each is retained only by its own export.
+- `calibrationDocuments`, `scenarioDefinitions`, `measurementToolState` — calibration
+  edits, scenario definitions and assertions, and measurement working selections.
+- `requirementsDrafts`, `engineeringAnnotations`, `twinWorkingModel`, `viewpoints` —
+  draft changes, engineering and safety annotations, twin edits and saved viewpoints.
+- `mediaRecordings`, `activeOperations` — renderer video recordings and any in-progress
+  build, capture, scenario run or native operation.
+- `presentationLayout` — tabs, panels, split and viewport sizes.
+
+**Opt-in exceptions, all off by default and all confirmed before use.** Local
+recovery (`createWorkspaceRecovery`) retains a configuration-only copy of the
+workspace bounded to 2,000,000 bytes. The scratch checkpoint
+(`validateScratchCheckpoint`) retains configurations plus local source text and
+notes only, up to 3,000,000 bytes, and its own dialog states that other artifact
+types are not retained. Current-layout retention (`CURRENT_LAYOUT_KEY`, 65,536
+bytes) and named layouts store presentation settings, never engineering data. The
+native host session keeps display geometry only within 16,384 bytes. None of these
+paths is a session restore, and enabling one never changes what the workspace
+document itself persists.
+
+Deliberate limitation: full session restore is not implemented. Broadening the
+persisted scope would move unsaved user content into browser storage or workspace
+files, which is a retention and privacy decision rather than a storage fix. Studio
+therefore makes the boundary visible and prompts before an explicit close, project
+close or workspace install, naming the categories at risk in that prompt.
+
 ## CR-006 retention policy candidate
 
 The [owner direction](governance/cr-006-retention-direction.json) defines local-first, class-configurable retention and default-deny external transmission. `lab/retention-policy.mjs` evaluates expiry from explicit class policy and record metadata without accessing the filesystem, deleting data or granting disclosure. Required evidence, active data and legal holds are retained; missing policy does not permit disposal. The trusted storage service must independently verify exact identity, approvals, holds and recovery copies before any mutation. Deployment retention durations and actual deletion integration remain open; STU-DATA-003 is not promoted.
