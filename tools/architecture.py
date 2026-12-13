@@ -162,6 +162,18 @@ def check_manifest(manifest, sources):
         for path in entry.get('files') or []:
             if path not in owner:
                 problems.append(f'bare specifier {specifier} admits unknown file {path}')
+    admitted_edges = manifest.get('admitted_edges')
+    if not isinstance(admitted_edges, list):
+        problems.append('manifest admitted_edges must be a list')
+        admitted_edges = []
+    for entry in admitted_edges:
+        source, target = entry.get('from'), entry.get('to')
+        if source not in owner:
+            problems.append(f'admitted edge source {source} is not a covered file')
+        if target not in owner:
+            problems.append(f'admitted edge target {target} is not a covered file')
+        if not str(entry.get('reason') or '').strip():
+            problems.append(f'admitted edge {source} -> {target} has no reason')
     return problems, by_id, owner
 
 
@@ -171,6 +183,9 @@ def check_graph(manifest, by_id, owner, sources):
     for entry in manifest.get('bare') or []:
         for path in entry.get('files') or []:
             bare.setdefault(path, set()).add(entry.get('specifier'))
+    # Named file pairs, never layer pairs, so admitting one harness cannot open
+    # the edge for every other file in its layer.
+    cross_layer = {(str(e.get('from')), str(e.get('to'))) for e in manifest.get('admitted_edges') or []}
     edges = {}
     for path in sorted(sources):
         if path not in owner:
@@ -195,8 +210,9 @@ def check_graph(manifest, by_id, owner, sources):
             edges.setdefault(path, set()).add(target)
             allowed = layer.get('may_import') or []
             if owner[target] != layer['id'] and owner[target] not in allowed:
-                problems.append(
-                    f'{path} ({layer["id"]}) imports {target} ({owner[target]}), which {layer["id"]} may not import')
+                if (path, target) not in cross_layer:
+                    problems.append(
+                        f'{path} ({layer["id"]}) imports {target} ({owner[target]}), which {layer["id"]} may not import')
     problems += check_cycles(edges)
     return problems, edges
 
@@ -279,6 +295,14 @@ def render(manifest, by_id, owner, edges):
         lines.append(f'- `{entry["specifier"]}` in {", ".join(f"`{p}`" for p in entry["files"])}: {entry["reason"]}')
     if admitted:
         lines.append('')
+    edges_admitted = manifest.get('admitted_edges') or []
+    lines += ['## Admitted cross-layer edges', '']
+    if not edges_admitted:
+        lines += ['No edge outside a layer\'s `may_import` is admitted.', '']
+    for entry in edges_admitted:
+        lines.append(f'- `{entry["from"]}` imports `{entry["to"]}`: {entry["reason"]}')
+    if edges_admitted:
+        lines.append('')
     lines += [
         '## Rules enforced here',
         '',
@@ -287,6 +311,8 @@ def render(manifest, by_id, owner, edges):
         '- An edge is permitted only when the source layer lists the target layer in `may_import`.',
         '- Node built-ins are refused outside the tooling layers, so `core` and `domain` stay environment-neutral.',
         '- A bare specifier is permitted only for the file that declares it, with a stated reason.',
+        '- An edge outside a layer\'s `may_import` is admitted only when both files are named individually, so a '
+        'grant for one harness never opens the edge for its layer.',
         '- An import cycle is a failure: layering that loops cannot be compiled down or tested independently.',
         '',
         '## Limits',
@@ -341,6 +367,7 @@ def self_test():
              'may_import': ['core', 'domain'], 'may_import_node': True},
         ],
         'bare': [{'specifier': 'engine', 'files': ['lab/scene.mjs'], 'reason': 'stated'}],
+        'admitted_edges': [],
     }
     sources = {
         'core/bus.mjs': "import {expect} from './errors.mjs';\n",
@@ -394,6 +421,29 @@ def self_test():
          'boolean')
     case('bare without reason', lambda m, t: m['bare'][0].__setitem__('reason', ''), 'no reason')
     case('bare for unknown file', lambda m, t: m['bare'][0]['files'].append('lab/missing.mjs'), 'unknown file')
+    case('admitted edge without reason',
+         lambda m, t: m.__setitem__('admitted_edges',
+                                    [{'from': 'lab/scene.mjs', 'to': 'tools/check.mjs', 'reason': ''}]),
+         'has no reason')
+    case('admitted edge for uncovered file',
+         lambda m, t: m.__setitem__('admitted_edges',
+                                    [{'from': 'lab/ghost.mjs', 'to': 'tools/check.mjs', 'reason': 'stated'}]),
+         'is not a covered file')
+
+    # An admission must name both files: granting one pair cannot open the edge
+    # for every other file in the source layer.
+    escaped = dict(sources, **{'lab/scene.mjs': "import {x} from '../tools/check.mjs';\n"})
+    granted = json.loads(json.dumps(manifest))
+    granted['admitted_edges'] = [{'from': 'lab/scene.mjs', 'to': 'tools/check.mjs', 'reason': 'stated'}]
+    found = ' | '.join(check_document(granted, escaped)[0])
+    if 'may not import' in found:
+        raise ArchitectureError(f'named edge was still refused: {found}')
+    shifted = json.loads(json.dumps(granted))
+    shifted['admitted_edges'][0]['from'] = 'lab/model.mjs'
+    found = ' | '.join(check_document(shifted, escaped)[0])
+    if 'may not import' not in found:
+        raise ArchitectureError('admission opened the edge for another file')
+    cases.append('cross-layer admission is per file pair')
     print(f'{len(cases)} negative cases rejected')
 
 
