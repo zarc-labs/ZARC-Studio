@@ -1,6 +1,6 @@
 /* Optional trusted-service collaboration boundary. Not a network endpoint. */
 import {appendCollaborationEvent,collaborationState,serializeCollaborationMetadata,assertCollaborationRevision} from './collaboration-metadata.mjs';
-import {assertEntityBinding,validArtifactTarget,artifactTargetCurrent} from './collaboration-artifacts.mjs';
+import {assertEntityBinding,validArtifactTarget,artifactTargetCurrent,entityId} from './collaboration-artifacts.mjs';
 const ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/;
 const SHA = /^[a-f0-9]{64}$/;
 const roles = new Set(['viewer', 'contributor', 'reviewer', 'administrator']);
@@ -187,7 +187,7 @@ export function createCollaborationService({enabled = false, authenticate, proje
       if(selection===null) project.presence.delete(subject);
       else if(selection!==undefined) {
         if (!selection || (!validArtifactTarget(selection)&&(Object.keys(selection).length!==3 || !['kind','id','revision'].every(k=>Object.hasOwn(selection,k)))) ||
-          !['project','component','requirement','source'].includes(selection.kind) || !validId(selection.id) || selection.revision!==revision)
+          !['project','component','requirement','source'].includes(selection.kind) || !entityId(selection.kind,selection.id) || selection.revision!==revision)
           fail('INVALID_INPUT','Current revision selection required');
         if(enforceEntityBindings)assertEntityBinding(selection,context);
         project.presence.set(subject,{...copy(selection),expiresAt:time+30000});
