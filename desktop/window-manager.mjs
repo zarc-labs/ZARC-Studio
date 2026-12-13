@@ -1,7 +1,7 @@
 /* Native candidate lifecycle; no renderer IPC or engineering authority. */
 import {randomUUID} from 'node:crypto';
-import {recoverWindowBounds} from './workspace-layout.mjs';
-const pages=Object.freeze(['vehicle','architecture','hardware','software','simulation','measurement','diagnostics','requirements','verification','project']);
+import {recoverWindowBounds,desktopWorkspacePages} from './workspace-layout.mjs';
+const pages=desktopWorkspacePages;
 export const workspacePages=pages;
 const idPattern=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 const exact=(v,keys)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validateDesktopLayout,editDesktopLayout,recoverWindowBounds} from '../desktop/workspace-layout.mjs';
+import {validateDesktopLayout,editDesktopLayout,recoverWindowBounds,desktopWorkspacePages} from '../desktop/workspace-layout.mjs';
 const rect={x:0,y:0,width:1200,height:800};
 const initial=()=>({version:1,revision:0,windows:[{id:'main',bounds:rect,root:{kind:'group',id:'g',tabs:['vehicle','architecture','software'],active:'vehicle'}}]});
 const apply=(v,a)=>editDesktopLayout(v,v.revision,a);
@@ -64,4 +64,15 @@ test('display recovery updates every window atomically without changing layout t
  const before=JSON.stringify(v);assert.throws(()=>apply(v,{kind:'recover-displays',displays:[]}));
  assert.throws(()=>apply(v,{kind:'recover-displays',displays:[primary,{...left,width:0}]}));
  assert.equal(JSON.stringify(v),before);
+});
+
+test('shared desktop perspective catalog supports all eleven tabs and assistant detachment',()=>{
+ const v=initial(),pages=desktopWorkspacePages.slice();
+ v.windows[0].root.tabs=pages;v.windows[0].root.active='assistant';
+ assert.equal(pages.length,11);assert.ok(Object.isFrozen(desktopWorkspacePages));assert.deepEqual(validateDesktopLayout(v),v);
+ const detached=apply(v,{kind:'detach',source:'g',tab:'assistant',window:'assistant-window',group:'assistant-group',bounds:rect});
+ assert.deepEqual(detached.windows[1].root.tabs,['assistant']);
+ const back=apply(detached,{kind:'move',source:'assistant-group',target:'g',tab:'assistant',index:pages.indexOf('assistant')});
+ assert.deepEqual(back.windows[0].root.tabs,pages);assert.equal(back.windows[0].root.active,'assistant');
+ const invalid=initial();invalid.windows[0].root.tabs.push('unregistered');assert.throws(()=>validateDesktopLayout(invalid));
 });
