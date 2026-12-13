@@ -294,11 +294,13 @@
         "core/project-context.mjs",
         "core/saved-project-build.mjs",
         "core/semantic-rename.mjs",
-        "core/assistant-policy.mjs"
+        "core/assistant-policy.mjs",
+        "core/assistant-context.mjs"
       ],
       "tests": [
         "tests/architecture.test.mjs",
-        "tests/assistant-policy.test.mjs"
+        "tests/assistant-policy.test.mjs",
+        "tests/assistant-context.test.mjs"
       ],
       "rationale": "Current reusable engineering component or clean-sheet composition; review leads only, no execution claim."
     },
