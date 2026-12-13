@@ -1,6 +1,7 @@
 // Direct composition with the modern shell; no legacy adapter or runtime authority.
 import {reference,parse,model,diff,MAX_BYTES,fromDbc} from '../lab/digital-twin.mjs';
 import {verifyArtifactSignature} from '../requirements/artifact-signature.mjs';
+import {mountVirtualWindow} from './virtual-window.mjs';
 
 export function mountTwin({root,inspector,pick,download,guard,projectIdentity,visualize,openVehicle,openTrace,graphRoot=null}){
  const el=(tag,value='')=>{const n=document.createElement(tag);n.textContent=value;return n;};
@@ -11,14 +12,14 @@ export function mountTwin({root,inspector,pick,download,guard,projectIdentity,vi
  status.setAttribute('role','status');
  const file=el('input');file.type='file';file.accept='.json,application/json';
  const other=el('input');other.type='file';other.accept='.json,application/json';
- let ref=null,imported=null,active=null,id=null,offset=0,childOffset=0,relationOffset=0,selection=new Set(),dirty=false,serial=null,lastHost=null,assemblyOpen=false,exploded=false,isolated=false,graphOffset=0,importEpoch=0,signatureEvidence=null;
+ let ref=null,imported=null,active=null,id=null,offset=0,childOffset=0,relationOffset=0,selection=new Set(),dirty=false,serial=null,lastHost=null,assemblyOpen=false,exploded=false,isolated=false,graphOffset=0,importEpoch=0,signatureEvidence=null,childVirtual=false,childVirtualView=null,childVirtualId=null;
  const signedFile=el('input');signedFile.type='file';signedFile.accept='.json,application/json';
  const publicKey=el('input');publicKey.type='file';publicKey.accept='.der,.spki';
  const signature=el('input');signature.type='file';signature.accept='.sig';
  const pin=el('input');pin.type='text';pin.maxLength=64;pin.placeholder='64 hex characters';
  const signedStatus=el('p','No signed dataset verified.');signedStatus.setAttribute('role','status');
  function choose(next,link=true){
-  active.node(next);if(next!==id){graphOffset=0;childOffset=relationOffset=0;}id=next;
+  active.node(next);if(next!==id){graphOffset=0;childOffset=relationOffset=0;childVirtualView=null;childVirtualId=null;}id=next;
   if(link&&active===ref){const host=active.host(id);if(host!==null&&host!==lastHost){lastHost=host;pick(host);return;}}
   render();
  }
@@ -40,9 +41,14 @@ export function mountTwin({root,inspector,pick,download,guard,projectIdentity,vi
   const nextStatus=(active===ref?'Reference / declared configuration · no runtime evidence':'USER-SUPPLIED dataset · all source assertions unverified')+' · '+(active===ref?'active project':'imported document')+(active===imported&&signatureEvidence?' · signature verified against operator-pinned key; independent source trust not established':'');if(status.textContent!==nextStatus)status.textContent=nextStatus;
   const current=active.node(id),path=active.path(id);
   navigation.replaceChildren(el('strong','Hierarchy path'),...path.map(navButton));
-  let children=active.childrenPage(id,childOffset,100);const clamped=Math.min(childOffset,Math.max(0,Math.floor((children.total-1)/100)*100));if(clamped!==childOffset){childOffset=clamped;children=active.childrenPage(id,childOffset,100);}navigation.append(el('strong','Children ('+children.total+')'),...children.rows.map(navButton));
+  let children=active.childrenPage(id,childOffset,100);const clamped=Math.min(childOffset,Math.max(0,Math.floor((children.total-1)/100)*100));if(clamped!==childOffset){childOffset=clamped;children=active.childrenPage(id,childOffset,100);}navigation.append(el('strong','Children ('+children.total+')'));
+  if(childVirtual&&children.total>100){
+   const initial=childVirtualId===id?childVirtualView?.firstIndex??childOffset:childOffset;
+   const captured=active,parent=id,view=mountVirtualWindow({count:children.total,read:(start,length)=>captured.childrenPage(parent,start,length).rows,renderRow:n=>{const row=el('div',n.kind+' · '+n.name);row.title=row.textContent;return row;},label:'Continuous hierarchy children',kind:'listbox',onChoose:n=>guard(()=>choose(n.id)),initialIndex:initial});
+   childVirtualView=view;childVirtualId=id;view.viewport.dataset.twinFocus='child-virtual-window';navigation.append(btn('Return to paginated children',()=>{childOffset=Math.floor(view.firstIndex/100)*100;childVirtual=false;childVirtualView=null;render();navigation.querySelector('[data-twin-focus="children-preview"]')?.focus();},'children-return'),view.root);view.refresh();
+  }else{childVirtualView=null;childVirtualId=null;navigation.append(...children.rows.map(navButton));}
   function browse(root,total,offset,update,key){if(total<=100)return;const range=el('p',(offset+1)+'–'+Math.min(offset+100,total)+' of '+total);range.setAttribute('role','status');const prev=btn('Previous '+key,()=>{update(Math.max(0,offset-100));render();},key+'-previous'),next=btn('Next '+key,()=>{update(offset+100);render();},key+'-next');prev.disabled=offset===0;next.disabled=offset+100>=total;root.append(range,prev,next);}
-  browse(navigation,children.total,childOffset,n=>{childOffset=n;},'children');
+  if(!childVirtual||children.total<=100){browse(navigation,children.total,childOffset,n=>{childOffset=n;},'children');if(children.total>100)navigation.append(btn('Continuous children preview',()=>{childVirtual=true;render();childVirtualView?.viewport.focus({preventScroll:true});},'children-preview'));}
   const matches=query.value.trim()?active.search(query.value,offset,50):{rows:[],total:0};
   results.replaceChildren(el('p',query.value.trim()?matches.total+' matches · '+(matches.rows.length?offset+1:0)+'–'+(offset+matches.rows.length):'Enter a query to search all components.'),...matches.rows.map(navButton));
   const previous=btn('Previous results',()=>{offset=Math.max(0,offset-50);render();}),next=btn('Next results',()=>{offset+=50;render();});
@@ -62,7 +68,7 @@ export function mountTwin({root,inspector,pick,download,guard,projectIdentity,vi
   else if(assemblyOpen){assemblyOpen=false;visualize(null);}
   inspector.replaceChildren(details,comparison);renderGraph();if(focusKey){const candidates=[...scope.querySelectorAll('[data-twin-focus]')].filter(n=>!n.disabled);(candidates.find(n=>n.dataset.twinFocus===focusKey)??candidates.find(n=>n.dataset.twinFocus==='node:'+id)??candidates[0]??heading).focus({preventScroll:true});}
  }
- function install(next){if(assemblyOpen){assemblyOpen=false;visualize(null);}active=next;id=next.root;offset=0;graphOffset=0;childOffset=relationOffset=0;selection.clear();query.value='';comparison.textContent='';diffView.textContent='';render();}
+ function install(next){if(assemblyOpen){assemblyOpen=false;visualize(null);}active=next;id=next.root;offset=0;graphOffset=0;childOffset=relationOffset=0;childVirtual=false;childVirtualView=null;childVirtualId=null;selection.clear();query.value='';comparison.textContent='';diffView.textContent='';render();}
  async function read(input){const f=input.files[0];input.value='';if(!f)return null;if(f.size>MAX_BYTES)throw Error('Twin file exceeds size limit');return parse(await f.text());}
  file.onchange=()=>guard(async()=>{const epoch=++importEpoch,project=projectIdentity(),next=await read(file);if(!next||project!==projectIdentity()||epoch!==importEpoch)return;if(dirty&&!confirm('Replace unexported imported twin?'))return;signatureEvidence=null;signedStatus.textContent='No signed dataset verified.';imported=next;dirty=true;install(next);});
  async function bytes(input,max){const f=input.files[0];if(!f||f.size<1||f.size>max)throw Error('Missing or oversized signed import file');return new Uint8Array(await f.arrayBuffer());}
@@ -84,7 +90,7 @@ export function mountTwin({root,inspector,pick,download,guard,projectIdentity,vi
   pickGeometry(componentId){if(active===ref&&assemblyOpen)choose(componentId);},
   assemblyActive:()=>assemblyOpen,
   snapshot(){return {imported:imported?.document()??null,dirty,signatureEvidence};},
-  restore(a){importEpoch++;graphOffset=0;signatureEvidence=a?.signatureEvidence??null;signedStatus.textContent=signatureEvidence?'Previous session verification report retained; source trust not independently established.':'No signed dataset verified.';if(assemblyOpen){assemblyOpen=false;visualize(null);}exploded=false;isolated=false;imported=a?.imported?model(a.imported):null;dirty=a?.dirty===true;ref=null;active=null;serial=null;id=null;lastHost=null;selection.clear();comparison.textContent='';diffView.textContent='';query.value='';offset=0;childOffset=relationOffset=0;},
+  restore(a){importEpoch++;graphOffset=0;childVirtual=false;childVirtualView=null;childVirtualId=null;signatureEvidence=a?.signatureEvidence??null;signedStatus.textContent=signatureEvidence?'Previous session verification report retained; source trust not independently established.':'No signed dataset verified.';if(assemblyOpen){assemblyOpen=false;visualize(null);}exploded=false;isolated=false;imported=a?.imported?model(a.imported):null;dirty=a?.dirty===true;ref=null;active=null;serial=null;id=null;lastHost=null;selection.clear();comparison.textContent='';diffView.textContent='';query.value='';offset=0;childOffset=relationOffset=0;},
   dirty:()=>dirty
  };
 }
