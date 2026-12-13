@@ -396,9 +396,23 @@ function assemble(kind,shape,detail){
  shellLoft(greenhouse,{from:shape.cabin.from,to:shape.cabin.to,sections:d.roofSections,ring:d.ring,width:cabinWidth,bottom:x=>belt(x)+.02,top:roof,exponent:()=>ROOF_EXPONENT});
  add({id:'body-roof',name:'Roof and cant rail structure',role:'paint',group:'roof',explodeOffset:[0,.62,0]},greenhouse,{probe:'volume'});
 
- const interior=soup();
- shellLoft(interior,{from:shape.cabin.from+.12,to:shape.cabin.to-.14,sections:Math.max(4,d.roofSections-2),ring:Math.max(6,d.ring-4),width:x=>cabinWidth(x)*.82,bottom:x=>belt(x)+.07,top:x=>roof(x)-.07,exponent:()=>4.2});
- add({id:'interior',name:'Cabin interior',role:'interior',group:'roof',explodeOffset:[0,.52,0]},interior,{probe:'volume'});
+ // Fictional cabin furnishings are individual inspectable assemblies, not OEM CAD.
+ const cabinLength=shape.cabin.to-shape.cabin.from,cabinMid=shape.cabin.from+cabinLength*.5;
+ const interior=soup(),floorY=belt(cabinMid)-.24;
+ box(interior,[cabinMid,floorY,0],[cabinLength*.80,.045,shape.width*.62]);
+ add({id:'interior',name:'Cabin floor and interior base',role:'interior',group:'interior',explodeOffset:[0,.22,0]},interior,{probe:'volume'});
+ const seats=soup(),seatX=shape.cabin.from+cabinLength*.54,seatY=belt(seatX)-.12,seatWidth=shape.width*.20,seatLength=Math.min(.48,cabinLength*.34),seatTop=Math.min(roof(seatX)-.095,belt(seatX)+.25);
+ for(const side of [-1,1]){const z=side*shape.width*.20;box(seats,[seatX,seatY,z],[seatLength,.11,seatWidth]);beam(seats,[seatX-seatLength*.38,seatY+.045,z],[seatX-seatLength*.54,seatTop-.075,z],seatWidth,.10);box(seats,[seatX-seatLength*.54,seatTop-.05,z],[.12,.10,seatWidth*.48]);}
+ add({id:'front-seats',name:'Front seat assemblies',role:'interior',group:'interior-seats',explodeOffset:[0,.56,0]},seats,{probe:'volume'});
+ if(kind!=='Commercial'){const rearSeat=soup(),x=shape.cabin.from+cabinLength*.28,y=belt(x)-.10,top=Math.min(roof(x)-.10,belt(x)+.20),l=Math.min(.36,cabinLength*.22);box(rearSeat,[x,y,0],[l,.10,shape.width*.57]);beam(rearSeat,[x-l*.42,y+.04,0],[x-l*.60,top,0],shape.width*.57,.09);add({id:'rear-seat',name:'Rear bench assembly',role:'interior',group:'interior-seats',explodeOffset:[0,.53,0]},rearSeat,{probe:'volume'});}
+ const dash=soup(),dashX=shape.cabin.from+cabinLength*.80,dashY=belt(dashX)+.03;
+ box(dash,[dashX,dashY,0],[Math.min(.24,cabinLength*.15),.13,shape.width*.62]);
+ box(dash,[seatX,seatY+.01,0],[seatLength*.85,.14,.15]);
+ add({id:'dashboard',name:'Dashboard and center console',role:'trim',group:'interior-controls',explodeOffset:[.13,.45,0]},dash,{probe:'volume'});
+ const steering=soup(),wheelX=dashX-Math.min(.20,cabinLength*.13),wheelY=Math.min(roof(wheelX)-.20,dashY+.11),wheelZ=shape.width*.20,steeringRadius=.145;
+ for(let i=0;i<d.wheel;i++){const a=i/d.wheel*TAU,b=(i+1)/d.wheel*TAU;beam(steering,[wheelX,wheelY+Math.cos(a)*steeringRadius,wheelZ+Math.sin(a)*steeringRadius],[wheelX,wheelY+Math.cos(b)*steeringRadius,wheelZ+Math.sin(b)*steeringRadius],.025,.025,[1,0,0]);}
+ box(steering,[wheelX,wheelY,wheelZ],[.065,.08,.08]);beam(steering,[wheelX,wheelY,wheelZ],[dashX,wheelY-.045,wheelZ],.04,.04);
+ add({id:'steering-control',name:'Steering wheel and column',role:'trim',group:'interior-controls',explodeOffset:[.1,.44,0]},steering,{probe:'volume'});
 
  // Glazing -----------------------------------------------------------------------------
  const run=d.glassRun,wsLow=shape.cabin.to-.02,wsHigh=shape.cabin.to-run;
@@ -542,15 +556,18 @@ function assemble(kind,shape,detail){
  box(chassis,[shape.axles[1],.33,0],[.10,.11,shape.width*.62]);
  add({id:'chassis',name:'Ladder chassis',role:'metal',group:'chassis',explodeOffset:[0,-.14,0]},chassis,{probe:'volume'});
 
+ const suspension=soup(),brakes=soup();for(const [axle,x] of shape.axles.entries())for(const side of [-1,1]){const radius=shape.radii[axle],z=side*(shape.width/2-shape.tireWidth*.55);disc(brakes,[x,radius,z],radius*.57,.022,d.rim);beam(suspension,[x-.16,.34,side*.40],[x,radius,z*.85],.06,.045);beam(suspension,[x+.16,.34,side*.40],[x,radius,z*.85],.06,.045);beam(suspension,[x,radius,z*.78],[x,.63,z*.66],.07,.07);}
+ add({id:'brake-discs',name:'Reference brake discs',role:'metal',group:'brakes',explodeOffset:[0,-.08,0]},brakes,{probe:'volume'});
+ add({id:'suspension',name:'Reference suspension and steering links',role:'metal',group:'suspension',explodeOffset:[0,-.12,0]},suspension,{probe:'volume'});
  const power=soup();
  if(kind==='EV'){
-  box(power,[0,.33,0],[2.10,.12,shape.width*.56]);
+  box(power,[0,.285,0],[2.10,.035,shape.width*.56]);
   box(power,[shape.axles[1],.36,0],[.42,.34,shape.width*.42]);
  }else if(kind==='ICE'){
   box(power,[shape.axles[0]-.62,.52,0],[.62,.42,shape.width*.44]);
   box(power,[shape.axles[0]-1.12,.44,0],[.56,.30,.30]);
  }else if(kind==='Hybrid'){
-  box(power,[-.25,.33,0],[1.30,.12,shape.width*.50]);
+  box(power,[-.25,.285,0],[1.30,.035,shape.width*.50]);
   box(power,[shape.axles[0]-.10,.50,0],[.50,.36,shape.width*.40]);
  }else{
   box(power,[shape.axles[0]-.55,.55,0],[.70,.46,shape.width*.46]);
@@ -558,6 +575,10 @@ function assemble(kind,shape,detail){
  }
  add({id:'powertrain',name:kind==='EV'?'Battery pack and drive unit':'Powertrain assembly',role:'metal',group:'chassis',explodeOffset:[0,-.10,0]},power,{probe:'volume'});
 
+ const powerDetail=soup();if(kind==='EV'||kind==='Hybrid'){const span=kind==='EV'?2.0:1.2,cx=kind==='EV'?0:-.25,w=shape.width*(kind==='EV'?.52:.46);for(let i=0;i<4;i++)for(const side of [-1,1])box(powerDetail,[cx-span/2+span*(i+.5)/4,.34,side*w*.25],[span*.225,.075,w*.44]);}else{const x=shape.axles[0]-(kind==='ICE'?.62:.55),w=shape.width*.38;for(let i=0;i<4;i++)box(powerDetail,[x-.24+i*.16,.73,0],[.10,.045,w]);}
+ add({id:'powertrain-detail',name:kind==='EV'||kind==='Hybrid'?'Reference battery modules':'Reference engine cover ribs',role:'trim',group:'powertrain-detail',explodeOffset:[0,-.18,0]},powerDetail,{probe:'volume'});
+ const sensorHousings=soup();box(sensorHousings,[front-.15,belt(front-.15)-.12,0],[.07,.055,.18]);box(sensorHousings,[rear+.13,belt(rear+.13)-.10,0],[.06,.045,.12]);
+ add({id:'sensor-housings',name:'Illustrative front and rear sensor housings',role:'trim',group:'sensors',explodeOffset:[0,.18,0]},sensorHousings,{probe:'volume'});
  const mirrorX=shape.cabin.to-.28,mirrorY=belt(mirrorX)+.12;
  for(const [side,name] of SIDES){
   const mirrors=soup(),inner=roofHalf(mirrorX,mirrorY)-.008,outer=shape.width/2-.075;

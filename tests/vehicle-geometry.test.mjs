@@ -318,3 +318,5 @@ test('the document is JSON-safe data with no functions, cycles or non-finite num
   assert.equal(JSON.stringify(geometry).length,JSON.stringify(clone(geometry)).length);
  }
 });
+
+test('detailed fictional vehicle groups expose cabin, brakes, suspension, powertrain and sensor assemblies',()=>{for(const kind of KINDS){const x=createVehicleGeometry(kind);for(const id of ['front-seats','dashboard','steering-control','brake-discs','suspension','powertrain-detail','sensor-housings'])assert.ok(x.components.some(p=>p.id===id),kind+': '+id);assert.equal(x.components.some(p=>p.id==='rear-seat'),kind!=='Commercial');}});

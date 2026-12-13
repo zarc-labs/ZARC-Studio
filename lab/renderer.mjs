@@ -85,6 +85,8 @@ function gridTexture(B,scene){
  return texture;
 }
 
+function authoredNormalTexture(B,scene,role){const size=64,texture=new B.DynamicTexture('authored normal '+role,{width:size,height:size},scene,true),ctx=texture.getContext(),image=ctx.createImageData(size,size),data=image.data;const height=(x,y)=>{const u=x/size*Math.PI*2,v=y/size*Math.PI*2;if(role==='rubber')return Math.sin(u*4+Math.sin(v*2))*Math.sin(v*7)*.30;if(role==='interior')return (Math.sin(u*11)+Math.sin(v*13)+Math.sin((u+v)*17))*.055;if(role==='grille')return Math.cos(u*6)*Math.cos(v*6)*.25;if(role==='paint')return (Math.sin(u*13+v*9)+Math.cos(v*15-u*11))*.025;return Math.sin(u*6)*Math.sin(v*6)*.07;};for(let y=0;y<size;y++)for(let x=0;x<size;x++){const dx=height(x+1,y)-height(x-1,y),dy=height(x,y+1)-height(x,y-1),n=Math.hypot(dx,dy,1),i=(y*size+x)*4;data[i]=127.5*(1-dx/n);data[i+1]=127.5*(1-dy/n);data[i+2]=127.5*(1+1/n);data[i+3]=255;}ctx.putImageData(image,0,0);texture.update(false);texture.gammaSpace=false;texture.wrapU=texture.wrapV=B.Texture.WRAP_ADDRESSMODE;texture.uScale=texture.vScale=role==='paint'?12:role==='rubber'?4:6;texture.anisotropicFilteringLevel=4;return texture;}
+
 function contactShadow(B,scene){
  const size=256,texture=new B.DynamicTexture('contact',{width:size,height:size},scene,false),context=texture.getContext();
  const gradient=context.createRadialGradient(size/2,size/2,size*.04,size/2,size/2,size*.5);
@@ -141,6 +143,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   ringMat=pbr('ring','#1c5f52',{metallic:.1,roughness:.5,emissive:'#2fae8c',emissiveIntensity:.55}),
   offline=pbr('removed','#8a5560',{metallic:.2,roughness:.6,emissive:'#4a1f27',emissiveIntensity:.7}),
   selectedMat=pbr('selected','#ffce8a',{metallic:.3,roughness:.3,emissive:'#c48a3c',emissiveIntensity:1.6});
+ const allocationLow=pbr('allocation low','#53c7a2',{metallic:.15,emissive:'#207a63'}),allocationMid=pbr('allocation mid','#4ec8ea',{metallic:.15,emissive:'#247a9c'}),allocationHigh=pbr('allocation high','#eeb763',{metallic:.15,emissive:'#986423'}),allocationOver=pbr('allocation exceeded','#f38383',{metallic:.15,emissive:'#a33c3c'});
  const ground=new B.MeshBuilder.CreateGround('ground',{width:26,height:26},scene);
  ground.material=pbr('ground','#ffffff',{metallic:0,roughness:.94,texture:gridTexture(B,scene)});ground.position.y=-.02;ground.isPickable=false;ground.receiveShadows=true;
  contactShadow(B,scene);
@@ -167,17 +170,19 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   const disc=B.MeshBuilder.CreateCylinder('rim',{diameter:.44,height:.32,tessellation:20},scene);disc.material=rimMat;disc.parent=axle;
   wheelPivots.push(pivot);wheelSpin.push(axle);
  }
- let markers=new Map(),arcs=[],packets=[],snapshot=null,selected=null,view='xray',asset=null,assetRoot=null,explode=0,explodeTarget=0;
- let authoredKind=null,authoredParts=[],authoredMaterials=new Map(),topologyKey=null,groupFilter='',orbit=false,projection='perspective',userReduced=false;
- function setProjection(value){if(!['perspective','orthographic'].includes(value))throw Error('Invalid projection');projection=value;camera.mode=value==='orthographic'?B.Camera.ORTHOGRAPHIC_CAMERA:B.Camera.PERSPECTIVE_CAMERA;updateOrtho();}
+ let markers=new Map(),arcs=[],packets=[],snapshot=null,selected=null,additionalSelection=new Set(),view='xray',asset=null,assetRoot=null,explode=0,explodeTarget=0;
+ let authoredKind=null,authoredParts=[],authoredMaterials=new Map(),authoredTextures=[],topologyKey=null,groupFilter='',orbit=false,projection='perspective',userReduced=false;
+ function setProjection(value){wake();if(!['perspective','orthographic'].includes(value))throw Error('Invalid projection');projection=value;camera.mode=value==='orthographic'?B.Camera.ORTHOGRAPHIC_CAMERA:B.Camera.PERSPECTIVE_CAMERA;updateOrtho();}
  function updateOrtho(){if(projection!=='orthographic')return;const ratio=Math.max(.1,engine.getRenderWidth()/Math.max(1,engine.getRenderHeight())),height=camera.radius*.42;camera.orthoTop=height;camera.orthoBottom=-height;camera.orthoLeft=-height*ratio;camera.orthoRight=height*ratio;}
- function clearAuthored(){for(const p of authoredParts){shadows?.removeShadowCaster(p.mesh);p.mesh.dispose();}for(const m of authoredMaterials.values())m.material.dispose();authoredParts=[];authoredMaterials.clear();authoredKind=null;}
+ function clearAuthored(){for(const p of authoredParts){shadows?.removeShadowCaster(p.mesh);p.mesh.dispose();}for(const m of authoredMaterials.values())m.material.dispose();for(const texture of authoredTextures)texture.dispose();authoredTextures=[];authoredParts=[];authoredMaterials.clear();authoredKind=null;}
  function buildAuthored(kind){if(!authoredGeometry||kind===authoredKind)return;const geometry=createVehicleGeometry(kind,{detail:'standard'});clearAuthored();groupFilter='';
-  for(const [role,spec] of Object.entries(geometry.materials)){const material=new B.PBRMaterial('authored-'+role,scene);material.albedoColor=new B.Color3(...spec.baseColor.slice(0,3));material.metallic=spec.metallic;material.roughness=spec.roughness;material.backFaceCulling=!spec.doubleSided;material.twoSidedLighting=spec.doubleSided;if(role==='lamp'){material.emissiveColor=new B.Color3(.38,.72,1);material.emissiveIntensity=.9;}if(role==='paint'){material.clearCoat.isEnabled=true;material.clearCoat.intensity=.7;}authoredMaterials.set(role,{material,alpha:spec.baseColor[3]});}
+  for(const [role,spec] of Object.entries(geometry.materials)){const material=new B.PBRMaterial('authored-'+role,scene);material.albedoColor=new B.Color3(...spec.baseColor.slice(0,3));material.metallic=spec.metallic;material.roughness=spec.roughness;material.backFaceCulling=!spec.doubleSided;material.twoSidedLighting=spec.doubleSided;if(role==='lamp'){material.emissiveColor=new B.Color3(.38,.72,1);material.emissiveIntensity=.9;}if(role==='paint'){material.clearCoat.isEnabled=true;material.clearCoat.intensity=.7;material.clearCoat.roughness=.09;}if(['paint','rubber','interior','grille','trim'].includes(role)){try{const texture=authoredNormalTexture(B,scene,role);material.bumpTexture=texture;material.bumpTexture.level=role==='paint'?.12:role==='rubber'?.65:.35;authoredTextures.push(texture);}catch{}}authoredMaterials.set(role,{material,alpha:spec.baseColor[3]});}
   for(const part of geometry.components){const mesh=new B.Mesh('authored-'+part.id,scene),data=new B.VertexData();data.positions=part.positions.map((v,i)=>i%3===2?-v:v);data.normals=part.normals.map((v,i)=>i%3===2?-v:v);data.indices=part.indices.slice();for(let i=0;i<data.indices.length;i+=3){const tmp=data.indices[i+1];data.indices[i+1]=data.indices[i+2];data.indices[i+2]=tmp;}data.uvs=part.uvs;data.applyToMesh(mesh);const base=new B.Vector3(part.transform.translation[0],part.transform.translation[1],-part.transform.translation[2]),offset=new B.Vector3(part.explodeOffset[0],part.explodeOffset[1],-part.explodeOffset[2]);mesh.position.copyFrom(base);mesh.material=authoredMaterials.get(part.role).material;mesh.parent=part.wheel?root:shell;mesh.receiveShadows=true;mesh.isPickable=false;cast(mesh);authoredParts.push({mesh,base,offset,id:part.id,name:part.name,group:part.group,role:part.role,wheel:part.wheel??null,triangles:part.indices.length/3});}authoredKind=kind;}
  const assetSurfaces=new Map(),assetTextures=[],assetWheels=[];
  let qualityMode='auto',scaling=1,flowLimit=MAX_FLOWS,flows=true,reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches??false;
- let motionState=null,pitch=0,roll=0,spin=0,degraded=false;
+ let motionState=null,pitch=0,roll=0,spin=0,degraded=false,idleEnabled=false,forcedContinuous=false,idle=false,wakeUntil=performance.now()+1500;
+ function wake(ms=1000){wakeUntil=Math.max(wakeUntil,performance.now()+ms);}
+ const cameraWake=()=>wake(1500);for(const name of ['pointerdown','pointermove','pointerup','wheel','keydown'])canvas.addEventListener(name,cameraWake,{passive:true});
  function dataUrl(image){let binary='';for(const byte of image.bytes)binary+=String.fromCharCode(byte);return 'data:'+image.mimeType+';base64,'+btoa(binary)}
  // Authored glTF materials are rendered as declared: base colour, metallic, roughness, texture,
  // double-sided culling and alpha mode. Nothing is re-guessed from mesh names.
@@ -198,21 +203,21 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   material.alpha=value;material.transparencyMode=value<1?B.Material.MATERIAL_ALPHABLEND:B.Material.MATERIAL_OPAQUE;
  }
  function apply(){
-  if(!snapshot)return;
-  const solid=view==='solid',alpha=view==='xray'?.24:view==='exploded'?.6:solid?1:view==='isolated'?.2:0,glassAlpha=view==='solid'?.45:view==='exploded'?.38:.18;
+  wake();if(!snapshot)return;
+  const solid=view==='solid',overlay=['power','allocation','services'].includes(view),alpha=(view==='xray'||overlay)?.24:view==='exploded'?.6:solid?1:view==='isolated'?.2:0,glassAlpha=view==='solid'?.45:view==='exploded'?.38:.18;
   setAlpha(paint,alpha);setAlpha(glass,glassAlpha);
   for(const surface of assetSurfaces.values())setAlpha(surface.material,Math.min(1,(surface.translucent?glassAlpha:alpha)*surface.baseAlpha));
   const procedural=!asset&&view!=='network'&&view!=='isolated';
   for(const p of parts)p.mesh.setEnabled(procedural&&!authoredParts.length);
   for(const w of wheelPivots)w.setEnabled(procedural&&!authoredParts.length);
-  for(const p of authoredParts)p.mesh.setEnabled(procedural&&(!groupFilter||p.group===groupFilter));for(const [role,m] of authoredMaterials){const transparent=['paint','glass','interior'].includes(role);setAlpha(m.material,transparent?(view==='xray'?Math.min(m.alpha,role==='paint'?.16:.22):view==='exploded'?Math.min(m.alpha,.7):m.alpha):m.alpha);}
+  for(const p of authoredParts)p.mesh.setEnabled(procedural&&(!groupFilter||p.group===groupFilter));for(const [role,m] of authoredMaterials){const transparent=['paint','glass','interior'].includes(role);setAlpha(m.material,transparent?(view==='xray'||overlay?Math.min(m.alpha,role==='paint'?.16:.22):view==='exploded'?Math.min(m.alpha,.7):m.alpha):m.alpha);}
   if(assetRoot)assetRoot.setEnabled(Boolean(asset)&&view!=='network'&&view!=='isolated');
   explodeTarget=view==='exploded'?1:0;
-  const hideMarkers=view==='solid';
-  for(const [id,marker] of markers)marker.setEnabled(!hideMarkers&&(view!=='isolated'||id===selected));
-  const showArcs=view==='xray'||view==='network';
-  for(const arc of arcs)arc.mesh.setEnabled(showArcs);
-  for(const [index,packet] of packets.entries())packet.mesh.setEnabled(showArcs&&flows&&!reduced&&index<flowLimit);
+  const hideMarkers=view==='solid',enabledMap=new Map(snapshot.ecus.map(e=>[e.id,e.enabled])),serviceMap=new Map(snapshot.services.map(s=>[s.id,s])),serviceMemo=new Map();const serviceAvailable=key=>{if(serviceMemo.has(key))return serviceMemo.get(key);const s=serviceMap.get(key),v=!!s&&enabledMap.get(s.ecu)===true&&s.requires.every(serviceAvailable);serviceMemo.set(key,v);return v;};
+  for(const [id,marker] of markers){marker.setEnabled(!hideMarkers&&(view!=='isolated'||id===selected||additionalSelection.has(id)));if(authoredGeometry){const ecu=snapshot.ecus.find(e=>e.id===id);let material=ecu.enabled?accent:offline;if(ecu.enabled&&view==='allocation'){const amount=snapshot.services.filter(s=>s.ecu===id).reduce((sum,s)=>sum+s.cpu,0),ratio=ecu.cpu>0?amount/ecu.cpu:null;material=ratio===null?(amount>0?allocationOver:offline):ratio>1?allocationOver:ratio>=.8?allocationHigh:ratio>=.5?allocationMid:allocationLow;}if(ecu.enabled&&view==='services'){const services=snapshot.services.filter(s=>s.ecu===id);material=services.length===0?offline:services.every(s=>serviceAvailable(s.id))?allocationLow:services.some(s=>serviceAvailable(s.id))?allocationHigh:allocationOver;}marker.material=id===selected||additionalSelection.has(id)?selectedMat:material;}}
+  const showArcs=view==='xray'||view==='network'||view==='power';
+  for(const arc of arcs)arc.mesh.setEnabled(showArcs&&(view!=='power'||arc.link.kind==='power'));
+  for(const [index,packet] of packets.entries())packet.mesh.setEnabled(showArcs&&view!=='power'&&flows&&!reduced&&!userReduced&&index<flowLimit);
   dais.setEnabled(view!=='network');
  }
  function sync(p,id){
@@ -239,7 +244,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    if(packets.length<MAX_FLOWS){
     const sphere=B.MeshBuilder.CreateSphere('packet',{diameter:.075,segments:6},scene);
     sphere.parent=root;sphere.material=a.enabled&&b.enabled?accent:offline;sphere.isPickable=false;
-    packets.push({mesh:sphere,points,t:i/(limit||1),speed:.22+Math.random()*.08});
+    packets.push({mesh:sphere,points,t:i/(limit||1),speed:.22+((i*37)%9)*.01});
    }
   }
   apply();
@@ -282,7 +287,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   report();
   return {...asset};
  }
- function applyQuality(settings){
+ function applyQuality(settings){wake();
   if(scaling!==settings.scaling){scaling=settings.scaling;engine.setHardwareScalingLevel(scaling)}
   degraded=settings.tier>0;
   if(pipeline&&pipeline.bloomEnabled!==settings.bloom)pipeline.bloomEnabled=settings.bloom;
@@ -296,7 +301,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
  function report(fps){
   if(fps!==undefined)lastFps=Math.max(0,Math.round(fps));
   if(typeof onStats!=='function')return;
-  onStats({backend,fps:lastFps,quality:degraded?'reduced':'full',mode:qualityMode,scaling,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,links:arcs.length,triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??0,wheels:asset?.wheels??0,asset:asset?.title??null,renderedFrames:totalFrames,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier});
+  onStats({backend,idle,fps:lastFps,quality:degraded?'reduced':'full',mode:qualityMode,scaling,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,links:arcs.length,triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??0,wheels:asset?.wheels??0,asset:asset?.title??null,renderedFrames:totalFrames,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier});
  }
  let lastFrame=null,lastFps=0,sinceCheck=0,frameCount=0,totalFrames=0,totalIntervals=0,visibleFrameMs=0,maxIntervalMs=0;
  scene.onBeforeRenderObservable.add(()=>{
@@ -304,15 +309,16 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   explode+=(explodeTarget-explode)*(reduced||userReduced?1:Math.min(1,dt*6));if(orbit&&!reduced&&!userReduced)camera.alpha+=dt*.15;updateOrtho();
   for(const p of parts){if(Math.abs(p.explode.y)>0&&p.mesh.isEnabled())p.mesh.position.y=p.base.y+p.explode.y*explode}
   for(const p of authoredParts)if(p.mesh.isEnabled()){p.mesh.position.copyFrom(p.base.add(p.offset.scale(explode)));if(p.wheel&&motionState)p.mesh.rotation.z=-spin*.36/p.wheel.radius;}
-  for(const [id,marker] of markers){marker.position.y=marker.metadata.y+explode*.95;if(!reduced&&!userReduced)marker.rotation.y+=dt*.6;const pulse=id===selected&&!reduced&&!userReduced?1+Math.sin(now/260)*.08:1;marker.scaling.set(pulse,1,pulse)}
+  for(const [id,marker] of markers){marker.position.y=marker.metadata.y+explode*.95;if(!reduced&&!userReduced)marker.rotation.y+=dt*.6;const pulse=(id===selected||additionalSelection.has(id))&&!reduced&&!userReduced?1+Math.sin(now/260)*.08:1;marker.scaling.set(pulse,1,pulse)}
   if(motionState){
    const targetPitch=clamp(-motionState.acceleration*.012,-.05,.05),targetRoll=clamp(-motionState.steering*motionState.speed*.0014,-.07,.07);
-   pitch+=(targetPitch-pitch)*Math.min(1,dt*4);roll+=(targetRoll-roll)*Math.min(1,dt*4);
+   pitch+=(targetPitch-pitch)*(reduced||userReduced?1:Math.min(1,dt*4));roll+=(targetRoll-roll)*(reduced||userReduced?1:Math.min(1,dt*4));
    shell.rotation.x=pitch;shell.rotation.z=roll;root.rotation.y=motionState.heading;
-   spin+=motionState.speed*dt/(assetWheels[0]?.radius||.36);
+   // Travel is determined by the model's logical position, not wall-clock render frames.
+   spin=Number.isFinite(motionState.position)?motionState.position/.36:0;
    for(const axle of wheelSpin)axle.rotation.y=spin;
    for(const pivot of wheelPivots)pivot.rotation.y=-motionState.steering*.42;
-   for(const wheel of assetWheels)wheel.pivot.rotation[wheel.axis]=spin*wheel.sign;
+   for(const wheel of assetWheels)wheel.pivot.rotation[wheel.axis]=spin*.36/wheel.radius*wheel.sign;
   }
   if(flows&&!reduced&&!userReduced)for(const packet of packets.slice(0,flowLimit)){
    packet.t=(packet.t+dt*packet.speed)%1;
@@ -333,10 +339,10 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   const id=info.pickInfo?.pickedMesh?.metadata?.ecu;
   if(id&&typeof onPick==='function')onPick(id);
  });
- engine.runRenderLoop(()=>{if(!document.hidden&&canvas.isConnected&&canvas.clientWidth>0&&canvas.clientHeight>0)scene.render()});
- const visibility=()=>{lastFrame=null;sinceCheck=0;frameCount=0;lastFps=0;adaptive.reset();frameWindow.reset();intervalStats=frameWindow.stats();if(!document.hidden)engine.resize()};
+ engine.runRenderLoop(()=>{if(document.hidden||!canvas.isConnected||canvas.clientWidth<=0||canvas.clientHeight<=0){lastFrame=null;return;}const animated=orbit&&!reduced&&!userReduced||(['xray','network'].includes(view)&&flows&&!reduced&&!userReduced&&packets.length>0);const shouldRender=!idleEnabled||forcedContinuous||animated||performance.now()<wakeUntil;if(!shouldRender){if(!idle){idle=true;lastFrame=null;sinceCheck=0;frameCount=0;frameWindow.reset();intervalStats=frameWindow.stats();report(0);}return;}if(idle){idle=false;lastFrame=null;sinceCheck=0;frameCount=0;}scene.render();});
+ const visibility=()=>{lastFrame=null;sinceCheck=0;frameCount=0;lastFps=0;adaptive.reset();frameWindow.reset();intervalStats=frameWindow.stats();if(!document.hidden){engine.resize();wake();}};
  document.addEventListener('visibilitychange',visibility);
- const resize=()=>{engine.resize();updateOrtho()};
+ const resize=()=>{engine.resize();updateOrtho();wake()};
  globalThis.addEventListener('resize',resize);
  applyQuality(adaptive.settings());
  return {
@@ -350,30 +356,34 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   },
   clearAsset(){disposeAsset();apply();report()},
   setFlows(enabled){flows=Boolean(enabled);apply()},
-  setView(v){if(!['xray','solid','exploded','isolated','network'].includes(v))throw Error('Unknown view');view=v;apply()},
+  setView(v){if(!['xray','solid','exploded','isolated','network','power','allocation','services'].includes(v))throw Error('Unknown view');view=v;apply()},
+  setSelection(ids){if(!Array.isArray(ids)||ids.some(id=>!markers.has(id)))throw Error('Invalid ECU selection');additionalSelection=new Set(ids);apply();},
+  focusEcu(id){wake();const marker=markers.get(id);if(!marker)throw Error('Unknown ECU');marker.computeWorldMatrix(true);camera.setTarget(marker.getAbsolutePosition().clone());camera.radius=2.1;updateOrtho();},
+  geometryInventory(){return asset?[]:authoredParts.map(p=>({id:p.id,name:p.name,group:p.group,material:p.role,triangles:p.triangles}));},
   setProjection,
-  setSection(axis,offset){if(!['off','x','y','z'].includes(axis)||!Number.isFinite(offset)||Math.abs(offset)>3)throw Error('Invalid section');scene.clipPlane=axis==='off'?null:new B.Plane(axis==='x'?1:0,axis==='y'?1:0,axis==='z'?1:0,-offset);},
+  setSection(axis,offset){wake();if(!['off','x','y','z'].includes(axis)||!Number.isFinite(offset)||Math.abs(offset)>3)throw Error('Invalid section');scene.clipPlane=axis==='off'?null:new B.Plane(axis==='x'?1:0,axis==='y'?1:0,axis==='z'?1:0,-offset);},
   groups(){return asset?[]:[...new Set(authoredParts.map(p=>p.group))].sort()},
   setGroup(group){if(group!==''&&(asset||!authoredParts.some(p=>p.group===group)))throw Error('Unknown reference group');groupFilter=group;apply()},
-  setExposure(value){if(!Number.isFinite(value)||value<.5||value>2)throw Error('Invalid exposure');if(pipeline)pipeline.imageProcessing.exposure=value;else scene.imageProcessingConfiguration.exposure=value;},
-  setReducedMotion(value){userReduced=Boolean(value);if(userReduced)orbit=false;},
-  setOrbit(enabled){if(enabled&&(reduced||userReduced))throw Error('Orbit unavailable with reduced motion');orbit=Boolean(enabled);},
+  setExposure(value){wake();if(!Number.isFinite(value)||value<.5||value>2)throw Error('Invalid exposure');if(pipeline)pipeline.imageProcessing.exposure=value;else scene.imageProcessingConfiguration.exposure=value;},
+  setReducedMotion(value){wake();userReduced=Boolean(value);if(userReduced)orbit=false;},
+  setIdleRendering(value){idleEnabled=Boolean(value);wake();},setContinuous(value){forcedContinuous=Boolean(value);wake();},
+  setOrbit(enabled){wake();if(enabled&&(reduced||userReduced))throw Error('Orbit unavailable with reduced motion');orbit=Boolean(enabled);},
   viewpoint(){return {alpha:Math.atan2(Math.sin(camera.alpha),Math.cos(camera.alpha)),beta:camera.beta,radius:camera.radius,target:camera.target.asArray(),projection}},
   restoreViewpoint(v){if(!v||![v.alpha,v.beta,v.radius,...(v.target??[])].every(Number.isFinite)||v.target?.length!==3||v.beta<.05||v.beta>Math.PI-.05||v.radius<1.2||v.radius>24||v.target.some(n=>Math.abs(n)>100))throw Error('Invalid viewpoint');camera.setTarget(new B.Vector3(...v.target));camera.alpha=v.alpha;camera.beta=v.beta;camera.radius=v.radius;setProjection(v.projection);},
   captureImage(width){if(![1280,1920,3840].includes(width)||!canvas.clientWidth||!canvas.clientHeight)throw Error('Open the visible viewport before exporting');if(typeof B.Tools.CreateScreenshotUsingRenderTarget!=='function')throw Error('Screenshot unavailable on this renderer');return new Promise((resolve,reject)=>{let settled=false;const timeout=setTimeout(()=>{if(!settled){settled=true;reject(Error('Renderer did not return an image'));}},20000);try{B.Tools.CreateScreenshotUsingRenderTarget(engine,camera,{width,height:width*9/16},data=>{if(settled)return;settled=true;clearTimeout(timeout);if(typeof data!=='string'||!data.startsWith('data:image/png;base64,'))reject(Error('Invalid renderer image'));else resolve(data);},'image/png');}catch(e){clearTimeout(timeout);settled=true;reject(e);}})},
-  setCamera(v){
-   if(v==='engineering'){camera.alpha=-Math.PI/3.4;camera.beta=1.12;camera.radius=6.0;camera.setTarget(new B.Vector3(0,.7,0))}
-   else if(v==='chase'){camera.alpha=Math.PI;camera.beta=1.2;camera.radius=6.4;camera.setTarget(new B.Vector3(0,.7,0))}
-   else if(v==='top'){camera.alpha=-Math.PI/2;camera.beta=.06;camera.radius=7;camera.setTarget(new B.Vector3(0,.7,0))}
-   else if(v==='side'){camera.alpha=-Math.PI/2;camera.beta=Math.PI/2;camera.radius=7;camera.setTarget(new B.Vector3(0,.7,0))}
-   else if(v==='front'){camera.alpha=0;camera.beta=Math.PI/2;camera.radius=6;camera.setTarget(new B.Vector3(0,.7,0))}
-   else{camera.alpha=0;camera.beta=1.45;camera.radius=1.5;camera.setTarget(new B.Vector3(-.6,1.2,0))}updateOrtho();
+  setCamera(v){wake();
+   if(v==='engineering'){camera.setTarget(new B.Vector3(0,.7,0));camera.alpha=-Math.PI/3.4;camera.beta=1.12;camera.radius=6.0;}
+   else if(v==='chase'){camera.setTarget(new B.Vector3(0,.7,0));camera.alpha=Math.PI;camera.beta=1.2;camera.radius=6.4;}
+   else if(v==='top'){camera.setTarget(new B.Vector3(0,.7,0));camera.alpha=-Math.PI/2;camera.beta=.06;camera.radius=7;}
+   else if(v==='side'){camera.setTarget(new B.Vector3(0,.7,0));camera.alpha=-Math.PI/2;camera.beta=Math.PI/2;camera.radius=7;}
+   else if(v==='front'){camera.setTarget(new B.Vector3(0,.7,0));camera.alpha=0;camera.beta=Math.PI/2;camera.radius=6;}
+   else{camera.setTarget(new B.Vector3(-.6,1.2,0));camera.alpha=0;camera.beta=1.45;camera.radius=1.5;}updateOrtho();
   },
   quality:setQuality,
-  motion(state){motionState=state},
-  stats(){const info=engine.getGlInfo?.()??{};return {backend,mode:qualityMode,scaling,degraded,asset:asset?.title??null,triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),links:arcs.length,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,renderedFrames:totalFrames,fps:lastFps,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier,graphics:{vendor:String(info.vendor??'unknown').slice(0,256),renderer:String(info.renderer??'unknown').slice(0,256),version:String(info.version??'unknown').slice(0,256)},hardwareGpuQualification:'NOT ASSERTED'}},
+  motion(state){if(state!==motionState)wake(700);motionState=state},
+  stats(){const info=engine.getGlInfo?.()??{};return {backend,idle,mode:qualityMode,scaling,degraded,asset:asset?.title??null,triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),links:arcs.length,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,renderedFrames:totalFrames,fps:lastFps,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier,graphics:{vendor:String(info.vendor??'unknown').slice(0,256),renderer:String(info.renderer??'unknown').slice(0,256),version:String(info.version??'unknown').slice(0,256)},hardwareGpuQualification:'NOT ASSERTED'}},
   dispose(){
-   globalThis.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',visibility);
+   globalThis.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',visibility);for(const name of ['pointerdown','pointermove','pointerup','wheel','keydown'])canvas.removeEventListener(name,cameraWake);
    disposeAsset();clearAuthored();
    for(const p of parts)p.mesh.dispose();
    for(const arc of arcs)arc.mesh.dispose();
@@ -381,7 +391,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    for(const m of markers.values())m.dispose();
    ground.material?.dispose();
    ground.dispose();dais.dispose();
-   for(const mat of [paint,trim,glass,rubber,rimMat,accent,ringMat,offline,selectedMat])mat.dispose();
+   for(const mat of [paint,trim,glass,rubber,rimMat,accent,ringMat,offline,selectedMat,allocationLow,allocationMid,allocationHigh,allocationOver])mat.dispose();
    try{scene.dispose()}catch(e){}
    engine.dispose();
   }

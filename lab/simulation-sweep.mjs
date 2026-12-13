@@ -8,7 +8,7 @@ const bounds=Object.freeze({mass:[100,50000],drag:[0,2],traction:[0,15]});
 const plain=value=>value!==null&&typeof value==='object'&&Object.getPrototypeOf(value)===Object.prototype;
 const require=(condition,message)=>{if(!condition)throw new Error(message);};
 
-export function runParameterSweep({project=new Project(),seed=1,hardware={},inputs,axes}={}){
+export function runParameterSweep({project=new Project(),seed=1,hardware={},inputs,axes,vehicleModel='legacy'}={}){
   require(plain(axes),'Sweep axes must be an object');
   const keys=Object.keys(axes).sort();
   require(keys.length>0&&keys.length<=3&&keys.every(key=>Object.hasOwn(bounds,key)),'Unsupported sweep axis');
@@ -31,11 +31,11 @@ export function runParameterSweep({project=new Project(),seed=1,hardware={},inpu
   for(const parameters of combinations){
     const candidate=structuredClone(baseline);
     Object.assign(candidate.parameters,parameters);
-    const engine=createReferenceSimulation(candidate,{seed,hardware});
+    const engine=createReferenceSimulation(candidate,{seed,hardware,vehicleModel});
     try{
       const result=replayScenario(engine,inputs,{captureLimit:0});
       runs.push({parameters:{...candidate.parameters},logicalTimeMs:result.final.clock.elapsedMs,ticks:result.final.clock.ticks,vehicle:result.final.model.vehicle});
     }finally{engine.close();}
   }
-  return {version:1,sourceKind:'simulated',provider:{id:REFERENCE_DESCRIPTOR.id,version:REFERENCE_DESCRIPTOR.version},seed,axisOrder:keys,axes:Object.fromEntries(keys.map(key=>[key,[...axes[key]]])),inputCount:inputs.length,units:{mass:'kg',drag:'ratio',traction:'model parameter',speed:'m/s',position:'m',energy:'kWh (estimate)',logicalTimeMs:'ms'},runs,limitations:['Educational reference model; not measured vehicle performance or physical validation.','No network timing, hardware execution or target communication.']};
+  return {version:1,sourceKind:'simulated',provider:{id:REFERENCE_DESCRIPTOR.id,version:REFERENCE_DESCRIPTOR.version},vehicleModel,seed,axisOrder:keys,axes:Object.fromEntries(keys.map(key=>[key,[...axes[key]]])),inputCount:inputs.length,units:{mass:'kg',drag:'ratio',traction:'model parameter',speed:'m/s',position:'m',energy:'kWh (estimate)',logicalTimeMs:'ms'},runs,limitations:['Educational reference model; not measured vehicle performance or physical validation.','No network timing, hardware execution or target communication.']};
 }
