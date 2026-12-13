@@ -451,3 +451,25 @@ test('statistics and series preserve the same validated snapshot and refuse inva
  assert.throws(()=>measurementStatistics(invalid,key));assert.throws(()=>signalSeries(invalid,key));
  assert.throws(()=>measurementStatistics(record,'unknown'));assert.throws(()=>signalSeries(record,'unknown'));
 });
+
+
+test('circular retention preserves sequence, evicted signal count and latest observations across many wraps',()=>{
+ for(const capacity of [1,3,10]){
+  const s=session({capacity});const events=[];
+  for(let i=0;i<53;i++){
+   const e=i%3===0?communication(i,i):signal(i,i,i);
+   events.push(e);s.append(e);
+   const r=s.export(),dropped=Math.max(0,events.length-capacity);
+   assert.deepEqual(r.events,events.slice(dropped));
+   assert.equal(r.dropped,dropped);
+   assert.equal(r.droppedSignals,events.slice(0,dropped).filter(e=>e.type==='signal').length);
+   const latest=events.filter(e=>e.type==='signal').at(-1);
+   const row=s.monitor({clockDomain:'simulation',nowMs:i})[0];
+   assert.equal(row.sequence,latest?.sequence??null);
+   assert.equal(row.retained,Boolean(latest&&latest.sequence>=dropped));
+   if(r.events.length)r.events[0].payload.quality='invalid';
+   assert.deepEqual(s.export().events,events.slice(dropped));
+  }
+  const r=s.export();assert.deepEqual(importMeasurementJSON(exportMeasurementJSON(r)),r);
+ }
+});
