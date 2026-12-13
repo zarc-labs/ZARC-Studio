@@ -104,3 +104,13 @@ test('operator provider admission expiry rejects late response',async()=>{
  const job=a.submit(a.prepare('document-search','review',[item]).id);time=2000;resolve({answer:'late',citations:['notes'],uncertainty:'unknown',proposal:null});
  await assert.rejects(job);assert.equal(a.state().providerAvailable,false);assert.throws(()=>a.prepare('document-search','review',[item]));
 });
+
+test('approved change and rollback retain metadata provenance without scratch content',async()=>{
+ let value=item.text;
+ const a=createAssistant({scope:()=>1,notes:{read:()=>value,write:v=>{value=v;}}});
+ a.configure({...config,allowNotes:true});const r=await a.submit(a.prepare('documentation','review',[item]).id);
+ a.applyNotes(r.id);a.rollback();
+ const events=a.state().audit.filter(e=>e.event==='scratch-notes-applied'||e.event==='scratch-edit-rolled-back');
+ assert.equal(events.length,2);
+ for(const e of events){assert.equal(e.responseId,r.id);assert.equal(e.providerId,r.providerId);assert.equal(e.classification,'UNVERIFIED_ASSISTANCE');assert.equal(e.proposalKind,'notes');assert.equal(Object.hasOwn(e,'before'),false);assert.equal(Object.hasOwn(e,'after'),false);}
+});
