@@ -367,7 +367,8 @@
       "tests": [
         "tests/digital-twin.test.mjs",
         "tests/native-twin-observations.test.mjs",
-        "tests/twin-imports-registry.test.mjs"
+        "tests/twin-imports-registry.test.mjs",
+        "tests/twin-shared-registry.test.mjs"
       ],
       "rationale": "Read-only projection of validated project configuration and admitted measurement data. No independent authority or invented observation. Reuse admitted geometry and add bounded offline EDA inventory and operator-maintained portable identity associations."
     },
@@ -382,6 +383,22 @@
         "tests/assistant-broker.test.mjs"
       ],
       "rationale": "Explicitly authorized operator-configured model transport; no file, deployment, execution or evidence authority."
+    },
+    {
+      "id": "shared-engineering-registry",
+      "layer": "services",
+      "decision": "reuse",
+      "paths": [
+        "services/collaboration.mjs",
+        "services/collaboration-http.mjs",
+        "services/collaboration-metadata.mjs",
+        "services/collaboration-credentials.mjs"
+      ],
+      "tests": [
+        "tests/collaboration.test.mjs",
+        "tests/twin-shared-registry.test.mjs"
+      ],
+      "rationale": "Reuse existing authenticated project membership and durable collaboration event ledger for explicit administrator-approved registry additions; no new native or supplier authority."
     }
   ]
 }
