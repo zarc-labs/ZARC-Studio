@@ -5,7 +5,7 @@ import {createVehicleGeometry,encodeReferenceGlb} from '../lab/vehicle-geometry.
 import {assetLimits} from '../lab/gltf.mjs';
 import {processLocalAsset} from '../lab/asset-worker-client.mjs';
 import {createReferenceSimulation,REFERENCE_DESCRIPTOR} from '../lab/simulation-reference.mjs';
-import {inspectArchitecture,editConnection,buildVariantMatrix} from '../lab/architecture-model.mjs';
+import {inspectArchitecture,editConnection,buildVariantMatrix,compareArchitectureTradeoffs} from '../lab/architecture-model.mjs';
 import {createReferenceMeasurement,importMeasurementJSON,importMeasurementCSV,exportMeasurementJSON,exportMeasurementCSV,signalSeries,signalKey,playback,importP01Campaign,MAX_P01_CAMPAIGN_BYTES,importVendorMeasurement,exportTriggerWindowJSON} from '../lab/measurement.mjs';
 import {findSource,parseCompilerDiagnostics,previewReplacement,sourceLanguage,sourceSymbols,sourceCompletions,formatSourceWhitespace} from '../core/source-workbench.mjs';
 import {createMeasurementCursor,validateCalibration,editCalibration,calibrationTable,measurementCadence,measurementSpectrum,deriveMeasurement,compareCalibration} from '../lab/measurement-analysis.mjs';
@@ -207,7 +207,7 @@ function renderProject(){assistant?.refreshScope();const p=project.snapshot(),av
  renderGraph(p);$('architectureComponents').replaceChildren(...p.ecus.map(x=>{const b=button(x.name+' · '+x.id+' · '+(x.enabled?'Enabled':'Disabled'),()=>pick(x.id));b.dataset.ecuId=x.id;b.setAttribute('aria-pressed',String(x.id===selected));return b;}));
  table($('connectionList'),['From','To','Type','Action'],p.links.map(l=>[l.from,l.to,l.kind,button('Remove',()=>mutate(()=>editConnection(project,{action:'remove',...l})))]));
  table($('serviceList'),['Service','Host','Signal','Availability'],p.services.map(s=>[s.name,s.ecu,s.signal+' ('+s.unit+')',av[s.id]?'Available':'Unavailable']));
- $('architectureReport').textContent=json(inspectArchitecture(p));table($('variantRows'),['Template','ECUs','Links','Declared CPU','Allocated CPU','Illustrative cost'],buildVariantMatrix(p.kind).map(v=>[button(v.architecture,()=>{const name=p.name+' '+v.architecture+' variant';if(name.length>100)throw Error('Use a shorter active project name before creating a variant.');switchProject(createProject({name,kind:p.kind,architecture:v.architecture}));}),v.ecus,v.networkLinks,v.declaredCpu,v.allocatedCpu,v.illustrativeCost]));
+ $('architectureReport').textContent=json(inspectArchitecture(p));renderTradeoff(p);table($('variantRows'),['Template','ECUs','Links','Declared CPU','Allocated CPU','Illustrative cost'],buildVariantMatrix(p.kind).map(v=>[button(v.architecture,()=>{const name=p.name+' '+v.architecture+' variant';if(name.length>100)throw Error('Use a shorter active project name before creating a variant.');switchProject(createProject({name,kind:p.kind,architecture:v.architecture}));}),v.ecus,v.networkLinks,v.declaredCpu,v.allocatedCpu,v.illustrativeCost]));
  table($('hardwareTable'),['ECU','Declared CPU','Allocated CPU','Configured state'],p.ecus.map(x=>[button(x.name,()=>pick(x.id)),x.cpu,p.services.filter(s=>s.ecu===x.id).reduce((n,s)=>n+s.cpu,0),x.enabled?'Enabled':'Disabled']));
  renderResources(p);renderVendorPackages(p);renderer?.sync(p,selected);renderTwinOverlay(p);refreshGeometryGroups();refreshDetached(true);if(twin.assemblyActive())$('twinModeLegend').textContent='SCHEMATIC REFERENCE ASSEMBLY · not actual CAD or runtime evidence';
 }
@@ -225,6 +225,20 @@ $('ecuForm').onsubmit=e=>{e.preventDefault();guard(()=>mutate(()=>project.edit(p
 $('ecuToggle').onclick=()=>guard(()=>{const e=selectedEcu();if(!e)return;if(e.enabled){const impact=project.preview(e.id);const impactText=describeEcuImpact(impact);$('selectedImpact').textContent=impactText;if(!confirm('Disable '+e.name+'? '+impactText))return;mutate(()=>project.remove(e.id));}else mutate(()=>project.restore(e.id));});
 $('ecuAdd').onclick=()=>guard(()=>mutate(()=>{const id='ecu-'+crypto.randomUUID();project.add(ecu(id,'New virtual ECU',0,0,20));selected=id;}));
 $('ecuReplace').onclick=()=>guard(()=>{const id=selected,type=$('ecuReplacementType').value,plan=planEcuReplacement(project.snapshot(),id,type),s=plan.summary;const message='Replace virtual ECU '+s.ecu+' with '+s.newName+' ('+s.source+')? CPU budget '+s.oldCpu+' → '+s.newCpu+'; allocated '+s.allocatedCpu+'. Illustrative cost '+s.oldCost+' → '+s.newCost+'. Retain identity, position, enabled state, services and links. Services: '+(s.services.join(', ')||'none')+'. Signals: '+(s.signals.join(', ')||'none')+'.';if(!confirm(message))return;mutate(()=>project.load(plan.candidate));notify('Virtual replacement applied to '+id+'; no physical action.');});
+function tradeoffReport(p){
+ const assumptions={};for(const [key,id] of [['routeMultiplier','tradeoffRoute'],['wireCostPerM','tradeoffWireCost'],['enabledEcuWatts','tradeoffPower'],['durationHours','tradeoffDuration']]){const field=$(id);if(!field.checkValidity())throw Error('Invalid comparison assumption: '+key);assumptions[key]=field.value===''?null:Number(field.value);}
+ return compareArchitectureTradeoffs(p,assumptions);
+}
+function renderTradeoff(p){
+ const root=$('tradeoffRows'),status=$('tradeoffStatus'),exportButton=$('tradeoffExport');try{
+ const rows=tradeoffReport(p),fmt=v=>v===null?'Unknown':displayNumber(v,{maximumFractionDigits:4});
+ table(root,['Configuration','Configured / enabled ECUs','Services','Declared / allocated CPU','Network / power links','Anchor network / power (m)','Estimated wire (m)','ECU cost units','Wire cost units','Total cost units','Assumed ECU power (W)','Assumed ECU energy (kWh)'],rows.map((r,i)=>[i===0?'Active: '+r.name:r.architecture,r.configuredEcus+' / '+r.enabledEcus,r.services,fmt(r.declaredCpu)+' / '+fmt(r.allocatedCpu),r.networkLinks+' / '+r.powerLinks,fmt(r.anchorNetworkM)+' / '+fmt(r.anchorPowerM),fmt(r.estimatedWireM),fmt(r.ecuCost),fmt(r.wireCost),fmt(r.totalIllustrativeCost),fmt(r.enabledPowerW),fmt(r.energyKWh)]));
+ status.textContent='Declared comparison only; blank assumptions remain unknown. Export includes configured ECU inventory and assumptions.';exportButton.disabled=false;
+ }catch(error){root.replaceChildren();status.textContent=error.message;exportButton.disabled=true;}
+}
+$('tradeoffForm').onsubmit=e=>{e.preventDefault();renderTradeoff(project.snapshot());};
+for(const id of ['tradeoffRoute','tradeoffWireCost','tradeoffPower','tradeoffDuration'])$(id).oninput=()=>renderTradeoff(project.snapshot());
+$('tradeoffExport').onclick=()=>guard(()=>download('zarc-architecture-tradeoffs.json',json(tradeoffReport(project.snapshot()))));
 $('linkForm').onsubmit=e=>{e.preventDefault();guard(()=>mutate(()=>editConnection(project,{action:'add',from:$('linkFrom').value,to:$('linkTo').value,kind:$('linkKind').value})));};
 let allocationSafetyReview=null;
 function currentAllocationPlan(){return planServiceAllocation(project.snapshot(),$('serviceChoice').value,$('hostChoice').value,{safetyReview:allocationSafetyReview});}
