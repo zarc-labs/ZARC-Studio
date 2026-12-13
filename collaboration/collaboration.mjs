@@ -4,8 +4,10 @@ import {compareArchitecture} from '/lab/architecture-model.mjs';
 import {lineChange} from '/core/source-workbench.mjs';
 
 const $=id=>document.getElementById(id);
-const show=(id,value)=>{$(id).textContent=typeof value==='string'?value:JSON.stringify(value,null,2);};
+const show=(id,value)=>{const n=$(id),next=typeof value==='string'?value:JSON.stringify(value,null,2);if(n.textContent!==next)n.textContent=next;};
 const status=text=>show('status',text);
+const fieldError=(id,message)=>{const field=$(id);field.setAttribute('aria-invalid','true');show('connectionError',message);field.focus();};
+for(const id of ['projectId','token'])$(id).addEventListener('input',()=>{$(id).removeAttribute('aria-invalid');show('connectionError','');});
 const panels=['workspace','workflowPanel','comparePanel','presencePanel'];
 let client=null,outbox=null,scope=null,remote=null,workflow=null,base=null,busy=false;
 const actions={
@@ -35,6 +37,7 @@ function fields() {
 $('action').addEventListener('change',fields);fields();
 
 function clearScope() {
+ const focused=document.activeElement,returnFocus=panels.some(id=>$(id).contains(focused))||focused===$('disconnect')||focused===$('refresh')||focused===$('notifications');
  client?.close();client=null;outbox=null;scope=null;remote=null;workflow=null;base=null;
  for(const id of panels)$(id).hidden=true;
  for(const id of ['configuration','comparison','sourceA','sourceB','presenceId','token','projectId'])$(id).value='';
@@ -43,7 +46,7 @@ function clearScope() {
  $('notifications').checked=false;$('notifications').disabled=true;
  $('connect').disabled=false;$('disconnect').disabled=true;$('refresh').disabled=true;
  $('projectId').disabled=false;$('token').disabled=false;
- show('identity','No authenticated project.');
+ show('identity','No authenticated project.');for(const id of ['projectId','token'])$(id).removeAttribute('aria-invalid');if(returnFocus)$('projectId').focus();
 }
 function renderQueue() {
  const entries=outbox?.list()??[];
@@ -63,9 +66,7 @@ function render() {
  const snapshots=workflow.snapshots.map(({projectText,...summary})=>summary);
  show('workflowState',{members:workflow.members,teams:workflow.teams,comments:workflow.comments,proposals:workflow.proposals,tasks:workflow.tasks,snapshots});
  show('activity',{commits:workflow.commits,events:workflow.activity.map(e=>e.type==='snapshot'?{...e,payload:{snapshotId:e.payload.snapshotId,revision:e.payload.revision,label:e.payload.label}}:e)});
- const select=$('snapshot'),previous=select.value;select.replaceChildren();
- for(const item of snapshots){const option=document.createElement('option');option.value=item.snapshotId;option.textContent=item.label+' · '+item.revision.slice(0,12);select.append(option);}
- if(snapshots.some(s=>s.snapshotId===previous))select.value=previous;
+ const select=$('snapshot'),previous=select.value,options=snapshots.map(item=>[item.snapshotId,item.label+' · '+item.revision.slice(0,12)]);if(JSON.stringify([...select.options].map(o=>[o.value,o.textContent]))!==JSON.stringify(options)){select.replaceChildren(...options.map(([id,label])=>new Option(label,id)));if(snapshots.some(s=>s.snapshotId===previous))select.value=previous;}
  $('compareSnapshot').disabled=!snapshots.length;renderQueue();
 }
 async function refresh(first=false,quiet=false) {
@@ -90,12 +91,14 @@ function run(fn) {
 }
 $('connect').onclick=run(async()=>{
  if(client)return;
- const projectId=$('projectId').value.trim(),token=$('token').value.trim();
+ const projectId=$('projectId').value.trim(),token=$('token').value.trim();show('connectionError','');
+ if(!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/.test(projectId)){fieldError('projectId','Enter a valid project identifier (1–96 characters; letters, digits, dot, underscore, colon or hyphen).');return;}
+ if(!/^[a-f0-9]{64}$/.test(token)){fieldError('token','Enter the 64-character lowercase hexadecimal operator token.');return;}
  client=createCollaborationClient({projectId,token});scope={projectId,subject:null};
  $('token').value='';$('connect').disabled=true;$('disconnect').disabled=false;$('refresh').disabled=false;
  $('projectId').disabled=true;$('token').disabled=true;
- try{await refresh(true);$('notifications').disabled=false;}
- catch(error){clearScope();throw error;}
+ try{await refresh(true);$('notifications').disabled=false;if(document.activeElement===document.body||document.activeElement===$('connect'))$('configuration').focus();}
+ catch(error){clearScope();show('connectionError',error.message);$('projectId').focus();throw error;}
 });
 $('disconnect').onclick=run(async()=>{
  if(outbox?.list().length&&!confirm('Discard this tab’s queued engineering data? Export it first if needed.'))return;

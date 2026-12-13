@@ -14,12 +14,12 @@
 <main id="collaborationMain" tabindex="-1">
 <section aria-labelledby="connection-title">
 <h2 id="connection-title">Connection and scope</h2>
-<label>Project identifier <input id="projectId" maxlength="96" autocomplete="off"></label>
-<label>Operator-provisioned session token <input id="token" type="password" maxlength="64" autocomplete="off" spellcheck="false"></label>
-<div class="row"><button id="connect">Connect explicitly</button><button id="disconnect" disabled>Disconnect and clear</button>
+<label>Project identifier <input id="projectId" maxlength="96" autocomplete="off" required aria-describedby="connection-help"></label>
+<label>Operator-provisioned session token <input id="token" type="password" maxlength="64" autocomplete="off" spellcheck="false" required aria-describedby="connection-help"></label>
+<p id="connection-help">Use the project identifier and the 64-character lowercase hexadecimal token provisioned by your authorized host. Pasting is supported. The token is cleared after connection.</p><div class="row"><button id="connect">Connect explicitly</button><button id="disconnect" disabled>Disconnect and clear</button>
 <button id="refresh" disabled>Refresh project and activity</button></div>
 <p id="status" role="status" aria-live="polite">Disconnected. No project data is shared automatically.</p>
-<p id="identity">No authenticated project.</p>
+<p id="connectionError" role="alert"></p><p id="identity">No authenticated project.</p>
 <label><input id="notifications" type="checkbox" disabled> Poll authorized activity for change notifications</label>
 </section>
 <section aria-labelledby="project-title" class="workspace" hidden id="workspace">
@@ -34,7 +34,7 @@
 <p>Outbox data stays in this tab unless you explicitly export it to a file. Exported files contain engineering data and must be protected.</p>
 <div class="row"><button id="sendQueue">Submit queued operations explicitly</button><button id="clearQueue">Discard queued operations</button>
 <button id="saveQueue">Export outbox file</button><label>Import scoped outbox <input id="loadQueue" type="file" accept=".json,application/json"></label></div>
-<pre id="queueSummary" aria-live="polite"></pre>
+<pre id="queueSummary" tabindex="0" role="region" aria-label="Queued operations"></pre>
 </section>
 <section hidden id="workflowPanel" aria-labelledby="workflow-title">
 <h2 id="workflow-title">Engineering activity and review</h2>
@@ -53,9 +53,9 @@
 <div id="fields"></div>
 <button id="queueEvent">Queue workflow action</button>
 <h3>Project members, proposals, comments, tasks and snapshots</h3>
-<pre id="workflowState" tabindex="0"></pre>
+<pre id="workflowState" tabindex="0" role="region" aria-label="Project members, proposals, comments, tasks and snapshots"></pre>
 <h3>Auditable activity and revision receipts</h3>
-<pre id="activity" tabindex="0"></pre>
+<pre id="activity" tabindex="0" role="region" aria-label="Auditable activity and revision receipts"></pre>
 <div class="row"><button id="exportProject">Export collaboration package explicitly</button></div>
 </section>
 <section hidden id="comparePanel" aria-labelledby="compare-title">
@@ -65,7 +65,7 @@
 <label>Local source document A <textarea id="sourceA" rows="5" spellcheck="false"></textarea></label>
 <label>Local source document B <textarea id="sourceB" rows="5" spellcheck="false"></textarea></label>
 <button id="compareSource">Compare selected source text locally</button>
-<pre id="sourceDiff" tabindex="0"></pre>
+<pre id="sourceDiff" tabindex="0" role="region" aria-label="Source and configuration comparison results"></pre>
 </section>
 <section hidden id="presencePanel" aria-labelledby="presence-title">
 <h2 id="presence-title">Optional shared selection</h2>
@@ -73,7 +73,7 @@
 <label>Entity type <select id="presenceKind"><option>project</option><option>component</option><option>requirement</option><option>source</option></select></label>
 <label>Entity identifier <input id="presenceId" maxlength="96"></label>
 <div class="row"><button id="publishPresence">Publish selection</button><button id="clearPresence">Clear my selection</button><button id="readPresence">Read active selections</button></div>
-<pre id="presenceState" tabindex="0"></pre>
+<pre id="presenceState" tabindex="0" role="region" aria-label="Active shared selections"></pre>
 </section>
 </main>
 <footer>Separate collaboration service · Native build, deployment and vehicle runtime authority remain local.</footer>
