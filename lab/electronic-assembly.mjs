@@ -23,16 +23,88 @@ export function referenceAssemblyParts(ecuId){
  add(b+'/passive','Passive contact',[.025,.06,.09],[.36,.25,.17],'metal',.48);
  return parts;
 }
+// Imported board coordinates are millimetres. Horizontal coordinates use one
+// uniform scale; vertical layer separation is explicitly schematic, not stackup.
+export function boardArcPoints(p){
+ const ax=p.x1Mm,ay=p.y1Mm,bx=p.xMidMm-ax,by=p.yMidMm-ay,cx=p.x2Mm-ax,cy=p.y2Mm-ay;
+ const d=2*(bx*cy-by*cx);
+ if(![ax,ay,bx,by,cx,cy,d].every(Number.isFinite)||Math.abs(d)<1e-10)throw Error('Degenerate board arc');
+ const u=(cy*(bx*bx+by*by)-by*(cx*cx+cy*cy))/d,v=(bx*(cx*cx+cy*cy)-cx*(bx*bx+by*by))/d,r=Math.hypot(u,v);
+ if(!Number.isFinite(r)||r<=0||r>1e6)throw Error('Arc radius outside display profile');
+ const turn=2*Math.PI,wrap=x=>(x%turn+turn)%turn;
+ const start=Math.atan2(-v,-u),middle=wrap(Math.atan2(by-v,bx-u)-start),end=wrap(Math.atan2(cy-v,cx-u)-start);
+ const sweep=middle<=end?end:end-turn;
+ const count=Math.max(2,Math.ceil(Math.abs(sweep)/(Math.PI/24)));
+ return Array.from({length:count+1},(_,i)=>i===0?[ax,ay]:i===count?[p.x2Mm,p.y2Mm]:[ax+u+r*Math.cos(start+sweep*i/count),ay+v+r*Math.sin(start+sweep*i/count)]);
+}
+export function importedBoardParts(twin){
+ const doc=twin.document(),board=doc.nodes.find(n=>n.kind==='pcb'&&n.properties.coordinateUnit==='mm');
+ if(!board||doc.origin!=='user-supplied')throw Error('No admitted imported board inventory');
+ const nodes=new Map(doc.nodes.map(n=>[n.id,n])),raw=[],layers=doc.nodes.filter(n=>n.kind==='layer'&&typeof n.properties.layerOrdinal==='number'&&n.name.endsWith('.Cu')).sort((a,b)=>a.properties.layerOrdinal-b.properties.layerOrdinal);
+ const depth=new Map(layers.map((n,i)=>[n.name,layers.length===1?.34:.34-.24*i/(layers.length-1)]));
+ const finite=(...v)=>v.every(n=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<=1e6);
+ const positive=n=>finite(n)&&n>0;
+ const layerY=l=>depth.get(l);
+ const push=p=>{if(raw.length>=6000)throw Error('Board viewport exceeds 6000 primitive limit; hierarchy remains available');raw.push(p);};
+ function trace(n,a,b){
+  const p=n.properties,y=layerY(p.layer);if(y===undefined)return;
+  if(!finite(...a,...b)||!positive(p.widthMm))throw Error('Invalid imported track geometry');
+  const dx=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dx,dy);if(length<=1e-8)return;
+  push({id:n.id,name:n.name,x:(a[0]+b[0])/2,z:(a[1]+b[1])/2,y,w:length+p.widthMm,h:p.widthMm,rotation:-Math.atan2(dy,dx),material:'copper',explode:y});
+ }
+ for(const n of doc.nodes){const p=n.properties;
+  if(n.kind==='trace-segment'){
+   const points=p.curve==='three-point circular arc'?boardArcPoints(p):[[p.x1Mm,p.y1Mm],[p.x2Mm,p.y2Mm]];
+   for(let i=1;i<points.length;i++)trace(n,points[i-1],points[i]);
+  }else if(n.kind==='via'){
+   if(!finite(p.xMm,p.yMm)||!positive(p.diameterMm))throw Error('Invalid via geometry');
+   push({id:n.id,name:n.name,x:p.xMm,z:p.yMm,y:.22,w:p.diameterMm,h:p.diameterMm,material:'metal',explode:0,round:true,via:true});
+  }else if(n.kind==='part'&&p.placementSource==='board coordinates'){
+   const y=layerY(p.layer);if(y===undefined||!finite(p.xMm,p.yMm,p.rotationDeg))continue;
+   // A footprint placement marker, not a component package or body dimension.
+   push({id:n.id,name:n.name,x:p.xMm,z:p.yMm,y:y+(p.layer==='B.Cu'?-.035:.035),w:0,h:0,material:'chip',explode:y,marker:true});
+  }else if(n.kind==='pad'){
+   const f=nodes.get(n.parent)?.properties;if(!f||f.layer!=='F.Cu')continue; // do not infer flipped/back footprint transforms
+   if(!finite(f.xMm,f.yMm,f.rotationDeg,p.localXmm,p.localYmm,p.localRotationDeg)||!positive(p.widthMm)||!positive(p.heightMm))throw Error('Invalid pad geometry');
+   const a=-f.rotationDeg*Math.PI/180,x=f.xMm+p.localXmm*Math.cos(a)-p.localYmm*Math.sin(a),z=f.yMm+p.localXmm*Math.sin(a)+p.localYmm*Math.cos(a);
+   let declared;try{declared=JSON.parse(p.declaredLayers)}catch{throw Error('Invalid declared pad layers')}
+   if(!Array.isArray(declared)||!declared.every(v=>typeof v==='string'))throw Error('Invalid pad layers');
+   const selected=layers.filter(l=>declared.includes(l.name)||declared.includes('*.Cu'));
+   for(const l of selected){const y=layerY(l.name);push({id:n.id,name:n.name,x,z,y,w:p.widthMm,h:p.heightMm,rotation:p.localRotationDeg*Math.PI/180,material:'copper',explode:y,round:p.shape==='circle'&&p.widthMm===p.heightMm});}
+  }
+ }
+ if(!raw.length)throw Error('No supported board geometry to display');
+ let minX=Infinity,maxX=-Infinity,minZ=Infinity,maxZ=-Infinity;
+ for(const p of raw){const ext=Math.hypot(p.w,p.h)/2;minX=Math.min(minX,p.x-ext);maxX=Math.max(maxX,p.x+ext);minZ=Math.min(minZ,p.z-ext);maxZ=Math.max(maxZ,p.z+ext);}
+ const span=Math.max(maxX-minX,maxZ-minZ,1),scale=1.6/span,cx=(minX+maxX)/2,cz=(minZ+maxZ)/2;
+ const parts=raw.map(p=>({id:p.id,name:p.name,size:[p.marker?.025:Math.max(p.w*scale,.0005),p.via?.24:p.marker?.025:.006,p.marker?.025:Math.max(p.h*scale,.0005)],position:[(p.x-cx)*scale,p.y,(p.z-cz)*scale],material:p.material,explode:p.explode,rotation:p.rotation??0,round:p.round===true}));
+ return {parts,scale,omittedBackPads:doc.nodes.filter(n=>n.kind==='pad'&&nodes.get(n.parent)?.properties.layer!=='F.Cu').length,description:'User-supplied PCB projection; normalized XY, schematic layer spacing and footprint markers. No board outline, copper fill, DRC or flipped pad reconstruction.'};
+}
+// A local glTF asset uses its exact admitted triangles, not bounding boxes.
+// Display normalization is uniform; material appearance is schematic.
+export function importedMeshParts(parsed){
+ const min=parsed.bounds.min,max=parsed.bounds.max;
+ const span=Math.max(...max.map((v,i)=>v-min[i]));
+ if(!Number.isFinite(span)||span<=0||!parsed.meshes.length)throw Error('Invalid imported geometry bounds');
+ const scale=1.6/span,center=min.map((v,i)=>(v+max[i])/2);
+ return parsed.meshes.map((m,i)=>{
+  const positions=Array.from(m.positions,(v,j)=>(v-center[j%3])*scale*(j%3===2?-1:1));
+  const normals=Array.from(m.normals,(v,j)=>v*(j%3===2?-1:1)),indices=Array.from(m.indices);
+  for(let j=0;j<indices.length;j+=3)[indices[j+1],indices[j+2]]=[indices[j+2],indices[j+1]];
+  return {id:'geometry/mesh/'+i,name:m.name,positions,normals,indices,position:[0,.35,0],material:'housing',explode:0};
+ });
+}
+
 export function mountAssemblyGeometry({B,scene,pbr,selectedMaterial,wake}){
  const root=new B.TransformNode('reference-electronic-assembly',scene);
  const palette={housing:'#526171',board:'#176850',copper:'#b88749',chip:'#202631',core:'#5976a0',memory:'#6f599a',passive:'#c4b8a0',metal:'#b9bdc6'};
- const materials=new Map();let meshes=[],host=null,current=null;
- function clear(){for(const x of meshes)x.mesh.dispose();meshes=[];host=null;current=null;root.setEnabled(false);}
+ const materials=new Map();let meshes=[],host=null,current=null,importedParts=null;
+ function clear(){for(const x of meshes)x.mesh.dispose();meshes=[];host=null;current=null;importedParts=null;root.setEnabled(false);}
  function set(spec){
   if(!spec){clear();wake();return;}
   if(typeof spec.id!=='string'||typeof spec.exploded!=='boolean'||typeof spec.isolated!=='boolean')throw Error('Invalid assembly view');
-  const parts=referenceAssemblyParts(spec.host);
-  if(host!==spec.host){clear();host=spec.host;for(const part of parts){let mat=materials.get(part.material);if(!mat){mat=pbr('reference electronics '+part.material,palette[part.material],{metallic:['copper','metal','housing'].includes(part.material)?.75:.08,roughness:.5});materials.set(part.material,mat);}const mesh=B.MeshBuilder.CreateBox(part.name,{width:part.size[0],height:part.size[1],depth:part.size[2]},scene);mesh.parent=root;mesh.metadata={engineeringId:part.id};mesh.isPickable=true;meshes.push({part,mesh,mat});}}
+  const parts=spec.parts??referenceAssemblyParts(spec.host);
+  if(host!==spec.host||importedParts!==(spec.parts??null)){clear();host=spec.host;importedParts=spec.parts??null;for(const part of parts){let mat=materials.get(part.material);if(!mat){mat=pbr('reference electronics '+part.material,palette[part.material],{metallic:['copper','metal','housing'].includes(part.material)?.75:.08,roughness:.5});materials.set(part.material,mat);}let mesh;if(part.positions){mesh=new B.Mesh(part.name,scene);const data=new B.VertexData();data.positions=part.positions;data.normals=part.normals;data.indices=part.indices;data.applyToMesh(mesh);}else if(part.round){mesh=B.MeshBuilder.CreateCylinder(part.name,{diameter:part.size[0],height:part.size[1],tessellation:20},scene);}else{mesh=B.MeshBuilder.CreateBox(part.name,{width:part.size[0],height:part.size[1],depth:part.size[2]},scene);}mesh.rotation.y=part.rotation??0;mesh.parent=root;mesh.metadata={engineeringId:part.id};mesh.isPickable=true;meshes.push({part,mesh,mat});}}
   current={...spec};const exact=meshes.some(x=>x.part.id===spec.id);
   for(const {part,mesh,mat} of meshes){const selected=part.id===spec.id;mesh.material=selected?selectedMaterial:mat;mesh.position.set(part.position[0],part.position[1]+(spec.exploded?part.explode:0),part.position[2]);mesh.setEnabled(!spec.isolated||!exact||selected);}
   root.setEnabled(true);wake();

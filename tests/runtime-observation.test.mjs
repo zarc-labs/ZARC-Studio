@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {projectReferenceHostFrames} from '../core/contracts.mjs';
-import {describeRuntimeCapabilities,runtimeResourceEvidence,createRuntimeReportView,filterRuntimeReportRows,inspectRuntimeMemorySummary,runtimeReportSeries,runtimeReportReplay,runtimeSeriesPlot,createProvisionalP01Series,inspectVirtualDeploymentObservation,compareVirtualDeploymentObservations} from '../studio/runtime-observation.mjs';
+import {describeRuntimeCapabilities,runtimeResourceEvidence,createRuntimeReportView,filterRuntimeReportRows,inspectRuntimeMemorySummary,runtimeReportSeries,runtimeReportReplay,runtimeSeriesPlot,createProvisionalP01Series,inspectVirtualDeploymentObservation,compareVirtualDeploymentObservations,inspectHostDomainObservations} from '../studio/runtime-observation.mjs';
 
 const profile={id:'p01-sustained',mode:'emulated'};
 const counters={user_s:0,system_s:1.25,peak_rss_kib:123,major_faults:0,minor_faults:7};
@@ -268,4 +268,41 @@ test('deployment observation rejects forged runtime authority, pin mismatch and 
  assert.throws(()=>compareVirtualDeploymentObservations(later,ready),/regressed/);
  const conflict=await deploymentInspect({...deploymentReady,accepted_counter:2});
  assert.throws(()=>compareVirtualDeploymentObservations(ready,conflict),/Conflicting state/);
+});
+
+const domainCounters={rx_bytes:100,tx_bytes:200,rx_packets:10,tx_packets:20,rx_dropped:0,tx_dropped:0,rx_errors:0,tx_errors:0};
+const domainDelta={rx_bytes:50,tx_bytes:50,rx_packets:1,tx_packets:1,rx_dropped:0,tx_dropped:0,rx_errors:0,tx_errors:0};
+function hostDomainFixture(){
+ return {schema:'zarc.host-domain-observations/1',workload_id:'fixture',declared_source_commit:'a'.repeat(40),declared_configuration_sha256:'b'.repeat(64),workload_result:'COMPLETED',workload_error:null,workload_begin_ns:10,workload_end_ns:1000000000,declared_maximum_power_uw:500,
+ observations:{network:{scope:'WHOLE_INTERFACE',selection:'lo',status:'OBSERVED',reason:null,before:{begin_ns:0,end_ns:10,ifindex:1,counters:{...domainCounters}},after:{begin_ns:1000000000,end_ns:1000000010,ifindex:1,counters:Object.fromEntries(Object.keys(domainCounters).map(k=>[k,domainCounters[k]+domainDelta[k]]))},delta:{...domainDelta}},
+ energy:{scope:'WHOLE_POWER_DOMAIN',selection:'intel-rapl:0',status:'OBSERVED',reason:null,before:{begin_ns:0,end_ns:10,resolved_domain:'/sys/devices/fixture',range_uj:1000,energy_uj:100},after:{begin_ns:1000000000,end_ns:1000000010,resolved_domain:'/sys/devices/fixture',range_uj:1000,energy_uj:200},delta:{energy_delta_uj:100,interval_lower_ns:999999990,interval_upper_ns:1000000010,average_power_lower_uw:99,average_power_upper_uw:101}}},
+ measurement_origin:'LINUX_SYSFS',calibration:'NOT VERIFIED',counter_reset_absence:'NOT VERIFIED',process_attribution:'NOT AVAILABLE',acceptance:'NOT RUN'};
+}
+const inspectDomains=async r=>{const f=memoryFile(r);return inspectHostDomainObservations(f.text,f.pin,{digest:memoryHash});};
+test('host domain inspection recomputes interface and power interval values without ECU attribution',async()=>{
+ const v=await inspectDomains(hostDomainFixture());
+ assert.equal(v.rows[0].values.rx_bytes,50);
+ assert.equal(v.rows[1].values.energy_delta_uj,100);
+ assert.equal(v.rows[1].values.average_power_lower_uw,99);
+ assert.equal(v.rows[1].values.average_power_upper_uw,101);
+ assert.equal(v.record.process_attribution,'NOT AVAILABLE');
+ assert.equal(v.sourceAuthentication,'NOT VERIFIED');
+});
+test('host domain inspection rejects resets, unsafe integers, forged power and identity changes',async()=>{
+ let r=hostDomainFixture();r.observations.network.after.ifindex=2;
+ await assert.rejects(inspectDomains(r),/Network counter identity/);
+ r=hostDomainFixture();r.observations.network.after.counters.rx_bytes=Number.MAX_SAFE_INTEGER+1;
+ await assert.rejects(inspectDomains(r),/unsafe network counters/);
+ r=hostDomainFixture();r.declared_maximum_power_uw=1000;
+ await assert.rejects(inspectDomains(r),/rollover ambiguity/);
+ r=hostDomainFixture();r.observations.energy.delta.average_power_upper_uw=100;
+ await assert.rejects(inspectDomains(r),/power interval mismatch/);
+ r=hostDomainFixture();r.observations.energy.after.energy_uj=99;
+ await assert.rejects(inspectDomains(r),/Energy identity/);
+});
+test('unavailable host domains remain unavailable and cannot claim fabricated zero',async()=>{
+ const r=hostDomainFixture();r.observations.energy={scope:'WHOLE_POWER_DOMAIN',selection:null,status:'UNAVAILABLE',reason:'not allocated',before:null,after:null,delta:null};r.declared_maximum_power_uw=null;
+ const v=await inspectDomains(r);assert.equal(v.rows[1].values,null);
+ r.observations.energy.delta={energy_delta_uj:0};await assert.rejects(inspectDomains(r),/Unallocated domain/);
+ const f=memoryFile(hostDomainFixture());await assert.rejects(inspectHostDomainObservations(f.text,'0'.repeat(64),{digest:memoryHash}),/pin mismatch/);
 });
