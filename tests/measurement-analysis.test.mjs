@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {deriveSeries,frequencySpectrum,deriveMeasurement,measurementSpectrum,validateCalibration,editCalibration,compareCalibration,measurementReport,calibrationTable,createArchive,calibrationGeometry,measurementCursor,measurementCadence,filterMeasurement} from '../lab/measurement-analysis.mjs';
+import {deriveSeries,frequencySpectrum,deriveMeasurement,measurementSpectrum,validateCalibration,editCalibration,compareCalibration,measurementReport,calibrationTable,createArchive,calibrationGeometry,measurementCursor,createMeasurementCursor,measurementCadence,filterMeasurement} from '../lab/measurement-analysis.mjs';
 import {MeasurementSession,signalKey} from '../lab/measurement.mjs';
 
 function testPure(){
@@ -96,4 +96,22 @@ test('retained cursor, filter and declared cadence preserve quality, loss and cl
  assert.equal(filterMeasurement(r,k,{quality:'invalid'}).points.length,0);
  assert.throws(()=>filterMeasurement(r,k,{fromMs:50,toMs:10}));
  assert.equal(r.droppedSignals,1);
+});
+
+
+test('reusable cursor retains isolated snapshot and last equal-timestamp sample',()=>{
+ const identity={version:1,workspaceId:'workspace',projectId:'project',sessionGeneration:1,sessionId:'run-1',providerId:'synthetic-fixture',mode:'synthetic'};
+ const provenance={providerVersion:'1.0.0',sourceRevision:null,artifactSha256:null,origin:'Synthetic cursor fixture'};
+ const d={namespace:'zarc',schemaVersion:1,localId:'a',sourceId:'ecu',clockDomain:'simulation',type:'number',unit:'V',min:0,max:10,staleAfterMs:10};
+ const s=new MeasurementSession({identity,provenance,catalog:[d],capacity:4});
+ for(let i=0;i<4;i++)s.append({version:1,identity,sequence:i,timestamp:{clockDomain:'simulation',timeMs:Math.floor(i/2)*10},type:'signal',payload:{schema:'zarc-studio.measurement/1',signalKey:signalKey(d),quality:'valid',value:i}});
+ const r=s.export(),query=createMeasurementCursor(r);
+ assert.equal(query('simulation',0).signals[0].sequence,1);
+ assert.equal(query('simulation',10).signals[0].sequence,3);
+ assert.equal(query('simulation',21).signals[0].quality,'stale');
+ assert.deepEqual(query('simulation',5),measurementCursor(r,'simulation',5));
+ const view=query('simulation',0);view.signals[0].value=99;
+ r.events[1].payload.value=99;
+ assert.equal(query('simulation',0).signals[0].value,1);
+ assert.throws(()=>query('simulation',0,['unknown']));
 });
