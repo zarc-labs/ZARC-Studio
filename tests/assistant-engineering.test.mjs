@@ -26,3 +26,17 @@ test('redacted artifacts excluded, selected citations only, no automatic edits',
  assert.equal((await run('source-proposal',[item('source','int main(){}')])).proposal,null);
  const d=await run('documentation',[item('notes','review')]);assert.equal(d.proposal.kind,'notes');assert.match(d.proposal.after,/NOT RUN/);
 });
+
+test('exact explicit offline proposals; ambiguous and unsupported changes refused',async()=>{
+ const x=item('source','int value=1;');
+ let r=await run('source-proposal',[x],JSON.stringify({find:'value=1',replace:'value=2'}));
+ assert.equal(r.proposal.after,'int value=2;');assert.equal(r.proposal.before,x.text);
+ r=await run('source-proposal',[item('source','aa aa')],JSON.stringify({find:'aa',replace:'bb'}));assert.equal(r.proposal,null);
+ r=await run('configuration-proposal',[item('configuration',{name:'Old',ecus:[],services:[]})],JSON.stringify({name:'New'}));assert.equal(JSON.parse(r.proposal.after).name,'New');
+ r=await run('configuration-proposal',[item('configuration',{name:'Old',ecus:[],services:[]})],JSON.stringify({name:'New',ecus:[]}));assert.equal(r.proposal,null);
+});
+test('all declared task handlers return bounded unverified assistance without context',async()=>{
+ for(const task of ['document-search','requirement-explanation','architecture-explanation','dependency-analysis','configuration-review','hardware-allocation','code-explanation','compiler-diagnostics','measurement-interpretation','simulation-explanation','traceability','test-suggestions','documentation','review-summary','configuration-proposal','source-proposal']){
+  const r=await run(task,[]);assert.ok(r.answer.length>0&&r.answer.length<=12000);assert.deepEqual(r.citations,[]);assert.equal(r.proposal,null);assert.match(r.uncertainty,/No test/);
+ }
+});
