@@ -50,3 +50,7 @@ An operator may connect multiple native perspectives to the same explicitly auth
 ## Native document association increment
 
 See docs/wp03-native-document-associations.md for the narrowly scoped owned-host import window and per-platform association configuration. Ordinary windows and externally selected local hosts still have no preload. This supersedes the earlier candidate statements that document associations and all preload bridges were absent. Qualification remains NOT RUN.
+
+## Explicit native shared workspace increment
+
+See docs/wp03-native-shared-workspace.md. Owned-host launch may now explicitly select a local durable workspace store. Only those managed windows receive the narrowly scoped storage-only preload; ordinary unconfigured and external-host windows remain unchanged. Actual native integration remains NOT RUN.

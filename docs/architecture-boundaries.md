@@ -11,13 +11,13 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | view | 4 | core, domain | refused | Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state. |
 | studio | 15 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
 | services | 4 | core, domain | permitted | Trusted local storage and opt-in collaboration candidate services. No renderer imports or implicit filesystem authority; workspace and project-session services remain planned. |
-| ui | 2 | core, domain | refused | Reusable browser runtime transport and explicit local draft storage. Never decides native authorization. |
+| ui | 3 | core, domain | refused | Reusable browser runtime transport and explicit local draft storage. Never decides native authorization. |
 | cli | 2 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
-| desktop | 9 | core, domain, services, ui, runtime | permitted | Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; isolated native main with a narrowly scoped one-shot document preload. CommonJS preload is reviewed by its dedicated test, not the ES-module graph. Structural checks do not qualify native process isolation. |
+| desktop | 10 | core, domain, services, ui, runtime | permitted | Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; isolated native main with explicit one-shot document and local storage-only grants. CommonJS preloads have dedicated tests outside the ES-module graph. Structural checks do not qualify native process isolation. |
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | tooling | 22 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 4 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 89 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 91 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 
 ## Members
 
@@ -90,7 +90,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `studio/i18n.mjs` imports: studio/i18n-catalogs.mjs
 - `studio/measurement-tools.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs, studio/analysis.mjs
 - `studio/nested-docking.mjs` imports: core/desktop-layout.mjs
-- `studio/project-services.mjs` imports: core/saved-project-build.mjs, core/workspace-selection.mjs, lab/project.mjs, ui/runtime-client.mjs
+- `studio/project-services.mjs` imports: core/saved-project-build.mjs, core/workspace-selection.mjs, lab/project.mjs, ui/native-workspace-client.mjs, ui/runtime-client.mjs
 - `studio/requirements.mjs` imports: requirements/draft-model.mjs, requirements/draft-store.mjs, requirements/reqif.mjs
 - `studio/runtime-observation.mjs` imports: core/contracts.mjs
 - `studio/runtime.mjs` imports: core/contracts.mjs, lab/measurement.mjs, lab/native-twin-observations.mjs, lab/project.mjs, lab/renderer.mjs, studio/runtime-observation.mjs, ui/runtime-client.mjs
@@ -106,6 +106,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 ### ui
 
 - `requirements/draft-store.mjs` imports: requirements/draft-model.mjs
+- `ui/native-workspace-client.mjs` imports: core/workspace-selection.mjs
 - `ui/runtime-client.mjs` imports: core/contracts.mjs, core/project-context.mjs, core/saved-project-build.mjs, core/workspace-selection.mjs, lab/project.mjs
 
 ### cli
@@ -121,7 +122,8 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `desktop/main.mjs` imports: core/contracts.mjs, core/project-context.mjs, core/workspace-selection.mjs, desktop/development.mjs, desktop/ipc.mjs, lab/project.mjs, services/assistant-broker.mjs, services/storage.mjs
 - `desktop/native-documents.mjs` imports: none
 - `desktop/native-session.mjs` imports: desktop/window-manager.mjs
-- `desktop/native-shell.mjs` imports: desktop/main.mjs, desktop/native-documents.mjs, desktop/native-session.mjs, desktop/window-manager.mjs, services/storage.mjs
+- `desktop/native-shell.mjs` imports: desktop/main.mjs, desktop/native-documents.mjs, desktop/native-session.mjs, desktop/native-workspace.mjs, desktop/window-manager.mjs, services/storage.mjs
+- `desktop/native-workspace.mjs` imports: core/workspace-selection.mjs
 - `desktop/window-manager.mjs` imports: desktop/workspace-layout.mjs
 - `desktop/workspace-layout.mjs` imports: core/desktop-layout.mjs
 
@@ -212,6 +214,8 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/native-session.test.mjs` imports: desktop/native-session.mjs
 - `tests/native-twin-observations.test.mjs` imports: lab/measurement.mjs, lab/native-twin-observations.mjs
 - `tests/native-window-manager.test.mjs` imports: desktop/window-manager.mjs
+- `tests/native-workspace-authority.test.mjs` imports: desktop/native-workspace.mjs
+- `tests/native-workspace-client.test.mjs` imports: ui/native-workspace-client.mjs
 - `tests/nested-docking.test.mjs` imports: core/desktop-layout.mjs, studio/nested-docking.mjs
 - `tests/network-observations.test.mjs` imports: lab/network-observations.mjs
 - `tests/next-studio.test.mjs` imports: desktop/main.mjs, studio/analysis.mjs, studio/engineering.mjs
