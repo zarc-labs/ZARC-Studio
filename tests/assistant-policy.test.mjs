@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createAssistant,redact} from '../studio/assistant-policy.mjs';
+import {createAssistant,redact} from '../core/assistant-policy.mjs';
 const item={id:'notes',kind:'notes',label:'Scratch notes',revision:'current',text:'review'};
 const config={enabled:true,provider:'deterministic-mock',allowNotes:false,limit:2};
 test('disabled default; selected context and single-use approval; quota',async()=>{
@@ -49,4 +49,19 @@ test('unrequested write proposal cannot be admitted',async()=>{
  const provider={id:'unsolicited',local:true,respond:async()=>({answer:'x',citations:[],uncertainty:'unknown',proposal:{kind:'notes',target:'notes',before:'review',after:'changed',rationale:'unsolicited'}})};
  const a=createAssistant({scope:()=>1,providers:[provider]});a.configure({...config,provider:'unsolicited',allowNotes:true});
  await assert.rejects(a.submit(a.prepare('document-search','review',[item]).id));
+});
+
+test('scratch source proposal requires separate write permission and exact before image',async()=>{
+ const src={id:'source:1',kind:'source',label:'Scratch source',revision:'current',text:'int a;'};let content=src.text;
+ const p={id:'source-example',local:true,respond:async()=>({answer:'Draft only',citations:['source:1'],uncertainty:'Not compiled',proposal:{kind:'source',target:'source:1',before:src.text,after:'int b;',rationale:'Example rename'}})};
+ const a=createAssistant({scope:()=>1,providers:[p],source:{read:id=>id===src.id?content:null,write:(id,v)=>{assert.equal(id,src.id);content=v;}}});
+ a.configure({...config,provider:p.id});let r=await a.submit(a.prepare('source-proposal','rename',[src]).id);assert.throws(()=>a.applySource(r.id));
+ a.configure({...config,provider:p.id,allowSource:true});r=await a.submit(a.prepare('source-proposal','rename',[src]).id);a.applySource(r.id);assert.equal(content,'int b;');a.rollback();assert.equal(content,'int a;');
+});
+
+test('configuration proposal requires explicit domain validator and exact context',async()=>{
+ const cfg={id:'config',kind:'configuration',label:'Configuration',revision:'current',text:'{"version":1,"name":"A"}'};
+ const provider={id:'config-example',local:true,respond:async()=>({answer:'Draft',citations:['config'],uncertainty:'Not verified',proposal:{kind:'configuration',target:'config',before:cfg.text,after:'{"version":1,"name":"B"}',rationale:'Example name'}})};
+ const deny=createAssistant({scope:()=>1,providers:[provider]});deny.configure({...config,provider:provider.id});await assert.rejects(deny.submit(deny.prepare('configuration-proposal','rename',[cfg]).id));
+ const a=createAssistant({scope:()=>1,providers:[provider],configuration:{validate:p=>JSON.parse(p.after).version===1}});a.configure({...config,provider:provider.id});const r=await a.submit(a.prepare('configuration-proposal','rename',[cfg]).id);assert.equal(r.proposal.kind,'configuration');
 });

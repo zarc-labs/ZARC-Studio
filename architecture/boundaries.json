@@ -57,7 +57,9 @@
         "requirements/draft-model.mjs",
         "requirements/reqif.mjs",
         "requirements/trace-model.mjs",
-        "requirements/upstream-applicability.mjs"
+        "requirements/upstream-applicability.mjs",
+        "lab/digital-twin.mjs",
+        "lab/native-twin-observations.mjs"
       ],
       "may_import": [
         "core"
@@ -70,7 +72,8 @@
       "files": [
         "lab/architecture-viewport.mjs",
         "lab/instruments.mjs",
-        "lab/renderer.mjs"
+        "lab/renderer.mjs",
+        "lab/electronic-assembly.mjs"
       ],
       "may_import": [
         "core",
@@ -95,9 +98,10 @@
     },
     {
       "id": "services",
-      "description": "Workspace, storage and project-session services. File access is authorized by the trusted local operator or host-issued grants; no renderer may import this layer. Only storage.mjs currently exists; workspace.mjs and project-session.mjs are planned (see _planned).",
+      "description": "Workspace, storage and project-session services. File access is authorized by the trusted local operator or host-issued grants; no renderer may import this layer. Storage and the explicitly authorized assistant broker exist; workspace.mjs and project-session.mjs are planned (see _planned).",
       "files": [
-        "services/storage.mjs"
+        "services/storage.mjs",
+        "services/assistant-broker.mjs"
       ],
       "may_import": [
         "core",

@@ -5,7 +5,7 @@ import {createWorkspaceServer} from '../desktop/main.mjs';
 import {rankSearch,declaredResources,anchorSeparation,boundedPlot,histogram,validateViewpoint,expandScenario,validateLayout,overlayRows} from '../studio/analysis.mjs';
 import {communicationChannels} from '../studio/engineering.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-const modules=['studio/analysis.mjs','studio/app.mjs','studio/runtime.mjs','studio/scenario-worker.mjs','studio/project-services.mjs','studio/requirements.mjs','studio/development.mjs','studio/engineering.mjs','studio/measurement-tools.mjs','studio/assistant-policy.mjs','studio/assistant-workspace.mjs'];
+const modules=['studio/analysis.mjs','studio/app.mjs','studio/runtime.mjs','studio/scenario-worker.mjs','studio/project-services.mjs','studio/requirements.mjs','studio/development.mjs','studio/engineering.mjs','studio/measurement-tools.mjs','studio/assistant-workspace.mjs','core/assistant-policy.mjs'];
 test('new shell has unique controls, eleven perspectives and no embedded legacy UI',()=>{
  const html=read('index.html'),ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length);
  assert.equal([...html.matchAll(/data-page="/g)].length,11);assert.doesNotMatch(html,/<iframe\b|legacy\/|lab\/workspace\.html|src\/app\.mjs/);assert.equal(existsSync(new URL('../legacy',import.meta.url)),false);for(const file of ['lab/workspace.html','lab/index.html','lab/source-studio.mjs','lab/replay.mjs','requirements/explorer.mjs','src/domain.mjs'])assert.equal(existsSync(new URL('../'+file,import.meta.url)),false,file);
@@ -51,13 +51,12 @@ test('new shell browser journey: graph, simulation, recording, drafts and displa
  await ai.getByLabel('Engineering task').selectOption('documentation');
  await ai.getByLabel('Question').fill('Review');
  await ai.getByRole('button',{name:'Preview selected context'}).click();
- await ai.getByRole('button',{name:'Approve preview and run mock'}).click();
- await ai.getByRole('button',{name:'Approve change to scratch notes'}).waitFor();
+ await ai.getByRole('button',{name:'Approve preview and run',exact:true}).click();
  await ai.getByRole('button',{name:'Approve change to scratch notes'}).click();
  await page.locator('#nav button[data-page-id=project]').click();
  assert.match(await page.locator('#notes').inputValue(),/Engineering review draft/);
  await page.locator('#nav button[data-page-id=assistant]').click();
- await ai.getByRole('button',{name:'Rollback last scratch-note edit'}).click();
+ await ai.getByRole('button',{name:'Rollback last scratch edit'}).click();
  await page.locator('#nav button[data-page-id=project]').click();
  assert.equal(await page.locator('#notes').inputValue(),'Review scope');
  await page.locator('#newProject').click();await page.locator('#newName').fill('Second EV');await page.locator('#newForm button[type=submit],#newForm button:not([type])').first().click();await page.waitForFunction(()=>document.querySelector('#projectTitle').textContent==='Second EV');await page.locator('#nav button[data-page-id=assistant]').click();assert.equal(await ai.getByLabel('Enable optional assistant').isChecked(),false);assert.equal(await ai.getByLabel('Question').inputValue(),'');assert.equal(await page.locator('#activeProject option').count(),2);await page.locator('#nav button[data-page-id=software]').click();assert.equal(await page.locator('#sourceText').inputValue(),'');await page.locator('#activeProject').selectOption('0');assert.match(await page.locator('#sourceText').inputValue(),/entry/);await page.locator('#nav button[data-page-id=requirements]').click();assert.match(await page.locator('#draftState').textContent(),/IN_REVIEW/);await page.locator('#commands').click();await page.locator('#commandQuery').fill('ecu-0');await page.locator('#commandQuery').press('Enter');assert.equal(await page.locator('[data-page=vehicle]').isVisible(),true);assert.match(await page.locator('#engineeringHierarchy').textContent(),/ecu-0/);

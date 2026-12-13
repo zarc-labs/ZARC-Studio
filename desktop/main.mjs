@@ -9,15 +9,16 @@ import {createDevelopmentService,storedProjectContext} from './development.mjs';
 import {validateBoundedJson} from '../core/contracts.mjs';
 import {classifyBuildProjectBinding} from '../core/project-context.mjs';
 import {openWorkspaceStore} from '../services/storage.mjs';
+import {configuredAssistant} from '../services/assistant-broker.mjs';
 import {MAX_WORKSPACE_BYTES} from '../lab/project.mjs';
 
 const MAX_BODY=65536,MAX_STATIC=32*1024*1024;
 const TOKEN=/^[a-f0-9]{64}$/;
 const assets=new Map([
  ['/','index.html'],['/index.html','index.html'],
- ...['app','runtime','project-services','requirements','development','analysis','scenario-worker','engineering','measurement-tools','assistant-policy','assistant-workspace'].map(n=>['/studio/'+n+'.mjs','studio/'+n+'.mjs']),['/studio/style.css','studio/style.css'],
- ...['domain','project','renderer','vendor','gltf','vehicle-geometry','simulation-engine','simulation-reference','si-motion','virtual-hardware','measurement','instruments','topology-workspace','architecture-topology','measurement-analysis','architecture-model','architecture-viewport','dbc-profile','safety-project','network-observations','simulation-sweep'].map(n=>['/lab/'+n+'.mjs','lab/'+n+'.mjs']),
- ...['errors','contracts','clock','bus','schema','semantic-rename','project-context','saved-project-build','source-workbench'].map(n=>['/core/'+n+'.mjs','core/'+n+'.mjs']),
+ ...['app','digital-twin','runtime','runtime-observation','project-services','requirements','development','analysis','scenario-worker','engineering','measurement-tools','i18n','i18n-catalogs','assistant-workspace'].map(n=>['/studio/'+n+'.mjs','studio/'+n+'.mjs']),['/studio/style.css','studio/style.css'],
+ ...['domain','digital-twin','electronic-assembly','native-twin-observations','project','renderer','vendor','gltf','vehicle-geometry','simulation-engine','simulation-reference','si-motion','virtual-hardware','measurement','instruments','topology-workspace','architecture-topology','measurement-analysis','architecture-model','architecture-viewport','dbc-profile','safety-project','network-observations','simulation-sweep'].map(n=>['/lab/'+n+'.mjs','lab/'+n+'.mjs']),
+ ...['errors','contracts','clock','bus','schema','semantic-rename','project-context','saved-project-build','source-workbench','assistant-policy'].map(n=>['/core/'+n+'.mjs','core/'+n+'.mjs']),
  ...['view','review','virtual-ecu'].map(n=>['/diagnostics/'+n+'.mjs','diagnostics/'+n+'.mjs']),
  ...['draft-model','trace-model','reqif','artifact-signature','draft-store','upstream-applicability'].map(n=>['/requirements/'+n+'.mjs','requirements/'+n+'.mjs']),
  ...['register','trace','evidence','features','upstream-baseline'].map(n=>['/requirements/'+n+'.json','requirements/'+n+'.json']),
@@ -53,7 +54,7 @@ function workspaceResult(record){
  if(!['VALID','MISSING','CORRUPT'].includes(state)||!workspaceRevision(sha256))throw Error('Invalid store result');
  return {version:1,state,sha256,workspace,changed:record.changed??null,durability:record.durability??null};
 }
-export async function createWorkspaceServer({router,scope,token,port=0,workspaceStore=null,development=null,sourceRevision=development?.sourceRevision??null}){
+export async function createWorkspaceServer({router,scope,token,port=0,workspaceStore=null,development=null,assistantBroker=null,sourceRevision=development?.sourceRevision??null}){
  if(!TOKEN.test(token)||!Number.isInteger(port)||port<0||port>65535)throw Error('Invalid local workspace configuration');
  validateBoundedJson(scope);
  const profiles=router.profileIds.map(id=>({id,...RUNTIME_PROFILES[id]}));
@@ -71,6 +72,7 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
    if(req.url.startsWith('/api/')){
     if(!matchesToken(req.headers.authorization,token))return reject(res,401,'Local operator token required');
     if((req.headers.origin!==undefined&&req.headers.origin!==origin)||(req.headers['sec-fetch-site']!==undefined&&req.headers['sec-fetch-site']!=='same-origin'))return reject(res,403,'Same-origin request required');
+    if(req.method==='GET'&&req.url==='/api/v1/assistant/state')return assistantBroker?send(res,200,assistantBroker.state()):reject(res,404,'AI model not authorized');
     if(req.method==='GET'&&req.url==='/api/v1/session')return send(res,200,session());
     if(req.method==='GET'&&req.url==='/api/v1/development')return development?send(res,200,{version:1,actions:development.actions,scope:session().scope,...(development.interactiveDebug?{interactiveDebug:true}:{})}):reject(res,404,'Native development is not configured');
     if(req.method==='GET'&&req.url==='/api/v1/project-context'){
@@ -92,6 +94,11 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
      try{return send(res,200,workspaceResult(await workspaceStore.read()))}catch{return reject(res,409,'Native workspace read refused; inspect operator storage')}
     }
     if(req.method!=='POST'||req.headers.origin!==origin)return reject(res,403,'Same-origin POST required');
+    if(['/api/v1/assistant/prepare','/api/v1/assistant/run','/api/v1/assistant/cancel'].includes(req.url)){
+     if(!assistantBroker)return reject(res,404,'AI model not authorized');
+     let value;try{value=await body(req,256*1024,false);}catch{return reject(res,400,'Invalid bounded AI request');}
+     try{const action=req.url.split('/').at(-1);return send(res,200,await assistantBroker[action](value));}catch{return reject(res,409,'AI provider request refused or failed');}
+    }
     if([workspacePath+'/save',workspacePath+'/restore'].includes(req.url)){
      if(!workspaceStore)return reject(res,404,'Native workspace storage is not configured');
      const save=req.url.endsWith('/save');let request;
@@ -172,6 +179,7 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
  origin='http://127.0.0.1:'+server.address().port;
  function close(){
   if(!closing){
+   assistantBroker?.close();
    try{router.close()}catch{/* router shutdown errors are non-fatal */}
    closing=(async()=>{
     await development?.close();
@@ -222,17 +230,19 @@ async function main(){
   'qemu-grant-config':{type:'string'},'lockstep-grant-config':{type:'string'},
   'p01-project':{type:'string'},'p01-project-sha256':{type:'string'},
   'workspace-directory':{type:'string'},'allow-project-switch':{type:'boolean',default:false},
+  'authorize-ai-local':{type:'boolean',default:false},'authorize-ai-cloud':{type:'boolean',default:false},
   'authorize-runtime':{type:'boolean',default:false},'authorize-development':{type:'boolean',default:false},'authorize-local-debug':{type:'boolean',default:false},'authorize-project-target-emulation':{type:'boolean',default:false}
  }});
  if(!values['authorize-runtime']||!values.source||!values.commit||!values['output-root']||!values.profile?.length)throw Error('Explicit --authorize-runtime, --source, --commit, --output-root and --profile required');
  if(values['authorize-project-target-emulation']&&(!values['authorize-development']||!values['workspace-directory']||!values['firmware-workspace']||!values['firmware-sdk']||!values['renode-sha256']))throw Error('Project target emulation requires development, workspace storage, firmware workspace, SDK and Renode SHA-256');
+ const assistantBroker=configuredAssistant(process.env,values['authorize-ai-cloud'],values['authorize-ai-local']);
  const profiles=configuredProfiles(values);
  const scope=configuredRuntimeScope(profiles);
  const grant='host-'+randomBytes(24).toString('hex'),token=randomBytes(32).toString('hex');
  const router=await createRuntimeRouter({configuration:{source:values.source,commit:values.commit,timeout:Number(values.timeout),...(values.python?{python:values.python}:{})},profiles,outputRoot:values['output-root'],activeSession:()=>scope,authorize:()=>grant,allowProjectSwitch:values['allow-project-switch']});
  const workspaceStore=values['workspace-directory']?await openWorkspaceStore(values['workspace-directory']):null;
  const development=values['authorize-development']?createDevelopmentService({source:values.source,commit:values.commit,python:values.python??'python3',authorizeDebug:values['authorize-local-debug'],projectOutputRoot:values['workspace-directory']?values['output-root']:null,targetBuild:values['authorize-project-target-emulation']?{workspace:values['firmware-workspace'],sdk:values['firmware-sdk'],renodeSha256:values['renode-sha256']}:null}):null;
- let host;try{host=await createWorkspaceServer({router,scope,token,port:Number(values.port),workspaceStore,development,sourceRevision:values.commit})}catch(error){await workspaceStore?.close();throw error}
+ let host;try{host=await createWorkspaceServer({router,scope,token,port:Number(values.port),workspaceStore,development,assistantBroker,sourceRevision:values.commit})}catch(error){await workspaceStore?.close();throw error}
  console.log('ZARC Studio: '+host.origin+'/');console.log('Operator token (enter in Runtime perspective): '+token);
  console.log(scope.projectId.startsWith('p01-')?'Runtime session bound to exact P01 input SHA-256: '+scope.projectId.slice(4):'Fixed reference scenarios are not the editable synthetic project.');
  console.log('No physical network is connected.');

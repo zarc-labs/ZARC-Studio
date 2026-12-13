@@ -1,0 +1,68 @@
+{
+  "schema": "wp09-extracted-v8-microbenchmark/1",
+  "baseRevision": "dcd24ce2f60f95aaff94daf4e000224b7b1627e9",
+  "candidateRevision": "45abd57108c38a15c5824eea9c0482585a6bfc53",
+  "scope": "Actual fetched source prefixes and cursor functions, contract module from candidate; execution in connector JavaScript V8 isolate, ASCII TextEncoder shim; Date.now integer ms, not Node or hardware qualification",
+  "hardware": "NOT EXPOSED",
+  "dataset": {
+    "inputEvents": 2200,
+    "capacity": 2000,
+    "clockDomains": 2,
+    "queriesPerBatch": 12,
+    "replayEventLimit": 256
+  },
+  "warmups": 2,
+  "repetitions": 5,
+  "samples": {
+    "ingest": {
+      "before": [
+        120,
+        120,
+        121,
+        122,
+        127
+      ],
+      "after": [
+        121,
+        124,
+        109,
+        142,
+        124
+      ]
+    },
+    "replay": {
+      "before": [
+        17,
+        18,
+        18,
+        22,
+        19
+      ],
+      "after": [
+        7,
+        9,
+        6,
+        5,
+        5
+      ]
+    },
+    "cursor": {
+      "before": [
+        1350,
+        1238,
+        1218,
+        1574,
+        1424
+      ],
+      "after": [
+        0,
+        1,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "parity": "PASS",
+  "acceptance": "NOT RUN"
+}

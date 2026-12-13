@@ -59,4 +59,23 @@ export function validateLayout(value){
 }
 
 /* Actual declared project data only. No observation or hardware-health inference. */
-export function overlayRows(project,available){const resources=declaredResources(project);return resources.map(row=>{const services=project.services.filter(s=>s.ecu===row.id);return {...row,services:services.length,available:services.filter(s=>available[s.id]===true).length,unavailable:services.filter(s=>available[s.id]!==true).length,powerLinks:project.links.filter(l=>l.kind==='power'&&(l.from===row.id||l.to===row.id)).length};});}
+export function overlayRows(project,available){
+ const resources=declaredResources(project),counts=new Map();
+ for(const row of resources)if(row.id===row.id&&!counts.has(row.id))counts.set(row.id,{services:0,available:0,unavailable:0,powerLinks:0});
+ for(const s of project.services){const c=counts.get(s.ecu);if(c){c.services++;if(available[s.id]===true)c.available++;else c.unavailable++;}}
+ for(const l of project.links){if(l.kind!=='power')continue;const from=counts.get(l.from),to=counts.get(l.to);if(from)from.powerLinks++;if(to&&to!==from)to.powerLinks++;}
+ return resources.map(row=>({...row,...(counts.get(row.id)??{services:0,available:0,unavailable:0,powerLinks:0})}));
+}
+
+// Accessible views of retained data use bounded pages rather than silently truncating samples.
+export function accessibleSamplePage(points,index=0,size=200){
+ if(!Array.isArray(points)||!Number.isSafeInteger(index)||!Number.isSafeInteger(size)||size<1||size>200)throw Error('Invalid sample page');
+ const count=points.length,last=Math.max(0,Math.ceil(count/size)-1),page=Math.max(0,Math.min(index,last)),start=page*size,end=Math.min(count,start+size);
+ return {page,start,end,count,hasPrevious:page>0,hasNext:page<last,rows:points.slice(start,end)};
+}
+export function accessibleCamera(values,projection){
+ if(!Array.isArray(values)||values.length!==6||values.some(v=>typeof v!=='number'||!Number.isFinite(v)))throw Error('Enter six finite camera values');
+ const [alpha,beta,radius,x,y,z]=values;
+ if(beta<.05||beta>Math.PI-.05)throw Error('Elevation must be between 0.05 and pi minus 0.05 radians');
+ return validateViewpoint({alpha,beta,radius,target:[x,y,z],projection});
+}
