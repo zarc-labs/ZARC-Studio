@@ -554,3 +554,55 @@ export async function inspectDiagnosticClockEvidence(text,pin,{digest=memorySha2
  return {schema:'zarc-studio.diagnostic-clock-inspection/1',recordSha256:pin,record:r,groups,association:'OFFLINE_SUPPLIED_EVIDENCE',sourceAuthentication:'NOT VERIFIED',
   interpretation:'Supplied finite diagnostic metadata. Reference intervals and precedence are conditional on declared anchors and loss reports, not authenticated clock synchronization. Raw capture translation and physical calibration are NOT VERIFIED. No protected payload or live association.',acceptance:'NOT RUN'};
 }
+
+// Offline inspection of explicitly selected host processor counters.
+// Neither whole-core activity nor the calling thread is ECU telemetry.
+export const MAX_HOST_PROCESSOR_EVIDENCE_BYTES=131072;
+const processorFields=['user','nice','system','idle','iowait','irq','softirq','steal'];
+const processorActive=['user','nice','system','irq','softirq'];
+const processorSnapshot=v=>v===null||memoryFields(v,processorFields)&&processorFields.every(k=>hostUInt(v[k]));
+const thermalSnapshot=v=>v===null||memoryFields(v,['type','temperature_millicelsius'])&&diagName(v.type)&&Number.isSafeInteger(v.temperature_millicelsius)&&v.temperature_millicelsius>=-273150&&v.temperature_millicelsius<=1000000;
+export async function inspectHostProcessorEvidence(text,pin,{digest=memorySha256}={}){
+ memoryRequire(typeof text==='string'&&text.length<=MAX_HOST_PROCESSOR_EVIDENCE_BYTES&&memoryDigest(pin),'Bounded host processor evidence and independent pin required');
+ const e=JSON.parse(text),r=e?.record;
+ memoryRequire(memoryFields(e,['record','record_sha256'])&&e.record_sha256===pin,'Host processor evidence pin mismatch');
+ const keys=['schema','scope','workload_id','declared_source_commit','declared_configuration_sha256','workload_result','workload_error','clock','before_window_ns','workload_window_ns','after_window_ns','process_cpu_ns','calling_thread_cpu_ns','cores','thermal_zones','core_scope','thermal_scope','calibration','counter_continuity','target_attribution','acceptance'];
+ memoryRequire(memoryFields(r,keys)&&r.schema==='zarc.host-processor-observations/1'&&r.scope==='HOST_ONLY'&&typeof r.workload_id==='string'&&/^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/.test(r.workload_id)&&
+  typeof r.declared_source_commit==='string'&&/^[a-f0-9]{40}$/.test(r.declared_source_commit)&&memoryDigest(r.declared_configuration_sha256)&&['COMPLETED','FAILED'].includes(r.workload_result)&&(r.workload_result==='COMPLETED'?r.workload_error===null:hostText(r.workload_error,128))&&
+  r.clock==='HOST_MONOTONIC_NS'&&r.core_scope==='WHOLE_HOST_CORE_ACCOUNTING'&&r.thermal_scope==='TWO_DRIVER_POINT_SAMPLES'&&r.calibration==='NOT VERIFIED'&&r.counter_continuity==='NOT VERIFIED'&&r.target_attribution==='NOT AVAILABLE'&&r.acceptance==='NOT RUN'&&
+  hostUInt(r.process_cpu_ns)&&(r.calling_thread_cpu_ns===null||hostUInt(r.calling_thread_cpu_ns))&&Array.isArray(r.cores)&&r.cores.length<=64&&Array.isArray(r.thermal_zones)&&r.thermal_zones.length<=16,'Invalid host processor evidence scope');
+ const windows=[r.before_window_ns,r.workload_window_ns,r.after_window_ns];
+ memoryRequire(windows.every(w=>Array.isArray(w)&&w.length===2&&w.every(hostUInt)),'Invalid host sampling windows');
+ const clocks=windows.flat();
+ memoryRequire(clocks.every((v,i)=>!i||v>=clocks[i-1]),'Nonmonotonic host sampling windows');
+ let prior=-1;const cores=[];
+ for(const c of r.cores){
+  memoryRequire(memoryFields(c,['core','before','after','delta','status','reason'])&&hostUInt(c.core)&&c.core<=4095&&c.core>prior&&processorSnapshot(c.before)&&processorSnapshot(c.after)&&['OBSERVED','UNAVAILABLE'].includes(c.status),'Invalid selected core or counters');
+  prior=c.core;
+  if(c.status==='UNAVAILABLE'){
+   memoryRequire(hostText(c.reason,160)&&c.delta===null,'Unavailable core must not supply a delta');
+   cores.push({core:c.core,status:c.status,reason:c.reason,activeTicks:null,totalTicks:null,activeFraction:null});continue;
+  }
+  memoryRequire(c.reason===null&&c.before!==null&&c.after!==null&&memoryFields(c.delta,['ticks','total_ticks','active_ticks'])&&memoryFields(c.delta.ticks,processorFields)&&
+   processorFields.every(k=>hostUInt(c.delta.ticks[k])&&c.after[k]>=c.before[k]&&c.delta.ticks[k]===c.after[k]-c.before[k]),'Host core counter decreased or delta mismatch');
+  const total=processorFields.reduce((s,k)=>s+BigInt(c.delta.ticks[k]),0n),active=processorActive.reduce((s,k)=>s+BigInt(c.delta.ticks[k]),0n);
+  memoryRequire(hostUInt(c.delta.total_ticks)&&hostUInt(c.delta.active_ticks)&&total>0n&&total===BigInt(c.delta.total_ticks)&&active===BigInt(c.delta.active_ticks),'Host core activity total mismatch');
+  cores.push({core:c.core,status:c.status,reason:null,activeTicks:c.delta.active_ticks,totalTicks:c.delta.total_ticks,activeFraction:c.delta.active_ticks/c.delta.total_ticks});
+ }
+ prior=-1;const thermals=[];
+ for(const t of r.thermal_zones){
+  memoryRequire(memoryFields(t,['zone','before','after','status','reason'])&&hostUInt(t.zone)&&t.zone<=4095&&t.zone>prior&&thermalSnapshot(t.before)&&thermalSnapshot(t.after)&&['OBSERVED','UNAVAILABLE'].includes(t.status),'Invalid thermal zone or sample');
+  prior=t.zone;
+  if(t.status==='UNAVAILABLE'){
+   memoryRequire(hostText(t.reason,160),'Unavailable thermal sample requires reason');
+   thermals.push({zone:t.zone,status:t.status,reason:t.reason,type:null,beforeMilliC:null,afterMilliC:null});continue;
+  }
+  memoryRequire(t.reason===null&&t.before!==null&&t.after!==null&&t.before.type===t.after.type,'Thermal sensor identity changed or sample missing');
+  thermals.push({zone:t.zone,status:t.status,reason:null,type:t.before.type,beforeMilliC:t.before.temperature_millicelsius,afterMilliC:t.after.temperature_millicelsius});
+ }
+ memoryRequire(await digest(canonicalMemory(r))===pin,'Host processor evidence digest mismatch');
+ const wall=r.workload_window_ns[1]-r.workload_window_ns[0];
+ return {schema:'zarc-studio.host-processor-inspection/1',recordSha256:pin,record:r,cores,thermals,
+  summary:{wall_ns:wall,process_cpu_ns:r.process_cpu_ns,calling_thread_cpu_ns:r.calling_thread_cpu_ns,average_process_core_equivalents:wall?r.process_cpu_ns/wall:null,calling_thread_cpu_to_wall_ratio:wall&&r.calling_thread_cpu_ns!==null?r.calling_thread_cpu_ns/wall:null},
+  association:'OFFLINE_SUPPLIED_EVIDENCE',sourceAuthentication:'NOT VERIFIED',interpretation:'Supplied whole-host core accounting (all workloads), current-process and calling-thread CPU clocks, and two thermal driver readings. No ECU attribution, authenticated continuity, calibrated temperature or measured thermal peak. Guest time is not double counted; steal, idle and iowait are not active ticks.',acceptance:'NOT RUN'};
+}

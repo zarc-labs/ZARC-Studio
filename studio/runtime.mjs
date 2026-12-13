@@ -6,7 +6,7 @@ import {createRuntimeClient,runtimeControls} from '../ui/runtime-client.mjs';
 import {createP01NativeProject,parseP01DemandSchedule} from '../lab/project.mjs';
 import {runtimeMeasurementViews} from '../lab/measurement.mjs';
 import {makeRenderer} from '../lab/renderer.mjs';
-import {describeRuntimeCapabilities,runtimeResourceEvidence,createRuntimeReportView,filterRuntimeReportRows,inspectRuntimeMemorySummary,MAX_RUNTIME_MEMORY_BYTES,runtimeReportSeries,runtimeReportReplay,runtimeSeriesPlot,createProvisionalP01Series,inspectVirtualDeploymentObservation,compareVirtualDeploymentObservations,MAX_DEPLOYMENT_OBSERVATION_BYTES,inspectHostDomainObservations,MAX_HOST_DOMAIN_OBSERVATION_BYTES,inspectHostWorkloadEvidence,hostWorkloadPage,MAX_HOST_TIMING_EVIDENCE_BYTES,compareRuntimeReportViews,inspectDiagnosticClockEvidence,MAX_DIAGNOSTIC_CLOCK_EVIDENCE_BYTES} from './runtime-observation.mjs';
+import {describeRuntimeCapabilities,runtimeResourceEvidence,createRuntimeReportView,filterRuntimeReportRows,inspectRuntimeMemorySummary,MAX_RUNTIME_MEMORY_BYTES,runtimeReportSeries,runtimeReportReplay,runtimeSeriesPlot,createProvisionalP01Series,inspectVirtualDeploymentObservation,compareVirtualDeploymentObservations,MAX_DEPLOYMENT_OBSERVATION_BYTES,inspectHostDomainObservations,MAX_HOST_DOMAIN_OBSERVATION_BYTES,inspectHostWorkloadEvidence,hostWorkloadPage,MAX_HOST_TIMING_EVIDENCE_BYTES,compareRuntimeReportViews,inspectDiagnosticClockEvidence,MAX_DIAGNOSTIC_CLOCK_EVIDENCE_BYTES,inspectHostProcessorEvidence,MAX_HOST_PROCESSOR_EVIDENCE_BYTES} from './runtime-observation.mjs';
 export function mountNativeRuntime($,notify,download,openMeasurement,t){
  const client=createRuntimeClient();let profile=null,descriptor=null,snapshot=null,active=null,busy=false,polling=false,timer=null,lastReport=null,epoch=0,recoveries=[],measurements=[],measuredOperation=null;
  const status=text=>{if($('nativeStatus').textContent!==text)$('nativeStatus').textContent=text;};
@@ -233,6 +233,43 @@ export function mountNativeRuntime($,notify,download,openMeasurement,t){
   finally{if(attempt===diagEpoch)diagRead.disabled=false;}
  };
  clearDiagnosticEvidence();
+ const processorPanel=document.createElement('details'),processorTitle=document.createElement('summary'),processorHint=document.createElement('p'),processorFile=document.createElement('input'),processorPin=document.createElement('input'),processorRead=document.createElement('button'),processorClear=document.createElement('button'),processorState=document.createElement('p'),processorSummary=document.createElement('pre');
+ processorTitle.textContent='Offline host core, thread and thermal evidence';processorHint.textContent='Inspect ZARC host-processor-observations/1 with an independent record SHA-256. Host counters only, not physical ECU utilization or calibrated temperature.';
+ processorFile.type='file';processorFile.accept='.json,application/json';processorPin.type='text';processorPin.maxLength=64;processorPin.autocomplete='off';processorPin.spellcheck=false;
+ const processorFileLabel=document.createElement('label'),processorPinLabel=document.createElement('label');processorFileLabel.textContent='Host processor evidence ';processorFileLabel.append(processorFile);processorPinLabel.textContent='Expected record SHA-256 ';processorPinLabel.append(processorPin);
+ processorRead.type=processorClear.type='button';processorRead.textContent='Inspect host processors';processorClear.textContent='Clear processor evidence';processorState.setAttribute('role','status');
+ function processorTable(label,headers){
+  const table=document.createElement('table'),head=document.createElement('thead'),header=document.createElement('tr'),rows=document.createElement('tbody'),wrap=document.createElement('div');
+  table.setAttribute('aria-label',label);
+  for(const name of headers){const th=document.createElement('th');th.scope='col';th.textContent=name;header.append(th);}
+  head.append(header);table.append(head,rows);wrap.className='table-wrap';wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label',label);wrap.append(table);return {wrap,rows};
+ }
+ const coreTable=processorTable('Selected host core accounting',['Host core','Status','Active ticks','Total ticks','Active fraction','Reason']);
+ const thermalTable=processorTable('Selected host thermal point samples',['Zone','Status','Sensor type','Before (millidegrees C)','After (millidegrees C)','Reason']);
+ processorPanel.append(processorTitle,processorHint,processorFileLabel,processorPinLabel,processorRead,processorClear,processorState,processorSummary,coreTable.wrap,thermalTable.wrap);diagPanel.after(processorPanel);
+ let processorEpoch=0;
+ function clearProcessorEvidence(){processorEpoch++;processorFile.value='';processorPin.value='';processorRead.disabled=false;processorSummary.textContent='';coreTable.rows.replaceChildren();thermalTable.rows.replaceChildren();processorState.textContent='UNAVAILABLE — no independently pinned processor evidence inspected.';}
+ processorClear.onclick=clearProcessorEvidence;
+ processorRead.onclick=async()=>{
+  const attempt=++processorEpoch,file=processorFile.files?.[0],pin=processorPin.value.trim();
+  processorRead.disabled=true;processorSummary.textContent='';coreTable.rows.replaceChildren();thermalTable.rows.replaceChildren();processorState.textContent='Inspecting supplied host processor evidence.';
+  const cell=(tr,v)=>{const td=document.createElement('td');td.textContent=String(v??'UNAVAILABLE');tr.append(td);return td;};
+  try{
+   if(!file||file.size<1||file.size>MAX_HOST_PROCESSOR_EVIDENCE_BYTES)throw Error('Select a bounded host processor evidence JSON file');
+   const v=await inspectHostProcessorEvidence(await file.text(),pin);if(attempt!==processorEpoch)return;
+   for(const c of v.cores){
+    const tr=document.createElement('tr');for(const x of [c.core,c.status,c.activeTicks,c.totalTicks])cell(tr,x);
+    const td=cell(tr,c.activeFraction===null?'UNAVAILABLE':'');
+    if(c.activeFraction!==null){const meter=document.createElement('meter');meter.min=0;meter.max=1;meter.value=c.activeFraction;meter.setAttribute('aria-label','Whole host core active accounting fraction');td.append(meter,document.createTextNode(' '+(100*c.activeFraction).toFixed(2)+'%'));}
+    cell(tr,c.reason??'—');coreTable.rows.append(tr);
+   }
+   for(const x of v.thermals){const tr=document.createElement('tr');for(const value of [x.zone,x.status,x.type,x.beforeMilliC,x.afterMilliC,x.reason??'—'])cell(tr,value);thermalTable.rows.append(tr);}
+   const r=v.record;processorState.textContent=v.interpretation+' · '+r.workload_id+' · '+r.workload_result+' · acceptance NOT RUN.';
+   processorSummary.textContent=JSON.stringify({record_sha256:v.recordSha256,declared_source_commit:r.declared_source_commit,declared_configuration_sha256:r.declared_configuration_sha256,clock:r.clock,before_window_ns:r.before_window_ns,workload_window_ns:r.workload_window_ns,after_window_ns:r.after_window_ns,...v.summary,calibration:r.calibration,counter_continuity:r.counter_continuity,target_attribution:r.target_attribution},null,2);
+  }catch(e){if(attempt===processorEpoch){processorSummary.textContent='';coreTable.rows.replaceChildren();thermalTable.rows.replaceChildren();processorState.textContent='UNAVAILABLE — '+e.message;}}
+  finally{if(attempt===processorEpoch)processorRead.disabled=false;}
+ };
+ clearProcessorEvidence();
  function clearMemoryView(){
   memoryEpoch++;$('nativeMemoryFile').value='';$('nativeMemoryPin').value='';$('nativeMemoryRows').replaceChildren();
   $('nativeMemoryState').textContent='UNAVAILABLE — no independently pinned memory summary inspected.';$('nativeMemoryOpen').disabled=false;
@@ -361,7 +398,7 @@ export function mountNativeRuntime($,notify,download,openMeasurement,t){
  $('nativeTwinFollow').onchange=()=>{if($('nativeTwinFollow').checked&&twinFrames.length){$('nativeTwinFrame').value=String(twinFrames.length);renderTwin();}};$('nativeTwinFrame').oninput=()=>{try{renderTwin();}catch(e){notify(e.message);}};
  $('nativeTwinOpen').onclick=async()=>{if(!twinFrames.length||twinRenderer||twinOpening)return;const attempt=++twinEpoch;twinOpening=true;$('nativeTwinOpen').disabled=true;$('nativeTwinCanvas').hidden=false;let candidate=null;try{candidate=await makeRenderer($('nativeTwinCanvas'),id=>{roleSelection=id;renderTwin();},()=>{if(attempt===twinEpoch&&twinRenderer)$('nativeTwinStats').textContent=JSON.stringify(twinRenderer.stats(),null,2);},{authoredGeometry:true});if(attempt!==twinEpoch){candidate.dispose();return;}candidate.setFlows(false);candidate.sync(twinModel,roleSelection);candidate.motion(null);candidate.setView('xray');twinRenderer=candidate;$('nativeTwinStats').textContent=JSON.stringify(candidate.stats(),null,2);$('nativeTwinClose').disabled=false;renderTwin();}catch(e){candidate?.dispose();if(attempt===twinEpoch){twinRenderer=null;$('nativeTwinCanvas').hidden=true;$('nativeTwinOpen').disabled=false;notify('Native 3D unavailable; retained values remain: '+e.message);}}finally{if(attempt===twinEpoch)twinOpening=false;}};
  $('nativeTwinClose').onclick=closeTwinRenderer;
- function clearMeasurements({preserveComparison=false}={}){if(!preserveComparison)clearComparison();clearDiagnosticEvidence();clearTimingView();clearDomainView();clearDeploymentView();hideLivePlot(undefined,true);clearMeasurementHierarchy();clearMemoryView();setReportView();renderResourceEvidence();clearTwin();$('nativeDiagnostics').textContent='';measurements=[];measuredOperation=null;$('nativeMeasurement').replaceChildren();}
+ function clearMeasurements({preserveComparison=false}={}){if(!preserveComparison)clearComparison();clearProcessorEvidence();clearDiagnosticEvidence();clearTimingView();clearDomainView();clearDeploymentView();hideLivePlot(undefined,true);clearMeasurementHierarchy();clearMemoryView();setReportView();renderResourceEvidence();clearTwin();$('nativeDiagnostics').textContent='';measurements=[];measuredOperation=null;$('nativeMeasurement').replaceChildren();}
  function controls(){const c=runtimeControls(descriptor,profile,snapshot,Boolean(active),busy||polling);
   $('nativeConnect').disabled=Boolean(active)||busy||polling;$('nativeToken').disabled=$('nativeConnect').disabled;$('nativeDisconnect').disabled=!client.session||busy||polling;
   $('nativeProfile').disabled=!client.session||Boolean(active)||busy||polling;
@@ -418,5 +455,5 @@ export function mountNativeRuntime($,notify,download,openMeasurement,t){
  $('nativeP01Export').onclick=()=>{try{const p=createP01NativeProject({name:$('nativeP01Name').value,sourceRevision:$('nativeP01Revision').value.trim(),scenario:parseP01DemandSchedule($('nativeP01Demands').value)});download('zarc-p01-native-project.json',JSON.stringify(p,null,2));status('Exported P01 candidate; upstream admission and execution NOT RUN.');}catch(e){status(e.message);}};
  $('nativeP01Select').onclick=async()=>{if(!client.session?.projectSwitch||active||busy||polling)return;busy=true;controls();try{const s=await client.switchProject({name:$('nativeP01Name').value,sourceRevision:$('nativeP01Revision').value.trim(),demands:$('nativeP01Demands').value});$('nativeIdentity').textContent='Host project '+s.scope.projectId+' · generation '+s.scope.sessionGeneration;$('nativeProfile').replaceChildren(...s.profiles.map(p=>new Option(p.id+' · '+p.mode,p.id)));recoveries=[];$('nativeRecovery').replaceChildren();await select();status('Native project selected; no operation started.');}catch(e){status(e.message+' · reconnect if selection interrupted.');}finally{busy=false;controls();}};
  $('nativeMeasurementOpen').onclick=()=>{const m=measurements[Number($('nativeMeasurement').value)];if(m)openMeasurement(m.record);};
- clearMemoryView();setReportView();renderResourceEvidence();controls();return {refreshLocale(){liveHold.textContent=t('a11yFreezeNative');if(!client.session)$('nativeIdentity').textContent=t('notConnected');},close(){clearDiagnosticEvidence();diagPanel.remove();clearComparison();comparePanel.remove();clearTimingView();timingPanel.remove();clearDomainView();domainPanel.remove();clearDeploymentView();deploymentPanel.remove();hideLivePlot(undefined,true);livePanel.remove();clearMeasurementHierarchy();clearMemoryView();epoch++;active=null;clearTwin();if(timer!==null){clearTimeout(timer);timer=null;}client.disconnect();}};
+ clearMemoryView();setReportView();renderResourceEvidence();controls();return {refreshLocale(){liveHold.textContent=t('a11yFreezeNative');if(!client.session)$('nativeIdentity').textContent=t('notConnected');},close(){clearProcessorEvidence();processorPanel.remove();clearDiagnosticEvidence();diagPanel.remove();clearComparison();comparePanel.remove();clearTimingView();timingPanel.remove();clearDomainView();domainPanel.remove();clearDeploymentView();deploymentPanel.remove();hideLivePlot(undefined,true);livePanel.remove();clearMeasurementHierarchy();clearMemoryView();epoch++;active=null;clearTwin();if(timer!==null){clearTimeout(timer);timer=null;}client.disconnect();}};
 }
