@@ -9,10 +9,12 @@ import {performance} from 'node:perf_hooks';
 import os from 'node:os';
 import assert from 'node:assert/strict';
 import {sampleGpu} from './wp09-host-metrics.mjs';
+import {sampleProcessDrm,drmEngineDeltas} from './wp09-drm-clients.mjs';
 
 const origin='http://127.0.0.1:8760';
 const bounded=(name,def,min,max)=>{const n=Number(process.env[name]??def);if(!Number.isSafeInteger(n)||n<min||n>max)throw Error('Invalid '+name);return n;};
 const repetitions=bounded('ZARC_BENCH_REPS',3,1,20),navRounds=bounded('ZARC_BENCH_NAV_ROUNDS',5,1,100),switches=bounded('ZARC_BENCH_SWITCHES',20,1,1000),soakSeconds=bounded('ZARC_BENCH_SOAK_SECONDS',60,5,86400),idleSeconds=bounded('ZARC_BENCH_IDLE_SECONDS',10,3,3600),frameSeconds=bounded('ZARC_BENCH_FRAME_SECONDS',15,5,120);
+const clientDrm=process.env.ZARC_BENCH_CLIENT_DRM==='1';
 const headless=process.env.ZARC_BENCH_HEADLESS==='1',quality=process.env.ZARC_BENCH_QUALITY??'high';
 if(!['auto','high','medium','low','battery','engineering','ultra','cinematic'].includes(quality))throw Error('Invalid quality');
 const dimensions=[[1920,1080],[2560,1440],[3840,2160],[3440,1440]].filter(([w,h])=>!process.env.ZARC_BENCH_RESOLUTION||process.env.ZARC_BENCH_RESOLUTION===w+'x'+h);
@@ -24,7 +26,7 @@ if(git('status','--porcelain','--untracked-files=no'))throw Error('Benchmark req
 const stats=values=>{const s=values.filter(Number.isFinite).sort((a,b)=>a-b),p=q=>s.length?s[Math.ceil(q*s.length)-1]:null;return {count:s.length,median:p(.5),p95:p(.95),p99:p(.99),max:s.at(-1)??null};};
 const summarize=rows=>Object.fromEntries(['interactiveMs','rendererReadyMs','firstProjectFrameMs','firstContentfulPaintMs'].map(k=>[k,stats(rows.map(v=>v[k]))]));
 mkdirSync('build/browser',{recursive:true});const out=mkdtempSync('build/browser/wp09-');
-const report={schema:'zarc-studio.wp09-browser-benchmark/1',revision,startedAt:new Date().toISOString(),status:'INCOMPLETE',acceptance:'NOT RUN',classification:'Synthetic reference browser workload, not physical hardware acceptance',hardware:{cpu:os.cpus()[0]?.model??null,logicalCpuCount:os.cpus().length,memoryBytes:os.totalmem(),os:os.platform(),release:os.release(),arch:os.arch(),node:process.version,referenceClass:process.env.ZARC_BENCH_REFERENCE_CLASS??null,deviceAndDriver:process.env.ZARC_BENCH_DEVICE_DRIVER??null,powerAndDisplay:process.env.ZARC_BENCH_POWER_DISPLAY??null},settings:{headless,quality,repetitions,navRounds,switches,soakSeconds,idleSeconds,frameSeconds,dimensions,scene:'Built-in Reference EV; authored geometry; exterior orbit'},limitations:{cold:'Fresh browser process and context; OS file cache not cleared',warm:'Reload in same browser/context',firstProjectFrame:'First successful scene.render with project snapshot; not visual inspection or input-to-photon',input:'Click event capture to second requestAnimationFrame; not physical input-to-photon',gpuUtilization:'Optional device-wide DRM or NVIDIA counters; application attribution NOT MEASURABLE',graphicsMemory:'Optional device-wide VRAM counters; application graphics memory NOT MEASURABLE',nativeDesktopHost:'NOT RUN',actualDisplayResolution:'Record separately; configured viewport and rendering-buffer dimensions are not physical display proof'},runs:[]};
+const report={schema:'zarc-studio.wp09-browser-benchmark/1',revision,startedAt:new Date().toISOString(),status:'INCOMPLETE',acceptance:'NOT RUN',classification:'Synthetic reference browser workload, not physical hardware acceptance',hardware:{cpu:os.cpus()[0]?.model??null,logicalCpuCount:os.cpus().length,memoryBytes:os.totalmem(),os:os.platform(),release:os.release(),arch:os.arch(),node:process.version,referenceClass:process.env.ZARC_BENCH_REFERENCE_CLASS??null,deviceAndDriver:process.env.ZARC_BENCH_DEVICE_DRIVER??null,powerAndDisplay:process.env.ZARC_BENCH_POWER_DISPLAY??null},settings:{headless,clientDrm,quality,repetitions,navRounds,switches,soakSeconds,idleSeconds,frameSeconds,dimensions,scene:'Built-in Reference EV; authored geometry; exterior orbit'},limitations:{cold:'Fresh browser process and context; OS file cache not cleared',warm:'Reload in same browser/context',firstProjectFrame:'First successful scene.render with project snapshot; not visual inspection or input-to-photon',input:'Click event capture to second requestAnimationFrame; not physical input-to-photon',gpuUtilization:'Optional device-wide counters and scoped Linux DRM client engine deltas; no whole-application GPU utilization inferred',graphicsMemory:'Optional device-wide VRAM and Linux DRM client region counters; shared objects may overlap; unique application VRAM NOT MEASURABLE',nativeDesktopHost:'NOT RUN',actualDisplayResolution:'Record separately; configured viewport and rendering-buffer dimensions are not physical display proof'},runs:[]};
 let browser;
 const save=()=>writeFileSync(join(out,'run.json'),JSON.stringify(report,null,2)+'\n');
 async function newBrowser(){
@@ -43,11 +45,13 @@ async function startup(page,reload=false){
  await page.waitForFunction(()=>performance.getEntriesByName('studio-first-project-frame').length>0||performance.getEntriesByName('studio-renderer-unavailable').length>0,{},{timeout:60000});
  return page.evaluate(()=>{const mark=name=>performance.getEntriesByName(name).at(0)?.startTime??null;return {interactiveMs:mark('studio-interactive-ready'),rendererReadyMs:mark('studio-renderer-ready'),firstProjectFrameMs:mark('studio-first-project-frame'),firstContentfulPaintMs:performance.getEntriesByName('first-contentful-paint').at(0)?.startTime??null,rendererState:document.querySelector('#renderState')?.textContent??null,environment:{userAgent:navigator.userAgent,hardwareConcurrency:navigator.hardwareConcurrency,deviceMemoryGiB:navigator.deviceMemory??null,viewport:[innerWidth,innerHeight],screen:[screen.width,screen.height],devicePixelRatio}};});
 }
+let previousDrm=null;
 async function sample(page,session,browserSession,label){
  const time=new Date().toISOString();let cdp=null,processes=null;
  try{const values=await session.send('Performance.getMetrics');cdp=Object.fromEntries(values.metrics.map(m=>[m.name,m.value]));}catch(e){cdp={unavailable:String(e.message)};}
  try{const data=await browserSession.send('SystemInfo.getProcessInfo');processes=data.processInfo.map(p=>{let rssBytes=null;if(os.platform()==='linux')try{const m=readFileSync('/proc/'+p.id+'/status','utf8').match(/^VmRSS:\s+(\d+) kB/m);if(m)rssBytes=Number(m[1])*1024;}catch{}return {type:p.type,pid:p.id,cumulativeCpuSeconds:p.cpuTime,rssBytes};});}catch(e){processes={unavailable:String(e.message)};}
- return {label,time,cdp,processes,gpu:sampleGpu({includeNvidia:process.env.ZARC_BENCH_NVIDIA==='1'}),dom:await page.evaluate(()=>({nodes:document.getElementsByTagName('*').length,clock:document.querySelector('#simClock')?.textContent,project:document.querySelector('#projectTitle')?.textContent,renderState:document.querySelector('#renderState')?.textContent}))};
+ let clientGpu=null;if(clientDrm&&Array.isArray(processes)){const pids=[...new Set(processes.map(p=>p.pid).filter(pid=>Number.isSafeInteger(pid)&&pid>0))].slice(0,128);const current=sampleProcessDrm(pids);clientGpu={...current,processScopeTruncated:processes.length>128,engineDeltas:drmEngineDeltas(previousDrm,current)};previousDrm=current;}
+ return {label,time,cdp,processes,clientGpu,gpu:sampleGpu({includeNvidia:process.env.ZARC_BENCH_NVIDIA==='1'}),dom:await page.evaluate(()=>({nodes:document.getElementsByTagName('*').length,clock:document.querySelector('#simClock')?.textContent,project:document.querySelector('#projectTitle')?.textContent,renderState:document.querySelector('#renderState')?.textContent}))};
 }
 async function clickLatency(page,selector){
  await page.evaluate(selector=>{globalThis.__wp09.click=null;const el=document.querySelector(selector);if(!el)throw Error('Missing target '+selector);el.addEventListener('click',event=>{const start=event.timeStamp;requestAnimationFrame(()=>requestAnimationFrame(()=>{globalThis.__wp09.click=performance.now()-start;}));},{once:true,capture:true});},selector);
@@ -62,7 +66,7 @@ async function captureStats(page){
  const dl=page.waitForEvent('download');await button.click();const download=await dl;return JSON.parse(readFileSync(await download.path(),'utf8'));
 }
 async function workload(ctx,run){
- const {page,c,errors,external}=ctx;const session=await c.newCDPSession(page),browserSession=await browser.newBrowserCDPSession();await session.send('Performance.enable');run.resources=[];
+ const {page,c,errors,external}=ctx;const session=await c.newCDPSession(page),browserSession=await browser.newBrowserCDPSession();await session.send('Performance.enable');run.resources=[];previousDrm=null;
  try{
   run.resources.push(await sample(page,session,browserSession,'before-navigation'));
   run.navigation=[];

@@ -6,7 +6,7 @@ import {createRuntimeClient,runtimeControls} from '../ui/runtime-client.mjs';
 import {createP01NativeProject,parseP01DemandSchedule} from '../lab/project.mjs';
 import {runtimeMeasurementViews} from '../lab/measurement.mjs';
 import {makeRenderer} from '../lab/renderer.mjs';
-import {describeRuntimeCapabilities,runtimeResourceEvidence,createRuntimeReportView,filterRuntimeReportRows,inspectRuntimeMemorySummary,MAX_RUNTIME_MEMORY_BYTES,runtimeReportSeries,runtimeReportReplay,runtimeSeriesPlot,createProvisionalP01Series,inspectVirtualDeploymentObservation,compareVirtualDeploymentObservations,MAX_DEPLOYMENT_OBSERVATION_BYTES,inspectHostDomainObservations,MAX_HOST_DOMAIN_OBSERVATION_BYTES} from './runtime-observation.mjs';
+import {describeRuntimeCapabilities,runtimeResourceEvidence,createRuntimeReportView,filterRuntimeReportRows,inspectRuntimeMemorySummary,MAX_RUNTIME_MEMORY_BYTES,runtimeReportSeries,runtimeReportReplay,runtimeSeriesPlot,createProvisionalP01Series,inspectVirtualDeploymentObservation,compareVirtualDeploymentObservations,MAX_DEPLOYMENT_OBSERVATION_BYTES,inspectHostDomainObservations,MAX_HOST_DOMAIN_OBSERVATION_BYTES,inspectHostWorkloadEvidence,hostWorkloadPage,MAX_HOST_TIMING_EVIDENCE_BYTES} from './runtime-observation.mjs';
 export function mountNativeRuntime($,notify,download,openMeasurement,t){
  const client=createRuntimeClient();let profile=null,descriptor=null,snapshot=null,active=null,busy=false,polling=false,timer=null,lastReport=null,epoch=0,recoveries=[],measurements=[],measuredOperation=null;
  const status=text=>{if($('nativeStatus').textContent!==text)$('nativeStatus').textContent=text;};
@@ -153,6 +153,49 @@ export function mountNativeRuntime($,notify,download,openMeasurement,t){
   finally{if(attempt===domainEpoch)domainRead.disabled=false;}
  };
  clearDomainView();
+ const timingPanel=document.createElement('details'),timingTitle=document.createElement('summary'),timingHint=document.createElement('p'),timingFile=document.createElement('input'),timingPin=document.createElement('input'),timingRead=document.createElement('button'),timingClear=document.createElement('button'),timingState=document.createElement('p'),timingSummary=document.createElement('pre'),timingRows=document.createElement('tbody');
+ timingTitle.textContent='Offline host workload timing and deadline evidence';timingHint.textContent='Inspect ZARC portable host-resource-evidence/1 JSON using an independent record SHA-256. These candidate host deadlines do not establish ECU deadlines or physical timing.';
+ timingFile.type='file';timingFile.accept='.json,application/json';timingPin.type='text';timingPin.maxLength=64;timingPin.autocomplete='off';timingPin.spellcheck=false;
+ const timingFileLabel=document.createElement('label'),timingPinLabel=document.createElement('label');timingFileLabel.textContent='Host timing evidence ';timingFileLabel.append(timingFile);timingPinLabel.textContent='Expected record SHA-256 ';timingPinLabel.append(timingPin);
+ timingRead.type=timingClear.type='button';timingRead.textContent='Inspect host timing';timingClear.textContent='Clear host timing evidence';timingState.setAttribute('role','status');
+ const timingTable=document.createElement('table'),timingHead=document.createElement('thead'),timingHeader=document.createElement('tr');
+ timingTable.setAttribute('aria-label','Host workload timing samples');
+ for(const name of ['Sample','Release (ns)','Completion (ns)','Elapsed (ns)','Candidate deadline','Outcome','Error','Elapsed relative to deadline']){const th=document.createElement('th');th.scope='col';th.textContent=name;timingHeader.append(th);}
+ timingHead.append(timingHeader);timingTable.append(timingHead,timingRows);
+ const timingPrev=document.createElement('button'),timingNext=document.createElement('button'),timingPageState=document.createElement('span'),timingMisses=document.createElement('input'),timingMissesLabel=document.createElement('label');
+ timingPrev.type=timingNext.type='button';timingPrev.textContent='Previous 100';timingNext.textContent='Next 100';timingMisses.type='checkbox';timingMissesLabel.append(timingMisses,document.createTextNode(' Deadline misses only'));timingPageState.setAttribute('role','status');
+ timingPanel.append(timingTitle,timingHint,timingFileLabel,timingPinLabel,timingRead,timingClear,timingState,timingSummary,timingMissesLabel,timingPrev,timingNext,timingPageState,timingTable);domainPanel.after(timingPanel);
+ let timingEpoch=0,timingView=null,timingPage=0;
+ function renderTimingPage(){
+  timingRows.replaceChildren();timingMisses.disabled=!timingView;
+  if(!timingView){timingPrev.disabled=timingNext.disabled=true;timingPageState.textContent='No samples.';return;}
+  const p=hostWorkloadPage(timingView,timingPage,{missesOnly:timingMisses.checked});
+  timingPrev.disabled=p.page===0;timingNext.disabled=p.page+1>=p.pages;timingPageState.textContent='Page '+(p.page+1)+' / '+p.pages+' · '+p.total+' selected samples';
+  const deadline=timingView.record.candidate_deadline_ns;
+  for(const s of p.rows){
+   const tr=document.createElement('tr');
+   for(const value of [s.index,s.release_ns,s.completion_ns,s.elapsed_ns,s.deadline_missed?'MISSED':'WITHIN CANDIDATE',s.outcome,s.error_type??'—']){const td=document.createElement('td');td.textContent=String(value);tr.append(td);}
+   const td=document.createElement('td'),m=document.createElement('meter');m.min=0;m.max=1;m.value=Math.min(1,s.elapsed_ns/deadline);m.setAttribute('aria-label','Elapsed relative to host candidate deadline; capped at 100 percent');td.append(m,document.createTextNode(' '+(100*s.elapsed_ns/deadline).toFixed(1)+'%'));tr.append(td);timingRows.append(tr);
+  }
+ }
+ timingPrev.onclick=()=>{timingPage--;renderTimingPage();};timingNext.onclick=()=>{timingPage++;renderTimingPage();};timingMisses.onchange=()=>{timingPage=0;renderTimingPage();};
+ function clearTimingView(){
+  timingEpoch++;timingView=null;timingPage=0;timingMisses.checked=false;timingFile.value='';timingPin.value='';timingRead.disabled=false;timingSummary.textContent='';timingState.textContent='UNAVAILABLE — no independently pinned host timing evidence inspected.';renderTimingPage();
+ }
+ timingClear.onclick=clearTimingView;
+ timingRead.onclick=async()=>{
+  const attempt=++timingEpoch,file=timingFile.files?.[0],pin=timingPin.value.trim();
+  timingRead.disabled=true;timingView=null;timingPage=0;timingSummary.textContent='';renderTimingPage();timingState.textContent='Inspecting supplied host timing evidence.';
+  try{
+   if(!file||file.size<1||file.size>MAX_HOST_TIMING_EVIDENCE_BYTES)throw Error('Select a bounded portable host timing JSON file');
+   const view=await inspectHostWorkloadEvidence(await file.text(),pin);
+   if(attempt!==timingEpoch)return;
+   timingView=view;const r=view.record;timingState.textContent=view.interpretation+' · '+r.workload_id+' · '+r.host_result+' · acceptance NOT RUN.';
+   timingSummary.textContent=JSON.stringify({record_sha256:view.recordSha256,declared_source_commit:r.declared_source_commit,declared_configuration_sha256:r.declared_configuration_sha256,candidate_deadline_ns:r.candidate_deadline_ns,requested_samples:r.requested_samples,recorded_samples:r.recorded_samples,completed_samples:r.completed_samples,failed_samples:r.failed_samples,unexecuted_samples:r.unexecuted_samples,deadline_misses:r.deadline_misses,wall_elapsed_ns:r.wall_elapsed_ns,process_cpu_ns:r.process_cpu_ns,peak_traced_python_bytes:r.peak_traced_python_bytes,process_lifetime_peak_rss_bytes:r.process_lifetime_peak_rss_bytes??'UNAVAILABLE',process_storage_delta_bytes:r.process_storage_delta_bytes??'UNAVAILABLE',nearest_rank_elapsed_percentiles_including_failed_samples:view.summary,unavailable:r.unavailable},null,2);renderTimingPage();
+  }catch(e){if(attempt===timingEpoch){timingView=null;timingSummary.textContent='';renderTimingPage();timingState.textContent='UNAVAILABLE — '+e.message;}}
+  finally{if(attempt===timingEpoch)timingRead.disabled=false;}
+ };
+ clearTimingView();
  function clearMemoryView(){
   memoryEpoch++;$('nativeMemoryFile').value='';$('nativeMemoryPin').value='';$('nativeMemoryRows').replaceChildren();
   $('nativeMemoryState').textContent='UNAVAILABLE — no independently pinned memory summary inspected.';$('nativeMemoryOpen').disabled=false;
@@ -249,7 +292,7 @@ export function mountNativeRuntime($,notify,download,openMeasurement,t){
  $('nativeTwinFollow').onchange=()=>{if($('nativeTwinFollow').checked&&twinFrames.length){$('nativeTwinFrame').value=String(twinFrames.length);renderTwin();}};$('nativeTwinFrame').oninput=()=>{try{renderTwin();}catch(e){notify(e.message);}};
  $('nativeTwinOpen').onclick=async()=>{if(!twinFrames.length||twinRenderer||twinOpening)return;const attempt=++twinEpoch;twinOpening=true;$('nativeTwinOpen').disabled=true;$('nativeTwinCanvas').hidden=false;let candidate=null;try{candidate=await makeRenderer($('nativeTwinCanvas'),id=>{roleSelection=id;renderTwin();},()=>{if(attempt===twinEpoch&&twinRenderer)$('nativeTwinStats').textContent=JSON.stringify(twinRenderer.stats(),null,2);},{authoredGeometry:true});if(attempt!==twinEpoch){candidate.dispose();return;}candidate.setFlows(false);candidate.sync(twinModel,roleSelection);candidate.motion(null);candidate.setView('xray');twinRenderer=candidate;$('nativeTwinStats').textContent=JSON.stringify(candidate.stats(),null,2);$('nativeTwinClose').disabled=false;renderTwin();}catch(e){candidate?.dispose();if(attempt===twinEpoch){twinRenderer=null;$('nativeTwinCanvas').hidden=true;$('nativeTwinOpen').disabled=false;notify('Native 3D unavailable; retained values remain: '+e.message);}}finally{if(attempt===twinEpoch)twinOpening=false;}};
  $('nativeTwinClose').onclick=closeTwinRenderer;
- function clearMeasurements(){clearDomainView();clearDeploymentView();hideLivePlot(undefined,true);clearMeasurementHierarchy();clearMemoryView();setReportView();renderResourceEvidence();clearTwin();$('nativeDiagnostics').textContent='';measurements=[];measuredOperation=null;$('nativeMeasurement').replaceChildren();}
+ function clearMeasurements(){clearTimingView();clearDomainView();clearDeploymentView();hideLivePlot(undefined,true);clearMeasurementHierarchy();clearMemoryView();setReportView();renderResourceEvidence();clearTwin();$('nativeDiagnostics').textContent='';measurements=[];measuredOperation=null;$('nativeMeasurement').replaceChildren();}
  function controls(){const c=runtimeControls(descriptor,profile,snapshot,Boolean(active),busy||polling);
   $('nativeConnect').disabled=Boolean(active)||busy||polling;$('nativeToken').disabled=$('nativeConnect').disabled;$('nativeDisconnect').disabled=!client.session||busy||polling;
   $('nativeProfile').disabled=!client.session||Boolean(active)||busy||polling;
@@ -306,5 +349,5 @@ export function mountNativeRuntime($,notify,download,openMeasurement,t){
  $('nativeP01Export').onclick=()=>{try{const p=createP01NativeProject({name:$('nativeP01Name').value,sourceRevision:$('nativeP01Revision').value.trim(),scenario:parseP01DemandSchedule($('nativeP01Demands').value)});download('zarc-p01-native-project.json',JSON.stringify(p,null,2));status('Exported P01 candidate; upstream admission and execution NOT RUN.');}catch(e){status(e.message);}};
  $('nativeP01Select').onclick=async()=>{if(!client.session?.projectSwitch||active||busy||polling)return;busy=true;controls();try{const s=await client.switchProject({name:$('nativeP01Name').value,sourceRevision:$('nativeP01Revision').value.trim(),demands:$('nativeP01Demands').value});$('nativeIdentity').textContent='Host project '+s.scope.projectId+' · generation '+s.scope.sessionGeneration;$('nativeProfile').replaceChildren(...s.profiles.map(p=>new Option(p.id+' · '+p.mode,p.id)));recoveries=[];$('nativeRecovery').replaceChildren();await select();status('Native project selected; no operation started.');}catch(e){status(e.message+' · reconnect if selection interrupted.');}finally{busy=false;controls();}};
  $('nativeMeasurementOpen').onclick=()=>{const m=measurements[Number($('nativeMeasurement').value)];if(m)openMeasurement(m.record);};
- clearMemoryView();setReportView();renderResourceEvidence();controls();return {refreshLocale(){liveHold.textContent=t('a11yFreezeNative');if(!client.session)$('nativeIdentity').textContent=t('notConnected');},close(){clearDomainView();domainPanel.remove();clearDeploymentView();deploymentPanel.remove();hideLivePlot(undefined,true);livePanel.remove();clearMeasurementHierarchy();clearMemoryView();epoch++;active=null;clearTwin();if(timer!==null){clearTimeout(timer);timer=null;}client.disconnect();}};
+ clearMemoryView();setReportView();renderResourceEvidence();controls();return {refreshLocale(){liveHold.textContent=t('a11yFreezeNative');if(!client.session)$('nativeIdentity').textContent=t('notConnected');},close(){clearTimingView();timingPanel.remove();clearDomainView();domainPanel.remove();clearDeploymentView();deploymentPanel.remove();hideLivePlot(undefined,true);livePanel.remove();clearMeasurementHierarchy();clearMemoryView();epoch++;active=null;clearTwin();if(timer!==null){clearTimeout(timer);timer=null;}client.disconnect();}};
 }

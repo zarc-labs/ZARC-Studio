@@ -1,3 +1,4 @@
+import {readBoardPolygon} from './twin-imports.mjs';
 // Repository-authored schematic geometry. Dimensions are display units, not PCB/CAD measurements.
 export function referenceAssemblyParts(ecuId){
  if(typeof ecuId!=='string'||!ecuId.length||ecuId.length>96)throw Error('Invalid ECU identity');
@@ -53,7 +54,11 @@ export function importedBoardParts(twin){
   push({id:n.id,name:n.name,x:(a[0]+b[0])/2,z:(a[1]+b[1])/2,y,w:length+p.widthMm,h:p.widthMm,rotation:-Math.atan2(dy,dx),material:'copper',explode:y});
  }
  for(const n of doc.nodes){const p=n.properties;
-  if(n.kind==='trace-segment'){
+  if(n.kind==='board-outline'||n.kind==='copper-fill'){
+   const y=n.kind==='board-outline'?.22:layerY(p.layer);if(y===undefined)continue;
+   const polygon=readBoardPolygon(p);
+   push({id:n.id,name:n.name,polygon,y:n.kind==='board-outline'?y:y-.004,material:n.kind==='board-outline'?'board':'copper',explode:n.kind==='board-outline'?0:y});
+  }else if(n.kind==='trace-segment'){
    const points=p.curve==='three-point circular arc'?boardArcPoints(p):[[p.x1Mm,p.y1Mm],[p.x2Mm,p.y2Mm]];
    for(let i=1;i<points.length;i++)trace(n,points[i-1],points[i]);
   }else if(n.kind==='via'){
@@ -75,10 +80,14 @@ export function importedBoardParts(twin){
  }
  if(!raw.length)throw Error('No supported board geometry to display');
  let minX=Infinity,maxX=-Infinity,minZ=Infinity,maxZ=-Infinity;
- for(const p of raw){const ext=Math.hypot(p.w,p.h)/2;minX=Math.min(minX,p.x-ext);maxX=Math.max(maxX,p.x+ext);minZ=Math.min(minZ,p.z-ext);maxZ=Math.max(maxZ,p.z+ext);}
+ for(const p of raw){if(p.polygon){for(const [x,z] of p.polygon.points){minX=Math.min(minX,x);maxX=Math.max(maxX,x);minZ=Math.min(minZ,z);maxZ=Math.max(maxZ,z);}continue;}const ext=Math.hypot(p.w,p.h)/2;minX=Math.min(minX,p.x-ext);maxX=Math.max(maxX,p.x+ext);minZ=Math.min(minZ,p.z-ext);maxZ=Math.max(maxZ,p.z+ext);}
  const span=Math.max(maxX-minX,maxZ-minZ,1),scale=1.6/span,cx=(minX+maxX)/2,cz=(minZ+maxZ)/2;
- const parts=raw.map(p=>({id:p.id,name:p.name,size:[p.marker?.025:Math.max(p.w*scale,.0005),p.via?.24:p.marker?.025:.006,p.marker?.025:Math.max(p.h*scale,.0005)],position:[(p.x-cx)*scale,p.y,(p.z-cz)*scale],material:p.material,explode:p.explode,rotation:p.rotation??0,round:p.round===true}));
- return {parts,scale,omittedBackPads:doc.nodes.filter(n=>n.kind==='pad'&&nodes.get(n.parent)?.properties.layer!=='F.Cu').length,description:'User-supplied PCB projection; normalized XY, schematic layer spacing and footprint markers. No board outline, copper fill, DRC or flipped pad reconstruction.'};
+ const parts=raw.map(p=>{if(p.polygon){
+  const positions=p.polygon.points.flatMap(([x,z])=>[(x-cx)*scale,0,(z-cz)*scale]),normals=p.polygon.points.flatMap(()=>[0,1,0]),indices=p.polygon.indices.slice();
+  for(let i=0;i<indices.length;i+=3)[indices[i+1],indices[i+2]]=[indices[i+2],indices[i+1]];
+  return {id:p.id,name:p.name,positions,normals,indices,position:[0,p.y,0],material:p.material,explode:p.explode,doubleSided:true};
+ }return {id:p.id,name:p.name,size:[p.marker?.025:Math.max(p.w*scale,.0005),p.via?.24:p.marker?.025:.006,p.marker?.025:Math.max(p.h*scale,.0005)],position:[(p.x-cx)*scale,p.y,(p.z-cz)*scale],material:p.material,explode:p.explode,rotation:p.rotation??0,round:p.round===true};});
+ return {parts,scale,omittedBackPads:doc.nodes.filter(n=>n.kind==='pad'&&nodes.get(n.parent)?.properties.layer!=='F.Cu').length,description:'User-supplied PCB projection; normalized XY, schematic layer spacing and footprint markers. Simple source outline and stored copper polygons only; no holes, DRC or flipped pad reconstruction.'};
 }
 // A local glTF asset uses its exact admitted triangles, not bounding boxes.
 // Display normalization is uniform; material appearance is schematic.
@@ -91,7 +100,7 @@ export function importedMeshParts(parsed){
   const positions=Array.from(m.positions,(v,j)=>(v-center[j%3])*scale*(j%3===2?-1:1));
   const normals=Array.from(m.normals,(v,j)=>v*(j%3===2?-1:1)),indices=Array.from(m.indices);
   for(let j=0;j<indices.length;j+=3)[indices[j+1],indices[j+2]]=[indices[j+2],indices[j+1]];
-  return {id:'geometry/mesh/'+i,name:m.name,positions,normals,indices,position:[0,.35,0],material:'housing',explode:0};
+  return {id:'geometry/mesh/'+i,name:m.name,positions,normals,indices,position:[0,.35,0],material:'housing',surface:m.material?{name:m.material.name,baseColor:m.material.baseColor.slice(),metallic:m.material.metallic,roughness:m.material.roughness,doubleSided:m.material.doubleSided,alphaMode:m.material.alphaMode,alphaCutoff:m.material.alphaCutoff??.5}:null,explode:0};
  });
 }
 
@@ -99,12 +108,12 @@ export function mountAssemblyGeometry({B,scene,pbr,selectedMaterial,wake}){
  const root=new B.TransformNode('reference-electronic-assembly',scene);
  const palette={housing:'#526171',board:'#176850',copper:'#b88749',chip:'#202631',core:'#5976a0',memory:'#6f599a',passive:'#c4b8a0',metal:'#b9bdc6'};
  const materials=new Map();let meshes=[],host=null,current=null,importedParts=null;
- function clear(){for(const x of meshes)x.mesh.dispose();meshes=[];host=null;current=null;importedParts=null;root.setEnabled(false);}
+ function clear(){for(const x of meshes)x.mesh.dispose();for(const [key,mat] of materials){if(key.startsWith('source:')||key.startsWith('double:')){mat.dispose();materials.delete(key);}}meshes=[];host=null;current=null;importedParts=null;root.setEnabled(false);}
  function set(spec){
   if(!spec){clear();wake();return;}
   if(typeof spec.id!=='string'||typeof spec.exploded!=='boolean'||typeof spec.isolated!=='boolean')throw Error('Invalid assembly view');
   const parts=spec.parts??referenceAssemblyParts(spec.host);
-  if(host!==spec.host||importedParts!==(spec.parts??null)){clear();host=spec.host;importedParts=spec.parts??null;for(const part of parts){let mat=materials.get(part.material);if(!mat){mat=pbr('reference electronics '+part.material,palette[part.material],{metallic:['copper','metal','housing'].includes(part.material)?.75:.08,roughness:.5});materials.set(part.material,mat);}let mesh;if(part.positions){mesh=new B.Mesh(part.name,scene);const data=new B.VertexData();data.positions=part.positions;data.normals=part.normals;data.indices=part.indices;data.applyToMesh(mesh);}else if(part.round){mesh=B.MeshBuilder.CreateCylinder(part.name,{diameter:part.size[0],height:part.size[1],tessellation:20},scene);}else{mesh=B.MeshBuilder.CreateBox(part.name,{width:part.size[0],height:part.size[1],depth:part.size[2]},scene);}mesh.rotation.y=part.rotation??0;mesh.parent=root;mesh.metadata={engineeringId:part.id};mesh.isPickable=true;meshes.push({part,mesh,mat});}}
+  if(host!==spec.host||importedParts!==(spec.parts??null)){clear();host=spec.host;importedParts=spec.parts??null;for(const part of parts){const key=part.surface?'source:'+JSON.stringify(part.surface):part.doubleSided?'double:'+part.material:part.material;let mat=materials.get(key);if(!mat){if(part.surface){const s=part.surface;mat=new B.PBRMaterial('imported engineering surface '+s.name,scene);mat.albedoColor=new B.Color3(...s.baseColor.slice(0,3));mat.metallic=s.metallic;mat.roughness=s.roughness;mat.backFaceCulling=!s.doubleSided;mat.twoSidedLighting=s.doubleSided;mat.alpha=s.alphaMode==='OPAQUE'?1:s.baseColor[3];mat.alphaCutOff=s.alphaCutoff;mat.transparencyMode=s.alphaMode==='MASK'?B.Material.MATERIAL_ALPHATEST:s.alphaMode==='BLEND'?B.Material.MATERIAL_ALPHABLEND:B.Material.MATERIAL_OPAQUE;}else{mat=pbr('reference electronics '+part.material,palette[part.material],{metallic:['copper','metal','housing'].includes(part.material)?.75:.08,roughness:.5});if(part.doubleSided){mat.backFaceCulling=false;mat.twoSidedLighting=true;}}materials.set(key,mat);}let mesh;if(part.positions){mesh=new B.Mesh(part.name,scene);const data=new B.VertexData();data.positions=part.positions;data.normals=part.normals;data.indices=part.indices;data.applyToMesh(mesh);}else if(part.round){mesh=B.MeshBuilder.CreateCylinder(part.name,{diameter:part.size[0],height:part.size[1],tessellation:20},scene);}else{mesh=B.MeshBuilder.CreateBox(part.name,{width:part.size[0],height:part.size[1],depth:part.size[2]},scene);}mesh.rotation.y=part.rotation??0;mesh.parent=root;mesh.metadata={engineeringId:part.id};mesh.isPickable=true;meshes.push({part,mesh,mat});}}
   current={...spec};const exact=meshes.some(x=>x.part.id===spec.id);
   for(const {part,mesh,mat} of meshes){const selected=part.id===spec.id;mesh.material=selected?selectedMaterial:mat;mesh.position.set(part.position[0],part.position[1]+(spec.exploded?part.explode:0),part.position[2]);mesh.setEnabled(!spec.isolated||!exact||selected);}
   root.setEnabled(true);wake();

@@ -74,7 +74,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 ### view
 
 - `lab/architecture-viewport.mjs` imports: lab/vehicle-geometry.mjs
-- `lab/electronic-assembly.mjs` imports: none
+- `lab/electronic-assembly.mjs` imports: lab/twin-imports.mjs
 - `lab/instruments.mjs` imports: lab/measurement.mjs
 - `lab/renderer.mjs` imports: lab/electronic-assembly.mjs, lab/gltf.mjs, lab/vehicle-geometry.mjs
 
