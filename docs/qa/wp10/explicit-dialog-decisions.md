@@ -1,0 +1,7 @@
+# WP10 explicit dialog decisions
+
+Source basis: Studio f784e15b9e745bc40654f713aa93aa5eb661dfcf.
+
+The expanded browser smoke no longer automatically accepts arbitrary native browser dialogs. It uses single-use expectations matching type and message fragment, dismisses mismatches and fails verification if an unexpected dialog, missing expectation or handling failure occurs. The report retains decisions and failure details even if an earlier assertion fails. It fixes the synthetic test locale to en-US, explicitly stops the reference simulation before switching projects, and adds refusal/acceptance cases for replacing a recording and deleting a named layout. The prior source replacement and draft reset refusal cases use the same mechanism. Other browser runners are unchanged.
+
+Local Node v22.16.0 execution: node --test tests/*.test.mjs in the isolated WP10 fixture directory, 20 passed, zero failed, zero skipped (seven new dialog tests, six visual artifact tests, seven workspace coverage tests). Dialog helper blob cc7dcf839585464eb13f60d1ead6f9759fd589f2, test blob d7bb3e756305f8f5661a379f4f0dc0037e6f77fd. SHA-256 helper 4ae22823f8a1345ff9d8082f98939cece53d17408b3701af4f970d2dd6e36d42; test 5bafc72a53dca2fe7bfa0fc2801192792413c561bb38b4f16f675e4dd5c7630f. The new browser journeys themselves are NOT RUN against the product: full checkout still fails DNS (git ls-remote exit 128). No product pass or release acceptance asserted. No requirement or acceptance threshold changed.
