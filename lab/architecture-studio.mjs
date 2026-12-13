@@ -146,8 +146,9 @@ function buildControls(){
  $('buildHistory').disabled=buildBusy||!buildContext?.projectBuild;
 }
 function showBuild(job){
- if(!job){$('buildStatus').textContent='No project build in this host session.';buildId=null;return}
- $('buildResult').textContent=JSON.stringify(job,null,2);$('buildStatus').textContent=job.state+' · stored project '+job.context.name+(job.progress?' · '+job.progress.phase+' · '+job.progress.completed.length+'/'+job.progress.total_nodes+' ECUs (provisional checkpoint)':'')+' · acceptance NOT RUN';
+ if(!job){$('buildStatus').textContent='No project build in this host session.';$('buildResult').textContent='';buildId=null;return}
+ const binding=job.storedProjectBinding==='MATCHED_STORED_REVISION'?'matches saved revision at observation':job.storedProjectBinding==='STALE_STORED_REVISION'?'STALE: prior saved revision; not evidence for current project':'Saved revision match unconfirmed; not evidence for current project';
+ $('buildResult').textContent=JSON.stringify(job,null,2);$('buildStatus').textContent=job.state+' · build project '+job.context.name+' · '+binding+(job.progress?' · '+job.progress.phase+' · '+job.progress.completed.length+'/'+job.progress.total_nodes+' ECUs (provisional checkpoint)':'')+' · acceptance NOT RUN';
  buildId=['PREPARING','RUNNING'].includes(job.state)?job.id:null;
  if(buildId&&buildTimer===null)buildTimer=setTimeout(()=>{buildTimer=null;void refreshBuild()},1000);
 }
