@@ -110,3 +110,13 @@ test('project lifecycle, recovery and local collaboration controls are explicitl
  assert.notEqual(i.t('helpRecovery'),catalogs.en.helpRecovery);
  assert.match(i.t('helpCollaboration'),/HTTPS/);
 });
+
+test('graphics and native configuration review translations retain approval boundaries',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ for(const key of ['environmentLighting','assetProvenance','localHdri','presentationCapture','nativeDocumentReview','nativeDocumentHelp','cancelWithoutOpening','openReviewedConfig'])
+  assert.ok(html.includes('data-i18n="'+key+'"'),key);
+ assert.ok(html.includes('data-i18n-aria="configurationPreview"'));
+ const i=createI18n({preferredLanguages:['ar']});
+ assert.notEqual(i.t('nativeDocumentHelp'),catalogs.en.nativeDocumentHelp);
+ assert.ok(i.t('frozenDisplay',{time:'123 ms'}).includes('123 ms'));
+});
