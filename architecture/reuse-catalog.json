@@ -307,6 +307,7 @@
         "studio/app.mjs",
         "studio/development.mjs",
         "studio/engineering.mjs",
+        "studio/measurement-tools.mjs",
         "studio/project-services.mjs",
         "studio/requirements.mjs",
         "studio/runtime.mjs",
