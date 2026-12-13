@@ -1,0 +1,61 @@
+{
+  "schema": "zarc.studio-wp08-local-verification/1",
+  "sourceRevision": "60813bea8db3e824530005f1a8ebaaa24a5a8623",
+  "environment": {
+    "platform": "Linux x86_64",
+    "node": "22.16.0",
+    "openssl": "3.5.5"
+  },
+  "method": "Exact connector-fetched source files reconstructed in an isolated local directory; all 19 git hash-object results compared with blobs at sourceRevision. No module normalization or cryptography doubles. Not a complete repository checkout.",
+  "command": "node --test tests/collaboration*.test.mjs (nine present test files in isolated verified source set)",
+  "results": {
+    "tests": 20,
+    "passed": 20,
+    "failed": 0,
+    "skipped": 0
+  },
+  "coverage": [
+    "real Node SHA-256 and event replay",
+    "anchored ledger migration and drift refusal",
+    "stale review rejection and manual revision",
+    "coherent authorized workspace read",
+    "private live credential registry and expiration",
+    "actual durable project and metadata stores",
+    "two independent HTTP clients",
+    "two independent certificate-verified TLS clients",
+    "concurrent edits, offline conflict, idempotent retry",
+    "credential rotation and membership revocation across restart",
+    "project isolation",
+    "portable backup/recovery and recovery activation gate",
+    "operator configuration",
+    "client outbox",
+    "Studio launcher"
+  ],
+  "notRun": [
+    "tests/collaboration-tls.test.mjs (additional static browser asset checks; actual TLS protocol independently tested by collaboration-deployment.test.mjs)",
+    "complete npm test suite",
+    "browser rendering and interaction",
+    "cross-host and independent production security qualification"
+  ],
+  "files": {
+    "cli/collaboration.mjs": "14155e7d2998d724a5c4efdb8ec611cba1dfadcf",
+    "collaboration/client.mjs": "a6560df5a99506f4d44bebcd2399bc6515d535f6",
+    "lab/domain.mjs": "c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa",
+    "lab/project.mjs": "4266012f2d469eb0aab379133de90176e401e6b8",
+    "services/collaboration-credentials.mjs": "8e30c050ab40f9f57c0bde0219570ea27519ab1c",
+    "services/collaboration-http.mjs": "3cb01cc8b940008f334dc5f6abeeb7a100e7525d",
+    "services/collaboration-metadata.mjs": "ea038e0a2a6d12568e34d41cd26ccb68edd2efdc",
+    "services/collaboration.mjs": "7d88b480938176abd81cf8bd0ce7a7ab173ee61c",
+    "services/storage.mjs": "1ed43e4be9b3852addd5d36a2d91672c0d21fb97",
+    "studio/collaboration-launch.mjs": "e5d59464c46462d2baf4c0067b4eae6fb6781056",
+    "tests/collaboration-client.test.mjs": "1c1b446ac97b21affcdf8b0e32a2ce7434168a49",
+    "tests/collaboration-credentials.test.mjs": "3a1cf682325bf4b9cf7c2351857ee789c13807e8",
+    "tests/collaboration-deployment.test.mjs": "a27fca754c1a104cb5584709a7a3b722425a061e",
+    "tests/collaboration-integrity.test.mjs": "2d42c3b5ee62d81fd1482d54b6e862c8cd4a8f6d",
+    "tests/collaboration-launch.test.mjs": "8e90956cf07d089d3a8482958c41b2cee7a7bb64",
+    "tests/collaboration-operator.test.mjs": "fd5f06cfc509aa9bca1241d9224f9a5e365aaa2f",
+    "tests/collaboration-storage.test.mjs": "5800145201a59b1068b1c48df037c48d82314cff",
+    "tests/collaboration-workflows.test.mjs": "9b8239fbce4ca743e4beca328f9745519950a489",
+    "tests/collaboration.test.mjs": "660db9ac37ad04edc501cc70eda5bc3f944388e0"
+  }
+}
