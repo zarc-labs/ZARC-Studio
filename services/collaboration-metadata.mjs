@@ -164,6 +164,8 @@ export function appendCollaborationEvent(m,{actor,at,expectedSequence,operationI
   const event={sequence:m.events.length+1,id:operationId,actor,at,type,payload:clone(payload)};
   apply(s,event);
   const metadata={...m,events:[...m.events,event]};
-  serializeCollaborationMetadata(metadata);
+  const serialized=serializeCollaborationMetadata(metadata);
+  if(type==='commit-intent' && new TextEncoder().encode(serialized).length>METADATA_LIMIT-2048)
+    error('PROJECT_UNAVAILABLE','Insufficient journal capacity for commit reconciliation');
   return {metadata,event:clone(event),repeated:false};
 }
