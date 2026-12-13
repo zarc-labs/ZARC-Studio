@@ -6,7 +6,7 @@ import {createWorkspaceServer} from '../desktop/main.mjs';
 import {rankSearch,declaredResources,anchorSeparation,boundedPlot,histogram,validateViewpoint,expandScenario,validateLayout,overlayRows} from '../studio/analysis.mjs';
 import {communicationChannels} from '../studio/engineering.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-const modules=['studio/analysis.mjs','studio/app.mjs','studio/runtime.mjs','studio/scenario-worker.mjs','studio/project-services.mjs','studio/requirements.mjs','studio/development.mjs','studio/engineering.mjs','studio/measurement-tools.mjs'];
+const modules=['studio/analysis.mjs','studio/app.mjs','studio/runtime.mjs','studio/scenario-worker.mjs','studio/project-services.mjs','studio/requirements.mjs','studio/development.mjs','studio/engineering.mjs','studio/measurement-tools.mjs','studio/assistant-workspace.mjs','core/assistant-policy.mjs'];
 test('new shell has unique controls, required perspectives and no embedded legacy UI',()=>{
  const html=read('index.html'),ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length);
  const panelIds=[...html.matchAll(/<section\b[^>]*\bdata-page="([^"]+)"/g)].map(m=>m[1]);reconcileWorkspaces(panelIds,panelIds);assert.equal([...html.matchAll(/data-page="/g)].length,panelIds.length);assert.doesNotMatch(html,/<iframe\b|legacy\/|lab\/workspace\.html|src\/app\.mjs/);assert.equal(existsSync(new URL('../legacy',import.meta.url)),false);for(const file of ['lab/workspace.html','lab/index.html','lab/source-studio.mjs','lab/replay.mjs','requirements/explorer.mjs','src/domain.mjs'])assert.equal(existsSync(new URL('../'+file,import.meta.url)),false,file);
@@ -40,7 +40,27 @@ test('new shell browser journey: graph, simulation, recording, drafts and displa
  assert.ok(await page.locator('#workspaceTabs [role=tab]').count()>1);await page.locator('#splitPage').selectOption('vehicle');assert.equal(await page.locator('[data-page=vehicle]').isVisible(),true);assert.equal(await page.locator('[data-page=measurement]').isVisible(),true);await page.locator('#splitPage').selectOption('');
  await page.locator('#settings').click();await page.locator('#theme').selectOption('light');await page.locator('#settingsClose').click();assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
  await page.locator('#presentation').click();assert.equal(await page.locator('body').evaluate(b=>b.classList.contains('presentation')),true);await page.keyboard.press('Escape');assert.equal(await page.locator('body').evaluate(b=>b.classList.contains('presentation')),false);
- await page.locator('#newProject').click();await page.locator('#newName').fill('Second EV');await page.locator('#newForm button[type=submit],#newForm button:not([type])').first().click();await page.waitForFunction(()=>document.querySelector('#projectTitle').textContent==='Second EV');assert.equal(await page.locator('#activeProject option').count(),2);await page.locator('#nav button[data-page-id=software]').click();assert.equal(await page.locator('#sourceText').inputValue(),'');await page.locator('#activeProject').selectOption('0');assert.match(await page.locator('#sourceText').inputValue(),/entry/);await page.locator('#nav button[data-page-id=requirements]').click();assert.match(await page.locator('#draftState').textContent(),/IN_REVIEW/);await page.locator('#commands').click();await page.locator('#commandQuery').fill('ecu-0');await page.locator('#commandQuery').press('Enter');assert.equal(await page.locator('[data-page=vehicle]').isVisible(),true);assert.match(await page.locator('#engineeringHierarchy').textContent(),/ecu-0/);
+ await page.locator('#nav button[data-page-id=project]').click();await page.locator('#notes').fill('Review scope');
+ await page.locator('#nav button[data-page-id=assistant]').click();
+ const ai=page.locator('#assistantWorkspace');
+ assert.equal(await ai.getByLabel('Enable optional assistant').isChecked(),false);
+ assert.equal(await ai.getByRole('button',{name:'Preview selected context'}).isDisabled(),true);
+ await ai.getByLabel('Enable optional assistant').check();
+ await ai.getByLabel('Allow approved edits to scratch notes only').check();
+ await ai.getByRole('button',{name:'Apply session configuration'}).click();
+ await ai.getByLabel('notes',{exact:true}).check();
+ await ai.getByLabel('Engineering task').selectOption('documentation');
+ await ai.getByLabel('Question').fill('Review');
+ await ai.getByRole('button',{name:'Preview selected context'}).click();
+ await ai.getByRole('button',{name:'Approve preview and run',exact:true}).click();
+ await ai.getByRole('button',{name:'Approve change to scratch notes'}).click();
+ await page.locator('#nav button[data-page-id=project]').click();
+ assert.match(await page.locator('#notes').inputValue(),/Engineering review draft/);
+ await page.locator('#nav button[data-page-id=assistant]').click();
+ await ai.getByRole('button',{name:'Rollback last scratch edit'}).click();
+ await page.locator('#nav button[data-page-id=project]').click();
+ assert.equal(await page.locator('#notes').inputValue(),'Review scope');
+ await page.locator('#newProject').click();await page.locator('#newName').fill('Second EV');await page.locator('#newForm button[type=submit],#newForm button:not([type])').first().click();await page.waitForFunction(()=>document.querySelector('#projectTitle').textContent==='Second EV');await page.locator('#nav button[data-page-id=assistant]').click();assert.equal(await ai.getByLabel('Enable optional assistant').isChecked(),false);assert.equal(await ai.getByLabel('Question').inputValue(),'');assert.equal(await page.locator('#activeProject option').count(),2);await page.locator('#nav button[data-page-id=software]').click();assert.equal(await page.locator('#sourceText').inputValue(),'');await page.locator('#activeProject').selectOption('0');assert.match(await page.locator('#sourceText').inputValue(),/entry/);await page.locator('#nav button[data-page-id=requirements]').click();assert.match(await page.locator('#draftState').textContent(),/IN_REVIEW/);await page.locator('#commands').click();await page.locator('#commandQuery').fill('ecu-0');await page.locator('#commandQuery').press('Enter');assert.equal(await page.locator('[data-page=vehicle]').isVisible(),true);assert.match(await page.locator('#engineeringHierarchy').textContent(),/ecu-0/);
  await page.locator('details').filter({hasText:'Precision visualization and viewpoints'}).locator('summary').click();await page.locator('#anchorA').selectOption('ecu-0');await page.locator('#anchorB').selectOption('ecu-1');await page.locator('#measureAnchors').click();assert.match(await page.locator('#anchorResult').textContent(),/configured anchor separation/);
  if(await page.locator('#saveView').isEnabled()){await page.locator('#projection').selectOption('orthographic');await page.locator('#sectionAxis').selectOption('y');await page.locator('#viewName').fill('Section A');await page.locator('#saveView').click();await page.locator('#sectionAxis').selectOption('off');await page.locator('#loadView').click();assert.equal(await page.locator('#sectionAxis').inputValue(),'y');}
  await page.locator('#nav button[data-page-id=hardware]').click();assert.ok(await page.locator('#resourceBars progress').count()>0);assert.match(await page.locator('#observedHardwareSignals').textContent(),/Quality/);assert.deepEqual(errors,[]);
