@@ -5,6 +5,8 @@ import {isAbsolute,join} from 'node:path';
 import {createHash,randomBytes,randomUUID} from 'node:crypto';
 import {parseProject,serializeProject,MAX_PROJECT_BYTES,createProjectWorkspace,MAX_WORKSPACE_BYTES} from '../lab/project.mjs';
 
+import {parseCollaborationMetadata,serializeCollaborationMetadata,METADATA_LIMIT} from './collaboration-metadata.mjs';
+
 export const PROJECT_STORE_FILES=Object.freeze({
  project:'project.json',previous:'project.previous.json',recovery:'project.recovery.json',lock:'.zarc-studio.lock'
 });
@@ -151,6 +153,13 @@ async function openDocumentStore(directory,codec){
  async function previous(){return readRecord(path('previous'),codec.limit)}
  return Object.freeze({
   read:()=>enqueue(async()=>describe(await current(),codec)),
+  preview(text){
+   return enqueue(async()=>{
+    const value=codec.parse(text),bytes=Buffer.from(codec.serialize(value),'utf8');
+    if(bytes.length>codec.limit)throw Error('Storage entry exceeds limit');
+    return {sha256:sha256(bytes),text:bytes.toString('utf8')};
+   });
+  },
   save(text,expectedSha256){
    return enqueue(async()=>{
     checkExpected(expectedSha256);
@@ -195,3 +204,11 @@ async function openDocumentStore(directory,codec){
 
 export const openProjectStore=directory=>openDocumentStore(directory,projectCodec);
 export const openWorkspaceStore=directory=>openDocumentStore(directory,workspaceCodec);
+
+const collaborationCodec=Object.freeze({
+ key:'metadata',label:'collaboration metadata',limit:METADATA_LIMIT,
+ files:Object.freeze({project:'collaboration.json',previous:'collaboration.previous.json',recovery:'collaboration.recovery.json',lock:'.zarc-studio-collaboration.lock'}),
+ parse:parseCollaborationMetadata,serialize:serializeCollaborationMetadata
+});
+export const openCollaborationMetadataStore=directory=>openDocumentStore(directory,collaborationCodec);
+export const readPortableCollaborationMetadataFile=path=>readPortableFile(path,collaborationCodec);

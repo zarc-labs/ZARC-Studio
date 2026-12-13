@@ -1,4 +1,5 @@
 /* Optional trusted-service collaboration boundary. Not a network endpoint. */
+import {appendCollaborationEvent,collaborationState,serializeCollaborationMetadata} from './collaboration-metadata.mjs';
 const ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/;
 const SHA = /^[a-f0-9]{64}$/;
 const roles = new Set(['viewer', 'contributor', 'reviewer', 'administrator']);
@@ -9,12 +10,12 @@ const fail = (code, message) => { throw Object.assign(new Error(message), {code}
 const deny = () => fail('ACCESS_DENIED', 'Project access denied');
 const copy = value => structuredClone(value);
 
-export function createCollaborationService({enabled = false, authenticate, projects = []} = {}) {
+export function createCollaborationService({enabled = false, authenticate, projects = [], now = Date.now} = {}) {
   if (enabled === false) return null;
-  if (enabled !== true || typeof authenticate !== 'function' || !Array.isArray(projects))
+  if (enabled !== true || typeof authenticate !== 'function' || !Array.isArray(projects) || typeof now !== 'function')
     throw Error('Explicit collaboration configuration required');
-  const registry = new Map(), stores = new Set();
-  for (const {id, store, members} of projects) {
+  const registry = new Map(), stores = new Set(), metadataStores = new Set();
+  for (const {id, store, members, metadataStore = null} of projects) {
     if (!validId(id) || registry.has(id) || stores.has(store) ||
         typeof store?.read !== 'function' || typeof store?.save !== 'function' ||
         !Array.isArray(members)) throw Error('Invalid collaboration project configuration');
@@ -25,8 +26,11 @@ export function createCollaborationService({enabled = false, authenticate, proje
       membership.set(subject, role);
     }
     if (![...membership.values()].includes('administrator')) throw Error('Project administrator required');
+    if (metadataStore && (metadataStores.has(metadataStore) || typeof metadataStore.read !== 'function' ||
+        typeof metadataStore.save !== 'function')) throw Error('Invalid collaboration metadata store');
+    if (metadataStore) metadataStores.add(metadataStore);
     stores.add(store);
-    registry.set(id, {store, membership, tail: Promise.resolve()});
+    registry.set(id, {id,store,membership,metadataStore,presence:new Map(),pendingOperations:0,tail:Promise.resolve()});
   }
 
   // Every operation reauthenticates and resolves membership inside the same
@@ -34,16 +38,52 @@ export function createCollaborationService({enabled = false, authenticate, proje
   function run(credential, id, allowed, operation) {
     const project = registry.get(id);
     if (!project) return Promise.reject(Object.assign(new Error('Project access denied'), {code:'ACCESS_DENIED'}));
+    if(project.pendingOperations>=64) return Promise.reject(Object.assign(new Error('Project queue is full'),{code:'BUSY'}));
+    project.pendingOperations++;
     const result = project.tail.then(async () => {
       let subject;
       try { subject = await authenticate(credential); } catch { deny(); }
       if (!validId(subject)) deny();
-      const role = project.membership.get(subject);
+      let metadata = project.metadataStore ? await readMetadata(project) : null;
+      const role = metadata ? collaborationState(metadata.metadata).members.find(m=>m.subject===subject)?.role
+        : project.membership.get(subject);
       if (!role || (allowed && !allowed.has(role))) deny();
-      return operation(project, subject);
+      if (metadata) metadata=await reconcile(project,metadata);
+      return operation(project, subject, metadata);
     });
-    project.tail = result.catch(() => {});
-    return result;
+    const settled=result.finally(()=>{project.pendingOperations--;});
+    project.tail=settled.catch(()=>{});
+    return settled;
+  }
+
+  async function readMetadata(project) {
+    if (!project.metadataStore) fail('PROJECT_UNAVAILABLE','Durable collaboration metadata not configured');
+    const record = await project.metadataStore.read();
+    if (record?.state !== 'VALID' || !validSha(record.sha256) || record.metadata?.projectId !== project.id)
+      fail('PROJECT_UNAVAILABLE','Explicitly provisioned metadata unavailable');
+    return record;
+  }
+  async function append(project, subject, record, request) {
+    if (!record) fail('PROJECT_UNAVAILABLE','Durable collaboration metadata not configured');
+    const result = appendCollaborationEvent(record.metadata,{...request,actor:subject,at:now()});
+    if (!result.repeated) await project.metadataStore.save(serializeCollaborationMetadata(result.metadata),record.sha256);
+    return {event:result.event,repeated:result.repeated,sequence:result.metadata.events.length};
+  }
+
+  // A journal intent precedes each durable-mode save. Following interruption,
+  // the existing store digest determines the outcome; unexpected revisions block
+  // all collaboration until operator inspection. No stale data is overwritten.
+  async function reconcile(project,record) {
+    const state=collaborationState(record.metadata), p=state.pending;
+    if(!p) return record;
+    const actual=(await current(project)).sha256;
+    let outcome;
+    if(actual===p.targetSha256) outcome='COMMITTED';
+    else if(actual===p.previousSha256) outcome='NOT_COMMITTED';
+    else fail('PROJECT_UNAVAILABLE','Interrupted commit requires operator reconciliation');
+    await append(project,p.actor,record,{operationId:'sys:result:'+(state.sequence+1),
+      expectedSequence:state.sequence,type:'commit-result',payload:{operationId:p.operationId,state:outcome}});
+    return readMetadata(project);
   }
 
   async function current(project) {
@@ -54,9 +94,100 @@ export function createCollaborationService({enabled = false, authenticate, proje
   }
 
   return Object.freeze({
+    workflow: (credential,id) => run(credential,id,null,async (project,subject,record) => {
+      if (!record) fail('PROJECT_UNAVAILABLE','Durable collaboration metadata not configured');
+      return {subject,...collaborationState(record.metadata)};
+    }),
+    event: (credential,id,request) => run(credential,id,null,async (project,subject,record) => {
+      if (!request || typeof request !== 'object' || Object.keys(request).length!==4 ||
+          !['operationId','expectedSequence','type','payload'].every(k=>Object.hasOwn(request,k)))
+        fail('INVALID_INPUT','Closed workflow event required');
+      if (!record) fail('PROJECT_UNAVAILABLE','Durable collaboration metadata not configured');
+      if(!['membership','team','comment','propose','revise-proposal','request-review','review','assign','task-state','snapshot'].includes(request.type) ||
+         !validId(request.operationId) || request.operationId.startsWith('sys:'))
+        fail('INVALID_INPUT','Unknown or reserved workflow event');
+      const prior=record.metadata.events.find(e=>e.actor===subject&&e.id===request.operationId);
+      if (!prior && ['comment','propose','revise-proposal','assign','snapshot'].includes(request.type)) {
+        const revision=request.type==='snapshot'?request.payload?.revision:request.payload?.target?.revision;
+        if ((await current(project)).sha256!==revision) fail('CONFLICT','Target revision is stale');
+      }
+      if(request.type==='snapshot') {
+        const p=request.payload;
+        if(!p||Object.keys(p).length!==3||!['snapshotId','revision','label'].every(k=>Object.hasOwn(p,k)))
+          fail('INVALID_INPUT','Explicit snapshot request required');
+        let projectText;
+        if(prior?.type==='snapshot') projectText=prior.payload.projectText;
+        else {
+          if(typeof project.store.preview!=='function') fail('PROJECT_UNAVAILABLE','Snapshot store unavailable');
+          const snapshot=await current(project);
+          const preview=await project.store.preview(JSON.stringify(snapshot.project));
+          if(preview.sha256!==snapshot.sha256||snapshot.sha256!==p.revision) fail('CONFLICT','Snapshot revision changed');
+          projectText=preview.text;
+        }
+        request={...request,payload:{snapshotId:p.snapshotId,revision:p.revision,label:p.label,projectText}};
+      }
+      const result=await append(project,subject,record,request);
+      if (request.type==='membership' && request.payload?.role===null) project.presence.delete(request.payload.subject);
+      return result;
+    }),
+    presence: (credential,id,selection) => run(credential,id,null,async (project,subject,record) => {
+      if (!record) fail('PROJECT_UNAVAILABLE','Durable collaboration metadata not configured');
+      const time=now(), revision=(await current(project)).sha256;
+      const active=new Set(collaborationState(record.metadata).members.map(m=>m.subject));
+      for (const [user,p] of project.presence) if(p.expiresAt<=time||!active.has(user)||p.revision!==revision)project.presence.delete(user);
+      if(selection===null) project.presence.delete(subject);
+      else if(selection!==undefined) {
+        if (!selection || Object.keys(selection).length!==3 || !['kind','id','revision'].every(k=>Object.hasOwn(selection,k)) ||
+          !['project','component','requirement','source'].includes(selection.kind) || !validId(selection.id) || selection.revision!==revision)
+          fail('INVALID_INPUT','Current revision selection required');
+        project.presence.set(subject,{...copy(selection),expiresAt:time+30000});
+      }
+      return {presence:[...project.presence].map(([subject,value])=>({subject,...copy(value)}))};
+    }),
+    exportProject: (credential,id,confirm) => run(credential,id,null,async(project,subject,record)=>{
+      if(confirm!==true) fail('INVALID_INPUT','Explicit project export consent required');
+      if(!record||typeof project.store.preview!=='function') fail('PROJECT_UNAVAILABLE','Portable collaboration export unavailable');
+      const currentProject=await current(project), preview=await project.store.preview(JSON.stringify(currentProject.project));
+      if(preview.sha256!==currentProject.sha256) fail('CONFLICT','Project revision changed');
+      return {schema:'zarc.studio-collaboration-export/1',projectId:id,exportedBy:subject,
+        sha256:preview.sha256,projectText:preview.text,metadata:copy(record.metadata)};
+    }),
+    commitAudited: (credential,id,request) => run(credential,id,writers,async (project,subject,record) => {
+      if(!record || typeof project.store.preview!=='function') fail('PROJECT_UNAVAILABLE','Audited store unavailable');
+      if(!request || Object.keys(request).length!==4 ||
+        !['operationId','expectedSequence','expectedSha256','text'].every(k=>Object.hasOwn(request,k)) ||
+        !validId(request.operationId) || request.operationId.startsWith('sys:') ||
+        !validSha(request.expectedSha256) || typeof request.text!=='string' ||
+        !Number.isSafeInteger(request.expectedSequence) || request.expectedSequence<0)
+        fail('INVALID_INPUT','Explicit audited commit request required');
+      const preview=await project.store.preview(request.text);
+      if(!validSha(preview.sha256)) fail('PROJECT_UNAVAILABLE','Invalid store preview');
+      const state=collaborationState(record.metadata);
+      const prior=state.commits.find(c=>c.actor===subject&&c.operationId===request.operationId);
+      if(prior) {
+        if(prior.previousSha256!==request.expectedSha256||prior.targetSha256!==preview.sha256)
+          fail('CONFLICT','Operation identity already used for a different revision');
+        return {receipt:prior,repeated:true,sequence:state.sequence};
+      }
+      if(state.sequence!==request.expectedSequence || (await current(project)).sha256!==request.expectedSha256)
+        fail('CONFLICT','Reload the project and metadata before explicitly resolving');
+      await append(project,subject,record,{operationId:request.operationId,expectedSequence:state.sequence,
+        type:'commit-intent',payload:{previousSha256:request.expectedSha256,targetSha256:preview.sha256}});
+      const intent=await readMetadata(project);
+      try { await project.store.save(preview.text,request.expectedSha256); }
+      catch(error) {
+        // Resolve only using the observed store revision, not an exception or an assumed success.
+        await reconcile(project,intent);
+        throw error;
+      }
+      const updated=collaborationState((await reconcile(project,intent)).metadata);
+      return {receipt:updated.commits.find(c=>c.actor===subject&&c.operationId===request.operationId),
+        repeated:false,sequence:updated.sequence};
+    }),
     read: (credential, id) => run(credential, id, null, current),
     commit: (credential, id, {expectedSha256, text} = {}) =>
-      run(credential, id, writers, async (project, subject) => {
+      run(credential, id, writers, async (project, subject, record) => {
+        if(record) fail('INVALID_INPUT','Use audited commit for durable project');
         if (!validSha(expectedSha256) || typeof text !== 'string')
           fail('INVALID_INPUT', 'Explicit base revision and project text required');
         const before = await current(project);
@@ -76,7 +207,8 @@ export function createCollaborationService({enabled = false, authenticate, proje
           changed:saved.changed === true, project:copy(saved.project), durability:saved.durability ?? null};
       }),
     revoke: (credential, id, subjectToRevoke) =>
-      run(credential, id, new Set(['administrator']), async (project, subject) => {
+      run(credential, id, new Set(['administrator']), async (project, subject, record) => {
+        if (record) fail('INVALID_INPUT','Use versioned membership event for durable revocation');
         if (!validId(subjectToRevoke) || subjectToRevoke === subject)
           fail('INVALID_INPUT', 'Administrator cannot revoke their own membership');
         return {revoked:project.membership.delete(subjectToRevoke)};

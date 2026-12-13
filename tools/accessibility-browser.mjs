@@ -11,7 +11,7 @@ const output=mkdtempSync((mkdirSync('build/browser',{recursive:true}),'build/bro
 const report={schema:'zarc-studio.accessibility/1',revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),axeVersion:axe.version,startedAt:new Date().toISOString(),conformance:'NOT ESTABLISHED',manualAssistiveTechnology:'NOT RUN',checks:[],scans:[],sources:{},errors:[]};
 let browser;
 const check=async(id,fn)=>{try{const observations=await fn();report.checks.push({id,result:'PASS',observations});}catch(e){report.checks.push({id,result:'FAIL',error:String(e.stack??e)});}};
-const views=['vehicle','architecture','hardware','software','simulation','measurement','diagnostics','requirements','verification','project'];
+const views=['vehicle','architecture','hardware','software','simulation','measurement','diagnostics','requirements','verification','project','assistant'];
 const tags=['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa'];
 try{
  for(const path of ['index.html','studio/app.mjs','studio/style.css']){const disk=readFileSync(path),res=await fetch(origin+'/'+path);assert.equal(res.status,200);assert.deepEqual(Buffer.from(await res.arrayBuffer()),disk);report.sources[path]=createHash('sha256').update(disk).digest('hex');}
@@ -22,7 +22,7 @@ try{
  const press=async(id,key='Enter')=>{await page.locator('#'+id).focus();await page.keyboard.press(key);};
  const go=async id=>{await page.locator('#nav button[data-page-id='+id+']').focus();await page.keyboard.press('Enter');assert.ok(await page.locator('[data-page='+id+']').isVisible());};
  const scan=async label=>{try{await page.evaluate(axe.source);const result=await page.evaluate(tags=>window.axe.run(document,{runOnly:{type:'tag',values:tags}}),tags);report.scans.push({label,violations:result.violations,incomplete:result.incomplete,passes:result.passes.map(r=>r.id),inapplicable:result.inapplicable.map(r=>r.id)});}catch(e){report.scans.push({label,error:String(e)});}};
- await page.goto(origin+'/');await page.waitForFunction(()=>document.querySelector('#nav')?.children.length===10);
+ await page.goto(origin+'/');await page.waitForFunction(()=>document.querySelector('#nav')?.children.length===11);
  await page.waitForFunction(()=>document.querySelector('#renderState').textContent!=='Initializing renderer',{},{timeout:60000});
  report.browser=await browser.version();
  await check('skip-link-from-document-start',async()=>{await page.keyboard.press('Tab');assert.equal(await page.locator(':focus').getAttribute('class'),'skip');await page.keyboard.press('Enter');assert.equal(await page.locator(':focus').getAttribute('id'),'workbench');});

@@ -15,12 +15,12 @@ export function admittedRequest(origin,value){
 }
 export function admittedNavigation(origin,value){try{const u=new URL(value);return u.origin===origin&&u.protocol==='http:'&&!u.username&&!u.password&&u.pathname==='/'&&!u.search&&(!u.hash||u.hash==='#workbench'||pages.some(p=>u.hash==='#workspace='+p));}catch{return false;}}
 export function validateWindowRecord(v){
- if(!exact(v,['id','page','bounds'])||!idPattern.test(v.id)||!pages.includes(v.page))throw Error('Invalid window record');
+ if(!exact(v,['id','page','bounds'])||typeof v.id!=='string'||!idPattern.test(v.id)||!pages.includes(v.page))throw Error('Invalid window record');
  return {id:v.id,page:v.page,bounds:recoverWindowBounds(v.bounds,[v.bounds])};
 }
 export function validateWindowSession(v){
  if(!exact(v,['version','windows'])||v.version!==1||!Array.isArray(v.windows)||v.windows.length>10)throw Error('Invalid window session');
- const windows=v.windows.map(validateWindowRecord);if(new Set(windows.map(w=>w.id)).size!==windows.length)throw Error('Duplicate window identity');return {version:1,windows};
+ const windows=Array.from(v.windows,validateWindowRecord);if(new Set(windows.map(w=>w.id)).size!==windows.length)throw Error('Duplicate window identity');return {version:1,windows};
 }
 export function createWindowManager({BrowserWindow,dialog,screen,origin,onChange=()=>{},onKeepEditing=()=>{},uuid=randomUUID}){
  localWorkspaceOrigin(origin+'/');const windows=new Map();let recovering=false;
@@ -44,8 +44,8 @@ export function createWindowManager({BrowserWindow,dialog,screen,origin,onChange
   const entry={win,id,page};windows.set(id,entry);wc.on('did-navigate-in-page',(_event,url,isMainFrame)=>{if(!isMainFrame||!admittedNavigation(origin,url))return;const page=new URL(url).hash.slice(11);if(pages.includes(page)){entry.page=page;changed();}});win.on('move',changed);win.on('resize',changed);win.on('closed',()=>{windows.delete(id);changed();});
   win.once('ready-to-show',()=>win.show());win.loadURL(workspaceURL(origin,page)).catch(()=>{if(!win.isDestroyed())dialog.showMessageBox(win,{type:'error',message:'Workspace host unavailable. Check the trusted local host and reopen the window.'});});changed();return win;
  }
- function recoverDisplays(){recovering=true;try{for(const {win} of windows.values()){const current=win.getNormalBounds(),next=recoverWindowBounds(current,displays());if(Object.keys(next).some(k=>next[k]!==current[k]))win.setBounds(next);}}finally{recovering=false;changed();}}
+ function recoverDisplays(){const work=displays();const updates=[...windows.values()].map(({win})=>({win,current:win.getNormalBounds()})).map(({win,current})=>({win,current,next:recoverWindowBounds(current,work)}));recovering=true;try{for(const {win,current,next} of updates){if(Object.keys(next).some(k=>next[k]!==current[k]))win.setBounds(next);}}finally{recovering=false;changed();}}
  function cycle(direction=1){if(direction!==1&&direction!==-1)throw Error('Invalid window cycle direction');const list=[...windows.values()].map(e=>e.win);if(!list.length)return false;const current=list.findIndex(win=>win.isFocused()),index=current<0?(direction===1?0:list.length-1):(current+direction+list.length)%list.length;const next=list[index];if(next.isMinimized())next.restore();next.focus();return true;}
- function restore(session){const v=validateWindowSession(session);recovering=true;try{for(const record of v.windows)if(!windows.has(record.id))open(record.page,record);}finally{recovering=false;changed();}}
+ function restore(session){const v=validateWindowSession(session),pending=v.windows.filter(record=>!windows.has(record.id));if(windows.size+pending.length>10)throw Error('Native window limit reached');const work=displays();for(const record of pending)recoverWindowBounds(record.bounds,work);recovering=true;try{for(const record of pending)open(record.page,record);}finally{recovering=false;changed();}}
  return Object.freeze({open,records,recoverDisplays,restore,cycle,size:()=>windows.size});
 }

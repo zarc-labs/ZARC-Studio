@@ -1,0 +1,5 @@
+# Native window restoration and display snapshot consistency
+
+Baseline: `f784e15b9e745bc40654f713aa93aa5eb661dfcf`. Restoring a retained layout into an already populated native shell now checks the combined window count before opening any new window. A capacity rejection leaves all existing windows and persisted layout unchanged. Sparse session arrays and non-string identities are refused. Display recovery computes all target bounds from one work-area snapshot before applying moves and emits one consolidated state update. OS-level failures during window creation or movement remain separate runtime errors; this is not a guarantee of transactional OS window operations.
+
+Verification: 3 new test bodies, 14 assertion calls passed in isolated V8 using strict assertion, EventEmitter and exact local fixture URL shims against candidate modules. The URL/navigation and permission tests were not run in this isolate. Full Node/Electron/native display integration NOT RUN. Run `node --test tests/native-window-manager.test.mjs` on a full checkout. No requirement or acceptance state promoted.
