@@ -309,7 +309,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   const disc=B.MeshBuilder.CreateCylinder('rim',{diameter:.44,height:.32,tessellation:20},scene);disc.material=rimMat;disc.parent=axle;
   wheelPivots.push(pivot);wheelSpin.push(axle);
  }
- let markers=new Map(),arcs=[],arcBatches=[],packets=[],snapshot=null,selected=null,additionalSelection=new Set(),view='xray',asset=null,assetRoot=null,explode=0,explodeTarget=0;
+ let markers=new Map(),arcCount=0,arcBatches=[],packets=[],snapshot=null,selected=null,additionalSelection=new Set(),view='xray',asset=null,assetRoot=null,explode=0,explodeTarget=0;
  let authoredKind=null,authoredDetail=null,desiredDetail='standard',componentId='',componentIsolated=false,authoredParts=[],authoredMaterials=new Map(),authoredTextures=[],topologyKey=null,groupFilter='',orbit=false,projection='perspective',userReduced=false;
  function setProjection(value){wake();if(!['perspective','orthographic'].includes(value))throw Error('Invalid projection');projection=value;camera.mode=value==='orthographic'?B.Camera.ORTHOGRAPHIC_CAMERA:B.Camera.PERSPECTIVE_CAMERA;updateOrtho();}
  function updateOrtho(){if(projection!=='orthographic')return;const ratio=Math.max(.1,engine.getRenderWidth()/Math.max(1,engine.getRenderHeight())),height=camera.radius*.42;camera.orthoTop=height;camera.orthoBottom=-height;camera.orthoLeft=-height*ratio;camera.orthoRight=height*ratio;}
@@ -380,7 +380,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   const key=JSON.stringify([p.kind,p.ecus.map(e=>[e.id,e.xyz,e.enabled]),p.links]);snapshot=p;selected=id;if(authoredGeometry)buildAuthored(p.kind);
   if(key===topologyKey){for(const e of p.ecus){const m=markers.get(e.id);if(m)m.material=e.id===id?selectedMat:e.enabled?accent:offline;}apply();return;}
   topologyKey=key;for(const m of markers.values()){shadows?.removeShadowCaster(m);m.dispose();}markers=new Map();
-  for(const batch of arcBatches)batch.mesh.dispose();arcs=[];arcBatches=[];
+  for(const batch of arcBatches)batch.mesh.dispose();arcCount=0;arcBatches=[];const arcs=[];
   for(const packet of packets)packet.mesh.dispose();packets=[];
   let markerPrototype=null,packetPrototype=null;
   for(const e of p.ecus){
@@ -406,7 +406,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   }
   // Non-pickable static tubes with identical material and visibility are safe to batch.
   // Merge before parenting so the current vehicle world transform is not baked twice.
-  const groups=new Map();for(const arc of arcs){const key=arc.link.kind+':'+(arc.mesh.material===accent?'active':'offline');let group=groups.get(key);if(!group){group=[];groups.set(key,group);}group.push(arc);}
+  arcCount=arcs.length;const groups=new Map();for(const arc of arcs){const key=arc.link.kind+':'+(arc.mesh.material===accent?'active':'offline');let group=groups.get(key);if(!group){group=[];groups.set(key,group);}group.push(arc);}
   for(const group of groups.values()){
    const meshes=group.map(a=>a.mesh),kind=group[0].link.kind;let merged=null;
    if(meshes.length>1&&typeof B.Mesh.MergeMeshes==='function')try{merged=B.Mesh.MergeMeshes(meshes,false,true);}catch{/* preserve individual geometry on unsupported merge */}
@@ -428,23 +428,23 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   if(assetJob)throw Error('Asset import already in progress');
   if(!file||!Number.isSafeInteger(file.size)||file.size<=0||typeof file.arrayBuffer!=='function')throw Error('No local asset selected');
   if(file.size>MAX_ASSET_BYTES)throw Error('Asset exceeds the admitted size limit');
-  const controller=new AbortController(),signal=controller.signal;
+  const controller=new AbortController(),signal=controller.signal,started=performance.now(),timings={readMs:null,parseAndDigestMs:null,textureDecodeMs:null,geometryUploadMs:null,geometryBatches:0,totalMs:null};
   const cancel=()=>controller.abort();
   if(externalSignal?.aborted)cancel();
   externalSignal?.addEventListener('abort',cancel,{once:true});
   assetJob=controller;wake();
   try{
    checkAssetSignal(signal);onProgress('reading',0);
-   const bytes=new Uint8Array(await readLocalAsset(file,signal,onProgress));
+   const bytes=new Uint8Array(await readLocalAsset(file,signal,onProgress));timings.readMs=performance.now()-started;
    checkAssetSignal(signal);
    if(bytes.byteLength!==file.size||bytes.byteLength>MAX_ASSET_BYTES)throw Error('Asset length changed');
    onProgress('validating',null);
-   const {value:parsed,sha256,execution:assetProcessing}=await processLocalAsset(bytes,{signal});
+   const parseStart=performance.now();const {value:parsed,sha256,execution:assetProcessing}=await processLocalAsset(bytes,{signal});timings.parseAndDigestMs=performance.now()-parseStart;
    checkAssetSignal(signal);
    groupFilter='';componentId='';componentIsolated=false;disposeAsset();
    assetRoot=new B.TransformNode('asset',scene);assetRoot.parent=shell;assetRoot.setEnabled(false);
    onProgress('textures',parsed.images.length?0:1);
-   let decoded=0;
+   let decoded=0;const textureStart=performance.now();
    // Decode only admitted embedded images; do not make a remote request.
    for(const image of parsed.images){
     checkAssetSignal(signal);
@@ -458,8 +458,10 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
     });
     checkAssetSignal(signal);onProgress('textures',++decoded/parsed.images.length);
    }
-   onProgress('geometry',null);
+   timings.textureDecodeMs=performance.now()-textureStart;onProgress('geometry',0);
+  const geometryStart=performance.now();let batchStart=geometryStart,uploaded=0;
   for(const geometry of parsed.meshes){
+   checkAssetSignal(signal);
    const mesh=new B.Mesh(geometry.name,scene),data=new B.VertexData();mesh.parent=assetRoot;
    // glTF is right-handed and Babylon is left-handed: mirror z, then reverse winding so
    // declared front faces stay front faces under back-face culling.
@@ -476,9 +478,10 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
     pivot.position.set(px,py,-pz);pivot.parent=assetRoot;mesh.parent=pivot;mesh.position.set(-px,-py,pz);
     assetWheels.push({pivot,axis:geometry.wheel.axle,sign:geometry.wheel.axle==='z'?-1:1,radius:geometry.wheel.radius});
    }else mesh.parent=assetRoot;
+   uploaded++;if(uploaded===parsed.meshes.length||uploaded%4===0||performance.now()-batchStart>=8){timings.geometryBatches++;onProgress('geometry',uploaded/parsed.meshes.length);if(uploaded<parsed.meshes.length){await new Promise(resolve=>setTimeout(resolve,0));checkAssetSignal(signal);batchStart=performance.now();}}
   }
-  checkAssetSignal(signal);
-  asset={description:describeAsset(parsed),sha256,assetProcessing,title:parsed.title,revision:parsed.revision,units:parsed.units,triangles:parsed.triangles,materials:parsed.materials,images:parsed.images.length,wheels:assetWheels.length,anchors:parsed.anchors.map(a=>({ecuId:a.ecuId,xyz:[a.xyz[0],a.xyz[1],-a.xyz[2]]}))};
+  timings.geometryUploadMs=performance.now()-geometryStart;checkAssetSignal(signal);
+  timings.totalMs=performance.now()-started;asset={description:describeAsset(parsed),sha256,assetProcessing,processingTimings:{...timings},title:parsed.title,revision:parsed.revision,units:parsed.units,triangles:parsed.triangles,materials:parsed.materials,images:parsed.images.length,wheels:assetWheels.length,anchors:parsed.anchors.map(a=>({ecuId:a.ecuId,xyz:[a.xyz[0],a.xyz[1],-a.xyz[2]]}))};
   apply();
   report();
   onProgress('complete',1);
@@ -501,7 +504,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
  function report(fps){
   if(fps!==undefined)lastFps=Math.max(0,Math.round(fps));
   if(typeof onStats!=='function')return;
-  onStats({backend,idle,fps:lastFps,quality:degraded?'reduced':'full',mode:qualityMode,scaling,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,links:arcs.length,linkDrawMeshes:arcBatches.length,triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,wheels:asset?.wheels??0,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,environmentMode,ambientOcclusion:aoState,walkthrough,videoResolution:videoSize?{width:videoSize.width,height:videoSize.height}:null,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),webGPUProbe:{...webGPUProbe},renderedFrames:totalFrames,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier});
+  onStats({backend,idle,fps:lastFps,quality:degraded?'reduced':'full',mode:qualityMode,scaling,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,links:arcCount,linkDrawMeshes:arcBatches.length,triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,wheels:asset?.wheels??0,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,environmentMode,ambientOcclusion:aoState,walkthrough,videoResolution:videoSize?{width:videoSize.width,height:videoSize.height}:null,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),webGPUProbe:{...webGPUProbe},renderedFrames:totalFrames,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier});
  }
  let lastFrame=null,lastFps=0,sinceCheck=0,frameCount=0,totalFrames=0,totalIntervals=0,visibleFrameMs=0,maxIntervalMs=0;
  scene.onBeforeRenderObservable.add(()=>{
@@ -633,7 +636,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   },
   quality:setQuality,
   motion(state){if(state!==motionState)wake(700);motionState=state},
-  stats(){const info=engine.getGlInfo?.()??{};return {backend,idle,renderLoopRunning:loopController.running,mode:qualityMode,scaling,degraded,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,environmentMode,ambientOcclusion:aoState,walkthrough,videoResolution:videoSize?{width:videoSize.width,height:videoSize.height}:null,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),webGPUProbe:{...webGPUProbe},triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,proceduralNormalTextures:asset?0:authoredTextures.length,links:arcs.length,linkDrawMeshes:arcBatches.length,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,renderedFrames:totalFrames,fps:lastFps,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,recentFrameSamplesMs:frameWindow.samples(),renderWidth:engine.getRenderWidth(),renderHeight:engine.getRenderHeight(),hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier,graphics:{vendor:String(info.vendor??'unknown').slice(0,256),renderer:String(info.renderer??'unknown').slice(0,256),version:String(info.version??'unknown').slice(0,256)},hardwareGpuQualification:'NOT ASSERTED'}},
+  stats(){const info=engine.getGlInfo?.()??{};return {backend,idle,renderLoopRunning:loopController.running,mode:qualityMode,scaling,degraded,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,environmentMode,ambientOcclusion:aoState,walkthrough,videoResolution:videoSize?{width:videoSize.width,height:videoSize.height}:null,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),webGPUProbe:{...webGPUProbe},triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,proceduralNormalTextures:asset?0:authoredTextures.length,assetProcessing:asset?.assetProcessing??null,assetProcessingTimings:asset?.processingTimings?{...asset.processingTimings}:null,links:arcCount,linkDrawMeshes:arcBatches.length,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,renderedFrames:totalFrames,fps:lastFps,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,recentFrameSamplesMs:frameWindow.samples(),renderWidth:engine.getRenderWidth(),renderHeight:engine.getRenderHeight(),hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier,graphics:{vendor:String(info.vendor??'unknown').slice(0,256),renderer:String(info.renderer??'unknown').slice(0,256),version:String(info.version??'unknown').slice(0,256)},hardwareGpuQualification:'NOT ASSERTED'}},
   dispose(){
    disposed=true;environmentGeneration++;opacityTargets.clear();try{ao?.dispose(false);}catch{}loopController.dispose();viewportObserver?.disconnect();if(restored)engine.onContextRestoredObservable?.remove(restored);for(const cancel of [...pendingCaptures])cancel();
    globalThis.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',visibility);for(const name of ['pointerdown','pointermove','pointerup','wheel','keydown'])canvas.removeEventListener(name,cameraWake);
