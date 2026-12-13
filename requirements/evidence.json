@@ -59,25 +59,6 @@
       "timestamp": "2026-12-12T22:04:13Z"
     },
     {
-      "verification_id": "V-STU-3D-003",
-      "kind": "internal-test",
-      "state": "TESTED",
-      "source": {
-        "files": {
-          "tests/gltf.test.mjs": "23fab465f7980481a68cf16ca021b972cecce492ddb535f0ab98c82c2dea5a5e",
-          "lab/gltf.mjs": "1a595a2dbbc57ba2999454e77665574fba30ad0a92ee3e67b95054e0d52a42f0"
-        },
-        "tree": "6173c8b632d38f86b7df5b50f753558aeb6566611b3061f8fd122889f693aa52"
-      },
-      "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
-      "input": "node --test tests/gltf.test.mjs over the committed fixture assets: metres conversion, declared anchors, wheel pivots, authored materials and embedded textures",
-      "expected": "A valid asset imports with units and mappings; assets without declared mappings, external buffers, required extensions, non-triangles, unsupported units or exceeding size and geometry budgets are rejected",
-      "actual": "12 parser tests pass. The repository fixture parses to 716 triangles and 6 materials with metre conversion and anchors; millimetre assets convert including anchors; external buffers, required extensions, non-triangles, unsupported units, oversized assets, malformed accessors and policy-violating materials are rejected; the admitted limits are published",
-      "limitations": "One authored fixture only; admission covers glTF 2.0/GLB with embedded buffers and PNG base-colour textures. No Draco/meshopt, skinning or animation beyond declared wheel rotation; no external file resolution by design.",
-      "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-11T00:25:29Z"
-    },
-    {
       "verification_id": "V-STU-SIG-005",
       "kind": "internal-test",
       "state": "TESTED",
