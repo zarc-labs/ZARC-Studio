@@ -14,7 +14,7 @@ import {MAX_WORKSPACE_BYTES} from '../lab/project.mjs';
 const MAX_BODY=65536,MAX_STATIC=32*1024*1024;
 const TOKEN=/^[a-f0-9]{64}$/;
 const assets=new Map([
- ['/','index.html'],['/index.html','index.html'],['/src/app.mjs','src/app.mjs'],['/src/domain.mjs','src/domain.mjs'],['/src/style.css','src/style.css'],
+ ['/','index.html'],['/index.html','index.html'],['/studio/app.mjs','studio/app.mjs'],['/studio/runtime.mjs','studio/runtime.mjs'],['/studio/style.css','studio/style.css'],
  ['/lab/','lab/index.html'],['/lab/index.html','lab/index.html'],['/lab/app.mjs','lab/app.mjs'],['/lab/style.css','lab/style.css'],
  ...['domain','project','renderer','vendor','gltf','vehicle-geometry','simulation-engine','simulation-reference','si-motion','virtual-hardware','measurement','instruments'].map(n=>['/lab/'+n+'.mjs','lab/'+n+'.mjs']),
  ...['errors','contracts','clock','bus','schema','semantic-rename','project-context','saved-project-build'].map(n=>['/core/'+n+'.mjs','core/'+n+'.mjs']),
@@ -262,7 +262,7 @@ async function main(){
  const workspaceStore=values['workspace-directory']?await openWorkspaceStore(values['workspace-directory']):null;
  const development=values['authorize-development']?createDevelopmentService({source:values.source,commit:values.commit,python:values.python??'python3',authorizeDebug:values['authorize-local-debug'],projectOutputRoot:values['workspace-directory']?values['output-root']:null,targetBuild:values['authorize-project-target-emulation']?{workspace:values['firmware-workspace'],sdk:values['firmware-sdk'],renodeSha256:values['renode-sha256']}:null}):null;
  let host;try{host=await createWorkspaceServer({router,scope,token,port:Number(values.port),workspaceStore,development,sourceRevision:values.commit})}catch(error){await workspaceStore?.close();throw error}
- console.log('Local workspace: '+host.url);console.log('Operator token (enter in Runtime perspective): '+token);
+ console.log('ZARC Studio: '+host.origin+'/');console.log('Operator token (enter in Runtime perspective): '+token);
  console.log(scope.projectId.startsWith('p01-')?'Runtime session bound to exact P01 input SHA-256: '+scope.projectId.slice(4):'Fixed reference scenarios are not the editable synthetic project.');
  console.log('No physical network is connected.');
  let stopping=false;const stop=()=>{if(stopping)return;stopping=true;console.log('Requesting shutdown and waiting for provider cleanup');host.close().then(()=>console.log('Local workspace closed')).catch(error=>{console.error('Workspace close refused: '+error.message);process.exitCode=1})};
