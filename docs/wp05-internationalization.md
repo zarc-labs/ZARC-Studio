@@ -12,3 +12,8 @@ Full extraction of static/dynamic strings from all ten workbenches, translated v
 ## Verification and integration record
 - Isolated V8 execution of committed localization logic: 90 assertions passed before the merge reconciliation. Catalog keys, placeholders and source bindings rechecked after reconciliation; no missing, unknown or unused migrated keys. Added an explicit absent-storage regression test and checked its behavior in the same isolate. This is not a full Node or browser run.
 - Reconciled concurrent remote main `8c479fadffe566154ad504f7317132aaeacabad3` without replacing upstream DOM identifiers or dropping existing literal control references. Modified app syntax parsed after module imports were stripped. Full browser matrix and Node suite not executed locally.
+
+## WP05 continuation — expanded workbench presentation
+- Source revision: `1831546a987fb52e44db0adc7fa2072908a7d26f`. Expanded to 246 keys in each of 13 provisional locales (3198 messages). 177 newly bound static text occurrences, plus translated attributes. Preserved all original HTML identifiers and option values exactly. Canonical requirement text and exported artifacts stay unchanged.
+- Locale-aware live metrics, speed units, chart tick labels, selected empty states, measurement track summaries and print-review heading/time; cached Intl formatters avoid constructing one per sample. Added translated accessible labels, placeholder support and option-value regression tests.
+- Full source-wide hardcoded-string migration, remaining help/report body/error messages and complete actual browser matrix still open. No professionally reviewed translation or full product acceptance claimed. Tests added but full Node/browser run remains blocked by local DNS.
