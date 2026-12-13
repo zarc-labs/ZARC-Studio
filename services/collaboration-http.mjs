@@ -1,4 +1,4 @@
-/* Explicit loopback-only collaboration transport candidate. No runtime authority. */
+/* Explicit loopback test transport or configured TLS collaboration host. No runtime authority. */
 import {createServer} from 'node:http';
 import {createServer as createHttpsServer} from 'node:https';
 import {isIP} from 'node:net';
@@ -73,14 +73,20 @@ const errors = new Map([
   ['ACCESS_DENIED', [403,'Project access denied']],
   ['CONFLICT', [409,'Reload and explicitly resolve the conflict']],
   ['INVALID_INPUT', [400,'Invalid collaboration input']],
-  ['PROJECT_UNAVAILABLE', [409,'Shared project unavailable']]
+  ['PROJECT_UNAVAILABLE', [409,'Shared project unavailable']],
+  ['BUSY',[503,'Collaboration service busy; retry explicitly']]
 ]);
 
 // Deliberately separate from desktop/main.mjs: never proxy native runtime grants.
 const assets=new Map([
   ['/',['collaboration.html','text/html; charset=utf-8']],
   ['/collaboration.mjs',['collaboration.mjs','text/javascript; charset=utf-8']],
-  ['/collaboration.css',['collaboration.css','text/css; charset=utf-8']]
+  ['/collaboration.css',['collaboration.css','text/css; charset=utf-8']],
+  ['/client.mjs',['client.mjs','text/javascript; charset=utf-8']],
+  ['/lab/project.mjs',['../lab/project.mjs','text/javascript; charset=utf-8']],
+  ['/lab/domain.mjs',['../lab/domain.mjs','text/javascript; charset=utf-8']],
+  ['/lab/architecture-model.mjs',['../lab/architecture-model.mjs','text/javascript; charset=utf-8']],
+  ['/core/source-workbench.mjs',['../core/source-workbench.mjs','text/javascript; charset=utf-8']]
 ]);
 async function staticAsset(req,res) {
   const [file,type]=assets.get(req.url);
