@@ -37,6 +37,6 @@ test('new shell browser journey: graph, simulation, recording, drafts and displa
  assert.ok(await page.locator('#workspaceTabs [role=tab]').count()>1);
  await page.locator('#settings').click();await page.locator('#theme').selectOption('light');await page.locator('#settingsClose').click();assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
  await page.locator('#presentation').click();assert.equal(await page.locator('body').evaluate(b=>b.classList.contains('presentation')),true);await page.keyboard.press('Escape');assert.equal(await page.locator('body').evaluate(b=>b.classList.contains('presentation')),false);
- assert.deepEqual(errors,[]);
+ await page.locator('#newProject').click();await page.locator('#newName').fill('Second EV');await page.locator('#newForm button[type=submit],#newForm button:not([type])').first().click();await page.waitForFunction(()=>document.querySelector('#projectTitle').textContent==='Second EV');assert.equal(await page.locator('#activeProject option').count(),2);await page.locator('#nav button[data-page-id=software]').click();assert.equal(await page.locator('#sourceText').inputValue(),'');await page.locator('#activeProject').selectOption('0');assert.match(await page.locator('#sourceText').inputValue(),/entry/);await page.locator('#nav button[data-page-id=requirements]').click();assert.match(await page.locator('#draftState').textContent(),/IN_REVIEW/);assert.deepEqual(errors,[]);
  }finally{await browser?.close();await host.close();}
 });

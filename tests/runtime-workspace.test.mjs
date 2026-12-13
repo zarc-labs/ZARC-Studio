@@ -90,7 +90,7 @@ test('workspace browser controls expose fixed provider limits and observed summa
  const host=await fixture();let browser;
  try{
   browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});const page=await browser.newPage();
-  await page.goto(host.url);
+  await page.goto(host.origin+'/lab/workspace.html');
   await page.locator('#welcomeTab').click();
   assert.equal(await page.locator('#welcomePane').isVisible(),true);
   await page.locator('#welcomeSplit').click();
@@ -306,7 +306,7 @@ test('actual native-service through workspace browser with retained evidence',{
   host=await createWorkspaceServer({router,scope,token});
   browser=await chromium.launch({headless:true,args:['--disable-dev-shm-usage']});
   const page=await browser.newPage({acceptDownloads:true});
-  await page.goto(host.url);await page.locator('#runtimeTab').click();
+  await page.goto(host.origin+'/lab/workspace.html');await page.locator('#runtimeTab').click();
   assert.equal(await page.locator('#run').isDisabled(),true);
   await page.locator('#token').fill(token);await page.locator('#connect').click();
   await page.waitForFunction(()=>!document.querySelector('#run').disabled);
@@ -352,7 +352,7 @@ test('actual native-core timestamped measurement through workspace browser',{
   host=await createWorkspaceServer({router,scope,token});
   browser=await chromium.launch({headless:true,args:['--disable-dev-shm-usage']});
   const page=await browser.newPage({acceptDownloads:true});
-  await page.goto(host.url);await page.locator('#runtimeTab').click();
+  await page.goto(host.origin+'/lab/workspace.html');await page.locator('#runtimeTab').click();
   await page.locator('#token').fill(token);await page.locator('#connect').click();
   await page.waitForFunction(()=>!document.querySelector('#run').disabled);
   await page.locator('#profile').selectOption('native-core-scenario');
@@ -403,7 +403,7 @@ for(const profile of ['renode-native','qemu-zephyr-native']){
    host=await createWorkspaceServer({router,scope,token});
    browser=await chromium.launch({headless:true,args:['--disable-dev-shm-usage']});
    const page=await browser.newPage({acceptDownloads:true});
-   await page.goto(host.url);await page.locator('#runtimeTab').click();
+   await page.goto(host.origin+'/lab/workspace.html');await page.locator('#runtimeTab').click();
    await page.locator('#token').fill(token);await page.locator('#connect').click();
    await page.waitForFunction(()=>!document.querySelector('#run').disabled);
    assert.match(await page.locator('#capability').textContent(),/emulated/);
@@ -447,7 +447,7 @@ test('requirements studio browser: explicit local save, reload, stale save refus
  const host=await fixture();let browser;
  try{
   browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});const context=await browser.newContext();
-  const page=await context.newPage();await page.goto(host.url);await page.getByRole('link',{name:'Requirements Studio'}).click();
+  const page=await context.newPage();await page.goto(host.origin+'/lab/workspace.html');await page.getByRole('link',{name:'Requirements Studio'}).click();
   await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('Studio requirements'));
   const r={id:'PRQ-LOCAL',kind:'need',statement:'A & B < C',acceptance:'Check',parent:null,links:[]};
   await page.locator('#record').fill(JSON.stringify(r));await page.locator('#addRecord').click();
@@ -634,7 +634,7 @@ test('actual P01 provisional grants through modern 3D viewport',{
   host=await createWorkspaceServer({router,scope:nativeScope,token});
   browser=await chromium.launch({headless:process.env.ZARC_GPU_HEADFUL!=='1',args:['--disable-dev-shm-usage']});
   const page=await browser.newPage({acceptDownloads:true});
-  await page.goto(host.url);await page.locator('#runtimeTab').click();
+  await page.goto(host.origin+'/lab/workspace.html');await page.locator('#runtimeTab').click();
   await page.locator('#token').fill(token);await page.locator('#connect').click();
   await page.waitForFunction(()=>!document.querySelector('#run').disabled,{},{timeout:30000});
   await page.locator('#run').click();

@@ -211,7 +211,7 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
   }
   return closing;
  }
- return Object.freeze({origin,url:origin+'/lab/workspace.html',close});
+ return Object.freeze({origin,url:origin+'/',close});
 }
 // Trusted operator CLI only. Toolchain paths and pins never enter browser requests.
 export function configuredProfiles(values){

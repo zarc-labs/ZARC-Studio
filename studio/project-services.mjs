@@ -18,5 +18,5 @@ export function mountProjectServices($,{snapshot,install,canReplace,markSaved,no
  $('buildRefresh').onclick=run(async()=>show(await client.projectBuild('status')));
  $('buildCancel').onclick=run(async()=>{if(build&&confirm('Request cancellation of the current native build?'))show(await client.projectBuild('cancel',{id:build.id}));});
  $('buildHistory').onclick=run(async()=>{$('buildReport').textContent=JSON.stringify(await client.projectBuildHistory(),null,2);});
- controls();return {invalidate(){epoch++;binding.invalidate();known=null;message('Local project replaced. Load stored context before writing.');controls();},close(){closed=true;epoch++;binding.invalidate();client.disconnect();}};
+ controls();return {busy:()=>busy,invalidate(){epoch++;binding.invalidate();known=null;message('Local project replaced. Load stored context before writing.');controls();},close(){closed=true;epoch++;binding.invalidate();client.disconnect();}};
 }
