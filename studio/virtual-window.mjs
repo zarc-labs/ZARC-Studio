@@ -44,6 +44,6 @@ export function mountVirtualWindow({count,read,renderRow,label,kind='table',colu
   if(next!==undefined){e.preventDefault();selected=Math.max(0,Math.min(count-1,next));if(selected*rowHeight<viewport.scrollTop)viewport.scrollTop=selected*rowHeight;else if((selected+1)*rowHeight>viewport.scrollTop+viewport.clientHeight)viewport.scrollTop=(selected+1)*rowHeight-viewport.clientHeight;paint();}
   else if(e.key==='Enter'||e.key===' '){e.preventDefault();onChoose?.(read(selected,1)[0],selected);}
  });
- return {root,viewport,refresh(scrollTop=selected*rowHeight){viewport.scrollTop=scrollTop;paint();}};
+ return {root,viewport,get firstIndex(){return virtualRange(count,viewport.scrollTop,viewport.clientHeight||320,rowHeight).first;},refresh(scrollTop=selected*rowHeight){viewport.scrollTop=scrollTop;paint();}};
 }
 let windowSerial=0;
