@@ -52,3 +52,5 @@ button,input,select,textarea,summary{min-height:24px}input[type=checkbox],input[
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:0.01ms!important;transition-duration:0.01ms!important}}:root[data-motion=reduced] *, :root[data-motion=reduced] *::before,:root[data-motion=reduced] *::after{scroll-behavior:auto!important;animation-duration:0.01ms!important;transition-duration:0.01ms!important}
 
 #walkControls[hidden]{display:none}
+
+#referenceDisplayState{max-width:min(36rem,100%);overflow-wrap:anywhere}#holdReferenceDisplay[aria-pressed=true],#nativeLiveHold[aria-pressed=true]{border:2px solid var(--accent)}#monitorContent .table-wrap,#nativeDiagnostics~details .table-wrap{max-height:20rem}#nativeTwinFollow{min-width:24px;min-height:24px}

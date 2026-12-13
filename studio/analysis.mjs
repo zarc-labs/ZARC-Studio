@@ -151,3 +151,18 @@ export function createRetainedSeriesCache(load,capacity=2){
  }
  return Object.freeze({get,clear});
 }
+
+/** A presentation-only latch: the producer, recording and authorization state never change.
+ * A scope invalidation always removes the old snapshot, including when paused.
+ */
+export function createPresentationLatch(clone=globalThis.structuredClone){
+ if(typeof clone!=='function')throw Error('Snapshot clone required');
+ let held=null,paused=false;
+ return Object.freeze({
+  paused:()=>paused,
+  read:latest=>paused?held:latest,
+  pause(latest){if(!paused){held=clone(latest);paused=true;}return held;},
+  resume(){held=null;paused=false;},
+  invalidate(){held=null;paused=false;}
+ });
+}
