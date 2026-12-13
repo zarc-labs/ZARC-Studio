@@ -51,6 +51,9 @@ test('a feature linking an unknown requirement is rejected', () => {
 test('a TESTED feature without a test is rejected', () => {
   const root = copyRoot();
   const document = readFeatures(root);
+  // The rule only applies to a feature declared TESTED, so the fixture has to
+  // create that state rather than assume the first register entry holds it.
+  document.features[0].state = 'TESTED';
   document.features[0].tests = [];
   writeFeatures(root, document);
   const result = run(root);
