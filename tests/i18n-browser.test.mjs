@@ -6,7 +6,7 @@ import {createWorkspaceServer} from '../desktop/main.mjs';
 import {catalogs} from '../studio/i18n-catalogs.mjs';
 let chromium,reason='Playwright unavailable';
 try{({chromium}=await import('playwright'));reason=existsSync(chromium.executablePath())?false:'Chromium binary unavailable';}catch{}
-test('locale browser matrix: switching, persistence, RTL, accessible labels and Unicode',{timeout:120000},async t=>{
+test('locale browser matrix: switching, persistence, RTL, accessible labels and Unicode',{timeout:360000},async t=>{
  if(reason){if(process.env.ZARC_REQUIRE_NEXT_STUDIO_BROWSER==='1')assert.fail(reason);t.skip(reason);return;}
  const host=await createWorkspaceServer({router:{profileIds:[],close(){},hasPending:()=>false},scope:{workspaceId:'test-workspace',projectId:'test-project',sessionGeneration:1},token:'a'.repeat(64)});
  let browser;
@@ -28,6 +28,18 @@ test('locale browser matrix: switching, persistence, RTL, accessible labels and 
    const layout=await page.locator('#settingsDialog').evaluate(d=>({w:d.clientWidth,scroll:d.scrollWidth}));
    assert.ok(layout.scroll<=layout.w+2,code+' settings horizontal overflow');
    if(screenshotDir&&['en','de','zh-Hant','ja','hi','ml','ar'].includes(code))await page.screenshot({path:join(screenshotDir,code+'-settings.png')});
+   assert.equal(await page.locator('#quickVehicle strong').textContent(),catalog.quickVehicleTitle);
+   assert.equal(await page.locator('#quickVehicle small').textContent(),catalog.quickVehicleHelp);
+   assert.equal(await page.locator('[data-i18n="helpControlled"]').textContent(),catalog.helpControlled);
+   assert.equal(await page.locator('[data-i18n="helpScenario"]').textContent(),catalog.helpScenario);
+   await page.locator('#settingsClose').click();
+   for(const name of ['vehicle','architecture','hardware','software','simulation','measurement','diagnostics','requirements','verification','assistant','project']){
+    await page.locator('#nav button[data-page-id="'+name+'"]').click();
+    assert.equal(await page.locator('#panel-'+name).getAttribute('aria-label'),catalog[name]);
+    assert.equal(await page.locator('#panel-'+name).isVisible(),true);
+    if(screenshotDir&&['en','de','zh-Hant','ja','hi','ml','ar'].includes(code))await page.screenshot({path:join(screenshotDir,code+'-'+name+'.png')});
+   }
+   await page.locator('#settings').click();
   }
   await page.locator('#interfaceLanguage').selectOption('ar');await page.locator('#settingsClose').click();
   await page.reload();await page.locator('html[lang=ar]').waitFor({state:'attached'});

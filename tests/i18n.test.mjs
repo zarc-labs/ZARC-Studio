@@ -67,3 +67,12 @@ test('localized detached observation and source-position labels preserve canonic
  assert.ok(i.t('sourcePosition',{line:1,column:2,language:'C++'}).includes('C++'));
  assert.ok(i.t('confirmFreezeDraft').length>0);
 });
+
+test('quick-start cards and controlled-workflow help have explicit translated child nodes',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ for(const key of ['quickVehicleTitle','quickVehicleHelp','quickCreateTitle','quickCreateHelp','quickSimulationTitle','quickSimulationHelp','quickMeasureTitle','quickMeasureHelp','quickNativeTitle','quickNativeHelp','quickTraceTitle','quickTraceHelp','helpControlled','helpDraft','helpScenario','helpDiagnostics'])
+  assert.ok(html.includes('data-i18n="'+key+'"'),key);
+ const i=createI18n({preferredLanguages:['ar']});
+ assert.notEqual(i.t('helpControlled'),catalogs.en.helpControlled);
+ assert.match(i.t('quickVehicleHelp'),/ECU/);
+});
