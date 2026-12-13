@@ -17,7 +17,7 @@ No preload, custom renderer IPC, arbitrary command execution, Node integration, 
 Prerequisites: a reviewed checkout, Node 22, cached locked npm dependencies, and a separately verified, supported Electron distribution matching the host OS/architecture. No Electron dependency is installed automatically; its runtime, Chromium/Node inventory, notices and comparative measurements must be admitted before qualified distribution.
 
 1. Run npm ci --ignore-scripts in the checkout.
-2. Launch the reviewed Electron executable with the checkout root as its app argument, or run npm run start:desktop when that executable is already on PATH.
+2. Launch the reviewed Electron executable with the checkout root as its app argument, or run npm run start:desktop-candidate when that executable is already on PATH. The script was renamed from start:desktop and stays candidate-only: Electron is not an admitted dependency (no electron entry exists in package.json or package-lock.json) and binary admission is pending, so this launch path has not been executed here and is NOT_QUALIFIED. The browser workspace (`npm start`) plus the Node loopback host (`npm run start:workspace`) remain the product surfaces; see desktop/README.md.
 3. For an offline native reference, use the default port 8760 or append --port=8761. An occupied port is a startup error, never a fallback to an unknown server.
 4. To use native runtime/storage capabilities, start the existing trusted host with the explicit operator flags already documented by that host. Then launch the candidate with --studio-url=http://127.0.0.1:PORT/ (substitute the actual port); authorize individual services in the current frontend. This candidate does not start or stop a separately managed runtime host.
 

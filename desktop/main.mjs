@@ -4,9 +4,10 @@ import {randomBytes,randomUUID,timingSafeEqual} from 'node:crypto';
 import {readFile,stat} from 'node:fs/promises';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {parseArgs} from 'node:util';
-import {createRuntimeRouter,RUNTIME_PROFILES} from './ipc.mjs';
+import {createRuntimeRouter,RUNTIME_PROFILES,classifyHostCause} from './ipc.mjs';
 import {createDevelopmentService,storedProjectContext} from './development.mjs';
 import {validateBoundedJson} from '../core/contracts.mjs';
+import {describe} from '../core/errors.mjs';
 import {createWorkspaceSelection} from '../core/workspace-selection.mjs';
 import {classifyBuildProjectBinding} from '../core/project-context.mjs';
 import {openWorkspaceStore} from '../services/storage.mjs';
@@ -36,7 +37,10 @@ function send(res,status,value,type='application/json; charset=utf-8'){
  const body=Buffer.isBuffer(value)?value:Buffer.from(type.startsWith('application/json')?JSON.stringify(value):value);
  res.writeHead(status,{...headers,'Content-Type':type,'Content-Length':body.length});res.end(body);
 }
-const reject=(res,status,message)=>send(res,status,{error:message});
+// refusals caused by a caught error carry a machine-readable cause category in
+// the response body; the underlying detail goes to the operator log only.
+// Deterministic guard refusals keep the plain error-only body.
+const reject=(res,status,message,cause=null)=>send(res,status,cause===null?{error:message}:{error:message,cause});
 function matchesToken(value,token){
  if(typeof value!=='string'||!value.startsWith('Bearer '))return false;
  const supplied=value.slice(7);return TOKEN.test(supplied)&&timingSafeEqual(Buffer.from(supplied),Buffer.from(token));
@@ -56,9 +60,18 @@ function workspaceResult(record){
  if(!['VALID','MISSING','CORRUPT'].includes(state)||!workspaceRevision(sha256))throw Error('Invalid store result');
  return {version:1,state,sha256,workspace,changed:record.changed??null,durability:record.durability??null};
 }
-export async function createWorkspaceServer({router,scope,token,port=0,workspaceStore=null,development=null,assistantBroker=null,sourceRevision=development?.sourceRevision??null}){
+export async function createWorkspaceServer({router,scope,token,port=0,workspaceStore=null,development=null,assistantBroker=null,sourceRevision=development?.sourceRevision??null,log=null}){
  if(!TOKEN.test(token)||!Number.isInteger(port)||port<0||port>65535)throw Error('Invalid local workspace configuration');
  validateBoundedJson(scope);
+ const hostLog=log??(line=>console.error(line));
+ // One helper for every refusal that swallows a caught error: classify the real
+ // underlying cause, log the detail for the operator and return the refusal with
+ // the stable cause category in the response body.
+ const refuse=(res,status,message,error)=>{
+  const cause=classifyHostCause(error);
+  try{hostLog('Studio host refusal: '+status+' cause='+cause+' message="'+message+'" underlying='+describe(error).slice(0,512));}catch{/* logging must not reject the refusal */}
+  return reject(res,status,message,cause);
+ };
  const profiles=router.profileIds.map(id=>({id,...RUNTIME_PROFILES[id]}));
  const session=()=>({version:1,scope:router.getScope?.()??scope,profiles,...(router.projectSwitch?{projectSwitch:true}:{})});
  let origin,closing;
@@ -81,12 +94,12 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
     if(req.method==='GET'&&req.url==='/api/v1/project-context'){
      if(!workspaceStore||typeof sourceRevision!=='string'||!/^[a-f0-9]{40}$/.test(sourceRevision))return reject(res,404,'Stored project context unavailable');
      try{return send(res,200,{...storedProjectContext(await workspaceStore.read(),sourceRevision).context,projectBuild:development?.projectBuild===true,projectBuildMode:development?.projectBuildMode??null})}
-     catch{return reject(res,409,'Select a valid stored active project')}
+     catch(error){return refuse(res,409,'Select a valid stored active project',error)}
     }
     if(req.method==='GET'&&req.url==='/api/v1/project-build/history'){
      if(!development?.projectBuild)return reject(res,404,'Project build history unavailable');
      try{return send(res,200,{version:1,records:await development.projectBuildHistory(),acceptance:'NOT RUN'})}
-     catch{return reject(res,409,'Retained build history requires operator review')}
+     catch(error){return refuse(res,409,'Retained build history requires operator review',error)}
     }
     if(req.method==='GET'&&req.url==='/api/v1/project-build'){
      if(!development?.projectBuild)return reject(res,404,'Project build unavailable');
@@ -98,18 +111,18 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
     }
     if(req.method==='GET'&&req.url===workspacePath){
      if(!workspaceStore)return reject(res,404,'Native workspace storage is not configured');
-     try{const record=await workspaceStore.read();selection?.revision(record.sha256);return send(res,200,workspaceResult(record))}catch{return reject(res,409,'Native workspace read refused; inspect operator storage')}
+     try{const record=await workspaceStore.read();selection?.revision(record.sha256);return send(res,200,workspaceResult(record))}catch(error){return refuse(res,409,'Native workspace read refused; inspect operator storage',error)}
     }
     if(req.method!=='POST'||req.headers.origin!==origin)return reject(res,403,'Same-origin POST required');
     if(['/api/v1/assistant/prepare','/api/v1/assistant/run','/api/v1/assistant/cancel'].includes(req.url)){
      if(!assistantBroker)return reject(res,404,'AI model not authorized');
      let value;try{value=await body(req,256*1024,false);}catch{return reject(res,400,'Invalid bounded AI request');}
-     try{const action=req.url.split('/').at(-1);if(action==='prepare'&&JSON.stringify(value).includes(token))return reject(res,400,'Sensitive assistant request refused');return send(res,200,await assistantBroker[action](value));}catch{return reject(res,409,'AI provider request refused or failed');}
+     try{const action=req.url.split('/').at(-1);if(action==='prepare'&&JSON.stringify(value).includes(token))return reject(res,400,'Sensitive assistant request refused');return send(res,200,await assistantBroker[action](value));}catch(error){return refuse(res,409,'AI provider request refused or failed',error);}
     }
     if(req.url===workspacePath+'/selection'){
      if(!selection)return reject(res,404,'Native workspace storage is not configured');
      let value;try{value=await body(req)}catch{return reject(res,400,'Invalid shared selection request')}
-     try{return send(res,200,await selection.publish(value))}catch{return reject(res,409,'Shared selection refused; reload stored project revision')}
+     try{return send(res,200,await selection.publish(value))}catch(error){return refuse(res,409,'Shared selection refused; reload stored project revision',error)}
     }
     if([workspacePath+'/save',workspacePath+'/restore'].includes(req.url)){
      if(!workspaceStore)return reject(res,404,'Native workspace storage is not configured');
@@ -123,12 +136,12 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
      try{
       const result=save?await workspaceStore.save(JSON.stringify(request.workspace),request.expectedSha256):await workspaceStore.restorePrevious(request.expectedSha256);
       selection?.revision(result.sha256);return send(res,200,workspaceResult(result));
-     }catch{return reject(res,409,'Native workspace write refused; reload the stored revision or inspect operator storage')}
+     }catch(error){return refuse(res,409,'Native workspace write refused; reload the stored revision or inspect operator storage',error)}
     }
     if(req.url==='/api/v1/runtime-recovery/list'||req.url==='/api/v1/runtime-recovery/attach'){
      let value;try{value=await body(req)}catch{return reject(res,400,'Invalid runtime recovery request')}
      try{return send(res,200,req.url.endsWith('/list')?{version:1,operations:router.recoverable(value)}:{version:1,...router.recover(value)})}
-     catch{return reject(res,409,'Runtime recovery refused; reconnect to current project session')}
+     catch(error){return refuse(res,409,'Runtime recovery refused; reconnect to current project session',error)}
     }
     if(req.url==='/api/v1/project-build/start'){
      if(!workspaceStore||!development?.projectBuild)return reject(res,404,'Project build unavailable');
@@ -138,12 +151,12 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
       const record=await workspaceStore.read();
       if(router.hasPending()||development.hasPending())return reject(res,409,'Engineering execution is active');
       return send(res,200,await bindBuild(development.startProjectBuild(record,expected)));
-     }catch{return reject(res,409,'Project build refused; reload active stored revision')}
+     }catch(error){return refuse(res,409,'Project build refused; reload active stored revision',error)}
     }
     if(req.url==='/api/v1/project-build/cancel'){
      if(!development?.projectBuild)return reject(res,404,'Project build unavailable');
      try{const value=await body(req);if(!value||Object.keys(value).length!==1||typeof value.id!=='string')throw Error('Invalid build identity');return send(res,200,await bindBuild(development.cancelProjectBuild(value.id)))}
-     catch{return reject(res,409,'Project build cancellation refused')}
+     catch(error){return refuse(res,409,'Project build cancellation refused',error)}
     }
     if(req.url==='/api/v1/development/debug'){
      if(!development?.interactiveDebug)return reject(res,404,'Interactive local debugger is not authorized');
@@ -152,7 +165,7 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
      if(!value||Object.keys(value).length!==keys.length||!keys.every(k=>Object.hasOwn(value,k))||
       !['workspaceId','projectId','sessionGeneration'].every(k=>value[k]===scope[k])||router.hasPending())return reject(res,409,'Debugger request refused');
      try{return send(res,200,await development.interactive(value.action,value.parameter))}
-     catch{return reject(res,409,'Debugger action refused or failed')}
+     catch(error){return refuse(res,409,'Debugger action refused or failed',error)}
     }
     if(req.url==='/api/v1/development/run'){
      if(!development)return reject(res,404,'Native development is not configured');
@@ -161,7 +174,7 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
      if(!value||Object.keys(value).length!==keys.length||!keys.every(k=>Object.hasOwn(value,k))||
       !['workspaceId','projectId','sessionGeneration'].every(k=>value[k]===scope[k])||
       !development.actions.includes(value.action)||router.hasPending()||development.hasPending())return reject(res,409,'Development request refused');
-     try{return send(res,200,await development.run(value.action,value.query))}catch{return reject(res,409,'Development tool failed or unavailable')}
+     try{return send(res,200,await development.run(value.action,value.query))}catch(error){return refuse(res,409,'Development tool failed or unavailable',error)}
     }
     if(development?.hasPending()&&['/api/v1/invoke','/api/v1/native-project/select'].includes(req.url))return reject(res,409,'Native development operation is active');
     if(req.url==='/api/v1/native-project/select'){
@@ -169,7 +182,7 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
      let request;try{request=await body(req,MAX_BODY,false)}catch{return reject(res,400,'Invalid native project request')}
      if(development?.hasPending())return reject(res,409,'Native development operation is active');
      try{router.selectNativeProject(request);return send(res,200,session())}
-     catch{return reject(res,409,'Native project selection refused; check revision, authorization and operation cleanup')}
+     catch(error){return refuse(res,409,'Native project selection refused; check revision, authorization and operation cleanup',error)}
     }
     if(!['/api/v1/invoke','/api/v1/observe'].includes(req.url))return reject(res,404,'Unknown local method');
     let value;try{value=await body(req)}catch{return reject(res,400,'Invalid or oversized JSON request')}
@@ -177,7 +190,7 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
      if(req.url==='/api/v1/invoke'&&development?.hasPending())return reject(res,409,'Native development operation is active');
      const result=req.url==='/api/v1/invoke'?router.invoke(value):router.observe(value);
      validateBoundedJson(result);return send(res,200,result);
-    }catch{return reject(res,400,'Local request refused')}
+    }catch(error){return refuse(res,400,'Local request refused',error)}
    }
    if(req.method!=='GET'||!assets.has(req.url))return reject(res,404,'Unknown local resource');
    const path=assets.get(req.url),absolute=fileURLToPath(new URL('../'+path,import.meta.url));

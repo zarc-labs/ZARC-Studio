@@ -101,7 +101,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `studio/project-services.mjs` imports: core/saved-project-build.mjs, core/workspace-selection.mjs, lab/project.mjs, ui/native-workspace-client.mjs, ui/runtime-client.mjs
 - `studio/requirements.mjs` imports: requirements/draft-model.mjs, requirements/draft-store.mjs, requirements/reqif.mjs
 - `studio/runtime-observation.mjs` imports: core/contracts.mjs
-- `studio/runtime.mjs` imports: core/contracts.mjs, lab/measurement.mjs, lab/native-twin-observations.mjs, lab/project.mjs, lab/renderer.mjs, studio/analysis.mjs, studio/runtime-observation.mjs, ui/runtime-client.mjs
+- `studio/runtime.mjs` imports: core/contracts.mjs, lab/architecture-model.mjs, lab/measurement.mjs, lab/native-twin-observations.mjs, lab/project.mjs, lab/renderer.mjs, studio/analysis.mjs, studio/runtime-observation.mjs, ui/runtime-client.mjs
 - `studio/scenario-regression.mjs` imports: lab/domain.mjs, studio/analysis.mjs
 - `studio/scenario-worker.mjs` imports: lab/simulation-reference.mjs, lab/simulation-sweep.mjs, studio/analysis.mjs
 - `studio/scratch-recovery.mjs` imports: none
@@ -136,7 +136,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `desktop/build-evidence.mjs` imports: none
 - `desktop/development.mjs` imports: core/contracts.mjs, desktop/build-evidence.mjs, lab/architecture-model.mjs, lab/project.mjs
 - `desktop/ipc.mjs` imports: core/contracts.mjs, core/errors.mjs, lab/project.mjs, runtime/bridge.mjs
-- `desktop/main.mjs` imports: core/contracts.mjs, core/project-context.mjs, core/workspace-selection.mjs, desktop/development.mjs, desktop/ipc.mjs, lab/project.mjs, services/assistant-broker.mjs, services/storage.mjs
+- `desktop/main.mjs` imports: core/contracts.mjs, core/errors.mjs, core/project-context.mjs, core/workspace-selection.mjs, desktop/development.mjs, desktop/ipc.mjs, lab/project.mjs, services/assistant-broker.mjs, services/storage.mjs
 - `desktop/native-dock.mjs` imports: core/desktop-layout.mjs
 - `desktop/native-documents.mjs` imports: none
 - `desktop/native-performance.mjs` imports: none
@@ -234,6 +234,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/contracts.test.mjs` imports: core/contracts.mjs, core/errors.mjs
 - `tests/core.test.mjs` imports: core/bus.mjs, core/clock.mjs, core/errors.mjs, core/schema.mjs
 - `tests/derived-expression.test.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs
+- `tests/desktop-host-cause.test.mjs` imports: core/contracts.mjs, core/errors.mjs, desktop/ipc.mjs, desktop/main.mjs
 - `tests/desktop-workspace-layout.test.mjs` imports: desktop/workspace-layout.mjs
 - `tests/diagnostic-lifecycle.test.mjs` imports: diagnostics/lifecycle.mjs
 - `tests/diagnostic-odx.test.mjs` imports: none
@@ -261,7 +262,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/measurement-plot-projection.test.mjs` imports: studio/analysis.mjs
 - `tests/measurement-presentation-range.test.mjs` imports: studio/analysis.mjs
 - `tests/measurement-review.test.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs, tools/measurement-review.mjs
-- `tests/measurement.test.mjs` imports: lab/instruments.mjs, lab/measurement.mjs, lab/simulation-reference.mjs
+- `tests/measurement.test.mjs` imports: lab/architecture-model.mjs, lab/instruments.mjs, lab/measurement.mjs, lab/simulation-reference.mjs
 - `tests/native-crash-recovery.test.mjs` imports: desktop/window-manager.mjs
 - `tests/native-development.test.mjs` imports: core/contracts.mjs, desktop/development.mjs, lab/project.mjs
 - `tests/native-dock.test.mjs` imports: desktop/native-dock.mjs
@@ -274,6 +275,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/native-shell-hooks.mjs` imports: tests/native-shell-harness.mjs
 - `tests/native-shell-lifecycle.test.mjs` imports: desktop/native-dock.mjs, desktop/native-documents.mjs, desktop/native-workspace.mjs, desktop/window-manager.mjs, tests/native-shell-harness.mjs
 - `tests/native-twin-observations.test.mjs` imports: lab/measurement.mjs, lab/native-twin-observations.mjs
+- `tests/native-twin-topology.test.mjs` imports: lab/architecture-model.mjs, lab/domain.mjs
 - `tests/native-window-manager.test.mjs` imports: desktop/window-manager.mjs
 - `tests/native-workspace-authority.test.mjs` imports: desktop/native-workspace.mjs
 - `tests/native-workspace-client.test.mjs` imports: ui/native-workspace-client.mjs
@@ -282,6 +284,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/next-studio.test.mjs` imports: desktop/main.mjs, studio/analysis.mjs, studio/engineering.mjs, studio/workspace-presets.mjs, tools/qa-workspace-coverage.mjs
 - `tests/p01-live.test.mjs` imports: desktop/ipc.mjs
 - `tests/p01-sustained-progress.test.mjs` imports: desktop/ipc.mjs, desktop/main.mjs
+- `tests/package-entrypoint-declaration.test.mjs` imports: none
 - `tests/performance-harness.test.mjs` imports: tools/performance-harness.mjs
 - `tests/photographic-studio-environment.test.mjs` imports: lab/renderer.mjs
 - `tests/project-context.test.mjs` imports: core/project-context.mjs
@@ -378,6 +381,8 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 
 ## Rules enforced here
 
+- Every file pattern a layer declares must resolve to at least one source on disk, so the manifest cannot keep naming a module that a later consolidation removed.
+- A `_planned` entry must not name a file that exists: if it does, that file is either an unclassified source or a claim about work that is already finished.
 - A file in a covered tree that belongs to no layer is a failure, so a new directory cannot be added silently.
 - A relative import must resolve inside a covered tree; the layering is closed, not advisory.
 - An edge is permitted only when the source layer lists the target layer in `may_import`.
