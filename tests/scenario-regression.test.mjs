@@ -32,7 +32,7 @@ test('unsigned evidence package binds every embedded UTF-8 record to actual SHA-
 test('verify exported unsigned package and refuse altered or missing embedded records',async()=>{
  const pkg=await buildScenarioRegressionPackage(fixture('a'),fixture('b'),webcrypto.subtle);
  const original=JSON.stringify(pkg),review=await verifyScenarioRegressionPackage(pkg,webcrypto.subtle);
- assert.equal(review.integrity,'VERIFIED');assert.equal(review.authenticity,'NOT VERIFIED');assert.equal(review.acceptance,'NOT RUN');assert.equal(review.comparison.status,'MATCH');assert.equal(JSON.stringify(pkg),original);
+ assert.equal(review.integrity,'VERIFIED');assert.equal(review.authenticity,'NOT VERIFIED');assert.equal(review.execution,'NOT VERIFIED');assert.equal(review.acceptance,'NOT RUN');assert.equal(review.comparison.status,'MATCH');assert.equal(JSON.stringify(pkg),original);
  const changed=JSON.parse(original);changed.files['baseline.json']=changed.files['baseline.json'].replace('"speed": 2','"speed": 3');
  await assert.rejects(()=>verifyScenarioRegressionPackage(changed,webcrypto.subtle),/SHA-256 differs/);
  const missing=JSON.parse(original);delete missing.files['current.json'];await assert.rejects(()=>verifyScenarioRegressionPackage(missing,webcrypto.subtle),/Invalid unsigned/);
