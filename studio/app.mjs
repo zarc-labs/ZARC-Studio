@@ -20,6 +20,7 @@ import {mountEngineering} from './engineering.mjs';
 import {mountTwin} from './digital-twin.mjs';
 import {mountMeasurementTools} from './measurement-tools.mjs';
 import {mountAssistant} from './assistant-workspace.mjs';
+import {admitMetadataChange} from '../core/assistant-context.mjs';
 import {rankSearch,declaredResources,anchorSeparation,boundedPlot,histogram,validateViewpoint,expandScenario,validateLayout,overlayRows,accessibleSamplePage,accessibleCamera} from './analysis.mjs';
 
 import {createI18n,bindLocale,languages} from './i18n.mjs';
@@ -387,21 +388,25 @@ languageSelect.value=i18n.preference;
 function refreshLanguage(){bindLocale(document,i18n);languageSelect.options[0].text=t('auto');for(const b of $('nav').children)b.textContent=pageLabel(b.dataset.pageId);applyPanelState();renderPages();renderTelemetry();measurementTools.refreshLocale();if(visiblePage('measurement'))guard(drawRecorded);if($('commandDialog').open)commands();}
 languageSelect.onchange=()=>{const saved=i18n.setPreference(languageSelect.value);$('languageStatus').textContent=saved?'':t('preferenceFailed');};
 i18n.subscribe(refreshLanguage);
-let assistantSourceScope='',assistantSourceIds=new Map();
+let assistantSourceScope='',assistantSourceIds=new Map(),assistantMetadataUndo=null;
+ const assistantScope=()=>workspaceId+':'+projectId+':'+generation;
+ const configText=()=>serializeProject(project.snapshot());
+ const configCanApply=p=>{try{return p.target==='config'&&p.before===configText()&&Boolean(admitMetadataChange(p.before,p.after,parseProject));}catch{return false;}};
+ const configCanRollback=()=>Boolean(assistantMetadataUndo&&assistantMetadataUndo.scope===assistantScope()&&assistantMetadataUndo.after===configText());
  function assistantSourceId(){const scope=workspaceId+':'+projectId+':'+generation;if(scope!==assistantSourceScope){assistantSourceScope=scope;assistantSourceIds.clear();}const name=$('sourceName').value;if(!assistantSourceIds.has(name)){if(assistantSourceIds.size>=64)throw Error('Assistant scratch source identity limit; reopen project.');assistantSourceIds.set(name,'source:'+crypto.randomUUID());}return assistantSourceIds.get(name);}
  try{assistant=mountAssistant($('assistantWorkspace'),{
   scope:()=>workspaceId+':'+projectId+':'+generation,
   notes:{read:()=>$('notes').value,write:value=>{$('notes').value=value;notesDirty=true;}},
   source:{read:id=>assistantSourceId()===id?$('sourceText').value:null,write:(id,value)=>{if(assistantSourceId()!==id)throw Error('Select the same scratch source document.');$('sourceText').value=value;sourceDirty=true;commitSource();invalidateSourceTools();sourcePosition();renderSourceDocs();}},
-  configuration:{validate:p=>{if(p.target!=='config')return false;try{parseProject(p.before);parseProject(p.after);return true;}catch{return false;}}},
+  configuration:{validate:p=>{if(p.target!=='config')return false;try{parseProject(p.before);parseProject(p.after);return true;}catch{return false;}},canApply:configCanApply,apply:p=>{if(!configCanApply(p)||development.active()||projectServices.busy())throw Error('Configuration changed or engineering operation active.');const before=configText(),next=admitMetadataChange(before,p.after,parseProject);mutate(()=>project.load(next));assistantMetadataUndo={scope:assistantScope(),before,after:configText()};},canRollback:configCanRollback,rollback:()=>{if(!configCanRollback()||development.active()||projectServices.busy())throw Error('Configuration rollback stale or engineering operation active.');const previous=parseProject(assistantMetadataUndo.before);mutate(()=>project.load(previous));assistantMetadataUndo=null;}},
   getContext:kinds=>{const revision=workspaceId+':'+projectId+':'+generation,items=[];
    const add=(id,kind,label,content)=>{if(content!==undefined&&content!==null)items.push({id,kind,label,revision,text:String(content)});};
    if(kinds.includes('configuration'))add('config','configuration','Active declared configuration',serializeProject(project.snapshot()));
    if(kinds.includes('requirement')){if(!trace)throw Error('Load controlled trace in Requirements first.');const rows=filterRows(trace.rows,{query:$('traceFilter').value});if(rows.length>8)throw Error('Filter controlled trace to eight or fewer matching rows before preparing.');for(const r of rows)add('req:'+r.id,'requirement',r.id+' (loaded controlled trace; integrity not independently checked)',JSON.stringify(r));}
    if(kinds.includes('source'))add(assistantSourceId(),'source','Active scratch source: '+$('sourceName').value,$('sourceText').value);
    if(kinds.includes('diagnostic'))add('compiler-log','diagnostic','User-entered compiler log (unverified)',$('compilerLog').value);
-   if(kinds.includes('measurement'))add('recording-summary','measurement','Displayed recording summary (not independent evidence)',$('recordingInfo').textContent+'\n'+$('signalStats').textContent);
-   if(kinds.includes('simulation'))add('scenario-summary','simulation','Displayed scenario summary (not independent evidence)',$('scenarioResult').textContent);
+   if(kinds.includes('measurement')){const key=$('recordedSignal').value;if(!recording||!key)throw Error('Open an admitted measurement recording and select a signal first.');const series=signalSeries(recording,key),range=windowRange??[series.points[0]?.timestamp.timeMs??0,series.points.at(-1)?.timestamp.timeMs??0];const pts=series.points.filter(p=>p.timestamp.timeMs>=range[0]&&p.timestamp.timeMs<=range[1]);const sample=pts.slice(0,64);const statistics=['number','integer'].includes(series.definition.type)?measurementStatistics(recording,key):null;add('recording-signal','measurement','Selected historical signal; declared provenance',JSON.stringify({identity:series.identity,provenance:series.provenance,definition:series.definition,window:range,retainedWindowSamples:pts.length,omittedWindowSamples:pts.length-sample.length,selection:'first up to 64 actual retained observations in selected window; statistics cover full retained signal',samples:sample,statistics,acceptance:'NOT RUN'}));}
+   if(kinds.includes('simulation')){if(!scenarioReport)throw Error('Run a synthetic scenario first.');add('scenario-summary','simulation','Actual completed synthetic scenario summary (not independent evidence)',JSON.stringify({classification:scenarioReport.classification,scenario:scenarioReport.scenario,segments:scenarioReport.segments,final:scenarioReport.output.final.model.vehicle,frames:scenarioReport.output.frames.length,dropped:scenarioReport.output.dropped,acceptance:'NOT RUN'}));}
    if(kinds.includes('notes'))add('scratch-notes','notes','Active project scratch notes',$('notes').value);
    return items;}
  });}catch{$('assistantWorkspace').textContent='Optional assistant unavailable. Other engineering workspaces remain available.';}
