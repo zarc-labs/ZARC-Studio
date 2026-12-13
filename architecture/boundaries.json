@@ -220,7 +220,8 @@
         "runtime",
         "diagnostics",
         "studio",
-        "collaboration"
+        "collaboration",
+        "contracts"
       ],
       "may_import_node": true
     },
@@ -234,6 +235,15 @@
         "core",
         "domain"
       ],
+      "may_import_node": false
+    },
+    {
+      "id": "contracts",
+      "description": "Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself.",
+      "files": [
+        "contracts/*.mjs"
+      ],
+      "may_import": [],
       "may_import_node": false
     }
   ],
