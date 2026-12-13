@@ -1,5 +1,5 @@
 /* Optional engineering assistant policy. No network, filesystem, execution or deployment authority. */
-export const TASKS=Object.freeze(['document-search','requirement-explanation','architecture-explanation','dependency-analysis','configuration-review','hardware-allocation','code-explanation','compiler-diagnostics','measurement-interpretation','simulation-explanation','traceability','test-suggestions','documentation','review-summary','configuration-proposal','source-proposal']);
+export const TASKS=Object.freeze(['document-search','requirement-explanation','architecture-explanation','dependency-analysis','configuration-review','hardware-allocation','code-explanation','compiler-diagnostics','measurement-interpretation','simulation-explanation','traceability','test-suggestions','documentation','review-summary','configuration-proposal','source-proposal','requirement-quality','architecture-suggestions','log-summary','evidence-search']);
 const KINDS=new Set(['configuration','requirement','source','diagnostic','measurement','simulation','notes','document']);
 const MAX_ITEMS=16,MAX_TEXT=16000,MAX_TOTAL=48000,MAX_QUESTION=1000;
 const plain=v=>v!==null&&typeof v==='object'&&Object.getPrototypeOf(v)===Object.prototype;
