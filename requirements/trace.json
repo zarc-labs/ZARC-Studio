@@ -108,7 +108,7 @@
       "requirement_id": "STU-ARC-001",
       "verification_id": "V-STU-ARC-001",
       "method": "test/review",
-      "evidence": "INTERNAL TEST",
+      "evidence": "NOT RUN",
       "source_trace": {
         "state": "PARTIAL",
         "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
@@ -152,7 +152,7 @@
       "requirement_id": "STU-ARC-002",
       "verification_id": "V-STU-ARC-002",
       "method": "test/review",
-      "evidence": "INTERNAL TEST",
+      "evidence": "NOT RUN",
       "source_trace": {
         "state": "PARTIAL",
         "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
@@ -196,7 +196,7 @@
       "requirement_id": "STU-ARC-003",
       "verification_id": "V-STU-ARC-003",
       "method": "test/review",
-      "evidence": "INTERNAL TEST",
+      "evidence": "NOT RUN",
       "source_trace": {
         "state": "PARTIAL",
         "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
@@ -240,7 +240,7 @@
       "requirement_id": "STU-ARC-004",
       "verification_id": "V-STU-ARC-004",
       "method": "test/review",
-      "evidence": "INTERNAL TEST",
+      "evidence": "NOT RUN",
       "source_trace": {
         "state": "PARTIAL",
         "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
@@ -279,7 +279,7 @@
       "requirement_id": "STU-ARC-005",
       "verification_id": "V-STU-ARC-005",
       "method": "test/review",
-      "evidence": "INTERNAL TEST",
+      "evidence": "NOT RUN",
       "source_trace": {
         "state": "PARTIAL",
         "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
@@ -323,7 +323,7 @@
       "requirement_id": "STU-ARC-006",
       "verification_id": "V-STU-ARC-006",
       "method": "test/review",
-      "evidence": "INTERNAL TEST",
+      "evidence": "NOT RUN",
       "source_trace": {
         "state": "PARTIAL",
         "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
@@ -373,7 +373,7 @@
       "requirement_id": "STU-SIG-001",
       "verification_id": "V-STU-SIG-001",
       "method": "test/review",
-      "evidence": "INTERNAL TEST",
+      "evidence": "NOT RUN",
       "source_trace": {
         "state": "PARTIAL",
         "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
@@ -417,7 +417,7 @@
       "requirement_id": "STU-SIG-002",
       "verification_id": "V-STU-SIG-002",
       "method": "test/review",
-      "evidence": "INTERNAL TEST",
+      "evidence": "NOT RUN",
       "source_trace": {
         "state": "PARTIAL",
         "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
@@ -456,7 +456,7 @@
       "requirement_id": "STU-SIG-003",
       "verification_id": "V-STU-SIG-003",
       "method": "test/review",
-      "evidence": "INTERNAL TEST",
+      "evidence": "NOT RUN",
       "source_trace": {
         "state": "PARTIAL",
         "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
@@ -507,7 +507,7 @@
       "requirement_id": "STU-SIG-006",
       "verification_id": "V-STU-SIG-006",
       "method": "test/review",
-      "evidence": "INTERNAL TEST",
+      "evidence": "NOT RUN",
       "source_trace": {
         "state": "PARTIAL",
         "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
@@ -551,7 +551,7 @@
       "requirement_id": "STU-SIG-007",
       "verification_id": "V-STU-SIG-007",
       "method": "test/review",
-      "evidence": "INTERNAL TEST",
+      "evidence": "NOT RUN",
       "source_trace": {
         "state": "PARTIAL",
         "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
@@ -612,7 +612,7 @@
       "requirement_id": "STU-EXT-001",
       "verification_id": "V-STU-EXT-001",
       "method": "test/review",
-      "evidence": "INTERNAL TEST",
+      "evidence": "NOT RUN",
       "source_trace": {
         "state": "PARTIAL",
         "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
@@ -871,7 +871,7 @@
       "requirement_id": "STU-SIM-002",
       "verification_id": "V-STU-SIM-002",
       "method": "test/review",
-      "evidence": "INTERNAL TEST",
+      "evidence": "NOT RUN",
       "source_trace": {
         "state": "PARTIAL",
         "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
@@ -916,7 +916,7 @@
       "requirement_id": "STU-SIM-004",
       "verification_id": "V-STU-SIM-004",
       "method": "test/review",
-      "evidence": "INTERNAL TEST",
+      "evidence": "NOT RUN",
       "source_trace": {
         "state": "PARTIAL",
         "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
@@ -973,7 +973,7 @@
       "requirement_id": "STU-SDV-001",
       "verification_id": "V-STU-SDV-001",
       "method": "test/review",
-      "evidence": "INTERNAL TEST",
+      "evidence": "NOT RUN",
       "source_trace": {
         "state": "PARTIAL",
         "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",

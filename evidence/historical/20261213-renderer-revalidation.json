@@ -1,0 +1,734 @@
+{
+  "classification": "Historical internal evidence; NOT valid for current source",
+  "observedRevision": "582d10a0b7ecee1e3fc77863c6cb0ce557cbd2e1",
+  "changedFile": "lab/renderer.mjs",
+  "observedSha256": "a2722c2f4c6c36b114baf85d8597f33541055610a34efa2aa3f77301e21300a5",
+  "reason": "The renderer bytes no longer match their original source pins. Keep records intact; current verification must be rerun. No evidence hash is rewritten.",
+  "evidenceSchema": "studio.evidence/1",
+  "records": [
+    {
+      "verification_id": "V-STU-ARC-001",
+      "kind": "internal-test",
+      "state": "TESTED",
+      "source": {
+        "files": {
+          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f",
+          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
+          "lab/domain.mjs": "5491dc8a3232bbe9ef9c3bd50aa9cefdc5f8fe6251554a3d20f4d4a1c806667f",
+          "lab/gltf.mjs": "1a595a2dbbc57ba2999454e77665574fba30ad0a92ee3e67b95054e0d52a42f0",
+          "lab/renderer.mjs": "ce0ec56f52190eb8201b0886de862951cb114cfa4e76bae15b0e573b0aa67790",
+          "lab/vendor.mjs": "5a18dfafd8436314d0c467423bbadc8ca1d68e7270911cb98d3792b4c50d5211",
+          "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a",
+          "tests/lab.test.mjs": "dd04e3231bdccd293468b978566abc1e55cf23a5ce9f48de319bf1fe7b8817ae",
+          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d"
+        },
+        "tree": "b241198f1bd78b8b1a3b410ff72399853f461696a8e54366901f6f5f0705e4d7"
+      },
+      "environment": "Isolated ECMAScript V8 adapter, actual pinned module and test bodies; Node assert and fixture file reads adapted; no Node process or browser.",
+      "input": "Exact Git source revision adabfe6852738d55d449f8fe56a1a416387ffe0c; executed named test groups: declared ECU types can be added, repositioned and rehosted without editing core. The exact input file contents and imported renderer/glTF dependency bytes are pinned.",
+      "expected": "Modify a project using declared ECU types; validate resulting graph.",
+      "actual": "PASS: all assertions in the named groups executed successfully. 28 scoped groups completed; one lab-wide static scan deliberately not executed. No new requirement coverage beyond the named groups.",
+      "limitations": "Add, reposition and rehost are exercised; there is no dedicated replace operation (replacement is uninstall plus add of a declared type). One vendor type and one template (EV zonal) were used. Scoped adapter-based execution only; no Node process, browser, native target, physical qualification or independent approval. The complete group ran 26 passes and skipped the lab-wide static scan; this record cites only named passing groups. Re-execution is limited to the named assertions, not a Node/browser/full-suite run. Earlier evidence preserved in Git history at adabfe6852738d55d449f8fe56a1a416387ffe0c.",
+      "reviewer": "AI-assisted internal scoped execution; not independent review",
+      "timestamp": "2026-12-13"
+    },
+    {
+      "verification_id": "V-STU-ARC-002",
+      "kind": "internal-test",
+      "state": "TESTED",
+      "source": {
+        "files": {
+          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f",
+          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
+          "lab/domain.mjs": "5491dc8a3232bbe9ef9c3bd50aa9cefdc5f8fe6251554a3d20f4d4a1c806667f",
+          "lab/gltf.mjs": "1a595a2dbbc57ba2999454e77665574fba30ad0a92ee3e67b95054e0d52a42f0",
+          "lab/renderer.mjs": "ce0ec56f52190eb8201b0886de862951cb114cfa4e76bae15b0e573b0aa67790",
+          "lab/vendor.mjs": "5a18dfafd8436314d0c467423bbadc8ca1d68e7270911cb98d3792b4c50d5211",
+          "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a",
+          "tests/lab.test.mjs": "dd04e3231bdccd293468b978566abc1e55cf23a5ce9f48de319bf1fe7b8817ae",
+          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d"
+        },
+        "tree": "b241198f1bd78b8b1a3b410ff72399853f461696a8e54366901f6f5f0705e4d7"
+      },
+      "environment": "Isolated ECMAScript V8 adapter, actual pinned module and test bodies; Node assert and fixture file reads adapted; no Node process or browser.",
+      "input": "Exact Git source revision adabfe6852738d55d449f8fe56a1a416387ffe0c; executed named test groups: transitive removal, no preview mutation, reversible transaction; a removed source yields unavailable with no fabricated value. The exact input file contents and imported renderer/glTF dependency bytes are pinned.",
+      "expected": "Remove candidate ECU; preview must list all mapped affected entities without mutating state.",
+      "actual": "PASS: all assertions in the named groups executed successfully. 28 scoped groups completed; one lab-wide static scan deliberately not executed. No new requirement coverage beyond the named groups.",
+      "limitations": "The affected set comes from the declared service-to-ECU mapping only; safety, security and cost impact are outside this model. Scoped adapter-based execution only; no Node process, browser, native target, physical qualification or independent approval. The complete group ran 26 passes and skipped the lab-wide static scan; this record cites only named passing groups. Re-execution is limited to the named assertions, not a Node/browser/full-suite run. Earlier evidence preserved in Git history at adabfe6852738d55d449f8fe56a1a416387ffe0c.",
+      "reviewer": "AI-assisted internal scoped execution; not independent review",
+      "timestamp": "2026-12-13"
+    },
+    {
+      "verification_id": "V-STU-ARC-004",
+      "kind": "internal-test",
+      "state": "TESTED",
+      "source": {
+        "files": {
+          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f",
+          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
+          "lab/domain.mjs": "5491dc8a3232bbe9ef9c3bd50aa9cefdc5f8fe6251554a3d20f4d4a1c806667f",
+          "lab/gltf.mjs": "1a595a2dbbc57ba2999454e77665574fba30ad0a92ee3e67b95054e0d52a42f0",
+          "lab/renderer.mjs": "ce0ec56f52190eb8201b0886de862951cb114cfa4e76bae15b0e573b0aa67790",
+          "lab/vendor.mjs": "5a18dfafd8436314d0c467423bbadc8ca1d68e7270911cb98d3792b4c50d5211",
+          "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a",
+          "tests/lab.test.mjs": "dd04e3231bdccd293468b978566abc1e55cf23a5ce9f48de319bf1fe7b8817ae",
+          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d"
+        },
+        "tree": "b241198f1bd78b8b1a3b410ff72399853f461696a8e54366901f6f5f0705e4d7"
+      },
+      "environment": "Isolated ECMAScript V8 adapter, actual pinned module and test bodies; Node assert and fixture file reads adapted; no Node process or browser.",
+      "input": "Exact Git source revision adabfe6852738d55d449f8fe56a1a416387ffe0c; executed named test groups: the five architectures differ in graph semantics and all four kinds validate; twenty valid vehicle architecture fixtures. The exact input file contents and imported renderer/glTF dependency bytes are pinned.",
+      "expected": "Load five fixtures and compare graph semantics.",
+      "actual": "PASS: all assertions in the named groups executed successfully. 28 scoped groups completed; one lab-wide static scan deliberately not executed. No new requirement coverage beyond the named groups.",
+      "limitations": "Graph semantics are the declared ECU hosting and network links; power/electrical graphs, mixed-variant topologies and latency are not modelled. Scoped adapter-based execution only; no Node process, browser, native target, physical qualification or independent approval. The complete group ran 26 passes and skipped the lab-wide static scan; this record cites only named passing groups. Re-execution is limited to the named assertions, not a Node/browser/full-suite run. Earlier evidence preserved in Git history at adabfe6852738d55d449f8fe56a1a416387ffe0c.",
+      "reviewer": "AI-assisted internal scoped execution; not independent review",
+      "timestamp": "2026-12-13"
+    },
+    {
+      "verification_id": "V-STU-ARC-005",
+      "kind": "internal-test",
+      "state": "TESTED",
+      "source": {
+        "files": {
+          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f",
+          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
+          "lab/domain.mjs": "5491dc8a3232bbe9ef9c3bd50aa9cefdc5f8fe6251554a3d20f4d4a1c806667f",
+          "lab/gltf.mjs": "1a595a2dbbc57ba2999454e77665574fba30ad0a92ee3e67b95054e0d52a42f0",
+          "lab/renderer.mjs": "ce0ec56f52190eb8201b0886de862951cb114cfa4e76bae15b0e573b0aa67790",
+          "lab/vendor.mjs": "5a18dfafd8436314d0c467423bbadc8ca1d68e7270911cb98d3792b4c50d5211",
+          "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a",
+          "tests/lab.test.mjs": "dd04e3231bdccd293468b978566abc1e55cf23a5ce9f48de319bf1fe7b8817ae",
+          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d"
+        },
+        "tree": "b241198f1bd78b8b1a3b410ff72399853f461696a8e54366901f6f5f0705e4d7"
+      },
+      "environment": "Isolated ECMAScript V8 adapter, actual pinned module and test bodies; Node assert and fixture file reads adapted; no Node process or browser.",
+      "input": "Exact Git source revision adabfe6852738d55d449f8fe56a1a416387ffe0c; executed named test groups: transitive removal, no preview mutation, reversible transaction. The exact input file contents and imported renderer/glTF dependency bytes are pinned.",
+      "expected": "Undo and redo restore exactly the previous and next states",
+      "actual": "PASS: all assertions in the named groups executed successfully. 28 scoped groups completed; one lab-wide static scan deliberately not executed. No new requirement coverage beyond the named groups.",
+      "limitations": "Snapshots are in-memory deep copies; nothing is persisted across sessions and there is no collaborative merge. Re-execution is limited to the named assertions, not a Node/browser/full-suite run. Earlier evidence preserved in Git history at adabfe6852738d55d449f8fe56a1a416387ffe0c.",
+      "reviewer": "AI-assisted internal scoped execution; not independent review",
+      "timestamp": "2026-12-13"
+    },
+    {
+      "verification_id": "V-STU-SIG-001",
+      "kind": "internal-test",
+      "state": "TESTED",
+      "source": {
+        "files": {
+          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f",
+          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
+          "lab/domain.mjs": "5491dc8a3232bbe9ef9c3bd50aa9cefdc5f8fe6251554a3d20f4d4a1c806667f",
+          "lab/gltf.mjs": "1a595a2dbbc57ba2999454e77665574fba30ad0a92ee3e67b95054e0d52a42f0",
+          "lab/renderer.mjs": "ce0ec56f52190eb8201b0886de862951cb114cfa4e76bae15b0e573b0aa67790",
+          "lab/vendor.mjs": "5a18dfafd8436314d0c467423bbadc8ca1d68e7270911cb98d3792b4c50d5211",
+          "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a",
+          "tests/lab.test.mjs": "dd04e3231bdccd293468b978566abc1e55cf23a5ce9f48de319bf1fe7b8817ae",
+          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d"
+        },
+        "tree": "b241198f1bd78b8b1a3b410ff72399853f461696a8e54366901f6f5f0705e4d7"
+      },
+      "environment": "Isolated ECMAScript V8 adapter, actual pinned module and test bodies; Node assert and fixture file reads adapted; no Node process or browser.",
+      "input": "Exact Git source revision adabfe6852738d55d449f8fe56a1a416387ffe0c; executed named test groups: two vendor packages may use the same local signal name with independent identity; vendor recording preserves namespace, unit, original identity, clock and unavailable samples. The exact input file contents and imported renderer/glTF dependency bytes are pinned.",
+      "expected": "Load two vendor fixtures with colliding local names; verify independent identities.",
+      "actual": "PASS: all assertions in the named groups executed successfully. 28 scoped groups completed; one lab-wide static scan deliberately not executed. No new requirement coverage beyond the named groups.",
+      "limitations": "Identity is namespaced by package id and schema version; identical ids inside one package are rejected as duplicates. Provenance records the package version, not a transport or ECU session id. Scoped adapter-based execution only; no Node process, browser, native target, physical qualification or independent approval. The complete group ran 26 passes and skipped the lab-wide static scan; this record cites only named passing groups. Re-execution is limited to the named assertions, not a Node/browser/full-suite run. Earlier evidence preserved in Git history at adabfe6852738d55d449f8fe56a1a416387ffe0c.",
+      "reviewer": "AI-assisted internal scoped execution; not independent review",
+      "timestamp": "2026-12-13"
+    },
+    {
+      "verification_id": "V-STU-SIG-002",
+      "kind": "internal-test",
+      "state": "TESTED",
+      "source": {
+        "files": {
+          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f",
+          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
+          "lab/domain.mjs": "5491dc8a3232bbe9ef9c3bd50aa9cefdc5f8fe6251554a3d20f4d4a1c806667f",
+          "lab/gltf.mjs": "1a595a2dbbc57ba2999454e77665574fba30ad0a92ee3e67b95054e0d52a42f0",
+          "lab/renderer.mjs": "ce0ec56f52190eb8201b0886de862951cb114cfa4e76bae15b0e573b0aa67790",
+          "lab/vendor.mjs": "5a18dfafd8436314d0c467423bbadc8ca1d68e7270911cb98d3792b4c50d5211",
+          "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a",
+          "tests/lab.test.mjs": "dd04e3231bdccd293468b978566abc1e55cf23a5ce9f48de319bf1fe7b8817ae",
+          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d"
+        },
+        "tree": "b241198f1bd78b8b1a3b410ff72399853f461696a8e54366901f6f5f0705e4d7"
+      },
+      "environment": "Isolated ECMAScript V8 adapter, actual pinned module and test bodies; Node assert and fixture file reads adapted; no Node process or browser.",
+      "input": "Exact Git source revision adabfe6852738d55d449f8fe56a1a416387ffe0c; executed named test groups: samples missing timestamp, clock domain, source kind or quality are rejected. The exact input file contents and imported renderer/glTF dependency bytes are pinned.",
+      "expected": "Reject samples missing required metadata.",
+      "actual": "PASS: all assertions in the named groups executed successfully. 28 scoped groups completed; one lab-wide static scan deliberately not executed. No new requirement coverage beyond the named groups.",
+      "limitations": "Validation happens at the recorder boundary; adapters other than lab/vendor.mjs are not assessed. Scoped adapter-based execution only; no Node process, browser, native target, physical qualification or independent approval. The complete group ran 26 passes and skipped the lab-wide static scan; this record cites only named passing groups. Re-execution is limited to the named assertions, not a Node/browser/full-suite run. Earlier evidence preserved in Git history at adabfe6852738d55d449f8fe56a1a416387ffe0c.",
+      "reviewer": "AI-assisted internal scoped execution; not independent review",
+      "timestamp": "2026-12-13"
+    },
+    {
+      "verification_id": "V-STU-SIG-003",
+      "kind": "internal-test",
+      "state": "TESTED",
+      "source": {
+        "files": {
+          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f",
+          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
+          "lab/domain.mjs": "5491dc8a3232bbe9ef9c3bd50aa9cefdc5f8fe6251554a3d20f4d4a1c806667f",
+          "lab/gltf.mjs": "1a595a2dbbc57ba2999454e77665574fba30ad0a92ee3e67b95054e0d52a42f0",
+          "lab/renderer.mjs": "ce0ec56f52190eb8201b0886de862951cb114cfa4e76bae15b0e573b0aa67790",
+          "lab/vendor.mjs": "5a18dfafd8436314d0c467423bbadc8ca1d68e7270911cb98d3792b4c50d5211",
+          "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a",
+          "tests/lab.test.mjs": "dd04e3231bdccd293468b978566abc1e55cf23a5ce9f48de319bf1fe7b8817ae",
+          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d"
+        },
+        "tree": "b241198f1bd78b8b1a3b410ff72399853f461696a8e54366901f6f5f0705e4d7"
+      },
+      "environment": "Isolated ECMAScript V8 adapter, actual pinned module and test bodies; Node assert and fixture file reads adapted; no Node process or browser.",
+      "input": "Exact Git source revision adabfe6852738d55d449f8fe56a1a416387ffe0c; executed named test groups: a removed source yields unavailable with no fabricated value. The exact input file contents and imported renderer/glTF dependency bytes are pinned.",
+      "expected": "Remove signal source and verify unavailable state and no valid sample.",
+      "actual": "PASS: all assertions in the named groups executed successfully. 28 scoped groups completed; one lab-wide static scan deliberately not executed. No new requirement coverage beyond the named groups.",
+      "limitations": "The recorder also admits invalid and stale states, but no producer in this increment emits them, so only unavailable is demonstrated end to end. Scoped adapter-based execution only; no Node process, browser, native target, physical qualification or independent approval. The complete group ran 26 passes and skipped the lab-wide static scan; this record cites only named passing groups. Re-execution is limited to the named assertions, not a Node/browser/full-suite run. Earlier evidence preserved in Git history at adabfe6852738d55d449f8fe56a1a416387ffe0c.",
+      "reviewer": "AI-assisted internal scoped execution; not independent review",
+      "timestamp": "2026-12-13"
+    },
+    {
+      "verification_id": "V-STU-SIG-006",
+      "kind": "internal-test",
+      "state": "TESTED",
+      "source": {
+        "files": {
+          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f",
+          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
+          "lab/domain.mjs": "5491dc8a3232bbe9ef9c3bd50aa9cefdc5f8fe6251554a3d20f4d4a1c806667f",
+          "lab/gltf.mjs": "1a595a2dbbc57ba2999454e77665574fba30ad0a92ee3e67b95054e0d52a42f0",
+          "lab/renderer.mjs": "ce0ec56f52190eb8201b0886de862951cb114cfa4e76bae15b0e573b0aa67790",
+          "lab/vendor.mjs": "5a18dfafd8436314d0c467423bbadc8ca1d68e7270911cb98d3792b4c50d5211",
+          "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a",
+          "tests/lab.test.mjs": "dd04e3231bdccd293468b978566abc1e55cf23a5ce9f48de319bf1fe7b8817ae",
+          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d"
+        },
+        "tree": "b241198f1bd78b8b1a3b410ff72399853f461696a8e54366901f6f5f0705e4d7"
+      },
+      "environment": "Isolated ECMAScript V8 adapter, actual pinned module and test bodies; Node assert and fixture file reads adapted; no Node process or browser.",
+      "input": "Exact Git source revision adabfe6852738d55d449f8fe56a1a416387ffe0c; executed named test groups: the recorder bounds a stressed queue and reports every drop; bounded recording and round trip. The exact input file contents and imported renderer/glTF dependency bytes are pinned.",
+      "expected": "Stress admitted sample profile and verify bounds and counters.",
+      "actual": "PASS: all assertions in the named groups executed successfully. 28 scoped groups completed; one lab-wide static scan deliberately not executed. No new requirement coverage beyond the named groups.",
+      "limitations": "Only the drop counter is exposed; no backpressure signal is raised to the producer, which loses the oldest frame silently. Scoped adapter-based execution only; no Node process, browser, native target, physical qualification or independent approval. The complete group ran 26 passes and skipped the lab-wide static scan; this record cites only named passing groups. Re-execution is limited to the named assertions, not a Node/browser/full-suite run. Earlier evidence preserved in Git history at adabfe6852738d55d449f8fe56a1a416387ffe0c.",
+      "reviewer": "AI-assisted internal scoped execution; not independent review",
+      "timestamp": "2026-12-13"
+    },
+    {
+      "verification_id": "V-STU-SIG-007",
+      "kind": "internal-test",
+      "state": "TESTED",
+      "source": {
+        "files": {
+          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f",
+          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
+          "lab/domain.mjs": "5491dc8a3232bbe9ef9c3bd50aa9cefdc5f8fe6251554a3d20f4d4a1c806667f",
+          "lab/gltf.mjs": "1a595a2dbbc57ba2999454e77665574fba30ad0a92ee3e67b95054e0d52a42f0",
+          "lab/renderer.mjs": "ce0ec56f52190eb8201b0886de862951cb114cfa4e76bae15b0e573b0aa67790",
+          "lab/vendor.mjs": "5a18dfafd8436314d0c467423bbadc8ca1d68e7270911cb98d3792b4c50d5211",
+          "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a",
+          "tests/lab.test.mjs": "dd04e3231bdccd293468b978566abc1e55cf23a5ce9f48de319bf1fe7b8817ae",
+          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d"
+        },
+        "tree": "b241198f1bd78b8b1a3b410ff72399853f461696a8e54366901f6f5f0705e4d7"
+      },
+      "environment": "Isolated ECMAScript V8 adapter, actual pinned module and test bodies; Node assert and fixture file reads adapted; no Node process or browser.",
+      "input": "Exact Git source revision adabfe6852738d55d449f8fe56a1a416387ffe0c; executed named test groups: recording round trip preserves order, identity, clock and provenance; bounded recording and round trip. The exact input file contents and imported renderer/glTF dependency bytes are pinned.",
+      "expected": "Record fixture; replay and compare sample order and metadata.",
+      "actual": "PASS: all assertions in the named groups executed successfully. 28 scoped groups completed; one lab-wide static scan deliberately not executed. No new requirement coverage beyond the named groups.",
+      "limitations": "Replay is the exported record itself; there is no separate playback clock, speed control or cross-session timebase reconciliation. Scoped adapter-based execution only; no Node process, browser, native target, physical qualification or independent approval. The complete group ran 26 passes and skipped the lab-wide static scan; this record cites only named passing groups. Re-execution is limited to the named assertions, not a Node/browser/full-suite run. Earlier evidence preserved in Git history at adabfe6852738d55d449f8fe56a1a416387ffe0c.",
+      "reviewer": "AI-assisted internal scoped execution; not independent review",
+      "timestamp": "2026-12-13"
+    },
+    {
+      "verification_id": "V-STU-SIM-002",
+      "kind": "internal-test",
+      "state": "TESTED",
+      "source": {
+        "files": {
+          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f",
+          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
+          "lab/domain.mjs": "5491dc8a3232bbe9ef9c3bd50aa9cefdc5f8fe6251554a3d20f4d4a1c806667f",
+          "lab/gltf.mjs": "1a595a2dbbc57ba2999454e77665574fba30ad0a92ee3e67b95054e0d52a42f0",
+          "lab/renderer.mjs": "ce0ec56f52190eb8201b0886de862951cb114cfa4e76bae15b0e573b0aa67790",
+          "lab/vendor.mjs": "5a18dfafd8436314d0c467423bbadc8ca1d68e7270911cb98d3792b4c50d5211",
+          "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a",
+          "tests/lab.test.mjs": "dd04e3231bdccd293468b978566abc1e55cf23a5ce9f48de319bf1fe7b8817ae",
+          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d"
+        },
+        "tree": "b241198f1bd78b8b1a3b410ff72399853f461696a8e54366901f6f5f0705e4d7"
+      },
+      "environment": "Isolated ECMAScript V8 adapter, actual pinned module and test bodies; Node assert and fixture file reads adapted; no Node process or browser.",
+      "input": "Exact Git source revision adabfe6852738d55d449f8fe56a1a416387ffe0c; executed named test groups: reference dynamics match hand-computed analytic values. The exact input file contents and imported renderer/glTF dependency bytes are pinned.",
+      "expected": "Compare deterministic outputs against analytic reference cases.",
+      "actual": "PASS: all assertions in the named groups executed successfully. 28 scoped groups completed; one lab-wide static scan deliberately not executed. No new requirement coverage beyond the named groups.",
+      "limitations": "Educational longitudinal model with fixed 0.1 s steps and kinematic yaw; no tyre slip, suspension, thermal or lateral dynamics. Results are not physical validation. Scoped adapter-based execution only; no Node process, browser, native target, physical qualification or independent approval. The complete group ran 26 passes and skipped the lab-wide static scan; this record cites only named passing groups. Re-execution is limited to the named assertions, not a Node/browser/full-suite run. Earlier evidence preserved in Git history at adabfe6852738d55d449f8fe56a1a416387ffe0c.",
+      "reviewer": "AI-assisted internal scoped execution; not independent review",
+      "timestamp": "2026-12-13"
+    },
+    {
+      "verification_id": "V-STU-SIM-004",
+      "kind": "internal-test",
+      "state": "TESTED",
+      "source": {
+        "files": {
+          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f",
+          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
+          "lab/domain.mjs": "5491dc8a3232bbe9ef9c3bd50aa9cefdc5f8fe6251554a3d20f4d4a1c806667f",
+          "lab/gltf.mjs": "1a595a2dbbc57ba2999454e77665574fba30ad0a92ee3e67b95054e0d52a42f0",
+          "lab/renderer.mjs": "ce0ec56f52190eb8201b0886de862951cb114cfa4e76bae15b0e573b0aa67790",
+          "lab/vendor.mjs": "5a18dfafd8436314d0c467423bbadc8ca1d68e7270911cb98d3792b4c50d5211",
+          "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a",
+          "tests/lab.test.mjs": "dd04e3231bdccd293468b978566abc1e55cf23a5ce9f48de319bf1fe7b8817ae",
+          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d"
+        },
+        "tree": "b241198f1bd78b8b1a3b410ff72399853f461696a8e54366901f6f5f0705e4d7"
+      },
+      "environment": "Isolated ECMAScript V8 adapter, actual pinned module and test bodies; Node assert and fixture file reads adapted; no Node process or browser.",
+      "input": "Exact Git source revision adabfe6852738d55d449f8fe56a1a416387ffe0c; executed named test groups: deterministic scenario and provenance. The exact input file contents and imported renderer/glTF dependency bytes are pinned.",
+      "expected": "Fixed-step execution is deterministic and inputs are replayable",
+      "actual": "PASS: all assertions in the named groups executed successfully. 28 scoped groups completed; one lab-wide static scan deliberately not executed. No new requirement coverage beyond the named groups.",
+      "limitations": "Determinism means identical inputs produce identical outputs in one process; no seeds, checkpointing, parallel sweeps or co-simulation clocks exist yet. Re-execution is limited to the named assertions, not a Node/browser/full-suite run. Earlier evidence preserved in Git history at adabfe6852738d55d449f8fe56a1a416387ffe0c.",
+      "reviewer": "AI-assisted internal scoped execution; not independent review",
+      "timestamp": "2026-12-13"
+    },
+    {
+      "verification_id": "V-STU-EXT-001",
+      "kind": "internal-test",
+      "state": "TESTED",
+      "source": {
+        "files": {
+          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f",
+          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
+          "lab/domain.mjs": "5491dc8a3232bbe9ef9c3bd50aa9cefdc5f8fe6251554a3d20f4d4a1c806667f",
+          "lab/gltf.mjs": "1a595a2dbbc57ba2999454e77665574fba30ad0a92ee3e67b95054e0d52a42f0",
+          "lab/renderer.mjs": "ce0ec56f52190eb8201b0886de862951cb114cfa4e76bae15b0e573b0aa67790",
+          "lab/vendor.mjs": "5a18dfafd8436314d0c467423bbadc8ca1d68e7270911cb98d3792b4c50d5211",
+          "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a",
+          "tests/lab.test.mjs": "dd04e3231bdccd293468b978566abc1e55cf23a5ce9f48de319bf1fe7b8817ae",
+          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d"
+        },
+        "tree": "b241198f1bd78b8b1a3b410ff72399853f461696a8e54366901f6f5f0705e4d7"
+      },
+      "environment": "Isolated ECMAScript V8 adapter, actual pinned module and test bodies; Node assert and fixture file reads adapted; no Node process or browser.",
+      "input": "Exact Git source revision adabfe6852738d55d449f8fe56a1a416387ffe0c; executed named test groups: vendor namespace packages and rejection; two vendor packages may use the same local signal name with independent identity. The exact input file contents and imported renderer/glTF dependency bytes are pinned.",
+      "expected": "Load two independent vendor packages via documented contract.",
+      "actual": "PASS: all assertions in the named groups executed successfully. 28 scoped groups completed; one lab-wide static scan deliberately not executed. No new requirement coverage beyond the named groups.",
+      "limitations": "Discovery is install-by-manifest from a local file; there is no marketplace, signature check or remote index. Scoped adapter-based execution only; no Node process, browser, native target, physical qualification or independent approval. The complete group ran 26 passes and skipped the lab-wide static scan; this record cites only named passing groups. Re-execution is limited to the named assertions, not a Node/browser/full-suite run. Earlier evidence preserved in Git history at adabfe6852738d55d449f8fe56a1a416387ffe0c.",
+      "reviewer": "AI-assisted internal scoped execution; not independent review",
+      "timestamp": "2026-12-13"
+    },
+    {
+      "verification_id": "V-STU-ARC-003",
+      "kind": "internal-test",
+      "state": "TESTED",
+      "source": {
+        "files": {
+          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f",
+          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
+          "lab/domain.mjs": "5491dc8a3232bbe9ef9c3bd50aa9cefdc5f8fe6251554a3d20f4d4a1c806667f",
+          "lab/gltf.mjs": "1a595a2dbbc57ba2999454e77665574fba30ad0a92ee3e67b95054e0d52a42f0",
+          "lab/renderer.mjs": "ce0ec56f52190eb8201b0886de862951cb114cfa4e76bae15b0e573b0aa67790",
+          "lab/vendor.mjs": "5a18dfafd8436314d0c467423bbadc8ca1d68e7270911cb98d3792b4c50d5211",
+          "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a",
+          "tests/lab.test.mjs": "dd04e3231bdccd293468b978566abc1e55cf23a5ce9f48de319bf1fe7b8817ae",
+          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d"
+        },
+        "tree": "b241198f1bd78b8b1a3b410ff72399853f461696a8e54366901f6f5f0705e4d7"
+      },
+      "environment": "Isolated ECMAScript V8 adapter, actual pinned module and test bodies; Node assert and fixture file reads adapted; no Node process or browser.",
+      "input": "Exact Git source revision adabfe6852738d55d449f8fe56a1a416387ffe0c; executed named test groups: incompatible reassignment is rejected and a compatible host is accepted; incompatible placement leaves project unchanged. The exact input file contents and imported renderer/glTF dependency bytes are pinned.",
+      "expected": "Attempt incompatible assignments and confirm rejection; verify a compatible fixture.",
+      "actual": "PASS: all assertions in the named groups executed successfully. 28 scoped groups completed; one lab-wide static scan deliberately not executed. No new requirement coverage beyond the named groups.",
+      "limitations": "Constraints are the declared capability list, the enabled flag and the declared CPU budget. Safety constraints, timing and dependency conflicts beyond acyclicity are not modelled. Scoped adapter-based execution only; no Node process, browser, native target, physical qualification or independent approval. The complete group ran 26 passes and skipped the lab-wide static scan; this record cites only named passing groups. Re-execution is limited to the named assertions, not a Node/browser/full-suite run. Earlier evidence preserved in Git history at adabfe6852738d55d449f8fe56a1a416387ffe0c.",
+      "reviewer": "AI-assisted internal scoped execution; not independent review",
+      "timestamp": "2026-12-13"
+    },
+    {
+      "verification_id": "V-STU-ARC-006",
+      "kind": "internal-test",
+      "state": "TESTED",
+      "source": {
+        "files": {
+          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f",
+          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
+          "lab/domain.mjs": "5491dc8a3232bbe9ef9c3bd50aa9cefdc5f8fe6251554a3d20f4d4a1c806667f",
+          "lab/gltf.mjs": "1a595a2dbbc57ba2999454e77665574fba30ad0a92ee3e67b95054e0d52a42f0",
+          "lab/renderer.mjs": "ce0ec56f52190eb8201b0886de862951cb114cfa4e76bae15b0e573b0aa67790",
+          "lab/vendor.mjs": "5a18dfafd8436314d0c467423bbadc8ca1d68e7270911cb98d3792b4c50d5211",
+          "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a",
+          "tests/lab.test.mjs": "dd04e3231bdccd293468b978566abc1e55cf23a5ce9f48de319bf1fe7b8817ae",
+          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d"
+        },
+        "tree": "b241198f1bd78b8b1a3b410ff72399853f461696a8e54366901f6f5f0705e4d7"
+      },
+      "environment": "Isolated ECMAScript V8 adapter, actual pinned module and test bodies; Node assert and fixture file reads adapted; no Node process or browser.",
+      "input": "Exact Git source revision adabfe6852738d55d449f8fe56a1a416387ffe0c; executed named test groups: declared links and service dependencies are inspectable per component. The exact input file contents and imported renderer/glTF dependency bytes are pinned.",
+      "expected": "Select a reference component and inspect declared links.",
+      "actual": "PASS: all assertions in the named groups executed successfully. 28 scoped groups completed; one lab-wide static scan deliberately not executed. No new requirement coverage beyond the named groups.",
+      "limitations": "Links are declared topology, not solved electrical or software properties. There is no wiring harness, latency budget, power flow or software deployment solver. Scoped adapter-based execution only; no Node process, browser, native target, physical qualification or independent approval. The complete group ran 26 passes and skipped the lab-wide static scan; this record cites only named passing groups. Re-execution is limited to the named assertions, not a Node/browser/full-suite run. Earlier evidence preserved in Git history at adabfe6852738d55d449f8fe56a1a416387ffe0c.",
+      "reviewer": "AI-assisted internal scoped execution; not independent review",
+      "timestamp": "2026-12-13"
+    },
+    {
+      "verification_id": "V-STU-SDV-001",
+      "kind": "internal-test",
+      "state": "TESTED",
+      "source": {
+        "files": {
+          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f",
+          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
+          "lab/domain.mjs": "5491dc8a3232bbe9ef9c3bd50aa9cefdc5f8fe6251554a3d20f4d4a1c806667f",
+          "lab/gltf.mjs": "1a595a2dbbc57ba2999454e77665574fba30ad0a92ee3e67b95054e0d52a42f0",
+          "lab/renderer.mjs": "ce0ec56f52190eb8201b0886de862951cb114cfa4e76bae15b0e573b0aa67790",
+          "lab/vendor.mjs": "5a18dfafd8436314d0c467423bbadc8ca1d68e7270911cb98d3792b4c50d5211",
+          "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a",
+          "tests/lab.test.mjs": "dd04e3231bdccd293468b978566abc1e55cf23a5ce9f48de319bf1fe7b8817ae",
+          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d"
+        },
+        "tree": "b241198f1bd78b8b1a3b410ff72399853f461696a8e54366901f6f5f0705e4d7"
+      },
+      "environment": "Isolated ECMAScript V8 adapter, actual pinned module and test bodies; Node assert and fixture file reads adapted; no Node process or browser.",
+      "input": "Exact Git source revision adabfe6852738d55d449f8fe56a1a416387ffe0c; executed named test groups: service fixtures expose identity, interface, deployment, dependency and resource metadata. The exact input file contents and imported renderer/glTF dependency bytes are pinned.",
+      "expected": "Inspect and compare known service fixtures.",
+      "actual": "PASS: all assertions in the named groups executed successfully. 28 scoped groups completed; one lab-wide static scan deliberately not executed. No new requirement coverage beyond the named groups.",
+      "limitations": "The interface is a signal name plus unit, not a typed interface contract. Health is reduced to availability, and cost is the sum of declared ECU cost, not a real BOM. Scoped adapter-based execution only; no Node process, browser, native target, physical qualification or independent approval. The complete group ran 26 passes and skipped the lab-wide static scan; this record cites only named passing groups. Re-execution is limited to the named assertions, not a Node/browser/full-suite run. Earlier evidence preserved in Git history at adabfe6852738d55d449f8fe56a1a416387ffe0c.",
+      "reviewer": "AI-assisted internal scoped execution; not independent review",
+      "timestamp": "2026-12-13"
+    }
+  ],
+  "originalRequirements": [
+    {
+      "id": "STU-ARC-001",
+      "domain": "Architecture",
+      "statement": "Users SHALL add, remove, replace and reposition virtual ECUs without editing core code.",
+      "acceptance": "Modify a project using declared ECU types; validate resulting graph.",
+      "verification_id": "V-STU-ARC-001",
+      "method": "test/review",
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
+    },
+    {
+      "id": "STU-ARC-002",
+      "domain": "Architecture",
+      "statement": "Studio SHALL preview affected services and signals before virtual ECU removal.",
+      "acceptance": "Remove candidate ECU; preview must list all mapped affected entities without mutating state.",
+      "verification_id": "V-STU-ARC-002",
+      "method": "test/review",
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
+    },
+    {
+      "id": "STU-ARC-003",
+      "domain": "Architecture",
+      "statement": "Studio SHALL prevent incompatible service reassignment based on declared capabilities, resources, dependencies and safety constraints.",
+      "acceptance": "Attempt incompatible assignments and confirm rejection; verify a compatible fixture.",
+      "verification_id": "V-STU-ARC-003",
+      "method": "test/review",
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
+    },
+    {
+      "id": "STU-ARC-004",
+      "domain": "Architecture",
+      "statement": "Studio SHALL represent distributed, domain, zonal, centralized and hybrid configurations.",
+      "acceptance": "Load five fixtures and compare graph semantics.",
+      "verification_id": "V-STU-ARC-004",
+      "method": "test/review",
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
+    },
+    {
+      "id": "STU-ARC-005",
+      "domain": "Architecture",
+      "statement": "Studio SHALL support reversible transactions and architecture snapshots.",
+      "acceptance": "Apply, undo and redo a valid change; compare exact state.",
+      "verification_id": "V-STU-ARC-005",
+      "method": "test/review",
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
+    },
+    {
+      "id": "STU-ARC-006",
+      "domain": "Architecture",
+      "statement": "Studio SHALL expose network, electrical and software dependency graphs.",
+      "acceptance": "Select a reference component and inspect declared links.",
+      "verification_id": "V-STU-ARC-006",
+      "method": "test/review",
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
+    },
+    {
+      "id": "STU-SIG-001",
+      "domain": "Signals",
+      "statement": "Studio SHALL preserve vendor namespaces, original IDs, data types, units, schema versions and provenance.",
+      "acceptance": "Load two vendor fixtures with colliding local names; verify independent identities.",
+      "verification_id": "V-STU-SIG-001",
+      "method": "test/review",
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
+    },
+    {
+      "id": "STU-SIG-002",
+      "domain": "Signals",
+      "statement": "Signal samples SHALL include timestamp, clock domain, source kind and quality.",
+      "acceptance": "Reject samples missing required metadata.",
+      "verification_id": "V-STU-SIG-002",
+      "method": "test/review",
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
+    },
+    {
+      "id": "STU-SIG-003",
+      "domain": "Signals",
+      "statement": "Studio SHALL distinguish invalid, stale, unavailable and valid data without substituting fabricated values.",
+      "acceptance": "Remove signal source and verify unavailable state and no valid sample.",
+      "verification_id": "V-STU-SIG-003",
+      "method": "test/review",
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
+    },
+    {
+      "id": "STU-SIG-006",
+      "domain": "Signals",
+      "statement": "Studio SHALL enforce bounded queues and expose data loss and backpressure counters.",
+      "acceptance": "Stress admitted sample profile and verify bounds and counters.",
+      "verification_id": "V-STU-SIG-006",
+      "method": "test/review",
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
+    },
+    {
+      "id": "STU-SIG-007",
+      "domain": "Signals",
+      "statement": "Studio SHALL record and replay sessions with timebase and source provenance preserved.",
+      "acceptance": "Record fixture; replay and compare sample order and metadata.",
+      "verification_id": "V-STU-SIG-007",
+      "method": "test/review",
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
+    },
+    {
+      "id": "STU-EXT-001",
+      "domain": "Extensions",
+      "statement": "Studio SHALL discover versioned declarative extension manifests without rebuilding core.",
+      "acceptance": "Load two independent vendor packages via documented contract.",
+      "verification_id": "V-STU-EXT-001",
+      "method": "test/review",
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
+    },
+    {
+      "id": "STU-SIM-002",
+      "domain": "Simulation",
+      "statement": "Reference dynamics SHALL model speed, acceleration, steering, braking and position with documented assumptions.",
+      "acceptance": "Compare deterministic outputs against analytic reference cases.",
+      "verification_id": "V-STU-SIM-002",
+      "method": "test/review",
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
+    },
+    {
+      "id": "STU-SIM-004",
+      "domain": "Simulation",
+      "statement": "Studio SHALL support scenario controls, replay and deterministic fixed-step execution for the reference profile.",
+      "acceptance": "Repeat seed and inputs; compare exact sample sequences.",
+      "verification_id": "V-STU-SIM-004",
+      "method": "test/review",
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
+    },
+    {
+      "id": "STU-SDV-001",
+      "domain": "Software services",
+      "statement": "Studio SHALL represent service identity, interface, deployment, dependency, health and resource metadata.",
+      "acceptance": "Inspect and compare known service fixtures.",
+      "verification_id": "V-STU-SDV-001",
+      "method": "test/review",
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
+    }
+  ],
+  "originalTaskRecords": [
+    {
+      "id": "ARC-001",
+      "phase": "PHASE 4 — PLATFORM ARCHITECTURE",
+      "priority": "P0",
+      "priority_default": false,
+      "description": "Define the Studio architecture and system boundaries.",
+      "status": "TESTED",
+      "dependencies": [],
+      "commit": null,
+      "tests": [
+        "python tools/architecture.py --self-test",
+        "python tools/architecture.py",
+        "node --test tests/architecture.test.mjs"
+      ],
+      "evidence": [
+        "evidence/phase4-architecture-foundation-2026-12-11.txt",
+        "The layers, their permitted edges and the generated publication are checked against the resolved import graph"
+      ],
+      "blocker": null,
+      "requirements": [
+        "STU-ARC-001"
+      ],
+      "approval": null,
+      "features": [
+        "STU-FEAT-001"
+      ],
+      "acceptance": [
+        "ARC-001: Define the Studio architecture and system boundaries. A reviewer can repeat it and the recorded run is linked.",
+        "ARC-001: a second run with the same inputs reproduces the recorded result."
+      ],
+      "expected_evidence": [
+        "evidence/tasks/arc-001.txt"
+      ],
+      "disposition": null
+    },
+    {
+      "id": "ARC-005",
+      "phase": "PHASE 4 — PLATFORM ARCHITECTURE",
+      "priority": "P0",
+      "priority_default": false,
+      "description": "Define frontend and backend separation.",
+      "status": "TESTED",
+      "dependencies": [],
+      "commit": null,
+      "tests": [
+        "python tools/architecture.py",
+        "node --test tests/architecture.test.mjs"
+      ],
+      "evidence": [
+        "evidence/phase4-architecture-foundation-2026-12-11.txt",
+        "Headless core and domain are separated from view and app, and the direction is enforced: a core file importing the domain is rejected"
+      ],
+      "blocker": null,
+      "requirements": [
+        "STU-ARC-001"
+      ],
+      "approval": null,
+      "features": [
+        "STU-FEAT-001"
+      ],
+      "acceptance": [
+        "ARC-005: Define frontend and backend separation. A reviewer can repeat it and the recorded run is linked.",
+        "ARC-005: a second run with the same inputs reproduces the recorded result."
+      ],
+      "expected_evidence": [
+        "evidence/tasks/arc-005.txt"
+      ],
+      "disposition": null
+    },
+    {
+      "id": "ARC-014",
+      "phase": "PHASE 4 — PLATFORM ARCHITECTURE",
+      "priority": "P0",
+      "priority_default": false,
+      "description": "Define event and notification architecture.",
+      "status": "TESTED",
+      "dependencies": [],
+      "commit": null,
+      "tests": [
+        "node --test tests/core.test.mjs"
+      ],
+      "evidence": [
+        "evidence/phase4-architecture-foundation-2026-12-11.txt",
+        "Bounded ordered event bus: publish order, breadth-first delivery, backpressure drops and isolated handler failure"
+      ],
+      "blocker": null,
+      "requirements": [
+        "STU-ARC-001"
+      ],
+      "approval": null,
+      "features": [
+        "STU-FEAT-001"
+      ],
+      "acceptance": [
+        "ARC-014: Define event and notification architecture. A reviewer can repeat it and the recorded run is linked.",
+        "ARC-014: a second run with the same inputs reproduces the recorded result."
+      ],
+      "expected_evidence": [
+        "evidence/tasks/arc-014.txt"
+      ],
+      "disposition": null
+    },
+    {
+      "id": "ARC-016",
+      "phase": "PHASE 4 — PLATFORM ARCHITECTURE",
+      "priority": "P0",
+      "priority_default": false,
+      "description": "Define application error handling.",
+      "status": "TESTED",
+      "dependencies": [],
+      "commit": null,
+      "tests": [
+        "node --test tests/core.test.mjs"
+      ],
+      "evidence": [
+        "evidence/phase4-architecture-foundation-2026-12-11.txt",
+        "Error taxonomy: stable codes, refusal of an uncatalogued code, and describe/codeOf over any thrown value"
+      ],
+      "blocker": null,
+      "requirements": [
+        "STU-ARC-001"
+      ],
+      "approval": null,
+      "features": [
+        "STU-FEAT-001"
+      ],
+      "acceptance": [
+        "ARC-016: Define application error handling. A reviewer can repeat it and the recorded run is linked.",
+        "ARC-016: a second run with the same inputs reproduces the recorded result."
+      ],
+      "expected_evidence": [
+        "evidence/tasks/arc-016.txt"
+      ],
+      "disposition": null
+    }
+  ],
+  "originalFeatureRecords": [
+    {
+      "id": "STU-FEAT-002",
+      "name": "Declarative vendor signal admission",
+      "summary": "Reads versioned vendor signal documents, preserves namespace, type, unit and provenance, and refuses incompatible manifests.",
+      "state": "TESTED",
+      "requirements": [
+        "STU-SIG-001",
+        "STU-SIG-002",
+        "STU-SIG-003",
+        "STU-EXT-001",
+        "STU-EXT-002"
+      ],
+      "baseline": [
+        "ZARC-ENG-001"
+      ],
+      "tests": [
+        "tests/vendor.test.mjs",
+        "tests/evidence.test.mjs"
+      ],
+      "docs": [
+        "docs/signals.md",
+        "docs/extensions.md"
+      ],
+      "note": "Maps to ZARC-ENG-001 only for provenance and owner retention of imported facts."
+    },
+    {
+      "id": "STU-FEAT-006",
+      "name": "Fixed-step reference dynamics",
+      "summary": "Deterministic speed, acceleration, steering and position integration with scenario reset.",
+      "state": "TESTED",
+      "requirements": [
+        "STU-SIM-002",
+        "STU-SIM-004"
+      ],
+      "baseline": [],
+      "tests": [
+        "tests/lab.test.mjs"
+      ],
+      "docs": [
+        "docs/simulation.md"
+      ],
+      "note": "Reference profile only; no tire, thermal or co-simulation model is claimed."
+    }
+  ]
+}
