@@ -127,7 +127,7 @@ function imagesOf(gltf,buffers,limits){
   }
   const uri=image.uri,match=typeof uri==='string'?/^data:(image\/(?:png|jpeg));base64,([A-Za-z0-9+/=]+)$/.exec(uri):null;
   if(!match)fail('External textures are not admitted');
-  const bytes=decodeBase64(match[2]);
+  const bytes=decodeBase64(uri);
   if(bytes.length>limits.imageBytes)fail('Asset texture exceeds the admitted size limit');
   return admitted(match[1],bytes);
  });
@@ -393,9 +393,9 @@ export function describeAsset(parsed){
 
 /** Local bounded asset work shared by the worker and the synchronous fallback.
  * Source digest is over the original admitted bytes, not transformed geometry. */
-export async function parseAssetAndDigest(bytes,{describeOnly=false,subtle=globalThis.crypto?.subtle}={}){
+export async function parseAssetAndDigest(bytes,{describeOnly=false,subtle=globalThis.crypto?.subtle,signal}={}){
  if(!(bytes instanceof Uint8Array)||bytes.byteLength<20||bytes.byteLength>assetLimits.bytes)fail('Invalid local asset size');
  if(typeof describeOnly!=='boolean'||typeof subtle?.digest!=='function')fail('Invalid asset processing environment');
- const decoded=await decodeAssetBytes(bytes),parsed=parseAsset(decoded.bytes),digest=async data=>Array.from(new Uint8Array(await subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('');const sha256=await digest(bytes),decodedSha256=decoded.compression==='none'?sha256:await digest(decoded.bytes);
+ const decoded=await decodeAssetBytes(bytes,{signal}),parsed=parseAsset(decoded.bytes),digest=async data=>Array.from(new Uint8Array(await subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('');const sha256=await digest(bytes),decodedSha256=decoded.compression==='none'?sha256:await digest(decoded.bytes);
  return {sha256,decodedSha256,compression:decoded.compression,decodedBytes:decoded.bytes.byteLength,byteLength:bytes.byteLength,value:describeOnly?describeAsset(parsed):parsed};
 }
