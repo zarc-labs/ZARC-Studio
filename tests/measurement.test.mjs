@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import {exportTriggerWindowJSON,importTriggerWindowJSON,replayTriggerWindow,createTriggeredCapture,measurementStatistics,MeasurementSession,signalKey,createSignalCatalog,exportMeasurementJSON,importMeasurementJSON,exportMeasurementCSV,importMeasurementCSV,playback,signalSeries,eventTimeline,correlate,compareRuns,groupSignals,createReferenceMeasurement,importNativeQueueMeasurement,importVendorMeasurement,importRenodeMeasurement,runtimeMeasurementViews,importP01Campaign,importP01NativeMeasurement} from '../lab/measurement.mjs';
 import {mountInstrumentation} from '../lab/instruments.mjs';
 import {createReferenceSimulation,REFERENCE_DESCRIPTOR} from '../lab/simulation-reference.mjs';
+import {inspectArchitecture} from '../lab/architecture-model.mjs';
 
 const identity={version:1,workspaceId:'workspace',projectId:'project',sessionGeneration:1,sessionId:'run-1',providerId:'synthetic-fixture',mode:'synthetic'};
 const origin={providerVersion:'1.0.0',sourceRevision:null,artifactSha256:null,origin:'Synthetic test fixture; no native execution'};
@@ -419,6 +420,17 @@ test('native P01 measurement refuses incompatible provenance, mixed pins and con
 
 // Actual composition-root handlers with a fixture renderer; this is not GPU
 // or native execution. The same admitted P01 report is used by measurement.
+// The architecture below is the composition-root's loaded project: the twin
+// structure must be read from it, never from a constant.
+const p01TwinProject={version:1,name:'P01 twin architecture',kind:'EV',architecture:'zonal',parameters:{mass:1850,drag:.29,traction:4.1},
+ ecus:[{id:'front',name:'Front controller',xyz:[1.35,.8,-.52],cpu:20,cost:120,enabled:true,capabilities:['simulation']},
+  {id:'rear',name:'Rear controller',xyz:[-1.35,.8,.52],cpu:20,cost:120,enabled:true,capabilities:['simulation']},
+  {id:'body',name:'Body controller',xyz:[.8,.72,.72],cpu:20,cost:120,enabled:true,capabilities:['simulation']},
+  {id:'power',name:'Power controller',xyz:[-.8,.72,-.72],cpu:20,cost:120,enabled:true,capabilities:['simulation']},
+  {id:'hpc',name:'HPC',xyz:[0,1.05,0],cpu:20,cost:120,enabled:true,capabilities:['simulation']}],
+ services:[{id:'motion',name:'Motion coordinator',signal:'speed',unit:'m/s',cpu:2,ecu:'front',version:'1.0.0',requires:[]},
+  {id:'pose',name:'Position model',signal:'position',unit:'m',cpu:1,ecu:'hpc',version:'1.0.0',requires:['motion']}],
+ links:[{from:'body',to:'front',kind:'network'},{from:'power',to:'rear',kind:'network'},{from:'front',to:'hpc',kind:'network'},{from:'rear',to:'hpc',kind:'network'}],packages:[]};
 test('completed P01 3D presentation follows selected grants and disposes stale renderer',async()=>{
  const source=await readFile(new URL('../studio/runtime.mjs',import.meta.url),'utf8');
  const start=source.indexOf('let twinRenderer=null'),end=source.indexOf('function clearMeasurements(',start);
@@ -430,13 +442,21 @@ test('completed P01 3D presentation follows selected grants and disposes stale r
  const rendered=n=>[n.textContent,...n.children.map(rendered)].join(' ');
  const nodes=new Map(),$=id=>{if(!nodes.has(id))nodes.set(id,node());return nodes.get(id)};
  const documentStub={createElement:node,activeElement:null};
- let calls=[],disposed=0,make=async()=>({backend:'fixture',setFlows(v){calls.push(['flows',v])},sync(p){calls.push(['topology',p.ecus.length])},motion(v){calls.push(['motion',v])},setView(){},stats(){return{}},indicateNativeGrant(v){calls.push(['indicate',v])},dispose(){disposed++}});
- const api=new Function('$','document','notify','measurements','makeRenderer',source.slice(start,end)+'\nreturn {clearTwin,showTwin,renderTwin};')($,documentStub,()=>{},[],(...args)=>make(...args));
+ let calls=[],disposed=0,syncedModel=null,make=async()=>({backend:'fixture',setFlows(v){calls.push(['flows',v])},sync(p){syncedModel=p;calls.push(['topology',p.ecus.length])},motion(v){calls.push(['motion',v])},setView(){},stats(){return{}},indicateNativeGrant(v){calls.push(['indicate',v])},dispose(){disposed++}});
+ const api=new Function('$','document','notify','measurements','makeRenderer','inspectArchitecture','nativeArchitecture',source.slice(start,end)+'\nreturn {clearTwin,showTwin,renderTwin};')($,documentStub,()=>{},[],(...args)=>make(...args),inspectArchitecture,()=>structuredClone(p01TwinProject));
  const report=nativeP01MeasurementFixture(2);
  api.clearTwin();assert.equal($('nativeTwinPanel').hidden,true);
  api.showTwin(report.frames);assert.equal($('nativeTwinFrame').value,'2');
  await $('nativeTwinOpen').onclick();
  assert.deepEqual(calls.slice(0,3),[['flows',false],['topology',5],['motion',null]]);
+ // The renderer receives the loaded project topology, not a constant: ECU identity,
+ // anchor position, declared links and hosted services all come from p01TwinProject.
+ assert.equal(syncedModel.kind,'EV');
+ assert.deepEqual(syncedModel.ecus.map(e=>e.id),['body','front','hpc','power','rear']);
+ assert.deepEqual(syncedModel.ecus.find(e=>e.id==='front').xyz,[1.35,.8,-.52]);
+ assert.deepEqual(syncedModel.links.map(l=>[l.from,l.to,l.kind]),[['body','front','network'],['front','hpc','network'],['power','rear','network'],['rear','hpc','network']]);
+ assert.deepEqual(syncedModel.services.map(s=>[s.id,s.ecu]),[['motion','front'],['pose','hpc']]);
+ assert.match(rendered($('nativeTwinValues')),/3D structure from loaded project P01 twin architecture/);
  assert.deepEqual(calls.at(-1),['indicate',{front:1,rear:0,body:1,power:0,hpc:1}]);
  $('nativeTwinFrame').value='1';api.renderTwin();assert.match(rendered($('nativeTwinValues')),/Grant 1 \/ 2/);
  api.clearTwin();assert.equal(disposed,1);assert.equal($('nativeTwinPanel').hidden,true);
