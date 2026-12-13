@@ -2,12 +2,36 @@
 import {constants} from 'node:fs';
 import {open,lstat} from 'node:fs/promises';
 import {isAbsolute} from 'node:path';
-import {createConfiguredAuthenticator} from './collaboration-http.mjs';
+import {createHash} from 'node:crypto';
 
 const MAX_BYTES=1_000_000;
 const HEX=/^[a-f0-9]{64}$/;
+const SUBJECT=/^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/;
+const isHex=value=>typeof value==='string'&&HEX.test(value);
+const digest=value=>createHash('sha256').update(value,'utf8').digest('hex');
 const exact=(value,keys)=>value!==null&&typeof value==='object'&&!Array.isArray(value)&&
  Object.keys(value).length===keys.length&&keys.every(key=>Object.hasOwn(value,key));
+export function createConfiguredAuthenticator({credentials,now=Date.now}={}) {
+ if(!Array.isArray(credentials)||credentials.length>1024||typeof now!=='function')
+  throw Error('Credential configuration required');
+ const records=new Map();
+ for(const record of credentials) {
+  if(!exact(record,['subject','tokenSha256','expiresAt']))throw Error('Invalid collaboration credential');
+  const {subject,tokenSha256,expiresAt}=record;
+  if(typeof subject!=='string'||!SUBJECT.test(subject)||!isHex(tokenSha256)||
+     !Number.isSafeInteger(expiresAt)||expiresAt<=0||records.has(tokenSha256))
+   throw Error('Invalid collaboration credential');
+  records.set(tokenSha256,{subject,expiresAt});
+ }
+ return Object.freeze({
+  authenticate(token) {
+   if(!isHex(token))return null;
+   const time=now(),record=records.get(digest(token));
+   return Number.isSafeInteger(time)&&time>=0&&record&&record.expiresAt>time?record.subject:null;
+  },
+  revoke(tokenSha256){return records.delete(tokenSha256);}
+ });
+}
 const same=(a,b)=>a.dev===b.dev&&a.ino===b.ino&&a.size===b.size&&
  a.mtimeNs===b.mtimeNs&&a.ctimeNs===b.ctimeNs&&a.mode===b.mode;
 function privateRecord(info) {
