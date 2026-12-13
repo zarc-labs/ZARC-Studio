@@ -9,6 +9,19 @@ import {mountAssemblyGeometry} from './electronic-assembly.mjs';
 const MAX_ARCS=96,MAX_FLOWS=16,MAX_ASSET_BYTES=8388608;
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
 
+// Only merge non-pickable static tubes with identical material and visibility.
+export function batchStaticLinks(arcs,activeMaterial,root,merge){
+ const groups=new Map(),batches=[];
+ for(const arc of arcs){const key=arc.link.kind+':'+(arc.mesh.material===activeMaterial?'active':'offline');let group=groups.get(key);if(!group){group=[];groups.set(key,group);}group.push(arc);}
+ for(const group of groups.values()){
+  const meshes=group.map(a=>a.mesh),kind=group[0].link.kind;let merged=null;
+  if(meshes.length>1&&typeof merge==='function')try{merged=merge(meshes);}catch{/* preserve individual geometry on unsupported merge */}
+  if(merged&&!meshes.includes(merged)){merged.name='batched '+kind;merged.material=meshes[0].material;merged.isPickable=false;merged.alpha=.55;merged.parent=root;for(const mesh of meshes)mesh.dispose();batches.push({kind,mesh:merged});}
+  else for(const mesh of meshes){mesh.parent=root;batches.push({kind,mesh});}
+ }
+ return batches;
+}
+
 export function referenceDetailForTier(tier,mode='auto'){
  if(!Number.isInteger(tier)||tier<0||tier>3)throw RangeError('Invalid quality tier');
  return tier>=2?'low':tier===0&&['ultra','cinematic'].includes(mode)?'high':'standard';
@@ -406,13 +419,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   }
   // Non-pickable static tubes with identical material and visibility are safe to batch.
   // Merge before parenting so the current vehicle world transform is not baked twice.
-  arcCount=arcs.length;const groups=new Map();for(const arc of arcs){const key=arc.link.kind+':'+(arc.mesh.material===accent?'active':'offline');let group=groups.get(key);if(!group){group=[];groups.set(key,group);}group.push(arc);}
-  for(const group of groups.values()){
-   const meshes=group.map(a=>a.mesh),kind=group[0].link.kind;let merged=null;
-   if(meshes.length>1&&typeof B.Mesh.MergeMeshes==='function')try{merged=B.Mesh.MergeMeshes(meshes,false,true);}catch{/* preserve individual geometry on unsupported merge */}
-   if(merged){merged.name='batched '+kind;merged.material=meshes[0].material;merged.isPickable=false;merged.alpha=.55;merged.parent=root;for(const mesh of meshes)mesh.dispose();arcBatches.push({kind,mesh:merged});}
-   else for(const mesh of meshes){mesh.parent=root;arcBatches.push({kind,mesh});}
-  }
+  arcCount=arcs.length;arcBatches=batchStaticLinks(arcs,accent,root,typeof B.Mesh.MergeMeshes==='function'?meshes=>B.Mesh.MergeMeshes(meshes,false,true):null);
   apply();
  }
  function disposeAsset(){
