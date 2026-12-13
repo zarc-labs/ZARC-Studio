@@ -248,12 +248,22 @@ export function fromKicadBoard(input,scope){
    need(++padCount<=12000&&typeof p[1]==='string'&&p[1].length<=96&&['thru_hole','smd','connect','np_thru_hole'].includes(p[2])&&text(p[3],64),'Invalid or oversized pad inventory');
    const pa=vector(p,'at',2,3),size=vector(p,'size',2),pl=record(p,'layers');
    need(size.every(v=>v>0)&&pl.length>=2&&pl.length<=128&&pl.slice(1).every(v=>text(v,128)),'Invalid pad size/layers');
-   const drill=record(p,'drill',false);
-   const centeredRound=drill?.length===2&&typeof drill[1]==='string';
-   const drillMm=centeredRound?number(drill[1],{positive:true}):null;
-   need(drillMm===null||drillMm<=Math.min(...size),'Pad drill exceeds pad dimensions');
+   const drill=record(p,'drill',false),offset=drill?record(drill,'offset',false):null;
+   const args=drill?drill.slice(1).filter(v=>!tag(v,'offset')):[];
+   const oval=args[0]==='oval',dimensions=oval?args.slice(1):args;
+   let dx=null,dy=null,profile='absent',offsetX=0,offsetY=0;
+   if(offset){need(offset.length===3,'Invalid copper shape offset');offsetX=number(offset[1]);offsetY=number(offset[2]);}
+   if(drill&&dimensions.length){
+    if(dimensions.every(v=>typeof v==='string')&&(oval?[1,2].includes(dimensions.length):dimensions.length===1)){
+     dx=number(dimensions[0],{positive:true});dy=dimensions.length===2?number(dimensions[1],{positive:true}):dx;
+     profile=oval&&dx!==dy?'centered-oval':'centered-round';
+    }else profile='unsupported-extended';
+   }
+   const complex=p.slice(1).some(v=>Array.isArray(v)&&['padstack','backdrill','tertiary_drill','secondary_drill','rect_delta','chamfer','primitives'].includes(v[0]));
+   const ratio=field(p,'roundrect_rratio',false),cornerRatio=ratio===null?null:number(ratio);
+   need(cornerRatio===null||cornerRatio>=0&&cornerRatio<=.5,'Invalid rounded pad corner ratio');
    const pid=fid+'/pad/'+i;
-   b.add(pid,fid,'pad',reference+' pad '+(p[1]||'(unnumbered)'),{padNumber:p[1],padType:p[2],shape:p[3],localXmm:pa[0],localYmm:pa[1],localRotationDeg:pa[2]??0,boardRotationDeg:pa[2]??0,drillMm,drillProfile:drill===null?'absent':centeredRound?'centered-round':'unsupported-oval-offset-or-extended',widthMm:size[0],heightMm:size[1],declaredLayers:JSON.stringify(pl.slice(1)),identityScope:'revision-local; explicit registry association required'});
+   b.add(pid,fid,'pad',reference+' pad '+(p[1]||'(unnumbered)'),{padNumber:p[1],padType:p[2],shape:p[3],localXmm:pa[0],localYmm:pa[1],localRotationDeg:pa[2]??0,boardRotationDeg:pa[2]??0,drillMm:profile==='centered-round'?dx:null,drillWidthMm:dx,drillHeightMm:dy,drillProfile:complex?'unsupported-extended':profile,copperOffsetXmm:offsetX,copperOffsetYmm:offsetY,cornerRatio,complexPadProfile:complex,widthMm:size[0],heightMm:size[1],declaredLayers:JSON.stringify(pl.slice(1)),identityScope:'revision-local; explicit registry association required'});
    connect(p,pid);
   }
  }
