@@ -1,4 +1,7 @@
 {
+  "scope": "HISTORICAL_SNAPSHOT",
+  "source_commit": "a37c20c57446fa177de152713be2302915f6259a",
+  "source_manifest_blob": "0ae569f61e466af0dc06d3c2501b91705438c5b3",
   "status": "DRAFT_UNSIGNED",
   "version": "0.1.0-draft",
   "files": {
