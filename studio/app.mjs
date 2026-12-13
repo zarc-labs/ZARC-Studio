@@ -26,6 +26,7 @@ import {rankSearch,declaredResources,anchorSeparation,boundedPlot,histogram,vali
 import {createI18n,bindLocale,languages} from './i18n.mjs';
 import {mountVirtualWindow} from './virtual-window.mjs';
 import {workspacePreset} from './workspace-presets.mjs';
+import {replacementTypes,planEcuReplacement} from './ecu-replacement.mjs';
 import {createNestedDock,initialNestedDock} from './nested-docking.mjs';
 let languageStorage;try{languageStorage=globalThis.localStorage;}catch{}
 const i18n=createI18n({storage:languageStorage,preferredLanguages:navigator.languages??[navigator.language]});
@@ -187,6 +188,7 @@ function renderProject(){assistant?.refreshScope();const p=project.snapshot(),av
  const q=$('componentSearch').value.toLowerCase();$('componentList').replaceChildren(...p.ecus.filter(x=>(x.name+' '+x.id).toLowerCase().includes(q)).map(x=>{const b=button(x.name+' · '+(x.enabled?'Enabled':'Disabled'),()=>pick(x.id));b.dataset.ecuId=x.id;b.setAttribute('aria-pressed',String(x.id===selected));return b;}));
  $('selectedInfo').replaceChildren(...(current?[text('strong',current.name),text('p',current.id,'hint'),text('p',current.enabled?'Configured enabled':'Configured disabled'),...p.services.filter(s=>s.ecu===selected).map(s=>text('p',s.name+' · '+s.version+' · '+(av[s.id]?'available':'unavailable'),'hint'))]:[text('p','No component selected.')]));
  $('ecuForm').hidden=!current;$('ecuToggle').disabled=!current;$('isolateSelected').disabled=!current||!renderer;$('inspectSelectedHardware').disabled=!current;$('ecuToggle').textContent=current?.enabled?'Disable ECU':'Restore ECU';const impactText=current?.enabled?describeEcuImpact(project.preview(current.id)):'';if($('selectedImpact').textContent!==impactText)$('selectedImpact').textContent=impactText;
+ opts('ecuReplacementType',replacementTypes(p).map(v=>[v.id,v.name+' · '+v.source]));$('ecuReplacementType').disabled=!current;$('ecuReplace').disabled=!current;
  if(current){$('ecuName').value=current.name;$('ecuCpu').value=current.cpu;['ecuX','ecuY','ecuZ'].forEach((id,i)=>{$(id).value=current.xyz[i];});}
  twin.refresh(p,projectId,generation,selected);
  const ecus=p.ecus.map(x=>[x.id,x.name]);for(const id of ['linkFrom','linkTo','hostChoice','anchorA','anchorB'])opts(id,ecus);opts('serviceChoice',p.services.map(x=>[x.id,x.name]));
@@ -210,6 +212,7 @@ $('applyName').onclick=()=>guard(()=>mutate(()=>project.edit(p=>{p.name=$('renam
 $('ecuForm').onsubmit=e=>{e.preventDefault();guard(()=>mutate(()=>project.edit(p=>{const x=p.ecus.find(e=>e.id===selected);if(!x)throw Error(t('selectEcu'));x.name=$('ecuName').value.trim();x.cpu=Number($('ecuCpu').value);x.xyz=['ecuX','ecuY','ecuZ'].map(id=>Number($(id).value));})));};
 $('ecuToggle').onclick=()=>guard(()=>{const e=selectedEcu();if(!e)return;if(e.enabled){const impact=project.preview(e.id);const impactText=describeEcuImpact(impact);$('selectedImpact').textContent=impactText;if(!confirm('Disable '+e.name+'? '+impactText))return;mutate(()=>project.remove(e.id));}else mutate(()=>project.restore(e.id));});
 $('ecuAdd').onclick=()=>guard(()=>mutate(()=>{const id='ecu-'+crypto.randomUUID();project.add(ecu(id,'New virtual ECU',0,0,20));selected=id;}));
+$('ecuReplace').onclick=()=>guard(()=>{const id=selected,type=$('ecuReplacementType').value,plan=planEcuReplacement(project.snapshot(),id,type),s=plan.summary;const message='Replace virtual ECU '+s.ecu+' with '+s.newName+' ('+s.source+')? CPU budget '+s.oldCpu+' → '+s.newCpu+'; allocated '+s.allocatedCpu+'. Illustrative cost '+s.oldCost+' → '+s.newCost+'. Retain identity, position, enabled state, services and links. Services: '+(s.services.join(', ')||'none')+'. Signals: '+(s.signals.join(', ')||'none')+'.';if(!confirm(message))return;mutate(()=>project.load(plan.candidate));notify('Virtual replacement applied to '+id+'; no physical action.');});
 $('linkForm').onsubmit=e=>{e.preventDefault();guard(()=>mutate(()=>editConnection(project,{action:'add',from:$('linkFrom').value,to:$('linkTo').value,kind:$('linkKind').value})));};
 $('assignForm').onsubmit=e=>{e.preventDefault();guard(()=>mutate(()=>project.assign($('serviceChoice').value,$('hostChoice').value)));};
 $('notes').oninput=()=>{notesDirty=true;};$('notesExport').onclick=()=>{download('zarc-notes.txt',$('notes').value,'text/plain');notesDirty=false;};
