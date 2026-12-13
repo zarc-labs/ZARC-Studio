@@ -11,6 +11,8 @@ on:
       - 'tools/visualization-qualification.mjs'
       - 'tools/make-reference-assets.mjs'
       - 'tests/cinematic-visualization.test.mjs'
+      - 'tests/automotive-pbr.test.mjs'
+      - 'lab/asset-worker*.mjs'
       - '.github/workflows/automotive-visualization.yml'
   push:
     branches: [main]
@@ -46,7 +48,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: npm ci --ignore-scripts
-      - run: node --test tests/vehicle-geometry.test.mjs tests/gltf.test.mjs tests/visualization-controls.test.mjs tests/cinematic-visualization.test.mjs
+      - run: node --test tests/vehicle-geometry.test.mjs tests/gltf.test.mjs tests/visualization-controls.test.mjs tests/cinematic-visualization.test.mjs tests/automotive-pbr.test.mjs
       - run: node tools/make-reference-assets.mjs
       - run: npm install --ignore-scripts --no-save --no-package-lock playwright@1.58.2
       - run: npx playwright install --with-deps chromium

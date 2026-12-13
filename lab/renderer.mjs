@@ -1,7 +1,7 @@
 // Renderer candidate: locally installed Babylon.js only; never reads physical inputs.
 // WebGL 2 is used deliberately: WebGPU in the UMD build pulls external wasm, which this offline
 // candidate must not request. Imported assets are parsed by lab/gltf.mjs before any GPU work.
-import {describeAsset} from './gltf.mjs';
+import {describeAsset,textureBindingKey} from './gltf.mjs';
 import {processLocalAsset} from './asset-worker-client.mjs';
 import {createVehicleGeometry} from './vehicle-geometry.mjs';
 import {mountAssemblyGeometry} from './electronic-assembly.mjs';
@@ -337,14 +337,17 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   for(const [role,spec] of Object.entries(geometry.materials)){const material=new B.PBRMaterial('authored-'+role,scene);material.albedoColor=new B.Color3(...spec.baseColor.slice(0,3));material.metallic=spec.metallic;material.roughness=spec.roughness;material.backFaceCulling=!spec.doubleSided;material.twoSidedLighting=spec.doubleSided;if(role==='lamp'){material.emissiveColor=new B.Color3(.38,.72,1);material.emissiveIntensity=.9;}if(role==='paint'){material.clearCoat.isEnabled=true;material.clearCoat.intensity=.7;material.clearCoat.roughness=.09;}if(['paint','rubber','interior','grille','trim'].includes(role)){try{const texture=authoredNormalTexture(B,scene,role);material.bumpTexture=texture;material.bumpTexture.level=role==='paint'?.12:role==='rubber'?.65:.35;authoredTextures.push(texture);}catch{}}authoredMaterials.set(role,{material,alpha:spec.baseColor[3]});}
   for(const part of geometry.components){const mesh=new B.Mesh('authored-'+part.id,scene),data=new B.VertexData();data.positions=part.positions.map((v,i)=>i%3===2?-v:v);data.normals=part.normals.map((v,i)=>i%3===2?-v:v);data.indices=part.indices.slice();for(let i=0;i<data.indices.length;i+=3){const tmp=data.indices[i+1];data.indices[i+1]=data.indices[i+2];data.indices[i+2]=tmp;}data.uvs=part.uvs;data.applyToMesh(mesh);const base=new B.Vector3(part.transform.translation[0],part.transform.translation[1],-part.transform.translation[2]),offset=new B.Vector3(part.explodeOffset[0],part.explodeOffset[1],-part.explodeOffset[2]);mesh.position.copyFrom(base);mesh.material=authoredMaterials.get(part.role).material;mesh.parent=part.wheel?root:shell;mesh.receiveShadows=true;mesh.isPickable=false;cast(mesh);authoredParts.push({mesh,base,offset,id:part.id,name:part.name,group:part.group,role:part.role,wheel:part.wheel??null,triangles:part.indices.length/3});}authoredKind=kind;authoredDetail=geometry.detail;}
  const opacityTargets=new Map();let walkthrough=false,videoSize=null;
- const assetSurfaces=new Map(),assetTextures=[],assetWheels=[],defaultAssetSurface=Object.freeze({name:'default glTF',baseColor:[1,1,1,1],metallic:1,roughness:1,doubleSided:false,texture:null,alphaMode:'OPAQUE'});let assetJob=null,disposed=false;
+ const assetSurfaces=new Map(),assetTextures=new Map(),assetWheels=[],defaultAssetSurface=Object.freeze({name:'default glTF',baseColor:[1,1,1,1],metallic:1,roughness:1,doubleSided:false,texture:null,alphaMode:'OPAQUE'});let assetJob=null,disposed=false;
  let qualityMode='auto',scaling=1,flowLimit=MAX_FLOWS,flows=true,reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches??false;
  let motionState=null,pitch=0,roll=0,spin=0,degraded=false,idleEnabled=false,forcedContinuous=false,idle=false,wakeUntil=performance.now()+1500;
  let loopController=null;const pendingCaptures=new Set();
  const visibleViewport=()=>!document.hidden&&canvas.isConnected&&canvas.clientWidth>0&&canvas.clientHeight>0;
  function wake(ms=1000){if(disposed)return;wakeUntil=Math.max(wakeUntil,performance.now()+ms);if(visibleViewport())loopController?.resume();}
  const cameraWake=()=>wake(1500);for(const name of ['pointerdown','pointermove','pointerup','wheel','keydown'])canvas.addEventListener(name,cameraWake,{passive:true});
- function dataUrl(image){let binary='';for(const byte of image.bytes)binary+=String.fromCharCode(byte);return 'data:'+image.mimeType+';base64,'+btoa(binary)}
+ const assetAlphaModes=new Map(),assetTextureUrls=new Set();
+ function textureFor(binding){return binding?assetTextures.get(textureBindingKey(binding)):null;}
+ function configureTexture(texture,binding){const wrap={33071:B.Texture.CLAMP_ADDRESSMODE,33648:B.Texture.MIRROR_ADDRESSMODE,10497:B.Texture.WRAP_ADDRESSMODE};texture.wrapU=wrap[binding.wrapS];texture.wrapV=wrap[binding.wrapT];texture.gammaSpace=binding.colorSpace==='srgb';if(binding.role==='normal')texture.level=binding.level;return texture;}
+ function sampling(binding){const nearest=binding.magFilter===9728;return ({9728:nearest?B.Texture.NEAREST_NEAREST:B.Texture.LINEAR_NEAREST,9729:nearest?B.Texture.NEAREST_LINEAR:B.Texture.BILINEAR_SAMPLINGMODE,9984:nearest?B.Texture.NEAREST_NEAREST_MIPNEAREST:B.Texture.LINEAR_NEAREST_MIPNEAREST,9985:nearest?B.Texture.NEAREST_LINEAR_MIPNEAREST:B.Texture.LINEAR_LINEAR_MIPNEAREST,9986:nearest?B.Texture.NEAREST_NEAREST_MIPLINEAR:B.Texture.LINEAR_NEAREST_MIPLINEAR,9987:nearest?B.Texture.NEAREST_LINEAR_MIPLINEAR:B.Texture.TRILINEAR_SAMPLINGMODE})[binding.minFilter]??B.Texture.TRILINEAR_SAMPLINGMODE;}
  // Authored glTF materials are rendered as declared: base colour, metallic, roughness, texture,
  // double-sided culling and alpha mode. Nothing is re-guessed from mesh names.
  function assetMaterial(surface){
@@ -354,13 +357,24 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   material.albedoColor=new B.Color3(...surface.baseColor.slice(0,3));
   material.metallic=surface.metallic;material.roughness=surface.roughness;
   material.backFaceCulling=!surface.doubleSided;material.twoSidedLighting=surface.doubleSided;
-  if(surface.texture!==null&&assetTextures[surface.texture])material.albedoTexture=assetTextures[surface.texture];
-  const baseAlpha=surface.baseColor[3],translucent=surface.alphaMode==='BLEND'||baseAlpha<1;
-  assetSurfaces.set(surface,{material,baseAlpha,translucent});
-  setAlpha(material,surface.alphaMode==='BLEND'?baseAlpha:1);
+  const maps=surface.maps??{};
+  material.albedoTexture=textureFor(maps.baseColor);
+  material.metallicTexture=textureFor(maps.metallicRoughness);
+  material.useRoughnessFromMetallicTextureAlpha=false;material.useRoughnessFromMetallicTextureGreen=true;material.useMetallnessFromMetallicTextureBlue=true;
+  material.bumpTexture=textureFor(maps.normal);
+  material.ambientTexture=textureFor(maps.occlusion);material.ambientTextureStrength=maps.occlusion?.level??1;material.useAmbientInGrayScale=true;
+  material.emissiveTexture=textureFor(maps.emissive);material.emissiveColor=new B.Color3(...(surface.emissive??[0,0,0]));
+  material.indexOfRefraction=surface.indexOfRefraction??1.5;
+  if(surface.clearcoat?.factor>0){material.clearCoat.isEnabled=true;material.clearCoat.intensity=surface.clearcoat.factor;material.clearCoat.roughness=surface.clearcoat.roughness;}
+  const baseAlpha=surface.alphaMode==='OPAQUE'?1:surface.baseColor[3];
+  material.alphaCutOff=surface.alphaCutoff??.5;
+  if(material.albedoTexture&&surface.alphaMode!=='OPAQUE'){material.albedoTexture.hasAlpha=true;material.useAlphaFromAlbedoTexture=true;}
+  assetAlphaModes.set(material,{mode:surface.alphaMode,baseAlpha});
+  assetSurfaces.set(surface,{material,baseAlpha,mode:surface.alphaMode});
+  setAlpha(material,baseAlpha);
   return material;
  }
- function setAlpha(material,value){material.alpha=value;material.transparencyMode=value<1?B.Material.MATERIAL_ALPHABLEND:B.Material.MATERIAL_OPAQUE;}
+ function setAlpha(material,value){material.alpha=value;const declared=assetAlphaModes.get(material),faded=declared&&value<declared.baseAlpha-.001;material.transparencyMode=declared?.mode==='MASK'?(faded?B.Material.MATERIAL_ALPHATESTANDBLEND:B.Material.MATERIAL_ALPHATEST):declared?.mode==='BLEND'||value<1?B.Material.MATERIAL_ALPHABLEND:B.Material.MATERIAL_OPAQUE;}
  function targetAlpha(material,value){
   if(reduced||userReduced||!snapshot){opacityTargets.delete(material);setAlpha(material,value);}
   else if(Math.abs(material.alpha-value)>.002){opacityTargets.set(material,value);}
@@ -370,7 +384,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   wake();if(!snapshot)return;
   const wire=view==='wireframe',solid=view==='solid'||wire,overlay=['power','allocation','services'].includes(view),alpha=view==='transparent'?.30:(view==='xray'||overlay)?.24:view==='exploded'?.6:solid?1:view==='isolated'?.2:0,glassAlpha=view==='solid'?.45:view==='exploded'?.38:.18;
   targetAlpha(paint,alpha);targetAlpha(glass,glassAlpha);for(const mat of [trim,rubber,rimMat])targetAlpha(mat,view==='transparent'?.30:1);for(const material of [paint,glass,trim,rubber,rimMat])material.wireframe=wire;
-  for(const surface of assetSurfaces.values()){surface.material.wireframe=wire;targetAlpha(surface.material,Math.min(1,(surface.translucent?glassAlpha:alpha)*surface.baseAlpha));}
+  for(const surface of assetSurfaces.values()){surface.material.wireframe=wire;targetAlpha(surface.material,Math.min(1,(solid?1:alpha)*surface.baseAlpha));}
   const procedural=!asset&&view!=='network'&&view!=='isolated';
   for(const p of parts)p.mesh.setEnabled(procedural&&!authoredParts.length);
   for(const w of wheelPivots)w.setEnabled(procedural&&!authoredParts.length);
@@ -423,8 +437,8 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   apply();
  }
  function disposeAsset(){
-  for(const surface of assetSurfaces.values()){opacityTargets.delete(surface.material);surface.material.dispose();}assetSurfaces.clear();
-  for(const texture of assetTextures)texture.dispose();assetTextures.length=0;
+  for(const surface of assetSurfaces.values()){opacityTargets.delete(surface.material);assetAlphaModes.delete(surface.material);surface.material.dispose();}assetSurfaces.clear();
+  for(const texture of assetTextures.values())texture.dispose();assetTextures.clear();for(const url of assetTextureUrls)URL.revokeObjectURL(url);assetTextureUrls.clear();
   if(assetRoot)for(const mesh of assetRoot.getChildMeshes())mesh.dispose();
   for(const wheel of assetWheels)wheel.pivot.dispose();assetWheels.length=0;
   if(!assetRoot)return;
@@ -446,24 +460,25 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    checkAssetSignal(signal);
    if(bytes.byteLength!==file.size||bytes.byteLength>MAX_ASSET_BYTES)throw Error('Asset length changed');
    onProgress('validating',null);
-   const parseStart=performance.now();const {value:parsed,sha256,execution:assetProcessing}=await processLocalAsset(bytes,{signal});timings.parseAndDigestMs=performance.now()-parseStart;
+   const parseStart=performance.now();const {value:parsed,sha256,decodedSha256,compression,decodedBytes,execution:assetProcessing}=await processLocalAsset(bytes,{signal});timings.parseAndDigestMs=performance.now()-parseStart;
    checkAssetSignal(signal);
    groupFilter='';componentId='';componentIsolated=false;disposeAsset();
    assetRoot=new B.TransformNode('asset',scene);assetRoot.parent=shell;assetRoot.setEnabled(false);
-   onProgress('textures',parsed.images.length?0:1);
+   const bindings=parsed.texturePlan.bindings;onProgress('textures',bindings.length?0:1);
    let decoded=0;const textureStart=performance.now();
    // Decode only admitted embedded images; do not make a remote request.
-   for(const image of parsed.images){
+   for(const binding of bindings){
+    const image=parsed.images[binding.source];
     checkAssetSignal(signal);
     await new Promise((resolve,reject)=>{
-     let settled=false,timer=null;
+     let settled=false,timer=null,url=null;
      const finish=(error)=>{if(settled)return;settled=true;clearTimeout(timer);signal.removeEventListener('abort',abort);if(error)reject(error);else resolve();};
      const abort=()=>finish(new DOMException('Asset import cancelled','AbortError'));
      signal.addEventListener('abort',abort,{once:true});
      timer=setTimeout(()=>finish(Error('Asset texture decode timed out')),15000);
-     try{const texture=new B.Texture(dataUrl(image),scene,false,false,B.Texture.TRILINEAR_SAMPLINGMODE,()=>finish(),()=>finish(Error('Asset texture decode failed')));texture.gammaSpace=true;assetTextures.push(texture);}catch(e){finish(e);}
+     try{url=URL.createObjectURL(new Blob([image.bytes],{type:image.mimeType}));assetTextureUrls.add(url);const texture=new B.Texture(url,scene,[9728,9729].includes(binding.minFilter),false,sampling(binding),()=>finish(),()=>finish(Error('Asset texture decode failed')));assetTextures.set(binding.key,texture);configureTexture(texture,binding);}catch(e){finish(e);}
     });
-    checkAssetSignal(signal);onProgress('textures',++decoded/parsed.images.length);
+    checkAssetSignal(signal);onProgress('textures',++decoded/bindings.length);
    }
    timings.textureDecodeMs=performance.now()-textureStart;onProgress('geometry',0);
   const geometryStart=performance.now();let batchStart=geometryStart,uploaded=0;
@@ -488,7 +503,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    uploaded++;if(uploaded===parsed.meshes.length||uploaded%4===0||performance.now()-batchStart>=8){timings.geometryBatches++;onProgress('geometry',uploaded/parsed.meshes.length);if(uploaded<parsed.meshes.length){await new Promise(resolve=>setTimeout(resolve,0));checkAssetSignal(signal);batchStart=performance.now();}}
   }
   timings.geometryUploadMs=performance.now()-geometryStart;checkAssetSignal(signal);
-  timings.totalMs=performance.now()-started;asset={description:describeAsset(parsed),sha256,assetProcessing,processingTimings:{...timings},title:parsed.title,revision:parsed.revision,units:parsed.units,triangles:parsed.triangles,materials:parsed.materials,images:parsed.images.length,wheels:assetWheels.length,anchors:parsed.anchors.map(a=>({ecuId:a.ecuId,xyz:[a.xyz[0],a.xyz[1],-a.xyz[2]]}))};
+  timings.totalMs=performance.now()-started;asset={description:describeAsset(parsed),sha256,decodedSha256,compression,decodedBytes,assetProcessing,processingTimings:{...timings},title:parsed.title,revision:parsed.revision,units:parsed.units,triangles:parsed.triangles,materials:parsed.materials,images:parsed.images.length,textureBindings:bindings.length,textureBindingPixels:parsed.texturePlan.pixels,wheels:assetWheels.length,anchors:parsed.anchors.map(a=>({ecuId:a.ecuId,xyz:[a.xyz[0],a.xyz[1],-a.xyz[2]]}))};
   apply();
   report();
   onProgress('complete',1);

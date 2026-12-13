@@ -1,6 +1,6 @@
 /* Read-only projection of already admitted native runtime reports.
    No sampling, clock conversion, transport authority or qualification. */
-import {createProvider,validateSustainedHostUsage,validateGrantHostTiming,validateNativeBatchHostUsage,createExecutionIdentity,validateBoundedJson} from '../core/contracts.mjs';
+import {createProvider,validateSustainedHostUsage,validateGrantHostTiming,validateNativeBatchHostUsage,validateReferenceHostFrame,createExecutionIdentity,validateBoundedJson} from '../core/contracts.mjs';
 
 export function describeRuntimeCapabilities(profile,descriptor){
  if(!profile||!descriptor)return 'Provider capabilities UNAVAILABLE';
@@ -107,6 +107,11 @@ export function createRuntimeReportView(identity,report,providerVersion){
    viewNeed(event&&f.event===event,'Invalid core lifecycle order');
    if(event==='queue-delivery')emit(i,'native-core.queue',event,pick(f,['code','sequence','epoch']),'native-core.logical-event',f.timestamp_ms);
    else emit(i,'native-core',event,pick(f,['composed','started','faulted','stopped'].includes(event)?['ready','services']:event==='request-admitted'?['value','result','request_id','repeat']:['repeat','result']));
+  }else if(['host-vehicle','host-socket'].includes(profile)){
+   validateReferenceHostFrame(f,i,profile==='host-socket');
+   emit(i,'reference vehicle fixture','host-executed logical fixture outputs (not physical units)',pick(f,['fixtureFaults','fixtureTemperature','fixtureGatewayHealth','fixtureSpeed','fixtureSoc']),'reference.graph.logical-step',f.logical_ms);
+   if(profile==='host-socket')for(const [network,count] of Object.entries(f.localHopCounts))
+    emit(i,network,'local socketpair hop deliveries per graph step (not wire traffic)',{hopDeliveries:count},'reference.graph.logical-step',f.logical_ms);
   }else if(profile==='p01-native'){
    viewNeed(f.sequence===i+1&&f.logical_ms===(i+1)*1000&&f.clockBasis==='application-logical-grant'&&f.hpc_grant_observed===true,'Invalid P01 report grant');
    for(const role of ['front','rear','body','power','hpc']){
@@ -275,4 +280,41 @@ export function createProvisionalP01Series(identity,live,previous=null){
  return {schema:'zarc-studio.provisional-p01-series/1',identity:id,projectInputSha256:live.projectInputSha256,
   requestedGrants:live.requestedGrants,frames,series,advanced:!previous||frames.length>previous.frames.length,
   quality:'PROVISIONAL_NATIVE_CAPTURE',clockMapping:'UNAVAILABLE',acceptance:'NOT RUN'};
+}
+
+// Existing virtual store snapshots are supplied, not live/authenticated.
+export const MAX_DEPLOYMENT_OBSERVATION_BYTES=8192;
+export async function inspectVirtualDeploymentObservation(text,expectedRecordSha256,{digest=memorySha256}={}){
+ memoryRequire(typeof text==='string'&&text.length<=MAX_DEPLOYMENT_OBSERVATION_BYTES&&memoryDigest(expectedRecordSha256),'Bounded deployment observation and independent SHA-256 pin required');
+ const envelope=JSON.parse(text);
+ memoryRequire(memoryFields(envelope,['record','record_sha256'])&&envelope.record_sha256===expectedRecordSha256,'Deployment observation pin mismatch');
+ const r=envelope.record;
+ const keys=['schema','scope','unit','configuration_sha256','declared_source_commit','source_identity_verification','sequence','phase','accepted_digest','accepted_counter','pending_digest','pending_counter','selected_digest','artifact_integrity','observed_runtime_digest','native_execution','physical_activation_authority','acceptance'];
+ memoryRequire(memoryFields(r,keys)&&r.schema==='zarc.virtual-deployment-observation/1'&&r.scope==='LOCAL_VIRTUAL_ARTIFACT_STORE'&&
+  memoryName(r.unit)&&memoryDigest(r.configuration_sha256)&&typeof r.declared_source_commit==='string'&&/^[a-f0-9]{40}$/.test(r.declared_source_commit)&&
+  r.source_identity_verification==='CALLER_DECLARED'&&memoryUint(r.sequence,2**31-1)&&
+  ['READY','STAGED','HEALTH_PENDING','RECOVERY_BLOCKED'].includes(r.phase)&&memoryDigest(r.accepted_digest)&&memoryUint(r.accepted_counter,2**31-1)&&
+  r.artifact_integrity==='PASS'&&r.observed_runtime_digest===null&&r.native_execution==='NOT RUN'&&r.physical_activation_authority===false&&r.acceptance==='NOT RUN',
+  'Invalid deployment observation identity or authority');
+ if(r.phase==='READY'){
+  memoryRequire(r.pending_digest===null&&r.pending_counter===null&&r.selected_digest===r.accepted_digest,'Inconsistent ready deployment');
+ }else{
+  memoryRequire(memoryDigest(r.pending_digest)&&r.pending_digest!==r.accepted_digest&&memoryUint(r.pending_counter,2**31-1)&&r.pending_counter>r.accepted_counter,'Invalid pending deployment identity');
+  memoryRequire(r.selected_digest===(r.phase==='RECOVERY_BLOCKED'?null:r.phase==='HEALTH_PENDING'?r.pending_digest:r.accepted_digest),'Inconsistent selected deployment');
+ }
+ memoryRequire(await digest(canonicalMemory(r))===expectedRecordSha256,'Deployment observation digest mismatch');
+ return {schema:'zarc-studio.virtual-deployment-inspection/1',recordSha256:expectedRecordSha256,sourceAuthentication:'NOT VERIFIED',association:'OFFLINE_SUPPLIED_EVIDENCE',
+  interpretation:'Supplied local virtual artifact store snapshot; reported artifact integrity is not independently rerun. Selection is not observed runtime execution or deployment authority. No live association or physical acceptance.',
+  record:r,acceptance:'NOT RUN'};
+}
+export function compareVirtualDeploymentObservations(before,after){
+ const valid=v=>v?.schema==='zarc-studio.virtual-deployment-inspection/1'&&memoryDigest(v.recordSha256)&&v.association==='OFFLINE_SUPPLIED_EVIDENCE';
+ memoryRequire(valid(before)&&valid(after),'Two inspected deployment snapshots required');
+ const a=before.record,b=after.record;
+ memoryRequire(a.unit===b.unit&&a.configuration_sha256===b.configuration_sha256,'Deployment comparison requires same unit and configuration');
+ memoryRequire(b.sequence>=a.sequence,'Deployment snapshot sequence regressed');
+ memoryRequire(b.sequence!==a.sequence||['phase','accepted_digest','accepted_counter','pending_digest','pending_counter','selected_digest'].every(k=>a[k]===b[k]),'Conflicting state at same deployment sequence');
+ return {scope:'SUPPLIED_SNAPSHOT_COMPARISON_ONLY',sequenceDelta:b.sequence-a.sequence,
+  changes:['phase','accepted_digest','accepted_counter','pending_digest','pending_counter','selected_digest','declared_source_commit'].filter(k=>a[k]!==b[k]).map(k=>({field:k,before:a[k],after:b[k]})),
+  continuity:'NOT VERIFIED',acceptance:'NOT RUN'};
 }
