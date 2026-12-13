@@ -188,3 +188,39 @@ export async function inspectRuntimeMemorySummary(text,expectedRecordSha256,{dig
   interpretation:'Supplied sampled stack/pool maxima only; sampling plan, collector authority and source identity not independently verified. Not live ECU memory or continuous high-water bounds.',
   record:r,acceptance:'NOT RUN'};
 }
+
+// Replay over report ordinals only. A source clock is used for a plot only
+// within the exact component/field/domain series; never join clock domains.
+export function runtimeReportSeries(view){
+ viewNeed(view?.schema==='zarc-studio.runtime-report-view/1'&&Array.isArray(view.rows)&&view.rows.length<=160,'Invalid report series source');
+ const series=new Map();
+ for(const row of view.rows){
+  viewNeed(viewUInt(row.ordinal)&&viewText(row.component)&&row.quality==='RETAINED_HOST_ADMITTED'&&
+   (row.clock===null?row.timeMs===null:viewText(row.clock)&&viewUInt(row.timeMs))&&row.values&&typeof row.values==='object','Invalid report series row');
+  for(const [field,value] of Object.entries(row.values)){
+   if(typeof value!=='boolean'&&!Number.isSafeInteger(value))continue;
+   const key=JSON.stringify([row.component,row.clock,field,typeof value]);
+   if(!series.has(key))series.set(key,{key,component:row.component,field,clock:row.clock,type:typeof value,points:[]});
+   const s=series.get(key),previous=s.points.at(-1);
+   viewNeed(!previous||row.ordinal>previous.ordinal&&(row.clock===null||row.timeMs>=previous.timeMs),'Nonmonotonic report series');
+   s.points.push({ordinal:row.ordinal,timeMs:row.timeMs,value});
+  }
+ }
+ return [...series.values()];
+}
+export function runtimeReportReplay(view,position){
+ viewNeed(view?.schema==='zarc-studio.runtime-report-view/1'&&Array.isArray(view.rows)&&view.rows.length<=160,'Invalid report replay source');
+ const length=view.report.frames?.length??0;
+ viewNeed(viewUInt(length)&&length<=32&&viewUInt(position)&&position<=length,'Replay position outside report');
+ return {...view,rows:view.rows.filter(row=>row.ordinal<position),position,length};
+}
+// Produce chart coordinates for discrete observations only, no interpolation,
+// hold-last-value, or time mapping. Boolean signals use the explicit 0/1 axis.
+export function runtimeSeriesPlot(series,position){
+ viewNeed(series&&Array.isArray(series.points)&&series.points.length<=32&&viewUInt(position)&&position<=32,'Invalid plot request');
+ const points=series.points.filter(p=>p.ordinal<position);
+ if(!points.length)return {points:[],xLabel:series.clock??'Report ordinal (not time)',min:null,max:null};
+ const values=points.map(p=>Number(p.value)),min=series.type==='boolean'?0:Math.min(...values),max=series.type==='boolean'?1:Math.max(...values);
+ const x=points.map(p=>series.clock===null?p.ordinal:p.timeMs),lo=Math.min(...x),hi=Math.max(...x);
+ return {xLabel:series.clock===null?'Report ordinal (not time)':series.clock+' (ms)',min,max,points:points.map((p,i)=>({...p,x:lo===hi?160:20+280*(x[i]-lo)/(hi-lo),y:min===max?60:110-100*(values[i]-min)/(max-min)}))};
+}

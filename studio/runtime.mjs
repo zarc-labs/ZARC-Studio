@@ -5,11 +5,11 @@ import {createRuntimeClient,runtimeControls} from '../ui/runtime-client.mjs';
 import {createP01NativeProject,parseP01DemandSchedule} from '../lab/project.mjs';
 import {runtimeMeasurementViews} from '../lab/measurement.mjs';
 import {makeRenderer} from '../lab/renderer.mjs';
-import {describeRuntimeCapabilities,runtimeResourceEvidence,createRuntimeReportView,filterRuntimeReportRows,inspectRuntimeMemorySummary,MAX_RUNTIME_MEMORY_BYTES} from './runtime-observation.mjs';
+import {describeRuntimeCapabilities,runtimeResourceEvidence,createRuntimeReportView,filterRuntimeReportRows,inspectRuntimeMemorySummary,MAX_RUNTIME_MEMORY_BYTES,runtimeReportSeries,runtimeReportReplay,runtimeSeriesPlot} from './runtime-observation.mjs';
 export function mountNativeRuntime($,notify,download,openMeasurement){
  const client=createRuntimeClient();let profile=null,descriptor=null,snapshot=null,active=null,busy=false,polling=false,timer=null,lastReport=null,epoch=0,recoveries=[],measurements=[],measuredOperation=null;
  const status=text=>{$('nativeStatus').textContent=text;};
- let reportView=null,memoryEpoch=0;
+ let reportView=null,memoryEpoch=0,reportSeries=[];
  function clearMemoryView(){
   memoryEpoch++;$('nativeMemoryFile').value='';$('nativeMemoryPin').value='';$('nativeMemoryRows').replaceChildren();
   $('nativeMemoryState').textContent='UNAVAILABLE — no independently pinned memory summary inspected.';$('nativeMemoryOpen').disabled=false;
@@ -42,13 +42,36 @@ export function mountNativeRuntime($,notify,download,openMeasurement){
   }catch(e){if(attempt===memoryEpoch)$('nativeMemoryState').textContent='UNAVAILABLE — '+e.message;}
   finally{if(attempt===memoryEpoch)$('nativeMemoryOpen').disabled=false;}
  };
+ function renderReportPlot(position){
+  const root=$('nativeObservationPlot');root.replaceChildren();
+  const series=reportSeries.find(s=>s.key===$('nativeObservationSeries').value);
+  if(!series){$('nativeObservationPlotStatus').textContent='UNAVAILABLE — no numeric or boolean observation series.';return;}
+  const plot=runtimeSeriesPlot(series,position);
+  $('nativeObservationPlotStatus').textContent=series.component+' / '+series.field+' · '+plot.xLabel+' · '+plot.points.length+' retained points · range '+(plot.min===null?'UNAVAILABLE':plot.min+' to '+plot.max)+' · discrete observations only; no interpolation.';
+  if(!plot.points.length)return;
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
+  svg.setAttribute('viewBox','0 0 320 120');svg.setAttribute('width','100%');svg.setAttribute('height','180');svg.setAttribute('role','img');svg.setAttribute('aria-label',$('nativeObservationPlotStatus').textContent);
+  for(const p of plot.points){
+   const dot=document.createElementNS(ns,'circle'),title=document.createElementNS(ns,'title');
+   dot.setAttribute('cx',String(p.x));dot.setAttribute('cy',String(p.y));dot.setAttribute('r','4');dot.setAttribute('fill','currentColor');
+   title.textContent='Ordinal '+p.ordinal+' · '+(p.timeMs===null?'Source time UNAVAILABLE':p.timeMs+' ms')+' · '+p.value;
+   dot.append(title);svg.append(dot);
+  }
+  root.append(svg);
+ }
  function renderReportRows(){
   const root=$('nativeObservationRows');root.replaceChildren();
   $('nativeObservationExport').disabled=!reportView;
   $('nativeObservationComponent').disabled=!reportView?.rows.length;
   $('nativeObservationQuery').disabled=!reportView?.rows.length;
-  if(!reportView){$('nativeObservationState').textContent='UNAVAILABLE — no admitted completed observation report.';return;}
-  const rows=filterRuntimeReportRows(reportView,{component:$('nativeObservationComponent').value,query:$('nativeObservationQuery').value});
+  $('nativeObservationReplay').disabled=!reportView?.rows.length;
+  $('nativeObservationSeries').disabled=!reportSeries.length;
+  const position=Number($('nativeObservationReplay').value);
+  renderReportPlot(position);
+  if(!reportView){$('nativeObservationState').textContent='UNAVAILABLE — no admitted completed observation report.';$('nativeObservationPosition').textContent='0 / 0';return;}
+  const replay=runtimeReportReplay(reportView,position);
+  $('nativeObservationPosition').textContent=position+' / '+replay.length+' report frames (historical)';
+  const rows=filterRuntimeReportRows(replay,{component:$('nativeObservationComponent').value,query:$('nativeObservationQuery').value});
   $('nativeObservationState').textContent=reportView.interpretation+' · '+rows.length+' / '+reportView.rows.length+' rows · '+(reportView.omissionReason??'')+' · clock mapping UNAVAILABLE';
   for(const row of rows){
    const tr=document.createElement('tr');
@@ -60,10 +83,16 @@ export function mountNativeRuntime($,notify,download,openMeasurement){
  }
  function setReportView(view=null){
   reportView=view;$('nativeObservationComponent').replaceChildren(new Option('All components',''),...[...new Set(view?.rows.map(r=>r.component)??[])].sort().map(v=>new Option(v,v)));
-  $('nativeObservationQuery').value='';renderReportRows();
+  $('nativeObservationQuery').value='';
+  reportSeries=view?runtimeReportSeries(view):[];
+  $('nativeObservationSeries').replaceChildren(...reportSeries.map(s=>new Option(s.component+' / '+s.field+' · '+(s.clock??'ordinal only'),s.key)));
+  const length=view?.report.frames?.length??0;$('nativeObservationReplay').max=String(length);$('nativeObservationReplay').value=String(length);
+  renderReportRows();
  }
  $('nativeObservationComponent').onchange=renderReportRows;
  $('nativeObservationQuery').oninput=renderReportRows;
+ $('nativeObservationReplay').oninput=renderReportRows;
+ $('nativeObservationSeries').onchange=renderReportRows;
  $('nativeObservationExport').onclick=()=>{if(reportView)download('zarc-runtime-session-report.json',JSON.stringify(reportView,null,2));};
  function renderResourceEvidence(report=null){$('nativeResourceSummary').textContent=runtimeResourceEvidence(profile,report);}
  let twinRenderer=null,twinFrames=[],twinEpoch=0,twinOpening=false,twinProvisional=false,twinRequested=0;
