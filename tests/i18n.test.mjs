@@ -130,3 +130,12 @@ test('native observation and synthetic stimulus labels localize without changing
  assert.match(i.t('helpNativeTwin'),/ثنائية/);
  assert.match(i.t('helpP01Authoring'),/P01/);
 });
+
+test('architecture and scratch recovery operations retain explicit review and approval labels',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ for(const key of ['architectureTradeoffs','architectureSnapshotReview','restoreReviewedSnapshot','scenarioRegression','verifyEvidencePackage','scratchRecovery','scratchReviewHelp','cancelWithoutRestoring','restoreReviewedCheckpoint','reviewReplaceEcu'])
+  assert.ok(html.includes('data-i18n="'+key+'"'),key);
+ const i=createI18n({preferredLanguages:['ar']});
+ assert.notEqual(i.t('scratchReviewHelp'),catalogs.en.scratchReviewHelp);
+ assert.match(i.t('reviewReplaceEcu'),/ECU/);
+});
