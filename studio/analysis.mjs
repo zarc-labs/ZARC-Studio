@@ -1,3 +1,4 @@
+import {validateNestedDock,dockGroups} from './nested-docking.mjs';
 /* Local presentation calculations. No physical measurement, runtime authority or external services. */
 export function rankSearch(entries,query,limit=60){
  if(!Array.isArray(entries)||typeof query!=='string'||!Number.isSafeInteger(limit)||limit<1||limit>200)throw Error('Invalid search');
@@ -73,7 +74,8 @@ const layoutPages=['vehicle','architecture','hardware','software','simulation','
 export function validateLayout(value){
  const bounded=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max;
  if(!value||value.version!==1||!Array.isArray(value.tabs)||value.tabs.length<1||value.tabs.length>layoutPages.length||new Set(value.tabs).size!==value.tabs.length||!value.tabs.every(p=>layoutPages.includes(p))||!value.tabs.includes(value.page)||(value.secondary!==null&&(!value.tabs.includes(value.secondary)||value.secondary===value.page))||!bounded(value.explorer,160,340)||!bounded(value.inspector,200,380)||!bounded(value.monitorHeight,100,360)||!['standard','reverse'].includes(value.arrangement)||!value.panels||!['explorer','inspector','monitor'].every(k=>typeof value.panels[k]==='boolean'))throw Error('Invalid Studio layout');
- const direction=value.splitDirection??'horizontal',ratio=value.splitRatio??50;if(!['horizontal','vertical'].includes(direction)||!bounded(ratio,30,70))throw Error('Invalid split layout');return {version:1,page:value.page,secondary:value.secondary,tabs:value.tabs.slice(),splitDirection:direction,splitRatio:ratio,explorer:value.explorer,inspector:value.inspector,monitorHeight:value.monitorHeight,arrangement:value.arrangement,panels:{explorer:value.panels.explorer,inspector:value.panels.inspector,monitor:value.panels.monitor}};
+ let nested;if(Object.hasOwn(value,'nested')){nested=validateNestedDock(value.nested);const groups=dockGroups(nested.windows[0].root),tabs=groups.flatMap(g=>g.tabs);if(value.secondary!==null||tabs.length!==value.tabs.length||tabs.some((id,i)=>value.tabs[i]!==id)||!groups.some(g=>g.active===value.page))throw Error('Invalid nested layout binding');}
+ const direction=value.splitDirection??'horizontal',ratio=value.splitRatio??50;if(!['horizontal','vertical'].includes(direction)||!bounded(ratio,30,70))throw Error('Invalid split layout');return {version:1,page:value.page,secondary:value.secondary,tabs:value.tabs.slice(),splitDirection:direction,splitRatio:ratio,explorer:value.explorer,inspector:value.inspector,monitorHeight:value.monitorHeight,arrangement:value.arrangement,panels:{explorer:value.panels.explorer,inspector:value.panels.inspector,monitor:value.panels.monitor},...(nested?{nested}:{})};
 }
 
 /* Actual declared project data only. No observation or hardware-health inference. */
@@ -131,4 +133,21 @@ export function projectPlotSegments(points,timeAxis,valueAxis){
   segment.push({x,y});
  }
  return segments;
+}
+
+// Bounded presentation cache for an immutable recording. A new recording
+// identity invalidates every entry, even when signal keys are identical.
+export function createRetainedSeriesCache(load,capacity=2){
+ if(typeof load!=='function'||!Number.isSafeInteger(capacity)||capacity<1||capacity>8)throw Error('Invalid retained series cache');
+ let recording=null;const entries=new Map();
+ function clear(){recording=null;entries.clear();}
+ function get(next,key){
+  if(!next||typeof next!=='object'||typeof key!=='string'||!key)throw Error('Invalid retained series selection');
+  if(recording!==next){clear();recording=next;}
+  if(entries.has(key)){const hit=entries.get(key);entries.delete(key);entries.set(key,hit);return hit;}
+  const series=load(next,key),within=createRetainedRangeIndex(series.points),entry={...series,within};
+  if(entries.size>=capacity)entries.delete(entries.keys().next().value);
+  entries.set(key,entry);return entry;
+ }
+ return Object.freeze({get,clear});
 }
