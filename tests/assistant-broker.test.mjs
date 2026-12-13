@@ -32,3 +32,17 @@ test('expired and cancelled previews never invoke provider',async()=>{
  let p=b.prepare({scope:'p',request});clock=120001;await assert.rejects(b.run({id:p.id,fingerprint:p.fingerprint,scope:'p',approved:true}));
  p=b.prepare({scope:'p',request});b.cancel({id:p.id,scope:'p'});await assert.rejects(b.run({id:p.id,fingerprint:p.fingerprint,scope:'p',approved:true}));assert.equal(calls,0);
 });
+
+test('reservation budget limits requests; durable audit holds metadata only',async()=>{
+ const events=[];let calls=0,closed=false;
+ const b=createAssistantBroker({mode:'local',endpoint:'http://127.0.0.1:11434/v1/chat/completions',model:'test',budgetMicros:100,reservationMicros:60,currency:'EUR',auditSink:{append:r=>events.push(r),close:()=>{closed=true;}},fetcher:async()=>{calls++;return response();}});
+ const p=b.prepare({scope:'p',request});await b.run({id:p.id,fingerprint:p.fingerprint,scope:'p',approved:true});
+ assert.equal(calls,1);assert.equal(b.state().reservedMicros,60);assert.equal(b.state().budgetExhausted,true);assert.throws(()=>b.prepare({scope:'p',request}));
+ assert.equal(JSON.stringify(events).includes('Review draft'),false);assert.equal(JSON.stringify(events).includes('"question"'),false);
+ b.close();assert.equal(closed,true);
+});
+test('audit failure refuses external request before dispatch',async()=>{
+ let calls=0,appends=0;
+ const b=createAssistantBroker({mode:'local',endpoint:'http://127.0.0.1:11434/v1/chat/completions',model:'test',auditSink:{append:()=>{if(++appends===2)throw Error('disk');},close(){}},fetcher:async()=>{calls++;return response();}});
+ const p=b.prepare({scope:'p',request});await assert.rejects(b.run({id:p.id,fingerprint:p.fingerprint,scope:'p',approved:true}));assert.equal(calls,0);assert.equal(b.state().auditPersistence,'failed');assert.throws(()=>b.prepare({scope:'p',request}));
+});
