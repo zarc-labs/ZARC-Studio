@@ -19,7 +19,12 @@ test('real shared engineering artifacts: identity, CAS, historical review, resta
  let store,metadataStore;
  try{
   store=await openProjectStore(root);metadataStore=await openCollaborationMetadataStore(root);
-  const initial=await store.save(serializeProject(createProject({name:'Alpha',kind:'EV',architecture:'zonal'})),null);
+  const project=createProject({name:'Alpha',kind:'EV',architecture:'zonal'});
+  const oldId=project.ecus[0].id,newId='zone/front';
+  project.ecus[0].id=newId;
+  for(const service of project.services)if(service.ecu===oldId)service.ecu=newId;
+  for(const link of project.links){if(link.from===oldId)link.from=newId;if(link.to===oldId)link.to=newId;}
+  const initial=await store.save(serializeProject(project),null);
   const revision=initial.sha256;
   await metadataStore.save(serializeCollaborationMetadata(newCollaborationMetadata('alpha',members,revision)),null);
   const make=()=>createCollaborationService({enabled:true,authenticate:subject=>subject,now:()=>100,
@@ -45,6 +50,8 @@ test('real shared engineering artifacts: identity, CAS, historical review, resta
   await event('writer','comment',2,'comment',{target,text:'Document discussion'});
   await event('writer','sourceComment',3,'comment',{target:sourceTarget,text:'Source annotation'});
   await event('writer','componentComment',4,'comment',{target:{kind:'component',id:initial.project.ecus[0].id,revision},text:'Component annotation'});
+  assert.equal((await s.presence('writer','alpha',{kind:'component',id:newId,revision})).presence[0].id,newId);
+  await s.presence('writer','alpha',null);
   await event('writer','proposal',5,'propose',{proposalId:'P1',target,summary:'Review requirement',proposedText:'Candidate'});
   await event('writer','request',6,'request-review',{proposalId:'P1',reviewer:'reviewer'});
   assert.equal((await s.presence('reviewer','alpha',target)).presence.length,1);
