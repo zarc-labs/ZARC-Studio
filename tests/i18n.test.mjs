@@ -120,3 +120,13 @@ test('graphics and native configuration review translations retain approval boun
  assert.notEqual(i.t('nativeDocumentHelp'),catalogs.en.nativeDocumentHelp);
  assert.ok(i.t('frozenAt',{time:'123 ms'}).includes('123 ms'));
 });
+
+test('native observation and synthetic stimulus labels localize without changing operating boundaries',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ for(const key of ['virtualPeripheralStimulus','logicalSwitch','logicalButton','modelSupply','analogInput','runtimeResourceEvidence','offlineMemoryEvidence','nativeP01Twin','fixedP01Authoring','helpSyntheticStimulus','helpNativeHost','helpNativeCounters','helpNativeTwin','helpP01Authoring'])
+  assert.ok(html.includes('data-i18n="'+key+'"'),key);
+ const i=createI18n({preferredLanguages:['ar']});
+ assert.notEqual(i.t('helpSyntheticStimulus'),catalogs.en.helpSyntheticStimulus);
+ assert.match(i.t('helpNativeTwin'),/ثنائية/);
+ assert.match(i.t('helpP01Authoring'),/P01/);
+});
