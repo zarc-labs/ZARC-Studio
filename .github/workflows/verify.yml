@@ -2,10 +2,12 @@ name: Foundation checks
 on: [push, pull_request]
 permissions:
   contents: read
+env:
+  ZARC_GATE_DIR: ${{ runner.temp }}/gates
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -15,9 +17,11 @@ jobs:
           node-version: '22'
       - name: Measure five synthetic reference architecture workloads
         timeout-minutes: 3
-        run: |
-          mkdir -p "$RUNNER_TEMP/studio-reference-performance"
-          node tools/reference-performance.mjs > "$RUNNER_TEMP/studio-reference-performance/report.json" 2> "$RUNNER_TEMP/studio-reference-performance/stderr.txt"
+        run: >-
+          bash tools/ci-gate.sh reference_performance
+          bash -c 'set -eu; mkdir -p "$RUNNER_TEMP/studio-reference-performance";
+          node tools/reference-performance.mjs > "$RUNNER_TEMP/studio-reference-performance/report.json"
+          2> "$RUNNER_TEMP/studio-reference-performance/stderr.txt"'
       - name: Retain reference host performance measurements
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -29,7 +33,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install pinned dependencies and verify fresh offline restoration
-        run: bash tools/verify-offline-install.sh "$RUNNER_TEMP/studio-offline-install-evidence"
+        run: bash tools/ci-gate.sh dependency_install bash tools/verify-offline-install.sh "$RUNNER_TEMP/studio-offline-install-evidence"
       - name: Retain dependency installation evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -37,26 +41,37 @@ jobs:
           name: studio-offline-install-evidence
           path: ${{ runner.temp }}/studio-offline-install-evidence
           if-no-files-found: warn
-      - run: python -B tests/test_offline_install.py -v
-      - run: node tools/licence.mjs --check
-      - run: python tools/verify.py
-      - run: python tools/register.py --self-test
-      - run: python tools/requirements_quality.py
-      - run: python -m unittest discover -s tests -p test_requirements_quality.py -v
-      - run: python tools/tasks.py
-      - run: python tools/tasks.py --self-test
-      - run: python tools/baseline.py
-      - run: python tools/baseline.py --self-test
-      - run: python tools/features.py
-      - run: python tools/features.py --self-test
-      - run: python tools/benchmark.py
-      - run: python tools/benchmark.py --self-test
+      - run: bash tools/ci-gate.sh offline_install_tests python -B tests/test_offline_install.py -v
+      - run: bash tools/ci-gate.sh licence_check node tools/licence.mjs --check
+      - run: bash tools/ci-gate.sh register_validate python tools/verify.py
+      - run: bash tools/ci-gate.sh register_self_test python tools/register.py --self-test
+      - run: bash tools/ci-gate.sh requirements_quality python tools/requirements_quality.py
+      - run: bash tools/ci-gate.sh requirements_quality_tests python -m unittest discover -s tests -p test_requirements_quality.py -v
+      - run: bash tools/ci-gate.sh tasks_validate python tools/tasks.py
+      - run: bash tools/ci-gate.sh tasks_self_test python tools/tasks.py --self-test
+      - run: bash tools/ci-gate.sh baseline_validate python tools/baseline.py
+      - run: bash tools/ci-gate.sh baseline_self_test python tools/baseline.py --self-test
+      - run: bash tools/ci-gate.sh features_validate python tools/features.py
+      - run: bash tools/ci-gate.sh features_self_test python tools/features.py --self-test
+      - run: bash tools/ci-gate.sh benchmark_validate python tools/benchmark.py
+      - run: bash tools/ci-gate.sh benchmark_self_test python tools/benchmark.py --self-test
       - name: Regenerate architecture publication and reject drift
+        run: >-
+          bash tools/ci-gate.sh architecture_publication_drift
+          bash -c 'set -eu; python tools/architecture.py --generate;
+          git --no-pager diff --no-color --exit-code -- docs/architecture-boundaries.md'
+      - run: bash tools/ci-gate.sh architecture_validate python tools/architecture.py
+      - run: bash tools/ci-gate.sh architecture_self_test python tools/architecture.py --self-test
+      - run: bash tools/ci-gate.sh gate_recorder_self_test bash tools/ci-gate.sh --self-test
+      - run: bash tools/ci-gate.sh integration_preflight python -B tests/test_integration_preflight.py
+      - run: bash tools/ci-gate.sh node_test_suite node --test tests/*.test.mjs
+      - name: Require every declared gate to report a pass
+        if: always()
         run: |
-          set -eu
-          python tools/architecture.py --generate
-          git --no-pager diff --no-color --exit-code -- docs/architecture-boundaries.md
-      - run: python tools/architecture.py
-      - run: python tools/architecture.py --self-test
-      - run: python -B tests/test_integration_preflight.py
-      - run: node --test tests/*.test.mjs
+          bash tools/ci-gate.sh --summary \
+            reference_performance dependency_install offline_install_tests licence_check \
+            register_validate register_self_test requirements_quality requirements_quality_tests \
+            tasks_validate tasks_self_test baseline_validate baseline_self_test \
+            features_validate features_self_test benchmark_validate benchmark_self_test \
+            architecture_publication_drift architecture_validate architecture_self_test \
+            gate_recorder_self_test integration_preflight node_test_suite
