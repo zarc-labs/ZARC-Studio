@@ -5,10 +5,10 @@ import {createWorkspaceServer} from '../desktop/main.mjs';
 import {rankSearch,declaredResources,anchorSeparation,boundedPlot,histogram,validateViewpoint,expandScenario,validateLayout,overlayRows} from '../studio/analysis.mjs';
 import {communicationChannels} from '../studio/engineering.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-const modules=['studio/analysis.mjs','studio/app.mjs','studio/runtime.mjs','studio/scenario-worker.mjs','studio/project-services.mjs','studio/requirements.mjs','studio/development.mjs','studio/engineering.mjs','studio/measurement-tools.mjs'];
-test('new shell has unique controls, ten perspectives and no embedded legacy UI',()=>{
+const modules=['studio/analysis.mjs','studio/app.mjs','studio/runtime.mjs','studio/scenario-worker.mjs','studio/project-services.mjs','studio/requirements.mjs','studio/development.mjs','studio/engineering.mjs','studio/measurement-tools.mjs','studio/assistant-policy.mjs','studio/assistant-workspace.mjs'];
+test('new shell has unique controls, eleven perspectives and no embedded legacy UI',()=>{
  const html=read('index.html'),ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length);
- assert.equal([...html.matchAll(/data-page="/g)].length,10);assert.doesNotMatch(html,/<iframe\b|legacy\/|lab\/workspace\.html|src\/app\.mjs/);assert.equal(existsSync(new URL('../legacy',import.meta.url)),false);for(const file of ['lab/workspace.html','lab/index.html','lab/source-studio.mjs','lab/replay.mjs','requirements/explorer.mjs','src/domain.mjs'])assert.equal(existsSync(new URL('../'+file,import.meta.url)),false,file);
+ assert.equal([...html.matchAll(/data-page="/g)].length,11);assert.doesNotMatch(html,/<iframe\b|legacy\/|lab\/workspace\.html|src\/app\.mjs/);assert.equal(existsSync(new URL('../legacy',import.meta.url)),false);for(const file of ['lab/workspace.html','lab/index.html','lab/source-studio.mjs','lab/replay.mjs','requirements/explorer.mjs','src/domain.mjs'])assert.equal(existsSync(new URL('../'+file,import.meta.url)),false,file);
  for(const file of modules)for(const m of read(file).matchAll(/\$\('([^']+)'\)/g))assert.ok(ids.includes(m[1]),file+': '+m[1]);
  for(const file of [...modules,'studio/style.css'])assert.ok(existsSync(new URL('../'+file,import.meta.url)));
  for(const file of modules)assert.doesNotMatch(read(file),/from ['"][^'"]*(?:legacy\/|lab\/app\.mjs|lab\/workspace\.mjs|src\/app\.mjs)/);
@@ -27,7 +27,7 @@ test('new shell browser journey: graph, simulation, recording, drafts and displa
  const host=await fixture();let browser;
  try{browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});const page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
  await page.goto(host.origin+'/');await page.locator('#nav button').first().waitFor();await page.waitForFunction(()=>document.querySelector('#projectTitle').textContent==='Reference EV');
- assert.equal(await page.locator('#nav button').count(),10);assert.equal(await page.locator('#nativeRun').isDisabled(),true);
+ assert.equal(await page.locator('#nav button').count(),11);assert.equal(await page.locator('#nativeRun').isDisabled(),true);
  await page.locator('#nav button[data-page-id=architecture]').click();assert.ok(await page.locator('#architectureGraph svg line').count()>0);await page.locator('#architectureGraph g[role=button]').first().click();assert.match(await page.locator('#selectedInfo').textContent(),/ecu-/);
  await page.keyboard.press('Control+k');await page.locator('#commandQuery').fill('Simulation');await page.locator('#commandList button').first().click();await page.locator('#capture').click();await page.locator('#simStep').click();assert.match(await page.locator('#simClock').textContent(),/0\.1 s/);await page.locator('#capture').click();assert.equal(await page.locator('#captureExport').isEnabled(),true);
  await page.locator('#nav button[data-page-id=requirements]').click();await page.locator('#draftId').fill('PRQ-001');await page.locator('#draftStatement').fill('The reference shall expose a vehicle.');await page.locator('#draftAcceptance').fill('The selected reference appears.');await page.locator('#draftApply').click();assert.match(await page.locator('#draftState').textContent(),/1 requirements/);
