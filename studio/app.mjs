@@ -8,7 +8,7 @@ import {createReferenceSimulation,REFERENCE_DESCRIPTOR} from '../lab/simulation-
 import {inspectArchitecture,editConnection,buildVariantMatrix,compareArchitectureTradeoffs,compareArchitecture,componentDependencyView,filterDeclaredLinks} from '../lab/architecture-model.mjs';
 import {createReferenceMeasurement,importMeasurementJSON,importMeasurementCSV,exportMeasurementJSON,exportMeasurementCSV,signalSeries,signalKey,playback,importP01Campaign,MAX_P01_CAMPAIGN_BYTES,importVendorMeasurement,exportTriggerWindowJSON} from '../lab/measurement.mjs';
 import {findSource,parseCompilerDiagnostics,previewReplacement,sourceLanguage,sourceSymbols,sourceCompletions,formatSourceWhitespace} from '../core/source-workbench.mjs';
-import {createMeasurementCursor,validateCalibration,editCalibration,calibrationTable,measurementCadence,measurementSpectrum,deriveMeasurement,compareCalibration} from '../lab/measurement-analysis.mjs';
+import {createMeasurementCursor,validateCalibration,editCalibration,calibrationTable,measurementCadence,measurementSpectrum,deriveMeasurement,compareCalibration,deriveMeasurementExpression} from '../lab/measurement-analysis.mjs';
 import {measurementStatistics,compareRuns} from '../lab/measurement.mjs';
 import {parseDatasetText,buildReviewModel} from '../diagnostics/view.mjs';
 import {buildTrace,filterRows,exportCsv} from '../requirements/trace-model.mjs';
@@ -440,6 +440,7 @@ function advanced(fn){return ()=>guard(()=>{advancedResult=null;$('advancedExpor
  $('cadenceCheck').onclick=advanced(()=>measurementCadence(recording,$('recordedSignal').value,Number($('cadencePeriod').value)));
  $('frequencyCheck').onclick=advanced(()=>measurementSpectrum(recording,$('recordedSignal').value));
  $('deriveCheck').onclick=advanced(()=>deriveMeasurement(recording,$('recordedSignal').value,$('derivedSignal').value,$('derivedOperator').value));
+ $('deriveExpressionCheck').onclick=advanced(()=>deriveMeasurementExpression(recording,$('recordedSignal').value,$('derivedSignal').value,JSON.parse($('derivedExpression').value)));
  $('advancedExport').onclick=()=>{if(advancedResult)download('zarc-advanced-analysis.json',json(advancedResult));};
  $('calibrationApply').onclick=()=>guard(()=>{if(!calibration||!$('calibrationValue').value.trim())throw Error(t('finiteCalibration'));calibration=editCalibration(calibration,$('calibrationParam').value,Number($('calibrationIndex').value),Number($('calibrationValue').value));calibrationDirty=true;renderCalibration();});
  $('calibrationDifference').onclick=()=>guard(()=>{$('calibrationDiffResult').textContent=json(compareCalibration(calibrationOriginal,calibration));});
