@@ -2,6 +2,9 @@
    No network, execution, persistence or authority to attest verification. */
 const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const arr=x=>Array.isArray(x)?x:[];
+const records=x=>arr(x).filter(obj);
+const exact=(x,keys)=>obj(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
+const instruction=q=>{try{return JSON.parse(q);}catch{return null;}};
 const str=x=>typeof x==='string'?x:'';
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
 const short=(x,n=320)=>str(x).slice(0,n);
@@ -23,7 +26,7 @@ export function createEngineeringProvider(){
   const reqs=selected('requirement').map(x=>[x,parse(x)]).filter(([,p])=>p);
   const configReport=task=>{
    for(const [x,p] of configs){
-    const ecus=arr(p.ecus),services=arr(p.services),links=arr(p.links),byId=new Map(ecus.map(e=>[e.id,e])),byService=new Map(services.map(s=>[s.id,s]));
+    const ecus=records(p.ecus),services=records(p.services),links=records(p.links),byId=new Map(ecus.map(e=>[e.id,e])),byService=new Map(services.map(s=>[s.id,s]));
     cite(x,'Declared project: '+short(p.name,100)+'; architecture '+short(p.architecture,80)+'; '+ecus.length+' ECUs, '+services.length+' services, '+links.length+' links.');
     if(task==='architecture-explanation')for(const e of ecus.slice(0,12))cite(x,short(e.id,80)+' — '+(e.enabled===true?'enabled':'not enabled')+'; assigned services '+services.filter(s=>s.ecu===e.id).length+'.');
     if(task==='dependency-analysis'||task==='configuration-review'){
@@ -35,7 +38,7 @@ export function createEngineeringProvider(){
      for(const e of ecus.slice(0,12)){
       const assigned=services.filter(s=>s.ecu===e.id);
       if(!finite(e.cpu)||assigned.some(s=>!finite(s.cpu))){cite(x,short(e.id,80)+': declared CPU capacity or load unavailable.');continue;}
-      const load=assigned.reduce((n,s)=>n+s.cpu,0);
+      const load=assigned.reduce((n,s)=>n+s.cpu,0);if(!finite(load)||!finite(e.cpu-load)){cite(x,short(e.id,80)+': declared load outside numeric range.');continue;}
       cite(x,short(e.id,80)+': declared assigned CPU '+load+' / '+e.cpu+'; remaining '+(e.cpu-load)+'. No physical utilization inferred.');
      }
      if(task==='hardware-allocation')cite(x,'Review enabled status, declared simulation capability, capacity and dependency constraints before changing allocations. No physical suitability or safety approval is inferred.');
@@ -68,8 +71,16 @@ export function createEngineeringProvider(){
    case 'review-summary':case 'documentation':
     for(const x of items.slice(0,8))cite(x,short(x.kind,80)+' — '+short(x.label,160)+'; selected excerpt: '+short(x.text,320));
     if(request.task==='documentation'){const x=selected('notes')[0];if(x){const after=x.text+'\n\nDraft engineering review (NOT RUN):\n'+lines.join('\n');if(after.length<=16000&&after!==x.text)proposal={kind:'notes',target:x.id,before:x.text,after,rationale:'Draft from explicitly selected context; human review required.'};}}break;
-   case 'configuration-proposal':case 'source-proposal':
-    for(const x of selected(request.task==='configuration-proposal'?'configuration':'source'))cite(x,'Selected change target: '+short(x.label,160)+'. Deterministic analysis cannot infer an engineering replacement from unrestricted natural language. Use the normal editor or a separately authorized model to draft a proposal.');break;
+   case 'configuration-proposal':{
+    const x=selected('configuration'),cmd=instruction(request.question);
+    if(x.length!==1||!exact(cmd,['name'])||typeof cmd.name!=='string'||!cmd.name.trim()||cmd.name.trim()!==cmd.name||cmd.name.length>100){for(const v of x)cite(v,'For a deterministic display-name proposal, select exactly one configuration and enter a JSON object with the single name field. Broader engineering changes require an authorized model or normal editor.');break;}
+    const p=parse(x[0]);if(p&&typeof p.name==='string'&&p.name!==cmd.name){const after=JSON.stringify({...p,name:cmd.name},null,2);if(after.length<=16000){cite(x[0],'Draft display-name change only: '+short(p.name,100)+' → '+cmd.name+'. Separate approval and domain admission required.');proposal={kind:'configuration',target:x[0].id,before:x[0].text,after,rationale:'Exact operator-specified display-name draft; no engineering field changes.'};}}break;}
+   case 'source-proposal':{
+    const x=selected('source'),cmd=instruction(request.question);
+    if(x.length!==1||!exact(cmd,['find','replace'])||typeof cmd.find!=='string'||!cmd.find.length||cmd.find.length>512||typeof cmd.replace!=='string'||cmd.replace.length>512||cmd.find===cmd.replace){for(const v of x)cite(v,'Select exactly one scratch source and enter a JSON object with find and replace fields for an exact, unique literal replacement. No inferred code changes.');break;}
+    const v=x[0],offset=v.text.indexOf(cmd.find);if(offset<0||v.text.indexOf(cmd.find,offset+1)>=0){cite(v,'Literal replacement refused: expected exactly one matching occurrence.');break;}
+    const after=v.text.slice(0,offset)+cmd.replace+v.text.slice(offset+cmd.find.length);
+    if(after.length<=16000){cite(v,'One literal replacement proposed at character offset '+offset+'. No compile or execution performed.');proposal={kind:'source',target:v.id,before:v.text,after,rationale:'Exact operator-specified scratch replacement; separate approval required.'};}break;}
   }
   return {answer:(lines.length?lines.join('\n'):'No matching admitted context for this task. Select the corresponding engineering artifacts.').slice(0,12000),citations:[...citations],uncertainty:'Deterministic local analysis of selected, declared data only; not a language model. No test, build, physical measurement or safety verification was executed. Missing or omitted context may change conclusions.',proposal};
  }});
