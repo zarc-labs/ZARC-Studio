@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {validateDesktopLayout,editDesktopLayout,recoverWindowBounds} from '../desktop/workspace-layout.mjs';
+const rect={x:0,y:0,width:1200,height:800};
+const initial=()=>({version:1,revision:0,windows:[{id:'main',bounds:rect,root:{kind:'group',id:'g',tabs:['vehicle','architecture','software'],active:'vehicle'}}]});
+const apply=(v,a)=>editDesktopLayout(v,v.revision,a);
+const split=(v,source,target,tab,s,g,direction='horizontal')=>apply(v,{kind:'split',source,target,tab,split:s,group:g,direction,side:'second'});
+test('nested splits, resize, reorder and collapse on move',()=>{
+ let v=split(initial(),'g','g','architecture','s','a');v=split(v,'g','a','software','s2','b','vertical');
+ assert.equal(v.windows[0].root.second.direction,'vertical');
+ v=apply(v,{kind:'resize',split:'s2',ratio:65});assert.equal(v.windows[0].root.second.ratio,65);
+ v=apply(v,{kind:'move',source:'b',target:'a',tab:'software',index:0});assert.deepEqual(v.windows[0].root.second.tabs,['software','architecture']);
+ v=apply(v,{kind:'move',source:'a',target:'a',tab:'software',index:1});assert.deepEqual(v.windows[0].root.second.tabs,['architecture','software']);
+});
+test('detach into independent layout and reattach without orphan or duplicate',()=>{
+ const v=initial(),detached=apply(v,{kind:'detach',source:'g',tab:'software',window:'float',group:'f',bounds:{...rect,x:1920}});
+ assert.equal(detached.windows.length,2);assert.equal(v.windows.length,1);assert.deepEqual(v.windows[0].root.tabs,['vehicle','architecture','software']);
+ const back=apply(detached,{kind:'move',source:'f',target:'g',tab:'software',index:1});assert.equal(back.windows.length,1);assert.deepEqual(back.windows[0].root.tabs,['vehicle','software','architecture']);
+});
+test('stale revisions and malformed actions are rejected without mutation',()=>{
+ const v=initial(),before=JSON.stringify(v);assert.throws(()=>editDesktopLayout(v,9,{kind:'activate',group:'g',tab:'vehicle'}),/Stale/);
+ assert.throws(()=>split(v,'g','g','architecture','g','a'));
+ assert.throws(()=>apply(v,{kind:'move',source:'g',target:'g',tab:'software',index:10}));
+ assert.throws(()=>apply(v,{kind:'activate',group:'g',tab:'vehicle',command:'not admitted'}));assert.equal(JSON.stringify(v),before);
+});
+test('serialized layout rejects unknown fields, pages and duplicate ownership',()=>{
+ const v=initial();assert.deepEqual(validateDesktopLayout(JSON.parse(JSON.stringify(v))),v);
+ for(const invalid of [{...v,token:'secret'},{...v,revision:-1},{...v,windows:[]},{...v,windows:[...v.windows,...v.windows]}])assert.throws(()=>validateDesktopLayout(invalid));
+ v.windows[0].root.tabs.push('vehicle');assert.throws(()=>validateDesktopLayout(v));
+});
+test('display recovery handles negative coordinates, removal and resolution changes',()=>{
+ const primary={x:0,y:0,width:1920,height:1080},left={x:-1280,y:0,width:1280,height:1024};
+ const r={x:-1200,y:100,width:1000,height:800};assert.deepEqual(recoverWindowBounds(r,[primary,left]),r);
+ assert.deepEqual(recoverWindowBounds(r,[primary]),{...r,x:0});
+ assert.deepEqual(recoverWindowBounds({x:900,y:700,width:1200,height:900},[rect]),{x:0,y:0,width:1200,height:800});
+ assert.throws(()=>recoverWindowBounds(r,[]));assert.throws(()=>recoverWindowBounds({...r,width:Infinity},[primary]));
+});
