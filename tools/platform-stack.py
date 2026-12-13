@@ -17,6 +17,7 @@ INPUTS = (
     "package.json",
     "package-lock.json",
     ".github/workflows/verify.yml",
+    "tools/verify-offline-install.sh",
     "desktop/main.mjs",
     "index.html",
     "lab/renderer.mjs",
@@ -51,7 +52,7 @@ def workflow_value(workflow, field):
     return matches[0]
 
 
-def assess(review, package, lock, workflow, available):
+def assess(review, package, lock, workflow, available, installer):
     for value, name in ((review, "review"), (package, "package"), (lock, "lock")):
         object_value(value, name)
     require(review.get("schema") == 1 and review.get("tasks") == ["ARC-003", "ARC-004"],
@@ -119,7 +120,9 @@ def assess(review, package, lock, workflow, available):
                  "python": workflow_value(workflow, "python-version"),
                  "runner": workflow_value(workflow, "runs-on")}
     require(toolchain == review.get("toolchain"), "CI toolchain changed; review required")
-    require("npm ci --ignore-scripts" in workflow, "reviewed dependency install command missing")
+    require("bash tools/verify-offline-install.sh" in workflow,
+            "reviewed dependency install step is not invoked by the workflow")
+    require("npm ci --ignore-scripts" in installer, "reviewed dependency install command missing")
     return {
         "schema": 1,
         "selection": review["selection"],
@@ -142,7 +145,8 @@ def assess(review, package, lock, workflow, available):
 def load_inputs(root):
     data = {path: (root / path).read_bytes() for path in INPUTS}
     review, package, lock = (json.loads(data[path]) for path in INPUTS[:3])
-    return data, (review, package, lock, data[INPUTS[3]].decode("utf-8"), set(data))
+    return data, (review, package, lock, data[INPUTS[3]].decode("utf-8"), set(data),
+                  data[INPUTS[4]].decode("utf-8"))
 
 
 def self_test(arguments):
@@ -160,6 +164,10 @@ def self_test(arguments):
         (lambda a: a[4].remove("index.html"), "workspace entry point missing"),
         (lambda a: a.__setitem__(3, a[3].replace("node-version: '22'", "node-version: '23'")),
          "CI toolchain changed"),
+        (lambda a: a.__setitem__(5, a[5].replace("npm ci --ignore-scripts", "npm install")),
+         "reviewed dependency install command missing"),
+        (lambda a: a.__setitem__(3, a[3].replace("bash tools/verify-offline-install.sh", "bash tools/other.sh")),
+         "not invoked by the workflow"),
     )
     for mutate, expected in mutations:
         candidate = copy.deepcopy(list(arguments))
