@@ -49,6 +49,56 @@ export function videoDimensions(width){
  return {width,height:width*9/16,bitrate:width===3840?12000000:width===2560?8000000:4000000};
 }
 
+// Bounded Radiance RGBE equirectangular HDRI decoder, no external codec or URL.
+export function decodeRadianceHdr(bytes){
+ if(!(bytes instanceof Uint8Array)||bytes.length<32||bytes.length>8388608)throw Error('HDRI size outside admitted bounds');
+ let pos=0,lines=0;
+ function line(){if(++lines>64)throw Error('HDRI header too long');let start=pos;while(pos<bytes.length&&bytes[pos]!==10){if(pos-start>512||bytes[pos]>127)throw Error('Invalid HDRI header');pos++;}if(pos>=bytes.length)throw Error('Truncated HDRI header');const value=String.fromCharCode(...bytes.subarray(start,pos)).replace(/\r$/,'');pos++;return value;}
+ if(!['#?RADIANCE','#?RGBE'].includes(line()))throw Error('Unsupported HDRI signature');
+ let format=false;for(let value=line();value!=='';value=line()){if(value==='FORMAT=32-bit_rle_rgbe')format=true;}
+ if(!format)throw Error('Only RGBE Radiance format is admitted');
+ const match=/^-Y ([1-9][0-9]*) \+X ([1-9][0-9]*)$/.exec(line());
+ if(!match)throw Error('Unsupported HDRI orientation');
+ const height=Number(match[1]),width=Number(match[2]);if(width>4096||height>2048||width*height>4194304||width!==height*2)throw Error('HDRI resolution outside admitted 2:1 pixel budget');
+ const rgb=new Float32Array(width*height*3),scan=new Uint8Array(width*4);
+ for(let y=0;y<height;y++){
+  if(width>=8){
+   if(pos+4>bytes.length||bytes[pos]!==2||bytes[pos+1]!==2||((bytes[pos+2]<<8)|bytes[pos+3])!==width)throw Error('Unsupported or truncated HDRI scanline');pos+=4;
+   for(let channel=0;channel<4;channel++){
+    let x=0;while(x<width){
+     if(pos>=bytes.length)throw Error('Truncated HDRI packet');
+     const code=bytes[pos++],count=code>128?code-128:code;
+     if(!count||x+count>width)throw Error('Invalid HDRI packet length');
+     if(code>128){if(pos>=bytes.length)throw Error('Truncated HDRI run');scan.fill(bytes[pos++],channel*width+x,channel*width+x+count);}
+     else{if(pos+count>bytes.length)throw Error('Truncated HDRI literals');scan.set(bytes.subarray(pos,pos+count),channel*width+x);pos+=count;}x+=count;
+    }
+   }
+  }else{
+   if(pos+width*4>bytes.length)throw Error('Truncated small HDRI scanline');
+   for(let x=0;x<width;x++)for(let c=0;c<4;c++)scan[c*width+x]=bytes[pos++];
+  }
+  for(let x=0;x<width;x++){
+   const exponent=scan[3*width+x],scale=exponent?2**(exponent-136):0;
+   for(let c=0;c<3;c++){const value=scan[c*width+x]*scale;if(!Number.isFinite(value)||value>65504)throw Error('HDRI radiance outside finite admitted range');rgb[(y*width+x)*3+c]=value;}
+  }
+ }
+ if(pos!==bytes.length)throw Error('Unexpected HDRI trailing bytes');
+ return {width,height,rgb};
+}
+const cubeDirections=[(u,v)=>[1,v,-u],(u,v)=>[-1,v,u],(u,v)=>[u,1,-v],(u,v)=>[u,-1,v],(u,v)=>[u,v,1],(u,v)=>[-u,v,-1]];
+export function radianceCubeFaces(image,size=128){
+ if(!image||!Number.isInteger(image.width)||!Number.isInteger(image.height)||image.width!==image.height*2||!(image.rgb instanceof Float32Array)||image.rgb.length!==image.width*image.height*3||![64,128,256].includes(size))throw Error('Invalid HDRI cube input');
+ const {width,height,rgb}=image;
+ return cubeDirections.map(direction=>{
+  const face=new Float32Array(size*size*4);
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+   const d=direction(2*(x+.5)/size-1,1-2*(y+.5)/size),length=Math.hypot(...d),lon=Math.atan2(d[2],d[0]),lat=Math.asin(d[1]/length);
+   const sx=(lon/(2*Math.PI)+.5)*width-.5,sy=clamp((.5-lat/Math.PI)*height-.5,0,height-1),x0=Math.floor(sx),y0=Math.floor(sy),fx=sx-x0,fy=sy-y0,x1=(x0+1+width)%width,xw=(x0+width)%width,y1=Math.min(height-1,y0+1),i=(y*size+x)*4;
+   for(let c=0;c<3;c++){const top=rgb[(y0*width+xw)*3+c]*(1-fx)+rgb[(y0*width+x1)*3+c]*fx,bottom=rgb[(y1*width+xw)*3+c]*(1-fx)+rgb[(y1*width+x1)*3+c]*fx;face[i+c]=top*(1-fy)+bottom*fy;}face[i+3]=1;
+  }
+  return face;
+ });
+}
 // Cancellation stops browser file reads when supported; the fallback discards late results.
 function checkAssetSignal(signal){if(signal.aborted)throw new DOMException('Asset import cancelled','AbortError');}
 function readLocalAsset(file,signal,onProgress){
@@ -168,7 +218,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   deviceMemory:globalThis.navigator?.deviceMemory,softwareRendererHint:/swiftshader|llvmpipe|softpipe|software renderer/i.test(String(glInfo.renderer??'')),webGLVersion:engine.webGLVersion});
  const frameWindow=createFrameIntervalWindow();let intervalStats=frameWindow.stats();
  const scene=new B.Scene(engine);scene.clearColor=new B.Color4(.026,.043,.066,1);
- let environmentMode='none';
+ let environmentMode='none',environmentProvenance=null,environmentGeneration=0;
  try{scene.environmentTexture=studioEnvironment(B,scene);scene.environmentIntensity=1.15;environmentMode='procedural-ldr'}catch(e){scene.environmentTexture=null}
  const camera=new B.ArcRotateCamera('engineering',-Math.PI/3.4,1.12,6.0,new B.Vector3(0,.7,0),scene);
  camera.attachControl(canvas,true);camera.lowerRadiusLimit=1.2;camera.upperRadiusLimit=24;camera.wheelDeltaPercentage=.02;
@@ -494,7 +544,9 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   setWalkthrough(enabled){wake();enabled=Boolean(enabled);if(enabled===walkthrough)return;walkthrough=enabled;if(walkthrough){orbit=false;setProjection('perspective');camera.detachControl();camera.inertialAlphaOffset=camera.inertialBetaOffset=camera.inertialRadiusOffset=camera.inertialPanningX=camera.inertialPanningY=0;}else camera.attachControl(canvas,true);},
   walk(action,step){if(!walkthrough)throw Error('Enable walkthrough first');wake();const next=advanceWalkPose({alpha:camera.alpha,beta:camera.beta,radius:camera.radius,target:camera.target.asArray()},action,step);camera.setTarget(new B.Vector3(...next.target));camera.alpha=next.alpha;camera.beta=next.beta;camera.radius=next.radius;},
   async probeWebGPU(){webGPUProbe=await inspectWebGPU();if(!disposed)report();return {...webGPUProbe,activeBackend:backend,webGPUStartup:'not-admitted; local compiler dependencies not packaged'};},
-  setEnvironment(mode){wake();if(!['ldr','hdr'].includes(mode))throw Error('Unknown environment mode');const caps=engine.getCaps();if(mode==='hdr'&&(!caps.textureFloat||!caps.textureFloatLinearFiltering))throw Error('Floating-point filtered environment unavailable; LDR retained');let texture;try{texture=studioEnvironment(B,scene,mode==='hdr');}catch(e){texture?.dispose();throw Error('Environment creation failed; previous environment retained');}const prior=scene.environmentTexture;scene.environmentTexture=texture;prior?.dispose();environmentMode='procedural-'+mode;report();return environmentMode;},
+  setEnvironment(mode){wake();environmentGeneration++;if(!['ldr','hdr'].includes(mode))throw Error('Unknown environment mode');const caps=engine.getCaps();if(mode==='hdr'&&(!caps.textureFloat||!caps.textureFloatLinearFiltering))throw Error('Floating-point filtered environment unavailable; LDR retained');let texture;try{texture=studioEnvironment(B,scene,mode==='hdr');}catch(e){texture?.dispose();throw Error('Environment creation failed; previous environment retained');}const prior=scene.environmentTexture;scene.environmentTexture=texture;prior?.dispose();environmentMode='procedural-'+mode;environmentProvenance=null;report();return environmentMode;},
+  async loadEnvironment(file,{source,license,attribution=null}={}){if(disposed)throw Error('Renderer disposed');if(!file||!Number.isSafeInteger(file.size)||file.size<32||file.size>8388608||typeof file.arrayBuffer!=='function')throw Error('HDRI file outside size budget');if(typeof source!=='string'||!source.trim()||source.length>500||typeof license!=='string'||!license.trim()||license.length>250||attribution!==null&&(typeof attribution!=='string'||attribution.length>500))throw Error('Declare HDRI source and licence before import');const caps=engine.getCaps();if(!caps.textureFloat||!caps.textureFloatLinearFiltering)throw Error('Floating-point filtered environment unavailable');const generation=++environmentGeneration,bytes=new Uint8Array(await file.arrayBuffer());if(bytes.length!==file.size)throw Error('HDRI byte length changed');const image=decodeRadianceHdr(bytes),sha256=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');if(disposed||generation!==environmentGeneration)throw Error('HDRI import superseded');const size=256,faces=radianceCubeFaces(image,size),texture=new B.RawCubeTexture(scene,faces,size,B.Constants.TEXTUREFORMAT_RGBA,B.Constants.TEXTURETYPE_FLOAT,true,false,B.Constants.TEXTURE_TRILINEAR_SAMPLINGMODE);texture.gammaSpace=false;const prior=scene.environmentTexture;scene.environmentTexture=texture;prior?.dispose();environmentMode='local-hdri';environmentProvenance={classification:'USER_SUPPLIED_UNVERIFIED',file:String(file.name??'local.hdr'),bytes:bytes.length,sha256,source:source.trim(),license:license.trim(),attribution,licenseVerified:false,width:image.width,height:image.height,cubeSize:size};wake();report();return {...environmentProvenance};},
+  environmentProvenance(){return environmentProvenance?{...environmentProvenance}:null;},
   setAmbientOcclusion(enabled){aoRequested=Boolean(enabled);updateAO();wake();report();return aoState;},
   beginVideo(width){if(videoSize)throw Error('Capture already active');const size=videoDimensions(width);videoSize=size;try{engine.setHardwareScalingLevel(1);scaling=1;engine.setSize(size.width,size.height,true);if(engine.getRenderWidth()!==size.width||engine.getRenderHeight()!==size.height)throw Error('Requested render resolution unavailable');updateOrtho();wake();scene.render();return {...size};}catch(e){videoSize=null;applyQuality(adaptive.settings());engine.resize();throw e;}},
   endVideo(){if(!videoSize)return;videoSize=null;applyQuality(adaptive.settings());engine.resize();updateOrtho();wake();},
@@ -537,7 +589,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   motion(state){if(state!==motionState)wake(700);motionState=state},
   stats(){const info=engine.getGlInfo?.()??{};return {backend,idle,mode:qualityMode,scaling,degraded,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,environmentMode,ambientOcclusion:aoState,walkthrough,videoResolution:videoSize?{width:videoSize.width,height:videoSize.height}:null,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),webGPUProbe:{...webGPUProbe},triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,proceduralNormalTextures:asset?0:authoredTextures.length,links:arcs.length,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,renderedFrames:totalFrames,fps:lastFps,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier,graphics:{vendor:String(info.vendor??'unknown').slice(0,256),renderer:String(info.renderer??'unknown').slice(0,256),version:String(info.version??'unknown').slice(0,256)},hardwareGpuQualification:'NOT ASSERTED'}},
   dispose(){
-   disposed=true;opacityTargets.clear();try{ao?.dispose(false);}catch{}
+   disposed=true;environmentGeneration++;opacityTargets.clear();try{ao?.dispose(false);}catch{}
    globalThis.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',visibility);for(const name of ['pointerdown','pointermove','pointerup','wheel','keydown'])canvas.removeEventListener(name,cameraWake);
    assetJob?.abort();disposeAsset();clearAuthored();
    for(const p of parts)p.mesh.dispose();
