@@ -85,7 +85,7 @@ function apply(s,e) {
       check(exact(p,['taskId','state']) && id(p.taskId) && ['OPEN','IN_PROGRESS','DONE'].includes(p.state));
       const task=s.tasks.get(p.taskId);
       check(task);
-      need(admin||task.assignee===e.actor||task.author===e.actor);
+      need(actor.role!=='viewer' && (admin||task.assignee===e.actor||task.author===e.actor));
       task.state=p.state;
       break;
     }
