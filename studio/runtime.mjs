@@ -6,7 +6,7 @@ import {createRuntimeClient,runtimeControls} from '../ui/runtime-client.mjs';
 import {createP01NativeProject,parseP01DemandSchedule} from '../lab/project.mjs';
 import {runtimeMeasurementViews} from '../lab/measurement.mjs';
 import {makeRenderer} from '../lab/renderer.mjs';
-import {describeRuntimeCapabilities,runtimeResourceEvidence,createRuntimeReportView,filterRuntimeReportRows,inspectRuntimeMemorySummary,MAX_RUNTIME_MEMORY_BYTES,runtimeReportSeries,runtimeReportReplay,runtimeSeriesPlot,createProvisionalP01Series,inspectVirtualDeploymentObservation,compareVirtualDeploymentObservations,MAX_DEPLOYMENT_OBSERVATION_BYTES,inspectHostDomainObservations,MAX_HOST_DOMAIN_OBSERVATION_BYTES,inspectHostWorkloadEvidence,hostWorkloadPage,MAX_HOST_TIMING_EVIDENCE_BYTES} from './runtime-observation.mjs';
+import {describeRuntimeCapabilities,runtimeResourceEvidence,createRuntimeReportView,filterRuntimeReportRows,inspectRuntimeMemorySummary,MAX_RUNTIME_MEMORY_BYTES,runtimeReportSeries,runtimeReportReplay,runtimeSeriesPlot,createProvisionalP01Series,inspectVirtualDeploymentObservation,compareVirtualDeploymentObservations,MAX_DEPLOYMENT_OBSERVATION_BYTES,inspectHostDomainObservations,MAX_HOST_DOMAIN_OBSERVATION_BYTES,inspectHostWorkloadEvidence,hostWorkloadPage,MAX_HOST_TIMING_EVIDENCE_BYTES,compareRuntimeReportViews} from './runtime-observation.mjs';
 export function mountNativeRuntime($,notify,download,openMeasurement,t){
  const client=createRuntimeClient();let profile=null,descriptor=null,snapshot=null,active=null,busy=false,polling=false,timer=null,lastReport=null,epoch=0,recoveries=[],measurements=[],measuredOperation=null;
  const status=text=>{if($('nativeStatus').textContent!==text)$('nativeStatus').textContent=text;};
@@ -245,6 +245,38 @@ export function mountNativeRuntime($,notify,download,openMeasurement,t){
   }
   root.append(svg);
  }
+ const comparePanel=document.createElement('details'),compareTitle=document.createElement('summary'),compareHint=document.createElement('p'),compareSet=document.createElement('button'),compareClear=document.createElement('button'),compareExport=document.createElement('button'),compareChanges=document.createElement('input'),compareChangesLabel=document.createElement('label'),compareState=document.createElement('p'),compareRows=document.createElement('tbody');
+ compareTitle.textContent='Retained runtime session comparison';compareHint.textContent='Select a completed report as baseline, then run the same provider again. Comparison pairs report ordinals and component/observation/clock labels, not synchronized time. Baseline clears on profile, project or connection changes.';
+ compareSet.type=compareClear.type=compareExport.type='button';compareSet.textContent='Use current report as baseline';compareClear.textContent='Clear baseline';compareExport.textContent='Export comparison';compareChanges.type='checkbox';compareChanges.checked=true;compareChangesLabel.append(compareChanges,document.createTextNode(' Show changed or missing values only'));compareState.setAttribute('role','status');
+ const compareTable=document.createElement('table'),compareHead=document.createElement('thead'),compareHeader=document.createElement('tr');compareTable.setAttribute('aria-label','Retained runtime session comparison');
+ for(const name of ['Ordinal','Component','Observation','Clock label','Baseline source time','Current source time','Status','Baseline values','Current values','Changed fields']){const th=document.createElement('th');th.scope='col';th.textContent=name;compareHeader.append(th);}
+ compareHead.append(compareHeader);compareTable.append(compareHead,compareRows);
+ comparePanel.append(compareTitle,compareHint,compareSet,compareClear,compareExport,compareChangesLabel,compareState,compareTable);$('nativeObservationRows').closest('details').after(comparePanel);
+ let comparisonBaseline=null,comparisonResult=null;
+ function renderComparison(){
+  compareRows.replaceChildren();compareSet.disabled=!reportView?.rows.length;compareClear.disabled=!comparisonBaseline;compareExport.disabled=!comparisonResult;compareChanges.disabled=!comparisonResult;
+  if(!comparisonBaseline){compareState.textContent='UNAVAILABLE — select a completed report as baseline.';return;}
+  if(!comparisonResult){compareState.textContent='Baseline '+comparisonBaseline.identity.sessionId+' retained. Run the same provider again to compare.';return;}
+  const rows=comparisonResult.rows.filter(r=>!compareChanges.checked||r.status!=='SAME_VALUES');
+  compareState.textContent=comparisonResult.interpretation+' · '+rows.length+'/'+comparisonResult.rows.length+' rows · baseline '+comparisonResult.baseline.identity.sessionId+' · current '+comparisonResult.current.identity.sessionId+' · '+JSON.stringify(comparisonResult.counts);
+  for(const r of rows){
+   const tr=document.createElement('tr');
+   for(const v of [r.ordinal,r.component,r.kind,r.clock??'UNAVAILABLE',r.beforeTimeMs===null?'UNAVAILABLE':r.beforeTimeMs+' ms',r.afterTimeMs===null?'UNAVAILABLE':r.afterTimeMs+' ms',r.status,r.beforeValues===null?'UNAVAILABLE':JSON.stringify(r.beforeValues),r.afterValues===null?'UNAVAILABLE':JSON.stringify(r.afterValues),r.changedFields.join(', ')]){
+    const td=document.createElement('td');td.textContent=String(v);tr.append(td);}
+   compareRows.append(tr);
+  }
+ }
+ function updateComparison(){
+  comparisonResult=null;
+  if(comparisonBaseline&&reportView&&comparisonBaseline.identity.sessionId!==reportView.identity.sessionId){
+   try{comparisonResult=compareRuntimeReportViews(comparisonBaseline,reportView);}
+   catch(e){renderComparison();compareState.textContent='Comparison UNAVAILABLE — '+e.message;return;}
+  }
+  renderComparison();
+ }
+ function clearComparison(){comparisonBaseline=null;comparisonResult=null;compareChanges.checked=true;renderComparison();}
+ compareSet.onclick=()=>{if(reportView?.rows.length){comparisonBaseline=createRuntimeReportView(reportView.identity,reportView.report,reportView.providerVersion);updateComparison();}};
+ compareClear.onclick=clearComparison;compareChanges.onchange=renderComparison;compareExport.onclick=()=>{if(comparisonResult)download('zarc-runtime-session-comparison.json',JSON.stringify(comparisonResult,null,2));};
  function renderReportRows(){
   const root=$('nativeObservationRows');root.replaceChildren();
   $('nativeObservationExport').disabled=!reportView;
@@ -273,7 +305,7 @@ export function mountNativeRuntime($,notify,download,openMeasurement,t){
   reportSeries=view?runtimeReportSeries(view):[];
   $('nativeObservationSeries').replaceChildren(...reportSeries.map(s=>new Option(s.component+' / '+s.field+' · '+(s.clock??'ordinal only'),s.key)));
   const length=view?.report.frames?.length??0;$('nativeObservationReplay').max=String(length);$('nativeObservationReplay').value=String(length);
-  renderReportRows();
+  renderReportRows();updateComparison();
  }
  $('nativeObservationComponent').onchange=renderReportRows;
  $('nativeObservationQuery').oninput=renderReportRows;
@@ -292,7 +324,7 @@ export function mountNativeRuntime($,notify,download,openMeasurement,t){
  $('nativeTwinFollow').onchange=()=>{if($('nativeTwinFollow').checked&&twinFrames.length){$('nativeTwinFrame').value=String(twinFrames.length);renderTwin();}};$('nativeTwinFrame').oninput=()=>{try{renderTwin();}catch(e){notify(e.message);}};
  $('nativeTwinOpen').onclick=async()=>{if(!twinFrames.length||twinRenderer||twinOpening)return;const attempt=++twinEpoch;twinOpening=true;$('nativeTwinOpen').disabled=true;$('nativeTwinCanvas').hidden=false;let candidate=null;try{candidate=await makeRenderer($('nativeTwinCanvas'),id=>{roleSelection=id;renderTwin();},()=>{if(attempt===twinEpoch&&twinRenderer)$('nativeTwinStats').textContent=JSON.stringify(twinRenderer.stats(),null,2);},{authoredGeometry:true});if(attempt!==twinEpoch){candidate.dispose();return;}candidate.setFlows(false);candidate.sync(twinModel,roleSelection);candidate.motion(null);candidate.setView('xray');twinRenderer=candidate;$('nativeTwinStats').textContent=JSON.stringify(candidate.stats(),null,2);$('nativeTwinClose').disabled=false;renderTwin();}catch(e){candidate?.dispose();if(attempt===twinEpoch){twinRenderer=null;$('nativeTwinCanvas').hidden=true;$('nativeTwinOpen').disabled=false;notify('Native 3D unavailable; retained values remain: '+e.message);}}finally{if(attempt===twinEpoch)twinOpening=false;}};
  $('nativeTwinClose').onclick=closeTwinRenderer;
- function clearMeasurements(){clearTimingView();clearDomainView();clearDeploymentView();hideLivePlot(undefined,true);clearMeasurementHierarchy();clearMemoryView();setReportView();renderResourceEvidence();clearTwin();$('nativeDiagnostics').textContent='';measurements=[];measuredOperation=null;$('nativeMeasurement').replaceChildren();}
+ function clearMeasurements({preserveComparison=false}={}){if(!preserveComparison)clearComparison();clearTimingView();clearDomainView();clearDeploymentView();hideLivePlot(undefined,true);clearMeasurementHierarchy();clearMemoryView();setReportView();renderResourceEvidence();clearTwin();$('nativeDiagnostics').textContent='';measurements=[];measuredOperation=null;$('nativeMeasurement').replaceChildren();}
  function controls(){const c=runtimeControls(descriptor,profile,snapshot,Boolean(active),busy||polling);
   $('nativeConnect').disabled=Boolean(active)||busy||polling;$('nativeToken').disabled=$('nativeConnect').disabled;$('nativeDisconnect').disabled=!client.session||busy||polling;
   $('nativeProfile').disabled=!client.session||Boolean(active)||busy||polling;
@@ -338,7 +370,7 @@ export function mountNativeRuntime($,notify,download,openMeasurement,t){
    if(value.cleanupPending||['queued','running'].includes(value.operation.status))timer=setTimeout(()=>{timer=null;poll();},300);
    else{try{await client.invoke(IPC.UNSUBSCRIBE_OPERATION,{subscription:op.subscription});}catch(e){notify('Terminal result retained; subscription cleanup failed: '+e.message);}active=null;}
   }catch(e){if(livePrefix)hideLivePlot('UNAVAILABLE — observation interrupted; retry required.');if(twinProvisional)$('nativeTwinState').textContent='Observation interrupted · last provisional frame only · acceptance NOT RUN';status('Observation interrupted: '+e.message+' · retry; no synthetic fallback.');}finally{polling=false;controls();}}
- $('nativeRun').onclick=async()=>{if(!runtimeControls(descriptor,profile,snapshot,Boolean(active),busy||polling).run.enabled)return;busy=true;lastReport=null;snapshot=null;clearMeasurements();controls();$('nativeReport').textContent='Awaiting actual provider result.';
+ $('nativeRun').onclick=async()=>{if(!runtimeControls(descriptor,profile,snapshot,Boolean(active),busy||polling).run.enabled)return;busy=true;lastReport=null;snapshot=null;clearMeasurements({preserveComparison:true});controls();$('nativeReport').textContent='Awaiting actual provider result.';
   try{const input={providerId:profile.id};if(descriptor.capabilities.includes('batch-stimulus'))input.value=Number($('nativeStimulus').value);const {operation}=await client.invoke(IPC.START_OPERATION,{kind:'runtime.run',input});active={id:operation.id,profileId:profile.id,subscription:null};snapshot={operation,cleanupPending:true,cancelRequested:false,report:null};status('Host admitted operation '+operation.id);}
   catch(e){status(e.message);$('nativeReport').textContent='No result.';}finally{busy=false;controls();if(active)poll();}};
  $('nativeStop').onclick=async()=>{if(!active||!runtimeControls(descriptor,profile,snapshot,true,busy||polling).stop.enabled)return;busy=true;controls();try{const {operation,outcome}=await client.invoke(IPC.CANCEL_OPERATION,{operationId:active.id});snapshot={...snapshot,operation,cancelRequested:outcome.reason==='cancellation-requested'||snapshot.cancelRequested};status(outcome.reason);}catch(e){status(e.message);}finally{busy=false;controls();if(timer===null)poll();}};
@@ -349,5 +381,5 @@ export function mountNativeRuntime($,notify,download,openMeasurement,t){
  $('nativeP01Export').onclick=()=>{try{const p=createP01NativeProject({name:$('nativeP01Name').value,sourceRevision:$('nativeP01Revision').value.trim(),scenario:parseP01DemandSchedule($('nativeP01Demands').value)});download('zarc-p01-native-project.json',JSON.stringify(p,null,2));status('Exported P01 candidate; upstream admission and execution NOT RUN.');}catch(e){status(e.message);}};
  $('nativeP01Select').onclick=async()=>{if(!client.session?.projectSwitch||active||busy||polling)return;busy=true;controls();try{const s=await client.switchProject({name:$('nativeP01Name').value,sourceRevision:$('nativeP01Revision').value.trim(),demands:$('nativeP01Demands').value});$('nativeIdentity').textContent='Host project '+s.scope.projectId+' · generation '+s.scope.sessionGeneration;$('nativeProfile').replaceChildren(...s.profiles.map(p=>new Option(p.id+' · '+p.mode,p.id)));recoveries=[];$('nativeRecovery').replaceChildren();await select();status('Native project selected; no operation started.');}catch(e){status(e.message+' · reconnect if selection interrupted.');}finally{busy=false;controls();}};
  $('nativeMeasurementOpen').onclick=()=>{const m=measurements[Number($('nativeMeasurement').value)];if(m)openMeasurement(m.record);};
- clearMemoryView();setReportView();renderResourceEvidence();controls();return {refreshLocale(){liveHold.textContent=t('a11yFreezeNative');if(!client.session)$('nativeIdentity').textContent=t('notConnected');},close(){clearTimingView();timingPanel.remove();clearDomainView();domainPanel.remove();clearDeploymentView();deploymentPanel.remove();hideLivePlot(undefined,true);livePanel.remove();clearMeasurementHierarchy();clearMemoryView();epoch++;active=null;clearTwin();if(timer!==null){clearTimeout(timer);timer=null;}client.disconnect();}};
+ clearMemoryView();setReportView();renderResourceEvidence();controls();return {refreshLocale(){liveHold.textContent=t('a11yFreezeNative');if(!client.session)$('nativeIdentity').textContent=t('notConnected');},close(){clearComparison();comparePanel.remove();clearTimingView();timingPanel.remove();clearDomainView();domainPanel.remove();clearDeploymentView();deploymentPanel.remove();hideLivePlot(undefined,true);livePanel.remove();clearMeasurementHierarchy();clearMemoryView();epoch++;active=null;clearTwin();if(timer!==null){clearTimeout(timer);timer=null;}client.disconnect();}};
 }

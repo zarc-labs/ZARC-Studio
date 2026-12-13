@@ -443,3 +443,43 @@ export function hostWorkloadPage(view,page=0,{missesOnly=false}={}){
  memoryRequire(page<pages,'Host timing page outside sample inventory');
  return {page,pages,total,rows:selected.slice(page*100,(page+1)*100)};
 }
+
+// Compare only retained admitted report projections with the same scope,
+// provider and source revision. Ordinal pairing is not time synchronization.
+export function compareRuntimeReportViews(baseline,current){
+ const admit=v=>{
+  viewNeed(v?.schema==='zarc-studio.runtime-report-view/1','Two retained report views required');
+  return createRuntimeReportView(v.identity,v.report,v.providerVersion);
+ };
+ const a=admit(baseline),b=admit(current),scope=['workspaceId','projectId','sessionGeneration','providerId','mode'];
+ viewNeed(scope.every(k=>a.identity[k]===b.identity[k])&&a.identity.sessionId!==b.identity.sessionId&&
+  a.providerVersion===b.providerVersion&&['sourceRevision','studioRevision','origin'].every(k=>a.report[k]===b.report[k]),'Runtime comparison requires distinct sessions in the same scope, provider and revisions');
+ viewNeed(a.rows.length>0&&b.rows.length>0,'Both reports must contain admitted observations');
+ if(a.identity.providerId==='p01-native'){
+  const pin=a.report.frames[0].projectSha256;
+  viewNeed(memoryDigest(pin)&&[...a.report.frames,...b.report.frames].every(f=>f.projectSha256===pin),'Runtime comparison requires the same P01 project digest');
+ }
+ const index=v=>{
+  const map=new Map();
+  for(const row of v.rows){
+   const key=JSON.stringify([row.ordinal,row.component,row.kind,row.clock]);
+   viewNeed(!map.has(key),'Duplicate comparison row identity');map.set(key,row);
+  }
+  return map;
+ };
+ const x=index(a),y=index(b),keys=[...new Set([...x.keys(),...y.keys()])];
+ viewNeed(keys.length<=320,'Runtime comparison row limit');
+ const rows=keys.map(k=>{
+  const left=x.get(k)??null,right=y.get(k)??null,row=left??right;
+  const fields=[...new Set([...Object.keys(left?.values??{}),...Object.keys(right?.values??{})])].sort();
+  const changedFields=fields.filter(f=>!left||!right||!Object.hasOwn(left.values,f)||!Object.hasOwn(right.values,f)||canonicalMemory(left.values[f])!==canonicalMemory(right.values[f]));
+  return {ordinal:row.ordinal,component:row.component,kind:row.kind,clock:row.clock,
+   status:!left?'ADDED':!right?'MISSING':changedFields.length?'VALUES_CHANGED':'SAME_VALUES',
+   beforeTimeMs:left?.timeMs??null,afterTimeMs:right?.timeMs??null,beforeValues:left?.values??null,afterValues:right?.values??null,changedFields};
+ }).sort((u,v)=>u.ordinal-v.ordinal||u.component.localeCompare(v.component)||u.kind.localeCompare(v.kind)||String(u.clock).localeCompare(String(v.clock)));
+ const counts=Object.fromEntries(['ADDED','MISSING','VALUES_CHANGED','SAME_VALUES'].map(k=>[k,rows.filter(r=>r.status===k).length]));
+ const provenance=v=>({identity:v.identity,providerVersion:v.providerVersion,sourceRevision:v.report.sourceRevision,studioRevision:v.report.studioRevision,providerSha256:v.report.providerSha256});
+ return {schema:'zarc-studio.runtime-report-comparison/1',baseline:provenance(a),current:provenance(b),rows,counts,
+  pairing:'REPORT_ORDINAL_COMPONENT_KIND_AND_CLOCK_LABEL',clockMapping:'UNAVAILABLE',
+  interpretation:'Retained observation value comparison only. Report ordinals are not time. Source timestamps are shown separately; no cross-run clock synchronization, causation or physical acceptance inferred.',acceptance:'NOT RUN'};
+}

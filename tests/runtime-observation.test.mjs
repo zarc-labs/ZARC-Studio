@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {projectReferenceHostFrames} from '../core/contracts.mjs';
-import {describeRuntimeCapabilities,runtimeResourceEvidence,createRuntimeReportView,filterRuntimeReportRows,inspectRuntimeMemorySummary,runtimeReportSeries,runtimeReportReplay,runtimeSeriesPlot,createProvisionalP01Series,inspectVirtualDeploymentObservation,compareVirtualDeploymentObservations,inspectHostDomainObservations,inspectHostWorkloadEvidence,hostWorkloadPage} from '../studio/runtime-observation.mjs';
+import {describeRuntimeCapabilities,runtimeResourceEvidence,createRuntimeReportView,filterRuntimeReportRows,inspectRuntimeMemorySummary,runtimeReportSeries,runtimeReportReplay,runtimeSeriesPlot,createProvisionalP01Series,inspectVirtualDeploymentObservation,compareVirtualDeploymentObservations,inspectHostDomainObservations,inspectHostWorkloadEvidence,hostWorkloadPage,compareRuntimeReportViews} from '../studio/runtime-observation.mjs';
 
 const profile={id:'p01-sustained',mode:'emulated'};
 const counters={user_s:0,system_s:1.25,peak_rss_kib:123,major_faults:0,minor_faults:7};
@@ -337,4 +337,33 @@ test('portable timing rejects tampered text and duplicate fields even with a mat
  await assert.rejects(inspectHostWorkloadEvidence(f.text.replace('fixture','changed'),f.pin,{digest:memoryHash}),/digest mismatch/);
  const raw=canonical(r).replace('"scope":','"scope":"CURRENT_HOST_PROCESS","scope":'),dup=timingFile(r,raw);
  await assert.rejects(inspectHostWorkloadEvidence(dup.text,dup.pin,{digest:memoryHash}),/canonical unique-field/);
+});
+
+test('retained session comparison matches observation identity without inventing time or missing values',()=>{
+ const id=identity('runtime-qemu-grant','emulated'),next={...id,sessionId:'op-2'};
+ const f={sequence:0,a_epoch:1,b_epoch:1,a_available:true,b_available:false,b_observed_value:0};
+ const a=createRuntimeReportView(id,reportFor(id,[f,{...f,sequence:1,b_observed_value:5}]),'1.0.0');
+ const b=createRuntimeReportView(next,reportFor(next,[{...f,b_observed_value:1}]),'1.0.0');
+ const c=compareRuntimeReportViews(a,b);
+ assert.equal(c.counts.VALUES_CHANGED,1);assert.equal(c.counts.SAME_VALUES,1);assert.equal(c.counts.MISSING,2);
+ const change=c.rows.find(r=>r.status==='VALUES_CHANGED');assert.equal(change.beforeValues.observed_value,0);assert.equal(change.afterValues.observed_value,1);assert.equal(change.changedFields.join(','),'observed_value');
+ assert.equal(c.rows.find(r=>r.status==='MISSING').afterValues,null);assert.equal(c.clockMapping,'UNAVAILABLE');
+});
+test('retained comparison refuses foreign scope, revisions, provider versions and repeated session',()=>{
+ const id=identity('native-service','native-host'),f={sequence:0,controller_epoch:1,guest_epoch:1,session:true,snapshot:true,availability_mask:11,service_available:true,restarts:0,service_expiries:0};
+ const a=createRuntimeReportView(id,reportFor(id,[f]),'1.0.0');
+ assert.throws(()=>compareRuntimeReportViews(a,a),/distinct sessions/);
+ for(const changed of [{projectId:'foreign'},{workspaceId:'foreign'},{sessionGeneration:id.sessionGeneration+1}]){
+  const next={...id,...changed,sessionId:'op-2'};
+  assert.throws(()=>compareRuntimeReportViews(a,createRuntimeReportView(next,reportFor(next,[f]),'1.0.0')),/same scope/);
+ }
+ const next={...id,sessionId:'op-2'};
+ assert.throws(()=>compareRuntimeReportViews(a,createRuntimeReportView(next,{...reportFor(next,[f]),sourceRevision:'0'.repeat(40)},'1.0.0')),/same scope/);
+ assert.throws(()=>compareRuntimeReportViews(a,createRuntimeReportView(next,reportFor(next,[f]),'2.0.0')),/same scope/);
+});
+test('retained comparison preserves separate source timestamps even when values match',()=>{
+ const id=identity('renode-native','emulated'),next={...id,sessionId:'op-2'};
+ const f={run:'a',role:'sensor',sequence:0,device_uptime_ms:10,button:false,duty:0,captureSha256:'d'.repeat(64)};
+ const a=createRuntimeReportView(id,reportFor(id,[f]),'1.0.0'),b=createRuntimeReportView(next,reportFor(next,[{...f,device_uptime_ms:20}]),'1.0.0');
+ const r=compareRuntimeReportViews(a,b).rows[0];assert.equal(r.status,'SAME_VALUES');assert.equal(r.beforeTimeMs,10);assert.equal(r.afterTimeMs,20);
 });
