@@ -30,7 +30,7 @@ test('locale browser matrix: switching, persistence, RTL, accessible labels and 
    if(screenshotDir&&['en','de','zh-Hant','ja','hi','ml','ar'].includes(code))await page.screenshot({path:join(screenshotDir,code+'-settings.png')});
   }
   await page.locator('#interfaceLanguage').selectOption('ar');await page.locator('#settingsClose').click();
-  await page.reload();await page.locator('#nav button').first().waitFor();
+  await page.reload();await page.locator('html[lang=ar]').waitFor({state:'attached'});
   assert.equal(await page.locator('html').getAttribute('lang'),'ar');
   await page.locator('#nav button[data-page-id=software]').click();
   const unicode='/* ECU-001 العربية മലയാളം 日本語 */';

@@ -31,7 +31,7 @@ export function createI18n({storage,preferredLanguages=[]}={}){
   setPreference(value){
    if(value!=='auto'&&!Object.hasOwn(languages,value))throw new RangeError('Unsupported interface language');
    preference=value;locale=value==='auto'?resolveLocale(preferredLanguages):value;
-   let persisted=true;try{if(value==='auto')storage?.removeItem(preferenceKey);else storage?.setItem(preferenceKey,value);}catch{persisted=false;}
+   let persisted=Boolean(storage);try{if(value==='auto')storage?.removeItem(preferenceKey);else storage?.setItem(preferenceKey,value);}catch{persisted=false;}
    for(const listener of listeners)listener(api);return persisted;
   },
   subscribe(listener){listeners.add(listener);return ()=>listeners.delete(listener);},

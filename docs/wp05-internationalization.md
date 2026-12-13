@@ -8,3 +8,7 @@ Baseline: 4e60b4aa5b1cf2167f9ca3dc165407372a24ab91. Status: partial implementati
 
 ## Remaining scope
 Full extraction of static/dynamic strings from all ten workbenches, translated validation and errors, report and onboarding text, chart and accessibility labels, detached windows, native dialogs, full source-wide unused-key detection, full locale-aware chart/report/date/unit integration, RTL splitter and keyboard behavior verification, execution of the browser screenshot/overflow/accessibility matrix and independent linguistic review remain open. The key count measures only the migrated slice, not whole-product language coverage. No controlled requirement completion asserted. Tests are added but full checkout and browser execution are blocked by local DNS in this session. Do not mark the work package complete.
+
+## Verification and integration record
+- Isolated V8 execution of committed localization logic: 90 assertions passed before the merge reconciliation. Catalog keys, placeholders and source bindings rechecked after reconciliation; no missing, unknown or unused migrated keys. Added an explicit absent-storage regression test and checked its behavior in the same isolate. This is not a full Node or browser run.
+- Reconciled concurrent remote main `8c479fadffe566154ad504f7317132aaeacabad3` without replacing upstream DOM identifiers or dropping existing literal control references. Modified app syntax parsed after module imports were stripped. Full browser matrix and Node suite not executed locally.

@@ -45,3 +45,5 @@ test('migrated catalog keys have explicit source bindings (not a whole-product s
  for(const key of Object.keys(catalogs.en))assert.ok(used.has(key),'unused key '+key);
  for(const key of used)assert.ok(Object.hasOwn(catalogs.en,key),'unknown key '+key);
 });
+
+test('absence of preference storage is reported without disabling switching',()=>{const i=createI18n();assert.equal(i.setPreference('de'),false);assert.equal(i.locale,'de');});
