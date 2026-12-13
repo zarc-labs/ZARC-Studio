@@ -59,7 +59,9 @@
         "requirements/trace-model.mjs",
         "requirements/upstream-applicability.mjs",
         "lab/digital-twin.mjs",
-        "lab/native-twin-observations.mjs"
+        "lab/native-twin-observations.mjs",
+        "lab/twin-imports.mjs",
+        "lab/twin-registry.mjs"
       ],
       "may_import": [
         "core"
