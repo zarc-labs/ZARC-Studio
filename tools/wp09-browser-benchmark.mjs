@@ -30,7 +30,7 @@ async function newBrowser(){
  const start=performance.now();browser=await chromium.launch({headless,channel:process.env.PW_CHANNEL||undefined,args:['--disable-dev-shm-usage']});return performance.now()-start;
 }
 async function browserContext(width,height){
- const c=await browser.newContext({viewport:{width,height},screen:{width,height},deviceScaleFactor:1,acceptDownloads:true,serviceWorkers:'block',reducedMotion:'no-preference'});const page=await c.newPage(),errors=[],external=[];
+ const c=await browser.newContext({viewport:{width,height},screen:{width,height},deviceScaleFactor:1,locale:'en-US',acceptDownloads:true,serviceWorkers:'block',reducedMotion:'no-preference'});const page=await c.newPage(),errors=[],external=[];
  page.on('pageerror',e=>errors.push(String(e.message)));
  await page.route('**/*',route=>{const u=new URL(route.request().url());if(u.origin===origin||['data:','blob:'].includes(u.protocol))return route.continue();external.push(u.origin);return route.abort();});
  await page.addInitScript(()=>{globalThis.__wp09={longTasks:[],events:[]};for(const type of ['longtask','event'])try{new PerformanceObserver(list=>{for(const e of list.getEntries()){const dest=type==='event'?__wp09.events:__wp09.longTasks;if(dest.length<10000)dest.push({name:e.name,startTime:e.startTime,duration:e.duration});}}).observe(type==='event'?{type,buffered:true,durationThreshold:16}:{type,buffered:true});}catch{}});
@@ -80,13 +80,13 @@ async function workload(ctx,run){
   run.projectSwitchMs=[];run.resources.push(await sample(page,session,browserSession,'switch-start'));
   for(let i=0;i<switches;i++){const value=String(i%2);const start=performance.now();await page.locator('#activeProject').selectOption(value);await page.waitForFunction(v=>document.querySelector('#activeProject').value===v&&document.querySelector('#projectTitle').textContent===(v==='0'?'Reference EV':'WP09 second EV'),value);run.projectSwitchMs.push(performance.now()-start);if((i+1)%10===0)run.resources.push(await sample(page,session,browserSession,'switch-'+(i+1)));}
   run.projectSwitchSummary=stats(run.projectSwitchMs);await nav(page,'simulation');await page.locator('#simReset').click();await page.locator('#capture').click();await page.locator('#simRun').click();
-  run.resources.push(await sample(page,session,browserSession,'simulation-start'));
+  const simulationStart=performance.now();run.resources.push(await sample(page,session,browserSession,'simulation-start'));
   let elapsed=0;while(elapsed<soakSeconds){const wait=Math.min(30,soakSeconds-elapsed);await page.waitForTimeout(wait*1000);elapsed+=wait;run.resources.push(await sample(page,session,browserSession,'simulation-'+elapsed));}
   await page.locator('#simStop').click();if((await page.locator('#capture').textContent()).includes('Stop'))await page.locator('#capture').click();
-  run.simulationClock=await page.locator('#simClock').textContent();await nav(page,'measurement');await page.locator('#inspectCapture').click();run.recordingInfo=await page.locator('#recordingInfo').textContent();
+  run.simulationClock=await page.locator('#simClock').textContent();run.simulationWallMs=performance.now()-simulationStart;const pending=page.waitForEvent('download');await page.locator('#captureExport').click();const capture=await pending,record=JSON.parse(readFileSync(await capture.path(),'utf8'));run.recording={retained:record.events.length,evicted:record.dropped,evictedSignals:record.droppedSignals,capacity:record.capacity,signals:record.catalog.length,totalEvents:record.events.length+record.dropped,observedEventsPerHostSecond:(record.events.length+record.dropped)*1000/run.simulationWallMs};await nav(page,'measurement');await page.locator('#inspectCapture').click();run.recordingInfo=await page.locator('#recordingInfo').textContent();
   const timeline=page.locator('details').filter({hasText:'Retained event timeline'});if(!await timeline.evaluate(d=>d.open))await timeline.locator('summary').click();
   run.replayMs=[];for(let i=0;i<20;i++){const id=i%2?'#eventFirst':'#eventLast';run.replayMs.push(await clickLatency(page,id));}
-  run.replaySummary=stats(run.replayMs);run.resources.push(await sample(page,session,browserSession,'after-replay'));
+  run.replaySummary=stats(run.replayMs);run.loadedNavigation=[];for(const id of ['vehicle','architecture','hardware','simulation','measurement']){const durationMs=await clickLatency(page,'#nav button[data-page-id='+id+']');assert.equal(await page.locator('[data-page='+id+']').isVisible(),true);run.loadedNavigation.push({workspace:id,durationMs});}run.loadedNavigationSummary=stats(run.loadedNavigation.map(x=>x.durationMs));run.resources.push(await sample(page,session,browserSession,'after-replay'));
   run.observer=await page.evaluate(()=>globalThis.__wp09);run.errors=errors;run.external=external;assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
  }finally{await session.detach();await browserSession.detach();}
 }
