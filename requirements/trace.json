@@ -1072,29 +1072,29 @@
           {
             "path": "lab/project.mjs",
             "selector": "export function parseProject(text){",
-            "blob": "4266012f2d469eb0aab379133de90176e401e6b8"
+            "blob": "b4014f4eb8f10f8c4067761cbc582a50a1b650b3"
           },
           {
             "path": "lab/project.mjs",
             "selector": "export function serializeProject(snapshot){",
-            "blob": "4266012f2d469eb0aab379133de90176e401e6b8"
+            "blob": "b4014f4eb8f10f8c4067761cbc582a50a1b650b3"
           }
         ],
         "tests": [
           {
             "path": "tests/project.test.mjs",
             "selector": "serialization is deterministic and preserves configuration metadata",
-            "blob": "57c85234b4a7de708276810080c915dbd4b65fe8"
+            "blob": "70e7e74e6e087afed2f95333d513b9a380fcbc21"
           },
           {
             "path": "tests/project.test.mjs",
             "selector": "unsupported versions and malformed documents are rejected",
-            "blob": "57c85234b4a7de708276810080c915dbd4b65fe8"
+            "blob": "70e7e74e6e087afed2f95333d513b9a380fcbc21"
           },
           {
             "path": "tests/project.test.mjs",
             "selector": "the UTF-8 byte limit applies to import and export",
-            "blob": "57c85234b4a7de708276810080c915dbd4b65fe8"
+            "blob": "70e7e74e6e087afed2f95333d513b9a380fcbc21"
           }
         ],
         "workflow": {
