@@ -25,7 +25,8 @@ export function catalogIssues(){
 export function createI18n({storage,preferredLanguages=[]}={}){
  let preference='auto';try{const p=storage?.getItem(preferenceKey);if(Object.hasOwn(languages,p))preference=p;}catch{}
  let locale=preference==='auto'?resolveLocale(preferredLanguages):preference;
- const listeners=new Set();
+ const listeners=new Set(),formatters=new Map();
+ function formatter(kind,selected,options){const key=JSON.stringify([kind,selected,options]);let format=formatters.get(key);if(!format){format=kind==='number'?new Intl.NumberFormat(selected??undefined,options):kind==='date'?new Intl.DateTimeFormat(selected??undefined,options):new Intl.PluralRules(selected??undefined,options);if(formatters.size>=64)formatters.delete(formatters.keys().next().value);formatters.set(key,format);}return format;}
  const api={
   get locale(){return locale;},get preference(){return preference;},get direction(){return locale==='ar'?'rtl':'ltr';},
   setPreference(value){
@@ -40,12 +41,12 @@ export function createI18n({storage,preferredLanguages=[]}={}){
    if(pattern===undefined)return '['+key+']';
    return pattern.replace(/\{([a-zA-Z][a-zA-Z0-9_]*)\}/g,(token,name)=>Object.hasOwn(params,name)?String(params[name]):token);
   },
-  plural(key,count){const category=new Intl.PluralRules(locale).select(count);const candidate=key+'.'+category;
+  plural(key,count){const category=formatter('plural',locale,{}).select(count);const candidate=key+'.'+category;
    return api.t(Object.hasOwn(catalogs[locale],candidate)?candidate:key,{count:api.number(count)});
   },
-  number(value,options={},override){return new Intl.NumberFormat(override||locale,options).format(value);},
-  date(value,options={}){return new Intl.DateTimeFormat(locale,options).format(value);},
-  unit(value,unit,options={}){return api.number(value,{...options,style:'unit',unit});}
+  number(value,options={},override=locale){return formatter('number',override,options).format(value);},
+  date(value,options={}){return formatter('date',locale,options).format(value);},
+  unit(value,unit,options={},override=locale){return api.number(value,{...options,style:'unit',unit},override);}
  };
  return api;
 }
@@ -53,6 +54,8 @@ export function bindLocale(root,i18n){
  root.documentElement.lang=i18n.locale;root.documentElement.dir=i18n.direction;
  for(const node of root.querySelectorAll('[data-i18n]'))node.textContent=i18n.t(node.dataset.i18n);
  for(const node of root.querySelectorAll('[data-i18n-aria]'))node.setAttribute('aria-label',i18n.t(node.dataset.i18nAria));
+ for(const node of root.querySelectorAll('[data-i18n-title]'))node.setAttribute('title',i18n.t(node.dataset.i18nTitle));
+ for(const node of root.querySelectorAll('[data-i18n-placeholder]'))node.setAttribute('placeholder',i18n.t(node.dataset.i18nPlaceholder));
  for(const node of root.querySelectorAll('[data-page] h1')){const page=node.closest('[data-page]').dataset.page;
   if(Object.hasOwn(catalogs.en,page))node.textContent=i18n.t('studioTitle',{name:i18n.t(page)});
  }
