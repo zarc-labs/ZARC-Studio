@@ -10,7 +10,8 @@ import {createRuntimeRouter} from '../desktop/ipc.mjs';
 import {createRuntimeClient,runtimeControls,createProjectEvidenceBinding,requestNativeDevelopment} from '../ui/runtime-client.mjs';
 import {IPC} from '../core/contracts.mjs';
 import {openWorkspaceStore,WORKSPACE_STORE_FILES} from '../services/storage.mjs';
-import {createProjectWorkspace,createProject,serializeProject} from '../lab/project.mjs';
+import {createProjectWorkspace,createProject,serializeProject,createWorkspaceProjectBinding} from '../lab/project.mjs';
+import {saveAndStartProjectBuild} from '../core/saved-project-build.mjs';
 
 const scope={workspaceId:'workspace-1',projectId:'reference-1',sessionGeneration:1},token='a'.repeat(64),commit='b'.repeat(40);
 const descriptor={id:'native-service',version:'1.0.0',health:'unknown',authorization:{state:'not-requested',grantId:null},capabilities:['run-batch','observe'],unsupported:[]};
@@ -745,5 +746,15 @@ test('actual local HTTP build status separates historical and active saved proje
   assert.equal(job.storedProjectBinding,undefined);
   await client.workspace('restore',beta.sha256);
   assert.equal((await client.projectBuild('status')).storedProjectBinding,'MATCHED_STORED_REVISION');
+  const binding=createWorkspaceProjectBinding({read:()=>client.workspace('read'),save:(sha,workspace)=>client.workspace('save',sha,workspace)});
+  await binding.load();
+  const submitted=serializeProject(createProject({name:'Gamma',kind:'EV',architecture:'zonal'}));
+  const result=await saveAndStartProjectBuild({submitted,binding:()=>binding.state(),snapshot:()=>submitted,save:p=>binding.save(p),
+   context:()=>client.projectContext(),status:()=>client.projectBuild('status'),start:expected=>client.projectBuild('start',expected),
+   digest:async value=>createHash('sha256').update(value).digest('hex')});
+  assert.equal(result.context.name,'Gamma');
+  assert.equal(result.context.projectSha256,createHash('sha256').update(submitted).digest('hex'));
+  assert.equal(result.storedProjectBinding,'MATCHED_STORED_REVISION');
+  assert.equal((await client.workspace('read')).workspace.projects[0].name,'Gamma');
  }finally{if(host)await host.close();else if(store)await store.close();await rm(root,{recursive:true,force:true})}
 });
