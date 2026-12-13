@@ -1,0 +1,181 @@
+import {createCollaborationClient,createCollaborationOutbox} from './client.mjs';
+import {parseProject,serializeProject} from '/lab/project.mjs';
+import {compareArchitecture} from '/lab/architecture-model.mjs';
+import {lineChange} from '/core/source-workbench.mjs';
+
+const $=id=>document.getElementById(id);
+const show=(id,value)=>{$(id).textContent=typeof value==='string'?value:JSON.stringify(value,null,2);};
+const status=text=>show('status',text);
+const panels=['workspace','workflowPanel','comparePanel','presencePanel'];
+let client=null,outbox=null,scope=null,remote=null,workflow=null,base=null,busy=false;
+const actions={
+ comment:[['targetKind','Entity type',['project','requirement','component','source']],['targetId','Entity identifier'],['text','Comment','text']],
+ propose:[['proposalId','Proposal identifier'],['targetKind','Entity type',['project','requirement','component','source']],['targetId','Entity identifier'],['summary','Change summary','text'],['proposedText','Proposed change (not automatically applied)','text']],
+ 'request-review':[['proposalId','Proposal identifier'],['reviewer','Assigned reviewer identity']],
+ review:[['proposalId','Proposal identifier'],['decision','Decision',['APPROVED','CHANGES_REQUESTED','REJECTED']],['reason','Review reason','text']],
+ assign:[['taskId','Task identifier'],['assignee','Assignee identity'],['targetKind','Entity type',['project','requirement','component','source']],['targetId','Entity identifier'],['summary','Task summary','text']],
+ 'task-state':[['taskId','Task identifier'],['state','Task state',['OPEN','IN_PROGRESS','DONE']]],
+ snapshot:[['snapshotId','Snapshot identifier'],['label','Snapshot label']],
+ membership:[['subject','Member identity'],['role','Project role',['viewer','contributor','reviewer','administrator','REVOKE']],['team','Optional team identity']]
+};
+function fields() {
+ const parent=$('fields');parent.replaceChildren();
+ for(const [key,label,kind] of actions[$('action').value]) {
+  const wrapper=document.createElement('label');wrapper.textContent=label;
+  const control=document.createElement(Array.isArray(kind)?'select':kind==='text'?'textarea':'input');
+  control.id='field-'+key;control.autocomplete='off';
+  if(Array.isArray(kind))for(const item of kind){const option=document.createElement('option');option.value=item;option.textContent=item;control.append(option);}
+  else if(kind==='text'){control.rows=3;control.maxLength=8000;}
+  else control.maxLength=96;
+  wrapper.append(control);parent.append(wrapper);
+ }
+}
+$('action').addEventListener('change',fields);fields();
+
+function clearScope() {
+ client?.close();client=null;outbox=null;scope=null;remote=null;workflow=null;base=null;
+ for(const id of panels)$(id).hidden=true;
+ for(const id of ['configuration','comparison','sourceA','sourceB','presenceId','token','projectId'])$(id).value='';
+ for(const id of ['workflowState','activity','queueSummary','sourceDiff','presenceState','revision'])show(id,'');
+ $('snapshot').replaceChildren();fields();
+ $('notifications').checked=false;$('notifications').disabled=true;
+ $('connect').disabled=false;$('disconnect').disabled=true;$('refresh').disabled=true;
+ $('projectId').disabled=false;$('token').disabled=false;
+ show('identity','No authenticated project.');
+}
+function renderQueue() {
+ const entries=outbox?.list()??[];
+ show('queueSummary',entries.map(({action,body})=>({
+  action,operationId:(body.request??body).operationId,expectedSequence:(body.request??body).expectedSequence,
+  type:body.request?.type
+ })));
+}
+function render() {
+ if(!scope||!remote||!workflow)return;
+ for(const id of panels)$(id).hidden=false;
+ const role=workflow.members.find(m=>m.subject===scope.subject)?.role??'unavailable';
+ show('identity',scope.subject+' · '+role+' · '+scope.projectId);
+ show('revision','Server revision '+remote.sha256+' | draft base '+base+' | activity sequence '+workflow.sequence);
+ $('queueCommit').disabled=!['contributor','administrator'].includes(role);
+ $('queueEvent').disabled=role==='viewer'||role==='unavailable';
+ const snapshots=workflow.snapshots.map(({projectText,...summary})=>summary);
+ show('workflowState',{members:workflow.members,comments:workflow.comments,proposals:workflow.proposals,tasks:workflow.tasks,snapshots});
+ show('activity',{commits:workflow.commits,events:workflow.activity.map(e=>e.type==='snapshot'?{...e,payload:{snapshotId:e.payload.snapshotId,revision:e.payload.revision,label:e.payload.label}}:e)});
+ const select=$('snapshot'),previous=select.value;select.replaceChildren();
+ for(const item of snapshots){const option=document.createElement('option');option.value=item.snapshotId;option.textContent=item.label+' · '+item.revision.slice(0,12);select.append(option);}
+ if(snapshots.some(s=>s.snapshotId===previous))select.value=previous;
+ $('compareSnapshot').disabled=!snapshots.length;renderQueue();
+}
+async function refresh(first=false,quiet=false) {
+ if(!client)return;
+ const old=workflow?.sequence??null;
+ try {
+  const next=await client.call('read'),events=await client.call('workflow');
+  if(events.projectId!==scope.projectId||events.subject!==scope.subject&&scope.subject!==null)throw Error('Project or identity mismatch');
+  if(first) {
+   scope.subject=events.subject;outbox=createCollaborationOutbox(scope);
+   base=next.sha256;$('configuration').value=serializeProject(next.project);
+  }
+  remote=next;workflow=events;render();
+  if(!quiet||old!==events.sequence)status(old!==null&&events.sequence>old?'New engineering activity: '+(events.sequence-old)+' event(s). Draft and outbox retained.':'Authorized project refreshed. Draft is unchanged unless explicitly replaced.');
+ } catch(error) {
+  if([401,403].includes(error.status)){clearScope();status('Access revoked or expired; local session cleared.');}
+  throw error;
+ }
+}
+function run(fn) {
+ return async()=>{if(busy)return;busy=true;try{await fn();}catch(e){status(e.message||'Operation refused');}finally{busy=false;renderQueue();}};
+}
+$('connect').onclick=run(async()=>{
+ if(client)return;
+ const projectId=$('projectId').value.trim(),token=$('token').value.trim();
+ client=createCollaborationClient({projectId,token});scope={projectId,subject:null};
+ $('token').value='';$('connect').disabled=true;$('disconnect').disabled=false;$('refresh').disabled=false;
+ $('projectId').disabled=true;$('token').disabled=true;
+ try{await refresh(true);$('notifications').disabled=false;}
+ catch(error){clearScope();throw error;}
+});
+$('disconnect').onclick=run(async()=>{
+ if(outbox?.list().length&&!confirm('Discard this tab’s queued engineering data? Export it first if needed.'))return;
+ clearScope();status('Disconnected. Session credential and project data cleared from this tab.');
+});
+$('refresh').onclick=run(()=>refresh());
+setInterval(()=>{if($('notifications').checked&&client&&!busy)run(()=>refresh(false,true))();},15000);
+
+const nextSequence=()=>{
+ const list=outbox.list(),last=list.at(-1);
+ return last?(last.body.request??last.body).expectedSequence+(last.action==='commit-audited'?2:1):workflow.sequence;
+};
+const opId=()=> 'op-'+crypto.randomUUID();
+$('queueCommit').onclick=run(async()=>{
+ const text=serializeProject(parseProject($('configuration').value));
+ outbox.enqueue('commit-audited',{operationId:opId(),expectedSequence:nextSequence(),expectedSha256:base,text});
+ status('Configuration queued against its explicit base. Nothing transmitted.');
+});
+$('compareCurrent').onclick=run(async()=>{
+ const draft=serializeProject(parseProject($('configuration').value)),latest=serializeProject(remote.project);
+ $('comparison').value=JSON.stringify({architecture:compareArchitecture(remote.project,parseProject(draft)),lines:lineChange(latest,draft)},null,2);
+});
+$('adoptLatest').onclick=run(async()=>{
+ if(!confirm('Set the draft base to the latest displayed server revision without changing the draft text? Review the comparison and discard any obsolete queued operation first.'))return;
+ base=remote.sha256;render();status('Base explicitly updated. Draft retained; queue a new operation after review.');
+});
+$('queueEvent').onclick=run(async()=>{
+ const type=$('action').value;
+ const value=key=>$('field-'+key)?.value.trim();
+ const target=()=>({kind:value('targetKind'),id:value('targetId'),revision:remote.sha256});
+ let payload;
+ switch(type){
+  case 'comment':payload={target:target(),text:value('text')};break;
+  case 'propose':payload={proposalId:value('proposalId'),target:target(),summary:value('summary'),proposedText:value('proposedText')};break;
+  case 'request-review':payload={proposalId:value('proposalId'),reviewer:value('reviewer')};break;
+  case 'review':payload={proposalId:value('proposalId'),decision:value('decision'),reason:value('reason')};break;
+  case 'assign':payload={taskId:value('taskId'),assignee:value('assignee'),target:target(),summary:value('summary')};break;
+  case 'task-state':payload={taskId:value('taskId'),state:value('state')};break;
+  case 'snapshot':payload={snapshotId:value('snapshotId'),revision:remote.sha256,label:value('label')};break;
+  case 'membership':payload={subject:value('subject'),role:value('role')==='REVOKE'?null:value('role'),team:value('role')==='REVOKE'?null:value('team')||null};break;
+  default:throw Error('Unknown action');
+ }
+ outbox.enqueue('event',{request:{operationId:opId(),expectedSequence:nextSequence(),type,payload}});
+ status('Workflow action queued. No review or sharing occurs until explicit submission.');
+});
+$('sendQueue').onclick=run(async()=>{
+ if(!outbox.list().length)return status('Outbox is empty.');
+ if(!confirm('Submit queued engineering operations to this shared project? Submission stops at the first unconfirmed or conflicting operation.'))return;
+ try{const results=await outbox.submit(client);await refresh();status(results.length+' operation(s) confirmed.');}
+ catch(error){try{await refresh();}catch{}throw error;}
+});
+$('clearQueue').onclick=run(async()=>{if(confirm('Discard all queued operations without transmitting?')){outbox.clear();status('Outbox discarded.');}});
+function download(name,text){
+ const url=URL.createObjectURL(new Blob([text],{type:'application/json'})),a=document.createElement('a');
+ a.href=url;a.download=name.replace(/[^A-Za-z0-9._-]/g,'_');a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$('saveQueue').onclick=run(async()=>{
+ if(confirm('Export queued engineering data to a local file? Protect the exported copy.'))download(scope.projectId+'-outbox.json',outbox.exportText());
+});
+$('loadQueue').onchange=run(async()=>{
+ const file=$('loadQueue').files[0];$('loadQueue').value='';
+ if(!file||file.size>4_500_000)throw Error('Select a bounded outbox file');
+ if(outbox.list().length&&!confirm('Replace the current outbox with this file?'))return;
+ outbox.importText(await file.text());status('Scoped outbox imported. Nothing transmitted.');
+});
+$('exportProject').onclick=run(async()=>{
+ if(!confirm('Export the shared configuration, collaboration metadata and retained snapshots? Protect the exported copy.'))return;
+ const value=await client.call('export',{confirm:true});download(scope.projectId+'-collaboration.json',JSON.stringify(value,null,2));status('Authorized collaboration package exported.');
+});
+$('compareSnapshot').onclick=run(async()=>{
+ const item=workflow.snapshots.find(s=>s.snapshotId===$('snapshot').value);if(!item)throw Error('Select a snapshot');
+ const before=parseProject(item.projectText),after=remote.project;
+ show('sourceDiff',{from:item.revision,to:remote.sha256,architecture:compareArchitecture(before,after),lines:lineChange(item.projectText,serializeProject(after))});
+});
+$('compareSource').onclick=run(async()=>{
+ if($('sourceA').value.length+$('sourceB').value.length>2_000_000)throw Error('Local source comparison exceeds limit');
+ show('sourceDiff',lineChange($('sourceA').value,$('sourceB').value));
+});
+$('publishPresence').onclick=run(async()=>{
+ if(!confirm('Share this entity selection with authorized members for 30 seconds?'))return;
+ const result=await client.call('presence',{selection:{kind:$('presenceKind').value,id:$('presenceId').value.trim(),revision:remote.sha256}});
+ show('presenceState',result.presence);
+});
+$('clearPresence').onclick=run(async()=>show('presenceState',(await client.call('presence',{selection:null})).presence));
+$('readPresence').onclick=run(async()=>show('presenceState',(await client.call('presence-read')).presence));
