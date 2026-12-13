@@ -5,6 +5,8 @@ import {isAbsolute,join} from 'node:path';
 import {createHash,randomBytes,randomUUID} from 'node:crypto';
 import {parseProject,serializeProject,MAX_PROJECT_BYTES,createProjectWorkspace,MAX_WORKSPACE_BYTES} from '../lab/project.mjs';
 
+import {parseCollaborationMetadata,serializeCollaborationMetadata,METADATA_LIMIT} from './collaboration-metadata.mjs';
+
 export const PROJECT_STORE_FILES=Object.freeze({
  project:'project.json',previous:'project.previous.json',recovery:'project.recovery.json',lock:'.zarc-studio.lock'
 });
@@ -195,3 +197,11 @@ async function openDocumentStore(directory,codec){
 
 export const openProjectStore=directory=>openDocumentStore(directory,projectCodec);
 export const openWorkspaceStore=directory=>openDocumentStore(directory,workspaceCodec);
+
+const collaborationCodec=Object.freeze({
+ key:'metadata',label:'collaboration metadata',limit:METADATA_LIMIT,
+ files:Object.freeze({project:'collaboration.json',previous:'collaboration.previous.json',recovery:'collaboration.recovery.json',lock:'.zarc-studio-collaboration.lock'}),
+ parse:parseCollaborationMetadata,serialize:serializeCollaborationMetadata
+});
+export const openCollaborationMetadataStore=directory=>openDocumentStore(directory,collaborationCodec);
+export const readPortableCollaborationMetadataFile=path=>readPortableFile(path,collaborationCodec);
