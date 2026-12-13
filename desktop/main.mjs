@@ -14,7 +14,7 @@ import {MAX_WORKSPACE_BYTES} from '../lab/project.mjs';
 const MAX_BODY=65536,MAX_STATIC=32*1024*1024;
 const TOKEN=/^[a-f0-9]{64}$/;
 const assets=new Map([
- ['/','index.html'],['/index.html','index.html'],['/studio/app.mjs','studio/app.mjs'],['/studio/runtime.mjs','studio/runtime.mjs'],['/studio/style.css','studio/style.css'],
+ ['/','index.html'],['/index.html','index.html'],['/studio/app.mjs','studio/app.mjs'],['/studio/runtime.mjs','studio/runtime.mjs'],['/studio/project-services.mjs','studio/project-services.mjs'],['/studio/requirements.mjs','studio/requirements.mjs'],['/studio/development.mjs','studio/development.mjs'],['/studio/style.css','studio/style.css'],
  ['/lab/','lab/index.html'],['/lab/index.html','lab/index.html'],['/lab/app.mjs','lab/app.mjs'],['/lab/style.css','lab/style.css'],
  ...['domain','project','renderer','vendor','gltf','vehicle-geometry','simulation-engine','simulation-reference','si-motion','virtual-hardware','measurement','instruments'].map(n=>['/lab/'+n+'.mjs','lab/'+n+'.mjs']),
  ...['errors','contracts','clock','bus','schema','semantic-rename','project-context','saved-project-build'].map(n=>['/core/'+n+'.mjs','core/'+n+'.mjs']),
