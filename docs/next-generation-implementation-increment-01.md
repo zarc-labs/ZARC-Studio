@@ -1,5 +1,7 @@
 # Next-generation Studio implementation — increments 01–04
 
+Historical implementation increment and scoped execution record. Subsequent retirement of old frontend paths is recorded in [Studio-only frontend cutover](studio-only-frontend-cutover.md); current setup and capabilities are described in the [root README](../README.md). Do not interpret the historical remaining-work list as a current implementation inventory.
+
 Status: development candidate; acceptance NOT RUN. Original base: 8baf341b6b614348aefee63bf735c9f14df7c0ad. Clean-sheet frontend work is the active product direction. The default browser and trusted host launch URL is the repository root.
 
 ## Implementation scope
