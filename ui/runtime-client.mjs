@@ -3,6 +3,7 @@ import {createWorkspaceProjectBinding,serializeProject} from '../lab/project.mjs
 import {createRequest,assertEcho,validateResult,validateBoundedJson,validateSustainedHostUsage,validateGrantHostTiming,validateNativeBatchHostUsage,validateProjectBuildProgress,validateOperation,createProvider,IPC} from '../core/contracts.mjs';
 import {projectContextIdentity,sameProjectContext,BUILD_PROJECT_BINDINGS} from '../core/project-context.mjs';
 import {saveAndStartProjectBuild} from '../core/saved-project-build.mjs';
+import {validateSelectionRequest,validateSelectionResponse} from '../core/workspace-selection.mjs';
 const TOKEN=/^[a-f0-9]{64}$/,ID=/^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/;
 const SHA=/^[a-f0-9]{40}$/,DIGEST=/^[a-f0-9]{64}$/;
 const need=(ok,message)=>{if(!ok)throw Error(message)};
@@ -107,6 +108,11 @@ export function createRuntimeClient({fetchImpl=globalThis.fetch,requestId=()=>gl
    (value.changed===null||typeof value.changed==='boolean')&&[null,'UNCHANGED','FILE_AND_DIRECTORY_SYNCED','FILE_SYNCED_DIRECTORY_UNCONFIRMED'].includes(value.durability),'Invalid native workspace response');
   return value;
  }
+ async function workspaceSelection(value){
+  need(session&&token,'Connect to the local host first');const attempt=generation;
+  const response=await json('/api/v1/workspace/selection',token,value===undefined?undefined:validateSelectionRequest(value));
+  need(attempt===generation,'Stale selection response');return validateSelectionResponse(response);
+ }
  async function projectContext(){
   need(session&&token,'Connect to local host first');const attempt=generation;
   const value=await json('/api/v1/project-context',token);
@@ -153,7 +159,7 @@ export function createRuntimeClient({fetchImpl=globalThis.fetch,requestId=()=>gl
    current.profiles.some(p=>p.id===result.profileId)&&ID.test(result.subscription),'Invalid recovered operation');
   return result;
  }
- return Object.freeze({connect,invoke,observe,workspace,switchProject,projectContext,projectBuild,projectBuildHistory,recoverable,recoverOperation,disconnect(){generation++;token=null;session=null},get session(){return session}});
+ return Object.freeze({connect,invoke,observe,workspace,workspaceSelection,switchProject,projectContext,projectBuild,projectBuildHistory,recoverable,recoverOperation,disconnect(){generation++;token=null;session=null},get session(){return session}});
 }
 // This workspace admits only fixed runtime batch/import operations. It does
 // not implement interactive native pause, reset or step.
