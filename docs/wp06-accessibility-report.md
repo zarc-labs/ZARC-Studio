@@ -48,3 +48,5 @@ Reconciled with latest main ad4887ab5ae3d88ffe68437dc127813b2b51129b; preserved 
 
 ## Digital twin integration
 Reconciled against ecf62a75bd0761cc49d7e8b150ca8e1949c4cdf0 and preserved the concurrent hierarchical twin and electronic assembly work, including geometry selection callbacks. Accessible selection focus restoration remains in the shared pick path. The newly integrated hierarchy also requires browser and AT testing. No result has been fabricated.
+
+Reconciled the subsequent native runtime UI update at 61e065de7d8afe1dedf309f2c38cf159a0d7460d; full accessibility qualification remains outstanding.
