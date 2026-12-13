@@ -483,3 +483,74 @@ export function compareRuntimeReportViews(baseline,current){
   pairing:'REPORT_ORDINAL_COMPONENT_KIND_AND_CLOCK_LABEL',clockMapping:'UNAVAILABLE',
   interpretation:'Retained observation value comparison only. Report ordinals are not time. Source timestamps are shown separately; no cross-run clock synchronization, causation or physical acceptance inferred.',acceptance:'NOT RUN'};
 }
+
+// Offline metadata from the existing ZARC finite diagnostic collector.
+// Only the declared anchors can provide reference-clock intervals.
+export const MAX_DIAGNOSTIC_CLOCK_EVIDENCE_BYTES=2*1024*1024+65536;
+const diagObject=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+const diagName=v=>typeof v==='string'&&/^[A-Za-z0-9_.-]{1,80}$/.test(v);
+const diagKey=(...v)=>JSON.stringify(v);
+export async function inspectDiagnosticClockEvidence(text,pin,{digest=memorySha256}={}){
+ memoryRequire(typeof text==='string'&&text.length<=MAX_DIAGNOSTIC_CLOCK_EVIDENCE_BYTES&&memoryDigest(pin),'Bounded diagnostic evidence and independent pin required');
+ const e=JSON.parse(text),r=e?.record;
+ memoryRequire(memoryFields(e,['record','record_sha256'])&&e.record_sha256===pin,'Diagnostic evidence pin mismatch');
+ memoryRequire(memoryFields(r,['schema','scope','allocation','clock_anchors','capture_sources','collection','raw_translation','instrument_calibration','acceptance'])&&
+  r.schema==='zarc.diagnostic-collection-evidence/1'&&r.scope==='FINITE_METADATA_ONLY'&&r.raw_translation==='NOT VERIFIED'&&r.instrument_calibration==='NOT VERIFIED'&&r.acceptance==='NOT RUN','Invalid diagnostic evidence scope');
+ const {allocation,clock_anchors:anchors,capture_sources:sources,collection:c}=r;
+ memoryRequire(diagObject(allocation)&&diagObject(sources)&&Array.isArray(anchors)&&anchors.length<=4096&&Object.keys(sources).length<=256,'Invalid diagnostic inventory');
+ const ids=Object.keys(allocation).sort();let allocated=0;
+ memoryRequire(ids.length>=1&&ids.length<=4096,'Invalid diagnostic correlation allocation');
+ for(const id of ids){const s=allocation[id];memoryRequire(diagName(id)&&Array.isArray(s)&&s.length>=1&&s.length<=32&&s.every(diagName)&&new Set(s).size===s.length,'Invalid diagnostic allocation');allocated+=s.length;}
+ memoryRequire(allocated<=16384,'Diagnostic allocation budget exceeded');
+ for(const [s,v] of Object.entries(sources))memoryRequire(diagName(s)&&memoryFields(v,['sha256','lost'])&&memoryDigest(v.sha256)&&(v.lost===null||hostUInt(v.lost)),'Invalid source capture identity or loss');
+ const amap=new Map(),numeric=['local_ms','reference_ms','uncertainty_ms','drift_ppm','valid_from_ms','valid_until_ms'],names=['source','epoch','reference_domain','reference_epoch'];
+ for(const a of anchors){
+  memoryRequire(memoryFields(a,[...names,...numeric])&&names.every(k=>diagName(a[k]))&&numeric.every(k=>hostUInt(a[k]))&&a.drift_ppm<=1000000&&a.valid_from_ms<=a.local_ms&&a.local_ms<=a.valid_until_ms,'Invalid diagnostic clock anchor');
+  const k=diagKey(a.source,a.epoch);memoryRequire(!amap.has(k),'Duplicate diagnostic clock anchor');amap.set(k,a);
+ }
+ memoryRequire(memoryFields(c,['allocation_sha256','correlations','protected_payload_disclosed','acceptance','clock_calibration_sha256','clock_evidence'])&&memoryDigest(c.allocation_sha256)&&memoryDigest(c.clock_calibration_sha256)&&
+  c.protected_payload_disclosed===false&&c.acceptance==='NOT RUN'&&c.clock_evidence==='CALLER_PINNED_CALIBRATION'&&Array.isArray(c.correlations)&&c.correlations.length===ids.length,'Invalid diagnostic collection');
+ memoryRequire(await digest(canonicalMemory(allocation))===c.allocation_sha256&&await digest(canonicalMemory(anchors))===c.clock_calibration_sha256,'Diagnostic allocation or calibration pin mismatch');
+ const epochs=new Map(),groups=[];let total=0;
+ for(const [i,g] of c.correlations.entries()){
+  const id=ids[i],expected=allocation[id];
+  memoryRequire(memoryFields(g,['correlation_id','records','missing_sources','complete','clock_synchronization','distributed_time_order_verified','loss_by_source','reference_intervals_ms','reference_identity_by_source','reference_consistency','precedence'])&&
+   g.correlation_id===id&&Array.isArray(g.records)&&g.records.length<=expected.length,'Invalid diagnostic correlation group');
+  const records=new Map(),intervals=new Map(),refs=new Map();
+  for(const s of expected){intervals.set(s,null);refs.set(s,null);}
+  for(const row of g.records){
+   memoryRequire(memoryFields(row,['schema','source','epoch','monotonic_timestamp_ms','quality','correlation_id','build_sha256','configuration_sha256','clock_synchronization'])&&
+    row.schema==='zarc.diagnostic-identity/1'&&row.correlation_id===id&&expected.includes(row.source)&&Object.hasOwn(sources,row.source)&&!records.has(row.source)&&diagName(row.epoch)&&
+    hostUInt(row.monotonic_timestamp_ms)&&['VALID','INVALID','UNKNOWN','HISTORICAL'].includes(row.quality)&&['SYNCHRONIZED','UNAVAILABLE','UNSYNCHRONIZED'].includes(row.clock_synchronization)&&memoryDigest(row.build_sha256)&&memoryDigest(row.configuration_sha256),'Invalid diagnostic metadata record');
+   const key=diagKey(row.source,row.epoch),identity=diagKey(row.build_sha256,row.configuration_sha256);
+   memoryRequire(!epochs.has(key)||epochs.get(key)===identity,'Conflicting build/configuration in source epoch');epochs.set(key,identity);records.set(row.source,row);total++;
+   const a=amap.get(key),local=row.monotonic_timestamp_ms;
+   if(!a||row.quality!=='VALID'||row.clock_synchronization!=='SYNCHRONIZED'||local<a.valid_from_ms||local>a.valid_until_ms)continue;
+   const delta=BigInt(local)-BigInt(a.local_ms),distance=delta<0n?-delta:delta,error=BigInt(a.uncertainty_ms)+(distance*BigInt(a.drift_ppm)+999999n)/1000000n,center=BigInt(a.reference_ms)+delta;
+   const low=center-error,high=center+error;
+   if(low<0n||high>9223372036854775807n)continue;
+   memoryRequire(high<=BigInt(Number.MAX_SAFE_INTEGER),'Reference interval exceeds exact integer range');
+   intervals.set(row.source,[Number(low),Number(high)]);refs.set(row.source,{domain:a.reference_domain,epoch:a.reference_epoch});
+  }
+  memoryRequire(total<=16384,'Diagnostic record budget exceeded');
+  const missing=expected.filter(s=>!records.has(s)).sort(),syncStates=[...records.values()].map(x=>x.clock_synchronization);
+  const sync=syncStates.includes('UNSYNCHRONIZED')?'UNSYNCHRONIZED':missing.length||!records.size||syncStates.includes('UNAVAILABLE')?'UNAVAILABLE':'DECLARED_SYNCHRONIZED';
+  const losses=Object.fromEntries(expected.map(s=>[s,Object.hasOwn(sources,s)?sources[s].lost:null]));
+  const distinct=new Set([...refs.values()].filter(Boolean).map(x=>diagKey(x.domain,x.epoch)));
+  const consistency=distinct.size>1?'MISMATCH':[...refs.values()].some(x=>x===null)?'UNAVAILABLE':'COMMON_DECLARED_REFERENCE';
+  const complete=!missing.length&&expected.every(s=>losses[s]===0&&intervals.get(s)!==null)&&consistency==='COMMON_DECLARED_REFERENCE';
+  const precedence=[],ordered=[...expected].sort();
+  if(complete)for(let a=0;a<ordered.length;a++)for(let b=a+1;b<ordered.length;b++){
+   const x=ordered[a],y=ordered[b],u=intervals.get(x),v=intervals.get(y);
+   if(u[1]<v[0])precedence.push([x,y]);else if(v[1]<u[0])precedence.push([y,x]);
+  }
+  const verified=complete&&expected.length>=2&&precedence.length===expected.length*(expected.length-1)/2;
+  const derived={missing_sources:missing,complete:missing.length===0,clock_synchronization:sync,distributed_time_order_verified:verified,loss_by_source:losses,
+   reference_intervals_ms:Object.fromEntries(intervals),reference_identity_by_source:Object.fromEntries(refs),reference_consistency:consistency,precedence};
+  memoryRequire(Object.entries(derived).every(([k,v])=>canonicalMemory(g[k])===canonicalMemory(v)),'Diagnostic group loss, interval or order mismatch');
+  groups.push({id,referenceConsistency:consistency,orderVerified:verified,precedence,rows:expected.map(s=>({source:s,record:records.get(s)??null,loss:losses[s],interval:intervals.get(s),reference:refs.get(s),captureSha256:Object.hasOwn(sources,s)?sources[s].sha256:null}))});
+ }
+ memoryRequire(await digest(canonicalMemory(r))===pin,'Diagnostic evidence digest mismatch');
+ return {schema:'zarc-studio.diagnostic-clock-inspection/1',recordSha256:pin,record:r,groups,association:'OFFLINE_SUPPLIED_EVIDENCE',sourceAuthentication:'NOT VERIFIED',
+  interpretation:'Supplied finite diagnostic metadata. Reference intervals and precedence are conditional on declared anchors and loss reports, not authenticated clock synchronization. Raw capture translation and physical calibration are NOT VERIFIED. No protected payload or live association.',acceptance:'NOT RUN'};
+}
