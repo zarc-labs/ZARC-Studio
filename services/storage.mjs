@@ -153,6 +153,13 @@ async function openDocumentStore(directory,codec){
  async function previous(){return readRecord(path('previous'),codec.limit)}
  return Object.freeze({
   read:()=>enqueue(async()=>describe(await current(),codec)),
+  preview(text){
+   return enqueue(async()=>{
+    const value=codec.parse(text),bytes=Buffer.from(codec.serialize(value),'utf8');
+    if(bytes.length>codec.limit)throw Error('Storage entry exceeds limit');
+    return {sha256:sha256(bytes),text:bytes.toString('utf8')};
+   });
+  },
   save(text,expectedSha256){
    return enqueue(async()=>{
     checkExpected(expectedSha256);
