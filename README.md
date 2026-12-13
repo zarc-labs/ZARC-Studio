@@ -80,6 +80,8 @@ The local Runtime perspective can explicitly reattach to an existing same-sessio
 
 Requirements, measurement, source-development and runtime views support explicit digest-bound saved-project evidence associations. See [project storage](docs/project-storage.md); associations are not proof of source authenticity or acceptance.
 
+Reopening a project restores validated configurations, not session work: notes, local source text, recordings, captures, drafts and layout are deliberately outside the persisted scope, and Studio names whatever is at risk in a visible footer warning plus the close, replace and install prompts. Optional browser recovery and the scratch checkpoint are opt-in and configuration-limited. See [session state and restart](docs/project-storage.md#session-state-and-restart).
+
 Saved architecture projects now support an optional operator-authorized per-ECU Renode target-emulation mode and read-only retained build history inspection after a host restart. See [desktop setup](desktop/README.md). These are scoped engineering candidates; general distributed communication, physical deployment and full qualification remain outstanding.
 
 The [approved paired engineering work-package scope](docs/governance/engineering-work-packages.md) records the ten user-approved implementation targets; it is not acceptance evidence.
