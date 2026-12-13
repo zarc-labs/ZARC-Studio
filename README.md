@@ -24,6 +24,8 @@ The upstream [ZARC project](https://github.com/zarc-labs/ZARC) provides automoti
 - [Master implementation TODO](ZARC_STUDIO_MASTER_TODO.md) and [task progress](docs/studio-progress.md), both generated from [the task register](requirements/tasks.json)
 - [Competitive benchmark](docs/competitive-benchmark.md): sourced partial competitor review and unmeasured product targets
 - [Paired engineering closure and verification snapshots](docs/governance/engineering-closure-status.md): dated audit findings, exact revision basis and unresolved gates
+- [Historical foundation manifest](manifest.json): unsigned 0.1.0-draft snapshot; paths and hashes apply only to its recorded source commit, not the current release.
+- [Audit metadata reconciliation](docs/governance/audit-metadata-reconciliation.md): exact-byte applicability basis and historical manifest scope.
 - [Historical repository audit](docs/repository-audit.md): revision-pinned Phase 1 snapshot, not current project status
 - [Upstream baseline](docs/upstream-baseline.md): recorded digests, integrity checks and approval state of the ZARC 5.0.0 registers
 - [Studio features](docs/features.md): feature identifiers, requirement mappings and the requirement-to-feature-to-test matrix; [change control](docs/change-control.md) covers baseline and feature changes

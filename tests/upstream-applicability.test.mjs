@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash,webcrypto} from 'node:crypto';
+import {readFile} from 'node:fs/promises';
 import {buildApplicability} from '../requirements/upstream-applicability.mjs';
 const bytes=x=>new TextEncoder().encode(JSON.stringify(x));
 const blob=x=>createHash('sha1').update('blob '+x.length+'\0').update(x).digest('hex');
@@ -20,4 +21,18 @@ test('refuse stale and malformed ledgers',async()=>{
  await assert.rejects(buildApplicability(s,r,missing,webcrypto),/Missing/);
  const dangling=structuredClone(ledger);dangling.records[0].studio_requirement_ids=['unknown'];
  await assert.rejects(buildApplicability(s,r,dangling,webcrypto),/Invalid/);
+});
+
+test('tracked upstream applicability artifacts form a complete exact-byte candidate set',async()=>{
+ const load=name=>readFile(new URL('../requirements/'+name,import.meta.url));
+ const [snapshotBytes,registerBytes,ledgerBytes]=await Promise.all([
+  load('upstream-baseline.json'),load('register.json'),load('upstream-applicability.json')
+ ]);
+ const snapshot=JSON.parse(snapshotBytes),actualLedger=JSON.parse(ledgerBytes);
+ const report=await buildApplicability(snapshotBytes,registerBytes,actualLedger,webcrypto);
+ assert.equal(report.byId.size,snapshot.ids.requirements.length+snapshot.ids.clauses.length);
+ assert.equal(report.reverse.size,JSON.parse(registerBytes).requirements.length);
+ assert.equal(report.authority,'CANDIDATE ONLY');
+ assert.equal(report.counts.PENDING,actualLedger.records.filter(row=>row.disposition==='PENDING').length);
+ await assert.rejects(buildApplicability(snapshotBytes,Buffer.concat([registerBytes,Buffer.from(' ')]),actualLedger,webcrypto),/Stale/);
 });
