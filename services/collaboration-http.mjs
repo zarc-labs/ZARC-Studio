@@ -59,6 +59,7 @@ const routes = new Map([
   ['/api/v1/collaboration/read', ['read', ['projectId']]],
   ['/api/v1/collaboration/commit', ['commit', ['projectId','expectedSha256','text']]],
   ['/api/v1/collaboration/revoke', ['revoke', ['projectId','subject']]],
+  ['/api/v1/collaboration/commit-audited', ['commit-audited', ['projectId','operationId','expectedSequence','expectedSha256','text']]],
   ['/api/v1/collaboration/workflow', ['workflow', ['projectId']]],
   ['/api/v1/collaboration/event', ['event', ['projectId','request']]],
   ['/api/v1/collaboration/presence', ['presence', ['projectId','selection']]],
@@ -101,6 +102,8 @@ export async function createCollaborationHttpServer({enabled = false, service, p
       else if (action === 'commit') result = await service.commit(token, value.projectId,
         {expectedSha256:value.expectedSha256, text:value.text});
       else if(action==='revoke') result = await service.revoke(token,value.projectId,value.subject);
+      else if(action==='commit-audited') result = await service.commitAudited(token,value.projectId,{
+        operationId:value.operationId,expectedSequence:value.expectedSequence,expectedSha256:value.expectedSha256,text:value.text});
       else if(action==='workflow') result = await service.workflow(token,value.projectId);
       else if(action==='event') result = await service.event(token,value.projectId,value.request);
       else if(action==='presence') result = await service.presence(token,value.projectId,value.selection);
