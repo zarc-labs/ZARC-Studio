@@ -11,6 +11,8 @@ let client=null,outbox=null,scope=null,remote=null,workflow=null,base=null,busy=
 const actions={
  comment:[['targetKind','Entity type',['project','requirement','component','source']],['targetId','Entity identifier'],['text','Comment','text']],
  propose:[['proposalId','Proposal identifier'],['targetKind','Entity type',['project','requirement','component','source']],['targetId','Entity identifier'],['summary','Change summary','text'],['proposedText','Proposed change (not automatically applied)','text']],
+ 'revise-proposal':[['proposalId','Proposal identifier'],['targetKind','Entity type',['project','requirement','component','source']],['targetId','Entity identifier'],['summary','Revised summary','text'],['proposedText','Revised proposed change','text']],
+ team:[['teamId','Team identifier'],['label','Team label']],
  'request-review':[['proposalId','Proposal identifier'],['reviewer','Assigned reviewer identity']],
  review:[['proposalId','Proposal identifier'],['decision','Decision',['APPROVED','CHANGES_REQUESTED','REJECTED']],['reason','Review reason','text']],
  assign:[['taskId','Task identifier'],['assignee','Assignee identity'],['targetKind','Entity type',['project','requirement','component','source']],['targetId','Entity identifier'],['summary','Task summary','text']],
@@ -59,7 +61,7 @@ function render() {
  $('queueCommit').disabled=!['contributor','administrator'].includes(role);
  $('queueEvent').disabled=role==='viewer'||role==='unavailable';
  const snapshots=workflow.snapshots.map(({projectText,...summary})=>summary);
- show('workflowState',{members:workflow.members,comments:workflow.comments,proposals:workflow.proposals,tasks:workflow.tasks,snapshots});
+ show('workflowState',{members:workflow.members,teams:workflow.teams,comments:workflow.comments,proposals:workflow.proposals,tasks:workflow.tasks,snapshots});
  show('activity',{commits:workflow.commits,events:workflow.activity.map(e=>e.type==='snapshot'?{...e,payload:{snapshotId:e.payload.snapshotId,revision:e.payload.revision,label:e.payload.label}}:e)});
  const select=$('snapshot'),previous=select.value;select.replaceChildren();
  for(const item of snapshots){const option=document.createElement('option');option.value=item.snapshotId;option.textContent=item.label+' · '+item.revision.slice(0,12);select.append(option);}
@@ -127,7 +129,9 @@ $('queueEvent').onclick=run(async()=>{
  let payload;
  switch(type){
   case 'comment':payload={target:target(),text:value('text')};break;
+  case 'revise-proposal':
   case 'propose':payload={proposalId:value('proposalId'),target:target(),summary:value('summary'),proposedText:value('proposedText')};break;
+  case 'team':payload={teamId:value('teamId'),label:value('label')};break;
   case 'request-review':payload={proposalId:value('proposalId'),reviewer:value('reviewer')};break;
   case 'review':payload={proposalId:value('proposalId'),decision:value('decision'),reason:value('reason')};break;
   case 'assign':payload={taskId:value('taskId'),assignee:value('assignee'),target:target(),summary:value('summary')};break;
