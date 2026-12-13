@@ -526,9 +526,10 @@
         "desktop/native-shell.mjs"
       ],
       "tests": [
-        "tests/architecture.test.mjs"
+        "tests/architecture.test.mjs",
+        "tests/package-entrypoint-declaration.test.mjs"
       ],
-      "rationale": "Retain the optional Electron shell only as package.json's main entry; it imports the undeclared electron package, no ES-module-graph test imports or executes it, and the sole automated review today is the structural boundary check that resolves its declared imports and pins its electron admission."
+      "rationale": "Retain the optional Electron shell as the candidate-only entry package.json declares as main; it imports the undeclared electron package, no ES-module-graph test imports or executes it, and the automated review today is the structural boundary check that resolves its declared imports plus the manifest declaration test that refuses any main entry or script backed by an unadmitted runtime without candidate-only labelling."
     },
     {
       "id": "native-workspace-authority",
@@ -741,6 +742,19 @@
         "tests/native-workspace-client.test.mjs"
       ],
       "rationale": "Reuse the renderer-side typed selection transport over the host bridge; native main owns every storage decision and the client authorizes nothing."
+    },
+    {
+      "id": "zarc-contract-package",
+      "decision": "adapter",
+      "layer": "contracts",
+      "paths": [
+        "contracts/contract-package.mjs",
+        "contracts/schema-subset.mjs"
+      ],
+      "tests": [
+        "tests/zarc-contract-package.test.mjs"
+      ],
+      "rationale": "Adapt the vendored, integrity-pinned ZARC interface package instead of hand-copying field lists: every vendored file is re-hashed against contracts/integrity.json, the file set must equal the published coverage manifest, and records are validated with the ported platform keyword subset so both repositories apply one dialect. Cross-repository exchange is admitted only for the delivery record type; the remaining record types stay ad-hoc and are enumerated as defects in the coverage manifest rather than claimed as covered."
     }
   ]
 }

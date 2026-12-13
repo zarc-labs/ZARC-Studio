@@ -49,6 +49,14 @@ jobs:
           if-no-files-found: warn
       - run: bash tools/ci-gate.sh offline_install_tests python -B tests/test_offline_install.py -v
       - run: bash tools/ci-gate.sh licence_check node tools/licence.mjs --check
+      # STUDIO-REV-000008: the 3D engine is fetched from node_modules at runtime, which is not
+      # tracked. These two gates prove the documented start path from the installed tree: the
+      # runtime path literal must be the file the admitted dependency provides, and the README
+      # commands a reader follows must exist and serve the port the app is opened on.
+      - name: Bind the runtime engine path to the admitted dependency
+        run: bash tools/ci-gate.sh graphics_runtime_path node tools/graphics-dependency.mjs --check runtime
+      - name: Bind the documented start commands to real scripts
+        run: bash tools/ci-gate.sh documented_start_path node tools/graphics-dependency.mjs --check documentation
       - run: bash tools/ci-gate.sh register_validate python tools/verify.py
       - run: bash tools/ci-gate.sh register_self_test python tools/register.py --self-test
       - run: bash tools/ci-gate.sh requirements_quality python tools/requirements_quality.py
@@ -79,6 +87,7 @@ jobs:
         run: |
           bash tools/ci-gate.sh --summary \
             reference_performance dependency_install offline_install_tests licence_check \
+            graphics_runtime_path documented_start_path \
             register_validate register_self_test requirements_quality requirements_quality_tests \
             tasks_validate tasks_self_test baseline_validate baseline_self_test \
             features_validate features_self_test benchmark_validate benchmark_self_test \

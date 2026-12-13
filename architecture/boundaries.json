@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "note": "Machine-checked layering. tools/architecture.py resolves every import in the covered trees and refuses an edge that the source layer does not declare, a bare specifier that is not admitted for that file, a Node built-in outside the tooling layers, and a cycle. A cross-layer edge outside may_import is refused unless admitted_edges names both files with a reason, so a grant for one harness never opens the edge for its layer.",
+  "note": "Machine-checked layering. tools/architecture.py resolves every import in the covered trees and refuses an edge that the source layer does not declare, a bare specifier that is not admitted for that file, a Node built-in outside the tooling layers, and a cycle. It also refuses a declared file pattern that resolves to nothing on disk and a _planned entry that already exists, so this manifest cannot drift from the tree it describes. A cross-layer edge outside may_import is refused unless admitted_edges names both files with a reason, so a grant for one harness never opens the edge for its layer.",
   "_planned": {
-    "note": "Files listed here are planned but do not yet exist on disk. They are NOT classified or checked by tools/architecture.py.",
+    "note": "Files listed here are planned but do not yet exist on disk. tools/architecture.py refuses the manifest if one of them exists, so writing a planned module means declaring it in a layer in the same change. They are not classified or import-checked until then.",
     "services": [
       "services/workspace.mjs",
       "services/project-session.mjs"
@@ -220,7 +220,8 @@
         "runtime",
         "diagnostics",
         "studio",
-        "collaboration"
+        "collaboration",
+        "contracts"
       ],
       "may_import_node": true
     },
@@ -234,6 +235,15 @@
         "core",
         "domain"
       ],
+      "may_import_node": false
+    },
+    {
+      "id": "contracts",
+      "description": "Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself.",
+      "files": [
+        "contracts/*.mjs"
+      ],
+      "may_import": [],
       "may_import_node": false
     }
   ],

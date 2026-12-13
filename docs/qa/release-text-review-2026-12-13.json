@@ -1,0 +1,71 @@
+{
+  "schema": "zarc.studio-release-text-review-candidate/1",
+  "basis": "477ebb70c262e3567f091ea6c4a2f8a9ffaa2a42",
+  "tree": "fc0ce798621418ec52ab50435aceac3469440b66",
+  "requirement": {
+    "id": "STU-SAFE-002",
+    "domain": "Trust",
+    "statement": "Studio SHALL NOT claim certified safety, cybersecurity or product acceptance without approved evidence.",
+    "acceptance": "Review release text and evidence links.",
+    "verification_id": "V-STU-SAFE-002",
+    "method": "test/review",
+    "status": "DRAFT",
+    "evidence": "NOT RUN"
+  },
+  "authority": "DRAFT",
+  "acceptance": "NOT RUN",
+  "observations": [
+    {
+      "path": "README.md",
+      "blob": "f151793905a7bd57f5e3645372056c63425f6509",
+      "observation": "Development candidate, no approved baseline or conformance; feature count identified as historical"
+    },
+    {
+      "path": "docs/trust.md",
+      "blob": "55fc881050533921f1d60eaf851e05f71b6faa42",
+      "observation": "Explicit denial of safety/security certification; virtual versus physical and independent evidence boundaries"
+    },
+    {
+      "path": "docs/feature-status.md",
+      "blob": "bb7b5f5f09867f756f0646c88210e5cfba102033",
+      "observation": "Historical 26/71 snapshot; no verified/released feature; preserve DOC-003 pin"
+    },
+    {
+      "path": "docs/verification.md",
+      "blob": "590b1b8bb1c2fd59a926ac70d5662168a1ce6187",
+      "observation": "Internal evidence distinct from acceptance; exact scoped owner approval required"
+    },
+    {
+      "path": "desktop/README.md",
+      "blob": "8323cf8b09799ffb8103701530f1374b6f6fee2d",
+      "observation": "Candidate Electron not admitted or qualified; native runtime limited to fixed local profiles"
+    },
+    {
+      "path": "docs/wp03-native-release-verification.md",
+      "blob": "dc96d3ffa707e191da935949c687e059ae5942e3",
+      "observation": "Byte verification only; platform signing not signed and acceptance NOT RUN"
+    },
+    {
+      "path": "docs/qa/wp10/2026-12-13-initial/release-readiness.md",
+      "blob": "d8f93879ba9919784e4a18fbf50ac0720b4d2bd4",
+      "observation": "Historical HOLD decision with explicit limited source review"
+    },
+    {
+      "path": "public-site/index.html",
+      "blob": "6389430697a0e9a93c981592ef372c368a0eb9a1",
+      "observation": "Development only, explicit no certification or physical qualification; old feature link label corrected in PR"
+    }
+  ],
+  "register_blob": "748e3af9a41ffd685b510675873fa0397498e9ff",
+  "evidence_blob": "82963c98cbb2cc8d64e893cf8d61c6eafb52d747",
+  "register_counts": {
+    "total": 71,
+    "tested": 9,
+    "draft": 62
+  },
+  "evidence_records": 9,
+  "stale_safe002_record_present": false,
+  "complete_release_surface_review": "NOT COMPLETED",
+  "independent_review": "NOT RECORDED",
+  "acceptance_result": "NOT RUN"
+}

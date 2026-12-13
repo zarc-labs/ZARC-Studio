@@ -65,6 +65,10 @@ function serializeWorkspace(value){
  workspace.restore(JSON.stringify(value));
  return workspace.exportText();
 }
+/* Persistence scope is declared once in lab/project.mjs (WORKSPACE_DOCUMENT_FIELDS
+   and WORKSPACE_SESSION_STATE_TRANSIENT). This codec round-trips that
+   configuration-only document: source text, notes, recordings, captures, drafts and
+   layout are session state and are never written to the workspace store. */
 const workspaceCodec=Object.freeze({
  key:'workspace',label:'workspace',files:WORKSPACE_STORE_FILES,limit:MAX_WORKSPACE_BYTES,
  parse:parseWorkspace,serialize:serializeWorkspace

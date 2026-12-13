@@ -334,12 +334,90 @@ function launch(config,action,attach=()=>{}){
   });
  });
 }
+// Single Studio-side definition of the ZARC provider-bridge protocol rule
+// (audit CROSS-REV-000001). Studio states the version it speaks and the range it
+// has actually exercised, and accepts only a provider version that matches it.
+// Nothing is inferred from a revision pin, and a version that was never received
+// is never stamped onto a descriptor.
+export const BRIDGE_PROTOCOL=Object.freeze({version:'1.0.0',supported:Object.freeze(['1.0.0','1.0.0'])});
+const SEMVER=/^(\d+)\.(\d+)\.(\d+)$/;
+const PROTOCOL_REFUSED=['run-batch','import-recorded','observe','cancel','step','stimulus','reset','pause','live-control','physical-health'];
+const triple=version=>SEMVER.test(version)?version.split('.').map(Number):null;
+const within=(value,bounds)=>{const actual=Array.isArray(value)?value:triple(value),a=triple(bounds[0]),b=triple(bounds[1]);return actual!==null&&a!==null&&b!==null&&a[0]===b[0]&&compare(a,actual)<=0&&compare(actual,b)<=0;};
+const compare=(left,right)=>left[0]-right[0]||left[1]-right[1]||left[2]-right[2];
+export function negotiateProviderProtocol(advertisement,consumer=BRIDGE_PROTOCOL){
+ const refuse=(state,version,reason)=>({state,version,reason});
+ const speaking=triple(consumer?.version);
+ const admitted=Array.isArray(consumer?.supported)&&consumer.supported.length===2
+  &&consumer.supported.every(bound=>typeof bound==='string'&&triple(bound)!==null)
+  ?consumer.supported:null;
+ assert(speaking!==null&&admitted!==null&&within(consumer.version,admitted),
+  'The Studio bridge must state one usable protocol version and range');
+ if(advertisement===null||advertisement===undefined||typeof advertisement!=='object')
+  return refuse('absent',null,'the discovery payload carried no protocol advertisement');
+ if(advertisement.state==='absent')
+  return refuse('absent',null,typeof advertisement.reason==='string'&&advertisement.reason
+   ?advertisement.reason:'the provider published no protocol advertisement');
+ if(advertisement.state==='invalid')
+  return refuse('invalid',null,'the published advertisement is unusable: '
+   +(typeof advertisement.reason==='string'?advertisement.reason:'unspecified'));
+ if(advertisement.state!=='advertised')
+  return refuse('invalid',null,'the provider reported the unknown protocol state '+String(advertisement.state));
+ const stated=typeof advertisement.version==='string'?triple(advertisement.version):null;
+ if(stated===null)return refuse('invalid',null,'the advertised version is not major.minor.patch');
+ const version=stated.join('.');
+ const bounds=Array.isArray(advertisement.supported)&&advertisement.supported.length===2
+  &&advertisement.supported.every(bound=>typeof bound==='string'&&triple(bound)!==null)
+  ?advertisement.supported:null;
+ if(bounds===null)return refuse('invalid',version,'the advertisement states no usable supported range');
+ if(!within(version,bounds))return refuse('invalid',version,'the advertised version is outside its own supported range');
+ if(stated[0]!==speaking[0])
+  return refuse('incompatible',version,'provider major version '+stated[0]+' is not the supported major '+speaking[0]);
+ if(!within(version,admitted))
+  return refuse('incompatible',version,'provider version '+version+' is outside the supported Studio range '
+   +admitted.join(' to '));
+ if(!within(consumer.version,bounds))
+  return refuse('incompatible',version,'the provider range '+bounds.join(' to ')
+   +' does not admit the Studio bridge version '+consumer.version);
+ return refuse('compatible',version,'exact major match inside both declared ranges');
+}
+function mergeRefusals(refused,additions){
+ const seen=new Set(refused.map(entry=>entry.capability));
+ return [...refused,...additions.filter(entry=>!seen.has(entry.capability))];
+}
+export function providerDescriptors(data,consumer=BRIDGE_PROTOCOL){
+ const protocol=negotiateProviderProtocol(data.provider_protocol,consumer);
+ const compatible=protocol.state==='compatible';
+ // An unusable advertisement withdraws every runtime capability. The state and
+ // its cause stay separate so absent, invalid and incompatible never collapse.
+ const withheld=compatible?[]:PROTOCOL_REFUSED.map(capability=>({capability,
+  reason:'Provider bridge protocol is '+protocol.state+': '+protocol.reason}));
+ const descriptors=Object.entries(data.providers).map(([id,p])=>{
+  const interactive=['step','stimulus','reset','pause','live-control','physical-health']
+   .map(capability=>({capability,reason:refusal}));
+  const incomplete=p.missing.length
+   ?[{capability:p.mode==='replay'?'import-recorded':'run-batch',reason:'Missing local tools or source: '+p.missing.join(', ')},
+     {capability:'observe',reason:'No admitted execution or import'}]
+   :[];
+  return createProvider({id,version:compatible?protocol.version:null,
+   protocol:{state:protocol.state,version:protocol.version,reason:protocol.reason},
+   health:p.health,authorization:{state:'not-requested',grantId:null},
+   capabilities:compatible&&!p.missing.length
+    ?[p.mode==='replay'?'import-recorded':'run-batch','observe','cancel',...(p.batch_stimulus?['batch-stimulus']:[]),...(['native-service','native-core-scenario'].includes(id)?['host-batch-resource-observation']:[])]
+    :[],
+   unsupported:mergeRefusals([...interactive,...incomplete],withheld)});
+ });
+ for(const [id,reason] of Object.entries(data.unavailable??{}))descriptors.push(createProvider({id,
+  version:compatible?protocol.version:null,
+  protocol:{state:protocol.state,version:protocol.version,reason:protocol.reason},
+  health:'unavailable',authorization:{state:'not-requested',grantId:null},capabilities:[],
+  unsupported:mergeRefusals(['run-batch','observe','cancel','step','stimulus','reset','pause','live-control','physical-health'].map(capability=>({capability,reason})),withheld)}));
+ return {protocol,descriptors};
+}
 export async function discoverRuntime(config){
  const data=await launch({...config},'discover');
  if(!data.providers)return data;
- const descriptors=Object.entries(data.providers).map(([id,p])=>createProvider({id,version:'1.0.0',health:p.health,authorization:{state:'not-requested',grantId:null},capabilities:p.missing.length?[]:[p.mode==='replay'?'import-recorded':'run-batch','observe','cancel',...(p.batch_stimulus?['batch-stimulus']:[]),...(['native-service','native-core-scenario'].includes(id)?['host-batch-resource-observation']:[])],unsupported:[...['step','stimulus','reset','pause','live-control','physical-health'].map(capability=>({capability,reason:refusal})),...(p.missing.length?[{capability:p.mode==='replay'?'import-recorded':'run-batch',reason:'Missing local tools or source: '+p.missing.join(', ')},{capability:'observe',reason:'No admitted execution or import'}]:[])]}));
- for(const [id,reason] of Object.entries(data.unavailable??{}))descriptors.push(createProvider({id,version:'1.0.0',health:'unavailable',authorization:{state:'not-requested',grantId:null},capabilities:[],unsupported:[...['run-batch','observe','cancel','step','stimulus','reset','pause','live-control','physical-health'].map(capability=>({capability,reason}))]}));
- return {...data,descriptors};
+ return {...data,...providerDescriptors(data)};
 }
 export class RuntimeSession{
  #config;#snapshot;#stop=null;#listeners=new Set();#cancel=false;

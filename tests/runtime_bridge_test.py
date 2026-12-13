@@ -145,5 +145,90 @@ class BridgeTests(unittest.TestCase):
                 time.sleep(2.2)
                 self.assertFalse(late.exists(), "detached process survived terminal cleanup")
 
+class ProviderProtocolTests(unittest.TestCase):
+    """Cross-platform: the supervisor only reads the advertisement the checkout publishes."""
+
+    def document(self, root, **changes):
+        document = {"schema": bridge.PROTOCOL_SCHEMA, "protocol_version": "1.0.0",
+                    "protocol_supported": {"minimum": "1.0.0", "maximum": "1.0.0"},
+                    "compatibility": bridge.PROTOCOL_RULE,
+                    "scope": "fixture", "acceptance": "NOT RUN"}
+        document.update(changes)
+        path = root / bridge.PROTOCOL_PATH
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(document), encoding="utf-8")
+        return path
+
+    def test_publishes_the_advertised_version_and_range(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self.document(root, protocol_supported={"minimum": "1.0.0", "maximum": "1.2.0"})
+            self.assertEqual(bridge.provider_protocol(root),
+                             {"state": "advertised", "version": "1.0.0",
+                              "supported": ["1.0.0", "1.2.0"], "reason": None})
+
+    def test_silent_checkout_is_reported_as_absent_not_compatible(self):
+        with tempfile.TemporaryDirectory() as temp:
+            outcome = bridge.provider_protocol(Path(temp))
+            self.assertEqual(outcome["state"], "absent")
+            self.assertIsNone(outcome["version"])
+            self.assertIn("publishes no provider-bridge protocol advertisement", outcome["reason"])
+
+    def test_unusable_advertisements_stay_apart_from_absent_ones(self):
+        damaged = (
+            ({"protocol_version": "1.0"}, "major.minor.patch"),
+            ({"protocol_supported": {"minimum": "1.0.0"}}, "minimum and maximum"),
+            ({"protocol_supported": {"minimum": "2.0.0", "maximum": "1.0.0"}}, "ordered"),
+            ({"protocol_supported": {"minimum": "1.0.0", "maximum": "2.0.0"}}, "ordered"),
+            ({"protocol_version": "1.5.0"}, "outside its own supported range"),
+            ({"schema": "zarc.studio-provider-bridge-protocol/2"}, "schema identifier"),
+            ({"compatibility": "best_effort"}, "compatibility rule"),
+            ({"acceptance": "PASS"}, "acceptance"),
+            ({"scope": ""}, "bounded description"),
+            ({"protocol_supported": {"minimum": "1.0.0", "maximum": "1.0.0", "extra": "1.0.0"}},
+             "protocol_supported"),
+        )
+        with tempfile.TemporaryDirectory() as temp:
+            for changes, expected in damaged:
+                with self.subTest(changes=sorted(changes)):
+                    root = Path(temp) / ("-".join(sorted(changes)))
+                    self.document(root, **changes)
+                    outcome = bridge.provider_protocol(root)
+                    self.assertEqual(outcome["state"], "invalid")
+                    self.assertIsNone(outcome["version"])
+                    self.assertIn(expected, outcome["reason"])
+
+    def test_unparseable_and_repeated_fields_are_refused(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            path = root / bridge.PROTOCOL_PATH
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("{", encoding="utf-8")
+            self.assertIn("not valid JSON", bridge.provider_protocol(root)["reason"])
+            path.write_text('{"schema": "x", "schema": "y"}', encoding="utf-8")
+            self.assertIn("repeats the field schema", bridge.provider_protocol(root)["reason"])
+            path.write_bytes(b"\xff\xfe\x00")
+            self.assertIn("not valid JSON", bridge.provider_protocol(root)["reason"])
+            path.write_text(json.dumps([1, 2]), encoding="utf-8")
+            self.assertIn("not a JSON object", bridge.provider_protocol(root)["reason"])
+
+    def test_discovery_carries_the_protocol_alongside_the_revision(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self.document(root)
+            runner = SimpleNamespace(run=lambda argv, cwd: b"")
+            with patch.object(bridge, "checkout", return_value="b" * 40):
+                info = bridge.discovery(runner, root, "b" * 40)
+            self.assertEqual(info["source_revision"], "b" * 40)
+            self.assertEqual(info["provider_protocol"],
+                             {"state": "advertised", "version": "1.0.0",
+                              "supported": ["1.0.0", "1.0.0"], "reason": None})
+            (root / bridge.PROTOCOL_PATH).unlink()
+            with patch.object(bridge, "checkout", return_value="b" * 40):
+                silent = bridge.discovery(runner, root, "b" * 40)
+            self.assertEqual(silent["provider_protocol"]["state"], "absent")
+            self.assertEqual(set(silent["providers"]) , set(bridge.PROFILES))
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -27,7 +27,7 @@ const write=(root,path,text)=>writeFileSync(join(root,path),text);
 test('self-test rejects every mutation class',()=>{
  const result=run(repo,'--self-test');
  assert.equal(result.status,0,result.stderr);
- assert.match(result.stdout,/^20 negative cases rejected$/m);
+ assert.match(result.stdout,/^27 negative cases rejected$/m);
 });
 
 test('the manifest, the import graph and the publication agree with this repository',()=>{
@@ -45,6 +45,45 @@ test('the manifest, the import graph and the publication agree with this reposit
  },0);
  assert.ok(layers>0&&members.length>0,'the publication must classify files');
  assert.match(result.stdout,new RegExp(`^${layers} layers, ${members.length} classified files, ${edges} edges; publication consistent$`,'m'));
+});
+
+/* The manifest is hand-maintained, so its own claims about the tree are a drift class
+   of their own: a layer naming a module the consolidated frontend no longer has, and a
+   _planned entry whose file has in fact been written. Both must fail the gate here. */
+const editManifest=(root,mutate)=>{
+ const manifest=JSON.parse(readFileSync(join(root,'architecture/boundaries.json'),'utf8'));
+ mutate(manifest);
+ write(root,'architecture/boundaries.json',JSON.stringify(manifest,null,2)+'\n');
+};
+
+test('a concrete file a layer declares but the tree does not have is rejected',()=>{
+ const root=copyRoot();
+ /* The audited defect, reproduced: four frontend modules named by the ui layer that
+    the composition root studio/app.mjs replaced. */
+ editManifest(root,manifest=>{
+  manifest.layers.find(layer=>layer.id==='ui').files=['ui/shell.mjs','ui/commands.mjs','ui/panels.mjs','ui/themes.mjs'];
+ });
+ const result=run(root);
+ assert.notEqual(result.status,0);
+ assert.match(result.stderr,/layer ui pattern 'ui\/shell\.mjs' does not exist on disk/);
+});
+
+test('a wildcard layer pattern with no file behind it is rejected',()=>{
+ const root=copyRoot();
+ editManifest(root,manifest=>{
+  manifest.layers.find(layer=>layer.id==='core').files=['core-archived/*.mjs'];
+ });
+ const result=run(root);
+ assert.notEqual(result.status,0);
+ assert.match(result.stderr,/layer core pattern 'core-archived\/\*\.mjs' matches no file on disk/);
+});
+
+test('a planned file that has appeared on disk is rejected',()=>{
+ const root=copyRoot();
+ write(root,'services/workspace.mjs','export const workspace=true;\n');
+ const result=run(root);
+ assert.notEqual(result.status,0);
+ assert.match(result.stderr,/_planned entry 'services\/workspace\.mjs' exists on disk; declare it in a layer instead/);
 });
 
 test('a relative import the source layer does not declare is rejected',()=>{
