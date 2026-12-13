@@ -1,0 +1,51 @@
+{
+  "schema": "wp09-extracted-v8-plot-benchmark/1",
+  "baseRevision": "1ba593b03a1f6800c1044b95b8fdcd989196c216",
+  "candidateRevision": "6d096affa2b948c2a95e78421661e634986f0000",
+  "scope": "Fetched source functions in V8 connector isolate; hardware/OS NOT EXPOSED; Date.now integer milliseconds",
+  "dataset": {
+    "points": 200000,
+    "budget": 1000,
+    "gapEvery": 997
+  },
+  "warmups": 3,
+  "repetitions": 15,
+  "samples": {
+    "before": [
+      97,
+      90,
+      92,
+      86,
+      94,
+      95,
+      88,
+      85,
+      91,
+      103,
+      89,
+      86,
+      85,
+      92,
+      87
+    ],
+    "after": [
+      47,
+      50,
+      50,
+      49,
+      44,
+      44,
+      48,
+      47,
+      51,
+      65,
+      43,
+      47,
+      45,
+      45,
+      49
+    ]
+  },
+  "parity": "PASS",
+  "acceptance": "NOT RUN"
+}
