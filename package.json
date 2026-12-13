@@ -8,9 +8,11 @@
     "start": "python -m http.server 8760 --bind 127.0.0.1",
     "asset": "node tools/make-asset.mjs",
     "smoke": "node tools/browser-smoke.mjs",
-    "start:workspace": "node desktop/main.mjs"
+    "start:workspace": "node desktop/main.mjs",
+    "start:desktop": "electron ."
   },
   "dependencies": {
     "babylonjs": "7.54.3"
-  }
+  },
+  "main": "desktop/native-shell.mjs"
 }
