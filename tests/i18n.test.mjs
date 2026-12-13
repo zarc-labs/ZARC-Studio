@@ -92,3 +92,12 @@ test('role preset localization preserves stable IDs and translates all labels',(
  assert.notEqual(catalogs.de.rolePresetHelp,catalogs.en.rolePresetHelp);
  assert.notEqual(catalogs.ar.rolePresetHelp,catalogs.en.rolePresetHelp);
 });
+
+test('measurement and recording workflow presentation has explicit translated keys',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ for(const key of ['exportRecordingCsv','cursorA','cursorB','advancedSignalAnalysis','offlineCalibration','retainedTimeline','helpRecording','helpComparison','helpCalibration','helpClockDomain','helpTimeline'])
+  assert.ok(html.includes('data-i18n="'+key+'"'),key);
+ const i=createI18n({preferredLanguages:['ar']});
+ assert.notEqual(i.t('helpCalibration'),catalogs.en.helpCalibration);
+ assert.match(i.t('helpCalibration'),/ECU/);
+});
