@@ -88,3 +88,7 @@ The shared renderer now reports local advisory hardware hints, a reversible adap
 The existing project build status panel shows revision- and topology-bound checkpoints from the native producer. The host checks mode, ordered ECU prefix and monotonic stage sequence. A final checkpoint digest is verified when supplied by the pinned producer. Checkpoints do not establish deployment, qualification, cleanup or authorization to resume; older producers without checkpoints remain supported.
 
 Retained-build recovery also checks a supplied final checkpoint digest and compares its ordered ECU outcomes with the native report. A missing, changed or inconsistent checkpoint on a report that claims one requires review; it is not treated as an interrupted job or a valid completed report. Older reports without checkpoint claims retain their prior inspection scope.
+
+### Saved-project build identity
+
+The host classifies each start, status and cancellation response against the current saved workspace at observation time. `MATCHED_STORED_REVISION` compares all seven identity fields; `STALE_STORED_REVISION` preserves the old build without attributing it to a new project; `STORED_CONTEXT_UNAVAILABLE` or `INVALID_BUILD_CONTEXT` cannot establish a match. Older hosts lacking the field are shown as unconfirmed. This is a point-in-time comparison, not a transaction that prevents later workspace edits, nor an authorization to resume. Unsaved editor changes are excluded. The build remains cancellable by its original active job ID even if the stored revision changes.

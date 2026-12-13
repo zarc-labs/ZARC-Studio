@@ -45,3 +45,7 @@ Run `node --test tests/semantic-rename.test.mjs` for atomic imported-copy edits,
 ## Retained ECU artifact inspection
 
 Run `node --test tests/build-evidence.test.mjs tests/native-development.test.mjs` for outcome reconciliation, artifact identity and retained-build history regressions. Five scoped artifact/outcome tests passed for the WP-09 increment. Filesystem integration and actual native execution qualification are separate; an artifact match does not establish a new execution or safe automatic resumption. See [retained build recovery](../desktop/README.md#retained-build-recovery-after-host-restart).
+
+## Saved-project identity regression
+
+Run `node --test tests/project-context.test.mjs tests/runtime-workspace.test.mjs` for immutable identity, all seven stale dimensions, unavailable identity and HTTP build-status association across workspace save/restore. The three isolated identity tests passed under Node 22.16.0 with exact matching source/test Git blob IDs; the new HTTP integration test and full suite remain NOT RUN here. The architecture publication was reconciled from the previous publication, remote inventory and changed import graphs; run `python tools/architecture.py --generate` and the existing drift gate on a complete checkout. The native host now admits the exact semantic-rename module and shared identity module needed by its pages, without expanding host execution permissions. Product acceptance remains NOT RUN.

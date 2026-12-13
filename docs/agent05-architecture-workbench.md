@@ -29,3 +29,5 @@ The saved-project build panel shows the trusted host's build mode. `HOST_COMPOSI
 The build history view can inspect retained report identities after restarting the host. Missing terminal reports are never reconstructed as successful; retained report checks are separate from re-execution and cleanup evidence.
 
 The actual saved-project build checkpoint panel reports the last admitted provisional stage and completed ECU prefix from the exact selected topology. The terminal build summary pins and verifies the final checkpoint where supported. Recovery independently checks this claim after restart; absent or changed claimed checkpoints require review. See [desktop setup](../desktop/README.md).
+
+The build status distinguishes a match to the current saved revision at observation time from a stale or unconfirmed association. A prior build stays visible as historical evidence, not proof for a changed project. Reload the stored identity before starting a new build. This does not bind all engineering perspectives to the same runtime session.

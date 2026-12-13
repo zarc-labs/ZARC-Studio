@@ -48,7 +48,7 @@ test('loopback transport rejects missing token, foreign origin and non-admitted 
   const offlineShell=await (await get('/lab/workspace.html')).text();
   for(const page of ['architecture-studio.html','replay.html'])assert.ok(offlineShell.includes('href="'+page+'" target="_blank" rel="noopener noreferrer"'));
   // Offline topology, measurement and source views remain GET-only.
-  for(const path of ["/lab/topology-studio.html","/lab/topology-studio.mjs","/lab/topology-studio.css","/lab/topology-workspace.mjs","/lab/architecture-topology.mjs","/lab/measurement.html","/lab/measurement.css","/lab/measurement-entry.mjs","/lab/measurement-studio.mjs","/lab/measurement-analysis.mjs","/lab/source-studio.html","/lab/source-studio.css","/lab/source-studio.mjs","/core/source-workbench.mjs"])assert.equal((await get(path)).status,200,path);
+  for(const path of ["/lab/topology-studio.html","/lab/topology-studio.mjs","/lab/topology-studio.css","/lab/topology-workspace.mjs","/lab/architecture-topology.mjs","/lab/measurement.html","/lab/measurement.css","/lab/measurement-entry.mjs","/lab/measurement-studio.mjs","/lab/measurement-analysis.mjs","/lab/source-studio.html","/lab/source-studio.css","/lab/source-studio.mjs","/core/source-workbench.mjs","/core/semantic-rename.mjs","/core/project-context.mjs"])assert.equal((await get(path)).status,200,path);
   for(const path of ['/tools/source_build.py','/tools/measurement-archive.mjs','/runtime/bridge.py'])assert.equal((await get(path)).status,404,path);
   for(const path of ['/lab/topology-studio.html','/lab/measurement.html','/lab/source-studio.html'])assert.equal((await get(path,{method:'POST',body:'{}'})).status,404,path);
   for(const path of ['/requirements/studio/','/requirements/studio/index.html','/requirements/studio/explorer.css','/requirements/explorer.mjs','/requirements/draft-store.mjs','/requirements/trace-model.mjs','/requirements/draft-model.mjs','/requirements/reqif.mjs','/requirements/artifact-signature.mjs','/docs/requirements.md'])assert.equal((await get(path)).status,200,path);
@@ -715,4 +715,35 @@ test('native development transport admits only the fixed local methods',async()=
   assert.equal(call.options.mode,'same-origin');assert.equal(call.options.redirect,'error');
   assert.equal(call.options.credentials,'omit');assert.equal(call.options.headers.Authorization,'Bearer '+token);
  }
+});
+
+test('actual local HTTP build status separates historical and active saved project identities',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'studio-build-identity-'));let host,store,job=null;
+ const document=name=>{const w=createProjectWorkspace();w.add(serializeProject(createProject({name,kind:'EV',architecture:'zonal'})));return JSON.parse(w.exportText())};
+ const development={sourceRevision:commit,projectBuild:true,projectBuildMode:'HOST_COMPOSITION',hasPending:()=>false,close:async()=>{},
+  observeProjectBuild:async()=>job,
+  startProjectBuild(record,expected){
+   const {workspaceSha256,projectSha256,projectIndex}=expected;
+   assert.equal(record.sha256,workspaceSha256);
+   job={version:1,id:'fixture-build',state:'COMPLETED',context:{version:1,scope:'STORED_CONFIGURATION',acceptance:'NOT RUN',workspaceSha256,projectSha256,projectIndex,name:record.workspace.projects[projectIndex].name,architecture:'zonal',kind:'EV',sourceRevision:commit},topologySha256:'d'.repeat(64),acceptance:'NOT RUN'};
+   return job;
+  }};
+ try{
+  store=await openWorkspaceStore(root);
+  host=await createWorkspaceServer({router:{profileIds:['native-service'],close(){},hasPending:()=>false},scope,token,workspaceStore:store,development});
+  const client=createRuntimeClient({fetchImpl:(path,options)=>fetch(host.origin+path,{...options,headers:{...options.headers,Origin:host.origin}})});
+  await client.connect(token);
+  assert.equal(await client.projectBuild('status'),null);
+  const alpha=await client.workspace('save',null,document('Alpha'));
+  const {workspaceSha256,projectSha256,projectIndex}=await client.projectContext();
+  const first=await client.projectBuild('start',{workspaceSha256,projectSha256,projectIndex});
+  assert.equal(first.storedProjectBinding,'MATCHED_STORED_REVISION');
+  const beta=await client.workspace('save',alpha.sha256,document('Beta'));
+  const historical=await client.projectBuild('status');
+  assert.equal(historical.storedProjectBinding,'STALE_STORED_REVISION');
+  assert.equal(historical.context.name,'Alpha');
+  assert.equal(job.storedProjectBinding,undefined);
+  await client.workspace('restore',beta.sha256);
+  assert.equal((await client.projectBuild('status')).storedProjectBinding,'MATCHED_STORED_REVISION');
+ }finally{if(host)await host.close();else if(store)await store.close();await rm(root,{recursive:true,force:true})}
 });

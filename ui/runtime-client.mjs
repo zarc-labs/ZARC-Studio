@@ -1,6 +1,7 @@
 /* Browser-facing same-origin transport only; authority remains in host. */
 import {createWorkspaceProjectBinding,serializeProject} from '../lab/project.mjs';
 import {createRequest,assertEcho,validateResult,validateBoundedJson,validateSustainedHostUsage,validateGrantHostTiming,validateProjectBuildProgress,validateOperation,createProvider,IPC} from '../core/contracts.mjs';
+import {projectContextIdentity,sameProjectContext,BUILD_PROJECT_BINDINGS} from '../core/project-context.mjs';
 const TOKEN=/^[a-f0-9]{64}$/,ID=/^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/;
 const SHA=/^[a-f0-9]{40}$/,DIGEST=/^[a-f0-9]{64}$/;
 const need=(ok,message)=>{if(!ok)throw Error(message)};
@@ -105,7 +106,8 @@ export function createRuntimeClient({fetchImpl=globalThis.fetch,requestId=()=>gl
   need(session&&token,'Connect to local host first');const attempt=generation;
   const value=await json('/api/v1/project-context',token);
   need(attempt===generation&&value?.version===1&&value.scope==='STORED_CONFIGURATION'&&value.acceptance==='NOT RUN'&&
-   DIGEST.test(value.workspaceSha256)&&DIGEST.test(value.projectSha256)&&SHA.test(value.sourceRevision)&&Number.isSafeInteger(value.projectIndex)&&value.projectIndex>=0&&typeof value.projectBuild==='boolean','Invalid stored project context');
+   typeof value.projectBuild==='boolean','Invalid stored project context');
+  projectContextIdentity(value);
   return value;
  }
  async function projectBuildHistory(){
@@ -125,8 +127,11 @@ export function createRuntimeClient({fetchImpl=globalThis.fetch,requestId=()=>gl
   const job=action==='status'?result.build:result;
   if(job!==null)need(job.version===1&&typeof job.id==='string'&&['PREPARING','RUNNING','COMPLETED','FAILED','CANCELLED'].includes(job.state)&&
    job.context?.scope==='STORED_CONFIGURATION'&&DIGEST.test(job.context.projectSha256)&&DIGEST.test(job.topologySha256)&&job.acceptance==='NOT RUN','Invalid project build status');
-  if(job?.progress)validateProjectBuildProgress(job.progress,job.context.sourceRevision,job.topologySha256,job.progress.mode);
-  return job;
+  if(job===null)return null;
+  projectContextIdentity(job.context);
+  need(!Object.hasOwn(job,'storedProjectBinding')||BUILD_PROJECT_BINDINGS.includes(job.storedProjectBinding),'Invalid stored project build binding');
+  if(job.progress)validateProjectBuildProgress(job.progress,job.context.sourceRevision,job.topologySha256,job.progress.mode);
+  return {...job,storedProjectBinding:job.storedProjectBinding??'STORED_CONTEXT_UNAVAILABLE'};
  }
  async function recoverable(){
   need(session&&token,'Connect to local host first');const current=session,attempt=generation;
@@ -204,18 +209,13 @@ export function mountWorkspaceProjectHandoff({elements,snapshot,install,confirmR
 
 /* Exact stored configuration identity for opt-in local evidence association.
    This does not confer source/measurement authenticity or runtime authority. */
-const projectIdentityKeys=['workspaceSha256','projectSha256','projectIndex','name','architecture','kind','sourceRevision'];
-const sameProjectContext=(a,b)=>a&&b&&projectIdentityKeys.every(k=>a[k]===b[k]);
 const associationKinds=['requirements-trace','measurement-report','source-development','runtime-summary'];
 export function createProjectEvidenceBinding({read,digest}){
  if(typeof read!=='function'||typeof digest!=='function')throw Error('Project evidence binding requires context and digest');
  let bound=null,generation=0;
  function check(context){
-  need(context?.version===1&&context.scope==='STORED_CONFIGURATION'&&context.acceptance==='NOT RUN'&&
-   DIGEST.test(context.workspaceSha256)&&DIGEST.test(context.projectSha256)&&SHA.test(context.sourceRevision)&&
-   Number.isSafeInteger(context.projectIndex)&&context.projectIndex>=0&&typeof context.name==='string'&&context.name.length>0&&context.name.length<=100&&
-   ['distributed','domain','zonal','centralized','hybrid'].includes(context.architecture)&&['EV','ICE','Hybrid','Commercial'].includes(context.kind),'Invalid project context');
-  return Object.freeze(Object.fromEntries(projectIdentityKeys.map(key=>[key,context[key]])));
+  need(context?.version===1&&context.scope==='STORED_CONFIGURATION'&&context.acceptance==='NOT RUN','Invalid project context');
+  return projectContextIdentity(context);
  }
  return Object.freeze({
   async load(){
