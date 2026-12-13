@@ -9,10 +9,35 @@
     "asset": "node tools/make-asset.mjs",
     "smoke": "node tools/browser-smoke.mjs",
     "start:workspace": "node desktop/main.mjs",
-    "start:desktop": "electron ."
+    "start:desktop-candidate": "electron ."
   },
   "dependencies": {
     "babylonjs": "7.54.3"
   },
-  "main": "desktop/native-shell.mjs"
+  "main": "desktop/native-shell.mjs",
+  "mainStatus": "candidate-only",
+  "productEntrypoint": {
+    "surface": "browser workspace served by a loopback host",
+    "default": "npm start",
+    "defaultScript": "start",
+    "url": "http://127.0.0.1:8760/",
+    "workspaceDocument": "index.html",
+    "trustedHost": "npm run start:workspace",
+    "trustedHostScript": "start:workspace",
+    "hostModule": "desktop/main.mjs",
+    "documented": ["README.md", "desktop/README.md"]
+  },
+  "desktopCandidate": {
+    "status": "candidate-only",
+    "module": "desktop/native-shell.mjs",
+    "runtime": "electron",
+    "runtimeAdmitted": false,
+    "launchableFromCleanClone": false,
+    "scripts": ["start:desktop-candidate"],
+    "reason": "desktop/native-shell.mjs imports the electron package, which is not an admitted dependency: neither dependencies nor package-lock.json has an electron entry because Electron binary admission is still pending, so npm run start:desktop-candidate cannot start from a clean clone.",
+    "blocker": "Electron runtime binary admission is pending owner review; see architecture/platform-stack.json (electron: deferred-candidate) and docs/platform-stack.md.",
+    "qualification": "NOT_QUALIFIED",
+    "retainedBy": "architecture/reuse-catalog.json component native-shell-candidate",
+    "documented": ["README.md", "desktop/README.md"]
+  }
 }
