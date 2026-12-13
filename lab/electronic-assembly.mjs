@@ -111,3 +111,12 @@ export function mountAssemblyGeometry({B,scene,pbr,selectedMaterial,wake}){
  }
  return {set,active:()=>current!==null,dispose(){clear();root.dispose();for(const m of materials.values())m.dispose();materials.clear();}};
 }
+
+// Exact presentation projection of the same schematic/normalized part records used by the renderer.
+// Mesh vertex arrays are deliberately not copied; the text projection is not a visual equivalence claim.
+export function describeAssemblyPresentation(spec,parts=spec.parts??referenceAssemblyParts(spec.host)){
+ if(!spec||typeof spec.id!=='string'||typeof spec.exploded!=='boolean'||typeof spec.isolated!=='boolean'||!Array.isArray(parts))throw Error('Invalid assembly description');
+ const exact=parts.some(part=>part.id===spec.id);
+ const rows=parts.map((part,index)=>({index:index+1,id:part.id,name:part.name,material:part.material,position:[part.position[0],part.position[1]+(spec.exploded?part.explode:0),part.position[2]],size:part.size?.slice()??null,triangles:part.indices?part.indices.length/3:null,rotation:part.rotation??0,shape:part.positions?'mesh':part.round?'cylinder':'box',selected:part.id===spec.id,visible:!spec.isolated||!exact||part.id===spec.id}));
+ return {classification:spec.imported?'USER_SUPPLIED_NORMALIZED_DISPLAY':'SCHEMATIC_REFERENCE_DISPLAY',selectedId:spec.id,exploded:spec.exploded,isolated:spec.isolated,isolationApplied:spec.isolated&&exact,total:rows.length,visible:rows.filter(p=>p.visible).length,parts:rows};
+}

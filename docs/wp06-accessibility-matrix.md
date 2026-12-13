@@ -80,3 +80,6 @@ Baseline: 4e60b4aa5b1cf2167f9ca3dc165407372a24ab91; implementation candidate: 26
 
 ## Continuation 7 evidence
 3.1.1/3.1.2/2.5.3/4.1.2: 27 provisional control translations across 13 locales with matching placeholders and explicit English fallbacks; source and structural catalog checks only. Added manual qualification protocol for all outstanding workflow categories. Actual screen-reader, native, rendered browser and artifact-specific media results remain NOT RUN.
+
+## Continuation 8 evidence
+1.1.1/2.1.1/2.5.7: independent text assembly display projection and selectable parts; 2.4.3/4.1.2: stable graph and assembly focus, named output; 3.3.4: reviewable scratch restore with cancellation and scope checks; 3.3.1/3.3.3: field-specific tradeoff validation. Two isolated helper tests executed, integrated browser/AT NOT RUN. No whole-product conformance claim.
