@@ -1,0 +1,33 @@
+name: WP06 accessibility browser
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  accessibility:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - run: npm install --ignore-scripts --no-save --no-package-lock playwright@1.58.2 axe-core@4.10.3
+      - run: npx playwright install --with-deps chromium
+      - name: Accessibility browser evaluation
+        run: |
+          set -euo pipefail
+          mkdir -p build/browser
+          python3 -m http.server 8760 --bind 127.0.0.1 > build/browser/accessibility-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8760/ >/dev/null && break; sleep 1; done
+          node tools/accessibility-browser.mjs
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: wp06-accessibility-evidence
+          path: build/browser/accessibility-*
+          if-no-files-found: warn
