@@ -1,0 +1,7 @@
+# WP03 explicit failed-window recovery
+
+If a renderer exits or its initial load fails, the window manager marks that window failed and revokes its previous workspace and document grants. Focus the failed window and choose Window / Reopen failed workspace window. The user must explicitly confirm that interrupted execution and uncheckpointed edits cannot automatically be recovered. The replacement uses the same validated window identity, retained bounds and persistent local profile but a fresh renderer and the original scoped grant configuration. It is created before the failed window is destroyed to avoid losing the entire application when recovering the last window. A creation failure retains the old record without restoring revoked grants. Closed old window callbacks cannot delete the replacement record, and old session download listeners are removed.
+
+Previously enabled current-layout retention can restore presentation preferences; configuration and scratch checkpoints require their existing explicit recovery controls. No runtime operation is automatically restarted and no unsaved data or crash durability guarantee is asserted.
+
+Two isolated Node tests passed against the exact modified window manager with mock BrowserWindow and shared session objects. They cover cancellation, healthy-window refusal, grant revocation and replacement, identity retention, duplicate close callbacks, listener cleanup and replacement failure. Real renderer crash/restart and native OS behavior remain NOT RUN.
