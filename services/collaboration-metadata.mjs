@@ -1,6 +1,6 @@
 /* Project-scoped durable collaboration metadata. Engineering approval is not certification. */
 import {createHash} from 'node:crypto';
-import {admitArtifact,validArtifactTarget,artifactTargetCurrent} from './collaboration-artifacts.mjs';
+import {admitArtifact,validArtifactTarget,artifactTargetCurrent,entityId} from './collaboration-artifacts.mjs';
 const ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/;
 const SHA = /^[a-f0-9]{64}$/;
 export const METADATA_LIMIT = 4_000_000;
@@ -18,7 +18,7 @@ const denied = () => error('ACCESS_DENIED','Project access denied');
 const conflict = () => error('CONFLICT','Collaboration state changed; reload explicitly');
 const check = x => { if (!x) invalid(); };
 const member = m => exact(m,['subject','role','team']) && id(m.subject) && roles.includes(m.role) && (m.team===null || id(m.team));
-const target = t => (exact(t,['kind','id','revision']) && kinds.includes(t.kind) && id(t.id) && sha(t.revision))||validArtifactTarget(t);
+const target = t => (exact(t,['kind','id','revision']) && kinds.includes(t.kind) && entityId(t.kind,t.id) && sha(t.revision))||validArtifactTarget(t);
 const targetCurrent=(s,t)=>t.revision===s.headRevision&&(!Object.hasOwn(t,'artifactId')||artifactTargetCurrent(t,s.artifacts,s.headRevision));
 
 function initialState(m) {
