@@ -210,7 +210,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   if(!geometry.components.some(p=>p.group===groupFilter))groupFilter='';
   for(const [role,spec] of Object.entries(geometry.materials)){const material=new B.PBRMaterial('authored-'+role,scene);material.albedoColor=new B.Color3(...spec.baseColor.slice(0,3));material.metallic=spec.metallic;material.roughness=spec.roughness;material.backFaceCulling=!spec.doubleSided;material.twoSidedLighting=spec.doubleSided;if(role==='lamp'){material.emissiveColor=new B.Color3(.38,.72,1);material.emissiveIntensity=.9;}if(role==='paint'){material.clearCoat.isEnabled=true;material.clearCoat.intensity=.7;material.clearCoat.roughness=.09;}if(['paint','rubber','interior','grille','trim'].includes(role)){try{const texture=authoredNormalTexture(B,scene,role);material.bumpTexture=texture;material.bumpTexture.level=role==='paint'?.12:role==='rubber'?.65:.35;authoredTextures.push(texture);}catch{}}authoredMaterials.set(role,{material,alpha:spec.baseColor[3]});}
   for(const part of geometry.components){const mesh=new B.Mesh('authored-'+part.id,scene),data=new B.VertexData();data.positions=part.positions.map((v,i)=>i%3===2?-v:v);data.normals=part.normals.map((v,i)=>i%3===2?-v:v);data.indices=part.indices.slice();for(let i=0;i<data.indices.length;i+=3){const tmp=data.indices[i+1];data.indices[i+1]=data.indices[i+2];data.indices[i+2]=tmp;}data.uvs=part.uvs;data.applyToMesh(mesh);const base=new B.Vector3(part.transform.translation[0],part.transform.translation[1],-part.transform.translation[2]),offset=new B.Vector3(part.explodeOffset[0],part.explodeOffset[1],-part.explodeOffset[2]);mesh.position.copyFrom(base);mesh.material=authoredMaterials.get(part.role).material;mesh.parent=part.wheel?root:shell;mesh.receiveShadows=true;mesh.isPickable=false;cast(mesh);authoredParts.push({mesh,base,offset,id:part.id,name:part.name,group:part.group,role:part.role,wheel:part.wheel??null,triangles:part.indices.length/3});}authoredKind=kind;authoredDetail=geometry.detail;}
- const assetSurfaces=new Map(),assetTextures=[],assetWheels=[];let assetJob=null,disposed=false;
+ const assetSurfaces=new Map(),assetTextures=[],assetWheels=[],defaultAssetSurface=Object.freeze({name:'default glTF',baseColor:[1,1,1,1],metallic:1,roughness:1,doubleSided:false,texture:null,alphaMode:'OPAQUE'});let assetJob=null,disposed=false;
  let qualityMode='auto',scaling=1,flowLimit=MAX_FLOWS,flows=true,reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches??false;
  let motionState=null,pitch=0,roll=0,spin=0,degraded=false,idleEnabled=false,forcedContinuous=false,idle=false,wakeUntil=performance.now()+1500;
  function wake(ms=1000){wakeUntil=Math.max(wakeUntil,performance.now()+ms);}
@@ -219,7 +219,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
  // Authored glTF materials are rendered as declared: base colour, metallic, roughness, texture,
  // double-sided culling and alpha mode. Nothing is re-guessed from mesh names.
  function assetMaterial(surface){
-  if(!surface)return null;
+  surface=surface??defaultAssetSurface;
   if(assetSurfaces.has(surface))return assetSurfaces.get(surface).material;
   const material=new B.PBRMaterial('asset '+surface.name,scene);
   material.albedoColor=new B.Color3(...surface.baseColor.slice(0,3));
@@ -332,7 +332,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    }
    onProgress('geometry',null);
   for(const geometry of parsed.meshes){
-   const mesh=new B.Mesh(geometry.name,scene),data=new B.VertexData();
+   const mesh=new B.Mesh(geometry.name,scene),data=new B.VertexData();mesh.parent=assetRoot;
    // glTF is right-handed and Babylon is left-handed: mirror z, then reverse winding so
    // declared front faces stay front faces under back-face culling.
    data.positions=geometry.positions.map((v,i)=>i%3===2?-v:v);
@@ -442,6 +442,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   setProjection,
   setSection(axis,offset){wake();if(!['off','x','y','z'].includes(axis)||!Number.isFinite(offset)||Math.abs(offset)>3)throw Error('Invalid section');scene.clipPlane=axis==='off'?null:new B.Plane(axis==='x'?1:0,axis==='y'?1:0,axis==='z'?1:0,-offset);},
   groups(){return asset?[]:[...new Set(authoredParts.map(p=>p.group))].sort()},
+  groupSelection(){return groupFilter;},
   setGroup(group){if(group!==''&&(asset||!authoredParts.some(p=>p.group===group)))throw Error('Unknown reference group');groupFilter=group;componentId='';componentIsolated=false;apply()},
   setLighting(value){
    if(!['engineering','softbox','night'].includes(value))throw Error('Unknown studio lighting');
