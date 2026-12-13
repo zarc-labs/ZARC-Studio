@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "port": 9443,
   "tls": {
     "origin": "https://collaboration.example.invalid:9443",
@@ -8,5 +8,5 @@
     "certFile": "REPLACE_WITH_ABSOLUTE_CERTIFICATE_CHAIN_PATH"
   },
   "projects": [],
-  "credentials": []
+  "credentialsFile": "REPLACE_WITH_ABSOLUTE_PRIVATE_CREDENTIAL_REGISTRY_PATH"
 }
