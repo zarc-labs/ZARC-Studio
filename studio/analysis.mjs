@@ -166,3 +166,18 @@ export function createPresentationLatch(clone=globalThis.structuredClone){
   invalidate(){held=null;paused=false;}
  });
 }
+
+/* Presentation-only companion text. User descriptions are never inferred from pixels. */
+export function appendMediaCue(cues,elapsedMs,description){
+ if(!Array.isArray(cues)||cues.length>=64||!Number.isSafeInteger(elapsedMs)||elapsedMs<0||elapsedMs>35000||typeof description!=='string'||!description.trim()||description.length>1000)throw Error('Enter a scene description (1–1000 characters); maximum 64 cues per recording.');
+ if(cues.length&&elapsedMs<cues.at(-1).elapsedMs)throw Error('Scene cue time is out of order');
+ return [...cues,{elapsedMs,description:description.trim()}];
+}
+export function mediaCompanionText(record){
+ if(!record||!['image','video'].includes(record.kind))throw Error('Unsupported media companion');
+ const authored=String(record.operatorDescription??'').trim(),cues=record.cues??[],states=record.states??[record.state].filter(Boolean);
+ const lines=['ZARC Studio — '+(record.kind==='video'?'silent viewport video':'viewport image'),'File: '+(record.filename??'Not retained'),'Classification: operator-authored visual descriptions and sampled engineering context; not independently verified as equivalent to the rendered media.','Audio: none in canvas-only capture.','', 'Operator description:',authored||'Not supplied. Visual meaning may be missing.'];
+ if(record.kind==='video'){lines.push('','Operator scene descriptions (browser elapsed time, not encoded frame timestamps):');if(!cues.length)lines.push('None supplied.');for(const cue of cues)lines.push(cue.elapsedMs+' ms — '+cue.description);lines.push('','Sampled engineering state (not a complete visual transcript):');}else lines.push('','Engineering state (not a substitute for the visible image):');
+ for(const state of states){lines.push((state.elapsedMs===undefined?'':state.elapsedMs+' ms — ')+'Displayed logical time: '+(state.logicalTimeMs??'unavailable')+'; execution logical time: '+(state.executionLogicalTimeMs??'unavailable')+'; selected ECU: '+(state.selectedEcu??'none')+'; view: '+(state.view??'unavailable')+'; speed: '+(state.speed??'unavailable')+'; camera: '+JSON.stringify(state.camera??null)+'; section: '+(state.sectionAxis??'off')+'; geometry group: '+(state.geometryGroup||'all')+'; geometry component: '+(state.geometryComponent||'all')+'.');}
+ return lines.join('\n')+'\n';
+}
