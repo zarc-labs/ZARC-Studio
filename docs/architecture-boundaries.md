@@ -17,7 +17,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | tooling | 37 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 4 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 141 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 142 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 
 ## Members
@@ -298,6 +298,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/runtime-host-routing.test.mjs` imports: core/contracts.mjs, desktop/ipc.mjs
 - `tests/runtime-native-measurement.test.mjs` imports: core/contracts.mjs, desktop/ipc.mjs, lab/measurement.mjs
 - `tests/runtime-observation.test.mjs` imports: core/contracts.mjs, studio/runtime-observation.mjs
+- `tests/runtime-protocol.test.mjs` imports: core/contracts.mjs, runtime/bridge.mjs
 - `tests/runtime-workspace.test.mjs` imports: core/contracts.mjs, core/saved-project-build.mjs, desktop/ipc.mjs, desktop/main.mjs, lab/project.mjs, services/storage.mjs, ui/runtime-client.mjs
 - `tests/safety-project.test.mjs` imports: lab/safety-project.mjs
 - `tests/saved-project-build.test.mjs` imports: core/saved-project-build.mjs

@@ -54,6 +54,7 @@ export const FINAL_OPERATION_STATUS=Object.freeze(['succeeded','failed','cancell
 export const CANCELLATION_REASONS=Object.freeze(['cancellation-requested','operation-finished','not-cancellable']);
 export const SEVERITIES=Object.freeze(['error','warning','info','hint']);
 export const PROVIDER_HEALTH=Object.freeze(['ok','degraded','unavailable','unknown']);
+export const PROVIDER_PROTOCOL_STATES=Object.freeze(['compatible','incompatible','absent','invalid']);
 export const AUTHORIZATION_STATES=Object.freeze(['not-requested','granted','denied']);
 export const PANEL_REGIONS=Object.freeze(['left','center','right','bottom','floating']);
 export const ENTITY_TYPES=Object.freeze(['none','ecu','bus','signal','package','anchor','resource']);
@@ -431,12 +432,32 @@ export function validateOperation(value,path='operation'){
 }
 
 export function validateProvider(value,path='provider'){
- shape(value,path,['id','version','capabilities','unsupported','authorization','health']);
+ shape(value,path,['id','version','capabilities','unsupported','authorization','health'],['protocol']);
  identifier(value.id,path+'.id');
- if(typeof value.version!=='string'||!SEMVER_PATTERN.test(value.version)){
+ /* A provider version is the version the provider stated. When nothing was
+    advertised, or the advertisement could not be used, the descriptor carries
+    null and an explicit protocol state rather than a version the host invented. */
+ let protocol=null;
+ if(has(value,'protocol')){
+  protocol=shape(value.protocol,path+'.protocol',['state','version','reason']);
+  choice(protocol.state,PROVIDER_PROTOCOL_STATES,path+'.protocol.state');
+  if(protocol.version!==null&&(typeof protocol.version!=='string'||!SEMVER_PATTERN.test(protocol.version))){
+   fail(CODES.INVALID_INPUT,path+'.protocol.version must be a major.minor.patch version or null');
+  }
+  text(protocol.reason,path+'.protocol.reason',LIMITS.MESSAGE);
+  if(protocol.state==='compatible'){
+   if(protocol.version===null)fail(CODES.INVALID_INPUT,path+'.protocol.version is required when compatible');
+   if(value.version!==protocol.version)fail(CODES.INVALID_INPUT,path+'.version does not echo the negotiated protocol version');
+  }else if(value.version!==null){
+   fail(CODES.INVALID_INPUT,path+'.version must be null unless the provider protocol is compatible');
+  }
+ }else if(typeof value.version!=='string'||!SEMVER_PATTERN.test(value.version)){
   fail(CODES.INVALID_INPUT,path+'.version must be a major.minor.patch version');
  }
  if(!Array.isArray(value.capabilities))fail(CODES.INVALID_INPUT,path+'.capabilities must be a list');
+ if(protocol!==null&&protocol.state!=='compatible'&&value.capabilities.length>0){
+  fail(CODES.INVALID_INPUT,path+'.capabilities must be empty while the provider protocol is '+protocol.state);
+ }
  if(value.capabilities.length>LIMITS.CAPABILITIES){
   fail(CODES.LIMIT_EXCEEDED,path+'.capabilities exceeds the '+LIMITS.CAPABILITIES+'-item limit');
  }

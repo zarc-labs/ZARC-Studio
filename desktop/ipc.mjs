@@ -265,7 +265,9 @@ export async function createRuntimeRouter({configuration,profiles,outputRoot,act
    const matches=discovery?.source_revision===config.commit?(discovery.descriptors??[]).filter(d=>d.id===id):[];
    if(matches.length===1)descriptor=createProvider(matches[0]);
   }catch{/* malformed discovery fails closed */}
-  if(!descriptor)descriptor=createProvider({id,version:'1.0.0',health:'unavailable',authorization:{state:'not-requested',grantId:null},capabilities:[],unsupported:[{capability:'run-batch',reason:'Configured provider unavailable'}]});
+  if(!descriptor)descriptor=createProvider({id,version:null,
+   protocol:{state:'absent',version:null,reason:'No provider descriptor was produced for this pinned revision'},
+   health:'unavailable',authorization:{state:'not-requested',grantId:null},capabilities:[],unsupported:[{capability:'run-batch',reason:'Configured provider unavailable'}]});
   const capabilities=[...descriptor.capabilities],unsupported=[...descriptor.unsupported];
   const canRun=capabilities.includes(RUNTIME_PROFILES[id].mode==='recorded'?'import-recorded':'run-batch');
   // The actual host session adapter exposes a cooperative cancel operation.

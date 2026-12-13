@@ -64,6 +64,18 @@ P01_SCOPE = "selected five-node native P01 application grants; not shared emulat
 ZEPHYR_PIN = "413b789deb391d3a37d06b463288a5fe765ee57e"
 ROLES = {"sensor", "gateway", "body", "observer"}
 
+# The provider-bridge protocol is published by the ZARC checkout itself, so the
+# consumer never has to invent a version (audit CROSS-REV-000001). This adapter
+# reports what the checkout states; whether the stated version is usable is the
+# single decision made in runtime/bridge.mjs.
+PROTOCOL_PATH = "interfaces/schemas/studio-bridge/provider-protocol.json"
+PROTOCOL_SCHEMA = "zarc.studio-provider-bridge-protocol/1"
+PROTOCOL_RULE = "exact_major_within_supported_range"
+PROTOCOL_FIELDS = {"schema", "protocol_version", "protocol_supported", "compatibility",
+                   "scope", "acceptance"}
+PROTOCOL_LIMIT = 4096
+PROTOCOL_SEMVER = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+")
+
 
 class Cancelled(Exception):
     pass
@@ -207,6 +219,72 @@ def p01_namespace_device_ready(runner, root):
         return False
 
 
+def provider_protocol(root):
+    """Report the protocol advertisement published by the pinned checkout.
+
+    Three causes stay three causes: the checkout publishes nothing, it publishes
+    something unreadable, or it publishes something unusable. None is repaired
+    into a version the provider never stated.
+    """
+    def refused(state, reason):
+        return {"state": state, "version": None, "supported": None, "reason": reason}
+    path = root / PROTOCOL_PATH
+    if not path.is_file():
+        return refused("absent", "pinned checkout publishes no provider-bridge protocol advertisement")
+    try:
+        raw = path.read_bytes()
+    except OSError:
+        return refused("invalid", "provider-bridge protocol advertisement is not readable")
+    if len(raw) > PROTOCOL_LIMIT:
+        return refused("invalid", "provider-bridge protocol advertisement exceeds "
+                           + str(PROTOCOL_LIMIT) + " bytes")
+    repeated = []
+    def unique(pairs):
+        names = [name for name, _ in pairs]
+        repeated.extend(sorted({name for name in names if names.count(name) > 1}))
+        return dict(pairs)
+    try:
+        document = json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
+    except (UnicodeDecodeError, ValueError):
+        return refused("invalid", "provider-bridge protocol advertisement is not valid JSON")
+    if repeated:
+        return refused("invalid", "provider-bridge protocol advertisement repeats the field "
+                           + repeated[0])
+    if not isinstance(document, dict):
+        return refused("invalid", "provider-bridge protocol advertisement is not a JSON object")
+    if set(document) != PROTOCOL_FIELDS:
+        missing = sorted(PROTOCOL_FIELDS - set(document))
+        unknown = sorted(set(document) - PROTOCOL_FIELDS)
+        return refused("invalid", "provider-bridge protocol advertisement fields differ (missing "
+                           + ", ".join(missing) + ", unknown " + ", ".join(unknown) + ")")
+    def malformed(detail):
+        return refused("invalid", "provider-bridge protocol advertisement " + detail)
+    if document["schema"] != PROTOCOL_SCHEMA:
+        return malformed("declares an unexpected schema identifier")
+    if document["compatibility"] != PROTOCOL_RULE:
+        return malformed("declares a compatibility rule this adapter does not implement")
+    if document["acceptance"] != "NOT RUN":
+        return malformed("claims an acceptance other than NOT RUN")
+    if not isinstance(document["scope"], str) or not 1 <= len(document["scope"]) <= 400:
+        return malformed("scope is not a bounded description")
+    bounds = document["protocol_supported"]
+    if not isinstance(bounds, dict) or set(bounds) != {"minimum", "maximum"}:
+        return malformed("protocol_supported must state exactly minimum and maximum")
+    version = document["protocol_version"]
+    stated = (version, bounds["minimum"], bounds["maximum"])
+    if any(not isinstance(item, str) or not PROTOCOL_SEMVER.fullmatch(item) for item in stated):
+        return malformed("states a version that is not major.minor.patch")
+    def triple(text):
+        return tuple(int(part) for part in text.split("."))
+    minimum, maximum, actual = triple(bounds["minimum"]), triple(bounds["maximum"]), triple(version)
+    if minimum > maximum or minimum[0] != maximum[0]:
+        return malformed("supported range is not ordered inside one major version")
+    if not minimum <= actual <= maximum:
+        return malformed("protocol_version is outside its own supported range")
+    return {"state": "advertised", "version": version,
+            "supported": [bounds["minimum"], bounds["maximum"]], "reason": None}
+
+
 def discovery(runner, root, pin):
     rev = checkout(runner, root, pin)
     providers = {}
@@ -236,7 +314,8 @@ def discovery(runner, root, pin):
                            "health": "unavailable" if missing else "unknown", "missing": missing,
                            "step": False, "stimulus": False, "reset": False,
                            "batch_stimulus": {"request_value": {"minimum": 0, "maximum": 100, "default": 50}} if name == "native-core-scenario" else None}
-    return {"source_revision": rev, "providers": providers, "unavailable": BLOCKED, "acceptance": "NOT RUN"}
+    return {"source_revision": rev, "provider_protocol": provider_protocol(root),
+            "providers": providers, "unavailable": BLOCKED, "acceptance": "NOT RUN"}
 
 
 def python_call(runner, root, code, *args, contained=False, env=None):

@@ -27,7 +27,13 @@ async function retain(output,name,extras=[]){
 test('revision discovery and actual native runtime session',{skip:!enabled,timeout:300000},async()=>{
  const found=await discoverRuntime(config);
  assert.equal(found.source_revision,config.commit);
+ // The pinned ZARC revision must publish the provider-bridge advertisement; a
+ // silent revision is reported as absent rather than assumed compatible.
+ assert.equal(found.protocol.state,'compatible','pinned ZARC publishes no supported provider protocol: '+found.protocol.reason);
+ assert.equal(found.protocol.version,'1.0.0');
  const native=found.descriptors.find(p=>p.id==='native-service');
+ assert.equal(native.version,found.protocol.version);
+ assert.deepEqual(native.protocol,found.protocol);
  assert.ok(native.capabilities.includes('run-batch'));
  assert.ok(native.capabilities.includes('cancel'));
  assert.equal(found.providers['native-service'].execution_mode,'native-host');
