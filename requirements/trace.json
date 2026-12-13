@@ -661,7 +661,45 @@
       "requirement_id": "STU-EXT-002",
       "verification_id": "V-STU-EXT-002",
       "method": "test/review",
-      "evidence": "INTERNAL TEST"
+      "evidence": "INTERNAL TEST",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "4be4c113c7cd97a31b205849d2a099e83f11b491",
+        "scope": "Declarative v1 admission checks manifest compatibility, bounded fields and duplicate namespaces; dependency loading and wider API ranges are not admitted.",
+        "design": {
+          "path": "docs/extension-sdk-v1.md",
+          "blob": "ccf3a9b3cc1ee13e2ffffaaca134e52444b9a7a3"
+        },
+        "source": [
+          {
+            "path": "lab/extension-sdk-v1.mjs",
+            "selector": "export function parseExtensionManifestV1(text){",
+            "blob": "01f0f6de65560bec6bef9eed7ad368ddc812869a"
+          },
+          {
+            "path": "lab/extension-sdk-v1.mjs",
+            "selector": "export function discoverExtensionsV1(documents){",
+            "blob": "01f0f6de65560bec6bef9eed7ad368ddc812869a"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/extension-sdk-v1.test.mjs",
+            "selector": "public manifest profile rejects executable, incompatible and ambiguous nested declarations",
+            "blob": "f7bc93fd9e3ad2001cf08540eefcb31b4d0e8868"
+          },
+          {
+            "path": "tests/extension-sdk-v1.test.mjs",
+            "selector": "SDK boundary accepts 128 distinct signals and 32 manifest documents; refuses excess and aggregate bytes",
+            "blob": "f7bc93fd9e3ad2001cf08540eefcb31b4d0e8868"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "51793db7beccbcc03df5e2fdb36e77398036e4f7"
+        }
+      }
     },
     {
       "requirement_id": "STU-EXT-003",
@@ -673,13 +711,84 @@
       "requirement_id": "STU-EXT-004",
       "verification_id": "V-STU-EXT-004",
       "method": "test/review",
-      "evidence": "INTERNAL TEST"
+      "evidence": "INTERNAL TEST",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "4be4c113c7cd97a31b205849d2a099e83f11b491",
+        "scope": "Declarative profile refuses executable entries and nonempty permissions; discovery explicitly reports executable:false. Executable-plugin isolation and independent trust qualification remain outside this candidate.",
+        "design": {
+          "path": "docs/extension-sdk-v1.md",
+          "blob": "ccf3a9b3cc1ee13e2ffffaaca134e52444b9a7a3"
+        },
+        "source": [
+          {
+            "path": "lab/extension-sdk-v1.mjs",
+            "selector": "export function parseExtensionManifestV1(text){",
+            "blob": "01f0f6de65560bec6bef9eed7ad368ddc812869a"
+          },
+          {
+            "path": "lab/extension-sdk-v1.mjs",
+            "selector": "export function discoverExtensionsV1(documents){",
+            "blob": "01f0f6de65560bec6bef9eed7ad368ddc812869a"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/extension-sdk-v1.test.mjs",
+            "selector": "public manifest profile rejects executable, incompatible and ambiguous nested declarations",
+            "blob": "f7bc93fd9e3ad2001cf08540eefcb31b4d0e8868"
+          },
+          {
+            "path": "tests/extension-sdk-v1.test.mjs",
+            "selector": "SDK v1 discovers independent packages without rebuilding core; deterministic namespace and units",
+            "blob": "f7bc93fd9e3ad2001cf08540eefcb31b4d0e8868"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "51793db7beccbcc03df5e2fdb36e77398036e4f7"
+        }
+      }
     },
     {
       "requirement_id": "STU-EXT-005",
       "verification_id": "V-STU-EXT-005",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "NOT RUN",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "4be4c113c7cd97a31b205849d2a099e83f11b491",
+        "scope": "Snapshot install and removal preserve unrelated configuration and reject duplicate/unknown packages; disable, update, rollback and durable integration remain unverified.",
+        "design": {
+          "path": "docs/extension-sdk-v1.md",
+          "blob": "ccf3a9b3cc1ee13e2ffffaaca134e52444b9a7a3"
+        },
+        "source": [
+          {
+            "path": "lab/extension-sdk-v1.mjs",
+            "selector": "export function installExtensionV1(snapshot,text){",
+            "blob": "01f0f6de65560bec6bef9eed7ad368ddc812869a"
+          },
+          {
+            "path": "lab/extension-sdk-v1.mjs",
+            "selector": "export function removeExtensionV1(snapshot,id){",
+            "blob": "01f0f6de65560bec6bef9eed7ad368ddc812869a"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/extension-sdk-v1.test.mjs",
+            "selector": "SDK snapshot lifecycle preserves unrelated configuration and refuses duplicates without side effects",
+            "blob": "f7bc93fd9e3ad2001cf08540eefcb31b4d0e8868"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "51793db7beccbcc03df5e2fdb36e77398036e4f7"
+        }
+      }
     },
     {
       "requirement_id": "STU-EXT-006",
@@ -697,7 +806,60 @@
       "requirement_id": "STU-EXT-008",
       "verification_id": "V-STU-EXT-008",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "NOT RUN",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "4be4c113c7cd97a31b205849d2a099e83f11b491",
+        "scope": "Versioned declarative SDK contracts, examples, compatibility checks and migration limitations are documented; independent adapter development remains open.",
+        "design": {
+          "path": "docs/extension-sdk-v1.md",
+          "blob": "ccf3a9b3cc1ee13e2ffffaaca134e52444b9a7a3"
+        },
+        "source": [
+          {
+            "path": "lab/extension-sdk-v1.mjs",
+            "selector": "export function parseExtensionManifestV1(text){",
+            "blob": "01f0f6de65560bec6bef9eed7ad368ddc812869a"
+          },
+          {
+            "path": "lab/extension-sdk-v1.mjs",
+            "selector": "export function discoverExtensionsV1(documents){",
+            "blob": "01f0f6de65560bec6bef9eed7ad368ddc812869a"
+          },
+          {
+            "path": "lab/extension-sdk-v1.mjs",
+            "selector": "export function installExtensionV1(snapshot,text){",
+            "blob": "01f0f6de65560bec6bef9eed7ad368ddc812869a"
+          },
+          {
+            "path": "lab/extension-sdk-v1.mjs",
+            "selector": "export function removeExtensionV1(snapshot,id){",
+            "blob": "01f0f6de65560bec6bef9eed7ad368ddc812869a"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/extension-sdk-v1.test.mjs",
+            "selector": "SDK v1 discovers independent packages without rebuilding core; deterministic namespace and units",
+            "blob": "f7bc93fd9e3ad2001cf08540eefcb31b4d0e8868"
+          },
+          {
+            "path": "tests/extension-sdk-v1.test.mjs",
+            "selector": "public manifest profile rejects executable, incompatible and ambiguous nested declarations",
+            "blob": "f7bc93fd9e3ad2001cf08540eefcb31b4d0e8868"
+          },
+          {
+            "path": "tests/extension-sdk-v1.test.mjs",
+            "selector": "SDK snapshot lifecycle preserves unrelated configuration and refuses duplicates without side effects",
+            "blob": "f7bc93fd9e3ad2001cf08540eefcb31b4d0e8868"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "51793db7beccbcc03df5e2fdb36e77398036e4f7"
+        }
+      }
     },
     {
       "requirement_id": "STU-SIM-001",
@@ -897,7 +1059,50 @@
       "requirement_id": "STU-DATA-001",
       "verification_id": "V-STU-DATA-001",
       "method": "test/review",
-      "evidence": "INTERNAL TEST"
+      "evidence": "INTERNAL TEST",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "4be4c113c7cd97a31b205849d2a099e83f11b491",
+        "scope": "Portable version-1 configuration round trip and rejection of unsupported or oversized documents; native persistence integration, migration to other versions and independent qualification remain separate.",
+        "design": {
+          "path": "docs/project-storage.md",
+          "blob": "82a41528a79a3c14f5bc89fd943f72a73d09d21d"
+        },
+        "source": [
+          {
+            "path": "lab/project.mjs",
+            "selector": "export function parseProject(text){",
+            "blob": "4266012f2d469eb0aab379133de90176e401e6b8"
+          },
+          {
+            "path": "lab/project.mjs",
+            "selector": "export function serializeProject(snapshot){",
+            "blob": "4266012f2d469eb0aab379133de90176e401e6b8"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/project.test.mjs",
+            "selector": "serialization is deterministic and preserves configuration metadata",
+            "blob": "57c85234b4a7de708276810080c915dbd4b65fe8"
+          },
+          {
+            "path": "tests/project.test.mjs",
+            "selector": "unsupported versions and malformed documents are rejected",
+            "blob": "57c85234b4a7de708276810080c915dbd4b65fe8"
+          },
+          {
+            "path": "tests/project.test.mjs",
+            "selector": "the UTF-8 byte limit applies to import and export",
+            "blob": "57c85234b4a7de708276810080c915dbd4b65fe8"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "51793db7beccbcc03df5e2fdb36e77398036e4f7"
+        }
+      }
     },
     {
       "requirement_id": "STU-DATA-002",
