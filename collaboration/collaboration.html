@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZARC Studio | Engineering collaboration</title>
+<link rel="stylesheet" href="/collaboration.css">
+<script type="module" src="/collaboration.mjs"></script>
+</head>
+<body>
+<header><h1>ZARC Studio <span>Engineering collaboration</span></h1>
+<p>Optional shared engineering workspace. Reviews are engineering decisions, not formal safety certification.</p></header>
+<main>
+<section aria-labelledby="connection-title">
+<h2 id="connection-title">Connection and scope</h2>
+<label>Project identifier <input id="projectId" maxlength="96" autocomplete="off"></label>
+<label>Operator-provisioned session token <input id="token" type="password" maxlength="64" autocomplete="off" spellcheck="false"></label>
+<div class="row"><button id="connect">Connect explicitly</button><button id="disconnect" disabled>Disconnect and clear</button>
+<button id="refresh" disabled>Refresh project and activity</button></div>
+<p id="status" role="status" aria-live="polite">Disconnected. No project data is shared automatically.</p>
+<p id="identity">No authenticated project.</p>
+<label><input id="notifications" type="checkbox" disabled> Poll authorized activity for change notifications</label>
+</section>
+<section aria-labelledby="project-title" class="workspace" hidden id="workspace">
+<h2 id="project-title">Project configuration and conflicts</h2>
+<p id="revision"></p>
+<label>Editable portable project JSON <textarea id="configuration" rows="12" spellcheck="false"></textarea></label>
+<div class="row"><button id="queueCommit">Queue proposed configuration</button><button id="compareCurrent">Compare draft with latest server revision</button>
+<button id="adoptLatest">Explicitly adopt latest server base</button></div>
+<p>Queued edits are not sent automatically. On conflict, compare the latest revision and manually revise the draft before queuing a new operation.</p>
+<label>Comparison results <textarea id="comparison" rows="6" readonly></textarea></label>
+<h3>Offline outbox</h3>
+<p>Outbox data stays in this tab unless you explicitly export it to a file. Exported files contain engineering data and must be protected.</p>
+<div class="row"><button id="sendQueue">Submit queued operations explicitly</button><button id="clearQueue">Discard queued operations</button>
+<button id="saveQueue">Export outbox file</button><label>Import scoped outbox <input id="loadQueue" type="file" accept=".json,application/json"></label></div>
+<pre id="queueSummary" aria-live="polite"></pre>
+</section>
+<section hidden id="workflowPanel" aria-labelledby="workflow-title">
+<h2 id="workflow-title">Engineering activity and review</h2>
+<label>Workflow action <select id="action">
+<option value="comment">Comment / requirement discussion / component annotation</option>
+<option value="propose">Propose engineering change</option>
+<option value="revise-proposal">Revise returned engineering proposal</option>
+<option value="team">Manage team identity</option>
+<option value="request-review">Request independent review</option>
+<option value="review">Record assigned review decision</option>
+<option value="assign">Assign engineering task</option>
+<option value="task-state">Update task state</option>
+<option value="snapshot">Capture project snapshot</option>
+<option value="membership">Manage or revoke project membership</option>
+</select></label>
+<div id="fields"></div>
+<button id="queueEvent">Queue workflow action</button>
+<h3>Project members, proposals, comments, tasks and snapshots</h3>
+<pre id="workflowState" tabindex="0"></pre>
+<h3>Auditable activity and revision receipts</h3>
+<pre id="activity" tabindex="0"></pre>
+<div class="row"><button id="exportProject">Export collaboration package explicitly</button></div>
+</section>
+<section hidden id="comparePanel" aria-labelledby="compare-title">
+<h2 id="compare-title">Configuration and source comparison</h2>
+<label>Retained project snapshot <select id="snapshot"></select></label>
+<button id="compareSnapshot">Compare snapshot with latest shared configuration</button>
+<label>Local source document A <textarea id="sourceA" rows="5" spellcheck="false"></textarea></label>
+<label>Local source document B <textarea id="sourceB" rows="5" spellcheck="false"></textarea></label>
+<button id="compareSource">Compare selected source text locally</button>
+<pre id="sourceDiff" tabindex="0"></pre>
+</section>
+<section hidden id="presencePanel" aria-labelledby="presence-title">
+<h2 id="presence-title">Optional shared selection</h2>
+<p>Selection is only shared when you explicitly publish it. It expires after 30 seconds; no hidden tracking.</p>
+<label>Entity type <select id="presenceKind"><option>project</option><option>component</option><option>requirement</option><option>source</option></select></label>
+<label>Entity identifier <input id="presenceId" maxlength="96"></label>
+<div class="row"><button id="publishPresence">Publish selection</button><button id="clearPresence">Clear my selection</button><button id="readPresence">Read active selections</button></div>
+<pre id="presenceState" tabindex="0"></pre>
+</section>
+</main>
+<footer>Separate collaboration service · Native build, deployment and vehicle runtime authority remain local.</footer>
+</body>
+</html>
