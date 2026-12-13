@@ -494,3 +494,9 @@ function ensureGraphics(){
  });
 }
 shellReady=true;if(visiblePage('vehicle')&&!$('vehicleViewport').hidden)ensureGraphics();
+if(window.zarcNativeDocument&&typeof window.zarcNativeDocument.take==='function')void guard(async()=>{
+ const v=await window.zarcNativeDocument.take();
+ if(!v||Object.keys(v).length!==3||v.version!==1||!['project','workspace'].includes(v.kind)||typeof v.text!=='string'||new TextEncoder().encode(v.text).length>(v.kind==='project'?MAX_PROJECT_BYTES:MAX_WORKSPACE_BYTES))throw Error('Invalid native portable document');
+ const opened=v.kind==='project'?switchProject(parseProject(v.text)):installWorkspace(v.text);
+ if(opened)notify('Native portable configuration opened. Review and explicitly save/export changes.');
+});
