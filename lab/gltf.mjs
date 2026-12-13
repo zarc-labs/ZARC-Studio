@@ -1,8 +1,8 @@
 // Bounded local glTF 2.0 / GLB reader for admitted OEM assets.
-// Declarative only: no external buffers, no scripts, no texture fetch, no KHR extensions.
+// Declarative only: no external buffers, scripts or texture fetch; narrowly admitted material extensions.
 // Produces engine-neutral geometry so the domain and browser tests never require a GPU.
 
-export const assetLimits=Object.freeze({bytes:8388608,nodes:256,meshes:64,primitives:128,triangles:300000,anchors:64,chunks:3,buffers:4,materials:32,images:8,imageBytes:2097152,imageDimension:4096,imagePixels:4194304,totalImagePixels:8388608});
+export const assetLimits=Object.freeze({bytes:8388608,nodes:256,meshes:64,primitives:128,triangles:300000,anchors:64,chunks:3,buffers:4,materials:32,images:8,imageBytes:2097152,imageDimension:4096,imagePixels:4194304,totalImagePixels:8388608,textureBindings:32,totalBindingPixels:8388608});
 
 const GLB_MAGIC=0x46546c67,CHUNK_JSON=0x4e4f534a,CHUNK_BIN=0x004e4942;
 const FLOAT=5126,UINT16=5123,UINT32=5125,UINT8=5121;
@@ -112,26 +112,53 @@ function imagesOf(gltf,buffers,limits){
  });
 }
 
+const materialExtensions=Object.freeze(['KHR_materials_clearcoat','KHR_materials_ior']);
 function materialsOf(gltf,images,limits){
  const list=gltf.materials??[];
  if(!Array.isArray(list)||list.length>limits.materials)fail('Unsupported material count');
+ const textures=gltf.textures??[];if(!Array.isArray(textures)||textures.length>128)fail('Unsupported texture count');
+ function binding(ref,role,level=1){
+  if(ref===undefined)return null;
+  if(!ref||typeof ref!=='object'||Array.isArray(ref)||ref.extensions||ref.texCoord!==undefined&&ref.texCoord!==0)fail('Only TEXCOORD_0 without texture extensions is admitted');
+  const index=ref.index,texture=textures[index],source=texture?.source;
+  if(!Number.isSafeInteger(index)||index<0||!Number.isSafeInteger(source)||!images[source]||texture.extensions)fail('Invalid '+role+' texture reference');
+  const sampler=texture.sampler===undefined?{}:gltf.samplers?.[texture.sampler];
+  if(!sampler||typeof sampler!=='object'||texture.sampler!==undefined&&!Number.isSafeInteger(texture.sampler))fail('Invalid texture sampler');
+  const wrapS=sampler.wrapS??10497,wrapT=sampler.wrapT??10497,magFilter=sampler.magFilter??9729,minFilter=sampler.minFilter??9987;
+  if(![33071,33648,10497].includes(wrapS)||![33071,33648,10497].includes(wrapT)||![9728,9729].includes(magFilter)||![9728,9729,9984,9985,9986,9987].includes(minFilter))fail('Unsupported texture sampler');
+  return {source,role,level,wrapS,wrapT,magFilter,minFilter,colorSpace:['baseColor','emissive'].includes(role)?'srgb':'linear'};
+ }
+ const factor=(value,fallback,label,min=0,max=1)=>{const n=value??fallback;if(typeof n!=='number'||!Number.isFinite(n)||n<min||n>max)fail('Invalid '+label);return n;};
  return list.map(material=>{
-  if(!material||typeof material!=='object')fail('Invalid asset material');
+  if(!material||typeof material!=='object'||Array.isArray(material))fail('Invalid asset material');
   const pbr=material.pbrMetallicRoughness??{},raw=pbr.baseColorFactor;
   if(raw!==undefined&&(!Array.isArray(raw)||raw.length!==4||raw.some(value=>!unit(value))))fail('Invalid material base colour');
-  const metallic=pbr.metallicFactor===undefined?1:pbr.metallicFactor,roughness=pbr.roughnessFactor===undefined?1:pbr.roughnessFactor;
-  if(!unit(metallic)||!unit(roughness))fail('Invalid material factors');
-  let texture=null;
-  if(pbr.baseColorTexture!==undefined){
-   const reference=pbr.baseColorTexture;
-   if(!reference||typeof reference!=='object'||reference.extensions)fail('Texture extensions are not admitted');
-   const index=reference.index,source=gltf.textures?.[index]?.source;
-   if(!Number.isSafeInteger(index)||!Number.isSafeInteger(source)||!images[source])fail('Invalid base colour texture reference');
-   texture=source;
-  }
-  const alphaMode=['OPAQUE','MASK','BLEND'].includes(material.alphaMode)?material.alphaMode:'OPAQUE';
-  return {name:String(material.name??'material'),baseColor:raw?raw.slice():[1,1,1,1],metallic,roughness,doubleSided:material.doubleSided===true,texture,alphaMode};
+  const metallic=factor(pbr.metallicFactor,1,'metallic factor'),roughness=factor(pbr.roughnessFactor,1,'roughness factor');
+  const alphaMode=material.alphaMode??'OPAQUE';if(!['OPAQUE','MASK','BLEND'].includes(alphaMode))fail('Invalid alpha mode');
+  const alphaCutoff=factor(material.alphaCutoff,.5,'alpha cutoff'),emissive=material.emissiveFactor??[0,0,0];
+  if(!Array.isArray(emissive)||emissive.length!==3||!emissive.every(unit))fail('Invalid emissive factor');
+  const normalScale=factor(material.normalTexture?.scale,1,'normal scale',0,4),occlusionStrength=factor(material.occlusionTexture?.strength,1,'occlusion strength');
+  const extensions=material.extensions??{},clear=extensions.KHR_materials_clearcoat??{},ior=extensions.KHR_materials_ior??{};
+  if(!extensions||typeof extensions!=='object'||Array.isArray(extensions)||Object.keys(extensions).some(k=>!materialExtensions.includes(k))||!clear||typeof clear!=='object'||Array.isArray(clear)||!ior||typeof ior!=='object'||Array.isArray(ior))fail('Unsupported material extensions');
+  const clearcoat={factor:factor(clear.clearcoatFactor,0,'clearcoat factor'),roughness:factor(clear.clearcoatRoughnessFactor,0,'clearcoat roughness')};
+  if(clear.clearcoatTexture||clear.clearcoatRoughnessTexture||clear.clearcoatNormalTexture)fail('Clearcoat texture extensions are not yet admitted');
+  const indexOfRefraction=factor(ior.ior,1.5,'index of refraction',1,3);
+  const maps={baseColor:binding(pbr.baseColorTexture,'baseColor'),metallicRoughness:binding(pbr.metallicRoughnessTexture,'metallicRoughness'),normal:binding(material.normalTexture,'normal',normalScale),occlusion:binding(material.occlusionTexture,'occlusion',occlusionStrength),emissive:binding(material.emissiveTexture,'emissive')};
+  return {name:String(material.name??'material'),baseColor:raw?raw.slice():[1,1,1,1],metallic,roughness,doubleSided:material.doubleSided===true,texture:maps.baseColor?.source??null,alphaMode,alphaCutoff,emissive:emissive.slice(),maps,clearcoat,indexOfRefraction};
  });
+}
+// Each distinct sampler, channel role and strength has a bounded texture allocation.
+export function textureBindingKey(binding){return JSON.stringify(binding);}
+export function textureBindingPlan(materials,images,limits=assetLimits){
+ const unique=new Map();let pixels=0;
+ for(const material of materials)for(const binding of Object.values(material?.maps??{})){
+  if(!binding)continue;const key=textureBindingKey(binding);if(unique.has(key))continue;
+  const image=images[binding.source];if(!image)fail('Missing texture image');
+  pixels+=image.width*image.height;
+  if(unique.size>=limits.textureBindings||pixels>limits.totalBindingPixels)fail('Asset texture binding budget exceeded');
+  unique.set(key,{key,...binding});
+ }
+ return {bindings:[...unique.values()],pixels};
 }
 
 function buffersOf(gltf,bin){
@@ -153,23 +180,23 @@ function accessor(gltf,buffers,index,type,components,allowed){
  if(!Number.isSafeInteger(index)||index<0||index>=(gltf.accessors??[]).length)fail('Invalid accessor index');
  const a=gltf.accessors[index],kinds=Array.isArray(allowed)?allowed:[allowed];
  if(!a||a.type!==type||!kinds.includes(a.componentType)||!Number.isSafeInteger(a.count)||a.count<1||a.count>20000000)fail('Unsupported accessor encoding');
- if(a.normalized)fail('Normalized accessors are not admitted');
+ const normalized=a.normalized===true;if(normalized&&!(type==='VEC2'&&[UINT8,UINT16].includes(a.componentType)))fail('Normalized accessor encoding is not admitted');
  if(a.sparse)fail('Sparse accessors are not admitted');
  const view=(gltf.bufferViews??[])[a.bufferView];
  if(a.bufferView===undefined||!view)fail('Accessor without buffer view');
  const buffer=buffers[view.buffer];
  if(!buffer)fail('Accessor references an unavailable buffer');
  const byteOffset=view.byteOffset??0,byteLength=view.byteLength;
- if(!Number.isSafeInteger(byteOffset)||!Number.isSafeInteger(byteLength)||byteOffset+byteLength>buffer.byteLength)fail('Buffer view exceeds its buffer');
+ if(!Number.isSafeInteger(byteOffset)||byteOffset<0||!Number.isSafeInteger(byteLength)||byteLength<0||byteOffset+byteLength>buffer.byteLength)fail('Buffer view exceeds its buffer');
  const stride=view.byteStride??0,elementSize=components*(a.componentType===UINT8?1:a.componentType===UINT16?2:4);
- if(stride&&stride<elementSize)fail('Invalid buffer view stride');
+ if(!Number.isSafeInteger(stride)||stride<0||stride&&stride<elementSize)fail('Invalid buffer view stride');
  const start=(a.byteOffset??0)+byteOffset;
  const span=(a.count-1)*(stride||elementSize)+elementSize;
- if(!Number.isSafeInteger(a.byteOffset??0)||start+span>byteOffset+byteLength)fail('Accessor exceeds its buffer view');
+ if(!Number.isSafeInteger(a.byteOffset??0)||(a.byteOffset??0)<0||start+span>byteOffset+byteLength)fail('Accessor exceeds its buffer view');
  const view3=new DataView(buffer.buffer,buffer.byteOffset,buffer.byteLength);
  const read=a.componentType===FLOAT?(offset=>view3.getFloat32(offset,true)):a.componentType===UINT32?(offset=>view3.getUint32(offset,true)):a.componentType===UINT16?(offset=>view3.getUint16(offset,true)):(offset=>view3.getUint8(offset));
  const out=new Array(a.count*components);
- for(let i=0;i<a.count;i++)for(let c=0;c<components;c++)out[i*components+c]=read(start+i*(stride||elementSize)+c*(elementSize/components));
+ for(let i=0;i<a.count;i++)for(let c=0;c<components;c++){const n=read(start+i*(stride||elementSize)+c*(elementSize/components));if(!Number.isFinite(n))fail('Nonfinite accessor value');out[i*components+c]=normalized?n/(a.componentType===UINT8?255:65535):n;}
  return {count:a.count,components,values:out};
 }
 
@@ -223,7 +250,7 @@ export function parseAsset(input,options={}){
  const {json:gltf,bin}=container(bytes,limits);
  if(!gltf||typeof gltf!=='object'||Array.isArray(gltf))fail('Invalid glTF document');
  if(!gltf.asset||gltf.asset.version!=='2.0')fail('Asset must declare glTF 2.0');
- if(gltf.extensionsRequired?.length)fail('Required glTF extensions are not admitted');
+ if(gltf.extensionsRequired!==undefined&&(!Array.isArray(gltf.extensionsRequired)||gltf.extensionsRequired.some(x=>!materialExtensions.includes(x))))fail('Required glTF extensions are not admitted');
  if(gltf.extensionsUsed?.some(x=>typeof x!=='string'))fail('Invalid glTF extension list');
  const meta=(gltf.asset.extras&&typeof gltf.asset.extras==='object'?gltf.asset.extras.zarc:null)??(gltf.extras&&typeof gltf.extras==='object'?gltf.extras.zarc:null)??{};
  if(meta!==null&&typeof meta!=='object')fail('Invalid asset metadata');
@@ -233,6 +260,7 @@ export function parseAsset(input,options={}){
  const buffers=buffersOf(gltf,bin);
  const images=imagesOf(gltf,buffers,limits);
  const materials=materialsOf(gltf,images,limits);
+ const texturePlan=textureBindingPlan(materials,images,limits);
  const nodes=gltf.nodes??[];
  const meshes=gltf.meshes??[];
  if(!Array.isArray(nodes)||nodes.length>limits.nodes)fail('Too many asset nodes');
@@ -282,10 +310,12 @@ export function parseAsset(input,options={}){
     const surface=primitive.material===undefined?null:materials[primitive.material];
     let uvs=null;
     if(attributes.TEXCOORD_0!==undefined){
-     const src=accessor(gltf,buffers,attributes.TEXCOORD_0,'VEC2',2,FLOAT);
+     const uvAccessor=gltf.accessors?.[attributes.TEXCOORD_0];if(uvAccessor?.componentType!==FLOAT&&!uvAccessor?.normalized)fail('Integer texture coordinates must be normalized');
+     const src=accessor(gltf,buffers,attributes.TEXCOORD_0,'VEC2',2,[FLOAT,UINT8,UINT16]);
      if(src.count!==pos.count)fail('Texture coordinate count mismatch');
      uvs=src.values.slice();
     }
+    if(surface&&Object.values(surface.maps).some(Boolean)&&!uvs)fail('Textured primitive requires TEXCOORD_0');
     const stride=pos.components,positions=new Array(pos.count*3),normals=[];let useNormals=Boolean(attributes.NORMAL!==undefined);
     for(let i=0;i<pos.count;i++){
      const p=applyPoint(world,[pos.values[i*stride],pos.values[i*stride+1],pos.values[i*stride+2]]);
@@ -326,7 +356,7 @@ export function parseAsset(input,options={}){
  if(!geometry.length)fail('Asset has no renderable triangle geometry');
  const title=typeof meta.title==='string'&&meta.title.trim()?meta.title.trim().slice(0,100):typeof gltf.asset.generator==='string'?gltf.asset.generator.slice(0,100):'Local glTF asset';
  const revision=typeof meta.revision==='string'&&meta.revision.trim()?meta.revision.trim().slice(0,40):'unspecified';
- return {title,revision,units:unitsKey,scale,byteLength:bytes.byteLength,triangles,meshes:geometry,images,materials:materials.length,anchors,bounds:{min:bounds.min.map(v=>+v.toFixed(4)),max:bounds.max.map(v=>+v.toFixed(4))}};
+ return {title,revision,units:unitsKey,scale,byteLength:bytes.byteLength,triangles,meshes:geometry,images,materials:materials.length,texturePlan,anchors,bounds:{min:bounds.min.map(v=>+v.toFixed(4)),max:bounds.max.map(v=>+v.toFixed(4))}};
 }
 
 /** Bounded, renderer-independent description of admitted geometry, not an interpretation of appearance. */
@@ -335,7 +365,7 @@ export function describeAsset(parsed){
   const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
   for(let i=0;i<mesh.positions.length;i+=3)for(let axis=0;axis<3;axis++){const n=mesh.positions[i+axis];min[axis]=Math.min(min[axis],n);max[axis]=Math.max(max[axis],n);}
   const material=mesh.material;
-  return {index,name:mesh.name,triangles:mesh.indices.length/3,vertices:mesh.positions.length/3,boundsMetres:{min,max},material:material?{name:material.name,baseColor:material.baseColor.slice(),metallic:material.metallic,roughness:material.roughness,alphaMode:material.alphaMode,doubleSided:material.doubleSided,texture:material.texture}:null,wheel:mesh.wheel?{...mesh.wheel,pivot:mesh.wheel.pivot.slice()}:null};
+  return {index,name:mesh.name,triangles:mesh.indices.length/3,vertices:mesh.positions.length/3,boundsMetres:{min,max},material:material?{name:material.name,baseColor:material.baseColor.slice(),metallic:material.metallic,roughness:material.roughness,alphaMode:material.alphaMode,alphaCutoff:material.alphaCutoff,doubleSided:material.doubleSided,texture:material.texture,maps:material.maps,emissive:material.emissive.slice(),clearcoat:{...material.clearcoat},indexOfRefraction:material.indexOfRefraction}:null,wheel:mesh.wheel?{...mesh.wheel,pivot:mesh.wheel.pivot.slice()}:null};
  });
- return {classification:'USER_SUPPLIED_UNVERIFIED',title:parsed.title,revision:parsed.revision,declaredSourceUnits:parsed.units,coordinateUnits:'m',boundsMetres:{min:parsed.bounds.min.slice(),max:parsed.bounds.max.slice()},triangles:parsed.triangles,materials:parsed.materials,images:parsed.images.map(image=>({mimeType:image.mimeType,width:image.width,height:image.height,byteLength:image.byteLength})),anchors:parsed.anchors.map(anchor=>({ecuId:anchor.ecuId,xyz:anchor.xyz.slice()})),meshes};
+ return {classification:'USER_SUPPLIED_UNVERIFIED',title:parsed.title,revision:parsed.revision,declaredSourceUnits:parsed.units,coordinateUnits:'m',boundsMetres:{min:parsed.bounds.min.slice(),max:parsed.bounds.max.slice()},triangles:parsed.triangles,materials:parsed.materials,textureBindings:parsed.texturePlan.bindings.length,textureBindingPixels:parsed.texturePlan.pixels,images:parsed.images.map(image=>({mimeType:image.mimeType,width:image.width,height:image.height,byteLength:image.byteLength})),anchors:parsed.anchors.map(anchor=>({ecuId:anchor.ecuId,xyz:anchor.xyz.slice()})),meshes};
 }
