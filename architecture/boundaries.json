@@ -98,9 +98,11 @@
     },
     {
       "id": "services",
-      "description": "Workspace, storage and project-session services. File access is authorized by the trusted local operator or host-issued grants; no renderer may import this layer. Only storage.mjs currently exists; workspace.mjs and project-session.mjs are planned (see _planned).",
+      "description": "Trusted local storage and opt-in collaboration candidate services. No renderer imports or implicit filesystem authority; workspace and project-session services remain planned.",
       "files": [
-        "services/storage.mjs"
+        "services/storage.mjs",
+        "services/collaboration-http.mjs",
+        "services/collaboration.mjs"
       ],
       "may_import": [
         "core",
@@ -138,12 +140,16 @@
     },
     {
       "id": "desktop",
-      "description": "Desktop host: main process, inter-process protocol and IPC adapters. The main.mjs, ipc.mjs, development.mjs and build-evidence.mjs modules currently exist; protocol.mjs is planned (see _planned). Only ES modules are classified, so a CommonJS preload under desktop/ is outside this manifest and outside the check; until tools/architecture.py gains a CommonJS-aware resolver, the preload require() graph is unverified and the native boundary must not be called enforced.",
+      "description": "Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; the candidate Electron main module is isolated from renderer code, with no preload bridge. Structural checks do not qualify native process isolation.",
       "files": [
         "desktop/main.mjs",
         "desktop/ipc.mjs",
         "desktop/development.mjs",
-        "desktop/build-evidence.mjs"
+        "desktop/build-evidence.mjs",
+        "desktop/workspace-layout.mjs",
+        "desktop/window-manager.mjs",
+        "desktop/native-session.mjs",
+        "desktop/native-shell.mjs"
       ],
       "may_import": [
         "core",
@@ -167,14 +173,15 @@
     },
     {
       "id": "tooling",
-      "description": "Repository tools and validators. May read the code they check, and may use Node built-ins.",
+      "description": "Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted.",
       "files": [
         "tools/*.mjs"
       ],
       "may_import": [
         "core",
         "domain",
-        "view"
+        "view",
+        "studio"
       ],
       "may_import_node": true
     },
@@ -245,6 +252,45 @@
         "tests/next-studio.test.mjs"
       ],
       "reason": "New vehicle-centric frontend browser journey in the existing browser verification environment."
+    },
+    {
+      "specifier": "electron",
+      "files": [
+        "desktop/native-shell.mjs"
+      ],
+      "reason": "Optional operator-supplied native candidate; not an admitted default runtime dependency or release qualification."
+    },
+    {
+      "specifier": "playwright",
+      "files": [
+        "tests/i18n-browser.test.mjs",
+        "tools/accessibility-browser.mjs",
+        "tools/qa-control-snapshot-fixture.mjs",
+        "tools/visualization-qualification.mjs",
+        "tools/wp09-browser-benchmark.mjs"
+      ],
+      "reason": "Optional browser verification runners already introduced by concurrent work packages."
+    },
+    {
+      "specifier": "axe-core",
+      "files": [
+        "tools/accessibility-browser.mjs"
+      ],
+      "reason": "Optional accessibility verification runner, not a renderer dependency."
+    },
+    {
+      "specifier": "/lab/renderer.mjs",
+      "files": [
+        "tools/visualization-qualification.mjs"
+      ],
+      "reason": "Browser-origin dynamic import inside a visualization qualification test."
+    },
+    {
+      "specifier": "/lab/domain.mjs",
+      "files": [
+        "tools/visualization-qualification.mjs"
+      ],
+      "reason": "Browser-origin dynamic import inside a visualization qualification test."
     }
   ]
 }
