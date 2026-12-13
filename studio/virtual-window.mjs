@@ -13,7 +13,7 @@ export function mountVirtualWindow({count,read,renderRow,label,kind='table',colu
  const root=el('div','wp09-virtual-root'),status=el('p','hint'),viewport=el('div','wp09-virtual-scroll'),space=el('div','wp09-virtual-space'),window=el('div','wp09-virtual-window');
  const prefix='wp09-window-'+(++windowSerial),rowHeight=Math.max(44,Math.ceil((parseFloat(getComputedStyle(document.documentElement).fontSize)||14)*3.2));
  viewport.tabIndex=0;viewport.setAttribute('aria-label',label);viewport.setAttribute('role',kind==='listbox'?'listbox':'region');
- space.style.height=count*rowHeight+'px';space.append(window);viewport.append(space);
+ space.style.height=count*rowHeight+'px';if(kind==='table')window.setAttribute('role','list');space.append(window);viewport.append(space);
  if(kind==='table'){
   const header=el('div','wp09-virtual-header');header.style.gridTemplateColumns='repeat('+columns.length+',minmax(0,1fr))';header.setAttribute('aria-hidden','true');
   for(const name of columns){const cell=el('span');cell.textContent=name;header.append(cell);}root.append(header);
@@ -30,7 +30,7 @@ export function mountVirtualWindow({count,read,renderRow,label,kind='table',colu
   for(let i=0;i<rows.length;i++){
    const index=range.start+i,row=renderRow(rows[i],index);row.classList.add('wp09-virtual-row');row.style.height=rowHeight+'px';
    if(kind==='listbox'){row.id=prefix+'-'+index;row.setAttribute('role','option');row.setAttribute('aria-posinset',String(index+1));row.setAttribute('aria-setsize',String(count));row.setAttribute('aria-selected',String(index===selected));row.addEventListener('click',()=>onChoose?.(rows[i],index));}
-   else row.setAttribute('aria-label',columns.map((name,j)=>name+': '+String(rows[i][j]??'Unavailable')).join('; '));
+   else {row.setAttribute('role','listitem');row.setAttribute('aria-label',columns.map((name,j)=>name+': '+String(rows[i][j]??'Unavailable')).join('; '));}
    fragment.append(row);
   }
   window.replaceChildren(fragment);if(kind==='listbox')viewport.setAttribute('aria-activedescendant',prefix+'-'+selected);
@@ -44,6 +44,6 @@ export function mountVirtualWindow({count,read,renderRow,label,kind='table',colu
   if(next!==undefined){e.preventDefault();selected=Math.max(0,Math.min(count-1,next));if(selected*rowHeight<viewport.scrollTop)viewport.scrollTop=selected*rowHeight;else if((selected+1)*rowHeight>viewport.scrollTop+viewport.clientHeight)viewport.scrollTop=(selected+1)*rowHeight-viewport.clientHeight;paint();}
   else if(e.key==='Enter'||e.key===' '){e.preventDefault();onChoose?.(read(selected,1)[0],selected);}
  });
- return {root,viewport,refresh(){viewport.scrollTop=selected*rowHeight;paint();}};
+ return {root,viewport,refresh(scrollTop=selected*rowHeight){viewport.scrollTop=scrollTop;paint();}};
 }
 let windowSerial=0;
