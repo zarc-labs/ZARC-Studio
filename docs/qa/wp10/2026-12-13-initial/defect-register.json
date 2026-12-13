@@ -1,0 +1,69 @@
+{
+  "studioSha": "4e60b4aa5b1cf2167f9ca3dc165407372a24ab91",
+  "upstreamSha": "6a3c4edb05da824aa19f4d3d5b4a5bf24063c0d1",
+  "defects": [
+    {
+      "id": "WP10-001",
+      "severity": "P0",
+      "ownerRole": "Release engineering",
+      "finding": "Local checkout DNS blocked; exact-revision CI snapshot observed no concluded runs (Studio 15 queued; ZARC 34 queued and 2 pending).",
+      "closure": "Execute paired checks and inspect authentic logs/artifacts.",
+      "status": "OPEN",
+      "classification": "Qualification or verification gap; not an asserted product runtime failure"
+    },
+    {
+      "id": "WP10-002",
+      "severity": "P0",
+      "ownerRole": "Requirements/governance",
+      "finding": "Studio authority is DRAFT with no owner approval; candidate upstream applicability basis 9800eea6666e158f48b291eda43d99078f0bb36e differs from 6a3c4edb05da824aa19f4d3d5b4a5bf24063c0d1.",
+      "closure": "Reconcile exact scope with accountable owner.",
+      "status": "OPEN",
+      "classification": "Qualification or verification gap; not an asserted product runtime failure"
+    },
+    {
+      "id": "WP10-003",
+      "severity": "P1",
+      "ownerRole": "WP10/frontend",
+      "finding": "Existing qa-browser-controls.mjs inventory uses literal ID and source references, excluding idless and dynamically created controls; no functional proof.",
+      "closure": "Enumerate live state controls and execute mapped positive/negative/boundary tests.",
+      "status": "OPEN",
+      "classification": "Qualification or verification gap; not an asserted product runtime failure"
+    },
+    {
+      "id": "WP10-004",
+      "severity": "P1",
+      "ownerRole": "WP10/UX/accessibility",
+      "finding": "browser-smoke.mjs labels matrix screenshots NOT REVIEWED, records horizontal overflow without asserting acceptance, and only captures Vehicle at 390x844.",
+      "closure": "Inspect real screenshots across supported layouts and verify layout criteria.",
+      "status": "OPEN",
+      "classification": "Qualification or verification gap; not an asserted product runtime failure"
+    },
+    {
+      "id": "WP10-005",
+      "severity": "P1",
+      "ownerRole": "WP10/desktop/project",
+      "finding": "browser-smoke.mjs automatically accepts all emitted JavaScript dialogs; refusal/cancel recovery not established.",
+      "closure": "Add explicit dialog decision and state-preservation journeys.",
+      "status": "OPEN",
+      "classification": "Qualification or verification gap; not an asserted product runtime failure"
+    },
+    {
+      "id": "WP10-006",
+      "severity": "P1",
+      "ownerRole": "Requirements/verification",
+      "finding": "0 source-trace records have blob differences or absent paths. Historical evidence is not invalidated automatically.",
+      "closure": "Review affected source and re-execute criteria; preserve historical evidence.",
+      "status": "OPEN",
+      "classification": "Qualification or verification gap; not an asserted product runtime failure"
+    },
+    {
+      "id": "WP10-007",
+      "severity": "P0",
+      "ownerRole": "Performance/native/desktop/accessibility/WP10",
+      "finding": "Independent native, installed desktop, target hardware, accessibility, stability and performance execution not established.",
+      "closure": "Run declared target-specific scenarios and retain genuine evidence.",
+      "status": "OPEN",
+      "classification": "Qualification or verification gap; not an asserted product runtime failure"
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "schema": "wp10.source-review/1",
+  "studioSha": "4e60b4aa5b1cf2167f9ca3dc165407372a24ab91",
+  "upstreamSha": "6a3c4edb05da824aa19f4d3d5b4a5bf24063c0d1",
+  "sourceBlobs": {
+    "requirements/register.json": "d74d85aa748483ace3a971b866cb71abd7471e1d",
+    "requirements/trace.json": "2468c90f0794ded7923316fab61d1a8427334bcd",
+    "requirements/evidence.json": "4a5878550f545fb884b41435e27d049822e59067",
+    "requirements/upstream-applicability.json": "ffab989b8fbca3d6b74df7141d0fb2d6e12f08f6",
+    "requirements/studio-directive.md": "06befc50569bf535675cc9887c44446a8d824008",
+    "docs/next-generation-ui-ux-master-spec.md": "26130b4e50be4e354b31844c0abe1dde2a901eb4",
+    "docs/world-class-reconciliation.md": "5ddd9a7ac232ee9ad7f4080ebb215c3d1d58e189",
+    "index.html": "d795348c2ab5194b9daae4eff50e2b73d4d5da0d",
+    "ZARC:docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a"
+  },
+  "scope": "Executed connector reads, JSON and CSV parsing, lexical inventories, ID reconciliation and Git blob comparison in JavaScript. No product execution.",
+  "checkout": {
+    "attempt": "git ls-remote https://github.com/zarc-labs/ZARC-Studio.git refs/heads/main",
+    "exitCode": 128,
+    "observed": "Could not resolve host: github.com"
+  },
+  "totals": {
+    "studioRequirements": 71,
+    "studioRecordedStates": {
+      "TESTED": 10,
+      "DRAFT": 61
+    },
+    "studioEvidenceRecords": 10,
+    "upstreamRequirements": 380,
+    "upstreamCandidateDispositions": {
+      "PARTIAL": 47,
+      "PENDING": 333
+    },
+    "directiveTasks": 1207,
+    "designSections": 11,
+    "proposedScreens": 17,
+    "worldClassSections": 27,
+    "staticElements": 375,
+    "staticElementKinds": {
+      "button": 185,
+      "select": 53,
+      "input": 92,
+      "canvas": 5,
+      "summary": 26,
+      "textarea": 10,
+      "dialog": 4
+    },
+    "withoutId": 30,
+    "workspaces": [
+      "vehicle",
+      "architecture",
+      "hardware",
+      "software",
+      "simulation",
+      "measurement",
+      "diagnostics",
+      "requirements",
+      "verification",
+      "project"
+    ],
+    "sourceTraceMismatchRequirements": 0
+  },
+  "checks": {
+    "duplicateRequirementIds": [],
+    "duplicateTraceIds": [],
+    "missingTrace": [],
+    "orphanTrace": [],
+    "verificationIdMismatches": [],
+    "duplicateEvidenceIds": [],
+    "orphanEvidence": [],
+    "upstreamDuplicateIds": [],
+    "upstreamMalformedRows": 0,
+    "upstreamUnmapped": [],
+    "candidateMappingUnknownStudioIds": [],
+    "duplicateHtmlIds": [],
+    "directiveDuplicateIds": []
+  },
+  "sourceTraceMismatches": [],
+  "observedCi": {
+    "studio": {
+      "queued": 15,
+      "exampleRun": 49091951043
+    },
+    "upstream": {
+      "queued": 34,
+      "pending": 2,
+      "exampleRun": 49089263048
+    },
+    "concluded": 0
+  },
+  "productTestExecution": "NOT_RUN",
+  "testDomains": {
+    "unit": "NOT_RUN",
+    "integration": "NOT_RUN",
+    "browser-e2e": "NOT_RUN",
+    "native-runtime": "NOT_RUN",
+    "desktop": "NOT_RUN",
+    "visual-regression": "NOT_RUN",
+    "accessibility": "NOT_RUN",
+    "localization": "NOT_RUN",
+    "performance": "NOT_RUN",
+    "security-boundary": "NOT_RUN",
+    "data-integrity": "NOT_RUN",
+    "import-export": "NOT_RUN",
+    "failure-recovery": "NOT_RUN",
+    "cross-platform": "NOT_RUN",
+    "long-duration": "NOT_RUN"
+  },
+  "acceptance": "NOT_RUN"
+}
