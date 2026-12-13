@@ -162,6 +162,7 @@ export function importedBoardParts(twin){
  for(const p of raw){if(p.polygon){for(const [x,z] of p.polygon.points){minX=Math.min(minX,x);maxX=Math.max(maxX,x);minZ=Math.min(minZ,z);maxZ=Math.max(maxZ,z);}continue;}const ext=Math.hypot(p.w,p.h)/2;minX=Math.min(minX,p.x-ext);maxX=Math.max(maxX,p.x+ext);minZ=Math.min(minZ,p.z-ext);maxZ=Math.max(maxZ,p.z+ext);}
  const span=Math.max(maxX-minX,maxZ-minZ,1),scale=1.6/span,cx=(minX+maxX)/2,cz=(minZ+maxZ)/2;
  const thickness=board.properties.declaredThicknessMm,hasThickness=positive(thickness);
+ const cutoutMeshes=[];
  const parts=raw.map(p=>{if(p.polygon){
   const positions=p.polygon.points.flatMap(([x,z])=>[(x-cx)*scale,0,(z-cz)*scale]),normals=p.polygon.points.flatMap(()=>[0,1,0]),indices=p.polygon.indices.slice();
   for(let i=0;i<indices.length;i+=3)[indices[i+1],indices[i+2]]=[indices[i+2],indices[i+1]];
@@ -176,16 +177,20 @@ export function importedBoardParts(twin){
    const area=r=>r.reduce((sum,a,i)=>{const b=r[(i+1)%r.length];return sum+a[0]*b[1]-b[0]*a[1]},0);
    for(const [ri,ring] of p.polygon.rings.entries()){
     const ordered=(area(ring)>0)===(ri===0)?ring:ring.slice().reverse();
+    const cutout=p.substrate&&ri>0&&ri<=cutouts.length?cutouts[ri-1]:null;
+    const pos=cutout?[]:positions,nrm=cutout?[]:normals,idx=cutout?[]:indices;
     for(let i=0;i<ordered.length;i++){
      const a=ordered[i],b=ordered[(i+1)%ordered.length],dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz),nx=dz/length,nz=-dx/length;
-     const k=positions.length/3,ax=(a[0]-cx)*scale,az=(a[1]-cz)*scale,bx=(b[0]-cx)*scale,bz=(b[1]-cz)*scale;
-     positions.push(ax,half,az,bx,half,bz,bx,-half,bz,ax,-half,az);for(let j=0;j<4;j++)normals.push(nx,0,nz);
-     indices.push(k,k+1,k+2,k,k+2,k+3);
+     const k=pos.length/3,ax=(a[0]-cx)*scale,az=(a[1]-cz)*scale,bx=(b[0]-cx)*scale,bz=(b[1]-cz)*scale;
+     pos.push(ax,half,az,bx,half,bz,bx,-half,bz,ax,-half,az);for(let j=0;j<4;j++)nrm.push(nx,0,nz);
+     idx.push(k,k+1,k+2,k,k+2,k+3);
     }
+    if(cutout)cutoutMeshes.push({id:cutout.id,name:cutout.name,positions:pos,normals:nrm,indices:idx,position:[0,p.y,0],material:'board',explode:0,doubleSided:true,declaredThicknessMm:thickness});
    }
   }
   return {id:p.id,name:p.name,positions,normals,indices,position:[0,p.y,0],material:p.material,explode:p.explode,doubleSided:true,round:p.round===true,...(p.via?{size:[p.w*scale,p.displayThickness,p.h*scale]}:{}),declaredThicknessMm:p.substrate&&hasThickness?thickness:null};
  }return {id:p.id,name:p.name,size:[p.marker?.025:Math.max(p.w*scale,.0005),p.via?.24:p.marker?.025:.006,p.marker?.025:Math.max(p.h*scale,.0005)],position:[(p.x-cx)*scale,p.y,(p.z-cz)*scale],material:p.material,explode:p.explode,rotation:p.rotation??0,round:p.round===true};});
+ parts.push(...cutoutMeshes);if(parts.length>6000)throw Error('Board viewport exceeds 6000 primitive limit; hierarchy remains available');
  return {parts,scale,representedDrillCount,unmodeledDrillCount:unmodeledDrills.length+drills.length-representedDrillCount,drillStatus,unmodeledPadCount:unmodeledPads.size,omittedBackPads:doc.nodes.filter(n=>unmodeledPads.has(n.id)&&nodes.get(n.parent)?.properties.layer==='B.Cu').length,description:'User-supplied PCB projection; normalized XY, schematic layer spacing and footprint markers. Explicit cutouts and declared substrate thickness where available. '+drillStatus+'; '+(unmodeledDrills.length+drills.length-representedDrillCount)+' unmodeled drills. '+unmodeledPads.size+' unmodeled copper pads. No DRC, advanced padstack, blind drill cavity or complex copper-fill reconstruction.'};
 }
 // A local glTF asset uses its exact admitted triangles, not bounding boxes.
