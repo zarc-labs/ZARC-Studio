@@ -157,7 +157,8 @@
         "desktop/native-session.mjs",
         "desktop/native-shell.mjs",
         "desktop/native-documents.mjs",
-        "desktop/native-workspace.mjs"
+        "desktop/native-workspace.mjs",
+        "desktop/native-performance.mjs"
       ],
       "may_import": [
         "core",

@@ -137,6 +137,19 @@ export function projectPlotSegments(points,timeAxis,valueAxis){
 
 // Bounded presentation cache for an immutable recording. A new recording
 // identity invalidates every entry, even when signal keys are identical.
+// Immutable recording display cache. Cursor movement does not invalidate retained data.
+export function createRetainedPlotWindow(within){
+ if(typeof within!=='function')throw Error('Retained range function required');
+ let key=null,current=null;
+ return range=>{
+  if(!Array.isArray(range)||range.length!==2||!range.every(Number.isFinite)||range[0]>range[1])throw Error('Invalid retained time window');
+  if(key&&range[0]===key[0]&&range[1]===key[1])return current;
+  const retained=within(range),points=retained.map(p=>({time:p.timestamp.timeMs,value:p.quality==='valid'&&typeof p.value==='number'?p.value:null}));
+  let summary=null,distribution=null,budget=null,prepared=null;
+  current=Object.freeze({retained,points,plot(maxPoints=1000){if(maxPoints===1000)return summary??=boundedPlot(points);if(maxPoints!==budget){prepared=boundedPlot(points,maxPoints);budget=maxPoints;}return prepared;},histogram(){return distribution??=histogram(points);}});
+  key=range.slice();return current;
+ };
+}
 export function createRetainedSeriesCache(load,capacity=2){
  if(typeof load!=='function'||!Number.isSafeInteger(capacity)||capacity<1||capacity>8)throw Error('Invalid retained series cache');
  let recording=null;const entries=new Map();
@@ -145,7 +158,7 @@ export function createRetainedSeriesCache(load,capacity=2){
   if(!next||typeof next!=='object'||typeof key!=='string'||!key)throw Error('Invalid retained series selection');
   if(recording!==next){clear();recording=next;}
   if(entries.has(key)){const hit=entries.get(key);entries.delete(key);entries.set(key,hit);return hit;}
-  const series=load(next,key),within=createRetainedRangeIndex(series.points),entry={...series,within};
+  const series=load(next,key),within=createRetainedRangeIndex(series.points),entry={...series,within,plotWindow:createRetainedPlotWindow(within)};
   if(entries.size>=capacity)entries.delete(entries.keys().next().value);
   entries.set(key,entry);return entry;
  }
