@@ -19,3 +19,5 @@
 #scenarioProgress{width:min(100%,560px);accent-color:var(--accent)}#scenarioDefinition{font-family:ui-monospace,monospace;width:100%}#triggerStatus,#scenarioStatus{font-size:.84rem;color:var(--muted)}
 
 #layoutStatus{font-size:.8rem;color:var(--muted)}#settingsDialog details{border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:10px}#settingsDialog details summary{cursor:pointer;font-weight:650}#settingsDialog .view-tools{margin:8px 0}
+
+#engineeringPrint{display:none}#safetyEdits,#sweepAxes{font-family:ui-monospace,monospace;width:100%}@media print{body:has(#engineeringPrint)>:not(#engineeringPrint){display:none!important}#engineeringPrint{display:block;color:#111;background:white;padding:12mm}#engineeringPrint pre{max-height:none;overflow:visible;color:#111;background:white;border:0;font-size:9pt;white-space:pre-wrap;overflow-wrap:anywhere}body:has(#engineeringPrint){background:white;overflow:visible}}

@@ -306,6 +306,7 @@
         "studio/analysis.mjs",
         "studio/app.mjs",
         "studio/development.mjs",
+        "studio/engineering.mjs",
         "studio/project-services.mjs",
         "studio/requirements.mjs",
         "studio/runtime.mjs",

@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import {createWorkspaceServer} from '../desktop/main.mjs';
 import {rankSearch,declaredResources,anchorSeparation,boundedPlot,histogram,validateViewpoint,expandScenario,validateLayout} from '../studio/analysis.mjs';
+import {communicationChannels} from '../studio/engineering.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-const modules=['studio/analysis.mjs','studio/app.mjs','studio/runtime.mjs','studio/scenario-worker.mjs','studio/project-services.mjs','studio/requirements.mjs','studio/development.mjs'];
+const modules=['studio/analysis.mjs','studio/app.mjs','studio/runtime.mjs','studio/scenario-worker.mjs','studio/project-services.mjs','studio/requirements.mjs','studio/development.mjs','studio/engineering.mjs'];
 test('new shell has unique controls, ten perspectives and no embedded legacy UI',()=>{
  const html=read('index.html'),ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length);
  assert.equal([...html.matchAll(/data-page="/g)].length,10);assert.doesNotMatch(html,/<iframe\b|legacy\/|lab\/workspace\.html|src\/app\.mjs/);assert.equal(existsSync(new URL('../legacy',import.meta.url)),false);for(const file of ['lab/workspace.html','lab/index.html','lab/source-studio.mjs','lab/replay.mjs','requirements/explorer.mjs','src/domain.mjs'])assert.equal(existsSync(new URL('../'+file,import.meta.url)),false,file);
@@ -50,3 +51,5 @@ test('presentation calculations preserve declared provenance and bounded plot ex
 test('scenario segments are bounded and non-executable',()=>{const v=expandScenario([{steps:2,throttle:.5},{steps:1,brake:1}]);assert.deepEqual(v,[{throttle:.5},{throttle:.5},{brake:1}]);assert.throws(()=>expandScenario([{steps:2001}]));assert.throws(()=>expandScenario([{steps:1,throttle:2}]));assert.throws(()=>expandScenario([{steps:1,command:'execute'}]));});
 
 test('layout exchange validates tab identity, panel ranges and strips unrelated data',()=>{const v={version:1,page:'vehicle',secondary:'measurement',tabs:['vehicle','measurement'],explorer:210,inspector:248,monitorHeight:150,arrangement:'standard',panels:{explorer:true,inspector:true,monitor:false},secret:'not retained'};const clean=validateLayout(v);assert.equal(clean.secondary,'measurement');assert.equal(Object.hasOwn(clean,'secret'),false);assert.throws(()=>validateLayout({...v,secondary:'vehicle'}));assert.throws(()=>validateLayout({...v,explorer:10000}));assert.throws(()=>validateLayout({...v,tabs:['vehicle','vehicle']}));});
+
+test('communication channel inventory does not merge independent clock domains',()=>{const event=(clockDomain)=>({type:'diagnostic',payload:{kind:'communication',channel:'bus'},timestamp:{clockDomain}});assert.deepEqual(communicationChannels({events:[event('a'),event('a'),event('b')]}),[{channel:'bus',clockDomain:'a'},{channel:'bus',clockDomain:'b'}]);assert.deepEqual(communicationChannels({events:[]}),[]);assert.throws(()=>communicationChannels({events:Array.from({length:65},(_,i)=>event('c'+i))}));});
