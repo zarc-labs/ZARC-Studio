@@ -102,6 +102,21 @@
       "may_import_node": false
     },
     {
+      "id": "studio",
+      "description": "Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers.",
+      "files": [
+        "studio/*.mjs"
+      ],
+      "may_import": [
+        "core",
+        "domain",
+        "view",
+        "ui",
+        "diagnostics"
+      ],
+      "may_import_node": false
+    },
+    {
       "id": "services",
       "description": "Workspace, storage and project-session services. File access is authorized by the trusted local operator or host-issued grants; no renderer may import this layer. Only storage.mjs currently exists; workspace.mjs and project-session.mjs are planned (see _planned).",
       "files": [
@@ -171,7 +186,7 @@
     },
     {
       "id": "legacy",
-      "description": "The frozen 0.1 Canvas 2D demonstration. Retained as a record; no layer may import it.",
+      "description": "Historical 0.1 domain model retained only for its regression tests; its obsolete renderer has been removed. No product layer may import it.",
       "files": [
         "src/*.mjs"
       ],
@@ -219,7 +234,8 @@
         "tooling",
         "legacy",
         "runtime",
-        "diagnostics"
+        "diagnostics",
+        "studio"
       ],
       "may_import_node": true
     }
@@ -253,6 +269,13 @@
         "tools/qa-browser-controls.mjs"
       ],
       "reason": "Agent 12 synthetic browser controls and renderer fallback regression runner."
+    },
+    {
+      "specifier": "playwright",
+      "files": [
+        "tests/next-studio.test.mjs"
+      ],
+      "reason": "New vehicle-centric frontend browser journey in the existing browser verification environment."
     }
   ]
 }

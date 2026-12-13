@@ -4,7 +4,7 @@
 
 *Concept artwork illustrating the visual digital twin vision; not a product screenshot or acceptance claim.*
 
-Status: the root demonstration is frozen at 0.1.0-draft and the virtual lab candidate in `lab/` is 0.3.0-draft. Neither is an approved baseline or a ZARC implementation/conformance claim.
+Status: the next-generation vehicle-centric root frontend is a development candidate. Existing engineering services are reused directly. Historical workbenches remain temporarily for independent parity and regression evidence, not as the new application's UI. No approved baseline or ZARC conformance claim.
 
 Studio is a vendor-neutral, local-first visual engineering environment for authorized synthetic, recorded and read-only live vehicle information. Product scope is controlled by [register](requirements/register.json) and [authority](requirements/authority.json). Upstream ZARC remains separate. No formal freeze or license change is implied.
 
@@ -28,10 +28,10 @@ The upstream [ZARC project](https://github.com/zarc-labs/ZARC) provides automoti
 - [Upstream baseline](docs/upstream-baseline.md): recorded digests, integrity checks and approval state of the ZARC 5.0.0 registers
 - [Studio features](docs/features.md): feature identifiers, requirement mappings and the requirement-to-feature-to-test matrix; [change control](docs/change-control.md) covers baseline and feature changes
 
-## Run the initial vertical slice
-Requires Node.js 22+ and Python 3.10+. `npm ci --ignore-scripts` installs the single admitted dependency (Babylon.js 7.54.3, Apache-2.0; see [dependency licences](docs/licences.md)). Then `npm test`, `node tools/licence.mjs --check`, `python tools/verify.py`, `python tools/tasks.py`, `python tools/baseline.py` and `python tools/features.py`. Start with `npm start` and open `http://127.0.0.1:8760/` for the frozen 0.1 demonstration or `http://127.0.0.1:8760/lab/` for the 0.3 candidate. Only serve synthetic files; never use this development server for private data or network exposure.
+## Run the new ZARC Studio
+Requires Node.js 22+ and Python 3.10+. `npm ci --ignore-scripts` installs the single admitted dependency (Babylon.js 7.54.3, Apache-2.0; see [dependency licences](docs/licences.md)). Then `npm test`, `node tools/licence.mjs --check`, `python tools/verify.py`, `python tools/tasks.py`, `python tools/baseline.py` and `python tools/features.py`. Start with `npm start` and open `http://127.0.0.1:8760/` for the new ZARC Studio. The trusted local host additionally provides admitted runtime and native storage operations. Only serve synthetic files; never use this development server for private data or network exposure.
 
-The 0.1 demonstration remains an illustrative Canvas 2D projection with synthetic motion and signals, component selection, removal preview/commit, restore and declarative vendor signal examples. The 0.3 candidate in `lab/` is a locally served Babylon.js WebGL 2 viewport with bounded local glTF/GLB import. Neither is physical telemetry, a validated simulator or a production plugin sandbox. See [verification](docs/verification.md) and [feature status](docs/feature-status.md); browser checks are internal smoke evidence, not independent qualification. No executable vendor code or hardware connection is supported.
+The new root application implements ten integrated engineering perspectives with shared project/ECU selection, authored fictional vehicle geometry, bounded local glTF/GLB import, synthetic simulation, recording and replay inspection, native host operations, project storage and builds, requirements and verification. It is not physical telemetry, a validated simulator or a production plugin sandbox. See [implementation scope and remaining gaps](docs/next-generation-implementation-increment-01.md). See [verification](docs/verification.md) and [feature status](docs/feature-status.md); browser checks are internal smoke evidence, not independent qualification. No executable vendor code or hardware connection is supported.
 
 
 Run `node tools/reference-performance.mjs` from a clean tracked checkout to measure the fixed synthetic reference workload on each of the five architecture templates. Foundation retains the host metrics, raw step intervals and deterministic output digests as a scoped artifact. See [performance verification](docs/verification.md#reference-host-performance-campaign); this is not native, GPU or physical qualification.

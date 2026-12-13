@@ -10,7 +10,7 @@
     {
       "id": "browser-node-loopback",
       "state": "retain-current",
-      "integration": "Existing ES-module workspace, browser viewport and separate Node loopback host; no framework migration.",
+      "integration": "New root ES-module application, reusable Babylon viewport and separate Node loopback host; no framework migration.",
       "tradeoff": "Uses installed browser and Node; no native installer, detachable OS windows, multi-monitor qualification or bundled runtime."
     },
     {
@@ -45,7 +45,7 @@
   "launch": {
     "script": "node desktop/main.mjs",
     "host": "desktop/main.mjs",
-    "workspace": "lab/workspace.html",
+    "workspace": "index.html",
     "renderer": "lab/renderer.mjs"
   },
   "qualification": {

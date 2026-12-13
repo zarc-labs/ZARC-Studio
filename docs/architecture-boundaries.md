@@ -10,15 +10,16 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | domain | 27 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
 | view | 3 | core, domain | refused | Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state. |
 | app | 10 | core, domain, view, ui | refused | Composition root of the browser application: wires elements, provider and view to the domain. |
+| studio | 5 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
 | services | 1 | core, domain | permitted | Workspace, storage and project-session services. File access is authorized by the trusted local operator or host-issued grants; no renderer may import this layer. Only storage.mjs currently exists; workspace.mjs and project-session.mjs are planned (see _planned). |
 | ui | 1 | core, domain | refused | Professional shell: commands, panels and themes. Environment-neutral presentation over immutable contracts; never reaches the filesystem and never decides authorization. Only runtime-client.mjs currently exists; shell.mjs, commands.mjs, panels.mjs, and themes.mjs are planned (see _planned). |
 | cli | 2 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
 | desktop | 4 | core, domain, services, ui, runtime | permitted | Desktop host: main process, inter-process protocol and IPC adapters. The main.mjs, ipc.mjs, development.mjs and build-evidence.mjs modules currently exist; protocol.mjs is planned (see _planned). Only ES modules are classified, so a CommonJS preload under desktop/ is outside this manifest and outside the check; until tools/architecture.py gains a CommonJS-aware resolver, the preload require() graph is unverified and the native boundary must not be called enforced. |
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
-| legacy | 2 | nothing | refused | The frozen 0.1 Canvas 2D demonstration. Retained as a record; no layer may import it. |
+| legacy | 1 | nothing | refused | Historical 0.1 domain model retained only for its regression tests; its obsolete renderer has been removed. No product layer may import it. |
 | tooling | 14 | core, domain, view, app | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. |
 | diagnostics | 5 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 67 | core, domain, view, app, services, ui, cli, desktop, tooling, legacy, runtime, diagnostics | permitted | Node test suite. May observe every layer, including the server-side services and the desktop host it must keep honest, and the legacy demonstration. |
+| test | 68 | core, domain, view, app, services, ui, cli, desktop, tooling, legacy, runtime, diagnostics, studio | permitted | Node test suite. May observe every layer, including the server-side services and the desktop host it must keep honest, and the legacy demonstration. |
 
 ## Members
 
@@ -29,8 +30,8 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `core/contracts.mjs` imports: core/errors.mjs
 - `core/errors.mjs` imports: none
 - `core/project-context.mjs` imports: none
-- `core/schema.mjs` imports: core/errors.mjs
 - `core/saved-project-build.mjs` imports: core/project-context.mjs
+- `core/schema.mjs` imports: core/errors.mjs
 - `core/semantic-rename.mjs` imports: none
 - `core/source-workbench.mjs` imports: none
 
@@ -68,7 +69,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 
 - `lab/architecture-viewport.mjs` imports: lab/vehicle-geometry.mjs
 - `lab/instruments.mjs` imports: lab/measurement.mjs
-- `lab/renderer.mjs` imports: lab/gltf.mjs
+- `lab/renderer.mjs` imports: lab/gltf.mjs, lab/vehicle-geometry.mjs
 
 ### app
 
@@ -82,6 +83,14 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/workspace.mjs` imports: core/contracts.mjs, lab/domain.mjs, lab/instruments.mjs, lab/measurement.mjs, lab/project.mjs, lab/renderer.mjs, ui/runtime-client.mjs
 - `requirements/draft-store.mjs` imports: requirements/draft-model.mjs
 - `requirements/explorer.mjs` imports: requirements/artifact-signature.mjs, requirements/draft-model.mjs, requirements/draft-store.mjs, requirements/reqif.mjs, requirements/trace-model.mjs, requirements/upstream-applicability.mjs, ui/runtime-client.mjs
+
+### studio
+
+- `studio/app.mjs` imports: core/source-workbench.mjs, diagnostics/view.mjs, lab/architecture-model.mjs, lab/domain.mjs, lab/measurement.mjs, lab/project.mjs, lab/renderer.mjs, lab/simulation-engine.mjs, lab/simulation-reference.mjs, requirements/trace-model.mjs, studio/development.mjs, studio/project-services.mjs, studio/requirements.mjs, studio/runtime.mjs
+- `studio/development.mjs` imports: ui/runtime-client.mjs
+- `studio/project-services.mjs` imports: core/saved-project-build.mjs, lab/project.mjs, ui/runtime-client.mjs
+- `studio/requirements.mjs` imports: requirements/draft-model.mjs
+- `studio/runtime.mjs` imports: core/contracts.mjs, lab/measurement.mjs, lab/project.mjs, ui/runtime-client.mjs
 
 ### services
 
@@ -109,7 +118,6 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 
 ### legacy
 
-- `src/app.mjs` imports: src/domain.mjs
 - `src/domain.mjs` imports: none
 
 ### tooling
@@ -175,6 +183,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/native-grant.test.mjs` imports: runtime/bridge.mjs
 - `tests/native-project-switch.test.mjs` imports: desktop/ipc.mjs
 - `tests/network-observations.test.mjs` imports: lab/network-observations.mjs
+- `tests/next-studio.test.mjs` imports: desktop/main.mjs
 - `tests/p01-live.test.mjs` imports: desktop/ipc.mjs
 - `tests/p01-sustained-progress.test.mjs` imports: desktop/ipc.mjs, desktop/main.mjs
 - `tests/performance-harness.test.mjs` imports: tools/performance-harness.mjs
@@ -198,9 +207,9 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/si-motion.test.mjs` imports: lab/domain.mjs, lab/si-motion.mjs, lab/simulation-engine.mjs, lab/simulation-reference.mjs
 - `tests/simulation-engine.test.mjs` imports: core/contracts.mjs, lab/domain.mjs, lab/simulation-engine.mjs, lab/simulation-reference.mjs, lab/virtual-hardware.mjs
 - `tests/simulation-sweep.test.mjs` imports: lab/domain.mjs, lab/simulation-engine.mjs, lab/simulation-reference.mjs, lab/simulation-sweep.mjs
+- `tests/source-trace.test.mjs` imports: requirements/trace-model.mjs
 - `tests/source-workbench.test.mjs` imports: core/source-workbench.mjs
 - `tests/storage.test.mjs` imports: lab/project.mjs, services/storage.mjs
-- `tests/source-trace.test.mjs` imports: requirements/trace-model.mjs
 - `tests/tasks.test.mjs` imports: none
 - `tests/topology-workspace.test.mjs` imports: lab/domain.mjs, lab/topology-workspace.mjs
 - `tests/upstream-applicability.test.mjs` imports: requirements/upstream-applicability.mjs
@@ -213,6 +222,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `playwright` in `tools/browser-smoke.mjs`, `tools/replay-browser-smoke.mjs`: Browser automation used only by the smoke runner.
 - `playwright` in `tests/runtime-workspace.test.mjs`: Optional browser integration fixture test in the existing browser verification environment.
 - `playwright` in `tools/qa-browser-controls.mjs`: Agent 12 synthetic browser controls and renderer fallback regression runner.
+- `playwright` in `tests/next-studio.test.mjs`: New vehicle-centric frontend browser journey in the existing browser verification environment.
 
 ## Rules enforced here
 

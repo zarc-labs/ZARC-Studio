@@ -1,14 +1,38 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
+import {createWorkspaceServer} from '../desktop/main.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const modules=['studio/app.mjs','studio/runtime.mjs','studio/project-services.mjs','studio/requirements.mjs','studio/development.mjs'];
 test('new shell has unique controls, ten perspectives and no embedded legacy UI',()=>{
  const html=read('index.html'),ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length);
  assert.equal([...html.matchAll(/data-page="/g)].length,10);assert.doesNotMatch(html,/<iframe\b|legacy\/|lab\/workspace\.html|src\/app\.mjs/);
- for(const file of ['studio/app.mjs','studio/runtime.mjs'])for(const m of read(file).matchAll(/\$\('([^']+)'\)/g))assert.ok(ids.includes(m[1]),file+': '+m[1]);
- for(const file of ['studio/app.mjs','studio/runtime.mjs','studio/style.css'])assert.ok(existsSync(new URL('../'+file,import.meta.url)));
+ for(const file of modules)for(const m of read(file).matchAll(/\$\('([^']+)'\)/g))assert.ok(ids.includes(m[1]),file+': '+m[1]);
+ for(const file of [...modules,'studio/style.css'])assert.ok(existsSync(new URL('../'+file,import.meta.url)));
+ for(const file of modules)assert.doesNotMatch(read(file),/from ['"][^'"]*(?:legacy\/|lab\/app\.mjs|lab\/workspace\.mjs|src\/app\.mjs)/);
 });
-test('new entrypoint is explicitly served by trusted host; host policy is unchanged',()=>{
- const host=read('desktop/main.mjs');for(const file of ['studio/app.mjs','studio/runtime.mjs','studio/style.css'])assert.ok(host.includes("'/"+file+"'"));
- assert.match(host,/127\.0\.0\.1/);assert.match(host,/frame-ancestors 'self'/);
+const fixture=()=>createWorkspaceServer({router:{profileIds:[],close(){},hasPending:()=>false},scope:{workspaceId:'test-workspace',projectId:'test-project',sessionGeneration:1},token:'a'.repeat(64)});
+test('new entrypoint and module assets are served by trusted host without old foundation renderer',async()=>{
+ const host=await fixture();try{const root=await fetch(host.origin+'/');assert.equal(root.status,200);assert.match(await root.text(),/Visual vehicle engineering/);
+ for(const file of [...modules,'studio/style.css','lab/vehicle-geometry.mjs']){const res=await fetch(host.origin+'/'+file);assert.equal(res.status,200,file);assert.match(res.headers.get('content-security-policy'),/script-src 'self'/);assert.equal((await fetch(host.origin+'/'+file,{method:'POST',body:'{}'})).status,404);}
+ for(const file of ['/src/app.mjs','/src/style.css','/runtime/bridge.py'])assert.equal((await fetch(host.origin+file)).status,404,file);
+ }finally{await host.close();}
+});
+let chromium,browserReason='Playwright unavailable';
+try{({chromium}=await import('playwright'));browserReason=existsSync(chromium.executablePath())?false:'Chromium binary unavailable';}catch{}
+test('new shell browser journey: graph, simulation, recording, drafts and display preferences',{timeout:120000},async t=>{
+ if(browserReason){if(process.env.ZARC_REQUIRE_NEXT_STUDIO_BROWSER==='1')assert.fail(browserReason);t.skip(browserReason);return;}
+ const host=await fixture();let browser;
+ try{browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});const page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
+ await page.goto(host.origin+'/');await page.locator('#nav button').first().waitFor();await page.waitForFunction(()=>document.querySelector('#projectTitle').textContent==='Reference EV');
+ assert.equal(await page.locator('#nav button').count(),10);assert.equal(await page.locator('#nativeRun').isDisabled(),true);
+ await page.locator('#nav button[data-page-id=architecture]').click();assert.ok(await page.locator('#architectureGraph svg line').count()>0);await page.locator('#architectureGraph g[role=button]').first().click();assert.match(await page.locator('#selectedInfo').textContent(),/ecu-/);
+ await page.keyboard.press('Control+k');await page.locator('#commandQuery').fill('Simulation');await page.locator('#commandList button').first().click();await page.locator('#capture').click();await page.locator('#simStep').click();assert.match(await page.locator('#simClock').textContent(),/0\.1 s/);await page.locator('#capture').click();assert.equal(await page.locator('#captureExport').isEnabled(),true);
+ await page.locator('#nav button[data-page-id=requirements]').click();await page.locator('#draftId').fill('PRQ-001');await page.locator('#draftStatement').fill('The reference shall expose a vehicle.');await page.locator('#draftAcceptance').fill('The selected reference appears.');await page.locator('#draftApply').click();assert.match(await page.locator('#draftState').textContent(),/1 requirements/);
+ await page.locator('#draftSubmit').click();assert.match(await page.locator('#draftState').textContent(),/IN_REVIEW/);assert.equal(await page.locator('#draftApply').isDisabled(),true);
+ await page.locator('#nav button[data-page-id=software]').click();await page.locator('#sourceText').fill('int main(void) { return 0; }');await page.locator('#sourceFind').fill('main');await page.locator('#sourceSearch').click();assert.match(await page.locator('#sourceResults').textContent(),/1 matches/);
+ await page.locator('#settings').click();await page.locator('#theme').selectOption('light');await page.locator('#settingsClose').click();assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
+ await page.locator('#presentation').click();assert.equal(await page.locator('body').evaluate(b=>b.classList.contains('presentation')),true);await page.keyboard.press('Escape');assert.equal(await page.locator('body').evaluate(b=>b.classList.contains('presentation')),false);
+ assert.deepEqual(errors,[]);
+ }finally{await browser?.close();await host.close();}
 });
