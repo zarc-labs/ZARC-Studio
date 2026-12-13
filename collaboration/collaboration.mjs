@@ -3,23 +3,24 @@ import {parseProject,serializeProject} from '/lab/project.mjs';
 import {compareArchitecture} from '/lab/architecture-model.mjs';
 import {lineChange} from '/core/source-workbench.mjs';
 import {createAssetRegistry,parseAssetRegistry,mergeAssetRegistries,REGISTRY_SCHEMA,MAX_REGISTRY_BYTES} from '/lab/twin-registry.mjs';
+import {importDraftJSON,compareDraft} from '/requirements/draft-model.mjs';
 
 const $=id=>document.getElementById(id);
 const show=(id,value)=>{const n=$(id),next=typeof value==='string'?value:JSON.stringify(value,null,2);if(n.textContent!==next)n.textContent=next;};
 const status=text=>show('status',text);
 const fieldError=(id,message)=>{const field=$(id);field.setAttribute('aria-invalid','true');show('connectionError',message);field.focus();};
 for(const id of ['projectId','token'])$(id).addEventListener('input',()=>{$(id).removeAttribute('aria-invalid');show('connectionError','');});
-const panels=['workspace','workflowPanel','comparePanel','presencePanel','assetRegistryPanel'];
+const panels=['workspace','workflowPanel','comparePanel','presencePanel','artifactPanel','assetRegistryPanel'];
 let registryPreview=null,registryReadEpoch=0;
-let client=null,outbox=null,scope=null,remote=null,workflow=null,base=null,busy=false;
+let client=null,outbox=null,scope=null,remote=null,workflow=null,base=null,busy=false,artifactBase=null;
 const actions={
- comment:[['targetKind','Entity type',['project','requirement','component','source']],['targetId','Entity identifier'],['text','Comment','text']],
- propose:[['proposalId','Proposal identifier'],['targetKind','Entity type',['project','requirement','component','source']],['targetId','Entity identifier'],['summary','Change summary','text'],['proposedText','Proposed change (not automatically applied)','text']],
- 'revise-proposal':[['proposalId','Proposal identifier'],['targetKind','Entity type',['project','requirement','component','source']],['targetId','Entity identifier'],['summary','Revised summary','text'],['proposedText','Revised proposed change','text']],
+ comment:[['targetKind','Entity type',['project','requirement','component','source']],['targetId','Entity identifier'],['artifactId','Shared artifact identifier (required for requirement or source)'],['text','Comment','text']],
+ propose:[['proposalId','Proposal identifier'],['targetKind','Entity type',['project','requirement','component','source']],['targetId','Entity identifier'],['artifactId','Shared artifact identifier (required for requirement or source)'],['summary','Change summary','text'],['proposedText','Proposed change (not automatically applied)','text']],
+ 'revise-proposal':[['proposalId','Proposal identifier'],['targetKind','Entity type',['project','requirement','component','source']],['targetId','Entity identifier'],['artifactId','Shared artifact identifier (required for requirement or source)'],['summary','Revised summary','text'],['proposedText','Revised proposed change','text']],
  team:[['teamId','Team identifier'],['label','Team label']],
  'request-review':[['proposalId','Proposal identifier'],['reviewer','Assigned reviewer identity']],
  review:[['proposalId','Proposal identifier'],['decision','Decision',['APPROVED','CHANGES_REQUESTED','REJECTED']],['reason','Review reason','text']],
- assign:[['taskId','Task identifier'],['assignee','Assignee identity'],['targetKind','Entity type',['project','requirement','component','source']],['targetId','Entity identifier'],['summary','Task summary','text']],
+ assign:[['taskId','Task identifier'],['assignee','Assignee identity'],['targetKind','Entity type',['project','requirement','component','source']],['targetId','Entity identifier'],['artifactId','Shared artifact identifier (required for requirement or source)'],['summary','Task summary','text']],
  'task-state':[['taskId','Task identifier'],['state','Task state',['OPEN','IN_PROGRESS','DONE']]],
  snapshot:[['snapshotId','Snapshot identifier'],['label','Snapshot label']],
  membership:[['subject','Member identity'],['role','Project role',['viewer','contributor','reviewer','administrator','REVOKE']],['team','Optional team identity']]
@@ -40,11 +41,11 @@ $('action').addEventListener('change',fields);fields();
 
 function clearScope() {
  const focused=document.activeElement,returnFocus=panels.some(id=>$(id).contains(focused))||focused===$('disconnect')||focused===$('refresh')||focused===$('notifications');
- client?.close();client=null;outbox=null;scope=null;remote=null;workflow=null;base=null;registryPreview=null;registryReadEpoch++;$('registryImport').value='';$('registryQueue').disabled=true;show('registryStatus','No registry preview.');show('registryState','');
+ client?.close();client=null;outbox=null;scope=null;remote=null;workflow=null;base=null;artifactBase=null;registryPreview=null;registryReadEpoch++;$('registryImport').value='';$('registryQueue').disabled=true;show('registryStatus','No registry preview.');show('registryState','');
  for(const id of panels)$(id).hidden=true;
- for(const id of ['configuration','comparison','sourceA','sourceB','presenceId','token','projectId'])$(id).value='';
- for(const id of ['workflowState','activity','queueSummary','sourceDiff','presenceState','revision'])show(id,'');
- $('snapshot').replaceChildren();fields();
+ for(const id of ['configuration','comparison','sourceA','sourceB','presenceId','presenceArtifact','artifactId','artifactText','token','projectId'])$(id).value='';
+ for(const id of ['workflowState','activity','queueSummary','sourceDiff','presenceState','revision','artifactDiff','artifactBase','entityCatalog'])show(id,'');
+ $('snapshot').replaceChildren();$('sharedArtifact').replaceChildren(new Option('Select a shared document',''));$('artifactHistory').replaceChildren(new Option('Select a retained version',''));$('artifactFile').value='';$('artifactKind').value='source';fields();
  $('notifications').checked=false;$('notifications').disabled=true;
  $('connect').disabled=false;$('disconnect').disabled=true;$('refresh').disabled=true;
  $('projectId').disabled=false;$('token').disabled=false;
@@ -61,20 +62,21 @@ function render() {
  if(!scope||!remote||!workflow)return;
  for(const id of panels)$(id).hidden=false;
  const role=workflow.members.find(m=>m.subject===scope.subject)?.role??'unavailable';
- show('identity',scope.subject+' · '+role+' · '+scope.projectId);
- show('revision','Server revision '+remote.sha256+' | draft base '+base+' | activity sequence '+workflow.sequence);
- $('queueCommit').disabled=!['contributor','administrator'].includes(role);
  const available=workflow.revisionBinding==='ANCHORED'&&workflow.assetRegistry?.schema===REGISTRY_SCHEMA;
  $('registryPreview').disabled=!available||role!=='administrator';$('registryExport').disabled=!available;
  if(registryPreview&&(registryPreview.revision!==remote.sha256||registryPreview.sequence!==workflow.sequence)){registryPreview=null;show('registryStatus','Preview stale; reload the input explicitly.');}
  $('registryQueue').disabled=!available||role!=='administrator'||!registryPreview;
  show('registryState',available?workflow.assetRegistry:'Shared registry unavailable on this host.');
+ show('identity',scope.subject+' · '+role+' · '+scope.projectId);
+ show('revision','Server revision '+remote.sha256+' | draft base '+base+' | activity sequence '+workflow.sequence);
+ $('queueCommit').disabled=!['contributor','administrator'].includes(role);
  $('queueEvent').disabled=role==='viewer'||role==='unavailable';
+ show('entityCatalog',{project:scope.projectId,components:remote.project.ecus.map(e=>({id:e.id,name:e.name})),artifacts:(workflow.artifacts??[]).filter(a=>a.revision===remote.sha256).map(a=>({artifactId:a.artifactId,kind:a.kind,sha256:a.sha256,requirementIds:a.requirementIds}))});
  const snapshots=workflow.snapshots.map(({projectText,...summary})=>summary);
  show('workflowState',{members:workflow.members,teams:workflow.teams,comments:workflow.comments,proposals:workflow.proposals,tasks:workflow.tasks,snapshots});
- show('activity',{commits:workflow.commits,events:workflow.activity.map(e=>e.type==='snapshot'?{...e,payload:{snapshotId:e.payload.snapshotId,revision:e.payload.revision,label:e.payload.label}}:e)});
+ show('activity',{commits:workflow.commits,events:workflow.activity.map(e=>e.type==='snapshot'?{...e,payload:{snapshotId:e.payload.snapshotId,revision:e.payload.revision,label:e.payload.label}}:e.type==='artifact-publish'?{...e,payload:{artifactId:e.payload.artifactId,kind:e.payload.kind,revision:e.payload.revision,expectedSha256:e.payload.expectedSha256}}:e)});
  const select=$('snapshot'),previous=select.value,options=snapshots.map(item=>[item.snapshotId,item.label+' · '+item.revision.slice(0,12)]);if(JSON.stringify([...select.options].map(o=>[o.value,o.textContent]))!==JSON.stringify(options)){select.replaceChildren(...options.map(([id,label])=>new Option(label,id)));if(snapshots.some(s=>s.snapshotId===previous))select.value=previous;}
- $('compareSnapshot').disabled=!snapshots.length;renderQueue();
+ $('compareSnapshot').disabled=!snapshots.length;renderArtifacts(role);renderQueue();
 }
 async function refresh(first=false,quiet=false) {
  if(!client)return;
@@ -120,31 +122,6 @@ const nextSequence=()=>{
  return last?(last.body.request??last.body).expectedSequence+(last.action==='commit-audited'?2:1):workflow.sequence;
 };
 const opId=()=> 'op-'+crypto.randomUUID();
-$('registryImport').onchange=()=>{registryReadEpoch++;registryPreview=null;$('registryQueue').disabled=true;show('registryStatus','Select preview before submitting.');};
-$('registryPreview').onclick=run(async()=>{
- if(!client||!scope||!workflow||!remote||workflow.members.find(m=>m.subject===scope.subject)?.role!=='administrator')throw Error('Administrator required');
- registryPreview=null;$('registryQueue').disabled=true;
- const attempt=++registryReadEpoch,owner=scope,revision=remote.sha256,sequence=workflow.sequence,file=$('registryImport').files[0];if(!file||file.size>MAX_REGISTRY_BYTES)throw Error('Choose a bounded portable registry');
- const incoming=parseAssetRegistry(await file.text()).document();
- if(attempt!==registryReadEpoch||scope!==owner||remote.sha256!==revision||workflow.sequence!==sequence)return;
- if(incoming.bindings.length>128||!incoming.bindings.length||new TextEncoder().encode(JSON.stringify(incoming)).length>128000)throw Error('Submit at most 128 associations and 128,000 UTF-8 bytes per merge');
- const review=mergeAssetRegistries(workflow.assetRegistry,incoming);
- registryPreview={revision:remote.sha256,sequence:workflow.sequence,registry:incoming};
- $('registryQueue').disabled=false;show('registryStatus',review.added+' new associations; '+review.repeated+' identical associations. Queue only after reviewing the source file.');
-});
-$('registryQueue').onclick=run(async()=>{
- if(!registryPreview||registryPreview.revision!==remote.sha256||registryPreview.sequence!==workflow.sequence||workflow.members.find(m=>m.subject===scope.subject)?.role!=='administrator')throw Error('Current administrator preview required');
- if(outbox.list().length)throw Error('Submit or discard queued operations before a registry merge');
- if(!confirm('Queue these explicit asset associations for submission to the authorized project?'))return;
- const {revision,registry}=registryPreview;
- outbox.enqueue('event',{request:{operationId:opId(),expectedSequence:workflow.sequence,type:'asset-registry-merge',payload:{revision,registry}}});
- registryPreview=null;$('registryQueue').disabled=true;show('registryStatus','Registry merge queued; submit the outbox explicitly.');
-});
-$('registryExport').onclick=run(async()=>{
- if(!workflow?.assetRegistry)throw Error('Shared registry unavailable');
- if(!confirm('Export shared engineering asset associations to a local file?'))return;
- download('zarc-twin-asset-registry.json',createAssetRegistry(workflow.assetRegistry).exportText());
-});
 $('queueCommit').onclick=run(async()=>{
  const text=serializeProject(parseProject($('configuration').value));
  outbox.enqueue('commit-audited',{operationId:opId(),expectedSequence:nextSequence(),expectedSha256:base,text});
@@ -161,7 +138,7 @@ $('adoptLatest').onclick=run(async()=>{
 $('queueEvent').onclick=run(async()=>{
  const type=$('action').value;
  const value=key=>$('field-'+key)?.value.trim();
- const target=()=>({kind:value('targetKind'),id:value('targetId'),revision:remote.sha256});
+ const target=()=>boundTarget(value('targetKind'),value('targetId'),value('artifactId'));
  let payload;
  switch(type){
   case 'comment':payload={target:target(),text:value('text')};break;
@@ -214,8 +191,129 @@ $('compareSource').onclick=run(async()=>{
 });
 $('publishPresence').onclick=run(async()=>{
  if(!confirm('Share this entity selection with authorized members for 30 seconds?'))return;
- const result=await client.call('presence',{selection:{kind:$('presenceKind').value,id:$('presenceId').value.trim(),revision:remote.sha256}});
+ const result=await client.call('presence',{selection:boundTarget($('presenceKind').value,$('presenceId').value.trim(),$('presenceArtifact').value.trim())});
  show('presenceState',result.presence);
 });
 $('clearPresence').onclick=run(async()=>show('presenceState',(await client.call('presence',{selection:null})).presence));
 $('readPresence').onclick=run(async()=>show('presenceState',(await client.call('presence-read')).presence));
+
+function boundTarget(kind,id,artifactId){
+ const target={kind,id,revision:remote.sha256};
+ if(kind==='project'||kind==='component')return target;
+ const a=workflow.artifacts.find(x=>x.artifactId===artifactId);
+ if(!a||a.revision!==remote.sha256)throw Error('Select a current shared artifact');
+ if(kind==='requirement'&&(a.kind!=='requirements'||!a.requirementIds.includes(id))||
+    kind==='source'&&(a.kind!=='source'||a.artifactId!==id))throw Error('Entity is not in the selected shared artifact');
+ return {...target,artifactId:a.artifactId,artifactSha256:a.sha256};
+}
+function selectedArtifact(){return workflow?.artifacts?.find(a=>a.artifactId===$('sharedArtifact').value);}
+function setOptions(id,options){
+ const select=$(id),before=select.value,entries=[['','Select a version'],...options];
+ if(JSON.stringify([...select.options].map(o=>[o.value,o.textContent]))!==JSON.stringify(entries)){
+  select.replaceChildren(...entries.map(([value,label])=>new Option(label,value)));
+  if(entries.some(([value])=>value===before))select.value=before;
+ }
+}
+function renderArtifactHistory(){
+ const a=selectedArtifact();
+ setOptions('artifactHistory',(workflow?.activity??[]).filter(e=>e.type==='artifact-publish'&&e.payload.artifactId===a?.artifactId)
+  .map(e=>[String(e.sequence),'Sequence '+e.sequence+' · '+e.actor+' · project '+e.payload.revision.slice(0,12)]));
+ $('loadArtifact').disabled=!a;$('downloadArtifact').disabled=!a;$('compareArtifactHistory').disabled=!a;
+}
+function renderArtifacts(role){
+ const list=workflow.artifacts??[];
+ setOptions('sharedArtifact',list.map(a=>[a.artifactId,a.artifactId+' · '+a.kind+' · '+a.sha256.slice(0,12)+(a.revision===remote.sha256?'':' · historical')]));
+ $('queueArtifact').disabled=!['contributor','administrator'].includes(role);
+ const selected=list.find(a=>a.artifactId===artifactBase?.id);
+ show('artifactBase',artifactBase?'Draft base: '+artifactBase.id+' · '+(artifactBase.sha??'new document')+
+  (selected&&selected.sha256!==artifactBase.sha?' · shared version changed':'')+
+  (artifactBase.revision!==remote.sha256?' · project revision changed':''):'No document base selected. Start a new draft or load a shared version.');
+ renderArtifactHistory();
+}
+function artifactRole(){return workflow.members.find(m=>m.subject===scope.subject)?.role;}
+function selectArtifactBase(a,revision=a.revision){
+ artifactBase={id:a.artifactId,kind:a.kind,sha:a.sha256,revision};
+ $('artifactId').value=a.artifactId;$('artifactKind').value=a.kind;
+}
+$('sharedArtifact').addEventListener('change',renderArtifactHistory);
+$('loadArtifact').onclick=run(async()=>{
+ const a=selectedArtifact();if(!a)throw Error('Select a shared document');
+ if($('artifactText').value&&!confirm('Replace the local document draft with the selected shared version?'))return;
+ selectArtifactBase(a);$('artifactText').value=a.text;renderArtifacts(artifactRole());
+ status('Shared version loaded locally. No publication performed.');
+});
+$('newArtifact').onclick=run(async()=>{
+ const id=$('artifactId').value.trim(),kind=$('artifactKind').value;
+ if(!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/.test(id))throw Error('Enter a valid new artifact identifier');
+ if(workflow.artifacts.some(a=>a.artifactId===id))throw Error('Artifact exists; load its shared version instead');
+ artifactBase={id,kind,sha:null,revision:remote.sha256};renderArtifacts(artifactRole());
+});
+$('artifactFile').onchange=run(async()=>{
+ const file=$('artifactFile').files[0];$('artifactFile').value='';
+ if(!file||file.size>128000)throw Error('Choose a local document no larger than 128 KB');
+ if($('artifactText').value&&!confirm('Replace the local document draft with this file?'))return;
+ $('artifactText').value=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());status('Document imported locally. Nothing transmitted.');
+});
+$('compareArtifact').onclick=run(async()=>{
+ const a=workflow.artifacts.find(x=>x.artifactId===$('artifactId').value.trim());
+ show('artifactDiff',compareDocuments($('artifactKind').value,a?.text??'',$('artifactText').value));
+});
+$('adoptArtifact').onclick=run(async()=>{
+ const a=workflow.artifacts.find(x=>x.artifactId===$('artifactId').value.trim());
+ if(!a)throw Error('Select an existing artifact');
+ if(!confirm('Adopt the latest shared document digest and project revision without changing the draft text? Review comparison first.'))return;
+ selectArtifactBase(a,remote.sha256);renderArtifacts(artifactRole());status('Document base explicitly updated; draft retained.');
+});
+$('queueArtifact').onclick=run(async()=>{
+ const artifactId=$('artifactId').value.trim(),kind=$('artifactKind').value,text=$('artifactText').value;
+ if(!artifactBase||artifactBase.id!==artifactId||artifactBase.kind!==kind||artifactBase.revision!==remote.sha256)
+  throw Error('Load or explicitly establish the document base for the current project revision');
+ if(new TextEncoder().encode(text).length>128000)throw Error('Document exceeds 128 KB');
+ if(kind==='requirements')importDraftJSON(text);
+ outbox.enqueue('event',{request:{operationId:opId(),expectedSequence:nextSequence(),type:'artifact-publish',
+  payload:{artifactId,kind,revision:artifactBase.revision,expectedSha256:artifactBase.sha,text}}});
+ status('Document queued for explicit submission; no source or requirements data sent.');
+});
+$('downloadArtifact').onclick=run(async()=>{
+ const a=selectedArtifact();if(!a)throw Error('Select a shared document');
+ if(confirm('Export this shared engineering document to a local file? Protect the copy.'))
+  download(a.artifactId+(a.kind==='requirements'?'.json':'.txt'),a.text);
+});
+$('compareArtifactHistory').onclick=run(async()=>{
+ const a=selectedArtifact(),event=workflow.activity.find(e=>e.type==='artifact-publish'&&
+  e.sequence===Number($('artifactHistory').value)&&e.payload.artifactId===a?.artifactId);
+ if(!a||!event)throw Error('Select a retained document version');
+ show('artifactDiff',compareDocuments(a.kind,event.payload.text,a.text));
+});
+
+function compareDocuments(kind,before,after){
+ const lines=lineChange(before,after);
+ if(kind!=='requirements'||!before)return {lines};
+ return {requirements:compareDraft(importDraftJSON(before),importDraftJSON(after)),lines};
+}
+
+$('registryImport').onchange=()=>{registryReadEpoch++;registryPreview=null;$('registryQueue').disabled=true;show('registryStatus','Select preview before submitting.');};
+$('registryPreview').onclick=run(async()=>{
+ if(!client||!scope||!workflow||!remote||workflow.members.find(m=>m.subject===scope.subject)?.role!=='administrator')throw Error('Administrator required');
+ registryPreview=null;$('registryQueue').disabled=true;
+ const attempt=++registryReadEpoch,owner=scope,revision=remote.sha256,sequence=workflow.sequence,file=$('registryImport').files[0];if(!file||file.size>MAX_REGISTRY_BYTES)throw Error('Choose a bounded portable registry');
+ const incoming=parseAssetRegistry(await file.text()).document();
+ if(attempt!==registryReadEpoch||scope!==owner||remote.sha256!==revision||workflow.sequence!==sequence)return;
+ if(incoming.bindings.length>128||!incoming.bindings.length||new TextEncoder().encode(JSON.stringify(incoming)).length>128000)throw Error('Submit at most 128 associations and 128,000 UTF-8 bytes per merge');
+ const review=mergeAssetRegistries(workflow.assetRegistry,incoming);
+ registryPreview={revision:remote.sha256,sequence:workflow.sequence,registry:incoming};
+ $('registryQueue').disabled=false;show('registryStatus',review.added+' new associations; '+review.repeated+' identical associations. Queue only after reviewing the source file.');
+});
+$('registryQueue').onclick=run(async()=>{
+ if(!registryPreview||registryPreview.revision!==remote.sha256||registryPreview.sequence!==workflow.sequence||workflow.members.find(m=>m.subject===scope.subject)?.role!=='administrator')throw Error('Current administrator preview required');
+ if(outbox.list().length)throw Error('Submit or discard queued operations before a registry merge');
+ if(!confirm('Queue these explicit asset associations for submission to the authorized project?'))return;
+ const {revision,registry}=registryPreview;
+ outbox.enqueue('event',{request:{operationId:opId(),expectedSequence:workflow.sequence,type:'asset-registry-merge',payload:{revision,registry}}});
+ registryPreview=null;$('registryQueue').disabled=true;show('registryStatus','Registry merge queued; submit the outbox explicitly.');
+});
+$('registryExport').onclick=run(async()=>{
+ if(!workflow?.assetRegistry)throw Error('Shared registry unavailable');
+ if(!confirm('Export shared engineering asset associations to a local file?'))return;
+ download('zarc-twin-asset-registry.json',createAssetRegistry(workflow.assetRegistry).exportText());
+});

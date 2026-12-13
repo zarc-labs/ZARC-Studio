@@ -1,6 +1,7 @@
 /* Project-scoped durable collaboration metadata. Engineering approval is not certification. */
 import {createHash} from 'node:crypto';
 import {createAssetRegistry,mergeAssetRegistries,REGISTRY_SCHEMA} from '../lab/twin-registry.mjs';
+import {admitArtifact,validArtifactTarget,artifactTargetCurrent,entityId} from './collaboration-artifacts.mjs';
 const ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/;
 const SHA = /^[a-f0-9]{64}$/;
 export const METADATA_LIMIT = 4_000_000;
@@ -18,7 +19,8 @@ const denied = () => error('ACCESS_DENIED','Project access denied');
 const conflict = () => error('CONFLICT','Collaboration state changed; reload explicitly');
 const check = x => { if (!x) invalid(); };
 const member = m => exact(m,['subject','role','team']) && id(m.subject) && roles.includes(m.role) && (m.team===null || id(m.team));
-const target = t => exact(t,['kind','id','revision']) && kinds.includes(t.kind) && id(t.id) && sha(t.revision);
+const target = t => (exact(t,['kind','id','revision']) && kinds.includes(t.kind) && entityId(t.kind,t.id) && sha(t.revision))||validArtifactTarget(t);
+const targetCurrent=(s,t)=>t.revision===s.headRevision&&(!Object.hasOwn(t,'artifactId')||artifactTargetCurrent(t,s.artifacts,s.headRevision));
 
 function initialState(m) {
   check((m?.version===1 && exact(m,['version','projectId','initialMembers','events']) ||
@@ -27,7 +29,7 @@ function initialState(m) {
     Array.isArray(m.events) && m.events.length<=2000);
   const members = new Map(m.initialMembers.map(x=>[x.subject,clone(x)]));
   check(members.size===m.initialMembers.length && [...members.values()].some(x=>x.role==='administrator'));
-  return {version:m.version,headRevision:m.initialProjectSha256??null,members,teams:new Map([...members.values()].filter(m=>m.team!==null).map(m=>[m.team,{teamId:m.team,label:m.team}])),comments:new Map(),proposals:new Map(),tasks:new Map(),snapshots:new Map(),ids:new Map(),commits:new Map(),pending:null,assetRegistry:{schema:REGISTRY_SCHEMA,bindings:[]}};
+  return {version:m.version,headRevision:m.initialProjectSha256??null,members,teams:new Map([...members.values()].filter(m=>m.team!==null).map(m=>[m.team,{teamId:m.team,label:m.team}])),artifacts:new Map(),comments:new Map(),proposals:new Map(),tasks:new Map(),snapshots:new Map(),ids:new Map(),commits:new Map(),pending:null,assetRegistry:{schema:REGISTRY_SCHEMA,bindings:[]}};
 }
 
 function apply(s,e) {
@@ -43,7 +45,18 @@ function apply(s,e) {
   if(s.pending && e.type!=='commit-result') conflict();
   if(s.version===2&&['comment','propose','revise-proposal','assign','snapshot'].includes(e.type))
     check((e.type==='snapshot'?p.revision:p.target?.revision)===s.headRevision);
+  if(['comment','propose','revise-proposal','assign'].includes(e.type)&&p.target&&Object.hasOwn(p.target,'artifactId'))
+    check(s.version===2&&artifactTargetCurrent(p.target,s.artifacts,s.headRevision));
   switch(e.type) {
+    case 'artifact-publish': {
+      need(writer);
+      check(s.version===2);
+      const previous=s.artifacts.get(p.artifactId);
+      const admitted=admitArtifact(p,previous,s.headRevision);
+      check(previous||s.artifacts.size<128);
+      s.artifacts.set(p.artifactId,{...admitted,actor:e.actor,at:e.at,sequence:e.sequence});
+      break;
+    }
     case 'commit-intent':
       need(writer);
       check(!e.id.startsWith('sys:') && exact(p,['previousSha256','targetSha256']) &&
@@ -96,7 +109,8 @@ function apply(s,e) {
         str(p.summary) && str(p.proposedText));
       const q=s.proposals.get(p.proposalId);
       check(q&&q.author===e.actor&&(['CHANGES_REQUESTED','REJECTED'].includes(q.state)||
-        (s.version===2&&q.target.revision!==s.headRevision&&p.target.revision===s.headRevision)));
+        (s.version===2&&!targetCurrent(s,q.target)&&targetCurrent(s,p.target))||
+        (s.version===2&&!Object.hasOwn(q.target,'artifactId')&&validArtifactTarget(p.target)&&targetCurrent(s,p.target))));
       s.proposals.set(p.proposalId,{...clone(p),author:e.actor,state:'PROPOSED',review:null});
       break;
     }
@@ -108,7 +122,7 @@ function apply(s,e) {
       const reassign=q?.state==='IN_REVIEW'&&(!former||!['reviewer','administrator'].includes(former.role));
       check(q && (q.state==='PROPOSED'||reassign) && q.author===e.actor && p.reviewer!==e.actor &&
         r && ['reviewer','administrator'].includes(r.role));
-      if(s.version===2)check(q.target.revision===s.headRevision);
+      if(s.version===2)check(targetCurrent(s,q.target));
       q.state='IN_REVIEW'; q.reviewer=p.reviewer;
       break;
     }
@@ -118,7 +132,7 @@ function apply(s,e) {
         ['APPROVED','CHANGES_REQUESTED','REJECTED'].includes(p.decision) && str(p.reason));
       const q=s.proposals.get(p.proposalId);
       check(q && q.state==='IN_REVIEW' && q.reviewer===e.actor && q.author!==e.actor);
-      if(s.version===2)check(q.target.revision===s.headRevision);
+      if(s.version===2)check(targetCurrent(s,q.target));
       q.state=p.decision;
       q.review={reviewer:e.actor,reason:p.reason,at:e.at,scope:'ENGINEERING REVIEW ONLY — NOT SAFETY CERTIFICATION'};
       break;
@@ -189,7 +203,7 @@ export function collaborationState(m) {
   const s=replay(m);
   return {projectId:m.projectId,sequence:m.events.length,headRevision:s.headRevision,
     revisionBinding:m.version===2?'ANCHORED':'LEGACY',
-    members:[...s.members.values()],teams:[...s.teams.values()],comments:[...s.comments.values()],
+    artifacts:[...s.artifacts.values()],members:[...s.members.values()],teams:[...s.teams.values()],comments:[...s.comments.values()],
     proposals:[...s.proposals.values()],tasks:[...s.tasks.values()],snapshots:[...s.snapshots.values()],
     commits:[...s.commits.values()],pending:clone(s.pending),assetRegistry:clone(s.assetRegistry),activity:clone(m.events)};
 }

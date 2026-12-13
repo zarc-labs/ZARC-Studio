@@ -143,7 +143,7 @@ export async function startConfiguredCollaboration(config) {
   if(config.version===2)await readCredentialRegistry(config.credentialsFile);
   const auth=config.version===2?createFileAuthenticator({file:config.credentialsFile}):
    createConfiguredAuthenticator({credentials:config.credentials});
-  const service=createCollaborationService({enabled:true,authenticate:auth.authenticate,projects:pairs});
+  const service=createCollaborationService({enabled:true,authenticate:auth.authenticate,projects:pairs,enforceEntityBindings:true});
   host=await createCollaborationHttpServer({enabled:true,service,port:config.port,tls:{
    origin:config.tls.origin,bindAddress:config.tls.bindAddress,
    key:await privateFile(config.tls.keyFile,128_000),cert:await privateFile(config.tls.certFile,256_000,false)

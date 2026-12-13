@@ -50,6 +50,7 @@
 <option value="snapshot">Capture project snapshot</option>
 <option value="membership">Manage or revoke project membership</option>
 </select></label>
+<details><summary>Current project entity identifiers</summary><pre id="entityCatalog" tabindex="0" role="region" aria-label="Current project and shared artifact entity identifiers"></pre></details>
 <div id="fields"></div>
 <button id="queueEvent">Queue workflow action</button>
 <h3>Project members, proposals, comments, tasks and snapshots</h3>
@@ -57,6 +58,29 @@
 <h3>Auditable activity and revision receipts</h3>
 <pre id="activity" tabindex="0" role="region" aria-label="Auditable activity and revision receipts"></pre>
 <div class="row"><button id="exportProject">Export collaboration package explicitly</button></div>
+</section>
+<section hidden id="artifactPanel" aria-labelledby="artifact-title">
+<h2 id="artifact-title">Shared engineering documents</h2>
+<p>Explicitly share selected source text or a portable Requirements Studio JSON draft. Shared content is engineering data, never executed; imported local review records are documentary only. No local files or controlled baseline are changed automatically.</p>
+<label>Shared document <select id="sharedArtifact"><option value="">Select a shared document</option></select></label>
+<div class="row"><button id="loadArtifact">Load selected version into editor</button><button id="downloadArtifact">Export selected document</button></div>
+<label>Artifact identifier <input id="artifactId" maxlength="96" autocomplete="off"></label>
+<label>Document type <select id="artifactKind"><option value="source">Source text</option><option value="requirements">Requirements draft JSON</option></select></label>
+<label>Import local document (128 KB maximum)<input id="artifactFile" type="file"></label>
+<label>Document text <textarea id="artifactText" rows="9" spellcheck="false"></textarea></label>
+<p id="artifactBase" role="status">No document base selected.</p>
+<div class="row"><button id="newArtifact">New document draft</button><button id="compareArtifact">Compare draft with current shared version</button><button id="adoptArtifact">Explicitly adopt current document base</button><button id="queueArtifact">Queue document publication</button></div>
+<label>Retained document version <select id="artifactHistory"><option value="">Select a retained version</option></select></label>
+<button id="compareArtifactHistory">Compare retained version with current shared document</button>
+<pre id="artifactDiff" tabindex="0" role="region" aria-label="Engineering document comparison"></pre>
+</section>
+<section hidden id="assetRegistryPanel" aria-labelledby="asset-registry-title">
+<h2 id="asset-registry-title">Shared engineering asset registry</h2>
+<p>Project-scoped operator associations. Only an administrator can queue a merge. Changes are additive, revision-pinned and audited by the existing collaboration ledger; they do not establish supplier trust or physical identity.</p>
+<label>Import portable asset registry <input id="registryImport" type="file" accept=".json,application/json"></label>
+<div class="row"><button id="registryPreview">Preview additive merge</button><button id="registryQueue" disabled>Queue registry merge</button><button id="registryExport">Export shared registry</button></div>
+<p id="registryStatus" role="status">No registry preview.</p>
+<pre id="registryState" tabindex="0" role="region" aria-label="Shared asset registry"></pre>
 </section>
 <section hidden id="comparePanel" aria-labelledby="compare-title">
 <h2 id="compare-title">Configuration and source comparison</h2>
@@ -71,17 +95,9 @@
 <h2 id="presence-title">Optional shared selection</h2>
 <p>Selection is only shared when you explicitly publish it. It expires after 30 seconds; no hidden tracking.</p>
 <label>Entity type <select id="presenceKind"><option>project</option><option>component</option><option>requirement</option><option>source</option></select></label>
-<label>Entity identifier <input id="presenceId" maxlength="96"></label>
+<label>Entity identifier <input id="presenceId" maxlength="96"></label><label>Shared artifact identifier (required for requirement or source) <input id="presenceArtifact" maxlength="96"></label>
 <div class="row"><button id="publishPresence">Publish selection</button><button id="clearPresence">Clear my selection</button><button id="readPresence">Read active selections</button></div>
 <pre id="presenceState" tabindex="0" role="region" aria-label="Active shared selections"></pre>
-</section>
-<section hidden id="assetRegistryPanel" aria-labelledby="asset-registry-title">
-<h2 id="asset-registry-title">Shared engineering asset registry</h2>
-<p>Project-scoped operator associations. Only an administrator can queue a merge. Changes are additive, revision-pinned and audited by the existing collaboration ledger; they do not establish supplier trust or physical identity.</p>
-<label>Import portable asset registry <input id="registryImport" type="file" accept=".json,application/json"></label>
-<div class="row"><button id="registryPreview">Preview additive merge</button><button id="registryQueue" disabled>Queue registry merge</button><button id="registryExport">Export shared registry</button></div>
-<p id="registryStatus" role="status">No registry preview.</p>
-<pre id="registryState" tabindex="0" role="region" aria-label="Shared asset registry"></pre>
 </section>
 </main>
 <footer>Separate collaboration service · Native build, deployment and vehicle runtime authority remain local.</footer>
