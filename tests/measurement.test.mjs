@@ -420,23 +420,29 @@ test('native P01 measurement refuses incompatible provenance, mixed pins and con
 // Actual composition-root handlers with a fixture renderer; this is not GPU
 // or native execution. The same admitted P01 report is used by measurement.
 test('completed P01 3D presentation follows selected grants and disposes stale renderer',async()=>{
- const source=await readFile(new URL('../lab/workspace.mjs',import.meta.url),'utf8');
- const start=source.indexOf('let twinRenderer=null'),end=source.indexOf('function clearMeasurement(',start);
+ const source=await readFile(new URL('../studio/runtime.mjs',import.meta.url),'utf8');
+ const start=source.indexOf('let twinRenderer=null'),end=source.indexOf('function clearMeasurements(',start);
  assert.ok(start>=0&&end>start);
- const nodes=new Map(),$=id=>{if(!nodes.has(id))nodes.set(id,{value:'1',hidden:true,textContent:'',disabled:true});return nodes.get(id)};
- let calls=[],disposed=0,make=async()=>({backend:'fixture',setFlows(v){calls.push(['flows',v])},sync(p){calls.push(['topology',p.ecus.length])},motion(v){calls.push(['motion',v])},indicateNativeGrant(v){calls.push(['indicate',v])},dispose(){disposed++}});
- const api=new Function('$','makeRenderer',source.slice(start,end)+'\nreturn {clearNativeTwin,admitNativeTwin,renderNativeTwin};')($,(...args)=>make(...args));
+ // The retained composition root builds the role panel with real DOM calls, so the
+ // stub nodes carry the few methods that slice uses. Text is read back from the
+ // rendered children because the grant lines are now elements, not one string.
+ const node=()=>({value:'1',hidden:true,textContent:'',disabled:true,children:[],append(...kids){this.children.push(...kids)},replaceChildren(...kids){this.children=kids;this.textContent=''},after(){},contains(target){return this.children.includes(target)},querySelectorAll(){return[]},setAttribute(){},focus(){}});
+ const rendered=n=>[n.textContent,...n.children.map(rendered)].join(' ');
+ const nodes=new Map(),$=id=>{if(!nodes.has(id))nodes.set(id,node());return nodes.get(id)};
+ const documentStub={createElement:node,activeElement:null};
+ let calls=[],disposed=0,make=async()=>({backend:'fixture',setFlows(v){calls.push(['flows',v])},sync(p){calls.push(['topology',p.ecus.length])},motion(v){calls.push(['motion',v])},setView(){},stats(){return{}},indicateNativeGrant(v){calls.push(['indicate',v])},dispose(){disposed++}});
+ const api=new Function('$','document','notify','measurements','makeRenderer',source.slice(start,end)+'\nreturn {clearTwin,showTwin,renderTwin};')($,documentStub,()=>{},[],(...args)=>make(...args));
  const report=nativeP01MeasurementFixture(2);
- api.clearNativeTwin();assert.equal($('nativeTwin').hidden,true);
- api.admitNativeTwin(report);assert.equal($('nativeTwinGrant').value,'2');
+ api.clearTwin();assert.equal($('nativeTwinPanel').hidden,true);
+ api.showTwin(report.frames);assert.equal($('nativeTwinFrame').value,'2');
  await $('nativeTwinOpen').onclick();
  assert.deepEqual(calls.slice(0,3),[['flows',false],['topology',5],['motion',null]]);
  assert.deepEqual(calls.at(-1),['indicate',{front:1,rear:0,body:1,power:0,hpc:1}]);
- $('nativeTwinGrant').value='1';api.renderNativeTwin();assert.match($('nativeTwinValues').textContent,/Grant 1 \/ 2/);
- api.clearNativeTwin();assert.equal(disposed,1);assert.equal($('nativeTwin').hidden,true);
- api.admitNativeTwin(report);let complete;make=()=>new Promise(resolve=>complete=resolve);
- const pending=$('nativeTwinOpen').onclick();api.clearNativeTwin();complete({dispose(){disposed++}});await pending;
- assert.equal(disposed,2);assert.equal($('nativeTwin').hidden,true);
+ $('nativeTwinFrame').value='1';api.renderTwin();assert.match(rendered($('nativeTwinValues')),/Grant 1 \/ 2/);
+ api.clearTwin();assert.equal(disposed,1);assert.equal($('nativeTwinPanel').hidden,true);
+ api.showTwin(report.frames);let complete;make=()=>new Promise(resolve=>complete=resolve);
+ const pending=$('nativeTwinOpen').onclick();api.clearTwin();complete({dispose(){disposed++}});await pending;
+ assert.equal(disposed,2);assert.equal($('nativeTwinPanel').hidden,true);
 });
 
 test('statistics and series preserve the same validated snapshot and refuse invalid recordings',()=>{
