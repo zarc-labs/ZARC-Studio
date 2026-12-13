@@ -217,3 +217,9 @@ export function evaluateScenarioAssertions(definitions,output,total){
  const status=results.some(r=>r.status==='FAIL')?'FAIL':!results.length||results.some(r=>r.status==='NOT RUN')?'NOT RUN':'PASS';
  return {schema:'zarc-studio.synthetic-assertions/1',classification:'USER_DEFINED_SYNTHETIC_EXPECTATIONS_ONLY',status,results};
 }
+
+// Presentation validation only; domain validators remain authoritative.
+export function inspectScenarioInput(raw,validate){
+ try{if(typeof raw!=='string'||typeof validate!=='function')throw Error('Invalid editor input');let data;try{data=JSON.parse(raw);}catch{throw Error('Enter valid JSON. Check brackets, commas, quotes and numeric values.');}return {valid:true,value:validate(data),message:''};}
+ catch(error){return {valid:false,value:null,message:String(error?.message??error)};}
+}
