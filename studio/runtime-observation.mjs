@@ -318,3 +318,63 @@ export function compareVirtualDeploymentObservations(before,after){
   changes:['phase','accepted_digest','accepted_counter','pending_digest','pending_counter','selected_digest','declared_source_commit'].filter(k=>a[k]!==b[k]).map(k=>({field:k,before:a[k],after:b[k]})),
   continuity:'NOT VERIFIED',acceptance:'NOT RUN'};
 }
+
+// Offline inspection of the existing ZARC Linux sysfs producer. Reject
+// counters outside the exact JS integer range instead of rounding them.
+export const MAX_HOST_DOMAIN_OBSERVATION_BYTES=32768;
+const hostNetworkFields=['rx_bytes','tx_bytes','rx_packets','tx_packets','rx_dropped','tx_dropped','rx_errors','tx_errors'];
+const hostText=(v,max=256)=>typeof v==='string'&&v.length>0&&v.length<=max&&!/[\x00-\x1f\x7f]/.test(v);
+const hostInterface=v=>typeof v==='string'&&/^[A-Za-z0-9_][A-Za-z0-9_.-]{0,14}$/.test(v);
+const hostPowerDomain=v=>typeof v==='string'&&v.length<=64&&/^[A-Za-z0-9_-]+(?::[0-9]+){1,3}$/.test(v);
+const hostUInt=v=>Number.isSafeInteger(v)&&v>=0;
+function hostDomainSnapshot(s,kind){
+ if(s===null)return;
+ const network=kind==='network';
+ memoryRequire(memoryFields(s,network?['begin_ns','end_ns','ifindex','counters']:['begin_ns','end_ns','resolved_domain','range_uj','energy_uj'])&&
+  hostUInt(s.begin_ns)&&hostUInt(s.end_ns)&&s.end_ns>=s.begin_ns,'Invalid or unsafe host counter snapshot');
+ if(network)memoryRequire(hostUInt(s.ifindex)&&s.ifindex>0&&memoryFields(s.counters,hostNetworkFields)&&hostNetworkFields.every(k=>hostUInt(s.counters[k])),'Invalid or unsafe network counters');
+ else memoryRequire(hostText(s.resolved_domain,1024)&&s.resolved_domain.startsWith('/')&&hostUInt(s.range_uj)&&s.range_uj>0&&hostUInt(s.energy_uj)&&s.energy_uj<s.range_uj,'Invalid or unsafe energy counters');
+}
+export async function inspectHostDomainObservations(text,expectedRecordSha256,{digest=memorySha256}={}){
+ memoryRequire(typeof text==='string'&&text.length<=MAX_HOST_DOMAIN_OBSERVATION_BYTES&&memoryDigest(expectedRecordSha256),'Bounded host domain evidence and independent SHA-256 pin required');
+ const envelope=JSON.parse(text),r=envelope?.record;
+ memoryRequire(memoryFields(envelope,['record','record_sha256'])&&envelope.record_sha256===expectedRecordSha256,'Host domain observation pin mismatch');
+ const keys=['schema','workload_id','declared_source_commit','declared_configuration_sha256','workload_result','workload_error','workload_begin_ns','workload_end_ns','declared_maximum_power_uw','observations','measurement_origin','calibration','counter_reset_absence','process_attribution','acceptance'];
+ memoryRequire(memoryFields(r,keys)&&r.schema==='zarc.host-domain-observations/1'&&typeof r.workload_id==='string'&&/^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/.test(r.workload_id)&&
+  typeof r.declared_source_commit==='string'&&/^[a-f0-9]{40}$/.test(r.declared_source_commit)&&memoryDigest(r.declared_configuration_sha256)&&
+  ['COMPLETED','FAILED'].includes(r.workload_result)&&(r.workload_result==='COMPLETED'?r.workload_error===null:hostText(r.workload_error,128))&&
+  hostUInt(r.workload_begin_ns)&&hostUInt(r.workload_end_ns)&&r.workload_end_ns>=r.workload_begin_ns&&
+  ['LINUX_SYSFS','UNAVAILABLE'].includes(r.measurement_origin)&&r.calibration==='NOT VERIFIED'&&r.counter_reset_absence==='NOT VERIFIED'&&
+  r.process_attribution==='NOT AVAILABLE'&&r.acceptance==='NOT RUN'&&memoryFields(r.observations,['network','energy']),'Invalid or unsafe host domain observation');
+ const rows=[];
+ for(const kind of ['network','energy']){
+  const o=r.observations[kind],network=kind==='network',scope=network?'WHOLE_INTERFACE':'WHOLE_POWER_DOMAIN';
+  memoryRequire(memoryFields(o,['scope','selection','status','reason','before','after','delta'])&&o.scope===scope&&
+   (o.selection===null||(network?hostInterface(o.selection):hostPowerDomain(o.selection)))&&['OBSERVED','UNAVAILABLE'].includes(o.status),'Invalid host domain selection or status');
+  if(!network)memoryRequire(o.selection===null?r.declared_maximum_power_uw===null:hostUInt(r.declared_maximum_power_uw)&&r.declared_maximum_power_uw>0,'Invalid declared power bound');
+  hostDomainSnapshot(o.before,kind);hostDomainSnapshot(o.after,kind);
+  if(o.selection===null)memoryRequire(o.status==='UNAVAILABLE'&&o.reason==='not allocated'&&o.before===null&&o.after===null&&o.delta===null,'Unallocated domain cannot supply counters');
+  if(o.status==='UNAVAILABLE'){
+   memoryRequire(hostText(o.reason)&&o.delta===null,'Unavailable host domain must not supply a delta');
+   rows.push({kind,scope,selection:o.selection,status:o.status,reason:o.reason,values:null});
+   continue;
+  }
+  const a=o.before,b=o.after;
+  memoryRequire(o.selection!==null&&o.reason===null&&a!==null&&b!==null&&r.measurement_origin==='LINUX_SYSFS'&&
+   a.end_ns<=r.workload_begin_ns&&r.workload_end_ns<=b.begin_ns,'Host counter window does not enclose workload');
+  if(network){
+   memoryRequire(a.ifindex===b.ifindex&&memoryFields(o.delta,hostNetworkFields)&&hostNetworkFields.every(k=>hostUInt(o.delta[k])&&b.counters[k]>=a.counters[k]&&o.delta[k]===b.counters[k]-a.counters[k]),'Network counter identity, reset or delta mismatch');
+  }else{
+   const keys=['energy_delta_uj','interval_lower_ns','interval_upper_ns','average_power_lower_uw','average_power_upper_uw'];
+   memoryRequire(memoryFields(o.delta,keys)&&keys.every(k=>hostUInt(o.delta[k]))&&a.resolved_domain===b.resolved_domain&&a.range_uj===b.range_uj&&b.energy_uj>=a.energy_uj,'Energy identity, reset or unsafe delta');
+   const outer=BigInt(b.end_ns)-BigInt(a.begin_ns),inner=BigInt(b.begin_ns)-BigInt(a.end_ns),delta=BigInt(b.energy_uj)-BigInt(a.energy_uj),bound=BigInt(r.declared_maximum_power_uw),scale=1000000000n;
+   memoryRequire(inner>0n&&outer>=inner&&bound*outer<BigInt(a.range_uj)*scale&&delta*scale<=bound*outer,'Energy rollover ambiguity or invalid power bound');
+   const expected=[delta,inner,outer,delta*scale/outer,(delta*scale+inner-1n)/inner];
+   memoryRequire(keys.every((k,i)=>BigInt(o.delta[k])===expected[i]),'Energy delta or power interval mismatch');
+  }
+  rows.push({kind,scope,selection:o.selection,status:o.status,reason:null,values:{...o.delta}});
+ }
+ memoryRequire(await digest(canonicalMemory(r))===expectedRecordSha256,'Host domain observation digest mismatch');
+ return {schema:'zarc-studio.host-domain-inspection/1',recordSha256:expectedRecordSha256,association:'OFFLINE_SUPPLIED_EVIDENCE',
+  sourceAuthentication:'NOT VERIFIED',rows,record:r,interpretation:'Supplied Linux host interface and power-domain counters. Not attributed to a process, ECU or vehicle. Counter reset absence and calibration are NOT VERIFIED; no physical acceptance.',acceptance:'NOT RUN'};
+}
