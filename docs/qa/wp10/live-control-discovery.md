@@ -1,0 +1,7 @@
+# WP10 live-control discovery increment
+
+Source basis: Studio 3c32dd033644c0bd779137d139d4286213ed8c98.
+
+Added read-only browser DOM discovery of native, idless, dynamically present ARIA controls and open shadow roots; it does not retain input values. Candidate labels are not a computed accessibility tree, visibility is not actionability, closed shadow roots/frames and unvisited states remain outside coverage. The browser smoke now captures control snapshots for all ten workspace sections at six configured resolutions, including the smaller layout, and tests refusal and acceptance of source replacement. Existing automatic dialog acceptance elsewhere is explicitly logged, not counted as refusal verification. Screenshots remain NOT REVIEWED until inspected.
+
+Local isolated fixture evidence: Chromium 144.0.7559.96 via Python Playwright, synthetic DOM fixture, 10 assertions passed (native button, idless disabled, hidden, dynamic role, exclude status, closed dialog, open shadow root, workspace context, no input values, no functional claim). Node 22.16.0 syntax check passed for the snapshot module. Executed module Git blob 2369676a402f6fbbac7206703f06f144e6b3b854; SHA-256 27a2845b4ee3fb73b3e7687681e19814a25c505a2a2790cfbff8dcbe38cea6fb. The equivalent Node Playwright fixture and integrated smoke have NOT RUN locally. Full checkout failed DNS; no product screenshots or product pass claims. Run node tools/qa-control-snapshot-fixture.mjs with Playwright installed. All release criteria remain unchanged.
