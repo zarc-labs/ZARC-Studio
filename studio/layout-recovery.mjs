@@ -11,7 +11,8 @@ export function createLayoutRecovery(storage,validate){
  function stop(){enabled=false;last=null;}
  function save(layout){if(!enabled)throw Error('Layout retention is off');try{const next=encode(layout);if(read()!==last)throw Error('Current layout changed elsewhere; retention stopped');if(next!==last){storage.setItem(CURRENT_LAYOUT_KEY,next);last=next;}}catch(e){stop();throw e;}}
  return Object.freeze({enabled:()=>enabled,retained:read,stop,save,
-  resume(){if(enabled)throw Error('Layout retention already active');const raw=read();if(raw===null)return null;const layout=decode(raw);if(read()!==raw)throw Error('Current layout changed elsewhere');enabled=true;last=raw;return layout;},
+  inspect(expected){if(expected===null||read()!==expected)throw Error('Current layout changed elsewhere; review again');const layout=decode(expected);if(read()!==expected)throw Error('Current layout changed elsewhere; review again');return layout;},
+  resume(expected){if(enabled)throw Error('Layout retention already active');const raw=read();if(expected!==undefined&&raw!==expected)throw Error('Current layout changed elsewhere; review again');if(raw===null)return null;const layout=decode(raw);if(read()!==raw)throw Error('Current layout changed elsewhere');enabled=true;last=raw;return layout;},
   enable(layout){if(enabled||read()!==null)throw Error('Review or forget the retained layout first');enabled=true;last=null;save(layout);},
   forget(expected){if(expected===null||read()!==expected||enabled&&last!==expected)throw Error('Current layout changed elsewhere; no deletion');storage.removeItem(CURRENT_LAYOUT_KEY);stop();}
  });
