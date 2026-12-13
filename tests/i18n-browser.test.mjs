@@ -1,0 +1,43 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {existsSync,mkdirSync} from 'node:fs';
+import {join} from 'node:path';
+import {createWorkspaceServer} from '../desktop/main.mjs';
+import {catalogs} from '../studio/i18n-catalogs.mjs';
+let chromium,reason='Playwright unavailable';
+try{({chromium}=await import('playwright'));reason=existsSync(chromium.executablePath())?false:'Chromium binary unavailable';}catch{}
+test('locale browser matrix: switching, persistence, RTL, accessible labels and Unicode',{timeout:120000},async t=>{
+ if(reason){if(process.env.ZARC_REQUIRE_NEXT_STUDIO_BROWSER==='1')assert.fail(reason);t.skip(reason);return;}
+ const host=await createWorkspaceServer({router:{profileIds:[],close(){},hasPending:()=>false},scope:{workspaceId:'test-workspace',projectId:'test-project',sessionGeneration:1},token:'a'.repeat(64)});
+ let browser;
+ try{
+  browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+  const context=await browser.newContext({locale:'de-DE',viewport:{width:1440,height:900}}),page=await context.newPage(),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
+  await page.goto(host.origin+'/');await page.locator('#interfaceLanguage option').first().waitFor({state:'attached'});
+  assert.equal(await page.locator('html').getAttribute('lang'),'de');
+  await page.locator('#settings').click();
+  const screenshotDir=process.env.ZARC_I18N_SCREENSHOTS;
+  if(screenshotDir)mkdirSync(screenshotDir,{recursive:true});
+  for(const [code,catalog] of Object.entries(catalogs)){
+   await page.locator('#interfaceLanguage').selectOption(code);
+   assert.equal(await page.locator('html').getAttribute('lang'),code);
+   assert.equal(await page.locator('html').getAttribute('dir'),code==='ar'?'rtl':'ltr');
+   assert.equal(await page.locator('#settings').getAttribute('aria-label'),catalog.settings);
+   assert.equal(await page.locator('#nav button[data-page-id=vehicle]').textContent(),catalog.vehicle);
+   const layout=await page.locator('#settingsDialog').evaluate(d=>({w:d.clientWidth,scroll:d.scrollWidth}));
+   assert.ok(layout.scroll<=layout.w+2,code+' settings horizontal overflow');
+   if(screenshotDir&&['en','de','zh-Hant','ja','hi','ml','ar'].includes(code))await page.screenshot({path:join(screenshotDir,code+'-settings.png')});
+  }
+  await page.locator('#interfaceLanguage').selectOption('ar');await page.locator('#settingsClose').click();
+  await page.reload();await page.locator('#nav button').first().waitFor();
+  assert.equal(await page.locator('html').getAttribute('lang'),'ar');
+  await page.locator('#nav button[data-page-id=software]').click();
+  const unicode='/* ECU-001 العربية മലയാളം 日本語 */';
+  await page.locator('#sourceText').fill(unicode);
+  await page.locator('#settings').click();await page.locator('#interfaceLanguage').selectOption('en');await page.locator('#settingsClose').click();
+  assert.equal(await page.locator('#sourceText').inputValue(),unicode);
+  assert.equal(await page.locator('html').getAttribute('dir'),'ltr');
+  assert.deepEqual(errors,[]);
+ }finally{await browser?.close();await host.close();}
+});

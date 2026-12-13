@@ -34,3 +34,14 @@ test('static bindings reference known keys',()=>{
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
  for(const match of html.matchAll(/data-i18n(?:-aria)?="([^"]+)"/g))assert.ok(Object.hasOwn(catalogs.en,match[1]),match[1]);
 });
+
+test('migrated catalog keys have explicit source bindings (not a whole-product string audit)',()=>{
+ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+ const html=read('index.html'),app=read('studio/app.mjs'),core=read('studio/i18n.mjs');
+ const used=new Set([...html.matchAll(/data-i18n(?:-aria)?="([^"]+)"/g)].map(m=>m[1]));
+ for(const file of [app,core])for(const m of file.matchAll(/\b(?:t|plural)\('([^']+)'/g))used.add(m[1]);
+ for(const m of html.matchAll(/data-page="([^"]+)"/g))used.add(m[1]);
+ for(const key of ['toggleExplorer','toggleInspector','toggleMonitor','runPause','stopReference','results.one'])used.add(key);
+ for(const key of Object.keys(catalogs.en))assert.ok(used.has(key),'unused key '+key);
+ for(const key of used)assert.ok(Object.hasOwn(catalogs.en,key),'unknown key '+key);
+});
