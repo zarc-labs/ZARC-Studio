@@ -58,3 +58,10 @@ test('scratch source proposal requires separate write permission and exact befor
  a.configure({...config,provider:p.id});let r=await a.submit(a.prepare('source-proposal','rename',[src]).id);assert.throws(()=>a.applySource(r.id));
  a.configure({...config,provider:p.id,allowSource:true});r=await a.submit(a.prepare('source-proposal','rename',[src]).id);a.applySource(r.id);assert.equal(content,'int b;');a.rollback();assert.equal(content,'int a;');
 });
+
+test('configuration proposal requires explicit domain validator and exact context',async()=>{
+ const cfg={id:'config',kind:'configuration',label:'Configuration',revision:'current',text:'{"version":1,"name":"A"}'};
+ const provider={id:'config-example',local:true,respond:async()=>({answer:'Draft',citations:['config'],uncertainty:'Not verified',proposal:{kind:'configuration',target:'config',before:cfg.text,after:'{"version":1,"name":"B"}',rationale:'Example name'}})};
+ const deny=createAssistant({scope:()=>1,providers:[provider]});deny.configure({...config,provider:provider.id});await assert.rejects(deny.submit(deny.prepare('configuration-proposal','rename',[cfg]).id));
+ const a=createAssistant({scope:()=>1,providers:[provider],configuration:{validate:p=>JSON.parse(p.after).version===1}});a.configure({...config,provider:provider.id});const r=await a.submit(a.prepare('configuration-proposal','rename',[cfg]).id);assert.equal(r.proposal.kind,'configuration');
+});
