@@ -1,6 +1,7 @@
 /* Provisional engineering UI translations; not normative translations. */
 export const catalogs = {
   "en": {
+    "assistant": "Engineering assistant",
     "language": "Interface language",
     "auto": "Browser preference",
     "quickStart": "Quick start",
@@ -68,6 +69,7 @@ export const catalogs = {
     "stopReference": "Stop reference"
   },
   "de": {
+    "assistant": "Engineering-Assistent",
     "language": "Oberflächensprache",
     "auto": "Browsereinstellung",
     "quickStart": "Schnellstart",
@@ -135,6 +137,7 @@ export const catalogs = {
     "stopReference": "Referenz stoppen"
   },
   "fr": {
+    "assistant": "Assistant d’ingénierie",
     "language": "Langue de l’interface",
     "auto": "Préférence du navigateur",
     "quickStart": "Démarrage rapide",
@@ -202,6 +205,7 @@ export const catalogs = {
     "stopReference": "Arrêter la référence"
   },
   "es": {
+    "assistant": "Asistente de ingeniería",
     "language": "Idioma de la interfaz",
     "auto": "Preferencia del navegador",
     "quickStart": "Inicio rápido",
@@ -269,6 +273,7 @@ export const catalogs = {
     "stopReference": "Detener referencia"
   },
   "it": {
+    "assistant": "Assistente di ingegneria",
     "language": "Lingua dell’interfaccia",
     "auto": "Preferenza del browser",
     "quickStart": "Avvio rapido",
@@ -336,6 +341,7 @@ export const catalogs = {
     "stopReference": "Arresta riferimento"
   },
   "pt": {
+    "assistant": "Assistente de engenharia",
     "language": "Idioma da interface",
     "auto": "Preferência do navegador",
     "quickStart": "Início rápido",
@@ -403,6 +409,7 @@ export const catalogs = {
     "stopReference": "Parar referência"
   },
   "zh-Hans": {
+    "assistant": "工程助手",
     "language": "界面语言",
     "auto": "浏览器首选语言",
     "quickStart": "快速开始",
@@ -470,6 +477,7 @@ export const catalogs = {
     "stopReference": "停止参考仿真"
   },
   "zh-Hant": {
+    "assistant": "工程助理",
     "language": "介面語言",
     "auto": "瀏覽器偏好語言",
     "quickStart": "快速開始",
@@ -537,6 +545,7 @@ export const catalogs = {
     "stopReference": "停止參考模擬"
   },
   "ja": {
+    "assistant": "エンジニアリングアシスタント",
     "language": "表示言語",
     "auto": "ブラウザーの設定",
     "quickStart": "クイックスタート",
@@ -604,6 +613,7 @@ export const catalogs = {
     "stopReference": "参照モデルを停止"
   },
   "ko": {
+    "assistant": "엔지니어링 어시스턴트",
     "language": "인터페이스 언어",
     "auto": "브라우저 기본 설정",
     "quickStart": "빠른 시작",
@@ -671,6 +681,7 @@ export const catalogs = {
     "stopReference": "참조 정지"
   },
   "hi": {
+    "assistant": "इंजीनियरिंग सहायक",
     "language": "इंटरफ़ेस की भाषा",
     "auto": "ब्राउज़र की पसंद",
     "quickStart": "त्वरित शुरुआत",
@@ -738,6 +749,7 @@ export const catalogs = {
     "stopReference": "संदर्भ रोकें"
   },
   "ml": {
+    "assistant": "എഞ്ചിനീയറിംഗ് അസിസ്റ്റന്റ്",
     "language": "ഇന്റർഫേസ് ഭാഷ",
     "auto": "ബ്രൗസർ മുൻഗണന",
     "quickStart": "ദ്രുതാരംഭം",
@@ -805,6 +817,7 @@ export const catalogs = {
     "stopReference": "റഫറൻസ് നിർത്തുക"
   },
   "ar": {
+    "assistant": "مساعد هندسي",
     "language": "لغة الواجهة",
     "auto": "تفضيل المتصفح",
     "quickStart": "بدء سريع",
