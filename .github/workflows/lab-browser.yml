@@ -17,6 +17,11 @@ jobs:
         with:
           python-version: '3.12'
       - run: npm ci --ignore-scripts
+      # STUDIO-REV-000008: prove before any browser check runs that the engine file the app fetches
+      # at runtime (studio/app.mjs, ../node_modules/babylonjs/babylon.js) is the one this install
+      # just provided, and that the README commands still describe a real start path. Without this
+      # a browser run could pass while the digital twin silently degrades to the fallback panel.
+      - run: node tools/graphics-dependency.mjs --check
       - run: node tools/licence.mjs --check
       - run: npm install --ignore-scripts --no-save --no-package-lock playwright@1.58.2
       - run: npx playwright install --with-deps chromium
