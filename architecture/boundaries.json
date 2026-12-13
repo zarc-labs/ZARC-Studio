@@ -79,29 +79,6 @@
       "may_import_node": false
     },
     {
-      "id": "app",
-      "description": "Composition root of the browser application: wires elements, provider and view to the domain.",
-      "files": [
-        "lab/app.mjs",
-        "lab/architecture-studio.mjs",
-        "lab/measurement-entry.mjs",
-        "lab/measurement-studio.mjs",
-        "lab/replay.mjs",
-        "lab/source-studio.mjs",
-        "lab/topology-studio.mjs",
-        "lab/workspace.mjs",
-        "requirements/draft-store.mjs",
-        "requirements/explorer.mjs"
-      ],
-      "may_import": [
-        "core",
-        "domain",
-        "view",
-        "ui"
-      ],
-      "may_import_node": false
-    },
-    {
       "id": "studio",
       "description": "Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers.",
       "files": [
@@ -130,9 +107,10 @@
     },
     {
       "id": "ui",
-      "description": "Professional shell: commands, panels and themes. Environment-neutral presentation over immutable contracts; never reaches the filesystem and never decides authorization. Only runtime-client.mjs currently exists; shell.mjs, commands.mjs, panels.mjs, and themes.mjs are planned (see _planned).",
+      "description": "Reusable browser runtime transport and explicit local draft storage. Never decides native authorization.",
       "files": [
-        "ui/runtime-client.mjs"
+        "ui/runtime-client.mjs",
+        "requirements/draft-store.mjs"
       ],
       "may_import": [
         "core",
@@ -185,15 +163,6 @@
       "may_import_node": true
     },
     {
-      "id": "legacy",
-      "description": "Historical 0.1 domain model retained only for its regression tests; its obsolete renderer has been removed. No product layer may import it.",
-      "files": [
-        "src/*.mjs"
-      ],
-      "may_import": [],
-      "may_import_node": false
-    },
-    {
       "id": "tooling",
       "description": "Repository tools and validators. May read the code they check, and may use Node built-ins.",
       "files": [
@@ -202,8 +171,7 @@
       "may_import": [
         "core",
         "domain",
-        "view",
-        "app"
+        "view"
       ],
       "may_import_node": true
     },
@@ -218,7 +186,7 @@
     },
     {
       "id": "test",
-      "description": "Node test suite. May observe every layer, including the server-side services and the desktop host it must keep honest, and the legacy demonstration.",
+      "description": "Node tests for the active engineering modules, new application, trusted services and host.",
       "files": [
         "tests/*.mjs"
       ],
@@ -226,13 +194,11 @@
         "core",
         "domain",
         "view",
-        "app",
         "services",
         "ui",
         "cli",
         "desktop",
         "tooling",
-        "legacy",
         "runtime",
         "diagnostics",
         "studio"

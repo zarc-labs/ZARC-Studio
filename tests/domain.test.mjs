@@ -1,77 +1,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {Vehicle,Registry} from '../src/domain.mjs';
-
-const fixture=n=>JSON.parse(readFileSync(new URL(`../examples/${n}.json`,import.meta.url)));
-
-test('vendor local-name collision stays namespaced',()=>{
- const r=new Registry();
- r.install(fixture('alpha'));
- r.install(fixture('beta'));
- assert.equal(r.list().length,2);
- assert.notEqual(r.list()[0].key,r.list()[1].key);
- assert.notEqual(r.list()[0].unit,r.list()[1].unit);
-});
-
-test('permissions and executable capabilities rejected',()=>{
- const r=new Registry();
- const a=fixture('alpha');
- a.permissions=['network'];
- assert.throws(()=>r.install(a));
- assert.equal(r.list().length,0);
-});
-
-test('transactional manifest rejection',()=>{
- const r=new Registry();
- const a=fixture('alpha');
- a.signals.push({...a.signals[0]});
- assert.throws(()=>r.install(a));
- assert.equal(r.list().length,0);
-});
-
-test('uninstall does not affect unrelated provider',()=>{
- const r=new Registry();
- r.install(fixture('alpha'));
- r.install(fixture('beta'));
- assert.equal(r.uninstall('fictional.alpha@1.0.0'),true);
- assert.equal(r.list()[0].key,'fictional.beta/v1/velocity');
-});
-
-test('determinism and reset',()=>{
- const v=new Vehicle();
- const run=()=>Array.from({length:50},()=>v.step({throttle:.6,brake:0,steering:.2}));
- const first=run();
- v.reset();
- assert.deepEqual(run(),first);
- assert.equal(v.snapshot().timeMs,5000);
-});
-
-test('removal preview nonmutating; removed samples unavailable; restore',()=>{
- const v=new Vehicle();
- assert.deepEqual(v.previewRemoval('drive').signals,['acceleration']);
- assert.equal(v.samples().find(s=>s.id==='acceleration').quality,'valid');
- v.remove('drive');
- const s=v.step({throttle:1,brake:0,steering:0}).find(s=>s.id==='acceleration');
- assert.equal(s.quality,'unavailable');
- assert.equal(s.value,null);
- assert.equal(v.snapshot().speed,0);
- v.restore('drive');
- assert.equal(v.step({throttle:1,brake:0,steering:0}).find(s=>s.id==='acceleration').quality,'valid');
- assert.ok(v.snapshot().speed>0);
-});
-
-test('invalid simulation input leaves time unchanged',()=>{
- const v=new Vehicle();
- assert.throws(()=>v.step({throttle:2,brake:0,steering:0}));
- assert.equal(v.snapshot().timeMs,0);
-});
-
-test('sample provenance and timestamp',()=>{
- const v=new Vehicle();
- for(const s of v.step({throttle:0,brake:0,steering:0})){
-  assert.equal(s.timestampMs,100);
-  assert.equal(s.sourceKind,'simulated');
-  assert.equal(s.clockDomain,'simulation');
- }
-});
+import {Project,ReferenceProvider,samples,availability} from '../lab/domain.mjs';
+import {importVendorCapture} from '../lab/vendor.mjs';
+const fixture=()=>JSON.parse(readFileSync(new URL('../examples/lab-vendor.json',import.meta.url)));
+test('current engineering graph namespaces vendor records and removes only selected package',()=>{const p=new Project(),a=fixture(),b={...fixture(),id:'fictional.secondary'};p.install(a);p.install(b);const input={version:1,packageId:b.id,packageVersion:b.version,clockDomain:'fixture.clock',frames:[{timestampMs:0,values:{[b.signals[0].id]:1}}]};assert.match(importVendorCapture(p.snapshot().packages,input).at(0)[0].id,/^fictional\.secondary\//);p.uninstall(a.id);assert.deepEqual(p.snapshot().packages.map(m=>m.id),[b.id]);});
+test('current package admission is transactional',()=>{const p=new Project(),a=fixture();assert.throws(()=>p.install({...a,permissions:['network']}));assert.throws(()=>p.install({...a,signals:[...a.signals,a.signals[0]]}));assert.equal(p.snapshot().packages.length,0);});
+test('reference dynamics reset and reject invalid input without advancing time',()=>{const p=new Project(),r=new ReferenceProvider(),run=()=>Array.from({length:50},()=>r.step(p.snapshot(),{throttle:.6,brake:0,steering:.2}));const first=run();r.reset();assert.deepEqual(run(),first);r.reset();assert.throws(()=>r.step(p.snapshot(),{throttle:2,brake:0,steering:0}));assert.equal(r.state.timeMs,0);});
+test('ECU removal preview does not mutate and restore recovers availability',()=>{const p=new Project(),before=p.snapshot();assert.ok(p.preview('ecu-1').signals.includes('acceleration'));assert.deepEqual(p.snapshot(),before);p.remove('ecu-1');const a=samples(p.snapshot(),new ReferenceProvider().state).find(s=>s.id==='acceleration');assert.equal(a.quality,'unavailable');assert.equal(a.value,null);p.restore('ecu-1');assert.equal(availability(p.snapshot()).drive,true);});

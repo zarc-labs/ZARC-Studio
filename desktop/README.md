@@ -1,6 +1,6 @@
 # Optional local engineering workspace
 
-The trusted host prints the next-generation root application URL. The new shell directly consumes existing engineering modules, without embedding old frontend pages. Fixed native profiles remain separate from the editable synthetic project; previously retained workbenches are still served for regression and parity verification.
+The trusted host prints the next-generation root application URL. The new shell directly consumes existing engineering modules, without embedding old frontend pages. Fixed native profiles remain separate from the editable synthetic project; the trusted host serves only the new frontend and reusable admitted resources.
 
 From a committed clean Studio checkout, with a separate clean pinned ZARC checkout and an existing empty or dedicated output directory outside both repositories:
 

@@ -9,17 +9,15 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | core | 9 | nothing | refused | Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry, and the protocol-version-1 contracts shared by every consumer. Environment-neutral, so no Node built-in may appear here. |
 | domain | 27 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
 | view | 3 | core, domain | refused | Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state. |
-| app | 10 | core, domain, view, ui | refused | Composition root of the browser application: wires elements, provider and view to the domain. |
 | studio | 5 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
 | services | 1 | core, domain | permitted | Workspace, storage and project-session services. File access is authorized by the trusted local operator or host-issued grants; no renderer may import this layer. Only storage.mjs currently exists; workspace.mjs and project-session.mjs are planned (see _planned). |
-| ui | 1 | core, domain | refused | Professional shell: commands, panels and themes. Environment-neutral presentation over immutable contracts; never reaches the filesystem and never decides authorization. Only runtime-client.mjs currently exists; shell.mjs, commands.mjs, panels.mjs, and themes.mjs are planned (see _planned). |
+| ui | 2 | core, domain | refused | Reusable browser runtime transport and explicit local draft storage. Never decides native authorization. |
 | cli | 2 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
 | desktop | 4 | core, domain, services, ui, runtime | permitted | Desktop host: main process, inter-process protocol and IPC adapters. The main.mjs, ipc.mjs, development.mjs and build-evidence.mjs modules currently exist; protocol.mjs is planned (see _planned). Only ES modules are classified, so a CommonJS preload under desktop/ is outside this manifest and outside the check; until tools/architecture.py gains a CommonJS-aware resolver, the preload require() graph is unverified and the native boundary must not be called enforced. |
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
-| legacy | 1 | nothing | refused | Historical 0.1 domain model retained only for its regression tests; its obsolete renderer has been removed. No product layer may import it. |
-| tooling | 14 | core, domain, view, app | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. |
-| diagnostics | 5 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 68 | core, domain, view, app, services, ui, cli, desktop, tooling, legacy, runtime, diagnostics, studio | permitted | Node test suite. May observe every layer, including the server-side services and the desktop host it must keep honest, and the legacy demonstration. |
+| tooling | 14 | core, domain, view | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. |
+| diagnostics | 4 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
+| test | 68 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 
 ## Members
 
@@ -71,25 +69,12 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/instruments.mjs` imports: lab/measurement.mjs
 - `lab/renderer.mjs` imports: lab/gltf.mjs, lab/vehicle-geometry.mjs
 
-### app
-
-- `lab/app.mjs` imports: lab/domain.mjs, lab/project.mjs, lab/renderer.mjs, lab/simulation-engine.mjs, lab/simulation-reference.mjs, lab/vendor.mjs
-- `lab/architecture-studio.mjs` imports: lab/architecture-model.mjs, lab/architecture-viewport.mjs, lab/domain.mjs, lab/project.mjs, lab/simulation-reference.mjs, ui/runtime-client.mjs
-- `lab/measurement-entry.mjs` imports: lab/measurement-studio.mjs
-- `lab/measurement-studio.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs, ui/runtime-client.mjs
-- `lab/replay.mjs` imports: lab/measurement.mjs
-- `lab/source-studio.mjs` imports: core/semantic-rename.mjs, core/source-workbench.mjs, ui/runtime-client.mjs
-- `lab/topology-studio.mjs` imports: lab/domain.mjs, lab/project.mjs, lab/topology-workspace.mjs, ui/runtime-client.mjs
-- `lab/workspace.mjs` imports: core/contracts.mjs, lab/domain.mjs, lab/instruments.mjs, lab/measurement.mjs, lab/project.mjs, lab/renderer.mjs, ui/runtime-client.mjs
-- `requirements/draft-store.mjs` imports: requirements/draft-model.mjs
-- `requirements/explorer.mjs` imports: requirements/artifact-signature.mjs, requirements/draft-model.mjs, requirements/draft-store.mjs, requirements/reqif.mjs, requirements/trace-model.mjs, requirements/upstream-applicability.mjs, ui/runtime-client.mjs
-
 ### studio
 
 - `studio/app.mjs` imports: core/source-workbench.mjs, diagnostics/view.mjs, lab/architecture-model.mjs, lab/domain.mjs, lab/measurement-analysis.mjs, lab/measurement.mjs, lab/project.mjs, lab/renderer.mjs, lab/simulation-engine.mjs, lab/simulation-reference.mjs, requirements/trace-model.mjs, studio/development.mjs, studio/project-services.mjs, studio/requirements.mjs, studio/runtime.mjs
 - `studio/development.mjs` imports: ui/runtime-client.mjs
 - `studio/project-services.mjs` imports: core/saved-project-build.mjs, lab/project.mjs, ui/runtime-client.mjs
-- `studio/requirements.mjs` imports: requirements/draft-model.mjs
+- `studio/requirements.mjs` imports: requirements/draft-model.mjs, requirements/draft-store.mjs, requirements/reqif.mjs
 - `studio/runtime.mjs` imports: core/contracts.mjs, lab/measurement.mjs, lab/project.mjs, lab/renderer.mjs, ui/runtime-client.mjs
 
 ### services
@@ -98,6 +83,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 
 ### ui
 
+- `requirements/draft-store.mjs` imports: requirements/draft-model.mjs
 - `ui/runtime-client.mjs` imports: core/contracts.mjs, core/project-context.mjs, core/saved-project-build.mjs, lab/project.mjs
 
 ### cli
@@ -115,10 +101,6 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 ### runtime
 
 - `runtime/bridge.mjs` imports: core/contracts.mjs
-
-### legacy
-
-- `src/domain.mjs` imports: none
 
 ### tooling
 
@@ -139,7 +121,6 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 
 ### diagnostics
 
-- `diagnostics/app.mjs` imports: diagnostics/view.mjs, diagnostics/virtual-ecu.mjs
 - `diagnostics/lifecycle.mjs` imports: none
 - `diagnostics/review.mjs` imports: none
 - `diagnostics/view.mjs` imports: diagnostics/review.mjs
@@ -166,7 +147,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/diagnostic-review.test.mjs` imports: diagnostics/review.mjs
 - `tests/diagnostic-view.test.mjs` imports: diagnostics/view.mjs
 - `tests/diagnostic-virtual.test.mjs` imports: diagnostics/virtual-ecu.mjs
-- `tests/domain.test.mjs` imports: src/domain.mjs
+- `tests/domain.test.mjs` imports: lab/domain.mjs, lab/vendor.mjs
 - `tests/evidence.test.mjs` imports: lab/domain.mjs, lab/vendor.mjs
 - `tests/extension-sdk-v1.test.mjs` imports: cli/main.mjs, lab/extension-sdk-v1.mjs, lab/project.mjs
 - `tests/features.test.mjs` imports: none
@@ -174,7 +155,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/lab.test.mjs` imports: lab/domain.mjs, lab/renderer.mjs
 - `tests/licence-policy.test.mjs` imports: tools/licence-policy.mjs
 - `tests/licence.test.mjs` imports: tools/licence.mjs
-- `tests/measurement-analysis.test.mjs` imports: lab/measurement-analysis.mjs, lab/measurement-studio.mjs, lab/measurement.mjs
+- `tests/measurement-analysis.test.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs
 - `tests/measurement-archive.test.mjs` imports: lab/measurement.mjs, tools/measurement-archive.mjs
 - `tests/measurement-inspect.test.mjs` imports: lab/measurement.mjs, tools/measurement-inspect.mjs
 - `tests/measurement-review.test.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs, tools/measurement-review.mjs

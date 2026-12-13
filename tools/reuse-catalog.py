@@ -65,7 +65,7 @@ def self_test(document, owner):
         (lambda d: d["components"][0]["paths"].append(d["components"][0]["paths"][0]), "duplicate component path"),
         (lambda d: d["components"][0].update(layer="legacy"), "wrong-layer path"),
         (lambda d: d["components"][0].update(tests=["tests/nonexistent.mjs"]), "unknown or duplicate review test"),
-        (lambda d: d["components"][-1].update(decision="reuse"), "legacy must be retain-only"),
+        (lambda d: d["components"][-1].update(tests=[]), "missing paths or review tests"),
         (lambda d: d["components"][0].update(rationale=""), "missing rationale"),
         (lambda d: d["components"][0].update(decision="unknown"), "unknown reuse decision"),
     ]

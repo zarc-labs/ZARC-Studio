@@ -4,7 +4,7 @@
 
 *Concept artwork illustrating the visual digital twin vision; not a product screenshot or acceptance claim.*
 
-Status: the next-generation vehicle-centric root frontend is a development candidate. Existing engineering services are reused directly. Historical workbenches remain temporarily for independent parity and regression evidence, not as the new application's UI. No approved baseline or ZARC conformance claim.
+Status: the next-generation vehicle-centric root frontend is a development candidate. Existing engineering services are reused directly. Previous frontend application code has been retired from the current tree. Git history, tags and historical evidence remain available; old frontend evidence is not current product verification. No approved baseline or ZARC conformance claim.
 
 Studio is a vendor-neutral, local-first visual engineering environment for authorized synthetic, recorded and read-only live vehicle information. Product scope is controlled by [register](requirements/register.json) and [authority](requirements/authority.json). Upstream ZARC remains separate. No formal freeze or license change is implied.
 
