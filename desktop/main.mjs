@@ -7,6 +7,7 @@ import {parseArgs} from 'node:util';
 import {createRuntimeRouter,RUNTIME_PROFILES} from './ipc.mjs';
 import {createDevelopmentService,storedProjectContext} from './development.mjs';
 import {validateBoundedJson} from '../core/contracts.mjs';
+import {classifyBuildProjectBinding} from '../core/project-context.mjs';
 import {openWorkspaceStore} from '../services/storage.mjs';
 import {MAX_WORKSPACE_BYTES} from '../lab/project.mjs';
 
@@ -16,7 +17,7 @@ const assets=new Map([
  ['/','index.html'],['/index.html','index.html'],['/src/app.mjs','src/app.mjs'],['/src/domain.mjs','src/domain.mjs'],['/src/style.css','src/style.css'],
  ['/lab/','lab/index.html'],['/lab/index.html','lab/index.html'],['/lab/app.mjs','lab/app.mjs'],['/lab/style.css','lab/style.css'],
  ...['domain','project','renderer','vendor','gltf','vehicle-geometry','simulation-engine','simulation-reference','si-motion','virtual-hardware','measurement','instruments'].map(n=>['/lab/'+n+'.mjs','lab/'+n+'.mjs']),
- ...['errors','contracts','clock','bus','schema'].map(n=>['/core/'+n+'.mjs','core/'+n+'.mjs']),
+ ...['errors','contracts','clock','bus','schema','semantic-rename','project-context'].map(n=>['/core/'+n+'.mjs','core/'+n+'.mjs']),
  ['/node_modules/babylonjs/babylon.js','node_modules/babylonjs/babylon.js'],
  ['/lab/workspace.html','lab/workspace.html'],['/lab/workspace.mjs','lab/workspace.mjs'],['/lab/workspace.css','lab/workspace.css'],
  ['/diagnostics/','diagnostics/index.html'],['/diagnostics/index.html','diagnostics/index.html'],['/diagnostics/style.css','diagnostics/style.css'],
@@ -87,6 +88,12 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
  const profiles=router.profileIds.map(id=>({id,...RUNTIME_PROFILES[id]}));
  const session=()=>({version:1,scope:router.getScope?.()??scope,profiles,...(router.projectSwitch?{projectSwitch:true}:{})});
  let origin,closing;
+ async function bindBuild(job){
+  if(job===null)return null;
+  let current=null;
+  if(workspaceStore)try{current=storedProjectContext(await workspaceStore.read(),sourceRevision).context}catch{}
+  return {...job,storedProjectBinding:classifyBuildProjectBinding(job.context,current)};
+ }
  const server=createServer({requestTimeout:15000,headersTimeout:5000,keepAliveTimeout:2000,maxHeaderSize:8192},async(req,res)=>{
   try{
    if(req.socket.remoteAddress!=='127.0.0.1'||req.headers.host!==new URL(origin).host)return reject(res,403,'Loopback host required');
@@ -107,7 +114,7 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
     }
     if(req.method==='GET'&&req.url==='/api/v1/project-build'){
      if(!development?.projectBuild)return reject(res,404,'Project build unavailable');
-     return send(res,200,{version:1,build:await development.observeProjectBuild()});
+     return send(res,200,{version:1,build:await bindBuild(await development.observeProjectBuild())});
     }
     if(req.method==='GET'&&req.url===workspacePath){
      if(!workspaceStore)return reject(res,404,'Native workspace storage is not configured');
@@ -140,12 +147,12 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
      try{
       const record=await workspaceStore.read();
       if(router.hasPending()||development.hasPending())return reject(res,409,'Engineering execution is active');
-      return send(res,200,development.startProjectBuild(record,expected));
+      return send(res,200,await bindBuild(development.startProjectBuild(record,expected)));
      }catch{return reject(res,409,'Project build refused; reload active stored revision')}
     }
     if(req.url==='/api/v1/project-build/cancel'){
      if(!development?.projectBuild)return reject(res,404,'Project build unavailable');
-     try{const value=await body(req);if(!value||Object.keys(value).length!==1||typeof value.id!=='string')throw Error('Invalid build identity');return send(res,200,development.cancelProjectBuild(value.id))}
+     try{const value=await body(req);if(!value||Object.keys(value).length!==1||typeof value.id!=='string')throw Error('Invalid build identity');return send(res,200,await bindBuild(development.cancelProjectBuild(value.id)))}
      catch{return reject(res,409,'Project build cancellation refused')}
     }
     if(req.url==='/api/v1/development/debug'){
