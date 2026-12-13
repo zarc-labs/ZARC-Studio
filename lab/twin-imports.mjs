@@ -248,8 +248,12 @@ export function fromKicadBoard(input,scope){
    need(++padCount<=12000&&typeof p[1]==='string'&&p[1].length<=96&&['thru_hole','smd','connect','np_thru_hole'].includes(p[2])&&text(p[3],64),'Invalid or oversized pad inventory');
    const pa=vector(p,'at',2,3),size=vector(p,'size',2),pl=record(p,'layers');
    need(size.every(v=>v>0)&&pl.length>=2&&pl.length<=128&&pl.slice(1).every(v=>text(v,128)),'Invalid pad size/layers');
+   const drill=record(p,'drill',false);
+   const centeredRound=drill?.length===2&&typeof drill[1]==='string';
+   const drillMm=centeredRound?number(drill[1],{positive:true}):null;
+   need(drillMm===null||drillMm<=Math.min(...size),'Pad drill exceeds pad dimensions');
    const pid=fid+'/pad/'+i;
-   b.add(pid,fid,'pad',reference+' pad '+(p[1]||'(unnumbered)'),{padNumber:p[1],padType:p[2],shape:p[3],localXmm:pa[0],localYmm:pa[1],localRotationDeg:pa[2]??0,widthMm:size[0],heightMm:size[1],declaredLayers:JSON.stringify(pl.slice(1)),identityScope:'revision-local; explicit registry association required'});
+   b.add(pid,fid,'pad',reference+' pad '+(p[1]||'(unnumbered)'),{padNumber:p[1],padType:p[2],shape:p[3],localXmm:pa[0],localYmm:pa[1],localRotationDeg:pa[2]??0,boardRotationDeg:pa[2]??0,drillMm,drillProfile:drill===null?'absent':centeredRound?'centered-round':'unsupported-oval-offset-or-extended',widthMm:size[0],heightMm:size[1],declaredLayers:JSON.stringify(pl.slice(1)),identityScope:'revision-local; explicit registry association required'});
    connect(p,pid);
   }
  }
@@ -270,7 +274,7 @@ export function fromKicadBoard(input,scope){
   }else{
    const at=vector(t,'at',2),diameter=number(field(t,'size'),{positive:true}),drill=number(field(t,'drill'),{positive:true}),ls=record(t,'layers');
    need(drill<=diameter&&ls.length===3&&ls.slice(1).every(v=>layers.has(v)),'Invalid via layer or dimensions');
-   b.add(tid,'pcb','via','Via '+i,{xMm:at[0],yMm:at[1],diameterMm:diameter,drillMm:drill,layers:JSON.stringify(ls.slice(1)),sourceObjectId:rawId});
+   b.add(tid,'pcb','via','Via '+i,{xMm:at[0],yMm:at[1],diameterMm:diameter,drillMm:drill,viaType:t[1]==='blind'?'blind':t[1]==='micro'?'micro':'through-declared',layers:JSON.stringify(ls.slice(1)),sourceObjectId:rawId});
   }
   connect(t,tid);
  }
