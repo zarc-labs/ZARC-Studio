@@ -90,7 +90,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `studio/development.mjs` imports: ui/runtime-client.mjs
 - `studio/project-services.mjs` imports: core/saved-project-build.mjs, lab/project.mjs, ui/runtime-client.mjs
 - `studio/requirements.mjs` imports: requirements/draft-model.mjs
-- `studio/runtime.mjs` imports: core/contracts.mjs, lab/measurement.mjs, lab/project.mjs, ui/runtime-client.mjs
+- `studio/runtime.mjs` imports: core/contracts.mjs, lab/measurement.mjs, lab/project.mjs, lab/renderer.mjs, ui/runtime-client.mjs
 
 ### services
 

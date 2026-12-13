@@ -332,7 +332,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   const id=info.pickInfo?.pickedMesh?.metadata?.ecu;
   if(id&&typeof onPick==='function')onPick(id);
  });
- engine.runRenderLoop(()=>{if(!document.hidden)scene.render()});
+ engine.runRenderLoop(()=>{if(!document.hidden&&canvas.isConnected&&canvas.clientWidth>0&&canvas.clientHeight>0)scene.render()});
  const visibility=()=>{lastFrame=null;sinceCheck=0;frameCount=0;lastFps=0;adaptive.reset();frameWindow.reset();intervalStats=frameWindow.stats();if(!document.hidden)engine.resize()};
  document.addEventListener('visibilitychange',visibility);
  const resize=()=>engine.resize();
