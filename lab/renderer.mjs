@@ -174,7 +174,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
  let authoredKind=null,authoredParts=[],authoredMaterials=new Map(),topologyKey=null,groupFilter='',orbit=false,projection='perspective',userReduced=false;
  function setProjection(value){if(!['perspective','orthographic'].includes(value))throw Error('Invalid projection');projection=value;camera.mode=value==='orthographic'?B.Camera.ORTHOGRAPHIC_CAMERA:B.Camera.PERSPECTIVE_CAMERA;updateOrtho();}
  function updateOrtho(){if(projection!=='orthographic')return;const ratio=Math.max(.1,engine.getRenderWidth()/Math.max(1,engine.getRenderHeight())),height=camera.radius*.42;camera.orthoTop=height;camera.orthoBottom=-height;camera.orthoLeft=-height*ratio;camera.orthoRight=height*ratio;}
- function clearAuthored(){for(const p of authoredParts)p.mesh.dispose();for(const m of authoredMaterials.values())m.material.dispose();authoredParts=[];authoredMaterials.clear();authoredKind=null;}
+ function clearAuthored(){for(const p of authoredParts){shadows?.removeShadowCaster(p.mesh);p.mesh.dispose();}for(const m of authoredMaterials.values())m.material.dispose();authoredParts=[];authoredMaterials.clear();authoredKind=null;}
  function buildAuthored(kind){if(!authoredGeometry||kind===authoredKind)return;const geometry=createVehicleGeometry(kind,{detail:'standard'});clearAuthored();groupFilter='';
   for(const [role,spec] of Object.entries(geometry.materials)){const material=new B.PBRMaterial('authored-'+role,scene);material.albedoColor=new B.Color3(...spec.baseColor.slice(0,3));material.metallic=spec.metallic;material.roughness=spec.roughness;material.backFaceCulling=!spec.doubleSided;material.twoSidedLighting=spec.doubleSided;if(role==='lamp'){material.emissiveColor=new B.Color3(.38,.72,1);material.emissiveIntensity=.9;}if(role==='paint'){material.clearCoat.isEnabled=true;material.clearCoat.intensity=.7;}authoredMaterials.set(role,{material,alpha:spec.baseColor[3]});}
   for(const part of geometry.components){const mesh=new B.Mesh('authored-'+part.id,scene),data=new B.VertexData();data.positions=part.positions.map((v,i)=>i%3===2?-v:v);data.normals=part.normals.map((v,i)=>i%3===2?-v:v);data.indices=part.indices.slice();for(let i=0;i<data.indices.length;i+=3){const tmp=data.indices[i+1];data.indices[i+1]=data.indices[i+2];data.indices[i+2]=tmp;}data.uvs=part.uvs;data.applyToMesh(mesh);const base=new B.Vector3(part.transform.translation[0],part.transform.translation[1],-part.transform.translation[2]),offset=new B.Vector3(part.explodeOffset[0],part.explodeOffset[1],-part.explodeOffset[2]);mesh.position.copyFrom(base);mesh.material=authoredMaterials.get(part.role).material;mesh.parent=part.wheel?root:shell;mesh.receiveShadows=true;mesh.isPickable=false;cast(mesh);authoredParts.push({mesh,base,offset,id:part.id,name:part.name,group:part.group,role:part.role,wheel:part.wheel??null,triangles:part.indices.length/3});}authoredKind=kind;}
@@ -221,7 +221,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
  function sync(p,id){
   const key=JSON.stringify([p.kind,p.ecus.map(e=>[e.id,e.xyz,e.enabled]),p.links]);snapshot=p;selected=id;if(authoredGeometry)buildAuthored(p.kind);
   if(key===topologyKey){for(const e of p.ecus){const m=markers.get(e.id);if(m)m.material=e.id===id?selectedMat:e.enabled?accent:offline;}apply();return;}
-  topologyKey=key;for(const m of markers.values())m.dispose();markers=new Map();
+  topologyKey=key;for(const m of markers.values()){shadows?.removeShadowCaster(m);m.dispose();}markers=new Map();
   for(const arc of arcs)arc.mesh.dispose();arcs=[];
   for(const packet of packets)packet.mesh.dispose();packets=[];
   for(const e of p.ecus){
@@ -317,7 +317,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    for(const pivot of wheelPivots)pivot.rotation.y=-motionState.steering*.42;
    for(const wheel of assetWheels)wheel.pivot.rotation[wheel.axis]=spin*wheel.sign;
   }
-  if(flows&&!reduced)for(const packet of packets.slice(0,flowLimit)){
+  if(flows&&!reduced&&!userReduced)for(const packet of packets.slice(0,flowLimit)){
    packet.t=(packet.t+dt*packet.speed)%1;
    const position=packet.t*(packet.points.length-1),index=Math.min(packet.points.length-2,Math.floor(position)),fraction=position-index;
    B.Vector3.LerpToRef(packet.points[index],packet.points[index+1],fraction,packet.mesh.position);
@@ -362,7 +362,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   setReducedMotion(value){userReduced=Boolean(value);if(userReduced)orbit=false;},
   setOrbit(enabled){if(enabled&&(reduced||userReduced))throw Error('Orbit unavailable with reduced motion');orbit=Boolean(enabled);},
   viewpoint(){return {alpha:Math.atan2(Math.sin(camera.alpha),Math.cos(camera.alpha)),beta:camera.beta,radius:camera.radius,target:camera.target.asArray(),projection}},
-  restoreViewpoint(v){if(!v||![v.alpha,v.beta,v.radius,...(v.target??[])].every(Number.isFinite)||v.target?.length!==3||v.beta<.05||v.beta>Math.PI-.05||v.radius<1.2||v.radius>24||v.target.some(n=>Math.abs(n)>100))throw Error('Invalid viewpoint');camera.alpha=v.alpha;camera.beta=v.beta;camera.radius=v.radius;camera.setTarget(new B.Vector3(...v.target));setProjection(v.projection);},
+  restoreViewpoint(v){if(!v||![v.alpha,v.beta,v.radius,...(v.target??[])].every(Number.isFinite)||v.target?.length!==3||v.beta<.05||v.beta>Math.PI-.05||v.radius<1.2||v.radius>24||v.target.some(n=>Math.abs(n)>100))throw Error('Invalid viewpoint');camera.setTarget(new B.Vector3(...v.target));camera.alpha=v.alpha;camera.beta=v.beta;camera.radius=v.radius;setProjection(v.projection);},
   captureImage(width){if(![1280,1920,3840].includes(width)||!canvas.clientWidth||!canvas.clientHeight)throw Error('Open the visible viewport before exporting');if(typeof B.Tools.CreateScreenshotUsingRenderTarget!=='function')throw Error('Screenshot unavailable on this renderer');return new Promise((resolve,reject)=>{let settled=false;const timeout=setTimeout(()=>{if(!settled){settled=true;reject(Error('Renderer did not return an image'));}},20000);try{B.Tools.CreateScreenshotUsingRenderTarget(engine,camera,{width,height:width*9/16},data=>{if(settled)return;settled=true;clearTimeout(timeout);if(typeof data!=='string'||!data.startsWith('data:image/png;base64,'))reject(Error('Invalid renderer image'));else resolve(data);},'image/png');}catch(e){clearTimeout(timeout);settled=true;reject(e);}})},
   setCamera(v){
    if(v==='engineering'){camera.alpha=-Math.PI/3.4;camera.beta=1.12;camera.radius=6.0;camera.setTarget(new B.Vector3(0,.7,0))}

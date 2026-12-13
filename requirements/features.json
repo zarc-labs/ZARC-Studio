@@ -27,7 +27,7 @@
       "id": "STU-FEAT-002",
       "name": "Declarative vendor signal admission",
       "summary": "Reads versioned vendor signal documents, preserves namespace, type, unit and provenance, and refuses incompatible manifests.",
-      "state": "TESTED",
+      "state": "IMPLEMENTED",
       "requirements": [
         "STU-SIG-001",
         "STU-SIG-002",
@@ -110,7 +110,7 @@
       "id": "STU-FEAT-006",
       "name": "Fixed-step reference dynamics",
       "summary": "Deterministic speed, acceleration, steering and position integration with scenario reset.",
-      "state": "TESTED",
+      "state": "IMPLEMENTED",
       "requirements": [
         "STU-SIM-002",
         "STU-SIM-004"

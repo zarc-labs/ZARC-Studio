@@ -7,11 +7,11 @@ Published by `tools/features.py` from `requirements/features.json`, the Studio r
 | Identifier | Feature | State | Requirements | Baseline records | Tests |
 | --- | --- | --- | --- | --- | --- |
 | STU-FEAT-001 | Unified vehicle-centric Studio workspace | IMPLEMENTED | 5 | none | 1 |
-| STU-FEAT-002 | Declarative vendor signal admission | TESTED | 5 | ZARC-ENG-001 | 2 |
+| STU-FEAT-002 | Declarative vendor signal admission | IMPLEMENTED | 5 | ZARC-ENG-001 | 2 |
 | STU-FEAT-003 | Virtual Lab viewport | IMPLEMENTED | 2 | none | 1 |
 | STU-FEAT-004 | Bounded local glTF and GLB import | TESTED | 1 | none | 1 |
 | STU-FEAT-005 | Reversible architecture transactions | IMPLEMENTED | 3 | none | 3 |
-| STU-FEAT-006 | Fixed-step reference dynamics | TESTED | 2 | none | 1 |
+| STU-FEAT-006 | Fixed-step reference dynamics | IMPLEMENTED | 2 | none | 1 |
 | STU-FEAT-007 | Register and baseline gates | TESTED | 3 | none | 3 |
 | STU-FEAT-008 | Upstream baseline reconciliation | IMPLEMENTED | 1 | none | 1 |
 | STU-FEAT-009 | Dependency licence admission | TESTED | 1 | none | 1 |
@@ -79,23 +79,23 @@ Every Studio requirement appears once. A requirement without a feature is planne
 | STU-3D-005 | DRAFT | STU-FEAT-003 | tests/lab.test.mjs |
 | STU-3D-006 | DRAFT | no feature | none |
 | STU-3D-007 | DRAFT | no feature | none |
-| STU-ARC-001 | TESTED | STU-FEAT-001 | tests/next-studio.test.mjs |
-| STU-ARC-002 | TESTED | STU-FEAT-005 | tests/domain.test.mjs, tests/evidence.test.mjs, tests/next-studio.test.mjs |
-| STU-ARC-003 | TESTED | STU-FEAT-005 | tests/domain.test.mjs, tests/evidence.test.mjs, tests/next-studio.test.mjs |
-| STU-ARC-004 | TESTED | STU-FEAT-001, STU-FEAT-015 | tests/architecture-topology.test.mjs, tests/next-studio.test.mjs, tests/topology-workspace.test.mjs |
-| STU-ARC-005 | TESTED | STU-FEAT-005, STU-FEAT-015 | tests/architecture-topology.test.mjs, tests/domain.test.mjs, tests/evidence.test.mjs, tests/next-studio.test.mjs, tests/topology-workspace.test.mjs |
-| STU-ARC-006 | TESTED | STU-FEAT-001, STU-FEAT-015 | tests/architecture-topology.test.mjs, tests/next-studio.test.mjs, tests/topology-workspace.test.mjs |
+| STU-ARC-001 | DRAFT | STU-FEAT-001 | tests/next-studio.test.mjs |
+| STU-ARC-002 | DRAFT | STU-FEAT-005 | tests/domain.test.mjs, tests/evidence.test.mjs, tests/next-studio.test.mjs |
+| STU-ARC-003 | DRAFT | STU-FEAT-005 | tests/domain.test.mjs, tests/evidence.test.mjs, tests/next-studio.test.mjs |
+| STU-ARC-004 | DRAFT | STU-FEAT-001, STU-FEAT-015 | tests/architecture-topology.test.mjs, tests/next-studio.test.mjs, tests/topology-workspace.test.mjs |
+| STU-ARC-005 | DRAFT | STU-FEAT-005, STU-FEAT-015 | tests/architecture-topology.test.mjs, tests/domain.test.mjs, tests/evidence.test.mjs, tests/next-studio.test.mjs, tests/topology-workspace.test.mjs |
+| STU-ARC-006 | DRAFT | STU-FEAT-001, STU-FEAT-015 | tests/architecture-topology.test.mjs, tests/next-studio.test.mjs, tests/topology-workspace.test.mjs |
 | STU-ARC-007 | DRAFT | no feature | none |
-| STU-SIG-001 | TESTED | STU-FEAT-002 | tests/evidence.test.mjs, tests/vendor.test.mjs |
-| STU-SIG-002 | TESTED | STU-FEAT-002, STU-FEAT-016 | tests/evidence.test.mjs, tests/measurement.test.mjs, tests/runtime-native-measurement.test.mjs, tests/vendor.test.mjs |
-| STU-SIG-003 | TESTED | STU-FEAT-002, STU-FEAT-016 | tests/evidence.test.mjs, tests/measurement.test.mjs, tests/runtime-native-measurement.test.mjs, tests/vendor.test.mjs |
+| STU-SIG-001 | DRAFT | STU-FEAT-002 | tests/evidence.test.mjs, tests/vendor.test.mjs |
+| STU-SIG-002 | DRAFT | STU-FEAT-002, STU-FEAT-016 | tests/evidence.test.mjs, tests/measurement.test.mjs, tests/runtime-native-measurement.test.mjs, tests/vendor.test.mjs |
+| STU-SIG-003 | DRAFT | STU-FEAT-002, STU-FEAT-016 | tests/evidence.test.mjs, tests/measurement.test.mjs, tests/runtime-native-measurement.test.mjs, tests/vendor.test.mjs |
 | STU-SIG-004 | DRAFT | no feature | none |
 | STU-SIG-005 | TESTED | STU-FEAT-019 | tests/vendor.test.mjs |
-| STU-SIG-006 | TESTED | STU-FEAT-016 | tests/measurement.test.mjs, tests/runtime-native-measurement.test.mjs |
-| STU-SIG-007 | TESTED | STU-FEAT-016, STU-FEAT-017 | tests/lab.test.mjs, tests/measurement.test.mjs, tests/runtime-native-measurement.test.mjs, tools/replay-browser-smoke.mjs |
+| STU-SIG-006 | DRAFT | STU-FEAT-016 | tests/measurement.test.mjs, tests/runtime-native-measurement.test.mjs |
+| STU-SIG-007 | DRAFT | STU-FEAT-016, STU-FEAT-017 | tests/lab.test.mjs, tests/measurement.test.mjs, tests/runtime-native-measurement.test.mjs, tools/replay-browser-smoke.mjs |
 | STU-SIG-008 | DRAFT | STU-FEAT-018 | tests/test_measurement_mdf.py |
 | STU-SIG-009 | DRAFT | no feature | none |
-| STU-EXT-001 | TESTED | STU-FEAT-002 | tests/evidence.test.mjs, tests/vendor.test.mjs |
+| STU-EXT-001 | DRAFT | STU-FEAT-002 | tests/evidence.test.mjs, tests/vendor.test.mjs |
 | STU-EXT-002 | TESTED | STU-FEAT-002, STU-FEAT-012 | tests/evidence.test.mjs, tests/vendor.test.mjs |
 | STU-EXT-003 | DRAFT | no feature | none |
 | STU-EXT-004 | TESTED | STU-FEAT-021 | tests/evidence.test.mjs |
@@ -104,13 +104,13 @@ Every Studio requirement appears once. A requirement without a feature is planne
 | STU-EXT-007 | DRAFT | no feature | none |
 | STU-EXT-008 | DRAFT | no feature | none |
 | STU-SIM-001 | DRAFT | no feature | none |
-| STU-SIM-002 | TESTED | STU-FEAT-006, STU-FEAT-017 | tests/lab.test.mjs, tests/measurement.test.mjs, tools/replay-browser-smoke.mjs |
+| STU-SIM-002 | DRAFT | STU-FEAT-006, STU-FEAT-017 | tests/lab.test.mjs, tests/measurement.test.mjs, tools/replay-browser-smoke.mjs |
 | STU-SIM-003 | DRAFT | no feature | none |
-| STU-SIM-004 | TESTED | STU-FEAT-006, STU-FEAT-017 | tests/lab.test.mjs, tests/measurement.test.mjs, tools/replay-browser-smoke.mjs |
+| STU-SIM-004 | DRAFT | STU-FEAT-006, STU-FEAT-017 | tests/lab.test.mjs, tests/measurement.test.mjs, tools/replay-browser-smoke.mjs |
 | STU-SIM-005 | DRAFT | no feature | none |
 | STU-SIM-006 | DRAFT | no feature | none |
 | STU-SIM-007 | DRAFT | no feature | none |
-| STU-SDV-001 | TESTED | STU-FEAT-012 | none |
+| STU-SDV-001 | DRAFT | STU-FEAT-012 | none |
 | STU-SDV-002 | DRAFT | STU-FEAT-014 | none |
 | STU-SDV-003 | TESTED | STU-FEAT-020 | tests/evidence.test.mjs, tests/lab.test.mjs |
 | STU-SDV-004 | DRAFT | no feature | none |
