@@ -4,10 +4,34 @@ import {createRuntimeClient,runtimeControls} from '../ui/runtime-client.mjs';
 import {createP01NativeProject,parseP01DemandSchedule} from '../lab/project.mjs';
 import {runtimeMeasurementViews} from '../lab/measurement.mjs';
 import {makeRenderer} from '../lab/renderer.mjs';
-import {describeRuntimeCapabilities,runtimeResourceEvidence} from './runtime-observation.mjs';
+import {describeRuntimeCapabilities,runtimeResourceEvidence,createRuntimeReportView,filterRuntimeReportRows} from './runtime-observation.mjs';
 export function mountNativeRuntime($,notify,download,openMeasurement){
  const client=createRuntimeClient();let profile=null,descriptor=null,snapshot=null,active=null,busy=false,polling=false,timer=null,lastReport=null,epoch=0,recoveries=[],measurements=[],measuredOperation=null;
  const status=text=>{$('nativeStatus').textContent=text;};
+ let reportView=null;
+ function renderReportRows(){
+  const root=$('nativeObservationRows');root.replaceChildren();
+  $('nativeObservationExport').disabled=!reportView;
+  $('nativeObservationComponent').disabled=!reportView?.rows.length;
+  $('nativeObservationQuery').disabled=!reportView?.rows.length;
+  if(!reportView){$('nativeObservationState').textContent='UNAVAILABLE — no admitted completed observation report.';return;}
+  const rows=filterRuntimeReportRows(reportView,{component:$('nativeObservationComponent').value,query:$('nativeObservationQuery').value});
+  $('nativeObservationState').textContent=reportView.interpretation+' · '+rows.length+' / '+reportView.rows.length+' rows · '+(reportView.omissionReason??'')+' · clock mapping UNAVAILABLE';
+  for(const row of rows){
+   const tr=document.createElement('tr');
+   for(const v of [row.ordinal,row.component,row.kind,row.clock??'UNAVAILABLE',row.timeMs===null?'UNAVAILABLE':row.timeMs+' ms',row.quality,JSON.stringify(row.values)]){
+    const td=document.createElement('td');td.textContent=String(v);tr.append(td);
+   }
+   root.append(tr);
+  }
+ }
+ function setReportView(view=null){
+  reportView=view;$('nativeObservationComponent').replaceChildren(new Option('All components',''),...[...new Set(view?.rows.map(r=>r.component)??[])].sort().map(v=>new Option(v,v)));
+  $('nativeObservationQuery').value='';renderReportRows();
+ }
+ $('nativeObservationComponent').onchange=renderReportRows;
+ $('nativeObservationQuery').oninput=renderReportRows;
+ $('nativeObservationExport').onclick=()=>{if(reportView)download('zarc-runtime-session-report.json',JSON.stringify(reportView,null,2));};
  function renderResourceEvidence(report=null){$('nativeResourceSummary').textContent=runtimeResourceEvidence(profile,report);}
  let twinRenderer=null,twinFrames=[],twinEpoch=0,twinOpening=false,twinProvisional=false,twinRequested=0;
  const twinModel={kind:'EV',ecus:[{id:'front',xyz:[1.35,.8,-.52],enabled:false},{id:'rear',xyz:[-1.35,.8,.52],enabled:false},{id:'body',xyz:[.8,.72,.72],enabled:false},{id:'power',xyz:[-.8,.72,-.72],enabled:false},{id:'hpc',xyz:[0,1.05,0],enabled:false}],links:[{from:'body',to:'front',kind:'network'},{from:'power',to:'rear',kind:'network'},{from:'front',to:'hpc',kind:'network'},{from:'rear',to:'hpc',kind:'network'}]};
@@ -18,7 +42,7 @@ export function mountNativeRuntime($,notify,download,openMeasurement){
  $('nativeTwinFrame').oninput=()=>{try{renderTwin();}catch(e){notify(e.message);}};
  $('nativeTwinOpen').onclick=async()=>{if(!twinFrames.length||twinRenderer||twinOpening)return;const attempt=++twinEpoch;twinOpening=true;$('nativeTwinOpen').disabled=true;$('nativeTwinCanvas').hidden=false;let candidate=null;try{candidate=await makeRenderer($('nativeTwinCanvas'),null,()=>{if(attempt===twinEpoch&&twinRenderer)$('nativeTwinStats').textContent=JSON.stringify(twinRenderer.stats(),null,2);},{authoredGeometry:true});if(attempt!==twinEpoch){candidate.dispose();return;}candidate.setFlows(false);candidate.sync(twinModel,null);candidate.motion(null);candidate.setView('xray');twinRenderer=candidate;$('nativeTwinStats').textContent=JSON.stringify(candidate.stats(),null,2);$('nativeTwinClose').disabled=false;renderTwin();}catch(e){candidate?.dispose();if(attempt===twinEpoch){twinRenderer=null;$('nativeTwinCanvas').hidden=true;$('nativeTwinOpen').disabled=false;notify('Native 3D unavailable; retained values remain: '+e.message);}}finally{if(attempt===twinEpoch)twinOpening=false;}};
  $('nativeTwinClose').onclick=closeTwinRenderer;
- function clearMeasurements(){renderResourceEvidence();clearTwin();$('nativeDiagnostics').textContent='';measurements=[];measuredOperation=null;$('nativeMeasurement').replaceChildren();}
+ function clearMeasurements(){setReportView();renderResourceEvidence();clearTwin();$('nativeDiagnostics').textContent='';measurements=[];measuredOperation=null;$('nativeMeasurement').replaceChildren();}
  function controls(){const c=runtimeControls(descriptor,profile,snapshot,Boolean(active),busy||polling);
   $('nativeConnect').disabled=Boolean(active)||busy||polling;$('nativeToken').disabled=$('nativeConnect').disabled;$('nativeDisconnect').disabled=!client.session||busy||polling;
   $('nativeProfile').disabled=!client.session||Boolean(active)||busy||polling;
@@ -54,7 +78,7 @@ export function mountNativeRuntime($,notify,download,openMeasurement){
    const value=await client.observe(op.subscription,op.id,op.profileId);if(active!==op)return;snapshot=value;
    $('nativeDiagnostics').textContent=value.operation.diagnostics.map(d=>d.code+': '+d.message).join(' · ');if(value.live)showTwin(value.live.frames,{provisional:true,requested:value.live.requestedGrants});else if(twinProvisional&&!value.report){if(value.operation.status!=='running'||value.cancelRequested)clearTwin();else $('nativeTwinState').textContent='Last provisional frame only · fresh observation unavailable · acceptance NOT RUN';}
    status(value.operation.status+' · '+(value.cleanupPending?'cleanup/execution pending':'settled')+(value.progress?' · '+value.progress.observedGrants+'/'+value.progress.requestedGrants+' provisional grants':''));
-   if(value.report){try{renderResourceEvidence(value.report);}catch(e){renderResourceEvidence();notify('Resource evidence projection unavailable: '+e.message);}lastReport=value.report;$('nativeReport').textContent=JSON.stringify(value.report,null,2);if(measuredOperation!==value.operation.id){measuredOperation=value.operation.id;try{const {workspaceId,projectId,sessionGeneration,id}=value.operation;measurements=runtimeMeasurementViews({version:1,workspaceId,projectId,sessionGeneration,sessionId:id,providerId:descriptor.id,mode:profile.mode},value.report,descriptor.version);$('nativeMeasurement').replaceChildren(...measurements.map((m,i)=>new Option(m.run,String(i))));if(value.report.profile==='p01-native'&&measurements.some(m=>m.run==='p01'))showTwin(value.report.frames);else clearTwin();}catch(e){clearTwin();notify('Native measurement unavailable: '+e.message+'; raw summary retained.');}}}
+   if(value.report){try{renderResourceEvidence(value.report);}catch(e){renderResourceEvidence();notify('Resource evidence projection unavailable: '+e.message);}lastReport=value.report;$('nativeReport').textContent=JSON.stringify(value.report,null,2);if(measuredOperation!==value.operation.id){measuredOperation=value.operation.id;try{const {workspaceId,projectId,sessionGeneration,id}=value.operation;const identity={version:1,workspaceId,projectId,sessionGeneration,sessionId:id,providerId:descriptor.id,mode:profile.mode};try{setReportView(createRuntimeReportView(identity,value.report,descriptor.version));}catch(e){setReportView();notify('Structured native report unavailable: '+e.message);}measurements=runtimeMeasurementViews(identity,value.report,descriptor.version);$('nativeMeasurement').replaceChildren(...measurements.map((m,i)=>new Option(m.run,String(i))));if(value.report.profile==='p01-native'&&measurements.some(m=>m.run==='p01'))showTwin(value.report.frames);else clearTwin();}catch(e){clearTwin();notify('Native measurement unavailable: '+e.message+'; raw summary retained.');}}}
    if(value.cleanupPending||['queued','running'].includes(value.operation.status))timer=setTimeout(()=>{timer=null;poll();},300);
    else{try{await client.invoke(IPC.UNSUBSCRIBE_OPERATION,{subscription:op.subscription});}catch(e){notify('Terminal result retained; subscription cleanup failed: '+e.message);}active=null;}
   }catch(e){if(twinProvisional)$('nativeTwinState').textContent='Observation interrupted · last provisional frame only · acceptance NOT RUN';status('Observation interrupted: '+e.message+' · retry; no synthetic fallback.');}finally{polling=false;controls();}}
@@ -69,5 +93,5 @@ export function mountNativeRuntime($,notify,download,openMeasurement){
  $('nativeP01Export').onclick=()=>{try{const p=createP01NativeProject({name:$('nativeP01Name').value,sourceRevision:$('nativeP01Revision').value.trim(),scenario:parseP01DemandSchedule($('nativeP01Demands').value)});download('zarc-p01-native-project.json',JSON.stringify(p,null,2));status('Exported P01 candidate; upstream admission and execution NOT RUN.');}catch(e){status(e.message);}};
  $('nativeP01Select').onclick=async()=>{if(!client.session?.projectSwitch||active||busy||polling)return;busy=true;controls();try{const s=await client.switchProject({name:$('nativeP01Name').value,sourceRevision:$('nativeP01Revision').value.trim(),demands:$('nativeP01Demands').value});$('nativeIdentity').textContent='Host project '+s.scope.projectId+' · generation '+s.scope.sessionGeneration;$('nativeProfile').replaceChildren(...s.profiles.map(p=>new Option(p.id+' · '+p.mode,p.id)));recoveries=[];$('nativeRecovery').replaceChildren();await select();status('Native project selected; no operation started.');}catch(e){status(e.message+' · reconnect if selection interrupted.');}finally{busy=false;controls();}};
  $('nativeMeasurementOpen').onclick=()=>{const m=measurements[Number($('nativeMeasurement').value)];if(m)openMeasurement(m.record);};
- renderResourceEvidence();controls();return {close(){epoch++;active=null;clearTwin();if(timer!==null){clearTimeout(timer);timer=null;}client.disconnect();}};
+ setReportView();renderResourceEvidence();controls();return {close(){epoch++;active=null;clearTwin();if(timer!==null){clearTimeout(timer);timer=null;}client.disconnect();}};
 }
