@@ -38,7 +38,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/architecture-model.mjs` imports: lab/domain.mjs
 - `lab/architecture-topology.mjs` imports: lab/architecture-model.mjs, lab/domain.mjs
 - `lab/dbc-profile.mjs` imports: none
-- `lab/digital-twin.mjs` imports: none
+- `lab/digital-twin.mjs` imports: lab/dbc-profile.mjs
 - `lab/domain.mjs` imports: none
 - `lab/extension-sdk-v1.mjs` imports: lab/domain.mjs
 - `lab/gltf.mjs` imports: none
@@ -77,7 +77,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `studio/analysis.mjs` imports: none
 - `studio/app.mjs` imports: core/source-workbench.mjs, diagnostics/view.mjs, lab/architecture-model.mjs, lab/domain.mjs, lab/measurement-analysis.mjs, lab/measurement.mjs, lab/project.mjs, lab/renderer.mjs, lab/simulation-reference.mjs, lab/vehicle-geometry.mjs, requirements/trace-model.mjs, studio/analysis.mjs, studio/development.mjs, studio/digital-twin.mjs, studio/engineering.mjs, studio/i18n.mjs, studio/measurement-tools.mjs, studio/project-services.mjs, studio/requirements.mjs, studio/runtime.mjs
 - `studio/development.mjs` imports: core/semantic-rename.mjs, ui/runtime-client.mjs
-- `studio/digital-twin.mjs` imports: lab/digital-twin.mjs
+- `studio/digital-twin.mjs` imports: lab/digital-twin.mjs, requirements/artifact-signature.mjs
 - `studio/engineering.mjs` imports: lab/architecture-model.mjs, lab/dbc-profile.mjs, lab/network-observations.mjs, lab/safety-project.mjs
 - `studio/i18n-catalogs.mjs` imports: none
 - `studio/i18n.mjs` imports: studio/i18n-catalogs.mjs
