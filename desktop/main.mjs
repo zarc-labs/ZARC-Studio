@@ -18,14 +18,15 @@ const TOKEN=/^[a-f0-9]{64}$/;
 const assets=new Map([
  ['/','index.html'],['/index.html','index.html'],
  ...['app','digital-twin','runtime','runtime-observation','project-services','requirements','development','analysis','scenario-worker','engineering','measurement-tools','i18n','i18n-catalogs','assistant-workspace','collaboration-launch','nested-docking','workspace-presets'].map(n=>['/studio/'+n+'.mjs','studio/'+n+'.mjs']),['/studio/style.css','studio/style.css'],['/studio/nested-docking.css','studio/nested-docking.css'],
- ...['domain','digital-twin','electronic-assembly','native-twin-observations','project','renderer','vendor','gltf','asset-worker','asset-worker-client','vehicle-geometry','simulation-engine','simulation-reference','si-motion','virtual-hardware','measurement','instruments','topology-workspace','architecture-topology','measurement-analysis','architecture-model','architecture-viewport','dbc-profile','safety-project','network-observations','simulation-sweep'].map(n=>['/lab/'+n+'.mjs','lab/'+n+'.mjs']),
+ ['/lab/assets/studio_small_03_1k.hdr','lab/assets/studio_small_03_1k.hdr'],
+ ...['domain','digital-twin','electronic-assembly','native-twin-observations','project','renderer','vendor','gltf','asset-worker','asset-worker-client','studio-environment','vehicle-geometry','simulation-engine','simulation-reference','si-motion','virtual-hardware','measurement','instruments','topology-workspace','architecture-topology','measurement-analysis','architecture-model','architecture-viewport','dbc-profile','safety-project','network-observations','simulation-sweep'].map(n=>['/lab/'+n+'.mjs','lab/'+n+'.mjs']),
  ...['errors','contracts','clock','bus','schema','semantic-rename','project-context','saved-project-build','source-workbench','assistant-policy','assistant-context','workspace-selection','desktop-layout'].map(n=>['/core/'+n+'.mjs','core/'+n+'.mjs']),
  ...['view','review','virtual-ecu'].map(n=>['/diagnostics/'+n+'.mjs','diagnostics/'+n+'.mjs']),
  ...['draft-model','trace-model','reqif','artifact-signature','draft-store','upstream-applicability'].map(n=>['/requirements/'+n+'.mjs','requirements/'+n+'.mjs']),
  ...['register','trace','evidence','features','upstream-baseline'].map(n=>['/requirements/'+n+'.json','requirements/'+n+'.json']),
  ['/node_modules/babylonjs/babylon.js','node_modules/babylonjs/babylon.js'],['/ui/runtime-client.mjs','ui/runtime-client.mjs'],['/docs/requirements.md','docs/requirements.md']
 ]);
-const mime=path=>path.endsWith('.html')?'text/html; charset=utf-8':path.endsWith('.css')?'text/css; charset=utf-8':path.endsWith('.json')?'application/json; charset=utf-8':path.endsWith('.md')?'text/plain; charset=utf-8':'text/javascript; charset=utf-8';
+const mime=path=>path.endsWith('.hdr')?'application/octet-stream':path.endsWith('.html')?'text/html; charset=utf-8':path.endsWith('.css')?'text/css; charset=utf-8':path.endsWith('.json')?'application/json; charset=utf-8':path.endsWith('.md')?'text/plain; charset=utf-8':'text/javascript; charset=utf-8';
 const headers={
  'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',
  'Cross-Origin-Resource-Policy':'same-origin','Permissions-Policy':'camera=(), microphone=(), geolocation=()',
