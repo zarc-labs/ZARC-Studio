@@ -80,9 +80,51 @@ test('durable collaboration workflows, role changes, presence, restart and isola
   assert.equal(state.sequence,8);assert.equal(state.proposals[0].state,'APPROVED');
   assert.match(state.proposals[0].review.scope,/NOT SAFETY CERTIFICATION/);
   assert.equal(state.tasks[0].state,'DONE');assert.equal(state.snapshots[0].revision,initial.sha256);
+  assert.equal(state.snapshots[0].projectText,serializeProject(initial.project));
+  await assert.rejects(s.exportProject('admin','alpha',false),{code:'INVALID_INPUT'});
+  assert.equal((await s.exportProject('admin','alpha',true)).sha256,initial.sha256);
+  await assert.rejects(s.commit('admin','alpha',{expectedSha256:initial.sha256,text:'{}'}),{code:'INVALID_INPUT'});
+  const text=serializeProject(createProject({name:'New Alpha',kind:'EV',architecture:'zonal'}));
+  const request={operationId:'commit1',expectedSequence:8,expectedSha256:initial.sha256,text};
+  const committed=await s.commitAudited('admin','alpha',request);
+  assert.equal(committed.receipt.state,'COMMITTED');assert.equal(committed.sequence,10);
+  assert.equal((await s.commitAudited('admin','alpha',request)).repeated,true);
+  assert.equal((await project.read()).project.name,'New Alpha');
+  assert.equal((await s.workflow('admin','alpha')).commits.length,1);
+  await assert.rejects(s.event('admin','alpha',req('sys:fake',10,'commit-result',{operationId:'commit1',state:'COMMITTED'})),{code:'INVALID_INPUT'});
   assert.equal((await s.workflow('reviewer','beta')).sequence,0);
  }finally{
   for(const store of [meta,otherMeta,project,other])await store?.close().catch(()=>{});
   await rm(root,{recursive:true,force:true});
  }
+});
+
+test('journal reconciles lost response after project save without duplicate commit',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'studio-collaboration-journal-'));
+ let project,meta;
+ try{
+  project=await openProjectStore(root);meta=await openCollaborationMetadataStore(root);
+  const base=await project.save(serializeProject(createProject({name:'Before',kind:'EV',architecture:'zonal'})),null);
+  await meta.save(seed('alpha'),null);
+  let failResult=true;
+  const interrupted={read:()=>meta.read(),async save(text,expected){
+   if(failResult&&JSON.parse(text).events.at(-1)?.type==='commit-result'){failResult=false;throw Error('Simulated result persistence interruption');}
+   return meta.save(text,expected);
+  }};
+  const make=metadataStore=>createCollaborationService({enabled:true,authenticate:auth,now:()=>100,projects:[
+   {id:'alpha',store:project,metadataStore,members}
+  ]});
+  let s=make(interrupted);
+  const request={operationId:'lost',expectedSequence:0,expectedSha256:base.sha256,
+   text:serializeProject(createProject({name:'After',kind:'EV',architecture:'zonal'}))};
+  await assert.rejects(s.commitAudited('author','alpha',request),/Simulated/);
+  assert.equal((await project.read()).project.name,'After');
+  assert.equal(collaborationState((await meta.read()).metadata).pending.operationId,'lost');
+  await meta.close();meta=await openCollaborationMetadataStore(root);s=make(meta);
+  const receipt=await s.commitAudited('author','alpha',request);
+  assert.equal(receipt.repeated,true);assert.equal(receipt.receipt.state,'COMMITTED');assert.equal(receipt.sequence,2);
+  assert.equal((await s.workflow('admin','alpha')).pending,null);
+  assert.equal((await s.workflow('admin','alpha')).commits.length,1);
+  await assert.rejects(s.commitAudited('author','alpha',{...request,text:serializeProject(createProject({name:'Different',kind:'EV',architecture:'zonal'}))}),{code:'CONFLICT'});
+ }finally{await meta?.close().catch(()=>{});await project?.close().catch(()=>{});await rm(root,{recursive:true,force:true});}
 });
