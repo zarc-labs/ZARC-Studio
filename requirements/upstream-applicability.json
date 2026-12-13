@@ -154,10 +154,14 @@
     {
       "id": "ZARC-ADOPT-019",
       "kind": "requirement",
-      "disposition": "PENDING",
-      "studio_requirement_ids": [],
-      "rationale": null,
-      "reviewer": null
+      "disposition": "PARTIAL",
+      "studio_requirement_ids": [
+        "STU-SIG-001",
+        "STU-SIG-008",
+        "STU-EXT-003"
+      ],
+      "rationale": "Namespace, type, unit and schema provenance, declared adapters and explicit version conversions contribute to VSS mapping. VSS-specific selected mappings, stable identity, authority preservation and incompatible-version vectors remain to be allocated explicitly.",
+      "reviewer": "AI-assisted candidate review"
     },
     {
       "id": "ZARC-ADOPT-020",
@@ -441,10 +445,12 @@
     {
       "id": "ZARC-ADOPT-054",
       "kind": "requirement",
-      "disposition": "PENDING",
-      "studio_requirement_ids": [],
-      "rationale": null,
-      "reviewer": null
+      "disposition": "PARTIAL",
+      "studio_requirement_ids": [
+        "STU-SAFE-005"
+      ],
+      "rationale": "Optional advisory AI and refusal of execution from model output contribute to the no-direct-authority boundary. Target timing/resource independence during expiry, overload, failure and reset, plus feature-off exclusion, remain separate upstream obligations.",
+      "reviewer": "AI-assisted candidate review"
     },
     {
       "id": "ZARC-ADOPT-056",
@@ -833,10 +839,14 @@
     {
       "id": "ZARC-CON-009",
       "kind": "requirement",
-      "disposition": "PENDING",
-      "studio_requirement_ids": [],
-      "rationale": null,
-      "reviewer": null
+      "disposition": "PARTIAL",
+      "studio_requirement_ids": [
+        "STU-SIG-002",
+        "STU-SIG-003",
+        "STU-SIG-007"
+      ],
+      "rationale": "Sample metadata, unavailable-state handling and recorded provenance contribute to observation semantics. The local requirements do not explicitly allocate producer boot epoch and generation independently of link-session identity or the upstream restart fixtures.",
+      "reviewer": "AI-assisted candidate review"
     },
     {
       "id": "ZARC-CON-010",
@@ -857,10 +867,13 @@
     {
       "id": "ZARC-CON-012",
       "kind": "requirement",
-      "disposition": "PENDING",
-      "studio_requirement_ids": [],
-      "rationale": null,
-      "reviewer": null
+      "disposition": "PARTIAL",
+      "studio_requirement_ids": [
+        "STU-SIG-003",
+        "STU-SDV-003"
+      ],
+      "rationale": "Studio unavailable-source and absent-ECU views contribute to reporting invalidated observations. Independent physical link loss, pending request reconciliation and target-local authority remain upstream runtime obligations.",
+      "reviewer": "AI-assisted candidate review"
     },
     {
       "id": "ZARC-CON-013",
@@ -873,18 +886,26 @@
     {
       "id": "ZARC-CON-014",
       "kind": "requirement",
-      "disposition": "PENDING",
-      "studio_requirement_ids": [],
-      "rationale": null,
-      "reviewer": null
+      "disposition": "PARTIAL",
+      "studio_requirement_ids": [
+        "STU-SIG-002",
+        "STU-SIG-003",
+        "STU-SIM-005"
+      ],
+      "rationale": "Local sample clock-domain metadata, stale/unavailable distinction and co-simulation clock synchronization contribute. Exact transport producer/receiver identities, synchronization epoch, transit age and uncertainty remain to be allocated and verified.",
+      "reviewer": "AI-assisted candidate review"
     },
     {
       "id": "ZARC-CON-015",
       "kind": "requirement",
-      "disposition": "PENDING",
-      "studio_requirement_ids": [],
-      "rationale": null,
-      "reviewer": null
+      "disposition": "PARTIAL",
+      "studio_requirement_ids": [
+        "STU-SIG-003",
+        "STU-SIG-006",
+        "STU-SIG-007"
+      ],
+      "rationale": "Bounded queues, disclosed loss and replay order support observation continuity. A generation-aware atomic snapshot/event handover and recovery under concurrent arrival are not explicitly required by these local records.",
+      "reviewer": "AI-assisted candidate review"
     },
     {
       "id": "ZARC-CON-016",
@@ -937,10 +958,15 @@
     {
       "id": "ZARC-CON-022",
       "kind": "requirement",
-      "disposition": "PENDING",
-      "studio_requirement_ids": [],
-      "rationale": null,
-      "reviewer": null
+      "disposition": "PARTIAL",
+      "studio_requirement_ids": [
+        "STU-SIG-001",
+        "STU-SIG-006",
+        "STU-SIG-008",
+        "STU-SDV-001"
+      ],
+      "rationale": "Preserved source definitions, versioned exchange, resource counters and service metadata contribute to mapping review. Generated native routing mappings, freshness/authority/drop policies and multi-network execution remain separate.",
+      "reviewer": "AI-assisted candidate review"
     },
     {
       "id": "ZARC-CON-023",
@@ -1069,10 +1095,13 @@
     {
       "id": "ZARC-ENG-007",
       "kind": "requirement",
-      "disposition": "PENDING",
-      "studio_requirement_ids": [],
-      "rationale": null,
-      "reviewer": null
+      "disposition": "PARTIAL",
+      "studio_requirement_ids": [
+        "STU-GOV-003",
+        "STU-TEST-002"
+      ],
+      "rationale": "Pinned applicability and evidence classification contribute to refusing unsupported conformance and acceptance. Explicit change-impact unknown states that block corresponding acceptance gates require additional allocation.",
+      "reviewer": "AI-assisted candidate review"
     },
     {
       "id": "ZARC-ENG-008",
@@ -1085,26 +1114,38 @@
     {
       "id": "ZARC-ENG-009",
       "kind": "requirement",
-      "disposition": "PENDING",
-      "studio_requirement_ids": [],
-      "rationale": null,
-      "reviewer": null
+      "disposition": "PARTIAL",
+      "studio_requirement_ids": [
+        "STU-TEST-002",
+        "STU-TEST-004",
+        "STU-GOV-005"
+      ],
+      "rationale": "Evidence classification, exportable packages and release approval records contribute. A separately versioned recipient disposition that never rewrites the source verdict or broadens its scope is not fully allocated.",
+      "reviewer": "AI-assisted candidate review"
     },
     {
       "id": "ZARC-ENG-010",
       "kind": "requirement",
-      "disposition": "PENDING",
-      "studio_requirement_ids": [],
-      "rationale": null,
-      "reviewer": null
+      "disposition": "PARTIAL",
+      "studio_requirement_ids": [
+        "STU-SIM-001",
+        "STU-SIM-003",
+        "STU-SIM-006",
+        "STU-TEST-003"
+      ],
+      "rationale": "Provider fidelity metadata and selected model/environment validation contribute to the provider capability contract. Exact device coverage, timing limits and comparison of declared with measured capabilities remain outstanding.",
+      "reviewer": "AI-assisted candidate review"
     },
     {
       "id": "ZARC-ENG-011",
       "kind": "requirement",
-      "disposition": "PENDING",
-      "studio_requirement_ids": [],
-      "rationale": null,
-      "reviewer": null
+      "disposition": "PARTIAL",
+      "studio_requirement_ids": [
+        "STU-SIM-001",
+        "STU-TEST-003"
+      ],
+      "rationale": "The replaceable provider contract and admitted test adapters support scenario portability. Two independently admitted providers running the same versioned logical inputs and oracle with explicit tolerances and unsupported functions remain to be demonstrated.",
+      "reviewer": "AI-assisted candidate review"
     },
     {
       "id": "ZARC-ENG-012",
@@ -1117,18 +1158,25 @@
     {
       "id": "ZARC-ENG-013",
       "kind": "requirement",
-      "disposition": "PENDING",
-      "studio_requirement_ids": [],
-      "rationale": null,
-      "reviewer": null
+      "disposition": "PARTIAL",
+      "studio_requirement_ids": [
+        "STU-SIM-001",
+        "STU-SIM-005",
+        "STU-3D-005"
+      ],
+      "rationale": "Provider time ownership, explicit synchronization and render-time independence contribute. Exact multi-participant grants, solver boundaries, ordering, reset and unavailable-state behavior require a selected integration and executed evidence.",
+      "reviewer": "AI-assisted candidate review"
     },
     {
       "id": "ZARC-ENG-014",
       "kind": "requirement",
-      "disposition": "PENDING",
-      "studio_requirement_ids": [],
-      "rationale": null,
-      "reviewer": null
+      "disposition": "PARTIAL",
+      "studio_requirement_ids": [
+        "STU-TEST-003",
+        "STU-SIG-008"
+      ],
+      "rationale": "Admitted MIL/SIL/HIL adapter interfaces and declared exchange formats contribute. A lawful selected XIL or equivalent test-bench interface, same logical test on independent systems and mapping-effort evidence remain open.",
+      "reviewer": "AI-assisted candidate review"
     },
     {
       "id": "ZARC-ENG-015",
@@ -1149,10 +1197,15 @@
     {
       "id": "ZARC-ENG-017",
       "kind": "requirement",
-      "disposition": "PENDING",
-      "studio_requirement_ids": [],
-      "rationale": null,
-      "reviewer": null
+      "disposition": "PARTIAL",
+      "studio_requirement_ids": [
+        "STU-DATA-002",
+        "STU-EXT-007",
+        "STU-DOC-002",
+        "STU-PERF-003"
+      ],
+      "rationale": "Local-first data, offline package discovery, standalone demo and documented host/dependency scope contribute. The full independent clean creation/build/test/evidence inspection workflow with pinned inputs and offline prerequisites is not established by these requirements alone.",
+      "reviewer": "AI-assisted candidate review"
     },
     {
       "id": "ZARC-ENG-018",
@@ -1165,10 +1218,14 @@
     {
       "id": "ZARC-ENG-019",
       "kind": "requirement",
-      "disposition": "PENDING",
-      "studio_requirement_ids": [],
-      "rationale": null,
-      "reviewer": null
+      "disposition": "PARTIAL",
+      "studio_requirement_ids": [
+        "STU-EXT-008",
+        "STU-TEST-001",
+        "STU-TEST-004"
+      ],
+      "rationale": "SDK compatibility tests, traceable test execution and exportable evidence contribute to third-party conformance fixtures. Independent integrator execution, pinned verdict rules and positive/negative/boundary coverage per selected profile remain required.",
+      "reviewer": "AI-assisted candidate review"
     },
     {
       "id": "ZARC-ENG-020",
@@ -1197,18 +1254,25 @@
     {
       "id": "ZARC-ENG-023",
       "kind": "requirement",
-      "disposition": "PENDING",
-      "studio_requirement_ids": [],
-      "rationale": null,
-      "reviewer": null
+      "disposition": "PARTIAL",
+      "studio_requirement_ids": [
+        "STU-SAFE-005",
+        "STU-DATA-002"
+      ],
+      "rationale": "Explicit external-processing authorization and default-deny disclosure contribute. Exact permissible data, processing location and confidentiality allocation for controlled artifacts, with accountable approval and restricted-input tests, require further review.",
+      "reviewer": "AI-assisted candidate review"
     },
     {
       "id": "ZARC-ENG-024",
       "kind": "requirement",
-      "disposition": "PENDING",
-      "studio_requirement_ids": [],
-      "rationale": null,
-      "reviewer": null
+      "disposition": "PARTIAL",
+      "studio_requirement_ids": [
+        "STU-SAFE-002",
+        "STU-SAFE-005",
+        "STU-TEST-002"
+      ],
+      "rationale": "Advisory AI and evidence classification contribute to withholding unsupported acceptance. Explicit engineering-verdict refusal, proposal provenance and accountable reviewer identity remain to be allocated and tested.",
+      "reviewer": "AI-assisted candidate review"
     },
     {
       "id": "ZARC-ENG-025",
@@ -1309,10 +1373,14 @@
     {
       "id": "ZARC-EVD-001",
       "kind": "requirement",
-      "disposition": "PENDING",
-      "studio_requirement_ids": [],
-      "rationale": null,
-      "reviewer": null
+      "disposition": "PARTIAL",
+      "studio_requirement_ids": [
+        "STU-EXT-008",
+        "STU-TEST-001",
+        "STU-TEST-004"
+      ],
+      "rationale": "Compatibility suite, traceable execution records and package hashes contribute to a public conformance workflow. Independent organization execution and complete fixture coverage per selected profile without private tooling remain outstanding.",
+      "reviewer": "AI-assisted candidate review"
     },
     {
       "id": "ZARC-EVD-002",
@@ -2629,10 +2697,15 @@
     {
       "id": "ZARC-SVC-021",
       "kind": "requirement",
-      "disposition": "PENDING",
-      "studio_requirement_ids": [],
-      "rationale": null,
-      "reviewer": null
+      "disposition": "PARTIAL",
+      "studio_requirement_ids": [
+        "STU-SIG-001",
+        "STU-SIG-003",
+        "STU-SIG-008",
+        "STU-SIG-009"
+      ],
+      "rationale": "Preservation of types and units, unavailable-state handling, admitted exchange and typed derived signals contribute to semantic conversion. Scale, rounding, saturation and independently derived peer vectors are not fully allocated by these Studio requirements.",
+      "reviewer": "AI-assisted candidate review"
     },
     {
       "id": "ZARC-SVC-023",
@@ -2709,10 +2782,14 @@
     {
       "id": "ZARC-SYS-004",
       "kind": "requirement",
-      "disposition": "PENDING",
-      "studio_requirement_ids": [],
-      "rationale": null,
-      "reviewer": null
+      "disposition": "PARTIAL",
+      "studio_requirement_ids": [
+        "STU-SIG-002",
+        "STU-SIG-003",
+        "STU-UX-005"
+      ],
+      "rationale": "Observation metadata, invalid/unavailable distinctions and simulated/recorded/live disclosure contribute to evidence presentation. Independent measured physical feedback, request-versus-actual comparison and allocated tolerances require separate implementation and testing.",
+      "reviewer": "AI-assisted candidate review"
     },
     {
       "id": "ZARC-SYS-005",
