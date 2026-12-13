@@ -194,3 +194,26 @@ export function mediaCompanionText(record){
  for(const state of states){lines.push((state.elapsedMs===undefined?'':state.elapsedMs+' ms — ')+'Displayed logical time: '+(state.logicalTimeMs??'unavailable')+'; execution logical time: '+(state.executionLogicalTimeMs??'unavailable')+'; selected ECU: '+(state.selectedEcu??'none')+'; view: '+(state.view??'unavailable')+'; speed: '+(state.speed??'unavailable')+'; camera: '+JSON.stringify(state.camera??null)+'; section: '+(state.sectionAxis??'off')+'; geometry group: '+(state.geometryGroup||'all')+'; geometry component: '+(state.geometryComponent||'all')+'.');}
  return lines.join('\n')+'\n';
 }
+
+// User-defined expectations for the bounded synthetic scenario, not normative
+// ZARC requirements or evidence of physical behavior.
+const scenarioAssertionUnits=Object.freeze({speed:'m/s',acceleration:'m/s²',position:'m',heading:'rad',energy:'kWh'});
+export function validateScenarioAssertions(value){
+ if(!Array.isArray(value)||value.length>64)throw Error('Use 0–64 scenario assertions');
+ const ids=new Set();
+ return Array.from(value,row=>{
+  if(!row||typeof row!=='object'||Array.isArray(row)||Object.keys(row).length!==4||!['testId','field','min','max'].every(k=>Object.hasOwn(row,k))||typeof row.testId!=='string'||!/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(row.testId)||ids.has(row.testId)||!Object.hasOwn(scenarioAssertionUnits,row.field)||typeof row.min!=='number'||typeof row.max!=='number'||!Number.isFinite(row.min)||!Number.isFinite(row.max)||row.min>row.max)throw Error('Invalid or duplicate scenario assertion');
+  ids.add(row.testId);return {testId:row.testId,field:row.field,min:row.min,max:row.max};
+ });
+}
+export function evaluateScenarioAssertions(definitions,output,total){
+ const checks=validateScenarioAssertions(definitions);
+ if(!Number.isSafeInteger(total)||total<1||total>2000||output?.version!==1||output.final?.clock?.elapsedMs!==total*100||output.final?.model?.metadata?.vehicleModel!=='si-motion/1'||!Array.isArray(output.frames)||output.frames.length!==Math.min(total,256)||output.dropped!==Math.max(0,total-256))throw Error('Invalid completed synthetic scenario output');
+ const vehicle=output.final.model.vehicle;
+ const results=checks.map(check=>{
+  const value=vehicle&&Object.hasOwn(vehicle,check.field)?vehicle[check.field]:null,available=typeof value==='number'&&Number.isFinite(value);
+  return {...check,unit:scenarioAssertionUnits[check.field],actual:available?value:null,status:!available?'NOT RUN':value>=check.min&&value<=check.max?'PASS':'FAIL'};
+ });
+ const status=results.some(r=>r.status==='FAIL')?'FAIL':!results.length||results.some(r=>r.status==='NOT RUN')?'NOT RUN':'PASS';
+ return {schema:'zarc-studio.synthetic-assertions/1',classification:'USER_DEFINED_SYNTHETIC_EXPECTATIONS_ONLY',status,results};
+}
