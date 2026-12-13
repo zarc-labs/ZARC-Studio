@@ -2,6 +2,7 @@
 import {createWorkspaceProjectBinding,serializeProject} from '../lab/project.mjs';
 import {createRequest,assertEcho,validateResult,validateBoundedJson,validateSustainedHostUsage,validateGrantHostTiming,validateProjectBuildProgress,validateOperation,createProvider,IPC} from '../core/contracts.mjs';
 import {projectContextIdentity,sameProjectContext,BUILD_PROJECT_BINDINGS} from '../core/project-context.mjs';
+import {saveAndStartProjectBuild} from '../core/saved-project-build.mjs';
 const TOKEN=/^[a-f0-9]{64}$/,ID=/^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/;
 const SHA=/^[a-f0-9]{40}$/,DIGEST=/^[a-f0-9]{64}$/;
 const need=(ok,message)=>{if(!ok)throw Error(message)};
@@ -171,11 +172,11 @@ export function runtimeControls(descriptor,profile,snapshot,active,busy=false){
 
 /* Shared editor handoff. Explicit token, load/replace confirmation, optimistic
    workspace revision and stale local edit protection. No token persistence. */
-export function mountWorkspaceProjectHandoff({elements,snapshot,install,confirmReplace=globalThis.confirm}){
+export function mountWorkspaceProjectHandoff({elements,snapshot,install,confirmReplace=globalThis.confirm,onState=()=>{}}){
  const {token,load,save,status}=elements,client=createRuntimeClient();
  const binding=createWorkspaceProjectBinding({read:()=>client.workspace('read'),save:(sha,workspace)=>client.workspace('save',sha,workspace)});
  let busy=false;
- const controls=()=>{load.disabled=busy;save.disabled=busy||!binding.state();token.disabled=busy};
+ const controls=()=>{load.disabled=busy;save.disabled=busy||!binding.state();token.disabled=busy;onState()};
  const message=text=>{status.textContent=text;controls()};
  load.onclick=async()=>{
   if(busy)return;busy=true;controls();
@@ -203,8 +204,22 @@ export function mountWorkspaceProjectHandoff({elements,snapshot,install,confirmR
   }catch(error){message('Save refused: '+error.message+' · reload shared project before retrying')}
   finally{busy=false;controls()}
  };
+ async function saveAndBuild(){
+  if(busy||!binding.state())throw Error('Load the stored active project before save and build');
+  const submitted=serializeProject(snapshot()),state=binding.state();
+  if(!confirmReplace('Save this editor over stored project '+state.name+' and start its exact authorized native build? Saving may succeed even if build cannot start. Other projects stay unchanged.'))return null;
+  busy=true;controls();
+  try{
+   const job=await saveAndStartProjectBuild({submitted,binding:()=>binding.state(),snapshot:()=>serializeProject(snapshot()),save:p=>binding.save(p),
+    context:()=>client.projectContext(),status:()=>client.projectBuild('status'),start:expected=>client.projectBuild('start',expected),
+    digest:async text=>Array.from(new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),b=>b.toString(16).padStart(2,'0')).join('')});
+   message('Saved shared project '+job.context.name+' · build request returned for exact revision '+job.context.projectSha256.slice(0,12));
+   return job;
+  }catch(error){message(error.message);throw error}
+  finally{busy=false;controls()}
+ }
  controls();
- return Object.freeze({context:()=>client.projectContext(),build:(action,value)=>client.projectBuild(action,value),buildHistory:()=>client.projectBuildHistory(),invalidate(){binding.invalidate();message('Local project replaced; load the stored project again before saving.')},close(){binding.invalidate();client.disconnect();controls()}});
+ return Object.freeze({context:()=>client.projectContext(),build:(action,value)=>client.projectBuild(action,value),buildHistory:()=>client.projectBuildHistory(),saveAndBuild,readyToSave:()=>!busy&&Boolean(binding.state()),invalidate(){binding.invalidate();message('Local project replaced; load the stored project again before saving.')},close(){binding.invalidate();client.disconnect();controls()}});
 }
 
 /* Exact stored configuration identity for opt-in local evidence association.
