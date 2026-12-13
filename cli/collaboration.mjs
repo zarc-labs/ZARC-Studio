@@ -7,6 +7,7 @@ import {createHash} from 'node:crypto';
 import {openProjectStore,openCollaborationMetadataStore} from '../services/storage.mjs';
 import {createCollaborationService} from '../services/collaboration.mjs';
 import {createConfiguredAuthenticator,createCollaborationHttpServer} from '../services/collaboration-http.mjs';
+import {readCredentialRegistry,createFileAuthenticator} from '../services/collaboration-credentials.mjs';
 import {newCollaborationMetadata,serializeCollaborationMetadata,parseCollaborationMetadata,collaborationState,anchorCollaborationMetadata,assertCollaborationRevision} from '../services/collaboration-metadata.mjs';
 
 const RECOVERY_MARKER='collaboration.recovery-review-required';
@@ -31,11 +32,13 @@ async function writePrivate(path,text) {
 }
 export async function readCollaborationConfig(path) {
  const config=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await privateFile(path,1_000_000)));
- if(!exact(config,['version','port','tls','projects','credentials'])||config.version!==1||
+ const legacy=config?.version===1&&exact(config,['version','port','tls','projects','credentials']);
+ const live=config?.version===2&&exact(config,['version','port','tls','projects','credentialsFile']);
+ if((!legacy&&!live)||
     !Number.isInteger(config.port)||config.port<1||config.port>65535||
     !exact(config.tls,['origin','bindAddress','keyFile','certFile'])||
     !Array.isArray(config.projects)||!config.projects.length||config.projects.length>64||
-    !Array.isArray(config.credentials)||config.credentials.length>1024)throw Error('Invalid collaboration operator configuration');
+    (legacy&&(!Array.isArray(config.credentials)||config.credentials.length>1024)))throw Error('Invalid collaboration operator configuration');
  const ids=new Set(),roots=new Set();
  const projects=[];
  for(const item of config.projects) {
@@ -46,7 +49,8 @@ export async function readCollaborationConfig(path) {
   newCollaborationMetadata(item.id,item.initialMembers);
   ids.add(item.id);roots.add(root);projects.push({...item,directory:root});
  }
- createConfiguredAuthenticator({credentials:config.credentials});
+ if(live)await readCredentialRegistry(requireAbsolute(config.credentialsFile));
+ else createConfiguredAuthenticator({credentials:config.credentials});
  return {...config,projects};
 }
 async function requireReviewedDirectory(directory) {
@@ -136,7 +140,9 @@ export async function startConfiguredCollaboration(config) {
    const {project,metadata}=await readPair(pair);
    assertCollaborationRevision(metadata.metadata,project.sha256,{allowPending:true,requireAnchor:true});
   }
-  const auth=createConfiguredAuthenticator({credentials:config.credentials});
+  if(config.version===2)await readCredentialRegistry(config.credentialsFile);
+  const auth=config.version===2?createFileAuthenticator({file:config.credentialsFile}):
+   createConfiguredAuthenticator({credentials:config.credentials});
   const service=createCollaborationService({enabled:true,authenticate:auth.authenticate,projects:pairs});
   host=await createCollaborationHttpServer({enabled:true,service,port:config.port,tls:{
    origin:config.tls.origin,bindAddress:config.tls.bindAddress,
