@@ -115,7 +115,7 @@
         "scope": "Declared types, add/reposition, rehost, removal and graph validation; dedicated replacement and physical effects remain open.",
         "design": {
           "path": "docs/architecture.md",
-          "blob": "67300b835349652aa5dd6c551a4f0a16635625ff"
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
         },
         "source": [
           {
@@ -159,7 +159,7 @@
         "scope": "Declared affected services and signals; broader impact not modelled.",
         "design": {
           "path": "docs/architecture.md",
-          "blob": "67300b835349652aa5dd6c551a4f0a16635625ff"
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
         },
         "source": [
           {
@@ -203,7 +203,7 @@
         "scope": "Declared capability, enabled state, CPU and graph checks; full safety/timing constraints remain open.",
         "design": {
           "path": "docs/architecture.md",
-          "blob": "67300b835349652aa5dd6c551a4f0a16635625ff"
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
         },
         "source": [
           {
@@ -247,7 +247,7 @@
         "scope": "Five declared architectures; physical topology qualification open.",
         "design": {
           "path": "docs/architecture.md",
-          "blob": "67300b835349652aa5dd6c551a4f0a16635625ff"
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
         },
         "source": [
           {
@@ -286,7 +286,7 @@
         "scope": "In-memory transactions; durable collaborative history not established.",
         "design": {
           "path": "docs/architecture.md",
-          "blob": "67300b835349652aa5dd6c551a4f0a16635625ff"
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
         },
         "source": [
           {
@@ -330,7 +330,7 @@
         "scope": "Declared network, power links and software dependencies; not solved electrical or live topology.",
         "design": {
           "path": "docs/architecture.md",
-          "blob": "67300b835349652aa5dd6c551a4f0a16635625ff"
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
         },
         "source": [
           {
@@ -980,7 +980,7 @@
         "scope": "Declared service metadata, host, dependencies and CPU, with logical availability; typed interface and actual deployment/health remain separate.",
         "design": {
           "path": "docs/architecture.md",
-          "blob": "67300b835349652aa5dd6c551a4f0a16635625ff"
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
         },
         "source": [
           {

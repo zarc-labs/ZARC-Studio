@@ -4,6 +4,8 @@ Historical implementation increment and scoped execution record. Subsequent reti
 
 Status: development candidate; acceptance NOT RUN. Original base: 8baf341b6b614348aefee63bf735c9f14df7c0ad. Clean-sheet frontend work is the active product direction. The default browser and trusted host launch URL is the repository root.
 
+The earlier [feature-status snapshot](feature-status.md) is retained byte-for-byte because it is pinned by internal review evidence. Its 26-of-71 count describes that earlier snapshot, not current coverage. Use the [generated requirements register](requirements.md) and [current source evidence reconciliation](current-source-evidence-reconciliation.md) for present states. No new evidence or acceptance is asserted.
+
 ## Implementation scope
 
 The new frontend has ten integrated engineering perspectives and does not import, embed, redirect to, or adapt a legacy frontend. It directly composes reusable, already admitted engineering modules. No new framework dependency or host authorization expansion.
