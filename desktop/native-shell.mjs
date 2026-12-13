@@ -5,6 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {readPortableProjectFile,readPortableWorkspaceFile,openWorkspaceStore} from '../services/storage.mjs';
 import {parseNativeLaunch,readNativeDocument,createNativeDocumentInbox,nativeDocumentChannel} from './native-documents.mjs';
 import {createNativeWorkspaceAuthority,nativeWorkspaceChannel} from './native-workspace.mjs';
+import {createNativeDockAuthority,nativeDockChannel} from './native-dock.mjs';
 import {mkdirSync,writeFileSync} from 'node:fs';
 import {performance} from 'node:perf_hooks';
 import {createNativePerformanceRecorder} from './native-performance.mjs';
@@ -25,8 +26,8 @@ async function start(){
  let diagnosticTimer=null,diagnosticSaving=false;
  if(diagnostics){diagnostics.mark('module-entry',null,moduleEntry);diagnostics.mark('app-ready');diagnostics.sample();diagnosticTimer=setInterval(()=>diagnostics.sample(),30000);diagnosticTimer.unref?.();app.getGPUInfo('basic').then(info=>diagnostics.gpuInfo(info)).catch(()=>{});app.once('will-quit',()=>{clearInterval(diagnosticTimer);});}
  async function exportPerformance(){if(!diagnostics||diagnosticSaving)return;diagnosticSaving=true;try{const result=await dialog.showSaveDialog({title:'Export opt-in native performance observations',defaultPath:'zarc-native-performance.json',filters:[{name:'JSON report',extensions:['json']}]});if(result.canceled||!result.filePath)return;diagnostics.sample();writeFileSync(result.filePath,JSON.stringify(diagnostics.report(),null,2)+'\n',{mode:0o600});}catch(error){dialog.showErrorBox('Performance export failed',String(error.message));}finally{diagnosticSaving=false;}}
- let host=null,origin,sharedStore=null,workspaceAuthority=null,finished=false,pending=null;
- app.on('will-quit',event=>{if(finished||(!host&&!sharedStore))return;event.preventDefault();clearTimeout(pending);workspaceAuthority?.closeAdmission();Promise.allSettled([sharedStore?.close(),host?.close()]).then(results=>{for(const result of results)if(result.status==='rejected')console.error('Native shutdown failed:',result.reason);finished=true;app.quit();});});
+ let host=null,origin,sharedStore=null,workspaceAuthority=null,dockAuthority=null,finished=false,pending=null;
+ app.on('will-quit',event=>{if(finished||(!host&&!sharedStore))return;event.preventDefault();clearTimeout(pending);dockAuthority?.closeAdmission();workspaceAuthority?.closeAdmission();Promise.allSettled([sharedStore?.close(),host?.close()]).then(results=>{for(const result of results)if(result.status==='rejected')console.error('Native shutdown failed:',result.reason);finished=true;app.quit();});});
  if(launch.studioURL)origin=localWorkspaceOrigin(launch.studioURL);
  else{
   const port=Number(launch.port);if(!Number.isInteger(port)||port<1024||port>65535)throw Error('Choose a local port from 1024 to 65535');
@@ -45,7 +46,17 @@ async function start(){
  function flush(value){clearTimeout(pending);pending=null;try{store.save(value);}catch(error){console.error('Native layout save failed: '+error.message);}}
  const documentInbox=host?createNativeDocumentInbox(origin):null;
  if(documentInbox)ipcMain.handle(nativeDocumentChannel,documentInbox.take);
- const manager=createWindowManager({BrowserWindow,dialog,screen,origin,onPerformance:diagnostics?(phase,id)=>diagnostics.mark(phase,id):null,workspaceAuthority,workspacePreload:workspaceAuthority?fileURLToPath(new URL('./native-workspace-preload.cjs',import.meta.url)):null,documentInbox,documentPreload:documentInbox?fileURLToPath(new URL('./native-document-preload.cjs',import.meta.url)):null,onKeepEditing:()=>{quitting=false;},onChange:value=>{if(quitting)return;if(!value.windows.length){if(lastNonempty)flush(lastNonempty);return;}lastNonempty=value;clearTimeout(pending);pending=setTimeout(()=>flush(value),250);}});
+ let manager;
+ const entryFor=contents=>manager.entries().find(e=>e.win.webContents===contents&&!e.win.isDestroyed());
+ if(workspaceAuthority){
+  dockAuthority=createNativeDockAuthority({read:()=>sharedStore.read(),admitURL:url=>admittedNavigation(origin,url),
+   confirmDetach:async(contents,page)=>{const entry=entryFor(contents);if(!entry)return false;const answer=await dialog.showMessageBox(entry.win,{type:'question',buttons:['Cancel','Detach saved perspective'],defaultId:0,cancelId:0,message:'Detach '+page+' into a new window? Only the saved project is shared. Local scratch stays in the source window.'});return answer.response===1;},
+   chooseTarget:async(contents,page)=>{const entry=entryFor(contents),targets=manager.entries().filter(e=>e.win.webContents!==contents&&!e.win.isDestroyed());if(!entry||!targets.length)return null;const answer=await dialog.showMessageBox(entry.win,{type:'question',buttons:['Cancel',...targets.map((e,i)=>'Window '+(i+1)+' · '+e.page)],defaultId:0,cancelId:0,message:'Reattach '+page+' to a window bound to the same saved project. The source window closes only after acceptance and normal unsaved-work checks.'});const target=targets[answer.response-1];if(!target||target.win.isDestroyed())return null;if(target.win.isMinimized())target.win.restore();target.win.focus();return target.win.webContents;},
+   openWindow:page=>manager.open(page).webContents,closeWindow:contents=>{const entry=entryFor(contents);if(!entry)throw Error('Source window unavailable');entry.win.close();}});
+  ipcMain.handle(nativeDockChannel,dockAuthority.invoke);
+ }
+ const combinedAuthority=workspaceAuthority?{grant:wc=>{workspaceAuthority.grant(wc);dockAuthority.grant(wc);},revoke:wc=>{workspaceAuthority.revoke(wc);dockAuthority.revoke(wc);}}:null;
+ manager=createWindowManager({BrowserWindow,dialog,screen,origin,onPerformance:diagnostics?(phase,id)=>diagnostics.mark(phase,id):null,workspaceAuthority:combinedAuthority,workspacePreload:workspaceAuthority?fileURLToPath(new URL('./native-workspace-preload.cjs',import.meta.url)):null,documentInbox,documentPreload:documentInbox?fileURLToPath(new URL('./native-document-preload.cjs',import.meta.url)):null,onKeepEditing:()=>{quitting=false;},onChange:value=>{if(quitting)return;if(!value.windows.length){if(lastNonempty)flush(lastNonempty);return;}lastNonempty=value;clearTimeout(pending);pending=setTimeout(()=>flush(value),250);}});
  const open=page=>{try{manager.open(page);}catch(error){dialog.showErrorBox('Workspace window refused',error.message);}};
  let documentBusy=false;
  async function openDocument(path,explicit=null,confirmAssociation=false){

@@ -53,5 +53,5 @@ export function createNestedDock({deck,label,onChange,translate=null,uuid=()=>cr
   for(const body of deck.querySelectorAll('.nested-group-body')){const previous=scrollPositions.get(body.dataset.dockGroup);if(previous){body.scrollLeft=previous[0];body.scrollTop=previous[1];}}
   const fallback=doc.getElementById('nested-tab-'+active);if(inside){const prior=focusInPanel&&deck.contains(focused)?focused:focusId?doc.getElementById(focusId):[...deck.querySelectorAll('[data-dock-focus]')].find(x=>x.dataset.dockFocus===focusKey);(prior&&!prior.disabled&&!prior.closest('[hidden]')?prior:fallback)?.focus({preventScroll:true});}
  }
- return Object.freeze({get enabled(){return value!==null;},get active(){return active;},snapshot:()=>value?validateNestedDock(value):null,tabs,visible,enable,disable,navigate,render});
+ return Object.freeze({get enabled(){return value!==null;},get active(){return active;},snapshot:()=>value?validateNestedDock(value):null,tabs,visible,enable,disable,navigate,closeTab(tab){const g=owner(tab);if(!g)throw Error('Dock tab unavailable');transact({kind:'close',group:g.id,tab});},render});
 }
