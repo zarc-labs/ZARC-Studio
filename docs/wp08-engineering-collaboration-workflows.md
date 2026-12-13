@@ -161,3 +161,68 @@ execution are NOT RUN here. Browser interaction, cross-machine deployment,
 certificate lifecycle, accessibility and independent security qualification
 remain unverified. Do not represent this candidate as a fully qualified
 distributed engineering platform merely because it was merged.
+
+## Revision integrity and live authorization update
+
+New provisioning creates a version 2 collaboration ledger containing the initial
+canonical project SHA-256. Replay verifies the ordered commit chain and that
+new target references and review decisions belong to the recorded head.
+An unexpected project digest blocks reads, writes, serving and backup. A
+pending journal may be reconciled only against its recorded prior or target
+digest. Historical proposals, comments and tasks are explicitly labelled;
+an old proposal cannot receive a new current-revision review. Its author
+must revise it against the current revision and request a new independent
+review. The workbench now retrieves project configuration and workflow state
+in one serialized authorized workspace request.
+
+Existing version 1 ledgers remain readable for inspection and recovery but
+the configured host refuses to serve them until explicitly anchored. Stop the
+service, retain verified backups, independently establish the original project
+digest and current project and metadata digests, then run:
+
+```text
+node cli/collaboration.mjs anchor-legacy --authorize-collaboration --config <absolute-config> --project <id> --initial-project-sha256 <original-sha> --expected-project-sha256 <current-sha> --expected-metadata-sha256 <metadata-sha>
+```
+
+The operation preserves historical events and rejects inconsistent histories,
+pending journals, changed digests and mismatched head revisions. Do not invent
+a historical baseline or edit the ledger to get a passing migration. If the
+evidence is incomplete, keep the project offline pending review. Recovered
+directories retain the existing independent reactivation gate.
+
+The recommended operator config is now version 2. Use the existing TLS and
+explicit project allowlist fields, with an absolute `credentialsFile` instead
+of inline credentials. Copy `collaboration/credentials.example.json` into an
+operator-private directory and provision the actual user records in its
+`credentials` array (version 1 registry). Replace the file atomically with a
+private regular file when rotating or removing a credential. The server
+revalidates the file at each authenticated operation; it never falls back to
+a cached identity when the file is absent, invalid or changes during reading.
+Credential removal affects new operations across all projects and persists
+across restart. Already admitted operations may finish; previously exported
+copies cannot be revoked. Version 1 operator config with inline credentials
+remains compatible and requires a restart for global credential changes.
+Real identity issuance and protected OS paths remain operator responsibilities;
+this is not enterprise SSO or a deployment to a real customer network.
+
+### Actual local verification, superseding earlier NOT RUN entries
+
+The full checkout is still DNS-blocked. Instead, the exact source dependency
+set for nine collaboration Node test files was reconstructed from connector
+reads. All 19 local Git blob hashes matched their remote source revision
+(`60813bea8db3e824530005f1a8ebaaa24a5a8623`).
+On Linux x86_64, Node 22.16.0 and OpenSSL 3.5.5, **20 tests passed, zero
+failed and zero skipped**. This includes actual durable project and metadata
+store operations, interrupted journal reconciliation, two independent HTTP
+clients, two independent certificate-verified TLS clients through the configured
+operator launcher, concurrent writes, offline conflict, rotation and revocation
+without restart, revoked access after restart, isolation, backup/recovery,
+legacy anchoring, stale review refusal, outbox and launcher tests. It does not
+use the earlier normalized-source fixture harness. See
+[the exact-source verification record](wp08-collaboration-local-verification.json).
+
+The additional static-asset TLS test, live browser interaction, full repository
+regression, cross-host testing and independent production security qualification
+remain unexecuted in this source subset. The native requirements/source
+artifact semantics are not yet fully linked to authoritative project entities.
+Keep collaboration opt-in and retain the independent production activation gate.
