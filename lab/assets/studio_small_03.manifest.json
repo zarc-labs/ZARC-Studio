@@ -1,0 +1,32 @@
+{
+  "schema": "zarc-studio.bundled-environment/1",
+  "id": "studio-small-03",
+  "title": "Studio Small 03",
+  "file": "studio_small_03_1k.hdr",
+  "source": "https://polyhaven.com/a/studio_small_03",
+  "originalDownload": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_03_1k.hdr",
+  "author": "Greg Zaal / Poly Haven",
+  "license": "CC0-1.0",
+  "licenseSource": "https://polyhaven.com/license",
+  "licenseText": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+  "bytes": 1686299,
+  "sha256": "30933d55e45f0795daf49f3cbefbe0e5ebcb821ee04fb0a2818c02ffc3938817",
+  "gitBlob": "c4d32e709713c53e25e4f09de9239086b0eaccaf",
+  "width": 1024,
+  "height": 512,
+  "mirrors": [
+    {
+      "repository": "Rinellasky/open-3d-viewer",
+      "revision": "64ae114f298852bd09f90bcd9f07dd2029be6d28",
+      "path": "web/assets/hdris/studio_small_03_1k.hdr",
+      "credit": "README.md"
+    },
+    {
+      "repository": "JENW1N/ohmlet",
+      "revision": "02a5a72183d1630ff3d52a122414f44feb47fcce",
+      "path": "public/hdri/studio_small_03_1k.hdr",
+      "credit": "src/three/render-modes/RENDER-MODES.md"
+    }
+  ],
+  "verification": "Primary publisher asset page credits Greg Zaal and confirms CC0; two independent public mirrors match the exact Git blob. The direct original CDN bytes were unavailable for comparison; attribution uses the primary publisher, not the second mirror's credit."
+}
