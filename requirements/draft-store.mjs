@@ -9,10 +9,11 @@ const bounded=text=>{
  if(typeof text!=='string'||new TextEncoder().encode(text).length>LIMIT)throw Error('Local project exceeds 5 MB UTF-8 limit');
  return importDraftJSON(text);
 };
-export function openDraftStore(indexedDB=globalThis.indexedDB){
+export function openDraftStore(indexedDB=globalThis.indexedDB,{slot=SLOT,database=DATABASE}={}){
+ if(typeof slot!=='string'||!slot.trim()||slot.length>80||typeof database!=='string'||!database.trim())throw Error('Invalid local storage slot');
  if(!indexedDB)throw Error('Local browser storage unavailable');
  const open=()=>new Promise((resolve,reject)=>{
-  const request=indexedDB.open(DATABASE,1);
+  const request=indexedDB.open(database,1);
   let settled=false;
   request.onupgradeneeded=()=>{request.result.createObjectStore(STORE)};
   request.onerror=()=>{settled=true;reject(request.error??Error('Cannot open local store'))};
@@ -27,7 +28,7 @@ export function openDraftStore(indexedDB=globalThis.indexedDB){
    tx.oncomplete=()=>resolve(result);
    tx.onabort=()=>reject(reason??tx.error??Error('Local storage transaction aborted'));
    tx.onerror=()=>{reason??=tx.error};
-   const get=store.get(SLOT);
+   const get=store.get(slot);
    get.onsuccess=()=>{
     try{
      const current=get.result??null;
@@ -42,8 +43,8 @@ export function openDraftStore(indexedDB=globalThis.indexedDB){
   async load(){return operation('readonly',(_store,current)=>current===null?null:{token:current,draft:bounded(current)})},
   async save(draft,expected=null){
    const text=JSON.stringify(draft);bounded(text);
-   return operation('readwrite',(store,current)=>{checkExpected(current,expected);store.put(text,SLOT);return text});
+   return operation('readwrite',(store,current)=>{checkExpected(current,expected);store.put(text,slot);return text});
   },
-  async remove(expected){return operation('readwrite',(store,current)=>{checkExpected(current,expected);store.delete(SLOT);return null})}
+  async remove(expected){return operation('readwrite',(store,current)=>{checkExpected(current,expected);store.delete(slot);return null})}
  };
 }
