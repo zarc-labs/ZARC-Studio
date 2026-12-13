@@ -86,7 +86,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 
 ### studio
 
-- `studio/app.mjs` imports: core/source-workbench.mjs, diagnostics/view.mjs, lab/architecture-model.mjs, lab/domain.mjs, lab/measurement.mjs, lab/project.mjs, lab/renderer.mjs, lab/simulation-engine.mjs, lab/simulation-reference.mjs, requirements/trace-model.mjs, studio/development.mjs, studio/project-services.mjs, studio/requirements.mjs, studio/runtime.mjs
+- `studio/app.mjs` imports: core/source-workbench.mjs, diagnostics/view.mjs, lab/architecture-model.mjs, lab/domain.mjs, lab/measurement-analysis.mjs, lab/measurement.mjs, lab/project.mjs, lab/renderer.mjs, lab/simulation-engine.mjs, lab/simulation-reference.mjs, requirements/trace-model.mjs, studio/development.mjs, studio/project-services.mjs, studio/requirements.mjs, studio/runtime.mjs
 - `studio/development.mjs` imports: ui/runtime-client.mjs
 - `studio/project-services.mjs` imports: core/saved-project-build.mjs, lab/project.mjs, ui/runtime-client.mjs
 - `studio/requirements.mjs` imports: requirements/draft-model.mjs
