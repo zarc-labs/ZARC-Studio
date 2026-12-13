@@ -375,6 +375,8 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 
 ## Rules enforced here
 
+- Every file pattern a layer declares must resolve to at least one source on disk, so the manifest cannot keep naming a module that a later consolidation removed.
+- A `_planned` entry must not name a file that exists: if it does, that file is either an unclassified source or a claim about work that is already finished.
 - A file in a covered tree that belongs to no layer is a failure, so a new directory cannot be added silently.
 - A relative import must resolve inside a covered tree; the layering is closed, not advisory.
 - An edge is permitted only when the source layer lists the target layer in `may_import`.
