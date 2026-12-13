@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import {createWorkspaceServer} from '../desktop/main.mjs';
-import {rankSearch,declaredResources,anchorSeparation,boundedPlot,histogram,validateViewpoint,expandScenario,validateLayout} from '../studio/analysis.mjs';
+import {rankSearch,declaredResources,anchorSeparation,boundedPlot,histogram,validateViewpoint,expandScenario,validateLayout,overlayRows} from '../studio/analysis.mjs';
 import {communicationChannels} from '../studio/engineering.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const modules=['studio/analysis.mjs','studio/app.mjs','studio/runtime.mjs','studio/scenario-worker.mjs','studio/project-services.mjs','studio/requirements.mjs','studio/development.mjs','studio/engineering.mjs'];
@@ -53,3 +53,5 @@ test('scenario segments are bounded and non-executable',()=>{const v=expandScena
 test('layout exchange validates tab identity, panel ranges and strips unrelated data',()=>{const v={version:1,page:'vehicle',secondary:'measurement',tabs:['vehicle','measurement'],explorer:210,inspector:248,monitorHeight:150,arrangement:'standard',panels:{explorer:true,inspector:true,monitor:false},secret:'not retained'};const clean=validateLayout(v);assert.equal(clean.secondary,'measurement');assert.equal(Object.hasOwn(clean,'secret'),false);assert.throws(()=>validateLayout({...v,secondary:'vehicle'}));assert.throws(()=>validateLayout({...v,explorer:10000}));assert.throws(()=>validateLayout({...v,tabs:['vehicle','vehicle']}));});
 
 test('communication channel inventory does not merge independent clock domains',()=>{const event=(clockDomain)=>({type:'diagnostic',payload:{kind:'communication',channel:'bus'},timestamp:{clockDomain}});assert.deepEqual(communicationChannels({events:[event('a'),event('a'),event('b')]}),[{channel:'bus',clockDomain:'a'},{channel:'bus',clockDomain:'b'}]);assert.deepEqual(communicationChannels({events:[]}),[]);assert.throws(()=>communicationChannels({events:Array.from({length:65},(_,i)=>event('c'+i))}));});
+
+test('declared twin overlay uses configured allocation and actual service availability',()=>{const p={ecus:[{id:'a',name:'A',cpu:100,enabled:true}],services:[{id:'s',ecu:'a',cpu:30}],links:[]};const r=overlayRows(p,{s:false})[0];assert.equal(r.allocated,30);assert.equal(r.available,0);assert.equal(r.unavailable,1);assert.equal(r.powerLinks,0);});

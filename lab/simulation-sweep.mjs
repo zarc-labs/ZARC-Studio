@@ -37,5 +37,5 @@ export function runParameterSweep({project=new Project(),seed=1,hardware={},inpu
       runs.push({parameters:{...candidate.parameters},logicalTimeMs:result.final.clock.elapsedMs,ticks:result.final.clock.ticks,vehicle:result.final.model.vehicle});
     }finally{engine.close();}
   }
-  return {version:1,sourceKind:'simulated',provider:{id:REFERENCE_DESCRIPTOR.id,version:REFERENCE_DESCRIPTOR.version},seed,axisOrder:keys,axes:Object.fromEntries(keys.map(key=>[key,[...axes[key]]])),inputCount:inputs.length,units:{mass:'kg',drag:'ratio',traction:'model parameter',speed:'m/s',position:'m',energy:'kWh (estimate)',logicalTimeMs:'ms'},runs,limitations:['Educational reference model; not measured vehicle performance or physical validation.','No network timing, hardware execution or target communication.']};
+  return {version:1,sourceKind:'simulated',provider:{id:REFERENCE_DESCRIPTOR.id,version:REFERENCE_DESCRIPTOR.version},vehicleModel,seed,axisOrder:keys,axes:Object.fromEntries(keys.map(key=>[key,[...axes[key]]])),inputCount:inputs.length,units:{mass:'kg',drag:'ratio',traction:'model parameter',speed:'m/s',position:'m',energy:'kWh (estimate)',logicalTimeMs:'ms'},runs,limitations:['Educational reference model; not measured vehicle performance or physical validation.','No network timing, hardware execution or target communication.']};
 }

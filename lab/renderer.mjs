@@ -141,6 +141,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   ringMat=pbr('ring','#1c5f52',{metallic:.1,roughness:.5,emissive:'#2fae8c',emissiveIntensity:.55}),
   offline=pbr('removed','#8a5560',{metallic:.2,roughness:.6,emissive:'#4a1f27',emissiveIntensity:.7}),
   selectedMat=pbr('selected','#ffce8a',{metallic:.3,roughness:.3,emissive:'#c48a3c',emissiveIntensity:1.6});
+ const allocationLow=pbr('allocation low','#53c7a2',{metallic:.15,emissive:'#207a63'}),allocationMid=pbr('allocation mid','#4ec8ea',{metallic:.15,emissive:'#247a9c'}),allocationHigh=pbr('allocation high','#eeb763',{metallic:.15,emissive:'#986423'}),allocationOver=pbr('allocation exceeded','#f38383',{metallic:.15,emissive:'#a33c3c'});
  const ground=new B.MeshBuilder.CreateGround('ground',{width:26,height:26},scene);
  ground.material=pbr('ground','#ffffff',{metallic:0,roughness:.94,texture:gridTexture(B,scene)});ground.position.y=-.02;ground.isPickable=false;ground.receiveShadows=true;
  contactShadow(B,scene);
@@ -167,7 +168,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   const disc=B.MeshBuilder.CreateCylinder('rim',{diameter:.44,height:.32,tessellation:20},scene);disc.material=rimMat;disc.parent=axle;
   wheelPivots.push(pivot);wheelSpin.push(axle);
  }
- let markers=new Map(),arcs=[],packets=[],snapshot=null,selected=null,view='xray',asset=null,assetRoot=null,explode=0,explodeTarget=0;
+ let markers=new Map(),arcs=[],packets=[],snapshot=null,selected=null,additionalSelection=new Set(),view='xray',asset=null,assetRoot=null,explode=0,explodeTarget=0;
  let authoredKind=null,authoredParts=[],authoredMaterials=new Map(),topologyKey=null,groupFilter='',orbit=false,projection='perspective',userReduced=false;
  function setProjection(value){if(!['perspective','orthographic'].includes(value))throw Error('Invalid projection');projection=value;camera.mode=value==='orthographic'?B.Camera.ORTHOGRAPHIC_CAMERA:B.Camera.PERSPECTIVE_CAMERA;updateOrtho();}
  function updateOrtho(){if(projection!=='orthographic')return;const ratio=Math.max(.1,engine.getRenderWidth()/Math.max(1,engine.getRenderHeight())),height=camera.radius*.42;camera.orthoTop=height;camera.orthoBottom=-height;camera.orthoLeft=-height*ratio;camera.orthoRight=height*ratio;}
@@ -199,20 +200,20 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
  }
  function apply(){
   if(!snapshot)return;
-  const solid=view==='solid',alpha=view==='xray'?.24:view==='exploded'?.6:solid?1:view==='isolated'?.2:0,glassAlpha=view==='solid'?.45:view==='exploded'?.38:.18;
+  const solid=view==='solid',overlay=['power','allocation','services'].includes(view),alpha=view==='xray'||overlay?.24:view==='exploded'?.6:solid?1:view==='isolated'?.2:0,glassAlpha=view==='solid'?.45:view==='exploded'?.38:.18;
   setAlpha(paint,alpha);setAlpha(glass,glassAlpha);
   for(const surface of assetSurfaces.values())setAlpha(surface.material,Math.min(1,(surface.translucent?glassAlpha:alpha)*surface.baseAlpha));
   const procedural=!asset&&view!=='network'&&view!=='isolated';
   for(const p of parts)p.mesh.setEnabled(procedural&&!authoredParts.length);
   for(const w of wheelPivots)w.setEnabled(procedural&&!authoredParts.length);
-  for(const p of authoredParts)p.mesh.setEnabled(procedural&&(!groupFilter||p.group===groupFilter));for(const [role,m] of authoredMaterials){const transparent=['paint','glass','interior'].includes(role);setAlpha(m.material,transparent?(view==='xray'?Math.min(m.alpha,role==='paint'?.16:.22):view==='exploded'?Math.min(m.alpha,.7):m.alpha):m.alpha);}
+  for(const p of authoredParts)p.mesh.setEnabled(procedural&&(!groupFilter||p.group===groupFilter));for(const [role,m] of authoredMaterials){const transparent=['paint','glass','interior'].includes(role);setAlpha(m.material,transparent?(view==='xray'||overlay?Math.min(m.alpha,role==='paint'?.16:.22):view==='exploded'?Math.min(m.alpha,.7):m.alpha):m.alpha);}
   if(assetRoot)assetRoot.setEnabled(Boolean(asset)&&view!=='network'&&view!=='isolated');
   explodeTarget=view==='exploded'?1:0;
   const hideMarkers=view==='solid';
-  for(const [id,marker] of markers)marker.setEnabled(!hideMarkers&&(view!=='isolated'||id===selected));
-  const showArcs=view==='xray'||view==='network';
-  for(const arc of arcs)arc.mesh.setEnabled(showArcs);
-  for(const [index,packet] of packets.entries())packet.mesh.setEnabled(showArcs&&flows&&!reduced&&index<flowLimit);
+  for(const [id,marker] of markers){marker.setEnabled(!hideMarkers&&(view!=='isolated'||id===selected||additionalSelection.has(id)));if(authoredGeometry){const ecu=snapshot.ecus.find(e=>e.id===id);let material=ecu.enabled?accent:offline;if(ecu.enabled&&view==='allocation'){const amount=snapshot.services.filter(s=>s.ecu===id).reduce((sum,s)=>sum+s.cpu,0),ratio=ecu.cpu>0?amount/ecu.cpu:null;material=ratio===null?(amount>0?allocationOver:offline):ratio>1?allocationOver:ratio>=.8?allocationHigh:ratio>=.5?allocationMid:allocationLow;}if(ecu.enabled&&view==='services'){const services=snapshot.services.filter(s=>s.ecu===id);const enabled=new Map(snapshot.ecus.map(e=>[e.id,e.enabled])),all=new Map(snapshot.services.map(s=>[s.id,s])),memo=new Map();const ok=key=>{if(memo.has(key))return memo.get(key);const s=all.get(key),v=!!s&&enabled.get(s.ecu)===true&&s.requires.every(ok);memo.set(key,v);return v;};material=services.length===0?offline:services.every(s=>ok(s.id))?allocationLow:services.some(s=>ok(s.id))?allocationHigh:allocationOver;}marker.material=id===selected||additionalSelection.has(id)?selectedMat:material;}}
+  const showArcs=view==='xray'||view==='network'||view==='power';
+  for(const arc of arcs)arc.mesh.setEnabled(showArcs&&(view!=='power'||arc.link.kind==='power'));
+  for(const [index,packet] of packets.entries())packet.mesh.setEnabled(showArcs&&view!=='power'&&flows&&!reduced&&!userReduced&&index<flowLimit);
   dais.setEnabled(view!=='network');
  }
  function sync(p,id){
@@ -239,7 +240,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    if(packets.length<MAX_FLOWS){
     const sphere=B.MeshBuilder.CreateSphere('packet',{diameter:.075,segments:6},scene);
     sphere.parent=root;sphere.material=a.enabled&&b.enabled?accent:offline;sphere.isPickable=false;
-    packets.push({mesh:sphere,points,t:i/(limit||1),speed:.22+Math.random()*.08});
+    packets.push({mesh:sphere,points,t:i/(limit||1),speed:.22+((i*37)%9)*.01});
    }
   }
   apply();
@@ -304,7 +305,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   explode+=(explodeTarget-explode)*(reduced||userReduced?1:Math.min(1,dt*6));if(orbit&&!reduced&&!userReduced)camera.alpha+=dt*.15;updateOrtho();
   for(const p of parts){if(Math.abs(p.explode.y)>0&&p.mesh.isEnabled())p.mesh.position.y=p.base.y+p.explode.y*explode}
   for(const p of authoredParts)if(p.mesh.isEnabled()){p.mesh.position.copyFrom(p.base.add(p.offset.scale(explode)));if(p.wheel&&motionState)p.mesh.rotation.z=-spin*.36/p.wheel.radius;}
-  for(const [id,marker] of markers){marker.position.y=marker.metadata.y+explode*.95;if(!reduced&&!userReduced)marker.rotation.y+=dt*.6;const pulse=id===selected&&!reduced&&!userReduced?1+Math.sin(now/260)*.08:1;marker.scaling.set(pulse,1,pulse)}
+  for(const [id,marker] of markers){marker.position.y=marker.metadata.y+explode*.95;if(!reduced&&!userReduced)marker.rotation.y+=dt*.6;const pulse=(id===selected||additionalSelection.has(id))&&!reduced&&!userReduced?1+Math.sin(now/260)*.08:1;marker.scaling.set(pulse,1,pulse)}
   if(motionState){
    const targetPitch=clamp(-motionState.acceleration*.012,-.05,.05),targetRoll=clamp(-motionState.steering*motionState.speed*.0014,-.07,.07);
    pitch+=(targetPitch-pitch)*Math.min(1,dt*4);roll+=(targetRoll-roll)*Math.min(1,dt*4);
@@ -350,7 +351,10 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   },
   clearAsset(){disposeAsset();apply();report()},
   setFlows(enabled){flows=Boolean(enabled);apply()},
-  setView(v){if(!['xray','solid','exploded','isolated','network'].includes(v))throw Error('Unknown view');view=v;apply()},
+  setView(v){if(!['xray','solid','exploded','isolated','network','power','allocation','services'].includes(v))throw Error('Unknown view');view=v;apply()},
+  setSelection(ids){if(!Array.isArray(ids)||ids.some(id=>!markers.has(id)))throw Error('Invalid ECU selection');additionalSelection=new Set(ids);apply();},
+  focusEcu(id){const marker=markers.get(id);if(!marker)throw Error('Unknown ECU');marker.computeWorldMatrix(true);camera.setTarget(marker.getAbsolutePosition().clone());camera.radius=2.1;updateOrtho();},
+  geometryInventory(){return asset?[]:authoredParts.map(p=>({id:p.id,name:p.name,group:p.group,material:p.role,triangles:p.triangles}));},
   setProjection,
   setSection(axis,offset){if(!['off','x','y','z'].includes(axis)||!Number.isFinite(offset)||Math.abs(offset)>3)throw Error('Invalid section');scene.clipPlane=axis==='off'?null:new B.Plane(axis==='x'?1:0,axis==='y'?1:0,axis==='z'?1:0,-offset);},
   groups(){return asset?[]:[...new Set(authoredParts.map(p=>p.group))].sort()},
@@ -381,7 +385,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    for(const m of markers.values())m.dispose();
    ground.material?.dispose();
    ground.dispose();dais.dispose();
-   for(const mat of [paint,trim,glass,rubber,rimMat,accent,ringMat,offline,selectedMat])mat.dispose();
+   for(const mat of [paint,trim,glass,rubber,rimMat,accent,ringMat,offline,selectedMat,allocationLow,allocationMid,allocationHigh,allocationOver])mat.dispose();
    try{scene.dispose()}catch(e){}
    engine.dispose();
   }
