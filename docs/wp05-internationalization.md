@@ -49,3 +49,7 @@ Full extraction of static/dynamic strings from all ten workbenches, translated v
 ## WP05 continuation — native runtime and synthetic peripheral presentation
 - Baseline 5facfe0129ecb1a1a197331fa69a30146e0e1947. Added 39 used keys across all 13 languages (676 total keys per locale; 8788 messages). Translated virtual stimulus, native runtime evidence, retained operation and measurement, P01 authoring and selected safety/provenance warnings. No provider capabilities, project data, execution logic, admission checks or export schemas changed.
 - Checked catalog/placeholder parity and exact DOM identifier and select-option value preservation. Browser and native platform qualification and independent linguistic review remain open.
+
+## WP05 continuation — architecture evidence and recovery presentation
+- Baseline 6e22111b27f695c711ddfd022d418b3070051a32. Added 49 used keys across all 13 languages (725 total keys per locale; 9425 messages). Translated architecture dependency and cost comparison, snapshots, scenario assertions/regression evidence, scratch recovery, ECU replacement, detached tabs and layout retention controls. Localized scratch review warning and explicit approval/cancellation without changing their behavior. Canonical project data and English source-language review table/error text are retained.
+- Checked catalog/placeholder parity and exact DOM identifier and select-option value preservation. Browser and native platform qualification and independent linguistic review remain open.
