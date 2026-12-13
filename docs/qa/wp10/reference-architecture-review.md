@@ -1,0 +1,5 @@
+# STU-ARC-004 and STU-ARC-007 — reference semantics and BOM review
+
+Source basis: Studio 465dca934d52f4287c361a8ffd030ec9ce81dd70. Existing reference templates and tradeoff arithmetic remain unchanged. Added side-effect-free comparison of the five admitted architectures with the active configuration, including graph semantics, service placement differences, path state and a complete selected reference report. Added active ECU inventory (illustrative BOM) in the tradeoff view, complementing existing exports. Neither the inventory nor graph implies physical measurements or procurement prices. English controls require localization.
+
+Executed 5 test cases and 71 assertions in connector ECMAScript against exact retrieved domain and candidate architecture-model source; module bindings adapted and synchronous assertion harness used. Includes existing known-fixture arithmetic and missing-assumption cases. Browser regression added for all five reference reports, unchanged configuration, BOM, invalid/blank assumptions. Node/browser/desktop execution remains NOT RUN in this environment. No controlled requirement promotion, acceptance or historical evidence changes.

@@ -129,8 +129,8 @@
       "acceptance": "Import valid asset, reject missing mapping and enforce limits.",
       "verification_id": "V-STU-3D-003",
       "method": "test/review",
-      "status": "TESTED",
-      "evidence": "INTERNAL TEST"
+      "status": "DRAFT",
+      "evidence": "NOT RUN"
     },
     {
       "id": "STU-3D-004",

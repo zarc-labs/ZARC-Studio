@@ -73,6 +73,75 @@ class NativePackageTest(unittest.TestCase):
             self.assertIn('*.zarc-project', mime)
             self.assertIn('*.zarc-workspace', mime)
 
+    @unittest.skipUnless(shutil.which('node'), 'node unavailable')
+    def test_reviewed_admission_is_bound_to_runtime_and_notice_bytes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            runtime = root / 'runtime'
+            resource = runtime / 'resources'
+            resource.mkdir(parents=True)
+            for name in ('LICENSE', 'LICENSES.chromium.html'):
+                (runtime / name).write_text(name + ' fixture only')
+            record = {'package': 'electron', 'version': '1.2.3', 'platform': 'linux', 'arch': 'x64',
+                      'sha256': 'a' * 64, 'source': 'https://github.com/electron/electron/releases/download/v1.2.3/electron-v1.2.3-linux-x64.zip',
+                      'notices': [{'name': name, 'sha256': package.digest(runtime / name)}
+                                  for name in ('LICENSE', 'LICENSES.chromium.html')]}
+            admission = root / 'admission.json'
+            admission.write_text(json.dumps(record))
+            archive = root / 'electron-v1.2.3-linux-x64.zip'
+            # Fixture policy verifies delegation; the real policy is separately maintained in the repository.
+            policy = root / 'policy.mjs'
+            policy.write_text("export function validateBinaryAdmission(v){return {ok:v.package==='electron',problems:['fixture refusal']}}")
+            self.assertEqual(package.validate_admission_file(admission, policy, archive, 'a' * 64, 'linux-x64'), record)
+            with self.assertRaises(ValueError):
+                package.validate_admission_file(admission, policy, archive, 'b' * 64, 'linux-x64')
+            with self.assertRaises(ValueError):
+                package.validate_admission_file(admission, policy, archive, 'a' * 64, 'windows-x64')
+            refused = dict(record, package='other')
+            admission.write_text(json.dumps(refused))
+            with self.assertRaises(subprocess.CalledProcessError):
+                package.validate_admission_file(admission, policy, archive, 'a' * 64, 'linux-x64')
+            with self.assertRaises(ValueError):
+                package.retain_runtime_notices(runtime, resource, dict(record, notices=record['notices'][:1]))
+            (runtime / 'LICENSE').write_text('changed')
+            with self.assertRaises(ValueError):
+                package.retain_runtime_notices(runtime, resource, record)
+            (runtime / 'LICENSE').write_text('LICENSE fixture only')
+            result = package.retain_runtime_notices(runtime, resource, record)
+            self.assertEqual(len(result), 2)
+            self.assertEqual(result[0]['sha256'], package.digest(resource / result[0]['path']))
+
+    def test_staged_payload_fingerprint_detects_changes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            a, b = root / 'a', root / 'b'
+            a.mkdir()
+            b.mkdir()
+            for folder in (a, b):
+                (folder / 'sub').mkdir()
+                (folder / 'sub' / 'source').write_text('fixture')
+            first = package.tree_fingerprint(a)
+            self.assertEqual(first, package.tree_fingerprint(b))
+            self.assertEqual(first['entries'], 2)
+            (b / 'sub' / 'source').write_text('changed')
+            self.assertNotEqual(first, package.tree_fingerprint(b))
+
+    @unittest.skipUnless(shutil.which('dpkg-deb'), 'dpkg-deb not available')
+    def test_debian_fixture_reproducibility(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            outputs = []
+            for name in ('first', 'second'):
+                runtime = root / name / 'runtime'
+                runtime.mkdir(parents=True)
+                (runtime / 'electron').write_text('fixture only')
+                (runtime / 'electron').chmod(0o755)
+                (runtime / 'resources').mkdir()
+                output = root / (name + '.deb')
+                package.linux_package(runtime, output, 'amd64', 1700000000)
+                outputs.append(package.digest(output))
+            self.assertEqual(outputs[0], outputs[1])
+
     def test_windows_and_macos_association_metadata(self):
         install, uninstall = package.windows_association_sections()
         for suffix, name in (('project', 'Project'), ('workspace', 'Workspace')):

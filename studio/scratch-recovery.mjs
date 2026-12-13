@@ -29,3 +29,8 @@ export function createScratchRecovery(storage,inspectWorkspace){
   discard(expected){if(enabled||expected===null||read()!==expected)throw Error('Scratch checkpoint changed or recovery is active');storage.removeItem(SCRATCH_RECOVERY_KEY);}
  });
 }
+
+export function summarizeScratchCheckpoint(saved,projects){
+ if(!saved||!Array.isArray(saved.projects)||!Array.isArray(projects)||saved.projects.length!==projects.length)throw Error('Checkpoint project summary mismatch');
+ return projects.map((p,i)=>{const entry=saved.projects[i];return {name:p.name,kind:p.kind,architecture:p.architecture,documents:entry?.documents.length??0,dirtyDocuments:entry?.documents.filter(d=>d.dirty).length??0,notesCharacters:entry?.notes.length??0,notesDirty:entry?.notesDirty??false};});
+}

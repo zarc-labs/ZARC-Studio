@@ -1,0 +1,9 @@
+# WP08 shared engineering artifacts
+
+Source and project requirement draft files are explicitly exported from Software Studio or Requirements Studio and imported into the collaboration workbench. A user selects the artifact, compares versions, adopts a current base explicitly, queues publication and submits the outbox. Exported versions can be opened in the originating Studio. No implicit working-tree writes or controlled-baseline changes occur.
+
+Publication validates native requirement draft JSON, content digests, the current project revision and expected prior artifact version. Component targets bind to admitted ECU identities; requirements bind to the exact shared draft and requirement ID; source targets bind to the shared source artifact and content digest. Historical or unverified legacy targets cannot establish current approval. Review and presence are invalidated when their bound artifact changes. Artifact text is data, never executed. The 128 KB artifact, 128-artifact, and existing ledger bounds apply.
+
+## Evidence and limits
+
+Pre-integration source commit 130c36069b6833864ba7407e1fb2f9d12c984370: 28 local Node-test source/dependency blobs matched the branch tree. Node 22.16.0, OpenSSL 3.5.5, `node --test tests/collaboration*.test.mjs`: 22 passed, 0 failed, 0 skipped. The browser fixture was blocked at initial localhost TLS navigation by the environment administrator; it was refined afterward and is not qualified. Full repository checkout was blocked by DNS. Parallel main asset registry changes were reconciled in the integration merge; these earlier test results are not evidence of testing the integrated tree. Independent production security qualification and actual browser interaction remain open. No controlled baseline approval, deployment, or release certification is implied.

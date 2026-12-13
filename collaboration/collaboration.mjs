@@ -2,6 +2,7 @@ import {createCollaborationClient,createCollaborationOutbox} from './client.mjs'
 import {parseProject,serializeProject} from '/lab/project.mjs';
 import {compareArchitecture} from '/lab/architecture-model.mjs';
 import {lineChange} from '/core/source-workbench.mjs';
+import {createAssetRegistry,parseAssetRegistry,mergeAssetRegistries,REGISTRY_SCHEMA,MAX_REGISTRY_BYTES} from '/lab/twin-registry.mjs';
 import {importDraftJSON,compareDraft} from '/requirements/draft-model.mjs';
 
 const $=id=>document.getElementById(id);
@@ -9,7 +10,8 @@ const show=(id,value)=>{const n=$(id),next=typeof value==='string'?value:JSON.st
 const status=text=>show('status',text);
 const fieldError=(id,message)=>{const field=$(id);field.setAttribute('aria-invalid','true');show('connectionError',message);field.focus();};
 for(const id of ['projectId','token'])$(id).addEventListener('input',()=>{$(id).removeAttribute('aria-invalid');show('connectionError','');});
-const panels=['workspace','workflowPanel','comparePanel','presencePanel','artifactPanel'];
+const panels=['workspace','workflowPanel','comparePanel','presencePanel','artifactPanel','assetRegistryPanel'];
+let registryPreview=null,registryReadEpoch=0;
 let client=null,outbox=null,scope=null,remote=null,workflow=null,base=null,busy=false,artifactBase=null;
 const actions={
  comment:[['targetKind','Entity type',['project','requirement','component','source']],['targetId','Entity identifier'],['artifactId','Shared artifact identifier (required for requirement or source)'],['text','Comment','text']],
@@ -39,7 +41,7 @@ $('action').addEventListener('change',fields);fields();
 
 function clearScope() {
  const focused=document.activeElement,returnFocus=panels.some(id=>$(id).contains(focused))||focused===$('disconnect')||focused===$('refresh')||focused===$('notifications');
- client?.close();client=null;outbox=null;scope=null;remote=null;workflow=null;base=null;artifactBase=null;
+ client?.close();client=null;outbox=null;scope=null;remote=null;workflow=null;base=null;artifactBase=null;registryPreview=null;registryReadEpoch++;$('registryImport').value='';$('registryQueue').disabled=true;show('registryStatus','No registry preview.');show('registryState','');
  for(const id of panels)$(id).hidden=true;
  for(const id of ['configuration','comparison','sourceA','sourceB','presenceId','presenceArtifact','artifactId','artifactText','token','projectId'])$(id).value='';
  for(const id of ['workflowState','activity','queueSummary','sourceDiff','presenceState','revision','artifactDiff','artifactBase','entityCatalog'])show(id,'');
@@ -60,6 +62,11 @@ function render() {
  if(!scope||!remote||!workflow)return;
  for(const id of panels)$(id).hidden=false;
  const role=workflow.members.find(m=>m.subject===scope.subject)?.role??'unavailable';
+ const available=workflow.revisionBinding==='ANCHORED'&&workflow.assetRegistry?.schema===REGISTRY_SCHEMA;
+ $('registryPreview').disabled=!available||role!=='administrator';$('registryExport').disabled=!available;
+ if(registryPreview&&(registryPreview.revision!==remote.sha256||registryPreview.sequence!==workflow.sequence)){registryPreview=null;show('registryStatus','Preview stale; reload the input explicitly.');}
+ $('registryQueue').disabled=!available||role!=='administrator'||!registryPreview;
+ show('registryState',available?workflow.assetRegistry:'Shared registry unavailable on this host.');
  show('identity',scope.subject+' · '+role+' · '+scope.projectId);
  show('revision','Server revision '+remote.sha256+' | draft base '+base+' | activity sequence '+workflow.sequence);
  $('queueCommit').disabled=!['contributor','administrator'].includes(role);
@@ -284,3 +291,29 @@ function compareDocuments(kind,before,after){
  if(kind!=='requirements'||!before)return {lines};
  return {requirements:compareDraft(importDraftJSON(before),importDraftJSON(after)),lines};
 }
+
+$('registryImport').onchange=()=>{registryReadEpoch++;registryPreview=null;$('registryQueue').disabled=true;show('registryStatus','Select preview before submitting.');};
+$('registryPreview').onclick=run(async()=>{
+ if(!client||!scope||!workflow||!remote||workflow.members.find(m=>m.subject===scope.subject)?.role!=='administrator')throw Error('Administrator required');
+ registryPreview=null;$('registryQueue').disabled=true;
+ const attempt=++registryReadEpoch,owner=scope,revision=remote.sha256,sequence=workflow.sequence,file=$('registryImport').files[0];if(!file||file.size>MAX_REGISTRY_BYTES)throw Error('Choose a bounded portable registry');
+ const incoming=parseAssetRegistry(await file.text()).document();
+ if(attempt!==registryReadEpoch||scope!==owner||remote.sha256!==revision||workflow.sequence!==sequence)return;
+ if(incoming.bindings.length>128||!incoming.bindings.length||new TextEncoder().encode(JSON.stringify(incoming)).length>128000)throw Error('Submit at most 128 associations and 128,000 UTF-8 bytes per merge');
+ const review=mergeAssetRegistries(workflow.assetRegistry,incoming);
+ registryPreview={revision:remote.sha256,sequence:workflow.sequence,registry:incoming};
+ $('registryQueue').disabled=false;show('registryStatus',review.added+' new associations; '+review.repeated+' identical associations. Queue only after reviewing the source file.');
+});
+$('registryQueue').onclick=run(async()=>{
+ if(!registryPreview||registryPreview.revision!==remote.sha256||registryPreview.sequence!==workflow.sequence||workflow.members.find(m=>m.subject===scope.subject)?.role!=='administrator')throw Error('Current administrator preview required');
+ if(outbox.list().length)throw Error('Submit or discard queued operations before a registry merge');
+ if(!confirm('Queue these explicit asset associations for submission to the authorized project?'))return;
+ const {revision,registry}=registryPreview;
+ outbox.enqueue('event',{request:{operationId:opId(),expectedSequence:workflow.sequence,type:'asset-registry-merge',payload:{revision,registry}}});
+ registryPreview=null;$('registryQueue').disabled=true;show('registryStatus','Registry merge queued; submit the outbox explicitly.');
+});
+$('registryExport').onclick=run(async()=>{
+ if(!workflow?.assetRegistry)throw Error('Shared registry unavailable');
+ if(!confirm('Export shared engineering asset associations to a local file?'))return;
+ download('zarc-twin-asset-registry.json',createAssetRegistry(workflow.assetRegistry).exportText());
+});

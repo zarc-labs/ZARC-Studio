@@ -71,7 +71,7 @@
       "id": "STU-FEAT-004",
       "name": "Bounded local glTF and GLB import",
       "summary": "Imports admitted local assets with unit and component mapping under size and structure limits.",
-      "state": "TESTED",
+      "state": "IMPLEMENTED",
       "requirements": [
         "STU-3D-003"
       ],

@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {webcrypto} from 'node:crypto';
+import {importedBoardParts,importedMeshParts,boardArcPoints,boardPadContours} from '../lab/electronic-assembly.mjs';
+import {parseAsset} from '../lab/gltf.mjs';
 import {model,parse} from '../lab/digital-twin.mjs';
-import {fromGltf,fromKicadNetlist,fromKicadBoard,sourceDigest} from '../lab/twin-imports.mjs';
+import {fromGltf,fromKicadNetlist,fromKicadBoard,sourceDigest,triangulateBoardPolygon,readBoardPolygon,triangulateBoardRegion} from '../lab/twin-imports.mjs';
 import {createAssetRegistry,parseAssetRegistry} from '../lab/twin-registry.mjs';
 import {verifyArtifactSignature} from '../requirements/artifact-signature.mjs';
 
@@ -85,4 +87,121 @@ test('PCB inspection preserves explicit stackup, local pad geometry and board-co
 });
 test('PCB inspection rejects dangling net, layer, malformed coordinates and invalid via dimensions',()=>{
  for(const bad of [board.replace('(net 1 "Signal")))', '(net 2 "Signal")))'),board.replace('(layer "F.Cu") (net 1)','(layer "missing") (net 1)'),board.replace('(width 0.25)','(width Infinity)'),board.replace('(drill 0.4)','(drill 1.1)'),board.slice(0,-1)])assert.throws(()=>fromKicadBoard(bad,scope));
+});
+
+test('board viewport projection retains hierarchy pick IDs and declared copper geometry without inventing a package',()=>{
+ const t=fromKicadBoard(board,scope),v=importedBoardParts(t);
+ assert.ok(v.scale>0);assert.ok(v.parts.length>=4);
+ for(const p of v.parts){assert.equal(t.node(p.id).classification,'user-supplied');if(p.positions){assert.ok(p.positions.every(Number.isFinite));assert.ok(p.indices.length>0&&p.indices.every(i=>i>=0&&i<p.positions.length/3));}else assert.ok(p.size.every(x=>Number.isFinite(x)&&x>0));assert.ok(p.position.every(Number.isFinite));}
+ assert.ok(v.parts.some(p=>p.id==='segment/trace-1'));assert.ok(v.parts.some(p=>p.id==='via/via-1'&&p.round));assert.ok(v.description.includes('schematic layer spacing'));
+});
+test('declared circular routing arcs are retained and projected through their midpoint',()=>{
+ const arc='(arc (start 0 0) (mid 1 1) (end 2 0) (width 0.25) (layer "F.Cu") (net 1) (uuid "arc-1"))';
+ const t=fromKicadBoard(board.replace('(zone (net 1))',arc),scope),p=t.node('arc/arc-1').properties,points=boardArcPoints(p);
+ assert.deepEqual(points[0],[0,0]);assert.deepEqual(points.at(-1),[2,0]);assert.ok(points.some(([x,y])=>Math.abs(x-1)<1e-8&&Math.abs(y-1)<1e-8));
+ assert.ok(importedBoardParts(t).parts.filter(p=>p.id==='arc/arc-1').length>2);
+ assert.throws(()=>fromKicadBoard(board.replace('(zone (net 1))',arc.replace('(mid 1 1)','(mid 1 0)')),scope));
+});
+test('imported GLTF uses admitted triangles and corresponding hierarchy identity, not a bounding box',()=>{
+ const bytes=triangle(),t=fromGltf(bytes,scope),parts=importedMeshParts(parseAsset(bytes));
+ assert.equal(parts.length,1);const p=parts[0];assert.equal(t.node(p.id).kind,'geometry-part');assert.equal(p.positions.length,9);assert.equal(p.indices.length,3);assert.ok(p.positions.every(Number.isFinite));assert.equal(p.explode,0);
+});
+
+test('closed rectangular outline and source copper polygons produce pickable mesh surfaces',()=>{
+ const shape='(gr_rect (start 10 5) (end 20 15) (layer "Edge.Cuts"))';
+ const zone='(zone (net 1) (filled_polygon (layer "F.Cu") (pts (xy 11 6) (xy 19 6) (xy 19 14) (xy 15 10) (xy 11 14))))';
+ const t=fromKicadBoard(board.replace('(zone (net 1))',shape+' '+zone),scope);
+ assert.equal(t.node('outline').properties.areaMm2,100);
+ assert.equal(t.node('fill/0/0').kind,'copper-fill');
+ assert.equal(t.node('pcb').properties.omittedPolygonCount,0);
+ assert.ok(t.relationships('net/1').some(e=>e.from==='fill/0/0'));
+ const v=importedBoardParts(t);
+ const outline=v.parts.find(p=>p.id==='outline'),fill=v.parts.find(p=>p.id==='fill/0/0');
+ assert.ok(outline.indices.length>6);assert.equal(outline.declaredThicknessMm,1.6);assert.equal(fill.indices.length,9);assert.ok(fill.positions.every(Number.isFinite));
+ assert.equal(outline.doubleSided,true);
+});
+test('simple concave triangulation preserves area and refuses touching and hole-bridged contours',()=>{
+ const polygon=[[0,0],[4,0],[4,4],[2,2],[0,4]],v=triangulateBoardPolygon(polygon);
+ let area=0;
+ for(let i=0;i<v.indices.length;i+=3){const [a,b,c]=v.indices.slice(i,i+3).map(j=>v.points[j]);area+=Math.abs((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))/2;}
+ assert.equal(area,12);assert.equal(area,v.areaMm2);
+ assert.equal(triangulateBoardPolygon(polygon.slice().reverse()).areaMm2,12);
+ assert.throws(()=>triangulateBoardPolygon([[0,0],[2,2],[0,2],[2,0]]));
+ assert.throws(()=>triangulateBoardPolygon([[0,0],[4,0],[4,4],[2,2],[1,2],[2,2],[0,4]]));
+});
+test('disjoint exterior outlines and bridged-hole copper are explicitly omitted, never solid-filled',()=>{
+ const extra='(gr_rect (start 0 0) (end 20 20) (layer "Edge.Cuts")) (gr_rect (start 21 21) (end 23 23) (layer "Edge.Cuts")) (zone (net 1) (filled_polygon (layer "F.Cu") (pts (xy 0 0) (xy 5 0) (xy 5 5) (xy 2 2) (xy 1 2) (xy 2 2) (xy 0 5))))';
+ const t=fromKicadBoard(board.replace('(zone (net 1))',extra),scope);
+ assert.equal(t.node('pcb').properties.omittedPolygonCount,2);
+ assert.throws(()=>t.node('outline'));assert.throws(()=>t.node('fill/0/0'));
+});
+test('unordered line outline closes without guessed connections',()=>{
+ const lines='(gr_line (start 0 0) (end 4 0) (layer "Edge.Cuts")) (gr_line (start 4 4) (end 0 4) (layer "Edge.Cuts")) (gr_line (start 4 0) (end 4 4) (layer "Edge.Cuts")) (gr_line (start 0 0) (end 0 4) (layer "Edge.Cuts"))';
+ const t=fromKicadBoard(board.replace('(zone (net 1))',lines),scope);
+ assert.equal(readBoardPolygon(t.node('outline').properties).areaMm2,16);
+ const broken=fromKicadBoard(board.replace('(zone (net 1))',lines.replace('(end 0 4))','(end 0 3))').replace('(end 0 4) (layer','(end 0 3) (layer')),scope);
+ assert.throws(()=>broken.node('outline'));
+});
+test('imported mesh projection preserves base material factors and alpha mode',()=>{
+ const parsed=parseAsset(triangle()),m=parsed.meshes[0];
+ m.material={name:'Declared finish',baseColor:[.2,.4,.6,.7],metallic:.3,roughness:.8,doubleSided:true,alphaMode:'BLEND',alphaCutoff:.4};
+ const part=importedMeshParts(parsed)[0];
+ assert.deepEqual(part.surface,{name:'Declared finish',baseColor:[.2,.4,.6,.7],metallic:.3,roughness:.8,doubleSided:true,alphaMode:'BLEND',alphaCutoff:.4});
+});
+
+test('explicit interior cutouts triangulate without filling holes, preserve area and refuse touching boundaries',()=>{
+ const exterior=[[0,0],[10,0],[10,10],[0,10]],hole=[[2,2],[4,2],[4,4],[2,4]];
+ const region=triangulateBoardRegion(exterior,[hole]);assert.equal(region.areaMm2,96);
+ for(let i=0;i<region.indices.length;i+=3){
+  const tri=region.indices.slice(i,i+3).map(j=>region.points[j]),x=tri.reduce((n,p)=>n+p[0],0)/3,y=tri.reduce((n,p)=>n+p[1],0)/3;
+  assert.ok(!(x>2&&x<4&&y>2&&y<4));
+ }
+ assert.throws(()=>triangulateBoardRegion(exterior,[[[0,2],[4,2],[4,4],[0,4]]]));
+ assert.throws(()=>triangulateBoardRegion(exterior,[hole,[[3,3],[5,3],[5,5],[3,5]]]));
+ const source='(gr_rect (start 10 5) (end 20 15) (layer "Edge.Cuts")) (gr_rect (start 11 6) (end 13 7) (layer "Edge.Cuts"))';
+ const t=fromKicadBoard(board.replace('(zone (net 1))',source),scope);
+ assert.equal(t.node('outline').properties.netAreaMm2,98);assert.equal(t.node('outline/cutout/1').properties.contourRole,'cutout');
+ const v=importedBoardParts(t),solid=v.parts.find(p=>p.id==='outline');
+ assert.equal(v.representedDrillCount,1);assert.equal(v.unmodeledDrillCount,0);
+ assert.equal(solid.declaredThicknessMm,1.6);const cutout=v.parts.find(p=>p.id==='outline/cutout/1');assert.ok(cutout&&cutout.indices.length===24);
+ assert.ok(Math.abs((Math.max(...solid.positions.filter((_,i)=>i%3===1))-Math.min(...solid.positions.filter((_,i)=>i%3===1)))/v.scale-1.6)<1e-8);
+ assert.ok(solid.indices.every(i=>i>=0&&i<solid.positions.length/3));
+});
+test('round drill admission preserves via and centered pad hole geometry; overlap is disclosed',()=>{
+ const source='(gr_rect (start 10 5) (end 20 15) (layer "Edge.Cuts"))';
+ const drilled=board.replace('(pad "1" smd rect (at 0.3 0) (size 0.5 0.4) (layers "F.Cu")','(pad "1" thru_hole circle (at 0.3 0) (size 0.8 0.8) (drill 0.4) (layers "*.Cu")').replace('(zone (net 1))',source);
+ const t=fromKicadBoard(drilled,scope);assert.equal(t.node('part/R1/pad/0').properties.drillProfile,'centered-round');
+ const v=importedBoardParts(t);assert.equal(v.representedDrillCount,2);assert.equal(v.unmodeledDrillCount,0);
+ assert.ok(v.parts.find(p=>p.id==='via/via-1').indices.length>0);
+ assert.ok(v.parts.find(p=>p.id==='part/R1/pad/0').indices.length>0);
+ const unsupported=fromKicadBoard(drilled.replace('(drill 0.4) (layers "*.Cu")','(drill oval 0.4 0.5) (backdrill (size 0.6) (layers "F.Cu" "B.Cu")) (layers "*.Cu")'),scope);
+ const u=importedBoardParts(unsupported);assert.equal(u.unmodeledDrillCount,1);assert.equal(u.representedDrillCount,1);
+ const collision=fromKicadBoard(drilled.replace('(via (at 15 9)','(via (at 12.5 8.7)'),scope),c=importedBoardParts(collision);
+ assert.equal(c.representedDrillCount,0);assert.equal(c.unmodeledDrillCount,2);assert.ok(c.drillStatus.includes('refused'));
+});
+
+test('board-file backside positions are rotated once, copper offset is not a drill offset',()=>{
+ const f={layer:'B.Cu',xMm:10,yMm:20,rotationDeg:90};
+ const p={padType:'thru_hole',shape:'rect',localXmm:2,localYmm:1,boardRotationDeg:90,widthMm:3,heightMm:2,drillProfile:'centered-oval',drillWidthMm:.5,drillHeightMm:1,copperOffsetXmm:.3,copperOffsetYmm:0};
+ const {center,copper,drill}=boardPadContours(p,f);
+ const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8);
+ near(center[0],11);near(center[1],18);
+ const bounds=ring=>[Math.min(...ring.map(v=>v[0])),Math.max(...ring.map(v=>v[0])),Math.min(...ring.map(v=>v[1])),Math.max(...ring.map(v=>v[1]))];
+ const cb=bounds(copper),db=bounds(drill);
+ near((cb[2]+cb[3])/2,17.7);near((db[2]+db[3])/2,18);
+ near(db[1]-db[0],1);near(db[3]-db[2],.5);
+ assert.ok(triangulateBoardRegion(copper,[drill]).areaMm2>0);
+});
+test('back-side oval slot and offset rounded pad are projected from explicit KiCad board fields',()=>{
+ const source='(gr_rect (start 10 5) (end 20 15) (layer "Edge.Cuts"))';
+ const text=board.replace('(footprint "R_0603" (layer "F.Cu")','(footprint "R_0603" (layer "B.Cu")').replace('(pad "1" smd rect (at 0.3 0) (size 0.5 0.4) (layers "F.Cu")','(pad "1" thru_hole roundrect (at 0.3 0 90) (size 1.8 1.6) (drill oval 0.4 0.8 (offset 0.2 0)) (roundrect_rratio 0.25) (layers "*.Cu")').replace('(zone (net 1))',source);
+ const t=fromKicadBoard(text,scope),p=t.node('part/R1/pad/0').properties;
+ assert.equal(p.drillProfile,'centered-oval');assert.equal(p.drillWidthMm,.4);assert.equal(p.drillHeightMm,.8);assert.equal(p.copperOffsetXmm,.2);assert.equal(p.cornerRatio,.25);
+ const v=importedBoardParts(t);assert.equal(v.representedDrillCount,2);assert.equal(v.unmodeledPadCount,0);assert.equal(v.omittedBackPads,0);
+ assert.equal(v.parts.filter(p=>p.id==='part/R1/pad/0').length,2);
+});
+test('unsupported advanced padstack is explicitly counted and not substituted with solid copper',()=>{
+ const source=board.replace('(size 0.5 0.4) (layers "F.Cu")','(size 0.5 0.4) (padstack (mode custom)) (layers "F.Cu")');
+ const t=fromKicadBoard(source,scope),v=importedBoardParts(t);
+ assert.equal(t.node('part/R1/pad/0').properties.complexPadProfile,true);assert.equal(v.unmodeledPadCount,1);assert.ok(!v.parts.some(p=>p.id==='part/R1/pad/0'));
 });

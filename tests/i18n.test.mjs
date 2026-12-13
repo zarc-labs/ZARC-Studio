@@ -39,9 +39,9 @@ test('migrated catalog keys have explicit source bindings (not a whole-product s
  const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
  const html=read('index.html'),app=read('studio/app.mjs'),core=read('studio/i18n.mjs');
  const used=new Set([...html.matchAll(/data-i18n(?:-aria|-title|-placeholder)?="([^"]+)"/g)].map(m=>m[1]));
- for(const file of [app,core,...['engineering','measurement-tools','runtime','project-services','requirements','development'].map(n=>read('studio/'+n+'.mjs'))])for(const m of file.matchAll(/\b(?:t|plural)\('([^']+)'/g))used.add(m[1]);
+ for(const file of [app,core,...['engineering','measurement-tools','runtime','project-services','requirements','development','nested-docking'].map(n=>read('studio/'+n+'.mjs'))])for(const m of file.matchAll(/\b(?:t|tr|plural)\('([^']+)'/g))used.add(m[1]);
  for(const m of html.matchAll(/data-page="([^"]+)"/g))used.add(m[1]);
- for(const key of ['toggleExplorer','toggleInspector','toggleMonitor','runPause','stopReference','results.one','playRetained','pausePlayback','detachMonitor','closeDetached'])used.add(key);
+ for(const key of ['toggleExplorer','toggleInspector','toggleMonitor','runPause','stopReference','results.one','playRetained','pausePlayback','detachMonitor','closeDetached','a11yDockEnable','a11yDockDisable'])used.add(key);
  for(const key of Object.keys(catalogs.en))assert.ok(used.has(key),'unused key '+key);
  for(const key of used)assert.ok(Object.hasOwn(catalogs.en,key),'unknown key '+key);
 });
@@ -109,4 +109,43 @@ test('project lifecycle, recovery and local collaboration controls are explicitl
  const i=createI18n({preferredLanguages:['ar']});
  assert.notEqual(i.t('helpRecovery'),catalogs.en.helpRecovery);
  assert.match(i.t('helpCollaboration'),/HTTPS/);
+});
+
+test('graphics and native configuration review translations retain approval boundaries',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ for(const key of ['environmentLighting','assetProvenance','localHdri','presentationCapture','a11yNativeReview','nativeDocumentHelp','a11yNativeCancel','a11yNativeAccept'])
+  assert.ok(html.includes('data-i18n="'+key+'"'),key);
+ assert.ok(html.includes('data-i18n-aria="configurationPreview"'));
+ const i=createI18n({preferredLanguages:['ar']});
+ assert.notEqual(i.t('nativeDocumentHelp'),catalogs.en.nativeDocumentHelp);
+ assert.ok(i.t('frozenAt',{time:'123 ms'}).includes('123 ms'));
+});
+
+test('native observation and synthetic stimulus labels localize without changing operating boundaries',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ for(const key of ['virtualPeripheralStimulus','logicalSwitch','logicalButton','modelSupply','analogInput','runtimeResourceEvidence','offlineMemoryEvidence','nativeP01Twin','fixedP01Authoring','helpSyntheticStimulus','helpNativeHost','helpNativeCounters','helpNativeTwin','helpP01Authoring'])
+  assert.ok(html.includes('data-i18n="'+key+'"'),key);
+ const i=createI18n({preferredLanguages:['ar']});
+ assert.notEqual(i.t('helpSyntheticStimulus'),catalogs.en.helpSyntheticStimulus);
+ assert.match(i.t('helpNativeTwin'),/ثنائية/);
+ assert.match(i.t('helpP01Authoring'),/P01/);
+});
+
+test('architecture and scratch recovery operations retain explicit review and approval labels',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ for(const key of ['architectureTradeoffs','architectureSnapshotReview','restoreReviewedSnapshot','scenarioRegression','verifyEvidencePackage','scratchRecovery','scratchReviewHelp','cancelWithoutRestoring','restoreReviewedCheckpoint','reviewReplaceEcu'])
+  assert.ok(html.includes('data-i18n="'+key+'"'),key);
+ const i=createI18n({preferredLanguages:['ar']});
+ assert.notEqual(i.t('scratchReviewHelp'),catalogs.en.scratchReviewHelp);
+ assert.match(i.t('reviewReplaceEcu'),/ECU/);
+});
+
+test('static engineering choices are translated without changing canonical enum values',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ for(const [id,expected] of Object.entries({linkKind:['network','power'],draftKind:['need','system','software','hardware','component'],newArchitecture:['zonal','distributed','domain','centralized','hybrid'],triggerOperator:['rising','falling','at-or-above','at-or-below'],architectureGraphLayer:['all','network','power'],walkAction:['forward','back','left','right','up','down','yawLeft','yawRight','pitchUp','pitchDown']})){
+  const block=html.match(new RegExp('<select\\b[^>]*id="'+id+'"[^>]*>([\\s\\S]*?)<\\/select>'))[1];
+  const options=[...block.matchAll(/<option value="([^"]+)" data-i18n="([^"]+)"/g)];
+  assert.deepEqual(options.map(x=>x[1]),expected,id);
+  for(const [,value,key] of options)for(const lang of Object.keys(languages))assert.ok(catalogs[lang][key],lang+' '+value);
+ }
 });

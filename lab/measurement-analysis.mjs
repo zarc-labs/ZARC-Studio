@@ -222,3 +222,66 @@ export function filterMeasurement(record,key,{fromMs=0,toMs=Number.MAX_SAFE_INTE
  check(Number.isSafeInteger(fromMs)&&fromMs>=0&&Number.isSafeInteger(toMs)&&toMs>=fromMs&&(quality===null||['valid','invalid','stale','missing','unavailable','disconnected','unknown','unverified'].includes(quality)),'Invalid measurement filter');
  return copy({...s,points:s.points.filter(p=>p.timestamp.timeMs>=fromMs&&p.timestamp.timeMs<=toMs&&(quality===null||p.quality===quality)),filter:{fromMs,toMs,quality},retainedSamples:s.points.length,evictedEvents:r.dropped,evictedSignalSamples:r.droppedSignals});
 }
+
+// Bounded typed expression trees, never JavaScript, scripts or executable code.
+// A/B are explicit aliases of admitted retained numeric signals. Only exact
+// same-clock timestamps are joined; constants do not create new samples.
+export function deriveExpression(left,right,expression){
+ const exact=(v,keys)=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
+ const inputs=new Map(),used=new Set();let nodes=0;
+ function input(alias){
+  if(!inputs.has(alias))inputs.set(alias,numericSeries(alias==='A'?left:right));
+  used.add(alias);return inputs.get(alias);
+ }
+ function compile(node,depth=0){
+  check(depth<=8&&++nodes<=32,'Expression exceeds depth or node budget');
+  if(exact(node,['signal'])){
+   check(node.signal==='A'||node.signal==='B','Unknown signal alias');
+   const alias=node.signal,s=input(alias);
+   return {unit:s.definition.unit,tree:{signal:alias},run:values=>values[alias]};
+  }
+  if(exact(node,['constant'])){
+   check(typeof node.constant==='number'&&Number.isFinite(node.constant),'Invalid dimensionless constant');
+   const value=node.constant;return {unit:'1',tree:{constant:value},run:()=>value};
+  }
+  check(exact(node,['op','left','right'])&&['add','subtract','multiply','ratio'].includes(node.op),'Invalid expression operation');
+  const op=node.op,a=compile(node.left,depth+1),b=compile(node.right,depth+1);
+  let unit;
+  if(op==='add'||op==='subtract'){check(a.unit===b.unit,'Addition and subtraction require identical declared units');unit=a.unit;}
+  else if(op==='multiply'){check(a.unit==='1'||b.unit==='1','Multiplication requires a dimensionless operand');unit=a.unit==='1'?b.unit:a.unit;}
+  else {check(a.unit===b.unit||b.unit==='1','Ratio requires identical units or a dimensionless denominator');unit=a.unit===b.unit?'1':a.unit;}
+  return {unit,tree:{op,left:a.tree,right:b.tree},run:values=>{
+   const l=a.run(values),r=b.run(values);if(!Number.isFinite(l)||!Number.isFinite(r))return NaN;
+   return op==='add'?l+r:op==='subtract'?l-r:op==='multiply'?l*r:r===0?NaN:l/r;
+  }};
+ }
+ const compiled=compile(expression);
+ check(used.size>0,'Expression must reference a retained signal');
+ const aliases=['A','B'].filter(a=>used.has(a)),first=inputs.get(aliases[0]);
+ for(const alias of aliases){
+  const s=inputs.get(alias);
+  check(s.definition.clockDomain===first.definition.clockDomain&&['version','workspaceId','projectId','sessionGeneration','sessionId','providerId','mode'].every(k=>s.identity[k]===first.identity[k])&&['providerVersion','sourceRevision','artifactSha256','origin'].every(k=>s.provenance[k]===first.provenance[k]),'Incompatible source identity or clock');
+ }
+ const indexes=new Map(aliases.map(a=>[a,new Map(inputs.get(a).points.map(p=>[p.timestamp.timeMs,p]))]));
+ const times=[...new Set(aliases.flatMap(a=>[...indexes.get(a).keys()]))].sort((a,b)=>a-b);
+ check(times.length<=10000,'Derived expression exceeds retained output budget');
+ const points=times.map(timeMs=>{
+  const samples=aliases.map(a=>indexes.get(a).get(timeMs)),values=Object.create(null);
+  let quality='missing',value=null;
+  if(samples.every(Boolean)){
+   quality='invalid';
+   if(samples.every(s=>s.quality==='valid')){
+    aliases.forEach((a,i)=>{values[a]=samples[i].value;});
+    const v=compiled.run(values);if(Number.isFinite(v)){quality='valid';value=v;}
+   }
+  }
+  return {timestamp:{clockDomain:first.definition.clockDomain,timeMs},quality,value,inputSequences:samples.map(s=>s?.sequence??null),inputQualities:samples.map(s=>s?.quality??null)};
+ });
+ return copy({schema:'zarc-studio.derived-expression/1',identity:first.identity,provenance:first.provenance,inputs:aliases.map(alias=>({alias,definition:inputs.get(alias).definition})),expression:compiled.tree,unit:compiled.unit,method:'bounded typed expression; exact same-domain timestamp join; no interpolation',points});
+}
+export function deriveMeasurementExpression(record,leftKey,rightKey,expression){
+ // A single selected series may be reused by both aliases. The recording
+ // adapters still enforce all admitted signal definitions and event metadata.
+ const left=signalSeries(record,leftKey),right=leftKey===rightKey?left:signalSeries(record,rightKey);
+ return deriveExpression(left,right,expression);
+}

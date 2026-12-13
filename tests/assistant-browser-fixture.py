@@ -1,0 +1,114 @@
+"""Real Chromium, isolated assistant fixture; no external resources or provider calls."""
+from pathlib import Path
+import json
+import shutil
+from playwright.sync_api import sync_playwright, expect
+
+ROOT = Path(__file__).resolve().parents[1]
+HTML = '<!doctype html><html lang="en"><meta charset="utf-8"><title>Assistant fixture</title><div id="assistant"></div></html>'
+
+
+def run():
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=shutil.which('chromium') or None, headless=True)
+        page = browser.new_page(viewport={'width': 1440, 'height': 1000})
+        errors, unexpected = [], []
+        page.on('pageerror', lambda e: errors.append(str(e)))
+        page.on('request', lambda r: unexpected.append(r.url) if r.url.startswith(('http:', 'https:')) else None)
+        page.route('http://**/*', lambda r: r.abort())
+        page.route('https://**/*', lambda r: r.abort())
+        page.set_content(HTML)
+        # No navigation or network access: actual module source is loaded from
+        # local in-memory URLs. Only the relative import specifiers are rebound.
+        page.evaluate('''async ({policy, context, engineering, ui}) => {
+            const url=s=>URL.createObjectURL(new Blob([s],{type:'text/javascript'}));
+            const p=url(policy),e=url(engineering),c=url(context.replace("'./assistant-policy.mjs'",JSON.stringify(p)));
+            const u=url(ui.replace("'../core/assistant-policy.mjs'",JSON.stringify(p))
+              .replace("'../core/assistant-context.mjs'",JSON.stringify(c))
+              .replace("'../core/assistant-engineering.mjs'",JSON.stringify(e)));
+            try{
+                const {mountAssistant}=await import(u);
+                window.fixture={scope:'fixture:1',source:'int value=1;',notes:'review'};
+                const item=(kind,id,text)=>({kind,id,label:kind,revision:fixture.scope,text});
+                window.assistant=mountAssistant(document.getElementById('assistant'),{
+                    scope:()=>fixture.scope,notes:{read:()=>fixture.notes,write:v=>fixture.notes=v},
+                    source:{read:id=>id==='source:1'?fixture.source:null,write:(id,v)=>{if(id!=='source:1')throw Error('wrong source');fixture.source=v;}},
+                    configuration:{canApply:()=>false,canRollback:()=>false},
+                    getContext:kinds=>kinds.flatMap(k=>k==='source'?[item(k,'source:1',fixture.source)]:k==='notes'?[item(k,'notes',fixture.notes)]:[])
+                });
+            }finally{for(const v of [u,c,e,p])URL.revokeObjectURL(v);}
+        }''', {key:(ROOT / path).read_text(encoding='utf-8') for key,path in {
+            'policy':'core/assistant-policy.mjs','context':'core/assistant-context.mjs',
+            'engineering':'core/assistant-engineering.mjs','ui':'studio/assistant-workspace.mjs'}.items()})
+        button = lambda name: page.get_by_role('button', name=name, exact=True)
+        label = lambda name: page.get_by_label(name, exact=True)
+        prepare, send = button('Preview selected context'), button('Approve preview and run')
+        expect(label('Enable optional assistant')).not_to_be_checked()
+        expect(prepare).to_be_disabled()
+        label('Provider').select_option('local-engineering')
+        label('Enable optional assistant').check()
+        label('Allow approved edits to scratch source only').check()
+        button('Apply session configuration').click()
+        label('source').check()
+        label('Engineering task').select_option('source-proposal')
+        label('Question').fill(json.dumps({'find': 'value=1', 'replace': 'value=2'}))
+        prepare.click()
+        expect(send).to_be_enabled()
+        page.evaluate("fixture.source='int changed=1;'")
+        send.click()
+        expect(page.locator('#assistant-error')).to_contain_text('Engineering context changed')
+        expect(send).to_be_disabled()
+        page.evaluate("fixture.source='int value=1;'")
+        prepare.click()
+        label('Allow approved edits to scratch source only').uncheck()
+        expect(send).to_be_disabled()
+        expect(prepare).to_be_disabled()
+        label('Allow approved edits to scratch source only').check()
+        button('Apply session configuration').click()
+        prepare.click()
+        send.click()
+        expect(page.locator('#assistant-after')).to_have_text('int value=2;')
+        assert page.evaluate('fixture.source') == 'int value=1;'
+        page.evaluate("fixture.source='int changed=1;'")
+        button('Approve change to scratch source').click()
+        expect(page.locator('#assistant-error')).to_contain_text('Engineering context changed since')
+        assert page.evaluate('fixture.source') == 'int changed=1;'
+        page.evaluate("fixture.source='int value=1;'")
+        prepare.click()
+        send.click()
+        expect(page.locator('#assistant-after')).to_have_text('int value=2;')
+        button('Approve change to scratch source').click()
+        assert page.evaluate('fixture.source') == 'int value=2;'
+        button('Rollback last scratch edit').click()
+        assert page.evaluate('fixture.source') == 'int value=1;'
+
+        label('source').uncheck()
+        # about:blank may be an insecure context in hardened browsers.
+        # The real SHA-256 corpus is separately exercised by native Node tests.
+        corpus_exercised = page.evaluate('Boolean(crypto.subtle)')
+        if corpus_exercised:
+            label('Select plain-text documents').set_input_files({
+                'name': 'engineering.txt', 'mimeType': 'text/plain',
+                'buffer': b'An ECU reports temperature.'})
+            button('Index selected local documents').click()
+            expect(page.locator('#assistant-corpus')).to_contain_text('engineering.txt')
+            label('document').check()
+            label('Engineering task').select_option('document-search')
+            label('Question').fill('temperature')
+            prepare.click()
+            expect(page.locator('#assistant-preview')).to_contain_text('sha256:')
+            send.click()
+            expect(page.locator('#assistant-answer')).to_contain_text('An ECU reports temperature.')
+        page.evaluate("fixture.scope='fixture:2';assistant.refreshScope()")
+        expect(prepare).to_be_disabled()
+        expect(label('Enable optional assistant')).not_to_be_checked()
+        expect(label('Question')).to_have_value('')
+        expect(page.locator('#assistant-corpus')).to_have_text('No imported documents.')
+        assert not errors, errors
+        assert not unexpected, unexpected
+        browser.close()
+    print('PASS: isolated Chromium assistant; disabled default, stale context, permission revocation, approved edit/rollback, scope isolation and no HTTP(S) requests. Browser corpus: ' + ('PASS' if corpus_exercised else 'NOT RUN (WebCrypto unavailable in blank document).'))
+
+
+if __name__ == '__main__':
+    run()

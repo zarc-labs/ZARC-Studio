@@ -31,3 +31,95 @@ Reconciled with concurrent main f784e15b9e745bc40654f713aa93aa5eb661dfcf. Nine p
 - The application remains functional with AI disabled and without a model host. All model output remains UNVERIFIED_ASSISTANCE. Model credentials and real model testing require operator authorization; no live provider was contacted in this increment.
 
 Verification: 18 policy/context/broker cases passed in isolated V8 script wrappers with deterministic platform shims before the candidate-creation extension. Native filesystem, full browser, full Node suite and real-provider qualification are distinct, not established by those shims. The native audit-file regression and candidate approval regression are committed for actual execution. Git checkout remained DNS-blocked in the execution environment. No GitHub Actions completion was awaited. No claim of 100% acceptance or vehicle safety qualification is made.
+
+
+## Offline engineering and native qualification increment
+
+The additional optional **Local engineering analysis** provider is deterministic, not a language model. It handles all sixteen existing task selectors with bounded, selected-context output. It calculates declared CPU headroom, identifies missing declared host/dependency references, summarizes requirement/trace records and their gaps, reports admitted measurement statistics and completed synthetic scenario values, extracts source/log excerpts, and drafts review notes. It also supports exact operator-specified scratch replacements (question JSON with find and replace fields; exactly one occurrence required) and metadata rename drafts (question JSON with name only). Unrestricted language-model interpretation and broader configuration proposals remain available only through the separately authorized model provider. No offline task acquires native execution or safety authority.
+
+Changing provider, enablement, write grant or request limit immediately revokes current consent. Changing a task, question or selection cancels pending and in-flight requests. Before approval the selected context is reconstructed and compared against the exact admitted preview; any changed payload requires a new preview. Broker previews are detached copies and the SHA-256 consent fingerprint is recomputed before dispatch.
+
+### Actual scoped execution, 2026-12-13
+
+Native Node.js v22.16.0: **30 tests passed, zero failed**, using the real Node test runner, crypto, HTTP fetch/loopback fixture, and filesystem (no V8 platform shims). The full repository checkout remains DNS-blocked; exact individual source/test blobs were reconstructed from GitHub and compared with the remote Git blob IDs before execution. Command: node --test tests/*.test.mjs in the isolated nine-file WP07 subset, not the repository-wide suite.
+
+| Path | Tested Git blob |
+| --- | --- |
+| core/assistant-policy.mjs | 639b7730cdeb5bdb40f499b148026ac3d75b761e |
+| core/assistant-context.mjs | 753a7bbc28fd56e378662d7ec465bee4b3b6ab17 |
+| core/assistant-engineering.mjs | 14c61785299940dde78d06469987d294ee5a4192 |
+| services/assistant-broker.mjs | 7ea497ffe5e7a63def1b357b83b999d5bbcce927 |
+| tests/assistant-policy.test.mjs | 1bf98acf5efedcda6feef14daaae043661d9a26f |
+| tests/assistant-context.test.mjs | 1f4ff7259b34053530c9de7cc487b3ac3b6cf4cf |
+| tests/assistant-engineering.test.mjs | 881562113b49df9df2feb06404bf232582fb440f |
+| tests/assistant-broker.test.mjs | 87ef2743c2ce4a4b37b6797451ce0daf7a4ab7aa |
+| tests/assistant-native-transport.test.mjs | e30a0f557329f7ef95e3fa54410fa99f3e2fd257 |
+
+The new native transport fixture verifies actual local HTTP dispatch after consent, detached previews, exact payload, no tool declaration, foreign citation and oversized response refusal, timeout release, durable metadata-only audit, and explicit local edit/rollback. This is a synthetic endpoint, not actual language-model quality evaluation.
+
+An isolated Chromium interaction fixture is provided in tests/assistant-browser-fixture.py. Attempted HTTP navigation was refused by the execution environment (ERR_BLOCKED_BY_ADMINISTRATOR). A separate network-free in-memory fixture also timed out in this environment. Browser acceptance is **NOT ESTABLISHED**; the tests must not be reported as passed. No external model or provider was contacted. The offline provider is not claimed to be a semantic reasoning model.
+
+### Controlled requirement relation
+
+STU-SAFE-005 (optional advisory AI and explicitly authorized external processing) and STU-DATA-002 (data ownership and default-deny external transmission) are the controlled Studio requirements identified by CR-008 and the optional AI engineering direction. This increment supplies development regression evidence for their candidate implementation. It does not update the controlled register/trace evidence status, certify application-wide network behavior or constitute independent acceptance. Live model identity/authenticity, model-specific evaluation and measured resource bounds, full application browser/native operation, provider billing verification, and accountable independent approval remain configuration-specific and outstanding.
+
+
+## Model admission and Phase 25 coverage increment
+
+Production host startup now requires a closed versioned operator model admission record in addition to the earlier opt-in flags. Invalid or missing admission disables the optional model broker without preventing the ordinary engineering application from starting. Set ZARC_AI_ADMISSION_JSON to a JSON object with the following fields (illustrative values only; not an approved configuration):
+
+- schema: zarc.studio.model-admission/1
+- providerId: a stable operator-assigned provider identifier
+- model: exact requested model name, identical to ZARC_AI_MODEL
+- modelRevision: exact model identity expected in the provider response envelope
+- endpoint: exact canonical endpoint, identical to ZARC_AI_ENDPOINT after URL normalization
+- processingRegion: operator-local for loopback; an explicit region code for cloud
+- dataRightsRef, evaluationRef, reviewRef: identifiers of actual accountable review records
+- retention: operator-controlled for loopback; no-provider-retention-operator-attested for cloud
+- expiresAt: integer Unix epoch milliseconds, future and no more than 366 days from admission
+- tasks and contextKinds: nonempty unique lists drawn from the existing supported tasks and context categories
+
+The broker checks task and context scope, expiry and exact provider-reported model revision. Missing or changed revision fails closed. The preview binds the full profile; metadata audit includes its SHA-256 digest. The provider-reported identity and operator attestations are not independent proof of artifact authenticity, processing geography, retention, rights or model evaluation. These require the actual reviewed provider agreement and evaluation record. The production launch path requires the profile; direct broker construction without one remains available for existing trusted synthetic transport fixtures only. No live provider or actual subscription was authorized or contacted during development.
+
+Preview approval expires after two minutes; advisory proposal application expires after five minutes or earlier model-profile expiry. Approval IDs never repeat across project scope changes. All selected context is checked again immediately before approving a write. Scratch source proposal identity follows editor selection lifecycle rather than reusable filenames; switching, renaming, closing or replacing a document invalidates a prior target. Applied scratch changes and rollback record response identity, provider, timestamp, proposal kind and citation count without storing source or prompt content. Configuration actions record candidate provenance; no model can approve safety or evidence. Broker timing observations measure transport elapsed time, not inference-only latency, memory, energy or quality.
+
+Four explicit task selectors extend the previous sixteen: requirements quality review, architecture suggestions, log summarization and evidence search. Offline quality review flags missing or vague wording heuristically without editing the baseline; architecture compares declared CPU headroom and enabled/capability flags without granting an allocation; log classification counts keyword occurrences per line, not verified severity; evidence search reports recorded references and explicitly retains their stated integrity/status.
+
+### Phase 25 controlled task implementation map
+
+This map is a source-based development review against requirements/tasks.json, not a change to the controlled task ledger or an acceptance verdict.
+
+| Task | Candidate implementation | Outstanding qualification or limitation |
+| --- | --- | --- |
+| AI-001 | core/assistant-policy.mjs; provider adapter contract | Independent interface review |
+| AI-002 | services/assistant-broker.mjs; optional loopback admission | Actual admitted local model evaluation |
+| AI-003 | HTTPS operator-configured broker | Actual authorized cloud model evaluation and rights |
+| AI-004 | core/assistant-context.mjs; selected local corpus and project adapters | Bounded lexical indexing, not arbitrary repository ingestion |
+| AI-005 | core/assistant-engineering.mjs; requirement explanation | Real model quality and representative requirements evaluation |
+| AI-006 | requirement-quality handler | Heuristic review only; human judgement required |
+| AI-007 | code-explanation handler | Offline excerpts, model semantic explanation not qualified |
+| AI-008 | source-proposal handler and exact scratch approval | Model generation quality and code review |
+| AI-009 | architecture-suggestions handler | Declared virtual constraints, no physical suitability conclusion |
+| AI-010 | test-suggestions handler | Draft tests only; independent execution |
+| AI-011 | compiler-diagnostics handler | Selected reported log, not compiler execution |
+| AI-012 | log-summary handler | Keyword categories are not verified diagnostic severity |
+| AI-013 | traceability handler | Selected trace rows; independent integrity checks |
+| AI-014 | evidence-search handler | Recorded references and selected indexed excerpts only |
+| AI-015 | documentation and review-summary handlers | Human review of drafts |
+| AI-016 | configuration-review and configuration-proposal; synthetic candidates | No production configuration authority |
+| AI-017 | exact context and destination consent, revalidation | Full application network verification |
+| AI-018 | bounded redaction, credential isolation and admitted data scope | Heuristic detection is not comprehensive DLP |
+| AI-019 | UNVERIFIED_ASSISTANCE response classification | Downstream artifact review and traceability remain required |
+| AI-020 | separate before/after approval and guarded rollback | Full browser workflow acceptance |
+| AI-021 | response and change metadata provenance; host audit profile digest | Not durable end-to-end artifact provenance or formal evidence |
+| AI-022 | metadata-only active config and isolated candidate creation | Critical changes require normal human engineering approval |
+| AI-023 | no frozen-requirement write adapter | Independent negative tests and browser acceptance |
+| AI-024 | no safety/evidence acceptance adapter | Independent security acceptance |
+| AI-025 | explicit uncertainty, citations, no evidence authority | Models can still produce inaccurate advisory text; actual quality evaluation required |
+| AI-026 | model profile, limits, usage and reservation budget | Provider billing is not independently verified |
+| AI-027 | optional host failure leaves non-AI application available | Full feature-off essential workflow qualification |
+| AI-028 | policy, admission, broker, engineering and browser regression fixtures | Actual complete suite and independent review remain outstanding |
+
+### Verification of this increment
+
+32 test cases passed in isolated V8 script wrappers against the final modified policy, model admission, offline engineering and broker sources. Assertions, abort, URL, hash, byte handling, response, clone and transport/platform operations were shimmed where needed; one native filesystem regression was excluded from that wrapper. Seven modified JavaScript module bodies passed syntax parsing. This is not a new native Node, cryptographic, filesystem, HTTP or browser pass. The earlier 30 native tests refer to the specific earlier blobs in the preceding section, not this increment. A fresh git ls-remote attempt again failed with DNS resolution for github.com. No Actions completion was awaited. STU-SAFE-005 and STU-DATA-002 remain DRAFT / NOT RUN for controlled acceptance. No model-specific resource or accuracy qualification, independent acceptance, or claim of 100 percent completion is made.

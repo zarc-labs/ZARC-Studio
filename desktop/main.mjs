@@ -17,10 +17,10 @@ const MAX_BODY=65536,MAX_STATIC=32*1024*1024;
 const TOKEN=/^[a-f0-9]{64}$/;
 const assets=new Map([
  ['/','index.html'],['/index.html','index.html'],
- ...['app','digital-twin','runtime','runtime-observation','project-services','requirements','development','analysis','scenario-worker','engineering','measurement-tools','i18n','i18n-catalogs','assistant-workspace','collaboration-launch','nested-docking','workspace-presets','virtual-window','ecu-replacement','service-allocation','scratch-recovery'].map(n=>['/studio/'+n+'.mjs','studio/'+n+'.mjs']),['/studio/style.css','studio/style.css'],['/studio/nested-docking.css','studio/nested-docking.css'],
+ ...['app','digital-twin','runtime','runtime-observation','project-services','requirements','development','analysis','scenario-worker','engineering','measurement-tools','i18n','i18n-catalogs','assistant-workspace','collaboration-launch','nested-docking','workspace-presets','virtual-window','ecu-replacement','service-allocation','scratch-recovery','layout-recovery'].map(n=>['/studio/'+n+'.mjs','studio/'+n+'.mjs']),['/studio/style.css','studio/style.css'],['/studio/nested-docking.css','studio/nested-docking.css'],
  ['/lab/assets/studio_small_03_1k.hdr','lab/assets/studio_small_03_1k.hdr'],
  ...['domain','digital-twin','twin-imports','twin-registry','electronic-assembly','native-twin-observations','project','renderer','vendor','gltf','asset-worker','asset-worker-client','vehicle-geometry','simulation-engine','simulation-reference','si-motion','virtual-hardware','measurement','instruments','topology-workspace','architecture-topology','measurement-analysis','architecture-model','architecture-viewport','dbc-profile','safety-project','network-observations','simulation-sweep'].map(n=>['/lab/'+n+'.mjs','lab/'+n+'.mjs']),
- ...['errors','contracts','clock','bus','schema','semantic-rename','project-context','saved-project-build','source-workbench','assistant-policy','assistant-context','workspace-selection','desktop-layout'].map(n=>['/core/'+n+'.mjs','core/'+n+'.mjs']),
+ ...['errors','contracts','clock','bus','schema','semantic-rename','project-context','saved-project-build','source-workbench','assistant-policy','assistant-context','assistant-engineering','workspace-selection','desktop-layout'].map(n=>['/core/'+n+'.mjs','core/'+n+'.mjs']),
  ...['view','review','virtual-ecu'].map(n=>['/diagnostics/'+n+'.mjs','diagnostics/'+n+'.mjs']),
  ...['draft-model','trace-model','reqif','artifact-signature','draft-store','upstream-applicability'].map(n=>['/requirements/'+n+'.mjs','requirements/'+n+'.mjs']),
  ...['register','trace','evidence','features','upstream-baseline'].map(n=>['/requirements/'+n+'.json','requirements/'+n+'.json']),
@@ -247,14 +247,14 @@ async function main(){
  }});
  if(!values['authorize-runtime']||!values.source||!values.commit||!values['output-root']||!values.profile?.length)throw Error('Explicit --authorize-runtime, --source, --commit, --output-root and --profile required');
  if(values['authorize-project-target-emulation']&&(!values['authorize-development']||!values['workspace-directory']||!values['firmware-workspace']||!values['firmware-sdk']||!values['renode-sha256']))throw Error('Project target emulation requires development, workspace storage, firmware workspace, SDK and Renode SHA-256');
- const assistantBroker=configuredAssistant(process.env,values['authorize-ai-cloud'],values['authorize-ai-local']);
+ let assistantBroker=null;try{assistantBroker=configuredAssistant(process.env,values['authorize-ai-cloud'],values['authorize-ai-local']);}catch{console.error('Optional AI model admission refused; non-AI engineering remains available.');}
  const profiles=configuredProfiles(values);
  const scope=configuredRuntimeScope(profiles);
  const grant='host-'+randomBytes(24).toString('hex'),token=randomBytes(32).toString('hex');
  const router=await createRuntimeRouter({configuration:{source:values.source,commit:values.commit,timeout:Number(values.timeout),...(values.python?{python:values.python}:{})},profiles,outputRoot:values['output-root'],activeSession:()=>scope,authorize:()=>grant,allowProjectSwitch:values['allow-project-switch']});
  const workspaceStore=values['workspace-directory']?await openWorkspaceStore(values['workspace-directory']):null;
  const development=values['authorize-development']?createDevelopmentService({source:values.source,commit:values.commit,python:values.python??'python3',authorizeDebug:values['authorize-local-debug'],projectOutputRoot:values['workspace-directory']?values['output-root']:null,targetBuild:values['authorize-project-target-emulation']?{workspace:values['firmware-workspace'],sdk:values['firmware-sdk'],renodeSha256:values['renode-sha256']}:null}):null;
- let host;try{host=await createWorkspaceServer({router,scope,token,port:Number(values.port),workspaceStore,development,assistantBroker,sourceRevision:values.commit})}catch(error){await workspaceStore?.close();throw error}
+ let host;try{host=await createWorkspaceServer({router,scope,token,port:Number(values.port),workspaceStore,development,assistantBroker,sourceRevision:values.commit})}catch(error){assistantBroker?.close();await workspaceStore?.close();throw error}
  console.log('ZARC Studio: '+host.origin+'/');console.log('Operator token (enter in Runtime perspective): '+token);
  console.log(scope.projectId.startsWith('p01-')?'Runtime session bound to exact P01 input SHA-256: '+scope.projectId.slice(4):'Fixed reference scenarios are not the editable synthetic project.');
  console.log('No physical network is connected.');

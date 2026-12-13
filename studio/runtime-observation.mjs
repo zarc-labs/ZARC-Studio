@@ -318,3 +318,291 @@ export function compareVirtualDeploymentObservations(before,after){
   changes:['phase','accepted_digest','accepted_counter','pending_digest','pending_counter','selected_digest','declared_source_commit'].filter(k=>a[k]!==b[k]).map(k=>({field:k,before:a[k],after:b[k]})),
   continuity:'NOT VERIFIED',acceptance:'NOT RUN'};
 }
+
+// Offline inspection of the existing ZARC Linux sysfs producer. Reject
+// counters outside the exact JS integer range instead of rounding them.
+export const MAX_HOST_DOMAIN_OBSERVATION_BYTES=32768;
+const hostNetworkFields=['rx_bytes','tx_bytes','rx_packets','tx_packets','rx_dropped','tx_dropped','rx_errors','tx_errors'];
+const hostText=(v,max=256)=>typeof v==='string'&&v.length>0&&v.length<=max&&!/[\x00-\x1f\x7f]/.test(v);
+const hostInterface=v=>typeof v==='string'&&/^[A-Za-z0-9_][A-Za-z0-9_.-]{0,14}$/.test(v);
+const hostPowerDomain=v=>typeof v==='string'&&v.length<=64&&/^[A-Za-z0-9_-]+(?::[0-9]+){1,3}$/.test(v);
+const hostUInt=v=>Number.isSafeInteger(v)&&v>=0;
+function hostDomainSnapshot(s,kind){
+ if(s===null)return;
+ const network=kind==='network';
+ memoryRequire(memoryFields(s,network?['begin_ns','end_ns','ifindex','counters']:['begin_ns','end_ns','resolved_domain','range_uj','energy_uj'])&&
+  hostUInt(s.begin_ns)&&hostUInt(s.end_ns)&&s.end_ns>=s.begin_ns,'Invalid or unsafe host counter snapshot');
+ if(network)memoryRequire(hostUInt(s.ifindex)&&s.ifindex>0&&memoryFields(s.counters,hostNetworkFields)&&hostNetworkFields.every(k=>hostUInt(s.counters[k])),'Invalid or unsafe network counters');
+ else memoryRequire(hostText(s.resolved_domain,1024)&&s.resolved_domain.startsWith('/')&&hostUInt(s.range_uj)&&s.range_uj>0&&hostUInt(s.energy_uj)&&s.energy_uj<s.range_uj,'Invalid or unsafe energy counters');
+}
+export async function inspectHostDomainObservations(text,expectedRecordSha256,{digest=memorySha256}={}){
+ memoryRequire(typeof text==='string'&&text.length<=MAX_HOST_DOMAIN_OBSERVATION_BYTES&&memoryDigest(expectedRecordSha256),'Bounded host domain evidence and independent SHA-256 pin required');
+ const envelope=JSON.parse(text),r=envelope?.record;
+ memoryRequire(memoryFields(envelope,['record','record_sha256'])&&envelope.record_sha256===expectedRecordSha256,'Host domain observation pin mismatch');
+ const keys=['schema','workload_id','declared_source_commit','declared_configuration_sha256','workload_result','workload_error','workload_begin_ns','workload_end_ns','declared_maximum_power_uw','observations','measurement_origin','calibration','counter_reset_absence','process_attribution','acceptance'];
+ memoryRequire(memoryFields(r,keys)&&r.schema==='zarc.host-domain-observations/1'&&typeof r.workload_id==='string'&&/^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/.test(r.workload_id)&&
+  typeof r.declared_source_commit==='string'&&/^[a-f0-9]{40}$/.test(r.declared_source_commit)&&memoryDigest(r.declared_configuration_sha256)&&
+  ['COMPLETED','FAILED'].includes(r.workload_result)&&(r.workload_result==='COMPLETED'?r.workload_error===null:hostText(r.workload_error,128))&&
+  hostUInt(r.workload_begin_ns)&&hostUInt(r.workload_end_ns)&&r.workload_end_ns>=r.workload_begin_ns&&
+  ['LINUX_SYSFS','UNAVAILABLE'].includes(r.measurement_origin)&&r.calibration==='NOT VERIFIED'&&r.counter_reset_absence==='NOT VERIFIED'&&
+  r.process_attribution==='NOT AVAILABLE'&&r.acceptance==='NOT RUN'&&memoryFields(r.observations,['network','energy']),'Invalid or unsafe host domain observation');
+ const rows=[];
+ for(const kind of ['network','energy']){
+  const o=r.observations[kind],network=kind==='network',scope=network?'WHOLE_INTERFACE':'WHOLE_POWER_DOMAIN';
+  memoryRequire(memoryFields(o,['scope','selection','status','reason','before','after','delta'])&&o.scope===scope&&
+   (o.selection===null||(network?hostInterface(o.selection):hostPowerDomain(o.selection)))&&['OBSERVED','UNAVAILABLE'].includes(o.status),'Invalid host domain selection or status');
+  if(!network)memoryRequire(o.selection===null?r.declared_maximum_power_uw===null:hostUInt(r.declared_maximum_power_uw)&&r.declared_maximum_power_uw>0,'Invalid declared power bound');
+  hostDomainSnapshot(o.before,kind);hostDomainSnapshot(o.after,kind);
+  if(o.selection===null)memoryRequire(o.status==='UNAVAILABLE'&&o.reason==='not allocated'&&o.before===null&&o.after===null&&o.delta===null,'Unallocated domain cannot supply counters');
+  if(o.status==='UNAVAILABLE'){
+   memoryRequire(hostText(o.reason)&&o.delta===null,'Unavailable host domain must not supply a delta');
+   rows.push({kind,scope,selection:o.selection,status:o.status,reason:o.reason,values:null});
+   continue;
+  }
+  const a=o.before,b=o.after;
+  memoryRequire(o.selection!==null&&o.reason===null&&a!==null&&b!==null&&r.measurement_origin==='LINUX_SYSFS'&&
+   a.end_ns<=r.workload_begin_ns&&r.workload_end_ns<=b.begin_ns,'Host counter window does not enclose workload');
+  if(network){
+   memoryRequire(a.ifindex===b.ifindex&&memoryFields(o.delta,hostNetworkFields)&&hostNetworkFields.every(k=>hostUInt(o.delta[k])&&b.counters[k]>=a.counters[k]&&o.delta[k]===b.counters[k]-a.counters[k]),'Network counter identity, reset or delta mismatch');
+  }else{
+   const keys=['energy_delta_uj','interval_lower_ns','interval_upper_ns','average_power_lower_uw','average_power_upper_uw'];
+   memoryRequire(memoryFields(o.delta,keys)&&keys.every(k=>hostUInt(o.delta[k]))&&a.resolved_domain===b.resolved_domain&&a.range_uj===b.range_uj&&b.energy_uj>=a.energy_uj,'Energy identity, reset or unsafe delta');
+   const outer=BigInt(b.end_ns)-BigInt(a.begin_ns),inner=BigInt(b.begin_ns)-BigInt(a.end_ns),delta=BigInt(b.energy_uj)-BigInt(a.energy_uj),bound=BigInt(r.declared_maximum_power_uw),scale=1000000000n;
+   memoryRequire(inner>0n&&outer>=inner&&bound*outer<BigInt(a.range_uj)*scale&&delta*scale<=bound*outer,'Energy rollover ambiguity or invalid power bound');
+   const expected=[delta,inner,outer,delta*scale/outer,(delta*scale+inner-1n)/inner];
+   memoryRequire(keys.every((k,i)=>BigInt(o.delta[k])===expected[i]),'Energy delta or power interval mismatch');
+  }
+  rows.push({kind,scope,selection:o.selection,status:o.status,reason:null,values:{...o.delta}});
+ }
+ memoryRequire(await digest(canonicalMemory(r))===expectedRecordSha256,'Host domain observation digest mismatch');
+ return {schema:'zarc-studio.host-domain-inspection/1',recordSha256:expectedRecordSha256,association:'OFFLINE_SUPPLIED_EVIDENCE',
+  sourceAuthentication:'NOT VERIFIED',rows,record:r,interpretation:'Supplied Linux host interface and power-domain counters. Not attributed to a process, ECU or vehicle. Counter reset absence and calibration are NOT VERIFIED; no physical acceptance.',acceptance:'NOT RUN'};
+}
+
+
+// The original canonical Python record text is hashed, not a JS
+// reserialization of the clock-resolution floats. Exact integer counters
+// outside the JS safe range are deliberately rejected.
+export const MAX_HOST_TIMING_EVIDENCE_BYTES=4*1024*1024;
+const hostTimingFields=['schema','scope','workload_id','declared_source_commit','declared_configuration_sha256','source_identity_verification','python_version','machine','system','monotonic_clock_resolution_seconds','process_clock_resolution_seconds','requested_samples','recorded_samples','completed_samples','failed_samples','unexecuted_samples','candidate_deadline_ns','deadline_misses','max_elapsed_ns','wall_elapsed_ns','process_cpu_ns','peak_traced_python_bytes','process_lifetime_peak_rss_bytes','process_storage_delta_bytes','samples','host_result','unavailable','limitations','acceptance'];
+function validateHostRecordText(raw,r){
+ // Require canonical field inventory and text, including exact original
+ // float spellings at the two known keys. This refuses duplicate JSON keys.
+ const floats=['monotonic_clock_resolution_seconds','process_clock_resolution_seconds'];
+ const repr={};
+ for(const k of floats){
+  const found=[...raw.matchAll(new RegExp('"'+k+'":(-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)(?=[,}])','g'))];
+  memoryRequire(found.length===1&&Number(found[0][1])===r[k],'Invalid clock resolution text');
+  repr[k]=found[0][1];
+ }
+ const quoted=v=>JSON.stringify(v).replace(/[\u007f-\uffff]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
+ const canonical=(v,top=false)=>Array.isArray(v)?'['+v.map(x=>canonical(x)).join(',')+']':v!==null&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>quoted(k)+':'+(top&&Object.hasOwn(repr,k)?repr[k]:canonical(v[k]))).join(',')+'}':typeof v==='string'?quoted(v):JSON.stringify(v);
+ memoryRequire(canonical(r,true)===raw,'Host record text is not a canonical unique-field representation');
+}
+export async function inspectHostWorkloadEvidence(text,expectedRecordSha256,{digest=memorySha256}={}){
+ memoryRequire(typeof text==='string'&&text.length<=MAX_HOST_TIMING_EVIDENCE_BYTES&&memoryDigest(expectedRecordSha256),'Bounded host timing evidence and independent SHA-256 pin required');
+ const e=JSON.parse(text);
+ memoryRequire(memoryFields(e,['schema','record_json','record_sha256'])&&e.schema==='zarc.host-resource-evidence/1'&&e.record_sha256===expectedRecordSha256&&typeof e.record_json==='string'&&e.record_json.length<=2*1024*1024&&/^[\x20-\x7e]+$/.test(e.record_json),'Invalid portable host timing evidence or pin mismatch');
+ memoryRequire(await digest(e.record_json)===expectedRecordSha256,'Host timing record digest mismatch');
+ const r=JSON.parse(e.record_json);
+ const counts=['requested_samples','recorded_samples','completed_samples','failed_samples','unexecuted_samples','candidate_deadline_ns','deadline_misses','max_elapsed_ns','wall_elapsed_ns','process_cpu_ns','peak_traced_python_bytes'];
+ memoryRequire(memoryFields(r,hostTimingFields)&&r.schema==='zarc.host-resource-measurement/1'&&r.scope==='CURRENT_HOST_PROCESS'&&
+  r.source_identity_verification==='CALLER_DECLARED'&&typeof r.workload_id==='string'&&/^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/.test(r.workload_id)&&
+  typeof r.declared_source_commit==='string'&&/^[a-f0-9]{40}$/.test(r.declared_source_commit)&&memoryDigest(r.declared_configuration_sha256)&&r.acceptance==='NOT RUN'&&
+  ['python_version','machine','system'].every(k=>typeof r[k]==='string'&&r[k].length<=128)&&
+  ['monotonic_clock_resolution_seconds','process_clock_resolution_seconds'].every(k=>typeof r[k]==='number'&&Number.isFinite(r[k])&&r[k]>0)&&counts.every(k=>hostUInt(r[k]))&&
+  r.requested_samples>=1&&r.requested_samples<=10000&&r.recorded_samples>=1&&r.recorded_samples<=r.requested_samples&&
+  r.candidate_deadline_ns>0&&Array.isArray(r.samples)&&r.samples.length===r.recorded_samples&&
+  (r.process_lifetime_peak_rss_bytes===null||hostUInt(r.process_lifetime_peak_rss_bytes))&&
+  (r.process_storage_delta_bytes===null||memoryFields(r.process_storage_delta_bytes,['read_bytes','write_bytes'])&&Object.values(r.process_storage_delta_bytes).every(hostUInt)),
+  'Invalid or unsafe host timing record');
+ const unavailable=['network','power','queue_occupancy','ecu_memory','update_status','physical_timing_uncertainty',...(r.process_storage_delta_bytes===null?['process_storage']:[]),...(r.process_lifetime_peak_rss_bytes===null?['process_rss']:[])];
+ memoryRequire(memoryFields(r.unavailable,unavailable)&&Object.values(r.unavailable).every(x=>hostText(x,256))&&Array.isArray(r.limitations)&&r.limitations.length===4&&r.limitations.every(x=>hostText(x,256)),'Invalid host timing limitations');
+ let previous=0,misses=0,failed=0,max=0;
+ const sorted=[];
+ for(const [i,s] of r.samples.entries()){
+  memoryRequire(memoryFields(s,['index','release_ns','completion_ns','elapsed_ns','deadline_missed','outcome','error_type'])&&s.index===i&&
+   ['release_ns','completion_ns','elapsed_ns'].every(k=>hostUInt(s[k]))&&s.release_ns>=previous&&s.completion_ns>=s.release_ns&&s.completion_ns<=r.wall_elapsed_ns&&
+   s.elapsed_ns===s.completion_ns-s.release_ns&&s.deadline_missed===(s.elapsed_ns>r.candidate_deadline_ns)&&
+   (s.outcome==='COMPLETED'?s.error_type===null:s.outcome==='FAILED'&&i===r.samples.length-1&&hostText(s.error_type,128)),'Invalid host timing sample or deadline arithmetic');
+  previous=s.completion_ns;misses+=Number(s.deadline_missed);failed+=Number(s.outcome==='FAILED');max=Math.max(max,s.elapsed_ns);sorted.push(s.elapsed_ns);
+ }
+ memoryRequire(r.deadline_misses===misses&&r.failed_samples===failed&&r.completed_samples===r.recorded_samples-failed&&
+  r.unexecuted_samples===r.requested_samples-r.recorded_samples&&(failed===1||r.unexecuted_samples===0)&&r.max_elapsed_ns===max&&
+  r.host_result===(misses||failed?'HOLD':'PASS'),'Inconsistent host timing counts or verdict');
+ validateHostRecordText(e.record_json,r);
+ sorted.sort((a,b)=>a-b);
+ const rank=p=>sorted[Math.ceil(p*sorted.length)-1];
+ return {schema:'zarc-studio.host-workload-inspection/1',recordSha256:expectedRecordSha256,sourceAuthentication:'NOT VERIFIED',association:'OFFLINE_SUPPLIED_EVIDENCE',
+  record:r,summary:{p50_ns:rank(0.5),p95_ns:rank(0.95),p99_ns:rank(0.99),max_ns:max,average_host_cpu_core_equivalents:r.wall_elapsed_ns===0?null:r.process_cpu_ns/r.wall_elapsed_ns},
+  interpretation:'Supplied current-host-process measurements, including host scheduling and instrumentation. Candidate host deadlines are not ECU deadlines. Python traced allocation peak excludes native allocations; RSS is process-lifetime peak. No physical timing or acceptance.',acceptance:'NOT RUN'};
+}
+export function hostWorkloadPage(view,page=0,{missesOnly=false}={}){
+ memoryRequire(view?.schema==='zarc-studio.host-workload-inspection/1'&&Array.isArray(view.record?.samples)&&view.record.samples.length<=10000&&hostUInt(page)&&typeof missesOnly==='boolean','Invalid host timing page');
+ const selected=missesOnly?view.record.samples.filter(s=>s.deadline_missed):view.record.samples,total=selected.length,pages=Math.max(1,Math.ceil(total/100));
+ memoryRequire(page<pages,'Host timing page outside sample inventory');
+ return {page,pages,total,rows:selected.slice(page*100,(page+1)*100)};
+}
+
+// Compare only retained admitted report projections with the same scope,
+// provider and source revision. Ordinal pairing is not time synchronization.
+export function compareRuntimeReportViews(baseline,current){
+ const admit=v=>{
+  viewNeed(v?.schema==='zarc-studio.runtime-report-view/1','Two retained report views required');
+  return createRuntimeReportView(v.identity,v.report,v.providerVersion);
+ };
+ const a=admit(baseline),b=admit(current),scope=['workspaceId','projectId','sessionGeneration','providerId','mode'];
+ viewNeed(scope.every(k=>a.identity[k]===b.identity[k])&&a.identity.sessionId!==b.identity.sessionId&&
+  a.providerVersion===b.providerVersion&&['sourceRevision','studioRevision','origin'].every(k=>a.report[k]===b.report[k]),'Runtime comparison requires distinct sessions in the same scope, provider and revisions');
+ viewNeed(a.rows.length>0&&b.rows.length>0,'Both reports must contain admitted observations');
+ if(a.identity.providerId==='p01-native'){
+  const pin=a.report.frames[0].projectSha256;
+  viewNeed(memoryDigest(pin)&&[...a.report.frames,...b.report.frames].every(f=>f.projectSha256===pin),'Runtime comparison requires the same P01 project digest');
+ }
+ const index=v=>{
+  const map=new Map();
+  for(const row of v.rows){
+   const key=JSON.stringify([row.ordinal,row.component,row.kind,row.clock]);
+   viewNeed(!map.has(key),'Duplicate comparison row identity');map.set(key,row);
+  }
+  return map;
+ };
+ const x=index(a),y=index(b),keys=[...new Set([...x.keys(),...y.keys()])];
+ viewNeed(keys.length<=320,'Runtime comparison row limit');
+ const rows=keys.map(k=>{
+  const left=x.get(k)??null,right=y.get(k)??null,row=left??right;
+  const fields=[...new Set([...Object.keys(left?.values??{}),...Object.keys(right?.values??{})])].sort();
+  const changedFields=fields.filter(f=>!left||!right||!Object.hasOwn(left.values,f)||!Object.hasOwn(right.values,f)||canonicalMemory(left.values[f])!==canonicalMemory(right.values[f]));
+  return {ordinal:row.ordinal,component:row.component,kind:row.kind,clock:row.clock,
+   status:!left?'ADDED':!right?'MISSING':changedFields.length?'VALUES_CHANGED':'SAME_VALUES',
+   beforeTimeMs:left?.timeMs??null,afterTimeMs:right?.timeMs??null,beforeValues:left?.values??null,afterValues:right?.values??null,changedFields};
+ }).sort((u,v)=>u.ordinal-v.ordinal||u.component.localeCompare(v.component)||u.kind.localeCompare(v.kind)||String(u.clock).localeCompare(String(v.clock)));
+ const counts=Object.fromEntries(['ADDED','MISSING','VALUES_CHANGED','SAME_VALUES'].map(k=>[k,rows.filter(r=>r.status===k).length]));
+ const provenance=v=>({identity:v.identity,providerVersion:v.providerVersion,sourceRevision:v.report.sourceRevision,studioRevision:v.report.studioRevision,providerSha256:v.report.providerSha256});
+ return {schema:'zarc-studio.runtime-report-comparison/1',baseline:provenance(a),current:provenance(b),rows,counts,
+  pairing:'REPORT_ORDINAL_COMPONENT_KIND_AND_CLOCK_LABEL',clockMapping:'UNAVAILABLE',
+  interpretation:'Retained observation value comparison only. Report ordinals are not time. Source timestamps are shown separately; no cross-run clock synchronization, causation or physical acceptance inferred.',acceptance:'NOT RUN'};
+}
+
+// Offline metadata from the existing ZARC finite diagnostic collector.
+// Only the declared anchors can provide reference-clock intervals.
+export const MAX_DIAGNOSTIC_CLOCK_EVIDENCE_BYTES=2*1024*1024+65536;
+const diagObject=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+const diagName=v=>typeof v==='string'&&/^[A-Za-z0-9_.-]{1,80}$/.test(v);
+const diagKey=(...v)=>JSON.stringify(v);
+export async function inspectDiagnosticClockEvidence(text,pin,{digest=memorySha256}={}){
+ memoryRequire(typeof text==='string'&&text.length<=MAX_DIAGNOSTIC_CLOCK_EVIDENCE_BYTES&&memoryDigest(pin),'Bounded diagnostic evidence and independent pin required');
+ const e=JSON.parse(text),r=e?.record;
+ memoryRequire(memoryFields(e,['record','record_sha256'])&&e.record_sha256===pin,'Diagnostic evidence pin mismatch');
+ memoryRequire(memoryFields(r,['schema','scope','allocation','clock_anchors','capture_sources','collection','raw_translation','instrument_calibration','acceptance'])&&
+  r.schema==='zarc.diagnostic-collection-evidence/1'&&r.scope==='FINITE_METADATA_ONLY'&&r.raw_translation==='NOT VERIFIED'&&r.instrument_calibration==='NOT VERIFIED'&&r.acceptance==='NOT RUN','Invalid diagnostic evidence scope');
+ const {allocation,clock_anchors:anchors,capture_sources:sources,collection:c}=r;
+ memoryRequire(diagObject(allocation)&&diagObject(sources)&&Array.isArray(anchors)&&anchors.length<=4096&&Object.keys(sources).length<=256,'Invalid diagnostic inventory');
+ const ids=Object.keys(allocation).sort();let allocated=0;
+ memoryRequire(ids.length>=1&&ids.length<=4096,'Invalid diagnostic correlation allocation');
+ for(const id of ids){const s=allocation[id];memoryRequire(diagName(id)&&Array.isArray(s)&&s.length>=1&&s.length<=32&&s.every(diagName)&&new Set(s).size===s.length,'Invalid diagnostic allocation');allocated+=s.length;}
+ memoryRequire(allocated<=16384,'Diagnostic allocation budget exceeded');
+ for(const [s,v] of Object.entries(sources))memoryRequire(diagName(s)&&memoryFields(v,['sha256','lost'])&&memoryDigest(v.sha256)&&(v.lost===null||hostUInt(v.lost)),'Invalid source capture identity or loss');
+ const amap=new Map(),numeric=['local_ms','reference_ms','uncertainty_ms','drift_ppm','valid_from_ms','valid_until_ms'],names=['source','epoch','reference_domain','reference_epoch'];
+ for(const a of anchors){
+  memoryRequire(memoryFields(a,[...names,...numeric])&&names.every(k=>diagName(a[k]))&&numeric.every(k=>hostUInt(a[k]))&&a.drift_ppm<=1000000&&a.valid_from_ms<=a.local_ms&&a.local_ms<=a.valid_until_ms,'Invalid diagnostic clock anchor');
+  const k=diagKey(a.source,a.epoch);memoryRequire(!amap.has(k),'Duplicate diagnostic clock anchor');amap.set(k,a);
+ }
+ memoryRequire(memoryFields(c,['allocation_sha256','correlations','protected_payload_disclosed','acceptance','clock_calibration_sha256','clock_evidence'])&&memoryDigest(c.allocation_sha256)&&memoryDigest(c.clock_calibration_sha256)&&
+  c.protected_payload_disclosed===false&&c.acceptance==='NOT RUN'&&c.clock_evidence==='CALLER_PINNED_CALIBRATION'&&Array.isArray(c.correlations)&&c.correlations.length===ids.length,'Invalid diagnostic collection');
+ memoryRequire(await digest(canonicalMemory(allocation))===c.allocation_sha256&&await digest(canonicalMemory(anchors))===c.clock_calibration_sha256,'Diagnostic allocation or calibration pin mismatch');
+ const epochs=new Map(),groups=[];let total=0;
+ for(const [i,g] of c.correlations.entries()){
+  const id=ids[i],expected=allocation[id];
+  memoryRequire(memoryFields(g,['correlation_id','records','missing_sources','complete','clock_synchronization','distributed_time_order_verified','loss_by_source','reference_intervals_ms','reference_identity_by_source','reference_consistency','precedence'])&&
+   g.correlation_id===id&&Array.isArray(g.records)&&g.records.length<=expected.length,'Invalid diagnostic correlation group');
+  const records=new Map(),intervals=new Map(),refs=new Map();
+  for(const s of expected){intervals.set(s,null);refs.set(s,null);}
+  for(const row of g.records){
+   memoryRequire(memoryFields(row,['schema','source','epoch','monotonic_timestamp_ms','quality','correlation_id','build_sha256','configuration_sha256','clock_synchronization'])&&
+    row.schema==='zarc.diagnostic-identity/1'&&row.correlation_id===id&&expected.includes(row.source)&&Object.hasOwn(sources,row.source)&&!records.has(row.source)&&diagName(row.epoch)&&
+    hostUInt(row.monotonic_timestamp_ms)&&['VALID','INVALID','UNKNOWN','HISTORICAL'].includes(row.quality)&&['SYNCHRONIZED','UNAVAILABLE','UNSYNCHRONIZED'].includes(row.clock_synchronization)&&memoryDigest(row.build_sha256)&&memoryDigest(row.configuration_sha256),'Invalid diagnostic metadata record');
+   const key=diagKey(row.source,row.epoch),identity=diagKey(row.build_sha256,row.configuration_sha256);
+   memoryRequire(!epochs.has(key)||epochs.get(key)===identity,'Conflicting build/configuration in source epoch');epochs.set(key,identity);records.set(row.source,row);total++;
+   const a=amap.get(key),local=row.monotonic_timestamp_ms;
+   if(!a||row.quality!=='VALID'||row.clock_synchronization!=='SYNCHRONIZED'||local<a.valid_from_ms||local>a.valid_until_ms)continue;
+   const delta=BigInt(local)-BigInt(a.local_ms),distance=delta<0n?-delta:delta,error=BigInt(a.uncertainty_ms)+(distance*BigInt(a.drift_ppm)+999999n)/1000000n,center=BigInt(a.reference_ms)+delta;
+   const low=center-error,high=center+error;
+   if(low<0n||high>9223372036854775807n)continue;
+   memoryRequire(high<=BigInt(Number.MAX_SAFE_INTEGER),'Reference interval exceeds exact integer range');
+   intervals.set(row.source,[Number(low),Number(high)]);refs.set(row.source,{domain:a.reference_domain,epoch:a.reference_epoch});
+  }
+  memoryRequire(total<=16384,'Diagnostic record budget exceeded');
+  const missing=expected.filter(s=>!records.has(s)).sort(),syncStates=[...records.values()].map(x=>x.clock_synchronization);
+  const sync=syncStates.includes('UNSYNCHRONIZED')?'UNSYNCHRONIZED':missing.length||!records.size||syncStates.includes('UNAVAILABLE')?'UNAVAILABLE':'DECLARED_SYNCHRONIZED';
+  const losses=Object.fromEntries(expected.map(s=>[s,Object.hasOwn(sources,s)?sources[s].lost:null]));
+  const distinct=new Set([...refs.values()].filter(Boolean).map(x=>diagKey(x.domain,x.epoch)));
+  const consistency=distinct.size>1?'MISMATCH':[...refs.values()].some(x=>x===null)?'UNAVAILABLE':'COMMON_DECLARED_REFERENCE';
+  const complete=!missing.length&&expected.every(s=>losses[s]===0&&intervals.get(s)!==null)&&consistency==='COMMON_DECLARED_REFERENCE';
+  const precedence=[],ordered=[...expected].sort();
+  if(complete)for(let a=0;a<ordered.length;a++)for(let b=a+1;b<ordered.length;b++){
+   const x=ordered[a],y=ordered[b],u=intervals.get(x),v=intervals.get(y);
+   if(u[1]<v[0])precedence.push([x,y]);else if(v[1]<u[0])precedence.push([y,x]);
+  }
+  const verified=complete&&expected.length>=2&&precedence.length===expected.length*(expected.length-1)/2;
+  const derived={missing_sources:missing,complete:missing.length===0,clock_synchronization:sync,distributed_time_order_verified:verified,loss_by_source:losses,
+   reference_intervals_ms:Object.fromEntries(intervals),reference_identity_by_source:Object.fromEntries(refs),reference_consistency:consistency,precedence};
+  memoryRequire(Object.entries(derived).every(([k,v])=>canonicalMemory(g[k])===canonicalMemory(v)),'Diagnostic group loss, interval or order mismatch');
+  groups.push({id,referenceConsistency:consistency,orderVerified:verified,precedence,rows:expected.map(s=>({source:s,record:records.get(s)??null,loss:losses[s],interval:intervals.get(s),reference:refs.get(s),captureSha256:Object.hasOwn(sources,s)?sources[s].sha256:null}))});
+ }
+ memoryRequire(await digest(canonicalMemory(r))===pin,'Diagnostic evidence digest mismatch');
+ return {schema:'zarc-studio.diagnostic-clock-inspection/1',recordSha256:pin,record:r,groups,association:'OFFLINE_SUPPLIED_EVIDENCE',sourceAuthentication:'NOT VERIFIED',
+  interpretation:'Supplied finite diagnostic metadata. Reference intervals and precedence are conditional on declared anchors and loss reports, not authenticated clock synchronization. Raw capture translation and physical calibration are NOT VERIFIED. No protected payload or live association.',acceptance:'NOT RUN'};
+}
+
+// Offline inspection of explicitly selected host processor counters.
+// Neither whole-core activity nor the calling thread is ECU telemetry.
+export const MAX_HOST_PROCESSOR_EVIDENCE_BYTES=131072;
+const processorFields=['user','nice','system','idle','iowait','irq','softirq','steal'];
+const processorActive=['user','nice','system','irq','softirq'];
+const processorSnapshot=v=>v===null||memoryFields(v,processorFields)&&processorFields.every(k=>hostUInt(v[k]));
+const thermalSnapshot=v=>v===null||memoryFields(v,['type','temperature_millicelsius'])&&diagName(v.type)&&Number.isSafeInteger(v.temperature_millicelsius)&&v.temperature_millicelsius>=-273150&&v.temperature_millicelsius<=1000000;
+export async function inspectHostProcessorEvidence(text,pin,{digest=memorySha256}={}){
+ memoryRequire(typeof text==='string'&&text.length<=MAX_HOST_PROCESSOR_EVIDENCE_BYTES&&memoryDigest(pin),'Bounded host processor evidence and independent pin required');
+ const e=JSON.parse(text),r=e?.record;
+ memoryRequire(memoryFields(e,['record','record_sha256'])&&e.record_sha256===pin,'Host processor evidence pin mismatch');
+ const keys=['schema','scope','workload_id','declared_source_commit','declared_configuration_sha256','workload_result','workload_error','clock','before_window_ns','workload_window_ns','after_window_ns','process_cpu_ns','calling_thread_cpu_ns','cores','thermal_zones','core_scope','thermal_scope','calibration','counter_continuity','target_attribution','acceptance'];
+ memoryRequire(memoryFields(r,keys)&&r.schema==='zarc.host-processor-observations/1'&&r.scope==='HOST_ONLY'&&typeof r.workload_id==='string'&&/^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/.test(r.workload_id)&&
+  typeof r.declared_source_commit==='string'&&/^[a-f0-9]{40}$/.test(r.declared_source_commit)&&memoryDigest(r.declared_configuration_sha256)&&['COMPLETED','FAILED'].includes(r.workload_result)&&(r.workload_result==='COMPLETED'?r.workload_error===null:hostText(r.workload_error,128))&&
+  r.clock==='HOST_MONOTONIC_NS'&&r.core_scope==='WHOLE_HOST_CORE_ACCOUNTING'&&r.thermal_scope==='TWO_DRIVER_POINT_SAMPLES'&&r.calibration==='NOT VERIFIED'&&r.counter_continuity==='NOT VERIFIED'&&r.target_attribution==='NOT AVAILABLE'&&r.acceptance==='NOT RUN'&&
+  hostUInt(r.process_cpu_ns)&&(r.calling_thread_cpu_ns===null||hostUInt(r.calling_thread_cpu_ns))&&Array.isArray(r.cores)&&r.cores.length<=64&&Array.isArray(r.thermal_zones)&&r.thermal_zones.length<=16,'Invalid host processor evidence scope');
+ const windows=[r.before_window_ns,r.workload_window_ns,r.after_window_ns];
+ memoryRequire(windows.every(w=>Array.isArray(w)&&w.length===2&&w.every(hostUInt)),'Invalid host sampling windows');
+ const clocks=windows.flat();
+ memoryRequire(clocks.every((v,i)=>!i||v>=clocks[i-1]),'Nonmonotonic host sampling windows');
+ let prior=-1;const cores=[];
+ for(const c of r.cores){
+  memoryRequire(memoryFields(c,['core','before','after','delta','status','reason'])&&hostUInt(c.core)&&c.core<=4095&&c.core>prior&&processorSnapshot(c.before)&&processorSnapshot(c.after)&&['OBSERVED','UNAVAILABLE'].includes(c.status),'Invalid selected core or counters');
+  prior=c.core;
+  if(c.status==='UNAVAILABLE'){
+   memoryRequire(hostText(c.reason,160)&&c.delta===null,'Unavailable core must not supply a delta');
+   cores.push({core:c.core,status:c.status,reason:c.reason,activeTicks:null,totalTicks:null,activeFraction:null});continue;
+  }
+  memoryRequire(c.reason===null&&c.before!==null&&c.after!==null&&memoryFields(c.delta,['ticks','total_ticks','active_ticks'])&&memoryFields(c.delta.ticks,processorFields)&&
+   processorFields.every(k=>hostUInt(c.delta.ticks[k])&&c.after[k]>=c.before[k]&&c.delta.ticks[k]===c.after[k]-c.before[k]),'Host core counter decreased or delta mismatch');
+  const total=processorFields.reduce((s,k)=>s+BigInt(c.delta.ticks[k]),0n),active=processorActive.reduce((s,k)=>s+BigInt(c.delta.ticks[k]),0n);
+  memoryRequire(hostUInt(c.delta.total_ticks)&&hostUInt(c.delta.active_ticks)&&total>0n&&total===BigInt(c.delta.total_ticks)&&active===BigInt(c.delta.active_ticks),'Host core activity total mismatch');
+  cores.push({core:c.core,status:c.status,reason:null,activeTicks:c.delta.active_ticks,totalTicks:c.delta.total_ticks,activeFraction:c.delta.active_ticks/c.delta.total_ticks});
+ }
+ prior=-1;const thermals=[];
+ for(const t of r.thermal_zones){
+  memoryRequire(memoryFields(t,['zone','before','after','status','reason'])&&hostUInt(t.zone)&&t.zone<=4095&&t.zone>prior&&thermalSnapshot(t.before)&&thermalSnapshot(t.after)&&['OBSERVED','UNAVAILABLE'].includes(t.status),'Invalid thermal zone or sample');
+  prior=t.zone;
+  if(t.status==='UNAVAILABLE'){
+   memoryRequire(hostText(t.reason,160),'Unavailable thermal sample requires reason');
+   thermals.push({zone:t.zone,status:t.status,reason:t.reason,type:null,beforeMilliC:null,afterMilliC:null});continue;
+  }
+  memoryRequire(t.reason===null&&t.before!==null&&t.after!==null&&t.before.type===t.after.type,'Thermal sensor identity changed or sample missing');
+  thermals.push({zone:t.zone,status:t.status,reason:null,type:t.before.type,beforeMilliC:t.before.temperature_millicelsius,afterMilliC:t.after.temperature_millicelsius});
+ }
+ memoryRequire(await digest(canonicalMemory(r))===pin,'Host processor evidence digest mismatch');
+ const wall=r.workload_window_ns[1]-r.workload_window_ns[0];
+ return {schema:'zarc-studio.host-processor-inspection/1',recordSha256:pin,record:r,cores,thermals,
+  summary:{wall_ns:wall,process_cpu_ns:r.process_cpu_ns,calling_thread_cpu_ns:r.calling_thread_cpu_ns,average_process_core_equivalents:wall?r.process_cpu_ns/wall:null,calling_thread_cpu_to_wall_ratio:wall&&r.calling_thread_cpu_ns!==null?r.calling_thread_cpu_ns/wall:null},
+  association:'OFFLINE_SUPPLIED_EVIDENCE',sourceAuthentication:'NOT VERIFIED',interpretation:'Supplied whole-host core accounting (all workloads), current-process and calling-thread CPU clocks, and two thermal driver readings. No ECU attribution, authenticated continuity, calibrated temperature or measured thermal peak. Guest time is not double counted; steal, idle and iowait are not active ticks.',acceptance:'NOT RUN'};
+}

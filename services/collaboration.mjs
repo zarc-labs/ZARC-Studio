@@ -137,7 +137,7 @@ export function createCollaborationService({enabled = false, authenticate, proje
           !['operationId','expectedSequence','type','payload'].every(k=>Object.hasOwn(request,k)))
         fail('INVALID_INPUT','Closed workflow event required');
       if (!record) fail('PROJECT_UNAVAILABLE','Durable collaboration metadata not configured');
-      if(!['membership','team','comment','propose','revise-proposal','request-review','review','assign','task-state','snapshot','artifact-publish'].includes(request.type) ||
+      if(!['membership','team','comment','propose','revise-proposal','request-review','review','assign','task-state','snapshot','artifact-publish','asset-registry-merge'].includes(request.type) ||
          !validId(request.operationId) || request.operationId.startsWith('sys:'))
         fail('INVALID_INPUT','Unknown or reserved workflow event');
       const prior=record.metadata.events.find(e=>e.actor===subject&&e.id===request.operationId);
@@ -145,6 +145,7 @@ export function createCollaborationService({enabled = false, authenticate, proje
         const revision=request.type==='snapshot'?request.payload?.revision:request.payload?.target?.revision;
         if ((await current(project)).sha256!==revision) fail('CONFLICT','Target revision is stale');
       }
+      if(!prior&&request.type==='asset-registry-merge'&&request.payload?.revision!==(await current(project)).sha256)fail('CONFLICT','Registry merge requires current project revision');
       if(!prior&&enforceEntityBindings&&['comment','propose','revise-proposal','assign'].includes(request.type))
         assertEntityBinding(request.payload?.target,bindingContext(project,await current(project),record));
       if(!prior && ['request-review','review'].includes(request.type)) {

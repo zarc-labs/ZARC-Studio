@@ -74,6 +74,14 @@
 <button id="compareArtifactHistory">Compare retained version with current shared document</button>
 <pre id="artifactDiff" tabindex="0" role="region" aria-label="Engineering document comparison"></pre>
 </section>
+<section hidden id="assetRegistryPanel" aria-labelledby="asset-registry-title">
+<h2 id="asset-registry-title">Shared engineering asset registry</h2>
+<p>Project-scoped operator associations. Only an administrator can queue a merge. Changes are additive, revision-pinned and audited by the existing collaboration ledger; they do not establish supplier trust or physical identity.</p>
+<label>Import portable asset registry <input id="registryImport" type="file" accept=".json,application/json"></label>
+<div class="row"><button id="registryPreview">Preview additive merge</button><button id="registryQueue" disabled>Queue registry merge</button><button id="registryExport">Export shared registry</button></div>
+<p id="registryStatus" role="status">No registry preview.</p>
+<pre id="registryState" tabindex="0" role="region" aria-label="Shared asset registry"></pre>
+</section>
 <section hidden id="comparePanel" aria-labelledby="compare-title">
 <h2 id="compare-title">Configuration and source comparison</h2>
 <label>Retained project snapshot <select id="snapshot"></select></label>

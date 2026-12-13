@@ -9,7 +9,7 @@ Published by `tools/features.py` from `requirements/features.json`, the Studio r
 | STU-FEAT-001 | Unified vehicle-centric Studio workspace | IMPLEMENTED | 5 | none | 1 |
 | STU-FEAT-002 | Declarative vendor signal admission | IMPLEMENTED | 5 | ZARC-ENG-001 | 2 |
 | STU-FEAT-003 | Virtual Lab viewport | IMPLEMENTED | 2 | none | 1 |
-| STU-FEAT-004 | Bounded local glTF and GLB import | TESTED | 1 | none | 1 |
+| STU-FEAT-004 | Bounded local glTF and GLB import | IMPLEMENTED | 1 | none | 1 |
 | STU-FEAT-005 | Reversible architecture transactions | IMPLEMENTED | 3 | none | 3 |
 | STU-FEAT-006 | Fixed-step reference dynamics | IMPLEMENTED | 2 | none | 1 |
 | STU-FEAT-007 | Register and baseline gates | TESTED | 3 | none | 3 |
@@ -74,7 +74,7 @@ Every Studio requirement appears once. A requirement without a feature is planne
 | STU-UX-005 | DRAFT | STU-FEAT-001, STU-FEAT-010, STU-FEAT-016 | tests/evidence.test.mjs, tests/measurement.test.mjs, tests/next-studio.test.mjs, tests/runtime-native-measurement.test.mjs |
 | STU-3D-001 | DRAFT | no feature | none |
 | STU-3D-002 | DRAFT | STU-FEAT-003 | tests/lab.test.mjs |
-| STU-3D-003 | TESTED | STU-FEAT-004 | tests/gltf.test.mjs |
+| STU-3D-003 | DRAFT | STU-FEAT-004 | tests/gltf.test.mjs |
 | STU-3D-004 | DRAFT | no feature | none |
 | STU-3D-005 | DRAFT | STU-FEAT-003 | tests/lab.test.mjs |
 | STU-3D-006 | DRAFT | no feature | none |

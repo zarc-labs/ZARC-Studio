@@ -66,6 +66,7 @@ const assets=new Map([
   ['/lab/domain.mjs',['../lab/domain.mjs','text/javascript; charset=utf-8']],
   ['/lab/architecture-model.mjs',['../lab/architecture-model.mjs','text/javascript; charset=utf-8']],
   ['/core/source-workbench.mjs',['../core/source-workbench.mjs','text/javascript; charset=utf-8']],
+  ['/lab/twin-registry.mjs',['../lab/twin-registry.mjs','text/javascript; charset=utf-8']],
   ['/requirements/draft-model.mjs',['../requirements/draft-model.mjs','text/javascript; charset=utf-8']]
 ]);
 async function staticAsset(req,res) {

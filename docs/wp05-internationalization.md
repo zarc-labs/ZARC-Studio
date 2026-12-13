@@ -39,3 +39,23 @@ Full extraction of static/dynamic strings from all ten workbenches, translated v
 - Verified exact DOM identifier and select-option value preservation, catalog completeness and placeholder consistency. Remaining static and dynamic messages still require migration and browser and professional linguistic validation.
 
 - Reconciled concurrent main afea15572bb504884f521ebf742eb10047ad4acb; preserved upstream project and verification controls.
+
+## WP05 continuation — graphics, development and native document review
+- Reconciled concurrent accessibility changes on 0de2aa2a6d1d18ad9e51ceaf3bc606ba8a68213a; reused upstream docking, freeze, media and approval translations rather than duplicating keys. Added 47 used keys beyond those upstream changes; 637 keys per locale across 13 locales. Translated graphics/media, architecture, development, native review explanation and dynamic orbit, ECU and frozen-time labels without altering state transitions or approval semantics.
+- Preserved DOM IDs and option values exactly, checked catalog and placeholder parity, and parsed app syntax. Native review table data remains in its source language. Full browser, native menus and professional linguistic validation remain open.
+
+- Further reconciled concurrent main c207eaef7309a2a91304ca22d45d0272757fb7ea; preserved upstream snapshot and graphics updates.
+
+## WP05 continuation — native runtime and synthetic peripheral presentation
+- Baseline 5facfe0129ecb1a1a197331fa69a30146e0e1947. Added 39 used keys across all 13 languages (676 total keys per locale; 8788 messages). Translated virtual stimulus, native runtime evidence, retained operation and measurement, P01 authoring and selected safety/provenance warnings. No provider capabilities, project data, execution logic, admission checks or export schemas changed.
+- Checked catalog/placeholder parity and exact DOM identifier and select-option value preservation. Browser and native platform qualification and independent linguistic review remain open.
+
+## WP05 continuation — architecture evidence and recovery presentation
+- Baseline 6e22111b27f695c711ddfd022d418b3070051a32. Added 49 used keys across all 13 languages (725 total keys per locale; 9425 messages). Translated architecture dependency and cost comparison, snapshots, scenario assertions/regression evidence, scratch recovery, ECU replacement, detached tabs and layout retention controls. Localized scratch review warning and explicit approval/cancellation without changing their behavior. Canonical project data and English source-language review table/error text are retained.
+- Checked catalog/placeholder parity and exact DOM identifier and select-option value preservation. Browser and native platform qualification and independent linguistic review remain open.
+
+## WP05 continuation — localized engineering choice labels
+- Baseline 4d1e27923f1fcbf22693e1bd5f5f43ee0e7929f6. Added 43 new catalog keys and 48 option bindings across 13 locales. Camera, renderer, navigation, trigger, architecture, requirement kind, scenario and panel arrangement choices now retain explicit canonical values independent of display language. Numeric resolutions, unit symbols, vehicle-kind acronyms and language autonyms intentionally retain their technical spelling.
+- Checked exact original option value sequence and DOM IDs, catalog/placeholder parity and added enum regression coverage. Full browser/native and linguistic validation remain open.
+
+- Reconciled concurrent remote main d79338f6ff0d56d39f0056837d657f2d9042caeb; preserved upstream dialog changes and canonical option values.
