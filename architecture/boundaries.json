@@ -107,7 +107,9 @@
         "services/storage.mjs",
         "services/collaboration-http.mjs",
         "services/collaboration.mjs",
-        "services/assistant-broker.mjs"
+        "services/assistant-broker.mjs",
+        "services/collaboration-metadata.mjs",
+        "services/collaboration-credentials.mjs"
       ],
       "may_import": [
         "core",
