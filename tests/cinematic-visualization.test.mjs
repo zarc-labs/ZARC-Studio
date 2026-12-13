@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {advanceWalkPose,approachOpacity,videoDimensions,inspectWebGPU,WALK_ACTIONS} from '../lab/renderer.mjs';
+import {advanceWalkPose,approachOpacity,videoDimensions,inspectWebGPU,WALK_ACTIONS,decodeRadianceHdr,radianceCubeFaces} from '../lab/renderer.mjs';
 import {createVehicleGeometry,encodeReferenceGlb,VEHICLE_KINDS} from '../lab/vehicle-geometry.mjs';
 import {parseAsset} from '../lab/gltf.mjs';
 const pose={alpha:0,beta:Math.PI/2,radius:2,target:[0,1,0],projection:'perspective'};
@@ -42,4 +42,17 @@ test('all four high reference assemblies round trip through the existing bounded
   assert.deepEqual(asset.meshes.map(p=>p.name),model.components.map(p=>p.id));
   for(const bound of ['min','max'])for(let axis=0;axis<3;axis++)assert.ok(Math.abs(asset.bounds[bound][axis]-model.bounds[bound][axis])<.001);
  }
+});
+
+test('Radiance HDRI literal and RLE scanlines preserve values above one in cube conversion',()=>{
+ const header=new TextEncoder().encode('#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y 4 +X 8\n'),row=[2,2,0,8,136,128,136,64,136,32,136,130];
+ const bytes=Uint8Array.from([...header,...row,...row,...row,...row]),image=decodeRadianceHdr(bytes);
+ assert.equal(image.width,8);assert.equal(image.height,4);assert.deepEqual([...image.rgb.slice(0,3)],[2,1,.5]);
+ const faces=radianceCubeFaces(image,64);assert.equal(faces.length,6);
+ for(const face of faces){assert.equal(face.length,64*64*4);assert.ok(face.every((v,i)=>Math.abs(v-[2,1,.5,1][i%4])<1e-6));}
+ assert.throws(()=>decodeRadianceHdr(bytes.slice(0,-1)),/Truncated/);
+ const broken=bytes.slice();broken[header.length+4]=137;assert.throws(()=>decodeRadianceHdr(broken),/packet/);
+ assert.throws(()=>decodeRadianceHdr(Uint8Array.from([...bytes,0])),/trailing/);
+ const tooLarge=new TextEncoder().encode('#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y 4096 +X 8192\n');assert.throws(()=>decodeRadianceHdr(tooLarge),/budget/);
+ const smallHeader=new TextEncoder().encode('#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y 2 +X 4\n'),small=Uint8Array.from([...smallHeader,...Array.from({length:8},()=>[128,64,32,130]).flat()]);assert.deepEqual([...decodeRadianceHdr(small).rgb.slice(0,3)],[2,1,.5]);
 });
