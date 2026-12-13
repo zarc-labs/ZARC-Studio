@@ -1,6 +1,7 @@
 /* Provisional engineering UI translations; not normative translations. */
 export const catalogs = {
   "en": {
+    "assistant": "Engineering assistant",
     "language": "Interface language",
     "auto": "Browser preference",
     "quickStart": "Quick start",
@@ -249,6 +250,7 @@ export const catalogs = {
     "comparisonPlotAria": "Comparison signal plot using independent vertical scale. Values summarized below."
   },
   "de": {
+    "assistant": "Engineering-Assistent",
     "language": "Oberflächensprache",
     "auto": "Browsereinstellung",
     "quickStart": "Schnellstart",
@@ -497,6 +499,7 @@ export const catalogs = {
     "comparisonPlotAria": "Vergleichssignaldiagramm mit unabhängiger Vertikalskala. Werte unten zusammengefasst."
   },
   "fr": {
+    "assistant": "Assistant d’ingénierie",
     "language": "Langue de l’interface",
     "auto": "Préférence du navigateur",
     "quickStart": "Démarrage rapide",
@@ -745,6 +748,7 @@ export const catalogs = {
     "comparisonPlotAria": "Graphique de comparaison à échelle verticale indépendante. Valeurs résumées ci-dessous."
   },
   "es": {
+    "assistant": "Asistente de ingeniería",
     "language": "Idioma de la interfaz",
     "auto": "Preferencia del navegador",
     "quickStart": "Inicio rápido",
@@ -993,6 +997,7 @@ export const catalogs = {
     "comparisonPlotAria": "Gráfico de comparación con escala vertical independiente. Valores resumidos abajo."
   },
   "it": {
+    "assistant": "Assistente di ingegneria",
     "language": "Lingua dell’interfaccia",
     "auto": "Preferenza del browser",
     "quickStart": "Avvio rapido",
@@ -1241,6 +1246,7 @@ export const catalogs = {
     "comparisonPlotAria": "Grafico di confronto con scala verticale indipendente. Valori riepilogati sotto."
   },
   "pt": {
+    "assistant": "Assistente de engenharia",
     "language": "Idioma da interface",
     "auto": "Preferência do navegador",
     "quickStart": "Início rápido",
@@ -1489,6 +1495,7 @@ export const catalogs = {
     "comparisonPlotAria": "Gráfico de comparação com escala vertical independente. Valores resumidos abaixo."
   },
   "zh-Hans": {
+    "assistant": "工程助手",
     "language": "界面语言",
     "auto": "浏览器首选语言",
     "quickStart": "快速开始",
@@ -1737,6 +1744,7 @@ export const catalogs = {
     "comparisonPlotAria": "比较信号图使用独立纵轴刻度。数值摘要见下方。"
   },
   "zh-Hant": {
+    "assistant": "工程助理",
     "language": "介面語言",
     "auto": "瀏覽器偏好語言",
     "quickStart": "快速開始",
@@ -1985,6 +1993,7 @@ export const catalogs = {
     "comparisonPlotAria": "比較訊號圖使用獨立縱軸刻度。數值摘要如下。"
   },
   "ja": {
+    "assistant": "エンジニアリングアシスタント",
     "language": "表示言語",
     "auto": "ブラウザーの設定",
     "quickStart": "クイックスタート",
@@ -2233,6 +2242,7 @@ export const catalogs = {
     "comparisonPlotAria": "独立した縦軸を用いた比較信号グラフ。値は下に要約されます。"
   },
   "ko": {
+    "assistant": "엔지니어링 어시스턴트",
     "language": "인터페이스 언어",
     "auto": "브라우저 기본 설정",
     "quickStart": "빠른 시작",
@@ -2481,6 +2491,7 @@ export const catalogs = {
     "comparisonPlotAria": "독립 세로 축을 사용하는 비교 신호 플롯. 값은 아래에 요약됩니다."
   },
   "hi": {
+    "assistant": "इंजीनियरिंग सहायक",
     "language": "इंटरफ़ेस की भाषा",
     "auto": "ब्राउज़र की पसंद",
     "quickStart": "त्वरित शुरुआत",
@@ -2729,6 +2740,7 @@ export const catalogs = {
     "comparisonPlotAria": "स्वतंत्र ऊर्ध्वाधर पैमाने वाला तुलना सिग्नल आलेख। मान नीचे सारांशित हैं।"
   },
   "ml": {
+    "assistant": "എഞ്ചിനീയറിംഗ് അസിസ്റ്റന്റ്",
     "language": "ഇന്റർഫേസ് ഭാഷ",
     "auto": "ബ്രൗസർ മുൻഗണന",
     "quickStart": "ദ്രുതാരംഭം",
@@ -2977,6 +2989,7 @@ export const catalogs = {
     "comparisonPlotAria": "സ്വതന്ത്ര ലംബ സ്കെയിലുള്ള താരതമ്യ സിഗ്നൽ പ്ലോട്ട്. മൂല്യങ്ങളുടെ സംഗ്രഹം താഴെ."
   },
   "ar": {
+    "assistant": "مساعد هندسي",
     "language": "لغة الواجهة",
     "auto": "تفضيل المتصفح",
     "quickStart": "بدء سريع",

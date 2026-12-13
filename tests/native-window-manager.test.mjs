@@ -12,3 +12,27 @@ test('exact loopback URL and restricted navigation; no external or credential UR
 test('independent sandboxed windows and denied permissions, popup, external navigation and download',()=>{const {m}=fixture(),a=m.open('vehicle'),b=m.open('software');assert.equal(m.size(),2);assert.notEqual(a.opts.webPreferences.partition,b.opts.webPreferences.partition);assert.equal(a.opts.webPreferences.nodeIntegration,false);assert.equal(a.opts.webPreferences.sandbox,true);assert.equal(a.opts.webPreferences.contextIsolation,true);assert.equal(a.opts.webPreferences.preload,undefined);assert.equal(a.webContents.session.check(),false);let permission;a.webContents.session.request(null,'camera',v=>permission=v);assert.equal(permission,false);assert.deepEqual(a.webContents.popup(),{action:'deny'});let denied=0;const ev={preventDefault:()=>denied++};a.webContents.emit('will-navigate',ev,'https://example.com');a.webContents.emit('will-attach-webview',ev);a.webContents.session.emit('will-download',ev,{getURL:()=>origin+'/file'},a.webContents);assert.equal(denied,3);let result;a.webContents.session.filter({url:'https://example.com'},v=>result=v);assert.deepEqual(result,{cancel:true});a.emit('ready-to-show');assert.equal(a.shown,true);});
 test('unsaved close requires affirmative operator decision',()=>{const {m,choose}=fixture(),a=m.open();let discarded=0;const event={preventDefault:()=>discarded++};a.webContents.emit('will-prevent-unload',event);assert.equal(discarded,0);choose(1);a.webContents.emit('will-prevent-unload',event);assert.equal(discarded,1);});
 test('restore window identity and clamp disconnected display; close updates session',()=>{const {m,remove,changes}=fixture();const retained={version:1,windows:[{id:'00000000-0000-0000-0000-000000000001',page:'measurement',bounds:{x:-1200,y:100,width:1000,height:800}}]};m.restore(retained);assert.deepEqual(m.records(),retained);remove();m.recoverDisplays();assert.equal(m.records().windows[0].bounds.x,0);m.restore(retained);assert.equal(m.size(),1);assert.ok(changes.length>=2);assert.throws(()=>validateWindowSession({...retained,token:'secret'}));assert.throws(()=>validateWindowSession({version:1,windows:[...retained.windows,...retained.windows]}));});
+
+test('restore capacity is checked before any additional window is opened',()=>{
+ const {m,changes}=fixture();for(let i=0;i<9;i++)m.open('vehicle');
+ const before=m.records(),n=changes.length;
+ const record=i=>({id:'10000000-0000-0000-0000-'+String(i).padStart(12,'0'),page:'software',bounds:{x:0,y:0,width:900,height:600}});
+ assert.throws(()=>m.restore({version:1,windows:[record(1),record(2)]}),/limit/);
+ assert.equal(m.size(),9);assert.deepEqual(m.records(),before);assert.equal(changes.length,n);
+ m.restore({version:1,windows:[record(1)]});assert.equal(m.size(),10);
+ m.restore({version:1,windows:[record(1)]});assert.equal(m.size(),10);
+});
+test('retained native sessions reject sparse records and non-string identities',()=>{
+ const record={id:'00000000-0000-0000-0000-000000000001',page:'vehicle',bounds:{x:0,y:0,width:900,height:600}};
+ assert.throws(()=>validateWindowSession({version:1,windows:Array(1)}));
+ assert.throws(()=>validateWindowSession({version:1,windows:[{...record,id:[record.id]}]}));
+ assert.throws(()=>validateWindowSession({version:1,windows:[{...record,id:{toString:()=>record.id}}]}));
+ assert.deepEqual(validateWindowSession({version:1,windows:[record]}),{version:1,windows:[record]});
+});
+test('display recovery uses one consistent display snapshot for every window',()=>{
+ let calls=0,sequence=0,removed=false;const changes=[];
+ const m=createWindowManager({BrowserWindow:Window,dialog:{showMessageBoxSync:()=>0},screen:{getPrimaryDisplay:()=>primary,getAllDisplays:()=>{calls++;return removed?[primary]:[primary,left];}},origin,uuid:()=>'00000000-0000-0000-0000-'+String(++sequence).padStart(12,'0'),onChange:s=>changes.push(s)});
+ const a=m.open(),b=m.open('measurement');a.setBounds({x:-1100,y:20,width:900,height:600});b.setBounds({x:-1000,y:40,width:900,height:600});
+ removed=true;calls=0;const n=changes.length;m.recoverDisplays();assert.equal(calls,1);assert.equal(changes.length,n+1);
+ assert.equal(a.getNormalBounds().x,0);assert.equal(b.getNormalBounds().x,0);
+});
