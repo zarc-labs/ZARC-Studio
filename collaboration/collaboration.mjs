@@ -2,6 +2,7 @@ import {createCollaborationClient,createCollaborationOutbox} from './client.mjs'
 import {parseProject,serializeProject} from '/lab/project.mjs';
 import {compareArchitecture} from '/lab/architecture-model.mjs';
 import {lineChange} from '/core/source-workbench.mjs';
+import {importDraftJSON,compareDraft} from '/requirements/draft-model.mjs';
 
 const $=id=>document.getElementById(id);
 const show=(id,value)=>{const n=$(id),next=typeof value==='string'?value:JSON.stringify(value,null,2);if(n.textContent!==next)n.textContent=next;};
@@ -41,7 +42,7 @@ function clearScope() {
  client?.close();client=null;outbox=null;scope=null;remote=null;workflow=null;base=null;artifactBase=null;
  for(const id of panels)$(id).hidden=true;
  for(const id of ['configuration','comparison','sourceA','sourceB','presenceId','presenceArtifact','artifactId','artifactText','token','projectId'])$(id).value='';
- for(const id of ['workflowState','activity','queueSummary','sourceDiff','presenceState','revision','artifactDiff','artifactBase'])show(id,'');
+ for(const id of ['workflowState','activity','queueSummary','sourceDiff','presenceState','revision','artifactDiff','artifactBase','entityCatalog'])show(id,'');
  $('snapshot').replaceChildren();$('sharedArtifact').replaceChildren(new Option('Select a shared document',''));$('artifactHistory').replaceChildren(new Option('Select a retained version',''));$('artifactFile').value='';$('artifactKind').value='source';fields();
  $('notifications').checked=false;$('notifications').disabled=true;
  $('connect').disabled=false;$('disconnect').disabled=true;$('refresh').disabled=true;
@@ -63,6 +64,7 @@ function render() {
  show('revision','Server revision '+remote.sha256+' | draft base '+base+' | activity sequence '+workflow.sequence);
  $('queueCommit').disabled=!['contributor','administrator'].includes(role);
  $('queueEvent').disabled=role==='viewer'||role==='unavailable';
+ show('entityCatalog',{project:scope.projectId,components:remote.project.ecus.map(e=>({id:e.id,name:e.name})),artifacts:(workflow.artifacts??[]).filter(a=>a.revision===remote.sha256).map(a=>({artifactId:a.artifactId,kind:a.kind,sha256:a.sha256,requirementIds:a.requirementIds}))});
  const snapshots=workflow.snapshots.map(({projectText,...summary})=>summary);
  show('workflowState',{members:workflow.members,teams:workflow.teams,comments:workflow.comments,proposals:workflow.proposals,tasks:workflow.tasks,snapshots});
  show('activity',{commits:workflow.commits,events:workflow.activity.map(e=>e.type==='snapshot'?{...e,payload:{snapshotId:e.payload.snapshotId,revision:e.payload.revision,label:e.payload.label}}:e.type==='artifact-publish'?{...e,payload:{artifactId:e.payload.artifactId,kind:e.payload.kind,revision:e.payload.revision,expectedSha256:e.payload.expectedSha256}}:e)});
@@ -222,8 +224,8 @@ function renderArtifacts(role){
  renderArtifactHistory();
 }
 function artifactRole(){return workflow.members.find(m=>m.subject===scope.subject)?.role;}
-function selectArtifactBase(a){
- artifactBase={id:a.artifactId,kind:a.kind,sha:a.sha256,revision:remote.sha256};
+function selectArtifactBase(a,revision=a.revision){
+ artifactBase={id:a.artifactId,kind:a.kind,sha:a.sha256,revision};
  $('artifactId').value=a.artifactId;$('artifactKind').value=a.kind;
 }
 $('sharedArtifact').addEventListener('change',renderArtifactHistory);
@@ -247,19 +249,20 @@ $('artifactFile').onchange=run(async()=>{
 });
 $('compareArtifact').onclick=run(async()=>{
  const a=workflow.artifacts.find(x=>x.artifactId===$('artifactId').value.trim());
- show('artifactDiff',lineChange(a?.text??'',$('artifactText').value));
+ show('artifactDiff',compareDocuments($('artifactKind').value,a?.text??'',$('artifactText').value));
 });
 $('adoptArtifact').onclick=run(async()=>{
  const a=workflow.artifacts.find(x=>x.artifactId===$('artifactId').value.trim());
  if(!a)throw Error('Select an existing artifact');
  if(!confirm('Adopt the latest shared document digest and project revision without changing the draft text? Review comparison first.'))return;
- selectArtifactBase(a);renderArtifacts(artifactRole());status('Document base explicitly updated; draft retained.');
+ selectArtifactBase(a,remote.sha256);renderArtifacts(artifactRole());status('Document base explicitly updated; draft retained.');
 });
 $('queueArtifact').onclick=run(async()=>{
  const artifactId=$('artifactId').value.trim(),kind=$('artifactKind').value,text=$('artifactText').value;
  if(!artifactBase||artifactBase.id!==artifactId||artifactBase.kind!==kind||artifactBase.revision!==remote.sha256)
   throw Error('Load or explicitly establish the document base for the current project revision');
  if(new TextEncoder().encode(text).length>128000)throw Error('Document exceeds 128 KB');
+ if(kind==='requirements')importDraftJSON(text);
  outbox.enqueue('event',{request:{operationId:opId(),expectedSequence:nextSequence(),type:'artifact-publish',
   payload:{artifactId,kind,revision:artifactBase.revision,expectedSha256:artifactBase.sha,text}}});
  status('Document queued for explicit submission; no source or requirements data sent.');
@@ -273,5 +276,11 @@ $('compareArtifactHistory').onclick=run(async()=>{
  const a=selectedArtifact(),event=workflow.activity.find(e=>e.type==='artifact-publish'&&
   e.sequence===Number($('artifactHistory').value)&&e.payload.artifactId===a?.artifactId);
  if(!a||!event)throw Error('Select a retained document version');
- show('artifactDiff',lineChange(event.payload.text,a.text));
+ show('artifactDiff',compareDocuments(a.kind,event.payload.text,a.text));
 });
+
+function compareDocuments(kind,before,after){
+ const lines=lineChange(before,after);
+ if(kind!=='requirements'||!before)return {lines};
+ return {requirements:compareDraft(importDraftJSON(before),importDraftJSON(after)),lines};
+}
