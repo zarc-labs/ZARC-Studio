@@ -16,6 +16,19 @@ Foundation now runs the ordinary pinned npm install with a fresh dedicated cache
 
 ## Performance
 Candidate targets: 60 FPS at 1080p on named reference host, p95 interaction latency <=100 ms under an agreed workload; measure sample throughput, queue drops, memory, frame-time p95/p99 and startup. Targets are proposed, not measurements. Define host, dataset, duration, warmup and repetitions before benchmarking. Browser qualification and accessibility testing remain outstanding.
+### Reference host performance campaign
+
+From a clean tracked Studio checkout, run:
+
+```sh
+node tools/reference-performance.mjs > /tmp/studio-reference-performance.json
+node --test tests/performance-harness.test.mjs tests/reference-performance.test.mjs
+```
+
+The version-1 workload executes 128 fixed logical 100 ms steps for each distributed, domain, zonal, centralized and hybrid EV template, seed 1, one warmup and three measured repetitions, through the existing synthetic reference provider. Every repetition constructs and closes its own engine. The JSON report records exact clean source revision, provider version, project and input digests, host OS/CPU/memory and Node version, raw host step intervals, nearest-rank p50/p95/p99, initialization, total elapsed time, throughput, process CPU, sampled RSS/heap and process lifetime maximum RSS. Every frame and final snapshot contributes to a deterministic digest; mismatch produces HOLD and a nonzero exit. Optional `--max-p95-step-ms NUMBER` adds an explicitly caller-selected candidate budget, not an approved requirement threshold. The Foundation job retains the report and stderr; inspect the exact workflow result and report rather than inferring a pass from the workflow definition.
+
+Timing includes instrumentation and scheduling; memory snapshots are not workload peaks. These are synthetic process-host observations, not native ECU execution, renderer frame timing, network latency, GPU qualification, UI interaction, physical timing, or independent acceptance. Representative low-end/laptop/workstation campaigns, native resource allocation and approved regression budgets remain outstanding. Product acceptance remains NOT RUN.
+
 ## Browser evidence
 `tools/browser-smoke.mjs` runs a pinned Playwright Chromium with SwiftShader, blocks all external requests, imports a bounded local GLB, applies its declared component anchors and uploads the renderer diagnostics plus the imported-shell and procedural-vehicle screenshots as workflow artifacts. This is an internal smoke result on software rasterization, not GPU qualification, frame-time benchmarking or accessibility evidence. The local run recorded for the premium 3D increment is logged in `evidence/README.md`.
 ## Host platforms
