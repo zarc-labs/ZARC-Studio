@@ -27,7 +27,7 @@ const write=(root,path,text)=>writeFileSync(join(root,path),text);
 test('self-test rejects every mutation class',()=>{
  const result=run(repo,'--self-test');
  assert.equal(result.status,0,result.stderr);
- assert.match(result.stdout,/^17 negative cases rejected$/m);
+ assert.match(result.stdout,/^20 negative cases rejected$/m);
 });
 
 test('the manifest, the import graph and the publication agree with this repository',()=>{
@@ -137,7 +137,7 @@ test('ARC-003 and ARC-004 review is reproducible and does not qualify a native p
  assert.ok(Object.values(report.inputSha256).every(digest=>/^[a-f0-9]{64}$/.test(digest)));
  const negative=runStack('--self-test');
  assert.equal(negative.status,0,negative.stderr);
- assert.match(negative.stdout,/^11 negative platform stack cases rejected$/m);
+ assert.match(negative.stdout,/^13 negative platform stack cases rejected$/m);
 });
 
 test('standards applicability registry covers the directive and refuses unsupported claims',()=>{

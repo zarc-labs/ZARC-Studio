@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "note": "Machine-checked layering. tools/architecture.py resolves every import in the covered trees and refuses an edge that the source layer does not declare, a bare specifier that is not admitted for that file, a Node built-in outside the tooling layers, and a cycle.",
+  "note": "Machine-checked layering. tools/architecture.py resolves every import in the covered trees and refuses an edge that the source layer does not declare, a bare specifier that is not admitted for that file, a Node built-in outside the tooling layers, and a cycle. A cross-layer edge outside may_import is refused unless admitted_edges names both files with a reason, so a grant for one harness never opens the edge for its layer.",
   "_planned": {
     "note": "Files listed here are planned but do not yet exist on disk. They are NOT classified or checked by tools/architecture.py.",
     "services": [
@@ -9,12 +9,6 @@
     ],
     "desktop": [
       "desktop/protocol.mjs"
-    ],
-    "ui": [
-      "ui/shell.mjs",
-      "ui/commands.mjs",
-      "ui/panels.mjs",
-      "ui/themes.mjs"
     ]
   },
   "layers": [
@@ -109,7 +103,8 @@
         "services/collaboration.mjs",
         "services/assistant-broker.mjs",
         "services/collaboration-metadata.mjs",
-        "services/collaboration-credentials.mjs"
+        "services/collaboration-credentials.mjs",
+        "services/collaboration-artifacts.mjs"
       ],
       "may_import": [
         "core",
@@ -136,7 +131,8 @@
       "description": "Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory.",
       "files": [
         "cli/main.mjs",
-        "cli/workspace.mjs"
+        "cli/workspace.mjs",
+        "cli/collaboration.mjs"
       ],
       "may_import": [
         "core",
@@ -223,9 +219,22 @@
         "tooling",
         "runtime",
         "diagnostics",
-        "studio"
+        "studio",
+        "collaboration"
       ],
       "may_import_node": true
+    },
+    {
+      "id": "collaboration",
+      "description": "Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority.",
+      "files": [
+        "collaboration/*.mjs"
+      ],
+      "may_import": [
+        "core",
+        "domain"
+      ],
+      "may_import_node": false
     }
   ],
   "bare": [
@@ -303,6 +312,82 @@
         "tools/visualization-qualification.mjs"
       ],
       "reason": "Browser-origin dynamic import inside a visualization qualification test."
+    },
+    {
+      "specifier": "playwright",
+      "files": [
+        "tools/wp08-collaboration-browser.mjs",
+        "tools/wp09-asset-worker-browser.mjs",
+        "tools/wp09-virtual-browser.mjs",
+        "tools/wp09-windowed-browser.mjs"
+      ],
+      "reason": "Browser automation for the WP08 and WP09 qualification harnesses, provisioned without a lockfile entry by the workflow that runs them."
+    },
+    {
+      "specifier": "/lab/asset-worker-client.mjs",
+      "files": [
+        "tools/wp09-asset-worker-browser.mjs"
+      ],
+      "reason": "Browser-origin import of the asset worker client served at the page origin."
+    },
+    {
+      "specifier": "/studio/virtual-window.mjs",
+      "files": [
+        "tools/wp09-virtual-browser.mjs"
+      ],
+      "reason": "Browser-origin import of the virtual window composition served at the page origin."
+    },
+    {
+      "specifier": "/lab/project.mjs",
+      "files": [
+        "collaboration/collaboration.mjs"
+      ],
+      "reason": "Browser-origin import of the project document by the collaboration page."
+    },
+    {
+      "specifier": "/lab/architecture-model.mjs",
+      "files": [
+        "collaboration/collaboration.mjs"
+      ],
+      "reason": "Browser-origin import of architecture comparison by the collaboration page."
+    },
+    {
+      "specifier": "/core/source-workbench.mjs",
+      "files": [
+        "collaboration/collaboration.mjs"
+      ],
+      "reason": "Browser-origin import of line change diffing by the collaboration page."
+    },
+    {
+      "specifier": "/lab/twin-registry.mjs",
+      "files": [
+        "collaboration/collaboration.mjs"
+      ],
+      "reason": "Browser-origin import of the asset registry by the collaboration page."
+    },
+    {
+      "specifier": "/requirements/draft-model.mjs",
+      "files": [
+        "collaboration/collaboration.mjs"
+      ],
+      "reason": "Browser-origin import of requirement draft comparison by the collaboration page."
+    }
+  ],
+  "admitted_edges": [
+    {
+      "from": "tools/wp08-collaboration-browser.mjs",
+      "to": "services/storage.mjs",
+      "reason": "The collaboration browser harness seeds a real project store, so it opens the storage service it is qualifying."
+    },
+    {
+      "from": "tools/wp08-collaboration-browser.mjs",
+      "to": "cli/collaboration.mjs",
+      "reason": "The harness reuses the reviewed collaboration entry point to provision and start a session instead of reimplementing it."
+    },
+    {
+      "from": "tools/wp09-native-provider-benchmark.mjs",
+      "to": "runtime/bridge.mjs",
+      "reason": "The native provider benchmark supervises the runtime bridge it measures under an explicit operator authorization."
     }
   ]
 }

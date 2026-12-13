@@ -405,6 +405,342 @@
         "tests/twin-shared-registry.test.mjs"
       ],
       "rationale": "Reuse existing authenticated project membership and durable collaboration event ledger for explicit administrator-approved registry additions; no new native or supplier authority."
+    },
+    {
+      "id": "collaboration-cli-launcher",
+      "decision": "adapter",
+      "layer": "cli",
+      "paths": [
+        "cli/collaboration.mjs"
+      ],
+      "tests": [
+        "tests/collaboration-deployment.test.mjs",
+        "tests/collaboration-operator.test.mjs"
+      ],
+      "rationale": "Reuse the operator-only collaboration entry point for provisioning, launch, portable backup and recovery over the reviewed services; it reads an explicit config file and grants no credential export or hardware authority."
+    },
+    {
+      "id": "collaboration-transport",
+      "decision": "adapter",
+      "layer": "collaboration",
+      "paths": [
+        "collaboration/client.mjs"
+      ],
+      "tests": [
+        "tests/collaboration-client.test.mjs",
+        "tests/collaboration-tls.test.mjs"
+      ],
+      "rationale": "Reuse the same-origin client and explicit submit outbox as the only browser collaboration transport adapter; identifiers stay bounded, the token is caller-supplied and no runtime or storage authority follows."
+    },
+    {
+      "id": "collaboration-page",
+      "decision": "adapter",
+      "layer": "collaboration",
+      "paths": [
+        "collaboration/collaboration.mjs"
+      ],
+      "tests": [
+        "tests/collaboration-tls.test.mjs"
+      ],
+      "rationale": "Reuse the served page composition over browser-origin imports of admitted project, architecture, registry and draft modules; it is served only from the reviewed TLS collaboration origin and holds no native authority."
+    },
+    {
+      "id": "desktop-layout-model",
+      "decision": "reuse",
+      "layer": "core",
+      "paths": [
+        "core/desktop-layout.mjs"
+      ],
+      "tests": [
+        "tests/nested-docking.test.mjs",
+        "tests/desktop-workspace-layout.test.mjs"
+      ],
+      "rationale": "Reuse the presentation-only window and nested dock model shared by Studio and the trusted host; it admits the named perspectives and bounds window recovery without project data or native authority."
+    },
+    {
+      "id": "workspace-selection-model",
+      "decision": "reuse",
+      "layer": "core",
+      "paths": [
+        "core/workspace-selection.mjs"
+      ],
+      "tests": [
+        "tests/workspace-selection.test.mjs"
+      ],
+      "rationale": "Reuse the revision-bound presentation selection contract; a selection names a record at an exact digest and never becomes an engineering write or a grant."
+    },
+    {
+      "id": "native-dock-handoff",
+      "decision": "adapter",
+      "layer": "desktop",
+      "paths": [
+        "desktop/native-dock.mjs"
+      ],
+      "tests": [
+        "tests/native-dock.test.mjs"
+      ],
+      "rationale": "Reuse the explicit single-channel dock handoff between granted saved-workspace windows; admission is bounded and timed and never widens an existing window grant."
+    },
+    {
+      "id": "native-document-handoff",
+      "decision": "adapter",
+      "layer": "desktop",
+      "paths": [
+        "desktop/native-documents.mjs"
+      ],
+      "tests": [
+        "tests/native-documents.test.mjs",
+        "tests/wp09-retained-native.test.mjs"
+      ],
+      "rationale": "Reuse the one-shot launch parsing and document inbox for absolute operator-handoff paths; a renderer never names a file and the admitted reader stays behind the store contracts."
+    },
+    {
+      "id": "native-performance-recorder",
+      "decision": "adapter",
+      "layer": "desktop",
+      "paths": [
+        "desktop/native-performance.mjs"
+      ],
+      "tests": [
+        "tests/wp09-retained-native.test.mjs"
+      ],
+      "rationale": "Reuse the host-only opt-in metric and GPU normalization behind bounded samples; the exported snapshot is a local diagnostic, not a performance or platform qualification."
+    },
+    {
+      "id": "native-session-preferences",
+      "decision": "adapter",
+      "layer": "desktop",
+      "paths": [
+        "desktop/native-session.mjs"
+      ],
+      "tests": [
+        "tests/native-session.test.mjs"
+      ],
+      "rationale": "Reuse the native display-preference session file written atomically under an explicitly chosen directory; it persists no credential and no project data."
+    },
+    {
+      "id": "native-shell-candidate",
+      "decision": "retain-only",
+      "layer": "desktop",
+      "paths": [
+        "desktop/native-shell.mjs"
+      ],
+      "tests": [
+        "tests/architecture.test.mjs"
+      ],
+      "rationale": "Retain the optional Electron shell only as package.json's main entry; it imports the undeclared electron package, no ES-module-graph test imports or executes it, and the sole automated review today is the structural boundary check that resolves its declared imports and pins its electron admission."
+    },
+    {
+      "id": "native-workspace-authority",
+      "decision": "adapter",
+      "layer": "desktop",
+      "paths": [
+        "desktop/native-workspace.mjs"
+      ],
+      "tests": [
+        "tests/native-workspace-authority.test.mjs"
+      ],
+      "rationale": "Reuse the explicit saved-workspace grant over the durable store behind a bounded request contract; it admits existing workspaces only and confers no arbitrary file or runtime authority."
+    },
+    {
+      "id": "native-window-lifecycle",
+      "decision": "adapter",
+      "layer": "desktop",
+      "paths": [
+        "desktop/window-manager.mjs"
+      ],
+      "tests": [
+        "tests/native-window-manager.test.mjs",
+        "tests/native-crash-recovery.test.mjs"
+      ],
+      "rationale": "Reuse the native candidate window lifecycle with admitted origin and navigation checks plus crash and keep-editing handling; windows carry presentation grants only."
+    },
+    {
+      "id": "host-layout-compatibility",
+      "decision": "adapter",
+      "layer": "desktop",
+      "paths": [
+        "desktop/workspace-layout.mjs"
+      ],
+      "tests": [
+        "tests/desktop-workspace-layout.test.mjs"
+      ],
+      "rationale": "Keep the trusted-host re-export as a thin adapter over the shared core layout model so no second copy of the layout rules exists."
+    },
+    {
+      "id": "local-asset-worker",
+      "decision": "adapter",
+      "layer": "view",
+      "paths": [
+        "lab/asset-worker.mjs",
+        "lab/asset-worker-client.mjs"
+      ],
+      "tests": [
+        "tests/wp09-asset-worker.test.mjs"
+      ],
+      "rationale": "Reuse the presentation-only module worker and its client lifecycle for admitted local geometry; caller bytes are copied and transferred, cancellation terminates the worker and no remote resource is loaded."
+    },
+    {
+      "id": "collaboration-artifact-admission",
+      "decision": "reuse",
+      "layer": "services",
+      "paths": [
+        "services/collaboration-artifacts.mjs"
+      ],
+      "tests": [
+        "tests/collaboration-artifacts.test.mjs"
+      ],
+      "rationale": "Reuse the bounded artifact admission, target validity and entity-binding rules the collaboration service calls; digest, size and revision checks refuse unbound or historical targets and imply no approval."
+    },
+    {
+      "id": "collaboration-launch",
+      "decision": "adapter",
+      "layer": "studio",
+      "paths": [
+        "studio/collaboration-launch.mjs"
+      ],
+      "tests": [
+        "tests/collaboration-launch.test.mjs"
+      ],
+      "rationale": "Reuse the canonical HTTPS-origin check and launch mount as optional navigation only; no project data or runtime token leaves Studio."
+    },
+    {
+      "id": "ecu-replacement",
+      "decision": "reuse",
+      "layer": "studio",
+      "paths": [
+        "studio/ecu-replacement.mjs"
+      ],
+      "tests": [
+        "tests/ecu-replacement.test.mjs"
+      ],
+      "rationale": "Reuse declared virtual replacement candidates validated against the domain model with the logical topology preserved; no physical swap, deployment or hardware claim follows."
+    },
+    {
+      "id": "studio-localization",
+      "decision": "reuse",
+      "layer": "studio",
+      "paths": [
+        "studio/i18n.mjs",
+        "studio/i18n-catalogs.mjs"
+      ],
+      "tests": [
+        "tests/i18n.test.mjs",
+        "tests/i18n-browser.test.mjs",
+        "tests/wp06-localized-controls.test.mjs"
+      ],
+      "rationale": "Reuse the provisional engineering UI catalogs with locale resolution, English fallback and placeholder-completeness review; the wording is advisory and never a normative requirement translation."
+    },
+    {
+      "id": "layout-recovery",
+      "decision": "adapter",
+      "layer": "studio",
+      "paths": [
+        "studio/layout-recovery.mjs"
+      ],
+      "tests": [
+        "tests/layout-recovery.test.mjs",
+        "tests/wp06-layout-review.test.mjs"
+      ],
+      "rationale": "Reuse the explicitly enabled current-layout retention behind the caller's own validator; it restores presentation state and never project data."
+    },
+    {
+      "id": "nested-docking",
+      "decision": "adapter",
+      "layer": "studio",
+      "paths": [
+        "studio/nested-docking.mjs"
+      ],
+      "tests": [
+        "tests/nested-docking.test.mjs",
+        "tests/wp06-dock-controls.test.mjs"
+      ],
+      "rationale": "Reuse the nested presentation workbench over the shared core layout model; live panels are moved rather than cloned and split ratios stay bounded and RTL-aware."
+    },
+    {
+      "id": "runtime-observation",
+      "decision": "adapter",
+      "layer": "studio",
+      "paths": [
+        "studio/runtime-observation.mjs"
+      ],
+      "tests": [
+        "tests/runtime-observation.test.mjs"
+      ],
+      "rationale": "Reuse the read-only projection and replay of already admitted native runtime reports under a bounded memory summary; no sampling, clock conversion, transport authority or qualification is implied."
+    },
+    {
+      "id": "scenario-regression",
+      "decision": "reuse",
+      "layer": "studio",
+      "paths": [
+        "studio/scenario-regression.mjs"
+      ],
+      "tests": [
+        "tests/scenario-regression.test.mjs"
+      ],
+      "rationale": "Reuse local synthetic scenario admission, comparison and portable package verification under a size bound; the result stays candidate evidence with no signature or qualification."
+    },
+    {
+      "id": "scratch-recovery",
+      "decision": "adapter",
+      "layer": "studio",
+      "paths": [
+        "studio/scratch-recovery.mjs"
+      ],
+      "tests": [
+        "tests/scratch-recovery.test.mjs",
+        "tests/wp06-assembly-recovery.test.mjs"
+      ],
+      "rationale": "Reuse the explicitly enabled local checkpoint of configuration, source documents and notes behind a bounded validator; retained content must be reviewed or discarded before reuse and no credential or runtime state is captured."
+    },
+    {
+      "id": "service-allocation",
+      "decision": "reuse",
+      "layer": "studio",
+      "paths": [
+        "studio/service-allocation.mjs"
+      ],
+      "tests": [
+        "tests/service-allocation.test.mjs"
+      ],
+      "rationale": "Reuse validated virtual allocation candidates over the domain model with an optional safety review field; the plan is a candidate, never deployment or safety qualification."
+    },
+    {
+      "id": "virtual-window",
+      "decision": "adapter",
+      "layer": "studio",
+      "paths": [
+        "studio/virtual-window.mjs"
+      ],
+      "tests": [
+        "tests/wp09-batching-virtual.test.mjs"
+      ],
+      "rationale": "Reuse the bounded continuous-scroll range and its labelled composition; the complete paginated native table or tree remains the wrapping and screen-reader-friendly alternative."
+    },
+    {
+      "id": "workspace-presets",
+      "decision": "reuse",
+      "layer": "studio",
+      "paths": [
+        "studio/workspace-presets.mjs"
+      ],
+      "tests": [
+        "tests/workspace-presets.test.mjs"
+      ],
+      "rationale": "Reuse the frozen presentation presets that choose pages, tabs and panel sizes per named audience; they never alter project data, authorization or evidence."
+    },
+    {
+      "id": "native-workspace-client",
+      "decision": "adapter",
+      "layer": "ui",
+      "paths": [
+        "ui/native-workspace-client.mjs"
+      ],
+      "tests": [
+        "tests/native-workspace-client.test.mjs"
+      ],
+      "rationale": "Reuse the renderer-side typed selection transport over the host bridge; native main owns every storage decision and the client authorizes nothing."
     }
   ]
 }
