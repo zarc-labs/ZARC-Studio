@@ -1,0 +1,52 @@
+{
+  "classification": "Historical internal evidence; NOT valid for modified source",
+  "sourceRevisionAtReview": "ec6b84a7b44ea93c4dc0b91789735141c7281119",
+  "reason": "Current glTF parser and test suite changed since historical test. Prior review independently verified SHA-256 mismatch; preserve original bytes and require exact-revision execution.",
+  "originalRequirement": {
+    "id": "STU-3D-003",
+    "domain": "Digital twin",
+    "statement": "Studio SHALL import admitted glTF/GLB assets with units and component mappings.",
+    "acceptance": "Import valid asset, reject missing mapping and enforce limits.",
+    "verification_id": "V-STU-3D-003",
+    "method": "test/review",
+    "status": "TESTED",
+    "evidence": "INTERNAL TEST"
+  },
+  "originalFeature": {
+    "id": "STU-FEAT-004",
+    "name": "Bounded local glTF and GLB import",
+    "summary": "Imports admitted local assets with unit and component mapping under size and structure limits.",
+    "state": "TESTED",
+    "requirements": [
+      "STU-3D-003"
+    ],
+    "baseline": [],
+    "tests": [
+      "tests/gltf.test.mjs"
+    ],
+    "docs": [
+      "docs/feature-status.md",
+      "docs/verification.md"
+    ],
+    "note": "Admission is structural; imported assets remain synthetic and untrusted."
+  },
+  "originalRecord": {
+    "verification_id": "V-STU-3D-003",
+    "kind": "internal-test",
+    "state": "TESTED",
+    "source": {
+      "files": {
+        "tests/gltf.test.mjs": "23fab465f7980481a68cf16ca021b972cecce492ddb535f0ab98c82c2dea5a5e",
+        "lab/gltf.mjs": "1a595a2dbbc57ba2999454e77665574fba30ad0a92ee3e67b95054e0d52a42f0"
+      },
+      "tree": "6173c8b632d38f86b7df5b50f753558aeb6566611b3061f8fd122889f693aa52"
+    },
+    "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
+    "input": "node --test tests/gltf.test.mjs over the committed fixture assets: metres conversion, declared anchors, wheel pivots, authored materials and embedded textures",
+    "expected": "A valid asset imports with units and mappings; assets without declared mappings, external buffers, required extensions, non-triangles, unsupported units or exceeding size and geometry budgets are rejected",
+    "actual": "12 parser tests pass. The repository fixture parses to 716 triangles and 6 materials with metre conversion and anchors; millimetre assets convert including anchors; external buffers, required extensions, non-triangles, unsupported units, oversized assets, malformed accessors and policy-violating materials are rejected; the admitted limits are published",
+    "limitations": "One authored fixture only; admission covers glTF 2.0/GLB with embedded buffers and PNG base-colour textures. No Draco/meshopt, skinning or animation beyond declared wheel rotation; no external file resolution by design.",
+    "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
+    "timestamp": "2026-12-11T00:25:29Z"
+  }
+}
