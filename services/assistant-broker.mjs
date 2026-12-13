@@ -24,7 +24,7 @@ const TASK_GUIDANCE=Object.freeze({
  'test-suggestions':'Suggest reviewable test ideas and expected observations; clearly label all as not executed.',
  'documentation':'Draft documentation with evidence boundaries; notes proposal only when applicable.',
  'review-summary':'Separate confirmed supplied observations, open questions and recommendations.',
- 'configuration-proposal':'Propose a complete replacement JSON text against the exact selected configuration; mark all changes unapproved.',
+ 'configuration-proposal':'Propose a complete replacement JSON text against the exact selected configuration; mark all changes unapproved. For engineering field changes use a distinct project display name so a separate synthetic candidate can be created without replacing the original.',
  'source-proposal':'Propose exact scratch source replacement only, with rationale; do not execute, merge or deploy.'
 });
 export function openAssistantAudit(path){
