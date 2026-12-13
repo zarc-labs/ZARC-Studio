@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {reconcileWorkspaces} from '../tools/qa-workspace-coverage.mjs';
+import {workspacePresetIds,workspacePreset} from '../studio/workspace-presets.mjs';
 import {readFileSync,existsSync} from 'node:fs';
 import {createWorkspaceServer} from '../desktop/main.mjs';
 import {rankSearch,declaredResources,anchorSeparation,boundedPlot,histogram,validateViewpoint,expandScenario,validateLayout,overlayRows} from '../studio/analysis.mjs';
 import {communicationChannels} from '../studio/engineering.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-const modules=['studio/analysis.mjs','studio/app.mjs','studio/runtime.mjs','studio/scenario-worker.mjs','studio/project-services.mjs','studio/requirements.mjs','studio/development.mjs','studio/engineering.mjs','studio/measurement-tools.mjs','studio/assistant-workspace.mjs','core/assistant-policy.mjs'];
+const modules=['studio/analysis.mjs','studio/app.mjs','studio/runtime.mjs','studio/scenario-worker.mjs','studio/project-services.mjs','studio/requirements.mjs','studio/development.mjs','studio/engineering.mjs','studio/measurement-tools.mjs','studio/assistant-workspace.mjs','studio/workspace-presets.mjs','core/assistant-policy.mjs'];
 test('new shell has unique controls, required perspectives and no embedded legacy UI',()=>{
  const html=read('index.html'),ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length);
  const panelIds=[...html.matchAll(/<section\b[^>]*\bdata-page="([^"]+)"/g)].map(m=>m[1]);reconcileWorkspaces(panelIds,panelIds);assert.equal([...html.matchAll(/data-page="/g)].length,panelIds.length);assert.doesNotMatch(html,/<iframe\b|legacy\/|lab\/workspace\.html|src\/app\.mjs/);assert.equal(existsSync(new URL('../legacy',import.meta.url)),false);for(const file of ['lab/workspace.html','lab/index.html','lab/source-studio.mjs','lab/replay.mjs','requirements/explorer.mjs','src/domain.mjs'])assert.equal(existsSync(new URL('../'+file,import.meta.url)),false,file);
@@ -76,3 +77,5 @@ test('layout exchange validates tab identity, panel ranges and strips unrelated 
 test('communication channel inventory does not merge independent clock domains',()=>{const event=(clockDomain)=>({type:'diagnostic',payload:{kind:'communication',channel:'bus'},timestamp:{clockDomain}});assert.deepEqual(communicationChannels({events:[event('a'),event('a'),event('b')]}),[{channel:'bus',clockDomain:'a'},{channel:'bus',clockDomain:'b'}]);assert.deepEqual(communicationChannels({events:[]}),[]);assert.throws(()=>communicationChannels({events:Array.from({length:65},(_,i)=>event('c'+i))}));});
 
 test('declared twin overlay uses configured allocation and actual service availability',()=>{const p={ecus:[{id:'a',name:'A',cpu:100,enabled:true}],services:[{id:'s',ecu:'a',cpu:30}],links:[]};const r=overlayRows(p,{s:false})[0];assert.equal(r.allocated,30);assert.equal(r.available,0);assert.equal(r.unavailable,1);assert.equal(r.powerLinks,0);});
+
+test('all role presets satisfy the actual Studio layout validator',()=>{for(const id of workspacePresetIds)assert.deepEqual(validateLayout(workspacePreset(id)),workspacePreset(id));});
