@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createAssistantBroker,configuredAssistant} from '../services/assistant-broker.mjs';
+import {createAssistantBroker,configuredAssistant,openAssistantAudit} from '../services/assistant-broker.mjs';
+import {mkdtempSync,readFileSync,rmSync} from 'node:fs';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
 const request={task:'document-search',question:'review',context:[{id:'notes',kind:'notes',label:'Notes',revision:'current',text:'review'}]};
 const output={answer:'Review draft',citations:['notes'],uncertainty:'Not verified',proposal:null};
 const response=(message=output)=>new Response(JSON.stringify({choices:[{finish_reason:'stop',message:{content:JSON.stringify(message)}}]}));
@@ -45,4 +48,16 @@ test('audit failure refuses external request before dispatch',async()=>{
  let calls=0,appends=0;
  const b=createAssistantBroker({mode:'local',endpoint:'http://127.0.0.1:11434/v1/chat/completions',model:'test',auditSink:{append:()=>{if(++appends===2)throw Error('disk');},close(){}},fetcher:async()=>{calls++;return response();}});
  const p=b.prepare({scope:'p',request});await assert.rejects(b.run({id:p.id,fingerprint:p.fingerprint,scope:'p',approved:true}));assert.equal(calls,0);assert.equal(b.state().auditPersistence,'failed');assert.throws(()=>b.prepare({scope:'p',request}));
+});
+
+test('operator-selected audit file survives broker closure',async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'zarc-ai-audit-'));const path=join(dir,'audit.jsonl');
+ let b;
+ try{
+ b=createAssistantBroker({mode:'local',endpoint:'http://127.0.0.1:11434/v1/chat/completions',model:'test',auditSink:openAssistantAudit(path),fetcher:async()=>response()});
+ const p=b.prepare({scope:'p',request});await b.run({id:p.id,fingerprint:p.fingerprint,scope:'p',approved:true});b.close();
+ const events=readFileSync(path,'utf8').trim().split('\n').map(JSON.parse);
+ assert.deepEqual(events.map(e=>e.event),['preview-prepared','request-approved','response-admitted','host-closed']);
+ assert.equal(JSON.stringify(events).includes('"question"'),false);
+ }finally{b?.close();rmSync(dir,{recursive:true,force:true});}
 });
