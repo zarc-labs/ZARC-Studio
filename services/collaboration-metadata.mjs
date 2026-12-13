@@ -24,7 +24,7 @@ function initialState(m) {
     Array.isArray(m.events) && m.events.length<=2000);
   const members = new Map(m.initialMembers.map(x=>[x.subject,clone(x)]));
   check(members.size===m.initialMembers.length && [...members.values()].some(x=>x.role==='administrator'));
-  return {members,comments:new Map(),proposals:new Map(),tasks:new Map(),snapshots:new Map(),ids:new Map()};
+  return {members,comments:new Map(),proposals:new Map(),tasks:new Map(),snapshots:new Map(),ids:new Map(),commits:new Map(),pending:null};
 }
 
 function apply(s,e) {
@@ -37,7 +37,24 @@ function apply(s,e) {
   const p=e.payload, admin=actor.role==='administrator', writer=admin||actor.role==='contributor';
   const reviewer=admin||actor.role==='reviewer';
   const need=allowed=>{if(!allowed)denied();};
+  if(s.pending && e.type!=='commit-result') conflict();
   switch(e.type) {
+    case 'commit-intent':
+      need(writer);
+      check(!e.id.startsWith('sys:') && exact(p,['previousSha256','targetSha256']) &&
+        sha(p.previousSha256) && sha(p.targetSha256) && !s.pending && e.sequence<2000);
+      s.pending={actor:e.actor,operationId:e.id,...clone(p)};
+      s.commits.set(key,{...s.pending,state:'PENDING',sequence:e.sequence});
+      break;
+    case 'commit-result': {
+      check(e.id==='sys:result:'+e.sequence && exact(p,['operationId','state']) &&
+        ['COMMITTED','NOT_COMMITTED'].includes(p.state) && s.pending &&
+        s.pending.actor===e.actor && s.pending.operationId===p.operationId);
+      const receipt=s.commits.get(e.actor+'\0'+p.operationId);
+      receipt.state=p.state;receipt.resultSequence=e.sequence;
+      s.pending=null;
+      break;
+    }
     case 'membership':
       need(admin);
       check(exact(p,['subject','role','team']) && id(p.subject) && p.subject!==e.actor &&
@@ -129,7 +146,7 @@ export function collaborationState(m) {
   return {projectId:m.projectId,sequence:m.events.length,
     members:[...s.members.values()],comments:[...s.comments.values()],
     proposals:[...s.proposals.values()],tasks:[...s.tasks.values()],snapshots:[...s.snapshots.values()],
-    activity:clone(m.events)};
+    commits:[...s.commits.values()],pending:clone(s.pending),activity:clone(m.events)};
 }
 export function appendCollaborationEvent(m,{actor,at,expectedSequence,operationId,type,payload}) {
   const s=replay(m);
