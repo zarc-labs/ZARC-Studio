@@ -55,6 +55,27 @@ function decodeBase64(uri){
  return out;
 }
 
+// Bounded gzip transport for self-contained glTF/GLB. Never inflate an entire
+// untrusted file before checking its decompressed size; both representations
+// are restricted to the same admitted byte budget.
+export async function decodeAssetBytes(input,{signal,limit=assetLimits.bytes}={}){
+ if(!(input instanceof Uint8Array)||!Number.isSafeInteger(limit)||limit<20||limit>assetLimits.bytes||input.length>limit)fail('Asset exceeds the admitted size limit');
+ const cancelled=()=>{if(signal?.aborted)throw new DOMException('Asset import cancelled','AbortError');};
+ cancelled();
+ if(input[0]!==31||input[1]!==139)return {bytes:input,compression:'none'};
+ if(input.length<18||input[2]!==8)fail('Malformed gzip asset');
+ if(typeof DecompressionStream!=='function')fail('Gzip asset decompression unavailable; select an uncompressed GLB/glTF');
+ const reader=new Blob([input]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+ const cancel=()=>{reader.cancel().catch(()=>{});};signal?.addEventListener('abort',cancel,{once:true});
+ try{
+  const chunks=[];let total=0;
+  while(true){cancelled();const {done,value}=await reader.read();cancelled();if(done)break;total+=value.byteLength;if(total>limit){cancel();fail('Decompressed asset exceeds the admitted size limit');}chunks.push(value);}
+  if(total<20)fail('Decompressed asset is too small');
+  const bytes=new Uint8Array(total);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length;}
+  return {bytes,compression:'gzip'};
+ }finally{signal?.removeEventListener('abort',cancel);reader.releaseLock();}
+}
+
 // Inspect bounded embedded image headers before browser decoding or GPU allocation.
 export function embeddedImageDimensions(bytes,mimeType){
  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
