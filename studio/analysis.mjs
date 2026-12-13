@@ -40,3 +40,13 @@ export function validateViewpoint(v){
  if(!v||!finite(v.alpha,-10000,10000)||!finite(v.beta,.04,Math.PI-.04)||!finite(v.radius,1.2,24)||!Array.isArray(v.target)||v.target.length!==3||!v.target.every(n=>finite(n,-100,100))||!['perspective','orthographic'].includes(v.projection))throw Error('Invalid viewpoint');
  return {alpha:v.alpha,beta:v.beta,radius:v.radius,target:v.target.slice(),projection:v.projection};
 }
+
+const stimulusRanges={throttle:[0,1],brake:[0,1],steering:[-1,1],friction:[.1,1],switch:[0,1],button:[0,1],analogV:[0,5],pwm:[0,10000],charge:[0,1],ambientC:[-40,85],powerEnabled:[0,1]};
+export function expandScenario(segments){
+ if(!Array.isArray(segments)||segments.length<1||segments.length>64)throw Error('Use 1–64 scenario segments');
+ let total=0;const out=[];
+ for(const segment of segments){if(!segment||typeof segment!=='object'||Array.isArray(segment)||!Number.isSafeInteger(segment.steps)||segment.steps<1||segment.steps>2000)throw Error('Each segment requires 1–2000 steps');total+=segment.steps;if(total>2000)throw Error('Scenario exceeds 2000 logical steps');const input={};
+ for(const [key,value] of Object.entries(segment)){if(key==='steps')continue;const range=stimulusRanges[key];if(!Object.hasOwn(stimulusRanges,key)||typeof value!=='number'||!Number.isFinite(value)||value<range[0]||value>range[1]||(['switch','button','powerEnabled','pwm'].includes(key)&&!Number.isInteger(value)))throw Error('Invalid bounded scenario stimulus: '+key);input[key]=value;}
+ for(let i=0;i<segment.steps;i++)out.push({...input});}
+ return out;
+}

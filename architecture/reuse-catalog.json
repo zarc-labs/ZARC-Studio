@@ -308,7 +308,8 @@
         "studio/development.mjs",
         "studio/project-services.mjs",
         "studio/requirements.mjs",
-        "studio/runtime.mjs"
+        "studio/runtime.mjs",
+        "studio/scenario-worker.mjs"
       ],
       "tests": [
         "tests/next-studio.test.mjs",

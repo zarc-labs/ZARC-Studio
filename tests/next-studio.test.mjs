@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import {createWorkspaceServer} from '../desktop/main.mjs';
-import {rankSearch,declaredResources,anchorSeparation,boundedPlot,histogram,validateViewpoint} from '../studio/analysis.mjs';
+import {rankSearch,declaredResources,anchorSeparation,boundedPlot,histogram,validateViewpoint,expandScenario} from '../studio/analysis.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-const modules=['studio/analysis.mjs','studio/app.mjs','studio/runtime.mjs','studio/project-services.mjs','studio/requirements.mjs','studio/development.mjs'];
+const modules=['studio/analysis.mjs','studio/app.mjs','studio/runtime.mjs','studio/scenario-worker.mjs','studio/project-services.mjs','studio/requirements.mjs','studio/development.mjs'];
 test('new shell has unique controls, ten perspectives and no embedded legacy UI',()=>{
  const html=read('index.html'),ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length);
  assert.equal([...html.matchAll(/data-page="/g)].length,10);assert.doesNotMatch(html,/<iframe\b|legacy\/|lab\/workspace\.html|src\/app\.mjs/);assert.equal(existsSync(new URL('../legacy',import.meta.url)),false);for(const file of ['lab/workspace.html','lab/index.html','lab/source-studio.mjs','lab/replay.mjs','requirements/explorer.mjs','src/domain.mjs'])assert.equal(existsSync(new URL('../'+file,import.meta.url)),false,file);
@@ -46,3 +46,5 @@ test('new shell browser journey: graph, simulation, recording, drafts and displa
 });
 
 test('presentation calculations preserve declared provenance and bounded plot extrema',()=>{const p={ecus:[{id:'a',name:'A',cpu:100,enabled:true,xyz:[0,0,0]},{id:'b',name:'B',cpu:0,enabled:false,xyz:[3,4,0]}],services:[{ecu:'a',cpu:60}]};assert.equal(declaredResources(p)[0].ratio,.6);assert.equal(declaredResources(p)[1].ratio,null);assert.equal(anchorSeparation(p,'a','b').distance,5);const points=Array.from({length:10000},(_,i)=>({time:i,value:i===5000?100:0})),plot=boundedPlot(points,400);assert.ok(plot.points.length<=400);assert.equal(plot.hi,100);assert.ok(plot.points.some(p=>p.value===100));assert.equal(histogram(points).bins.reduce((n,b)=>n+b.count,0),10000);assert.equal(rankSearch([{label:'Architecture'},{label:'Vehicle',detail:'Architecture'}],'architecture')[0].label,'Architecture');assert.throws(()=>validateViewpoint({alpha:Infinity}));});
+
+test('scenario segments are bounded and non-executable',()=>{const v=expandScenario([{steps:2,throttle:.5},{steps:1,brake:1}]);assert.deepEqual(v,[{throttle:.5},{throttle:.5},{brake:1}]);assert.throws(()=>expandScenario([{steps:2001}]));assert.throws(()=>expandScenario([{steps:1,throttle:2}]));assert.throws(()=>expandScenario([{steps:1,command:'execute'}]));});
