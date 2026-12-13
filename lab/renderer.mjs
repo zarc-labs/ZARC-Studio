@@ -4,6 +4,36 @@
 import {describeAsset,textureBindingKey} from './gltf.mjs';
 import {processLocalAsset} from './asset-worker-client.mjs';
 import {createVehicleGeometry} from './vehicle-geometry.mjs';
+// Pinned local photographic asset; licence is specific to these admitted bytes.
+export const bundledStudioEnvironment=Object.freeze({
+ "id": "studio-small-03",
+ "title": "Studio Small 03",
+ "file": "studio_small_03_1k.hdr",
+ "source": "https://polyhaven.com/a/studio_small_03",
+ "author": "Greg Zaal / Poly Haven",
+ "license": "CC0-1.0",
+ "licenseSource": "https://polyhaven.com/license",
+ "bytes": 1686299,
+ "sha256": "30933d55e45f0795daf49f3cbefbe0e5ebcb821ee04fb0a2818c02ffc3938817",
+ "width": 1024,
+ "height": 512,
+ "verification": "Primary publisher asset page credits Greg Zaal and confirms CC0; two independent public mirrors match the exact Git blob. The direct original CDN bytes were unavailable for comparison; attribution uses the primary publisher, not the second mirror's credit."
+});
+export async function readBundledStudioEnvironment({signal,fetcher=globalThis.fetch,subtle=globalThis.crypto?.subtle}={}){
+ const m=bundledStudioEnvironment;
+ if(typeof fetcher!=='function'||typeof subtle?.digest!=='function')throw Error('Local HDRI integrity check unavailable');
+ const response=await fetcher(new URL('./assets/'+m.file,import.meta.url),{signal,credentials:'same-origin',redirect:'error'});
+ if(!response.ok||!response.body)throw Error('Bundled studio HDRI unavailable');
+ const expected=response.headers.get('content-length');if(expected!==null&&Number(expected)!==m.bytes)throw Error('Bundled studio HDRI length mismatch');
+ const reader=response.body.getReader(),bytes=new Uint8Array(m.bytes);let offset=0;
+ try{while(true){if(signal?.aborted)throw new DOMException('HDRI cancelled','AbortError');const {value,done}=await reader.read();if(done)break;if(offset+value.length>bytes.length)throw Error('Bundled studio HDRI exceeds pinned length');bytes.set(value,offset);offset+=value.length;}}finally{if(offset!==bytes.length)await reader.cancel().catch(()=>{});reader.releaseLock();}
+ if(offset!==m.bytes)throw Error('Bundled studio HDRI length mismatch');
+ const digest=Array.from(new Uint8Array(await subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+ if(signal?.aborted)throw new DOMException('HDRI cancelled','AbortError');
+ if(digest!==m.sha256)throw Error('Bundled studio HDRI digest mismatch');
+ return {bytes,metadata:{...m}};
+}
+
 import {mountAssemblyGeometry} from './electronic-assembly.mjs';
 
 const MAX_ARCS=96,MAX_FLOWS=16,MAX_ASSET_BYTES=8388608;
@@ -230,7 +260,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   deviceMemory:globalThis.navigator?.deviceMemory,softwareRendererHint:/swiftshader|llvmpipe|softpipe|software renderer/i.test(String(glInfo.renderer??'')),webGLVersion:engine.webGLVersion});
  const frameWindow=createFrameIntervalWindow();let intervalStats=frameWindow.stats();
  const scene=new B.Scene(engine);scene.clearColor=new B.Color4(.026,.043,.066,1);
- let environmentMode='none',environmentProvenance=null,environmentGeneration=0;
+ let environmentMode='none',environmentProvenance=null,environmentGeneration=0,environmentRequest=null;
  try{scene.environmentTexture=studioEnvironment(B,scene);scene.environmentIntensity=1.15;environmentMode='procedural-ldr'}catch(e){scene.environmentTexture=null}
  const camera=new B.ArcRotateCamera('engineering',-Math.PI/3.4,1.12,6.0,new B.Vector3(0,.7,0),scene);
  camera.attachControl(canvas,true);camera.lowerRadiusLimit=1.2;camera.upperRadiusLimit=24;camera.wheelDeltaPercentage=.02;
@@ -259,6 +289,16 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   if(engine.webGLVersion!==2||typeof B.SSAO2RenderingPipeline!=='function'||B.SSAO2RenderingPipeline.IsSupported===false){aoState='unavailable';return;}
   try{ao=new B.SSAO2RenderingPipeline('studio-ao',scene,{ssaoRatio:.5,blurRatio:.5},[camera]);ao.radius=.45;ao.totalStrength=.8;ao.samples=8;aoState='enabled';}
   catch(e){try{ao?.dispose(false);}catch{}ao=null;aoState='unavailable';}
+ }
+ function beginEnvironmentChange(){environmentRequest?.abort();environmentRequest=null;return ++environmentGeneration;}
+ function checkEnvironmentCapability(){const caps=engine.getCaps();if(!caps.textureFloat||!caps.textureFloatLinearFiltering)throw Error('Floating-point filtered environment unavailable; previous lighting retained');}
+ function installEnvironment(bytes,metadata,mode,generation){
+  if(disposed||generation!==environmentGeneration)throw Error('HDRI import superseded');
+  const image=decodeRadianceHdr(bytes);
+  if(metadata.width&&metadata.width!==image.width||metadata.height&&metadata.height!==image.height)throw Error('HDRI dimensions differ from pinned metadata');
+  const size=256,faces=radianceCubeFaces(image,size);
+  const texture=new B.RawCubeTexture(scene,faces,size,B.Constants.TEXTUREFORMAT_RGBA,B.Constants.TEXTURETYPE_FLOAT,true,false,B.Constants.TEXTURE_TRILINEAR_SAMPLINGMODE);texture.gammaSpace=false;
+  const prior=scene.environmentTexture;scene.environmentTexture=texture;prior?.dispose();environmentMode=mode;environmentProvenance={...metadata,width:image.width,height:image.height,cubeSize:size};wake();report();return {...environmentProvenance};
  }
  function pbr(name,hex,options={}){
   const m=new B.PBRMaterial(name,scene);m.albedoColor=B.Color3.FromHexString(hex);m.metallic=options.metallic??.6;m.roughness=options.roughness??.35;
@@ -585,8 +625,22 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   setWalkthrough(enabled){wake();enabled=Boolean(enabled);if(enabled===walkthrough)return;walkthrough=enabled;if(walkthrough){orbit=false;setProjection('perspective');camera.detachControl();camera.inertialAlphaOffset=camera.inertialBetaOffset=camera.inertialRadiusOffset=camera.inertialPanningX=camera.inertialPanningY=0;}else camera.attachControl(canvas,true);},
   walk(action,step){if(!walkthrough)throw Error('Enable walkthrough first');wake();const next=advanceWalkPose({alpha:camera.alpha,beta:camera.beta,radius:camera.radius,target:camera.target.asArray()},action,step);camera.setTarget(new B.Vector3(...next.target));camera.alpha=next.alpha;camera.beta=next.beta;camera.radius=next.radius;},
   async probeWebGPU(){webGPUProbe=await inspectWebGPU();if(!disposed)report();return {...webGPUProbe,activeBackend:backend,webGPUStartup:'not-admitted; local compiler dependencies not packaged'};},
-  setEnvironment(mode){wake();environmentGeneration++;if(!['ldr','hdr'].includes(mode))throw Error('Unknown environment mode');const caps=engine.getCaps();if(mode==='hdr'&&(!caps.textureFloat||!caps.textureFloatLinearFiltering))throw Error('Floating-point filtered environment unavailable; LDR retained');let texture;try{texture=studioEnvironment(B,scene,mode==='hdr');}catch(e){texture?.dispose();throw Error('Environment creation failed; previous environment retained');}const prior=scene.environmentTexture;scene.environmentTexture=texture;prior?.dispose();environmentMode='procedural-'+mode;environmentProvenance=null;report();return environmentMode;},
-  async loadEnvironment(file,{source,license,attribution=null}={}){if(disposed)throw Error('Renderer disposed');if(!file||!Number.isSafeInteger(file.size)||file.size<32||file.size>8388608||typeof file.arrayBuffer!=='function')throw Error('HDRI file outside size budget');if(typeof source!=='string'||!source.trim()||source.length>500||typeof license!=='string'||!license.trim()||license.length>250||attribution!==null&&(typeof attribution!=='string'||attribution.length>500))throw Error('Declare HDRI source and licence before import');const caps=engine.getCaps();if(!caps.textureFloat||!caps.textureFloatLinearFiltering)throw Error('Floating-point filtered environment unavailable');const generation=++environmentGeneration,bytes=new Uint8Array(await file.arrayBuffer());if(bytes.length!==file.size)throw Error('HDRI byte length changed');const image=decodeRadianceHdr(bytes),sha256=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');if(disposed||generation!==environmentGeneration)throw Error('HDRI import superseded');const size=256,faces=radianceCubeFaces(image,size),texture=new B.RawCubeTexture(scene,faces,size,B.Constants.TEXTUREFORMAT_RGBA,B.Constants.TEXTURETYPE_FLOAT,true,false,B.Constants.TEXTURE_TRILINEAR_SAMPLINGMODE);texture.gammaSpace=false;const prior=scene.environmentTexture;scene.environmentTexture=texture;prior?.dispose();environmentMode='local-hdri';environmentProvenance={classification:'USER_SUPPLIED_UNVERIFIED',file:String(file.name??'local.hdr'),bytes:bytes.length,sha256,source:source.trim(),license:license.trim(),attribution,licenseVerified:false,width:image.width,height:image.height,cubeSize:size};wake();report();return {...environmentProvenance};},
+  setEnvironment(mode){wake();beginEnvironmentChange();if(!['ldr','hdr'].includes(mode))throw Error('Unknown environment mode');const caps=engine.getCaps();if(mode==='hdr'&&(!caps.textureFloat||!caps.textureFloatLinearFiltering))throw Error('Floating-point filtered environment unavailable; LDR retained');let texture;try{texture=studioEnvironment(B,scene,mode==='hdr');}catch(e){texture?.dispose();throw Error('Environment creation failed; previous environment retained');}const prior=scene.environmentTexture;scene.environmentTexture=texture;prior?.dispose();environmentMode='procedural-'+mode;environmentProvenance=null;report();return environmentMode;},
+  async loadEnvironment(file,{source,license,attribution=null}={}){
+   if(disposed)throw Error('Renderer disposed');if(!file||!Number.isSafeInteger(file.size)||file.size<32||file.size>8388608||typeof file.arrayBuffer!=='function')throw Error('HDRI file outside size budget');
+   if(typeof source!=='string'||!source.trim()||source.length>500||typeof license!=='string'||!license.trim()||license.length>250||attribution!==null&&(typeof attribution!=='string'||attribution.length>500))throw Error('Declare HDRI source and licence before import');
+   checkEnvironmentCapability();const generation=beginEnvironmentChange(),bytes=new Uint8Array(await file.arrayBuffer());if(bytes.length!==file.size)throw Error('HDRI byte length changed');
+   const sha256=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+   return installEnvironment(bytes,{classification:'USER_SUPPLIED_UNVERIFIED',file:String(file.name??'local.hdr'),bytes:bytes.length,sha256,source:source.trim(),license:license.trim(),attribution,licenseVerified:false},'local-hdri',generation);
+  },
+  async loadBundledEnvironment(){
+   if(disposed)throw Error('Renderer disposed');checkEnvironmentCapability();
+   const generation=beginEnvironmentChange(),controller=new AbortController();environmentRequest=controller;
+   const timeout=setTimeout(()=>controller.abort(),15000);
+   try{const {bytes,metadata}=await readBundledStudioEnvironment({signal:controller.signal});
+    return installEnvironment(bytes,{...metadata,classification:'BUNDLED_LICENSED_ASSET',attribution:metadata.author,licenseVerified:true},'bundled-studio',generation);
+   }finally{clearTimeout(timeout);if(environmentRequest===controller)environmentRequest=null;}
+  },
   environmentProvenance(){return environmentProvenance?{...environmentProvenance}:null;},
   setAmbientOcclusion(enabled){aoRequested=Boolean(enabled);updateAO();wake();report();return aoState;},
   beginVideo(width){if(videoSize)throw Error('Capture already active');const size=videoDimensions(width);videoSize=size;try{engine.setHardwareScalingLevel(1);scaling=1;engine.setSize(size.width,size.height,true);if(engine.getRenderWidth()!==size.width||engine.getRenderHeight()!==size.height)throw Error('Requested render resolution unavailable');updateOrtho();wake();scene.render();return {...size};}catch(e){videoSize=null;applyQuality(adaptive.settings());engine.resize();throw e;}},
@@ -640,7 +694,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   motion(state){if(state!==motionState)wake(700);motionState=state},
   stats(){const info=engine.getGlInfo?.()??{};return {backend,idle,renderLoopRunning:loopController.running,mode:qualityMode,scaling,degraded,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,environmentMode,ambientOcclusion:aoState,walkthrough,videoResolution:videoSize?{width:videoSize.width,height:videoSize.height}:null,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),webGPUProbe:{...webGPUProbe},triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,proceduralNormalTextures:asset?0:authoredTextures.length,links:arcs.length,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,renderedFrames:totalFrames,fps:lastFps,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,recentFrameSamplesMs:frameWindow.samples(),renderWidth:engine.getRenderWidth(),renderHeight:engine.getRenderHeight(),hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier,graphics:{vendor:String(info.vendor??'unknown').slice(0,256),renderer:String(info.renderer??'unknown').slice(0,256),version:String(info.version??'unknown').slice(0,256)},hardwareGpuQualification:'NOT ASSERTED'}},
   dispose(){
-   disposed=true;environmentGeneration++;opacityTargets.clear();try{ao?.dispose(false);}catch{}loopController.dispose();viewportObserver?.disconnect();if(restored)engine.onContextRestoredObservable?.remove(restored);for(const cancel of [...pendingCaptures])cancel();
+   disposed=true;beginEnvironmentChange();opacityTargets.clear();try{ao?.dispose(false);}catch{}loopController.dispose();viewportObserver?.disconnect();if(restored)engine.onContextRestoredObservable?.remove(restored);for(const cancel of [...pendingCaptures])cancel();
    globalThis.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',visibility);for(const name of ['pointerdown','pointermove','pointerup','wheel','keydown'])canvas.removeEventListener(name,cameraWake);
    assetJob?.abort();engineeringAssembly?.dispose();disposeAsset();clearAuthored();
    for(const p of parts)p.mesh.dispose();
