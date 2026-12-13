@@ -4,7 +4,9 @@ on:
   pull_request:
     paths:
       - '.github/workflows/zarc-browser-cutover.yml'
-      - 'legacy/portal/**'
+      - 'studio/**'
+      - 'index.html'
+      - 'tests/next-studio.test.mjs'
   workflow_dispatch:
 permissions:
   contents: read
@@ -49,13 +51,13 @@ jobs:
           python3 -B -m unittest tests.test_studio_portal_link -v
           python3 -B -m engineering publication build --output "$RUNNER_TEMP/cutover-site"
           python3 -B -m engineering publication verify "$RUNNER_TEMP/cutover-site"
-      - name: Run relocated editor contract and original browser tests
+      - name: Exercise the single active Studio frontend
         run: |
           set -euo pipefail
-          python3 -B legacy/portal/tests/test_studio_workspace.py -v
-          python3 -B legacy/portal/tests/test_studio_portal.py -v
-          python3 -B legacy/portal/build.py --source "$ZARC_SOURCE" --commit "$ZARC_COMMIT" --output "$RUNNER_TEMP/cutover-editor"
-          python3 -B legacy/portal/tests/studio_browser_journey.py "$RUNNER_TEMP/cutover-editor"
+          npm ci --ignore-scripts
+          npm install --ignore-scripts --no-save --no-package-lock playwright@1.58.2
+          npx playwright install --with-deps chromium
+          ZARC_REQUIRE_NEXT_STUDIO_BROWSER=1 node --test tests/next-studio.test.mjs
       - name: Verify actual native execution remains available
         run: python3 -B tools/paired_native.py --source "$ZARC_SOURCE" --commit "$ZARC_COMMIT" --output "$RUNNER_TEMP/cutover-native"
       - name: Retain native candidate evidence

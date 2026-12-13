@@ -3,9 +3,9 @@
   "features": [
     {
       "id": "STU-FEAT-001",
-      "name": "Frozen 0.1 Canvas demonstration",
-      "summary": "Synthetic Canvas 2D architecture workspace with component selection, removal preview and restore.",
-      "state": "TESTED",
+      "name": "Unified vehicle-centric Studio workspace",
+      "summary": "New integrated engineering workspace with vehicle selection and contextual views.",
+      "state": "IMPLEMENTED",
       "requirements": [
         "STU-UX-001",
         "STU-UX-005",
@@ -15,13 +15,13 @@
       ],
       "baseline": [],
       "tests": [
-        "tests/domain.test.mjs"
+        "tests/next-studio.test.mjs"
       ],
       "docs": [
         "docs/feature-status.md",
         "docs/verification.md"
       ],
-      "note": "Illustrative projection; not physical telemetry, a validated simulator or a ZARC claim."
+      "note": "Supersedes retired 0.1 Canvas frontend. New browser verification pending; historical evidence does not establish parity."
     },
     {
       "id": "STU-FEAT-002",
@@ -40,7 +40,7 @@
       ],
       "tests": [
         "tests/vendor.test.mjs",
-        "tests/domain.test.mjs"
+        "tests/evidence.test.mjs"
       ],
       "docs": [
         "docs/signals.md",
@@ -52,7 +52,7 @@
       "id": "STU-FEAT-003",
       "name": "Virtual Lab viewport",
       "summary": "Locally served Babylon.js WebGL 2 viewport with isolated, exploded and overlay presentation of the reference vehicle.",
-      "state": "TESTED",
+      "state": "IMPLEMENTED",
       "requirements": [
         "STU-3D-002",
         "STU-3D-005"
@@ -65,7 +65,7 @@
         "docs/simulation.md",
         "docs/verification.md"
       ],
-      "note": "Browser checks are internal smoke on software rasterization, not independent qualification."
+      "note": "Existing Babylon engine and authored reference geometry reused in the new application. Current viewport execution remains unverified."
     },
     {
       "id": "STU-FEAT-004",
@@ -89,7 +89,7 @@
       "id": "STU-FEAT-005",
       "name": "Reversible architecture transactions",
       "summary": "Virtual ECU removal previews affected services and signals, checks capability compatibility and can be restored.",
-      "state": "TESTED",
+      "state": "IMPLEMENTED",
       "requirements": [
         "STU-ARC-002",
         "STU-ARC-003",
@@ -97,12 +97,14 @@
       ],
       "baseline": [],
       "tests": [
-        "tests/domain.test.mjs"
+        "tests/domain.test.mjs",
+        "tests/evidence.test.mjs",
+        "tests/next-studio.test.mjs"
       ],
       "docs": [
         "docs/architecture.md"
       ],
-      "note": "Only the root demonstration model is transactional; the lab viewport is read-only."
+      "note": "Validated transaction model reused by the new application. New UI parity not yet independently verified."
     },
     {
       "id": "STU-FEAT-006",
@@ -202,7 +204,7 @@
       "id": "STU-FEAT-011",
       "name": "Portable project lifecycle",
       "summary": "Creates named projects, opens validated version-1 project documents and exports configuration-only portable JSON under one shared byte limit.",
-      "state": "TESTED",
+      "state": "IMPLEMENTED",
       "requirements": [
         "STU-DATA-001",
         "STU-DATA-002"
@@ -210,13 +212,13 @@
       "baseline": [],
       "tests": [
         "tests/project.test.mjs",
-        "tools/browser-smoke.mjs"
+        "tests/next-studio.test.mjs"
       ],
       "docs": [
         "docs/architecture.md",
         "lab/README.md"
       ],
-      "note": "Browser download only: no native filesystem persistence, autosave, multi-project workspaces or migration beyond version 1. Domain tests and one local Chrome 158 browser smoke on software rasterization were executed; internal evidence, not an independent review."
+      "note": "New multi-project and explicit native storage paths supersede historical browser smoke; new browser journeys not yet executed."
     },
     {
       "id": "STU-FEAT-012",
@@ -360,7 +362,10 @@
       "docs": [
         "docs/measurement-mdf.md"
       ],
-      "task_scope": ["MCL-032","MCL-039"],
+      "task_scope": [
+        "MCL-032",
+        "MCL-039"
+      ],
       "task_scope_reason": "Optional MDF writer and independent-reader evaluation contributes to MDF export and independent-reader interoperability tasks, not every adapter linked to STU-SIG-008.",
       "note": "Selected optional MDF profile only, not full DBC/ARXML/TDF/ODX support, general MDF import, standards conformity or product acceptance."
     },
@@ -415,7 +420,9 @@
         "docs/trust.md",
         "docs/extensions.md"
       ],
-      "task_scope": ["EXT-010"],
+      "task_scope": [
+        "EXT-010"
+      ],
       "task_scope_reason": "The declarative execution boundary contributes to extension isolation. Extension signature verification is a separate task not established by this feature.",
       "note": "Static and internal fixture scope; does not establish a qualified third-party sandbox."
     }

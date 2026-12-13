@@ -73,10 +73,10 @@ test('a Node built-in imported outside the tooling layers is rejected',()=>{
 
 test('a bare specifier admitted for another file is rejected here',()=>{
  const root=copyRoot();
- write(root,'lab/app.mjs',"import {Engine} from 'babylonjs';\n"+source('lab/app.mjs'));
+ write(root,'studio/app.mjs',"import {Engine} from 'babylonjs';\n"+source('studio/app.mjs'));
  const result=run(root);
  assert.notEqual(result.status,0);
- assert.match(result.stderr,/lab\/app\.mjs imports bare specifier babylonjs that is not admitted for it/);
+ assert.match(result.stderr,/studio\/app\.mjs imports bare specifier babylonjs that is not admitted for it/);
 });
 
 test('an import cycle is rejected',()=>{

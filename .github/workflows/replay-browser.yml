@@ -2,7 +2,8 @@ name: Offline replay browser
 on:
   pull_request:
     paths:
-      - 'lab/replay*'
+      - 'studio/**'
+      - 'index.html'
       - 'lab/measurement.mjs'
       - 'core/**'
       - 'tools/replay-browser-smoke.mjs'
@@ -35,14 +36,14 @@ jobs:
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
           for i in $(seq 1 30); do
-            if curl -fsS http://127.0.0.1:8760/lab/replay.html >/dev/null; then break; fi
+            if curl -fsS http://127.0.0.1:8760/ >/dev/null; then break; fi
             sleep 1
           done
           mkdir -p build/replay-evidence
           git rev-parse HEAD > build/replay-evidence/studio-revision.txt
           printf '%s\n' "$GITHUB_RUN_ID" > build/replay-evidence/workflow-run-id.txt
           node --version > build/replay-evidence/node-version.txt
-          sha256sum lab/replay.html lab/replay.mjs lab/measurement.mjs tools/replay-browser-smoke.mjs > build/replay-evidence/source-sha256.txt
+          sha256sum index.html studio/app.mjs lab/measurement.mjs tools/replay-browser-smoke.mjs > build/replay-evidence/source-sha256.txt
           # Preserve the real command's failure status, not merely tee's status.
           status=0
           node tools/replay-browser-smoke.mjs 2>&1 | tee build/replay-evidence/replay.log || status=$?

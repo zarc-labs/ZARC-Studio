@@ -152,29 +152,6 @@
       "rationale": "Reuse presentation adapters at the view boundary; never make them authoritative engineering models."
     },
     {
-      "id": "browser-composition",
-      "decision": "adapter",
-      "layer": "app",
-      "paths": [
-        "lab/app.mjs",
-        "lab/architecture-studio.mjs",
-        "lab/measurement-entry.mjs",
-        "lab/measurement-studio.mjs",
-        "lab/replay.mjs",
-        "lab/source-studio.mjs",
-        "lab/topology-studio.mjs",
-        "lab/workspace.mjs",
-        "requirements/draft-store.mjs",
-        "requirements/explorer.mjs"
-      ],
-      "tests": [
-        "tests/measurement-analysis.test.mjs",
-        "tests/runtime-workspace.test.mjs",
-        "tests/requirements-explorer.test.mjs"
-      ],
-      "rationale": "Extend existing entry points rather than duplicating domain rules; browser-level coverage varies by entry point."
-    },
-    {
       "id": "host-client",
       "decision": "adapter",
       "layer": "ui",
@@ -246,7 +223,6 @@
       "decision": "adapter",
       "layer": "diagnostics",
       "paths": [
-        "diagnostics/app.mjs",
         "diagnostics/lifecycle.mjs",
         "diagnostics/review.mjs",
         "diagnostics/view.mjs",
@@ -309,17 +285,60 @@
       "rationale": "Reuse the pure expiry review for retained data classes; it reports a candidate only and never carries deletion or external transfer authority."
     },
     {
-      "id": "legacy-demo",
-      "decision": "retain-only",
-      "layer": "legacy",
+      "id": "core-current",
+      "layer": "core",
+      "decision": "reuse",
       "paths": [
-        "src/app.mjs",
-        "src/domain.mjs"
+        "core/project-context.mjs",
+        "core/saved-project-build.mjs",
+        "core/semantic-rename.mjs"
       ],
       "tests": [
-        "tests/domain.test.mjs"
+        "tests/architecture.test.mjs"
       ],
-      "rationale": "Retain frozen historical demonstration; do not import into product layers."
+      "rationale": "Current reusable engineering component or clean-sheet composition; review leads only, no execution claim."
+    },
+    {
+      "id": "studio-current",
+      "layer": "studio",
+      "decision": "reuse",
+      "paths": [
+        "studio/app.mjs",
+        "studio/development.mjs",
+        "studio/project-services.mjs",
+        "studio/requirements.mjs",
+        "studio/runtime.mjs"
+      ],
+      "tests": [
+        "tests/next-studio.test.mjs",
+        "tests/runtime-workspace.test.mjs"
+      ],
+      "rationale": "Current reusable engineering component or clean-sheet composition; review leads only, no execution claim."
+    },
+    {
+      "id": "ui-current",
+      "layer": "ui",
+      "decision": "reuse",
+      "paths": [
+        "requirements/draft-store.mjs"
+      ],
+      "tests": [
+        "tests/next-studio.test.mjs",
+        "tests/runtime-workspace.test.mjs"
+      ],
+      "rationale": "Current reusable engineering component or clean-sheet composition; review leads only, no execution claim."
+    },
+    {
+      "id": "desktop-current",
+      "layer": "desktop",
+      "decision": "reuse",
+      "paths": [
+        "desktop/build-evidence.mjs"
+      ],
+      "tests": [
+        "tests/architecture.test.mjs"
+      ],
+      "rationale": "Current reusable engineering component or clean-sheet composition; review leads only, no execution claim."
     }
   ]
 }

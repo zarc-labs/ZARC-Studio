@@ -6,7 +6,8 @@ on:
       - 'core/**'
       - 'runtime/**'
       - 'ui/**'
-      - 'lab/workspace*'
+      - 'studio/**'
+      - 'index.html'
       - 'tests/runtime-workspace.test.mjs'
       - 'tests/test_native_development.py'
       - 'tests/test_native_debug_session.py'
@@ -15,8 +16,6 @@ on:
       - 'tools/native_development.py'
       - 'tools/project_build.py'
       - 'lab/architecture-model.mjs'
-      - 'lab/architecture-studio*'
-      - 'lab/source-studio*'
       - '.github/workflows/actual-native-workspace.yml'
   push:
     branches: [main]
@@ -25,7 +24,8 @@ on:
       - 'core/**'
       - 'runtime/**'
       - 'ui/**'
-      - 'lab/workspace*'
+      - 'studio/**'
+      - 'index.html'
       - 'tests/runtime-workspace.test.mjs'
       - 'tests/test_native_development.py'
       - 'tests/test_native_debug_session.py'
@@ -34,8 +34,6 @@ on:
       - 'tools/native_development.py'
       - 'tools/project_build.py'
       - 'lab/architecture-model.mjs'
-      - 'lab/architecture-studio*'
-      - 'lab/source-studio*'
       - '.github/workflows/actual-native-workspace.yml'
   workflow_dispatch:
 permissions:
