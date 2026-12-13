@@ -19,11 +19,11 @@ export function advanceWalkPose(pose,action,step=.2){
  const radial=(alpha,beta)=>[Math.cos(alpha)*Math.sin(beta),Math.cos(beta),Math.sin(alpha)*Math.sin(beta)];
  const old=radial(pose.alpha,pose.beta),eye=pose.target.map((v,i)=>v+old[i]*pose.radius);
  let alpha=pose.alpha,beta=pose.beta;
- if(action==='yawLeft')alpha-=step;
- if(action==='yawRight')alpha+=step;
+ if(action==='yawLeft')alpha+=step;
+ if(action==='yawRight')alpha-=step;
  if(action==='pitchUp')beta=clamp(beta+step,.05,Math.PI-.05);
  if(action==='pitchDown')beta=clamp(beta-step,.05,Math.PI-.05);
- const dirs={forward:old.map(v=>-v),back:old,left:[-Math.sin(alpha),0,Math.cos(alpha)],right:[Math.sin(alpha),0,-Math.cos(alpha)],up:[0,1,0],down:[0,-1,0]};
+ const dirs={forward:old.map(v=>-v),back:old,left:[Math.sin(alpha),0,-Math.cos(alpha)],right:[-Math.sin(alpha),0,Math.cos(alpha)],up:[0,1,0],down:[0,-1,0]};
  const move=dirs[action];if(move)for(let i=0;i<3;i++)eye[i]+=move[i]*step;
  const next=radial(alpha,beta),target=eye.map((v,i)=>v-next[i]*pose.radius);
  if(eye.some(v=>Math.abs(v)>50)||target.some(v=>Math.abs(v)>100))throw Error('Walkthrough boundary reached');
@@ -103,21 +103,21 @@ export function createFrameIntervalWindow(capacity=240){
 }
 
 // Authored low-resolution procedural studio lighting. LDR approximation, not an HDR scan.
-function studioEnvironment(B,scene){
- const size=64,faces=[];
+function studioEnvironment(B,scene,hdr=false){
+ const size=hdr?128:64,faces=[];
  const directions=[(u,v)=>[1,v,-u],(u,v)=>[-1,v,u],(u,v)=>[u,1,-v],(u,v)=>[u,-1,v],(u,v)=>[u,v,1],(u,v)=>[-u,v,-1]];
  const lobe=(d,a,p)=>Math.pow(Math.max(0,d[0]*a[0]+d[1]*a[1]+d[2]*a[2]),p);
  for(const direction of directions){
-  const face=new Uint8Array(size*size*4);
+  const face=hdr?new Float32Array(size*size*4):new Uint8Array(size*size*4);
   for(let y=0;y<size;y++)for(let x=0;x<size;x++){
    const u=x/(size-1)*2-1,v=1-y/(size-1)*2,raw=direction(u,v),length=Math.hypot(...raw),d=raw.map(n=>n/length);
    const up=Math.max(0,d[1]),horizon=Math.exp(-Math.abs(d[1])*6),softbox=lobe(d,[.60,.8,0],18)*180+lobe(d,[-.6,.64,-.48],24)*130,strip=lobe(d,[0,.6,.8],12)*65,base=12+up*30+horizon*18;
-   const i=(y*size+x)*4;face[i]=clamp(base+softbox+strip*.55,0,255);face[i+1]=clamp(base*1.12+softbox*.97+strip*.8,0,255);face[i+2]=clamp(base*1.35+softbox*.91+strip,0,255);face[i+3]=255;
+   const i=(y*size+x)*4;if(hdr){face[i]=base/255+(softbox+strip*.55)/55;face[i+1]=base*1.12/255+(softbox*.97+strip*.8)/55;face[i+2]=base*1.35/255+(softbox*.91+strip)/55;face[i+3]=1;}else{face[i]=clamp(base+softbox+strip*.55,0,255);face[i+1]=clamp(base*1.12+softbox*.97+strip*.8,0,255);face[i+2]=clamp(base*1.35+softbox*.91+strip,0,255);face[i+3]=255;}
   }
   faces.push(face);
  }
- const texture=new B.RawCubeTexture(scene,faces,size,B.Constants.TEXTUREFORMAT_RGBA,B.Constants.TEXTURETYPE_UNSIGNED_BYTE,true,false,B.Constants.TEXTURE_TRILINEAR_SAMPLINGMODE);
- texture.gammaSpace=true;return texture;
+ const texture=new B.RawCubeTexture(scene,faces,size,B.Constants.TEXTUREFORMAT_RGBA,hdr?B.Constants.TEXTURETYPE_FLOAT:B.Constants.TEXTURETYPE_UNSIGNED_BYTE,true,false,B.Constants.TEXTURE_TRILINEAR_SAMPLINGMODE);
+ texture.gammaSpace=!hdr;return texture;
 }
 
 function gridTexture(B,scene){
@@ -157,7 +157,8 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   deviceMemory:globalThis.navigator?.deviceMemory,softwareRendererHint:/swiftshader|llvmpipe|softpipe|software renderer/i.test(String(glInfo.renderer??'')),webGLVersion:engine.webGLVersion});
  const frameWindow=createFrameIntervalWindow();let intervalStats=frameWindow.stats();
  const scene=new B.Scene(engine);scene.clearColor=new B.Color4(.026,.043,.066,1);
- try{scene.environmentTexture=studioEnvironment(B,scene);scene.environmentIntensity=1.15}catch(e){scene.environmentTexture=null}
+ let environmentMode='none';
+ try{scene.environmentTexture=studioEnvironment(B,scene);scene.environmentIntensity=1.15;environmentMode='procedural-ldr'}catch(e){scene.environmentTexture=null}
  const camera=new B.ArcRotateCamera('engineering',-Math.PI/3.4,1.12,6.0,new B.Vector3(0,.7,0),scene);
  camera.attachControl(canvas,true);camera.lowerRadiusLimit=1.2;camera.upperRadiusLimit=24;camera.wheelDeltaPercentage=.02;
  camera.lowerBetaLimit=.05;camera.upperBetaLimit=Math.PI-.05;camera.panningSensibility=900;
@@ -180,9 +181,9 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
  }catch(e){pipeline=null}
  function updateAO(){
   const wanted=aoRequested&&adaptive.settings().tier<=1;
-  if(!wanted){if(ao){scene.postProcessRenderPipelineManager.detachCamerasFromRenderPipeline('studio-ao',camera);ao.dispose(false);ao=null;}aoState=aoRequested?'reduced-quality':'off';return;}
+  if(!wanted){if(ao){try{scene.postProcessRenderPipelineManager.detachCamerasFromRenderPipeline('studio-ao',[camera]);ao.dispose(true);}catch{}ao=null;}aoState=aoRequested?'reduced-quality':'off';return;}
   if(ao||aoState==='unavailable')return;
-  if(engine.webGLVersion!==2||typeof B.SSAO2RenderingPipeline!=='function'){aoState='unavailable';return;}
+  if(engine.webGLVersion!==2||typeof B.SSAO2RenderingPipeline!=='function'||B.SSAO2RenderingPipeline.IsSupported===false){aoState='unavailable';return;}
   try{ao=new B.SSAO2RenderingPipeline('studio-ao',scene,{ssaoRatio:.5,blurRatio:.5},[camera]);ao.radius=.45;ao.totalStrength=.8;ao.samples=8;aoState='enabled';}
   catch(e){try{ao?.dispose(false);}catch{}ao=null;aoState='unavailable';}
  }
@@ -274,7 +275,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
  function apply(){
   wake();if(!snapshot)return;
   const wire=view==='wireframe',solid=view==='solid'||wire,overlay=['power','allocation','services'].includes(view),alpha=view==='transparent'?.30:(view==='xray'||overlay)?.24:view==='exploded'?.6:solid?1:view==='isolated'?.2:0,glassAlpha=view==='solid'?.45:view==='exploded'?.38:.18;
-  targetAlpha(paint,alpha);targetAlpha(glass,glassAlpha);for(const material of [paint,glass,trim,rubber,rimMat])material.wireframe=wire;
+  targetAlpha(paint,alpha);targetAlpha(glass,glassAlpha);for(const mat of [trim,rubber,rimMat])targetAlpha(mat,view==='transparent'?.30:1);for(const material of [paint,glass,trim,rubber,rimMat])material.wireframe=wire;
   for(const surface of assetSurfaces.values()){surface.material.wireframe=wire;targetAlpha(surface.material,Math.min(1,(surface.translucent?glassAlpha:alpha)*surface.baseAlpha));}
   const procedural=!asset&&view!=='network'&&view!=='isolated';
   for(const p of parts)p.mesh.setEnabled(procedural&&!authoredParts.length);
@@ -410,7 +411,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
  function report(fps){
   if(fps!==undefined)lastFps=Math.max(0,Math.round(fps));
   if(typeof onStats!=='function')return;
-  onStats({backend,idle,fps:lastFps,quality:degraded?'reduced':'full',mode:qualityMode,scaling,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,links:arcs.length,triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,wheels:asset?.wheels??0,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,ambientOcclusion:aoState,walkthrough,videoResolution:videoSize?{width:videoSize.width,height:videoSize.height}:null,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),renderedFrames:totalFrames,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier});
+  onStats({backend,idle,fps:lastFps,quality:degraded?'reduced':'full',mode:qualityMode,scaling,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,links:arcs.length,triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,wheels:asset?.wheels??0,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,environmentMode,ambientOcclusion:aoState,walkthrough,videoResolution:videoSize?{width:videoSize.width,height:videoSize.height}:null,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),renderedFrames:totalFrames,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier});
  }
  let lastFrame=null,lastFps=0,sinceCheck=0,frameCount=0,totalFrames=0,totalIntervals=0,visibleFrameMs=0,maxIntervalMs=0;
  scene.onBeforeRenderObservable.add(()=>{
@@ -479,8 +480,9 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   },
   componentSelection(){return {id:componentId,isolated:componentIsolated};},
   setProjection,
-  setWalkthrough(enabled){wake();walkthrough=Boolean(enabled);if(walkthrough){orbit=false;setProjection('perspective');camera.detachControl();}else camera.attachControl(canvas,true);},
+  setWalkthrough(enabled){wake();enabled=Boolean(enabled);if(enabled===walkthrough)return;walkthrough=enabled;if(walkthrough){orbit=false;setProjection('perspective');camera.detachControl();camera.inertialAlphaOffset=camera.inertialBetaOffset=camera.inertialRadiusOffset=camera.inertialPanningX=camera.inertialPanningY=0;}else camera.attachControl(canvas,true);},
   walk(action,step){if(!walkthrough)throw Error('Enable walkthrough first');wake();const next=advanceWalkPose({alpha:camera.alpha,beta:camera.beta,radius:camera.radius,target:camera.target.asArray()},action,step);camera.setTarget(new B.Vector3(...next.target));camera.alpha=next.alpha;camera.beta=next.beta;camera.radius=next.radius;},
+  setEnvironment(mode){wake();if(!['ldr','hdr'].includes(mode))throw Error('Unknown environment mode');const caps=engine.getCaps();if(mode==='hdr'&&(!caps.textureFloat||!caps.textureFloatLinearFiltering))throw Error('Floating-point filtered environment unavailable; LDR retained');let texture;try{texture=studioEnvironment(B,scene,mode==='hdr');}catch(e){texture?.dispose();throw Error('Environment creation failed; previous environment retained');}const prior=scene.environmentTexture;scene.environmentTexture=texture;prior?.dispose();environmentMode='procedural-'+mode;report();return environmentMode;},
   setAmbientOcclusion(enabled){aoRequested=Boolean(enabled);updateAO();wake();report();return aoState;},
   beginVideo(width){if(videoSize)throw Error('Capture already active');const size=videoDimensions(width);videoSize=size;try{engine.setHardwareScalingLevel(1);scaling=1;engine.setSize(size.width,size.height,true);if(engine.getRenderWidth()!==size.width||engine.getRenderHeight()!==size.height)throw Error('Requested render resolution unavailable');updateOrtho();wake();scene.render();return {...size};}catch(e){videoSize=null;applyQuality(adaptive.settings());engine.resize();throw e;}},
   endVideo(){if(!videoSize)return;videoSize=null;applyQuality(adaptive.settings());engine.resize();updateOrtho();wake();},
@@ -520,7 +522,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   },
   quality:setQuality,
   motion(state){if(state!==motionState)wake(700);motionState=state},
-  stats(){const info=engine.getGlInfo?.()??{};return {backend,idle,mode:qualityMode,scaling,degraded,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,ambientOcclusion:aoState,walkthrough,videoResolution:videoSize?{width:videoSize.width,height:videoSize.height}:null,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,proceduralNormalTextures:asset?0:authoredTextures.length,links:arcs.length,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,renderedFrames:totalFrames,fps:lastFps,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier,graphics:{vendor:String(info.vendor??'unknown').slice(0,256),renderer:String(info.renderer??'unknown').slice(0,256),version:String(info.version??'unknown').slice(0,256)},hardwareGpuQualification:'NOT ASSERTED'}},
+  stats(){const info=engine.getGlInfo?.()??{};return {backend,idle,mode:qualityMode,scaling,degraded,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,environmentMode,ambientOcclusion:aoState,walkthrough,videoResolution:videoSize?{width:videoSize.width,height:videoSize.height}:null,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,proceduralNormalTextures:asset?0:authoredTextures.length,links:arcs.length,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,renderedFrames:totalFrames,fps:lastFps,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier,graphics:{vendor:String(info.vendor??'unknown').slice(0,256),renderer:String(info.renderer??'unknown').slice(0,256),version:String(info.version??'unknown').slice(0,256)},hardwareGpuQualification:'NOT ASSERTED'}},
   dispose(){
    disposed=true;opacityTargets.clear();try{ao?.dispose(false);}catch{}
    globalThis.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',visibility);for(const name of ['pointerdown','pointermove','pointerup','wheel','keydown'])canvas.removeEventListener(name,cameraWake);
