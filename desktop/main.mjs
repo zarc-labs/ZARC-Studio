@@ -17,7 +17,7 @@ const assets=new Map([
  ['/','index.html'],['/index.html','index.html'],['/src/app.mjs','src/app.mjs'],['/src/domain.mjs','src/domain.mjs'],['/src/style.css','src/style.css'],
  ['/lab/','lab/index.html'],['/lab/index.html','lab/index.html'],['/lab/app.mjs','lab/app.mjs'],['/lab/style.css','lab/style.css'],
  ...['domain','project','renderer','vendor','gltf','vehicle-geometry','simulation-engine','simulation-reference','si-motion','virtual-hardware','measurement','instruments'].map(n=>['/lab/'+n+'.mjs','lab/'+n+'.mjs']),
- ...['errors','contracts','clock','bus','schema','semantic-rename','project-context'].map(n=>['/core/'+n+'.mjs','core/'+n+'.mjs']),
+ ...['errors','contracts','clock','bus','schema','semantic-rename','project-context','saved-project-build'].map(n=>['/core/'+n+'.mjs','core/'+n+'.mjs']),
  ['/node_modules/babylonjs/babylon.js','node_modules/babylonjs/babylon.js'],
  ['/lab/workspace.html','lab/workspace.html'],['/lab/workspace.mjs','lab/workspace.mjs'],['/lab/workspace.css','lab/workspace.css'],
  ['/diagnostics/','diagnostics/index.html'],['/diagnostics/index.html','diagnostics/index.html'],['/diagnostics/style.css','diagnostics/style.css'],

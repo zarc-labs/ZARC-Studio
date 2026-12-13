@@ -92,3 +92,7 @@ Retained-build recovery also checks a supplied final checkpoint digest and compa
 ### Saved-project build identity
 
 The host classifies each start, status and cancellation response against the current saved workspace at observation time. `MATCHED_STORED_REVISION` compares all seven identity fields; `STALE_STORED_REVISION` preserves the old build without attributing it to a new project; `STORED_CONTEXT_UNAVAILABLE` or `INVALID_BUILD_CONTEXT` cannot establish a match. Older hosts lacking the field are shown as unconfirmed. This is a point-in-time comparison, not a transaction that prevents later workspace edits, nor an authorization to resume. Unsaved editor changes are excluded. The build remains cancellable by its original active job ID even if the stored revision changes.
+
+### One-action saved configuration and build
+
+The Architecture Workbench's **Save edits and build** uses the already authorized workspace and project-build endpoints. It checks the current project selection and build state, saves the captured configuration using optimistic workspace revision admission, and only then requests the native build for the re-read exact SHA-256 identity. A failed or uncertain stage is not retried automatically; a saved project may remain saved without a confirmed build. No new endpoint, command authority, native synchronization or deployment acceptance is implied.

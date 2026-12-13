@@ -133,15 +133,16 @@ $('detail').onchange=()=>action(()=>viewport?.setDetail($('detail').value));
 $('camera').onchange=()=>action(()=>viewport?.setCamera($('camera').value));
 $('step').onclick=()=>action(()=>{engine.singleStep({ports:Object.fromEntries([...$('portControls').querySelectorAll('input[data-port]')].map(e=>[e.dataset.port,+e.value])),throttle:+$('throttle').value/100,switch:Number($('lamp').checked),button:Number($('button').checked),analogV:+$('analog').value,pwm:+$('pwm').value});renderHardware()});
 $('resetHardware').onclick=()=>action(()=>{engine.reset();rebuildPortControls();renderHardware()});
-sharedProject=mountWorkspaceProjectHandoff({elements:{token:$('sharedToken'),load:$('sharedLoad'),save:$('sharedSave'),status:$('sharedStatus')},snapshot:()=>project.snapshot(),install:p=>{ledger.beginReplacement();replace(p)}});
+let buildContext=null,buildTimer=null,buildId=null,buildBusy=false;
+sharedProject=mountWorkspaceProjectHandoff({elements:{token:$('sharedToken'),load:$('sharedLoad'),save:$('sharedSave'),status:$('sharedStatus')},snapshot:()=>project.snapshot(),install:p=>{ledger.beginReplacement();replace(p)},onState:()=>buildControls()});
 rebuildPortControls();render();renderHardware();
 try{viewport=makeArchitectureViewport($('vehicle'),select);viewport.sync(project.snapshot(),selected)}
 catch(e){viewport?.dispose();viewport=null;$('vehicle').hidden=true;$('fallback').hidden=false;message('3D unavailable: '+e.message)}
 globalThis.addEventListener('pagehide',event=>{if(!event.persisted){sharedProject?.close();viewport?.dispose();engine.close()}});
 
-let buildContext=null,buildTimer=null,buildId=null,buildBusy=false;
 function buildControls(){
- $('buildRead').disabled=buildBusy;$('buildStart').disabled=buildBusy||!buildContext?.projectBuild;
+ $('buildRead').disabled=buildBusy;$('buildStart').disabled=buildBusy||Boolean(buildId)||!buildContext?.projectBuild;
+ $('buildSaveStart').disabled=buildBusy||Boolean(buildId)||!sharedProject?.readyToSave();
  $('buildCancel').disabled=buildBusy||!buildId;
  $('buildHistory').disabled=buildBusy||!buildContext?.projectBuild;
 }
@@ -168,11 +169,20 @@ $('buildRead').onclick=async()=>{
  finally{buildBusy=false;buildControls()}
 };
 $('buildStart').onclick=async()=>{
- if(buildBusy||!buildContext?.projectBuild)return;
+ if(buildBusy||buildId||!buildContext?.projectBuild)return;
  if(!confirm('Build the exact saved active workspace project '+buildContext.name+' using '+(buildContext.projectBuildMode??'HOST_COMPOSITION')+'? Unsaved editor changes are not included.'))return;
  buildBusy=true;buildControls();
  try{const {workspaceSha256,projectSha256,projectIndex}=buildContext;showBuild(await sharedProject.build('start',{workspaceSha256,projectSha256,projectIndex}))}
  catch(error){buildContext=null;$('buildStatus').textContent=error.message+' · reload stored identity before retrying'}
+ finally{buildBusy=false;buildControls()}
+};
+$('buildSaveStart').onclick=async()=>{
+ if(buildBusy||buildId||!sharedProject?.readyToSave())return;
+ buildBusy=true;buildControls();
+ try{
+  const job=await sharedProject.saveAndBuild();
+  if(job){buildContext=null;$('buildIdentity').textContent=JSON.stringify(job.context,null,2);showBuild(job)}
+ }catch(error){buildContext=null;$('buildIdentity').textContent='';$('buildStatus').textContent=error.message+' · read stored identity and build status before retrying'}
  finally{buildBusy=false;buildControls()}
 };
 $('buildHistory').onclick=async()=>{
