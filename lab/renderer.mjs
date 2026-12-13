@@ -1,7 +1,8 @@
 // Renderer candidate: locally installed Babylon.js only; never reads physical inputs.
 // WebGL 2 is used deliberately: WebGPU in the UMD build pulls external wasm, which this offline
 // candidate must not request. Imported assets are parsed by lab/gltf.mjs before any GPU work.
-import {parseAsset,describeAsset,textureBindingKey,decodeAssetBytes} from './gltf.mjs';
+import {describeAsset,textureBindingKey} from './gltf.mjs';
+import {processLocalAsset} from './asset-worker-client.mjs';
 import {createVehicleGeometry} from './vehicle-geometry.mjs';
 import {mountAssemblyGeometry} from './electronic-assembly.mjs';
 
@@ -442,9 +443,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    checkAssetSignal(signal);
    if(bytes.byteLength!==file.size||bytes.byteLength>MAX_ASSET_BYTES)throw Error('Asset length changed');
    onProgress('validating',null);
-   const decodedAsset=await decodeAssetBytes(bytes,{signal});checkAssetSignal(signal);
-   const parsed=parseAsset(decodedAsset.bytes);
-   const digest=async data=>Array.from(new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('');const sha256=await digest(bytes),decodedSha256=decodedAsset.compression==='none'?sha256:await digest(decodedAsset.bytes);
+   const {value:parsed,sha256,decodedSha256,compression,decodedBytes,execution:assetProcessing}=await processLocalAsset(bytes,{signal});
    checkAssetSignal(signal);
    groupFilter='';componentId='';componentIsolated=false;disposeAsset();
    assetRoot=new B.TransformNode('asset',scene);assetRoot.parent=shell;assetRoot.setEnabled(false);
@@ -484,7 +483,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    }else mesh.parent=assetRoot;
   }
   checkAssetSignal(signal);
-  asset={description:describeAsset(parsed),sha256,decodedSha256,compression:decodedAsset.compression,decodedBytes:decodedAsset.bytes.byteLength,title:parsed.title,revision:parsed.revision,units:parsed.units,triangles:parsed.triangles,materials:parsed.materials,images:parsed.images.length,textureBindings:bindings.length,textureBindingPixels:parsed.texturePlan.pixels,wheels:assetWheels.length,anchors:parsed.anchors.map(a=>({ecuId:a.ecuId,xyz:[a.xyz[0],a.xyz[1],-a.xyz[2]]}))};
+  asset={description:describeAsset(parsed),sha256,decodedSha256,compression,decodedBytes,assetProcessing,title:parsed.title,revision:parsed.revision,units:parsed.units,triangles:parsed.triangles,materials:parsed.materials,images:parsed.images.length,textureBindings:bindings.length,textureBindingPixels:parsed.texturePlan.pixels,wheels:assetWheels.length,anchors:parsed.anchors.map(a=>({ecuId:a.ecuId,xyz:[a.xyz[0],a.xyz[1],-a.xyz[2]]}))};
   apply();
   report();
   onProgress('complete',1);

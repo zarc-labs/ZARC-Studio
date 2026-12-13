@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {histogram,createRetainedRangeIndex} from '../studio/analysis.mjs';
+import {histogram,createRetainedRangeIndex,createRetainedSeriesCache} from '../studio/analysis.mjs';
 test('histogram preserves finite extreme and subnormal samples without overflow',()=>{
  for(const values of [[-Number.MAX_VALUE,0,Number.MAX_VALUE],[-Number.MAX_VALUE,Number.MAX_VALUE],[0,Number.MIN_VALUE,Number.MIN_VALUE*2],[-Number.MIN_VALUE,0,Number.MIN_VALUE],[0,0,1,2,3,4]]){
   const h=histogram(values.map((value,time)=>({time,value})),16);
@@ -27,4 +27,22 @@ test('indexed retained windows match exact inclusive filtering including duplica
 test('range index rejects invalid ordering, timestamps and windows',()=>{
  const p=timeMs=>({timestamp:{timeMs}});for(const data of [[p(2),p(1)],[p(-1)],[p(NaN)],[p(.5)],Array(10001).fill(p(0)),null])assert.throws(()=>createRetainedRangeIndex(data));
  const q=createRetainedRangeIndex([p(0)]);for(const range of [[2,1],[0,Infinity],[NaN,1],[1],null])assert.throws(()=>q(range));
+});
+
+test('retained series cache reuses range indexes and bounds eviction across selected signals',()=>{
+ let loads=0;const r={points:[{timestamp:{timeMs:1},value:2},{timestamp:{timeMs:1},value:3},{timestamp:{timeMs:2},value:null}]};
+ const cache=createRetainedSeriesCache((record,key)=>{loads++;return {definition:{key},points:record.points};},2);
+ const a=cache.get(r,'a'),b=cache.get(r,'b');
+ assert.deepEqual(a.within([1,1]),r.points.slice(0,2));assert.equal(cache.get(r,'a'),a);
+ assert.equal(loads,2);cache.get(r,'c');assert.equal(loads,3);
+ assert.equal(cache.get(r,'a'),a);assert.ok(cache.get(r,'b')!==b);assert.equal(loads,4);
+ const next={points:[{timestamp:{timeMs:1},value:99}]};
+ assert.deepEqual(cache.get(next,'a').within([1,1]),next.points);assert.equal(loads,5);
+ cache.clear();cache.get(next,'a');assert.equal(loads,6);
+});
+test('retained series cache rejects invalid input and never retains failed loads',()=>{
+ let loads=0;const r={};const cache=createRetainedSeriesCache(()=>{loads++;if(loads===1)throw Error('fixture failure');return {points:[]};});
+ assert.throws(()=>cache.get(r,'signal'));assert.deepEqual(cache.get(r,'signal').within([0,1]),[]);assert.equal(loads,2);
+ for(const args of [[null,'x'],[r,''],[r,1]])assert.throws(()=>cache.get(...args));
+ for(const n of [0,9,NaN])assert.throws(()=>createRetainedSeriesCache(()=>({points:[]}),n));
 });
