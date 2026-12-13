@@ -107,3 +107,28 @@ export function createRetainedRangeIndex(points){
  function bound(value,upper){let lo=0,hi=times.length;while(lo<hi){const mid=lo+Math.floor((hi-lo)/2);if(times[mid]<value||(upper&&times[mid]===value))lo=mid+1;else hi=mid;}return lo;}
  return function within(range){if(!Array.isArray(range)||range.length!==2||!range.every(Number.isFinite)||range[0]>range[1])throw Error('Invalid retained time window');return snapshot.slice(bound(range[0],false),bound(range[1],true));};
 }
+
+// Local display coordinates only. The exact retained samples and clock remain
+// unchanged. Scale signed extremes before subtraction if their span overflows.
+export function createPlotAxis(min,max){
+ if(!Number.isFinite(min)||!Number.isFinite(max)||min>max)throw Error('Invalid plot axis');
+ const span=max-min,scale=Number.isFinite(span)?1:Math.max(Math.abs(min),Math.abs(max));
+ const lower=min/scale,upper=max/scale,denominator=upper-lower;
+ return value=>{
+  if(!Number.isFinite(value)||value<min||value>max)return null;
+  if(min===max)return .5;
+  if(value===min)return 0;if(value===max)return 1;
+  return Math.max(0,Math.min(1,(value/scale-lower)/denominator));
+ };
+}
+export function projectPlotSegments(points,timeAxis,valueAxis){
+ if(!Array.isArray(points)||typeof timeAxis!=='function'||typeof valueAxis!=='function')throw Error('Invalid plot projection');
+ const segments=[];let segment=null;
+ for(const point of points){
+  const x=timeAxis(point?.time),y=valueAxis(point?.value);
+  if(x===null||y===null){segment=null;continue;}
+  if(!segment){segment=[];segments.push(segment);}
+  segment.push({x,y});
+ }
+ return segments;
+}
