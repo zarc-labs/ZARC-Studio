@@ -45,3 +45,6 @@ Added a text-focused vehicle workspace, declared engineering-description export,
 
 ## Subsequent integration and executed pure checks
 Reconciled with latest main ad4887ab5ae3d88ffe68437dc127813b2b51129b; preserved localized shell, RTL keyboard direction, translated dialog headings, and native runtime changes. New WP06 controls are English fallback; full translation and screen-reader pronunciation review remain outstanding. Executed both tests from tests/wp06-accessibility.test.mjs using the exact fetched helper bodies and test assertions in the connector's JavaScript runtime: 2 passed, 0 failed. Sample contrast calculations independently reproduced the listed ratios. This is isolated helper execution, not a full Node test run. Local Git access was independently retried and remained DNS-blocked; local Node 22.16.0 and Chromium exist but repository source/dependencies are not locally available. No full-browser test pass claimed.
+
+## Digital twin integration
+Reconciled against ecf62a75bd0761cc49d7e8b150ca8e1949c4cdf0 and preserved the concurrent hierarchical twin and electronic assembly work, including geometry selection callbacks. Accessible selection focus restoration remains in the shared pick path. The newly integrated hierarchy also requires browser and AT testing. No result has been fabricated.
