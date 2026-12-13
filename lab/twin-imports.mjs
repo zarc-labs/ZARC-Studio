@@ -147,6 +147,38 @@ export function triangulateBoardPolygon(input){
  need(cross(...order.map(i=>p[i]))>eps,'Degenerate final triangle');indices.push(...order);
  return {points:p,indices,areaMm2:Math.abs(area)/2};
 }
+
+// Restricted contour topology: one outer ring, disjoint strictly interior
+// holes. Slab decomposition uses source coordinates and even/odd coverage.
+export function triangulateBoardRegion(outer,holes=[]){
+ need(Array.isArray(holes)&&holes.length<=32,'Board hole count limit');
+ const rings=[outer,...holes].map(r=>triangulateBoardPolygon(r).points);
+ const total=rings.reduce((n,r)=>n+r.length,0);need(total<=512,'Board contour vertex limit');
+ const eps=1e-9,cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+ const on=(a,b,c)=>Math.abs(cross(a,b,c))<=eps&&c[0]>=Math.min(a[0],b[0])-eps&&c[0]<=Math.max(a[0],b[0])+eps&&c[1]>=Math.min(a[1],b[1])-eps&&c[1]<=Math.max(a[1],b[1])+eps;
+ const inside=(p,r)=>{let hit=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[j],b=r[i];if(on(a,b,p))return false;if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])hit=!hit;}return hit;};
+ const edges=r=>r.map((a,i)=>[a,r[(i+1)%r.length]]);
+ const intersects=(a,b,c,d)=>{const u=cross(a,b,c),v=cross(a,b,d),w=cross(c,d,a),x=cross(c,d,b);return (u>eps&&v< -eps||u< -eps&&v>eps)&&(w>eps&&x< -eps||w< -eps&&x>eps)||on(a,b,c)||on(a,b,d)||on(c,d,a)||on(c,d,b);};
+ for(let i=1;i<rings.length;i++){
+  need(rings[i].every(p=>inside(p,rings[0])),'Cutout is not strictly inside outline');
+  for(let j=0;j<i;j++){
+   need(!edges(rings[i]).some(([a,b])=>edges(rings[j]).some(([c,d])=>intersects(a,b,c,d))),'Intersecting or touching contours');
+   if(j>0)need(!inside(rings[i][0],rings[j])&&!inside(rings[j][0],rings[i]),'Nested holes are outside this profile');
+  }
+ }
+ const xs=[...new Set(rings.flat().map(p=>p[0]))].sort((a,b)=>a-b),segments=rings.flatMap(edges),points=[],indices=[];
+ let areaMm2=0;
+ function triangle(a,b,c){const twice=cross(a,b,c);if(Math.abs(twice)<=eps)return;need(indices.length<65532,'Board triangulation budget exceeded');const i=points.length;points.push(a,b,c);indices.push(i,i+1,i+2);areaMm2+=Math.abs(twice)/2;}
+ for(let i=1;i<xs.length;i++){
+  const l=xs[i-1],r=xs[i],mid=l+(r-l)/2;if(r-l<=eps)continue;
+  const lines=segments.filter(([a,b])=>Math.min(a[0],b[0])<mid&&Math.max(a[0],b[0])>mid).map(([a,b])=>{const y=x=>a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);return {mid:y(mid),left:y(l),right:y(r)};}).sort((a,b)=>a.mid-b.mid);
+  need(lines.length%2===0,'Unpaired board boundary');
+  for(let j=0;j<lines.length;j+=2){const a=lines[j],b=lines[j+1];triangle([l,a.left],[r,a.right],[r,b.right]);triangle([l,a.left],[r,b.right],[l,b.left]);}
+ }
+ const expected=triangulateBoardPolygon(rings[0]).areaMm2-rings.slice(1).reduce((n,r)=>n+triangulateBoardPolygon(r).areaMm2,0);
+ need(expected>eps&&Math.abs(expected-areaMm2)<=Math.max(1e-7,expected*1e-8),'Board area conservation failed');
+ return {rings,points,indices,areaMm2};
+}
 function polygonPoints(r){
  const pts=record(r,'pts');need(pts.length>=4&&pts.length<=129,'Polygon point budget');
  return pts.slice(1).map(v=>{need(tag(v,'xy')&&v.length===3,'Invalid polygon point');return v.slice(1).map(n=>number(n));});
@@ -168,7 +200,7 @@ export function fromKicadBoard(input,scope){
  b.add('domain','vehicle','domain','Unmapped electronics',{},U);b.add('subsystem','domain','subsystem','Unmapped electronics subsystem',{},U);b.add('zone','subsystem','zone','No zone mapping',{},U);b.add('ecu','zone','ecu','No ECU mapping',{},U);b.add('assembly','ecu','assembly','Imported board assembly',{},U);
  const general=record(root,'general',false),setup=record(root,'setup',false),stackup=setup?record(setup,'stackup',false):null;
  let omitted=root.slice(1).filter(x=>!Array.isArray(x)||!['version','generator','generator_version','general','paper','title_block','layers','setup','net','footprint','segment','via','arc','gr_rect','gr_poly','gr_line','zone'].includes(x[0])).length;
- const boardProperties={formatVersion:version,coordinateUnit:'mm',declaredThicknessMm:general?optionalNumber(general,'thickness'):null,stackupDeclared:!!stackup,omittedTopLevelRecords:0,omittedPolygonCount:0,scope:'Partial inspection: simple closed outline and stored simple copper polygons only; no hole reconstruction, DRC or verified physical connectivity'};
+ const boardProperties={formatVersion:version,coordinateUnit:'mm',declaredThicknessMm:general?optionalNumber(general,'thickness'):null,stackupDeclared:!!stackup,omittedTopLevelRecords:0,omittedPolygonCount:0,scope:'Partial inspection: one exterior contour with disjoint explicit cutouts and stored simple copper polygons; no DRC or verified physical connectivity'};
  b.add('pcb','assembly','pcb','User-supplied PCB',boardProperties);
  const layers=new Map(),nets=new Map(),refs=new Set();
  const layerRows=section(root,'layers');need(layerRows.length>0&&layerRows.length<=128,'Layer inventory limit');
@@ -242,27 +274,35 @@ export function fromKicadBoard(input,scope){
   }
   connect(t,tid);
  }
- // Only a single closed Edge.Cuts contour is filled. Multiple contours,
- // open lines, unsupported arcs/circles and cutouts are not turned into substrate.
+ // Explicit separate closed contours; no guessed joins or union.
  const graphics=root.slice(1).filter(x=>Array.isArray(x)&&x[0].startsWith('gr_'));
  const outline=graphics.filter(x=>field(x,'layer',false)==='Edge.Cuts');
  const recognized=graphics.filter(x=>['gr_rect','gr_poly','gr_line'].includes(x[0]));
  omitted+=recognized.filter(x=>!outline.includes(x)).length;
- function contour(){
-  if(outline.length===1&&tag(outline[0],'gr_rect')){
-   const [x,y]=vector(outline[0],'start',2),[u,v]=vector(outline[0],'end',2);return [[x,y],[u,y],[u,v],[x,v]];
+ function contours(){
+  need(outline.length<=128&&outline.every(x=>recognized.includes(x)),'Unsupported outline record');
+  const rings=[],links=[],same=(a,b)=>a[0]===b[0]&&a[1]===b[1];
+  for(const item of outline){
+   if(tag(item,'gr_rect')){const [x,y]=vector(item,'start',2),[u,v]=vector(item,'end',2);rings.push([[x,y],[u,y],[u,v],[x,v]]);}
+   else if(tag(item,'gr_poly'))rings.push(polygonPoints(item));
+   else links.push([vector(item,'start',2),vector(item,'end',2)]);
   }
-  if(outline.length===1&&tag(outline[0],'gr_poly'))return polygonPoints(outline[0]);
-  if(outline.length>=3&&outline.length<=128&&outline.every(x=>tag(x,'gr_line'))){
-   const links=outline.map(x=>[vector(x,'start',2),vector(x,'end',2)]),same=(a,b)=>a[0]===b[0]&&a[1]===b[1];
-   const points=links.shift();while(links.length){const tail=points.at(-1),matches=links.map((l,i)=>[l,i]).filter(([l])=>l.some(v=>same(v,tail)));need(matches.length===1,'Open or ambiguous Edge.Cuts contour');const [l,i]=matches[0];links.splice(i,1);points.push(same(l[0],tail)?l[1]:l[0]);}
-   need(same(points[0],points.at(-1)),'Unclosed Edge.Cuts contour');return points;
+  while(links.length){
+   const points=links.shift();while(!same(points[0],points.at(-1))){
+    const tail=points.at(-1),matches=links.map((l,i)=>[l,i]).filter(([l])=>l.some(v=>same(v,tail)));
+    need(matches.length===1,'Open or ambiguous Edge.Cuts contour');const [l,i]=matches[0];links.splice(i,1);points.push(same(l[0],tail)?l[1]:l[0]);
+   }
+   rings.push(points);
   }
-  throw Error('Unsupported or multiple outline contours');
+  need(rings.length>0&&rings.length<=33,'Outline contour limit');
+  const sorted=rings.map(r=>triangulateBoardPolygon(r)).sort((a,b)=>b.areaMm2-a.areaMm2);
+  return triangulateBoardRegion(sorted[0].points,sorted.slice(1).map(r=>r.points));
  }
  if(outline.length){
-  try{const properties=polygonProperties(contour());b.add('outline','pcb','board-outline','Declared closed board outline',{...properties,layer:'Edge.Cuts'});}
-  catch{omitted+=outline.filter(x=>recognized.includes(x)).length;boardProperties.omittedPolygonCount++;}
+  try{const region=contours();
+   b.add('outline','pcb','board-outline','Declared exterior board outline',{...polygonProperties(region.rings[0]),layer:'Edge.Cuts',contourRole:'exterior',netAreaMm2:region.areaMm2,cutoutCount:region.rings.length-1});
+   for(let i=1;i<region.rings.length;i++)b.add('outline/cutout/'+i,'pcb','board-outline','Declared board cutout '+i,{...polygonProperties(region.rings[i]),layer:'Edge.Cuts',contourRole:'cutout'});
+  }catch{omitted+=outline.filter(x=>recognized.includes(x)).length;boardProperties.omittedPolygonCount++;}
  }
  let fillCount=0,vertexCount=0;
  const zones=root.slice(1).filter(x=>tag(x,'zone'));
