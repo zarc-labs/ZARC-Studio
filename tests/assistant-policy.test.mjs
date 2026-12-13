@@ -65,3 +65,24 @@ test('configuration proposal requires explicit domain validator and exact contex
  const deny=createAssistant({scope:()=>1,providers:[provider]});deny.configure({...config,provider:provider.id});await assert.rejects(deny.submit(deny.prepare('configuration-proposal','rename',[cfg]).id));
  const a=createAssistant({scope:()=>1,providers:[provider],configuration:{validate:p=>JSON.parse(p.after).version===1}});a.configure({...config,provider:provider.id});const r=await a.submit(a.prepare('configuration-proposal','rename',[cfg]).id);assert.equal(r.proposal.kind,'configuration');
 });
+
+test('configuration write requires distinct grant and fresh eligible proposal',async()=>{
+ const cfg={id:'config',kind:'configuration',label:'Project',revision:'current',text:'{"name":"A"}'};
+ const after='{"name":"B"}';let current=cfg.text,writes=0;
+ const provider={id:'config-example',local:true,respond:async()=>({answer:'Draft',citations:['config'],uncertainty:'Not verified',proposal:{kind:'configuration',target:'config',before:cfg.text,after,rationale:'Name only'}})};
+ const a=createAssistant({scope:()=>1,providers:[provider],configuration:{validate:()=>true,canApply:p=>p.before===current,apply:p=>{current=p.after;writes++;}}});
+ a.configure({...config,provider:provider.id});let r=await a.submit(a.prepare('configuration-proposal','rename',[cfg]).id);assert.throws(()=>a.applyConfiguration(r.id));assert.equal(writes,0);
+ a.configure({...config,provider:provider.id,allowSource:false,allowConfiguration:true,limit:4});
+ r=await a.submit(a.prepare('configuration-proposal','rename',[cfg]).id);current='{"name":"Human edit"}';assert.throws(()=>a.applyConfiguration(r.id));assert.equal(writes,0);
+ current=cfg.text;a.applyConfiguration(r.id);assert.equal(current,after);assert.equal(writes,1);assert.throws(()=>a.applyConfiguration(r.id));
+});
+
+test('isolated candidate creation has explicit action and cannot reuse approval',async()=>{
+ const cfg={id:'config',kind:'configuration',label:'Project',revision:'current',text:'{"name":"Original"}'};
+ const provider={id:'draft-model',local:true,respond:async()=>({answer:'Draft candidate',citations:['config'],uncertainty:'No safety approval',proposal:{kind:'configuration',target:'config',before:cfg.text,after:'{"name":"Candidate"}',rationale:'Separate candidate'}})};
+ let created=0;const a=createAssistant({scope:()=>1,providers:[provider],configuration:{validate:()=>true,canApply:(p,mode)=>mode==='candidate',apply:(p,mode)=>{assert.equal(mode,'candidate');created++;}}});
+ a.configure({...config,provider:provider.id,allowSource:false,allowConfiguration:true});
+ const r=await a.submit(a.prepare('configuration-proposal','draft candidate',[cfg]).id);
+ assert.throws(()=>a.applyConfiguration(r.id));assert.equal(created,0);
+ a.applyConfiguration(r.id,'candidate');assert.equal(created,1);assert.throws(()=>a.applyConfiguration(r.id,'candidate'));
+});
