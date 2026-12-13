@@ -2,6 +2,12 @@
 
 The trusted host prints the next-generation root application URL. The new shell directly consumes existing engineering modules, without embedding old frontend pages. Fixed native profiles remain separate from the editable synthetic project; the trusted host serves only the new frontend and reusable admitted resources.
 
+## Product surface and the native candidate
+
+The product is the browser workspace plus this trusted Node loopback host: `npm start` serves the workspace at `http://127.0.0.1:8760/` and `npm run start:workspace` starts the host that provides admitted runtime and local storage operations. `browser-node-loopback` is the selected stack in `architecture/platform-stack.json` and [ADR-002](../docs/adr/ADR-002-browser-node-loopback.md).
+
+The Electron shell (`desktop/native-shell.mjs`, kept as `package.json` `main` with `mainStatus: candidate-only` and a `desktopCandidate` declaration) is a candidate surface, not the product. Electron is not installed and not an admitted dependency: `package.json`, `package-lock.json` and the CI install carry no electron entry, and Electron binary admission remains pending owner review ([platform stack](../docs/platform-stack.md)). `npm run start:desktop-candidate` therefore only resolves when an operator separately supplies a reviewed Electron executable on `PATH`; it has not been executed here and its native framework, installer and host matrix remain NOT_QUALIFIED. No claim of desktop product readiness or launchability from a clean clone is made.
+
 From a committed clean Studio checkout, with a separate clean pinned ZARC checkout and an existing empty or dedicated output directory outside both repositories:
 
     npm ci --ignore-scripts
