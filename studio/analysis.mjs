@@ -19,20 +19,38 @@ const finitePoint=p=>Number.isFinite(p?.time)&&Number.isFinite(p?.value);
 export function boundedPlot(points,maxPoints=1000){
  if(!Array.isArray(points)||!Number.isSafeInteger(maxPoints)||maxPoints<8||maxPoints>16000)throw Error('Invalid plot budget');
  let lo=Infinity,hi=-Infinity,start=Infinity,end=-Infinity,count=0;
- for(const p of points){if(Number.isFinite(p?.time)){start=Math.min(start,p.time);end=Math.max(end,p.time);}if(finitePoint(p)){lo=Math.min(lo,p.value);hi=Math.max(hi,p.value);count++;}}
- if(points.length<=maxPoints)return {points:points.slice(),lo:count?lo:null,hi:count?hi:null,start:Number.isFinite(start)?start:null,end:Number.isFinite(end)?end:null,validCount:count,originalCount:points.length};
- const span=Math.ceil(points.length/Math.max(1,Math.floor(maxPoints/4))),out=[];
- for(let i=0;i<points.length;i+=span){let first=-1,last=-1,min=-1,max=-1,gap=false;for(let j=i;j<Math.min(points.length,i+span);j++){const p=points[j];if(!finitePoint(p)){gap=true;continue;}if(first<0)first=j;last=j;if(min<0||p.value<points[min].value)min=j;if(max<0||p.value>points[max].value)max=j;}
- if(gap){out.push({time:points[i]?.time??null,value:null});continue;}
- if(first>=0)for(const j of [...new Set([first,min,max,last])].sort((a,b)=>a-b))out.push(points[j]);}
+ const downsample=points.length>maxPoints,span=downsample?Math.ceil(points.length/Math.max(1,Math.floor(maxPoints/4))):Math.max(1,points.length),out=downsample?[]:points.slice();
+ for(let i=0;i<points.length;i+=span){
+  let first=-1,last=-1,min=-1,max=-1,gap=false;const stop=Math.min(points.length,i+span);
+  for(let j=i;j<stop;j++){
+   const p=points[j],time=p?.time,value=p?.value;
+   if(Number.isFinite(time)){start=Math.min(start,time);end=Math.max(end,time);}
+   if(!Number.isFinite(time)||!Number.isFinite(value)){gap=true;continue;}
+   lo=Math.min(lo,value);hi=Math.max(hi,value);count++;
+   if(!downsample)continue;
+   if(first<0)first=j;last=j;
+   if(min<0||value<points[min].value)min=j;if(max<0||value>points[max].value)max=j;
+  }
+  if(!downsample)continue;
+  if(gap){out.push({time:points[i]?.time??null,value:null});continue;}
+  if(first>=0){
+   out.push(points[first]);const left=Math.min(min,max),right=Math.max(min,max);
+   if(left>first&&left<last)out.push(points[left]);if(right>left&&right>first&&right<last)out.push(points[right]);
+   if(last>first)out.push(points[last]);
+  }
+ }
  return {points:out,lo:count?lo:null,hi:count?hi:null,start:Number.isFinite(start)?start:null,end:Number.isFinite(end)?end:null,validCount:count,originalCount:points.length};
 }
 export function histogram(points,bins=16){
  if(!Number.isSafeInteger(bins)||bins<1||bins>64||!Array.isArray(points))throw Error('Invalid histogram request');
  let min=Infinity,max=-Infinity,count=0;for(const p of points)if(finitePoint(p)){min=Math.min(min,p.value);max=Math.max(max,p.value);count++;}
  if(!count)return {count:0,bins:[]};if(max===min)return {count,bins:[{lower:min,upper:max,count}]};
- const step=(max-min)/bins,rows=Array.from({length:bins},(_,i)=>({lower:min+i*step,upper:i===bins-1?max:min+(i+1)*step,count:0}));
- for(const p of points)if(finitePoint(p))rows[Math.min(bins-1,Math.floor((p.value-min)/step))].count++;
+ // Interpolate finite bin boundaries without overflowing a full signed span or
+ // dividing by an underflowed step. Half-open bins; the final bin includes max.
+ const span=max-min,edge=i=>{if(i===0)return min;if(i===bins)return max;const t=i/bins;return Number.isFinite(span)?min+span*t:min*(1-t)+max*t;};
+ const edges=Array.from({length:bins+1},(_,i)=>edge(i));
+ const rows=Array.from({length:bins},(_,i)=>({lower:edges[i],upper:edges[i+1],count:0}));
+ for(const p of points)if(finitePoint(p)){let left=0,right=bins-1;while(left<right){const mid=left+Math.floor((right-left)/2);if(p.value<edges[mid+1])right=mid;else left=mid+1;}rows[left].count++;}
  return {count,bins:rows};
 }
 export function validateViewpoint(v){
@@ -65,4 +83,27 @@ export function overlayRows(project,available){
  for(const s of project.services){const c=counts.get(s.ecu);if(c){c.services++;if(available[s.id]===true)c.available++;else c.unavailable++;}}
  for(const l of project.links){if(l.kind!=='power')continue;const from=counts.get(l.from),to=counts.get(l.to);if(from)from.powerLinks++;if(to&&to!==from)to.powerLinks++;}
  return resources.map(row=>({...row,...(counts.get(row.id)??{services:0,available:0,unavailable:0,powerLinks:0})}));
+}
+
+// Accessible views of retained data use bounded pages rather than silently truncating samples.
+export function accessibleSamplePage(points,index=0,size=200){
+ if(!Array.isArray(points)||!Number.isSafeInteger(index)||!Number.isSafeInteger(size)||size<1||size>200)throw Error('Invalid sample page');
+ const count=points.length,last=Math.max(0,Math.ceil(count/size)-1),page=Math.max(0,Math.min(index,last)),start=page*size,end=Math.min(count,start+size);
+ return {page,start,end,count,hasPrevious:page>0,hasNext:page<last,rows:points.slice(start,end)};
+}
+export function accessibleCamera(values,projection){
+ if(!Array.isArray(values)||values.length!==6||values.some(v=>typeof v!=='number'||!Number.isFinite(v)))throw Error('Enter six finite camera values');
+ const [alpha,beta,radius,x,y,z]=values;
+ if(beta<.05||beta>Math.PI-.05)throw Error('Elevation must be between 0.05 and pi minus 0.05 radians');
+ return validateViewpoint({alpha,beta,radius,target:[x,y,z],projection});
+}
+
+// Build once per immutable retained signal snapshot. Equal timestamps remain in
+// original observation order; both endpoints are inclusive.
+export function createRetainedRangeIndex(points){
+ if(!Array.isArray(points)||points.length>10000)throw Error('Invalid retained signal series');
+ const snapshot=points.slice(),times=[];let previous=-1;
+ for(const p of snapshot){const t=p?.timestamp?.timeMs;if(!Number.isSafeInteger(t)||t<0||t<previous)throw Error('Invalid retained signal timestamp order');times.push(t);previous=t;}
+ function bound(value,upper){let lo=0,hi=times.length;while(lo<hi){const mid=lo+Math.floor((hi-lo)/2);if(times[mid]<value||(upper&&times[mid]===value))lo=mid+1;else hi=mid;}return lo;}
+ return function within(range){if(!Array.isArray(range)||range.length!==2||!range.every(Number.isFinite)||range[0]>range[1])throw Error('Invalid retained time window');return snapshot.slice(bound(range[0],false),bound(range[1],true));};
 }

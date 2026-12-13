@@ -1,0 +1,7 @@
+# Measurement presentation: numeric extremes and indexed retained windows
+
+Baseline: `1ba593b03a1f6800c1044b95b8fdcd989196c216`. The histogram previously divided by a step that could overflow or underflow, causing an exception for otherwise valid finite samples. Bin edges now use overflow-safe interpolation; half-open intervals include the maximum in the final bin. Counts, data quality and source samples remain unchanged.
+
+The existing multi-track measurement workspace now caches a range index with each admitted signal series. Inclusive binary search selects the visible retained interval, preserving equal timestamps, sequence order, invalid samples and exact accessible sample pages. Cost of selection changes from O(n) to O(log n + k), after O(n) index construction; the renderer and accessible tables still process the selected k samples. This is a complexity result, not a measured browser speedup. Index/cache lifetime follows existing recording replacement.
+
+Verification: reproduced the old histogram exception for finite signed extremes; 4 candidate test bodies, 250 assertion calls passed in isolated V8 using strict assertion shims; candidate measurement-tools module body parsed. Full Node, browser, GPU and performance verification NOT RUN due to checkout DNS limitations. Run `node --test tests/measurement-presentation-range.test.mjs` on a full checkout. No requirement or product acceptance is promoted.

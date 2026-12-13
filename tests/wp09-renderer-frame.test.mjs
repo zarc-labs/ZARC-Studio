@@ -1,0 +1,29 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createFrameIntervalWindow,createRenderLoopController} from '../lab/renderer.mjs';
+
+test('frame timing window preserves chronological order and isolation on wrap',()=>{
+ const w=createFrameIntervalWindow(3);for(const n of [1,2,3,4,5])w.push(n);
+ assert.deepEqual(w.samples(),[3,4,5]);assert.equal(w.stats().p50Ms,4);assert.equal(w.stats().p99Ms,5);
+ const view=w.samples();view[0]=999;assert.deepEqual(w.samples(),[3,4,5]);
+ w.reset();assert.deepEqual(w.samples(),[]);assert.equal(w.stats().p95Ms,null);
+ w.push(9);assert.deepEqual(w.samples(),[9]);
+ assert.throws(()=>w.push(0));assert.throws(()=>w.push(NaN));assert.throws(()=>createFrameIntervalWindow(0));
+});
+
+
+test('render-loop controller resumes and suspends the same callback without duplicates',()=>{
+ const active=new Set(),calls=[];
+ const engine={runRenderLoop(fn){calls.push('start');active.add(fn);},stopRenderLoop(fn){calls.push('stop');active.delete(fn);}};
+ const frame=()=>{};
+ const c=createRenderLoopController(engine,frame);
+ assert.equal(c.running,false);assert.equal(c.resume(),true);assert.equal(c.resume(),false);
+ assert.deepEqual([...active],[frame]);assert.equal(c.suspend(),true);assert.equal(c.suspend(),false);
+ assert.equal(active.size,0);assert.equal(c.resume(),true);assert.equal(c.running,true);
+ c.dispose();c.dispose();assert.equal(c.resume(),false);assert.equal(c.running,false);
+ assert.deepEqual(calls,['start','stop','start','stop']);
+});
+test('failed engine start can be retried without a stale running state',()=>{
+ let attempts=0;const c=createRenderLoopController({runRenderLoop(){if(++attempts===1)throw Error('start failed');},stopRenderLoop(){}},()=>{});
+ assert.throws(()=>c.resume(),/start failed/);assert.equal(c.running,false);assert.equal(c.resume(),true);c.dispose();
+});

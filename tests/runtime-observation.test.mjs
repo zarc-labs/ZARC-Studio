@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {describeRuntimeCapabilities,runtimeResourceEvidence} from '../studio/runtime-observation.mjs';
+import {createHash} from 'node:crypto';
+import {describeRuntimeCapabilities,runtimeResourceEvidence,createRuntimeReportView,filterRuntimeReportRows,inspectRuntimeMemorySummary,runtimeReportSeries,runtimeReportReplay,runtimeSeriesPlot} from '../studio/runtime-observation.mjs';
 
 const profile={id:'p01-sustained',mode:'emulated'};
 const counters={user_s:0,system_s:1.25,peak_rss_kib:123,major_faults:0,minor_faults:7};
@@ -42,4 +43,122 @@ test('capability list retains explicit refusals without revealing grant identity
  assert.match(s,/physical-health: UNAVAILABLE — No measurement/);
  assert.match(s,/authorization not-requested/);
  assert.throws(()=>describeRuntimeCapabilities({...profile,id:'foreign'},d));
+});
+
+const identity=(providerId,mode)=>({version:1,workspaceId:'workspace',projectId:'project',sessionGeneration:1,sessionId:'op-1',providerId,mode});
+const reportFor=(id,frames)=>({version:1,profile:id.providerId,mode:id.mode,origin:'fixture',sourceRevision:'a'.repeat(40),studioRevision:'b'.repeat(40),providerSha256:'c'.repeat(64),acceptance:'NOT RUN',frames,omissionReason:frames?null:'No admitted frame projection'});
+test('service states preserve false and zero, no fabricated clock',()=>{
+ const id=identity('native-service','native-host');
+ const view=createRuntimeReportView(id,reportFor(id,[{sequence:0,controller_epoch:1,guest_epoch:1,session:true,snapshot:false,availability_mask:0,service_available:false,restarts:0,service_expiries:0}]),'1.0.0');
+ assert.equal(view.rows[0].values.service_available,false);
+ assert.equal(view.rows[0].values.restarts,0);
+ assert.equal(view.rows[0].clock,null);
+ assert.equal(view.rows[0].timeMs,null);
+ assert.equal(view.identity.sessionId,'op-1');
+ assert.equal(view.clockMapping,'UNAVAILABLE');
+});
+test('guest components filter without inventing timestamps or mapping',()=>{
+ const id=identity('runtime-qemu-grant','emulated');
+ const v=createRuntimeReportView(id,reportFor(id,[{sequence:0,a_epoch:1,b_epoch:2,a_available:true,b_available:false,b_observed_value:-1}]),'1.0.0');
+ assert.equal(v.rows.length,2);
+ assert.equal(filterRuntimeReportRows(v,{component:'guest-b',query:'observed_value'}).length,1);
+ assert.equal(filterRuntimeReportRows(v,{component:'guest-a',query:'observed_value'}).length,0);
+ assert.equal(v.rows[1].values.observed_value,-1);
+ assert.equal(v.rows[1].timeMs,null);
+});
+test('Renode role clocks stay distinct even with identical uptime',()=>{
+ const id=identity('renode-native','emulated');
+ const f={run:'a',role:'sensor',sequence:0,device_uptime_ms:10,button:false,duty:0,captureSha256:'d'.repeat(64)};
+ const v=createRuntimeReportView(id,reportFor(id,[f,{...f,role:'body'}]),'1.0.0');
+ assert.equal(v.rows[0].timeMs,10);
+ assert.notEqual(v.rows[0].clock,v.rows[1].clock);
+ assert.equal(v.clockMapping,'UNAVAILABLE');
+});
+test('refuses foreign, malformed, oversized and synthetic reports; omission stays visible',()=>{
+ const id=identity('native-core','native-host'),r=reportFor(id,null);
+ const v=createRuntimeReportView(id,r,'1.0.0');
+ assert.equal(v.rows.length,0);
+ assert.equal(v.omissionReason,'No admitted frame projection');
+ assert.throws(()=>createRuntimeReportView({...id,providerId:'host-socket'},r,'1.0.0'));
+ assert.throws(()=>createRuntimeReportView({...id,mode:'synthetic'},r,'1.0.0'));
+ assert.throws(()=>createRuntimeReportView(id,{...r,frames:Array(33).fill({}),omissionReason:null},'1.0.0'));
+ assert.throws(()=>filterRuntimeReportRows(v,{query:'a'.repeat(201)}));
+ const service=identity('native-service','native-host');
+ assert.throws(()=>createRuntimeReportView(service,reportFor(service,[{sequence:0,service_available:false}]),'1.0.0'));
+});
+test('lockstep summaries stay separate and are not mapped to elapsed time',()=>{
+ const id=identity('runtime-lockstep','emulated');
+ const v=createRuntimeReportView(id,reportFor(id,[{kind:'clock-fixture-summary',clockBasis:'logical-grants',grants:10,last_ns:500000000},{kind:'combined-fixture-summary',clockBasis:'separate-logical-grants',captured_ns:10,request_ns:0,relay_ns:100,response_ns:200}]),'1.0.0');
+ assert.equal(v.rows[0].timeMs,null);assert.equal(v.rows[1].timeMs,null);
+ assert.notEqual(v.rows[0].component,v.rows[1].component);
+});
+
+const memoryPin='e'.repeat(64);
+const memoryRow={region_id:'stack-a',kind:'stack',allocated_bytes:1024,observed_peak_bytes:512,sample_count:2,first_sample_ms:0,last_sample_ms:5,max_sample_gap_ms:5,sampling_window_complete:true,result:'OBSERVED_WITHIN_BUDGET'};
+const memoryReport={schema:'zarc.runtime-memory-summary/1',source_commit:'a'.repeat(40),image_sha256:'b'.repeat(64),allocation_sha256:'c'.repeat(64),workload_sha256:'d'.repeat(64),clock_id:'ecu-local',plan_sha256:'f'.repeat(64),observations_sha256:'1'.repeat(64),rows:[memoryRow],result:'OBSERVED_WITHIN_BUDGET',scope:'SUPPLIED_SAMPLES_ONLY',acceptance:'NOT RUN',limitations:['Collector not verified.','Sampled maxima only.','No physical acceptance.']};
+const canonical=v=>Array.isArray(v)?'['+v.map(canonical).join(',')+']':v!==null&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}':JSON.stringify(v);
+const memoryHash=text=>createHash('sha256').update(text,'utf8').digest('hex');
+const memoryFile=(record,pin=memoryHash(canonical(record)))=>({text:JSON.stringify({record,record_sha256:pin}),pin});
+test('pinned memory summary preserves scoped observed peak and explicit non-authentication',async()=>{
+ const f=memoryFile(memoryReport),v=await inspectRuntimeMemorySummary(f.text,f.pin,{digest:memoryHash});
+ assert.equal(v.record.rows[0].observed_peak_bytes,512);
+ assert.equal(v.sourceAuthentication,'NOT VERIFIED');
+ assert.equal(v.association,'OFFLINE_SUPPLIED_EVIDENCE');
+ assert.equal(v.recordSha256,f.pin);
+ assert.equal(v.acceptance,'NOT RUN');
+});
+test('missing samples remain null, over-budget is not hidden',async()=>{
+ const missing={...memoryRow,region_id:'pool-a',kind:'pool',observed_peak_bytes:null,sample_count:0,first_sample_ms:null,last_sample_ms:null,max_sample_gap_ms:null,sampling_window_complete:false,result:'INCOMPLETE'};
+ const over={...memoryRow,observed_peak_bytes:2048,result:'OBSERVED_OVER_BUDGET'};
+ const f=memoryFile({...memoryReport,rows:[missing,over],result:'OBSERVED_OVER_BUDGET'});
+ const v=await inspectRuntimeMemorySummary(f.text,f.pin,{digest:memoryHash});
+ assert.equal(v.record.rows[0].observed_peak_bytes,null);
+ assert.equal(v.record.rows[1].observed_peak_bytes,2048);
+});
+test('memory summary refuses foreign pins, tampering, unsafe clocks and inconsistent results',async()=>{
+ const f=memoryFile(memoryReport);
+ await assert.rejects(inspectRuntimeMemorySummary(f.text,memoryPin,{digest:memoryHash}),/pin mismatch/);
+ await assert.rejects(inspectRuntimeMemorySummary(f.text.replace('512','513'),f.pin,{digest:memoryHash}),/digest mismatch/);
+ const bad=memoryFile({...memoryReport,rows:[{...memoryRow,last_sample_ms:Number.MAX_SAFE_INTEGER+1}]});
+ await assert.rejects(inspectRuntimeMemorySummary(bad.text,bad.pin,{digest:memoryHash}),/Invalid sampled memory observation/);
+ const wrong=memoryFile({...memoryReport,result:'INCOMPLETE'});
+ await assert.rejects(inspectRuntimeMemorySummary(wrong.text,wrong.pin,{digest:memoryHash}),/Inconsistent memory summary result/);
+});
+
+test('historical replay keeps original frame order and full report immutable',()=>{
+ const id=identity('runtime-qemu-grant','emulated');
+ const f={sequence:0,a_epoch:1,b_epoch:1,a_available:true,b_available:false,b_observed_value:0};
+ const view=createRuntimeReportView(id,reportFor(id,[f,{...f,sequence:1,b_observed_value:4}]),'1.0.0');
+ assert.equal(runtimeReportReplay(view,0).rows.length,0);
+ assert.equal(runtimeReportReplay(view,1).rows.length,2);
+ assert.equal(runtimeReportReplay(view,2).rows.length,4);
+ assert.equal(view.rows.length,4);
+ assert.throws(()=>runtimeReportReplay(view,3));
+ const series=runtimeReportSeries(view).find(s=>s.component==='guest-b'&&s.field==='observed_value');
+ const plot=runtimeSeriesPlot(series,2);
+ assert.equal(plot.xLabel,'Report ordinal (not time)');
+ assert.equal(plot.points[0].value,0);
+ assert.equal(plot.points[1].value,4);
+ assert.equal(runtimeSeriesPlot(series,0).points.length,0);
+});
+test('Renode numeric plots never join independent clocks and preserve actual source time',()=>{
+ const id=identity('renode-native','emulated');
+ const f={run:'a',role:'sensor',sequence:0,device_uptime_ms:10,button:false,duty:0,captureSha256:'d'.repeat(64)};
+ const v=createRuntimeReportView(id,reportFor(id,[f,{...f,role:'body'},{...f,sequence:1,device_uptime_ms:15,duty:20}]),'1.0.0');
+ const s=runtimeReportSeries(v).filter(x=>x.field==='duty');
+ assert.equal(s.length,2);
+ assert.notEqual(s[0].clock,s[1].clock);
+ assert.equal(runtimeSeriesPlot(s[0],3).points[1].timeMs,15);
+ assert.equal(runtimeSeriesPlot(s[1],3).points.length,1);
+});
+test('boolean false and missing series are distinct; nonmonotonic clocks rejected',()=>{
+ const id=identity('renode-native','emulated');
+ const f={run:'a',role:'sensor',sequence:0,device_uptime_ms:10,button:false,duty:0,captureSha256:'d'.repeat(64)};
+ const v=createRuntimeReportView(id,reportFor(id,[f]),'1.0.0');
+ const s=runtimeReportSeries(v).find(x=>x.field==='button');
+ assert.equal(runtimeSeriesPlot(s,1).points[0].value,false);
+ assert.equal(runtimeSeriesPlot(s,1).min,0);
+ assert.equal(runtimeSeriesPlot(s,1).max,1);
+ const bad=createRuntimeReportView(id,reportFor(id,[f,{...f,sequence:1,device_uptime_ms:9}]),'1.0.0');
+ assert.throws(()=>runtimeReportSeries(bad),/Nonmonotonic/);
 });

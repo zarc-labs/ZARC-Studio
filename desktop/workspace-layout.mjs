@@ -55,6 +55,21 @@ export function editDesktopLayout(current,expectedRevision,action){
   case 'detach':{
    requireValid(exact(action,['kind','source','tab','window','group','bounds']));remove(action.source,action.tab);v.windows.push({id:action.window,bounds:bounds(action.bounds),root:{kind:'group',id:action.group,tabs:[action.tab],active:action.tab}});break;
   }
+  case 'reattach-window':{
+   // Preserve the detached window's entire split tree, including active tabs.
+   requireValid(exact(action,['kind','window','target','split','direction','side','ratio'])&&id(action.split)&&['horizontal','vertical'].includes(action.direction)&&['first','second'].includes(action.side)&&int(action.ratio,10,90));
+   const sourceWindow=v.windows.find(w=>w.id===action.window),destination=group(action.target);
+   requireValid(sourceWindow&&sourceWindow!==destination.w&&action.split!==sourceWindow.id&&!v.windows.some(w=>w.id===action.split||locate(w.root,action.split)));
+   const detachedRoot=sourceWindow.root;
+   update(action.target,n=>({kind:'split',id:action.split,direction:action.direction,ratio:action.ratio,first:action.side==='first'?detachedRoot:n,second:action.side==='first'?n:detachedRoot}));
+   v.windows=v.windows.filter(w=>w!==sourceWindow);break;
+  }
+  case 'recover-displays':{
+   // Work areas are supplied by the trusted display host; no OS or project I/O here.
+   requireValid(exact(action,['kind','displays']));
+   for(const w of v.windows)w.bounds=recoverWindowBounds(w.bounds,action.displays);
+   break;
+  }
   case 'bounds':{requireValid(exact(action,['kind','window','bounds']));const w=v.windows.find(w=>w.id===action.window);requireValid(w);w.bounds=bounds(action.bounds);break;}
   default:throw Error('Unknown desktop layout action');
  }
