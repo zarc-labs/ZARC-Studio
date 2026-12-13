@@ -1,6 +1,6 @@
 /* Read-only projection of already admitted native runtime reports.
    No sampling, clock conversion, transport authority or qualification. */
-import {createProvider,validateSustainedHostUsage,validateGrantHostTiming,validateNativeBatchHostUsage,createExecutionIdentity,validateBoundedJson} from '../core/contracts.mjs';
+import {createProvider,validateSustainedHostUsage,validateGrantHostTiming,validateNativeBatchHostUsage,validateReferenceHostFrame,createExecutionIdentity,validateBoundedJson} from '../core/contracts.mjs';
 
 export function describeRuntimeCapabilities(profile,descriptor){
  if(!profile||!descriptor)return 'Provider capabilities UNAVAILABLE';
@@ -107,6 +107,11 @@ export function createRuntimeReportView(identity,report,providerVersion){
    viewNeed(event&&f.event===event,'Invalid core lifecycle order');
    if(event==='queue-delivery')emit(i,'native-core.queue',event,pick(f,['code','sequence','epoch']),'native-core.logical-event',f.timestamp_ms);
    else emit(i,'native-core',event,pick(f,['composed','started','faulted','stopped'].includes(event)?['ready','services']:event==='request-admitted'?['value','result','request_id','repeat']:['repeat','result']));
+  }else if(['host-vehicle','host-socket'].includes(profile)){
+   validateReferenceHostFrame(f,i,profile==='host-socket');
+   emit(i,'reference vehicle fixture','host-executed logical fixture outputs (not physical units)',pick(f,['fixtureFaults','fixtureTemperature','fixtureGatewayHealth','fixtureSpeed','fixtureSoc']),'reference.graph.logical-step',f.logical_ms);
+   if(profile==='host-socket')for(const [network,count] of Object.entries(f.localHopCounts))
+    emit(i,network,'local socketpair hop deliveries per graph step (not wire traffic)',{hopDeliveries:count},'reference.graph.logical-step',f.logical_ms);
   }else if(profile==='p01-native'){
    viewNeed(f.sequence===i+1&&f.logical_ms===(i+1)*1000&&f.clockBasis==='application-logical-grant'&&f.hpc_grant_observed===true,'Invalid P01 report grant');
    for(const role of ['front','rear','body','power','hpc']){
