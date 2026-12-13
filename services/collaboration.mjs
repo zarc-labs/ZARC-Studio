@@ -1,5 +1,6 @@
 /* Optional trusted-service collaboration boundary. Not a network endpoint. */
 import {appendCollaborationEvent,collaborationState,serializeCollaborationMetadata,assertCollaborationRevision} from './collaboration-metadata.mjs';
+import {assertEntityBinding,validArtifactTarget,artifactTargetCurrent} from './collaboration-artifacts.mjs';
 const ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/;
 const SHA = /^[a-f0-9]{64}$/;
 const roles = new Set(['viewer', 'contributor', 'reviewer', 'administrator']);
@@ -10,9 +11,9 @@ const fail = (code, message) => { throw Object.assign(new Error(message), {code}
 const deny = () => fail('ACCESS_DENIED', 'Project access denied');
 const copy = value => structuredClone(value);
 
-export function createCollaborationService({enabled = false, authenticate, projects = [], now = Date.now} = {}) {
+export function createCollaborationService({enabled = false, authenticate, projects = [], now = Date.now, enforceEntityBindings = false} = {}) {
   if (enabled === false) return null;
-  if (enabled !== true || typeof authenticate !== 'function' || !Array.isArray(projects) || typeof now !== 'function')
+  if (enabled !== true || typeof authenticate !== 'function' || !Array.isArray(projects) || typeof now !== 'function' || typeof enforceEntityBindings !== 'boolean')
     throw Error('Explicit collaboration configuration required');
   const registry = new Map(), stores = new Set(), metadataStores = new Set();
   for (const {id, store, members, metadataStore = null} of projects) {
@@ -96,11 +97,27 @@ export function createCollaborationService({enabled = false, authenticate, proje
     return {sha256:result.sha256, project:copy(result.project)};
   }
 
-  function projectedWorkflow(subject,record,revision) {
+  function bindingContext(project,snapshot,record) {
+    return {projectId:project.id,project:snapshot.project,revision:snapshot.sha256,
+      artifacts:new Map(collaborationState(record.metadata).artifacts.map(a=>[a.artifactId,a]))};
+  }
+  function projectedWorkflow(subject,record,snapshot,project) {
+    const revision=snapshot.sha256;
     if (!record) fail('PROJECT_UNAVAILABLE','Durable collaboration metadata not configured');
     assertCollaborationRevision(record.metadata,revision);
     const state=collaborationState(record.metadata);
-    const annotate=item=>({...item,revisionStatus:item.target.revision===revision?'CURRENT':'HISTORICAL'});
+    const context=bindingContext(project,snapshot,record);
+    const annotate=item=>{
+      let bindingStatus='UNVERIFIED',revisionStatus=item.target.revision===revision?'CURRENT':'HISTORICAL';
+      if(validArtifactTarget(item.target)){
+        bindingStatus='VERSION_BOUND';
+        if(!artifactTargetCurrent(item.target,context.artifacts,revision))revisionStatus='HISTORICAL';
+      }else if(enforceEntityBindings&&revisionStatus==='CURRENT'){
+        try{assertEntityBinding(item.target,context);bindingStatus='CURRENT_ENTITY';}
+        catch{bindingStatus='UNRESOLVED';}
+      }
+      return {...item,bindingStatus,revisionStatus};
+    };
     return {subject,...state,currentRevision:revision,comments:state.comments.map(annotate),
       proposals:state.proposals.map(annotate),tasks:state.tasks.map(annotate)};
   }
@@ -109,18 +126,18 @@ export function createCollaborationService({enabled = false, authenticate, proje
     workspace: (credential,id) => run(credential,id,null,async(project,subject,record)=>{
       if(!record)fail('PROJECT_UNAVAILABLE','Durable collaboration metadata not configured');
       const snapshot=await current(project);
-      return {snapshot,workflow:projectedWorkflow(subject,record,snapshot.sha256)};
+      return {snapshot,workflow:projectedWorkflow(subject,record,snapshot,project)};
     }),
     workflow: (credential,id) => run(credential,id,null,async (project,subject,record) => {
       if (!record) fail('PROJECT_UNAVAILABLE','Durable collaboration metadata not configured');
-      return projectedWorkflow(subject,record,(await current(project)).sha256);
+      return projectedWorkflow(subject,record,await current(project),project);
     }),
     event: (credential,id,request) => run(credential,id,null,async (project,subject,record) => {
       if (!request || typeof request !== 'object' || Object.keys(request).length!==4 ||
           !['operationId','expectedSequence','type','payload'].every(k=>Object.hasOwn(request,k)))
         fail('INVALID_INPUT','Closed workflow event required');
       if (!record) fail('PROJECT_UNAVAILABLE','Durable collaboration metadata not configured');
-      if(!['membership','team','comment','propose','revise-proposal','request-review','review','assign','task-state','snapshot'].includes(request.type) ||
+      if(!['membership','team','comment','propose','revise-proposal','request-review','review','assign','task-state','snapshot','artifact-publish'].includes(request.type) ||
          !validId(request.operationId) || request.operationId.startsWith('sys:'))
         fail('INVALID_INPUT','Unknown or reserved workflow event');
       const prior=record.metadata.events.find(e=>e.actor===subject&&e.id===request.operationId);
@@ -128,11 +145,15 @@ export function createCollaborationService({enabled = false, authenticate, proje
         const revision=request.type==='snapshot'?request.payload?.revision:request.payload?.target?.revision;
         if ((await current(project)).sha256!==revision) fail('CONFLICT','Target revision is stale');
       }
+      if(!prior&&enforceEntityBindings&&['comment','propose','revise-proposal','assign'].includes(request.type))
+        assertEntityBinding(request.payload?.target,bindingContext(project,await current(project),record));
       if(!prior && ['request-review','review'].includes(request.type)) {
         const proposal=collaborationState(record.metadata).proposals.find(p=>p.proposalId===request.payload?.proposalId);
         if(!proposal) fail('INVALID_INPUT','Known proposal required');
-        if(proposal.target.revision!==(await current(project)).sha256)
+        const snapshot=await current(project);
+        if(proposal.target.revision!==snapshot.sha256)
           fail('CONFLICT','Proposal is historical; revise against the current project before requesting or recording review');
+        if(enforceEntityBindings)assertEntityBinding(proposal.target,bindingContext(project,snapshot,record));
       }
       if(request.type==='snapshot') {
         const p=request.payload;
@@ -155,14 +176,20 @@ export function createCollaborationService({enabled = false, authenticate, proje
     }),
     presence: (credential,id,selection) => run(credential,id,null,async (project,subject,record) => {
       if (!record) fail('PROJECT_UNAVAILABLE','Durable collaboration metadata not configured');
-      const time=now(), revision=(await current(project)).sha256;
+      const time=now(), snapshot=await current(project), revision=snapshot.sha256;
+      const context=bindingContext(project,snapshot,record);
       const active=new Set(collaborationState(record.metadata).members.map(m=>m.subject));
-      for (const [user,p] of project.presence) if(p.expiresAt<=time||!active.has(user)||p.revision!==revision)project.presence.delete(user);
+      for (const [user,p] of project.presence) {
+        let valid=p.expiresAt>time&&active.has(user)&&p.revision===revision;
+        if(valid&&enforceEntityBindings){const {expiresAt,...selection}=p;try{assertEntityBinding(selection,context);}catch{valid=false;}}
+        if(!valid)project.presence.delete(user);
+      }
       if(selection===null) project.presence.delete(subject);
       else if(selection!==undefined) {
-        if (!selection || Object.keys(selection).length!==3 || !['kind','id','revision'].every(k=>Object.hasOwn(selection,k)) ||
+        if (!selection || (!validArtifactTarget(selection)&&(Object.keys(selection).length!==3 || !['kind','id','revision'].every(k=>Object.hasOwn(selection,k)))) ||
           !['project','component','requirement','source'].includes(selection.kind) || !validId(selection.id) || selection.revision!==revision)
           fail('INVALID_INPUT','Current revision selection required');
+        if(enforceEntityBindings)assertEntityBinding(selection,context);
         project.presence.set(subject,{...copy(selection),expiresAt:time+30000});
       }
       return {presence:[...project.presence].map(([subject,value])=>({subject,...copy(value)}))};
