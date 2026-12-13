@@ -1,7 +1,7 @@
 // Renderer candidate: locally installed Babylon.js only; never reads physical inputs.
 // WebGL 2 is used deliberately: WebGPU in the UMD build pulls external wasm, which this offline
 // candidate must not request. Imported assets are parsed by lab/gltf.mjs before any GPU work.
-import {parseAsset} from './gltf.mjs';
+import {parseAsset,describeAsset} from './gltf.mjs';
 import {createVehicleGeometry} from './vehicle-geometry.mjs';
 import {mountAssemblyGeometry} from './electronic-assembly.mjs';
 
@@ -369,7 +369,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    }else mesh.parent=assetRoot;
   }
   checkAssetSignal(signal);
-  asset={sha256,title:parsed.title,revision:parsed.revision,units:parsed.units,triangles:parsed.triangles,materials:parsed.materials,images:parsed.images.length,wheels:assetWheels.length,anchors:parsed.anchors.map(a=>({ecuId:a.ecuId,xyz:[a.xyz[0],a.xyz[1],-a.xyz[2]]}))};
+  asset={description:describeAsset(parsed),sha256,title:parsed.title,revision:parsed.revision,units:parsed.units,triangles:parsed.triangles,materials:parsed.materials,images:parsed.images.length,wheels:assetWheels.length,anchors:parsed.anchors.map(a=>({ecuId:a.ecuId,xyz:[a.xyz[0],a.xyz[1],-a.xyz[2]]}))};
   apply();
   report();
   onProgress('complete',1);
