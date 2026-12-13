@@ -13,7 +13,7 @@ function context(items){
  assert(Array.isArray(items)&&items.length<=MAX_ITEMS,'Context item limit');
  const ids=new Set();let total=0;
  return items.map(v=>{
-  assert(closed(v,['id','kind','label','revision','text'])&&bounded(v.id,100)&&v.id.length>0&&!ids.has(v.id)&&KINDS.has(v.kind)&&bounded(v.label,160)&&bounded(v.revision,160)&&bounded(v.text,MAX_TEXT),'Invalid or oversized context item');
+  assert(closed(v,['id','kind','label','revision','text'])&&bounded(v.id,100)&&/^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$/.test(v.id)&&!secret.test(v.id)&&!ids.has(v.id)&&KINDS.has(v.kind)&&bounded(v.label,160)&&bounded(v.revision,160)&&bounded(v.text,MAX_TEXT),'Invalid or oversized context item');
   ids.add(v.id);total+=v.text.length;assert(total<=MAX_TOTAL,'Context size limit');
   return {id:v.id,kind:v.kind,label:redact(v.label),revision:redact(v.revision),text:redact(v.text)};
  });
@@ -26,6 +26,7 @@ function validateOutput(value,request){
  if(value.proposal!==null){
   const p=value.proposal;
   assert(closed(p,['kind','target','before','after','rationale'])&&['notes','configuration','source'].includes(p.kind)&&bounded(p.target,100)&&bounded(p.before,MAX_TEXT)&&bounded(p.after,MAX_TEXT)&&bounded(p.rationale,2000)&&!secret.test(p.before)&&!secret.test(p.after)&&!secret.test(p.rationale),'Invalid proposal');
+  assert(({documentation:'notes','configuration-proposal':'configuration','source-proposal':'source'})[request.task]===p.kind,'Proposal type is not authorized by the selected task');
   const expected=request.context.find(x=>x.id===p.target&&x.kind===p.kind&&x.text===p.before&&!x.text.startsWith('[REDACTED:'));
   assert(expected&&p.before!==p.after,'Proposal is not bound to selected context');
   proposal=copy(p);
@@ -54,7 +55,8 @@ export function createAssistant({scope,providers=[createMockProvider()],notes=nu
  function configure(options){sync();assert(closed(options,['enabled','provider','allowNotes','limit'])&&typeof options.enabled==='boolean'&&typeof options.allowNotes==='boolean'&&Number.isInteger(options.limit)&&options.limit>=1&&options.limit<=50&&(!options.enabled||registry.has(options.provider)),'Invalid configuration');pending?.abort();pending=null;preview=null;result=null;enabled=options.enabled;provider=enabled?registry.get(options.provider):null;allowNotes=enabled&&options.allowNotes;limit=options.limit;record(enabled?'enabled':'disabled');}
  function prepare(task,question,items){sync();assert(enabled&&provider&&!pending,'Assistant disabled or busy');assert(TASKS.includes(task)&&bounded(question,MAX_QUESTION)&&question.trim()&&!secret.test(question),'Invalid or potentially sensitive question');const request={task,question,context:context(items)};preview={id:++seq,request};result=null;record('context-preview');return copy(preview);}
  async function submit(id){const bound=sync();assert(enabled&&provider&&preview?.id===id&&!pending&&used<limit,'Missing approval, disabled, busy or quota exhausted');const request=preview.request;preview=null;const ctrl=new AbortController();pending=ctrl;used++;record('request-approved');try{
-   const output=await provider.respond(copy(request),ctrl.signal);
+   let abortListener;const aborted=new Promise((_,reject)=>{abortListener=()=>reject(Error('Cancelled'));ctrl.signal.addEventListener('abort',abortListener,{once:true});});
+   let output;try{output=await Promise.race([provider.respond(copy(request),ctrl.signal),aborted]);}finally{ctrl.signal.removeEventListener('abort',abortListener);}
    assert(sync()===bound&&pending===ctrl&&!ctrl.signal.aborted,'Request cancelled or stale');
    const admitted=validateOutput(output,request);result={id:++seq,...admitted};record('response-admitted');return copy(result);
   }catch{if(sync()===bound&&pending===ctrl)record('request-failed');throw Error('Provider failed, cancelled or returned invalid data; no changes applied.');}
