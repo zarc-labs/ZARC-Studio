@@ -15,6 +15,7 @@ ZARC Studio is a development candidate for software-defined vehicle (SDV) engine
 The upstream [ZARC project](https://github.com/zarc-labs/ZARC) provides automotive engineering requirements, architecture and candidate runtime software. See the [ZARC engineering portal](https://zarc-labs.github.io/ZARC/) and [ZARC Labs organization](https://github.com/zarc-labs). Studio is a separate product with its own scope and approval state.
 
 ## Start here
+- [Official public information site](https://zarc-labs.github.io/ZARC-Studio/) (static project information, not the running workspace)
 - [Vision and scope](docs/vision.md)
 - [Generated requirements](docs/requirements.md)
 - [System architecture](docs/architecture.md) and [technology decisions](docs/decisions.md)
