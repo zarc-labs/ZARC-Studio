@@ -237,6 +237,23 @@ async function resolveOutputRoot(path){
  need(typeof path==='string'&&isAbsolute(path),CODES.INVALID_INPUT,'Trusted absolute output root required');
  const root=await realpath(path);need((await stat(root)).isDirectory(),CODES.INVALID_INPUT,'Output root must be a directory');return root;
 }
+// Machine-readable refusal causes (STUDIO-REV-000006). Stable kebab strings so an
+// operator, a log reader and a test agree without parsing prose: the toolchain is
+// not present (toolchain-absent), the runtime supervisor process failed or exited
+// unexpectedly (runtime-crashed), the ZARC checkout or discovery payload is not
+// the pinned one (source-mis-pinned), or the host honestly cannot attribute the
+// failure (unknown). Unknown is never collapsed into absent.
+export const HOST_CAUSES=Object.freeze({TOOLCHAIN_ABSENT:'toolchain-absent',RUNTIME_CRASHED:'runtime-crashed',SOURCE_MIS_PINNED:'source-mis-pinned',UNKNOWN:'unknown'});
+// Classification reads the real underlying error (errno code, supervisor text,
+// revision/schema wording), never the call site it was caught at.
+export function classifyHostCause(error){
+ const code=error!==null&&typeof error==='object'?String(error.code??''):'';
+ const message=error instanceof Error?String(error.message):typeof error==='string'?error:String(error!==null&&typeof error==='object'?(error.error??''):error??'');
+ if(code==='ENOENT'||/ENOENT|no such file/i.test(message)||/\bmissing\b[^]{0,40}\b(tool|source|binary|executable)\b/i.test(message))return HOST_CAUSES.TOOLCHAIN_ABSENT;
+ if(/source revision|revision mismatch|\bpin(?:ned|ning)?\b|checkout|provenance|schema/i.test(message))return HOST_CAUSES.SOURCE_MIS_PINNED;
+ if(/deadline|\bspawn\b|\bEACCES\b|\bEPERM\b|\bENOEXEC\b|result refused|invalid JSON|not valid JSON|\bexit(?:ed)?[ /]|\bsignal\b|SIG(?:KILL|TERM|SEGV|ABRT|INT)|\bkilled\b|crash|timed out/i.test(message))return HOST_CAUSES.RUNTIME_CRASHED;
+ return HOST_CAUSES.UNKNOWN;
+}
 
 // Dependency injection is trusted host-side only; production defaults to
 // actual discoverRuntime and RuntimeSession. Tests identify their fixtures.
@@ -257,17 +274,36 @@ export async function createRuntimeRouter({configuration,profiles,outputRoot,act
  const root=await (dependencies.resolveOutputRoot??resolveOutputRoot)(outputRoot);
  const config=Object.freeze({...configuration,timeout});
  const makeSession=dependencies.makeSession??(value=>new RuntimeSession(value)),newId=dependencies.newId??randomUUID;
- let discovery;try{discovery=await (dependencies.discover??discoverRuntime)(config)}catch{discovery=null}
+ const hostLog=dependencies.log??(line=>console.error(line));
+ // A discovery failure never collapses into a null provider set with a generic
+ // reason: the distinguishing cause is classified from the real thrown error or
+ // from the bridge's failed discovery record and reaches the operator through
+ // both the log and the synthesized refusal.
+ let discovery=null,discoveryCause=HOST_CAUSES.UNKNOWN;
+ try{
+  const found=await (dependencies.discover??discoverRuntime)(config);
+  if(found&&typeof found.source_revision!=='string')discoveryCause=classifyHostCause(found.error??'Runtime discovery produced no source revision');
+  else if(found&&found.state==='FAILED')discoveryCause=classifyHostCause(found.error??'Runtime discovery refused');
+  else if(found&&found.source_revision!==config.commit)discoveryCause=HOST_CAUSES.SOURCE_MIS_PINNED;
+  else if(found)discovery=found;
+ }catch(error){discoveryCause=classifyHostCause(error)}
+ if(!discovery)hostLog('Studio runtime discovery refused: cause='+discoveryCause);
+ const causes=new Map();
  const descriptors=new Map();
  for(const id of configs.keys()){
-  let descriptor;
+  let descriptor=null,cause=null;
   try{
-   const matches=discovery?.source_revision===config.commit?(discovery.descriptors??[]).filter(d=>d.id===id):[];
+   const matches=discovery?(discovery.descriptors??[]).filter(d=>d.id===id):[];
    if(matches.length===1)descriptor=createProvider(matches[0]);
-  }catch{/* malformed discovery fails closed */}
-  if(!descriptor)descriptor=createProvider({id,version:null,
-   protocol:{state:'absent',version:null,reason:'No provider descriptor was produced for this pinned revision'},
-   health:'unavailable',authorization:{state:'not-requested',grantId:null},capabilities:[],unsupported:[{capability:'run-batch',reason:'Configured provider unavailable'}]});
+   else cause=discovery?(matches.length===0?HOST_CAUSES.TOOLCHAIN_ABSENT:HOST_CAUSES.UNKNOWN):discoveryCause;
+  }catch(error){descriptor=null;cause=classifyHostCause(error)}
+  if(!descriptor){
+   causes.set(id,cause);
+   hostLog('Studio runtime provider '+id+' unavailable: cause='+cause);
+   descriptor=createProvider({id,version:null,
+    protocol:{state:'absent',version:null,reason:'No provider descriptor was produced for this pinned revision'},
+    health:'unavailable',authorization:{state:'not-requested',grantId:null},capabilities:[],unsupported:[{capability:'run-batch',reason:'Configured provider unavailable [cause='+cause+']'}]});
+  }
   const capabilities=[...descriptor.capabilities],unsupported=[...descriptor.unsupported];
   const canRun=capabilities.includes(RUNTIME_PROFILES[id].mode==='recorded'?'import-recorded':'run-batch');
   // The actual host session adapter exposes a cooperative cancel operation.
@@ -341,7 +377,11 @@ export async function createRuntimeRouter({configuration,profiles,outputRoot,act
  function start(input,scope){
   closed(input,['providerId'],['value']);
   const profile=input.providerId,descriptor=authorized(profile,scope),capability=RUNTIME_PROFILES[profile].mode==='recorded'?'import-recorded':'run-batch';
-  need(descriptor.health!=='unavailable'&&descriptor.capabilities.includes(capability),CODES.CONFLICT,'Selected runtime provider unavailable');
+  // The refusal carries the same machine-readable cause the discovery stage
+  // recorded; present-but-incompatible providers classify from their own
+  // unsupported-reason text instead of being labelled absent by guesswork.
+  const unavailableCause=causes.get(profile)??classifyHostCause(descriptor.unsupported.find(x=>x.capability===capability)?.reason??'');
+  need(descriptor.health!=='unavailable'&&descriptor.capabilities.includes(capability),CODES.CONFLICT,'Selected runtime provider unavailable [cause='+unavailableCause+']');
   if(Object.hasOwn(input,'value'))need(profile==='native-core-scenario'&&descriptor.capabilities.includes('batch-stimulus')&&int(input.value)&&input.value>=0&&input.value<=100,CODES.INVALID_INPUT,'Unsupported batch stimulus');
   need(operations.size<MAX_OPERATIONS,CODES.LIMIT_EXCEEDED,'Runtime retention limit reached; retained evidence is not deleted');
   need(![...operations.values()].some(entry=>entry.runner.observe().cleanupPending),CODES.CONFLICT,'Runtime operation or cleanup still active');

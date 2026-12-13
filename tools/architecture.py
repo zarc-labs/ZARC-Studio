@@ -5,6 +5,10 @@ to, which layers it may import, whether it may use a Node built-in, and which
 bare specifiers are admitted for it. This tool resolves the real import graph
 and refuses:
 
+  * a declared layer pattern that resolves to no file on disk, so the manifest cannot
+    keep classifying a module the tree no longer has
+  * a `_planned` entry that has appeared on disk, which would silently turn a planned
+    module into an unclassified real source
   * a file in a covered tree that belongs to no layer
   * a relative import that leaves the covered trees
   * an edge the source layer does not declare
@@ -78,6 +82,17 @@ def files_on_disk(manifest):
     return files
 
 
+def on_disk(path):
+    """Whether a repository-relative source file really exists.
+
+    The gate asks the filesystem under ROOT, which is the same tree the manifest
+    claims to describe, so a stale entry fails identically on a contributor machine
+    and on CI. `--self-test` passes a virtual disk instead, so the case where a
+    planned file has appeared can be proven without writing into the repository.
+    """
+    return (ROOT / path).is_file()
+
+
 def specs(text):
     found = [match['spec'] for match in FROM.finditer(text)]
     found += [match['spec'] for match in DYNAMIC.finditer(text)]
@@ -99,15 +114,21 @@ def resolve(source, specifier):
     return '/'.join(parts)
 
 
-def check_manifest(manifest, sources):
+def check_manifest(manifest, sources, disk=None):
     problems = []
     available = sorted(sources)
+
+    def present(path):
+        """Whether a repository-relative path counts as existing. The real check has
+        no `disk` and queries the tree; `--self-test` supplies a virtual universe."""
+        return path in disk if disk is not None else on_disk(path)
+
     if manifest.get('schema') != 1:
         problems.append(f'manifest schema {manifest.get("schema")} is not 1')
     layers = manifest.get('layers')
     if not isinstance(layers, list) or not layers:
         return problems + ['manifest needs a non-empty layers list'], {}, {}
-    by_id, owner = {}, {}
+    by_id, owner, declared = {}, {}, {}
     for layer in layers:
         ident = layer.get('id')
         if not isinstance(ident, str) or not LAYER_ID.match(ident):
@@ -141,13 +162,58 @@ def check_manifest(manifest, sources):
             if not match:
                 problems.append(f'layer {ident} pattern {pattern!r} must look like dir/*.mjs')
                 continue
-            for path in expand(pattern, available):
+            declared[str(pattern)] = ident
+            resolved = expand(pattern, available)
+            if not resolved:
+                # A pattern that reaches no file is the drift this check exists for:
+                # the manifest still names a module the tree consolidated away, the
+                # layer keeps its published description, and nothing anywhere fails.
+                problems.append(
+                    f'layer {ident} pattern {pattern!r} matches no file on disk'
+                    if match['name'] == '*' else
+                    f'layer {ident} pattern {pattern!r} does not exist on disk')
+                continue
+            for path in resolved:
                 if path in owner:
                     problems.append(f'{path} belongs to layers {owner[path]} and {ident}')
                 owner[path] = ident
     for path in sorted(sources):
         if path not in owner:
             problems.append(f'{path} belongs to no layer')
+    # `_planned` is a claim about absence, so it is checked in both directions: an
+    # entry must not name a file that is really there, or the day it is written it
+    # becomes an unclassified source in a covered tree while the document still
+    # describes it as unbuilt.
+    planned = manifest.get('_planned')
+    if planned is not None:
+        if not isinstance(planned, dict):
+            problems.append('manifest _planned must be a mapping of directory to planned paths')
+        else:
+            seen = set()
+            for group, entries in planned.items():
+                if group == 'note':
+                    continue
+                if not isinstance(entries, list):
+                    problems.append(f'_planned {group!r} must be a list of paths')
+                    continue
+                for path in entries:
+                    match = GLOB.match(str(path))
+                    if not match or match['name'] == '*':
+                        problems.append(f'_planned entry {path!r} must name one concrete dir/name.mjs file')
+                        continue
+                    if match['root'] != group:
+                        problems.append(f'_planned entry {path!r} is listed under _planned {group!r}, not {match["root"]!r}')
+                        continue
+                    if path in seen:
+                        problems.append(f'duplicate _planned entry {path!r}')
+                        continue
+                    seen.add(path)
+                    if present(path):
+                        problems.append(f'_planned entry {path!r} exists on disk; declare it in a layer instead')
+                    if path in owner:
+                        problems.append(f'_planned entry {path!r} is also classified in layer {owner[path]}')
+                    elif path in declared:
+                        problems.append(f'_planned entry {path!r} is also declared by layer {declared[path]}')
     bare = manifest.get('bare')
     if not isinstance(bare, list):
         problems.append('manifest bare must be a list')
@@ -246,8 +312,8 @@ def check_cycles(edges):
     return problems
 
 
-def check_document(manifest, sources):
-    problems, by_id, owner = check_manifest(manifest, sources)
+def check_document(manifest, sources, disk=None):
+    problems, by_id, owner = check_manifest(manifest, sources, disk)
     if problems:
         return problems, by_id, owner, {}
     graph, edges = check_graph(manifest, by_id, owner, sources)
@@ -306,6 +372,10 @@ def render(manifest, by_id, owner, edges):
     lines += [
         '## Rules enforced here',
         '',
+        '- Every file pattern a layer declares must resolve to at least one source on disk, so the '
+        'manifest cannot keep naming a module that a later consolidation removed.',
+        '- A `_planned` entry must not name a file that exists: if it does, that file is either an '
+        'unclassified source or a claim about work that is already finished.',
         '- A file in a covered tree that belongs to no layer is a failure, so a new directory cannot be added silently.',
         '- A relative import must resolve inside a covered tree; the layering is closed, not advisory.',
         '- An edge is permitted only when the source layer lists the target layer in `may_import`.',
@@ -368,6 +438,7 @@ def self_test():
         ],
         'bare': [{'specifier': 'engine', 'files': ['lab/scene.mjs'], 'reason': 'stated'}],
         'admitted_edges': [],
+        '_planned': {'note': 'planned', 'services': ['services/workspace.mjs']},
     }
     sources = {
         'core/bus.mjs': "import {expect} from './errors.mjs';\n",
@@ -376,18 +447,21 @@ def self_test():
         'lab/scene.mjs': "import {Model} from './model.mjs';\nimport {engine} from 'engine';\n",
         'tools/check.mjs': "import {readFileSync} from 'node:fs';\nimport {Model} from '../lab/model.mjs';\n",
     }
-    problems, by_id, owner, edges = check_document(manifest, sources)
+    # The fixture carries its own universe of existing files, so no case below depends
+    # on what happens to be in the working tree when --self-test runs.
+    disk = set(sources)
+    problems, by_id, owner, edges = check_document(manifest, sources, disk)
     if problems:
         raise ArchitectureError(f'fixture is not valid: {problems}')
     cases = []
 
-    def case(name, mutate, needle):
+    def case(name, mutate, needle, extra=()):
         import copy
         item = copy.deepcopy(manifest)
         texts = dict(sources)
         if mutate:
             mutate(item, texts)
-        found = ' | '.join(check_document(item, texts)[0])
+        found = ' | '.join(check_document(item, texts, disk | set(extra))[0])
         if needle not in found:
             raise ArchitectureError(f'{name}: expected {needle!r}, got {found or "no problems"}')
         cases.append(name)
@@ -430,17 +504,34 @@ def self_test():
                                     [{'from': 'lab/ghost.mjs', 'to': 'tools/check.mjs', 'reason': 'stated'}]),
          'is not a covered file')
 
+    # Existence of what the manifest names. Without these, a layer can keep a pattern
+    # for a file the tree no longer has, and a `_planned` entry can be satisfied by a
+    # file that already exists, which is how four phantom frontend modules survived.
+    case('layer wildcard with no file behind it',
+         lambda m, t: layer('core')(m, t).__setitem__('files', ['ghost/*.mjs']), 'matches no file on disk')
+    case('declared file absent from disk',
+         lambda m, t: layer('domain')(m, t)['files'].append('lab/ghost.mjs'), 'does not exist on disk')
+    case('planned entry that exists on disk', None, 'exists on disk; declare it in a layer', ('services/workspace.mjs',))
+    case('planned entry also declared by a layer',
+         lambda m, t: layer('tooling')(m, t)['files'].append('services/workspace.mjs'), 'is also declared by layer')
+    case('planned entry under the wrong directory',
+         lambda m, t: m['_planned'].__setitem__('core', ['services/other.mjs']), 'is listed under _planned')
+    case('planned entry that is a wildcard',
+         lambda m, t: m['_planned']['services'].append('services/*.mjs'), 'must name one concrete dir/name.mjs file')
+    case('planned section that is not a mapping',
+         lambda m, t: m.__setitem__('_planned', ['services/workspace.mjs']), 'must be a mapping of directory')
+
     # An admission must name both files: granting one pair cannot open the edge
     # for every other file in the source layer.
     escaped = dict(sources, **{'lab/scene.mjs': "import {x} from '../tools/check.mjs';\n"})
     granted = json.loads(json.dumps(manifest))
     granted['admitted_edges'] = [{'from': 'lab/scene.mjs', 'to': 'tools/check.mjs', 'reason': 'stated'}]
-    found = ' | '.join(check_document(granted, escaped)[0])
+    found = ' | '.join(check_document(granted, escaped, disk)[0])
     if 'may not import' in found:
         raise ArchitectureError(f'named edge was still refused: {found}')
     shifted = json.loads(json.dumps(granted))
     shifted['admitted_edges'][0]['from'] = 'lab/model.mjs'
-    found = ' | '.join(check_document(shifted, escaped)[0])
+    found = ' | '.join(check_document(shifted, escaped, disk)[0])
     if 'may not import' not in found:
         raise ArchitectureError('admission opened the edge for another file')
     cases.append('cross-layer admission is per file pair')
