@@ -17,7 +17,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | tooling | 22 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 4 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 96 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 97 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 
 ## Members
 
@@ -213,6 +213,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/measurement-inspect.test.mjs` imports: lab/measurement.mjs, tools/measurement-inspect.mjs
 - `tests/measurement-review.test.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs, tools/measurement-review.mjs
 - `tests/measurement.test.mjs` imports: lab/instruments.mjs, lab/measurement.mjs, lab/simulation-reference.mjs
+- `tests/native-crash-recovery.test.mjs` imports: desktop/window-manager.mjs
 - `tests/native-development.test.mjs` imports: core/contracts.mjs, desktop/development.mjs, lab/project.mjs
 - `tests/native-dock.test.mjs` imports: desktop/native-dock.mjs
 - `tests/native-documents.test.mjs` imports: desktop/native-documents.mjs
