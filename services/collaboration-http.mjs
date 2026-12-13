@@ -1,0 +1,117 @@
+/* Explicit loopback-only collaboration transport candidate. No runtime authority. */
+import {createServer} from 'node:http';
+import {createHash} from 'node:crypto';
+
+const HEX = /^[a-f0-9]{64}$/;
+const SUBJECT = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/;
+const MAX_BODY = 4_000_000;
+const digest = value => createHash('sha256').update(value, 'utf8').digest('hex');
+const isHex = value => typeof value === 'string' && HEX.test(value);
+
+// Provisioned by the trusted operator; identities never originate in a request.
+// Raw credentials are not retained, and an expired or removed credential fails.
+export function createConfiguredAuthenticator({credentials, now = Date.now} = {}) {
+  if (!Array.isArray(credentials) || typeof now !== 'function') throw Error('Credential configuration required');
+  const records = new Map();
+  for (const {subject, tokenSha256, expiresAt} of credentials) {
+    if (typeof subject !== 'string' || !SUBJECT.test(subject) || !isHex(tokenSha256) ||
+        !Number.isSafeInteger(expiresAt) || records.has(tokenSha256))
+      throw Error('Invalid collaboration credential');
+    records.set(tokenSha256, {subject, expiresAt});
+  }
+  return Object.freeze({
+    authenticate(token) {
+      if (!isHex(token)) return null;
+      const record = records.get(digest(token));
+      return record && record.expiresAt > now() ? record.subject : null;
+    },
+    revoke(tokenSha256) { return records.delete(tokenSha256); }
+  });
+}
+
+function send(res, status, value) {
+  const bytes = Buffer.from(JSON.stringify(value));
+  res.writeHead(status, {'Content-Type':'application/json; charset=utf-8',
+    'Content-Length':bytes.length, 'Cache-Control':'no-store',
+    'X-Content-Type-Options':'nosniff', 'Referrer-Policy':'no-referrer'});
+  res.end(bytes);
+}
+
+async function json(req) {
+  if (!/^application\/json(?:\s*;.*)?$/i.test(req.headers['content-type'] ?? ''))
+    throw Error('JSON required');
+  const length = req.headers['content-length'];
+  if (length !== undefined && (!/^\d+$/.test(length) || Number(length) > MAX_BODY))
+    throw Error('Body too large');
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > MAX_BODY) throw Error('Body too large');
+    chunks.push(chunk);
+  }
+  const value = JSON.parse(new TextDecoder('utf-8', {fatal:true}).decode(Buffer.concat(chunks)));
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error('Object required');
+  return value;
+}
+
+const routes = new Map([
+  ['/api/v1/collaboration/read', ['read', ['projectId']]],
+  ['/api/v1/collaboration/commit', ['commit', ['projectId','expectedSha256','text']]],
+  ['/api/v1/collaboration/revoke', ['revoke', ['projectId','subject']]]
+]);
+const errors = new Map([
+  ['ACCESS_DENIED', [403,'Project access denied']],
+  ['CONFLICT', [409,'Reload and explicitly resolve the conflict']],
+  ['INVALID_INPUT', [400,'Invalid collaboration input']],
+  ['PROJECT_UNAVAILABLE', [409,'Shared project unavailable']]
+]);
+
+// Deliberately separate from desktop/main.mjs: never proxy native runtime grants.
+export async function createCollaborationHttpServer({enabled = false, service, port = 0} = {}) {
+  if (enabled === false) return null;
+  if (enabled !== true || !service || !Number.isInteger(port) || port < 0 || port > 65535)
+    throw Error('Explicit collaboration transport configuration required');
+  let origin;
+  const server = createServer({requestTimeout:15000, headersTimeout:5000,
+    keepAliveTimeout:2000, maxHeaderSize:8192}, async (req, res) => {
+    try {
+      if (req.socket.remoteAddress !== '127.0.0.1' || req.headers.host !== new URL(origin).host ||
+          req.headers.origin !== undefined || req.headers['sec-fetch-site'] !== undefined)
+        return send(res, 403, {error:'Local non-browser client required'});
+      const authorization = req.headers.authorization;
+      const token = typeof authorization === 'string' && authorization.startsWith('Bearer ')
+        ? authorization.slice(7) : null;
+      if (!isHex(token)) return send(res, 401, {error:'Collaboration credential required'});
+      const route = routes.get(req.url);
+      if (req.method !== 'POST' || !route) return send(res, 404, {error:'Unknown collaboration method'});
+      let value;
+      try { value = await json(req); }
+      catch { return send(res, 400, {error:'Invalid or oversized JSON'}); }
+      const [action, fields] = route;
+      if (Object.keys(value).length !== fields.length || !fields.every(k => Object.hasOwn(value,k)) ||
+          typeof value.projectId !== 'string' || !SUBJECT.test(value.projectId))
+        return send(res, 400, {error:'Invalid collaboration input'});
+      let result;
+      if (action === 'read') result = await service.read(token, value.projectId);
+      else if (action === 'commit') result = await service.commit(token, value.projectId,
+        {expectedSha256:value.expectedSha256, text:value.text});
+      else result = await service.revoke(token, value.projectId, value.subject);
+      return send(res, 200, {version:1, ...result});
+    } catch (error) {
+      const [status,message] = errors.get(error?.code) ?? [500,'Collaboration operation unavailable'];
+      if (!res.headersSent) send(res, status, {error:message});
+      else res.end();
+    }
+  });
+  server.maxConnections = 16;
+  await new Promise((resolve,reject) => {
+    server.once('error',reject);
+    server.listen(port,'127.0.0.1',() => {server.removeListener('error',reject);resolve();});
+  });
+  origin = 'http://127.0.0.1:' + server.address().port;
+  let closing;
+  return Object.freeze({origin, close() {
+    return closing ??= new Promise((resolve,reject) => server.close(error => error ? reject(error) : resolve()));
+  }});
+}

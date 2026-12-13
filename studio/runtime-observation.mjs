@@ -1,6 +1,6 @@
 /* Read-only projection of already admitted native runtime reports.
    No sampling, clock conversion, transport authority or qualification. */
-import {createProvider,validateSustainedHostUsage,validateGrantHostTiming} from '../core/contracts.mjs';
+import {createProvider,validateSustainedHostUsage,validateGrantHostTiming,createExecutionIdentity,validateBoundedJson} from '../core/contracts.mjs';
 
 export function describeRuntimeCapabilities(profile,descriptor){
  if(!profile||!descriptor)return 'Provider capabilities UNAVAILABLE';
@@ -52,4 +52,139 @@ export function runtimeResourceEvidence(profile,report){
    'No clock mapping or physical execution timing asserted.');
  }else result.push('Host monotonic grant timing: UNAVAILABLE');
  return result.join('\n');
+}
+
+// Presentation only: input must already have been admitted by runtime-client.
+// Do not use this as a file-import authentication boundary.
+const viewNeed=(ok,message)=>{if(!ok)throw Error(message);};
+const viewUInt=v=>Number.isSafeInteger(v)&&v>=0;
+const viewScalar=v=>typeof v==='boolean'||typeof v==='string'||Number.isSafeInteger(v);
+const viewText=v=>typeof v==='string'&&v.length>0&&v.length<=200;
+const viewModes={'native-service':'native-host','native-core-scenario':'native-host','host-guest-pair':'native-host',
+ 'runtime-qemu-grant':'emulated','runtime-lockstep':'emulated','qemu-zephyr-native':'emulated','qemu-vectors':'emulated',
+ 'renode-native':'emulated','renode-capture':'recorded','p01-native':'emulated','p01-sustained':'emulated',
+ 'native-core':'native-host','host-guests':'native-host','host-vehicle':'native-host','host-socket':'native-host'};
+export function createRuntimeReportView(identity,report,providerVersion){
+ const id=createExecutionIdentity(identity);
+ viewNeed(Object.hasOwn(viewModes,id.providerId)&&viewModes[id.providerId]===id.mode&&report?.profile===id.providerId&&report.mode===id.mode&&
+  report.version===1&&report.acceptance==='NOT RUN'&&/^[a-f0-9]{40}$/.test(report.sourceRevision)&&/^[a-f0-9]{40}$/.test(report.studioRevision)&&/^[a-f0-9]{64}$/.test(report.providerSha256)&&
+  typeof providerVersion==='string'&&/^\d+\.\d+\.\d+$/.test(providerVersion)&&viewText(report.origin),'Runtime report identity mismatch');
+ validateBoundedJson(report);
+ const profile=id.providerId,rows=[],frames=report.frames;
+ viewNeed(frames===null?viewText(report.omissionReason):Array.isArray(frames)&&frames.length>=1&&frames.length<=32&&report.omissionReason===null,'Invalid runtime report frame inventory');
+ const emit=(ordinal,component,kind,values,clock=null,time=null)=>{
+  viewNeed(viewUInt(ordinal)&&viewText(component)&&viewText(kind)&&(clock===null?time===null:viewText(clock)&&viewUInt(time))&&
+   Object.values(values).every(v=>viewScalar(v)||Array.isArray(v)&&v.length<=8&&v.every(viewScalar)),'Invalid runtime observation row');
+  rows.push({ordinal,component,kind,clock,timeMs:time,quality:'RETAINED_HOST_ADMITTED',values});
+ };
+ const pick=(f,keys)=>Object.fromEntries(keys.map(k=>[k,f[k]]));
+ for(const [i,f] of (frames??[]).entries()){
+  viewNeed(f&&typeof f==='object'&&!Array.isArray(f),'Invalid runtime report frame');
+  if(profile==='native-service'){
+   const fields=['controller_epoch','guest_epoch','session','snapshot','availability_mask','service_available','restarts','service_expiries'];
+   viewNeed(f.sequence===i&&['session','snapshot','service_available'].every(k=>typeof f[k]==='boolean')&&fields.filter(k=>!['session','snapshot','service_available'].includes(k)).every(k=>viewUInt(f[k])),'Invalid service observation');
+   emit(i,'native-service','service lifecycle snapshot',pick(f,fields));
+  }else if(['host-guest-pair','runtime-qemu-grant'].includes(profile)){
+   viewNeed(f.sequence===i&&viewUInt(f.a_epoch)&&viewUInt(f.b_epoch)&&typeof f.a_available==='boolean'&&typeof f.b_available==='boolean'&&Number.isSafeInteger(f.b_observed_value),'Invalid guest observation');
+   emit(i,'guest-a','guest lifecycle',{epoch:f.a_epoch,available:f.a_available});
+   emit(i,'guest-b','guest lifecycle / observed value',{epoch:f.b_epoch,available:f.b_available,observed_value:f.b_observed_value});
+  }else if(profile==='native-core-scenario'){
+   const event=['composed','started','request-admitted','request-repeated','queue-delivery','faulted','stopped'][i];
+   viewNeed(event&&f.event===event,'Invalid core lifecycle order');
+   if(event==='queue-delivery')emit(i,'native-core.queue',event,pick(f,['code','sequence','epoch']),'native-core.logical-event',f.timestamp_ms);
+   else emit(i,'native-core',event,pick(f,['composed','started','faulted','stopped'].includes(event)?['ready','services']:event==='request-admitted'?['value','result','request_id','repeat']:['repeat','result']));
+  }else if(profile==='p01-native'){
+   viewNeed(f.sequence===i+1&&f.logical_ms===(i+1)*1000&&f.clockBasis==='application-logical-grant'&&f.hpc_grant_observed===true,'Invalid P01 report grant');
+   for(const role of ['front','rear','body','power','hpc']){
+    const fields=role==='front'||role==='rear'?['adc','demand','output','seq']:role==='body'||role==='power'?['demand','epoch','tx_seq','matched_zone_rx_seq']:['front_seq','rear_seq','bits'];
+    const values=Object.fromEntries(fields.map(k=>[k,f[role+'_'+k]]));
+    viewNeed(Object.values(values).every(viewUInt),'Invalid P01 observed value');
+    emit(i,role,role==='body'||role==='power'?'matched application endpoint':'application grant',values,'p01.application-grant',f.logical_ms);
+   }
+  }else if(['renode-native','renode-capture'].includes(profile)){
+   viewNeed((profile==='renode-native'?['a','b'].includes(f.run):f.run==='recorded')&&['sensor','gateway','body','observer'].includes(f.role)&&viewUInt(f.sequence)&&f.sequence<3&&
+    viewUInt(f.device_uptime_ms)&&f.device_uptime_ms<=0xffffffff&&typeof f.button==='boolean'&&viewUInt(f.duty)&&f.duty<=100&&/^[a-f0-9]{64}$/.test(f.captureSha256),'Invalid Renode observation');
+   emit(i,f.run+'/'+f.role,'firmware command observation',pick(f,['sequence','button','duty','captureSha256']),'renode.'+f.run+'.'+f.role+'.uptime',f.device_uptime_ms);
+  }else if(profile==='qemu-zephyr-native'){
+   viewNeed(['qemu_cortex_m3','qemu_riscv32'].includes(f.board)&&['baseline','revised'].includes(f.variant)&&viewUInt(f.sequence)&&f.sequence<3&&typeof f.button==='boolean'&&viewUInt(f.duty)&&f.duty<=100,'Invalid QEMU firmware observation');
+   emit(i,f.board+'/'+f.variant,'firmware command observation',pick(f,['sequence','button','duty']));
+  }else if(profile==='runtime-lockstep'){
+   if(f.kind==='clock-fixture-summary'){
+    viewNeed(f.clockBasis==='logical-grants','Invalid logical clock summary');
+    emit(i,'clock fixture','logical grant summary',pick(f,['clockBasis','grants','last_ns']));
+   }else if(f.kind==='combined-fixture-summary'){
+    viewNeed(f.clockBasis==='separate-logical-grants','Invalid separate logical grant summary');
+    emit(i,'combined fixture','separate logical grant summary',pick(f,['clockBasis','captured_ns','request_ns','relay_ns','response_ns']));
+   }else{
+    viewNeed(f.kind==='native-application-result'&&['qemu_cortex_m3','qemu_riscv32'].includes(f.board)&&f.test==='zarc.runtime.native_application','Invalid application result');
+    emit(i,f.board,'native application test identity',{test:f.test});
+   }
+  }else if(profile==='qemu-vectors'){
+   viewNeed(['arm-m3','arm-m4','riscv32'].includes(f.target)&&viewUInt(f.vectorsChecked)&&f.result==='PASS'&&/^[a-f0-9]{64}$/.test(f.elfSha256)&&/^[a-f0-9]{64}$/.test(f.emulatorSha256),'Invalid vector summary');
+   emit(i,f.target,'vector fixture result',pick(f,['vectorsChecked','result','elfSha256','emulatorSha256']));
+  }else throw Error('Unsupported runtime frame projection');
+ }
+ viewNeed(rows.length<=160,'Runtime observation row limit');
+ return {schema:'zarc-studio.runtime-report-view/1',identity:id,providerVersion,report:JSON.parse(JSON.stringify(report)),
+  clockMapping:'UNAVAILABLE',interpretation:'Retained host-admitted report; ordinal is not time; no cross-domain synchronization, live freshness or product acceptance inferred.',
+  rows,omissionReason:report.omissionReason,acceptance:'NOT RUN'};
+}
+export function filterRuntimeReportRows(view,{component='',query=''}={}){
+ viewNeed(view?.schema==='zarc-studio.runtime-report-view/1'&&Array.isArray(view.rows)&&view.rows.length<=160&&typeof component==='string'&&component.length<=200&&typeof query==='string'&&query.length<=200,'Invalid runtime report filter');
+ const term=query.toLowerCase().trim();
+ return view.rows.filter(r=>(!component||r.component===component)&&(!term||[r.kind,r.component,JSON.stringify(r.values)].some(v=>v.toLowerCase().includes(term))));
+}
+
+// Offline ZARC runtime-memory-summary/1 inspection. Integrity of the supplied
+// record and an operator pin is checked; this is not authenticated runtime
+// acquisition, verification of the sampling plan, or physical qualification.
+export const MAX_RUNTIME_MEMORY_BYTES=262144;
+const memoryFields=(value,keys)=>value!==null&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length===keys.length&&keys.every(k=>Object.hasOwn(value,k));
+const memoryDigest=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
+const memoryName=v=>typeof v==='string'&&/^[A-Za-z0-9_.-]{1,80}$/.test(v);
+const memoryUint=(v,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
+const memoryRequire=(ok,msg)=>{if(!ok)throw Error(msg);};
+function canonicalMemory(value){
+ if(Array.isArray(value))return '['+value.map(canonicalMemory).join(',')+']';
+ if(value!==null&&typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonicalMemory(value[k])).join(',')+'}';
+ return JSON.stringify(value);
+}
+async function memorySha256(text){
+ const bytes=await globalThis.crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+ return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+}
+export async function inspectRuntimeMemorySummary(text,expectedRecordSha256,{digest=memorySha256}={}){
+ memoryRequire(typeof text==='string'&&text.length<=MAX_RUNTIME_MEMORY_BYTES&&memoryDigest(expectedRecordSha256),'Bounded memory summary and independent record SHA-256 pin required');
+ const envelope=JSON.parse(text);
+ memoryRequire(memoryFields(envelope,['record','record_sha256'])&&envelope.record_sha256===expectedRecordSha256,'Runtime memory record pin mismatch');
+ const r=envelope.record;
+ const fields=['schema','source_commit','image_sha256','allocation_sha256','workload_sha256','clock_id','plan_sha256','observations_sha256','rows','result','scope','acceptance','limitations'];
+ memoryRequire(memoryFields(r,fields)&&r.schema==='zarc.runtime-memory-summary/1'&&r.scope==='SUPPLIED_SAMPLES_ONLY'&&r.acceptance==='NOT RUN'&&
+  typeof r.source_commit==='string'&&/^[a-f0-9]{40}$/.test(r.source_commit)&&memoryName(r.clock_id)&&
+  ['image_sha256','allocation_sha256','workload_sha256','plan_sha256','observations_sha256'].every(k=>memoryDigest(r[k]))&&
+  Array.isArray(r.rows)&&r.rows.length>=1&&r.rows.length<=256&&Array.isArray(r.limitations)&&r.limitations.length===3&&
+  r.limitations.every(v=>typeof v==='string'&&/^[ -~]{1,256}$/.test(v)),'Invalid runtime memory summary identity or inventory');
+ const rowFields=['region_id','kind','allocated_bytes','observed_peak_bytes','sample_count','first_sample_ms','last_sample_ms','max_sample_gap_ms','sampling_window_complete','result'];
+ let previous='',samples=0,over=false,incomplete=false;
+ for(const row of r.rows){
+  memoryRequire(memoryFields(row,rowFields)&&memoryName(row.region_id)&&row.region_id>previous&&['stack','pool'].includes(row.kind)&&
+   memoryUint(row.allocated_bytes,2**32)&&row.allocated_bytes>0&&memoryUint(row.sample_count,100000)&&typeof row.sampling_window_complete==='boolean','Invalid memory region inventory');
+  previous=row.region_id;samples+=row.sample_count;
+  memoryRequire(samples<=100000,'Memory sample population exceeds producer limit');
+  const count=row.sample_count,first=row.first_sample_ms,last=row.last_sample_ms,gap=row.max_sample_gap_ms,peak=row.observed_peak_bytes;
+  if(count===0)memoryRequire(peak===null&&first===null&&last===null&&gap===null&&!row.sampling_window_complete,'Invalid missing memory observation');
+  else{
+   memoryRequire(memoryUint(peak,2**32)&&memoryUint(first)&&memoryUint(last)&&last>=first,'Invalid sampled memory observation');
+   if(count===1)memoryRequire(first===last&&gap===null&&!row.sampling_window_complete,'Invalid single memory sample');
+   else memoryRequire(last-first>=count-1&&memoryUint(gap)&&gap>=Math.ceil((last-first)/(count-1))&&gap<=last-first,'Invalid sampled memory timing');
+  }
+  const result=peak!==null&&peak>row.allocated_bytes?'OBSERVED_OVER_BUDGET':!row.sampling_window_complete?'INCOMPLETE':'OBSERVED_WITHIN_BUDGET';
+  memoryRequire(row.result===result,'Inconsistent memory region result');
+  over||=result==='OBSERVED_OVER_BUDGET';incomplete||=result==='INCOMPLETE';
+ }
+ memoryRequire(r.result===(over?'OBSERVED_OVER_BUDGET':incomplete?'INCOMPLETE':'OBSERVED_WITHIN_BUDGET'),'Inconsistent memory summary result');
+ memoryRequire(await digest(canonicalMemory(r))===expectedRecordSha256,'Runtime memory summary digest mismatch');
+ return {schema:'zarc-studio.runtime-memory-inspection/1',recordSha256:expectedRecordSha256,sourceAuthentication:'NOT VERIFIED',association:'OFFLINE_SUPPLIED_EVIDENCE',
+  interpretation:'Supplied sampled stack/pool maxima only; sampling plan, collector authority and source identity not independently verified. Not live ECU memory or continuous high-water bounds.',
+  record:r,acceptance:'NOT RUN'};
 }

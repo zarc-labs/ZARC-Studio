@@ -57,7 +57,9 @@
         "requirements/draft-model.mjs",
         "requirements/reqif.mjs",
         "requirements/trace-model.mjs",
-        "requirements/upstream-applicability.mjs"
+        "requirements/upstream-applicability.mjs",
+        "lab/digital-twin.mjs",
+        "lab/native-twin-observations.mjs"
       ],
       "may_import": [
         "core"
@@ -70,7 +72,8 @@
       "files": [
         "lab/architecture-viewport.mjs",
         "lab/instruments.mjs",
-        "lab/renderer.mjs"
+        "lab/renderer.mjs",
+        "lab/electronic-assembly.mjs"
       ],
       "may_import": [
         "core",

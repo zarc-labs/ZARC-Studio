@@ -3,6 +3,7 @@
 // candidate must not request. Imported assets are parsed by lab/gltf.mjs before any GPU work.
 import {parseAsset} from './gltf.mjs';
 import {createVehicleGeometry} from './vehicle-geometry.mjs';
+import {mountAssemblyGeometry} from './electronic-assembly.mjs';
 
 const MAX_ARCS=96,MAX_FLOWS=16,MAX_ASSET_BYTES=8388608;
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
@@ -124,7 +125,7 @@ function contactShadow(B,scene){
  return plane;
 }
 
-export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false}={}){
+export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false,onEngineeringPick=null}={}){
  const B=globalThis.BABYLON;if(!B)throw Error('Local Babylon.js not installed');
  const engine=new B.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true,powerPreference:'high-performance'});
  const backend=engine.webGLVersion===2?'WebGL2':'WebGL';
@@ -178,6 +179,12 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
  let lighting='engineering';
  const root=new B.TransformNode('vehicle',scene),shell=new B.TransformNode('shell',scene);shell.parent=root;
  const parts=[],wheelPivots=[],wheelSpin=[];
+ let engineeringAssembly=null,vehicleCamera=null;
+ function setEngineeringAssembly(spec){
+  if(spec){if(!engineeringAssembly)engineeringAssembly=mountAssemblyGeometry({B,scene,pbr,selectedMaterial:selectedMat,wake});if(!engineeringAssembly.active()){vehicleCamera={target:camera.target.clone(),radius:camera.radius,alpha:camera.alpha,beta:camera.beta};camera.setTarget(new B.Vector3(0,.35,0));camera.radius=2.3;camera.alpha=-Math.PI/3;camera.beta=.85;}engineeringAssembly.set(spec);root.setEnabled(false);}
+  else if(engineeringAssembly?.active()){engineeringAssembly.set(null);root.setEnabled(true);if(vehicleCamera){camera.setTarget(vehicleCamera.target);camera.radius=vehicleCamera.radius;camera.alpha=vehicleCamera.alpha;camera.beta=vehicleCamera.beta;vehicleCamera=null;}}
+  updateOrtho();apply();
+ }
  function cast(mesh){if(!mesh||!shadows)return;try{shadows.addShadowCaster(mesh)}catch(e){}}
  function part(name,size,pos,material,explode){
   const mesh=B.MeshBuilder.CreateBox(name,{width:size[0],height:size[1],depth:size[2]},scene);
@@ -256,7 +263,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   const showArcs=view==='xray'||view==='network'||view==='power';
   for(const arc of arcs)arc.mesh.setEnabled(showArcs&&(view!=='power'||arc.link.kind==='power'));
   for(const [index,packet] of packets.entries())packet.mesh.setEnabled(showArcs&&view!=='power'&&flows&&!reduced&&!userReduced&&index<flowLimit);
-  dais.setEnabled(view!=='network'&&lighting==='engineering');
+  const electronics=engineeringAssembly?.active()===true;root.setEnabled(!electronics);if(electronics&&assetRoot)assetRoot.setEnabled(false);dais.setEnabled(!electronics&&view!=='network'&&lighting==='engineering');
  }
  function sync(p,id){
   const key=JSON.stringify([p.kind,p.ecus.map(e=>[e.id,e.xyz,e.enabled]),p.links]);snapshot=p;selected=id;if(authoredGeometry)buildAuthored(p.kind);
@@ -408,6 +415,8 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
  });
  scene.onPointerObservable.add(info=>{
   if(info.type!==B.PointerEventTypes.POINTERPICK)return;
+  const engineeringId=info.pickInfo?.pickedMesh?.metadata?.engineeringId;
+   if(engineeringId&&typeof onEngineeringPick==='function'){onEngineeringPick(engineeringId);return;}
   const id=info.pickInfo?.pickedMesh?.metadata?.ecu;
   if(id&&typeof onPick==='function')onPick(id);
  });
@@ -421,6 +430,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
  return {
   backend,
   sync,
+  setEngineeringAssembly,
   loadAsset,
   // Binary indications only, never provider health or physical motion.
   indicateNativeGrant(values){
@@ -482,7 +492,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   dispose(){
    disposed=true;
    globalThis.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',visibility);for(const name of ['pointerdown','pointermove','pointerup','wheel','keydown'])canvas.removeEventListener(name,cameraWake);
-   assetJob?.abort();disposeAsset();clearAuthored();
+   assetJob?.abort();engineeringAssembly?.dispose();disposeAsset();clearAuthored();
    for(const p of parts)p.mesh.dispose();
    for(const arc of arcs)arc.mesh.dispose();
    for(const packet of packets)packet.mesh.dispose();

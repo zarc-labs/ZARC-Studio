@@ -20,6 +20,7 @@ jobs:
       - run: node tools/licence.mjs --check
       - run: npm install --ignore-scripts --no-save --no-package-lock playwright@1.58.2
       - run: npx playwright install --with-deps chromium
+      - run: node tools/qa-control-snapshot-fixture.mjs
       - run: |
           node --check studio/app.mjs
           node --check lab/renderer.mjs
