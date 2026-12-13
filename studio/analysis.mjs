@@ -132,3 +132,20 @@ export function projectPlotSegments(points,timeAxis,valueAxis){
  }
  return segments;
 }
+
+// Bounded presentation cache for an immutable recording. A new recording
+// identity invalidates every entry, even when signal keys are identical.
+export function createRetainedSeriesCache(load,capacity=2){
+ if(typeof load!=='function'||!Number.isSafeInteger(capacity)||capacity<1||capacity>8)throw Error('Invalid retained series cache');
+ let recording=null;const entries=new Map();
+ function clear(){recording=null;entries.clear();}
+ function get(next,key){
+  if(!next||typeof next!=='object'||typeof key!=='string'||!key)throw Error('Invalid retained series selection');
+  if(recording!==next){clear();recording=next;}
+  if(entries.has(key)){const hit=entries.get(key);entries.delete(key);entries.set(key,hit);return hit;}
+  const series=load(next,key),within=createRetainedRangeIndex(series.points),entry={...series,within};
+  if(entries.size>=capacity)entries.delete(entries.keys().next().value);
+  entries.set(key,entry);return entry;
+ }
+ return Object.freeze({get,clear});
+}
