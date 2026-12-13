@@ -1,7 +1,7 @@
 /* Same-origin collaboration transport and portable, explicitly submitted outbox. */
 const ID=/^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/;
 const HEX=/^[a-f0-9]{64}$/;
-const actions=new Set(['read','workflow','event','commit-audited','export','presence','presence-read']);
+const actions=new Set(['workspace','read','workflow','event','commit-audited','export','presence','presence-read']);
 const queued=new Set(['event','commit-audited']);
 const exact=(v,k)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===k.length&&k.every(x=>Object.hasOwn(v,x));
 const isId=x=>typeof x==='string'&&ID.test(x);

@@ -7,7 +7,8 @@ import {createHash} from 'node:crypto';
 import {openProjectStore,openCollaborationMetadataStore} from '../services/storage.mjs';
 import {createCollaborationService} from '../services/collaboration.mjs';
 import {createConfiguredAuthenticator,createCollaborationHttpServer} from '../services/collaboration-http.mjs';
-import {newCollaborationMetadata,serializeCollaborationMetadata,parseCollaborationMetadata,collaborationState} from '../services/collaboration-metadata.mjs';
+import {readCredentialRegistry,createFileAuthenticator} from '../services/collaboration-credentials.mjs';
+import {newCollaborationMetadata,serializeCollaborationMetadata,parseCollaborationMetadata,collaborationState,anchorCollaborationMetadata,assertCollaborationRevision} from '../services/collaboration-metadata.mjs';
 
 const RECOVERY_MARKER='collaboration.recovery-review-required';
 const ID=/^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/;
@@ -31,11 +32,13 @@ async function writePrivate(path,text) {
 }
 export async function readCollaborationConfig(path) {
  const config=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await privateFile(path,1_000_000)));
- if(!exact(config,['version','port','tls','projects','credentials'])||config.version!==1||
+ const legacy=config?.version===1&&exact(config,['version','port','tls','projects','credentials']);
+ const live=config?.version===2&&exact(config,['version','port','tls','projects','credentialsFile']);
+ if((!legacy&&!live)||
     !Number.isInteger(config.port)||config.port<1||config.port>65535||
     !exact(config.tls,['origin','bindAddress','keyFile','certFile'])||
     !Array.isArray(config.projects)||!config.projects.length||config.projects.length>64||
-    !Array.isArray(config.credentials)||config.credentials.length>1024)throw Error('Invalid collaboration operator configuration');
+    (legacy&&(!Array.isArray(config.credentials)||config.credentials.length>1024)))throw Error('Invalid collaboration operator configuration');
  const ids=new Set(),roots=new Set();
  const projects=[];
  for(const item of config.projects) {
@@ -46,7 +49,8 @@ export async function readCollaborationConfig(path) {
   newCollaborationMetadata(item.id,item.initialMembers);
   ids.add(item.id);roots.add(root);projects.push({...item,directory:root});
  }
- createConfiguredAuthenticator({credentials:config.credentials});
+ if(live)await readCredentialRegistry(requireAbsolute(config.credentialsFile));
+ else createConfiguredAuthenticator({credentials:config.credentials});
  return {...config,projects};
 }
 async function requireReviewedDirectory(directory) {
@@ -63,14 +67,31 @@ async function readPair(pair) {
  const project=await pair.store.read(),metadata=await pair.metadataStore.read();
  if(project.state!=='VALID'||metadata.state!=='VALID'||metadata.metadata.projectId!==pair.id)
   throw Error('Valid project and provisioned metadata are required');
+ assertCollaborationRevision(metadata.metadata,project.sha256,{allowPending:true});
  return {project,metadata};
 }
 export async function provisionCollaborationProject(item) {
  const pair=await openPair(item);
  try{
-  if((await pair.store.read()).state!=='VALID')throw Error('Provision only an existing valid project');
+  const project=await pair.store.read();
+  if(project.state!=='VALID')throw Error('Provision only an existing valid project');
   if((await pair.metadataStore.read()).state!=='MISSING')throw Error('Existing metadata must never be reprovisioned');
-  await pair.metadataStore.save(serializeCollaborationMetadata(newCollaborationMetadata(item.id,item.initialMembers)),null);
+  await pair.metadataStore.save(serializeCollaborationMetadata(newCollaborationMetadata(item.id,item.initialMembers,project.sha256)),null);
+ }finally{await closePair(pair);}
+}
+// The supplied initial digest must be independently established from trusted
+// project evidence. Refuse mismatched or historically inconsistent ledgers.
+export async function anchorLegacyCollaborationProject(item,{initialSha256,expectedProjectSha256,expectedMetadataSha256}={}) {
+ const pair=await openPair(item);
+ try{
+  const {project,metadata}=await readPair(pair);
+  if(project.sha256!==expectedProjectSha256||metadata.sha256!==expectedMetadataSha256)
+   throw Error('Project or ledger changed; inspect both before anchoring');
+  const anchored=anchorCollaborationMetadata(metadata.metadata,initialSha256,project.sha256);
+  const saved=await pair.metadataStore.save(serializeCollaborationMetadata(anchored),metadata.sha256);
+  if(saved.state!=='VALID')throw Error('Anchored ledger could not be confirmed');
+  assertCollaborationRevision(saved.metadata,project.sha256,{requireAnchor:true});
+  return {projectSha256:project.sha256,metadataSha256:saved.sha256};
  }finally{await closePair(pair);}
 }
 export async function backupCollaborationProject(item,output) {
@@ -95,6 +116,7 @@ export async function recoverCollaborationIntoNewDirectory({directory,backup,con
     digest(value.projectText)!==value.sha256)throw Error('Invalid backup project identity or digest');
  const metadata=parseCollaborationMetadata(JSON.stringify(value.metadata));
  if(metadata.projectId!==value.projectId||collaborationState(metadata).pending)throw Error('Backup metadata is inconsistent or pending');
+ assertCollaborationRevision(metadata,value.sha256);
  await writePrivate(join(root,RECOVERY_MARKER),'Recovered from backup. Reconcile all membership revocations, rotate credentials and independently review before explicit operator removal.\n');
  const pair=await openPair({id:value.projectId,directory:root});
  try{
@@ -114,9 +136,13 @@ export async function startConfiguredCollaboration(config) {
  try{
   for(const item of config.projects) {
    await requireReviewedDirectory(item.directory);
-   const pair=await openPair(item);pairs.push(pair);await readPair(pair);
+   const pair=await openPair(item);pairs.push(pair);
+   const {project,metadata}=await readPair(pair);
+   assertCollaborationRevision(metadata.metadata,project.sha256,{allowPending:true,requireAnchor:true});
   }
-  const auth=createConfiguredAuthenticator({credentials:config.credentials});
+  if(config.version===2)await readCredentialRegistry(config.credentialsFile);
+  const auth=config.version===2?createFileAuthenticator({file:config.credentialsFile}):
+   createConfiguredAuthenticator({credentials:config.credentials});
   const service=createCollaborationService({enabled:true,authenticate:auth.authenticate,projects:pairs});
   host=await createCollaborationHttpServer({enabled:true,service,port:config.port,tls:{
    origin:config.tls.origin,bindAddress:config.tls.bindAddress,
@@ -134,7 +160,8 @@ async function main() {
  const {values,positionals}=parseArgs({allowPositionals:true,options:{
   config:{type:'string'},project:{type:'string'},output:{type:'string'},backup:{type:'string'},directory:{type:'string'},
   'authorize-collaboration':{type:'boolean',default:false},
-  'acknowledge-credential-rotation':{type:'boolean',default:false}
+  'acknowledge-credential-rotation':{type:'boolean',default:false},
+  'initial-project-sha256':{type:'string'},'expected-project-sha256':{type:'string'},'expected-metadata-sha256':{type:'string'}
  }});
  if(!values['authorize-collaboration']||positionals.length!==1)
   throw Error('Explicit --authorize-collaboration and one operator action required');
@@ -154,6 +181,11 @@ async function main() {
  if(!item)throw Error('Explicit configured project required');
  if(action==='initialize')await provisionCollaborationProject(item);
  else if(action==='backup')await backupCollaborationProject(item,values.output);
+ else if(action==='anchor-legacy'){
+  const result=await anchorLegacyCollaborationProject(item,{initialSha256:values['initial-project-sha256'],
+   expectedProjectSha256:values['expected-project-sha256'],expectedMetadataSha256:values['expected-metadata-sha256']});
+  console.log('Anchored ledger digest: '+result.metadataSha256);
+ }
  else throw Error('Unknown operator action');
  console.log('Explicit collaboration operator action completed.');
 }
