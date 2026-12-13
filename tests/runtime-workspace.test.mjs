@@ -35,7 +35,7 @@ test('loopback transport rejects missing token, foreign origin and non-admitted 
   assert.equal((await get('/.git/config')).status,404);
   assert.equal((await get('/runtime/bridge.py')).status,404);
   const root=await get('/');assert.equal(root.status,200);assert.match(await root.text(),/Visual vehicle engineering/);
-  const admitted=['/index.html','/studio/app.mjs','/studio/style.css','/studio/runtime.mjs','/studio/requirements.mjs','/studio/project-services.mjs','/studio/development.mjs','/lab/si-motion.mjs','/lab/architecture-model.mjs','/lab/architecture-viewport.mjs','/lab/topology-workspace.mjs','/lab/measurement-analysis.mjs','/core/source-workbench.mjs','/core/semantic-rename.mjs','/core/project-context.mjs','/core/saved-project-build.mjs','/requirements/draft-store.mjs','/requirements/trace-model.mjs','/requirements/draft-model.mjs','/requirements/reqif.mjs','/requirements/artifact-signature.mjs','/docs/requirements.md'];
+  const admitted=['/index.html','/studio/app.mjs','/studio/style.css','/studio/runtime.mjs','/studio/runtime-observation.mjs','/studio/requirements.mjs','/studio/project-services.mjs','/studio/development.mjs','/lab/si-motion.mjs','/lab/architecture-model.mjs','/lab/architecture-viewport.mjs','/lab/topology-workspace.mjs','/lab/measurement-analysis.mjs','/core/source-workbench.mjs','/core/semantic-rename.mjs','/core/project-context.mjs','/core/saved-project-build.mjs','/requirements/draft-store.mjs','/requirements/trace-model.mjs','/requirements/draft-model.mjs','/requirements/reqif.mjs','/requirements/artifact-signature.mjs','/docs/requirements.md'];
   for(const path of admitted){const response=await get(path);assert.equal(response.status,200,path);assert.match(response.headers.get('content-security-policy'),/script-src 'self'/);assert.doesNotMatch(response.headers.get('content-security-policy'),/unsafe-inline|unsafe-eval/);assert.equal((await get(path,{method:'POST',body:'{}'})).status,404,path);}
   for(const path of ['/lab/workspace.html','/lab/index.html','/lab/architecture-studio.html','/lab/topology-studio.html','/lab/replay.html','/lab/measurement.html','/lab/source-studio.html','/requirements/studio/','/diagnostics/','/legacy/portal/website/studio.js','/tools/source_build.py','/tools/measurement-archive.mjs','/runtime/bridge.py'])assert.equal((await get(path)).status,404,path);
   for(const name of ['register','trace','evidence','features','upstream-baseline']){
@@ -83,6 +83,20 @@ test('workspace browser controls expose fixed provider limits and observed summa
   const report=JSON.parse(await page.locator('#nativeReport').textContent());assert.equal(report.profile,'native-service');assert.equal(report.acceptance,'NOT RUN');assert.deepEqual(report.frames.map(x=>x.service_available),[true,false,true]);
   assert.equal(await page.locator('#nativeMeasurementOpen').isDisabled(),true);
   const download=page.waitForEvent('download');await page.locator('#nativeExport').click();assert.deepEqual(JSON.parse(await readFile(await (await download).path(),'utf8')),report);
+  assert.match(await page.locator('#nativeResourceSummary').textContent(),/Host CPU time \/ peak RSS \/ page faults: UNAVAILABLE/);
+  await page.locator('#nativeDisconnect').click();
+  assert.equal(await page.locator('#nativeRun').isDisabled(),true);
+  assert.equal(await page.locator('#nativeExport').isDisabled(),true);
+  assert.match(await page.locator('#nativeCapability').textContent(),/UNAVAILABLE/);
+  assert.match(await page.locator('#nativeStatus').textContent(),/No cancellation requested/);
+  await page.locator('#nativeToken').fill(token);await page.locator('#nativeConnect').click();
+  await page.waitForFunction(()=>!document.querySelector('#nativeRecoverList').disabled);
+  await page.locator('#nativeRecoverList').click();
+  await page.waitForFunction(()=>!document.querySelector('#nativeReattach').disabled);
+  page.once('dialog',dialog=>dialog.accept());
+  await page.locator('#nativeReattach').click();
+  await page.waitForFunction(()=>!document.querySelector('#nativeExport').disabled);
+  assert.deepEqual(JSON.parse(await page.locator('#nativeReport').textContent()),report);
   await page.locator('#splitPage').selectOption('vehicle');assert.equal(await page.locator('[data-page=vehicle]').isVisible(),true);assert.equal(await page.locator('[data-page=simulation]').isVisible(),true);
   await page.locator('#splitPage').selectOption('');assert.deepEqual(errors,[]);
  }finally{await browser?.close();await host.close();}
