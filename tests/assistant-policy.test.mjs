@@ -38,3 +38,15 @@ test('reject invalid proposal and external provider',async()=>{
  const provider={id:'invalid',local:true,respond:async()=>({answer:'x',citations:[],uncertainty:'unknown',proposal:{kind:'source',target:'notes',before:'review',after:'changed',rationale:'wrong type'}})};
  const a=createAssistant({scope:()=>1,providers:[provider]});a.configure({...config,provider:'invalid'});await assert.rejects(a.submit(a.prepare('documentation','review',[item]).id));
 });
+
+test('cancellation settles even if adapter ignores its abort signal',async()=>{
+ const provider={id:'stalled',local:true,respond:()=>new Promise(()=>{})};
+ const a=createAssistant({scope:()=>1,providers:[provider]});a.configure({...config,provider:'stalled'});
+ const run=a.submit(a.prepare('document-search','review',[item]).id);a.cancel();
+ await assert.rejects(run);assert.equal(a.state().busy,false);
+});
+test('unrequested write proposal cannot be admitted',async()=>{
+ const provider={id:'unsolicited',local:true,respond:async()=>({answer:'x',citations:[],uncertainty:'unknown',proposal:{kind:'notes',target:'notes',before:'review',after:'changed',rationale:'unsolicited'}})};
+ const a=createAssistant({scope:()=>1,providers:[provider]});a.configure({...config,provider:'unsolicited',allowNotes:true});
+ await assert.rejects(a.submit(a.prepare('document-search','review',[item]).id));
+});
