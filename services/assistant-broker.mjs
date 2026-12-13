@@ -1,6 +1,6 @@
 /* Trusted operator-only provider broker. No tool calls, file reads or execution. */
 import {createHash,randomUUID} from 'node:crypto';
-import {appendFileSync,openSync,closeSync,fstatSync,constants} from 'node:fs';
+import {appendFileSync,openSync,closeSync,fstatSync,fsyncSync,constants} from 'node:fs';
 import {isAbsolute} from 'node:path';
 import {validateRequest,validateOutput} from '../core/assistant-policy.mjs';
 const fail=()=>{throw Error('AI provider unavailable or request refused');};
@@ -32,7 +32,7 @@ export function openAssistantAudit(path){
  const flags=constants.O_WRONLY|constants.O_APPEND|constants.O_CREAT|(constants.O_NOFOLLOW??0)|(constants.O_NONBLOCK??0);
  const fd=openSync(path,flags,0o600);let closed=false;
  try{const info=fstatSync(fd);if(!info.isFile()||info.nlink!==1||(process.platform!=='win32'&&(info.mode&0o077)!==0))fail();}catch(e){closeSync(fd);throw e;}
- return Object.freeze({append(record){if(closed)fail();appendFileSync(fd,JSON.stringify(record)+'\n',{encoding:'utf8',flush:true});},close(){if(!closed){closed=true;closeSync(fd);}}});
+ return Object.freeze({append(record){if(closed)fail();appendFileSync(fd,JSON.stringify(record)+'\n','utf8');fsyncSync(fd);},close(){if(!closed){closed=true;closeSync(fd);}}});
 }
 export function createAssistantBroker({mode,endpoint,model,credential=null,maxRequests=20,maxOutputTokens=1024,maxInputBytes=128000,timeoutMs=30000,auditSink=null,budgetMicros=null,reservationMicros=null,currency=null,fetcher=globalThis.fetch,now=Date.now}={}){
  const url=new URL(endpoint);
@@ -68,7 +68,7 @@ export function createAssistantBroker({mode,endpoint,model,credential=null,maxRe
    if(credential&&raw.includes(credential))fail();
    const envelope=JSON.parse(raw),choice=envelope?.choices;
    if(!Array.isArray(choice)||choice.length!==1||choice[0]?.message?.tool_calls||choice[0]?.message?.function_call||typeof choice[0]?.message?.content!=='string'||controller.signal.aborted||choice[0]?.finish_reason!=='stop')fail();
-   const output=JSON.parse(choice[0].message.content);validateOutput(output,job.request);
+   const output=JSON.parse(choice[0].message.content);if(credential&&JSON.stringify(output).includes(credential))fail();validateOutput(output,job.request);
    const u=envelope.usage;if(u&&Number.isSafeInteger(u.prompt_tokens)&&u.prompt_tokens>=0&&u.prompt_tokens<=1000000&&Number.isSafeInteger(u.completion_tokens)&&u.completion_tokens>=0&&u.completion_tokens<=maxOutputTokens){reportedInputTokens+=u.prompt_tokens;reportedOutputTokens+=u.completion_tokens;reportedUsageRequests++;}
    if(!log('response-admitted'))fail();return output;
   }catch{log('provider-failed-or-cancelled');fail();}
