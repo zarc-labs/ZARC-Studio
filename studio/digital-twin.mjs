@@ -10,9 +10,9 @@ export function mountTwin({root,inspector,pick,download,guard,projectIdentity,vi
  status.setAttribute('role','status');
  const file=el('input');file.type='file';file.accept='.json,application/json';
  const other=el('input');other.type='file';other.accept='.json,application/json';
- let ref=null,imported=null,active=null,id=null,offset=0,selection=new Set(),dirty=false,serial=null,lastHost=null,assemblyOpen=false,exploded=false,isolated=false;
+ let ref=null,imported=null,active=null,id=null,offset=0,childOffset=0,selection=new Set(),dirty=false,serial=null,lastHost=null,assemblyOpen=false,exploded=false,isolated=false;
  function choose(next,link=true){
-  active.node(next);id=next;
+  active.node(next);if(next!==id)childOffset=0;id=next;
   if(link&&active===ref){const host=active.host(id);if(host!==null&&host!==lastHost){lastHost=host;pick(host);return;}}
   render();
  }
@@ -23,8 +23,8 @@ export function mountTwin({root,inspector,pick,download,guard,projectIdentity,vi
   const nextStatus=(active===ref?'Reference / declared configuration · no runtime evidence':'USER-SUPPLIED dataset · all source assertions unverified')+' · '+(active===ref?'active project':'imported document');if(status.textContent!==nextStatus)status.textContent=nextStatus;
   const current=active.node(id),path=active.path(id);
   navigation.replaceChildren(el('strong','Hierarchy path'),...path.map(navButton));
-  const childIds=active.children(id);navigation.append(el('strong','Children ('+childIds.length+')'),...childIds.slice(0,100).map(cid=>navButton(active.node(cid))));
-  if(childIds.length>100)navigation.append(el('p','Use search to inspect remaining children.'));
+  let children=active.childrenPage(id,childOffset,100);if(childOffset>=children.total&&childOffset>0){childOffset=Math.max(0,Math.floor((children.total-1)/100)*100);children=active.childrenPage(id,childOffset,100);}navigation.append(el('strong','Children ('+children.total+')'),...children.rows.map(navButton));
+  if(children.total>100){const before=btn('Previous children',()=>{childOffset=Math.max(0,childOffset-100);render();}),after=btn('Next children',()=>{childOffset+=100;render();});before.dataset.twinFocus='child-previous';after.dataset.twinFocus='child-next';before.disabled=childOffset===0;after.disabled=childOffset+children.rows.length>=children.total;navigation.append(el('p',(childOffset+1)+'–'+(childOffset+children.rows.length)+' of '+children.total+' children'),before,after);}
   const matches=query.value.trim()?active.search(query.value,offset,50):{rows:[],total:0};
   results.replaceChildren(el('p',query.value.trim()?matches.total+' matches · '+(matches.rows.length?offset+1:0)+'–'+(offset+matches.rows.length):'Enter a query to search all components.'),...matches.rows.map(navButton));
   const previous=btn('Previous results',()=>{offset=Math.max(0,offset-50);render();}),next=btn('Next results',()=>{offset+=50;render();});
@@ -44,7 +44,7 @@ export function mountTwin({root,inspector,pick,download,guard,projectIdentity,vi
   else if(assemblyOpen){assemblyOpen=false;visualize(null);}
   inspector.replaceChildren(details,comparison);if(focusKey){const candidates=[...scope.querySelectorAll('[data-twin-focus]')].filter(n=>!n.disabled);(candidates.find(n=>n.dataset.twinFocus===focusKey)??candidates.find(n=>n.dataset.twinFocus==='node:'+id)??candidates[0]??heading).focus({preventScroll:true});}
  }
- function install(next){if(assemblyOpen){assemblyOpen=false;visualize(null);}active=next;id=next.root;offset=0;selection.clear();query.value='';comparison.textContent='';diffView.textContent='';render();}
+ function install(next){if(assemblyOpen){assemblyOpen=false;visualize(null);}active=next;id=next.root;offset=0;childOffset=0;selection.clear();query.value='';comparison.textContent='';diffView.textContent='';render();}
  async function read(input){const f=input.files[0];input.value='';if(!f)return null;if(f.size>MAX_BYTES)throw Error('Twin file exceeds size limit');return parse(await f.text());}
  file.onchange=()=>guard(async()=>{const project=projectIdentity(),next=await read(file);if(!next||project!==projectIdentity())return;if(dirty&&!confirm('Replace unexported imported twin?'))return;imported=next;dirty=true;install(next);});
  other.onchange=()=>guard(async()=>{const project=projectIdentity(),base=active,next=await read(other);if(!next||project!==projectIdentity()||active!==base)return;diffView.textContent=JSON.stringify(diff(base,next),null,2);});
@@ -54,14 +54,14 @@ export function mountTwin({root,inspector,pick,download,guard,projectIdentity,vi
   refresh(p,projectId,revision,host){
    const signature=JSON.stringify([projectId,revision,p]);
    if(signature!==serial){const wasReference=!active||active===ref;ref=reference(p,projectId,String(revision));serial=signature;if(wasReference){active=ref;try{active.node(id);}catch{id=ref.root;}selection=new Set([...selection].filter(x=>{try{active.node(x);return true;}catch{return false;}}));offset=0;}}
-   if(active===ref&&host!==lastHost){lastHost=host;const candidate='ecu:'+encodeURIComponent(host??'');try{ref.node(candidate);id=candidate;}catch{id=ref.root;}}
+   if(active===ref&&host!==lastHost){lastHost=host;const candidate='ecu:'+encodeURIComponent(host??'');childOffset=0;try{ref.node(candidate);id=candidate;}catch{id=ref.root;}}
    render();
   },
   focusHost(){if(assemblyOpen){assemblyOpen=false;visualize(null);}if(ref&&active!==ref){install(ref);}lastHost=null;},
   pickGeometry(componentId){if(active===ref&&assemblyOpen)choose(componentId);},
   assemblyActive:()=>assemblyOpen,
   snapshot(){return {imported:imported?.document()??null,dirty};},
-  restore(a){if(assemblyOpen){assemblyOpen=false;visualize(null);}exploded=false;isolated=false;imported=a?.imported?model(a.imported):null;dirty=a?.dirty===true;ref=null;active=null;serial=null;id=null;lastHost=null;selection.clear();comparison.textContent='';diffView.textContent='';query.value='';offset=0;},
+  restore(a){if(assemblyOpen){assemblyOpen=false;visualize(null);}exploded=false;isolated=false;imported=a?.imported?model(a.imported):null;dirty=a?.dirty===true;ref=null;active=null;serial=null;id=null;lastHost=null;selection.clear();comparison.textContent='';diffView.textContent='';query.value='';offset=0;childOffset=0;},
   dirty:()=>dirty
  };
 }
