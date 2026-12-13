@@ -17,6 +17,22 @@ SPEC.loader.exec_module(bridge)
 
 @unittest.skipUnless(sys.platform.startswith('linux'), 'Linux runner required')
 class BridgeTests(unittest.TestCase):
+    def test_native_batch_host_usage_real_child(self):
+        runner = bridge.Runner(10)
+        output, usage = bridge.measured_native_batch(
+            runner, [sys.executable, "-I", "-B", "-c", "print(sum(range(10000)))"], Path.cwd())
+        self.assertEqual(output.strip(), b"49995000")
+        self.assertGreater(usage["elapsed_ns"], 0)
+        self.assertGreater(usage["user_us"] + usage["system_us"], 0)
+        self.assertEqual(usage["clock"], "HOST_MONOTONIC_NS")
+        self.assertEqual(usage["acceptance"], "NOT RUN")
+        self.assertNotIn("peak_rss_kib", usage)
+
+    def test_native_batch_failed_command_has_no_result(self):
+        with self.assertRaises(bridge.CommandFailed):
+            bridge.measured_native_batch(bridge.Runner(10),
+                                         [sys.executable, "-I", "-B", "-c", "raise SystemExit(2)"], Path.cwd())
+
     def test_p01_discovery_does_not_claim_missing_tap_device(self):
         runner = SimpleNamespace(run=lambda argv, cwd: b"0\n")
         with patch.object(bridge, "namespace_command", side_effect=lambda argv: argv):

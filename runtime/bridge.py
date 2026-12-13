@@ -283,6 +283,41 @@ def host_tests(runner, root, output, guests):
             "cmake_cache_sha256": file_hash(build / "CMakeCache.txt"), "acceptance": "NOT RUN"}
 
 
+
+def measured_native_batch(runner, argv, cwd):
+    """Measure a single fixed native invocation in the dedicated Linux worker.
+
+    RUSAGE_CHILDREN includes reaped descendants, not per-core or ECU counters.
+    The window includes launch, I/O drain and cleanup. Compiler and discovery
+    executions are outside the measured interval. No lifetime RSS is attributed
+    to this invocation because the cumulative peak can include earlier children.
+    """
+    import resource
+    before = resource.getrusage(resource.RUSAGE_CHILDREN)
+    start = time.monotonic_ns()
+    stdout = runner.run(argv, cwd)
+    elapsed = time.monotonic_ns() - start
+    after = resource.getrusage(resource.RUSAGE_CHILDREN)
+    counters = {
+        "schema": "zarc-studio.native-batch-host-usage/1",
+        "scope": "LINUX_REAPED_CHILDREN_DURING_SINGLE_NATIVE_INVOCATION",
+        "clock": "HOST_MONOTONIC_NS",
+        "elapsed_ns": elapsed,
+        "user_us": round(after.ru_utime * 1000000) - round(before.ru_utime * 1000000),
+        "system_us": round(after.ru_stime * 1000000) - round(before.ru_stime * 1000000),
+        "minor_faults": after.ru_minflt - before.ru_minflt,
+        "major_faults": after.ru_majflt - before.ru_majflt,
+        "voluntary_switches": after.ru_nvcsw - before.ru_nvcsw,
+        "involuntary_switches": after.ru_nivcsw - before.ru_nivcsw,
+        "acceptance": "NOT RUN",
+    }
+    require(0 < elapsed <= 1810 * 10**9 and
+            all(0 <= counters[k] <= 2**53 - 1 for k in (
+                "user_us", "system_us", "minor_faults", "major_faults",
+                "voluntary_switches", "involuntary_switches")),
+            "invalid native host resource counters")
+    return stdout, counters
+
 def native_service(runner, root, output):
     core = root / "src/runtime/core"
     fixture = Path(__file__).parent / "fixtures/native_service.c"
@@ -295,15 +330,16 @@ def native_service(runner, root, output):
     binary = output / "native-service"
     runner.run([str(compiler), "-std=c11", "-Wall", "-Wextra", "-Werror", "-O2", "-I", str(core / "include"), *map(str, inputs), "-o", str(binary)], root)
     executable_hash = file_hash(binary)
-    record = json.loads(runner.run([str(binary)], root))
+    stdout, host_usage = measured_native_batch(runner, [str(binary)], root)
+    record = json.loads(stdout)
     frames = record.get("frames")
     require(record.get("schema") == "zarc-studio.native-service/1" and record.get("acceptance") == "NOT RUN" and type(frames) is list and len(frames) == 3, "native scenario output invalid")
     expected = [(0, 1, 1, True, True, True, 0, 0), (1, 1, 2, False, False, False, 1, 1), (2, 1, 2, True, True, True, 1, 1)]
     fields = ("sequence", "controller_epoch", "guest_epoch", "session", "snapshot", "service_available", "restarts", "service_expiries")
     require([tuple(f[k] for k in fields) for f in frames] == expected and all(f["availability_mask"] == 11 for f in frames), "native observation oracle mismatch")
     require(hashes == {p.name: file_hash(p) for p in inputs + headers} and file_hash(binary) == executable_hash and file_hash(compiler) == compiler_hash, "build identity changed")
-    record.update(source_sha256=hashes, compiler_sha256=compiler_hash, compiler_version=compiler_version, binary_sha256=executable_hash)
-    return record, {"frames": frames, "stimuli": ["start controller and guest; offer and subscribe", "restart guest; expire service offer", "reopen session; reoffer service"], "scope": "logical host/guest lifecycle and service discovery; no wire or physical ECU"}
+    record.update(source_sha256=hashes, compiler_sha256=compiler_hash, compiler_version=compiler_version, binary_sha256=executable_hash, host_batch_usage=host_usage)
+    return record, {"frames": frames, "host_batch_usage": host_usage, "stimuli": ["start controller and guest; offer and subscribe", "restart guest; expire service offer", "reopen session; reoffer service"], "scope": "logical host/guest lifecycle and service discovery; no wire or physical ECU"}
 
 
 def native_guest_pair(runner, root, output):
@@ -350,7 +386,7 @@ def build_core_scenario(runner, root, output, *, debug=False):
 def core_scenario(runner, root, output, value):
     require(type(value) is int and 0 <= value <= 100, "batch value must be 0..100")
     binary, inputs, cc, pins, compiler_pin, version, binary_pin = build_core_scenario(runner, root, output)
-    stdout = runner.run([str(binary), str(value)], root)
+    stdout, host_usage = measured_native_batch(runner, [str(binary), str(value)], root)
     frames = [json.loads(line) for line in stdout.splitlines()]
     expected = [
         {"event":"composed","ready":False,"services":[0,0]},
@@ -368,8 +404,8 @@ def core_scenario(runner, root, output, value):
               "stimulus": {"request_value": value}, "source_sha256": pins,
               "compiler_sha256": compiler_pin, "compiler_version": version,
               "binary_sha256": binary_pin, "stdout_sha256": file_hash(output / "native.stdout.jsonl"),
-              "acceptance": "NOT RUN"}
-    return record, {"frames": frames, "stimulus": record["stimulus"], "binary_sha256": binary_pin,
+              "host_batch_usage": host_usage, "acceptance": "NOT RUN"}
+    return record, {"frames": frames, "host_batch_usage": host_usage, "stimulus": record["stimulus"], "binary_sha256": binary_pin,
                     "scope": "two logical services in actual portable runtime; no physical wire"}
 
 

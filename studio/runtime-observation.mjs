@@ -1,6 +1,6 @@
 /* Read-only projection of already admitted native runtime reports.
    No sampling, clock conversion, transport authority or qualification. */
-import {createProvider,validateSustainedHostUsage,validateGrantHostTiming,createExecutionIdentity,validateBoundedJson} from '../core/contracts.mjs';
+import {createProvider,validateSustainedHostUsage,validateGrantHostTiming,validateNativeBatchHostUsage,createExecutionIdentity,validateBoundedJson} from '../core/contracts.mjs';
 
 export function describeRuntimeCapabilities(profile,descriptor){
  if(!profile||!descriptor)return 'Provider capabilities UNAVAILABLE';
@@ -33,6 +33,20 @@ export function runtimeResourceEvidence(profile,report){
   ...lines,'Host CPU time / peak RSS / page faults: UNAVAILABLE','Host monotonic grant timing: UNAVAILABLE'].join('\n');
  if(!profile||report.version!==1||report.profile!==profile.id||report.mode!==profile.mode||report.acceptance!=='NOT RUN')
   throw Error('Runtime resource report identity mismatch');
+ if(Object.hasOwn(report,'hostBatchUsage')){
+  if(!['native-service','native-core-scenario'].includes(report.profile))throw Error('Host batch resource counters on wrong profile');
+  const h=validateNativeBatchHostUsage(report.hostBatchUsage);
+  const average=(h.user_us/h.elapsed_ns+h.system_us/h.elapsed_ns)*1000;
+  return ['Completed historical native batch report; not live measurements or product acceptance.',
+   'Source revision: '+report.sourceRevision,'Provider artifact SHA-256: '+report.providerSha256,
+   'Host scope: '+h.scope,'Host monotonic invocation window (launch, drain, cleanup): '+h.elapsed_ns+' ns',
+   'Reaped child user CPU time: '+h.user_us+' µs','Reaped child system CPU time: '+h.system_us+' µs',
+   'Average host CPU core equivalents across invocation window: '+average.toFixed(6)+' (not per-core utilization)',
+   'Minor page faults: '+h.minor_faults,'Major page faults: '+h.major_faults,
+   'Voluntary context switches: '+h.voluntary_switches,'Involuntary context switches: '+h.involuntary_switches,
+   'Invocation-specific RSS: UNAVAILABLE','Per-thread scheduling timeline: UNAVAILABLE',...lines,
+   'No target CPU time or physical clock mapping asserted.'].join('\n');
+ }
  if(report.profile!=='p01-sustained')return ['No resource-counter projection for this profile.',...lines,
   'Host CPU time / peak RSS / page faults: UNAVAILABLE','Host monotonic grant timing: UNAVAILABLE'].join('\n');
  const r=report.recording;

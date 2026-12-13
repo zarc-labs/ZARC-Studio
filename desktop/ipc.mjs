@@ -6,7 +6,7 @@ import {openSync,closeSync,fstatSync,readSync,realpathSync,writeFileSync,fsyncSy
 import {createP01NativeProject,parseP01DemandSchedule,P01_SCENARIO_SCHEMA,P01_SUSTAINED_SCHEMA} from '../lab/project.mjs';
 import {isDeepStrictEqual} from 'node:util';
 import {CODES,fail,isStudioError} from '../core/errors.mjs';
-import {IPC,MAX_OPERATION_TIMEOUT_MS,isPlainObject,validateGrant,validateInvocation,validateBoundedJson,validateSustainedHostUsage,validateGrantHostTiming,createProvider,createResource,createOperationRunner,okResult,errorFromCaught} from '../core/contracts.mjs';
+import {IPC,MAX_OPERATION_TIMEOUT_MS,isPlainObject,validateGrant,validateInvocation,validateBoundedJson,validateSustainedHostUsage,validateGrantHostTiming,validateNativeBatchHostUsage,createProvider,createResource,createOperationRunner,okResult,errorFromCaught} from '../core/contracts.mjs';
 import {discoverRuntime,RuntimeSession} from '../runtime/bridge.mjs';
 
 export const RUNTIME_PROFILES=Object.freeze(Object.fromEntries(Object.entries({
@@ -213,7 +213,9 @@ function firmwareFrames(profile,observations){
 function projectReport(result,profile,commit){
  need(result?.schema==='zarc-studio.runtime-session/1'&&result.state==='COMPLETED'&&result.acceptance==='NOT RUN'&&result.profile===profile&&result.source_revision===commit&&typeof result.studio_revision==='string'&&SHA.test(result.studio_revision)&&typeof result.provider_sha256==='string'&&DIGEST.test(result.provider_sha256)&&result.origin===RUNTIME_PROFILES[profile].origin,CODES.CONFLICT,'Runtime result provenance mismatch');
  const frames=admittedFrames(profile,result.observations);
- const report=Object.freeze({version:1,profile,mode:RUNTIME_PROFILES[profile].mode,origin:result.origin,sourceRevision:result.source_revision,studioRevision:result.studio_revision,providerSha256:result.provider_sha256,acceptance:'NOT RUN',frames,omissionReason:frames?null:profile==='p01-sustained'?'Sealed recording and replay retained by host; no full in-memory frame projection.':'Detailed observations retained by the host; no admitted frame projection for this profile.',...(profile==='p01-sustained'?{recording:sustainedRecording(result.observations)}:{})});
+ const usage=Object.hasOwn(result.observations??{},'host_batch_usage')?validateNativeBatchHostUsage(result.observations.host_batch_usage):null;
+ need(!usage||['native-service','native-core-scenario'].includes(profile),CODES.INVALID_INPUT,'Host batch resource counters on wrong profile');
+ const report=Object.freeze({version:1,profile,mode:RUNTIME_PROFILES[profile].mode,origin:result.origin,sourceRevision:result.source_revision,studioRevision:result.studio_revision,providerSha256:result.provider_sha256,acceptance:'NOT RUN',frames,omissionReason:frames?null:profile==='p01-sustained'?'Sealed recording and replay retained by host; no full in-memory frame projection.':'Detailed observations retained by the host; no admitted frame projection for this profile.',...(profile==='p01-sustained'?{recording:sustainedRecording(result.observations)}:{}),...(usage?{hostBatchUsage:usage}:{})});
  validateBoundedJson(report);return report;
 }
 function profileOptions(id,options){
