@@ -1,0 +1,67 @@
+/* Optional engineering assistant policy. No network, filesystem, execution or deployment authority. */
+export const TASKS=Object.freeze(['document-search','requirement-explanation','architecture-explanation','dependency-analysis','configuration-review','hardware-allocation','code-explanation','compiler-diagnostics','measurement-interpretation','simulation-explanation','traceability','test-suggestions','documentation','review-summary','configuration-proposal','source-proposal']);
+const KINDS=new Set(['configuration','requirement','source','diagnostic','measurement','simulation','notes']);
+const MAX_ITEMS=16,MAX_TEXT=16000,MAX_TOTAL=48000,MAX_QUESTION=1000;
+const plain=v=>v!==null&&typeof v==='object'&&Object.getPrototypeOf(v)===Object.prototype;
+const closed=(v,keys)=>plain(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
+const assert=(ok,message)=>{if(!ok)throw new Error(message);};
+const bounded=(v,n)=>typeof v==='string'&&v.length<=n;
+const copy=v=>JSON.parse(JSON.stringify(v));
+const secret=/(?:-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:api[_ -]?key|access[_ -]?token|password|passwd|secret|authorization|credential)\s*["']?\s*[:=]|bearer\s+[a-z0-9._~+\/=-]+|(?:gh[pousr]_|github_pat_|sk-)[a-z0-9_-]{8,})/i;
+export function redact(text){assert(typeof text==='string','Invalid text');return secret.test(text)?'[REDACTED: potentially sensitive artifact; entire item withheld]':text;}
+function context(items){
+ assert(Array.isArray(items)&&items.length<=MAX_ITEMS,'Context item limit');
+ const ids=new Set();let total=0;
+ return items.map(v=>{
+  assert(closed(v,['id','kind','label','revision','text'])&&bounded(v.id,100)&&v.id.length>0&&!ids.has(v.id)&&KINDS.has(v.kind)&&bounded(v.label,160)&&bounded(v.revision,160)&&bounded(v.text,MAX_TEXT),'Invalid or oversized context item');
+  ids.add(v.id);total+=v.text.length;assert(total<=MAX_TOTAL,'Context size limit');
+  return {id:v.id,kind:v.kind,label:redact(v.label),revision:redact(v.revision),text:redact(v.text)};
+ });
+}
+function validateOutput(value,request){
+ assert(closed(value,['answer','citations','uncertainty','proposal'])&&bounded(value.answer,12000)&&bounded(value.uncertainty,2000)&&value.uncertainty.trim()&&Array.isArray(value.citations)&&value.citations.length<=MAX_ITEMS,'Invalid provider response');
+ const ids=new Set(request.context.filter(x=>!x.text.startsWith('[REDACTED:')).map(x=>x.id));
+ assert(value.citations.every(id=>typeof id==='string'&&ids.has(id))&&new Set(value.citations).size===value.citations.length,'Unadmitted citation');
+ let proposal=null;
+ if(value.proposal!==null){
+  const p=value.proposal;
+  assert(closed(p,['kind','target','before','after','rationale'])&&['notes','configuration','source'].includes(p.kind)&&bounded(p.target,100)&&bounded(p.before,MAX_TEXT)&&bounded(p.after,MAX_TEXT)&&bounded(p.rationale,2000)&&!secret.test(p.before)&&!secret.test(p.after)&&!secret.test(p.rationale),'Invalid proposal');
+  const expected=request.context.find(x=>x.id===p.target&&x.kind===p.kind&&x.text===p.before&&!x.text.startsWith('[REDACTED:'));
+  assert(expected&&p.before!==p.after,'Proposal is not bound to selected context');
+  proposal=copy(p);
+ }
+ assert(!secret.test(value.answer)&&!secret.test(value.uncertainty),'Potential secret in provider response');
+ return {classification:'UNVERIFIED_ASSISTANCE',answer:value.answer,citations:value.citations.map(id=>{const {text,...ref}=request.context.find(x=>x.id===id);return ref;}),uncertainty:value.uncertainty,proposal};
+}
+export function createMockProvider(){
+ return Object.freeze({id:'deterministic-mock',local:true,async respond(request,signal){
+  if(signal.aborted)throw Error('Cancelled');
+  const terms=request.question.toLowerCase().split(/\s+/).filter(Boolean).slice(0,20);
+  const hits=request.context.filter(x=>!x.text.startsWith('[REDACTED:')&&terms.some(t=>x.text.toLowerCase().includes(t)||x.label.toLowerCase().includes(t))).slice(0,5);
+  const notes=request.context.find(x=>x.kind==='notes'&&!x.text.startsWith('[REDACTED:'));
+  const proposal=request.task==='documentation'&&notes&&notes.text.length<MAX_TEXT-100?{kind:'notes',target:notes.id,before:notes.text,after:notes.text+'\nEngineering review draft: verify selected artifacts against controlled requirements.',rationale:'Deterministic example only; review before adding to scratch notes.'}:null;
+  return {answer:hits.length?'Local keyword matches:\n'+hits.map(x=>x.label).join('\n'):'No matching admitted context. No engineering conclusion can be drawn.',citations:hits.map(x=>x.id),uncertainty:'Deterministic mock, not a language model. No verification was executed. Engineering conclusions require human review.',proposal};
+ }});
+}
+export function createAssistant({scope,providers=[createMockProvider()],notes=null}){
+ assert(typeof scope==='function','Missing scope adapter');
+ const registry=new Map();
+ for(const p of providers){assert(p&&bounded(p.id,100)&&p.local===true&&typeof p.respond==='function'&&!registry.has(p.id),'Only trusted local adapters admitted');registry.set(p.id,p);}
+ let identity=scope(),enabled=false,provider=null,allowNotes=false,limit=10,used=0,preview=null,result=null,undo=null,pending=null,seq=0,audit=[];
+ const record=(event)=>{audit.push({event,sequence:++seq});if(audit.length>100)audit.shift();};
+ function reset(){pending?.abort();pending=null;preview=null;result=null;undo=null;enabled=false;provider=null;allowNotes=false;used=0;audit=[];seq=0;}
+ function sync(){const current=scope();if(current!==identity){reset();identity=current;}return identity;}
+ function configure(options){sync();assert(closed(options,['enabled','provider','allowNotes','limit'])&&typeof options.enabled==='boolean'&&typeof options.allowNotes==='boolean'&&Number.isInteger(options.limit)&&options.limit>=1&&options.limit<=50&&(!options.enabled||registry.has(options.provider)),'Invalid configuration');pending?.abort();pending=null;preview=null;result=null;enabled=options.enabled;provider=enabled?registry.get(options.provider):null;allowNotes=enabled&&options.allowNotes;limit=options.limit;record(enabled?'enabled':'disabled');}
+ function prepare(task,question,items){sync();assert(enabled&&provider&&!pending,'Assistant disabled or busy');assert(TASKS.includes(task)&&bounded(question,MAX_QUESTION)&&question.trim()&&!secret.test(question),'Invalid or potentially sensitive question');const request={task,question,context:context(items)};preview={id:++seq,request};result=null;record('context-preview');return copy(preview);}
+ async function submit(id){const bound=sync();assert(enabled&&provider&&preview?.id===id&&!pending&&used<limit,'Missing approval, disabled, busy or quota exhausted');const request=preview.request;preview=null;const ctrl=new AbortController();pending=ctrl;used++;record('request-approved');try{
+   const output=await provider.respond(copy(request),ctrl.signal);
+   assert(sync()===bound&&pending===ctrl&&!ctrl.signal.aborted,'Request cancelled or stale');
+   const admitted=validateOutput(output,request);result={id:++seq,...admitted};record('response-admitted');return copy(result);
+  }catch{if(sync()===bound&&pending===ctrl)record('request-failed');throw Error('Provider failed, cancelled or returned invalid data; no changes applied.');}
+  finally{if(pending===ctrl)pending=null;}
+ }
+ function cancel(){sync();pending?.abort();pending=null;preview=null;result=null;record('cancelled');}
+ function applyNotes(id){sync();assert(enabled&&allowNotes&&notes&&result?.id===id&&result.proposal?.kind==='notes','Write not authorized');const p=result.proposal;assert(notes.read()===p.before,'Scratch notes changed; proposal stale');notes.write(p.after);undo={before:p.before,after:p.after};result=null;record('scratch-notes-applied');}
+ function rollback(){sync();assert(enabled&&allowNotes&&notes&&undo&&notes.read()===undo.after,'Rollback denied or stale');notes.write(undo.before);undo=null;record('scratch-notes-rolled-back');}
+ return Object.freeze({configure,prepare,submit,cancel,applyNotes,rollback,sync,close:reset,state(){sync();return {enabled,provider:provider?.id??null,used,limit,allowNotes,busy:!!pending,canRollback:!!undo,audit:copy(audit)};}});
+}
