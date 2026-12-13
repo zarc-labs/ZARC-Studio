@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {webcrypto} from 'node:crypto';
+import {importedBoardParts,importedMeshParts,boardArcPoints} from '../lab/electronic-assembly.mjs';
+import {parseAsset} from '../lab/gltf.mjs';
 import {model,parse} from '../lab/digital-twin.mjs';
 import {fromGltf,fromKicadNetlist,fromKicadBoard,sourceDigest} from '../lab/twin-imports.mjs';
 import {createAssetRegistry,parseAssetRegistry} from '../lab/twin-registry.mjs';
@@ -85,4 +87,22 @@ test('PCB inspection preserves explicit stackup, local pad geometry and board-co
 });
 test('PCB inspection rejects dangling net, layer, malformed coordinates and invalid via dimensions',()=>{
  for(const bad of [board.replace('(net 1 "Signal")))', '(net 2 "Signal")))'),board.replace('(layer "F.Cu") (net 1)','(layer "missing") (net 1)'),board.replace('(width 0.25)','(width Infinity)'),board.replace('(drill 0.4)','(drill 1.1)'),board.slice(0,-1)])assert.throws(()=>fromKicadBoard(bad,scope));
+});
+
+test('board viewport projection retains hierarchy pick IDs and declared copper geometry without inventing a package',()=>{
+ const t=fromKicadBoard(board,scope),v=importedBoardParts(t);
+ assert.ok(v.scale>0);assert.ok(v.parts.length>=4);
+ for(const p of v.parts){assert.equal(t.node(p.id).classification,'user-supplied');assert.ok(p.size.every(x=>Number.isFinite(x)&&x>0));assert.ok(p.position.every(Number.isFinite));}
+ assert.ok(v.parts.some(p=>p.id==='segment/trace-1'));assert.ok(v.parts.some(p=>p.id==='via/via-1'&&p.round));assert.ok(v.description.includes('schematic layer spacing'));
+});
+test('declared circular routing arcs are retained and projected through their midpoint',()=>{
+ const arc='(arc (start 0 0) (mid 1 1) (end 2 0) (width 0.25) (layer "F.Cu") (net 1) (uuid "arc-1"))';
+ const t=fromKicadBoard(board.replace('(zone (net 1))',arc),scope),p=t.node('arc/arc-1').properties,points=boardArcPoints(p);
+ assert.deepEqual(points[0],[0,0]);assert.deepEqual(points.at(-1),[2,0]);assert.ok(points.some(([x,y])=>Math.abs(x-1)<1e-8&&Math.abs(y-1)<1e-8));
+ assert.ok(importedBoardParts(t).parts.filter(p=>p.id==='arc/arc-1').length>2);
+ assert.throws(()=>fromKicadBoard(board.replace('(zone (net 1))',arc.replace('(mid 1 1)','(mid 1 0)')),scope));
+});
+test('imported GLTF uses admitted triangles and corresponding hierarchy identity, not a bounding box',()=>{
+ const bytes=triangle(),t=fromGltf(bytes,scope),parts=importedMeshParts(parseAsset(bytes));
+ assert.equal(parts.length,1);const p=parts[0];assert.equal(t.node(p.id).kind,'geometry-part');assert.equal(p.positions.length,9);assert.equal(p.indices.length,3);assert.ok(p.positions.every(Number.isFinite));assert.equal(p.explode,0);
 });
