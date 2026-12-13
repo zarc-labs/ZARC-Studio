@@ -71,6 +71,7 @@ export function createFrameIntervalWindow(capacity=240){
   push(ms){if(typeof ms!=='number'||!Number.isFinite(ms)||ms<=0)throw RangeError('Invalid frame interval');
    values[index]=ms;index=(index+1)%capacity;size=Math.min(capacity,size+1)},
   reset(){size=0;index=0},
+  samples(){const start=size===capacity?index:0;return Array.from({length:size},(_,i)=>values[(start+i)%capacity]);},
   stats(){const sorted=Array.from(values.subarray(0,size)).sort((a,b)=>a-b);
    const p=q=>size?sorted[Math.ceil(q*size)-1]:null;
    return {samples:size,p50Ms:p(.5),p95Ms:p(.95),p99Ms:p(.99),scope:'RECENT_VISIBLE_FRAME_INTERVALS'}}
@@ -410,7 +411,8 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   const id=info.pickInfo?.pickedMesh?.metadata?.ecu;
   if(id&&typeof onPick==='function')onPick(id);
  });
- engine.runRenderLoop(()=>{if(document.hidden||!canvas.isConnected||canvas.clientWidth<=0||canvas.clientHeight<=0){lastFrame=null;return;}const animated=orbit&&!reduced&&!userReduced||(['xray','network'].includes(view)&&flows&&!reduced&&!userReduced&&packets.length>0);const shouldRender=!idleEnabled||forcedContinuous||animated||performance.now()<wakeUntil;if(!shouldRender){if(!idle){idle=true;lastFrame=null;sinceCheck=0;frameCount=0;frameWindow.reset();intervalStats=frameWindow.stats();report(0);}return;}if(idle){idle=false;lastFrame=null;sinceCheck=0;frameCount=0;}if(authoredGeometry&&snapshot&&authoredDetail!==desiredDetail){buildAuthored(snapshot.kind);apply();report();}scene.render();});
+ let firstProjectFrame=false;
+ engine.runRenderLoop(()=>{if(document.hidden||!canvas.isConnected||canvas.clientWidth<=0||canvas.clientHeight<=0){lastFrame=null;return;}const animated=orbit&&!reduced&&!userReduced||(['xray','network'].includes(view)&&flows&&!reduced&&!userReduced&&packets.length>0);const shouldRender=!idleEnabled||forcedContinuous||animated||performance.now()<wakeUntil;if(!shouldRender){if(!idle){idle=true;lastFrame=null;sinceCheck=0;frameCount=0;frameWindow.reset();intervalStats=frameWindow.stats();report(0);}return;}if(idle){idle=false;lastFrame=null;sinceCheck=0;frameCount=0;}if(authoredGeometry&&snapshot&&authoredDetail!==desiredDetail){buildAuthored(snapshot.kind);apply();report();}scene.render();if(snapshot&&!firstProjectFrame){firstProjectFrame=true;performance.mark('studio-first-project-frame');}});
  const visibility=()=>{lastFrame=null;sinceCheck=0;frameCount=0;lastFps=0;adaptive.reset();frameWindow.reset();intervalStats=frameWindow.stats();if(!document.hidden){engine.resize();wake();}};
  document.addEventListener('visibilitychange',visibility);
  const resize=()=>{engine.resize();updateOrtho();wake()};
@@ -476,7 +478,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   },
   quality:setQuality,
   motion(state){if(state!==motionState)wake(700);motionState=state},
-  stats(){const info=engine.getGlInfo?.()??{};return {backend,idle,mode:qualityMode,scaling,degraded,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,proceduralNormalTextures:asset?0:authoredTextures.length,links:arcs.length,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,renderedFrames:totalFrames,fps:lastFps,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier,graphics:{vendor:String(info.vendor??'unknown').slice(0,256),renderer:String(info.renderer??'unknown').slice(0,256),version:String(info.version??'unknown').slice(0,256)},hardwareGpuQualification:'NOT ASSERTED'}},
+  stats(){const info=engine.getGlInfo?.()??{};return {backend,idle,mode:qualityMode,scaling,degraded,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,proceduralNormalTextures:asset?0:authoredTextures.length,links:arcs.length,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,renderedFrames:totalFrames,fps:lastFps,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,recentFrameSamplesMs:frameWindow.samples(),renderWidth:engine.getRenderWidth(),renderHeight:engine.getRenderHeight(),hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier,graphics:{vendor:String(info.vendor??'unknown').slice(0,256),renderer:String(info.renderer??'unknown').slice(0,256),version:String(info.version??'unknown').slice(0,256)},hardwareGpuQualification:'NOT ASSERTED'}},
   dispose(){
    disposed=true;
    globalThis.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',visibility);for(const name of ['pointerdown','pointermove','pointerup','wheel','keydown'])canvas.removeEventListener(name,cameraWake);
