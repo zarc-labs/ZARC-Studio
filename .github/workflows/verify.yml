@@ -57,6 +57,9 @@ jobs:
         run: bash tools/ci-gate.sh graphics_runtime_path node tools/graphics-dependency.mjs --check runtime
       - name: Bind the documented start commands to real scripts
         run: bash tools/ci-gate.sh documented_start_path node tools/graphics-dependency.mjs --check documentation
+      - run: bash tools/ci-gate.sh source_quality python tools/source_quality.py
+      - run: bash tools/ci-gate.sh source_quality_tests python -m unittest discover -s tests -p test_source_quality.py -v
+      - run: bash tools/ci-gate.sh verify_entrypoint_tests python -m unittest discover -s tests -p test_verify_entrypoint.py -v
       - run: bash tools/ci-gate.sh register_validate python tools/verify.py
       - run: bash tools/ci-gate.sh register_self_test python tools/register.py --self-test
       - run: bash tools/ci-gate.sh requirements_quality python tools/requirements_quality.py
@@ -88,6 +91,7 @@ jobs:
           bash tools/ci-gate.sh --summary \
             reference_performance dependency_install offline_install_tests licence_check \
             graphics_runtime_path documented_start_path \
+            source_quality source_quality_tests verify_entrypoint_tests \
             register_validate register_self_test requirements_quality requirements_quality_tests \
             tasks_validate tasks_self_test baseline_validate baseline_self_test \
             features_validate features_self_test benchmark_validate benchmark_self_test \

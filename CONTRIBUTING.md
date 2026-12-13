@@ -52,9 +52,11 @@ All participants are expected to uphold the [Contributor Covenant Code of Conduc
 ## Code Standards
 
 - **JavaScript/Modules**: Use ES modules (`.mjs`). Follow the existing module boundary rules documented in [architecture boundaries](docs/architecture-boundaries.md).
-- **Python**: Follow PEP 8. Use type hints where practical. Target Python 3.10+.
+- **Python**: Follow PEP 8. Use type hints where practical. Target Python 3.10+. Use snake_case for importable Python modules and `test_*.py` for discoverable unit tests. Existing executable names are migration candidates, not permission to break callers.
 - **Commit messages**: Use imperative mood, concise subject line. Reference issue numbers where applicable.
 - **Tests**: Add or update tests for any behavioral change. The project uses `node --test` for JavaScript and standard Python test tooling.
+
+Run `python tools/source_quality.py` to check portable tracked paths and Python syntax. Naming candidates are reported for coordinated review; the check does not claim semantic or language-wide code review.
 
 ## Dependency Policy
 

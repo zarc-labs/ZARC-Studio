@@ -10,8 +10,14 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import register  # noqa: E402
 
-try:
-    sys.exit(register.main(sys.argv[1:]))
-except register.RegisterError as error:
-    print(f'register: {error}', file=sys.stderr)
-    sys.exit(1)
+def main(argv=None):
+    """Run the register validator without executing it on module import."""
+    try:
+        return register.main(sys.argv[1:] if argv is None else argv)
+    except register.RegisterError as error:
+        print(f'register: {error}', file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
