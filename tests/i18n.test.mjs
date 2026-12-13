@@ -76,3 +76,19 @@ test('quick-start cards and controlled-workflow help have explicit translated ch
  assert.notEqual(i.t('helpControlled'),catalogs.en.helpControlled);
  assert.match(i.t('quickVehicleHelp'),/ECU/);
 });
+
+test('role preset localization preserves stable IDs and translates all labels',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ const block=html.match(/<select id="roleWorkspacePreset">([\s\S]*?)<\/select>/)[1];
+ const options=[...block.matchAll(/<option value="([^"]+)" data-i18n="([^"]+)"/g)];
+ assert.deepEqual(options.map(x=>x[1]),['explorer','student','engineer','developer','oem','executive']);
+ for(const lang of Object.keys(languages)){
+  const i=createI18n({preferredLanguages:[lang]});
+  for(const [,id,key] of options){assert.ok(Object.hasOwn(catalogs[lang],key),lang+': '+id);assert.ok(i.t(key).trim());}
+  assert.ok(i.t('rolePresetApplied',{name:'OEM'}).includes('OEM'));
+  assert.ok(i.t('rolePresetHelp').trim());
+ }
+ assert.equal(catalogs.en.rolePresetExplorer,'Explorer');
+ assert.notEqual(catalogs.de.rolePresetHelp,catalogs.en.rolePresetHelp);
+ assert.notEqual(catalogs.ar.rolePresetHelp,catalogs.en.rolePresetHelp);
+});
