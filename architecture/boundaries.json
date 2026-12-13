@@ -146,7 +146,7 @@
     },
     {
       "id": "desktop",
-      "description": "Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; isolated native main with explicit one-shot document and local storage-only grants. CommonJS preloads have dedicated tests outside the ES-module graph. Structural checks do not qualify native process isolation.",
+      "description": "Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; isolated native main with explicit one-shot document, local storage-only and revision-scoped presentation docking grants. CommonJS preloads have dedicated tests outside the ES-module graph. Structural checks do not qualify native process isolation.",
       "files": [
         "desktop/main.mjs",
         "desktop/ipc.mjs",
@@ -157,7 +157,9 @@
         "desktop/native-session.mjs",
         "desktop/native-shell.mjs",
         "desktop/native-documents.mjs",
-        "desktop/native-workspace.mjs"
+        "desktop/native-workspace.mjs",
+        "desktop/native-performance.mjs",
+        "desktop/native-dock.mjs"
       ],
       "may_import": [
         "core",

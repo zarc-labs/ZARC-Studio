@@ -84,6 +84,37 @@ export function serializeProject(snapshot){
  return text;
 }
 
+// A portable configuration-only checkpoint. No capture, credentials, scratch,
+// runtime authorization, or claim of physical state is included by this schema.
+export const ARCHITECTURE_SNAPSHOT_SCHEMA='zarc-studio.architecture-snapshot/1';
+export const MAX_ARCHITECTURE_SNAPSHOT_BYTES=2010000;
+export function exportArchitectureSnapshot(configuration){
+ const document=parseProject(serializeProject(configuration));
+ const text=JSON.stringify({schema:ARCHITECTURE_SNAPSHOT_SCHEMA,configuration:document});
+ if(size(text)>MAX_ARCHITECTURE_SNAPSHOT_BYTES)throw Error('Architecture snapshot exceeds byte limit');
+ return text;
+}
+export function parseArchitectureSnapshot(text){
+ if(typeof text!=='string'||size(text)>MAX_ARCHITECTURE_SNAPSHOT_BYTES)throw Error('Invalid or oversized architecture snapshot');
+ const v=JSON.parse(text);
+ if(!v||typeof v!=='object'||Array.isArray(v)||Object.keys(v).length!==2||v.schema!==ARCHITECTURE_SNAPSHOT_SCHEMA||!Object.hasOwn(v,'configuration'))throw Error('Unsupported architecture snapshot');
+ return parseProject(serializeProject(v.configuration));
+}
+export function stageArchitectureRestore(current,imported,projectId){
+ if(typeof projectId!=='string'||!projectId)throw Error('Active project identity required');
+ const before=serializeProject(current),after=serializeProject(imported);
+ const a=parseProject(before),b=parseProject(after);
+ if(a.name!==b.name||a.kind!==b.kind)throw Error('Snapshot name and vehicle kind must match the active project');
+ if(before===after)throw Error('Snapshot already matches active configuration');
+ return Object.freeze({projectId,before,after});
+}
+export function resolveArchitectureRestore(stage,current,projectId){
+ if(!stage||stage.projectId!==projectId||stage.before!==serializeProject(current))throw Error('Architecture snapshot review is stale; import and review again');
+ const candidate=parseProject(stage.after);
+ stageArchitectureRestore(current,candidate,projectId);
+ return candidate;
+}
+
 /* Portable, bounded collection of validated configuration snapshots. This is
    a user-exported workspace document, not a native filesystem or live session.
    All mutations validate the complete candidate before publishing any state. */

@@ -1,5 +1,5 @@
 /* Nested workbench uses the existing real panel DOM, with independently scrollable groups. */
-.tab-bar.nested-dock-enabled > :not(#nestedDockToggle):not(#detachMonitor){display:none}
+.tab-bar.nested-dock-enabled > :not(#nestedDockToggle):not(#detachMonitor):not(#nativeDetachTab):not(#nativeReattachTab){display:none}
 .page-deck.nested-docking{display:flex;flex-direction:column;height:clamp(420px,72vh,1000px);min-width:0;overflow:hidden}
 .nested-dock-status{flex:0 0 auto;font-size:.8rem;color:var(--muted);padding:4px 8px;margin:0}
 .nested-docking > .nested-group,.nested-docking > .nested-split{flex:1 1 0;min-height:0;min-width:0}

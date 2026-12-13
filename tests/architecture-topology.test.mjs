@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {template,architectures,types} from '../lab/domain.mjs';
 import {ArchitectureProject as Project,inspectArchitecture,compareArchitecture} from '../lab/architecture-topology.mjs';
-import {inspectArchitecture as inspectShared,compareArchitecture as compareShared} from '../lab/architecture-model.mjs';
+import {inspectArchitecture as inspectShared,compareArchitecture as compareShared,componentDependencyView,filterDeclaredLinks} from '../lab/architecture-model.mjs';
 test('architecture inspection supports every built-in topology and is deterministic',()=>{
  for(const a of architectures)for(const k of Object.keys(types)){
   const p=template(k,a),before=JSON.stringify(p),report=inspectArchitecture(p);
@@ -87,4 +87,24 @@ test('legacy service projection excludes arbitrary extension fields',()=>{
  p.services[0].extension={unreviewed:true};
  assert.equal(Object.hasOwn(inspectArchitecture(p).services.find(s=>s.id===p.services[0].id),'extension'),false);
  assert.equal(Object.hasOwn(inspectShared(p).services.find(s=>s.id===p.services[0].id),'extension'),true);
+});
+
+test('component dependency projection retains directed edges and all declared link kinds',()=>{
+ const p=template();p.links.push({from:'ecu-1',to:'ecu-0',kind:'power'});
+ const report=inspectShared(p),view=componentDependencyView(report,'ecu-0');
+ assert.equal(view.component.id,'ecu-0');assert.equal(view.network.length,2);assert.equal(view.electrical.length,1);
+ assert.equal(view.software.length,5);assert.ok(view.software.every(d=>d.fromService==='motion'));
+ assert.ok(view.software.some(d=>d.network==='same-host'));assert.ok(view.software.some(d=>d.network==='declared-path'));
+ assert.deepEqual(componentDependencyView(report,'ecu-1').software,[{fromService:'motion',toService:'drive',fromEcu:'ecu-0',toEcu:'ecu-1',network:'declared-path'}]);
+ assert.deepEqual(filterDeclaredLinks(p.links,'all'),p.links);assert.equal(filterDeclaredLinks(p.links,'network').length,2);assert.equal(filterDeclaredLinks(p.links,'power').length,1);assert.throws(()=>filterDeclaredLinks(p.links,'unknown'),/Unknown declared connection layer/);
+});
+test('projection preserves disabled and disconnected declarations without treating power as network',()=>{
+ const p=template();p.links=p.links.filter(l=>l.to!=='ecu-1');p.links.push({from:'ecu-0',to:'ecu-1',kind:'power'});
+ let view=componentDependencyView(inspectShared(p),'ecu-1');assert.equal(view.network.length,0);assert.equal(view.electrical.length,1);assert.equal(view.software[0].network,'no-declared-path');
+ p.ecus[1].enabled=false;view=componentDependencyView(inspectShared(p),'ecu-1');assert.equal(view.component.enabled,false);assert.equal(view.electrical[0].endpointsEnabled,false);assert.equal(view.software[0].network,'endpoint-disabled');
+});
+test('component projections preserve report state and isolate empty or unknown selection',()=>{
+ const report=inspectShared(template()),before=JSON.stringify(report);const view=componentDependencyView(report,'ecu-0');view.network[0].from='changed';view.software[0].network='changed';view.component.name='changed';assert.equal(JSON.stringify(report),before);
+ assert.deepEqual(componentDependencyView(report,'missing'),{component:null,network:[],electrical:[],software:[]});
+ const empty=template();empty.ecus.push({id:'extra',name:'Extra',xyz:[0,0,0],cpu:1,cost:0,enabled:true,capabilities:[]});assert.deepEqual(componentDependencyView(inspectShared(empty),'extra'),{component:{id:'extra',name:'Extra',enabled:true},network:[],electrical:[],software:[]});
 });

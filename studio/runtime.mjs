@@ -6,7 +6,7 @@ import {createRuntimeClient,runtimeControls} from '../ui/runtime-client.mjs';
 import {createP01NativeProject,parseP01DemandSchedule} from '../lab/project.mjs';
 import {runtimeMeasurementViews} from '../lab/measurement.mjs';
 import {makeRenderer} from '../lab/renderer.mjs';
-import {describeRuntimeCapabilities,runtimeResourceEvidence,createRuntimeReportView,filterRuntimeReportRows,inspectRuntimeMemorySummary,MAX_RUNTIME_MEMORY_BYTES,runtimeReportSeries,runtimeReportReplay,runtimeSeriesPlot,createProvisionalP01Series,inspectVirtualDeploymentObservation,compareVirtualDeploymentObservations,MAX_DEPLOYMENT_OBSERVATION_BYTES} from './runtime-observation.mjs';
+import {describeRuntimeCapabilities,runtimeResourceEvidence,createRuntimeReportView,filterRuntimeReportRows,inspectRuntimeMemorySummary,MAX_RUNTIME_MEMORY_BYTES,runtimeReportSeries,runtimeReportReplay,runtimeSeriesPlot,createProvisionalP01Series,inspectVirtualDeploymentObservation,compareVirtualDeploymentObservations,MAX_DEPLOYMENT_OBSERVATION_BYTES,inspectHostDomainObservations,MAX_HOST_DOMAIN_OBSERVATION_BYTES,inspectHostWorkloadEvidence,hostWorkloadPage,MAX_HOST_TIMING_EVIDENCE_BYTES,compareRuntimeReportViews} from './runtime-observation.mjs';
 export function mountNativeRuntime($,notify,download,openMeasurement,t){
  const client=createRuntimeClient();let profile=null,descriptor=null,snapshot=null,active=null,busy=false,polling=false,timer=null,lastReport=null,epoch=0,recoveries=[],measurements=[],measuredOperation=null;
  const status=text=>{if($('nativeStatus').textContent!==text)$('nativeStatus').textContent=text;};
@@ -56,7 +56,7 @@ export function mountNativeRuntime($,notify,download,openMeasurement,t){
  liveTitle.textContent='Live P01 application-grant charts';
  liveHint.textContent='Provisional observations only; no physical ECU resource measurements or sealed evidence. Missing observations hide the plot.';
  liveLabel.textContent='Observed series ';liveLabel.append(liveSelect);liveState.setAttribute('role','status');
- const liveHold=element('button','Freeze native chart display'),liveHoldStatus=element('p','Live native chart display.'),liveTable=element('div');liveHold.type='button';liveHold.id='nativeLiveHold';liveHold.lang=liveHoldStatus.lang='en';liveHold.setAttribute('aria-pressed','false');liveHold.disabled=true;liveHoldStatus.setAttribute('role','status');liveTable.className='table-wrap';liveTable.tabIndex=0;liveTable.setAttribute('role','region');liveTable.setAttribute('aria-label','Exact displayed native grant samples');livePanel.append(liveTitle,liveHint,liveLabel,liveHold,liveHoldStatus,liveState,livePlot,liveValues,liveTable);$('nativeDiagnostics').after(livePanel);
+ const liveHold=element('button','Freeze native chart display'),liveHoldStatus=element('p','Live native chart display.'),liveTable=element('div');liveHold.type='button';liveHold.id='nativeLiveHold';liveHoldStatus.lang='en';liveHold.textContent=t('a11yFreezeNative');liveHold.setAttribute('aria-pressed','false');liveHold.disabled=true;liveHoldStatus.setAttribute('role','status');liveTable.className='table-wrap';liveTable.tabIndex=0;liveTable.setAttribute('role','region');liveTable.setAttribute('aria-label','Exact displayed native grant samples');livePanel.append(liveTitle,liveHint,liveLabel,liveHold,liveHoldStatus,liveState,livePlot,liveValues,liveTable);$('nativeDiagnostics').after(livePanel);
  function hideLivePlot(reason='UNAVAILABLE — no provisional native grant capture.',reset=false){
   if(reset){livePrefix=null;liveSelect.replaceChildren();}
   nativeDisplay.invalidate();liveHold.disabled=true;liveHold.setAttribute('aria-pressed','false');liveHoldStatus.textContent='No live chart available.';liveTable.replaceChildren();
@@ -119,6 +119,83 @@ export function mountNativeRuntime($,notify,download,openMeasurement,t){
   finally{if(attempt===deploymentEpoch)deploymentRead.disabled=false;}
  };
  clearDeploymentView();
+ const domainPanel=document.createElement('details'),domainTitle=document.createElement('summary'),domainHint=document.createElement('p'),domainFile=document.createElement('input'),domainPin=document.createElement('input'),domainRead=document.createElement('button'),domainClear=document.createElement('button'),domainState=document.createElement('p'),domainRows=document.createElement('tbody');
+ domainTitle.textContent='Offline host network and energy evidence';domainHint.textContent='Import ZARC host-domain-observations/1 with an independent record SHA-256. Whole-interface and whole-power-domain counters only; no ECU or process attribution.';
+ domainFile.type='file';domainFile.accept='.json,application/json';domainPin.type='text';domainPin.maxLength=64;domainPin.autocomplete='off';domainPin.spellcheck=false;
+ const domainFileLabel=document.createElement('label'),domainPinLabel=document.createElement('label');domainFileLabel.textContent='Host domain evidence ';domainFileLabel.append(domainFile);domainPinLabel.textContent='Expected record SHA-256 ';domainPinLabel.append(domainPin);
+ domainRead.type=domainClear.type='button';domainRead.textContent='Inspect host domains';domainClear.textContent='Clear host domain evidence';domainState.setAttribute('role','status');
+ const domainTable=document.createElement('table'),domainHead=document.createElement('thead'),domainHeader=document.createElement('tr');
+ domainTable.setAttribute('aria-label','Host domain observations');
+ for(const name of ['Domain','Selection','Scope','Status','Metric','Value or reason']){const th=document.createElement('th');th.scope='col';th.textContent=name;domainHeader.append(th);}
+ domainHead.append(domainHeader);domainTable.append(domainHead,domainRows);
+ domainPanel.append(domainTitle,domainHint,domainFileLabel,domainPinLabel,domainRead,domainClear,domainState,domainTable);deploymentPanel.after(domainPanel);
+ let domainEpoch=0;
+ function clearDomainView(){
+  domainEpoch++;domainFile.value='';domainPin.value='';domainRead.disabled=false;domainRows.replaceChildren();domainState.textContent='UNAVAILABLE — no independently pinned host domain evidence inspected.';
+ }
+ domainClear.onclick=clearDomainView;
+ domainRead.onclick=async()=>{
+  const attempt=++domainEpoch,file=domainFile.files?.[0],pin=domainPin.value.trim();
+  domainRead.disabled=true;domainRows.replaceChildren();domainState.textContent='Inspecting supplied host domain evidence.';
+  try{
+   if(!file||file.size<1||file.size>MAX_HOST_DOMAIN_OBSERVATION_BYTES)throw Error('Select a bounded host domain observation JSON file');
+   const view=await inspectHostDomainObservations(await file.text(),pin);
+   if(attempt!==domainEpoch)return;
+   for(const row of view.rows){
+    for(const [metric,value] of row.values?Object.entries(row.values):[['UNAVAILABLE',row.reason]]){
+     const tr=document.createElement('tr');
+     for(const cell of [row.kind,row.selection??'UNAVAILABLE',row.scope,row.status,metric,value]){const td=document.createElement('td');td.textContent=String(cell);tr.append(td);}
+     domainRows.append(tr);
+    }
+   }
+   const r=view.record;domainState.textContent=view.interpretation+' · workload '+r.workload_id+' '+r.workload_result+' · declared source '+r.declared_source_commit+' · configuration '+r.declared_configuration_sha256+' · record '+view.recordSha256+' · acceptance NOT RUN.';
+  }catch(e){if(attempt===domainEpoch){domainRows.replaceChildren();domainState.textContent='UNAVAILABLE — '+e.message;}}
+  finally{if(attempt===domainEpoch)domainRead.disabled=false;}
+ };
+ clearDomainView();
+ const timingPanel=document.createElement('details'),timingTitle=document.createElement('summary'),timingHint=document.createElement('p'),timingFile=document.createElement('input'),timingPin=document.createElement('input'),timingRead=document.createElement('button'),timingClear=document.createElement('button'),timingState=document.createElement('p'),timingSummary=document.createElement('pre'),timingRows=document.createElement('tbody');
+ timingTitle.textContent='Offline host workload timing and deadline evidence';timingHint.textContent='Inspect ZARC portable host-resource-evidence/1 JSON using an independent record SHA-256. These candidate host deadlines do not establish ECU deadlines or physical timing.';
+ timingFile.type='file';timingFile.accept='.json,application/json';timingPin.type='text';timingPin.maxLength=64;timingPin.autocomplete='off';timingPin.spellcheck=false;
+ const timingFileLabel=document.createElement('label'),timingPinLabel=document.createElement('label');timingFileLabel.textContent='Host timing evidence ';timingFileLabel.append(timingFile);timingPinLabel.textContent='Expected record SHA-256 ';timingPinLabel.append(timingPin);
+ timingRead.type=timingClear.type='button';timingRead.textContent='Inspect host timing';timingClear.textContent='Clear host timing evidence';timingState.setAttribute('role','status');
+ const timingTable=document.createElement('table'),timingHead=document.createElement('thead'),timingHeader=document.createElement('tr');
+ timingTable.setAttribute('aria-label','Host workload timing samples');
+ for(const name of ['Sample','Release (ns)','Completion (ns)','Elapsed (ns)','Candidate deadline','Outcome','Error','Elapsed relative to deadline']){const th=document.createElement('th');th.scope='col';th.textContent=name;timingHeader.append(th);}
+ timingHead.append(timingHeader);timingTable.append(timingHead,timingRows);
+ const timingPrev=document.createElement('button'),timingNext=document.createElement('button'),timingPageState=document.createElement('span'),timingMisses=document.createElement('input'),timingMissesLabel=document.createElement('label');
+ timingPrev.type=timingNext.type='button';timingPrev.textContent='Previous 100';timingNext.textContent='Next 100';timingMisses.type='checkbox';timingMissesLabel.append(timingMisses,document.createTextNode(' Deadline misses only'));timingPageState.setAttribute('role','status');
+ timingPanel.append(timingTitle,timingHint,timingFileLabel,timingPinLabel,timingRead,timingClear,timingState,timingSummary,timingMissesLabel,timingPrev,timingNext,timingPageState,timingTable);domainPanel.after(timingPanel);
+ let timingEpoch=0,timingView=null,timingPage=0;
+ function renderTimingPage(){
+  timingRows.replaceChildren();timingMisses.disabled=!timingView;
+  if(!timingView){timingPrev.disabled=timingNext.disabled=true;timingPageState.textContent='No samples.';return;}
+  const p=hostWorkloadPage(timingView,timingPage,{missesOnly:timingMisses.checked});
+  timingPrev.disabled=p.page===0;timingNext.disabled=p.page+1>=p.pages;timingPageState.textContent='Page '+(p.page+1)+' / '+p.pages+' · '+p.total+' selected samples';
+  const deadline=timingView.record.candidate_deadline_ns;
+  for(const s of p.rows){
+   const tr=document.createElement('tr');
+   for(const value of [s.index,s.release_ns,s.completion_ns,s.elapsed_ns,s.deadline_missed?'MISSED':'WITHIN CANDIDATE',s.outcome,s.error_type??'—']){const td=document.createElement('td');td.textContent=String(value);tr.append(td);}
+   const td=document.createElement('td'),m=document.createElement('meter');m.min=0;m.max=1;m.value=Math.min(1,s.elapsed_ns/deadline);m.setAttribute('aria-label','Elapsed relative to host candidate deadline; capped at 100 percent');td.append(m,document.createTextNode(' '+(100*s.elapsed_ns/deadline).toFixed(1)+'%'));tr.append(td);timingRows.append(tr);
+  }
+ }
+ timingPrev.onclick=()=>{timingPage--;renderTimingPage();};timingNext.onclick=()=>{timingPage++;renderTimingPage();};timingMisses.onchange=()=>{timingPage=0;renderTimingPage();};
+ function clearTimingView(){
+  timingEpoch++;timingView=null;timingPage=0;timingMisses.checked=false;timingFile.value='';timingPin.value='';timingRead.disabled=false;timingSummary.textContent='';timingState.textContent='UNAVAILABLE — no independently pinned host timing evidence inspected.';renderTimingPage();
+ }
+ timingClear.onclick=clearTimingView;
+ timingRead.onclick=async()=>{
+  const attempt=++timingEpoch,file=timingFile.files?.[0],pin=timingPin.value.trim();
+  timingRead.disabled=true;timingView=null;timingPage=0;timingSummary.textContent='';renderTimingPage();timingState.textContent='Inspecting supplied host timing evidence.';
+  try{
+   if(!file||file.size<1||file.size>MAX_HOST_TIMING_EVIDENCE_BYTES)throw Error('Select a bounded portable host timing JSON file');
+   const view=await inspectHostWorkloadEvidence(await file.text(),pin);
+   if(attempt!==timingEpoch)return;
+   timingView=view;const r=view.record;timingState.textContent=view.interpretation+' · '+r.workload_id+' · '+r.host_result+' · acceptance NOT RUN.';
+   timingSummary.textContent=JSON.stringify({record_sha256:view.recordSha256,declared_source_commit:r.declared_source_commit,declared_configuration_sha256:r.declared_configuration_sha256,candidate_deadline_ns:r.candidate_deadline_ns,requested_samples:r.requested_samples,recorded_samples:r.recorded_samples,completed_samples:r.completed_samples,failed_samples:r.failed_samples,unexecuted_samples:r.unexecuted_samples,deadline_misses:r.deadline_misses,wall_elapsed_ns:r.wall_elapsed_ns,process_cpu_ns:r.process_cpu_ns,peak_traced_python_bytes:r.peak_traced_python_bytes,process_lifetime_peak_rss_bytes:r.process_lifetime_peak_rss_bytes??'UNAVAILABLE',process_storage_delta_bytes:r.process_storage_delta_bytes??'UNAVAILABLE',nearest_rank_elapsed_percentiles_including_failed_samples:view.summary,unavailable:r.unavailable},null,2);renderTimingPage();
+  }catch(e){if(attempt===timingEpoch){timingView=null;timingSummary.textContent='';renderTimingPage();timingState.textContent='UNAVAILABLE — '+e.message;}}
+  finally{if(attempt===timingEpoch)timingRead.disabled=false;}
+ };
+ clearTimingView();
  function clearMemoryView(){
   memoryEpoch++;$('nativeMemoryFile').value='';$('nativeMemoryPin').value='';$('nativeMemoryRows').replaceChildren();
   $('nativeMemoryState').textContent='UNAVAILABLE — no independently pinned memory summary inspected.';$('nativeMemoryOpen').disabled=false;
@@ -168,6 +245,38 @@ export function mountNativeRuntime($,notify,download,openMeasurement,t){
   }
   root.append(svg);
  }
+ const comparePanel=document.createElement('details'),compareTitle=document.createElement('summary'),compareHint=document.createElement('p'),compareSet=document.createElement('button'),compareClear=document.createElement('button'),compareExport=document.createElement('button'),compareChanges=document.createElement('input'),compareChangesLabel=document.createElement('label'),compareState=document.createElement('p'),compareRows=document.createElement('tbody');
+ compareTitle.textContent='Retained runtime session comparison';compareHint.textContent='Select a completed report as baseline, then run the same provider again. Comparison pairs report ordinals and component/observation/clock labels, not synchronized time. Baseline clears on profile, project or connection changes.';
+ compareSet.type=compareClear.type=compareExport.type='button';compareSet.textContent='Use current report as baseline';compareClear.textContent='Clear baseline';compareExport.textContent='Export comparison';compareChanges.type='checkbox';compareChanges.checked=true;compareChangesLabel.append(compareChanges,document.createTextNode(' Show changed or missing values only'));compareState.setAttribute('role','status');
+ const compareTable=document.createElement('table'),compareHead=document.createElement('thead'),compareHeader=document.createElement('tr');compareTable.setAttribute('aria-label','Retained runtime session comparison');
+ for(const name of ['Ordinal','Component','Observation','Clock label','Baseline source time','Current source time','Status','Baseline values','Current values','Changed fields']){const th=document.createElement('th');th.scope='col';th.textContent=name;compareHeader.append(th);}
+ compareHead.append(compareHeader);compareTable.append(compareHead,compareRows);
+ comparePanel.append(compareTitle,compareHint,compareSet,compareClear,compareExport,compareChangesLabel,compareState,compareTable);$('nativeObservationRows').closest('details').after(comparePanel);
+ let comparisonBaseline=null,comparisonResult=null;
+ function renderComparison(){
+  compareRows.replaceChildren();compareSet.disabled=!reportView?.rows.length;compareClear.disabled=!comparisonBaseline;compareExport.disabled=!comparisonResult;compareChanges.disabled=!comparisonResult;
+  if(!comparisonBaseline){compareState.textContent='UNAVAILABLE — select a completed report as baseline.';return;}
+  if(!comparisonResult){compareState.textContent='Baseline '+comparisonBaseline.identity.sessionId+' retained. Run the same provider again to compare.';return;}
+  const rows=comparisonResult.rows.filter(r=>!compareChanges.checked||r.status!=='SAME_VALUES');
+  compareState.textContent=comparisonResult.interpretation+' · '+rows.length+'/'+comparisonResult.rows.length+' rows · baseline '+comparisonResult.baseline.identity.sessionId+' · current '+comparisonResult.current.identity.sessionId+' · '+JSON.stringify(comparisonResult.counts);
+  for(const r of rows){
+   const tr=document.createElement('tr');
+   for(const v of [r.ordinal,r.component,r.kind,r.clock??'UNAVAILABLE',r.beforeTimeMs===null?'UNAVAILABLE':r.beforeTimeMs+' ms',r.afterTimeMs===null?'UNAVAILABLE':r.afterTimeMs+' ms',r.status,r.beforeValues===null?'UNAVAILABLE':JSON.stringify(r.beforeValues),r.afterValues===null?'UNAVAILABLE':JSON.stringify(r.afterValues),r.changedFields.join(', ')]){
+    const td=document.createElement('td');td.textContent=String(v);tr.append(td);}
+   compareRows.append(tr);
+  }
+ }
+ function updateComparison(){
+  comparisonResult=null;
+  if(comparisonBaseline&&reportView&&comparisonBaseline.identity.sessionId!==reportView.identity.sessionId){
+   try{comparisonResult=compareRuntimeReportViews(comparisonBaseline,reportView);}
+   catch(e){renderComparison();compareState.textContent='Comparison UNAVAILABLE — '+e.message;return;}
+  }
+  renderComparison();
+ }
+ function clearComparison(){comparisonBaseline=null;comparisonResult=null;compareChanges.checked=true;renderComparison();}
+ compareSet.onclick=()=>{if(reportView?.rows.length){comparisonBaseline=createRuntimeReportView(reportView.identity,reportView.report,reportView.providerVersion);updateComparison();}};
+ compareClear.onclick=clearComparison;compareChanges.onchange=renderComparison;compareExport.onclick=()=>{if(comparisonResult)download('zarc-runtime-session-comparison.json',JSON.stringify(comparisonResult,null,2));};
  function renderReportRows(){
   const root=$('nativeObservationRows');root.replaceChildren();
   $('nativeObservationExport').disabled=!reportView;
@@ -196,7 +305,7 @@ export function mountNativeRuntime($,notify,download,openMeasurement,t){
   reportSeries=view?runtimeReportSeries(view):[];
   $('nativeObservationSeries').replaceChildren(...reportSeries.map(s=>new Option(s.component+' / '+s.field+' · '+(s.clock??'ordinal only'),s.key)));
   const length=view?.report.frames?.length??0;$('nativeObservationReplay').max=String(length);$('nativeObservationReplay').value=String(length);
-  renderReportRows();
+  renderReportRows();updateComparison();
  }
  $('nativeObservationComponent').onchange=renderReportRows;
  $('nativeObservationQuery').oninput=renderReportRows;
@@ -215,7 +324,7 @@ export function mountNativeRuntime($,notify,download,openMeasurement,t){
  $('nativeTwinFollow').onchange=()=>{if($('nativeTwinFollow').checked&&twinFrames.length){$('nativeTwinFrame').value=String(twinFrames.length);renderTwin();}};$('nativeTwinFrame').oninput=()=>{try{renderTwin();}catch(e){notify(e.message);}};
  $('nativeTwinOpen').onclick=async()=>{if(!twinFrames.length||twinRenderer||twinOpening)return;const attempt=++twinEpoch;twinOpening=true;$('nativeTwinOpen').disabled=true;$('nativeTwinCanvas').hidden=false;let candidate=null;try{candidate=await makeRenderer($('nativeTwinCanvas'),id=>{roleSelection=id;renderTwin();},()=>{if(attempt===twinEpoch&&twinRenderer)$('nativeTwinStats').textContent=JSON.stringify(twinRenderer.stats(),null,2);},{authoredGeometry:true});if(attempt!==twinEpoch){candidate.dispose();return;}candidate.setFlows(false);candidate.sync(twinModel,roleSelection);candidate.motion(null);candidate.setView('xray');twinRenderer=candidate;$('nativeTwinStats').textContent=JSON.stringify(candidate.stats(),null,2);$('nativeTwinClose').disabled=false;renderTwin();}catch(e){candidate?.dispose();if(attempt===twinEpoch){twinRenderer=null;$('nativeTwinCanvas').hidden=true;$('nativeTwinOpen').disabled=false;notify('Native 3D unavailable; retained values remain: '+e.message);}}finally{if(attempt===twinEpoch)twinOpening=false;}};
  $('nativeTwinClose').onclick=closeTwinRenderer;
- function clearMeasurements(){clearDeploymentView();hideLivePlot(undefined,true);clearMeasurementHierarchy();clearMemoryView();setReportView();renderResourceEvidence();clearTwin();$('nativeDiagnostics').textContent='';measurements=[];measuredOperation=null;$('nativeMeasurement').replaceChildren();}
+ function clearMeasurements({preserveComparison=false}={}){if(!preserveComparison)clearComparison();clearTimingView();clearDomainView();clearDeploymentView();hideLivePlot(undefined,true);clearMeasurementHierarchy();clearMemoryView();setReportView();renderResourceEvidence();clearTwin();$('nativeDiagnostics').textContent='';measurements=[];measuredOperation=null;$('nativeMeasurement').replaceChildren();}
  function controls(){const c=runtimeControls(descriptor,profile,snapshot,Boolean(active),busy||polling);
   $('nativeConnect').disabled=Boolean(active)||busy||polling;$('nativeToken').disabled=$('nativeConnect').disabled;$('nativeDisconnect').disabled=!client.session||busy||polling;
   $('nativeProfile').disabled=!client.session||Boolean(active)||busy||polling;
@@ -261,7 +370,7 @@ export function mountNativeRuntime($,notify,download,openMeasurement,t){
    if(value.cleanupPending||['queued','running'].includes(value.operation.status))timer=setTimeout(()=>{timer=null;poll();},300);
    else{try{await client.invoke(IPC.UNSUBSCRIBE_OPERATION,{subscription:op.subscription});}catch(e){notify('Terminal result retained; subscription cleanup failed: '+e.message);}active=null;}
   }catch(e){if(livePrefix)hideLivePlot('UNAVAILABLE — observation interrupted; retry required.');if(twinProvisional)$('nativeTwinState').textContent='Observation interrupted · last provisional frame only · acceptance NOT RUN';status('Observation interrupted: '+e.message+' · retry; no synthetic fallback.');}finally{polling=false;controls();}}
- $('nativeRun').onclick=async()=>{if(!runtimeControls(descriptor,profile,snapshot,Boolean(active),busy||polling).run.enabled)return;busy=true;lastReport=null;snapshot=null;clearMeasurements();controls();$('nativeReport').textContent='Awaiting actual provider result.';
+ $('nativeRun').onclick=async()=>{if(!runtimeControls(descriptor,profile,snapshot,Boolean(active),busy||polling).run.enabled)return;busy=true;lastReport=null;snapshot=null;clearMeasurements({preserveComparison:true});controls();$('nativeReport').textContent='Awaiting actual provider result.';
   try{const input={providerId:profile.id};if(descriptor.capabilities.includes('batch-stimulus'))input.value=Number($('nativeStimulus').value);const {operation}=await client.invoke(IPC.START_OPERATION,{kind:'runtime.run',input});active={id:operation.id,profileId:profile.id,subscription:null};snapshot={operation,cleanupPending:true,cancelRequested:false,report:null};status('Host admitted operation '+operation.id);}
   catch(e){status(e.message);$('nativeReport').textContent='No result.';}finally{busy=false;controls();if(active)poll();}};
  $('nativeStop').onclick=async()=>{if(!active||!runtimeControls(descriptor,profile,snapshot,true,busy||polling).stop.enabled)return;busy=true;controls();try{const {operation,outcome}=await client.invoke(IPC.CANCEL_OPERATION,{operationId:active.id});snapshot={...snapshot,operation,cancelRequested:outcome.reason==='cancellation-requested'||snapshot.cancelRequested};status(outcome.reason);}catch(e){status(e.message);}finally{busy=false;controls();if(timer===null)poll();}};
@@ -272,5 +381,5 @@ export function mountNativeRuntime($,notify,download,openMeasurement,t){
  $('nativeP01Export').onclick=()=>{try{const p=createP01NativeProject({name:$('nativeP01Name').value,sourceRevision:$('nativeP01Revision').value.trim(),scenario:parseP01DemandSchedule($('nativeP01Demands').value)});download('zarc-p01-native-project.json',JSON.stringify(p,null,2));status('Exported P01 candidate; upstream admission and execution NOT RUN.');}catch(e){status(e.message);}};
  $('nativeP01Select').onclick=async()=>{if(!client.session?.projectSwitch||active||busy||polling)return;busy=true;controls();try{const s=await client.switchProject({name:$('nativeP01Name').value,sourceRevision:$('nativeP01Revision').value.trim(),demands:$('nativeP01Demands').value});$('nativeIdentity').textContent='Host project '+s.scope.projectId+' · generation '+s.scope.sessionGeneration;$('nativeProfile').replaceChildren(...s.profiles.map(p=>new Option(p.id+' · '+p.mode,p.id)));recoveries=[];$('nativeRecovery').replaceChildren();await select();status('Native project selected; no operation started.');}catch(e){status(e.message+' · reconnect if selection interrupted.');}finally{busy=false;controls();}};
  $('nativeMeasurementOpen').onclick=()=>{const m=measurements[Number($('nativeMeasurement').value)];if(m)openMeasurement(m.record);};
- clearMemoryView();setReportView();renderResourceEvidence();controls();return {refreshLocale(){if(!client.session)$('nativeIdentity').textContent=t('notConnected');},close(){clearDeploymentView();deploymentPanel.remove();hideLivePlot(undefined,true);livePanel.remove();clearMeasurementHierarchy();clearMemoryView();epoch++;active=null;clearTwin();if(timer!==null){clearTimeout(timer);timer=null;}client.disconnect();}};
+ clearMemoryView();setReportView();renderResourceEvidence();controls();return {refreshLocale(){liveHold.textContent=t('a11yFreezeNative');if(!client.session)$('nativeIdentity').textContent=t('notConnected');},close(){clearComparison();comparePanel.remove();clearTimingView();timingPanel.remove();clearDomainView();domainPanel.remove();clearDeploymentView();deploymentPanel.remove();hideLivePlot(undefined,true);livePanel.remove();clearMeasurementHierarchy();clearMemoryView();epoch++;active=null;clearTwin();if(timer!==null){clearTimeout(timer);timer=null;}client.disconnect();}};
 }

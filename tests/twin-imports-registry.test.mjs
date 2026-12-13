@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {webcrypto} from 'node:crypto';
+import {importedBoardParts,importedMeshParts,boardArcPoints} from '../lab/electronic-assembly.mjs';
+import {parseAsset} from '../lab/gltf.mjs';
 import {model,parse} from '../lab/digital-twin.mjs';
-import {fromGltf,fromKicadNetlist,fromKicadBoard,sourceDigest} from '../lab/twin-imports.mjs';
+import {fromGltf,fromKicadNetlist,fromKicadBoard,sourceDigest,triangulateBoardPolygon,readBoardPolygon} from '../lab/twin-imports.mjs';
 import {createAssetRegistry,parseAssetRegistry} from '../lab/twin-registry.mjs';
 import {verifyArtifactSignature} from '../requirements/artifact-signature.mjs';
 
@@ -85,4 +87,64 @@ test('PCB inspection preserves explicit stackup, local pad geometry and board-co
 });
 test('PCB inspection rejects dangling net, layer, malformed coordinates and invalid via dimensions',()=>{
  for(const bad of [board.replace('(net 1 "Signal")))', '(net 2 "Signal")))'),board.replace('(layer "F.Cu") (net 1)','(layer "missing") (net 1)'),board.replace('(width 0.25)','(width Infinity)'),board.replace('(drill 0.4)','(drill 1.1)'),board.slice(0,-1)])assert.throws(()=>fromKicadBoard(bad,scope));
+});
+
+test('board viewport projection retains hierarchy pick IDs and declared copper geometry without inventing a package',()=>{
+ const t=fromKicadBoard(board,scope),v=importedBoardParts(t);
+ assert.ok(v.scale>0);assert.ok(v.parts.length>=4);
+ for(const p of v.parts){assert.equal(t.node(p.id).classification,'user-supplied');assert.ok(p.size.every(x=>Number.isFinite(x)&&x>0));assert.ok(p.position.every(Number.isFinite));}
+ assert.ok(v.parts.some(p=>p.id==='segment/trace-1'));assert.ok(v.parts.some(p=>p.id==='via/via-1'&&p.round));assert.ok(v.description.includes('schematic layer spacing'));
+});
+test('declared circular routing arcs are retained and projected through their midpoint',()=>{
+ const arc='(arc (start 0 0) (mid 1 1) (end 2 0) (width 0.25) (layer "F.Cu") (net 1) (uuid "arc-1"))';
+ const t=fromKicadBoard(board.replace('(zone (net 1))',arc),scope),p=t.node('arc/arc-1').properties,points=boardArcPoints(p);
+ assert.deepEqual(points[0],[0,0]);assert.deepEqual(points.at(-1),[2,0]);assert.ok(points.some(([x,y])=>Math.abs(x-1)<1e-8&&Math.abs(y-1)<1e-8));
+ assert.ok(importedBoardParts(t).parts.filter(p=>p.id==='arc/arc-1').length>2);
+ assert.throws(()=>fromKicadBoard(board.replace('(zone (net 1))',arc.replace('(mid 1 1)','(mid 1 0)')),scope));
+});
+test('imported GLTF uses admitted triangles and corresponding hierarchy identity, not a bounding box',()=>{
+ const bytes=triangle(),t=fromGltf(bytes,scope),parts=importedMeshParts(parseAsset(bytes));
+ assert.equal(parts.length,1);const p=parts[0];assert.equal(t.node(p.id).kind,'geometry-part');assert.equal(p.positions.length,9);assert.equal(p.indices.length,3);assert.ok(p.positions.every(Number.isFinite));assert.equal(p.explode,0);
+});
+
+test('closed rectangular outline and source copper polygons produce pickable mesh surfaces',()=>{
+ const shape='(gr_rect (start 10 5) (end 20 15) (layer "Edge.Cuts"))';
+ const zone='(zone (net 1) (filled_polygon (layer "F.Cu") (pts (xy 11 6) (xy 19 6) (xy 19 14) (xy 15 10) (xy 11 14))))';
+ const t=fromKicadBoard(board.replace('(zone (net 1))',shape+' '+zone),scope);
+ assert.equal(t.node('outline').properties.areaMm2,100);
+ assert.equal(t.node('fill/0/0').kind,'copper-fill');
+ assert.equal(t.node('pcb').properties.omittedPolygonCount,0);
+ assert.ok(t.relationships('net/1').some(e=>e.from==='fill/0/0'));
+ const v=importedBoardParts(t);
+ const outline=v.parts.find(p=>p.id==='outline'),fill=v.parts.find(p=>p.id==='fill/0/0');
+ assert.equal(outline.indices.length,6);assert.equal(fill.indices.length,9);assert.ok(fill.positions.every(Number.isFinite));
+ assert.equal(outline.doubleSided,true);
+});
+test('simple concave triangulation preserves area and refuses touching and hole-bridged contours',()=>{
+ const polygon=[[0,0],[4,0],[4,4],[2,2],[0,4]],v=triangulateBoardPolygon(polygon);
+ let area=0;
+ for(let i=0;i<v.indices.length;i+=3){const [a,b,c]=v.indices.slice(i,i+3).map(j=>v.points[j]);area+=Math.abs((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))/2;}
+ assert.equal(area,12);assert.equal(area,v.areaMm2);
+ assert.equal(triangulateBoardPolygon(polygon.slice().reverse()).areaMm2,12);
+ assert.throws(()=>triangulateBoardPolygon([[0,0],[2,2],[0,2],[2,0]]));
+ assert.throws(()=>triangulateBoardPolygon([[0,0],[4,0],[4,4],[2,2],[1,2],[2,2],[0,4]]));
+});
+test('multiple outlines and bridged-hole copper are explicitly omitted, never solid-filled',()=>{
+ const extra='(gr_rect (start 0 0) (end 20 20) (layer "Edge.Cuts")) (gr_rect (start 1 1) (end 3 3) (layer "Edge.Cuts")) (zone (net 1) (filled_polygon (layer "F.Cu") (pts (xy 0 0) (xy 5 0) (xy 5 5) (xy 2 2) (xy 1 2) (xy 2 2) (xy 0 5))))';
+ const t=fromKicadBoard(board.replace('(zone (net 1))',extra),scope);
+ assert.equal(t.node('pcb').properties.omittedPolygonCount,2);
+ assert.throws(()=>t.node('outline'));assert.throws(()=>t.node('fill/0/0'));
+});
+test('unordered line outline closes without guessed connections',()=>{
+ const lines='(gr_line (start 0 0) (end 4 0) (layer "Edge.Cuts")) (gr_line (start 4 4) (end 0 4) (layer "Edge.Cuts")) (gr_line (start 4 0) (end 4 4) (layer "Edge.Cuts")) (gr_line (start 0 0) (end 0 4) (layer "Edge.Cuts"))';
+ const t=fromKicadBoard(board.replace('(zone (net 1))',lines),scope);
+ assert.equal(readBoardPolygon(t.node('outline').properties).areaMm2,16);
+ const broken=fromKicadBoard(board.replace('(zone (net 1))',lines.replace('(end 0 4))','(end 0 3))').replace('(end 0 4) (layer','(end 0 3) (layer')),scope);
+ assert.throws(()=>broken.node('outline'));
+});
+test('imported mesh projection preserves base material factors and alpha mode',()=>{
+ const parsed=parseAsset(triangle()),m=parsed.meshes[0];
+ m.material={name:'Declared finish',baseColor:[.2,.4,.6,.7],metallic:.3,roughness:.8,doubleSided:true,alphaMode:'BLEND',alphaCutoff:.4};
+ const part=importedMeshParts(parsed)[0];
+ assert.deepEqual(part.surface,{name:'Declared finish',baseColor:[.2,.4,.6,.7],metallic:.3,roughness:.8,doubleSided:true,alphaMode:'BLEND',alphaCutoff:.4});
 });
