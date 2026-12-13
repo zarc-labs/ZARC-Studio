@@ -86,3 +86,21 @@ test('isolated candidate creation has explicit action and cannot reuse approval'
  assert.throws(()=>a.applyConfiguration(r.id));assert.equal(created,0);
  a.applyConfiguration(r.id,'candidate');assert.equal(created,1);assert.throws(()=>a.applyConfiguration(r.id,'candidate'));
 });
+
+test('preview and proposal expiry, provider provenance, scope IDs never reused',async()=>{
+ let time=1000,scope=1,text=item.text;
+ const a=createAssistant({scope:()=>scope,now:()=>time,notes:{read:()=>text,write:v=>{text=v;}}});
+ a.configure({...config,allowNotes:true});const expired=a.prepare('documentation','review',[item]);
+ time+=120000;await assert.rejects(a.submit(expired.id));
+ const valid=a.prepare('documentation','review',[item]);const r=await a.submit(valid.id);
+ assert.equal(r.providerId,'deterministic-mock');assert.equal(r.createdAt,time);assert.equal(r.expiresAt,time+300000);
+ time=r.expiresAt;assert.equal(a.state().canApproveResult,false);assert.throws(()=>a.applyNotes(r.id));assert.equal(text,item.text);
+ scope=2;a.sync();a.configure(config);const later=a.prepare('document-search','review',[item]);assert.ok(later.id>r.id);await assert.rejects(a.submit(valid.id));
+});
+test('operator provider admission expiry rejects late response',async()=>{
+ let time=1000,resolve;
+ const p={id:'expiring',authorized:true,validUntil:()=>2000,respond:()=>new Promise(r=>resolve=r)};
+ const a=createAssistant({scope:()=>1,now:()=>time,providers:[p]});a.configure({...config,provider:p.id});
+ const job=a.submit(a.prepare('document-search','review',[item]).id);time=2000;resolve({answer:'late',citations:['notes'],uncertainty:'unknown',proposal:null});
+ await assert.rejects(job);assert.equal(a.state().providerAvailable,false);assert.throws(()=>a.prepare('document-search','review',[item]));
+});
