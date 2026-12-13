@@ -59,4 +59,10 @@ export function validateLayout(value){
 }
 
 /* Actual declared project data only. No observation or hardware-health inference. */
-export function overlayRows(project,available){const resources=declaredResources(project);return resources.map(row=>{const services=project.services.filter(s=>s.ecu===row.id);return {...row,services:services.length,available:services.filter(s=>available[s.id]===true).length,unavailable:services.filter(s=>available[s.id]!==true).length,powerLinks:project.links.filter(l=>l.kind==='power'&&(l.from===row.id||l.to===row.id)).length};});}
+export function overlayRows(project,available){
+ const resources=declaredResources(project),counts=new Map();
+ for(const row of resources)if(row.id===row.id&&!counts.has(row.id))counts.set(row.id,{services:0,available:0,unavailable:0,powerLinks:0});
+ for(const s of project.services){const c=counts.get(s.ecu);if(c){c.services++;if(available[s.id]===true)c.available++;else c.unavailable++;}}
+ for(const l of project.links){if(l.kind!=='power')continue;const from=counts.get(l.from),to=counts.get(l.to);if(from)from.powerLinks++;if(to&&to!==from)to.powerLinks++;}
+ return resources.map(row=>({...row,...(counts.get(row.id)??{services:0,available:0,unavailable:0,powerLinks:0})}));
+}
