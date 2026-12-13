@@ -15,7 +15,7 @@ import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-APP_PATHS = ('index.html', 'package.json', 'package-lock.json', 'LICENSE', 'desktop', 'core', 'lab', 'requirements', 'studio', 'diagnostics', 'runtime', 'services', 'ui', 'docs/requirements.md')
+APP_PATHS = ('index.html', 'package.json', 'package-lock.json', 'LICENSE', 'desktop', 'core', 'lab', 'requirements', 'studio', 'diagnostics', 'runtime', 'services', 'ui', 'docs/requirements.md', 'docs/licences.md')
 TARGETS = {'windows-x64': ('win32', 'x64'), 'linux-x64': ('linux', 'x64'), 'linux-arm64': ('linux', 'arm64'), 'macos-x64': ('darwin', 'x64'), 'macos-arm64': ('darwin', 'arm64')}
 
 
@@ -103,6 +103,69 @@ def extract(archive, root, *, symlinks=False):
             raise ValueError('Archive link escapes root')
 
 
+def validate_admission_file(path, policy, runtime_zip, runtime_sha, target):
+    """Use the reviewed revision's existing licence admission validator."""
+    with path.open('rb') as stream:
+        raw = stream.read(32769)
+    if len(raw) > 32768:
+        raise ValueError('Binary admission exceeds size limit')
+    record = json.loads(raw)
+    script = """import {pathToFileURL} from 'node:url';
+import {readFileSync} from 'node:fs';
+const {validateBinaryAdmission}=await import(pathToFileURL(process.argv[1]).href);
+const result=validateBinaryAdmission(JSON.parse(readFileSync(0,'utf8')));
+if(!result.ok){console.error(result.problems.join('; '));process.exitCode=1;}
+"""
+    subprocess.run([command('node'), '--input-type=module', '-e', script, str(policy)],
+                   input=raw, check=True)
+    platform, arch = TARGETS[target]
+    filename = f"electron-v{record['version']}-{platform}-{arch}.zip"
+    expected_source = f"https://github.com/electron/electron/releases/download/v{record['version']}/{filename}"
+    if (record['package'], record['platform'], record['arch'], record['sha256'], record['source']) != (
+            'electron', platform, arch, runtime_sha, expected_source) or runtime_zip.name != filename:
+        raise ValueError('Binary admission does not match the selected Electron archive')
+    return record
+
+
+def retain_runtime_notices(runtime, resource, record):
+    """Bind every declared notice to exact extracted bytes and preserve in bundle."""
+    notices = record['notices']
+    names = {notice['name'] for notice in notices}
+    if not {'LICENSE', 'LICENSES.chromium.html'}.issubset(names):
+        raise ValueError('Electron and Chromium licence notices must both be declared')
+    destination = resource / 'zarc-runtime-notices'
+    matched = []
+    for notice in notices:
+        candidates = [p for p in runtime.rglob(notice['name']) if p.is_file() and not p.is_symlink()]
+        if len(candidates) != 1 or digest(candidates[0]) != notice['sha256']:
+            raise ValueError('Missing, ambiguous or changed runtime notice: ' + notice['name'])
+        matched.append((notice['name'], candidates[0]))
+    destination.mkdir()
+    for name, source in matched:
+        shutil.copyfile(source, destination / name)
+    return [{'path': 'zarc-runtime-notices/' + name, 'sha256': digest(destination / name)}
+            for name, _ in sorted(matched)]
+
+
+def tree_fingerprint(root):
+    """Deterministic staged payload identity, not proof of executable reproducibility."""
+    entries = []
+    for path in sorted(root.rglob('*'), key=lambda p: p.relative_to(root).as_posix()):
+        name = path.relative_to(root).as_posix()
+        mode = path.lstat().st_mode
+        if stat.S_ISLNK(mode):
+            entries.append([name, 'link', os.readlink(path)])
+        elif stat.S_ISREG(mode):
+            entries.append([name, 'file', bool(mode & 0o111), path.stat().st_size, digest(path)])
+        elif stat.S_ISDIR(mode):
+            entries.append([name, 'directory'])
+        else:
+            raise ValueError('Unexpected staged payload entry: ' + name)
+    data = json.dumps(entries, ensure_ascii=True, separators=(',', ':')).encode('utf-8')
+    return {'algorithm': 'sha256-path-kind-executable-size-content-v1',
+            'entries': len(entries), 'sha256': hashlib.sha256(data).hexdigest()}
+
+
 def manifest(app, runtime_sha, target, revision):
     lock = json.loads((app / 'package-lock.json').read_text(encoding='utf-8'))
     return {'schema': 1, 'sourceRevision': revision, 'target': target, 'electronArchiveSha256': runtime_sha,
@@ -111,10 +174,11 @@ def manifest(app, runtime_sha, target, revision):
             'signing': 'NOT_SIGNED', 'qualification': 'NOT_RUN', 'updates': 'MANUAL_REVIEWED_REINSTALL_ONLY'}
 
 
-def stage_app(source_zip, app, runtime_sha, target, revision, env):
+def stage_app(source_zip, app, runtime_sha, target, revision, env, admission, notices):
     extract(source_zip, app)
     run(command('npm.cmd' if os.name == 'nt' else 'npm'), 'ci', '--offline', '--ignore-scripts', '--omit=dev', cwd=app, env=env)
     inventory = manifest(app, runtime_sha, target, revision)
+    inventory.update(runtimeAdmission=admission, runtimeNotices=notices, appPayload=tree_fingerprint(app))
     (app / 'native-build-inventory.json').write_text(json.dumps(inventory, indent=2) + '\n', encoding='utf-8')
 
 
@@ -229,6 +293,7 @@ def main():
     parser.add_argument('--revision', required=True, help='Full reviewed Git commit SHA')
     parser.add_argument('--runtime-zip', required=True, type=Path, help='Operator-reviewed official Electron distribution ZIP')
     parser.add_argument('--runtime-sha256', required=True, help='SHA-256 from independently verified release metadata')
+    parser.add_argument('--runtime-admission', required=True, type=Path, help='Owner-reviewed binary admission JSON, not generated by this tool')
     parser.add_argument('--output-dir', required=True, type=Path)
     args = parser.parse_args()
     platform, architecture = TARGETS[args.target]
@@ -252,6 +317,9 @@ def main():
         parser.error('Output already exists; choose an empty output directory')
     with tempfile.TemporaryDirectory(prefix='zarc-native-') as name:
         work = Path(name)
+        policy = work / 'licence-policy.mjs'
+        policy.write_bytes(subprocess.check_output([git, 'show', args.revision + ':tools/licence-policy.mjs'], cwd=ROOT))
+        admission = validate_admission_file(args.runtime_admission, policy, runtime_zip, args.runtime_sha256, args.target)
         runtime = work / 'runtime'
         extract(runtime_zip, runtime, symlinks=platform == 'darwin')
         resource = runtime / ('Electron.app/Contents/Resources' if platform == 'darwin' else 'resources')
@@ -262,7 +330,8 @@ def main():
             default_app.unlink()
         source_zip = work / 'source.zip'
         run(git, 'archive', '--format=zip', '-o', str(source_zip), args.revision, *APP_PATHS, cwd=ROOT)
-        stage_app(source_zip, resource / 'app', args.runtime_sha256, args.target, args.revision, env)
+        notices = retain_runtime_notices(runtime, resource, admission)
+        stage_app(source_zip, resource / 'app', args.runtime_sha256, args.target, args.revision, env, admission, notices)
         inventory = (resource / 'app/native-build-inventory.json').read_text(encoding='utf-8')
         if platform == 'linux':
             linux_package(runtime, output, {'x64':'amd64','arm64':'arm64'}[architecture], epoch)
