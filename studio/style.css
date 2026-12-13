@@ -68,3 +68,6 @@ button,input,select,textarea,summary{min-height:24px}input[type=checkbox],input[
 
 /* WP06: named, readable result areas and explicit field errors. */
 .field-error:not(:empty){border-inline-start:3px solid var(--danger);padding:8px;color:var(--danger);overflow-wrap:anywhere}.field-error:empty{margin:0}textarea[aria-invalid=true]{border:2px solid var(--danger)}#scenarioResult,#architectureSnapshotPreview,#architectureReport{max-width:100%;overflow:auto;scroll-padding:8px;white-space:pre-wrap;overflow-wrap:anywhere}#tracePageControls{flex-wrap:wrap;min-width:0}#traceRows td button{white-space:normal;overflow-wrap:anywhere}
+
+/* WP06: distinct virtual cursor and committed selection. */
+.wp09-virtual-row[data-virtual-active=true]{outline:2px solid var(--focus);outline-offset:-2px}.wp09-virtual-row[aria-selected=true]{background:var(--select)}#currentLayoutPreview{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;max-height:18rem;overflow:auto;scroll-padding:8px}@media(forced-colors:active){.wp09-virtual-row[data-virtual-active=true]{outline:2px solid Highlight}}
