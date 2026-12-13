@@ -1,0 +1,7 @@
+# Measurement plot: finite display coordinates and isolated observations
+
+Baseline: `fdb6c680058dc6f648e79fb3293dbe7069e74a2a`. Valid finite values spanning both signed numeric extremes previously produced NaN canvas coordinates. Very small nonconstant ranges were flattened by a fixed minimum scale, and isolated valid observations among missing values were not drawn unless the entire series had one valid sample.
+
+The shared chart now uses finite range-aware axis projection, including constant and subnormal data, clips out-of-window observations without connecting them, preserves gaps, and draws individual markers for isolated retained observations. The existing bounded plot policy and source recording/clock/quality remain unchanged. The chart also handles absent 2D context and too-small viewport dimensions. This is display-only, not an interpolation or new measurement.
+
+Verification: 3 test bodies and 31 assertion calls passed in isolated V8 using strict assertion shims. The actual candidate chart function was also exercised using a canvas coordinate fixture (two singleton markers, all finite coordinate arguments); the prior extreme projection equation reproduced NaN. Full Node, real browser rendering and GPU tests NOT RUN. Reproduce the committed pure-function tests with `node --test tests/measurement-plot-projection.test.mjs`. No controlled requirement or acceptance state promoted.
