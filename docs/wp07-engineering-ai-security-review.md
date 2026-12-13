@@ -31,3 +31,34 @@ Reconciled with concurrent main f784e15b9e745bc40654f713aa93aa5eb661dfcf. Nine p
 - The application remains functional with AI disabled and without a model host. All model output remains UNVERIFIED_ASSISTANCE. Model credentials and real model testing require operator authorization; no live provider was contacted in this increment.
 
 Verification: 18 policy/context/broker cases passed in isolated V8 script wrappers with deterministic platform shims before the candidate-creation extension. Native filesystem, full browser, full Node suite and real-provider qualification are distinct, not established by those shims. The native audit-file regression and candidate approval regression are committed for actual execution. Git checkout remained DNS-blocked in the execution environment. No GitHub Actions completion was awaited. No claim of 100% acceptance or vehicle safety qualification is made.
+
+
+## Offline engineering and native qualification increment
+
+The additional optional **Local engineering analysis** provider is deterministic, not a language model. It handles all sixteen existing task selectors with bounded, selected-context output. It calculates declared CPU headroom, identifies missing declared host/dependency references, summarizes requirement/trace records and their gaps, reports admitted measurement statistics and completed synthetic scenario values, extracts source/log excerpts, and drafts review notes. It also supports exact operator-specified scratch replacements (question JSON with find and replace fields; exactly one occurrence required) and metadata rename drafts (question JSON with name only). Unrestricted language-model interpretation and broader configuration proposals remain available only through the separately authorized model provider. No offline task acquires native execution or safety authority.
+
+Changing provider, enablement, write grant or request limit immediately revokes current consent. Changing a task, question or selection cancels pending and in-flight requests. Before approval the selected context is reconstructed and compared against the exact admitted preview; any changed payload requires a new preview. Broker previews are detached copies and the SHA-256 consent fingerprint is recomputed before dispatch.
+
+### Actual scoped execution, 2026-12-13
+
+Native Node.js v22.16.0: **30 tests passed, zero failed**, using the real Node test runner, crypto, HTTP fetch/loopback fixture, and filesystem (no V8 platform shims). The full repository checkout remains DNS-blocked; exact individual source/test blobs were reconstructed from GitHub and compared with the remote Git blob IDs before execution. Command: node --test tests/*.test.mjs in the isolated nine-file WP07 subset, not the repository-wide suite.
+
+| Path | Tested Git blob |
+| --- | --- |
+| core/assistant-policy.mjs | 639b7730cdeb5bdb40f499b148026ac3d75b761e |
+| core/assistant-context.mjs | 753a7bbc28fd56e378662d7ec465bee4b3b6ab17 |
+| core/assistant-engineering.mjs | 14c61785299940dde78d06469987d294ee5a4192 |
+| services/assistant-broker.mjs | 7ea497ffe5e7a63def1b357b83b999d5bbcce927 |
+| tests/assistant-policy.test.mjs | 1bf98acf5efedcda6feef14daaae043661d9a26f |
+| tests/assistant-context.test.mjs | 1f4ff7259b34053530c9de7cc487b3ac3b6cf4cf |
+| tests/assistant-engineering.test.mjs | 881562113b49df9df2feb06404bf232582fb440f |
+| tests/assistant-broker.test.mjs | 87ef2743c2ce4a4b37b6797451ce0daf7a4ab7aa |
+| tests/assistant-native-transport.test.mjs | e30a0f557329f7ef95e3fa54410fa99f3e2fd257 |
+
+The new native transport fixture verifies actual local HTTP dispatch after consent, detached previews, exact payload, no tool declaration, foreign citation and oversized response refusal, timeout release, durable metadata-only audit, and explicit local edit/rollback. This is a synthetic endpoint, not actual language-model quality evaluation.
+
+An isolated Chromium interaction fixture is provided in tests/assistant-browser-fixture.py. Attempted HTTP navigation was refused by the execution environment (ERR_BLOCKED_BY_ADMINISTRATOR). A separate network-free in-memory fixture also timed out in this environment. Browser acceptance is **NOT ESTABLISHED**; the tests must not be reported as passed. No external model or provider was contacted. The offline provider is not claimed to be a semantic reasoning model.
+
+### Controlled requirement relation
+
+STU-SAFE-005 (optional advisory AI and explicitly authorized external processing) and STU-DATA-002 (data ownership and default-deny external transmission) are the controlled Studio requirements identified by CR-008 and the optional AI engineering direction. This increment supplies development regression evidence for their candidate implementation. It does not update the controlled register/trace evidence status, certify application-wide network behavior or constitute independent acceptance. Live model identity/authenticity, model-specific evaluation and measured resource bounds, full application browser/native operation, provider billing verification, and accountable independent approval remain configuration-specific and outstanding.
