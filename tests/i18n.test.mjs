@@ -101,3 +101,12 @@ test('measurement and recording workflow presentation has explicit translated ke
  assert.notEqual(i.t('helpCalibration'),catalogs.en.helpCalibration);
  assert.match(i.t('helpCalibration'),/ECU/);
 });
+
+test('project lifecycle, recovery and local collaboration controls are explicitly localized',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ for(const key of ['applyName','openConfigurations','optionalRecovery','trustedNativeWorkspace','optionalCollaboration','helpPortableConfiguration','helpRecovery','helpLayoutStorage','helpNativeStorage','helpReviewSnapshot','helpCollaboration'])
+  assert.ok(html.includes('data-i18n="'+key+'"'),key);
+ const i=createI18n({preferredLanguages:['ar']});
+ assert.notEqual(i.t('helpRecovery'),catalogs.en.helpRecovery);
+ assert.match(i.t('helpCollaboration'),/HTTPS/);
+});

@@ -71,3 +71,6 @@ Baseline: 4e60b4aa5b1cf2167f9ca3dc165407372a24ab91; implementation candidate: 26
 
 ## Continuation 4 evidence
 2.2.2: presentation latch for synthetic reference and native provisional chart updates; native execution/recording remain independent; invalidation on scope reset. 1.1.1, 1.3.1: exact native plot sample table. 2.4.1/2.5.8: collaboration skip and target rules. 2.1.1/2.4.3: walkthrough focus and native grant selection. 1.4.12/2.4.7: added text-spacing and forced-colors test cases, not yet integrated browser evidence. Actual manual AT, complete media equivalence and rendered verification remain outstanding.
+
+## Continuation 5 evidence
+2.5.7/2.5.1: single-pointer nested resizing and RTL-correct split actions; 2.4.3/2.4.7: preserved focus/scroll and named nested controls, assistant review and collaboration error focus; 1.4.10: stacked narrow docking fallback; 3.3.1/3.3.2/3.3.3: field-specific assistant and collaboration validation; 3.3.8: credential paste remains available without cognitive tests; 4.1.3: distinct error alerts, unchanged poll text suppression. Source implementation and isolated helper tests only; integrated browser and actual manual AT evidence outstanding.
