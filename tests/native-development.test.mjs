@@ -133,7 +133,12 @@ test('retained build recovery never promotes missing or changed reports',async()
   await writeFile(join(path,'studio-build.json'),JSON.stringify({...summary,reportSha256:sha(extendedRaw)}));
   [row]=await inspectRetainedProjectBuilds(root,commit);assert.equal(row.state,'REPORT_DIGEST_MATCHED');assert.equal(row.artifactVerification,'MATCHED');assert.equal(row.artifactCount,6);
   await rm(join(ecu,'composition'));[row]=await inspectRetainedProjectBuilds(root,commit);assert.equal(row.state,'REVIEW_REQUIRED');assert.equal(row.artifactVerification,'REVIEW_REQUIRED');
-  await symlink(path,join(root,'project-build-Xy1234'));const rows=await inspectRetainedProjectBuilds(root,commit);assert.equal(rows.find(r=>r.retained==='project-build-Xy1234').state,'REVIEW_REQUIRED');
+  // Creating a symlink needs a privilege Windows withholds from an unelevated
+  // process, so the linked retained-directory case runs where the platform allows
+  // it; every other assertion in this sequence is unaffected.
+  if(process.platform!=='win32'){
+   await symlink(path,join(root,'project-build-Xy1234'));const rows=await inspectRetainedProjectBuilds(root,commit);assert.equal(rows.find(r=>r.retained==='project-build-Xy1234').state,'REVIEW_REQUIRED');
+  }
  }finally{await rm(root,{recursive:true,force:true})}
 });
 
