@@ -1,6 +1,6 @@
 /* Explicit operator-only launcher, provisioning and portable backup/recovery. */
-import {readFile,lstat,realpath,open,stat} from 'node:fs/promises';
-import {isAbsolute} from 'node:path';
+import {readFile,lstat,realpath,open,stat,readdir} from 'node:fs/promises';
+import {isAbsolute,join} from 'node:path';
 import {parseArgs} from 'node:util';
 import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
@@ -9,6 +9,7 @@ import {createCollaborationService} from '../services/collaboration.mjs';
 import {createConfiguredAuthenticator,createCollaborationHttpServer} from '../services/collaboration-http.mjs';
 import {newCollaborationMetadata,serializeCollaborationMetadata,parseCollaborationMetadata,collaborationState} from '../services/collaboration-metadata.mjs';
 
+const RECOVERY_MARKER='collaboration.recovery-review-required';
 const ID=/^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/;
 const HEX=/^[a-f0-9]{64}$/;
 const digest=text=>createHash('sha256').update(text,'utf8').digest('hex');
@@ -48,6 +49,10 @@ export async function readCollaborationConfig(path) {
  createConfiguredAuthenticator({credentials:config.credentials});
  return {...config,projects};
 }
+async function requireReviewedDirectory(directory) {
+ const entries=await readdir(directory);
+ if(entries.includes(RECOVERY_MARKER))throw Error('Recovered collaboration requires independent membership review before serving');
+}
 async function openPair(item) {
  const store=await openProjectStore(item.directory);
  try{return {id:item.id,store,metadataStore:await openCollaborationMetadataStore(item.directory),members:item.initialMembers};}
@@ -82,6 +87,7 @@ export async function backupCollaborationProject(item,output) {
 export async function recoverCollaborationIntoNewDirectory({directory,backup,confirmCredentialRotation=false}) {
  if(confirmCredentialRotation!==true)throw Error('Explicit acknowledgement of credential rotation and revocation reconciliation required');
  const root=await realpath(requireAbsolute(directory));
+ if((await readdir(root)).length)throw Error('Recovery requires a new empty directory');
  const value=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await privateFile(backup,14_000_000)));
  if(!exact(value,['schema','projectId','sha256','projectText','metadata'])||
     value.schema!=='zarc.studio-collaboration-backup/1'||typeof value.projectId!=='string'||!ID.test(value.projectId)||
@@ -89,6 +95,7 @@ export async function recoverCollaborationIntoNewDirectory({directory,backup,con
     digest(value.projectText)!==value.sha256)throw Error('Invalid backup project identity or digest');
  const metadata=parseCollaborationMetadata(JSON.stringify(value.metadata));
  if(metadata.projectId!==value.projectId||collaborationState(metadata).pending)throw Error('Backup metadata is inconsistent or pending');
+ await writePrivate(join(root,RECOVERY_MARKER),'Recovered from backup. Reconcile all membership revocations, rotate credentials and independently review before explicit operator removal.\n');
  const pair=await openPair({id:value.projectId,directory:root});
  try{
   if((await pair.store.read()).state!=='MISSING'||(await pair.metadataStore.read()).state!=='MISSING')
@@ -106,6 +113,7 @@ export async function startConfiguredCollaboration(config) {
  let host;
  try{
   for(const item of config.projects) {
+   await requireReviewedDirectory(item.directory);
    const pair=await openPair(item);pairs.push(pair);await readPair(pair);
   }
   const auth=createConfiguredAuthenticator({credentials:config.credentials});
@@ -118,7 +126,7 @@ export async function startConfiguredCollaboration(config) {
  let closing;
  return Object.freeze({origin:host.origin,close(){
   return closing??=(async()=>{
-   try{await host.close();}finally{for(const pair of pairs.reverse())await closePair(pair);}
+   try{await host.close();}finally{const results=await Promise.allSettled(pairs.reverse().map(closePair));if(results.some(r=>r.status==='rejected'))throw Error('Collaboration store shutdown requires operator review');}
   })();
  }});
 }
