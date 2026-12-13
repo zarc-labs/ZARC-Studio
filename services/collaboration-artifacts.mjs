@@ -60,6 +60,10 @@ export function assertEntityBinding(target,{projectId,project,revision,artifacts
   if(target.kind==='component'&&Array.isArray(project?.ecus)&&project.ecus.some(e=>e.id===target.id))return;
   invalid('Entity does not exist in admitted project configuration');
  }
+ if(validArtifactTarget(target)&&artifacts.has(target.artifactId)){
+  const a=artifacts.get(target.artifactId);
+  if(a.revision!==revision||a.sha256!==target.artifactSha256)conflict('Shared artifact version is historical');
+ }
  if(!artifactTargetCurrent(target,artifacts,revision))
   invalid('Select an existing requirement or source in the current shared artifact version');
 }
