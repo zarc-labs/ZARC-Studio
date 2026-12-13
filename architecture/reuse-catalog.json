@@ -308,6 +308,8 @@
         "studio/development.mjs",
         "studio/engineering.mjs",
         "studio/measurement-tools.mjs",
+        "studio/assistant-policy.mjs",
+        "studio/assistant-workspace.mjs",
         "studio/project-services.mjs",
         "studio/requirements.mjs",
         "studio/runtime.mjs",
