@@ -303,6 +303,7 @@
       "layer": "studio",
       "decision": "reuse",
       "paths": [
+        "studio/analysis.mjs",
         "studio/app.mjs",
         "studio/development.mjs",
         "studio/project-services.mjs",

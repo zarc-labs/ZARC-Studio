@@ -1,0 +1,42 @@
+/* Local presentation calculations. No physical measurement, runtime authority or external services. */
+export function rankSearch(entries,query,limit=60){
+ if(!Array.isArray(entries)||typeof query!=='string'||!Number.isSafeInteger(limit)||limit<1||limit>200)throw Error('Invalid search');
+ const words=query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+ return entries.map((entry,index)=>{const label=String(entry.label).toLowerCase(),body=(label+' '+String(entry.detail??'')).toLowerCase();if(!words.every(w=>body.includes(w)))return null;const score=words.reduce((sum,w)=>sum+(label===w?8:label.startsWith(w)?5:label.includes(w)?3:1),0);return {entry,index,score};}).filter(Boolean).sort((a,b)=>b.score-a.score||a.index-b.index).slice(0,limit).map(x=>x.entry);
+}
+export function declaredResources(project){
+ if(!Array.isArray(project?.ecus)||!Array.isArray(project?.services))throw Error('Invalid declared configuration');
+ const allocated=new Map();for(const service of project.services){if(!Number.isFinite(service.cpu)||service.cpu<0)throw Error('Invalid declared service budget');allocated.set(service.ecu,(allocated.get(service.ecu)??0)+service.cpu);}
+ return project.ecus.map(e=>{if(!Number.isFinite(e.cpu)||e.cpu<0)throw Error('Invalid declared ECU budget');const used=allocated.get(e.id)??0;return {id:e.id,name:e.name,enabled:e.enabled,budget:e.cpu,allocated:used,remaining:e.cpu-used,ratio:e.cpu>0?used/e.cpu:null,classification:'DECLARED_CONFIGURATION_NOT_RUNTIME_UTILIZATION'};});
+}
+export function anchorSeparation(project,left,right){
+ const a=project?.ecus?.find(e=>e.id===left),b=project?.ecus?.find(e=>e.id===right);
+ if(!a||!b||!Array.isArray(a.xyz)||!Array.isArray(b.xyz)||a.xyz.length!==3||b.xyz.length!==3||![...a.xyz,...b.xyz].every(Number.isFinite))throw Error('Select two valid engineering anchors');
+ const delta=b.xyz.map((v,i)=>v-a.xyz[i]);return {from:a.id,to:b.id,delta,distance:Math.hypot(...delta),unit:'m',classification:'ILLUSTRATIVE_CONFIGURED_ANCHOR_DISTANCE'};
+}
+const finitePoint=p=>Number.isFinite(p?.time)&&Number.isFinite(p?.value);
+// Keep each bucket's first, last and extrema. If a bucket contains a gap, do not draw an invented line across it.
+export function boundedPlot(points,maxPoints=1000){
+ if(!Array.isArray(points)||!Number.isSafeInteger(maxPoints)||maxPoints<8||maxPoints>16000)throw Error('Invalid plot budget');
+ let lo=Infinity,hi=-Infinity,start=Infinity,end=-Infinity,count=0;
+ for(const p of points){if(Number.isFinite(p?.time)){start=Math.min(start,p.time);end=Math.max(end,p.time);}if(finitePoint(p)){lo=Math.min(lo,p.value);hi=Math.max(hi,p.value);count++;}}
+ if(points.length<=maxPoints)return {points:points.slice(),lo:count?lo:null,hi:count?hi:null,start:Number.isFinite(start)?start:null,end:Number.isFinite(end)?end:null,validCount:count,originalCount:points.length};
+ const span=Math.ceil(points.length/Math.max(1,Math.floor(maxPoints/4))),out=[];
+ for(let i=0;i<points.length;i+=span){let first=-1,last=-1,min=-1,max=-1,gap=false;for(let j=i;j<Math.min(points.length,i+span);j++){const p=points[j];if(!finitePoint(p)){gap=true;continue;}if(first<0)first=j;last=j;if(min<0||p.value<points[min].value)min=j;if(max<0||p.value>points[max].value)max=j;}
+ if(gap){out.push({time:points[i]?.time??null,value:null});continue;}
+ if(first>=0)for(const j of [...new Set([first,min,max,last])].sort((a,b)=>a-b))out.push(points[j]);}
+ return {points:out,lo:count?lo:null,hi:count?hi:null,start:Number.isFinite(start)?start:null,end:Number.isFinite(end)?end:null,validCount:count,originalCount:points.length};
+}
+export function histogram(points,bins=16){
+ if(!Number.isSafeInteger(bins)||bins<1||bins>64||!Array.isArray(points))throw Error('Invalid histogram request');
+ let min=Infinity,max=-Infinity,count=0;for(const p of points)if(finitePoint(p)){min=Math.min(min,p.value);max=Math.max(max,p.value);count++;}
+ if(!count)return {count:0,bins:[]};if(max===min)return {count,bins:[{lower:min,upper:max,count}]};
+ const step=(max-min)/bins,rows=Array.from({length:bins},(_,i)=>({lower:min+i*step,upper:i===bins-1?max:min+(i+1)*step,count:0}));
+ for(const p of points)if(finitePoint(p))rows[Math.min(bins-1,Math.floor((p.value-min)/step))].count++;
+ return {count,bins:rows};
+}
+export function validateViewpoint(v){
+ const finite=(n,min,max)=>typeof n==='number'&&Number.isFinite(n)&&n>=min&&n<=max;
+ if(!v||!finite(v.alpha,-10000,10000)||!finite(v.beta,.04,Math.PI-.04)||!finite(v.radius,1.2,24)||!Array.isArray(v.target)||v.target.length!==3||!v.target.every(n=>finite(n,-100,100))||!['perspective','orthographic'].includes(v.projection))throw Error('Invalid viewpoint');
+ return {alpha:v.alpha,beta:v.beta,radius:v.radius,target:v.target.slice(),projection:v.projection};
+}
