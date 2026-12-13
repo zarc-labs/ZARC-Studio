@@ -126,15 +126,54 @@ def linux_package(runtime, output, arch, epoch):
     (destination / 'electron').rename(destination / 'zarc-studio')
     control = package / 'DEBIAN'
     control.mkdir()
-    (control / 'control').write_text(f'Package: zarc-studio\nVersion: 0.3.0~draft\nArchitecture: {arch}\nMaintainer: ZARC Labs\nDepends: libgtk-3-0, libnss3, libasound2, libgbm1, libxss1\nDescription: ZARC Studio unsigned native engineering candidate\n', encoding='utf-8')
+    (control / 'control').write_text(f'Package: zarc-studio\nVersion: 0.3.0~draft\nArchitecture: {arch}\nMaintainer: ZARC Labs\nDepends: libgtk-3-0, libnss3, libasound2, libgbm1, libxss1, shared-mime-info\nDescription: ZARC Studio unsigned native engineering candidate\n', encoding='utf-8')
     desktop = package / 'usr/share/applications/zarc-studio.desktop'
     desktop.parent.mkdir(parents=True)
-    desktop.write_text('[Desktop Entry]\nType=Application\nName=ZARC Studio\nExec=/opt/zarc-studio/zarc-studio\nTerminal=false\nCategories=Development;Engineering;\n', encoding='utf-8')
+    desktop.write_text('[Desktop Entry]\nType=Application\nName=ZARC Studio\nExec=/opt/zarc-studio/zarc-studio %f\nTerminal=false\nCategories=Development;Engineering;\nMimeType=application/vnd.zarc.project+json;application/vnd.zarc.workspace+json;\n', encoding='utf-8')
+    mime = package / 'usr/share/mime/packages/zarc-studio.xml'
+    mime.parent.mkdir(parents=True)
+    mime.write_text('''<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+ <mime-type type="application/vnd.zarc.project+json"><comment>ZARC Studio project</comment><glob pattern="*.zarc-project"/></mime-type>
+ <mime-type type="application/vnd.zarc.workspace+json"><comment>ZARC Studio workspace</comment><glob pattern="*.zarc-workspace"/></mime-type>
+</mime-info>
+''', encoding='utf-8')
     for path in package.rglob('*'):
         if not path.is_symlink():
             os.utime(path, (epoch, epoch))
     run(command('dpkg-deb'), '--root-owner-group', '--build', str(package), str(output), env=dict(os.environ, SOURCE_DATE_EPOCH=str(epoch)))
 
+
+
+def windows_association_sections():
+    install, uninstall = [], []
+    command_line = r'$"$INSTDIR\ZARC-Studio.exe$" --document $"%1$"'
+    for suffix, name in (('project', 'Project'), ('workspace', 'Workspace')):
+        prog = 'ZarcStudio.' + name + '.Candidate'
+        key = 'Software\\Classes\\' + prog
+        extension = r'Software\Classes\.zarc-' + suffix + r'\OpenWithProgids'
+        install.extend([f' WriteRegStr HKCU "{key}" "" "ZARC Studio {suffix}"',
+                        f" WriteRegStr HKCU \"{key}\\shell\\open\\command\" \"\" '{command_line}'",
+                        f' WriteRegStr HKCU "{extension}" "{prog}" ""'])
+        uninstall.extend([f' ReadRegStr $0 HKCU "{key}\\shell\\open\\command" ""',
+                          f" StrCmp $0 '{command_line}' 0 skip_{suffix}",
+                          f' DeleteRegValue HKCU "{extension}" "{prog}"',
+                          f' DeleteRegKey HKCU "{key}"', f' skip_{suffix}:'])
+    return '\n'.join(install), '\n'.join(uninstall)
+
+
+def macos_document_metadata():
+    declarations, document_types = [], []
+    for suffix, name in (('project', 'Project'), ('workspace', 'Workspace')):
+        uti = 'org.zarc-labs.studio.' + suffix
+        declarations.append({'UTTypeIdentifier': uti, 'UTTypeDescription': 'ZARC Studio ' + name,
+                             'UTTypeConformsTo': ['public.json'], 'UTTypeTagSpecification': {
+                                 'public.filename-extension': ['zarc-' + suffix],
+                                 'public.mime-type': ['application/vnd.zarc.' + suffix + '+json']}})
+        document_types.append({'CFBundleTypeName': 'ZARC Studio ' + name,
+                               'CFBundleTypeRole': 'Editor', 'LSHandlerRank': 'Alternate',
+                               'LSItemContentTypes': [uti]})
+    return {'UTExportedTypeDeclarations': declarations, 'CFBundleDocumentTypes': document_types}
 
 def windows_package(runtime, output):
     (runtime / 'electron.exe').rename(runtime / 'ZARC-Studio.exe')
@@ -149,6 +188,7 @@ def windows_package(runtime, output):
     directories = sorted((p.relative_to(runtime) for p in runtime.rglob('*') if p.is_dir()), key=lambda p: (-len(p.parts), str(p)))
     deletes = '\n'.join(' Delete "$INSTDIR\\' + literal(p) + '"' for p in files)
     removals = '\n'.join(' RMDir "$INSTDIR\\' + literal(p) + '"' for p in directories)
+    association_install, association_uninstall = windows_association_sections()
     script = runtime.parent / 'installer.nsi'
     script.write_text('''Unicode true
 Name "ZARC Studio native candidate"
@@ -161,10 +201,11 @@ Section "Install"
  File /r "${STAGE}\\*"
  CreateShortCut "$DESKTOP\\ZARC Studio Candidate.lnk" "$INSTDIR\\ZARC-Studio.exe"
  WriteUninstaller "$INSTDIR\\Uninstall.exe"
+''' + association_install + '''
 SectionEnd
 Section "Uninstall"
  Delete "$DESKTOP\\ZARC Studio Candidate.lnk"
-''' + deletes + '\n Delete "$INSTDIR\\Uninstall.exe"\n' + removals + '\n RMDir "$INSTDIR"\nSectionEnd\n', encoding='utf-8')
+''' + association_uninstall + '\n' + deletes + '\n Delete "$INSTDIR\\Uninstall.exe"\n' + removals + '\n RMDir "$INSTDIR"\nSectionEnd\n', encoding='utf-8')
     run(command('makensis'), f'/DSTAGE={runtime}', f'/DOUTFILE={output}', str(script))
 
 
@@ -176,6 +217,7 @@ def macos_package(runtime, output):
     with info.open('rb') as stream:
         metadata = plistlib.load(stream)
     metadata.update(CFBundleName='ZARC Studio', CFBundleDisplayName='ZARC Studio', CFBundleIdentifier='org.zarc-labs.studio.candidate', CFBundleShortVersionString='0.3.0')
+    metadata.update(macos_document_metadata())
     with info.open('wb') as stream:
         plistlib.dump(metadata, stream)
     run(command('hdiutil'), 'create', '-volname', 'ZARC Studio Candidate', '-srcfolder', str(destination), '-format', 'UDZO', str(output))

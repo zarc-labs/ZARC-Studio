@@ -68,3 +68,12 @@ Baseline: 4e60b4aa5b1cf2167f9ca3dc165407372a24ab91; implementation candidate: 26
 
 ## Continuation 3 evidence
 1.3.2, 2.4.3, 2.4.7: hierarchy paging/focus, fullscreen return and file input focus styling; 2.5.2: rollback splitter on pointer cancellation or Escape; 3.1.2: 28 provisional localized keys across 13 locales plus marked English fallbacks; 2.1.1: native keyboard window cycling; 2.3.1: reduced motion style preferences (flash threshold not established). Source implementation only; verify rendered UI, manual AT and actual native host. Translation review and complete multilingual coverage remain outstanding.
+
+## Continuation 4 evidence
+2.2.2: presentation latch for synthetic reference and native provisional chart updates; native execution/recording remain independent; invalidation on scope reset. 1.1.1, 1.3.1: exact native plot sample table. 2.4.1/2.5.8: collaboration skip and target rules. 2.1.1/2.4.3: walkthrough focus and native grant selection. 1.4.12/2.4.7: added text-spacing and forced-colors test cases, not yet integrated browser evidence. Actual manual AT, complete media equivalence and rendered verification remain outstanding.
+
+## Continuation 5 evidence
+2.5.7/2.5.1: single-pointer nested resizing and RTL-correct split actions; 2.4.3/2.4.7: preserved focus/scroll and named nested controls, assistant review and collaboration error focus; 1.4.10: stacked narrow docking fallback; 3.3.1/3.3.2/3.3.3: field-specific assistant and collaboration validation; 3.3.8: credential paste remains available without cognitive tests; 4.1.3: distinct error alerts, unchanged poll text suppression. Source implementation and isolated helper tests only; integrated browser and actual manual AT evidence outstanding.
+
+## Continuation 6 evidence
+1.1.1/1.2.1: reviewable, independently downloadable operator text companions and timed scene descriptions for silent recordings; no automatic equivalence assertion. 2.4.3/3.3.4: native document preview, explicit approval and cancellation; 3.3.1/4.1.3: review errors and capture status; tests added for native handoff cancel/approve and pure companion functions. Full browser, Electron and manual AT evidence outstanding.

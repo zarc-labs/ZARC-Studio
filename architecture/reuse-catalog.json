@@ -294,11 +294,13 @@
         "core/project-context.mjs",
         "core/saved-project-build.mjs",
         "core/semantic-rename.mjs",
-        "core/assistant-policy.mjs"
+        "core/assistant-policy.mjs",
+        "core/assistant-context.mjs"
       ],
       "tests": [
         "tests/architecture.test.mjs",
-        "tests/assistant-policy.test.mjs"
+        "tests/assistant-policy.test.mjs",
+        "tests/assistant-context.test.mjs"
       ],
       "rationale": "Current reusable engineering component or clean-sheet composition; review leads only, no execution claim."
     },
@@ -358,13 +360,16 @@
       "layer": "domain",
       "paths": [
         "lab/digital-twin.mjs",
-        "lab/native-twin-observations.mjs"
+        "lab/native-twin-observations.mjs",
+        "lab/twin-imports.mjs",
+        "lab/twin-registry.mjs"
       ],
       "tests": [
         "tests/digital-twin.test.mjs",
-        "tests/native-twin-observations.test.mjs"
+        "tests/native-twin-observations.test.mjs",
+        "tests/twin-imports-registry.test.mjs"
       ],
-      "rationale": "Read-only projection of validated project configuration and admitted measurement data. No independent authority or invented observation."
+      "rationale": "Read-only projection of validated project configuration and admitted measurement data. No independent authority or invented observation. Reuse admitted geometry and add bounded offline EDA inventory and operator-maintained portable identity associations."
     },
     {
       "id": "assistant-provider-broker",

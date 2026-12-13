@@ -1,7 +1,7 @@
-/* Native candidate lifecycle; no renderer IPC or engineering authority. */
+/* Native candidate lifecycle; optional one-shot document delivery, no runtime grant. */
 import {randomUUID} from 'node:crypto';
-import {recoverWindowBounds} from './workspace-layout.mjs';
-const pages=Object.freeze(['vehicle','architecture','hardware','software','simulation','measurement','diagnostics','requirements','verification','project']);
+import {recoverWindowBounds,desktopWorkspacePages} from './workspace-layout.mjs';
+const pages=desktopWorkspacePages;
 export const workspacePages=pages;
 const idPattern=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 const exact=(v,keys)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
@@ -22,18 +22,20 @@ export function validateWindowSession(v){
  if(!exact(v,['version','windows'])||v.version!==1||!Array.isArray(v.windows)||v.windows.length>10)throw Error('Invalid window session');
  const windows=Array.from(v.windows,validateWindowRecord);if(new Set(windows.map(w=>w.id)).size!==windows.length)throw Error('Duplicate window identity');return {version:1,windows};
 }
-export function createWindowManager({BrowserWindow,dialog,screen,origin,onChange=()=>{},onKeepEditing=()=>{},uuid=randomUUID}){
- localWorkspaceOrigin(origin+'/');const windows=new Map();let recovering=false;
+export function createWindowManager({BrowserWindow,dialog,screen,origin,onChange=()=>{},onKeepEditing=()=>{},documentInbox=null,documentPreload=null,workspaceAuthority=null,workspacePreload=null,uuid=randomUUID}){
+ localWorkspaceOrigin(origin+'/');if(workspaceAuthority&&!workspacePreload)throw Error('Missing native workspace preload');const windows=new Map();let recovering=false;
  const displays=()=>{const p=screen.getPrimaryDisplay(),all=screen.getAllDisplays();return [p,...all.filter(d=>d.id!==p.id)].map(d=>d.workArea);};
  function records(){return validateWindowSession({version:1,windows:[...windows.values()].map(({win,id,page})=>({id,page,bounds:win.getNormalBounds()}))});}
  function changed(){if(!recovering)onChange(records());}
- function open(page='vehicle',retained=null){
+ function open(page='vehicle',retained=null,initialDocument=null){
+  if(initialDocument&&(!documentInbox||!documentPreload||page!=='project'||retained))throw Error('Native document window unavailable');
   if(windows.size>=10)throw Error('Native window limit reached');
   const initial=retained?validateWindowRecord(retained):validateWindowRecord({id:uuid(),page,bounds:{x:displays()[0].x+40,y:displays()[0].y+40,width:1440,height:900}});
   if(windows.has(initial.id))throw Error('Window already open');
   const {id}=initial;page=initial.page;const bounds=recoverWindowBounds(initial.bounds,displays());
-  const win=new BrowserWindow({...bounds,minWidth:320,minHeight:240,show:false,title:'ZARC Studio',webPreferences:{nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true,allowRunningInsecureContent:false,webviewTag:false,devTools:false,partition:'persist:zarc-studio-window-'+id}});
+  const win=new BrowserWindow({...bounds,minWidth:320,minHeight:240,show:false,title:'ZARC Studio',webPreferences:{nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true,allowRunningInsecureContent:false,webviewTag:false,devTools:false,partition:'persist:zarc-studio-window-'+id,...(workspaceAuthority?{preload:workspacePreload,additionalArguments:initialDocument?['--zarc-initial-document']:[]}:initialDocument?{preload:documentPreload}:{})}});
   const wc=win.webContents,s=wc.session;
+  try{workspaceAuthority?.grant(wc);if(initialDocument)documentInbox.stage(wc,initialDocument);}catch(error){workspaceAuthority?.revoke(wc);documentInbox?.discard(wc);win.destroy();throw error;}wc.on('render-process-gone',()=>{workspaceAuthority?.revoke(wc);documentInbox?.discard(wc);});
   s.setPermissionRequestHandler((_contents,_permission,callback)=>callback(false));s.setPermissionCheckHandler(()=>false);
   s.webRequest.onBeforeRequest((details,callback)=>callback({cancel:!admittedRequest(origin,details.url)}));
   wc.setWindowOpenHandler(()=>({action:'deny'}));
@@ -41,8 +43,8 @@ export function createWindowManager({BrowserWindow,dialog,screen,origin,onChange
   wc.on('will-attach-webview',event=>event.preventDefault());
   wc.on('will-prevent-unload',event=>{const choice=dialog.showMessageBoxSync(win,{type:'warning',buttons:['Keep editing','Discard and close'],defaultId:0,cancelId:0,message:'This workspace may have unsaved engineering changes or active work. Close anyway?'});if(choice===1)event.preventDefault();else onKeepEditing();});
   s.on('will-download',(event,item,source)=>{const url=item.getURL();if(source!==wc||!(url.startsWith('blob:')&&admittedRequest(origin,url)||url.length<=45000000&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(url))){event.preventDefault();return;}item.setSaveDialogOptions({title:'Export ZARC Studio artifact'});});
-  const entry={win,id,page};windows.set(id,entry);wc.on('did-navigate-in-page',(_event,url,isMainFrame)=>{if(!isMainFrame||!admittedNavigation(origin,url))return;const page=new URL(url).hash.slice(11);if(pages.includes(page)){entry.page=page;changed();}});win.on('move',changed);win.on('resize',changed);win.on('closed',()=>{windows.delete(id);changed();});
-  win.once('ready-to-show',()=>win.show());win.loadURL(workspaceURL(origin,page)).catch(()=>{if(!win.isDestroyed())dialog.showMessageBox(win,{type:'error',message:'Workspace host unavailable. Check the trusted local host and reopen the window.'});});changed();return win;
+  const entry={win,id,page};windows.set(id,entry);wc.on('did-navigate-in-page',(_event,url,isMainFrame)=>{if(!isMainFrame||!admittedNavigation(origin,url))return;const page=new URL(url).hash.slice(11);if(pages.includes(page)){entry.page=page;changed();}});win.on('move',changed);win.on('resize',changed);win.on('closed',()=>{workspaceAuthority?.revoke(wc);documentInbox?.discard(wc);windows.delete(id);changed();});
+  win.once('ready-to-show',()=>win.show());win.loadURL(workspaceURL(origin,page)).catch(()=>{workspaceAuthority?.revoke(wc);documentInbox?.discard(wc);if(!win.isDestroyed())dialog.showMessageBox(win,{type:'error',message:'Workspace host unavailable. Check the trusted local host and reopen the window.'});});changed();return win;
  }
  function recoverDisplays(){const work=displays();const updates=[...windows.values()].map(({win})=>({win,current:win.getNormalBounds()})).map(({win,current})=>({win,current,next:recoverWindowBounds(current,work)}));recovering=true;try{for(const {win,current,next} of updates){if(Object.keys(next).some(k=>next[k]!==current[k]))win.setBounds(next);}}finally{recovering=false;changed();}}
  function cycle(direction=1){if(direction!==1&&direction!==-1)throw Error('Invalid window cycle direction');const list=[...windows.values()].map(e=>e.win);if(!list.length)return false;const current=list.findIndex(win=>win.isFocused()),index=current<0?(direction===1?0:list.length-1):(current+direction+list.length)%list.length;const next=list[index];if(next.isMinimized())next.restore();next.focus();return true;}

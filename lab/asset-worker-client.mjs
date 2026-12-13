@@ -8,7 +8,7 @@ export async function processLocalAsset(bytes,{signal,describeOnly=false}={}){
  const cancelled=()=>new DOMException('Asset processing cancelled','AbortError');
  if(signal?.aborted)throw cancelled();
  if(typeof Worker!=='function'){
-  const output=await parseAssetAndDigest(bytes,{describeOnly});
+  const output=await parseAssetAndDigest(bytes,{describeOnly,signal});
   if(signal?.aborted)throw cancelled();
   return {...output,execution:'MAIN_THREAD_FALLBACK'};
  }

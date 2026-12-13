@@ -14,7 +14,7 @@ const report={schema:'zarc-studio.visualization-diagnostic/1',revision:execFileS
 const errors=[],external=[];let browser;
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 try{
- for(const path of ['lab/renderer.mjs','lab/vehicle-geometry.mjs','lab/gltf.mjs','lab/domain.mjs','node_modules/babylonjs/babylon.js','examples/lab-asset.glb','examples/reference-vehicles/ev.glb','examples/reference-vehicles/ice.glb','examples/reference-vehicles/hybrid.glb','examples/reference-vehicles/commercial.glb','examples/reference-vehicles/manifest.json']){
+ for(const path of ['lab/renderer.mjs','lab/vehicle-geometry.mjs','lab/gltf.mjs','lab/domain.mjs','node_modules/babylonjs/babylon.js','examples/lab-asset.glb','examples/reference-vehicles/ev.glb','examples/reference-vehicles/ice.glb','examples/reference-vehicles/hybrid.glb','examples/reference-vehicles/commercial.glb','examples/reference-vehicles/manifest.json','lab/assets/studio_small_03_1k.hdr','lab/assets/studio_small_03.manifest.json']){
   const served=await fetch(origin+'/'+path);assert.equal(served.status,200,path);
   const bytes=Buffer.from(await served.arrayBuffer());assert.deepEqual(bytes,readFileSync(path),path);report.sources[path]=sha(bytes);
  }
@@ -70,6 +70,13 @@ try{
    const file=kind+'-'+width+'.png';writeFileSync(join(output,file),bytes);
    report.captures.push({kind,width,height:width*9/16,file,bytes:bytes.length,sha256:sha(bytes),review:'NOT REVIEWED'});
   }
+ }
+ const photo=await page.evaluate(async()=>{const r=testRenderer;try{const provenance=await r.loadBundledEnvironment();return {status:'loaded',provenance};}catch(e){return {status:'not loaded',reason:String(e)};}});
+ if(photo.status==='loaded')assert.equal(photo.provenance.sha256,report.sources['lab/assets/studio_small_03_1k.hdr']);report.checks.push({photographicEnvironment:photo});
+ if(photo.status==='loaded'){
+  const data=await page.evaluate(()=>testRenderer.captureImage(1920)),bytes=Buffer.from(data.split(',')[1],'base64'),file='photographic-commercial-1920.png';
+  assert.equal(bytes.readUInt32BE(16),1920);assert.equal(bytes.readUInt32BE(20),1080);writeFileSync(join(output,file),bytes);report.captures.push({kind:'Commercial',environment:'bundled-studio',width:1920,height:1080,file,bytes:bytes.length,sha256:sha(bytes),review:'NOT REVIEWED'});
+  await page.evaluate(()=>testRenderer.setEnvironment('ldr'));
  }
  report.webGPU=await page.evaluate(()=>testRenderer.probeWebGPU());
  // Record actual render buffer into a local browser encoder, then decode its metadata.

@@ -1,0 +1,5 @@
+# Measurement — indexed primary and comparison series
+
+Baseline: `4e99c6e42bb472ec538972e34268333db74982d9`. Reuses the existing inclusive range index for the primary recorded measurement and independent same-clock overlay. A bounded two-entry LRU cache retains admitted series and their indexes across cursor movement, replay and window selection. New recording identity and explicit recording replacement invalidate all entries. No recording bytes, sample order, quality or clock-domain semantics change. Cache misses still use existing signalSeries validation; selection is O(log n + k) following index construction. Full rendering, statistics and cursor costs remain separate. No measured application speedup claimed.
+
+Verification: 6 test bodies, 269 assertion calls passed in isolated V8 with strict assertion shims. Includes duplicates, quality gaps, inclusive windows, cache eviction and replacement, and failed load recovery. Full Node/browser execution NOT RUN. Reproduce using `node --test tests/measurement-presentation-range.test.mjs`. No controlled acceptance status changed.

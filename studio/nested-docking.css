@@ -1,0 +1,27 @@
+/* Nested workbench uses the existing real panel DOM, with independently scrollable groups. */
+.tab-bar.nested-dock-enabled > :not(#nestedDockToggle):not(#detachMonitor){display:none}
+.page-deck.nested-docking{display:flex;flex-direction:column;height:clamp(420px,72vh,1000px);min-width:0;overflow:hidden}
+.nested-dock-status{flex:0 0 auto;font-size:.8rem;color:var(--muted);padding:4px 8px;margin:0}
+.nested-docking > .nested-group,.nested-docking > .nested-split{flex:1 1 0;min-height:0;min-width:0}
+.nested-split{display:flex;min-width:0;min-height:0;width:100%;height:100%;overflow:hidden}
+.nested-split.nested-vertical{flex-direction:column}
+.nested-first,.nested-second{display:flex;min-width:0;min-height:0;overflow:hidden}
+.nested-first{flex:0 1 50%}.nested-second{flex:1 1 0}
+.nested-first > *, .nested-second > *{flex:1 1 0;min-width:0;min-height:0}
+.nested-group{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;border:1px solid var(--line);background:var(--surface)}
+.nested-group-tabs,.nested-group-actions,.nested-drop-zones{display:flex;gap:4px;padding:4px;flex:0 0 auto;overflow:auto;max-height:30%;align-items:center}
+.nested-group-tabs{border-bottom:1px solid var(--line)}
+.nested-group-tabs > button,.nested-group-actions > *{flex:0 0 auto;max-width:100%;white-space:nowrap}
+.nested-group-tabs > [aria-selected=true]{border-bottom:3px solid var(--accent);background:var(--select)}
+.nested-group-body{flex:1 1 0;min-width:0;min-height:0;overflow:auto}
+.nested-group-body > .page{min-width:0;max-width:100%;padding:12px}
+.nested-drop-zones > span{flex:0 0 auto;border:1px dashed var(--line);padding:3px 8px;font-size:.75rem;color:var(--muted)}
+.nested-separator{flex:0 0 8px;touch-action:none;cursor:col-resize;background:var(--line)}
+.nested-vertical > .nested-separator{cursor:row-resize}
+.nested-separator:focus-visible,.nested-separator:hover{background:var(--accent);outline:2px solid var(--focus);outline-offset:-2px}
+.nested-parking[hidden]{display:none}
+
+/* WP06: non-drag split controls and narrow single-column fallback. */
+.nested-divider{display:flex;flex-direction:column;flex:0 0 42px;min-width:0;min-height:0;align-items:stretch;justify-content:center;gap:3px;padding:2px}.nested-divider button{padding:2px;min-width:24px;min-height:24px}.nested-divider .nested-separator{flex:1 1 24px;min-height:24px;min-width:24px}.nested-ratio{text-align:center;font-size:.72rem;overflow-wrap:anywhere}.nested-vertical>.nested-divider{flex:0 0 38px;flex-direction:row}.nested-vertical>.nested-divider .nested-separator{min-width:24px;min-height:24px}.nested-group-actions>*,.nested-group-tabs>button{white-space:normal;overflow-wrap:anywhere}.nested-group-actions select{max-inline-size:100%}.nested-group-tabs,.nested-group-actions{scroll-padding:5px}.nested-group-body{scroll-padding:8px}.nested-group-body :focus-visible{scroll-margin:8px}.nested-drop-zones{user-select:none}
+@media(max-width:740px){.page-deck.nested-docking{height:auto;overflow:visible}.nested-split,.nested-split.nested-horizontal{flex-direction:column;height:auto;overflow:visible}.nested-first,.nested-second{flex:1 1 auto!important;overflow:visible}.nested-group{overflow:visible}.nested-group-tabs,.nested-group-actions{max-height:none;flex-wrap:wrap;overflow:visible}.nested-group-body{overflow:visible}.nested-drop-zones{display:none}.nested-divider,.nested-vertical>.nested-divider{flex-direction:row;flex:0 0 38px}.nested-divider .nested-separator{display:none}.nested-divider button{flex:0 0 auto}.nested-ratio{align-self:center}.nested-dock-status{overflow-wrap:anywhere}}
+@media(forced-colors:active){.nested-separator:focus-visible{outline:3px solid Highlight}.nested-group-tabs>[aria-selected=true]{border:2px solid Highlight}}

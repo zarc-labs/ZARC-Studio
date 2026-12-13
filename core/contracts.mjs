@@ -1247,3 +1247,54 @@ export function validateNativeBatchHostUsage(value){
   fail(CODES.INVALID_INPUT,'Invalid native batch host resource counters');
  return value;
 }
+
+// Fixed reference campaign projection. Logical fixture values are not
+// physical thermal/speed measurements. Local datagrams are not wire frames.
+const referenceNetworks=Object.freeze(['front-left','front-right','rear-left','rear-right','backbone']);
+const referenceExact=(v,keys)=>isPlainObject(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
+const referenceInt=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
+const referenceName=v=>typeof v==='string'&&/^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$/.test(v);
+const referenceDigest=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
+const referenceNeed=(ok,msg)=>{if(!ok)fail(CODES.INVALID_INPUT,msg);};
+export function validateReferenceHostFrame(value,index,socket){
+ const keys=['sequence','logical_ms','clockBasis','fixtureFaults','fixtureTemperature','fixtureGatewayHealth','fixtureSpeed','fixtureSoc','localHopCounts'];
+ referenceNeed(referenceExact(value,keys)&&referenceInt(index,0,23)&&value.sequence===index&&value.logical_ms===(index+1)*100&&
+  value.clockBasis==='reference-graph-logical-step'&&referenceInt(value.fixtureFaults,0,3)&&referenceInt(value.fixtureTemperature,-1000000,1000000)&&
+  referenceInt(value.fixtureGatewayHealth,0,1)&&referenceInt(value.fixtureSpeed,0,4000)&&referenceInt(value.fixtureSoc,0,1000),'Invalid reference fixture frame');
+ referenceNeed(socket?referenceExact(value.localHopCounts,referenceNetworks)&&referenceNetworks.every(k=>referenceInt(value.localHopCounts[k],0,512)):value.localHopCounts===null,'Invalid reference local hop counts');
+ return value;
+}
+export function projectReferenceHostFrames(profile,observations){
+ const socket=profile==='host-socket';
+ referenceNeed(socket||profile==='host-vehicle','Invalid reference host profile');
+ const frames=observations?.frames;
+ referenceNeed(Array.isArray(frames)&&frames.length===24,'Incomplete reference host frame inventory');
+ const rows=frames.map((f,i)=>{
+  referenceNeed(f?.sequence===i&&f.start_ms===i*100&&f.end_ms===(i+1)*100&&f.quality==='FUNCTIONAL_MODEL_OUTPUT'&&f.reverse_authority===false&&isPlainObject(f.inputs)&&isPlainObject(f.outputs),'Invalid reference graph frame');
+  return validateReferenceHostFrame({sequence:i,logical_ms:f.end_ms,clockBasis:'reference-graph-logical-step',
+   fixtureFaults:f.outputs.diagnostic?.faults,fixtureTemperature:f.outputs.thermal?.temp,fixtureGatewayHealth:f.outputs.gateway?.health,
+   fixtureSpeed:f.outputs.observer?.speed,fixtureSoc:f.outputs.observer?.soc,
+   localHopCounts:socket?Object.fromEntries(referenceNetworks.map(n=>[n,0])):null},i,socket);
+ });
+ if(!socket){referenceNeed(observations.delivery===null||observations.delivery===undefined,'Unexpected delivery on host-only profile');return rows;}
+ const d=observations.delivery;
+ referenceNeed(referenceExact(d,['connection_deliveries','hop_deliveries','records_sha256','records'])&&referenceDigest(d.records_sha256)&&
+  referenceInt(d.connection_deliveries,24,24*512)&&referenceInt(d.hop_deliveries,d.connection_deliveries,4096)&&
+  Array.isArray(d.records)&&d.records.length===d.hop_deliveries,'Invalid local delivery inventory');
+ const steps=Array.from({length:24},()=>new Map());
+ for(const r of d.records){
+  referenceNeed(referenceExact(r,['sequence','connection','route','network','hop','value','datagram_sha256'])&&referenceInt(r.sequence,0,23)&&
+   Array.isArray(r.connection)&&r.connection.length===4&&r.connection.every(referenceName)&&referenceName(r.route)&&referenceNetworks.includes(r.network)&&
+   referenceInt(r.hop,0,1)&&referenceInt(r.value,-1000000,1000000)&&referenceDigest(r.datagram_sha256),'Invalid local delivery record');
+  const [a,out,b,inp]=r.connection;
+  referenceNeed(r.route===a+'-to-'+b&&Object.hasOwn(frames[r.sequence].inputs,b)&&Object.hasOwn(frames[r.sequence].inputs[b],inp)&&
+   frames[r.sequence].inputs[b][inp]===r.value,'Local delivery differs from admitted input');
+  const k=JSON.stringify(r.connection),map=steps[r.sequence],entry=map.get(k)??{route:r.route,value:r.value,hops:[]};
+  referenceNeed(entry.route===r.route&&entry.value===r.value&&entry.hops.length===r.hop&&!entry.hops.includes(r.network),'Invalid local route hop sequence');
+  entry.hops.push(r.network);map.set(k,entry);rows[r.sequence].localHopCounts[r.network]++;
+ }
+ const routeSignature=m=>JSON.stringify([...m].sort(([a],[b])=>a<b?-1:a>b?1:0).map(([k,v])=>[k,v.route,v.hops]));
+ referenceNeed(steps[0].size>0&&steps.every(m=>routeSignature(m)===routeSignature(steps[0]))&&
+  steps.reduce((sum,m)=>sum+m.size,0)===d.connection_deliveries,'Incomplete or changing local delivery inventory');
+ return rows.map((r,i)=>validateReferenceHostFrame(r,i,true));
+}

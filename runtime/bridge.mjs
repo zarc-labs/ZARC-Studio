@@ -7,7 +7,7 @@ import {open,realpath} from 'node:fs/promises';
 import {constants} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
-import {createProvider,validateSustainedHostUsage,validateGrantHostTiming,validateNativeBatchHostUsage} from '../core/contracts.mjs';
+import {createProvider,validateSustainedHostUsage,validateGrantHostTiming,validateNativeBatchHostUsage,projectReferenceHostFrames} from '../core/contracts.mjs';
 
 const worker=fileURLToPath(new URL('./bridge.py',import.meta.url));
 const profiles=new Set(['native-service','native-core-scenario','native-core','host-guests','host-guest-pair','host-vehicle','host-socket','qemu-vectors','renode-capture','renode-native','qemu-zephyr-native','runtime-qemu-grant','runtime-lockstep','p01-native','p01-sustained']);
@@ -261,6 +261,25 @@ export async function verifyCompleted(config,result){
  if(config.profile==='runtime-lockstep')await verifyLockstepEvidence(config,result,JSON.parse(evidence.toString('utf8')));
  if(config.profile==='p01-native')await verifyP01Evidence(config,result,JSON.parse(evidence.toString('utf8')));
  if(config.profile==='p01-sustained')await verifySustainedEvidence(config,result,JSON.parse(evidence.toString('utf8')));
+ if(['host-vehicle','host-socket'].includes(config.profile)){
+  const envelope=JSON.parse(evidence.toString('utf8')),socket=config.profile==='host-socket',outer=envelope.record;
+  const host=socket?outer?.host_run?.record:outer;
+  assert(outer?.schema===(socket?'zarc.reference-socket-campaign/1':'zarc.reference-host-campaign/1')&&outer.acceptance==='NOT RUN'&&
+   host?.schema==='zarc.reference-host-campaign/1'&&host.host_execution==='COMPLETED'&&host.comparison==='MATCH'&&host.acceptance==='NOT RUN',
+   'Invalid retained reference host campaign');
+  const frames=host.host_graph?.record?.graph_run?.record?.frames;
+  assert(isDeepStrictEqual(frames,result.observations.frames)&&host.compared_frames===24&&
+   ['binary_sha256','compiler_sha256','source_sha256'].every(k=>/^[a-f0-9]{64}$/.test(host[k])&&host[k]===result.observations[k]),'Reference host observation mismatch');
+  if(socket){
+   assert(outer.transport==='AF_UNIX_LOCAL_DATAGRAM_SOCKETPAIR'&&outer.scope==='LOGICAL_ROUTE_HOP_DELIVERY'&&outer.wire_execution==='NOT RUN'&&
+    isDeepStrictEqual(outer.delivery,result.observations.delivery),'Reference socket delivery mismatch');
+   const canonical=v=>Array.isArray(v)?'['+v.map(canonical).join(',')+']':v!==null&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}':JSON.stringify(v);
+   const hash=v=>createHash('sha256').update(canonical(v),'utf8').digest('hex');
+   assert(hash(outer.delivery.records)===outer.delivery.records_sha256,'Reference socket transcript digest mismatch');
+   for(const {datagram_sha256,...record} of outer.delivery.records)assert(hash(record)===datagram_sha256,'Reference socket datagram digest mismatch');
+  }
+  projectReferenceHostFrames(config.profile,result.observations);
+ }
  if(['native-service','native-core-scenario'].includes(config.profile)){
   const record=JSON.parse(evidence.toString('utf8'));
   const usage=validateNativeBatchHostUsage(record.host_batch_usage);

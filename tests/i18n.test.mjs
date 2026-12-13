@@ -67,3 +67,46 @@ test('localized detached observation and source-position labels preserve canonic
  assert.ok(i.t('sourcePosition',{line:1,column:2,language:'C++'}).includes('C++'));
  assert.ok(i.t('confirmFreezeDraft').length>0);
 });
+
+test('quick-start cards and controlled-workflow help have explicit translated child nodes',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ for(const key of ['quickVehicleTitle','quickVehicleHelp','quickCreateTitle','quickCreateHelp','quickSimulationTitle','quickSimulationHelp','quickMeasureTitle','quickMeasureHelp','quickNativeTitle','quickNativeHelp','quickTraceTitle','quickTraceHelp','helpControlled','helpDraft','helpScenario','helpDiagnostics'])
+  assert.ok(html.includes('data-i18n="'+key+'"'),key);
+ const i=createI18n({preferredLanguages:['ar']});
+ assert.notEqual(i.t('helpControlled'),catalogs.en.helpControlled);
+ assert.match(i.t('quickVehicleHelp'),/ECU/);
+});
+
+test('role preset localization preserves stable IDs and translates all labels',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ const block=html.match(/<select id="roleWorkspacePreset">([\s\S]*?)<\/select>/)[1];
+ const options=[...block.matchAll(/<option value="([^"]+)" data-i18n="([^"]+)"/g)];
+ assert.deepEqual(options.map(x=>x[1]),['explorer','student','engineer','developer','oem','executive']);
+ for(const lang of Object.keys(languages)){
+  const i=createI18n({preferredLanguages:[lang]});
+  for(const [,id,key] of options){assert.ok(Object.hasOwn(catalogs[lang],key),lang+': '+id);assert.ok(i.t(key).trim());}
+  assert.ok(i.t('rolePresetApplied',{name:'OEM'}).includes('OEM'));
+  assert.ok(i.t('rolePresetHelp').trim());
+ }
+ assert.equal(catalogs.en.rolePresetExplorer,'Explorer');
+ assert.notEqual(catalogs.de.rolePresetHelp,catalogs.en.rolePresetHelp);
+ assert.notEqual(catalogs.ar.rolePresetHelp,catalogs.en.rolePresetHelp);
+});
+
+test('measurement and recording workflow presentation has explicit translated keys',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ for(const key of ['exportRecordingCsv','cursorA','cursorB','advancedSignalAnalysis','offlineCalibration','retainedTimeline','helpRecording','helpComparison','helpCalibration','helpClockDomain','helpTimeline'])
+  assert.ok(html.includes('data-i18n="'+key+'"'),key);
+ const i=createI18n({preferredLanguages:['ar']});
+ assert.notEqual(i.t('helpCalibration'),catalogs.en.helpCalibration);
+ assert.match(i.t('helpCalibration'),/ECU/);
+});
+
+test('project lifecycle, recovery and local collaboration controls are explicitly localized',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ for(const key of ['applyName','openConfigurations','optionalRecovery','trustedNativeWorkspace','optionalCollaboration','helpPortableConfiguration','helpRecovery','helpLayoutStorage','helpNativeStorage','helpReviewSnapshot','helpCollaboration'])
+  assert.ok(html.includes('data-i18n="'+key+'"'),key);
+ const i=createI18n({preferredLanguages:['ar']});
+ assert.notEqual(i.t('helpRecovery'),catalogs.en.helpRecovery);
+ assert.match(i.t('helpCollaboration'),/HTTPS/);
+});

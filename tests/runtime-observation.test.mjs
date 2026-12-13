@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {describeRuntimeCapabilities,runtimeResourceEvidence,createRuntimeReportView,filterRuntimeReportRows,inspectRuntimeMemorySummary,runtimeReportSeries,runtimeReportReplay,runtimeSeriesPlot,createProvisionalP01Series} from '../studio/runtime-observation.mjs';
+import {projectReferenceHostFrames} from '../core/contracts.mjs';
+import {describeRuntimeCapabilities,runtimeResourceEvidence,createRuntimeReportView,filterRuntimeReportRows,inspectRuntimeMemorySummary,runtimeReportSeries,runtimeReportReplay,runtimeSeriesPlot,createProvisionalP01Series,inspectVirtualDeploymentObservation,compareVirtualDeploymentObservations} from '../studio/runtime-observation.mjs';
 
 const profile={id:'p01-sustained',mode:'emulated'};
 const counters={user_s:0,system_s:1.25,peak_rss_kib:123,major_faults:0,minor_faults:7};
@@ -207,4 +208,64 @@ test('provisional P01 refuses foreign session, changed prefix and unadmitted fie
  assert.throws(()=>createProvisionalP01Series(p01Identity,provisional([{...provisionalFrame(1),campaignSha256:p01Pin}])),/Invalid provisional P01 frame/);
  assert.throws(()=>createProvisionalP01Series(p01Identity,provisional([{...provisionalFrame(1),hpc_bits:1}])),/HPC mismatch/);
  assert.throws(()=>createProvisionalP01Series(p01Identity,provisional([{...provisionalFrame(1),front_adc:-1}])),/Invalid provisional P01 frame/);
+});
+
+function referenceFixture(){
+ const frames=Array.from({length:24},(_,i)=>({sequence:i,start_ms:i*100,end_ms:(i+1)*100,quality:'FUNCTIONAL_MODEL_OUTPUT',reverse_authority:false,
+ inputs:{body:{lamp_request:1}},outputs:{diagnostic:{faults:i%3},thermal:{temp:20},gateway:{health:1},observer:{speed:100,soc:600}}}));
+ const records=frames.flatMap(f=>['front-left','backbone'].map((network,hop)=>({sequence:f.sequence,connection:['zone_fl','lamp_request','body','lamp_request'],route:'zone_fl-to-body',network,hop,value:1,datagram_sha256:'a'.repeat(64)})));
+ return {frames,delivery:{connection_deliveries:24,hop_deliveries:48,records_sha256:'b'.repeat(64),records}};
+}
+test('reference host socket projection counts actual retained local hops with logical time and fixture units',()=>{
+ const source=referenceFixture(),frames=projectReferenceHostFrames('host-socket',source);
+ assert.equal(frames.length,24);
+ assert.equal(frames[0].localHopCounts['front-left'],1);
+ assert.equal(frames[0].localHopCounts['rear-left'],0);
+ const id=identity('host-socket','native-host'),v=createRuntimeReportView(id,reportFor(id,frames),'1.0.0');
+ assert.equal(v.rows.length,144);
+ assert.equal(v.rows[0].values.fixtureTemperature,20);
+ assert.equal(v.rows[1].values.hopDeliveries,1);
+ assert.match(v.rows[1].kind,/not wire traffic/);
+ assert.equal(v.rows[1].timeMs,100);
+ assert.equal(runtimeReportSeries(v).find(s=>s.component==='front-left').points.length,24);
+});
+test('host-only reference reports never invent transport counts; reject altered or incomplete socket records',()=>{
+ const source=referenceFixture(),frames=projectReferenceHostFrames('host-vehicle',{...source,delivery:null});
+ assert.equal(frames[0].localHopCounts,null);
+ assert.equal(createRuntimeReportView(identity('host-vehicle','native-host'),reportFor(identity('host-vehicle','native-host'),frames),'1.0.0').rows.length,24);
+ const altered=referenceFixture();altered.delivery.records[0].value=2;
+ assert.throws(()=>projectReferenceHostFrames('host-socket',altered),/differs from admitted input/);
+ const missing=referenceFixture();missing.delivery.records.pop();missing.delivery.hop_deliveries--;
+ assert.throws(()=>projectReferenceHostFrames('host-socket',missing),/Incomplete or changing/);
+ assert.throws(()=>projectReferenceHostFrames('host-vehicle',source),/Unexpected delivery/);
+});
+
+const deploymentReady={schema:'zarc.virtual-deployment-observation/1',scope:'LOCAL_VIRTUAL_ARTIFACT_STORE',unit:'bench',configuration_sha256:'a'.repeat(64),declared_source_commit:'b'.repeat(40),source_identity_verification:'CALLER_DECLARED',sequence:0,phase:'READY',accepted_digest:'c'.repeat(64),accepted_counter:1,pending_digest:null,pending_counter:null,selected_digest:'c'.repeat(64),artifact_integrity:'PASS',observed_runtime_digest:null,native_execution:'NOT RUN',physical_activation_authority:false,acceptance:'NOT RUN'};
+const deploymentInspect=async record=>{const f=memoryFile(record);return inspectVirtualDeploymentObservation(f.text,f.pin,{digest:memoryHash});};
+test('deployment snapshot distinguishes accepted, pending and selected image identities',async()=>{
+ const ready=await deploymentInspect(deploymentReady);
+ const pending={...deploymentReady,sequence:1,phase:'STAGED',pending_digest:'d'.repeat(64),pending_counter:2};
+ const staged=await deploymentInspect(pending),trial=await deploymentInspect({...pending,sequence:2,phase:'HEALTH_PENDING',selected_digest:pending.pending_digest});
+ const held=await deploymentInspect({...pending,sequence:3,phase:'RECOVERY_BLOCKED',selected_digest:null});
+ assert.equal(ready.record.pending_digest,null);
+ assert.equal(staged.record.selected_digest,ready.record.accepted_digest);
+ assert.equal(trial.record.selected_digest,pending.pending_digest);
+ assert.equal(held.record.selected_digest,null);
+ assert.equal(held.record.observed_runtime_digest,null);
+ assert.equal(compareVirtualDeploymentObservations(ready,held).continuity,'NOT VERIFIED');
+ assert.equal(compareVirtualDeploymentObservations(ready,held).sequenceDelta,3);
+});
+test('deployment observation rejects forged runtime authority, pin mismatch and invalid selection',async()=>{
+ await assert.rejects(deploymentInspect({...deploymentReady,observed_runtime_digest:deploymentReady.accepted_digest}),/identity or authority/);
+ await assert.rejects(deploymentInspect({...deploymentReady,physical_activation_authority:true}),/identity or authority/);
+ await assert.rejects(deploymentInspect({...deploymentReady,phase:'STAGED',pending_digest:'d'.repeat(64),pending_counter:2,selected_digest:'d'.repeat(64)}),/selected deployment/);
+ const f=memoryFile(deploymentReady);
+ await assert.rejects(inspectVirtualDeploymentObservation(f.text,'0'.repeat(64),{digest:memoryHash}),/pin mismatch/);
+ await assert.rejects(inspectVirtualDeploymentObservation(f.text.replace('"bench"','"other"'),f.pin,{digest:memoryHash}),/digest mismatch/);
+ const ready=await deploymentInspect(deploymentReady),foreign=await deploymentInspect({...deploymentReady,unit:'other'});
+ assert.throws(()=>compareVirtualDeploymentObservations(ready,foreign),/same unit/);
+ const later=await deploymentInspect({...deploymentReady,sequence:1});
+ assert.throws(()=>compareVirtualDeploymentObservations(later,ready),/regressed/);
+ const conflict=await deploymentInspect({...deploymentReady,accepted_counter:2});
+ assert.throws(()=>compareVirtualDeploymentObservations(ready,conflict),/Conflicting state/);
 });

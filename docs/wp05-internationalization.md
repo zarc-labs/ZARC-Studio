@@ -22,3 +22,20 @@ Full extraction of static/dynamic strings from all ten workbenches, translated v
 - Added 112 used translation keys per locale on top of concurrent accessibility and assistant contributions: 387 keys × 13 locales (5,031 messages). Added 57 static bindings and 57 explicit localized UI error, confirmation and status replacements. Detached monitor now follows selected language/direction, with locale-aware values. Source position labels localize without changing the source language identifier.
 - 12 localization tests passed in isolated V8 using committed source. Catalog, placeholder and used-key checks passed. Concurrent main changes reconciled with preserved DOM identifiers and option values. No full checkout, native Node suite, browser screenshots or professional linguistic qualification claimed.
 - Remaining: full static and dynamic message extraction, all chart/report/help/validation paths and actual browser verification. Do not equate complete catalog parity with complete product localization.
+
+## WP05 continuation — onboarding, requirements and verification presentation
+- Baseline 8784b57a15ba4a4b6ef08484dc882c08c1b64f24. Added 69 used catalog keys across all 13 languages (456 total keys per locale; 5928 messages). Translated quick-start cards, requirements-draft operations, controlled evidence controls, scenario and functional-safety controls and selected explanatory warnings without modifying normative data or approval semantics.
+- Browser matrix now traverses all eleven workspaces in each of the 13 locales, asserts workspace accessibility labels, and optionally captures screenshots of seven representative locales across every workspace and settings. This test is added, not represented as executed in a real browser.
+- Verified exact DOM identifier and select-option value preservation, catalog completeness and placeholder consistency. Remaining static and dynamic messages still require migration and visual and professional linguistic validation.
+
+## WP05 continuation — measurement and retained-observation presentation
+- Baseline 3817015a019bcf4730545ed197b9db5da22f3db6. Added 56 used catalog keys across all 13 languages (512 total keys per locale; 6656 messages). Translated measurement, replay, calibration, signal analysis, annotations, comparison and historical campaign controls and selected explanatory warnings. Recorded data, timestamps, identifiers and option values remain canonical.
+- Verified exact DOM identifier and select-option value preservation, catalog completeness and placeholder consistency. Remaining static and dynamic messages still require migration and browser and professional linguistic validation.
+
+- Reconciled concurrent role-preset localization from main a0c25392a5e641ca1bae0bdcd7113e206a4b42ce; total catalog keys now 522 per locale.
+
+## WP05 continuation — project lifecycle and local workspace presentation
+- Baseline 9499ac3438bfacef32b5c1fbd23dd17fcde8391e. Added 41 used catalog keys across all 13 languages (563 total keys per locale; 7319 messages). Translated project lifecycle, recovery, storage, collaboration launcher, workspace layout and inspector controls and selected explanatory warnings. Project records, storage behavior, credentials and option values remain unchanged.
+- Verified exact DOM identifier and select-option value preservation, catalog completeness and placeholder consistency. Remaining static and dynamic messages still require migration and browser and professional linguistic validation.
+
+- Reconciled concurrent main afea15572bb504884f521ebf742eb10047ad4acb; preserved upstream project and verification controls.

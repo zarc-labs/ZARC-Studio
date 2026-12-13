@@ -46,3 +46,11 @@ Remaining: bind nested docking to the actual DOM and native window manager, reta
 ## Saved-project selection increment
 
 An operator may connect multiple native perspectives to the same explicitly authorized workspace host, load the same stored project, and opt into shared ECU selection in Project Studio. The host checks the exact stored revision, active project index and admitted ECU ID; unsaved or foreign revisions do not participate. Selection remains transient presentation state, not an engineering change. Refocusing an editor checks its saved revision and invalidates a stale binding without replacing local edits. No automatic merge or scratch synchronization is claimed. Three isolated core selection tests passed locally; full host/browser and native-window integration remain NOT RUN.
+
+## Native document association increment
+
+See docs/wp03-native-document-associations.md for the narrowly scoped owned-host import window and per-platform association configuration. Ordinary windows and externally selected local hosts still have no preload. This supersedes the earlier candidate statements that document associations and all preload bridges were absent. Qualification remains NOT RUN.
+
+## Explicit native shared workspace increment
+
+See docs/wp03-native-shared-workspace.md. Owned-host launch may now explicitly select a local durable workspace store. Only those managed windows receive the narrowly scoped storage-only preload; ordinary unconfigured and external-host windows remain unchanged. Actual native integration remains NOT RUN.

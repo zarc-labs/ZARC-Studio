@@ -1,36 +1,61 @@
-/* Optional native candidate. Electron is operator supplied; no renderer bridge. */
-import {app,BrowserWindow,dialog,Menu,screen} from 'electron';
+/* Optional native candidate. Only owned-host document windows get one-shot data delivery. */
+import {app,BrowserWindow,dialog,Menu,screen,ipcMain} from 'electron';
 import {randomBytes,randomUUID} from 'node:crypto';
-import {parseArgs} from 'node:util';
+import {fileURLToPath} from 'node:url';
+import {readPortableProjectFile,readPortableWorkspaceFile,openWorkspaceStore} from '../services/storage.mjs';
+import {parseNativeLaunch,readNativeDocument,createNativeDocumentInbox,nativeDocumentChannel} from './native-documents.mjs';
+import {createNativeWorkspaceAuthority,nativeWorkspaceChannel} from './native-workspace.mjs';
 import {mkdirSync} from 'node:fs';
 import {createWorkspaceServer} from './main.mjs';
-import {createWindowManager,localWorkspaceOrigin,workspacePages} from './window-manager.mjs';
+import {createWindowManager,localWorkspaceOrigin,workspacePages,admittedNavigation} from './window-manager.mjs';
 import {openNativeSession} from './native-session.mjs';
 
 app.enableSandbox();
+const queuedDocuments=[];let associatedDocument=null;
+app.on('open-file',(event,path)=>{event.preventDefault();if(associatedDocument)void associatedDocument(path);else if(queuedDocuments.length<10)queuedDocuments.push(path);});
 const primary=app.requestSingleInstanceLock();
 if(!primary)app.quit();
 else app.whenReady().then(start).catch(error=>{dialog.showErrorBox('ZARC Studio startup refused',String(error.message));app.quit();});
 async function start(){
- const {values}=parseArgs({args:process.argv.slice(app.isPackaged?1:2),options:{'studio-url':{type:'string'},port:{type:'string',default:'8760'}}});
- let host=null,origin;
- if(values['studio-url'])origin=localWorkspaceOrigin(values['studio-url']);
+ const launch=parseNativeLaunch(process.argv.slice(app.isPackaged?1:2));
+ let host=null,origin,sharedStore=null,workspaceAuthority=null,finished=false,pending=null;
+ app.on('will-quit',event=>{if(finished||(!host&&!sharedStore))return;event.preventDefault();clearTimeout(pending);workspaceAuthority?.closeAdmission();Promise.allSettled([sharedStore?.close(),host?.close()]).then(results=>{for(const result of results)if(result.status==='rejected')console.error('Native shutdown failed:',result.reason);finished=true;app.quit();});});
+ if(launch.studioURL)origin=localWorkspaceOrigin(launch.studioURL);
  else{
-  const port=Number(values.port);if(!Number.isInteger(port)||port<1024||port>65535)throw Error('Choose a local port from 1024 to 65535');
-  // The offline candidate exposes no runtime or native storage authority. The
-  // normal separately authorized host is required for those capabilities.
+  const port=Number(launch.port);if(!Number.isInteger(port)||port<1024||port>65535)throw Error('Choose a local port from 1024 to 65535');
+  // The owned HTTP host exposes no native runtime or storage authority. An
+  // explicitly chosen store, if any, is reachable only through granted windows.
   const deny=()=>{throw Error('Native runtime is not configured');};
   const scope={workspaceId:randomUUID(),projectId:'offline-reference',sessionGeneration:0};
   const router=Object.freeze({profileIds:[],getScope:()=>scope,invoke:deny,observe:deny,recoverable:deny,recover:deny,hasPending:()=>false,close:()=>{}});
   host=await createWorkspaceServer({router,scope,token:randomBytes(32).toString('hex'),port});origin=host.origin;
  }
- let quitting=false,finished=false,retained=null,pending=null,lastNonempty=null;
+ let quitting=false,retained=null,lastNonempty=null;
+ if(launch.chooseWorkspace){const choice=await dialog.showOpenDialog({title:'Choose a local shared workspace folder',properties:['openDirectory']});if(!choice.canceled&&choice.filePaths.length===1){sharedStore=await openWorkspaceStore(choice.filePaths[0]);workspaceAuthority=createNativeWorkspaceAuthority({store:sharedStore,admitURL:url=>admittedNavigation(origin,url)});ipcMain.handle(nativeWorkspaceChannel,workspaceAuthority.invoke);}}
  const directory=app.getPath('userData');mkdirSync(directory,{recursive:true});const store=openNativeSession(directory);
  try{retained=store.read();}catch{dialog.showErrorBox('Native layout recovery unavailable','The retained display layout could not be validated. It will not be restored.');}
  function flush(value){clearTimeout(pending);pending=null;try{store.save(value);}catch(error){console.error('Native layout save failed: '+error.message);}}
- const manager=createWindowManager({BrowserWindow,dialog,screen,origin,onKeepEditing:()=>{quitting=false;},onChange:value=>{if(quitting)return;if(!value.windows.length){if(lastNonempty)flush(lastNonempty);return;}lastNonempty=value;clearTimeout(pending);pending=setTimeout(()=>flush(value),250);}});
+ const documentInbox=host?createNativeDocumentInbox(origin):null;
+ if(documentInbox)ipcMain.handle(nativeDocumentChannel,documentInbox.take);
+ const manager=createWindowManager({BrowserWindow,dialog,screen,origin,workspaceAuthority,workspacePreload:workspaceAuthority?fileURLToPath(new URL('./native-workspace-preload.cjs',import.meta.url)):null,documentInbox,documentPreload:documentInbox?fileURLToPath(new URL('./native-document-preload.cjs',import.meta.url)):null,onKeepEditing:()=>{quitting=false;},onChange:value=>{if(quitting)return;if(!value.windows.length){if(lastNonempty)flush(lastNonempty);return;}lastNonempty=value;clearTimeout(pending);pending=setTimeout(()=>flush(value),250);}});
  const open=page=>{try{manager.open(page);}catch(error){dialog.showErrorBox('Workspace window refused',error.message);}};
- const menu=[...(process.platform==='darwin'?[{role:'appMenu'}]:[]),{label:'File',submenu:[{label:'New workspace window',accelerator:'CmdOrCtrl+Shift+N',click:()=>open('vehicle')},{label:'Close window',role:'close'},...(process.platform==='darwin'?[]:[{role:'quit'}])]},
+ let documentBusy=false;
+ async function openDocument(path,explicit=null,confirmAssociation=false){
+  if(documentBusy||quitting)return;
+  documentBusy=true;try{
+   if(!documentInbox)throw Error('Native document import requires the owned local host');
+   if(confirmAssociation){const answer=await dialog.showMessageBox({type:'question',buttons:['Cancel','Open in new window'],defaultId:0,cancelId:0,message:'Open the selected ZARC portable document in a new local engineering window?'});if(answer.response!==1)return;}
+   const document=await readNativeDocument(path,{explicit,readProject:readPortableProjectFile,readWorkspace:readPortableWorkspaceFile});
+   if(!quitting)manager.open('project',null,document);
+  }catch(error){dialog.showErrorBox('Portable document refused',String(error.message));}finally{documentBusy=false;}
+ }
+ associatedDocument=path=>openDocument(path,null,true);
+ async function chooseDocument(kind){
+  if(!documentInbox||documentBusy||quitting)return;
+  try{const options={title:'Open ZARC '+kind,properties:['openFile'],filters:[{name:'ZARC '+kind+' configuration',extensions:['zarc-'+kind,'json']}]};const parent=BrowserWindow.getFocusedWindow(),result=await (parent?dialog.showOpenDialog(parent,options):dialog.showOpenDialog(options));if(!result.canceled&&result.filePaths.length===1)await openDocument(result.filePaths[0],kind);}
+  catch(error){dialog.showErrorBox('Portable document refused',String(error.message));}
+ }
+ const menu=[...(process.platform==='darwin'?[{role:'appMenu'}]:[]),{label:'File',submenu:[{label:'New workspace window',accelerator:'CmdOrCtrl+Shift+N',click:()=>open('vehicle')},{label:'Open project configuration…',accelerator:'CmdOrCtrl+O',enabled:Boolean(documentInbox),click:()=>void chooseDocument('project')},{label:'Open workspace configuration…',enabled:Boolean(documentInbox),click:()=>void chooseDocument('workspace')},{label:'Close window',role:'close'},...(process.platform==='darwin'?[]:[{role:'quit'}])]},
  {label:'Edit',submenu:[{role:'undo'},{role:'redo'},{type:'separator'},{role:'cut'},{role:'copy'},{role:'paste'},{role:'selectAll'}]},
  {label:'Workspace',submenu:workspacePages.map(page=>({label:'Open '+page[0].toUpperCase()+page.slice(1)+' in new window',click:()=>open(page)}))},
  {label:'Window',submenu:[{role:'minimize'},{role:'zoom'},{label:'Next workspace window',accelerator:'CmdOrCtrl+Alt+PageDown',click:()=>manager.cycle(1)},{label:'Previous workspace window',accelerator:'CmdOrCtrl+Alt+PageUp',click:()=>manager.cycle(-1)},{label:'Recover visible window positions',click:()=>manager.recoverDisplays()}]}];
@@ -38,9 +63,10 @@ async function start(){
  for(const name of ['display-added','display-removed','display-metrics-changed'])screen.on(name,()=>manager.recoverDisplays());
  if(retained?.windows.length&&dialog.showMessageBoxSync({type:'question',buttons:['Start new workspace','Restore window layout'],defaultId:0,cancelId:0,message:'Restore previous window positions and starting perspectives? Engineering artifacts require their own explicit recovery.'})===1)manager.restore(retained);
  else open('vehicle');
- app.on('second-instance',()=>{const win=BrowserWindow.getAllWindows()[0];if(win){if(win.isMinimized())win.restore();win.focus();}else open('vehicle');});
+ app.on('second-instance',(_event,argv)=>{try{const next=parseNativeLaunch(argv.slice(app.isPackaged?1:2));if(next.chooseWorkspace)throw Error('Close Studio before choosing a different shared workspace.');if(next.document){void associatedDocument(next.document);return;}}catch(error){dialog.showErrorBox('Portable document refused',String(error.message));return;}const win=BrowserWindow.getAllWindows()[0];if(win){if(win.isMinimized())win.restore();win.focus();}else open('vehicle');});
+ if(launch.document)queuedDocuments.unshift(launch.document);
+ for(const path of queuedDocuments.splice(0,10))await associatedDocument(path);
  app.on('activate',()=>{if(!manager.size())open('vehicle');});
  app.on('before-quit',()=>{quitting=true;const snapshot=manager.records();if(snapshot.windows.length)flush(snapshot);});
  app.on('window-all-closed',()=>{if(process.platform!=='darwin')app.quit();});
- app.on('will-quit',event=>{if(!host||finished)return;event.preventDefault();clearTimeout(pending);host.close().catch(error=>console.error('Offline host shutdown failed: '+error.message)).finally(()=>{finished=true;app.quit();});});
 }

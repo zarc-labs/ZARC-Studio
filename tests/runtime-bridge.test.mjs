@@ -71,7 +71,10 @@ for(const profile of ['host-vehicle','host-socket','host-guest-pair','host-guest
    assert.equal(result.source_revision,config.commit);
    if(profile==='host-socket'||profile==='host-vehicle'){
     assert.equal(result.observations.frames.length,24);
-    if(profile==='host-socket')assert.ok(result.observations.delivery);
+    if(profile==='host-socket'){
+     assert.ok(result.observations.delivery);
+     assert.equal(result.observations.delivery.records.length,result.observations.delivery.hop_deliveries);
+    }
    }else if(profile==='host-guest-pair'){
     assert.deepEqual(result.observations.frames.map(f=>f.b_observed_value),[10752,10752,10752]);
     assert.deepEqual(result.observations.frames.map(f=>f.a_available),[true,true,false]);
