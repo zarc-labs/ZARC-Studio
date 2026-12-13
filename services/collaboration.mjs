@@ -108,6 +108,21 @@ export function createCollaborationService({enabled = false, authenticate, proje
         const revision=request.type==='snapshot'?request.payload?.revision:request.payload?.target?.revision;
         if ((await current(project)).sha256!==revision) fail('CONFLICT','Target revision is stale');
       }
+      if(request.type==='snapshot') {
+        const p=request.payload;
+        if(!p||Object.keys(p).length!==3||!['snapshotId','revision','label'].every(k=>Object.hasOwn(p,k)))
+          fail('INVALID_INPUT','Explicit snapshot request required');
+        let projectText;
+        if(prior?.type==='snapshot') projectText=prior.payload.projectText;
+        else {
+          if(typeof project.store.preview!=='function') fail('PROJECT_UNAVAILABLE','Snapshot store unavailable');
+          const snapshot=await current(project);
+          const preview=await project.store.preview(JSON.stringify(snapshot.project));
+          if(preview.sha256!==snapshot.sha256||snapshot.sha256!==p.revision) fail('CONFLICT','Snapshot revision changed');
+          projectText=preview.text;
+        }
+        request={...request,payload:{snapshotId:p.snapshotId,revision:p.revision,label:p.label,projectText}};
+      }
       const result=await append(project,subject,record,request);
       if (request.type==='membership' && request.payload?.role===null) project.presence.delete(request.payload.subject);
       return result;
@@ -125,6 +140,14 @@ export function createCollaborationService({enabled = false, authenticate, proje
         project.presence.set(subject,{...copy(selection),expiresAt:time+30000});
       }
       return {presence:[...project.presence].map(([subject,value])=>({subject,...copy(value)}))};
+    }),
+    exportProject: (credential,id,confirm) => run(credential,id,null,async(project,subject,record)=>{
+      if(confirm!==true) fail('INVALID_INPUT','Explicit project export consent required');
+      if(!record||typeof project.store.preview!=='function') fail('PROJECT_UNAVAILABLE','Portable collaboration export unavailable');
+      const currentProject=await current(project), preview=await project.store.preview(JSON.stringify(currentProject.project));
+      if(preview.sha256!==currentProject.sha256) fail('CONFLICT','Project revision changed');
+      return {schema:'zarc.studio-collaboration-export/1',projectId:id,exportedBy:subject,
+        sha256:preview.sha256,projectText:preview.text,metadata:copy(record.metadata)};
     }),
     commitAudited: (credential,id,request) => run(credential,id,writers,async (project,subject,record) => {
       if(!record || typeof project.store.preview!=='function') fail('PROJECT_UNAVAILABLE','Audited store unavailable');
