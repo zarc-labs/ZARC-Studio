@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {webcrypto,createHash} from 'node:crypto';
 import {template} from '../lab/domain.mjs';
 import {evaluateScenarioAssertions} from '../studio/analysis.mjs';
-import {admitScenarioRun,compareScenarioRuns,buildScenarioRegressionPackage,inspectScenarioRegressionPackage} from '../studio/scenario-regression.mjs';
+import {admitScenarioRun,compareScenarioRuns,buildScenarioRegressionPackage,verifyScenarioRegressionPackage} from '../studio/scenario-regression.mjs';
 const fixture=(runId,speed=2)=>{const output={version:1,frames:[{fixture:true}],dropped:0,final:{clock:{elapsedMs:100},model:{metadata:{vehicleModel:'si-motion/1'},vehicle:{speed,acceleration:0,position:1,heading:0,energy:.1}}}};return {classification:'Synthetic internal candidate; not formal verification',runId,project:template(),scenario:'custom',segments:[{steps:1}],assertionReview:evaluateScenarioAssertions([{testId:'T-1',field:'speed',min:0,max:10}],output,1),output};};
 test('distinct equivalent retained synthetic runs compare without mutation',()=>{
  const a=fixture('a'),b=fixture('b'),before=JSON.stringify([a,b]),r=compareScenarioRuns(a,b);
@@ -29,16 +29,21 @@ test('unsigned evidence package binds every embedded UTF-8 record to actual SHA-
  await assert.rejects(()=>buildScenarioRegressionPackage(fixture('a'),fixture('b'),null));
 });
 
-test('package inspection checks hashes, recomputes comparison and never authenticates execution',async()=>{
- const pkg=await buildScenarioRegressionPackage(fixture('a'),fixture('b'),webcrypto.subtle),original=JSON.stringify(pkg);
- const result=await inspectScenarioRegressionPackage(original,webcrypto.subtle);
- assert.equal(result.integrity,'MATCH');assert.equal(result.sourceAuthentication,'NOT VERIFIED');assert.equal(result.execution,'NOT VERIFIED');assert.equal(result.acceptance,'NOT RUN');assert.equal(result.comparison.status,'MATCH');
- assert.equal(JSON.stringify(pkg),original);
- const changed=structuredClone(pkg);changed.files['baseline.json']=changed.files['baseline.json'].replace('"speed": 2','"speed": 3');
- await assert.rejects(()=>inspectScenarioRegressionPackage(JSON.stringify(changed),webcrypto.subtle),/SHA-256 mismatch/);
- const forged=structuredClone(pkg),comparison=JSON.parse(forged.files['comparison.json']);comparison.status='DIFFERENT';
- forged.files['comparison.json']=JSON.stringify(comparison,null,2);const bytes=Buffer.from(forged.files['comparison.json']);Object.assign(forged.manifest.find(r=>r.name==='comparison.json'),{bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')});
- await assert.rejects(()=>inspectScenarioRegressionPackage(JSON.stringify(forged),webcrypto.subtle),/recomputed/);
- for(const invalid of [{...pkg,classification:'APPROVED'},{...pkg,files:{...pkg.files,'extra.json':'{}'}},{...pkg,manifest:[pkg.manifest[0],pkg.manifest[0],pkg.manifest[2]]}])await assert.rejects(()=>inspectScenarioRegressionPackage(JSON.stringify(invalid),webcrypto.subtle));
- await assert.rejects(()=>inspectScenarioRegressionPackage(original,null));
+test('verify exported unsigned package and refuse altered or missing embedded records',async()=>{
+ const pkg=await buildScenarioRegressionPackage(fixture('a'),fixture('b'),webcrypto.subtle);
+ const original=JSON.stringify(pkg),review=await verifyScenarioRegressionPackage(pkg,webcrypto.subtle);
+ assert.equal(review.integrity,'VERIFIED');assert.equal(review.authenticity,'NOT VERIFIED');assert.equal(review.execution,'NOT VERIFIED');assert.equal(review.acceptance,'NOT RUN');assert.equal(review.comparison.status,'MATCH');assert.equal(JSON.stringify(pkg),original);
+ const changed=JSON.parse(original);changed.files['baseline.json']=changed.files['baseline.json'].replace('"speed": 2','"speed": 3');
+ await assert.rejects(()=>verifyScenarioRegressionPackage(changed,webcrypto.subtle),/SHA-256 differs/);
+ const missing=JSON.parse(original);delete missing.files['current.json'];await assert.rejects(()=>verifyScenarioRegressionPackage(missing,webcrypto.subtle),/Invalid unsigned/);
+ const duplicate=JSON.parse(original);duplicate.manifest[2]=duplicate.manifest[0];await assert.rejects(()=>verifyScenarioRegressionPackage(duplicate,webcrypto.subtle),/duplicate/);
+ const length=JSON.parse(original);length.manifest[0].bytes++;await assert.rejects(()=>verifyScenarioRegressionPackage(length,webcrypto.subtle),/byte length/);
+ await assert.rejects(()=>verifyScenarioRegressionPackage(pkg,null),/unavailable/);
+});
+test('rehashed inconsistent comparison is refused even when manifest matches',async()=>{
+ const pkg=await buildScenarioRegressionPackage(fixture('a'),fixture('b'),webcrypto.subtle);
+ const changed=JSON.parse(pkg.files['comparison.json']);changed.status='DIFFERENT';
+ const content=JSON.stringify(changed,null,2);pkg.files['comparison.json']=content;
+ const entry=pkg.manifest.find(r=>r.name==='comparison.json');entry.bytes=Buffer.byteLength(content);entry.sha256=createHash('sha256').update(content).digest('hex');
+ await assert.rejects(()=>verifyScenarioRegressionPackage(pkg,webcrypto.subtle),/recomputed/);
 });
