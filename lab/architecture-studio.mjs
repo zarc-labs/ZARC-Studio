@@ -169,7 +169,7 @@ $('buildRead').onclick=async()=>{
  finally{buildBusy=false;buildControls()}
 };
 $('buildStart').onclick=async()=>{
- if(buildBusy||!buildContext?.projectBuild)return;
+ if(buildBusy||buildId||!buildContext?.projectBuild)return;
  if(!confirm('Build the exact saved active workspace project '+buildContext.name+' using '+(buildContext.projectBuildMode??'HOST_COMPOSITION')+'? Unsaved editor changes are not included.'))return;
  buildBusy=true;buildControls();
  try{const {workspaceSha256,projectSha256,projectIndex}=buildContext;showBuild(await sharedProject.build('start',{workspaceSha256,projectSha256,projectIndex}))}
