@@ -1,4 +1,4 @@
-import {readBoardPolygon} from './twin-imports.mjs';
+import {readBoardPolygon,triangulateBoardRegion} from './twin-imports.mjs';
 // Repository-authored schematic geometry. Dimensions are display units, not PCB/CAD measurements.
 export function referenceAssemblyParts(ecuId){
  if(typeof ecuId!=='string'||!ecuId.length||ecuId.length>96)throw Error('Invalid ECU identity');
@@ -43,9 +43,30 @@ export function importedBoardParts(twin){
  if(!board||doc.origin!=='user-supplied')throw Error('No admitted imported board inventory');
  const nodes=new Map(doc.nodes.map(n=>[n.id,n])),raw=[],layers=doc.nodes.filter(n=>n.kind==='layer'&&typeof n.properties.layerOrdinal==='number'&&n.name.endsWith('.Cu')).sort((a,b)=>a.properties.layerOrdinal-b.properties.layerOrdinal);
  const depth=new Map(layers.map((n,i)=>[n.name,layers.length===1?.34:.34-.24*i/(layers.length-1)]));
+ const cutouts=doc.nodes.filter(n=>n.kind==='board-outline'&&n.properties.contourRole==='cutout');
  const finite=(...v)=>v.every(n=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<=1e6);
  const positive=n=>finite(n)&&n>0;
  const layerY=l=>depth.get(l);
+ const circle=(x,z,d)=>Array.from({length:24},(_,i)=>[x+d/2*Math.cos(i*Math.PI/12),z+d/2*Math.sin(i*Math.PI/12)]);
+ function padCenter(n){
+  const p=n.properties,f=nodes.get(n.parent)?.properties;
+  if(!f||f.layer!=='F.Cu'||!finite(f.xMm,f.yMm,f.rotationDeg,p.localXmm,p.localYmm))return null;
+  const a=-f.rotationDeg*Math.PI/180;
+  return [f.xMm+p.localXmm*Math.cos(a)-p.localYmm*Math.sin(a),f.yMm+p.localXmm*Math.sin(a)+p.localYmm*Math.cos(a)];
+ }
+ const drills=[],unmodeledDrills=[];
+ for(const n of doc.nodes){const p=n.properties;
+  if(n.kind==='via'){
+   let ls;try{ls=JSON.parse(p.layers)}catch{ls=[];}
+   if(p.viaType==='through-declared'&&Array.isArray(ls)&&ls.includes('F.Cu')&&ls.includes('B.Cu')&&finite(p.xMm,p.yMm)&&positive(p.drillMm))drills.push({id:n.id,ring:circle(p.xMm,p.yMm,p.drillMm)});
+   else unmodeledDrills.push(n.id);
+  }else if(n.kind==='pad'&&['thru_hole','np_thru_hole'].includes(p.padType)){
+   const center=padCenter(n);
+   if(center&&p.drillProfile==='centered-round'&&positive(p.drillMm))drills.push({id:n.id,ring:circle(...center,p.drillMm)});
+   else unmodeledDrills.push(n.id);
+  }
+ }
+ let representedDrillCount=0,drillStatus='No admitted board outline; drill subtraction unavailable';
  const push=p=>{if(raw.length>=6000)throw Error('Board viewport exceeds 6000 primitive limit; hierarchy remains available');raw.push(p);};
  function trace(n,a,b){
   const p=n.properties,y=layerY(p.layer);if(y===undefined)return;
@@ -56,14 +77,29 @@ export function importedBoardParts(twin){
  for(const n of doc.nodes){const p=n.properties;
   if(n.kind==='board-outline'||n.kind==='copper-fill'){
    const y=n.kind==='board-outline'?.22:layerY(p.layer);if(y===undefined)continue;
-   const polygon=readBoardPolygon(p);
-   push({id:n.id,name:n.name,polygon,y:n.kind==='board-outline'?y:y-.004,material:n.kind==='board-outline'?'board':'copper',explode:n.kind==='board-outline'?0:y});
+   if(n.kind==='board-outline'&&p.contourRole==='cutout')continue;
+   const simple=readBoardPolygon(p);let polygon=simple;
+   if(n.kind==='board-outline'){
+    const holes=cutouts.map(h=>readBoardPolygon(h.properties).points);
+    polygon=triangulateBoardRegion(simple.points,holes);
+    if(drills.length){
+     try{polygon=triangulateBoardRegion(simple.points,[...holes,...drills.map(d=>d.ring)]);representedDrillCount=drills.length;drillStatus='Admitted circular through-drills approximated by 24-sided contours';}
+     catch{drillStatus='Through-drill subtraction refused: overlap, boundary or geometry budget';}
+    }else drillStatus='No admitted circular through-drill declarations';
+   }
+   push({id:n.id,name:n.name,polygon,y:n.kind==='board-outline'?y:y-.004,material:n.kind==='board-outline'?'board':'copper',explode:n.kind==='board-outline'?0:y,substrate:n.kind==='board-outline'});
   }else if(n.kind==='trace-segment'){
    const points=p.curve==='three-point circular arc'?boardArcPoints(p):[[p.x1Mm,p.y1Mm],[p.x2Mm,p.y2Mm]];
    for(let i=1;i<points.length;i++)trace(n,points[i-1],points[i]);
   }else if(n.kind==='via'){
    if(!finite(p.xMm,p.yMm)||!positive(p.diameterMm))throw Error('Invalid via geometry');
-   push({id:n.id,name:n.name,x:p.xMm,z:p.yMm,y:.22,w:p.diameterMm,h:p.diameterMm,material:'metal',explode:0,round:true,via:true});
+   let ls;try{ls=JSON.parse(p.layers)}catch{ls=[];}
+   if(!Array.isArray(ls)||ls.length!==2||!ls.every(l=>depth.has(l))||!positive(p.drillMm)||p.drillMm>p.diameterMm)throw Error('Invalid via span or drill geometry');
+   const a=layerY(ls[0]),b=layerY(ls[1]),y=(a+b)/2;
+   if(p.drillMm<p.diameterMm){
+    const polygon=triangulateBoardRegion(circle(p.xMm,p.yMm,p.diameterMm),[circle(p.xMm,p.yMm,p.drillMm)]);
+    push({id:n.id,name:n.name,polygon,y,w:p.diameterMm,h:p.diameterMm,material:'metal',explode:0,round:true,via:true,displayThickness:Math.max(.006,Math.abs(a-b))});
+   }
   }else if(n.kind==='part'&&p.placementSource==='board coordinates'){
    const y=layerY(p.layer);if(y===undefined||!finite(p.xMm,p.yMm,p.rotationDeg))continue;
    // A footprint placement marker, not a component package or body dimension.
@@ -71,23 +107,53 @@ export function importedBoardParts(twin){
   }else if(n.kind==='pad'){
    const f=nodes.get(n.parent)?.properties;if(!f||f.layer!=='F.Cu')continue; // do not infer flipped/back footprint transforms
    if(!finite(f.xMm,f.yMm,f.rotationDeg,p.localXmm,p.localYmm,p.localRotationDeg)||!positive(p.widthMm)||!positive(p.heightMm))throw Error('Invalid pad geometry');
-   const a=-f.rotationDeg*Math.PI/180,x=f.xMm+p.localXmm*Math.cos(a)-p.localYmm*Math.sin(a),z=f.yMm+p.localXmm*Math.sin(a)+p.localYmm*Math.cos(a);
+   const [x,z]=padCenter(n);
    let declared;try{declared=JSON.parse(p.declaredLayers)}catch{throw Error('Invalid declared pad layers')}
    if(!Array.isArray(declared)||!declared.every(v=>typeof v==='string'))throw Error('Invalid pad layers');
    const selected=layers.filter(l=>declared.includes(l.name)||declared.includes('*.Cu'));
-   for(const l of selected){const y=layerY(l.name);push({id:n.id,name:n.name,x,z,y,w:p.widthMm,h:p.heightMm,rotation:p.localRotationDeg*Math.PI/180,material:'copper',explode:y,round:p.shape==='circle'&&p.widthMm===p.heightMm});}
+   for(const l of selected){const y=layerY(l.name);
+    if(p.padType==='np_thru_hole')continue;
+    if(p.padType==='thru_hole'){
+     if(p.shape==='circle'&&p.widthMm===p.heightMm&&p.drillProfile==='centered-round'&&positive(p.drillMm)&&p.drillMm<p.widthMm){
+      const polygon=triangulateBoardRegion(circle(x,z,p.widthMm),[circle(x,z,p.drillMm)]);
+      push({id:n.id,name:n.name,polygon,y,material:'copper',explode:y,round:true,displayThickness:.006});
+     }
+     continue;
+    }
+    if(!['rect','circle'].includes(p.shape)||p.shape==='circle'&&p.widthMm!==p.heightMm)continue;
+    push({id:n.id,name:n.name,x,z,y,w:p.widthMm,h:p.heightMm,rotation:(p.boardRotationDeg??p.localRotationDeg)*Math.PI/180,material:'copper',explode:y,round:p.shape==='circle'});}
   }
  }
  if(!raw.length)throw Error('No supported board geometry to display');
  let minX=Infinity,maxX=-Infinity,minZ=Infinity,maxZ=-Infinity;
  for(const p of raw){if(p.polygon){for(const [x,z] of p.polygon.points){minX=Math.min(minX,x);maxX=Math.max(maxX,x);minZ=Math.min(minZ,z);maxZ=Math.max(maxZ,z);}continue;}const ext=Math.hypot(p.w,p.h)/2;minX=Math.min(minX,p.x-ext);maxX=Math.max(maxX,p.x+ext);minZ=Math.min(minZ,p.z-ext);maxZ=Math.max(maxZ,p.z+ext);}
  const span=Math.max(maxX-minX,maxZ-minZ,1),scale=1.6/span,cx=(minX+maxX)/2,cz=(minZ+maxZ)/2;
+ const thickness=board.properties.declaredThicknessMm,hasThickness=positive(thickness);
  const parts=raw.map(p=>{if(p.polygon){
   const positions=p.polygon.points.flatMap(([x,z])=>[(x-cx)*scale,0,(z-cz)*scale]),normals=p.polygon.points.flatMap(()=>[0,1,0]),indices=p.polygon.indices.slice();
   for(let i=0;i<indices.length;i+=3)[indices[i+1],indices[i+2]]=[indices[i+2],indices[i+1]];
-  return {id:p.id,name:p.name,positions,normals,indices,position:[0,p.y,0],material:p.material,explode:p.explode,doubleSided:true};
+  // Keep solid substrate conditional on actual declared thickness. The
+  // separate copper layers remain schematic. No unmodeled drill is subtracted.
+  if(p.substrate&&hasThickness||p.displayThickness){
+   const half=(p.substrate?thickness*scale:p.displayThickness)/2;
+   for(let i=1;i<positions.length;i+=3)positions[i]=half;
+   const count=positions.length/3,upper=positions.slice(),top=indices.slice();
+   for(let i=0;i<upper.length;i+=3){positions.push(upper[i],-half,upper[i+2]);normals.push(0,-1,0);}
+   for(let i=0;i<top.length;i+=3)indices.push(top[i]+count,top[i+2]+count,top[i+1]+count);
+   const area=r=>r.reduce((sum,a,i)=>{const b=r[(i+1)%r.length];return sum+a[0]*b[1]-b[0]*a[1]},0);
+   for(const [ri,ring] of p.polygon.rings.entries()){
+    const ordered=(area(ring)>0)===(ri===0)?ring:ring.slice().reverse();
+    for(let i=0;i<ordered.length;i++){
+     const a=ordered[i],b=ordered[(i+1)%ordered.length],dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz),nx=dz/length,nz=-dx/length;
+     const k=positions.length/3,ax=(a[0]-cx)*scale,az=(a[1]-cz)*scale,bx=(b[0]-cx)*scale,bz=(b[1]-cz)*scale;
+     positions.push(ax,half,az,bx,half,bz,bx,-half,bz,ax,-half,az);for(let j=0;j<4;j++)normals.push(nx,0,nz);
+     indices.push(k,k+1,k+2,k,k+2,k+3);
+    }
+   }
+  }
+  return {id:p.id,name:p.name,positions,normals,indices,position:[0,p.y,0],material:p.material,explode:p.explode,doubleSided:true,round:p.round===true,...(p.via?{size:[p.w*scale,p.displayThickness,p.h*scale]}:{}),declaredThicknessMm:p.substrate&&hasThickness?thickness:null};
  }return {id:p.id,name:p.name,size:[p.marker?.025:Math.max(p.w*scale,.0005),p.via?.24:p.marker?.025:.006,p.marker?.025:Math.max(p.h*scale,.0005)],position:[(p.x-cx)*scale,p.y,(p.z-cz)*scale],material:p.material,explode:p.explode,rotation:p.rotation??0,round:p.round===true};});
- return {parts,scale,omittedBackPads:doc.nodes.filter(n=>n.kind==='pad'&&nodes.get(n.parent)?.properties.layer!=='F.Cu').length,description:'User-supplied PCB projection; normalized XY, schematic layer spacing and footprint markers. Simple source outline and stored copper polygons only; no holes, DRC or flipped pad reconstruction.'};
+ return {parts,scale,representedDrillCount,unmodeledDrillCount:unmodeledDrills.length+drills.length-representedDrillCount,drillStatus,omittedBackPads:doc.nodes.filter(n=>n.kind==='pad'&&nodes.get(n.parent)?.properties.layer!=='F.Cu').length,description:'User-supplied PCB projection; normalized XY, schematic layer spacing and footprint markers. Explicit cutouts and declared substrate thickness where available. '+drillStatus+'; '+(unmodeledDrills.length+drills.length-representedDrillCount)+' unmodeled drills. No DRC, flipped pads, unsupported pad shapes or complex copper hole reconstruction.'};
 }
 // A local glTF asset uses its exact admitted triangles, not bounding boxes.
 // Display normalization is uniform; material appearance is schematic.
