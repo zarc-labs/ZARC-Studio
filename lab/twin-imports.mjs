@@ -1,0 +1,192 @@
+// Restricted offline engineering imports. No execution, network lookup or
+// inferred physical allocation. Sources remain user-supplied.
+import {model} from './digital-twin.mjs';
+import {parseAsset,describeAsset} from './gltf.mjs';
+const need=(ok,msg)=>{if(!ok)throw Error(msg);};
+const text=(v,max=256)=>typeof v==='string'&&v.length>0&&v.length<=max&&!/[\x00-\x1f\x7f]/.test(v);
+const id=v=>text(v,128)&&/^[A-Za-z0-9][A-Za-z0-9._:%/-]*$/.test(v);
+function builder(scope,format){
+ need(scope&&id(scope.datasetId)&&text(scope.revision,128)&&text(scope.source,600)&&/^[a-f0-9]{64}$/.test(scope.sha256),'Explicit dataset ID, revision, source and SHA-256 required');
+ const d={schema:'studio.digital-twin/1',datasetId:scope.datasetId,revision:scope.revision,origin:'user-supplied',nodes:[],edges:[]};
+ const source=scope.source+' · '+format+' · SHA-256 '+scope.sha256;
+ function add(id,parent,kind,name,properties={},classification='user-supplied'){
+  d.nodes.push({id,parent,kind,name,classification,source,properties,links:[]});return id;
+ }
+ function edge(from,to,kind){d.edges.push({from,to,kind,classification:'user-supplied',source});}
+ add('vehicle',null,'vehicle','Unmapped engineering asset',{assetFormat:format,sourceSha256:scope.sha256,physicalVehicle:null},'unavailable');
+ return {add,edge,finish:()=>model(d)};
+}
+export async function sourceDigest(bytes,provider=globalThis.crypto){
+ need(bytes instanceof Uint8Array&&bytes.byteLength>0&&bytes.byteLength<=8388608&&provider?.subtle,'Invalid bounded source or Web Crypto unavailable');
+ return Array.from(new Uint8Array(await provider.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+}
+export function fromGltf(bytes,scope){
+ const desc=describeAsset(parseAsset(bytes)),b=builder(scope,'restricted glTF 2.0 / GLB');
+ b.add('geometry','vehicle','geometry',desc.title,{sourceRevision:desc.revision,sourceUnits:desc.declaredSourceUnits,coordinateUnits:'m',triangles:desc.triangles,bounds:JSON.stringify(desc.boundsMetres),physicalAccuracy:null});
+ const counts=new Map();
+ for(const m of desc.meshes)counts.set(m.name,(counts.get(m.name)??0)+1);
+ for(const m of desc.meshes){
+  // A mesh name/index alone is not a stable cross-revision identity.
+  const key='geometry/mesh/'+m.index;
+  b.add(key,'geometry','geometry-part',m.name.slice(0,256)||'Unnamed mesh',{sourceIndex:m.index,sourceName:m.name.slice(0,512),nameUnique:counts.get(m.name)===1,identityScope:'revision-local; explicit registry association required',triangles:m.triangles,vertices:m.vertices,boundsMetres:JSON.stringify(m.boundsMetres),material:m.material?.name?.slice(0,256)??null,wheel:m.wheel?JSON.stringify(m.wheel):null});
+ }
+ for(const a of desc.anchors)b.add('geometry/anchor/'+encodeURIComponent(a.ecuId),'geometry','anchor',a.ecuId,{declaredEcuId:a.ecuId,xyzMetres:JSON.stringify(a.xyz),physicalAllocation:null});
+ return b.finish();
+}
+// KiCad exported S-expression netlist subset: version D or E, component
+// inventory and named nets. Metadata sections are deliberately not projected.
+const MAX_NETLIST_BYTES=1048576,MAX_TOKENS=150000;
+function sexpr(input){
+ need(typeof input==='string'&&input.length<=MAX_NETLIST_BYTES&&new TextEncoder().encode(input).length<=MAX_NETLIST_BYTES,'Netlist exceeds 1 MiB');
+ let i=0,tokens=0,root=null;const stack=[];
+ const push=v=>{need(++tokens<=MAX_TOKENS,'Netlist token limit');if(stack.length)stack.at(-1).push(v);else{need(root===null&&Array.isArray(v),'Expected one root expression');root=v;}};
+ while(i<input.length){
+  const c=input[i];if(/\s/.test(c)){i++;continue;}
+  if(c==='('){need(stack.length<32,'Netlist nesting limit');const list=[];push(list);stack.push(list);i++;continue;}
+  if(c===')'){need(stack.length>0,'Unexpected closing parenthesis');stack.pop();i++;continue;}
+  let s='';
+  if(c==='"'){i++;let closed=false;while(i<input.length){let ch=input[i++];if(ch==='"'){closed=true;break;}if(ch==='\\'){ch=input[i++];need(ch==='"'||ch==='\\','Unsupported quoted escape');}s+=ch;need(s.length<=1024,'Netlist token length');}need(closed,'Unterminated string');}
+  else{while(i<input.length&&!/[\s()"]/.test(input[i])){s+=input[i++];need(s.length<=1024,'Netlist token length');}}
+  need(!/[\x00-\x1f\x7f]/.test(s),'Invalid control character');push(s);
+ }
+ need(root&&stack.length===0,'Incomplete netlist expression');return root;
+}
+const tag=(a,name)=>Array.isArray(a)&&a[0]===name;
+function field(a,name,required=true){
+ const fields=a.slice(1).filter(x=>tag(x,name));
+ need(fields.length<=1,'Duplicate '+name);
+ if(!fields.length){need(!required,'Missing '+name);return null;}
+ need(fields[0].length===2&&typeof fields[0][1]==='string','Invalid '+name);return fields[0][1];
+}
+function section(a,name){const sections=a.slice(1).filter(x=>tag(x,name));need(sections.length===1,'Expected one '+name+' section');return sections[0].slice(1);}
+const records=(a,kind)=>{need(a.every(x=>tag(x,kind)),'Unsupported '+kind+' section record');return a;};
+export function fromKicadNetlist(input,scope){
+ const root=sexpr(input);
+ need(tag(root,'export')&&['D','E'].includes(field(root,'version')),'Only KiCad exported S-expression netlist versions D/E are supported');
+ need(root.slice(1).every(v=>Array.isArray(v)&&['version','design','components','libparts','libraries','nets'].includes(v[0])),'Unsupported root section');
+ const components=records(section(root,'components'),'comp'),nets=records(section(root,'nets'),'net');
+ need(components.length>0&&components.length<=3000&&nets.length<=3000,'Component or net inventory limit');
+ const b=builder(scope,'KiCad S-expression netlist D/E (restricted)');const U='unavailable';
+ b.add('domain','vehicle','domain','Unmapped electronics',{},U);b.add('subsystem','domain','subsystem','Unmapped electronics subsystem',{},U);b.add('zone','subsystem','zone','No zone mapping',{},U);b.add('ecu','zone','ecu','No ECU mapping',{},U);b.add('assembly','ecu','assembly','Imported schematic inventory',{},U);b.add('pcb','assembly','pcb','Board association not established',{layout:null,stackup:null},U);
+ const refs=new Map(),pins=new Set(),codes=new Set();
+ const token=v=>text(v,96)&&/^[A-Za-z0-9_.:+-]+$/.test(v);
+ for(const c of components){
+  const ref=field(c,'ref'),value=field(c,'value',false),footprint=field(c,'footprint',false),datasheet=field(c,'datasheet',false);
+  need(token(ref)&&!refs.has(ref),'Invalid or duplicate component reference');
+  const cid='part/'+encodeURIComponent(ref);refs.set(ref,cid);
+  b.add(cid,'pcb','part',ref,{reference:ref,value,footprint,datasheet,placement:null});
+ }
+ for(const net of nets){
+  const code=field(net,'code'),name=field(net,'name');
+  need(token(code)&&!codes.has(code)&&text(name,256),'Invalid or duplicate net identity');codes.add(code);
+  const nid='net/'+encodeURIComponent(code);
+  b.add(nid,'pcb','electrical-net',name,{netCode:code,semanticType:null,voltage:null});
+  need(net.slice(1).every(v=>Array.isArray(v)&&['code','name','class','node'].includes(v[0])),'Unsupported net record');
+  const nodes=net.slice(1).filter(v=>tag(v,'node'));need(nodes.length>0,'Empty net');
+  for(const n of nodes){
+   need(n.slice(1).every(v=>Array.isArray(v)&&['ref','pin','pinfunction','pintype'].includes(v[0])),'Unsupported net endpoint');
+   const ref=field(n,'ref'),pin=field(n,'pin'),fn=field(n,'pinfunction',false),type=field(n,'pintype',false);
+   need(refs.has(ref)&&token(pin),'Unknown component or invalid pin');
+   const pid=refs.get(ref)+'/pin/'+encodeURIComponent(pin);
+   need(!pins.has(pid)&&pins.size<12000,'Duplicate connected pin or pin inventory limit');pins.add(pid);
+   b.add(pid,refs.get(ref),'pin',ref+' pin '+pin,{pin,declaredFunction:fn,declaredType:type,observedValue:null});
+   b.edge(pid,nid,'connected-to');
+  }
+ }
+ return b.finish();
+}
+
+// KiCad board inspection profile: layers, explicit stackup, footprints/pads,
+// named nets, straight segments and vias. Not an EDA design-rule checker.
+// Format reference: https://dev-docs.kicad.org/en/file-formats/sexpr-pcb/
+function record(a,name,required=true){
+ const rows=a.slice(1).filter(x=>tag(x,name));
+ need(rows.length<=1,'Duplicate '+name);
+ if(!rows.length){need(!required,'Missing '+name);return null;}
+ return rows[0];
+}
+function number(v,{positive=false}={}){
+ need(typeof v==='string'&&/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(v),'Invalid board coordinate');
+ const n=Number(v);need(Number.isFinite(n)&&Math.abs(n)<=1000000&&(!positive||n>0),'Board coordinate out of range');return n;
+}
+function vector(a,name,min,max=min){
+ const row=record(a,name);need(row.length>=min+1&&row.length<=max+1,'Invalid '+name+' dimensions');
+ return row.slice(1).map(v=>number(v));
+}
+function optionalNumber(a,name){const v=field(a,name,false);return v===null?null:number(v,{positive:true});}
+export function fromKicadBoard(input,scope){
+ const root=sexpr(input),version=field(root,'version');
+ need(tag(root,'kicad_pcb')&&/^20\d{6}$/.test(version),'Expected date-versioned KiCad board');
+ const b=builder(scope,'KiCad PCB inspection profile'),U='unavailable';
+ b.add('domain','vehicle','domain','Unmapped electronics',{},U);b.add('subsystem','domain','subsystem','Unmapped electronics subsystem',{},U);b.add('zone','subsystem','zone','No zone mapping',{},U);b.add('ecu','zone','ecu','No ECU mapping',{},U);b.add('assembly','ecu','assembly','Imported board assembly',{},U);
+ const general=record(root,'general',false),setup=record(root,'setup',false),stackup=setup?record(setup,'stackup',false):null;
+ const omitted=root.slice(1).filter(x=>!Array.isArray(x)||!['version','generator','generator_version','general','paper','title_block','layers','setup','net','footprint','segment','via'].includes(x[0])).length;
+ b.add('pcb','assembly','pcb','User-supplied PCB',{formatVersion:version,coordinateUnit:'mm',declaredThicknessMm:general?optionalNumber(general,'thickness'):null,stackupDeclared:!!stackup,omittedTopLevelRecords:omitted,scope:'Partial inspection; no DRC, copper fill, arcs, graphics or verified physical connectivity'});
+ const layers=new Map(),nets=new Map(),refs=new Set();
+ const layerRows=section(root,'layers');need(layerRows.length>0&&layerRows.length<=128,'Layer inventory limit');
+ for(const l of layerRows){
+  need(Array.isArray(l)&&[3,4].includes(l.length)&&/^\d{1,3}$/.test(l[0])&&text(l[1],128)&&text(l[2],32)&&!layers.has(l[1]),'Invalid or duplicate board layer');
+  const lid='layer/'+encodeURIComponent(l[1]);layers.set(l[1],lid);
+  b.add(lid,'pcb','layer',l[1],{layerOrdinal:Number(l[0]),layerType:l[2],userName:l[3]??null});
+ }
+ if(stackup){
+  const stackRows=stackup.slice(1).filter(x=>tag(x,'layer'));need(stackRows.length<=128,'Stackup inventory limit');
+  for(const [i,l] of stackRows.entries()){
+   need(text(l[1],128),'Invalid stackup layer');
+   const lid='stackup/'+i;
+   b.add(lid,'pcb','layer',l[1],{stackupOrder:i,material:field(l,'material',false),layerType:field(l,'type',false),thicknessMm:optionalNumber(l,'thickness'),dielectricConstant:optionalNumber(l,'epsilon_r'),lossTangent:field(l,'loss_tangent',false)===null?null:number(field(l,'loss_tangent')),declaredBoardLayer:layers.has(l[1])?l[1]:null});
+  }
+ }
+ for(const n of root.slice(1).filter(x=>tag(x,'net'))){
+  need(n.length===3&&/^\d{1,8}$/.test(n[1])&&typeof n[2]==='string'&&n[2].length<=256&&!nets.has(n[1]),'Invalid or duplicate board net');
+  nets.set(n[1],{name:n[2],id:n[1]==='0'?null:'net/'+n[1]});
+  if(n[1]!=='0')b.add('net/'+n[1],'pcb','electrical-net',n[2]||'Net '+n[1],{netCode:n[1],voltage:null});
+ }
+ function connect(a,id){
+  const net=record(a,'net',false);if(!net)return;
+  need([2,3].includes(net.length)&&/^\d{1,8}$/.test(net[1]),'Invalid board net reference');
+  if(net[1]==='0'){need(net.length===2||net[2]==='','Invalid unconnected net');return;}
+  const n=nets.get(net[1]);need(n&&(net.length===2||net[2]===n.name),'Unknown or inconsistent board net');
+  b.edge(id,n.id,'connected-to');
+ }
+ const footprints=root.slice(1).filter(x=>tag(x,'footprint'));need(footprints.length<=3000,'Footprint inventory limit');
+ function prop(a,name){
+  const matches=a.slice(1).filter(x=>tag(x,'property')&&x[1]===name);
+  need(matches.length<=1,'Duplicate footprint property '+name);
+  if(matches.length){need(typeof matches[0][2]==='string','Invalid footprint property');return matches[0][2];}
+  const legacy=a.slice(1).filter(x=>tag(x,'fp_text')&&x[1]===name.toLowerCase());
+  need(legacy.length<=1,'Duplicate footprint text '+name);return legacy[0]?.[2]??null;
+ }
+ let padCount=0;
+ for(const f of footprints){
+  const reference=prop(f,'Reference'),value=prop(f,'Value'),layer=field(f,'layer');
+  need(text(reference,96)&&!refs.has(reference)&&text(f[1],256)&&layers.has(layer),'Invalid or duplicate footprint identity/layer');
+  refs.add(reference);const fid='part/'+encodeURIComponent(reference),at=vector(f,'at',2,3);
+  b.add(fid,'pcb','part',reference,{footprint:f[1],value,layer,xMm:at[0],yMm:at[1],rotationDeg:at[2]??0,placementSource:'board coordinates'});
+  const pads=f.slice(1).filter(x=>tag(x,'pad'));
+  for(const [i,p] of pads.entries()){
+   need(++padCount<=12000&&typeof p[1]==='string'&&p[1].length<=96&&['thru_hole','smd','connect','np_thru_hole'].includes(p[2])&&text(p[3],64),'Invalid or oversized pad inventory');
+   const pa=vector(p,'at',2,3),size=vector(p,'size',2),pl=record(p,'layers');
+   need(size.every(v=>v>0)&&pl.length>=2&&pl.length<=128&&pl.slice(1).every(v=>text(v,128)),'Invalid pad size/layers');
+   const pid=fid+'/pad/'+i;
+   b.add(pid,fid,'pad',reference+' pad '+(p[1]||'(unnumbered)'),{padNumber:p[1],padType:p[2],shape:p[3],localXmm:pa[0],localYmm:pa[1],localRotationDeg:pa[2]??0,widthMm:size[0],heightMm:size[1],declaredLayers:JSON.stringify(pl.slice(1)),identityScope:'revision-local; explicit registry association required'});
+   connect(p,pid);
+  }
+ }
+ const tracks=root.slice(1).filter(x=>tag(x,'segment')||tag(x,'via'));need(tracks.length<=12000,'Track inventory limit');
+ const ids=new Set();
+ for(const [i,t] of tracks.entries()){
+  const rawId=field(t,'uuid',false)??field(t,'tstamp',false),tid=t[0]+'/'+(rawId?encodeURIComponent(rawId):'ordinal-'+i);
+  need(!ids.has(tid),'Duplicate track identity');ids.add(tid);
+  if(t[0]==='segment'){
+   const start=vector(t,'start',2),end=vector(t,'end',2),width=number(field(t,'width'),{positive:true}),layer=field(t,'layer');
+   need(layers.has(layer),'Unknown segment layer');b.add(tid,'pcb','trace-segment','Straight track '+i,{x1Mm:start[0],y1Mm:start[1],x2Mm:end[0],y2Mm:end[1],widthMm:width,layer,sourceObjectId:rawId});
+  }else{
+   const at=vector(t,'at',2),diameter=number(field(t,'size'),{positive:true}),drill=number(field(t,'drill'),{positive:true}),ls=record(t,'layers');
+   need(drill<=diameter&&ls.length===3&&ls.slice(1).every(v=>layers.has(v)),'Invalid via layer or dimensions');
+   b.add(tid,'pcb','via','Via '+i,{xMm:at[0],yMm:at[1],diameterMm:diameter,drillMm:drill,layers:JSON.stringify(ls.slice(1)),sourceObjectId:rawId});
+  }
+  connect(t,tid);
+ }
+ return b.finish();
+}

@@ -1,0 +1,88 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {webcrypto} from 'node:crypto';
+import {model,parse} from '../lab/digital-twin.mjs';
+import {fromGltf,fromKicadNetlist,fromKicadBoard,sourceDigest} from '../lab/twin-imports.mjs';
+import {createAssetRegistry,parseAssetRegistry} from '../lab/twin-registry.mjs';
+import {verifyArtifactSignature} from '../requirements/artifact-signature.mjs';
+
+const scope={datasetId:'example:pcb',revision:'r1',source:'synthetic test fixture',sha256:'a'.repeat(64)};
+const netlist='(export (version "E") (design (source "fixture.kicad_sch")) (components (comp (ref "R1") (value "1k") (footprint "R_0603")) (comp (ref "U1") (value "Controller") (datasheet "none"))) (libparts) (libraries) (nets (net (code "1") (name "Signal") (node (ref "R1") (pin "1") (pintype "passive")) (node (ref "U1") (pin "2") (pinfunction "IN") (pintype "input")))))';
+const assetId='0c0bfeab-6846-4f4e-9ce5-f5e2e7310774';
+function triangle(){
+ const bytes=new Uint8Array(36),dv=new DataView(bytes.buffer);
+ [0,0,0,1,0,0,0,1,0].forEach((v,i)=>dv.setFloat32(i*4,v,true));
+ const gltf={asset:{version:'2.0',extras:{zarc:{title:'Fixture',revision:'r1',units:'m'}}},scene:0,scenes:[{nodes:[0,1]}],nodes:[{name:'board',mesh:0},{extras:{zarcEcu:'ecu-1'},translation:[0,1,0]}],meshes:[{primitives:[{attributes:{POSITION:0},mode:4}]}],accessors:[{bufferView:0,componentType:5126,count:3,type:'VEC3'}],bufferViews:[{buffer:0,byteOffset:0,byteLength:36}],buffers:[{byteLength:36,uri:'data:application/octet-stream;base64,'+Buffer.from(bytes).toString('base64')}]};
+ return new TextEncoder().encode(JSON.stringify(gltf));
+}
+test('restricted KiCad netlist imports reference designators, declared pin functions and exact connectivity',()=>{
+ const t=fromKicadNetlist(netlist,scope);
+ assert.equal(t.node('part/R1').properties.value,'1k');
+ assert.equal(t.node('part/R1').properties.placement,null);
+ assert.equal(t.node('part/U1/pin/2').properties.declaredFunction,'IN');
+ assert.equal(t.node('part/U1/pin/2').properties.observedValue,null);
+ assert.equal(t.node('net/1').properties.voltage,null);
+ assert.equal(t.node('pcb').classification,'unavailable');
+ assert.equal(t.node('vehicle').properties.sourceSha256,scope.sha256);
+ assert.deepEqual(t.relationships('net/1').map(e=>[e.from,e.kind]),[['part/R1/pin/1','connected-to'],['part/U1/pin/2','connected-to']]);
+ assert.equal(t.document().origin,'user-supplied');
+ assert.deepEqual(parse(JSON.stringify(t.document())).document(),t.document());
+});
+test('KiCad parser refuses malformed expressions, unsupported versions, unknown endpoints and duplicate connected pins',()=>{
+ for(const bad of [netlist.slice(0,-1),netlist.replace('"E"','"Z"'),netlist.replace('(ref "U1") (pin','(ref "missing") (pin'),netlist.replace('(ref "U1") (pin "2")','(ref "R1") (pin "1")'),netlist.replace('(name "Signal")','(name "Signal") (unexpected true)'),netlist.replace('(pin "2")','(pin "2") (unexpected true)'),netlist+'()', '('.repeat(33)+')'.repeat(33)])assert.throws(()=>fromKicadNetlist(bad,scope));
+ assert.throws(()=>fromKicadNetlist(netlist,{...scope,sha256:'unknown'}));
+});
+test('glTF inventory preserves admitted geometry and anchor declarations without physical allocation',()=>{
+ const t=fromGltf(triangle(),{...scope,datasetId:'example:geometry'});
+ assert.equal(t.node('geometry').properties.triangles,1);
+ assert.equal(t.node('geometry/mesh/0').kind,'geometry-part');
+ assert.equal(t.node('geometry/mesh/0').properties.vertices,3);
+ assert.equal(t.node('geometry/anchor/ecu-1').properties.physicalAllocation,null);
+ assert.equal(t.node('geometry/anchor/ecu-1').properties.xyzMetres,'[0,1,0]');
+ assert.equal(t.search('ecu').rows.some(n=>n.kind==='ecu'),false);
+ assert.throws(()=>fromGltf(new Uint8Array(8),scope));
+});
+test('portable registry persists explicit cross-revision aliases without matching names or positions automatically',()=>{
+ const a=fromKicadNetlist(netlist,scope),b=fromKicadNetlist(netlist,{...scope,revision:'r2'});
+ const empty=createAssetRegistry(),one=empty.bind(a,'part/R1',{assetId,basis:'Operator record'});
+ assert.equal(empty.count(),0);assert.equal(one.lookup(b,'part/R1'),null);
+ const two=one.bind(b,'part/R1',{assetId,basis:'Approved explicit revision association'});
+ const imported=parseAssetRegistry(two.exportText());
+ assert.equal(imported.lookup(b,'part/R1').assetId,assetId);assert.equal(imported.aliases(assetId).length,2);
+ assert.throws(()=>imported.bind(b,'part/R1',{assetId,basis:'Duplicate'}));
+ assert.throws(()=>imported.bind(b,'net/1',{assetId,basis:'Different kind'}));
+ const altered=imported.document();altered.bindings[0].basis='tamper';assert.equal(imported.lookup(a,'part/R1').basis,'Operator record');
+});
+test('registry rejects duplicate bindings, malformed UUIDs, bad fields and incompatible kind assertions',()=>{
+ const a=fromKicadNetlist(netlist,scope),r=createAssetRegistry().bind(a,'part/R1',{assetId,basis:'Explicit'});
+ const d=r.document();d.bindings.push({...d.bindings[0]});assert.throws(()=>createAssetRegistry(d));
+ assert.throws(()=>createAssetRegistry().bind(a,'part/U1',{assetId:'bad',basis:'Explicit'}));
+ assert.throws(()=>parseAssetRegistry('x'.repeat(2097153)));
+ assert.throws(()=>createAssetRegistry({schema:'studio.twin-asset-registry/1',bindings:[],trusted:true}));
+});
+test('real Web Crypto hashes original bytes and verifies detached signature without granting authority',async()=>{
+ const data=triangle(),pair=await webcrypto.subtle.generateKey({name:'RSA-PSS',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
+ const spki=new Uint8Array(await webcrypto.subtle.exportKey('spki',pair.publicKey));
+ const sig=new Uint8Array(await webcrypto.subtle.sign({name:'RSA-PSS',saltLength:32},pair.privateKey,data));
+ const review=await verifyArtifactSignature(data,spki,sig,webcrypto);
+ assert.equal(review.valid,true);assert.equal(review.artifactSha256,await sourceDigest(data,webcrypto));assert.equal(review.keySha256,await sourceDigest(spki,webcrypto));assert.equal(review.trust,'KEY TRUST NOT ESTABLISHED');
+ const changed=data.slice();changed[0]^=1;assert.equal((await verifyArtifactSignature(changed,spki,sig,webcrypto)).valid,false);
+});
+
+const board='(kicad_pcb (version 20240108) (generator pcbnew) (general (thickness 1.6)) (layers (0 "F.Cu" signal) (31 "B.Cu" signal)) (setup (stackup (layer "F.Cu" (type "copper") (thickness 0.035)) (layer "dielectric 1" (type "core") (thickness 1.53) (material "FR4") (epsilon_r 4.5)) (layer "B.Cu" (type "copper") (thickness 0.035)))) (net 0 "") (net 1 "Signal") (footprint "R_0603" (layer "F.Cu") (at 12.5 9 90) (property "Reference" "R1") (property "Value" "1k") (pad "1" smd rect (at 0.3 0) (size 0.5 0.4) (layers "F.Cu") (net 1 "Signal"))) (segment (start 12 9) (end 15 9) (width 0.25) (layer "F.Cu") (net 1) (uuid "trace-1")) (via (at 15 9) (size 0.8) (drill 0.4) (layers "F.Cu" "B.Cu") (net 1) (uuid "via-1")) (zone (net 1)))';
+test('PCB inspection preserves explicit stackup, local pad geometry and board-coordinate trace data',()=>{
+ const t=fromKicadBoard(board,scope);
+ assert.equal(t.node('pcb').properties.declaredThicknessMm,1.6);
+ assert.equal(t.node('pcb').properties.omittedTopLevelRecords,1);
+ assert.equal(t.node('stackup/1').properties.material,'FR4');
+ assert.equal(t.node('stackup/1').properties.dielectricConstant,4.5);
+ assert.equal(t.node('part/R1').properties.rotationDeg,90);
+ assert.equal(t.node('part/R1/pad/0').properties.localXmm,0.3);
+ assert.equal(t.node('segment/trace-1').properties.widthMm,0.25);
+ assert.equal(t.node('via/via-1').properties.drillMm,0.4);
+ assert.deepEqual(t.relationships('net/1').map(e=>e.from),['part/R1/pad/0','segment/trace-1','via/via-1']);
+ assert.equal(t.node('net/1').properties.voltage,null);
+});
+test('PCB inspection rejects dangling net, layer, malformed coordinates and invalid via dimensions',()=>{
+ for(const bad of [board.replace('(net 1 "Signal")))', '(net 2 "Signal")))'),board.replace('(layer "F.Cu") (net 1)','(layer "missing") (net 1)'),board.replace('(width 0.25)','(width Infinity)'),board.replace('(drill 0.4)','(drill 1.1)'),board.slice(0,-1)])assert.throws(()=>fromKicadBoard(bad,scope));
+});
