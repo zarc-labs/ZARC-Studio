@@ -20,12 +20,13 @@ const member = m => exact(m,['subject','role','team']) && id(m.subject) && roles
 const target = t => exact(t,['kind','id','revision']) && kinds.includes(t.kind) && id(t.id) && sha(t.revision);
 
 function initialState(m) {
-  check(exact(m,['version','projectId','initialMembers','events']) && m.version===1 && id(m.projectId) &&
+  check((m?.version===1 && exact(m,['version','projectId','initialMembers','events']) ||
+    m?.version===2 && exact(m,['version','projectId','initialMembers','events','initialProjectSha256']) && sha(m.initialProjectSha256)) && id(m.projectId) &&
     Array.isArray(m.initialMembers) && m.initialMembers.length<=256 && m.initialMembers.every(member) &&
     Array.isArray(m.events) && m.events.length<=2000);
   const members = new Map(m.initialMembers.map(x=>[x.subject,clone(x)]));
   check(members.size===m.initialMembers.length && [...members.values()].some(x=>x.role==='administrator'));
-  return {members,teams:new Map([...members.values()].filter(m=>m.team!==null).map(m=>[m.team,{teamId:m.team,label:m.team}])),comments:new Map(),proposals:new Map(),tasks:new Map(),snapshots:new Map(),ids:new Map(),commits:new Map(),pending:null};
+  return {version:m.version,headRevision:m.initialProjectSha256??null,members,teams:new Map([...members.values()].filter(m=>m.team!==null).map(m=>[m.team,{teamId:m.team,label:m.team}])),comments:new Map(),proposals:new Map(),tasks:new Map(),snapshots:new Map(),ids:new Map(),commits:new Map(),pending:null};
 }
 
 function apply(s,e) {
@@ -39,11 +40,15 @@ function apply(s,e) {
   const reviewer=admin||actor.role==='reviewer';
   const need=allowed=>{if(!allowed)denied();};
   if(s.pending && e.type!=='commit-result') conflict();
+  if(s.version===2&&['comment','propose','revise-proposal','assign','snapshot'].includes(e.type))
+    check((e.type==='snapshot'?p.revision:p.target?.revision)===s.headRevision);
   switch(e.type) {
     case 'commit-intent':
       need(writer);
       check(!e.id.startsWith('sys:') && exact(p,['previousSha256','targetSha256']) &&
-        sha(p.previousSha256) && sha(p.targetSha256) && !s.pending && e.sequence<2000);
+        sha(p.previousSha256) && sha(p.targetSha256) && !s.pending && e.sequence<2000 &&
+        (s.headRevision===null||p.previousSha256===s.headRevision));
+      s.headRevision=p.previousSha256;
       s.pending={actor:e.actor,operationId:e.id,...clone(p)};
       s.commits.set(key,{...s.pending,state:'PENDING',sequence:e.sequence});
       break;
@@ -53,6 +58,7 @@ function apply(s,e) {
         s.pending.actor===e.actor && s.pending.operationId===p.operationId);
       const receipt=s.commits.get(e.actor+'\0'+p.operationId);
       receipt.state=p.state;receipt.resultSequence=e.sequence;
+      if(p.state==='COMMITTED')s.headRevision=s.pending.targetSha256;
       s.pending=null;
       break;
     }
@@ -88,7 +94,8 @@ function apply(s,e) {
       check(exact(p,['proposalId','target','summary','proposedText']) && id(p.proposalId) && target(p.target) &&
         str(p.summary) && str(p.proposedText));
       const q=s.proposals.get(p.proposalId);
-      check(q&&q.author===e.actor&&['CHANGES_REQUESTED','REJECTED'].includes(q.state));
+      check(q&&q.author===e.actor&&(['CHANGES_REQUESTED','REJECTED'].includes(q.state)||
+        (s.version===2&&q.target.revision!==s.headRevision&&p.target.revision===s.headRevision)));
       s.proposals.set(p.proposalId,{...clone(p),author:e.actor,state:'PROPOSED',review:null});
       break;
     }
@@ -100,6 +107,7 @@ function apply(s,e) {
       const reassign=q?.state==='IN_REVIEW'&&(!former||!['reviewer','administrator'].includes(former.role));
       check(q && (q.state==='PROPOSED'||reassign) && q.author===e.actor && p.reviewer!==e.actor &&
         r && ['reviewer','administrator'].includes(r.role));
+      if(s.version===2)check(q.target.revision===s.headRevision);
       q.state='IN_REVIEW'; q.reviewer=p.reviewer;
       break;
     }
@@ -109,6 +117,7 @@ function apply(s,e) {
         ['APPROVED','CHANGES_REQUESTED','REJECTED'].includes(p.decision) && str(p.reason));
       const q=s.proposals.get(p.proposalId);
       check(q && q.state==='IN_REVIEW' && q.reviewer===e.actor && q.author!==e.actor);
+      if(s.version===2)check(q.target.revision===s.headRevision);
       q.state=p.decision;
       q.review={reviewer:e.actor,reason:p.reason,at:e.at,scope:'ENGINEERING REVIEW ONLY — NOT SAFETY CERTIFICATION'};
       break;
@@ -159,17 +168,42 @@ export function serializeCollaborationMetadata(m) {
   parseCollaborationMetadata(text);
   return text;
 }
-export function newCollaborationMetadata(projectId,initialMembers) {
-  const m={version:1,projectId,initialMembers:clone(initialMembers),events:[]};
+export function newCollaborationMetadata(projectId,initialMembers,initialProjectSha256=null) {
+  const m=initialProjectSha256===null?{version:1,projectId,initialMembers:clone(initialMembers),events:[]}:
+    {version:2,projectId,initialMembers:clone(initialMembers),events:[],initialProjectSha256};
   replay(m); return m;
 }
 export function collaborationState(m) {
   const s=replay(m);
-  return {projectId:m.projectId,sequence:m.events.length,
+  return {projectId:m.projectId,sequence:m.events.length,headRevision:s.headRevision,
+    revisionBinding:m.version===2?'ANCHORED':'LEGACY',
     members:[...s.members.values()],teams:[...s.teams.values()],comments:[...s.comments.values()],
     proposals:[...s.proposals.values()],tasks:[...s.tasks.values()],snapshots:[...s.snapshots.values()],
     commits:[...s.commits.values()],pending:clone(s.pending),activity:clone(m.events)};
 }
+// Migration is an explicit operator decision, never a silent rewrite or rebase.
+export function anchorCollaborationMetadata(m,initialSha256,currentSha256) {
+  const old=replay(m);
+  check(m.version===1 && !old.pending && sha(initialSha256) && sha(currentSha256));
+  const next={...clone(m),version:2,initialProjectSha256:initialSha256};
+  const verified=replay(next);
+  if(verified.headRevision!==currentSha256)conflict();
+  serializeCollaborationMetadata(next);
+  return next;
+}
+
+export function assertCollaborationRevision(m,observedSha256,{allowPending=false,requireAnchor=false}={}) {
+  const state=replay(m);
+  if(requireAnchor && m.version!==2)error('PROJECT_UNAVAILABLE','Explicit legacy ledger anchoring required');
+  if(!sha(observedSha256)||state.pending&&!allowPending)
+    error('PROJECT_UNAVAILABLE','Collaboration revision reconciliation required');
+  const expected=state.pending?[state.pending.previousSha256,state.pending.targetSha256]:
+    state.headRevision===null?null:[state.headRevision];
+  if(expected&&!expected.includes(observedSha256))
+    error('PROJECT_UNAVAILABLE','Observed project revision is not represented by collaboration history');
+  return {headRevision:state.headRevision,revisionBinding:m.version===2?'ANCHORED':'LEGACY'};
+}
+
 export function appendCollaborationEvent(m,{actor,at,expectedSequence,operationId,type,payload}) {
   const s=replay(m);
   if (!s.members.has(actor)) denied();
