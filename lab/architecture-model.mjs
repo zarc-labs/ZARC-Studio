@@ -155,3 +155,19 @@ export function architectureTradeoff(snapshot,assumptions={}){
 export function compareArchitectureTradeoffs(current,assumptions={}){
  return [architectureTradeoff(current,assumptions),...['distributed','domain','zonal','centralized','hybrid'].map(kind=>architectureTradeoff(template(current.kind,kind),assumptions))];
 }
+
+// Read-only semantic comparison of the active architecture and five admitted
+// templates. These are configuration differences, never measured behavior.
+export function referenceArchitectureReview(current){
+ const baseline=inspectArchitecture(current);
+ return ['distributed','domain','zonal','centralized','hybrid'].map(architecture=>{
+  const reference=inspectArchitecture(template(current.kind,architecture));
+  const change=compareArchitectureReports(baseline,reference);
+  return {architecture,ecus:reference.ecus.length,networkLinks:reference.links.filter(l=>l.kind==='network').length,powerLinks:reference.links.filter(l=>l.kind==='power').length,
+   sameHostDependencies:reference.dependencies.filter(d=>d.network==='same-host').length,
+   crossHostDependencies:reference.dependencies.filter(d=>d.fromEcu!==d.toEcu).length,
+   unreachableDependencies:reference.warnings.length,
+   placementChanges:reference.services.filter(s=>baseline.services.find(v=>v.id===s.id)?.ecu!==s.ecu).map(s=>s.id),
+   comparison:change,reference};
+ });
+}
