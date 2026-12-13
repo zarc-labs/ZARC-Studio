@@ -30,7 +30,7 @@ export function createCollaborationService({enabled = false, authenticate, proje
         typeof metadataStore.save !== 'function')) throw Error('Invalid collaboration metadata store');
     if (metadataStore) metadataStores.add(metadataStore);
     stores.add(store);
-    registry.set(id, {id,store,membership,metadataStore,presence:new Map(),tail:Promise.resolve()});
+    registry.set(id, {id,store,membership,metadataStore,presence:new Map(),pendingOperations:0,tail:Promise.resolve()});
   }
 
   // Every operation reauthenticates and resolves membership inside the same
@@ -38,6 +38,8 @@ export function createCollaborationService({enabled = false, authenticate, proje
   function run(credential, id, allowed, operation) {
     const project = registry.get(id);
     if (!project) return Promise.reject(Object.assign(new Error('Project access denied'), {code:'ACCESS_DENIED'}));
+    if(project.pendingOperations>=64) return Promise.reject(Object.assign(new Error('Project queue is full'),{code:'BUSY'}));
+    project.pendingOperations++;
     const result = project.tail.then(async () => {
       let subject;
       try { subject = await authenticate(credential); } catch { deny(); }
@@ -49,8 +51,9 @@ export function createCollaborationService({enabled = false, authenticate, proje
       if (metadata) metadata=await reconcile(project,metadata);
       return operation(project, subject, metadata);
     });
-    project.tail = result.catch(() => {});
-    return result;
+    const settled=result.finally(()=>{project.pendingOperations--;});
+    project.tail=settled.catch(()=>{});
+    return settled;
   }
 
   async function readMetadata(project) {
