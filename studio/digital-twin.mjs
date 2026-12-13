@@ -1,25 +1,43 @@
 // Direct composition with the modern shell; no legacy adapter or runtime authority.
-import {reference,parse,model,diff,MAX_BYTES} from '../lab/digital-twin.mjs';
+import {reference,parse,model,diff,MAX_BYTES,fromDbc} from '../lab/digital-twin.mjs';
+import {verifyArtifactSignature} from '../requirements/artifact-signature.mjs';
 
-export function mountTwin({root,inspector,pick,download,guard,projectIdentity,visualize,openVehicle,openTrace}){
+export function mountTwin({root,inspector,pick,download,guard,projectIdentity,visualize,openVehicle,openTrace,graphRoot=null}){
  const el=(tag,value='')=>{const n=document.createElement(tag);n.textContent=value;return n;};
  const btn=(label,fn)=>{const n=el('button',label);n.type='button';n.onclick=()=>guard(fn);return n;};
  const label=(title,input)=>{const n=el('label',title);n.append(input);return n;};
  const query=el('input');query.type='search';query.maxLength=256;query.placeholder='ID, kind or name';
- const status=el('p'),results=el('div'),navigation=el('div'),details=el('div'),comparison=el('pre'),diffView=el('pre');
+ const status=el('p'),results=el('div'),navigation=el('div'),details=el('div'),comparison=el('pre'),diffView=el('pre');root.lang='en';inspector.lang='en';navigation.setAttribute('role','group');navigation.setAttribute('aria-label','Hierarchy path and children');results.setAttribute('role','group');results.setAttribute('aria-label','Hierarchy search results');
  status.setAttribute('role','status');
  const file=el('input');file.type='file';file.accept='.json,application/json';
  const other=el('input');other.type='file';other.accept='.json,application/json';
- let ref=null,imported=null,active=null,id=null,offset=0,selection=new Set(),dirty=false,serial=null,lastHost=null,assemblyOpen=false,exploded=false,isolated=false;
+ let ref=null,imported=null,active=null,id=null,offset=0,selection=new Set(),dirty=false,serial=null,lastHost=null,assemblyOpen=false,exploded=false,isolated=false,graphOffset=0,importEpoch=0,signatureEvidence=null;
+ const signedFile=el('input');signedFile.type='file';signedFile.accept='.json,application/json';
+ const publicKey=el('input');publicKey.type='file';publicKey.accept='.der,.spki';
+ const signature=el('input');signature.type='file';signature.accept='.sig';
+ const pin=el('input');pin.type='text';pin.maxLength=64;pin.placeholder='64 hex characters';
+ const signedStatus=el('p','No signed dataset verified.');signedStatus.setAttribute('role','status');
  function choose(next,link=true){
-  active.node(next);id=next;
+  active.node(next);if(next!==id)graphOffset=0;id=next;
   if(link&&active===ref){const host=active.host(id);if(host!==null&&host!==lastHost){lastHost=host;pick(host);return;}}
   render();
  }
- function navButton(n){const b=btn(n.kind+' · '+n.name,()=>choose(n.id));b.setAttribute('aria-pressed',String(n.id===id));return b;}
+ function navButton(n){const b=btn(n.kind+' · '+n.name,()=>choose(n.id));b.dataset.twinFocus='node:'+n.id;b.setAttribute('aria-pressed',String(n.id===id));return b;}
+ function renderGraph(){
+  if(!graphRoot||!active)return;
+  const view=active.neighborhood(id,graphOffset,30),lookup=new Map(view.nodes.map(n=>[n.id,n]));
+  const heading=el('h2','Engineering relationship graph');
+  const scope=el('p',(active===ref?'Reference / declared configuration':'User-supplied; assertions unverified')+' · '+view.total+' incident containment and relationship edges');scope.setAttribute('role','status');
+  const center=el('div');center.append(el('strong','Selected component'),navButton(lookup.get(id)));
+  const list=el('div');list.className='twin-relationship-graph';
+  for(const edge of view.edges){const row=el('div');row.className='twin-relationship-row';row.append(navButton(lookup.get(edge.from)),el('span',edge.kind+' → · '+edge.classification),navButton(lookup.get(edge.to)));list.append(row);}
+  const prev=btn('Previous relationships',()=>{graphOffset=Math.max(0,graphOffset-30);renderGraph();}),next=btn('Next relationships',()=>{graphOffset+=30;renderGraph();});prev.dataset.twinFocus='graph-previous';next.dataset.twinFocus='graph-next';prev.disabled=graphOffset===0;next.disabled=graphOffset+view.edges.length>=view.total;
+  graphRoot.replaceChildren(heading,scope,center,list,prev,next);
+ }
  function render(){
   if(!active)return;
-  status.textContent=(active===ref?'Reference / declared configuration · no runtime evidence':'USER-SUPPLIED dataset · all source assertions unverified')+' · '+(active===ref?'active project':'imported document');
+  const focused=document.activeElement,scope=navigation.contains(focused)?navigation:results.contains(focused)?results:details.contains(focused)?details:graphRoot?.contains(focused)?graphRoot:null,focusKey=scope?focused.dataset.twinFocus??null:null;
+  const nextStatus=(active===ref?'Reference / declared configuration · no runtime evidence':'USER-SUPPLIED dataset · all source assertions unverified')+' · '+(active===ref?'active project':'imported document')+(active===imported&&signatureEvidence?' · signature verified against operator-pinned key; independent source trust not established':'');if(status.textContent!==nextStatus)status.textContent=nextStatus;
   const current=active.node(id),path=active.path(id);
   navigation.replaceChildren(el('strong','Hierarchy path'),...path.map(navButton));
   const childIds=active.children(id);navigation.append(el('strong','Children ('+childIds.length+')'),...childIds.slice(0,100).map(cid=>navButton(active.node(cid))));
@@ -27,10 +45,10 @@ export function mountTwin({root,inspector,pick,download,guard,projectIdentity,vi
   const matches=query.value.trim()?active.search(query.value,offset,50):{rows:[],total:0};
   results.replaceChildren(el('p',query.value.trim()?matches.total+' matches · '+(matches.rows.length?offset+1:0)+'–'+(offset+matches.rows.length):'Enter a query to search all components.'),...matches.rows.map(navButton));
   const previous=btn('Previous results',()=>{offset=Math.max(0,offset-50);render();}),next=btn('Next results',()=>{offset+=50;render();});
-  previous.disabled=offset===0;next.disabled=offset+matches.rows.length>=matches.total;results.append(previous,next);
+  previous.dataset.twinFocus='previous';next.dataset.twinFocus='next';previous.disabled=offset===0;next.disabled=offset+matches.rows.length>=matches.total;results.append(previous,next);
   const related=active.relationships(id);
-  const heading=el('h3',current.name+' · '+current.kind);
-  const add=el('input');add.type='checkbox';add.checked=selection.has(id);add.onchange=()=>{if(add.checked){if(selection.size>=20){add.checked=false;return;}selection.add(id);}else selection.delete(id);render();};
+  const heading=el('h3',current.name+' · '+current.kind);heading.tabIndex=-1;heading.dataset.twinFocus='heading';
+  const add=el('input');add.type='checkbox';add.dataset.twinFocus='compare-checkbox';add.checked=selection.has(id);add.onchange=()=>{if(add.checked){if(selection.size>=20){add.checked=false;return;}selection.add(id);}else selection.delete(id);render();};
   const item=el('pre',JSON.stringify({id:current.id,classification:active===ref?current.classification:'user-supplied (asserted '+current.classification+')',source:current.source,properties:current.properties,links:current.links,linkState:'References only; not resolved or accepted'},null,2));
   details.replaceChildren(heading,item,label('Include in comparison (max 20)',add),el('h4','Relationships ('+related.length+')'));
   for(const link of current.links)details.append(btn('Find '+link.kind+' '+link.id,()=>openTrace(link)));
@@ -41,26 +59,31 @@ export function mountTwin({root,inspector,pick,download,guard,projectIdentity,vi
   const host=active===ref?active.host(id):null;
   if(host){details.append(btn(assemblyOpen?'Return to vehicle':'Inspect reference assembly in 3D',()=>{if(assemblyOpen){assemblyOpen=false;visualize(null);}else{visualize({host,id,exploded,isolated});assemblyOpen=true;openVehicle();}render();}));if(assemblyOpen){details.append(el('p','3D assembly: schematic reference only · not actual PCB CAD.'),btn(exploded?'Collapse assembly':'Explode assembly',()=>{exploded=!exploded;render();}),btn(isolated?'Show all parts':'Isolate selected geometry',()=>{isolated=!isolated;render();}));visualize({host,id,exploded,isolated});}}
   else if(assemblyOpen){assemblyOpen=false;visualize(null);}
-  inspector.replaceChildren(details,comparison);
+  inspector.replaceChildren(details,comparison);renderGraph();if(focusKey){const candidates=[...scope.querySelectorAll('[data-twin-focus]')].filter(n=>!n.disabled);(candidates.find(n=>n.dataset.twinFocus===focusKey)??candidates.find(n=>n.dataset.twinFocus==='node:'+id)??candidates[0]??heading).focus({preventScroll:true});}
  }
- function install(next){if(assemblyOpen){assemblyOpen=false;visualize(null);}active=next;id=next.root;offset=0;selection.clear();query.value='';comparison.textContent='';diffView.textContent='';render();}
+ function install(next){if(assemblyOpen){assemblyOpen=false;visualize(null);}active=next;id=next.root;offset=0;graphOffset=0;selection.clear();query.value='';comparison.textContent='';diffView.textContent='';render();}
  async function read(input){const f=input.files[0];input.value='';if(!f)return null;if(f.size>MAX_BYTES)throw Error('Twin file exceeds size limit');return parse(await f.text());}
- file.onchange=()=>guard(async()=>{const project=projectIdentity(),next=await read(file);if(!next||project!==projectIdentity())return;if(dirty&&!confirm('Replace unexported imported twin?'))return;imported=next;dirty=true;install(next);});
+ file.onchange=()=>guard(async()=>{const epoch=++importEpoch,project=projectIdentity(),next=await read(file);if(!next||project!==projectIdentity()||epoch!==importEpoch)return;if(dirty&&!confirm('Replace unexported imported twin?'))return;signatureEvidence=null;signedStatus.textContent='No signed dataset verified.';imported=next;dirty=true;install(next);});
+ async function bytes(input,max){const f=input.files[0];if(!f||f.size<1||f.size>max)throw Error('Missing or oversized signed import file');return new Uint8Array(await f.arrayBuffer());}
+ async function importSigned(){const expected=pin.value.trim().toLowerCase();if(!/^[a-f0-9]{64}$/.test(expected))throw Error('Enter independently obtained SHA-256 public-key fingerprint');const epoch=++importEpoch,project=projectIdentity();const [data,key,sig]=await Promise.all([bytes(signedFile,5000000),bytes(publicKey,8192),bytes(signature,8192)]);const result=await verifyArtifactSignature(data,key,sig);if(!result.valid||result.keySha256!==expected)throw Error('Signature or pinned key mismatch; dataset refused');const next=parse(new TextDecoder('utf-8',{fatal:true}).decode(data));if(project!==projectIdentity()||epoch!==importEpoch)return;if(dirty&&!confirm('Replace unexported imported twin?'))return;signatureEvidence={...result,operatorPin:expected,sourceTrust:'OPERATOR PIN ONLY; independent identity not established'};signedStatus.textContent='Signature valid · artifact '+result.artifactSha256+' · key '+result.keySha256+' · independent source trust not established';imported=next;dirty=true;install(next);}
  other.onchange=()=>guard(async()=>{const project=projectIdentity(),base=active,next=await read(other);if(!next||project!==projectIdentity()||active!==base)return;diffView.textContent=JSON.stringify(diff(base,next),null,2);});
  query.oninput=()=>{offset=0;render();};
- root.replaceChildren(status,btn('Active reference',()=>{if(ref)install(ref);}),btn('Imported twin',()=>{if(!imported)throw Error('No imported dataset in this project');install(imported);}),label('Import portable twin',file),btn('Export active twin',()=>{download('zarc-digital-twin.json',JSON.stringify(active.document()));if(active===imported)dirty=false;}),label('Compare with revision JSON',other),diffView,navigation,label('Search entire hierarchy',query),results);
+ const dbcFile=el('input');dbcFile.type='file';dbcFile.accept='.dbc,.txt';const datasetId=el('input');datasetId.type='text';datasetId.maxLength=128;const datasetRevision=el('input');datasetRevision.type='text';datasetRevision.maxLength=128;
+ const dbc=el('details');dbc.append(el('summary','Import restricted CAN DBC'),el('p','Imports declared participants, messages and signals only. No physical ECU mapping or runtime values are inferred.'),label('Stable dataset identity',datasetId),label('Dataset revision',datasetRevision),label('DBC source',dbcFile),btn('Import DBC hierarchy',async()=>{const epoch=++importEpoch,project=projectIdentity(),f=dbcFile.files[0];if(!f||f.size>262144)throw Error('Missing or oversized DBC source');const scope={datasetId:datasetId.value.trim(),revision:datasetRevision.value.trim(),source:'User-provided DBC '+f.name.slice(0,256)};const next=fromDbc(await f.text(),scope);if(project!==projectIdentity()||epoch!==importEpoch)return;if(dirty&&!confirm('Replace unexported imported twin?'))return;signatureEvidence=null;signedStatus.textContent='No signed dataset verified.';imported=next;dirty=true;install(next);}));
+ const signed=el('details');signed.append(el('summary','Verify detached dataset signature'),el('p','Use an independently obtained trusted public-key fingerprint. RSA-PSS/SHA-256; exact source bytes; 5 MB limit. Signature validity alone does not establish source authority.'),label('Signed dataset JSON',signedFile),label('DER SPKI public key',publicKey),label('Detached binary signature',signature),label('Expected public-key SHA-256',pin),btn('Verify and import',importSigned),signedStatus,btn('Export signature verification report',()=>{if(!signatureEvidence)throw Error('No verified signature report');download('zarc-twin-signature-review.json',JSON.stringify(signatureEvidence,null,2));}));
+ root.replaceChildren(status,btn('Active reference',()=>{if(ref)install(ref);}),btn('Imported twin',()=>{if(!imported)throw Error('No imported dataset in this project');install(imported);}),label('Import portable twin',file),dbc,signed,btn('Export active twin',()=>{download('zarc-digital-twin.json',JSON.stringify(active.document()));if(active===imported)dirty=false;}),label('Compare with revision JSON',other),diffView,navigation,label('Search entire hierarchy',query),results);
  return {
   refresh(p,projectId,revision,host){
    const signature=JSON.stringify([projectId,revision,p]);
    if(signature!==serial){const wasReference=!active||active===ref;ref=reference(p,projectId,String(revision));serial=signature;if(wasReference){active=ref;try{active.node(id);}catch{id=ref.root;}selection=new Set([...selection].filter(x=>{try{active.node(x);return true;}catch{return false;}}));offset=0;}}
-   if(active===ref&&host!==lastHost){lastHost=host;const candidate='ecu:'+encodeURIComponent(host??'');try{ref.node(candidate);id=candidate;}catch{id=ref.root;}}
+   if(active===ref&&host!==lastHost){lastHost=host;graphOffset=0;const candidate='ecu:'+encodeURIComponent(host??'');try{ref.node(candidate);id=candidate;}catch{id=ref.root;}}
    render();
   },
   focusHost(){if(assemblyOpen){assemblyOpen=false;visualize(null);}if(ref&&active!==ref){install(ref);}lastHost=null;},
   pickGeometry(componentId){if(active===ref&&assemblyOpen)choose(componentId);},
   assemblyActive:()=>assemblyOpen,
-  snapshot(){return {imported:imported?.document()??null,dirty};},
-  restore(a){if(assemblyOpen){assemblyOpen=false;visualize(null);}exploded=false;isolated=false;imported=a?.imported?model(a.imported):null;dirty=a?.dirty===true;ref=null;active=null;serial=null;id=null;lastHost=null;selection.clear();comparison.textContent='';diffView.textContent='';query.value='';offset=0;},
+  snapshot(){return {imported:imported?.document()??null,dirty,signatureEvidence};},
+  restore(a){importEpoch++;graphOffset=0;signatureEvidence=a?.signatureEvidence??null;signedStatus.textContent=signatureEvidence?'Previous session verification report retained; source trust not independently established.':'No signed dataset verified.';if(assemblyOpen){assemblyOpen=false;visualize(null);}exploded=false;isolated=false;imported=a?.imported?model(a.imported):null;dirty=a?.dirty===true;ref=null;active=null;serial=null;id=null;lastHost=null;selection.clear();comparison.textContent='';diffView.textContent='';query.value='';offset=0;},
   dirty:()=>dirty
  };
 }

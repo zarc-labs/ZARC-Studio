@@ -328,3 +328,14 @@ export function parseAsset(input,options={}){
  const revision=typeof meta.revision==='string'&&meta.revision.trim()?meta.revision.trim().slice(0,40):'unspecified';
  return {title,revision,units:unitsKey,scale,byteLength:bytes.byteLength,triangles,meshes:geometry,images,materials:materials.length,anchors,bounds:{min:bounds.min.map(v=>+v.toFixed(4)),max:bounds.max.map(v=>+v.toFixed(4))}};
 }
+
+/** Bounded, renderer-independent description of admitted geometry, not an interpretation of appearance. */
+export function describeAsset(parsed){
+ const meshes=parsed.meshes.map((mesh,index)=>{
+  const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
+  for(let i=0;i<mesh.positions.length;i+=3)for(let axis=0;axis<3;axis++){const n=mesh.positions[i+axis];min[axis]=Math.min(min[axis],n);max[axis]=Math.max(max[axis],n);}
+  const material=mesh.material;
+  return {index,name:mesh.name,triangles:mesh.indices.length/3,vertices:mesh.positions.length/3,boundsMetres:{min,max},material:material?{name:material.name,baseColor:material.baseColor.slice(),metallic:material.metallic,roughness:material.roughness,alphaMode:material.alphaMode,doubleSided:material.doubleSided,texture:material.texture}:null,wheel:mesh.wheel?{...mesh.wheel,pivot:mesh.wheel.pivot.slice()}:null};
+ });
+ return {classification:'USER_SUPPLIED_UNVERIFIED',title:parsed.title,revision:parsed.revision,declaredSourceUnits:parsed.units,coordinateUnits:'m',boundsMetres:{min:parsed.bounds.min.slice(),max:parsed.bounds.max.slice()},triangles:parsed.triangles,materials:parsed.materials,images:parsed.images.map(image=>({mimeType:image.mimeType,width:image.width,height:image.height,byteLength:image.byteLength})),anchors:parsed.anchors.map(anchor=>({ecuId:anchor.ecuId,xyz:anchor.xyz.slice()})),meshes};
+}

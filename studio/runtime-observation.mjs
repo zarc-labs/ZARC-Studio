@@ -1,6 +1,6 @@
 /* Read-only projection of already admitted native runtime reports.
    No sampling, clock conversion, transport authority or qualification. */
-import {createProvider,validateSustainedHostUsage,validateGrantHostTiming,createExecutionIdentity,validateBoundedJson} from '../core/contracts.mjs';
+import {createProvider,validateSustainedHostUsage,validateGrantHostTiming,validateNativeBatchHostUsage,createExecutionIdentity,validateBoundedJson} from '../core/contracts.mjs';
 
 export function describeRuntimeCapabilities(profile,descriptor){
  if(!profile||!descriptor)return 'Provider capabilities UNAVAILABLE';
@@ -33,6 +33,20 @@ export function runtimeResourceEvidence(profile,report){
   ...lines,'Host CPU time / peak RSS / page faults: UNAVAILABLE','Host monotonic grant timing: UNAVAILABLE'].join('\n');
  if(!profile||report.version!==1||report.profile!==profile.id||report.mode!==profile.mode||report.acceptance!=='NOT RUN')
   throw Error('Runtime resource report identity mismatch');
+ if(Object.hasOwn(report,'hostBatchUsage')){
+  if(!['native-service','native-core-scenario'].includes(report.profile))throw Error('Host batch resource counters on wrong profile');
+  const h=validateNativeBatchHostUsage(report.hostBatchUsage);
+  const average=(h.user_us/h.elapsed_ns+h.system_us/h.elapsed_ns)*1000;
+  return ['Completed historical native batch report; not live measurements or product acceptance.',
+   'Source revision: '+report.sourceRevision,'Provider artifact SHA-256: '+report.providerSha256,
+   'Host scope: '+h.scope,'Host monotonic invocation window (launch, drain, cleanup): '+h.elapsed_ns+' ns',
+   'Reaped child user CPU time: '+h.user_us+' µs','Reaped child system CPU time: '+h.system_us+' µs',
+   'Average host CPU core equivalents across invocation window: '+average.toFixed(6)+' (not per-core utilization)',
+   'Minor page faults: '+h.minor_faults,'Major page faults: '+h.major_faults,
+   'Voluntary context switches: '+h.voluntary_switches,'Involuntary context switches: '+h.involuntary_switches,
+   'Invocation-specific RSS: UNAVAILABLE','Per-thread scheduling timeline: UNAVAILABLE',...lines,
+   'No target CPU time or physical clock mapping asserted.'].join('\n');
+ }
  if(report.profile!=='p01-sustained')return ['No resource-counter projection for this profile.',...lines,
   'Host CPU time / peak RSS / page faults: UNAVAILABLE','Host monotonic grant timing: UNAVAILABLE'].join('\n');
  const r=report.recording;
@@ -223,4 +237,42 @@ export function runtimeSeriesPlot(series,position){
  const values=points.map(p=>Number(p.value)),min=series.type==='boolean'?0:Math.min(...values),max=series.type==='boolean'?1:Math.max(...values);
  const x=points.map(p=>series.clock===null?p.ordinal:p.timeMs),lo=Math.min(...x),hi=Math.max(...x);
  return {xLabel:series.clock===null?'Report ordinal (not time)':series.clock+' (ms)',min,max,points:points.map((p,i)=>({...p,x:lo===hi?160:20+280*(x[i]-lo)/(hi-lo),y:min===max?60:110-100*(values[i]-min)/(max-min)}))};
+}
+
+// Provisional views retain the host-admitted application-grant prefix only.
+// They have no sealed provider/campaign digest, clock map, or export authority.
+export function createProvisionalP01Series(identity,live,previous=null){
+ const id=createExecutionIdentity(identity);
+ const exact=(v,keys)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
+ const integer=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
+ const digest=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
+ viewNeed(id.mode==='emulated'&&id.providerId==='p01-native'&&exact(live,['version','quality','projectInputSha256','requestedGrants','frames','acceptance'])&&
+  live.version===1&&live.quality==='PROVISIONAL_NATIVE_CAPTURE'&&live.acceptance==='NOT RUN'&&digest(live.projectInputSha256)&&
+  (!id.projectId.startsWith('p01-')||id.projectId==='p01-'+live.projectInputSha256)&&integer(live.requestedGrants,1,32)&&
+  Array.isArray(live.frames)&&live.frames.length>=1&&live.frames.length<=live.requestedGrants,'Invalid provisional P01 series identity');
+ const spec=[];
+ for(const role of ['front','rear'])for(const [field,min,max] of [['adc',0,65535],['demand',0,1],['output',0,1],['seq',1,0xffffffff]])spec.push({component:role,field,min,max});
+ for(const role of ['body','power'])for(const field of ['demand','epoch','tx_seq','matched_zone_rx_seq'])spec.push({component:role,field,min:field==='demand'?0:1,max:field==='demand'?1:0xffffffff});
+ for(const field of ['front_seq','rear_seq','bits'])spec.push({component:'hpc',field,min:field==='bits'?0:1,max:field==='bits'?3:0xffffffff});
+ const keys=['sequence','logical_ms','clockBasis','projectInputSha256','front_model_input_uv','rear_model_input_uv','hpc_grant_observed',...spec.map(s=>s.component+'_'+s.field)];
+ const last={front:0,rear:0};
+ for(const [i,f] of live.frames.entries()){
+  viewNeed(exact(f,keys)&&f.sequence===i+1&&f.logical_ms===(i+1)*1000&&f.clockBasis==='application-logical-grant'&&f.projectInputSha256===live.projectInputSha256&&
+   f.hpc_grant_observed===true&&integer(f.front_model_input_uv,0,3300000)&&integer(f.rear_model_input_uv,0,3300000)&&
+   spec.every(s=>integer(f[s.component+'_'+s.field],s.min,s.max)),'Invalid provisional P01 frame');
+  for(const [zone,edge] of [['front','body'],['rear','power']]){
+   viewNeed(f[zone+'_seq']>last[zone]&&f[zone+'_seq']===f[edge+'_matched_zone_rx_seq']&&f[zone+'_demand']===f[edge+'_demand']&&f['hpc_'+zone+'_seq']===f[zone+'_seq'],'Provisional P01 endpoint mismatch');
+   last[zone]=f[zone+'_seq'];
+  }
+  viewNeed(f.hpc_bits===(f.front_output|(f.rear_output<<1)),'Provisional P01 HPC mismatch');
+ }
+ if(previous)viewNeed(previous.schema==='zarc-studio.provisional-p01-series/1'&&Object.keys(id).every(k=>id[k]===previous.identity[k])&&
+   previous.projectInputSha256===live.projectInputSha256&&previous.requestedGrants===live.requestedGrants&&
+   previous.frames.length<=live.frames.length&&previous.frames.every((f,i)=>keys.every(k=>f[k]===live.frames[i][k])),'Provisional P01 prefix or session changed');
+ const frames=live.frames.map(f=>({...f}));
+ const series=spec.map(s=>({key:s.component+'/'+s.field,component:s.component,field:s.field,clock:'p01.application-grant',type:'number',
+  points:frames.map((f,i)=>({ordinal:i,timeMs:f.logical_ms,value:f[s.component+'_'+s.field]}))}));
+ return {schema:'zarc-studio.provisional-p01-series/1',identity:id,projectInputSha256:live.projectInputSha256,
+  requestedGrants:live.requestedGrants,frames,series,advanced:!previous||frames.length>previous.frames.length,
+  quality:'PROVISIONAL_NATIVE_CAPTURE',clockMapping:'UNAVAILABLE',acceptance:'NOT RUN'};
 }

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {describeRuntimeCapabilities,runtimeResourceEvidence,createRuntimeReportView,filterRuntimeReportRows,inspectRuntimeMemorySummary,runtimeReportSeries,runtimeReportReplay,runtimeSeriesPlot} from '../studio/runtime-observation.mjs';
+import {describeRuntimeCapabilities,runtimeResourceEvidence,createRuntimeReportView,filterRuntimeReportRows,inspectRuntimeMemorySummary,runtimeReportSeries,runtimeReportReplay,runtimeSeriesPlot,createProvisionalP01Series} from '../studio/runtime-observation.mjs';
 
 const profile={id:'p01-sustained',mode:'emulated'};
 const counters={user_s:0,system_s:1.25,peak_rss_kib:123,major_faults:0,minor_faults:7};
@@ -161,4 +161,50 @@ test('boolean false and missing series are distinct; nonmonotonic clocks rejecte
  assert.equal(runtimeSeriesPlot(s,1).max,1);
  const bad=createRuntimeReportView(id,reportFor(id,[f,{...f,sequence:1,device_uptime_ms:9}]),'1.0.0');
  assert.throws(()=>runtimeReportSeries(bad),/Nonmonotonic/);
+});
+
+test('native batch displays scoped host counters, not ECU or per-thread telemetry',()=>{
+ const p={id:'native-service',mode:'native-host'};
+ const hostBatchUsage={schema:'zarc-studio.native-batch-host-usage/1',scope:'LINUX_REAPED_CHILDREN_DURING_SINGLE_NATIVE_INVOCATION',clock:'HOST_MONOTONIC_NS',elapsed_ns:2000000,user_us:500,system_us:100,minor_faults:2,major_faults:0,voluntary_switches:1,involuntary_switches:0,acceptance:'NOT RUN'};
+ const r={version:1,profile:p.id,mode:p.mode,acceptance:'NOT RUN',sourceRevision:'a'.repeat(40),providerSha256:'b'.repeat(64),hostBatchUsage};
+ const s=runtimeResourceEvidence(p,r);
+ assert.match(s,/core equivalents across invocation window: 0.300000/);
+ assert.match(s,/Invocation-specific RSS: UNAVAILABLE/);
+ assert.match(s,/Per-thread scheduling timeline: UNAVAILABLE/);
+ assert.throws(()=>runtimeResourceEvidence(p,{...r,hostBatchUsage:{...hostBatchUsage,elapsed_ns:0}}));
+ assert.throws(()=>runtimeResourceEvidence(p,{...r,hostBatchUsage:{...hostBatchUsage,user_us:-1}}));
+ assert.throws(()=>runtimeResourceEvidence(p,{...r,hostBatchUsage:{...hostBatchUsage,clock:'ECU'}}));
+ assert.throws(()=>runtimeResourceEvidence({id:'host-socket',mode:'native-host'},{...r,profile:'host-socket'}),/wrong profile/);
+});
+
+const p01Pin='a'.repeat(64);
+const p01Identity={...identity('p01-native','emulated'),projectId:'p01-'+p01Pin};
+function provisionalFrame(n){
+ const f={sequence:n,logical_ms:n*1000,clockBasis:'application-logical-grant',projectInputSha256:p01Pin,
+  front_model_input_uv:0,rear_model_input_uv:0,hpc_grant_observed:true,hpc_front_seq:n,hpc_rear_seq:n,hpc_bits:0};
+ for(const role of ['front','rear'])Object.assign(f,{[role+'_adc']:0,[role+'_demand']:0,[role+'_output']:0,[role+'_seq']:n});
+ for(const role of ['body','power'])Object.assign(f,{[role+'_demand']:0,[role+'_epoch']:1,[role+'_tx_seq']:n,[role+'_matched_zone_rx_seq']:n});
+ return f;
+}
+const provisional=frames=>({version:1,quality:'PROVISIONAL_NATIVE_CAPTURE',projectInputSha256:p01Pin,requestedGrants:3,frames,acceptance:'NOT RUN'});
+test('live P01 series preserves all nineteen measured fields and identifies prefix advancement',()=>{
+ const first=createProvisionalP01Series(p01Identity,provisional([provisionalFrame(1)]));
+ assert.equal(first.series.length,19);
+ assert.equal(first.series.find(s=>s.key==='front/adc').points[0].value,0);
+ assert.equal(first.advanced,true);
+ const unchanged=createProvisionalP01Series(p01Identity,provisional([provisionalFrame(1)]),first);
+ assert.equal(unchanged.advanced,false);
+ const second=createProvisionalP01Series(p01Identity,provisional([provisionalFrame(1),provisionalFrame(2)]),unchanged);
+ assert.equal(second.advanced,true);
+ assert.equal(second.series.find(s=>s.key==='front/adc').points[1].timeMs,2000);
+ assert.equal(second.clockMapping,'UNAVAILABLE');
+ assert.equal(second.acceptance,'NOT RUN');
+});
+test('provisional P01 refuses foreign session, changed prefix and unadmitted fields',()=>{
+ const first=createProvisionalP01Series(p01Identity,provisional([provisionalFrame(1)]));
+ assert.throws(()=>createProvisionalP01Series({...p01Identity,sessionId:'op-2'},provisional([provisionalFrame(1)]),first),/prefix or session/);
+ assert.throws(()=>createProvisionalP01Series(p01Identity,provisional([{...provisionalFrame(1),front_adc:1}]),first),/prefix or session/);
+ assert.throws(()=>createProvisionalP01Series(p01Identity,provisional([{...provisionalFrame(1),campaignSha256:p01Pin}])),/Invalid provisional P01 frame/);
+ assert.throws(()=>createProvisionalP01Series(p01Identity,provisional([{...provisionalFrame(1),hpc_bits:1}])),/HPC mismatch/);
+ assert.throws(()=>createProvisionalP01Series(p01Identity,provisional([{...provisionalFrame(1),front_adc:-1}])),/Invalid provisional P01 frame/);
 });

@@ -32,14 +32,14 @@ test('explicit DOM binding preserves non-localized technical content',()=>{
 });
 test('static bindings reference known keys',()=>{
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
- for(const match of html.matchAll(/data-i18n(?:-aria)?="([^"]+)"/g))assert.ok(Object.hasOwn(catalogs.en,match[1]),match[1]);
+ for(const match of html.matchAll(/data-i18n(?:-aria|-title|-placeholder)?="([^"]+)"/g))assert.ok(Object.hasOwn(catalogs.en,match[1]),match[1]);
 });
 
 test('migrated catalog keys have explicit source bindings (not a whole-product string audit)',()=>{
  const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
  const html=read('index.html'),app=read('studio/app.mjs'),core=read('studio/i18n.mjs');
- const used=new Set([...html.matchAll(/data-i18n(?:-aria)?="([^"]+)"/g)].map(m=>m[1]));
- for(const file of [app,core])for(const m of file.matchAll(/\b(?:t|plural)\('([^']+)'/g))used.add(m[1]);
+ const used=new Set([...html.matchAll(/data-i18n(?:-aria|-title|-placeholder)?="([^"]+)"/g)].map(m=>m[1]));
+ for(const file of [app,core,read('studio/engineering.mjs'),read('studio/measurement-tools.mjs')])for(const m of file.matchAll(/\b(?:t|plural)\('([^']+)'/g))used.add(m[1]);
  for(const m of html.matchAll(/data-page="([^"]+)"/g))used.add(m[1]);
  for(const key of ['toggleExplorer','toggleInspector','toggleMonitor','runPause','stopReference','results.one'])used.add(key);
  for(const key of Object.keys(catalogs.en))assert.ok(used.has(key),'unused key '+key);
@@ -47,3 +47,15 @@ test('migrated catalog keys have explicit source bindings (not a whole-product s
 });
 
 test('absence of preference storage is reported without disabling switching',()=>{const i=createI18n();assert.equal(i.setPreference('de'),false);assert.equal(i.locale,'de');});
+
+test('localized options have explicit, preserved values',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ for(const match of html.matchAll(/<option\b([^>]*)data-i18n="([^"]+)"([^>]*)>/g))
+  assert.match(match[1]+match[3],/\bvalue="/,match[2]);
+});
+test('locale formatting keeps the canonical numeric value unchanged',()=>{
+ const i=createI18n({preferredLanguages:['de']});const value=1234.5;
+ assert.equal(i.number(value),'1.234,5');assert.equal(i.number(value,{},'en'),'1,234.5');
+ assert.equal(value,1234.5);assert.match(i.unit(12.5,'kilometer-per-hour',{maximumFractionDigits:1}),/12,5/);
+ assert.equal(i.date(new Date('2026-12-13T12:00:00Z'),{year:'numeric',timeZone:'UTC'}),'2026');
+});

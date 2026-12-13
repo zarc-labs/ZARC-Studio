@@ -62,3 +62,6 @@ Baseline: 4e60b4aa5b1cf2167f9ca3dc165407372a24ab91; implementation candidate: 26
 
 ## Continuation implementation evidence (source-level only)
 1.1.1 / 2.1.1 / 2.5.1 / 2.5.7: numeric camera controls, text-focused vehicle mode, declared engineering export, authored reference inventory and paginated retained samples for primary, overlay and synchronized charts. Image/video appearance, arbitrary imported geometry, native rendering and actual assistive technology remain unverified. 3.3.1 / 3.3.3: camera validation names the invalid field and exposes native correction text. 4.1.3: removed changing FPS from a live region; camera and sample page status messages added. Browser evidence is still NOT RUN in this session.
+
+## Continuation 2 evidence
+1.1.1, 1.2.1, 1.2.3, 1.2.5: actual parsed geometry description and optional operator-authored media descriptions with state snapshots; no claim that machine metadata alone is equivalent to rendered appearance. 2.4.3, 2.1.1, 4.1.2: stable hierarchy focus keys and named groups. Browser and AT evidence: NOT RUN in this session. Remaining: evaluate descriptive adequacy, all dynamic controls and cross-platform workflows.

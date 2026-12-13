@@ -1,6 +1,6 @@
 /* Browser-facing same-origin transport only; authority remains in host. */
 import {createWorkspaceProjectBinding,serializeProject} from '../lab/project.mjs';
-import {createRequest,assertEcho,validateResult,validateBoundedJson,validateSustainedHostUsage,validateGrantHostTiming,validateProjectBuildProgress,validateOperation,createProvider,IPC} from '../core/contracts.mjs';
+import {createRequest,assertEcho,validateResult,validateBoundedJson,validateSustainedHostUsage,validateGrantHostTiming,validateNativeBatchHostUsage,validateProjectBuildProgress,validateOperation,createProvider,IPC} from '../core/contracts.mjs';
 import {projectContextIdentity,sameProjectContext,BUILD_PROJECT_BINDINGS} from '../core/project-context.mjs';
 import {saveAndStartProjectBuild} from '../core/saved-project-build.mjs';
 const TOKEN=/^[a-f0-9]{64}$/,ID=/^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/;
@@ -70,7 +70,11 @@ export function createRuntimeClient({fetchImpl=globalThis.fetch,requestId=()=>gl
   }
   if(snapshot.report!==null){
    const report=snapshot.report,profile=current.profiles.find(p=>p.id===profileId);
-   need(snapshot.operation.status==='succeeded'&&profile&&fields(report,['version','profile','mode','origin','sourceRevision','studioRevision','providerSha256','acceptance','frames','omissionReason',...(profileId==='p01-sustained'?['recording']:[])])&&report.version===1&&report.profile===profile.id&&report.mode===profile.mode&&report.origin===profile.origin&&typeof report.sourceRevision==='string'&&SHA.test(report.sourceRevision)&&typeof report.studioRevision==='string'&&SHA.test(report.studioRevision)&&typeof report.providerSha256==='string'&&DIGEST.test(report.providerSha256)&&report.acceptance==='NOT RUN'&&(Array.isArray(report.frames)||report.frames===null),'Invalid runtime provenance');
+   need(snapshot.operation.status==='succeeded'&&profile&&fields(report,['version','profile','mode','origin','sourceRevision','studioRevision','providerSha256','acceptance','frames','omissionReason',...(profileId==='p01-sustained'?['recording']:[]),...(Object.hasOwn(report,'hostBatchUsage')?['hostBatchUsage']:[])])&&report.version===1&&report.profile===profile.id&&report.mode===profile.mode&&report.origin===profile.origin&&typeof report.sourceRevision==='string'&&SHA.test(report.sourceRevision)&&typeof report.studioRevision==='string'&&SHA.test(report.studioRevision)&&typeof report.providerSha256==='string'&&DIGEST.test(report.providerSha256)&&report.acceptance==='NOT RUN'&&(Array.isArray(report.frames)||report.frames===null),'Invalid runtime provenance');
+   if(Object.hasOwn(report,'hostBatchUsage')){
+    need(['native-service','native-core-scenario'].includes(profileId),'Host batch resource counters on wrong profile');
+    validateNativeBatchHostUsage(report.hostBatchUsage);
+   }
    if(profileId==='p01-sustained'){
     const r=report.recording;
     need(report.frames===null&&fields(r,['requested_grants','observed_grants','rows','observed_application_ms','recording_sha256','recording_bytes','campaign_sha256','project_input_sha256','recording_file_sha256',...(r&&Object.hasOwn(r,'host_usage')?['host_usage']:[]),...(r&&Object.hasOwn(r,'grant_host_timing')?['grant_host_timing','one_hour_wall_clock_window']:[])])&&Number.isSafeInteger(r.requested_grants)&&r.requested_grants>=1&&r.requested_grants<=3600&&r.observed_grants===r.requested_grants&&r.rows===r.requested_grants*19&&r.observed_application_ms===r.requested_grants*1000&&Number.isSafeInteger(r.recording_bytes)&&r.recording_bytes>0&&['recording_sha256','campaign_sha256','project_input_sha256','recording_file_sha256'].every(k=>DIGEST.test(r[k]))&&(!current.scope.projectId.startsWith('p01-')||current.scope.projectId==='p01-'+r.project_input_sha256),'Invalid sustained recording summary');

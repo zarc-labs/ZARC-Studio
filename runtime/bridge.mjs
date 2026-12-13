@@ -7,7 +7,7 @@ import {open,realpath} from 'node:fs/promises';
 import {constants} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
-import {createProvider,validateSustainedHostUsage,validateGrantHostTiming} from '../core/contracts.mjs';
+import {createProvider,validateSustainedHostUsage,validateGrantHostTiming,validateNativeBatchHostUsage} from '../core/contracts.mjs';
 
 const worker=fileURLToPath(new URL('./bridge.py',import.meta.url));
 const profiles=new Set(['native-service','native-core-scenario','native-core','host-guests','host-guest-pair','host-vehicle','host-socket','qemu-vectors','renode-capture','renode-native','qemu-zephyr-native','runtime-qemu-grant','runtime-lockstep','p01-native','p01-sustained']);
@@ -261,6 +261,16 @@ export async function verifyCompleted(config,result){
  if(config.profile==='runtime-lockstep')await verifyLockstepEvidence(config,result,JSON.parse(evidence.toString('utf8')));
  if(config.profile==='p01-native')await verifyP01Evidence(config,result,JSON.parse(evidence.toString('utf8')));
  if(config.profile==='p01-sustained')await verifySustainedEvidence(config,result,JSON.parse(evidence.toString('utf8')));
+ if(['native-service','native-core-scenario'].includes(config.profile)){
+  const record=JSON.parse(evidence.toString('utf8'));
+  const usage=validateNativeBatchHostUsage(record.host_batch_usage);
+  assert(isDeepStrictEqual(usage,result.observations.host_batch_usage),'Native host resource observation mismatch');
+  assert(isDeepStrictEqual(record.frames,result.observations.frames),'Native observation mismatch');
+  if(config.profile==='native-service'){
+   const binary=await retainedFile(join(config.output,'native-service'));
+   assert(createHash('sha256').update(binary).digest('hex')===record.binary_sha256,'Native executable digest mismatch');
+  }
+ }
  if(config.profile==='native-core-scenario'){
   const record=JSON.parse(evidence.toString('utf8'));
   const raw=await retainedFile(join(config.output,'native.stdout.jsonl'));
@@ -308,7 +318,7 @@ function launch(config,action,attach=()=>{}){
 export async function discoverRuntime(config){
  const data=await launch({...config},'discover');
  if(!data.providers)return data;
- const descriptors=Object.entries(data.providers).map(([id,p])=>createProvider({id,version:'1.0.0',health:p.health,authorization:{state:'not-requested',grantId:null},capabilities:p.missing.length?[]:[p.mode==='replay'?'import-recorded':'run-batch','observe','cancel',...(p.batch_stimulus?['batch-stimulus']:[])],unsupported:[...['step','stimulus','reset','pause','live-control','physical-health'].map(capability=>({capability,reason:refusal})),...(p.missing.length?[{capability:p.mode==='replay'?'import-recorded':'run-batch',reason:'Missing local tools or source: '+p.missing.join(', ')},{capability:'observe',reason:'No admitted execution or import'}]:[])]}));
+ const descriptors=Object.entries(data.providers).map(([id,p])=>createProvider({id,version:'1.0.0',health:p.health,authorization:{state:'not-requested',grantId:null},capabilities:p.missing.length?[]:[p.mode==='replay'?'import-recorded':'run-batch','observe','cancel',...(p.batch_stimulus?['batch-stimulus']:[]),...(['native-service','native-core-scenario'].includes(id)?['host-batch-resource-observation']:[])],unsupported:[...['step','stimulus','reset','pause','live-control','physical-health'].map(capability=>({capability,reason:refusal})),...(p.missing.length?[{capability:p.mode==='replay'?'import-recorded':'run-batch',reason:'Missing local tools or source: '+p.missing.join(', ')},{capability:'observe',reason:'No admitted execution or import'}]:[])]}));
  for(const [id,reason] of Object.entries(data.unavailable??{}))descriptors.push(createProvider({id,version:'1.0.0',health:'unavailable',authorization:{state:'not-requested',grantId:null},capabilities:[],unsupported:[...['run-batch','observe','cancel','step','stimulus','reset','pause','live-control','physical-health'].map(capability=>({capability,reason}))]}));
  return {...data,descriptors};
 }
