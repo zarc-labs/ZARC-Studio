@@ -339,3 +339,13 @@ export function describeAsset(parsed){
  });
  return {classification:'USER_SUPPLIED_UNVERIFIED',title:parsed.title,revision:parsed.revision,declaredSourceUnits:parsed.units,coordinateUnits:'m',boundsMetres:{min:parsed.bounds.min.slice(),max:parsed.bounds.max.slice()},triangles:parsed.triangles,materials:parsed.materials,images:parsed.images.map(image=>({mimeType:image.mimeType,width:image.width,height:image.height,byteLength:image.byteLength})),anchors:parsed.anchors.map(anchor=>({ecuId:anchor.ecuId,xyz:anchor.xyz.slice()})),meshes};
 }
+
+
+/** Local bounded asset work shared by the worker and the synchronous fallback.
+ * Source digest is over the original admitted bytes, not transformed geometry. */
+export async function parseAssetAndDigest(bytes,{describeOnly=false,subtle=globalThis.crypto?.subtle}={}){
+ if(!(bytes instanceof Uint8Array)||bytes.byteLength<20||bytes.byteLength>assetLimits.bytes)fail('Invalid local asset size');
+ if(typeof describeOnly!=='boolean'||typeof subtle?.digest!=='function')fail('Invalid asset processing environment');
+ const parsed=parseAsset(bytes),sha256=Array.from(new Uint8Array(await subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+ return {sha256,byteLength:bytes.byteLength,value:describeOnly?describeAsset(parsed):parsed};
+}

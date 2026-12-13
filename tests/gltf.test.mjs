@@ -1,7 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {parseAsset,assetLimits} from '../lab/gltf.mjs';
+import {createHash,webcrypto} from 'node:crypto';
+import {parseAsset,assetLimits,parseAssetAndDigest,describeAsset} from '../lab/gltf.mjs';
 
 const fixture=new Uint8Array(readFileSync(new URL('../examples/lab-asset.glb',import.meta.url)));
 
@@ -146,4 +147,14 @@ test('admitted limits are published for documentation',()=>{
  assert.ok(assetLimits.triangles>=716);
  assert.equal(assetLimits.materials,32);
  assert.equal(assetLimits.images,8);
+});
+
+
+test('local asset processing preserves admitted geometry and original SHA-256',async()=>{
+ const expected=createHash('sha256').update(fixture).digest('hex'),original=fixture.slice();
+ const result=await parseAssetAndDigest(fixture,{subtle:webcrypto.subtle});
+ assert.equal(result.sha256,expected);assert.equal(result.byteLength,fixture.length);assert.deepEqual(result.value,parseAsset(fixture));
+ const described=await parseAssetAndDigest(fixture,{describeOnly:true,subtle:webcrypto.subtle});
+ assert.equal(described.sha256,expected);assert.deepEqual(described.value,describeAsset(result.value));assert.deepEqual(fixture,original);
+ await assert.rejects(parseAssetAndDigest(new Uint8Array(19),{subtle:webcrypto.subtle}),/size/);
 });
