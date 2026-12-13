@@ -14,6 +14,10 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+          # The pin gate compares manifest.json with the tree at its recorded
+          # source_commit, so the job needs that commit. A shallow checkout would
+          # make the gate fail for want of history rather than for a real defect.
+          fetch-depth: 0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22'
@@ -65,6 +69,9 @@ jobs:
       - run: bash tools/ci-gate.sh features_self_test python tools/features.py --self-test
       - run: bash tools/ci-gate.sh benchmark_validate python tools/benchmark.py
       - run: bash tools/ci-gate.sh benchmark_self_test python tools/benchmark.py --self-test
+      - name: Compare the foundation manifest pins with the commit they claim to describe
+        run: bash tools/ci-gate.sh manifest_pins_validate python tools/manifest_pins.py
+      - run: bash tools/ci-gate.sh manifest_pins_self_test python tools/manifest_pins.py --self-test
       - name: Regenerate architecture publication and reject drift
         run: >-
           bash tools/ci-gate.sh architecture_publication_drift
@@ -84,5 +91,6 @@ jobs:
             register_validate register_self_test requirements_quality requirements_quality_tests \
             tasks_validate tasks_self_test baseline_validate baseline_self_test \
             features_validate features_self_test benchmark_validate benchmark_self_test \
+            manifest_pins_validate manifest_pins_self_test \
             architecture_publication_drift architecture_validate architecture_self_test \
             gate_recorder_self_test integration_preflight node_test_suite
