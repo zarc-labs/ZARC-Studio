@@ -96,14 +96,24 @@ export function createCollaborationService({enabled = false, authenticate, proje
     return {sha256:result.sha256, project:copy(result.project)};
   }
 
+  function projectedWorkflow(subject,record,revision) {
+    if (!record) fail('PROJECT_UNAVAILABLE','Durable collaboration metadata not configured');
+    assertCollaborationRevision(record.metadata,revision);
+    const state=collaborationState(record.metadata);
+    const annotate=item=>({...item,revisionStatus:item.target.revision===revision?'CURRENT':'HISTORICAL'});
+    return {subject,...state,currentRevision:revision,comments:state.comments.map(annotate),
+      proposals:state.proposals.map(annotate),tasks:state.tasks.map(annotate)};
+  }
+
   return Object.freeze({
+    workspace: (credential,id) => run(credential,id,null,async(project,subject,record)=>{
+      if(!record)fail('PROJECT_UNAVAILABLE','Durable collaboration metadata not configured');
+      const snapshot=await current(project);
+      return {snapshot,workflow:projectedWorkflow(subject,record,snapshot.sha256)};
+    }),
     workflow: (credential,id) => run(credential,id,null,async (project,subject,record) => {
       if (!record) fail('PROJECT_UNAVAILABLE','Durable collaboration metadata not configured');
-      const revision=(await current(project)).sha256;
-      const state=collaborationState(record.metadata);
-      const annotate=item=>({...item,revisionStatus:item.target.revision===revision?'CURRENT':'HISTORICAL'});
-      return {subject,...state,currentRevision:revision,comments:state.comments.map(annotate),
-        proposals:state.proposals.map(annotate),tasks:state.tasks.map(annotate)};
+      return projectedWorkflow(subject,record,(await current(project)).sha256);
     }),
     event: (credential,id,request) => run(credential,id,null,async (project,subject,record) => {
       if (!request || typeof request !== 'object' || Object.keys(request).length!==4 ||
