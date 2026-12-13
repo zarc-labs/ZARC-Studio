@@ -18,7 +18,7 @@ INPUTS = (
     "package-lock.json",
     ".github/workflows/verify.yml",
     "desktop/main.mjs",
-    "lab/workspace.html",
+    "index.html",
     "lab/renderer.mjs",
     "tools/licence-policy.mjs",
 )
@@ -108,7 +108,7 @@ def assess(review, package, lock, workflow, available):
                 "direct dependency pin mismatch: " + name)
     launch = {
         "script": "node desktop/main.mjs", "host": "desktop/main.mjs",
-        "workspace": "lab/workspace.html", "renderer": "lab/renderer.mjs",
+        "workspace": "index.html", "renderer": "lab/renderer.mjs",
     }
     require(review.get("launch") == launch, "reviewed entry points changed")
     require(object_value(package.get("scripts"), "scripts").get("start:workspace") == launch["script"],
@@ -157,7 +157,7 @@ def self_test(arguments):
         (lambda a: a[2]["packages"]["node_modules/babylonjs"].update(integrity="sha512-invalid"),
          "locked dependency pin or integrity"),
         (lambda a: a[1]["scripts"].update({"start:workspace": "node other.mjs"}), "workspace launch command"),
-        (lambda a: a[4].remove("lab/workspace.html"), "workspace entry point missing"),
+        (lambda a: a[4].remove("index.html"), "workspace entry point missing"),
         (lambda a: a.__setitem__(3, a[3].replace("node-version: '22'", "node-version: '23'")),
          "CI toolchain changed"),
     )

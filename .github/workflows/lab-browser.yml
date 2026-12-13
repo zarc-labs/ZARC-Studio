@@ -26,7 +26,7 @@ jobs:
           node --check lab/gltf.mjs
           node --check tools/make-asset.mjs
           node --check tools/licence.mjs
-          npm test
+          ZARC_REQUIRE_NEXT_STUDIO_BROWSER=1 npm test
           python tools/verify.py
       - name: Run existing and expanded browser checks
         run: |

@@ -2,6 +2,7 @@
 // WebGL 2 is used deliberately: WebGPU in the UMD build pulls external wasm, which this offline
 // candidate must not request. Imported assets are parsed by lab/gltf.mjs before any GPU work.
 import {parseAsset} from './gltf.mjs';
+import {createVehicleGeometry} from './vehicle-geometry.mjs';
 
 const MAX_ARCS=96,MAX_FLOWS=16,MAX_ASSET_BYTES=8388608;
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
@@ -97,7 +98,7 @@ function contactShadow(B,scene){
  return plane;
 }
 
-export async function makeRenderer(canvas,onPick,onStats){
+export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false}={}){
  const B=globalThis.BABYLON;if(!B)throw Error('Local Babylon.js not installed');
  const engine=new B.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true,powerPreference:'high-performance'});
  const backend=engine.webGLVersion===2?'WebGL2':'WebGL';
@@ -169,6 +170,11 @@ export async function makeRenderer(canvas,onPick,onStats){
   wheelPivots.push(pivot);wheelSpin.push(axle);
  }
  let markers=new Map(),arcs=[],packets=[],snapshot=null,selected=null,view='xray',asset=null,assetRoot=null,explode=0,explodeTarget=0;
+ let authoredKind=null,authoredParts=[],authoredMaterials=new Map();
+ function clearAuthored(){for(const p of authoredParts)p.mesh.dispose();for(const m of authoredMaterials.values())m.material.dispose();authoredParts=[];authoredMaterials.clear();authoredKind=null;}
+ function buildAuthored(kind){if(!authoredGeometry||kind===authoredKind)return;const geometry=createVehicleGeometry(kind,{detail:'standard'});clearAuthored();
+  for(const [role,spec] of Object.entries(geometry.materials)){const material=new B.PBRMaterial('authored-'+role,scene);material.albedoColor=new B.Color3(...spec.baseColor.slice(0,3));material.metallic=spec.metallic;material.roughness=spec.roughness;material.backFaceCulling=!spec.doubleSided;material.twoSidedLighting=spec.doubleSided;if(role==='lamp'){material.emissiveColor=new B.Color3(.38,.72,1);material.emissiveIntensity=.9;}if(role==='paint'){material.clearCoat.isEnabled=true;material.clearCoat.intensity=.7;}authoredMaterials.set(role,{material,alpha:spec.baseColor[3]});}
+  for(const part of geometry.components){const mesh=new B.Mesh('authored-'+part.id,scene),data=new B.VertexData();data.positions=part.positions.map((v,i)=>i%3===2?-v:v);data.normals=part.normals.map((v,i)=>i%3===2?-v:v);data.indices=part.indices.slice();for(let i=0;i<data.indices.length;i+=3){const tmp=data.indices[i+1];data.indices[i+1]=data.indices[i+2];data.indices[i+2]=tmp;}data.uvs=part.uvs;data.applyToMesh(mesh);const base=new B.Vector3(part.transform.translation[0],part.transform.translation[1],-part.transform.translation[2]),offset=new B.Vector3(part.explodeOffset[0],part.explodeOffset[1],-part.explodeOffset[2]);mesh.position.copyFrom(base);mesh.material=authoredMaterials.get(part.role).material;mesh.parent=part.wheel?root:shell;mesh.receiveShadows=true;mesh.isPickable=false;cast(mesh);authoredParts.push({mesh,base,offset,role:part.role,wheel:part.wheel??null,triangles:part.indices.length/3});}authoredKind=kind;}
  const assetSurfaces=new Map(),assetTextures=[],assetWheels=[];
  let qualityMode='auto',scaling=1,flowLimit=MAX_FLOWS,flows=true,reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches??false;
  let motionState=null,pitch=0,roll=0,spin=0,degraded=false;
@@ -197,8 +203,9 @@ export async function makeRenderer(canvas,onPick,onStats){
   setAlpha(paint,alpha);setAlpha(glass,glassAlpha);
   for(const surface of assetSurfaces.values())setAlpha(surface.material,Math.min(1,(surface.translucent?glassAlpha:alpha)*surface.baseAlpha));
   const procedural=!asset&&view!=='network'&&view!=='isolated';
-  for(const p of parts)p.mesh.setEnabled(procedural);
-  for(const w of wheelPivots)w.setEnabled(procedural);
+  for(const p of parts)p.mesh.setEnabled(procedural&&!authoredParts.length);
+  for(const w of wheelPivots)w.setEnabled(procedural&&!authoredParts.length);
+  for(const p of authoredParts)p.mesh.setEnabled(procedural);for(const [role,m] of authoredMaterials){const transparent=['paint','glass','interior'].includes(role);setAlpha(m.material,transparent?(view==='xray'?Math.min(m.alpha,role==='paint'?.16:.22):view==='exploded'?Math.min(m.alpha,.7):m.alpha):m.alpha);}
   if(assetRoot)assetRoot.setEnabled(Boolean(asset)&&view!=='network'&&view!=='isolated');
   explodeTarget=view==='exploded'?1:0;
   const hideMarkers=view==='solid'||view==='network';
@@ -209,7 +216,7 @@ export async function makeRenderer(canvas,onPick,onStats){
   dais.setEnabled(view!=='network');
  }
  function sync(p,id){
-  snapshot=p;selected=id;
+  snapshot=p;selected=id;if(authoredGeometry)buildAuthored(p.kind);
   for(const m of markers.values())m.dispose();markers=new Map();
   for(const arc of arcs)arc.mesh.dispose();arcs=[];
   for(const packet of packets)packet.mesh.dispose();packets=[];
@@ -295,6 +302,7 @@ export async function makeRenderer(canvas,onPick,onStats){
   const now=performance.now(),raw=lastFrame===null?null:Math.max(.0001,(now-lastFrame)/1000),dt=Math.min(.05,raw??1/60);lastFrame=now;
   explode+=(explodeTarget-explode)*Math.min(1,dt*6);
   for(const p of parts){if(Math.abs(p.explode.y)>0&&p.mesh.isEnabled())p.mesh.position.y=p.base.y+p.explode.y*explode}
+  for(const p of authoredParts)if(p.mesh.isEnabled()){p.mesh.position.copyFrom(p.base.add(p.offset.scale(explode)));if(p.wheel&&motionState)p.mesh.rotation.z=-spin*.36/p.wheel.radius;}
   for(const [id,marker] of markers){marker.position.y=marker.metadata.y+explode*.95;marker.rotation.y+=dt*.6;const pulse=id===selected?1+Math.sin(now/260)*.08:1;marker.scaling.set(pulse,1,pulse)}
   if(motionState){
    const targetPitch=clamp(-motionState.acceleration*.012,-.05,.05),targetRoll=clamp(-motionState.steering*motionState.speed*.0014,-.07,.07);
@@ -324,7 +332,7 @@ export async function makeRenderer(canvas,onPick,onStats){
   const id=info.pickInfo?.pickedMesh?.metadata?.ecu;
   if(id&&typeof onPick==='function')onPick(id);
  });
- engine.runRenderLoop(()=>{if(!document.hidden)scene.render()});
+ engine.runRenderLoop(()=>{if(!document.hidden&&canvas.isConnected&&canvas.clientWidth>0&&canvas.clientHeight>0)scene.render()});
  const visibility=()=>{lastFrame=null;sinceCheck=0;frameCount=0;lastFps=0;adaptive.reset();frameWindow.reset();intervalStats=frameWindow.stats();if(!document.hidden)engine.resize()};
  document.addEventListener('visibilitychange',visibility);
  const resize=()=>engine.resize();
@@ -352,7 +360,7 @@ export async function makeRenderer(canvas,onPick,onStats){
   stats(){const info=engine.getGlInfo?.()??{};return {backend,mode:qualityMode,scaling,degraded,asset:asset?.title??null,triangles:asset?.triangles??0,links:arcs.length,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,renderedFrames:totalFrames,fps:lastFps,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier,graphics:{vendor:String(info.vendor??'unknown').slice(0,256),renderer:String(info.renderer??'unknown').slice(0,256),version:String(info.version??'unknown').slice(0,256)},hardwareGpuQualification:'NOT ASSERTED'}},
   dispose(){
    globalThis.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',visibility);
-   disposeAsset();
+   disposeAsset();clearAuthored();
    for(const p of parts)p.mesh.dispose();
    for(const arc of arcs)arc.mesh.dispose();
    for(const packet of packets)packet.mesh.dispose();
