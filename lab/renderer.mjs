@@ -52,25 +52,22 @@ export function createFrameIntervalWindow(capacity=240){
  });
 }
 
+// Authored low-resolution procedural studio lighting. LDR approximation, not an HDR scan.
 function studioEnvironment(B,scene){
- const size=32,faces=[],axes=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
- for(const axis of axes){
+ const size=64,faces=[];
+ const directions=[(u,v)=>[1,v,-u],(u,v)=>[-1,v,u],(u,v)=>[u,1,-v],(u,v)=>[u,-1,v],(u,v)=>[u,v,1],(u,v)=>[-u,v,-1]];
+ const lobe=(d,a,p)=>Math.pow(Math.max(0,d[0]*a[0]+d[1]*a[1]+d[2]*a[2]),p);
+ for(const direction of directions){
   const face=new Uint8Array(size*size*4);
   for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-   const u=x/(size-1)*2-1,v=1-y/(size-1)*2,[ax,ay,az]=axis;
-   const d=Math.hypot(ax,ay,az),[dx,dy,dz]=[ax/d,ay/d,az/d];
-   const up=Math.max(0,dy),horizon=Math.exp(-Math.abs(dy)*5),glow=Math.pow(Math.max(0,dx*.55+dy*.7-dz*.2),10);
-   const i=(y*size+x)*4;
-   face[i]=clamp(26+86*up+150*glow+24*horizon+u*3,0,255);
-   face[i+1]=clamp(38+108*up+158*glow+30*horizon,0,255);
-   face[i+2]=clamp(54+138*up+166*glow+38*horizon,0,255);
-   face[i+3]=255;
+   const u=x/(size-1)*2-1,v=1-y/(size-1)*2,raw=direction(u,v),length=Math.hypot(...raw),d=raw.map(n=>n/length);
+   const up=Math.max(0,d[1]),horizon=Math.exp(-Math.abs(d[1])*6),softbox=lobe(d,[.60,.8,0],18)*180+lobe(d,[-.6,.64,-.48],24)*130,strip=lobe(d,[0,.6,.8],12)*65,base=12+up*30+horizon*18;
+   const i=(y*size+x)*4;face[i]=clamp(base+softbox+strip*.55,0,255);face[i+1]=clamp(base*1.12+softbox*.97+strip*.8,0,255);face[i+2]=clamp(base*1.35+softbox*.91+strip,0,255);face[i+3]=255;
   }
   faces.push(face);
  }
  const texture=new B.RawCubeTexture(scene,faces,size,B.Constants.TEXTUREFORMAT_RGBA,B.Constants.TEXTURETYPE_UNSIGNED_BYTE,true,false,B.Constants.TEXTURE_TRILINEAR_SAMPLINGMODE);
- texture.gammaSpace=true;
- return texture;
+ texture.gammaSpace=true;return texture;
 }
 
 function gridTexture(B,scene){
@@ -259,7 +256,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   if(!file||typeof file.size!=='number'||typeof file.arrayBuffer!=='function')throw Error('No local asset selected');
   if(file.size>MAX_ASSET_BYTES)throw Error('Asset exceeds the admitted size limit');
   const parsed=parseAsset(new Uint8Array(await file.arrayBuffer()));
-  disposeAsset();
+  groupFilter='';disposeAsset();
   assetRoot=new B.TransformNode('asset',scene);assetRoot.parent=shell;
   for(const image of parsed.images){const texture=new B.Texture(dataUrl(image),scene,false,false,B.Texture.TRILINEAR_SAMPLINGMODE);texture.gammaSpace=true;assetTextures.push(texture)}
   for(const geometry of parsed.meshes){
@@ -356,8 +353,8 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   setView(v){if(!['xray','solid','exploded','isolated','network'].includes(v))throw Error('Unknown view');view=v;apply()},
   setProjection,
   setSection(axis,offset){if(!['off','x','y','z'].includes(axis)||!Number.isFinite(offset)||Math.abs(offset)>3)throw Error('Invalid section');scene.clipPlane=axis==='off'?null:new B.Plane(axis==='x'?1:0,axis==='y'?1:0,axis==='z'?1:0,-offset);},
-  groups(){return [...new Set(authoredParts.map(p=>p.group))].sort()},
-  setGroup(group){if(group!==''&&!authoredParts.some(p=>p.group===group))throw Error('Unknown reference group');groupFilter=group;apply()},
+  groups(){return asset?[]:[...new Set(authoredParts.map(p=>p.group))].sort()},
+  setGroup(group){if(group!==''&&(asset||!authoredParts.some(p=>p.group===group)))throw Error('Unknown reference group');groupFilter=group;apply()},
   setExposure(value){if(!Number.isFinite(value)||value<.5||value>2)throw Error('Invalid exposure');if(pipeline)pipeline.imageProcessing.exposure=value;else scene.imageProcessingConfiguration.exposure=value;},
   setReducedMotion(value){userReduced=Boolean(value);if(userReduced)orbit=false;},
   setOrbit(enabled){if(enabled&&(reduced||userReduced))throw Error('Orbit unavailable with reduced motion');orbit=Boolean(enabled);},

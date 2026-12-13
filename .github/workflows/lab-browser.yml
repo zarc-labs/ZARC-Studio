@@ -41,7 +41,7 @@ jobs:
           git status --porcelain --untracked-files=normal
           node tools/qa-browser-controls.mjs --inventory > build/browser/control-inventory.json
           qa_status=0
-          node tools/qa-browser-controls.mjs 2>&1 | tee build/browser/qa-controls.log || qa_status=$?
+          ZARC_VISUAL_MATRIX=1 node tools/qa-browser-controls.mjs 2>&1 | tee build/browser/qa-controls.log || qa_status=$?
           if [ "$qa_status" -ne 0 ]; then exit 1; fi
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
