@@ -54,11 +54,11 @@ export function createAssistantBroker({mode,endpoint,model,credential=null,maxRe
   if(JSON.stringify(request)!==JSON.stringify(value.request))fail();
   const fingerprint=digest({destination,scope:value.scope,request});
   pending={id:randomUUID(),scope:value.scope,request,fingerprint,expires:now()+120000};
-  if(!log('preview-prepared')){pending=null;fail();}return {id:pending.id,fingerprint,destination,request};
+  if(!log('preview-prepared')){pending=null;fail();}return {id:pending.id,fingerprint,destination,request:structuredClone(request)};
  }
  async function run(value){
   if(closed||active||exhausted()||!pending||!isClosed(value,['id','fingerprint','scope','approved'])||value.approved!==true||pending.id!==value.id||pending.scope!==value.scope||pending.fingerprint!==value.fingerprint||now()>pending.expires)fail();
-  const job=pending;pending=null;used++;reservedMicros+=reservationMicros??0;if(!log('request-approved'))fail();const controller=new AbortController();active={id:job.id,scope:job.scope,controller};
+  const job=pending;if(digest({destination,scope:job.scope,request:job.request})!==job.fingerprint){pending=null;fail();}pending=null;used++;reservedMicros+=reservationMicros??0;if(!log('request-approved'))fail();const controller=new AbortController();active={id:job.id,scope:job.scope,controller};
   const timer=setTimeout(()=>controller.abort(),timeoutMs);
   try{
    const response=await fetcher(url.href,{method:'POST',redirect:'error',signal:controller.signal,headers:{'content-type':'application/json',...(credential?{authorization:'Bearer '+credential}:{})},body:JSON.stringify({model,stream:false,max_tokens:maxOutputTokens,messages:[{role:'system',content:SYSTEM+' Task boundary: '+TASK_GUIDANCE[job.request.task]},{role:'user',content:JSON.stringify(job.request)}]})});

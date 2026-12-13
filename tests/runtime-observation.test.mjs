@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {projectReferenceHostFrames} from '../core/contracts.mjs';
-import {describeRuntimeCapabilities,runtimeResourceEvidence,createRuntimeReportView,filterRuntimeReportRows,inspectRuntimeMemorySummary,runtimeReportSeries,runtimeReportReplay,runtimeSeriesPlot,createProvisionalP01Series,inspectVirtualDeploymentObservation,compareVirtualDeploymentObservations,inspectHostDomainObservations,inspectHostWorkloadEvidence,hostWorkloadPage,compareRuntimeReportViews} from '../studio/runtime-observation.mjs';
+import {describeRuntimeCapabilities,runtimeResourceEvidence,createRuntimeReportView,filterRuntimeReportRows,inspectRuntimeMemorySummary,runtimeReportSeries,runtimeReportReplay,runtimeSeriesPlot,createProvisionalP01Series,inspectVirtualDeploymentObservation,compareVirtualDeploymentObservations,inspectHostDomainObservations,inspectHostWorkloadEvidence,hostWorkloadPage,compareRuntimeReportViews,inspectDiagnosticClockEvidence} from '../studio/runtime-observation.mjs';
 
 const profile={id:'p01-sustained',mode:'emulated'};
 const counters={user_s:0,system_s:1.25,peak_rss_kib:123,major_faults:0,minor_faults:7};
@@ -366,4 +366,32 @@ test('retained comparison preserves separate source timestamps even when values 
  const f={run:'a',role:'sensor',sequence:0,device_uptime_ms:10,button:false,duty:0,captureSha256:'d'.repeat(64)};
  const a=createRuntimeReportView(id,reportFor(id,[f]),'1.0.0'),b=createRuntimeReportView(next,reportFor(next,[{...f,device_uptime_ms:20}]),'1.0.0');
  const r=compareRuntimeReportViews(a,b).rows[0];assert.equal(r.status,'SAME_VALUES');assert.equal(r.beforeTimeMs,10);assert.equal(r.afterTimeMs,20);
+});
+
+function diagFixture({missing=false,loss=0,referenceEpoch='run-1',overlap=false}={}){
+ const allocation={trace:['sensor','gateway']};
+ const anchors=['sensor','gateway'].map((source,i)=>({source,epoch:'boot',reference_domain:'lab-clock',reference_epoch:i?referenceEpoch:'run-1',local_ms:10,reference_ms:i?(overlap?102:120):100,uncertainty_ms:1,drift_ppm:100,valid_from_ms:0,valid_until_ms:100}));
+ const records=allocation.trace.filter(s=>!missing||s!=='gateway').map(source=>({schema:'zarc.diagnostic-identity/1',source,epoch:'boot',monotonic_timestamp_ms:10,quality:'VALID',correlation_id:'trace',build_sha256:'a'.repeat(64),configuration_sha256:'b'.repeat(64),clock_synchronization:'SYNCHRONIZED'}));
+ const sources=Object.fromEntries(records.map(x=>[x.source,{sha256:'c'.repeat(64),lost:x.source==='sensor'?loss:0}]));
+ const consistency=missing?'UNAVAILABLE':referenceEpoch!=='run-1'?'MISMATCH':'COMMON_DECLARED_REFERENCE',ordered=!missing&&loss===0&&consistency==='COMMON_DECLARED_REFERENCE'&&!overlap;
+ return {schema:'zarc.diagnostic-collection-evidence/1',scope:'FINITE_METADATA_ONLY',allocation,clock_anchors:anchors,capture_sources:sources,collection:{allocation_sha256:memoryHash(canonical(allocation)),clock_calibration_sha256:memoryHash(canonical(anchors)),protected_payload_disclosed:false,acceptance:'NOT RUN',clock_evidence:'CALLER_PINNED_CALIBRATION',correlations:[{correlation_id:'trace',records,missing_sources:missing?['gateway']:[],complete:!missing,clock_synchronization:missing?'UNAVAILABLE':'DECLARED_SYNCHRONIZED',distributed_time_order_verified:ordered,loss_by_source:{sensor:loss,gateway:missing?null:0},reference_intervals_ms:{sensor:[99,101],gateway:missing?null:overlap?[101,103]:[119,121]},reference_identity_by_source:{sensor:{domain:'lab-clock',epoch:'run-1'},gateway:missing?null:{domain:'lab-clock',epoch:referenceEpoch}},reference_consistency:consistency,precedence:ordered?[['sensor','gateway']]:[]}]},raw_translation:'NOT VERIFIED',instrument_calibration:'NOT VERIFIED',acceptance:'NOT RUN'};
+}
+const inspectDiag=async r=>{const f=memoryFile(r);return inspectDiagnosticClockEvidence(f.text,f.pin,{digest:memoryHash});};
+test('diagnostic metadata derives conditional precedence from explicit common reference intervals',async()=>{
+ const v=await inspectDiag(diagFixture());
+ assert.equal(v.groups[0].orderVerified,true);assert.equal(v.groups[0].precedence[0].join(','),'sensor,gateway');
+ assert.equal(v.groups[0].rows[0].interval.join(','),'99,101');assert.equal(v.sourceAuthentication,'NOT VERIFIED');assert.equal(v.acceptance,'NOT RUN');
+});
+test('diagnostic metadata preserves unknown loss, missing observations, overlapping bounds and reference epoch mismatch',async()=>{
+ for(const option of [{missing:true},{loss:null},{overlap:true},{referenceEpoch:'other'}]){
+  const v=await inspectDiag(diagFixture(option));assert.equal(v.groups[0].orderVerified,false);assert.equal(v.groups[0].precedence.length,0);
+ }
+ const v=await inspectDiag(diagFixture({missing:true}));assert.equal(v.groups[0].rows[1].record,null);assert.equal(v.groups[0].rows[1].loss,null);
+});
+test('diagnostic evidence rejects fabricated order, protected fields, unsafe clocks and changed pins',async()=>{
+ let r=diagFixture({loss:null});r.collection.correlations[0].distributed_time_order_verified=true;await assert.rejects(inspectDiag(r),/order mismatch/);
+ r=diagFixture();r.collection.correlations[0].records[0].payload='forbidden';await assert.rejects(inspectDiag(r),/metadata record/);
+ r=diagFixture();r.clock_anchors[0].reference_ms=Number.MAX_SAFE_INTEGER+1;await assert.rejects(inspectDiag(r),/clock anchor/);
+ r=diagFixture();r.clock_anchors[0].reference_ms=101;await assert.rejects(inspectDiag(r),/calibration pin mismatch/);
+ const f=memoryFile(diagFixture());await assert.rejects(inspectDiagnosticClockEvidence(f.text,'0'.repeat(64),{digest:memoryHash}),/pin mismatch/);
 });

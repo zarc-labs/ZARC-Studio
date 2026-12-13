@@ -83,3 +83,6 @@ Baseline: 4e60b4aa5b1cf2167f9ca3dc165407372a24ab91; implementation candidate: 26
 
 ## Continuation 8 evidence
 1.1.1/2.1.1/2.5.7: independent text assembly display projection and selectable parts; 2.4.3/4.1.2: stable graph and assembly focus, named output; 3.3.4: reviewable scratch restore with cancellation and scope checks; 3.3.1/3.3.3: field-specific tradeoff validation. Two isolated helper tests executed, integrated browser/AT NOT RUN. No whole-product conformance claim.
+
+## Continuation 9 evidence
+1.3.1/2.1.1/2.4.3/4.1.2: complete paginated controlled trace with named inspect controls and dialog focus return, native assertion result table, named architecture outputs. 3.3.1/3.3.3: explicit scenario field validation with exact authoritative validator, no worker started on invalid input. 4.1.3: field alerts and duplicate status suppression. Integrated browser and manual AT evidence NOT RUN.

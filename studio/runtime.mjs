@@ -6,7 +6,7 @@ import {createRuntimeClient,runtimeControls} from '../ui/runtime-client.mjs';
 import {createP01NativeProject,parseP01DemandSchedule} from '../lab/project.mjs';
 import {runtimeMeasurementViews} from '../lab/measurement.mjs';
 import {makeRenderer} from '../lab/renderer.mjs';
-import {describeRuntimeCapabilities,runtimeResourceEvidence,createRuntimeReportView,filterRuntimeReportRows,inspectRuntimeMemorySummary,MAX_RUNTIME_MEMORY_BYTES,runtimeReportSeries,runtimeReportReplay,runtimeSeriesPlot,createProvisionalP01Series,inspectVirtualDeploymentObservation,compareVirtualDeploymentObservations,MAX_DEPLOYMENT_OBSERVATION_BYTES,inspectHostDomainObservations,MAX_HOST_DOMAIN_OBSERVATION_BYTES,inspectHostWorkloadEvidence,hostWorkloadPage,MAX_HOST_TIMING_EVIDENCE_BYTES,compareRuntimeReportViews} from './runtime-observation.mjs';
+import {describeRuntimeCapabilities,runtimeResourceEvidence,createRuntimeReportView,filterRuntimeReportRows,inspectRuntimeMemorySummary,MAX_RUNTIME_MEMORY_BYTES,runtimeReportSeries,runtimeReportReplay,runtimeSeriesPlot,createProvisionalP01Series,inspectVirtualDeploymentObservation,compareVirtualDeploymentObservations,MAX_DEPLOYMENT_OBSERVATION_BYTES,inspectHostDomainObservations,MAX_HOST_DOMAIN_OBSERVATION_BYTES,inspectHostWorkloadEvidence,hostWorkloadPage,MAX_HOST_TIMING_EVIDENCE_BYTES,compareRuntimeReportViews,inspectDiagnosticClockEvidence,MAX_DIAGNOSTIC_CLOCK_EVIDENCE_BYTES} from './runtime-observation.mjs';
 export function mountNativeRuntime($,notify,download,openMeasurement,t){
  const client=createRuntimeClient();let profile=null,descriptor=null,snapshot=null,active=null,busy=false,polling=false,timer=null,lastReport=null,epoch=0,recoveries=[],measurements=[],measuredOperation=null;
  const status=text=>{if($('nativeStatus').textContent!==text)$('nativeStatus').textContent=text;};
@@ -196,6 +196,43 @@ export function mountNativeRuntime($,notify,download,openMeasurement,t){
   finally{if(attempt===timingEpoch)timingRead.disabled=false;}
  };
  clearTimingView();
+ const diagPanel=document.createElement('details'),diagTitle=document.createElement('summary'),diagHint=document.createElement('p'),diagFile=document.createElement('input'),diagPin=document.createElement('input'),diagRead=document.createElement('button'),diagClear=document.createElement('button'),diagState=document.createElement('p'),diagSelect=document.createElement('select'),diagGroupState=document.createElement('p'),diagRows=document.createElement('tbody');
+ diagTitle.textContent='Offline diagnostic metadata and clock correlation';diagHint.textContent='Inspect ZARC diagnostic-collection-evidence/1 using an independent record SHA-256. No raw application log content, live association or authenticated calibration.';
+ diagFile.type='file';diagFile.accept='.json,application/json';diagPin.type='text';diagPin.maxLength=64;diagPin.autocomplete='off';diagPin.spellcheck=false;
+ const diagFileLabel=document.createElement('label'),diagPinLabel=document.createElement('label'),diagSelectLabel=document.createElement('label');
+ diagFileLabel.textContent='Diagnostic evidence ';diagFileLabel.append(diagFile);diagPinLabel.textContent='Expected record SHA-256 ';diagPinLabel.append(diagPin);diagSelectLabel.textContent='Correlation group ';diagSelectLabel.append(diagSelect);
+ diagRead.type=diagClear.type='button';diagRead.textContent='Inspect diagnostic evidence';diagClear.textContent='Clear diagnostic evidence';diagState.setAttribute('role','status');diagGroupState.setAttribute('role','status');
+ const diagTable=document.createElement('table'),diagHead=document.createElement('thead'),diagHeader=document.createElement('tr');diagTable.setAttribute('aria-label','Diagnostic source observations and conditional reference intervals');
+ for(const name of ['Source','Epoch','Local time (ms)','Quality','Declared clock state','Reported loss','Reference domain / epoch','Reference interval (ms)','Build SHA-256','Configuration SHA-256','Capture SHA-256']){const th=document.createElement('th');th.scope='col';th.textContent=name;diagHeader.append(th);}
+ diagHead.append(diagHeader);diagTable.append(diagHead,diagRows);const diagTableWrap=document.createElement('div');diagTableWrap.className='table-wrap';diagTableWrap.tabIndex=0;diagTableWrap.setAttribute('role','region');diagTableWrap.setAttribute('aria-label','Diagnostic correlation table');diagTableWrap.append(diagTable);
+ diagPanel.append(diagTitle,diagHint,diagFileLabel,diagPinLabel,diagRead,diagClear,diagState,diagSelectLabel,diagGroupState,diagTableWrap);timingPanel.after(diagPanel);
+ let diagEpoch=0,diagView=null;
+ function renderDiagnosticGroup(){
+  diagRows.replaceChildren();diagSelect.disabled=!diagView;
+  const g=diagView?.groups[Number(diagSelect.value)];
+  if(!g){diagGroupState.textContent='UNAVAILABLE — no correlation group.';return;}
+  diagGroupState.textContent='Reference consistency: '+g.referenceConsistency+' · complete declared order: '+(g.orderVerified?'CONDITIONAL ON SUPPLIED EVIDENCE':'NOT ESTABLISHED')+' · precedence: '+(g.precedence.length?g.precedence.map(p=>p.join(' before ')).join('; '):'UNAVAILABLE')+' · calibration NOT VERIFIED.';
+  for(const x of g.rows){
+   const row=x.record,tr=document.createElement('tr');
+   for(const v of [x.source,row?.epoch??'UNAVAILABLE',row?.monotonic_timestamp_ms??'UNAVAILABLE',row?.quality??'MISSING',row?.clock_synchronization??'UNAVAILABLE',x.loss??'UNKNOWN',x.reference?x.reference.domain+' / '+x.reference.epoch:'UNAVAILABLE',x.interval?x.interval.join(' … '):'UNAVAILABLE',row?.build_sha256??'UNAVAILABLE',row?.configuration_sha256??'UNAVAILABLE',x.captureSha256??'UNAVAILABLE']){
+    const td=document.createElement('td');td.textContent=String(v);tr.append(td);}
+   diagRows.append(tr);
+  }
+ }
+ function clearDiagnosticEvidence(){diagEpoch++;diagView=null;diagFile.value='';diagPin.value='';diagRead.disabled=false;diagSelect.replaceChildren();diagState.textContent='UNAVAILABLE — no independently pinned diagnostic evidence inspected.';renderDiagnosticGroup();}
+ diagClear.onclick=clearDiagnosticEvidence;diagSelect.onchange=renderDiagnosticGroup;
+ diagRead.onclick=async()=>{
+  const attempt=++diagEpoch,file=diagFile.files?.[0],pin=diagPin.value.trim();
+  diagRead.disabled=true;diagView=null;diagSelect.replaceChildren();renderDiagnosticGroup();diagState.textContent='Inspecting supplied metadata.';
+  try{
+   if(!file||file.size<1||file.size>MAX_DIAGNOSTIC_CLOCK_EVIDENCE_BYTES)throw Error('Select a bounded diagnostic evidence JSON file');
+   const view=await inspectDiagnosticClockEvidence(await file.text(),pin);
+   if(attempt!==diagEpoch)return;
+   diagView=view;diagSelect.replaceChildren(...view.groups.map((g,i)=>new Option(g.id,String(i))));diagState.textContent=view.interpretation+' · '+view.groups.length+' correlation groups · record '+view.recordSha256+' · acceptance NOT RUN.';renderDiagnosticGroup();
+  }catch(e){if(attempt===diagEpoch){diagView=null;diagState.textContent='UNAVAILABLE — '+e.message;renderDiagnosticGroup();}}
+  finally{if(attempt===diagEpoch)diagRead.disabled=false;}
+ };
+ clearDiagnosticEvidence();
  function clearMemoryView(){
   memoryEpoch++;$('nativeMemoryFile').value='';$('nativeMemoryPin').value='';$('nativeMemoryRows').replaceChildren();
   $('nativeMemoryState').textContent='UNAVAILABLE — no independently pinned memory summary inspected.';$('nativeMemoryOpen').disabled=false;
@@ -324,7 +361,7 @@ export function mountNativeRuntime($,notify,download,openMeasurement,t){
  $('nativeTwinFollow').onchange=()=>{if($('nativeTwinFollow').checked&&twinFrames.length){$('nativeTwinFrame').value=String(twinFrames.length);renderTwin();}};$('nativeTwinFrame').oninput=()=>{try{renderTwin();}catch(e){notify(e.message);}};
  $('nativeTwinOpen').onclick=async()=>{if(!twinFrames.length||twinRenderer||twinOpening)return;const attempt=++twinEpoch;twinOpening=true;$('nativeTwinOpen').disabled=true;$('nativeTwinCanvas').hidden=false;let candidate=null;try{candidate=await makeRenderer($('nativeTwinCanvas'),id=>{roleSelection=id;renderTwin();},()=>{if(attempt===twinEpoch&&twinRenderer)$('nativeTwinStats').textContent=JSON.stringify(twinRenderer.stats(),null,2);},{authoredGeometry:true});if(attempt!==twinEpoch){candidate.dispose();return;}candidate.setFlows(false);candidate.sync(twinModel,roleSelection);candidate.motion(null);candidate.setView('xray');twinRenderer=candidate;$('nativeTwinStats').textContent=JSON.stringify(candidate.stats(),null,2);$('nativeTwinClose').disabled=false;renderTwin();}catch(e){candidate?.dispose();if(attempt===twinEpoch){twinRenderer=null;$('nativeTwinCanvas').hidden=true;$('nativeTwinOpen').disabled=false;notify('Native 3D unavailable; retained values remain: '+e.message);}}finally{if(attempt===twinEpoch)twinOpening=false;}};
  $('nativeTwinClose').onclick=closeTwinRenderer;
- function clearMeasurements({preserveComparison=false}={}){if(!preserveComparison)clearComparison();clearTimingView();clearDomainView();clearDeploymentView();hideLivePlot(undefined,true);clearMeasurementHierarchy();clearMemoryView();setReportView();renderResourceEvidence();clearTwin();$('nativeDiagnostics').textContent='';measurements=[];measuredOperation=null;$('nativeMeasurement').replaceChildren();}
+ function clearMeasurements({preserveComparison=false}={}){if(!preserveComparison)clearComparison();clearDiagnosticEvidence();clearTimingView();clearDomainView();clearDeploymentView();hideLivePlot(undefined,true);clearMeasurementHierarchy();clearMemoryView();setReportView();renderResourceEvidence();clearTwin();$('nativeDiagnostics').textContent='';measurements=[];measuredOperation=null;$('nativeMeasurement').replaceChildren();}
  function controls(){const c=runtimeControls(descriptor,profile,snapshot,Boolean(active),busy||polling);
   $('nativeConnect').disabled=Boolean(active)||busy||polling;$('nativeToken').disabled=$('nativeConnect').disabled;$('nativeDisconnect').disabled=!client.session||busy||polling;
   $('nativeProfile').disabled=!client.session||Boolean(active)||busy||polling;
@@ -381,5 +418,5 @@ export function mountNativeRuntime($,notify,download,openMeasurement,t){
  $('nativeP01Export').onclick=()=>{try{const p=createP01NativeProject({name:$('nativeP01Name').value,sourceRevision:$('nativeP01Revision').value.trim(),scenario:parseP01DemandSchedule($('nativeP01Demands').value)});download('zarc-p01-native-project.json',JSON.stringify(p,null,2));status('Exported P01 candidate; upstream admission and execution NOT RUN.');}catch(e){status(e.message);}};
  $('nativeP01Select').onclick=async()=>{if(!client.session?.projectSwitch||active||busy||polling)return;busy=true;controls();try{const s=await client.switchProject({name:$('nativeP01Name').value,sourceRevision:$('nativeP01Revision').value.trim(),demands:$('nativeP01Demands').value});$('nativeIdentity').textContent='Host project '+s.scope.projectId+' · generation '+s.scope.sessionGeneration;$('nativeProfile').replaceChildren(...s.profiles.map(p=>new Option(p.id+' · '+p.mode,p.id)));recoveries=[];$('nativeRecovery').replaceChildren();await select();status('Native project selected; no operation started.');}catch(e){status(e.message+' · reconnect if selection interrupted.');}finally{busy=false;controls();}};
  $('nativeMeasurementOpen').onclick=()=>{const m=measurements[Number($('nativeMeasurement').value)];if(m)openMeasurement(m.record);};
- clearMemoryView();setReportView();renderResourceEvidence();controls();return {refreshLocale(){liveHold.textContent=t('a11yFreezeNative');if(!client.session)$('nativeIdentity').textContent=t('notConnected');},close(){clearComparison();comparePanel.remove();clearTimingView();timingPanel.remove();clearDomainView();domainPanel.remove();clearDeploymentView();deploymentPanel.remove();hideLivePlot(undefined,true);livePanel.remove();clearMeasurementHierarchy();clearMemoryView();epoch++;active=null;clearTwin();if(timer!==null){clearTimeout(timer);timer=null;}client.disconnect();}};
+ clearMemoryView();setReportView();renderResourceEvidence();controls();return {refreshLocale(){liveHold.textContent=t('a11yFreezeNative');if(!client.session)$('nativeIdentity').textContent=t('notConnected');},close(){clearDiagnosticEvidence();diagPanel.remove();clearComparison();comparePanel.remove();clearTimingView();timingPanel.remove();clearDomainView();domainPanel.remove();clearDeploymentView();deploymentPanel.remove();hideLivePlot(undefined,true);livePanel.remove();clearMeasurementHierarchy();clearMemoryView();epoch++;active=null;clearTwin();if(timer!==null){clearTimeout(timer);timer=null;}client.disconnect();}};
 }
