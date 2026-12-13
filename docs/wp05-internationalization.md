@@ -57,3 +57,5 @@ Full extraction of static/dynamic strings from all ten workbenches, translated v
 ## WP05 continuation — localized engineering choice labels
 - Baseline 4d1e27923f1fcbf22693e1bd5f5f43ee0e7929f6. Added 43 new catalog keys and 48 option bindings across 13 locales. Camera, renderer, navigation, trigger, architecture, requirement kind, scenario and panel arrangement choices now retain explicit canonical values independent of display language. Numeric resolutions, unit symbols, vehicle-kind acronyms and language autonyms intentionally retain their technical spelling.
 - Checked exact original option value sequence and DOM IDs, catalog/placeholder parity and added enum regression coverage. Full browser/native and linguistic validation remain open.
+
+- Reconciled concurrent remote main d79338f6ff0d56d39f0056837d657f2d9042caeb; preserved upstream dialog changes and canonical option values.

@@ -86,3 +86,6 @@ Baseline: 4e60b4aa5b1cf2167f9ca3dc165407372a24ab91; implementation candidate: 26
 
 ## Continuation 9 evidence
 1.3.1/2.1.1/2.4.3/4.1.2: complete paginated controlled trace with named inspect controls and dialog focus return, native assertion result table, named architecture outputs. 3.3.1/3.3.3: explicit scenario field validation with exact authoritative validator, no worker started on invalid input. 4.1.3: field alerts and duplicate status suppression. Integrated browser and manual AT evidence NOT RUN.
+
+## Continuation 10 evidence
+1.3.1/2.1.1/2.4.3/4.1.2: secondary region semantics, hidden-perspective focus recovery, distinct virtual cursor and selection, named layout preview. 3.3.4: exact-byte reviewed resume of optional presentation retention. 4.1.3: stale scenario result removal; layout state status. 1.4.10: separate default-text 320px browser test candidate. Manual AT and integrated browser evidence NOT RUN.

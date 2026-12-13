@@ -18,18 +18,18 @@ export function mountVirtualWindow({count,read,renderRow,label,kind='table',colu
   const header=el('div','wp09-virtual-header');header.style.gridTemplateColumns='repeat('+columns.length+',minmax(0,1fr))';header.setAttribute('aria-hidden','true');
   for(const name of columns){const cell=el('span');cell.textContent=name;header.append(cell);}root.append(header);
  }
- root.append(viewport,status);
- let selected=Math.max(0,Math.min(count-1,initialIndex)),previous=null;
+ const help=el('p','hint');help.id=prefix+'-help';help.textContent=kind==='listbox'?'Use arrow keys, Home or End to browse; Enter or Space opens the focused component. Use the paginated view for full wrapping text.':'Continuous visual preview. Scroll to browse; use the paginated native table for full headers and wrapping text.';help.lang=status.lang='en';viewport.setAttribute('aria-describedby',help.id);root.append(help,viewport,status);
+ let selected=Math.max(0,Math.min(count-1,initialIndex)),chosen=null,previous=null;
  function paint(){
   const range=virtualRange(count,viewport.scrollTop,viewport.clientHeight||320,rowHeight);
   if(kind==='listbox'&&(selected<range.start||selected>=range.end))selected=range.first;
-  const key=range.start+':'+range.end+':'+(kind==='listbox'?selected:'');
+  const key=range.start+':'+range.end+':'+range.first+':'+range.last+':'+(kind==='listbox'?selected+':'+chosen:'');
   if(key===previous)return;previous=key;window.style.transform='translateY('+range.offset+'px)';
   const rows=read(range.start,range.end-range.start);if(!Array.isArray(rows)||rows.length!==range.end-range.start)throw Error('Virtual source returned invalid window');
   const fragment=document.createDocumentFragment();
   for(let i=0;i<rows.length;i++){
    const index=range.start+i,row=renderRow(rows[i],index);row.classList.add('wp09-virtual-row');row.style.height=rowHeight+'px';
-   if(kind==='listbox'){row.id=prefix+'-'+index;row.setAttribute('role','option');row.setAttribute('aria-posinset',String(index+1));row.setAttribute('aria-setsize',String(count));row.setAttribute('aria-selected',String(index===selected));row.addEventListener('click',()=>onChoose?.(rows[i],index));}
+   if(kind==='listbox'){row.id=prefix+'-'+index;row.setAttribute('role','option');row.setAttribute('aria-posinset',String(index+1));row.setAttribute('aria-setsize',String(count));row.setAttribute('aria-selected',String(index===chosen));row.dataset.virtualActive=String(index===selected);row.addEventListener('click',()=>{selected=index;chosen=index;paint();onChoose?.(rows[i],index);});}
    else {row.setAttribute('role','listitem');row.setAttribute('aria-label',columns.map((name,j)=>name+': '+String(rows[i][j]??'Unavailable')).join('; '));}
    fragment.append(row);
   }
@@ -42,8 +42,8 @@ export function mountVirtualWindow({count,read,renderRow,label,kind='table',colu
   const step=Math.max(1,Math.floor(viewport.clientHeight/rowHeight));
   const next={ArrowDown:selected+1,ArrowUp:selected-1,PageDown:selected+step,PageUp:selected-step,Home:0,End:count-1}[e.key];
   if(next!==undefined){e.preventDefault();selected=Math.max(0,Math.min(count-1,next));if(selected*rowHeight<viewport.scrollTop)viewport.scrollTop=selected*rowHeight;else if((selected+1)*rowHeight>viewport.scrollTop+viewport.clientHeight)viewport.scrollTop=(selected+1)*rowHeight-viewport.clientHeight;paint();}
-  else if(e.key==='Enter'||e.key===' '){e.preventDefault();onChoose?.(read(selected,1)[0],selected);}
+  else if(e.key==='Enter'||e.key===' '){e.preventDefault();chosen=selected;paint();onChoose?.(read(selected,1)[0],selected);}
  });
- return {root,viewport,get firstIndex(){return virtualRange(count,viewport.scrollTop,viewport.clientHeight||320,rowHeight).first;},refresh(scrollTop=selected*rowHeight){viewport.scrollTop=scrollTop;paint();}};
+ return {root,viewport,get activeIndex(){return selected;},get firstIndex(){return virtualRange(count,viewport.scrollTop,viewport.clientHeight||320,rowHeight).first;},refresh(scrollTop=selected*rowHeight){viewport.scrollTop=scrollTop;paint();}};
 }
 let windowSerial=0;
