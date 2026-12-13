@@ -139,3 +139,13 @@ test('architecture and scratch recovery operations retain explicit review and ap
  assert.notEqual(i.t('scratchReviewHelp'),catalogs.en.scratchReviewHelp);
  assert.match(i.t('reviewReplaceEcu'),/ECU/);
 });
+
+test('static engineering choices are translated without changing canonical enum values',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ for(const [id,expected] of Object.entries({linkKind:['network','power'],draftKind:['need','system','software','hardware','component'],newArchitecture:['zonal','distributed','domain','centralized','hybrid'],triggerOperator:['rising','falling','at-or-above','at-or-below'],architectureGraphLayer:['all','network','power'],walkAction:['forward','back','left','right','up','down','yawLeft','yawRight','pitchUp','pitchDown']})){
+  const block=html.match(new RegExp('<select\\b[^>]*id="'+id+'"[^>]*>([\\s\\S]*?)<\\/select>'))[1];
+  const options=[...block.matchAll(/<option value="([^"]+)" data-i18n="([^"]+)"/g)];
+  assert.deepEqual(options.map(x=>x[1]),expected,id);
+  for(const [,value,key] of options)for(const lang of Object.keys(languages))assert.ok(catalogs[lang][key],lang+' '+value);
+ }
+});
