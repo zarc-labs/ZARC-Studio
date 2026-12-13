@@ -191,7 +191,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/runtime-bridge.test.mjs` imports: runtime/bridge.mjs
 - `tests/runtime-host-routing.test.mjs` imports: core/contracts.mjs, desktop/ipc.mjs
 - `tests/runtime-native-measurement.test.mjs` imports: core/contracts.mjs, desktop/ipc.mjs, lab/measurement.mjs
-- `tests/runtime-workspace.test.mjs` imports: core/contracts.mjs, desktop/ipc.mjs, desktop/main.mjs, lab/project.mjs, services/storage.mjs, ui/runtime-client.mjs
+- `tests/runtime-workspace.test.mjs` imports: core/contracts.mjs, core/saved-project-build.mjs, desktop/ipc.mjs, desktop/main.mjs, lab/project.mjs, services/storage.mjs, ui/runtime-client.mjs
 - `tests/safety-project.test.mjs` imports: lab/safety-project.mjs
 - `tests/saved-project-build.test.mjs` imports: core/saved-project-build.mjs
 - `tests/semantic-rename.test.mjs` imports: core/semantic-rename.mjs
