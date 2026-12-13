@@ -378,3 +378,68 @@ export async function inspectHostDomainObservations(text,expectedRecordSha256,{d
  return {schema:'zarc-studio.host-domain-inspection/1',recordSha256:expectedRecordSha256,association:'OFFLINE_SUPPLIED_EVIDENCE',
   sourceAuthentication:'NOT VERIFIED',rows,record:r,interpretation:'Supplied Linux host interface and power-domain counters. Not attributed to a process, ECU or vehicle. Counter reset absence and calibration are NOT VERIFIED; no physical acceptance.',acceptance:'NOT RUN'};
 }
+
+
+// The original canonical Python record text is hashed, not a JS
+// reserialization of the clock-resolution floats. Exact integer counters
+// outside the JS safe range are deliberately rejected.
+export const MAX_HOST_TIMING_EVIDENCE_BYTES=4*1024*1024;
+const hostTimingFields=['schema','scope','workload_id','declared_source_commit','declared_configuration_sha256','source_identity_verification','python_version','machine','system','monotonic_clock_resolution_seconds','process_clock_resolution_seconds','requested_samples','recorded_samples','completed_samples','failed_samples','unexecuted_samples','candidate_deadline_ns','deadline_misses','max_elapsed_ns','wall_elapsed_ns','process_cpu_ns','peak_traced_python_bytes','process_lifetime_peak_rss_bytes','process_storage_delta_bytes','samples','host_result','unavailable','limitations','acceptance'];
+function validateHostRecordText(raw,r){
+ // Require canonical field inventory and text, including exact original
+ // float spellings at the two known keys. This refuses duplicate JSON keys.
+ const floats=['monotonic_clock_resolution_seconds','process_clock_resolution_seconds'];
+ const repr={};
+ for(const k of floats){
+  const found=[...raw.matchAll(new RegExp('"'+k+'":(-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)(?=[,}])','g'))];
+  memoryRequire(found.length===1&&Number(found[0][1])===r[k],'Invalid clock resolution text');
+  repr[k]=found[0][1];
+ }
+ const quoted=v=>JSON.stringify(v).replace(/[\u007f-\uffff]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
+ const canonical=(v,top=false)=>Array.isArray(v)?'['+v.map(x=>canonical(x)).join(',')+']':v!==null&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>quoted(k)+':'+(top&&Object.hasOwn(repr,k)?repr[k]:canonical(v[k]))).join(',')+'}':typeof v==='string'?quoted(v):JSON.stringify(v);
+ memoryRequire(canonical(r,true)===raw,'Host record text is not a canonical unique-field representation');
+}
+export async function inspectHostWorkloadEvidence(text,expectedRecordSha256,{digest=memorySha256}={}){
+ memoryRequire(typeof text==='string'&&text.length<=MAX_HOST_TIMING_EVIDENCE_BYTES&&memoryDigest(expectedRecordSha256),'Bounded host timing evidence and independent SHA-256 pin required');
+ const e=JSON.parse(text);
+ memoryRequire(memoryFields(e,['schema','record_json','record_sha256'])&&e.schema==='zarc.host-resource-evidence/1'&&e.record_sha256===expectedRecordSha256&&typeof e.record_json==='string'&&e.record_json.length<=2*1024*1024&&/^[\x20-\x7e]+$/.test(e.record_json),'Invalid portable host timing evidence or pin mismatch');
+ memoryRequire(await digest(e.record_json)===expectedRecordSha256,'Host timing record digest mismatch');
+ const r=JSON.parse(e.record_json);
+ const counts=['requested_samples','recorded_samples','completed_samples','failed_samples','unexecuted_samples','candidate_deadline_ns','deadline_misses','max_elapsed_ns','wall_elapsed_ns','process_cpu_ns','peak_traced_python_bytes'];
+ memoryRequire(memoryFields(r,hostTimingFields)&&r.schema==='zarc.host-resource-measurement/1'&&r.scope==='CURRENT_HOST_PROCESS'&&
+  r.source_identity_verification==='CALLER_DECLARED'&&typeof r.workload_id==='string'&&/^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/.test(r.workload_id)&&
+  typeof r.declared_source_commit==='string'&&/^[a-f0-9]{40}$/.test(r.declared_source_commit)&&memoryDigest(r.declared_configuration_sha256)&&r.acceptance==='NOT RUN'&&
+  ['python_version','machine','system'].every(k=>typeof r[k]==='string'&&r[k].length<=128)&&
+  ['monotonic_clock_resolution_seconds','process_clock_resolution_seconds'].every(k=>typeof r[k]==='number'&&Number.isFinite(r[k])&&r[k]>0)&&counts.every(k=>hostUInt(r[k]))&&
+  r.requested_samples>=1&&r.requested_samples<=10000&&r.recorded_samples>=1&&r.recorded_samples<=r.requested_samples&&
+  r.candidate_deadline_ns>0&&Array.isArray(r.samples)&&r.samples.length===r.recorded_samples&&
+  (r.process_lifetime_peak_rss_bytes===null||hostUInt(r.process_lifetime_peak_rss_bytes))&&
+  (r.process_storage_delta_bytes===null||memoryFields(r.process_storage_delta_bytes,['read_bytes','write_bytes'])&&Object.values(r.process_storage_delta_bytes).every(hostUInt)),
+  'Invalid or unsafe host timing record');
+ const unavailable=['network','power','queue_occupancy','ecu_memory','update_status','physical_timing_uncertainty',...(r.process_storage_delta_bytes===null?['process_storage']:[]),...(r.process_lifetime_peak_rss_bytes===null?['process_rss']:[])];
+ memoryRequire(memoryFields(r.unavailable,unavailable)&&Object.values(r.unavailable).every(x=>hostText(x,256))&&Array.isArray(r.limitations)&&r.limitations.length===4&&r.limitations.every(x=>hostText(x,256)),'Invalid host timing limitations');
+ let previous=0,misses=0,failed=0,max=0;
+ const sorted=[];
+ for(const [i,s] of r.samples.entries()){
+  memoryRequire(memoryFields(s,['index','release_ns','completion_ns','elapsed_ns','deadline_missed','outcome','error_type'])&&s.index===i&&
+   ['release_ns','completion_ns','elapsed_ns'].every(k=>hostUInt(s[k]))&&s.release_ns>=previous&&s.completion_ns>=s.release_ns&&s.completion_ns<=r.wall_elapsed_ns&&
+   s.elapsed_ns===s.completion_ns-s.release_ns&&s.deadline_missed===(s.elapsed_ns>r.candidate_deadline_ns)&&
+   (s.outcome==='COMPLETED'?s.error_type===null:s.outcome==='FAILED'&&i===r.samples.length-1&&hostText(s.error_type,128)),'Invalid host timing sample or deadline arithmetic');
+  previous=s.completion_ns;misses+=Number(s.deadline_missed);failed+=Number(s.outcome==='FAILED');max=Math.max(max,s.elapsed_ns);sorted.push(s.elapsed_ns);
+ }
+ memoryRequire(r.deadline_misses===misses&&r.failed_samples===failed&&r.completed_samples===r.recorded_samples-failed&&
+  r.unexecuted_samples===r.requested_samples-r.recorded_samples&&(failed===1||r.unexecuted_samples===0)&&r.max_elapsed_ns===max&&
+  r.host_result===(misses||failed?'HOLD':'PASS'),'Inconsistent host timing counts or verdict');
+ validateHostRecordText(e.record_json,r);
+ sorted.sort((a,b)=>a-b);
+ const rank=p=>sorted[Math.ceil(p*sorted.length)-1];
+ return {schema:'zarc-studio.host-workload-inspection/1',recordSha256:expectedRecordSha256,sourceAuthentication:'NOT VERIFIED',association:'OFFLINE_SUPPLIED_EVIDENCE',
+  record:r,summary:{p50_ns:rank(0.5),p95_ns:rank(0.95),p99_ns:rank(0.99),max_ns:max,average_host_cpu_core_equivalents:r.wall_elapsed_ns===0?null:r.process_cpu_ns/r.wall_elapsed_ns},
+  interpretation:'Supplied current-host-process measurements, including host scheduling and instrumentation. Candidate host deadlines are not ECU deadlines. Python traced allocation peak excludes native allocations; RSS is process-lifetime peak. No physical timing or acceptance.',acceptance:'NOT RUN'};
+}
+export function hostWorkloadPage(view,page=0,{missesOnly=false}={}){
+ memoryRequire(view?.schema==='zarc-studio.host-workload-inspection/1'&&Array.isArray(view.record?.samples)&&view.record.samples.length<=10000&&hostUInt(page)&&typeof missesOnly==='boolean','Invalid host timing page');
+ const selected=missesOnly?view.record.samples.filter(s=>s.deadline_missed):view.record.samples,total=selected.length,pages=Math.max(1,Math.ceil(total/100));
+ memoryRequire(page<pages,'Host timing page outside sample inventory');
+ return {page,pages,total,rows:selected.slice(page*100,(page+1)*100)};
+}

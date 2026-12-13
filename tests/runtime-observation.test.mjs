@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {projectReferenceHostFrames} from '../core/contracts.mjs';
-import {describeRuntimeCapabilities,runtimeResourceEvidence,createRuntimeReportView,filterRuntimeReportRows,inspectRuntimeMemorySummary,runtimeReportSeries,runtimeReportReplay,runtimeSeriesPlot,createProvisionalP01Series,inspectVirtualDeploymentObservation,compareVirtualDeploymentObservations,inspectHostDomainObservations} from '../studio/runtime-observation.mjs';
+import {describeRuntimeCapabilities,runtimeResourceEvidence,createRuntimeReportView,filterRuntimeReportRows,inspectRuntimeMemorySummary,runtimeReportSeries,runtimeReportReplay,runtimeSeriesPlot,createProvisionalP01Series,inspectVirtualDeploymentObservation,compareVirtualDeploymentObservations,inspectHostDomainObservations,inspectHostWorkloadEvidence,hostWorkloadPage} from '../studio/runtime-observation.mjs';
 
 const profile={id:'p01-sustained',mode:'emulated'};
 const counters={user_s:0,system_s:1.25,peak_rss_kib:123,major_faults:0,minor_faults:7};
@@ -305,4 +305,36 @@ test('unavailable host domains remain unavailable and cannot claim fabricated ze
  const v=await inspectDomains(r);assert.equal(v.rows[1].values,null);
  r.observations.energy.delta={energy_delta_uj:0};await assert.rejects(inspectDomains(r),/Unallocated domain/);
  const f=memoryFile(hostDomainFixture());await assert.rejects(inspectHostDomainObservations(f.text,'0'.repeat(64),{digest:memoryHash}),/pin mismatch/);
+});
+
+function hostTimingFixture(){
+ const samples=[{index:0,release_ns:0,completion_ns:50,elapsed_ns:50,deadline_missed:false,outcome:'COMPLETED',error_type:null},
+  {index:1,release_ns:60,completion_ns:180,elapsed_ns:120,deadline_missed:true,outcome:'COMPLETED',error_type:null},
+  {index:2,release_ns:190,completion_ns:200,elapsed_ns:10,deadline_missed:false,outcome:'FAILED',error_type:'RuntimeError'}];
+ return {schema:'zarc.host-resource-measurement/1',scope:'CURRENT_HOST_PROCESS',workload_id:'fixture',declared_source_commit:'a'.repeat(40),declared_configuration_sha256:'b'.repeat(64),source_identity_verification:'CALLER_DECLARED',python_version:'3.13.5',machine:'x86_64',system:'Linux',monotonic_clock_resolution_seconds:1e-9,process_clock_resolution_seconds:1e-9,requested_samples:4,recorded_samples:3,completed_samples:2,failed_samples:1,unexecuted_samples:1,candidate_deadline_ns:100,deadline_misses:1,max_elapsed_ns:120,wall_elapsed_ns:210,process_cpu_ns:150,peak_traced_python_bytes:64,process_lifetime_peak_rss_bytes:null,process_storage_delta_bytes:null,samples,host_result:'HOLD',unavailable:{network:'unavailable',power:'unavailable',queue_occupancy:'unavailable',ecu_memory:'unavailable',update_status:'unavailable',physical_timing_uncertainty:'unavailable',process_storage:'unavailable',process_rss:'unavailable'},limitations:['Host scheduling','Python only','All threads','Lifetime RSS'],acceptance:'NOT RUN'};
+}
+function timingFile(r,raw=canonical(r).replaceAll(':1e-9',':1e-09')){
+ const pin=memoryHash(raw);return {text:JSON.stringify({schema:'zarc.host-resource-evidence/1',record_json:raw,record_sha256:pin}),pin};
+}
+const inspectTiming=async r=>{const f=timingFile(r);return inspectHostWorkloadEvidence(f.text,f.pin,{digest:memoryHash});};
+test('portable timing uses exact Python float spelling and reconciles failed and missed samples',async()=>{
+ const v=await inspectTiming(hostTimingFixture());
+ assert.equal(v.summary.p50_ns,50);assert.equal(v.summary.p95_ns,120);assert.equal(v.summary.p99_ns,120);
+ assert.equal(v.record.failed_samples,1);assert.equal(v.record.unexecuted_samples,1);assert.equal(v.record.process_lifetime_peak_rss_bytes,null);
+ assert.equal(hostWorkloadPage(v,0,{missesOnly:true}).rows[0].index,1);
+ assert.equal(hostWorkloadPage(v,0).total,3);assert.equal(v.sourceAuthentication,'NOT VERIFIED');assert.throws(()=>hostWorkloadPage(v,1),/outside/);
+});
+test('portable host timing rejects inconsistent deadline flags, chronology, verdict, unsafe values and missing samples',async()=>{
+ let r=hostTimingFixture();r.samples[1].deadline_missed=false;await assert.rejects(inspectTiming(r),/sample or deadline/);
+ r=hostTimingFixture();r.samples[1].release_ns=49;r.samples[1].elapsed_ns=131;await assert.rejects(inspectTiming(r),/sample or deadline/);
+ r=hostTimingFixture();r.host_result='PASS';await assert.rejects(inspectTiming(r),/counts or verdict/);
+ r=hostTimingFixture();r.process_cpu_ns=Number.MAX_SAFE_INTEGER+1;await assert.rejects(inspectTiming(r),/unsafe host timing/);
+ r=hostTimingFixture();r.samples.pop();await assert.rejects(inspectTiming(r),/unsafe host timing/);
+});
+test('portable timing rejects tampered text and duplicate fields even with a matching supplied digest',async()=>{
+ const r=hostTimingFixture(),f=timingFile(r);
+ await assert.rejects(inspectHostWorkloadEvidence(f.text,'0'.repeat(64),{digest:memoryHash}),/pin mismatch/);
+ await assert.rejects(inspectHostWorkloadEvidence(f.text.replace('fixture','changed'),f.pin,{digest:memoryHash}),/digest mismatch/);
+ const raw=canonical(r).replace('"scope":','"scope":"CURRENT_HOST_PROCESS","scope":'),dup=timingFile(r,raw);
+ await assert.rejects(inspectHostWorkloadEvidence(dup.text,dup.pin,{digest:memoryHash}),/canonical unique-field/);
 });
