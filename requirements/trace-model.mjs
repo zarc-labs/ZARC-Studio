@@ -1,4 +1,4 @@
-export function buildTrace(register, trace, evidence, features, baseline) {
+export function buildTrace(register, trace, evidence, features, baseline, applicability=null) {
   function index(items,key,label) {
     if(!Array.isArray(items)) throw Error(`${label}: expected array`);
     const map=new Map();
@@ -27,7 +27,23 @@ export function buildTrace(register, trace, evidence, features, baseline) {
   for(const id of results.keys()) if(!ver.has(id)) throw Error(`orphan evidence: ${id}`);
   const reverse=new Map([...req.keys()].map(id=>[id,[]]));
   const baselineReverse=new Map([...obligations].map(id=>[id,[]]));
-  const indexes={features:new Map(),upstream:new Map(),verificationIds:new Map(),candidateTests:new Map(),supportingDocs:new Map(),recordedEvidenceInputs:new Map()};
+  // Feature relationships are discovery context, never direct allocations.
+  // Only the independently identity-checked applicability ledger may supply direct links.
+  const directByLocal=new Map([...req.keys()].map(id=>[id,[]]));
+  const directByUpstream=new Map();
+  if(applicability!==null){
+    if(applicability.authority!=="CANDIDATE ONLY"||!(applicability.byId instanceof Map)||applicability.byId.size!==obligations.size) throw Error("invalid direct applicability");
+    for(const id of obligations){
+      const a=applicability.byId.get(id);
+      if(!a||a.id!==id||a.kind!==(clauses.has(id)?"clause":"requirement")||!["APPLICABLE","PARTIAL","NOT_APPLICABLE","PENDING"].includes(a.disposition)||
+         !Array.isArray(a.studio_requirement_ids)||new Set(a.studio_requirement_ids).size!==a.studio_requirement_ids.length||
+         a.studio_requirement_ids.some(local=>!req.has(local))||
+         Boolean(a.studio_requirement_ids.length)!==["APPLICABLE","PARTIAL"].includes(a.disposition)) throw Error("invalid direct applicability: "+id);
+      directByUpstream.set(id,a);
+      for(const local of a.studio_requirement_ids) directByLocal.get(local).push(id);
+    }
+  }
+  const indexes={features:new Map(),upstream:new Map(),featureUpstream:new Map(),verificationIds:new Map(),candidateTests:new Map(),supportingDocs:new Map(),recordedEvidenceInputs:new Map()};
   function add(map,key,id){
     if(typeof key!=="string"||!key.trim()) throw Error("invalid reverse trace key");
     if(!map.has(key)) map.set(key,new Set());
@@ -48,13 +64,15 @@ export function buildTrace(register, trace, evidence, features, baseline) {
   const rows=[...req.values()].map(r=>{
     const e=results.get(r.verification_id);
     const featureIds=reverse.get(r.id).sort();
-    const baselineIds=[...new Set(featureIds.flatMap(id=>caps.get(id).baseline))].sort();
+    const featureUpstreamIds=[...new Set(featureIds.flatMap(id=>caps.get(id).baseline))].sort();
+    const directUpstreamIds=applicability===null?null:directByLocal.get(r.id).sort();
     const tests=[...new Set(featureIds.flatMap(id=>caps.get(id).tests))].sort();
     const docs=[...new Set(featureIds.flatMap(id=>caps.get(id).docs))].sort();
     const evidenceInputs=Object.keys(e?.source?.files??{}).sort();
     add(indexes.verificationIds,r.verification_id,r.id);
     for(const id of featureIds) add(indexes.features,id,r.id);
-    for(const id of baselineIds) add(indexes.upstream,id,r.id);
+    for(const id of featureUpstreamIds) add(indexes.featureUpstream,id,r.id);
+    for(const id of directUpstreamIds??[]) add(indexes.upstream,id,r.id);
     for(const path of tests) add(indexes.candidateTests,path,r.id);
     for(const path of docs) add(indexes.supportingDocs,path,r.id);
     for(const path of evidenceInputs) add(indexes.recordedEvidenceInputs,path,r.id);
@@ -62,24 +80,24 @@ export function buildTrace(register, trace, evidence, features, baseline) {
       id:r.id,domain:r.domain,statement:r.statement,acceptance:r.acceptance,
       verificationId:r.verification_id,method:r.method,status:r.status,recordedEvidence:r.evidence,
       tracePresent:links.has(r.id),evidencePresent:!!e,evidenceRecord:e?JSON.parse(JSON.stringify(e)):null,
-      featureIds,baselineIds,tests,docs,evidenceInputs,
+      featureIds,featureUpstreamIds,directUpstreamIds,tests,docs,evidenceInputs,
       gaps:[...(!links.has(r.id)?["MISSING_TRACE"]:[]),...(!e?["MISSING_EVIDENCE_RECORD"]:[]),...(!featureIds.length?["NO_FEATURE_LINK"]:[])],
       integrity:e?"NOT CHECKED":"NO RECORD"
     };
   }).sort((a,b)=>a.id.localeCompare(b.id));
-  const upstreamRows=[...baselineReverse].map(([id,ids])=>({id,kind:clauses.has(id)?"clause":"requirement",featureIds:ids.sort(),studioRequirementIds:[...(indexes.upstream.get(id)??[])].sort(),disposition:ids.length?"FEATURE LINK ONLY":"NO FEATURE LINK"})).sort((a,b)=>a.id.localeCompare(b.id));
+  const upstreamRows=[...baselineReverse].map(([id,ids])=>({id,kind:clauses.has(id)?"clause":"requirement",featureIds:ids.sort(),featureStudioRequirementIds:[...(indexes.featureUpstream.get(id)??[])].sort(),studioRequirementIds:applicability===null?null:[...(directByUpstream.get(id)?.studio_requirement_ids??[])].sort(),directDisposition:directByUpstream.get(id)?.disposition??"UNAVAILABLE",disposition:ids.length?"FEATURE LINK ONLY":"NO FEATURE LINK"})).sort((a,b)=>a.id.localeCompare(b.id));
   const reverseIndexes=Object.fromEntries(Object.entries(indexes).map(([name,map])=>[name,Object.fromEntries([...map].sort(([a],[b])=>a.localeCompare(b)).map(([key,ids])=>[key,[...ids].sort()]))]));
   return {version:register.version,traceStatus:trace.status,upstreamAllocation:trace.upstream_allocation,upstreamApproval:baseline.approval?.status??"UNKNOWN",
-    rows,upstreamRows,reverse:reverseIndexes,counts:{requirements:rows.length,traceRecords:links.size,evidenceRecords:results.size,missingTrace:rows.filter(r=>!r.tracePresent).length,missingEvidence:rows.filter(r=>!r.evidencePresent).length,noFeatureLink:rows.filter(r=>!r.featureIds.length).length,upstreamRequirements:upstream.size,upstreamLinked:upstreamRows.filter(r=>r.kind==="requirement"&&r.featureIds.length).length,upstreamClauses:clauses.size,upstreamClausesLinked:upstreamRows.filter(r=>r.kind==="clause"&&r.featureIds.length).length}};
+    rows,upstreamRows,reverse:reverseIndexes,directApplicability:applicability===null?"UNAVAILABLE":"CANDIDATE ONLY",counts:{requirements:rows.length,traceRecords:links.size,evidenceRecords:results.size,missingTrace:rows.filter(r=>!r.tracePresent).length,missingEvidence:rows.filter(r=>!r.evidencePresent).length,noFeatureLink:rows.filter(r=>!r.featureIds.length).length,upstreamRequirements:upstream.size,upstreamLinked:upstreamRows.filter(r=>r.kind==="requirement"&&r.featureIds.length).length,upstreamClauses:clauses.size,upstreamClausesLinked:upstreamRows.filter(r=>r.kind==="clause"&&r.featureIds.length).length}};
 }
 
 export function filterRows(rows,{query="",domain="",gap=""}={}){
   const words=query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  return rows.filter(r=>(!domain||r.domain===domain)&&(!gap||r.gaps.includes(gap))&&words.every(w=>[r.id,r.domain,r.statement,r.acceptance,r.verificationId,...r.featureIds,...r.baselineIds,...r.tests,...r.docs,...r.evidenceInputs].join(" ").toLowerCase().includes(w)));
+  return rows.filter(r=>(!domain||r.domain===domain)&&(!gap||r.gaps.includes(gap))&&words.every(w=>[r.id,r.domain,r.statement,r.acceptance,r.verificationId,...r.featureIds,...r.featureUpstreamIds,...(r.directUpstreamIds??[]),...r.tests,...r.docs,...r.evidenceInputs].join(" ").toLowerCase().includes(w)));
 }
 
 export function exportCsv(rows){
-  const fields=["id","domain","statement","acceptance","verificationId","method","status","recordedEvidence","tracePresent","evidencePresent","featureIds","baselineIds","tests","docs","evidenceInputs","gaps","integrity"];
+  const fields=["id","domain","statement","acceptance","verificationId","method","status","recordedEvidence","tracePresent","evidencePresent","featureIds","featureUpstreamIds","directUpstreamIds","tests","docs","evidenceInputs","gaps","integrity"];
   const cell=v=>{
     let s=Array.isArray(v)?v.join("; "):String(v??"");
     if(/^[\s]*[=+\-@]|^[\t\r\n]/.test(s)) s="'"+s;
