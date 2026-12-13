@@ -1,6 +1,6 @@
 /* Modern workspace; only an explicitly configured trusted host may contact a model. */
 import {createAssistant,createMockProvider,TASKS} from '../core/assistant-policy.mjs';
-export function mountAssistant(root,{scope,getContext,notes,source}){
+export function mountAssistant(root,{scope,getContext,notes,source,configuration}){
  let hostToken='',destination=null,connectionGeneration=0;
  const rpc=async(path,body,signal,token=hostToken)=>{
   if(!token)throw Error('Connect to the authorized local host first.');
@@ -18,7 +18,7 @@ export function mountAssistant(root,{scope,getContext,notes,source}){
    return await rpc('run',{id:p.id,fingerprint:p.fingerprint,scope:bound,approved:true},signal,token);
   }finally{signal.removeEventListener('abort',cancel);}
  }};
- const controller=createAssistant({scope,notes,source,providers:[createMockProvider(),modelProvider]});
+ const controller=createAssistant({scope,notes,source,configuration,providers:[createMockProvider(),modelProvider]});
  const node=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
  const label=(title,input)=>{const n=node('label',title+' ');n.append(input);return n;};
  const action=(title,fn)=>{const b=node('button',title);b.type='button';b.addEventListener('click',()=>{try{Promise.resolve(fn()).catch(e=>{status.textContent=e.message;}).finally(refresh);}catch(e){status.textContent=e.message;refresh();}});return b;};
@@ -51,8 +51,9 @@ export function mountAssistant(root,{scope,getContext,notes,source}){
  const applySource=action('Approve change to scratch source',()=>{scopeRefresh();if(!output)return;controller.applySource(output.id);clear();status.textContent='Scratch source modified locally; not executed, saved, built or merged.';});
  const rollback=action('Rollback last scratch edit',()=>{scopeRefresh();controller.rollback();clear();status.textContent='Previous scratch content restored.';});
  const usage=node('p');config.append(save);
+ const auditExport=action('Export session audit metadata',()=>{const blob=new Blob([JSON.stringify({classification:'assistant audit, not verification evidence',events:controller.state().audit},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=node('a');a.href=url;a.download='zarc-assistant-audit.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
  const connection=node('fieldset');connection.append(node('legend','Optional operator model connection'),label('Local operator token (memory only)',tokenInput),connect,disconnect,hostStatus);
- root.append(node('p','Disabled by default. Offline mock works without a host. Do not select or type credentials in engineering context. Results are suggestions, never executed evidence. Configuration proposals require manual engineering review in the normal configuration workspace; source edits are scratch only.'),connection,config,selection,label('Engineering task',task),label('Question',question),prepare,send,cancel,status,usage,node('h2','Exact destination and context preview'),preview,node('h2','Unverified response / proposed before and after'),answer,apply,applySource,rollback,node('h2','Session audit (metadata only)'),audit);
+ root.append(node('p','Disabled by default. Offline mock works without a host. Do not select or type credentials in engineering context. Results are suggestions, never executed evidence. Configuration proposals require manual engineering review in the normal configuration workspace; source edits are scratch only.'),connection,config,selection,label('Engineering task',task),label('Question',question),prepare,send,cancel,status,usage,node('h2','Exact destination and context preview'),preview,node('h2','Unverified response / proposed before and after'),answer,apply,applySource,rollback,node('h2','Session audit (metadata only)'),auditExport,audit);
  for(const input of [task,question,provider,...choices])input.addEventListener('input',()=>{if(pendingPreview){controller.cancel();clear();status.textContent='Selection changed. Prepare a new preview.';refresh();}});
  refresh();return Object.freeze({refreshScope:scopeRefresh,close(){connectionGeneration++;epoch++;controller.close();clear();hostToken='';destination=null;tokenInput.value='';question.value='';}});
 }
