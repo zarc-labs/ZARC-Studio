@@ -42,16 +42,17 @@ export function createMockProvider(){
  return Object.freeze({id:'deterministic-mock',local:true,async respond(request,signal){
   if(signal.aborted)throw Error('Cancelled');
   const terms=request.question.toLowerCase().split(/\s+/).filter(Boolean).slice(0,20);
-  const hits=request.context.filter(x=>!x.text.startsWith('[REDACTED:')&&terms.some(t=>x.text.toLowerCase().includes(t)||x.label.toLowerCase().includes(t))).slice(0,5);
+  const hits=request.context.filter(x=>!x.text.startsWith('[REDACTED:')).map(x=>({x,score:terms.filter(t=>x.text.toLowerCase().includes(t)||x.label.toLowerCase().includes(t)).length})).filter(v=>v.score>0).sort((a,b)=>b.score-a.score||a.x.id.localeCompare(b.x.id)).slice(0,5).map(v=>v.x);
+  const excerpt=x=>{const lower=x.text.toLowerCase(),offset=terms.map(t=>lower.indexOf(t)).filter(i=>i>=0).sort((a,b)=>a-b)[0]??0;return x.label+': '+x.text.slice(Math.max(0,offset-100),offset+220);};
   const notes=request.context.find(x=>x.kind==='notes'&&!x.text.startsWith('[REDACTED:'));
   const proposal=request.task==='documentation'&&notes&&notes.text.length<MAX_TEXT-100?{kind:'notes',target:notes.id,before:notes.text,after:notes.text+'\nEngineering review draft: verify selected artifacts against controlled requirements.',rationale:'Deterministic example only; review before adding to scratch notes.'}:null;
-  return {answer:hits.length?'Local keyword matches:\n'+hits.map(x=>x.label).join('\n'):'No matching admitted context. No engineering conclusion can be drawn.',citations:hits.map(x=>x.id),uncertainty:'Deterministic mock, not a language model. No verification was executed. Engineering conclusions require human review.',proposal};
+  return {answer:hits.length?'Local keyword matches:\n'+hits.map(excerpt).join('\n'):'No matching admitted context. No engineering conclusion can be drawn.',citations:hits.map(x=>x.id),uncertainty:'Deterministic mock, not a language model. No verification was executed. Engineering conclusions require human review.',proposal};
  }});
 }
-export function createAssistant({scope,providers=[createMockProvider()],notes=null,source=null}){
+export function createAssistant({scope,providers=[createMockProvider()],notes=null,source=null,configuration=null}){
  assert(typeof scope==='function','Missing scope adapter');
  const registry=new Map();
- for(const p of providers){assert(p&&bounded(p.id,100)&&(p.local===true||p.authorized===true)&&typeof p.respond==='function'&&!registry.has(p.id),'Only trusted local adapters admitted');registry.set(p.id,p);}
+ for(const p of providers){assert(p&&bounded(p.id,100)&&(p.local===true||p.authorized===true)&&typeof p.respond==='function'&&!registry.has(p.id),'Only explicitly admitted provider adapters allowed');registry.set(p.id,p);}
  let identity=scope(),enabled=false,provider=null,allowNotes=false,allowSource=false,limit=10,used=0,preview=null,result=null,undo=null,pending=null,seq=0,audit=[];
  const record=(event)=>{audit.push({event,sequence:++seq});if(audit.length>100)audit.shift();};
  function reset(){pending?.abort();pending=null;preview=null;result=null;undo=null;enabled=false;provider=null;allowNotes=false;allowSource=false;used=0;audit=[];seq=0;}
@@ -62,7 +63,7 @@ export function createAssistant({scope,providers=[createMockProvider()],notes=nu
    let abortListener;const aborted=new Promise((_,reject)=>{abortListener=()=>reject(Error('Cancelled'));ctrl.signal.addEventListener('abort',abortListener,{once:true});});
    let output;try{output=await Promise.race([provider.respond(copy(request),ctrl.signal),aborted]);}finally{ctrl.signal.removeEventListener('abort',abortListener);}
    assert(sync()===bound&&pending===ctrl&&!ctrl.signal.aborted,'Request cancelled or stale');
-   const admitted=validateOutput(output,request);result={id:++seq,...admitted};record('response-admitted');return copy(result);
+   const admitted=validateOutput(output,request);if(admitted.proposal?.kind==='configuration'){assert(configuration&&configuration.validate(admitted.proposal),'Invalid or unsupported configuration proposal');}result={id:++seq,...admitted};record('response-admitted');return copy(result);
   }catch{if(sync()===bound&&pending===ctrl)record('request-failed');throw Error('Provider failed, cancelled or returned invalid data; no changes applied.');}
   finally{if(pending===ctrl)pending=null;}
  }
