@@ -1,0 +1,161 @@
+/* Explicit operator-only launcher, provisioning and portable backup/recovery. */
+import {readFile,lstat,realpath,open,stat,readdir} from 'node:fs/promises';
+import {isAbsolute,join} from 'node:path';
+import {parseArgs} from 'node:util';
+import {pathToFileURL} from 'node:url';
+import {createHash} from 'node:crypto';
+import {openProjectStore,openCollaborationMetadataStore} from '../services/storage.mjs';
+import {createCollaborationService} from '../services/collaboration.mjs';
+import {createConfiguredAuthenticator,createCollaborationHttpServer} from '../services/collaboration-http.mjs';
+import {newCollaborationMetadata,serializeCollaborationMetadata,parseCollaborationMetadata,collaborationState} from '../services/collaboration-metadata.mjs';
+
+const RECOVERY_MARKER='collaboration.recovery-review-required';
+const ID=/^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/;
+const HEX=/^[a-f0-9]{64}$/;
+const digest=text=>createHash('sha256').update(text,'utf8').digest('hex');
+const exact=(v,k)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===k.length&&k.every(x=>Object.hasOwn(v,x));
+const requireAbsolute=path=>{if(typeof path!=='string'||!isAbsolute(path))throw Error('Explicit absolute operator path required');return path;};
+async function privateFile(path,limit,secret=true) {
+ requireAbsolute(path);
+ const info=await lstat(path);
+ if(!info.isFile()||info.nlink!==1||info.size>limit)throw Error('Operator file must be bounded, regular and non-linked');
+ if(secret&&process.platform!=='win32'&&(info.mode&0o077)!==0)throw Error('Operator file must be owner-private');
+ const bytes=await readFile(path);
+ if(bytes.length>limit)throw Error('Operator file exceeds limit');
+ return bytes;
+}
+async function writePrivate(path,text) {
+ requireAbsolute(path);
+ const file=await open(path,'wx',0o600);
+ try{await file.writeFile(text,'utf8');await file.sync();}finally{await file.close();}
+}
+export async function readCollaborationConfig(path) {
+ const config=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await privateFile(path,1_000_000)));
+ if(!exact(config,['version','port','tls','projects','credentials'])||config.version!==1||
+    !Number.isInteger(config.port)||config.port<1||config.port>65535||
+    !exact(config.tls,['origin','bindAddress','keyFile','certFile'])||
+    !Array.isArray(config.projects)||!config.projects.length||config.projects.length>64||
+    !Array.isArray(config.credentials)||config.credentials.length>1024)throw Error('Invalid collaboration operator configuration');
+ const ids=new Set(),roots=new Set();
+ const projects=[];
+ for(const item of config.projects) {
+  if(!exact(item,['id','directory','initialMembers'])||typeof item.id!=='string'||!ID.test(item.id)||ids.has(item.id))
+   throw Error('Invalid or duplicate project identifier');
+  const root=await realpath(requireAbsolute(item.directory));
+  if(!(await stat(root)).isDirectory()||roots.has(root))throw Error('Each shared project requires a distinct canonical directory');
+  newCollaborationMetadata(item.id,item.initialMembers);
+  ids.add(item.id);roots.add(root);projects.push({...item,directory:root});
+ }
+ createConfiguredAuthenticator({credentials:config.credentials});
+ return {...config,projects};
+}
+async function requireReviewedDirectory(directory) {
+ const entries=await readdir(directory);
+ if(entries.includes(RECOVERY_MARKER))throw Error('Recovered collaboration requires independent membership review before serving');
+}
+async function openPair(item) {
+ const store=await openProjectStore(item.directory);
+ try{return {id:item.id,store,metadataStore:await openCollaborationMetadataStore(item.directory),members:item.initialMembers};}
+ catch(error){await store.close();throw error;}
+}
+async function closePair(pair) {try{await pair.metadataStore.close();}finally{await pair.store.close();}}
+async function readPair(pair) {
+ const project=await pair.store.read(),metadata=await pair.metadataStore.read();
+ if(project.state!=='VALID'||metadata.state!=='VALID'||metadata.metadata.projectId!==pair.id)
+  throw Error('Valid project and provisioned metadata are required');
+ return {project,metadata};
+}
+export async function provisionCollaborationProject(item) {
+ const pair=await openPair(item);
+ try{
+  if((await pair.store.read()).state!=='VALID')throw Error('Provision only an existing valid project');
+  if((await pair.metadataStore.read()).state!=='MISSING')throw Error('Existing metadata must never be reprovisioned');
+  await pair.metadataStore.save(serializeCollaborationMetadata(newCollaborationMetadata(item.id,item.initialMembers)),null);
+ }finally{await closePair(pair);}
+}
+export async function backupCollaborationProject(item,output) {
+ const pair=await openPair(item);
+ try{
+  const {project,metadata}=await readPair(pair);
+  if(collaborationState(metadata.metadata).pending)throw Error('Resolve pending journal before backing up');
+  const preview=await pair.store.preview(JSON.stringify(project.project));
+  if(preview.sha256!==project.sha256)throw Error('Project digest changed');
+  await writePrivate(output,JSON.stringify({schema:'zarc.studio-collaboration-backup/1',
+   projectId:item.id,sha256:preview.sha256,projectText:preview.text,metadata:metadata.metadata},null,2));
+ }finally{await closePair(pair);}
+}
+export async function recoverCollaborationIntoNewDirectory({directory,backup,confirmCredentialRotation=false}) {
+ if(confirmCredentialRotation!==true)throw Error('Explicit acknowledgement of credential rotation and revocation reconciliation required');
+ const root=await realpath(requireAbsolute(directory));
+ if((await readdir(root)).length)throw Error('Recovery requires a new empty directory');
+ const value=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await privateFile(backup,14_000_000)));
+ if(!exact(value,['schema','projectId','sha256','projectText','metadata'])||
+    value.schema!=='zarc.studio-collaboration-backup/1'||typeof value.projectId!=='string'||!ID.test(value.projectId)||
+    typeof value.sha256!=='string'||!HEX.test(value.sha256)||typeof value.projectText!=='string'||
+    digest(value.projectText)!==value.sha256)throw Error('Invalid backup project identity or digest');
+ const metadata=parseCollaborationMetadata(JSON.stringify(value.metadata));
+ if(metadata.projectId!==value.projectId||collaborationState(metadata).pending)throw Error('Backup metadata is inconsistent or pending');
+ await writePrivate(join(root,RECOVERY_MARKER),'Recovered from backup. Reconcile all membership revocations, rotate credentials and independently review before explicit operator removal.\n');
+ const pair=await openPair({id:value.projectId,directory:root});
+ try{
+  if((await pair.store.read()).state!=='MISSING'||(await pair.metadataStore.read()).state!=='MISSING')
+   throw Error('Recovery requires a new unused directory; never overwrite existing project or metadata');
+  const preview=await pair.store.preview(value.projectText);
+  if(preview.sha256!==value.sha256)throw Error('Backup project is not canonical');
+  await pair.store.save(preview.text,null);
+  await pair.metadataStore.save(serializeCollaborationMetadata(metadata),null);
+  const restored=await readPair(pair);
+  if(restored.project.sha256!==value.sha256)throw Error('Recovered digest mismatch');
+ }finally{await closePair(pair);}
+}
+export async function startConfiguredCollaboration(config) {
+ const pairs=[];
+ let host;
+ try{
+  for(const item of config.projects) {
+   await requireReviewedDirectory(item.directory);
+   const pair=await openPair(item);pairs.push(pair);await readPair(pair);
+  }
+  const auth=createConfiguredAuthenticator({credentials:config.credentials});
+  const service=createCollaborationService({enabled:true,authenticate:auth.authenticate,projects:pairs});
+  host=await createCollaborationHttpServer({enabled:true,service,port:config.port,tls:{
+   origin:config.tls.origin,bindAddress:config.tls.bindAddress,
+   key:await privateFile(config.tls.keyFile,128_000),cert:await privateFile(config.tls.certFile,256_000,false)
+  }});
+ }catch(error){for(const pair of pairs.reverse())await closePair(pair).catch(()=>{});throw error;}
+ let closing;
+ return Object.freeze({origin:host.origin,close(){
+  return closing??=(async()=>{
+   try{await host.close();}finally{const results=await Promise.allSettled(pairs.reverse().map(closePair));if(results.some(r=>r.status==='rejected'))throw Error('Collaboration store shutdown requires operator review');}
+  })();
+ }});
+}
+async function main() {
+ const {values,positionals}=parseArgs({allowPositionals:true,options:{
+  config:{type:'string'},project:{type:'string'},output:{type:'string'},backup:{type:'string'},directory:{type:'string'},
+  'authorize-collaboration':{type:'boolean',default:false},
+  'acknowledge-credential-rotation':{type:'boolean',default:false}
+ }});
+ if(!values['authorize-collaboration']||positionals.length!==1)
+  throw Error('Explicit --authorize-collaboration and one operator action required');
+ const action=positionals[0];
+ if(action==='recover-new'){
+  await recoverCollaborationIntoNewDirectory({directory:values.directory,backup:values.backup,confirmCredentialRotation:values['acknowledge-credential-rotation']});
+  console.log('Recovered into new directory. Reconcile revocations and issue new credentials before serving.');return;
+ }
+ const config=await readCollaborationConfig(values.config);
+ if(action==='serve'){
+  const host=await startConfiguredCollaboration(config);
+  console.log('Optional collaboration HTTPS workbench: '+host.origin);
+  const stop=()=>host.close().catch(()=>{process.exitCode=1;});
+  process.once('SIGINT',stop);process.once('SIGTERM',stop);return;
+ }
+ const item=config.projects.find(p=>p.id===values.project);
+ if(!item)throw Error('Explicit configured project required');
+ if(action==='initialize')await provisionCollaborationProject(item);
+ else if(action==='backup')await backupCollaborationProject(item,values.output);
+ else throw Error('Unknown operator action');
+ console.log('Explicit collaboration operator action completed.');
+}
+if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url)
+ main().catch(()=>{console.error('Collaboration operator action refused. Review configuration and local recovery state.');process.exitCode=1;});
