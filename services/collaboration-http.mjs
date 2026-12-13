@@ -37,6 +37,7 @@ async function json(req) {
 }
 
 const routes = new Map([
+  ['/api/v1/collaboration/workspace', ['workspace', ['projectId']]],
   ['/api/v1/collaboration/read', ['read', ['projectId']]],
   ['/api/v1/collaboration/commit', ['commit', ['projectId','expectedSha256','text']]],
   ['/api/v1/collaboration/revoke', ['revoke', ['projectId','subject']]],
@@ -117,7 +118,8 @@ export async function createCollaborationHttpServer({enabled = false, service, p
           typeof value.projectId !== 'string' || !SUBJECT.test(value.projectId))
         return send(res, 400, {error:'Invalid collaboration input'});
       let result;
-      if (action === 'read') result = await service.read(token, value.projectId);
+      if(action==='workspace') result=await service.workspace(token,value.projectId);
+      else if (action === 'read') result = await service.read(token, value.projectId);
       else if (action === 'commit') result = await service.commit(token, value.projectId,
         {expectedSha256:value.expectedSha256, text:value.text});
       else if(action==='revoke') result = await service.revoke(token,value.projectId,value.subject);
