@@ -68,3 +68,6 @@ Baseline: 4e60b4aa5b1cf2167f9ca3dc165407372a24ab91; implementation candidate: 26
 
 ## Continuation 3 evidence
 1.3.2, 2.4.3, 2.4.7: hierarchy paging/focus, fullscreen return and file input focus styling; 2.5.2: rollback splitter on pointer cancellation or Escape; 3.1.2: 28 provisional localized keys across 13 locales plus marked English fallbacks; 2.1.1: native keyboard window cycling; 2.3.1: reduced motion style preferences (flash threshold not established). Source implementation only; verify rendered UI, manual AT and actual native host. Translation review and complete multilingual coverage remain outstanding.
+
+## Continuation 4 evidence
+2.2.2: presentation latch for synthetic reference and native provisional chart updates; native execution/recording remain independent; invalidation on scope reset. 1.1.1, 1.3.1: exact native plot sample table. 2.4.1/2.5.8: collaboration skip and target rules. 2.1.1/2.4.3: walkthrough focus and native grant selection. 1.4.12/2.4.7: added text-spacing and forced-colors test cases, not yet integrated browser evidence. Actual manual AT, complete media equivalence and rendered verification remain outstanding.
