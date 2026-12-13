@@ -1,6 +1,6 @@
 {
   "schema": "studio.evidence/1",
-  "note": "One record per executed verification; source pins bind the actual reviewed inputs. Thirteen criteria were re-recorded from scoped execution on 12 December 2026. The eleven records whose pinned sources changed after that batch were re-derived the same day by re-executing each criterion against the current tree: the full test suite passed, the register self-test rejected all ten negative cases, and the upstream separation, vendor refusal, manifest mutation, snapshot round trip, ECU removal, catalog legend and documentation claim checks were confirmed individually. Two unaffected records retain their original provenance. Prior records preserved in Git history at e8808f58b609571485ce950d4d10b738f009b242. No owner acceptance is claimed. Two records that pinned the pre-provenance validator (V-STU-GOV-002 and V-STU-TEST-002) were subsequently re-recorded from five actually executed isolated synthetic unit tests against the exact replacement validator on 12 December 2026; no current full-suite pass is claimed by this increment. Their prior records remain at dbb81f3c15604e97b1cecbd5badca63b71408a53.",
+  "note": "One record per executed verification; source pins bind the actual reviewed inputs. Thirteen criteria were re-recorded from scoped execution on 12 December 2026. The eleven records whose pinned sources changed after that batch were re-derived the same day by re-executing each criterion against the current tree: the full test suite passed, the register self-test rejected all ten negative cases, and the upstream separation, vendor refusal, manifest mutation, snapshot round trip, ECU removal, catalog legend and documentation claim checks were confirmed individually. Two unaffected records retain their original provenance. Prior records preserved in Git history at e8808f58b609571485ce950d4d10b738f009b242. No owner acceptance is claimed. Two records that pinned the pre-provenance validator (V-STU-GOV-002 and V-STU-TEST-002) were subsequently re-recorded from five actually executed isolated synthetic unit tests against the exact replacement validator on 12 December 2026; no current full-suite pass is claimed by this increment. Their prior records remain at dbb81f3c15604e97b1cecbd5badca63b71408a53. On 2026-12-13 the fifteen internal test records pinning changed tests/lab.test.mjs were re-executed against exact source bytes in an isolated ECMAScript harness, with the imported renderer and glTF dependencies pinned. Historical records retained at adabfe6852738d55d449f8fe56a1a416387ffe0c. The separate SAFE-002 documentation review is not refreshed here.",
   "records": [
     {
       "verification_id": "V-STU-GOV-001",
@@ -83,23 +83,25 @@
       "state": "TESTED",
       "source": {
         "files": {
+          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f",
+          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
           "lab/domain.mjs": "5491dc8a3232bbe9ef9c3bd50aa9cefdc5f8fe6251554a3d20f4d4a1c806667f",
+          "lab/gltf.mjs": "1a595a2dbbc57ba2999454e77665574fba30ad0a92ee3e67b95054e0d52a42f0",
+          "lab/renderer.mjs": "ce0ec56f52190eb8201b0886de862951cb114cfa4e76bae15b0e573b0aa67790",
           "lab/vendor.mjs": "5a18dfafd8436314d0c467423bbadc8ca1d68e7270911cb98d3792b4c50d5211",
           "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a",
-          "tests/lab.test.mjs": "df3a88dbe15864f4066d3bf06d72343b01955c185d816025a1817da5366f87be",
-          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d",
-          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
-          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f"
+          "tests/lab.test.mjs": "dd04e3231bdccd293468b978566abc1e55cf23a5ce9f48de319bf1fe7b8817ae",
+          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d"
         },
-        "tree": "2b538c4a6ef7493bbb0eaebebd3e2de34b39b70e2b3eaa3de479b0c3c999c0b2"
+        "tree": "b241198f1bd78b8b1a3b410ff72399853f461696a8e54366901f6f5f0705e4d7"
       },
-      "environment": "Isolated V8 JavaScript execution with explicit assertion, test registration and read-only fixture adapters; not the Node/browser CI environment.",
-      "input": "Exact source/test bodies at candidate 51a017f19aaae5ad8860b807395e6258d91f6e12; same seven Git blobs checked on merged main c924d421826ff3024d879f3cc4b59bb44d27b5a8. Test groups: declared ECU types can be added, repositioned and rehosted without editing core. Criterion: Modify a project using declared ECU types; validate resulting graph.",
+      "environment": "Isolated ECMAScript V8 adapter, actual pinned module and test bodies; Node assert and fixture file reads adapted; no Node process or browser.",
+      "input": "Exact Git source revision adabfe6852738d55d449f8fe56a1a416387ffe0c; executed named test groups: declared ECU types can be added, repositioned and rehosted without editing core. The exact input file contents and imported renderer/glTF dependency bytes are pinned.",
       "expected": "Modify a project using declared ECU types; validate resulting graph.",
-      "actual": "PASS in scoped execution. Declared vendor zone type installed; repositioned to [2,1.4,-1]; energy rehosted; graph validates and undo restores the prior snapshot.",
-      "limitations": "Add, reposition and rehost are exercised; there is no dedicated replace operation (replacement is uninstall plus add of a declared type). One vendor type and one template (EV zonal) were used. Scoped adapter-based execution only; no Node process, browser, native target, physical qualification or independent approval. The complete group ran 26 passes and skipped the lab-wide static scan; this record cites only named passing groups.",
-      "reviewer": "AI-assisted internal scoped execution and criterion review; not independent",
-      "timestamp": "2026-12-12T13:54:48.183Z"
+      "actual": "PASS: all assertions in the named groups executed successfully. 28 scoped groups completed; one lab-wide static scan deliberately not executed. No new requirement coverage beyond the named groups.",
+      "limitations": "Add, reposition and rehost are exercised; there is no dedicated replace operation (replacement is uninstall plus add of a declared type). One vendor type and one template (EV zonal) were used. Scoped adapter-based execution only; no Node process, browser, native target, physical qualification or independent approval. The complete group ran 26 passes and skipped the lab-wide static scan; this record cites only named passing groups. Re-execution is limited to the named assertions, not a Node/browser/full-suite run. Earlier evidence preserved in Git history at adabfe6852738d55d449f8fe56a1a416387ffe0c.",
+      "reviewer": "AI-assisted internal scoped execution; not independent review",
+      "timestamp": "2026-12-13"
     },
     {
       "verification_id": "V-STU-ARC-002",
@@ -107,23 +109,25 @@
       "state": "TESTED",
       "source": {
         "files": {
+          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f",
+          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
           "lab/domain.mjs": "5491dc8a3232bbe9ef9c3bd50aa9cefdc5f8fe6251554a3d20f4d4a1c806667f",
+          "lab/gltf.mjs": "1a595a2dbbc57ba2999454e77665574fba30ad0a92ee3e67b95054e0d52a42f0",
+          "lab/renderer.mjs": "ce0ec56f52190eb8201b0886de862951cb114cfa4e76bae15b0e573b0aa67790",
           "lab/vendor.mjs": "5a18dfafd8436314d0c467423bbadc8ca1d68e7270911cb98d3792b4c50d5211",
           "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a",
-          "tests/lab.test.mjs": "df3a88dbe15864f4066d3bf06d72343b01955c185d816025a1817da5366f87be",
-          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d",
-          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
-          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f"
+          "tests/lab.test.mjs": "dd04e3231bdccd293468b978566abc1e55cf23a5ce9f48de319bf1fe7b8817ae",
+          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d"
         },
-        "tree": "2b538c4a6ef7493bbb0eaebebd3e2de34b39b70e2b3eaa3de479b0c3c999c0b2"
+        "tree": "b241198f1bd78b8b1a3b410ff72399853f461696a8e54366901f6f5f0705e4d7"
       },
-      "environment": "Isolated V8 JavaScript execution with explicit assertion, test registration and read-only fixture adapters; not the Node/browser CI environment.",
-      "input": "Exact source/test bodies at candidate 51a017f19aaae5ad8860b807395e6258d91f6e12; same seven Git blobs checked on merged main c924d421826ff3024d879f3cc4b59bb44d27b5a8. Test groups: transitive removal, no preview mutation, reversible transaction; a removed source yields unavailable with no fabricated value. Criterion: Remove candidate ECU; preview must list all mapped affected entities without mutating state.",
+      "environment": "Isolated ECMAScript V8 adapter, actual pinned module and test bodies; Node assert and fixture file reads adapted; no Node process or browser.",
+      "input": "Exact Git source revision adabfe6852738d55d449f8fe56a1a416387ffe0c; executed named test groups: transitive removal, no preview mutation, reversible transaction; a removed source yields unavailable with no fabricated value. The exact input file contents and imported renderer/glTF dependency bytes are pinned.",
       "expected": "Remove candidate ECU; preview must list all mapped affected entities without mutating state.",
-      "actual": "PASS in scoped execution. Preview of ecu-0 lists six services and leaves the snapshot unchanged; removal of ecu-1 lists acceleration and produces unavailable/null signal.",
-      "limitations": "The affected set comes from the declared service-to-ECU mapping only; safety, security and cost impact are outside this model. Scoped adapter-based execution only; no Node process, browser, native target, physical qualification or independent approval. The complete group ran 26 passes and skipped the lab-wide static scan; this record cites only named passing groups.",
-      "reviewer": "AI-assisted internal scoped execution and criterion review; not independent",
-      "timestamp": "2026-12-12T13:54:48.183Z"
+      "actual": "PASS: all assertions in the named groups executed successfully. 28 scoped groups completed; one lab-wide static scan deliberately not executed. No new requirement coverage beyond the named groups.",
+      "limitations": "The affected set comes from the declared service-to-ECU mapping only; safety, security and cost impact are outside this model. Scoped adapter-based execution only; no Node process, browser, native target, physical qualification or independent approval. The complete group ran 26 passes and skipped the lab-wide static scan; this record cites only named passing groups. Re-execution is limited to the named assertions, not a Node/browser/full-suite run. Earlier evidence preserved in Git history at adabfe6852738d55d449f8fe56a1a416387ffe0c.",
+      "reviewer": "AI-assisted internal scoped execution; not independent review",
+      "timestamp": "2026-12-13"
     },
     {
       "verification_id": "V-STU-ARC-004",
@@ -131,23 +135,25 @@
       "state": "TESTED",
       "source": {
         "files": {
+          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f",
+          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
           "lab/domain.mjs": "5491dc8a3232bbe9ef9c3bd50aa9cefdc5f8fe6251554a3d20f4d4a1c806667f",
+          "lab/gltf.mjs": "1a595a2dbbc57ba2999454e77665574fba30ad0a92ee3e67b95054e0d52a42f0",
+          "lab/renderer.mjs": "ce0ec56f52190eb8201b0886de862951cb114cfa4e76bae15b0e573b0aa67790",
           "lab/vendor.mjs": "5a18dfafd8436314d0c467423bbadc8ca1d68e7270911cb98d3792b4c50d5211",
           "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a",
-          "tests/lab.test.mjs": "df3a88dbe15864f4066d3bf06d72343b01955c185d816025a1817da5366f87be",
-          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d",
-          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
-          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f"
+          "tests/lab.test.mjs": "dd04e3231bdccd293468b978566abc1e55cf23a5ce9f48de319bf1fe7b8817ae",
+          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d"
         },
-        "tree": "2b538c4a6ef7493bbb0eaebebd3e2de34b39b70e2b3eaa3de479b0c3c999c0b2"
+        "tree": "b241198f1bd78b8b1a3b410ff72399853f461696a8e54366901f6f5f0705e4d7"
       },
-      "environment": "Isolated V8 JavaScript execution with explicit assertion, test registration and read-only fixture adapters; not the Node/browser CI environment.",
-      "input": "Exact source/test bodies at candidate 51a017f19aaae5ad8860b807395e6258d91f6e12; same seven Git blobs checked on merged main c924d421826ff3024d879f3cc4b59bb44d27b5a8. Test groups: the five architectures differ in graph semantics and all four kinds validate; twenty valid vehicle architecture fixtures. Criterion: Load five fixtures and compare graph semantics.",
+      "environment": "Isolated ECMAScript V8 adapter, actual pinned module and test bodies; Node assert and fixture file reads adapted; no Node process or browser.",
+      "input": "Exact Git source revision adabfe6852738d55d449f8fe56a1a416387ffe0c; executed named test groups: the five architectures differ in graph semantics and all four kinds validate; twenty valid vehicle architecture fixtures. The exact input file contents and imported renderer/glTF dependency bytes are pinned.",
       "expected": "Load five fixtures and compare graph semantics.",
-      "actual": "PASS in scoped execution. All 20 kind/architecture fixtures validate; controller counts are 6, 3, 3, 1, 3; distributed has five links and centralized zero.",
-      "limitations": "Graph semantics are the declared ECU hosting and network links; power/electrical graphs, mixed-variant topologies and latency are not modelled. Scoped adapter-based execution only; no Node process, browser, native target, physical qualification or independent approval. The complete group ran 26 passes and skipped the lab-wide static scan; this record cites only named passing groups.",
-      "reviewer": "AI-assisted internal scoped execution and criterion review; not independent",
-      "timestamp": "2026-12-12T13:54:48.183Z"
+      "actual": "PASS: all assertions in the named groups executed successfully. 28 scoped groups completed; one lab-wide static scan deliberately not executed. No new requirement coverage beyond the named groups.",
+      "limitations": "Graph semantics are the declared ECU hosting and network links; power/electrical graphs, mixed-variant topologies and latency are not modelled. Scoped adapter-based execution only; no Node process, browser, native target, physical qualification or independent approval. The complete group ran 26 passes and skipped the lab-wide static scan; this record cites only named passing groups. Re-execution is limited to the named assertions, not a Node/browser/full-suite run. Earlier evidence preserved in Git history at adabfe6852738d55d449f8fe56a1a416387ffe0c.",
+      "reviewer": "AI-assisted internal scoped execution; not independent review",
+      "timestamp": "2026-12-13"
     },
     {
       "verification_id": "V-STU-ARC-005",
@@ -155,19 +161,25 @@
       "state": "TESTED",
       "source": {
         "files": {
+          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f",
+          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
           "lab/domain.mjs": "5491dc8a3232bbe9ef9c3bd50aa9cefdc5f8fe6251554a3d20f4d4a1c806667f",
-          "tests/lab.test.mjs": "df3a88dbe15864f4066d3bf06d72343b01955c185d816025a1817da5366f87be",
-          "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a"
+          "lab/gltf.mjs": "1a595a2dbbc57ba2999454e77665574fba30ad0a92ee3e67b95054e0d52a42f0",
+          "lab/renderer.mjs": "ce0ec56f52190eb8201b0886de862951cb114cfa4e76bae15b0e573b0aa67790",
+          "lab/vendor.mjs": "5a18dfafd8436314d0c467423bbadc8ca1d68e7270911cb98d3792b4c50d5211",
+          "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a",
+          "tests/lab.test.mjs": "dd04e3231bdccd293468b978566abc1e55cf23a5ce9f48de319bf1fe7b8817ae",
+          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d"
         },
-        "tree": "8522a3efcb9d26183c76029a0d0683cb58e409cf6d6de5c6368ae4b68d3f2e87"
+        "tree": "b241198f1bd78b8b1a3b410ff72399853f461696a8e54366901f6f5f0705e4d7"
       },
-      "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
-      "input": "Apply a valid change, then undo and redo it and compare snapshots",
+      "environment": "Isolated ECMAScript V8 adapter, actual pinned module and test bodies; Node assert and fixture file reads adapted; no Node process or browser.",
+      "input": "Exact Git source revision adabfe6852738d55d449f8fe56a1a416387ffe0c; executed named test groups: transitive removal, no preview mutation, reversible transaction. The exact input file contents and imported renderer/glTF dependency bytes are pinned.",
       "expected": "Undo and redo restore exactly the previous and next states",
-      "actual": "undo() and redo() return true and the resulting snapshots deep-equal the recorded states; the history is bounded at 64 entries; an invalid transaction leaves the project unchanged",
-      "limitations": "Snapshots are in-memory deep copies; nothing is persisted across sessions and there is no collaborative merge.",
-      "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-12T15:26:54Z"
+      "actual": "PASS: all assertions in the named groups executed successfully. 28 scoped groups completed; one lab-wide static scan deliberately not executed. No new requirement coverage beyond the named groups.",
+      "limitations": "Snapshots are in-memory deep copies; nothing is persisted across sessions and there is no collaborative merge. Re-execution is limited to the named assertions, not a Node/browser/full-suite run. Earlier evidence preserved in Git history at adabfe6852738d55d449f8fe56a1a416387ffe0c.",
+      "reviewer": "AI-assisted internal scoped execution; not independent review",
+      "timestamp": "2026-12-13"
     },
     {
       "verification_id": "V-STU-SIG-001",
@@ -175,23 +187,25 @@
       "state": "TESTED",
       "source": {
         "files": {
+          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f",
+          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
           "lab/domain.mjs": "5491dc8a3232bbe9ef9c3bd50aa9cefdc5f8fe6251554a3d20f4d4a1c806667f",
+          "lab/gltf.mjs": "1a595a2dbbc57ba2999454e77665574fba30ad0a92ee3e67b95054e0d52a42f0",
+          "lab/renderer.mjs": "ce0ec56f52190eb8201b0886de862951cb114cfa4e76bae15b0e573b0aa67790",
           "lab/vendor.mjs": "5a18dfafd8436314d0c467423bbadc8ca1d68e7270911cb98d3792b4c50d5211",
           "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a",
-          "tests/lab.test.mjs": "df3a88dbe15864f4066d3bf06d72343b01955c185d816025a1817da5366f87be",
-          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d",
-          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
-          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f"
+          "tests/lab.test.mjs": "dd04e3231bdccd293468b978566abc1e55cf23a5ce9f48de319bf1fe7b8817ae",
+          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d"
         },
-        "tree": "2b538c4a6ef7493bbb0eaebebd3e2de34b39b70e2b3eaa3de479b0c3c999c0b2"
+        "tree": "b241198f1bd78b8b1a3b410ff72399853f461696a8e54366901f6f5f0705e4d7"
       },
-      "environment": "Isolated V8 JavaScript execution with explicit assertion, test registration and read-only fixture adapters; not the Node/browser CI environment.",
-      "input": "Exact source/test bodies at candidate 51a017f19aaae5ad8860b807395e6258d91f6e12; same seven Git blobs checked on merged main c924d421826ff3024d879f3cc4b59bb44d27b5a8. Test groups: two vendor packages may use the same local signal name with independent identity; vendor recording preserves namespace, unit, original identity, clock and unavailable samples. Criterion: Load two vendor fixtures with colliding local names; verify independent identities.",
+      "environment": "Isolated ECMAScript V8 adapter, actual pinned module and test bodies; Node assert and fixture file reads adapted; no Node process or browser.",
+      "input": "Exact Git source revision adabfe6852738d55d449f8fe56a1a416387ffe0c; executed named test groups: two vendor packages may use the same local signal name with independent identity; vendor recording preserves namespace, unit, original identity, clock and unavailable samples. The exact input file contents and imported renderer/glTF dependency bytes are pinned.",
       "expected": "Load two vendor fixtures with colliding local names; verify independent identities.",
-      "actual": "PASS in scoped execution. Colliding wheelSpeed definitions retain separate namespace, schema version, unit and original ID; recorded provenance retained.",
-      "limitations": "Identity is namespaced by package id and schema version; identical ids inside one package are rejected as duplicates. Provenance records the package version, not a transport or ECU session id. Scoped adapter-based execution only; no Node process, browser, native target, physical qualification or independent approval. The complete group ran 26 passes and skipped the lab-wide static scan; this record cites only named passing groups.",
-      "reviewer": "AI-assisted internal scoped execution and criterion review; not independent",
-      "timestamp": "2026-12-12T13:54:48.183Z"
+      "actual": "PASS: all assertions in the named groups executed successfully. 28 scoped groups completed; one lab-wide static scan deliberately not executed. No new requirement coverage beyond the named groups.",
+      "limitations": "Identity is namespaced by package id and schema version; identical ids inside one package are rejected as duplicates. Provenance records the package version, not a transport or ECU session id. Scoped adapter-based execution only; no Node process, browser, native target, physical qualification or independent approval. The complete group ran 26 passes and skipped the lab-wide static scan; this record cites only named passing groups. Re-execution is limited to the named assertions, not a Node/browser/full-suite run. Earlier evidence preserved in Git history at adabfe6852738d55d449f8fe56a1a416387ffe0c.",
+      "reviewer": "AI-assisted internal scoped execution; not independent review",
+      "timestamp": "2026-12-13"
     },
     {
       "verification_id": "V-STU-SIG-002",
@@ -199,23 +213,25 @@
       "state": "TESTED",
       "source": {
         "files": {
+          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f",
+          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
           "lab/domain.mjs": "5491dc8a3232bbe9ef9c3bd50aa9cefdc5f8fe6251554a3d20f4d4a1c806667f",
+          "lab/gltf.mjs": "1a595a2dbbc57ba2999454e77665574fba30ad0a92ee3e67b95054e0d52a42f0",
+          "lab/renderer.mjs": "ce0ec56f52190eb8201b0886de862951cb114cfa4e76bae15b0e573b0aa67790",
           "lab/vendor.mjs": "5a18dfafd8436314d0c467423bbadc8ca1d68e7270911cb98d3792b4c50d5211",
           "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a",
-          "tests/lab.test.mjs": "df3a88dbe15864f4066d3bf06d72343b01955c185d816025a1817da5366f87be",
-          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d",
-          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
-          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f"
+          "tests/lab.test.mjs": "dd04e3231bdccd293468b978566abc1e55cf23a5ce9f48de319bf1fe7b8817ae",
+          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d"
         },
-        "tree": "2b538c4a6ef7493bbb0eaebebd3e2de34b39b70e2b3eaa3de479b0c3c999c0b2"
+        "tree": "b241198f1bd78b8b1a3b410ff72399853f461696a8e54366901f6f5f0705e4d7"
       },
-      "environment": "Isolated V8 JavaScript execution with explicit assertion, test registration and read-only fixture adapters; not the Node/browser CI environment.",
-      "input": "Exact source/test bodies at candidate 51a017f19aaae5ad8860b807395e6258d91f6e12; same seven Git blobs checked on merged main c924d421826ff3024d879f3cc4b59bb44d27b5a8. Test groups: samples missing timestamp, clock domain, source kind or quality are rejected. Criterion: Reject samples missing required metadata.",
+      "environment": "Isolated ECMAScript V8 adapter, actual pinned module and test bodies; Node assert and fixture file reads adapted; no Node process or browser.",
+      "input": "Exact Git source revision adabfe6852738d55d449f8fe56a1a416387ffe0c; executed named test groups: samples missing timestamp, clock domain, source kind or quality are rejected. The exact input file contents and imported renderer/glTF dependency bytes are pinned.",
       "expected": "Reject samples missing required metadata.",
-      "actual": "PASS in scoped execution. All four omissions, empty clock domain and unknown quality rejected.",
-      "limitations": "Validation happens at the recorder boundary; adapters other than lab/vendor.mjs are not assessed. Scoped adapter-based execution only; no Node process, browser, native target, physical qualification or independent approval. The complete group ran 26 passes and skipped the lab-wide static scan; this record cites only named passing groups.",
-      "reviewer": "AI-assisted internal scoped execution and criterion review; not independent",
-      "timestamp": "2026-12-12T13:54:48.183Z"
+      "actual": "PASS: all assertions in the named groups executed successfully. 28 scoped groups completed; one lab-wide static scan deliberately not executed. No new requirement coverage beyond the named groups.",
+      "limitations": "Validation happens at the recorder boundary; adapters other than lab/vendor.mjs are not assessed. Scoped adapter-based execution only; no Node process, browser, native target, physical qualification or independent approval. The complete group ran 26 passes and skipped the lab-wide static scan; this record cites only named passing groups. Re-execution is limited to the named assertions, not a Node/browser/full-suite run. Earlier evidence preserved in Git history at adabfe6852738d55d449f8fe56a1a416387ffe0c.",
+      "reviewer": "AI-assisted internal scoped execution; not independent review",
+      "timestamp": "2026-12-13"
     },
     {
       "verification_id": "V-STU-SIG-003",
@@ -223,23 +239,25 @@
       "state": "TESTED",
       "source": {
         "files": {
+          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f",
+          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
           "lab/domain.mjs": "5491dc8a3232bbe9ef9c3bd50aa9cefdc5f8fe6251554a3d20f4d4a1c806667f",
+          "lab/gltf.mjs": "1a595a2dbbc57ba2999454e77665574fba30ad0a92ee3e67b95054e0d52a42f0",
+          "lab/renderer.mjs": "ce0ec56f52190eb8201b0886de862951cb114cfa4e76bae15b0e573b0aa67790",
           "lab/vendor.mjs": "5a18dfafd8436314d0c467423bbadc8ca1d68e7270911cb98d3792b4c50d5211",
           "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a",
-          "tests/lab.test.mjs": "df3a88dbe15864f4066d3bf06d72343b01955c185d816025a1817da5366f87be",
-          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d",
-          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
-          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f"
+          "tests/lab.test.mjs": "dd04e3231bdccd293468b978566abc1e55cf23a5ce9f48de319bf1fe7b8817ae",
+          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d"
         },
-        "tree": "2b538c4a6ef7493bbb0eaebebd3e2de34b39b70e2b3eaa3de479b0c3c999c0b2"
+        "tree": "b241198f1bd78b8b1a3b410ff72399853f461696a8e54366901f6f5f0705e4d7"
       },
-      "environment": "Isolated V8 JavaScript execution with explicit assertion, test registration and read-only fixture adapters; not the Node/browser CI environment.",
-      "input": "Exact source/test bodies at candidate 51a017f19aaae5ad8860b807395e6258d91f6e12; same seven Git blobs checked on merged main c924d421826ff3024d879f3cc4b59bb44d27b5a8. Test groups: a removed source yields unavailable with no fabricated value. Criterion: Remove signal source and verify unavailable state and no valid sample.",
+      "environment": "Isolated ECMAScript V8 adapter, actual pinned module and test bodies; Node assert and fixture file reads adapted; no Node process or browser.",
+      "input": "Exact Git source revision adabfe6852738d55d449f8fe56a1a416387ffe0c; executed named test groups: a removed source yields unavailable with no fabricated value. The exact input file contents and imported renderer/glTF dependency bytes are pinned.",
       "expected": "Remove signal source and verify unavailable state and no valid sample.",
-      "actual": "PASS in scoped execution. Drive source removal yields unavailable/null acceleration; motion stays available and non-valid samples contain null.",
-      "limitations": "The recorder also admits invalid and stale states, but no producer in this increment emits them, so only unavailable is demonstrated end to end. Scoped adapter-based execution only; no Node process, browser, native target, physical qualification or independent approval. The complete group ran 26 passes and skipped the lab-wide static scan; this record cites only named passing groups.",
-      "reviewer": "AI-assisted internal scoped execution and criterion review; not independent",
-      "timestamp": "2026-12-12T13:54:48.183Z"
+      "actual": "PASS: all assertions in the named groups executed successfully. 28 scoped groups completed; one lab-wide static scan deliberately not executed. No new requirement coverage beyond the named groups.",
+      "limitations": "The recorder also admits invalid and stale states, but no producer in this increment emits them, so only unavailable is demonstrated end to end. Scoped adapter-based execution only; no Node process, browser, native target, physical qualification or independent approval. The complete group ran 26 passes and skipped the lab-wide static scan; this record cites only named passing groups. Re-execution is limited to the named assertions, not a Node/browser/full-suite run. Earlier evidence preserved in Git history at adabfe6852738d55d449f8fe56a1a416387ffe0c.",
+      "reviewer": "AI-assisted internal scoped execution; not independent review",
+      "timestamp": "2026-12-13"
     },
     {
       "verification_id": "V-STU-SIG-005",
@@ -266,23 +284,25 @@
       "state": "TESTED",
       "source": {
         "files": {
+          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f",
+          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
           "lab/domain.mjs": "5491dc8a3232bbe9ef9c3bd50aa9cefdc5f8fe6251554a3d20f4d4a1c806667f",
+          "lab/gltf.mjs": "1a595a2dbbc57ba2999454e77665574fba30ad0a92ee3e67b95054e0d52a42f0",
+          "lab/renderer.mjs": "ce0ec56f52190eb8201b0886de862951cb114cfa4e76bae15b0e573b0aa67790",
           "lab/vendor.mjs": "5a18dfafd8436314d0c467423bbadc8ca1d68e7270911cb98d3792b4c50d5211",
           "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a",
-          "tests/lab.test.mjs": "df3a88dbe15864f4066d3bf06d72343b01955c185d816025a1817da5366f87be",
-          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d",
-          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
-          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f"
+          "tests/lab.test.mjs": "dd04e3231bdccd293468b978566abc1e55cf23a5ce9f48de319bf1fe7b8817ae",
+          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d"
         },
-        "tree": "2b538c4a6ef7493bbb0eaebebd3e2de34b39b70e2b3eaa3de479b0c3c999c0b2"
+        "tree": "b241198f1bd78b8b1a3b410ff72399853f461696a8e54366901f6f5f0705e4d7"
       },
-      "environment": "Isolated V8 JavaScript execution with explicit assertion, test registration and read-only fixture adapters; not the Node/browser CI environment.",
-      "input": "Exact source/test bodies at candidate 51a017f19aaae5ad8860b807395e6258d91f6e12; same seven Git blobs checked on merged main c924d421826ff3024d879f3cc4b59bb44d27b5a8. Test groups: the recorder bounds a stressed queue and reports every drop; bounded recording and round trip. Criterion: Stress admitted sample profile and verify bounds and counters.",
+      "environment": "Isolated ECMAScript V8 adapter, actual pinned module and test bodies; Node assert and fixture file reads adapted; no Node process or browser.",
+      "input": "Exact Git source revision adabfe6852738d55d449f8fe56a1a416387ffe0c; executed named test groups: the recorder bounds a stressed queue and reports every drop; bounded recording and round trip. The exact input file contents and imported renderer/glTF dependency bytes are pinned.",
       "expected": "Stress admitted sample profile and verify bounds and counters.",
-      "actual": "PASS in scoped execution. 1300 frames submitted to 1200-frame recorder; 1200 retained, 100 dropped; count survives export/import.",
-      "limitations": "Only the drop counter is exposed; no backpressure signal is raised to the producer, which loses the oldest frame silently. Scoped adapter-based execution only; no Node process, browser, native target, physical qualification or independent approval. The complete group ran 26 passes and skipped the lab-wide static scan; this record cites only named passing groups.",
-      "reviewer": "AI-assisted internal scoped execution and criterion review; not independent",
-      "timestamp": "2026-12-12T13:54:48.183Z"
+      "actual": "PASS: all assertions in the named groups executed successfully. 28 scoped groups completed; one lab-wide static scan deliberately not executed. No new requirement coverage beyond the named groups.",
+      "limitations": "Only the drop counter is exposed; no backpressure signal is raised to the producer, which loses the oldest frame silently. Scoped adapter-based execution only; no Node process, browser, native target, physical qualification or independent approval. The complete group ran 26 passes and skipped the lab-wide static scan; this record cites only named passing groups. Re-execution is limited to the named assertions, not a Node/browser/full-suite run. Earlier evidence preserved in Git history at adabfe6852738d55d449f8fe56a1a416387ffe0c.",
+      "reviewer": "AI-assisted internal scoped execution; not independent review",
+      "timestamp": "2026-12-13"
     },
     {
       "verification_id": "V-STU-SIG-007",
@@ -290,23 +310,25 @@
       "state": "TESTED",
       "source": {
         "files": {
+          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f",
+          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
           "lab/domain.mjs": "5491dc8a3232bbe9ef9c3bd50aa9cefdc5f8fe6251554a3d20f4d4a1c806667f",
+          "lab/gltf.mjs": "1a595a2dbbc57ba2999454e77665574fba30ad0a92ee3e67b95054e0d52a42f0",
+          "lab/renderer.mjs": "ce0ec56f52190eb8201b0886de862951cb114cfa4e76bae15b0e573b0aa67790",
           "lab/vendor.mjs": "5a18dfafd8436314d0c467423bbadc8ca1d68e7270911cb98d3792b4c50d5211",
           "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a",
-          "tests/lab.test.mjs": "df3a88dbe15864f4066d3bf06d72343b01955c185d816025a1817da5366f87be",
-          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d",
-          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
-          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f"
+          "tests/lab.test.mjs": "dd04e3231bdccd293468b978566abc1e55cf23a5ce9f48de319bf1fe7b8817ae",
+          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d"
         },
-        "tree": "2b538c4a6ef7493bbb0eaebebd3e2de34b39b70e2b3eaa3de479b0c3c999c0b2"
+        "tree": "b241198f1bd78b8b1a3b410ff72399853f461696a8e54366901f6f5f0705e4d7"
       },
-      "environment": "Isolated V8 JavaScript execution with explicit assertion, test registration and read-only fixture adapters; not the Node/browser CI environment.",
-      "input": "Exact source/test bodies at candidate 51a017f19aaae5ad8860b807395e6258d91f6e12; same seven Git blobs checked on merged main c924d421826ff3024d879f3cc4b59bb44d27b5a8. Test groups: recording round trip preserves order, identity, clock and provenance; bounded recording and round trip. Criterion: Record fixture; replay and compare sample order and metadata.",
+      "environment": "Isolated ECMAScript V8 adapter, actual pinned module and test bodies; Node assert and fixture file reads adapted; no Node process or browser.",
+      "input": "Exact Git source revision adabfe6852738d55d449f8fe56a1a416387ffe0c; executed named test groups: recording round trip preserves order, identity, clock and provenance; bounded recording and round trip. The exact input file contents and imported renderer/glTF dependency bytes are pinned.",
       "expected": "Record fixture; replay and compare sample order and metadata.",
-      "actual": "PASS in scoped execution. Twelve deterministic steps exported and imported byte-equivalent at the JSON data level, with timestamps 100 to 1200 ms and required sample provenance.",
-      "limitations": "Replay is the exported record itself; there is no separate playback clock, speed control or cross-session timebase reconciliation. Scoped adapter-based execution only; no Node process, browser, native target, physical qualification or independent approval. The complete group ran 26 passes and skipped the lab-wide static scan; this record cites only named passing groups.",
-      "reviewer": "AI-assisted internal scoped execution and criterion review; not independent",
-      "timestamp": "2026-12-12T13:54:48.183Z"
+      "actual": "PASS: all assertions in the named groups executed successfully. 28 scoped groups completed; one lab-wide static scan deliberately not executed. No new requirement coverage beyond the named groups.",
+      "limitations": "Replay is the exported record itself; there is no separate playback clock, speed control or cross-session timebase reconciliation. Scoped adapter-based execution only; no Node process, browser, native target, physical qualification or independent approval. The complete group ran 26 passes and skipped the lab-wide static scan; this record cites only named passing groups. Re-execution is limited to the named assertions, not a Node/browser/full-suite run. Earlier evidence preserved in Git history at adabfe6852738d55d449f8fe56a1a416387ffe0c.",
+      "reviewer": "AI-assisted internal scoped execution; not independent review",
+      "timestamp": "2026-12-13"
     },
     {
       "verification_id": "V-STU-SIM-002",
@@ -314,23 +336,25 @@
       "state": "TESTED",
       "source": {
         "files": {
+          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f",
+          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
           "lab/domain.mjs": "5491dc8a3232bbe9ef9c3bd50aa9cefdc5f8fe6251554a3d20f4d4a1c806667f",
+          "lab/gltf.mjs": "1a595a2dbbc57ba2999454e77665574fba30ad0a92ee3e67b95054e0d52a42f0",
+          "lab/renderer.mjs": "ce0ec56f52190eb8201b0886de862951cb114cfa4e76bae15b0e573b0aa67790",
           "lab/vendor.mjs": "5a18dfafd8436314d0c467423bbadc8ca1d68e7270911cb98d3792b4c50d5211",
           "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a",
-          "tests/lab.test.mjs": "df3a88dbe15864f4066d3bf06d72343b01955c185d816025a1817da5366f87be",
-          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d",
-          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
-          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f"
+          "tests/lab.test.mjs": "dd04e3231bdccd293468b978566abc1e55cf23a5ce9f48de319bf1fe7b8817ae",
+          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d"
         },
-        "tree": "2b538c4a6ef7493bbb0eaebebd3e2de34b39b70e2b3eaa3de479b0c3c999c0b2"
+        "tree": "b241198f1bd78b8b1a3b410ff72399853f461696a8e54366901f6f5f0705e4d7"
       },
-      "environment": "Isolated V8 JavaScript execution with explicit assertion, test registration and read-only fixture adapters; not the Node/browser CI environment.",
-      "input": "Exact source/test bodies at candidate 51a017f19aaae5ad8860b807395e6258d91f6e12; same seven Git blobs checked on merged main c924d421826ff3024d879f3cc4b59bb44d27b5a8. Test groups: reference dynamics match hand-computed analytic values. Criterion: Compare deterministic outputs against analytic reference cases.",
+      "environment": "Isolated ECMAScript V8 adapter, actual pinned module and test bodies; Node assert and fixture file reads adapted; no Node process or browser.",
+      "input": "Exact Git source revision adabfe6852738d55d449f8fe56a1a416387ffe0c; executed named test groups: reference dynamics match hand-computed analytic values. The exact input file contents and imported renderer/glTF dependency bytes are pinned.",
       "expected": "Compare deterministic outputs against analytic reference cases.",
-      "actual": "PASS in scoped execution. Nominal acceleration 2.05 m/s2, speed 0.205 m/s, displacement 0.0205 m and positive traction work 0.00002159618055555555 kWh match analytic fixture; coast preserves work, braking from rest yields zero, reduced friction yields 0.615 m/s2 and 0.000001943656249999999 kWh.",
-      "limitations": "Educational longitudinal model with fixed 0.1 s steps and kinematic yaw; no tyre slip, suspension, thermal or lateral dynamics. Results are not physical validation. Scoped adapter-based execution only; no Node process, browser, native target, physical qualification or independent approval. The complete group ran 26 passes and skipped the lab-wide static scan; this record cites only named passing groups.",
-      "reviewer": "AI-assisted internal scoped execution and criterion review; not independent",
-      "timestamp": "2026-12-12T13:54:48.183Z"
+      "actual": "PASS: all assertions in the named groups executed successfully. 28 scoped groups completed; one lab-wide static scan deliberately not executed. No new requirement coverage beyond the named groups.",
+      "limitations": "Educational longitudinal model with fixed 0.1 s steps and kinematic yaw; no tyre slip, suspension, thermal or lateral dynamics. Results are not physical validation. Scoped adapter-based execution only; no Node process, browser, native target, physical qualification or independent approval. The complete group ran 26 passes and skipped the lab-wide static scan; this record cites only named passing groups. Re-execution is limited to the named assertions, not a Node/browser/full-suite run. Earlier evidence preserved in Git history at adabfe6852738d55d449f8fe56a1a416387ffe0c.",
+      "reviewer": "AI-assisted internal scoped execution; not independent review",
+      "timestamp": "2026-12-13"
     },
     {
       "verification_id": "V-STU-SIM-004",
@@ -338,18 +362,25 @@
       "state": "TESTED",
       "source": {
         "files": {
+          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f",
+          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
           "lab/domain.mjs": "5491dc8a3232bbe9ef9c3bd50aa9cefdc5f8fe6251554a3d20f4d4a1c806667f",
-          "tests/lab.test.mjs": "df3a88dbe15864f4066d3bf06d72343b01955c185d816025a1817da5366f87be"
+          "lab/gltf.mjs": "1a595a2dbbc57ba2999454e77665574fba30ad0a92ee3e67b95054e0d52a42f0",
+          "lab/renderer.mjs": "ce0ec56f52190eb8201b0886de862951cb114cfa4e76bae15b0e573b0aa67790",
+          "lab/vendor.mjs": "5a18dfafd8436314d0c467423bbadc8ca1d68e7270911cb98d3792b4c50d5211",
+          "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a",
+          "tests/lab.test.mjs": "dd04e3231bdccd293468b978566abc1e55cf23a5ce9f48de319bf1fe7b8817ae",
+          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d"
         },
-        "tree": "88b85389bbb37779339c6436320665ac890f3be766a75a79d48ac9e8ebd58764"
+        "tree": "b241198f1bd78b8b1a3b410ff72399853f461696a8e54366901f6f5f0705e4d7"
       },
-      "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
-      "input": "Run the same 20-step input sequence twice through scenario() on one project",
+      "environment": "Isolated ECMAScript V8 adapter, actual pinned module and test bodies; Node assert and fixture file reads adapted; no Node process or browser.",
+      "input": "Exact Git source revision adabfe6852738d55d449f8fe56a1a416387ffe0c; executed named test groups: deterministic scenario and provenance. The exact input file contents and imported renderer/glTF dependency bytes are pinned.",
       "expected": "Fixed-step execution is deterministic and inputs are replayable",
-      "actual": "Both runs deep-equal, the final time is 2000 ms after 20 steps of 0.1 s, and the first frame reports sourceKind simulated with the simulation clock domain",
-      "limitations": "Determinism means identical inputs produce identical outputs in one process; no seeds, checkpointing, parallel sweeps or co-simulation clocks exist yet.",
-      "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-12T15:26:54Z"
+      "actual": "PASS: all assertions in the named groups executed successfully. 28 scoped groups completed; one lab-wide static scan deliberately not executed. No new requirement coverage beyond the named groups.",
+      "limitations": "Determinism means identical inputs produce identical outputs in one process; no seeds, checkpointing, parallel sweeps or co-simulation clocks exist yet. Re-execution is limited to the named assertions, not a Node/browser/full-suite run. Earlier evidence preserved in Git history at adabfe6852738d55d449f8fe56a1a416387ffe0c.",
+      "reviewer": "AI-assisted internal scoped execution; not independent review",
+      "timestamp": "2026-12-13"
     },
     {
       "verification_id": "V-STU-EXT-001",
@@ -357,23 +388,25 @@
       "state": "TESTED",
       "source": {
         "files": {
+          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f",
+          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
           "lab/domain.mjs": "5491dc8a3232bbe9ef9c3bd50aa9cefdc5f8fe6251554a3d20f4d4a1c806667f",
+          "lab/gltf.mjs": "1a595a2dbbc57ba2999454e77665574fba30ad0a92ee3e67b95054e0d52a42f0",
+          "lab/renderer.mjs": "ce0ec56f52190eb8201b0886de862951cb114cfa4e76bae15b0e573b0aa67790",
           "lab/vendor.mjs": "5a18dfafd8436314d0c467423bbadc8ca1d68e7270911cb98d3792b4c50d5211",
           "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a",
-          "tests/lab.test.mjs": "df3a88dbe15864f4066d3bf06d72343b01955c185d816025a1817da5366f87be",
-          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d",
-          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
-          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f"
+          "tests/lab.test.mjs": "dd04e3231bdccd293468b978566abc1e55cf23a5ce9f48de319bf1fe7b8817ae",
+          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d"
         },
-        "tree": "2b538c4a6ef7493bbb0eaebebd3e2de34b39b70e2b3eaa3de479b0c3c999c0b2"
+        "tree": "b241198f1bd78b8b1a3b410ff72399853f461696a8e54366901f6f5f0705e4d7"
       },
-      "environment": "Isolated V8 JavaScript execution with explicit assertion, test registration and read-only fixture adapters; not the Node/browser CI environment.",
-      "input": "Exact source/test bodies at candidate 51a017f19aaae5ad8860b807395e6258d91f6e12; same seven Git blobs checked on merged main c924d421826ff3024d879f3cc4b59bb44d27b5a8. Test groups: vendor namespace packages and rejection; two vendor packages may use the same local signal name with independent identity. Criterion: Load two independent vendor packages via documented contract.",
+      "environment": "Isolated ECMAScript V8 adapter, actual pinned module and test bodies; Node assert and fixture file reads adapted; no Node process or browser.",
+      "input": "Exact Git source revision adabfe6852738d55d449f8fe56a1a416387ffe0c; executed named test groups: vendor namespace packages and rejection; two vendor packages may use the same local signal name with independent identity. The exact input file contents and imported renderer/glTF dependency bytes are pinned.",
       "expected": "Load two independent vendor packages via documented contract.",
-      "actual": "PASS in scoped execution. Two independent declarative packages install with distinct IDs; uninstall leaves unrelated package installed; invalid permission denied.",
-      "limitations": "Discovery is install-by-manifest from a local file; there is no marketplace, signature check or remote index. Scoped adapter-based execution only; no Node process, browser, native target, physical qualification or independent approval. The complete group ran 26 passes and skipped the lab-wide static scan; this record cites only named passing groups.",
-      "reviewer": "AI-assisted internal scoped execution and criterion review; not independent",
-      "timestamp": "2026-12-12T13:54:48.183Z"
+      "actual": "PASS: all assertions in the named groups executed successfully. 28 scoped groups completed; one lab-wide static scan deliberately not executed. No new requirement coverage beyond the named groups.",
+      "limitations": "Discovery is install-by-manifest from a local file; there is no marketplace, signature check or remote index. Scoped adapter-based execution only; no Node process, browser, native target, physical qualification or independent approval. The complete group ran 26 passes and skipped the lab-wide static scan; this record cites only named passing groups. Re-execution is limited to the named assertions, not a Node/browser/full-suite run. Earlier evidence preserved in Git history at adabfe6852738d55d449f8fe56a1a416387ffe0c.",
+      "reviewer": "AI-assisted internal scoped execution; not independent review",
+      "timestamp": "2026-12-13"
     },
     {
       "verification_id": "V-STU-EXT-002",
@@ -421,23 +454,25 @@
       "state": "TESTED",
       "source": {
         "files": {
+          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f",
+          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
           "lab/domain.mjs": "5491dc8a3232bbe9ef9c3bd50aa9cefdc5f8fe6251554a3d20f4d4a1c806667f",
+          "lab/gltf.mjs": "1a595a2dbbc57ba2999454e77665574fba30ad0a92ee3e67b95054e0d52a42f0",
+          "lab/renderer.mjs": "ce0ec56f52190eb8201b0886de862951cb114cfa4e76bae15b0e573b0aa67790",
           "lab/vendor.mjs": "5a18dfafd8436314d0c467423bbadc8ca1d68e7270911cb98d3792b4c50d5211",
           "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a",
-          "tests/lab.test.mjs": "df3a88dbe15864f4066d3bf06d72343b01955c185d816025a1817da5366f87be",
-          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d",
-          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
-          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f"
+          "tests/lab.test.mjs": "dd04e3231bdccd293468b978566abc1e55cf23a5ce9f48de319bf1fe7b8817ae",
+          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d"
         },
-        "tree": "2b538c4a6ef7493bbb0eaebebd3e2de34b39b70e2b3eaa3de479b0c3c999c0b2"
+        "tree": "b241198f1bd78b8b1a3b410ff72399853f461696a8e54366901f6f5f0705e4d7"
       },
-      "environment": "Isolated V8 JavaScript execution with explicit assertion, test registration and read-only fixture adapters; not the Node/browser CI environment.",
-      "input": "Exact source/test bodies at candidate 51a017f19aaae5ad8860b807395e6258d91f6e12; same seven Git blobs checked on merged main c924d421826ff3024d879f3cc4b59bb44d27b5a8. Test groups: incompatible reassignment is rejected and a compatible host is accepted; incompatible placement leaves project unchanged. Criterion: Attempt incompatible assignments and confirm rejection; verify a compatible fixture.",
+      "environment": "Isolated ECMAScript V8 adapter, actual pinned module and test bodies; Node assert and fixture file reads adapted; no Node process or browser.",
+      "input": "Exact Git source revision adabfe6852738d55d449f8fe56a1a416387ffe0c; executed named test groups: incompatible reassignment is rejected and a compatible host is accepted; incompatible placement leaves project unchanged. The exact input file contents and imported renderer/glTF dependency bytes are pinned.",
       "expected": "Attempt incompatible assignments and confirm rejection; verify a compatible fixture.",
-      "actual": "PASS in scoped execution. Unknown/disabled, incompatible-capability and insufficient-CPU assignments rejected; invalid transactions preserve state; compatible host accepted and undo restores prior state.",
-      "limitations": "Constraints are the declared capability list, the enabled flag and the declared CPU budget. Safety constraints, timing and dependency conflicts beyond acyclicity are not modelled. Scoped adapter-based execution only; no Node process, browser, native target, physical qualification or independent approval. The complete group ran 26 passes and skipped the lab-wide static scan; this record cites only named passing groups.",
-      "reviewer": "AI-assisted internal scoped execution and criterion review; not independent",
-      "timestamp": "2026-12-12T13:54:48.183Z"
+      "actual": "PASS: all assertions in the named groups executed successfully. 28 scoped groups completed; one lab-wide static scan deliberately not executed. No new requirement coverage beyond the named groups.",
+      "limitations": "Constraints are the declared capability list, the enabled flag and the declared CPU budget. Safety constraints, timing and dependency conflicts beyond acyclicity are not modelled. Scoped adapter-based execution only; no Node process, browser, native target, physical qualification or independent approval. The complete group ran 26 passes and skipped the lab-wide static scan; this record cites only named passing groups. Re-execution is limited to the named assertions, not a Node/browser/full-suite run. Earlier evidence preserved in Git history at adabfe6852738d55d449f8fe56a1a416387ffe0c.",
+      "reviewer": "AI-assisted internal scoped execution; not independent review",
+      "timestamp": "2026-12-13"
     },
     {
       "verification_id": "V-STU-ARC-006",
@@ -445,23 +480,25 @@
       "state": "TESTED",
       "source": {
         "files": {
+          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f",
+          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
           "lab/domain.mjs": "5491dc8a3232bbe9ef9c3bd50aa9cefdc5f8fe6251554a3d20f4d4a1c806667f",
+          "lab/gltf.mjs": "1a595a2dbbc57ba2999454e77665574fba30ad0a92ee3e67b95054e0d52a42f0",
+          "lab/renderer.mjs": "ce0ec56f52190eb8201b0886de862951cb114cfa4e76bae15b0e573b0aa67790",
           "lab/vendor.mjs": "5a18dfafd8436314d0c467423bbadc8ca1d68e7270911cb98d3792b4c50d5211",
           "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a",
-          "tests/lab.test.mjs": "df3a88dbe15864f4066d3bf06d72343b01955c185d816025a1817da5366f87be",
-          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d",
-          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
-          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f"
+          "tests/lab.test.mjs": "dd04e3231bdccd293468b978566abc1e55cf23a5ce9f48de319bf1fe7b8817ae",
+          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d"
         },
-        "tree": "2b538c4a6ef7493bbb0eaebebd3e2de34b39b70e2b3eaa3de479b0c3c999c0b2"
+        "tree": "b241198f1bd78b8b1a3b410ff72399853f461696a8e54366901f6f5f0705e4d7"
       },
-      "environment": "Isolated V8 JavaScript execution with explicit assertion, test registration and read-only fixture adapters; not the Node/browser CI environment.",
-      "input": "Exact source/test bodies at candidate 51a017f19aaae5ad8860b807395e6258d91f6e12; same seven Git blobs checked on merged main c924d421826ff3024d879f3cc4b59bb44d27b5a8. Test groups: declared links and service dependencies are inspectable per component. Criterion: Select a reference component and inspect declared links.",
+      "environment": "Isolated ECMAScript V8 adapter, actual pinned module and test bodies; Node assert and fixture file reads adapted; no Node process or browser.",
+      "input": "Exact Git source revision adabfe6852738d55d449f8fe56a1a416387ffe0c; executed named test groups: declared links and service dependencies are inspectable per component. The exact input file contents and imported renderer/glTF dependency bytes are pinned.",
       "expected": "Select a reference component and inspect declared links.",
-      "actual": "PASS in scoped execution. Distributed links resolve declared ECUs, service dependencies inspectable, dangling endpoint rejected and power-kind link admitted.",
-      "limitations": "Links are declared topology, not solved electrical or software properties. There is no wiring harness, latency budget, power flow or software deployment solver. Scoped adapter-based execution only; no Node process, browser, native target, physical qualification or independent approval. The complete group ran 26 passes and skipped the lab-wide static scan; this record cites only named passing groups.",
-      "reviewer": "AI-assisted internal scoped execution and criterion review; not independent",
-      "timestamp": "2026-12-12T13:54:48.183Z"
+      "actual": "PASS: all assertions in the named groups executed successfully. 28 scoped groups completed; one lab-wide static scan deliberately not executed. No new requirement coverage beyond the named groups.",
+      "limitations": "Links are declared topology, not solved electrical or software properties. There is no wiring harness, latency budget, power flow or software deployment solver. Scoped adapter-based execution only; no Node process, browser, native target, physical qualification or independent approval. The complete group ran 26 passes and skipped the lab-wide static scan; this record cites only named passing groups. Re-execution is limited to the named assertions, not a Node/browser/full-suite run. Earlier evidence preserved in Git history at adabfe6852738d55d449f8fe56a1a416387ffe0c.",
+      "reviewer": "AI-assisted internal scoped execution; not independent review",
+      "timestamp": "2026-12-13"
     },
     {
       "verification_id": "V-STU-DATA-001",
@@ -506,23 +543,25 @@
       "state": "TESTED",
       "source": {
         "files": {
+          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f",
+          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
           "lab/domain.mjs": "5491dc8a3232bbe9ef9c3bd50aa9cefdc5f8fe6251554a3d20f4d4a1c806667f",
+          "lab/gltf.mjs": "1a595a2dbbc57ba2999454e77665574fba30ad0a92ee3e67b95054e0d52a42f0",
+          "lab/renderer.mjs": "ce0ec56f52190eb8201b0886de862951cb114cfa4e76bae15b0e573b0aa67790",
           "lab/vendor.mjs": "5a18dfafd8436314d0c467423bbadc8ca1d68e7270911cb98d3792b4c50d5211",
           "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a",
-          "tests/lab.test.mjs": "df3a88dbe15864f4066d3bf06d72343b01955c185d816025a1817da5366f87be",
-          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d",
-          "examples/lab-vendor.json": "f076266b75c1f1ea11609cf9f60156883c68f4ad11b0f5a43a58b73f2cd854d1",
-          "examples/lab-vendor-recording.json": "36681350218f3e8cd910694ff2535cc49be3e4beff4db61f2aa5bdb8d96e1a8f"
+          "tests/lab.test.mjs": "dd04e3231bdccd293468b978566abc1e55cf23a5ce9f48de319bf1fe7b8817ae",
+          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d"
         },
-        "tree": "2b538c4a6ef7493bbb0eaebebd3e2de34b39b70e2b3eaa3de479b0c3c999c0b2"
+        "tree": "b241198f1bd78b8b1a3b410ff72399853f461696a8e54366901f6f5f0705e4d7"
       },
-      "environment": "Isolated V8 JavaScript execution with explicit assertion, test registration and read-only fixture adapters; not the Node/browser CI environment.",
-      "input": "Exact source/test bodies at candidate 51a017f19aaae5ad8860b807395e6258d91f6e12; same seven Git blobs checked on merged main c924d421826ff3024d879f3cc4b59bb44d27b5a8. Test groups: service fixtures expose identity, interface, deployment, dependency and resource metadata. Criterion: Inspect and compare known service fixtures.",
+      "environment": "Isolated ECMAScript V8 adapter, actual pinned module and test bodies; Node assert and fixture file reads adapted; no Node process or browser.",
+      "input": "Exact Git source revision adabfe6852738d55d449f8fe56a1a416387ffe0c; executed named test groups: service fixtures expose identity, interface, deployment, dependency and resource metadata. The exact input file contents and imported renderer/glTF dependency bytes are pinned.",
       "expected": "Inspect and compare known service fixtures.",
-      "actual": "PASS in scoped execution. Six services carry declared ID, version, host, CPU, interface and dependency fields; expected compare metrics match; removing host changes unavailable count to two.",
-      "limitations": "The interface is a signal name plus unit, not a typed interface contract. Health is reduced to availability, and cost is the sum of declared ECU cost, not a real BOM. Scoped adapter-based execution only; no Node process, browser, native target, physical qualification or independent approval. The complete group ran 26 passes and skipped the lab-wide static scan; this record cites only named passing groups.",
-      "reviewer": "AI-assisted internal scoped execution and criterion review; not independent",
-      "timestamp": "2026-12-12T13:54:48.183Z"
+      "actual": "PASS: all assertions in the named groups executed successfully. 28 scoped groups completed; one lab-wide static scan deliberately not executed. No new requirement coverage beyond the named groups.",
+      "limitations": "The interface is a signal name plus unit, not a typed interface contract. Health is reduced to availability, and cost is the sum of declared ECU cost, not a real BOM. Scoped adapter-based execution only; no Node process, browser, native target, physical qualification or independent approval. The complete group ran 26 passes and skipped the lab-wide static scan; this record cites only named passing groups. Re-execution is limited to the named assertions, not a Node/browser/full-suite run. Earlier evidence preserved in Git history at adabfe6852738d55d449f8fe56a1a416387ffe0c.",
+      "reviewer": "AI-assisted internal scoped execution; not independent review",
+      "timestamp": "2026-12-13"
     },
     {
       "verification_id": "V-STU-SDV-003",
