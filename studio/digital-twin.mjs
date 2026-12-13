@@ -1,6 +1,8 @@
 // Direct composition with the modern shell; no legacy adapter or runtime authority.
 import {reference,parse,model,diff,MAX_BYTES,fromDbc} from '../lab/digital-twin.mjs';
 import {verifyArtifactSignature} from '../requirements/artifact-signature.mjs';
+import {fromGltf,fromKicadNetlist,fromKicadBoard,sourceDigest} from '../lab/twin-imports.mjs';
+import {createAssetRegistry,parseAssetRegistry,MAX_REGISTRY_BYTES} from '../lab/twin-registry.mjs';
 
 export function mountTwin({root,inspector,pick,download,guard,projectIdentity,visualize,openVehicle,openTrace,graphRoot=null}){
  const el=(tag,value='')=>{const n=document.createElement(tag);n.textContent=value;return n;};
@@ -12,6 +14,9 @@ export function mountTwin({root,inspector,pick,download,guard,projectIdentity,vi
  const file=el('input');file.type='file';file.accept='.json,application/json';
  const other=el('input');other.type='file';other.accept='.json,application/json';
  let ref=null,imported=null,active=null,id=null,offset=0,childOffset=0,relationOffset=0,selection=new Set(),dirty=false,serial=null,lastHost=null,assemblyOpen=false,exploded=false,isolated=false,graphOffset=0,importEpoch=0,signatureEvidence=null;
+ let registry=createAssetRegistry(),registryDirty=false,registryEpoch=0;
+ const registryStatus=el('p','No registry associations.');registryStatus.setAttribute('role','status');
+ const updateRegistry=()=>{registryStatus.textContent=registry.count()+' explicit revision-scoped associations · '+(registryDirty?'unexported changes':'portable registry')+' · operator assertions only';};
  const signedFile=el('input');signedFile.type='file';signedFile.accept='.json,application/json';
  const publicKey=el('input');publicKey.type='file';publicKey.accept='.der,.spki';
  const signature=el('input');signature.type='file';signature.accept='.sig';
@@ -52,6 +57,10 @@ export function mountTwin({root,inspector,pick,download,guard,projectIdentity,vi
   const add=el('input');add.type='checkbox';add.dataset.twinFocus='compare-checkbox';add.checked=selection.has(id);add.onchange=()=>{if(add.checked){if(selection.size>=20){add.checked=false;status.textContent='Comparison limit reached: remove a selection before adding another.';return;}selection.add(id);}else selection.delete(id);render();};
   const item=el('pre',JSON.stringify({id:current.id,classification:active===ref?current.classification:'user-supplied (asserted '+current.classification+')',source:current.source,properties:current.properties,links:current.links,linkState:'References only; not resolved or accepted'},null,2));
   details.replaceChildren(heading,item,label('Include in comparison (max 20)',add),el('h4','Relationships ('+related.length+')'));
+  const associated=registry.lookup(active,id);
+  details.append(el('h4','Durable asset identity'),el('p',associated?'Operator-associated asset '+associated.assetId+' · '+associated.basis:'No explicit registry association for this revision and component.'));
+  if(associated){details.append(btn('Inspect asset aliases',()=>{comparison.textContent=JSON.stringify(registry.aliases(associated.assetId),null,2);comparison.focus();}));}
+  else{details.append(btn('Register new asset identity',()=>{const basis=prompt('Describe the basis for this identity association (not verification evidence)');if(!basis)return;registry=registry.bind(active,id,{assetId:crypto.randomUUID(),basis:basis.trim()});registryDirty=true;updateRegistry();render();}),btn('Associate existing asset identity',()=>{const assetId=prompt('Existing asset UUID from this registry');if(!assetId)return;if(!registry.aliases(assetId.trim()).length)throw Error('Asset UUID not found in registry');const basis=prompt('Describe the explicit association basis across datasets or revisions');if(!basis)return;registry=registry.bind(active,id,{assetId:assetId.trim(),basis:basis.trim()});registryDirty=true;updateRegistry();render();}));}
   for(const link of current.links)details.append(btn('Find '+link.kind+' '+link.id,()=>openTrace(link)));
   relationOffset=Math.min(relationOffset,Math.max(0,Math.floor((related.length-1)/100)*100));for(const r of related.slice(relationOffset,relationOffset+100)){const target=r.from===id?r.to:r.from;details.append(btn(r.kind+' · '+target,()=>choose(target),'relationship:'+r.kind+':'+target));}
   browse(details,related.length,relationOffset,n=>{relationOffset=n;},'relationships');
@@ -71,8 +80,28 @@ export function mountTwin({root,inspector,pick,download,guard,projectIdentity,vi
  query.oninput=()=>{offset=0;render();};
  const dbcFile=el('input');dbcFile.type='file';dbcFile.accept='.dbc,.txt';const datasetId=el('input');datasetId.type='text';datasetId.maxLength=128;const datasetRevision=el('input');datasetRevision.type='text';datasetRevision.maxLength=128;
  const dbc=el('details');dbc.append(el('summary','Import restricted CAN DBC'),el('p','Imports declared participants, messages and signals only. No physical ECU mapping or runtime values are inferred.'),label('Stable dataset identity',datasetId),label('Dataset revision',datasetRevision),label('DBC source',dbcFile),btn('Import DBC hierarchy',async()=>{const epoch=++importEpoch,project=projectIdentity(),f=dbcFile.files[0];if(!f||f.size>262144)throw Error('Missing or oversized DBC source');const scope={datasetId:datasetId.value.trim(),revision:datasetRevision.value.trim(),source:'User-provided DBC '+f.name.slice(0,256)};const next=fromDbc(await f.text(),scope);if(project!==projectIdentity()||epoch!==importEpoch)return;if(dirty&&!confirm('Replace unexported imported twin?'))return;signatureEvidence=null;signedStatus.textContent='No signed dataset verified.';imported=next;dirty=true;install(next);}));
+ const geometryFile=el('input');geometryFile.type='file';geometryFile.accept='.glb,.gltf';
+ const netlistFile=el('input');netlistFile.type='file';netlistFile.accept='.net,.txt';
+ const boardFile=el('input');boardFile.type='file';boardFile.accept='.kicad_pcb';
+ const sourceId=el('input');sourceId.type='text';sourceId.maxLength=128;
+ const sourceRevision=el('input');sourceRevision.type='text';sourceRevision.maxLength=128;
+ async function importEngineeringSource(input,kind){
+  const epoch=++importEpoch,project=projectIdentity(),f=input.files[0],max=kind==='gltf'?MAX_BYTES:1048576;
+  if(!f||f.size<1||f.size>max)throw Error('Missing or oversized engineering source');
+  const scope={datasetId:sourceId.value.trim(),revision:sourceRevision.value.trim(),source:'User-provided '+f.name.slice(0,256)};
+  const data=new Uint8Array(await f.arrayBuffer());if(data.length!==f.size)throw Error('Source length changed');
+  scope.sha256=await sourceDigest(data);
+  const next=kind==='gltf'?fromGltf(data,scope):(kind==='board'?fromKicadBoard:fromKicadNetlist)(new TextDecoder('utf-8',{fatal:true}).decode(data),scope);
+  if(project!==projectIdentity()||epoch!==importEpoch)return;
+  if(dirty&&!confirm('Replace unexported imported twin?'))return;
+  signatureEvidence=null;signedStatus.textContent='No signed dataset verified.';imported=next;dirty=true;install(next);
+ }
+ const engineeringSource=el('details');
+ engineeringSource.append(el('summary','Import CAD geometry or EDA netlist'),el('p','Restricted self-contained glTF/GLB geometry inventory or KiCad exported S-expression netlist D/E or bounded PCB layout/stackup inventory. PCB inspection is partial; no DRC, filled copper or arc reconstruction. Geometry is inspected here; use the existing vehicle asset viewport for rendering. No physical allocation, stackup, wiring voltage or actual runtime is inferred.'),label('Stable source dataset identity',sourceId),label('Source revision',sourceRevision),label('glTF / GLB source',geometryFile),btn('Import geometry inventory',()=>importEngineeringSource(geometryFile,'gltf')),label('KiCad netlist source',netlistFile),btn('Import netlist hierarchy',()=>importEngineeringSource(netlistFile,'kicad')),label('KiCad PCB board source',boardFile),btn('Import PCB inventory',()=>importEngineeringSource(boardFile,'board')));
+ const registryFile=el('input');registryFile.type='file';registryFile.accept='.json,application/json';
+ const registryBox=el('details');registryBox.append(el('summary','Portable asset identity registry'),el('p','Associate selected components explicitly using durable UUIDs. Save the registry file and reopen it in a later session; association does not establish physical identity or supplier trust.'),registryStatus,label('Open saved registry',registryFile),btn('Import asset registry',async()=>{const epoch=++registryEpoch,f=registryFile.files[0];if(!f||f.size>MAX_REGISTRY_BYTES)throw Error('Missing or oversized registry');const next=parseAssetRegistry(await f.text());if(epoch!==registryEpoch)return;if(registryDirty&&!confirm('Replace unexported asset registry associations?'))return;registry=next;registryDirty=false;updateRegistry();render();}),btn('Export asset registry',()=>{download('zarc-twin-asset-registry.json',registry.exportText());registryDirty=false;updateRegistry();}));
  const signed=el('details');signed.append(el('summary','Verify detached dataset signature'),el('p','Use an independently obtained trusted public-key fingerprint. RSA-PSS/SHA-256; exact source bytes; 5 MB limit. Signature validity alone does not establish source authority.'),label('Signed dataset JSON',signedFile),label('DER SPKI public key',publicKey),label('Detached binary signature',signature),label('Expected public-key SHA-256',pin),btn('Verify and import',importSigned),signedStatus,btn('Export signature verification report',()=>{if(!signatureEvidence)throw Error('No verified signature report');download('zarc-twin-signature-review.json',JSON.stringify(signatureEvidence,null,2));}));
- root.replaceChildren(status,btn('Active reference',()=>{if(ref)install(ref);}),btn('Imported twin',()=>{if(!imported)throw Error('No imported dataset in this project');install(imported);}),label('Import portable twin',file),dbc,signed,btn('Export active twin',()=>{download('zarc-digital-twin.json',JSON.stringify(active.document()));if(active===imported)dirty=false;}),label('Compare with revision JSON',other),diffView,navigation,label('Search entire hierarchy',query),results);
+ root.replaceChildren(status,btn('Active reference',()=>{if(ref)install(ref);}),btn('Imported twin',()=>{if(!imported)throw Error('No imported dataset in this project');install(imported);}),label('Import portable twin',file),dbc,engineeringSource,registryBox,signed,btn('Export active twin',()=>{download('zarc-digital-twin.json',JSON.stringify(active.document()));if(active===imported)dirty=false;}),label('Compare with revision JSON',other),diffView,navigation,label('Search entire hierarchy',query),results);
  return {
   refresh(p,projectId,revision,host){
    const signature=JSON.stringify([projectId,revision,p]);
@@ -83,8 +112,8 @@ export function mountTwin({root,inspector,pick,download,guard,projectIdentity,vi
   focusHost(){if(assemblyOpen){assemblyOpen=false;visualize(null);}if(ref&&active!==ref){install(ref);}lastHost=null;},
   pickGeometry(componentId){if(active===ref&&assemblyOpen)choose(componentId);},
   assemblyActive:()=>assemblyOpen,
-  snapshot(){return {imported:imported?.document()??null,dirty,signatureEvidence};},
-  restore(a){importEpoch++;graphOffset=0;signatureEvidence=a?.signatureEvidence??null;signedStatus.textContent=signatureEvidence?'Previous session verification report retained; source trust not independently established.':'No signed dataset verified.';if(assemblyOpen){assemblyOpen=false;visualize(null);}exploded=false;isolated=false;imported=a?.imported?model(a.imported):null;dirty=a?.dirty===true;ref=null;active=null;serial=null;id=null;lastHost=null;selection.clear();comparison.textContent='';diffView.textContent='';query.value='';offset=0;childOffset=relationOffset=0;},
-  dirty:()=>dirty
+  snapshot(){return {imported:imported?.document()??null,dirty};},
+  restore(a){importEpoch++;graphOffset=0;signatureEvidence=null;signedStatus.textContent='No current-session signature verification; reopen original signed bytes to verify again.';if(assemblyOpen){assemblyOpen=false;visualize(null);}exploded=false;isolated=false;imported=a?.imported?model(a.imported):null;dirty=a?.dirty===true;ref=null;active=null;serial=null;id=null;lastHost=null;selection.clear();comparison.textContent='';diffView.textContent='';query.value='';offset=0;childOffset=relationOffset=0;},
+  dirty:()=>dirty||registryDirty
  };
 }

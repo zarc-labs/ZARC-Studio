@@ -59,7 +59,9 @@
         "requirements/trace-model.mjs",
         "requirements/upstream-applicability.mjs",
         "lab/digital-twin.mjs",
-        "lab/native-twin-observations.mjs"
+        "lab/native-twin-observations.mjs",
+        "lab/twin-imports.mjs",
+        "lab/twin-registry.mjs"
       ],
       "may_import": [
         "core"
@@ -143,7 +145,7 @@
     },
     {
       "id": "desktop",
-      "description": "Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; the candidate Electron main module is isolated from renderer code, with no preload bridge. Structural checks do not qualify native process isolation.",
+      "description": "Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; isolated native main with a narrowly scoped one-shot document preload. CommonJS preload is reviewed by its dedicated test, not the ES-module graph. Structural checks do not qualify native process isolation.",
       "files": [
         "desktop/main.mjs",
         "desktop/ipc.mjs",
@@ -152,7 +154,8 @@
         "desktop/workspace-layout.mjs",
         "desktop/window-manager.mjs",
         "desktop/native-session.mjs",
-        "desktop/native-shell.mjs"
+        "desktop/native-shell.mjs",
+        "desktop/native-documents.mjs"
       ],
       "may_import": [
         "core",
