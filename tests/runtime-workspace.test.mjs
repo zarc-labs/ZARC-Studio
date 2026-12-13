@@ -83,6 +83,20 @@ test('workspace browser controls expose fixed provider limits and observed summa
   const report=JSON.parse(await page.locator('#nativeReport').textContent());assert.equal(report.profile,'native-service');assert.equal(report.acceptance,'NOT RUN');assert.deepEqual(report.frames.map(x=>x.service_available),[true,false,true]);
   assert.equal(await page.locator('#nativeMeasurementOpen').isDisabled(),true);
   const download=page.waitForEvent('download');await page.locator('#nativeExport').click();assert.deepEqual(JSON.parse(await readFile(await (await download).path(),'utf8')),report);
+  assert.match(await page.locator('#nativeResourceSummary').textContent(),/Host CPU time \/ peak RSS \/ page faults: UNAVAILABLE/);
+  await page.locator('#nativeDisconnect').click();
+  assert.equal(await page.locator('#nativeRun').isDisabled(),true);
+  assert.equal(await page.locator('#nativeExport').isDisabled(),true);
+  assert.match(await page.locator('#nativeCapability').textContent(),/UNAVAILABLE/);
+  assert.match(await page.locator('#nativeStatus').textContent(),/No cancellation requested/);
+  await page.locator('#nativeToken').fill(token);await page.locator('#nativeConnect').click();
+  await page.waitForFunction(()=>!document.querySelector('#nativeRecoverList').disabled);
+  await page.locator('#nativeRecoverList').click();
+  await page.waitForFunction(()=>!document.querySelector('#nativeReattach').disabled);
+  page.once('dialog',dialog=>dialog.accept());
+  await page.locator('#nativeReattach').click();
+  await page.waitForFunction(()=>!document.querySelector('#nativeExport').disabled);
+  assert.deepEqual(JSON.parse(await page.locator('#nativeReport').textContent()),report);
   await page.locator('#splitPage').selectOption('vehicle');assert.equal(await page.locator('[data-page=vehicle]').isVisible(),true);assert.equal(await page.locator('[data-page=simulation]').isVisible(),true);
   await page.locator('#splitPage').selectOption('');assert.deepEqual(errors,[]);
  }finally{await browser?.close();await host.close();}
