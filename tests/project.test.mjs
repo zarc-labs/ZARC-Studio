@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {Project,template,validate,architectures,types} from '../lab/domain.mjs';
-import {createWorkspaceProjectBinding,MAX_PROJECT_BYTES,createProject,createSessionLedger,parseProject,serializeProject,createProjectWorkspace,WORKSPACE_SCHEMA,MAX_WORKSPACE_PROJECTS,MAX_WORKSPACE_BYTES,createWorkspaceRecovery,WORKSPACE_RECOVERY_KEY,MAX_WORKSPACE_RECOVERY_BYTES,createP01NativeProject,parseP01DemandSchedule,P01_PROJECT_SCHEMA,P01_SCENARIO_SCHEMA,P01_SUSTAINED_SCHEMA} from '../lab/project.mjs';
+import {createWorkspaceProjectBinding,MAX_PROJECT_BYTES,createProject,createSessionLedger,parseProject,serializeProject,createProjectWorkspace,WORKSPACE_SCHEMA,MAX_WORKSPACE_PROJECTS,MAX_WORKSPACE_BYTES,createWorkspaceRecovery,WORKSPACE_RECOVERY_KEY,MAX_WORKSPACE_RECOVERY_BYTES,createP01NativeProject,parseP01DemandSchedule,P01_PROJECT_SCHEMA,P01_SCENARIO_SCHEMA,P01_SUSTAINED_SCHEMA,exportArchitectureSnapshot,parseArchitectureSnapshot,stageArchitectureRestore,resolveArchitectureRestore,MAX_ARCHITECTURE_SNAPSHOT_BYTES} from '../lab/project.mjs';
 const fixture=()=>readFileSync(new URL('../examples/lab-project.json',import.meta.url),'utf8');
 const vendor=()=>JSON.parse(readFileSync(new URL('../examples/lab-vendor.json',import.meta.url),'utf8'));
 const base=()=>JSON.parse(serializeProject(createProject({name:'Defect base',kind:'EV',architecture:'distributed'})));
@@ -308,4 +308,30 @@ test('shared editor handoff preserves other projects and rejects stale storage r
  assert.equal(JSON.parse(text).projects[1].name,'Edited');assert.equal(JSON.parse(text).active,1);
  await assert.rejects(second.save({...b,name:'Other edit'}),/stale/);assert.equal(second.state(),null);
  const latest=await second.load();assert.equal(latest.name,'Edited');second.invalidate();await assert.rejects(second.save(latest));
+});
+
+test('architecture snapshot is a configuration-only deterministic round trip',()=>{
+ const p=new Project(),before=p.snapshot();p.reposition('ecu-0',[1,2,3]);const after=p.snapshot();
+ const text=exportArchitectureSnapshot({...after,scratch:'exclude',token:'exclude'});
+ assert.equal(text,exportArchitectureSnapshot(after));assert.deepEqual(parseArchitectureSnapshot(text),after);
+ assert.deepEqual(Object.keys(JSON.parse(text)),['schema','configuration']);
+ const stage=stageArchitectureRestore(before,parseArchitectureSnapshot(text),'project-a');
+ assert.ok(Object.isFrozen(stage));assert.deepEqual(resolveArchitectureRestore(stage,before,'project-a'),after);
+});
+test('architecture snapshot rejects invalid inputs and foreign project labels',()=>{
+ const p=new Project(),before=p.snapshot();
+ assert.throws(()=>parseArchitectureSnapshot('{}'),/Unsupported architecture snapshot/);
+ assert.throws(()=>parseArchitectureSnapshot(' '.repeat(MAX_ARCHITECTURE_SNAPSHOT_BYTES+1)),/oversized/);
+ assert.throws(()=>parseArchitectureSnapshot(JSON.stringify({schema:'zarc-studio.architecture-snapshot/1',configuration:{}})),/Invalid project/);
+ assert.throws(()=>stageArchitectureRestore(before,{...before,name:'Different'},'p'),/name and vehicle kind/);
+ assert.throws(()=>stageArchitectureRestore(before,before,'p'),/already matches/);
+});
+test('snapshot review binds exact configuration and active project, restore is reversible',()=>{
+ const p=new Project(),before=p.snapshot();p.reposition('ecu-0',[1,2,3]);const after=p.snapshot();p.undo();
+ const stage=stageArchitectureRestore(before,after,'project-a');
+ assert.throws(()=>resolveArchitectureRestore(stage,before,'project-b'),/stale/);
+ const changed={...before,parameters:{...before.parameters,mass:2000}};
+ assert.throws(()=>resolveArchitectureRestore(stage,changed,'project-a'),/stale/);
+ assert.deepEqual(p.snapshot(),before);p.load(resolveArchitectureRestore(stage,p.snapshot(),'project-a'));
+ assert.deepEqual(p.snapshot(),after);assert.equal(p.undo(),true);assert.deepEqual(p.snapshot(),before);assert.equal(p.redo(),true);assert.deepEqual(p.snapshot(),after);
 });
