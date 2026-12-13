@@ -293,10 +293,12 @@
       "paths": [
         "core/project-context.mjs",
         "core/saved-project-build.mjs",
-        "core/semantic-rename.mjs"
+        "core/semantic-rename.mjs",
+        "core/assistant-policy.mjs"
       ],
       "tests": [
-        "tests/architecture.test.mjs"
+        "tests/architecture.test.mjs",
+        "tests/assistant-policy.test.mjs"
       ],
       "rationale": "Current reusable engineering component or clean-sheet composition; review leads only, no execution claim."
     },
@@ -314,12 +316,14 @@
         "studio/requirements.mjs",
         "studio/runtime.mjs",
         "studio/scenario-worker.mjs",
-        "studio/digital-twin.mjs"
+        "studio/digital-twin.mjs",
+        "studio/assistant-workspace.mjs"
       ],
       "tests": [
         "tests/next-studio.test.mjs",
         "tests/runtime-workspace.test.mjs",
-        "tests/digital-twin.test.mjs"
+        "tests/digital-twin.test.mjs",
+        "tests/assistant-policy.test.mjs"
       ],
       "rationale": "Current reusable engineering component or clean-sheet composition; review leads only, no execution claim."
     },
@@ -361,6 +365,18 @@
         "tests/native-twin-observations.test.mjs"
       ],
       "rationale": "Read-only projection of validated project configuration and admitted measurement data. No independent authority or invented observation."
+    },
+    {
+      "id": "assistant-provider-broker",
+      "layer": "services",
+      "decision": "adapter",
+      "paths": [
+        "services/assistant-broker.mjs"
+      ],
+      "tests": [
+        "tests/assistant-broker.test.mjs"
+      ],
+      "rationale": "Explicitly authorized operator-configured model transport; no file, deployment, execution or evidence authority."
     }
   ]
 }

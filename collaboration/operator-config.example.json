@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "port": 9443,
+  "tls": {
+    "origin": "https://collaboration.example.invalid:9443",
+    "bindAddress": "127.0.0.1",
+    "keyFile": "REPLACE_WITH_ABSOLUTE_PRIVATE_KEY_PATH",
+    "certFile": "REPLACE_WITH_ABSOLUTE_CERTIFICATE_CHAIN_PATH"
+  },
+  "projects": [],
+  "credentials": []
+}

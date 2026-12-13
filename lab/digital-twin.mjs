@@ -1,3 +1,4 @@
+import {parseDbcProfile} from './dbc-profile.mjs';
 // Versioned portable hierarchy. No provider authentication or runtime inference.
 function createTwinAPI(){
  const SCHEMA='studio.digital-twin/1',MAX_BYTES=8388608,MAX_NODES=20000,MAX_EDGES=60000;
@@ -6,7 +7,9 @@ function createTwinAPI(){
  const fail=m=>{throw Error(m)},copy=v=>JSON.parse(JSON.stringify(v));
  const str=(v,max=256)=>typeof v==='string'&&v.length>0&&v.length<=max;
  const ident=v=>str(v,512)&&/^[A-Za-z0-9][A-Za-z0-9._:%/-]*$/.test(v);
- const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+ const object=v=>v!==null&&typeof v==='object'&&Object.getPrototypeOf(v)===Object.prototype;
+ const canonical=v=>Array.isArray(v)?'['+v.map(canonical).join(',')+']':object(v)?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}':JSON.stringify(v);
+ const byteLength=s=>{let n=0;for(const c of s){const p=c.codePointAt(0);n+=p<128?1:p<2048?2:p<65536?3:4;if(n>MAX_BYTES)return n;}return n;};
  const keys=(v,allowed)=>object(v)&&Object.keys(v).every(k=>allowed.includes(k));
  const scalar=v=>v===null||typeof v==='boolean'||typeof v==='number'&&Number.isFinite(v)||typeof v==='string'&&v.length<=1024;
  function validate(d){
@@ -27,17 +30,18 @@ function createTwinAPI(){
   return {byId,children,incoming,outgoing,root};
  }
  function model(document){
-  validate(document);const d=copy(document),index=validate(d);
-  const searchable=d.nodes.map(n=>[n,[n.id,n.name,n.kind,n.classification].join(' ').toLowerCase()]);let cachedTerms=null,cachedMatches=[];
+  validate(document);const raw=JSON.stringify(document);if(byteLength(raw)>MAX_BYTES)fail('Twin exceeds portable byte limit');const d=JSON.parse(raw),index=validate(d);
   const get=id=>{const n=index.byId.get(id);if(!n)fail('Unknown component: '+id);return n;};
   const ancestors=id=>{const path=[];for(let n=get(id);n;n=n.parent===null?null:get(n.parent))path.push(n);return path.reverse();};
+  const searchable=d.nodes.map(n=>[n,[n.id,n.name,n.kind,n.classification,n.source,...Object.entries(n.properties).flat(),...n.links.flatMap(l=>[l.kind,l.id,l.revision])].join(' ').toLowerCase()]);
+  let cachedTerms=null,cachedMatches=[];
   const search=(q='',offset=0,limit=100)=>{if(!Number.isSafeInteger(offset)||offset<0||!Number.isSafeInteger(limit)||limit<1||limit>500)fail('Invalid search window');const terms=String(q).toLowerCase().trim().split(/\s+/).filter(Boolean),key=JSON.stringify(terms);if(key!==cachedTerms){cachedMatches=searchable.filter(([,value])=>terms.every(t=>value.includes(t))).map(([n])=>n);cachedTerms=key;}return copy({total:cachedMatches.length,rows:cachedMatches.slice(offset,offset+limit)});};
   function childrenPage(id,offset=0,limit=100){get(id);if(!Number.isSafeInteger(offset)||offset<0||!Number.isSafeInteger(limit)||limit<1||limit>500)fail('Invalid children window');const ids=index.children.get(id);return {total:ids.length,rows:ids.slice(offset,offset+limit).map(cid=>copy(get(cid)))};}
-
   function impact(ids){const visited=new Set(ids),queue=[...visited];for(const id of queue)get(id);for(let i=0;i<queue.length;i++){const id=queue[i];const next=[...index.children.get(id),...index.incoming.get(id).filter(e=>['depends-on','allocated-to','implements'].includes(e.kind)).map(e=>e.from)];for(const n of next)if(!visited.has(n)){visited.add(n);queue.push(n);}}const initial=new Set(ids);return queue.filter(id=>!initial.has(id));}
-  return Object.freeze({root:index.root,document:()=>copy(d),node:id=>copy(get(id)),children:id=>{get(id);return index.children.get(id).slice();},childrenPage,path:id=>copy(ancestors(id)),search,relationships:id=>{get(id);return copy([...index.incoming.get(id),...index.outgoing.get(id)]);},impact,compare:ids=>ids.map(id=>copy(get(id))),host:id=>ancestors(id).find(n=>n.kind==='ecu')?.properties.projectEcuId??null});
+  function neighborhood(id,offset=0,limit=50){get(id);if(!Number.isSafeInteger(offset)||offset<0||!Number.isSafeInteger(limit)||limit<1||limit>100)fail('Invalid graph window');const current=get(id),all=[];if(current.parent!==null)all.push({from:current.parent,to:id,kind:'contains',classification:current.classification,source:current.source});for(const child of index.children.get(id)){const n=get(child);all.push({from:id,to:child,kind:'contains',classification:n.classification,source:n.source});}all.push(...index.incoming.get(id),...index.outgoing.get(id));const edges=all.slice(offset,offset+limit),ids=new Set([id]);for(const e of edges){ids.add(e.from);ids.add(e.to);}return copy({center:id,total:all.length,offset,nodes:[...ids].map(get),edges});}
+  return Object.freeze({root:index.root,neighborhood,document:()=>copy(d),node:id=>copy(get(id)),children:id=>{get(id);return index.children.get(id).slice();},childrenPage,path:id=>copy(ancestors(id)),search,relationships:id=>{get(id);return copy([...index.incoming.get(id),...index.outgoing.get(id)]);},impact,compare:ids=>ids.map(id=>copy(get(id))),host:id=>ancestors(id).find(n=>n.kind==='ecu')?.properties.projectEcuId??null});
  }
- function parse(text){if(typeof text!=='string'||text.length>MAX_BYTES||encodeURIComponent(text).replace(/%[0-9A-F]{2}/g,'x').length>MAX_BYTES)fail('Twin import exceeds byte limit');const d=JSON.parse(text);validate(d);d.origin='user-supplied';return model(d);}
+ function parse(text){if(typeof text!=='string'||text.length>MAX_BYTES||byteLength(text)>MAX_BYTES)fail('Twin import exceeds byte limit');const d=JSON.parse(text);validate(d);d.origin='user-supplied';return model(d);}
  function reference(p,datasetId='reference',revision='active-configuration'){
   const d={schema:SCHEMA,datasetId,revision,origin:'local-reference',nodes:[],edges:[]};
   const R='synthetic-reference',C='declared-configuration',S='Generic illustrative reference; not observed',P='Active validated Studio project configuration';
@@ -52,7 +56,34 @@ function createTwinAPI(){
   const linkKeys=new Set();for(const l of p.links){const k=JSON.stringify([l.from,l.to,l.kind]);if(!linkKeys.has(k)){linkKeys.add(k);edge(eid(l.from),eid(l.to),l.kind);}}
   return model(d);
  }
- function diff(before,after){const a=before.document(),b=after.document();if(a.datasetId!==b.datasetId)fail('Dataset identity mismatch');const am=new Map(a.nodes.map(n=>[n.id,JSON.stringify(n)])),bm=new Map(b.nodes.map(n=>[n.id,JSON.stringify(n)]));const edgeKey=e=>JSON.stringify([e.from,e.to,e.kind]);const ae=new Map(a.edges.map(e=>[edgeKey(e),JSON.stringify(e)])),be=new Map(b.edges.map(e=>[edgeKey(e),JSON.stringify(e)]));const compare=(x,y)=>({added:[...y.keys()].filter(k=>!x.has(k)),removed:[...x.keys()].filter(k=>!y.has(k)),changed:[...x.keys()].filter(k=>x.has(k)&&x.get(k)!==y.get(k))});return {nodes:compare(am,bm),edges:compare(ae,be)};}
- return {SCHEMA,MAX_BYTES,validate,model,parse,reference,diff};
+ function fromDbc(text,{datasetId,revision,source='User-provided restricted DBC profile'}={}){
+  const dbc=parseDbcProfile(text);
+  if(!ident(datasetId)||!str(revision)||!str(source,800))fail('Explicit DBC dataset identity, revision and source required');
+  const U='user-supplied',N='unavailable',S='synthetic-reference',origin=source+' · '+dbc.profile,container='Grouping only; no physical allocation asserted';
+  const d={schema:SCHEMA,datasetId,revision,origin:'user-supplied',nodes:[],edges:[]};
+  const add=(id,parent,kind,name,classification,properties={},src=origin)=>{d.nodes.push({id,parent,kind,name,classification,source:src,properties,links:[]});return id;};
+  const edge=(from,to,kind)=>d.edges.push({from,to,kind,classification:U,source:origin+' · declared message endpoint, not physical wiring'});
+  const nodeId=n=>'dbc:participant/'+encodeURIComponent(n);
+  add('vehicle',null,'vehicle','DBC dataset: '+datasetId,S,{dbcVersion:dbc.version},container);
+  add('domain','vehicle','domain','Declared CAN communication',S,{},container);
+  add('subsystem','domain','subsystem','Unmapped communication participants',S,{},container);
+  add('zone','subsystem','zone','No physical zone mapping',N,{},container);
+  const known=new Set(dbc.nodes);
+  const participants=new Set([...dbc.nodes,...dbc.messages.flatMap(m=>[m.sender,...m.signals.flatMap(v=>v.receivers)])]);
+  for(const n of participants){const p=nodeId(n),declared=known.has(n)&&n!=='Vector__XXX';add(p,'zone','ecu',n,declared?U:N,{physicalEcu:null,participantOnly:true});}
+  const defs=new Map();
+  for(const m of dbc.messages){
+   const p=nodeId(m.sender);let c=defs.get(p);
+   if(!c){c=add(p+'/messages',p,'component','Message definitions (not an executable component)',S,{},container);defs.set(p,c);}
+   const id=add('dbc:message/'+m.id,c,'interface',m.name,U,{canIdentifier:m.id,dlc:m.dlc,sender:m.sender,transport:'classic CAN'});
+   for(const v of m.signals){
+    const signal=add(id+'/signal/'+encodeURIComponent(v.name),id,'signal',v.name,U,{startBit:v.start,bitLength:v.length,byteOrder:v.byteOrder,signed:v.signed,factor:v.factor,offset:v.offset,min:v.min,max:v.max,unit:v.unit,value:null});
+    for(const receiver of v.receivers)edge(signal,nodeId(receiver),'network');
+   }
+  }
+  return model(d);
+ }
+ function diff(before,after){const a=before.document(),b=after.document();if(a.datasetId!==b.datasetId)fail('Dataset identity mismatch');const am=new Map(a.nodes.map(n=>[n.id,canonical({...n,links:[...n.links].sort((a,b)=>canonical(a)<canonical(b)?-1:canonical(a)>canonical(b)?1:0)})])),bm=new Map(b.nodes.map(n=>[n.id,canonical({...n,links:[...n.links].sort((a,b)=>canonical(a)<canonical(b)?-1:canonical(a)>canonical(b)?1:0)})]));const edgeKey=e=>JSON.stringify([e.from,e.to,e.kind]);const ae=new Map(a.edges.map(e=>[edgeKey(e),canonical(e)])),be=new Map(b.edges.map(e=>[edgeKey(e),canonical(e)]));const compare=(x,y)=>({added:[...y.keys()].filter(k=>!x.has(k)),removed:[...x.keys()].filter(k=>!y.has(k)),changed:[...x.keys()].filter(k=>x.has(k)&&x.get(k)!==y.get(k))});return {nodes:compare(am,bm),edges:compare(ae,be)};}
+ return {SCHEMA,MAX_BYTES,validate,model,parse,reference,diff,fromDbc};
 }
-export const {SCHEMA,MAX_BYTES,validate,model,parse,reference,diff}=createTwinAPI();
+export const {SCHEMA,MAX_BYTES,validate,model,parse,reference,diff,fromDbc}=createTwinAPI();

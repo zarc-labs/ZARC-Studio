@@ -33,7 +33,7 @@ async function start(){
  const menu=[...(process.platform==='darwin'?[{role:'appMenu'}]:[]),{label:'File',submenu:[{label:'New workspace window',accelerator:'CmdOrCtrl+Shift+N',click:()=>open('vehicle')},{label:'Close window',role:'close'},...(process.platform==='darwin'?[]:[{role:'quit'}])]},
  {label:'Edit',submenu:[{role:'undo'},{role:'redo'},{type:'separator'},{role:'cut'},{role:'copy'},{role:'paste'},{role:'selectAll'}]},
  {label:'Workspace',submenu:workspacePages.map(page=>({label:'Open '+page[0].toUpperCase()+page.slice(1)+' in new window',click:()=>open(page)}))},
- {label:'Window',submenu:[{role:'minimize'},{role:'zoom'},{label:'Recover visible window positions',click:()=>manager.recoverDisplays()}]}];
+ {label:'Window',submenu:[{role:'minimize'},{role:'zoom'},{label:'Next workspace window',accelerator:'CmdOrCtrl+Alt+PageDown',click:()=>manager.cycle(1)},{label:'Previous workspace window',accelerator:'CmdOrCtrl+Alt+PageUp',click:()=>manager.cycle(-1)},{label:'Recover visible window positions',click:()=>manager.recoverDisplays()}]}];
  Menu.setApplicationMenu(Menu.buildFromTemplate(menu));
  for(const name of ['display-added','display-removed','display-metrics-changed'])screen.on(name,()=>manager.recoverDisplays());
  if(retained?.windows.length&&dialog.showMessageBoxSync({type:'question',buttons:['Start new workspace','Restore window layout'],defaultId:0,cancelId:0,message:'Restore previous window positions and starting perspectives? Engineering artifacts require their own explicit recovery.'})===1)manager.restore(retained);
