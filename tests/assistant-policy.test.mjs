@@ -76,3 +76,13 @@ test('configuration write requires distinct grant and fresh eligible proposal',a
  r=await a.submit(a.prepare('configuration-proposal','rename',[cfg]).id);current='{"name":"Human edit"}';assert.throws(()=>a.applyConfiguration(r.id));assert.equal(writes,0);
  current=cfg.text;a.applyConfiguration(r.id);assert.equal(current,after);assert.equal(writes,1);assert.throws(()=>a.applyConfiguration(r.id));
 });
+
+test('isolated candidate creation has explicit action and cannot reuse approval',async()=>{
+ const cfg={id:'config',kind:'configuration',label:'Project',revision:'current',text:'{"name":"Original"}'};
+ const provider={id:'draft-model',local:true,respond:async()=>({answer:'Draft candidate',citations:['config'],uncertainty:'No safety approval',proposal:{kind:'configuration',target:'config',before:cfg.text,after:'{"name":"Candidate"}',rationale:'Separate candidate'}})};
+ let created=0;const a=createAssistant({scope:()=>1,providers:[provider],configuration:{validate:()=>true,canApply:(p,mode)=>mode==='candidate',apply:(p,mode)=>{assert.equal(mode,'candidate');created++;}}});
+ a.configure({...config,provider:provider.id,allowSource:false,allowConfiguration:true});
+ const r=await a.submit(a.prepare('configuration-proposal','draft candidate',[cfg]).id);
+ assert.throws(()=>a.applyConfiguration(r.id));assert.equal(created,0);
+ a.applyConfiguration(r.id,'candidate');assert.equal(created,1);assert.throws(()=>a.applyConfiguration(r.id,'candidate'));
+});
