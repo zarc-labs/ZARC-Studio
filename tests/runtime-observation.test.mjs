@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {describeRuntimeCapabilities,runtimeResourceEvidence} from '../studio/runtime-observation.mjs';
+import {describeRuntimeCapabilities,runtimeResourceEvidence,createRuntimeReportView,filterRuntimeReportRows} from '../studio/runtime-observation.mjs';
 
 const profile={id:'p01-sustained',mode:'emulated'};
 const counters={user_s:0,system_s:1.25,peak_rss_kib:123,major_faults:0,minor_faults:7};
@@ -42,4 +42,52 @@ test('capability list retains explicit refusals without revealing grant identity
  assert.match(s,/physical-health: UNAVAILABLE — No measurement/);
  assert.match(s,/authorization not-requested/);
  assert.throws(()=>describeRuntimeCapabilities({...profile,id:'foreign'},d));
+});
+
+const identity=(providerId,mode)=>({version:1,workspaceId:'workspace',projectId:'project',sessionGeneration:1,sessionId:'op-1',providerId,mode});
+const reportFor=(id,frames)=>({version:1,profile:id.providerId,mode:id.mode,origin:'fixture',sourceRevision:'a'.repeat(40),studioRevision:'b'.repeat(40),providerSha256:'c'.repeat(64),acceptance:'NOT RUN',frames,omissionReason:frames?null:'No admitted frame projection'});
+test('service states preserve false and zero, no fabricated clock',()=>{
+ const id=identity('native-service','native-host');
+ const view=createRuntimeReportView(id,reportFor(id,[{sequence:0,controller_epoch:1,guest_epoch:1,session:true,snapshot:false,availability_mask:0,service_available:false,restarts:0,service_expiries:0}]),'1.0.0');
+ assert.equal(view.rows[0].values.service_available,false);
+ assert.equal(view.rows[0].values.restarts,0);
+ assert.equal(view.rows[0].clock,null);
+ assert.equal(view.rows[0].timeMs,null);
+ assert.equal(view.identity.sessionId,'op-1');
+ assert.equal(view.clockMapping,'UNAVAILABLE');
+});
+test('guest components filter without inventing timestamps or mapping',()=>{
+ const id=identity('runtime-qemu-grant','emulated');
+ const v=createRuntimeReportView(id,reportFor(id,[{sequence:0,a_epoch:1,b_epoch:2,a_available:true,b_available:false,b_observed_value:-1}]),'1.0.0');
+ assert.equal(v.rows.length,2);
+ assert.equal(filterRuntimeReportRows(v,{component:'guest-b',query:'observed_value'}).length,1);
+ assert.equal(filterRuntimeReportRows(v,{component:'guest-a',query:'observed_value'}).length,0);
+ assert.equal(v.rows[1].values.observed_value,-1);
+ assert.equal(v.rows[1].timeMs,null);
+});
+test('Renode role clocks stay distinct even with identical uptime',()=>{
+ const id=identity('renode-native','emulated');
+ const f={run:'a',role:'sensor',sequence:0,device_uptime_ms:10,button:false,duty:0,captureSha256:'d'.repeat(64)};
+ const v=createRuntimeReportView(id,reportFor(id,[f,{...f,role:'body'}]),'1.0.0');
+ assert.equal(v.rows[0].timeMs,10);
+ assert.notEqual(v.rows[0].clock,v.rows[1].clock);
+ assert.equal(v.clockMapping,'UNAVAILABLE');
+});
+test('refuses foreign, malformed, oversized and synthetic reports; omission stays visible',()=>{
+ const id=identity('native-core','native-host'),r=reportFor(id,null);
+ const v=createRuntimeReportView(id,r,'1.0.0');
+ assert.equal(v.rows.length,0);
+ assert.equal(v.omissionReason,'No admitted frame projection');
+ assert.throws(()=>createRuntimeReportView({...id,providerId:'host-socket'},r,'1.0.0'));
+ assert.throws(()=>createRuntimeReportView({...id,mode:'synthetic'},r,'1.0.0'));
+ assert.throws(()=>createRuntimeReportView(id,{...r,frames:Array(33).fill({}),omissionReason:null},'1.0.0'));
+ assert.throws(()=>filterRuntimeReportRows(v,{query:'a'.repeat(201)}));
+ const service=identity('native-service','native-host');
+ assert.throws(()=>createRuntimeReportView(service,reportFor(service,[{sequence:0,service_available:false}]),'1.0.0'));
+});
+test('lockstep summaries stay separate and are not mapped to elapsed time',()=>{
+ const id=identity('runtime-lockstep','emulated');
+ const v=createRuntimeReportView(id,reportFor(id,[{kind:'clock-fixture-summary',clockBasis:'logical-grants',grants:10,last_ns:500000000},{kind:'combined-fixture-summary',clockBasis:'separate-logical-grants',captured_ns:10,request_ns:0,relay_ns:100,response_ns:200}]),'1.0.0');
+ assert.equal(v.rows[0].timeMs,null);assert.equal(v.rows[1].timeMs,null);
+ assert.notEqual(v.rows[0].component,v.rows[1].component);
 });
