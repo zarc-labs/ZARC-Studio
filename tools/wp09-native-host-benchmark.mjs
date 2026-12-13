@@ -47,6 +47,6 @@ try{
  report.status='MEASURED';
 }catch(e){report.status='FAILED';report.error=String(e.message??e);process.exitCode=1;}
 finally{
- if(child&&!exited){const start=performance.now();child.kill('SIGTERM');let result=await Promise.race([exit,delay(30000).then(()=>null)]);if(result===null){child.kill('SIGKILL');result=await exit;report.shutdownForced=true;}report.shutdownMs=performance.now()-start;report.shutdown=result;}
+ if(child&&!exited){const start=performance.now();child.kill('SIGTERM');let timer;let result;try{result=await Promise.race([exit,new Promise(resolve=>{timer=setTimeout(()=>resolve(null),30000);})]);}finally{clearTimeout(timer);}if(result===null){child.kill('SIGKILL');result=await exit;report.shutdownForced=true;}report.shutdownMs=performance.now()-start;report.shutdown=result;}
  report.finishedAt=new Date().toISOString();save();console.log(join(out,'run.json'));
 }
