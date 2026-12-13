@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import {projectReferenceHostFrames} from '../core/contracts.mjs';
 import {describeRuntimeCapabilities,runtimeResourceEvidence,createRuntimeReportView,filterRuntimeReportRows,inspectRuntimeMemorySummary,runtimeReportSeries,runtimeReportReplay,runtimeSeriesPlot,createProvisionalP01Series} from '../studio/runtime-observation.mjs';
 
 const profile={id:'p01-sustained',mode:'emulated'};
@@ -207,4 +208,34 @@ test('provisional P01 refuses foreign session, changed prefix and unadmitted fie
  assert.throws(()=>createProvisionalP01Series(p01Identity,provisional([{...provisionalFrame(1),campaignSha256:p01Pin}])),/Invalid provisional P01 frame/);
  assert.throws(()=>createProvisionalP01Series(p01Identity,provisional([{...provisionalFrame(1),hpc_bits:1}])),/HPC mismatch/);
  assert.throws(()=>createProvisionalP01Series(p01Identity,provisional([{...provisionalFrame(1),front_adc:-1}])),/Invalid provisional P01 frame/);
+});
+
+function referenceFixture(){
+ const frames=Array.from({length:24},(_,i)=>({sequence:i,start_ms:i*100,end_ms:(i+1)*100,quality:'FUNCTIONAL_MODEL_OUTPUT',reverse_authority:false,
+ inputs:{body:{lamp_request:1}},outputs:{diagnostic:{faults:i%3},thermal:{temp:20},gateway:{health:1},observer:{speed:100,soc:600}}}));
+ const records=frames.flatMap(f=>['front-left','backbone'].map((network,hop)=>({sequence:f.sequence,connection:['zone_fl','lamp_request','body','lamp_request'],route:'zone_fl-to-body',network,hop,value:1,datagram_sha256:'a'.repeat(64)})));
+ return {frames,delivery:{connection_deliveries:24,hop_deliveries:48,records_sha256:'b'.repeat(64),records}};
+}
+test('reference host socket projection counts actual retained local hops with logical time and fixture units',()=>{
+ const source=referenceFixture(),frames=projectReferenceHostFrames('host-socket',source);
+ assert.equal(frames.length,24);
+ assert.equal(frames[0].localHopCounts['front-left'],1);
+ assert.equal(frames[0].localHopCounts['rear-left'],0);
+ const id=identity('host-socket','native-host'),v=createRuntimeReportView(id,reportFor(id,frames),'1.0.0');
+ assert.equal(v.rows.length,144);
+ assert.equal(v.rows[0].values.fixtureTemperature,20);
+ assert.equal(v.rows[1].values.hopDeliveries,1);
+ assert.match(v.rows[1].kind,/not wire traffic/);
+ assert.equal(v.rows[1].timeMs,100);
+ assert.equal(runtimeReportSeries(v).find(s=>s.component==='front-left').points.length,24);
+});
+test('host-only reference reports never invent transport counts; reject altered or incomplete socket records',()=>{
+ const source=referenceFixture(),frames=projectReferenceHostFrames('host-vehicle',{...source,delivery:null});
+ assert.equal(frames[0].localHopCounts,null);
+ assert.equal(createRuntimeReportView(identity('host-vehicle','native-host'),reportFor(identity('host-vehicle','native-host'),frames),'1.0.0').rows.length,24);
+ const altered=referenceFixture();altered.delivery.records[0].value=2;
+ assert.throws(()=>projectReferenceHostFrames('host-socket',altered),/differs from admitted input/);
+ const missing=referenceFixture();missing.delivery.records.pop();missing.delivery.hop_deliveries--;
+ assert.throws(()=>projectReferenceHostFrames('host-socket',missing),/Incomplete or changing/);
+ assert.throws(()=>projectReferenceHostFrames('host-vehicle',source),/Unexpected delivery/);
 });

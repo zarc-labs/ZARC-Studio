@@ -6,7 +6,7 @@ import {openSync,closeSync,fstatSync,readSync,realpathSync,writeFileSync,fsyncSy
 import {createP01NativeProject,parseP01DemandSchedule,P01_SCENARIO_SCHEMA,P01_SUSTAINED_SCHEMA} from '../lab/project.mjs';
 import {isDeepStrictEqual} from 'node:util';
 import {CODES,fail,isStudioError} from '../core/errors.mjs';
-import {IPC,MAX_OPERATION_TIMEOUT_MS,isPlainObject,validateGrant,validateInvocation,validateBoundedJson,validateSustainedHostUsage,validateGrantHostTiming,validateNativeBatchHostUsage,createProvider,createResource,createOperationRunner,okResult,errorFromCaught} from '../core/contracts.mjs';
+import {IPC,MAX_OPERATION_TIMEOUT_MS,isPlainObject,validateGrant,validateInvocation,validateBoundedJson,validateSustainedHostUsage,validateGrantHostTiming,validateNativeBatchHostUsage,projectReferenceHostFrames,createProvider,createResource,createOperationRunner,okResult,errorFromCaught} from '../core/contracts.mjs';
 import {discoverRuntime,RuntimeSession} from '../runtime/bridge.mjs';
 
 export const RUNTIME_PROFILES=Object.freeze(Object.fromEntries(Object.entries({
@@ -51,6 +51,7 @@ const serviceFields={sequence:int,controller_epoch:int,guest_epoch:int,session:b
 const pairFields={sequence:int,a_epoch:int,b_epoch:int,a_available:bool,b_available:bool,b_observed_value:int};
 const coreEvents=['composed','started','request-admitted','request-repeated','queue-delivery','faulted','stopped'];
 function admittedFrames(profile,observations){
+ if(['host-vehicle','host-socket'].includes(profile))return Object.freeze(projectReferenceHostFrames(profile,observations).map(Object.freeze));
  if(['renode-native','renode-capture','qemu-zephyr-native','qemu-vectors'].includes(profile))return firmwareFrames(profile,observations);
  if(profile==='runtime-lockstep')return lockstepFrames(observations);
  if(profile==='p01-native')return p01Frames(observations);
