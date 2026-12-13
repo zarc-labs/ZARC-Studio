@@ -7,6 +7,7 @@ import {parseArgs} from 'node:util';
 import {createRuntimeRouter,RUNTIME_PROFILES} from './ipc.mjs';
 import {createDevelopmentService,storedProjectContext} from './development.mjs';
 import {validateBoundedJson} from '../core/contracts.mjs';
+import {createWorkspaceSelection} from '../core/workspace-selection.mjs';
 import {classifyBuildProjectBinding} from '../core/project-context.mjs';
 import {openWorkspaceStore} from '../services/storage.mjs';
 import {MAX_WORKSPACE_BYTES} from '../lab/project.mjs';
@@ -17,7 +18,7 @@ const assets=new Map([
  ['/','index.html'],['/index.html','index.html'],
  ...['app','digital-twin','runtime','runtime-observation','project-services','requirements','development','analysis','scenario-worker','engineering','measurement-tools','i18n','i18n-catalogs'].map(n=>['/studio/'+n+'.mjs','studio/'+n+'.mjs']),['/studio/style.css','studio/style.css'],
  ...['domain','digital-twin','electronic-assembly','native-twin-observations','project','renderer','vendor','gltf','vehicle-geometry','simulation-engine','simulation-reference','si-motion','virtual-hardware','measurement','instruments','topology-workspace','architecture-topology','measurement-analysis','architecture-model','architecture-viewport','dbc-profile','safety-project','network-observations','simulation-sweep'].map(n=>['/lab/'+n+'.mjs','lab/'+n+'.mjs']),
- ...['errors','contracts','clock','bus','schema','semantic-rename','project-context','saved-project-build','source-workbench'].map(n=>['/core/'+n+'.mjs','core/'+n+'.mjs']),
+ ...['errors','contracts','clock','bus','schema','semantic-rename','project-context','saved-project-build','source-workbench','workspace-selection'].map(n=>['/core/'+n+'.mjs','core/'+n+'.mjs']),
  ...['view','review','virtual-ecu'].map(n=>['/diagnostics/'+n+'.mjs','diagnostics/'+n+'.mjs']),
  ...['draft-model','trace-model','reqif','artifact-signature','draft-store','upstream-applicability'].map(n=>['/requirements/'+n+'.mjs','requirements/'+n+'.mjs']),
  ...['register','trace','evidence','features','upstream-baseline'].map(n=>['/requirements/'+n+'.json','requirements/'+n+'.json']),
@@ -59,6 +60,7 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
  const profiles=router.profileIds.map(id=>({id,...RUNTIME_PROFILES[id]}));
  const session=()=>({version:1,scope:router.getScope?.()??scope,profiles,...(router.projectSwitch?{projectSwitch:true}:{})});
  let origin,closing;
+ const selection=workspaceStore?createWorkspaceSelection(()=>workspaceStore.read()):null;
  async function bindBuild(job){
   if(job===null)return null;
   let current=null;
@@ -87,11 +89,20 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
      if(!development?.projectBuild)return reject(res,404,'Project build unavailable');
      return send(res,200,{version:1,build:await bindBuild(await development.observeProjectBuild())});
     }
+    if(req.method==='GET'&&req.url===workspacePath+'/selection'){
+     if(!selection)return reject(res,404,'Native workspace storage is not configured');
+     return send(res,200,selection.observe());
+    }
     if(req.method==='GET'&&req.url===workspacePath){
      if(!workspaceStore)return reject(res,404,'Native workspace storage is not configured');
-     try{return send(res,200,workspaceResult(await workspaceStore.read()))}catch{return reject(res,409,'Native workspace read refused; inspect operator storage')}
+     try{const record=await workspaceStore.read();selection?.revision(record.sha256);return send(res,200,workspaceResult(record))}catch{return reject(res,409,'Native workspace read refused; inspect operator storage')}
     }
     if(req.method!=='POST'||req.headers.origin!==origin)return reject(res,403,'Same-origin POST required');
+    if(req.url===workspacePath+'/selection'){
+     if(!selection)return reject(res,404,'Native workspace storage is not configured');
+     let value;try{value=await body(req)}catch{return reject(res,400,'Invalid shared selection request')}
+     try{return send(res,200,await selection.publish(value))}catch{return reject(res,409,'Shared selection refused; reload stored project revision')}
+    }
     if([workspacePath+'/save',workspacePath+'/restore'].includes(req.url)){
      if(!workspaceStore)return reject(res,404,'Native workspace storage is not configured');
      const save=req.url.endsWith('/save');let request;
@@ -103,7 +114,7 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
      }catch{return reject(res,400,'Invalid workspace storage request')}
      try{
       const result=save?await workspaceStore.save(JSON.stringify(request.workspace),request.expectedSha256):await workspaceStore.restorePrevious(request.expectedSha256);
-      return send(res,200,workspaceResult(result));
+      selection?.revision(result.sha256);return send(res,200,workspaceResult(result));
      }catch{return reject(res,409,'Native workspace write refused; reload the stored revision or inspect operator storage')}
     }
     if(req.url==='/api/v1/runtime-recovery/list'||req.url==='/api/v1/runtime-recovery/attach'){
