@@ -512,7 +512,17 @@ export const catalogs = {
     "helpComparison": "Only matching signal identities and compatible execution origins. No interpolation or inferred clock synchronization.",
     "helpCalibration": "Edit a validated local calibration document only. No ECU write or deployment.",
     "helpClockDomain": "Same source clock domain only. Each signal uses its own unit and scale; no assumed time synchronization.",
-    "helpTimeline": "Inspect consumed events in one source clock at a time; no common clock inferred."
+    "helpTimeline": "Inspect consumed events in one source clock at a time; no common clock inferred.",
+    "roleWorkspaceLabel": "Workspace role preset",
+    "rolePresetExplorer": "Explorer",
+    "rolePresetStudent": "Student",
+    "rolePresetEngineer": "Engineer",
+    "rolePresetDeveloper": "Developer",
+    "rolePresetOem": "OEM",
+    "rolePresetExecutive": "Executive",
+    "rolePresetApply": "Apply preset",
+    "rolePresetHelp": "Presets change presentation only, not project data or access permissions. Leaving a measurement view can pause replay.",
+    "rolePresetApplied": "{name} preset applied. Current project retained."
   },
   "de": {
     "assistant": "Engineering-Assistent",
@@ -1026,7 +1036,17 @@ export const catalogs = {
     "helpComparison": "Nur übereinstimmende Signalidentitäten und kompatible Ausführungsursprünge. Keine Interpolation oder abgeleitete Taktsynchronisierung.",
     "helpCalibration": "Nur validiertes lokales Kalibrierungsdokument bearbeiten. Kein Schreiben auf ECUs oder Deployment.",
     "helpClockDomain": "Nur dieselbe Quelltaktdomäne. Jedes Signal nutzt eigene Einheit und Skala; keine angenommene Zeitsynchronisierung.",
-    "helpTimeline": "Verarbeitete Ereignisse jeweils in einem Quelltakt prüfen; kein gemeinsamer Takt abgeleitet."
+    "helpTimeline": "Verarbeitete Ereignisse jeweils in einem Quelltakt prüfen; kein gemeinsamer Takt abgeleitet.",
+    "roleWorkspaceLabel": "Arbeitsbereichsvorlage nach Rolle",
+    "rolePresetExplorer": "Erkundung",
+    "rolePresetStudent": "Studierende",
+    "rolePresetEngineer": "Ingenieurwesen",
+    "rolePresetDeveloper": "Entwicklung",
+    "rolePresetOem": "OEM",
+    "rolePresetExecutive": "Management",
+    "rolePresetApply": "Vorlage anwenden",
+    "rolePresetHelp": "Vorlagen ändern nur die Darstellung, nicht Projektdaten oder Zugriffsrechte. Beim Verlassen der Messansicht kann die Wiedergabe pausieren.",
+    "rolePresetApplied": "Vorlage {name} angewendet. Das aktuelle Projekt bleibt erhalten."
   },
   "fr": {
     "assistant": "Assistant d’ingénierie",
@@ -1540,7 +1560,17 @@ export const catalogs = {
     "helpComparison": "Uniquement des identités de signaux concordantes et des origines d’exécution compatibles. Aucune interpolation ni synchronisation d’horloge déduite.",
     "helpCalibration": "Modifier uniquement un document local d’étalonnage validé. Aucune écriture ni déploiement sur ECU.",
     "helpClockDomain": "Même domaine d’horloge source uniquement. Chaque signal utilise sa propre unité et échelle ; aucune synchronisation temporelle supposée.",
-    "helpTimeline": "Inspecter les événements consommés dans une seule horloge source à la fois ; aucune horloge commune déduite."
+    "helpTimeline": "Inspecter les événements consommés dans une seule horloge source à la fois ; aucune horloge commune déduite.",
+    "roleWorkspaceLabel": "Préréglage d’espace de travail par rôle",
+    "rolePresetExplorer": "Exploration",
+    "rolePresetStudent": "Étudiant",
+    "rolePresetEngineer": "Ingénierie",
+    "rolePresetDeveloper": "Développement",
+    "rolePresetOem": "OEM",
+    "rolePresetExecutive": "Direction",
+    "rolePresetApply": "Appliquer le préréglage",
+    "rolePresetHelp": "Les préréglages modifient uniquement la présentation, pas les données du projet ni les droits d’accès. Quitter une vue de mesure peut suspendre la lecture.",
+    "rolePresetApplied": "Préréglage {name} appliqué. Le projet actuel est conservé."
   },
   "es": {
     "assistant": "Asistente de ingeniería",
@@ -2054,7 +2084,17 @@ export const catalogs = {
     "helpComparison": "Solo identidades de señal coincidentes y orígenes de ejecución compatibles. Sin interpolación ni sincronización de relojes inferida.",
     "helpCalibration": "Edite solo un documento de calibración local validado. Sin escritura en ECU ni despliegue.",
     "helpClockDomain": "Solo el mismo dominio de reloj de origen. Cada señal usa su propia unidad y escala; no se presupone sincronización temporal.",
-    "helpTimeline": "Inspeccione eventos consumidos de un reloj de origen cada vez; no se infiere reloj común."
+    "helpTimeline": "Inspeccione eventos consumidos de un reloj de origen cada vez; no se infiere reloj común.",
+    "roleWorkspaceLabel": "Preajuste del espacio de trabajo por función",
+    "rolePresetExplorer": "Exploración",
+    "rolePresetStudent": "Estudiante",
+    "rolePresetEngineer": "Ingeniería",
+    "rolePresetDeveloper": "Desarrollo",
+    "rolePresetOem": "OEM",
+    "rolePresetExecutive": "Dirección",
+    "rolePresetApply": "Aplicar preajuste",
+    "rolePresetHelp": "Los preajustes solo cambian la presentación, no los datos del proyecto ni los permisos de acceso. Salir de una vista de medición puede pausar la reproducción.",
+    "rolePresetApplied": "Preajuste {name} aplicado. Se conserva el proyecto actual."
   },
   "it": {
     "assistant": "Assistente di ingegneria",
@@ -2568,7 +2608,17 @@ export const catalogs = {
     "helpComparison": "Solo identità dei segnali corrispondenti e origini di esecuzione compatibili. Nessuna interpolazione o sincronizzazione dedotta degli orologi.",
     "helpCalibration": "Modifica solo un documento locale di calibrazione validato. Nessuna scrittura o distribuzione su ECU.",
     "helpClockDomain": "Solo lo stesso dominio di clock sorgente. Ogni segnale usa unità e scala proprie; nessuna sincronizzazione temporale presunta.",
-    "helpTimeline": "Ispeziona gli eventi consumati di un clock sorgente alla volta; nessun clock comune dedotto."
+    "helpTimeline": "Ispeziona gli eventi consumati di un clock sorgente alla volta; nessun clock comune dedotto.",
+    "roleWorkspaceLabel": "Preimpostazione dell’area di lavoro per ruolo",
+    "rolePresetExplorer": "Esplorazione",
+    "rolePresetStudent": "Studente",
+    "rolePresetEngineer": "Ingegneria",
+    "rolePresetDeveloper": "Sviluppo",
+    "rolePresetOem": "OEM",
+    "rolePresetExecutive": "Direzione",
+    "rolePresetApply": "Applica preimpostazione",
+    "rolePresetHelp": "Le preimpostazioni modificano solo la presentazione, non i dati del progetto o i permessi di accesso. Uscire dalla vista di misurazione può sospendere la riproduzione.",
+    "rolePresetApplied": "Preimpostazione {name} applicata. Il progetto corrente viene mantenuto."
   },
   "pt": {
     "assistant": "Assistente de engenharia",
@@ -3082,7 +3132,17 @@ export const catalogs = {
     "helpComparison": "Apenas identidades de sinais coincidentes e origens de execução compatíveis. Sem interpolação ou sincronização de relógios inferida.",
     "helpCalibration": "Editar apenas um documento de calibração local validado. Sem escrita em ECU ou implementação.",
     "helpClockDomain": "Apenas o mesmo domínio de relógio de origem. Cada sinal usa a sua unidade e escala; não se presume sincronização temporal.",
-    "helpTimeline": "Inspecionar eventos consumidos de um relógio de origem de cada vez; sem relógio comum inferido."
+    "helpTimeline": "Inspecionar eventos consumidos de um relógio de origem de cada vez; sem relógio comum inferido.",
+    "roleWorkspaceLabel": "Predefinição do espaço de trabalho por função",
+    "rolePresetExplorer": "Exploração",
+    "rolePresetStudent": "Estudante",
+    "rolePresetEngineer": "Engenharia",
+    "rolePresetDeveloper": "Desenvolvimento",
+    "rolePresetOem": "OEM",
+    "rolePresetExecutive": "Direção",
+    "rolePresetApply": "Aplicar predefinição",
+    "rolePresetHelp": "As predefinições alteram apenas a apresentação, não os dados do projeto nem as permissões de acesso. Sair de uma vista de medição pode pausar a reprodução.",
+    "rolePresetApplied": "Predefinição {name} aplicada. O projeto atual foi mantido."
   },
   "zh-Hans": {
     "assistant": "工程助手",
@@ -3596,7 +3656,17 @@ export const catalogs = {
     "helpComparison": "仅匹配的信号标识及兼容的执行来源。不进行插值或推断时钟同步。",
     "helpCalibration": "仅编辑经过验证的本地标定文档。不写入 ECU 或部署。",
     "helpClockDomain": "仅同一源时钟域。每个信号使用自身单位和比例；不假定时间同步。",
-    "helpTimeline": "每次检查一个源时钟中的已处理事件；不推断公共时钟。"
+    "helpTimeline": "每次检查一个源时钟中的已处理事件；不推断公共时钟。",
+    "roleWorkspaceLabel": "按角色选择工作区预设",
+    "rolePresetExplorer": "探索",
+    "rolePresetStudent": "学生",
+    "rolePresetEngineer": "工程师",
+    "rolePresetDeveloper": "开发人员",
+    "rolePresetOem": "OEM",
+    "rolePresetExecutive": "管理层",
+    "rolePresetApply": "应用预设",
+    "rolePresetHelp": "预设仅更改显示方式，不更改项目数据或访问权限。离开测量视图可能会暂停回放。",
+    "rolePresetApplied": "已应用{name}预设。当前项目保持不变。"
   },
   "zh-Hant": {
     "assistant": "工程助理",
@@ -4110,7 +4180,17 @@ export const catalogs = {
     "helpComparison": "僅相符的訊號識別及相容的執行來源。不進行內插或推斷時脈同步。",
     "helpCalibration": "僅編輯已驗證的本機校正文件。不寫入 ECU 或部署。",
     "helpClockDomain": "僅同一來源時脈域。各訊號使用自身單位與比例；不假設時間同步。",
-    "helpTimeline": "每次檢查一個來源時脈中的已處理事件；不推斷共同時脈。"
+    "helpTimeline": "每次檢查一個來源時脈中的已處理事件；不推斷共同時脈。",
+    "roleWorkspaceLabel": "依角色選擇工作區預設",
+    "rolePresetExplorer": "探索",
+    "rolePresetStudent": "學生",
+    "rolePresetEngineer": "工程師",
+    "rolePresetDeveloper": "開發人員",
+    "rolePresetOem": "OEM",
+    "rolePresetExecutive": "管理階層",
+    "rolePresetApply": "套用預設",
+    "rolePresetHelp": "預設僅變更顯示方式，不變更專案資料或存取權限。離開量測檢視可能會暫停重播。",
+    "rolePresetApplied": "已套用{name}預設。目前專案保持不變。"
   },
   "ja": {
     "assistant": "エンジニアリングアシスタント",
@@ -4624,7 +4704,17 @@ export const catalogs = {
     "helpComparison": "信号識別と実行元が適合する場合のみ。補間や推定によるクロック同期はありません。",
     "helpCalibration": "検証済みローカルキャリブレーション文書のみ編集します。ECU への書き込みやデプロイはありません。",
     "helpClockDomain": "同一ソースクロックドメインのみ。各信号は固有の単位とスケールを使用し、時刻同期を仮定しません。",
-    "helpTimeline": "一度に1つのソースクロックで処理済みイベントを確認します。共通クロックは推定しません。"
+    "helpTimeline": "一度に1つのソースクロックで処理済みイベントを確認します。共通クロックは推定しません。",
+    "roleWorkspaceLabel": "役割別ワークスペースプリセット",
+    "rolePresetExplorer": "探索",
+    "rolePresetStudent": "学生",
+    "rolePresetEngineer": "エンジニア",
+    "rolePresetDeveloper": "開発者",
+    "rolePresetOem": "OEM",
+    "rolePresetExecutive": "経営層",
+    "rolePresetApply": "プリセットを適用",
+    "rolePresetHelp": "プリセットは表示のみを変更し、プロジェクトデータやアクセス権限は変更しません。計測ビューを離れると再生が一時停止する場合があります。",
+    "rolePresetApplied": "{name}プリセットを適用しました。現在のプロジェクトは保持されます。"
   },
   "ko": {
     "assistant": "엔지니어링 어시스턴트",
@@ -5138,7 +5228,17 @@ export const catalogs = {
     "helpComparison": "일치하는 신호 식별 정보 및 호환 실행 출처만 사용합니다. 보간 또는 추론된 클록 동기화는 없습니다.",
     "helpCalibration": "검증된 로컬 보정 문서만 편집합니다. ECU 쓰기 또는 배포는 없습니다.",
     "helpClockDomain": "동일한 소스 클록 도메인만 사용합니다. 각 신호는 자체 단위 및 축척을 사용하며 시간 동기화를 가정하지 않습니다.",
-    "helpTimeline": "한 번에 하나의 소스 클록에서 처리된 이벤트를 검사합니다. 공통 클록을 추론하지 않습니다."
+    "helpTimeline": "한 번에 하나의 소스 클록에서 처리된 이벤트를 검사합니다. 공통 클록을 추론하지 않습니다.",
+    "roleWorkspaceLabel": "역할별 작업 공간 프리셋",
+    "rolePresetExplorer": "탐색",
+    "rolePresetStudent": "학생",
+    "rolePresetEngineer": "엔지니어",
+    "rolePresetDeveloper": "개발자",
+    "rolePresetOem": "OEM",
+    "rolePresetExecutive": "경영진",
+    "rolePresetApply": "프리셋 적용",
+    "rolePresetHelp": "프리셋은 표시 방식만 변경하며 프로젝트 데이터나 접근 권한은 변경하지 않습니다. 측정 보기에서 벗어나면 재생이 일시 중지될 수 있습니다.",
+    "rolePresetApplied": "{name} 프리셋을 적용했습니다. 현재 프로젝트는 유지됩니다."
   },
   "hi": {
     "assistant": "इंजीनियरिंग सहायक",
@@ -5652,7 +5752,17 @@ export const catalogs = {
     "helpComparison": "केवल मेल खाने वाली सिग्नल पहचान और संगत निष्पादन स्रोत। कोई इंटरपोलेशन या अनुमानित क्लॉक सिंक्रोनाइज़ेशन नहीं।",
     "helpCalibration": "केवल सत्यापित स्थानीय कैलिब्रेशन दस्तावेज़ संपादित करें। ECU पर लेखन या डिप्लॉयमेंट नहीं।",
     "helpClockDomain": "केवल समान स्रोत क्लॉक डोमेन। हर सिग्नल की अपनी इकाई और स्केल है; समय समकालिकता नहीं मानी जाती।",
-    "helpTimeline": "एक बार में एक स्रोत क्लॉक में प्रयुक्त घटनाओं की जाँच करें; साझा क्लॉक का अनुमान नहीं।"
+    "helpTimeline": "एक बार में एक स्रोत क्लॉक में प्रयुक्त घटनाओं की जाँच करें; साझा क्लॉक का अनुमान नहीं।",
+    "roleWorkspaceLabel": "भूमिका के अनुसार कार्यक्षेत्र प्रीसेट",
+    "rolePresetExplorer": "अन्वेषण",
+    "rolePresetStudent": "विद्यार्थी",
+    "rolePresetEngineer": "इंजीनियर",
+    "rolePresetDeveloper": "डेवलपर",
+    "rolePresetOem": "OEM",
+    "rolePresetExecutive": "प्रबंधन",
+    "rolePresetApply": "प्रीसेट लागू करें",
+    "rolePresetHelp": "प्रीसेट केवल प्रस्तुति बदलते हैं, परियोजना डेटा या पहुँच अनुमतियाँ नहीं। मापन दृश्य छोड़ने पर रीप्ले रुक सकता है।",
+    "rolePresetApplied": "{name} प्रीसेट लागू किया गया। वर्तमान परियोजना सुरक्षित है।"
   },
   "ml": {
     "assistant": "എഞ്ചിനീയറിംഗ് അസിസ്റ്റന്റ്",
@@ -6166,7 +6276,17 @@ export const catalogs = {
     "helpComparison": "പൊരുത്തമുള്ള സിഗ്നൽ ഐഡന്റിറ്റികളും അനുയോജ്യമായ എക്സിക്യൂഷൻ ഉറവിടങ്ങളും മാത്രം. ഇന്റർപൊളേഷനോ അനുമാനിച്ച ക്ലോക്ക് സമന്വയമോ ഇല്ല.",
     "helpCalibration": "സാധൂകരിച്ച ലോക്കൽ കാലിബ്രേഷൻ ഡോക്യുമെന്റ് മാത്രം തിരുത്തുക. ECU-ലേക്ക് എഴുത്തോ ഡിപ്ലോയ്‌മെന്റോ ഇല്ല.",
     "helpClockDomain": "ഒരേ സോഴ്സ് ക്ലോക്ക് ഡൊമെയ്ൻ മാത്രം. ഓരോ സിഗ്നലിനും സ്വന്തം യൂണിറ്റും സ്കെയിലും; സമയ സമന്വയം അനുമാനിക്കുന്നില്ല.",
-    "helpTimeline": "ഒരേസമയം ഒരു സോഴ്സ് ക്ലോക്കിലെ ഉപയോഗിച്ച ഇവന്റുകൾ പരിശോധിക്കുക; പൊതുവായ ക്ലോക്ക് അനുമാനിക്കുന്നില്ല."
+    "helpTimeline": "ഒരേസമയം ഒരു സോഴ്സ് ക്ലോക്കിലെ ഉപയോഗിച്ച ഇവന്റുകൾ പരിശോധിക്കുക; പൊതുവായ ക്ലോക്ക് അനുമാനിക്കുന്നില്ല.",
+    "roleWorkspaceLabel": "റോൾ അനുസരിച്ചുള്ള വർക്ക്‌സ്‌പേസ് പ്രീസെറ്റ്",
+    "rolePresetExplorer": "പര്യവേക്ഷണം",
+    "rolePresetStudent": "വിദ്യാർത്ഥി",
+    "rolePresetEngineer": "എഞ്ചിനീയർ",
+    "rolePresetDeveloper": "ഡെവലപ്പർ",
+    "rolePresetOem": "OEM",
+    "rolePresetExecutive": "മാനേജ്‌മെന്റ്",
+    "rolePresetApply": "പ്രീസെറ്റ് പ്രയോഗിക്കുക",
+    "rolePresetHelp": "പ്രീസെറ്റുകൾ അവതരണരീതി മാത്രമേ മാറ്റൂ; പ്രോജക്റ്റ് ഡാറ്റയോ ആക്‌സസ് അനുമതികളോ മാറ്റില്ല. അളവെടുപ്പ് കാഴ്ചയിൽ നിന്ന് മാറുമ്പോൾ റീപ്ലേ താൽക്കാലികമായി നിർത്തിയേക്കാം.",
+    "rolePresetApplied": "{name} പ്രീസെറ്റ് പ്രയോഗിച്ചു. നിലവിലെ പ്രോജക്റ്റ് നിലനിർത്തി."
   },
   "ar": {
     "assistant": "مساعد هندسي",
@@ -6680,7 +6800,17 @@ export const catalogs = {
     "helpComparison": "فقط هويات الإشارات المتطابقة ومصادر التنفيذ المتوافقة. لا استيفاء ولا استنتاج لمزامنة الساعات.",
     "helpCalibration": "حرّر مستند معايرة محليًا تم التحقق منه فقط. لا كتابة إلى ECU أو نشر.",
     "helpClockDomain": "مجال ساعة المصدر نفسه فقط. لكل إشارة وحدتها ومقياسها؛ لا تُفترض مزامنة زمنية.",
-    "helpTimeline": "افحص الأحداث المستهلكة في ساعة مصدر واحدة كل مرة؛ لا يُستنتج وجود ساعة مشتركة."
+    "helpTimeline": "افحص الأحداث المستهلكة في ساعة مصدر واحدة كل مرة؛ لا يُستنتج وجود ساعة مشتركة.",
+    "roleWorkspaceLabel": "إعداد مسبق لمساحة العمل حسب الدور",
+    "rolePresetExplorer": "استكشاف",
+    "rolePresetStudent": "طالب",
+    "rolePresetEngineer": "مهندس",
+    "rolePresetDeveloper": "مطوّر",
+    "rolePresetOem": "OEM",
+    "rolePresetExecutive": "إدارة تنفيذية",
+    "rolePresetApply": "تطبيق الإعداد المسبق",
+    "rolePresetHelp": "تغيّر الإعدادات المسبقة طريقة العرض فقط، لا بيانات المشروع ولا أذونات الوصول. قد يتوقف التشغيل مؤقتًا عند مغادرة عرض القياس.",
+    "rolePresetApplied": "طُبّق إعداد {name} المسبق. تم الاحتفاظ بالمشروع الحالي."
   }
 };
 for (const catalog of Object.values(catalogs)) Object.freeze(catalog);

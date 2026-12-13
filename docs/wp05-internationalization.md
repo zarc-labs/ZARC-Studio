@@ -31,3 +31,5 @@ Full extraction of static/dynamic strings from all ten workbenches, translated v
 ## WP05 continuation — measurement and retained-observation presentation
 - Baseline 3817015a019bcf4730545ed197b9db5da22f3db6. Added 56 used catalog keys across all 13 languages (512 total keys per locale; 6656 messages). Translated measurement, replay, calibration, signal analysis, annotations, comparison and historical campaign controls and selected explanatory warnings. Recorded data, timestamps, identifiers and option values remain canonical.
 - Verified exact DOM identifier and select-option value preservation, catalog completeness and placeholder consistency. Remaining static and dynamic messages still require migration and browser and professional linguistic validation.
+
+- Reconciled concurrent role-preset localization from main a0c25392a5e641ca1bae0bdcd7113e206a4b42ce; total catalog keys now 522 per locale.
