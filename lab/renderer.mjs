@@ -1,7 +1,7 @@
 // Renderer candidate: locally installed Babylon.js only; never reads physical inputs.
 // WebGL 2 is used deliberately: WebGPU in the UMD build pulls external wasm, which this offline
 // candidate must not request. Imported assets are parsed by lab/gltf.mjs before any GPU work.
-import {parseAsset,describeAsset,textureBindingKey} from './gltf.mjs';
+import {parseAsset,describeAsset,textureBindingKey,decodeAssetBytes} from './gltf.mjs';
 import {createVehicleGeometry} from './vehicle-geometry.mjs';
 import {mountAssemblyGeometry} from './electronic-assembly.mjs';
 
@@ -330,7 +330,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
  const visibleViewport=()=>!document.hidden&&canvas.isConnected&&canvas.clientWidth>0&&canvas.clientHeight>0;
  function wake(ms=1000){if(disposed)return;wakeUntil=Math.max(wakeUntil,performance.now()+ms);if(visibleViewport())loopController?.resume();}
  const cameraWake=()=>wake(1500);for(const name of ['pointerdown','pointermove','pointerup','wheel','keydown'])canvas.addEventListener(name,cameraWake,{passive:true});
- const assetAlphaModes=new Map();
+ const assetAlphaModes=new Map(),assetTextureUrls=new Set();
  function textureFor(binding){return binding?assetTextures.get(textureBindingKey(binding)):null;}
  function configureTexture(texture,binding){const wrap={33071:B.Texture.CLAMP_ADDRESSMODE,33648:B.Texture.MIRROR_ADDRESSMODE,10497:B.Texture.WRAP_ADDRESSMODE};texture.wrapU=wrap[binding.wrapS];texture.wrapV=wrap[binding.wrapT];texture.gammaSpace=binding.colorSpace==='srgb';if(binding.role==='normal')texture.level=binding.level;return texture;}
  function sampling(binding){const nearest=binding.magFilter===9728;return ({9728:nearest?B.Texture.NEAREST_NEAREST:B.Texture.LINEAR_NEAREST,9729:nearest?B.Texture.NEAREST_LINEAR:B.Texture.BILINEAR_SAMPLINGMODE,9984:nearest?B.Texture.NEAREST_NEAREST_MIPNEAREST:B.Texture.LINEAR_NEAREST_MIPNEAREST,9985:nearest?B.Texture.NEAREST_LINEAR_MIPNEAREST:B.Texture.LINEAR_LINEAR_MIPNEAREST,9986:nearest?B.Texture.NEAREST_NEAREST_MIPLINEAR:B.Texture.LINEAR_NEAREST_MIPLINEAR,9987:nearest?B.Texture.NEAREST_LINEAR_MIPLINEAR:B.Texture.TRILINEAR_SAMPLINGMODE})[binding.minFilter]??B.Texture.TRILINEAR_SAMPLINGMODE;}
@@ -420,7 +420,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
  }
  function disposeAsset(){
   for(const surface of assetSurfaces.values()){opacityTargets.delete(surface.material);assetAlphaModes.delete(surface.material);surface.material.dispose();}assetSurfaces.clear();
-  for(const texture of assetTextures.values())texture.dispose();assetTextures.clear();
+  for(const texture of assetTextures.values())texture.dispose();assetTextures.clear();for(const url of assetTextureUrls)URL.revokeObjectURL(url);assetTextureUrls.clear();
   if(assetRoot)for(const mesh of assetRoot.getChildMeshes())mesh.dispose();
   for(const wheel of assetWheels)wheel.pivot.dispose();assetWheels.length=0;
   if(!assetRoot)return;
@@ -442,8 +442,9 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    checkAssetSignal(signal);
    if(bytes.byteLength!==file.size||bytes.byteLength>MAX_ASSET_BYTES)throw Error('Asset length changed');
    onProgress('validating',null);
-   const parsed=parseAsset(bytes);
-   const sha256=Array.from(new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+   const decodedAsset=await decodeAssetBytes(bytes,{signal});checkAssetSignal(signal);
+   const parsed=parseAsset(decodedAsset.bytes);
+   const digest=async data=>Array.from(new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('');const sha256=await digest(bytes),decodedSha256=decodedAsset.compression==='none'?sha256:await digest(decodedAsset.bytes);
    checkAssetSignal(signal);
    groupFilter='';componentId='';componentIsolated=false;disposeAsset();
    assetRoot=new B.TransformNode('asset',scene);assetRoot.parent=shell;assetRoot.setEnabled(false);
@@ -455,11 +456,11 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
     checkAssetSignal(signal);
     await new Promise((resolve,reject)=>{
      let settled=false,timer=null,url=null;
-     const finish=(error)=>{if(settled)return;settled=true;clearTimeout(timer);signal.removeEventListener('abort',abort);if(url)URL.revokeObjectURL(url);if(error)reject(error);else resolve();};
+     const finish=(error)=>{if(settled)return;settled=true;clearTimeout(timer);signal.removeEventListener('abort',abort);if(error)reject(error);else resolve();};
      const abort=()=>finish(new DOMException('Asset import cancelled','AbortError'));
      signal.addEventListener('abort',abort,{once:true});
      timer=setTimeout(()=>finish(Error('Asset texture decode timed out')),15000);
-     try{url=URL.createObjectURL(new Blob([image.bytes],{type:image.mimeType}));const texture=new B.Texture(url,scene,[9728,9729].includes(binding.minFilter),false,sampling(binding),()=>finish(),()=>finish(Error('Asset texture decode failed')));assetTextures.set(binding.key,texture);configureTexture(texture,binding);}catch(e){finish(e);}
+     try{url=URL.createObjectURL(new Blob([image.bytes],{type:image.mimeType}));assetTextureUrls.add(url);const texture=new B.Texture(url,scene,[9728,9729].includes(binding.minFilter),false,sampling(binding),()=>finish(),()=>finish(Error('Asset texture decode failed')));assetTextures.set(binding.key,texture);configureTexture(texture,binding);}catch(e){finish(e);}
     });
     checkAssetSignal(signal);onProgress('textures',++decoded/bindings.length);
    }
@@ -483,7 +484,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    }else mesh.parent=assetRoot;
   }
   checkAssetSignal(signal);
-  asset={description:describeAsset(parsed),sha256,title:parsed.title,revision:parsed.revision,units:parsed.units,triangles:parsed.triangles,materials:parsed.materials,images:parsed.images.length,textureBindings:bindings.length,textureBindingPixels:parsed.texturePlan.pixels,wheels:assetWheels.length,anchors:parsed.anchors.map(a=>({ecuId:a.ecuId,xyz:[a.xyz[0],a.xyz[1],-a.xyz[2]]}))};
+  asset={description:describeAsset(parsed),sha256,decodedSha256,compression:decodedAsset.compression,decodedBytes:decodedAsset.bytes.byteLength,title:parsed.title,revision:parsed.revision,units:parsed.units,triangles:parsed.triangles,materials:parsed.materials,images:parsed.images.length,textureBindings:bindings.length,textureBindingPixels:parsed.texturePlan.pixels,wheels:assetWheels.length,anchors:parsed.anchors.map(a=>({ecuId:a.ecuId,xyz:[a.xyz[0],a.xyz[1],-a.xyz[2]]}))};
   apply();
   report();
   onProgress('complete',1);
