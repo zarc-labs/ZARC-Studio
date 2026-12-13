@@ -7,7 +7,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | Layer | Files | May import | Node built-ins | Description |
 | --- | --- | --- | --- | --- |
 | core | 13 | nothing | refused | Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry, and the protocol-version-1 contracts shared by every consumer. Environment-neutral, so no Node built-in may appear here. |
-| domain | 29 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
+| domain | 31 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
 | view | 4 | core, domain | refused | Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state. |
 | studio | 15 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
 | services | 4 | core, domain | permitted | Trusted local storage and opt-in collaboration candidate services. No renderer imports or implicit filesystem authority; workspace and project-session services remain planned. |
@@ -17,7 +17,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | tooling | 22 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 4 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 88 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 89 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 
 ## Members
 
@@ -60,6 +60,8 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/simulation-sweep.mjs` imports: lab/domain.mjs, lab/simulation-engine.mjs, lab/simulation-reference.mjs
 - `lab/standards-inventory.mjs` imports: none
 - `lab/topology-workspace.mjs` imports: lab/architecture-topology.mjs, lab/domain.mjs, lab/project.mjs
+- `lab/twin-imports.mjs` imports: lab/digital-twin.mjs, lab/gltf.mjs
+- `lab/twin-registry.mjs` imports: none
 - `lab/vehicle-geometry.mjs` imports: none
 - `lab/vendor.mjs` imports: lab/domain.mjs
 - `lab/virtual-hardware.mjs` imports: core/errors.mjs
@@ -82,7 +84,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `studio/app.mjs` imports: core/assistant-context.mjs, core/source-workbench.mjs, diagnostics/view.mjs, lab/architecture-model.mjs, lab/domain.mjs, lab/measurement-analysis.mjs, lab/measurement.mjs, lab/project.mjs, lab/renderer.mjs, lab/simulation-reference.mjs, lab/vehicle-geometry.mjs, requirements/trace-model.mjs, studio/analysis.mjs, studio/assistant-workspace.mjs, studio/development.mjs, studio/digital-twin.mjs, studio/engineering.mjs, studio/i18n.mjs, studio/measurement-tools.mjs, studio/nested-docking.mjs, studio/project-services.mjs, studio/requirements.mjs, studio/runtime.mjs
 - `studio/assistant-workspace.mjs` imports: core/assistant-context.mjs, core/assistant-policy.mjs
 - `studio/development.mjs` imports: core/semantic-rename.mjs, ui/runtime-client.mjs
-- `studio/digital-twin.mjs` imports: lab/digital-twin.mjs, requirements/artifact-signature.mjs
+- `studio/digital-twin.mjs` imports: lab/digital-twin.mjs, lab/twin-imports.mjs, lab/twin-registry.mjs, requirements/artifact-signature.mjs
 - `studio/engineering.mjs` imports: lab/architecture-model.mjs, lab/dbc-profile.mjs, lab/network-observations.mjs, lab/safety-project.mjs
 - `studio/i18n-catalogs.mjs` imports: none
 - `studio/i18n.mjs` imports: studio/i18n-catalogs.mjs
@@ -240,6 +242,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/storage.test.mjs` imports: lab/project.mjs, services/storage.mjs
 - `tests/tasks.test.mjs` imports: none
 - `tests/topology-workspace.test.mjs` imports: lab/domain.mjs, lab/topology-workspace.mjs
+- `tests/twin-imports-registry.test.mjs` imports: lab/digital-twin.mjs, lab/twin-imports.mjs, lab/twin-registry.mjs, requirements/artifact-signature.mjs
 - `tests/upstream-applicability.test.mjs` imports: requirements/upstream-applicability.mjs
 - `tests/vehicle-geometry.test.mjs` imports: lab/domain.mjs, lab/vehicle-geometry.mjs
 - `tests/vendor.test.mjs` imports: lab/vendor.mjs
