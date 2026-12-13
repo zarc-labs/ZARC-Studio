@@ -137,6 +137,19 @@ export function projectPlotSegments(points,timeAxis,valueAxis){
 
 // Bounded presentation cache for an immutable recording. A new recording
 // identity invalidates every entry, even when signal keys are identical.
+// Immutable recording display cache. Cursor movement does not invalidate retained data.
+export function createRetainedPlotWindow(within){
+ if(typeof within!=='function')throw Error('Retained range function required');
+ let key=null,current=null;
+ return range=>{
+  if(!Array.isArray(range)||range.length!==2||!range.every(Number.isFinite)||range[0]>range[1])throw Error('Invalid retained time window');
+  if(key&&range[0]===key[0]&&range[1]===key[1])return current;
+  const retained=within(range),points=retained.map(p=>({time:p.timestamp.timeMs,value:p.quality==='valid'&&typeof p.value==='number'?p.value:null}));
+  let summary=null,distribution=null,budget=null,prepared=null;
+  current=Object.freeze({retained,points,plot(maxPoints=1000){if(maxPoints===1000)return summary??=boundedPlot(points);if(maxPoints!==budget){prepared=boundedPlot(points,maxPoints);budget=maxPoints;}return prepared;},histogram(){return distribution??=histogram(points);}});
+  key=range.slice();return current;
+ };
+}
 export function createRetainedSeriesCache(load,capacity=2){
  if(typeof load!=='function'||!Number.isSafeInteger(capacity)||capacity<1||capacity>8)throw Error('Invalid retained series cache');
  let recording=null;const entries=new Map();
@@ -145,7 +158,7 @@ export function createRetainedSeriesCache(load,capacity=2){
   if(!next||typeof next!=='object'||typeof key!=='string'||!key)throw Error('Invalid retained series selection');
   if(recording!==next){clear();recording=next;}
   if(entries.has(key)){const hit=entries.get(key);entries.delete(key);entries.set(key,hit);return hit;}
-  const series=load(next,key),within=createRetainedRangeIndex(series.points),entry={...series,within};
+  const series=load(next,key),within=createRetainedRangeIndex(series.points),entry={...series,within,plotWindow:createRetainedPlotWindow(within)};
   if(entries.size>=capacity)entries.delete(entries.keys().next().value);
   entries.set(key,entry);return entry;
  }
@@ -180,4 +193,27 @@ export function mediaCompanionText(record){
  if(record.kind==='video'){lines.push('','Operator scene descriptions (browser elapsed time, not encoded frame timestamps):');if(!cues.length)lines.push('None supplied.');for(const cue of cues)lines.push(cue.elapsedMs+' ms — '+cue.description);lines.push('','Sampled engineering state (not a complete visual transcript):');}else lines.push('','Engineering state (not a substitute for the visible image):');
  for(const state of states){lines.push((state.elapsedMs===undefined?'':state.elapsedMs+' ms — ')+'Displayed logical time: '+(state.logicalTimeMs??'unavailable')+'; execution logical time: '+(state.executionLogicalTimeMs??'unavailable')+'; selected ECU: '+(state.selectedEcu??'none')+'; view: '+(state.view??'unavailable')+'; speed: '+(state.speed??'unavailable')+'; camera: '+JSON.stringify(state.camera??null)+'; section: '+(state.sectionAxis??'off')+'; geometry group: '+(state.geometryGroup||'all')+'; geometry component: '+(state.geometryComponent||'all')+'.');}
  return lines.join('\n')+'\n';
+}
+
+// User-defined expectations for the bounded synthetic scenario, not normative
+// ZARC requirements or evidence of physical behavior.
+const scenarioAssertionUnits=Object.freeze({speed:'m/s',acceleration:'m/s²',position:'m',heading:'rad',energy:'kWh'});
+export function validateScenarioAssertions(value){
+ if(!Array.isArray(value)||value.length>64)throw Error('Use 0–64 scenario assertions');
+ const ids=new Set();
+ return Array.from(value,row=>{
+  if(!row||typeof row!=='object'||Array.isArray(row)||Object.keys(row).length!==4||!['testId','field','min','max'].every(k=>Object.hasOwn(row,k))||typeof row.testId!=='string'||!/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(row.testId)||ids.has(row.testId)||!Object.hasOwn(scenarioAssertionUnits,row.field)||typeof row.min!=='number'||typeof row.max!=='number'||!Number.isFinite(row.min)||!Number.isFinite(row.max)||row.min>row.max)throw Error('Invalid or duplicate scenario assertion');
+  ids.add(row.testId);return {testId:row.testId,field:row.field,min:row.min,max:row.max};
+ });
+}
+export function evaluateScenarioAssertions(definitions,output,total){
+ const checks=validateScenarioAssertions(definitions);
+ if(!Number.isSafeInteger(total)||total<1||total>2000||output?.version!==1||output.final?.clock?.elapsedMs!==total*100||output.final?.model?.metadata?.vehicleModel!=='si-motion/1'||!Array.isArray(output.frames)||output.frames.length!==Math.min(total,256)||output.dropped!==Math.max(0,total-256))throw Error('Invalid completed synthetic scenario output');
+ const vehicle=output.final.model.vehicle;
+ const results=checks.map(check=>{
+  const value=vehicle&&Object.hasOwn(vehicle,check.field)?vehicle[check.field]:null,available=typeof value==='number'&&Number.isFinite(value);
+  return {...check,unit:scenarioAssertionUnits[check.field],actual:available?value:null,status:!available?'NOT RUN':value>=check.min&&value<=check.max?'PASS':'FAIL'};
+ });
+ const status=results.some(r=>r.status==='FAIL')?'FAIL':!results.length||results.some(r=>r.status==='NOT RUN')?'NOT RUN':'PASS';
+ return {schema:'zarc-studio.synthetic-assertions/1',classification:'USER_DEFINED_SYNTHETIC_EXPECTATIONS_ONLY',status,results};
 }

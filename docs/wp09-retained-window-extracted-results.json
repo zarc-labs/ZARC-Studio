@@ -1,0 +1,43 @@
+{
+  "schema": "wp09-extracted-plot-window/1",
+  "candidateBlob": "022afa406c1a4e687b17a214e3e5a28b23cd73cf",
+  "clock": "Date.now millisecond resolution",
+  "scope": "10k samples, 30 repeated same-window preparations per batch; cache warmed; excludes rendering, cache creation and DOM",
+  "raw": {
+    "baseline": [
+      288,
+      284,
+      308,
+      287,
+      265,
+      265,
+      262,
+      280,
+      263
+    ],
+    "candidate": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "baseline": {
+    "median": 280,
+    "p95": 308,
+    "p99": 308,
+    "max": 308
+  },
+  "candidate": {
+    "median": 0,
+    "p95": 0,
+    "p99": 0,
+    "max": 0
+  },
+  "acceptance": "NOT RUN"
+}
