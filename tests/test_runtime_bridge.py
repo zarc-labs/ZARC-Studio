@@ -215,7 +215,8 @@ class ProviderProtocolTests(unittest.TestCase):
     def test_discovery_carries_the_protocol_alongside_the_revision(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            self.document(root)
+            path = self.document(root)
+            path.write_bytes(bridge.pinned_protocol_bytes())
             runner = SimpleNamespace(run=lambda argv, cwd: b"")
             with patch.object(bridge, "checkout", return_value="b" * 40):
                 info = bridge.discovery(runner, root, "b" * 40)
@@ -223,11 +224,35 @@ class ProviderProtocolTests(unittest.TestCase):
             self.assertEqual(info["provider_protocol"],
                              {"state": "advertised", "version": "1.0.0",
                               "supported": ["1.0.0", "1.0.0"], "reason": None})
-            (root / bridge.PROTOCOL_PATH).unlink()
+            path.write_bytes(path.read_bytes() + b"\n")
+            with patch.object(bridge, "checkout", return_value="b" * 40):
+                drift = bridge.discovery(runner, root, "b" * 40)
+            self.assertEqual(drift["provider_protocol"]["state"], "invalid")
+            self.assertIn("differs from the admitted", drift["provider_protocol"]["reason"])
+            path.unlink()
             with patch.object(bridge, "checkout", return_value="b" * 40):
                 silent = bridge.discovery(runner, root, "b" * 40)
             self.assertEqual(silent["provider_protocol"]["state"], "absent")
             self.assertEqual(set(silent["providers"]) , set(bridge.PROFILES))
+
+    def test_local_vendor_bytes_and_digests_are_verified(self):
+        actual = bridge.pinned_protocol_bytes()
+        source = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            vendor = root / "contracts/zarc-interfaces/studio-bridge/provider-protocol.json"
+            vendor.parent.mkdir(parents=True)
+            vendor.write_bytes(actual)
+            (root / "contracts/integrity.json").write_bytes(
+                (source / "contracts/integrity.json").read_bytes())
+            self.assertEqual(bridge.pinned_protocol_bytes(root), actual)
+            vendor.write_bytes(actual.replace(b"NOT RUN", b"INVALID", 1))
+            with self.assertRaisesRegex(ValueError, "digest differs"):
+                bridge.pinned_protocol_bytes(root)
+        with patch.object(bridge, "pinned_protocol_bytes", side_effect=ValueError("fixture")):
+            outcome = bridge.admitted_provider_protocol(Path.cwd())
+        self.assertEqual(outcome["state"], "invalid")
+        self.assertIn("integrity pin", outcome["reason"])
 
 
 if __name__ == '__main__':
