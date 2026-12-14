@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - '.github/workflows/zarc-browser-cutover.yml'
+      - 'runtime/native-host-revision.txt'
       - 'studio/**'
       - 'index.html'
       - 'tests/next-studio.test.mjs'
@@ -59,7 +60,13 @@ jobs:
           npx playwright install --with-deps chromium
           ZARC_REQUIRE_NEXT_STUDIO_BROWSER=1 node --test tests/next-studio.test.mjs
       - name: Verify actual native execution remains available
-        run: python3 -B tools/paired_native.py --source "$ZARC_SOURCE" --commit "$ZARC_COMMIT" --output "$RUNNER_TEMP/cutover-native"
+        run: |
+          set -euo pipefail
+          native_commit=$(cat runtime/native-host-revision.txt)
+          [[ "$native_commit" =~ ^[a-f0-9]{40}$ ]]
+          native_source="$RUNNER_TEMP/cutover-native-source"
+          git -C "$ZARC_SOURCE" worktree add --detach "$native_source" "$native_commit"
+          python3 -B tools/paired_native.py --source "$native_source" --commit "$native_commit" --output "$RUNNER_TEMP/cutover-native"
       - name: Retain native candidate evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

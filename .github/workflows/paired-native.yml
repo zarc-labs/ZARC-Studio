@@ -4,14 +4,14 @@ on:
   pull_request:
     paths:
       - 'tools/paired_native.py'
+      - 'runtime/native-host-revision.txt'
       - 'tests/test_paired_native.py'
       - '.github/workflows/paired-native.yml'
   workflow_dispatch:
     inputs:
       zarc_commit:
-        description: Exact trusted ZARC Git commit (40 lowercase hex characters)
-        required: true
-        default: '5d0c7ecd28697687b962c8a6528649f6e00806e6'
+        description: Exact trusted ZARC Git commit, or leave empty for the repository pin
+        required: false
 permissions:
   contents: read
 jobs:
@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
-      ZARC_COMMIT: ${{ inputs.zarc_commit || '5d0c7ecd28697687b962c8a6528649f6e00806e6' }}
+      ZARC_COMMIT: ${{ inputs.zarc_commit }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -35,6 +35,7 @@ jobs:
       - name: Checkout exact upstream and execute native host tests
         run: |
           set -euo pipefail
+          ZARC_COMMIT=${ZARC_COMMIT:-$(cat runtime/native-host-revision.txt)}
           [[ "$ZARC_COMMIT" =~ ^[a-f0-9]{40}$ ]]
           git clone --no-checkout https://github.com/zarc-labs/ZARC.git "$RUNNER_TEMP/paired-source"
           git -C "$RUNNER_TEMP/paired-source" checkout --detach "$ZARC_COMMIT"

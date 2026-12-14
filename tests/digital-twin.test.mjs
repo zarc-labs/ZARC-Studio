@@ -61,7 +61,13 @@ test('explorer-to-host and geometry-to-inspector selection with a minimal DOM fi
   twin.pickGeometry('ecu:a/assembly/pcb/processor');assert.ok(walk(inspector).some(e=>e.textContent==='Generic processor / SoC · processor'));
   find(inspector,'Explode assembly').onclick();assert.equal(visuals.at(-1).exploded,true);
   find(inspector,'Return to vehicle').onclick();assert.equal(visuals.at(-1),null);
-  const search=walk(root).find(e=>e.type==='search');search.value='Beta';search.oninput();find(root,'ecu · Beta').onclick();assert.deepEqual(picked,['b']);
+  const searchLabel=walk(root).find(e=>e.tagName==='label'&&e.textContent==='Search entire hierarchy');
+  const search=searchLabel?.children.find(e=>e.type==='search');
+  assert.ok(search,'The hierarchy search must be available');
+  search.value='Beta';search.oninput();
+  const beta=find(root,'ecu · Beta');
+  assert.ok(beta,'Hierarchy search must expose the Beta ECU');
+  beta.onclick();assert.deepEqual(picked,['b']);
   twin.focusHost();twin.refresh(fixture(),project,1,'a');assert.ok(walk(inspector).some(e=>e.textContent==='Alpha · ecu'));
   twin.restore(null);project='p2';twin.refresh(fixture(),project,2,'b');assert.equal(twin.dirty(),false);
  }finally{if(saved===undefined)delete globalThis.document;else globalThis.document=saved;}

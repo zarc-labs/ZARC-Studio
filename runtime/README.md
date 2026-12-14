@@ -4,12 +4,12 @@ Host-side, Linux-only initial implementation. The bridge invokes selected existi
 
 ## Reproduce locally, offline after provisioning
 
-Provision Git, Python 3, Node 22, GCC/Clang, CMake 3.21+ and CTest. Obtain separate clean Studio and ZARC Git checkouts once. The initial reference upstream revision is 9800eea6666e158f48b291eda43d99078f0bb36e. Execute on Linux (or a Linux VM/WSL2 filesystem); the supervisor explicitly refuses other hosts. No commercial tools required.
+Provision Git, Python 3, Node 22, GCC/Clang, CMake 3.21+ and CTest. Obtain separate clean Studio and ZARC Git checkouts once. Use the exact native host revision recorded in `native-host-revision.txt`. Execute on Linux (or a Linux VM/WSL2 filesystem); the supervisor explicitly refuses other hosts. No commercial tools required.
 
 From a committed, clean Studio checkout:
 
     export ZARC_SOURCE=/absolute/path/to/ZARC
-    export ZARC_COMMIT=9800eea6666e158f48b291eda43d99078f0bb36e
+    export ZARC_COMMIT=$(cat runtime/native-host-revision.txt)
     python3 -B runtime/bridge.py discover --source "$ZARC_SOURCE" --commit "$ZARC_COMMIT"
     python3 -B runtime/bridge.py run --source "$ZARC_SOURCE" --commit "$ZARC_COMMIT" --profile native-service --output /tmp/zarc-native-service-new --timeout 120
     node --test tests/runtime-bridge.test.mjs
