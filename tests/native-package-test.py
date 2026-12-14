@@ -1,6 +1,7 @@
 """Packaging mechanics tests; fixture bytes are not an Electron distribution."""
 import importlib.util
 import json
+import os
 from pathlib import Path
 import shutil
 import stat
@@ -125,6 +126,39 @@ class NativePackageTest(unittest.TestCase):
             self.assertEqual(first['entries'], 2)
             (b / 'sub' / 'source').write_text('changed')
             self.assertNotEqual(first, package.tree_fingerprint(b))
+
+    def test_staged_fingerprint_ignores_timestamps_but_records_empty_directories(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            payload = root / 'fixture'
+            payload.write_text('fixture only')
+            before = package.tree_fingerprint(root)
+            os.utime(payload, (1700000000, 1700000000))
+            self.assertEqual(package.tree_fingerprint(root), before)
+            (root / 'empty').mkdir()
+            after = package.tree_fingerprint(root)
+            self.assertEqual(after['entries'], before['entries'] + 1)
+            self.assertNotEqual(after['sha256'], before['sha256'])
+            (root / 'empty').rmdir()
+            self.assertEqual(package.tree_fingerprint(root), before)
+
+    @unittest.skipUnless(os.name == 'posix', 'POSIX executable bits unavailable')
+    def test_staged_fingerprint_records_executable_state_not_unrelated_mode_bits(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            payload = root / 'fixture'
+            payload.write_text('fixture only')
+            payload.chmod(0o644)
+            before = package.tree_fingerprint(root)
+            payload.chmod(0o600)
+            self.assertEqual(package.tree_fingerprint(root), before)
+            payload.chmod(0o700)
+            executable = package.tree_fingerprint(root)
+            self.assertNotEqual(executable['sha256'], before['sha256'])
+            payload.chmod(0o755)
+            self.assertEqual(package.tree_fingerprint(root), executable)
+            payload.chmod(0o644)
+            self.assertEqual(package.tree_fingerprint(root), before)
 
     @unittest.skipUnless(shutil.which('dpkg-deb'), 'dpkg-deb not available')
     def test_debian_fixture_reproducibility(self):
