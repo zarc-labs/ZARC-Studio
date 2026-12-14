@@ -48,7 +48,8 @@ class OfflineInstallTests(unittest.TestCase):
         self.addCleanup(self.server.shutdown)
         address = f"http://127.0.0.1:{self.server.server_port}"
         self.env = dict(os.environ, npm_config_registry=address, npm_config_audit="false",
-                        npm_config_fund="false", npm_config_fetch_retries="0")
+                        npm_config_fund="false", npm_config_fetch_retries="0",
+                        npm_config_update_notifier="false")
         # A lifecycle script would fail installation if the ignore-scripts policy regressed.
         manifest = {"name": "zarc-test-fixture", "version": "1.0.0",
                     "scripts": {"install": 'node -e "process.exit(99)"'}}
