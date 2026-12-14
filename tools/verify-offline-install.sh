@@ -58,6 +58,12 @@ stage=offline-install
 )
 stage=compare
 cd "$root"
+git rev-parse HEAD > "$evidence/studio-revision-recheck.txt"
+if ! cmp -s "$evidence/studio-revision.txt" "$evidence/studio-revision-recheck.txt"; then
+  echo "Source revision changed during offline install verification" >&2
+  exit 1
+fi
+git diff --exit-code HEAD -- package.json package-lock.json tools/verify-offline-install.sh
 sha256sum -c "$evidence/source-sha256.txt" > "$evidence/source-recheck.txt"
 cmp package.json "$restored/package.json"
 cmp package-lock.json "$restored/package-lock.json"
