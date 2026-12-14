@@ -213,7 +213,7 @@ export function createRenderLoopController(engine,frame){
  if(typeof engine?.runRenderLoop!=='function'||typeof engine?.stopRenderLoop!=='function'||typeof frame!=='function')throw TypeError('Invalid render-loop controller');
  let running=false,closed=false;
  const resume=()=>{if(closed||running)return false;running=true;try{engine.runRenderLoop(frame);}catch(e){running=false;throw e;}return true;};
- const suspend=()=>{if(!running)return false;running=false;engine.stopRenderLoop(frame);return true;};
+ const suspend=()=>{if(!running)return false;engine.stopRenderLoop(frame);running=false;return true;};
  return Object.freeze({resume,suspend,dispose(){closed=true;suspend();},get running(){return running;}});
 }
 

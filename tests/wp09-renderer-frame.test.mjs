@@ -23,6 +23,15 @@ test('render-loop controller resumes and suspends the same callback without dupl
  c.dispose();c.dispose();assert.equal(c.resume(),false);assert.equal(c.running,false);
  assert.deepEqual(calls,['start','stop','start','stop']);
 });
+test('failed engine stop remains retryable without registering another callback',()=>{
+ const active=new Set();let stops=0,starts=0;const frame=()=>{};
+ const c=createRenderLoopController({runRenderLoop(fn){starts++;active.add(fn);},stopRenderLoop(fn){if(++stops===1)throw Error('stop failed');active.delete(fn);}},frame);
+ assert.equal(c.resume(),true);
+ assert.throws(()=>c.suspend(),/stop failed/);assert.equal(c.running,true);
+ assert.equal(c.resume(),false);assert.equal(starts,1);assert.deepEqual([...active],[frame]);
+ assert.equal(c.suspend(),true);assert.equal(c.running,false);assert.equal(active.size,0);
+ c.dispose();assert.equal(c.resume(),false);
+});
 test('failed engine start can be retried without a stale running state',()=>{
  let attempts=0;const c=createRenderLoopController({runRenderLoop(){if(++attempts===1)throw Error('start failed');},stopRenderLoop(){}},()=>{});
  assert.throws(()=>c.resume(),/start failed/);assert.equal(c.running,false);assert.equal(c.resume(),true);c.dispose();
