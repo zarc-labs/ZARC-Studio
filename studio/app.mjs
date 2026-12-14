@@ -520,6 +520,32 @@ $('sourceText').oninput=()=>{sourceDirty=true;commitSource();renderSourceDocs();
 $('sourceSave').onclick=()=>guard(()=>{const name=$('sourceName').value.trim();if(!name||/[\\/]/.test(name)||sourceDocs.some((d,i)=>i!==sourceActive&&d.name===name))throw Error('Use a unique simple filename.');download(name,$('sourceText').value,'text/plain');$('sourceName').value=name;sourceDirty=false;commitSource();renderSourceDocs();});
 $('sourceSearchAll').onclick=()=>guard(()=>{commitSource();const query=$('sourceFind').value,rows=[];for(const [i,d] of sourceDocs.entries())for(const h of findSource(d.text,query)){if(rows.length>=5000)throw Error(t('searchLimit'));rows.push([d.name,h.start,button('Open match',()=>{if(sourceDocs[i]?.text!==d.text)throw Error(t('documentChanged'));switchSource(i);$('sourceText').focus();$('sourceText').setSelectionRange(h.start,h.end);sourcePosition();})]);}table($('sourceMatches'),['Document','Offset','Action'],rows.slice(0,500));notify(rows.length+' matches; first 500 displayed.');});
 $('sourceExportAll').onclick=()=>guard(()=>{commitSource();const names=sourceDocs.map(d=>d.name.trim());if(names.some(n=>!n||/[\\/]/.test(n))||new Set(names).size!==names.length)throw Error('Resolve invalid or duplicate names before export.');download('zarc-scratch-source.json',json({schema:'zarc-studio.scratch-source/1',documents:sourceDocs.map((d,i)=>({name:names[i],text:d.text}))}));sourceDocs=sourceDocs.map(d=>({...d,dirty:false}));sourceDirty=false;renderSourceDocs();});
+$('sourceImportAll').onchange=event=>{
+ const file=event.target.files?.[0];event.target.value='';if(!file)return;
+ const owner=projectId,revision=generation,sourceEpoch=assistantSourceEpoch;
+ commitSource();const before=JSON.stringify(sourceDocs),active=sourceActive;
+ void guard(async()=>{
+  if(!Number.isSafeInteger(file.size)||file.size<1||file.size>3000000)throw Error('Document bundle outside permitted size.');
+  const bytes=await file.arrayBuffer();if(bytes.byteLength!==file.size||bytes.byteLength>3000000)throw Error('Document bundle changed while reading.');
+  const v=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+  const exact=(x,keys)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
+  if(!exact(v,['schema','documents'])||v.schema!=='zarc-studio.scratch-source/1'||!Array.isArray(v.documents)||v.documents.length<1||v.documents.length>32)throw Error('Invalid source bundle.');
+  const names=new Set();let total=0;const encoder=new TextEncoder();
+  const next=v.documents.map(d=>{
+   if(!exact(d,['name','text'])||typeof d.name!=='string'||!d.name.trim()||d.name!==d.name.trim()||d.name.length>100||/[\\/]/.test(d.name)||/[\u0000-\u001f\u007f]/.test(d.name)||d.name==='.'||d.name==='..'||names.has(d.name)||typeof d.text!=='string'||d.text.length>1000000)throw Error('Invalid or duplicate document name or text.');
+   const size=encoder.encode(d.text).length;if(size>1000000||(total+=size)>2000000)throw Error('Source bundle exceeds text budget.');
+   names.add(d.name);return {name:d.name,text:d.text,dirty:true};
+  });
+  const fresh=()=>{commitSource();return !appClosed&&projectId===owner&&generation===revision&&assistantSourceEpoch===sourceEpoch&&sourceActive===active&&JSON.stringify(sourceDocs)===before&&!development.active();};
+  if(!fresh())throw Error('Active project or local documents changed during import.');
+  if(!confirm('Replace the active project scratch documents with '+next.length+' imported documents? Export local edits first. Other projects and host files are unchanged.'))return;
+  if(!fresh())throw Error('Local documents changed before import.');
+  assistantSourceEpoch++;sourceDocs=next;sourceActive=0;
+  $('sourceName').value=next[0].name;$('sourceText').value=next[0].text;sourceDirty=true;
+  invalidateSourceTools();sourcePosition();renderSourceDocs();checkpointScratch();
+  notify('Imported '+next.length+' scratch documents into this project only.');
+ });
+};
 let searchIndex=-1,replacePreview=null,outline=[],outlineSource=null,suggestions=[],suggestionSource=null;
 function invalidateSourceTools(){replacePreview=null;$('sourceApply').disabled=true;outline=[];outlineSource=null;opts('sourceSymbols',[]);$('sourceJump').disabled=true;suggestions=[];suggestionSource=null;opts('sourceSuggestions',[]);$('sourceInsert').disabled=true;searchIndex=-1;}
 function sourcePosition(){const field=$('sourceText'),lines=field.value.slice(0,field.selectionStart).split('\n');$('sourcePosition').textContent=t('sourcePosition',{line:displayNumber(lines.length,{useGrouping:false}),column:displayNumber(lines.at(-1).length+1,{useGrouping:false}),language:sourceLanguage($('sourceName').value)});}
