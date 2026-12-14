@@ -11,7 +11,7 @@ import {sourceLanguage,sourceSymbols,parseCompilerDiagnostics,summarizeRecordedT
 import {discoverExtensionsV1,EXTENSION_SDK_V1} from '../lab/extension-sdk-v1.mjs';
 import {importP01Campaign,MAX_P01_CAMPAIGN_BYTES} from '../lab/measurement.mjs';
 import {webcrypto} from 'node:crypto';
-import {inspectDelivery,MAX_DELIVERY_BYTES} from '../contracts/delivery-preview.mjs';
+import {inspectDelivery,MAX_DELIVERY_BYTES} from './delivery-preview.mjs';
 
 const HELP = `ZARC Studio CLI (local configuration only)
 Usage:

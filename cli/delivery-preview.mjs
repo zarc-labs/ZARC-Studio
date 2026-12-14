@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 // Read-only structural inspection; semantic verification remains upstream.
-import {loadContractPackage,admitDeliveryRecord,DELIVERY_SCHEMA_PATH} from './contract-package.mjs';
+import {loadContractPackage,admitDeliveryRecord,DELIVERY_SCHEMA_PATH} from '../contracts/contract-package.mjs';
 import {validateBoundedJson} from '../core/contracts.mjs';
 
 export const MAX_DELIVERY_BYTES=2*1024*1024;
