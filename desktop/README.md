@@ -8,10 +8,11 @@ The product is the browser workspace plus this trusted Node loopback host: `npm 
 
 The Electron shell (`desktop/native-shell.mjs`, kept as `package.json` `main` with `mainStatus: candidate-only` and a `desktopCandidate` declaration) is a candidate surface, not the product. Electron is not installed and not an admitted dependency: `package.json`, `package-lock.json` and the CI install carry no electron entry, and Electron binary admission remains pending owner review ([platform stack](../docs/platform-stack.md)). `npm run start:desktop-candidate` therefore only resolves when an operator separately supplies a reviewed Electron executable on `PATH`; it has not been executed here and its native framework, installer and host matrix remain NOT_QUALIFIED. No claim of desktop product readiness or launchability from a clean clone is made.
 
-From a committed clean Studio checkout, with a separate clean pinned ZARC checkout and an existing empty or dedicated output directory outside both repositories:
+From the root of a committed clean Studio checkout, with a separate clean ZARC checkout at the exact revision in `runtime/native-host-revision.txt` and an existing empty or dedicated output directory outside both repositories:
 
     npm ci --ignore-scripts
-    npm run start:workspace -- --authorize-runtime --source /absolute/ZARC --commit 9800eea6666e158f48b291eda43d99078f0bb36e --output-root /absolute/evidence --profile native-service --profile native-core-scenario
+    export ZARC_COMMIT=$(cat runtime/native-host-revision.txt)
+    npm run start:workspace -- --authorize-runtime --source /absolute/ZARC --commit "$ZARC_COMMIT" --output-root /absolute/evidence --profile native-service --profile native-core-scenario
 
 Open the printed loopback workspace URL, select Simulation Studio and enter the printed operator token. The token is held in browser memory only; do not share it. The host binds IPv4 loopback, checks Host, Origin and token, serves only exact static paths and admits only configured fixed profiles. Do not expose it through a proxy or port forwarding. This is a trusted local development host, not a security sandbox or a multi-user server.
 
@@ -27,11 +28,13 @@ The new runtime perspective projects admitted native-core-scenario queue deliver
 
 ## Provisioned native firmware profiles
 
-After provisioning the exact upstream toolchain as documented in ../runtime/README.md, select only operator-trusted absolute paths and independently selected emulator digests. Set timeout to 1790 seconds for firmware builds.
+After provisioning the exact upstream toolchain as documented in ../runtime/README.md, select only operator-trusted absolute paths and independently selected emulator digests. Set timeout to 1790 seconds for firmware builds. From the Studio root, read the same native host pin before launching:
 
-    npm run start:workspace -- --authorize-runtime --source /absolute/ZARC --commit 9800eea6666e158f48b291eda43d99078f0bb36e --output-root /absolute/evidence --timeout 1790 --profile renode-native --firmware-workspace /absolute/zephyr-workspace --firmware-sdk /absolute/zephyr-sdk --renode-sha256 "$RENODE_SHA256"
+    export ZARC_COMMIT=$(cat runtime/native-host-revision.txt)
 
-    npm run start:workspace -- --authorize-runtime --source /absolute/ZARC --commit 9800eea6666e158f48b291eda43d99078f0bb36e --output-root /absolute/evidence --timeout 1790 --profile qemu-zephyr-native --firmware-workspace /absolute/zephyr-workspace --firmware-sdk /absolute/zephyr-sdk --qemu-binary /usr/bin/qemu-system-arm --qemu-sha256 "$ARM_SHA256" --qemu-board qemu_cortex_m3
+    npm run start:workspace -- --authorize-runtime --source /absolute/ZARC --commit "$ZARC_COMMIT" --output-root /absolute/evidence --timeout 1790 --profile renode-native --firmware-workspace /absolute/zephyr-workspace --firmware-sdk /absolute/zephyr-sdk --renode-sha256 "$RENODE_SHA256"
+
+    npm run start:workspace -- --authorize-runtime --source /absolute/ZARC --commit "$ZARC_COMMIT" --output-root /absolute/evidence --timeout 1790 --profile qemu-zephyr-native --firmware-workspace /absolute/zephyr-workspace --firmware-sdk /absolute/zephyr-sdk --qemu-binary /usr/bin/qemu-system-arm --qemu-sha256 "$ARM_SHA256" --qemu-board qemu_cortex_m3
 
 Profiles are fixed batches. Actual firmware observations are projected into a bounded summary; host paths remain private. Firmware workspace tests require provisioned Linux containment and emulator prerequisites.
 
