@@ -117,6 +117,27 @@ class OfflineInstallTests(unittest.TestCase):
         self.status("evidence", "source-identity", result.returncode)
         self.assertEqual(self.requests, [])
 
+    def test_nested_directory_is_refused_before_install(self):
+        nested = self.root / "nested"
+        nested.mkdir()
+        for name in ("package.json", "package-lock.json"):
+            shutil.copyfile(self.root / name, nested / name)
+        result = subprocess.run(["bash", str(self.root / "tools/verify-offline-install.sh"),
+                                 str(self.root / "evidence")], cwd=nested,
+                                env=self.env, text=True, capture_output=True, timeout=30)
+        self.assertNotEqual(result.returncode, 0)
+        self.status("evidence", "source-identity", result.returncode)
+        self.assertEqual(self.requests, [])
+
+    def test_untracked_install_input_is_refused_before_retrieval(self):
+        self.git("rm", "--cached", "package-lock.json")
+        self.git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                 "commit", "-qm", "remove lock from tracked inputs")
+        result = self.invoke("untracked-input")
+        self.assertNotEqual(result.returncode, 0)
+        self.status("untracked-input", "source-identity", result.returncode)
+        self.assertEqual(self.requests, [])
+
     def test_missing_package_retains_seed_failure(self):
         (self.registry / "fixture.tgz").unlink()
         result = self.invoke("evidence")
