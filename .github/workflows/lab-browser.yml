@@ -10,6 +10,10 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+          # npm test runs tests/historical-manifest.test.mjs, which resolves the pinned
+          # historical commit and blob through git. A shallow checkout would make the gate
+          # fail for want of history rather than for a real defect.
+          fetch-depth: 0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22'
