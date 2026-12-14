@@ -213,8 +213,15 @@ export function createRenderLoopController(engine,frame){
  if(typeof engine?.runRenderLoop!=='function'||typeof engine?.stopRenderLoop!=='function'||typeof frame!=='function')throw TypeError('Invalid render-loop controller');
  let running=false,closed=false;
  const resume=()=>{if(closed||running)return false;running=true;try{engine.runRenderLoop(frame);}catch(e){running=false;throw e;}return true;};
- const suspend=()=>{if(!running)return false;running=false;engine.stopRenderLoop(frame);return true;};
+ const suspend=()=>{if(!running)return false;engine.stopRenderLoop(frame);running=false;return true;};
  return Object.freeze({resume,suspend,dispose(){closed=true;suspend();},get running(){return running;}});
+}
+
+// Babylon 7.54.3 detaches SSAO cameras on dispose, but leaves the pipeline registered.
+// Remove the disposed entry even when cleanup fails so subsequent manager updates do not
+// inspect disposed post-process effects.
+export function disposeNamedRenderPipeline(manager,name,pipeline,disableGeometryBuffer=false){
+ try{pipeline?.dispose(disableGeometryBuffer);}finally{manager.removePipeline(name);}
 }
 
 // Authored low-resolution procedural studio lighting. LDR approximation, not an HDR scan.
@@ -297,11 +304,11 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
  }catch(e){pipeline=null}
  function updateAO(){
   const wanted=aoRequested&&adaptive.settings().tier<=1;
-  if(!wanted){if(ao){try{scene.postProcessRenderPipelineManager.detachCamerasFromRenderPipeline('studio-ao',[camera]);ao.dispose(true);}catch{}ao=null;}aoState=aoRequested?'reduced-quality':'off';return;}
+  if(!wanted){if(ao){try{disposeNamedRenderPipeline(scene.postProcessRenderPipelineManager,'studio-ao',ao,true);}catch{}ao=null;}aoState=aoRequested?'reduced-quality':'off';return;}
   if(ao||aoState==='unavailable')return;
   if(engine.webGLVersion!==2||typeof B.SSAO2RenderingPipeline!=='function'||B.SSAO2RenderingPipeline.IsSupported===false){aoState='unavailable';return;}
   try{ao=new B.SSAO2RenderingPipeline('studio-ao',scene,{ssaoRatio:.5,blurRatio:.5},[camera]);ao.radius=.45;ao.totalStrength=.8;ao.samples=8;aoState='enabled';}
-  catch(e){try{ao?.dispose(false);}catch{}ao=null;aoState='unavailable';}
+  catch(e){try{disposeNamedRenderPipeline(scene.postProcessRenderPipelineManager,'studio-ao',ao);}catch{}ao=null;aoState='unavailable';}
  }
  function beginEnvironmentChange(){environmentRequest?.abort();environmentRequest=null;return ++environmentGeneration;}
  function checkEnvironmentCapability(){const caps=engine.getCaps();if(!caps.textureFloat||!caps.textureFloatLinearFiltering)throw Error('Floating-point filtered environment unavailable; previous lighting retained');}
@@ -714,7 +721,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   motion(state){if(state!==motionState)wake(700);motionState=state},
   stats(){const info=engine.getGlInfo?.()??{};return {backend,idle,renderLoopRunning:loopController.running,mode:qualityMode,scaling,degraded,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,environmentMode,ambientOcclusion:aoState,walkthrough,videoResolution:videoSize?{width:videoSize.width,height:videoSize.height}:null,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),webGPUProbe:{...webGPUProbe},triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,proceduralNormalTextures:asset?0:authoredTextures.length,assetProcessing:asset?.assetProcessing??null,assetProcessingTimings:asset?.processingTimings?{...asset.processingTimings}:null,links:arcCount,linkDrawMeshes:arcBatches.length,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,renderedFrames:totalFrames,fps:lastFps,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,recentFrameSamplesMs:frameWindow.samples(),renderWidth:engine.getRenderWidth(),renderHeight:engine.getRenderHeight(),hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier,graphics:{vendor:String(info.vendor??'unknown').slice(0,256),renderer:String(info.renderer??'unknown').slice(0,256),version:String(info.version??'unknown').slice(0,256)},hardwareGpuQualification:'NOT ASSERTED'}},
   dispose(){
-   disposed=true;beginEnvironmentChange();opacityTargets.clear();try{ao?.dispose(false);}catch{}loopController.dispose();viewportObserver?.disconnect();if(restored)engine.onContextRestoredObservable?.remove(restored);for(const cancel of [...pendingCaptures])cancel();
+   disposed=true;beginEnvironmentChange();opacityTargets.clear();try{disposeNamedRenderPipeline(scene.postProcessRenderPipelineManager,'studio-ao',ao);}catch{}ao=null;loopController.dispose();viewportObserver?.disconnect();if(restored)engine.onContextRestoredObservable?.remove(restored);for(const cancel of [...pendingCaptures])cancel();
    globalThis.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',visibility);for(const name of ['pointerdown','pointermove','pointerup','wheel','keydown'])canvas.removeEventListener(name,cameraWake);
    assetJob?.abort();engineeringAssembly?.dispose();disposeAsset();clearAuthored();
    for(const p of parts)p.mesh.dispose();
