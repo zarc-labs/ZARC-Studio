@@ -79,4 +79,11 @@ button,input,select,textarea,summary{min-height:24px}input[type=checkbox],input[
 #assistantWorkspace input[type=checkbox]{width:24px;min-width:24px;height:24px;min-height:24px;flex:0 0 24px}
 #assistantWorkspace input[type=file]{width:100%;max-width:100%}
 #assistantWorkspace legend{overflow-wrap:anywhere}
-@media(forced-colors:active){.brand span,.mode-label,.eyebrow,#sessionScopeWarning{color:CanvasText;background-color:Canvas;forced-color-adjust:auto}}
+@media(forced-colors:active){.brand span,.mode-label,.eyebrow,.vehicle-hud .eyebrow,.vehicle-hud #hudSpeed,#sessionScopeWarning{color:CanvasText;background-color:Canvas;forced-color-adjust:auto}}
+
+/* Allow enlarged user text to reflow in both sidebars instead of expanding their grid tracks. */
+.inspector,.explorer{min-inline-size:0;max-inline-size:100%}
+.inspector form{grid-template-columns:minmax(0,1fr)}
+.inspector label,.explorer label,.inspector button,.explorer button,.inspector select,.explorer select,.inspector .view-tools,.explorer .view-tools{min-inline-size:0;max-inline-size:100%;white-space:normal;overflow-wrap:anywhere}
+.inspector .file-button,.explorer .file-button,.view-tools .file-button{min-inline-size:0;max-inline-size:100%;flex-wrap:wrap}
+.inspector .file-button input,.explorer .file-button input{min-inline-size:0;max-inline-size:100%}
