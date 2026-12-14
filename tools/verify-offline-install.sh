@@ -27,7 +27,12 @@ seed="$scratch/seed"
 restored="$scratch/restored"
 mkdir "$cache" "$seed" "$restored"
 stage=source-identity
+if [[ "$(git rev-parse --show-toplevel)" != "$root" ]]; then
+  echo "Run the offline install verification from the repository root" >&2
+  exit 2
+fi
 git rev-parse HEAD > "$evidence/studio-revision.txt"
+git ls-files --error-unmatch -- package.json package-lock.json tools/verify-offline-install.sh > "$evidence/tracked-source-files.txt"
 git diff --exit-code HEAD -- package.json package-lock.json tools/verify-offline-install.sh
 node --version > "$evidence/node-version.txt"
 npm --version > "$evidence/npm-version.txt"
