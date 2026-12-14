@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createFrameIntervalWindow,createRenderLoopController} from '../lab/renderer.mjs';
+import {createFrameIntervalWindow,createRenderLoopController,disposeNamedRenderPipeline} from '../lab/renderer.mjs';
 
 test('frame timing window preserves chronological order and isolation on wrap',()=>{
  const w=createFrameIntervalWindow(3);for(const n of [1,2,3,4,5])w.push(n);
@@ -35,4 +35,20 @@ test('failed engine stop remains retryable without registering another callback'
 test('failed engine start can be retried without a stale running state',()=>{
  let attempts=0;const c=createRenderLoopController({runRenderLoop(){if(++attempts===1)throw Error('start failed');},stopRenderLoop(){}},()=>{});
  assert.throws(()=>c.resume(),/start failed/);assert.equal(c.running,false);assert.equal(c.resume(),true);c.dispose();
+});
+
+test('retiring an SSAO pipeline unregisters it after camera cleanup',()=>{
+ const active=new Map(),calls=[];
+ const manager={removePipeline(name){calls.push('remove:'+name);active.delete(name);}};
+ const pipeline={dispose(disable){calls.push('dispose:'+disable);assert.equal(active.get('studio-ao'),pipeline);}};
+ active.set('studio-ao',pipeline);
+ disposeNamedRenderPipeline(manager,'studio-ao',pipeline,true);
+ assert.deepEqual(calls,['dispose:true','remove:studio-ao']);assert.equal(active.size,0);
+ const failed={dispose(){throw Error('cleanup failed');}};
+ active.set('studio-ao',failed);
+ assert.throws(()=>disposeNamedRenderPipeline(manager,'studio-ao',failed),/cleanup failed/);
+ assert.equal(active.size,0);
+ active.set('studio-ao',failed);
+ disposeNamedRenderPipeline(manager,'studio-ao',null);
+ assert.equal(active.size,0);
 });
