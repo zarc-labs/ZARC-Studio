@@ -4,6 +4,8 @@ import {createNativeWorkspaceClient} from '../ui/native-workspace-client.mjs';
 import {createWorkspaceProjectBinding,createProjectWorkspace,serializeProject} from '../lab/project.mjs';
 import {saveAndStartProjectBuild} from '../core/saved-project-build.mjs';
 import {sameSelectionBinding} from '../core/workspace-selection.mjs';
+import {distributedTopology} from '../lab/architecture-model.mjs';
+import {projectContextIdentity} from '../core/project-context.mjs';
 export function mountProjectServices($,{t,snapshot,install,canReplace,markSaved,notify,download,applySelection=()=>{}}){
  const nativeOnly=Boolean(globalThis.zarcNativeWorkspace),client=nativeOnly?createNativeWorkspaceClient(globalThis.zarcNativeWorkspace):createRuntimeClient(),binding=createWorkspaceProjectBinding({read:()=>client.workspace('read'),save:(sha,workspace)=>client.workspace('save',sha,workspace)});
  let busy=false,known=null,build=null,epoch=0,closed=false;
@@ -11,6 +13,8 @@ export function mountProjectServices($,{t,snapshot,install,canReplace,markSaved,
  const shareControl=$('shareSelection'),selectionStatus=$('selectionStatus');
  const autosaveControl=$('nativeAutosave'),autosaveStatus=$('nativeAutosaveStatus'),autosaveOptions=$('nativeAutosaveOptions');
  const storedPanel=$('nativeStoredProjects'),storedList=$('nativeProjectsList'),storedStatus=$('nativeProjectsStatus'),storedRefresh=$('nativeProjectsRefresh'),storedAppend=$('nativeProjectAppend'),backupExport=$('nativeBackupExport'),backupImport=$('nativeBackupImport');
+ const buildPreview=$('buildPreviewExport'),buildPreviewSource=$('buildPreviewSource'),buildPreviewSourceLabel=$('buildPreviewSourceLabel'),buildPreviewStatus=$('buildPreviewStatus');
+ if(buildPreviewSourceLabel)buildPreviewSourceLabel.hidden=!nativeOnly;
  const sessionRemember=$('nativeSessionRemember'),sessionForget=$('nativeSessionForget'),sessionRestore=$('nativeSessionRestore'),sessionStatus=$('nativeSessionStatus');
  const SESSION_KEY='zarc-studio.native-project-reference.v1',DIGEST=/^[a-f0-9]{64}$/;
  const digestText=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),b=>b.toString(16).padStart(2,'0')).join('');
@@ -84,6 +88,8 @@ export function mountProjectServices($,{t,snapshot,install,canReplace,markSaved,
   if(storedRefresh)storedRefresh.disabled=!nativeOnly||closed||busy||!connected;
   if(storedAppend)storedAppend.disabled=!nativeOnly||closed||busy||!connected||known?.state!=='VALID';
   for(const control of [backupExport,backupImport])if(control)control.disabled=!nativeOnly||closed||busy||!connected||known?.state!=='VALID';
+  if(buildPreview)buildPreview.disabled=closed||busy||!connected||!binding.state();
+  if(buildPreviewSource)buildPreviewSource.disabled=closed||busy;
   renderStoredInventory();renderSessionReference();
   if(sessionRemember)sessionRemember.disabled=!nativeOnly||closed||busy||!connected||!binding.state()||known?.state!=='VALID'||known.sha256!==binding.state()?.sha256;
   if(sessionForget)sessionForget.disabled=!nativeOnly||closed||busy;
@@ -141,6 +147,27 @@ if(shareControl)shareControl.disabled=busy||!binding.state();$('storageLoad').di
   const saved=await persistWorkspaceCandidate(w,expected,before,{installActive:true});
   message('Selected stored project · '+saved.sha256.slice(0,12));
  }
+ if(buildPreview)buildPreview.onclick=run(async()=>{
+  const current=binding.state(),attempt=epoch,before=snapshot();
+  if(!current||boundText!==before)throw Error('Load or save the active configuration before exporting its exact build input.');
+  const observed=await client.workspace('read'),w=storedWorkspace(observed);
+  if(observed.sha256!==current.sha256||w.selected()!==current.index||!w.active()||serializeProject(w.active())!==before)throw Error('Saved configuration changed; reload before exporting.');
+  const projectSha256=await digestText(before);
+  let sourceRevision,sourceAuthority;
+  if(nativeOnly){sourceRevision=buildPreviewSource?.value.trim();sourceAuthority='OPERATOR_DECLARED_NOT_VERIFIED';}
+  else{
+   const host=projectContextIdentity(await client.projectContext());
+   if(host.workspaceSha256!==current.sha256||host.projectIndex!==current.index||host.projectSha256!==projectSha256)throw Error('Authorized host context differs from stored configuration.');
+   sourceRevision=host.sourceRevision;sourceAuthority='OBSERVED_AUTHORIZED_HOST_CONTEXT';
+  }
+  const topology=distributedTopology(w.active(),sourceRevision),topologyText=JSON.stringify(topology,null,2),topologySha256=await digestText(topologyText);
+  const latest=await client.workspace('read');
+  if(closed||epoch!==attempt||snapshot()!==before||binding.state()?.sha256!==current.sha256||latest.sha256!==current.sha256||storedWorkspace(latest).exportText()!==w.exportText())throw Error('Stored configuration or local session changed before export.');
+  if(nativeOnly&&buildPreviewSource?.value.trim()!==sourceRevision)throw Error('Declared source revision changed.');
+  const report={schema:'zarc.studio.saved-build-input/1',workspaceSha256:current.sha256,projectIndex:current.index,projectSha256,sourceRevision,sourceAuthority,topologySha256,topologyText,scope:'DECLARED_CONFIGURATION_ONLY',build:'NOT RUN',acceptance:'NOT RUN'};
+  download('zarc-saved-build-input-'+projectSha256.slice(0,12)+'.json',JSON.stringify(report,null,2),'application/json');
+  if(buildPreviewStatus)buildPreviewStatus.textContent='Exported saved architecture input · '+topologySha256.slice(0,12)+' · build NOT RUN.';
+ },{preserveAutosaveCandidate:true});
  if(sessionRemember)sessionRemember.onclick=run(async()=>{
   const current=binding.state(),attempt=epoch,before=snapshot();
   if(!nativeOnly||!current||boundText!==before||known?.sha256!==current.sha256)throw Error('Load or save the current configuration before remembering its revision.');
