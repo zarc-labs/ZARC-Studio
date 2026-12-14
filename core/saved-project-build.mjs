@@ -7,10 +7,12 @@ export async function saveAndStartProjectBuild({submitted,binding,snapshot,save,
  const need=(ok,message)=>{if(!ok)throw Error(message)};
  const modes=['HOST_COMPOSITION','PER_ECU_RENODE'];
  const sameBinding=(a,b)=>a&&b&&a.sha256===b.sha256&&a.index===b.index&&a.name===b.name;
+ // A binding accessor may return a live mutable object; retain scalar values across awaits.
+ const captureBinding=()=>{const v=binding();return v?Object.freeze({sha256:v.sha256,index:v.index,name:v.name}):null};
  let stage='PREFLIGHT';
  try{
   need(typeof submitted==='string'&&submitted.length>0&&[binding,snapshot,save,context,status,start,digest].every(f=>typeof f==='function'),'Invalid save/build request');
-  const initial=binding();need(initial,'Load a saved project before building');
+  const initial=captureBinding();need(initial,'Load a saved project before building');
   const unchanged=expected=>need(sameBinding(binding(),expected)&&snapshot()===submitted,'Workspace binding or editor changed');
   unchanged(initial);
   const before=await context(),identity=projectContextIdentity(before);
@@ -24,7 +26,7 @@ export async function saveAndStartProjectBuild({submitted,binding,snapshot,save,
   stage='SAVE_REQUESTED';
   await save(JSON.parse(submitted));
   stage='SAVED';
-  const saved=binding();need(saved&&saved.index===initial.index,'Saved binding unavailable or selection changed');
+  const saved=captureBinding();need(saved&&saved.index===initial.index,'Saved binding unavailable or selection changed');
   unchanged(saved);
   const after=await context(),selected=projectContextIdentity(after);
   need(after.projectBuild===true&&after.projectBuildMode===before.projectBuildMode&&selected.sourceRevision===identity.sourceRevision,'Build host configuration changed after save');
