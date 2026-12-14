@@ -258,7 +258,14 @@ test('requirements studio browser: explicit local save, reload, stale save refus
   const restored=await open();assert.match(await restored.locator('#draftRows').textContent(),/PRQ-LOCAL/);
   const downloaded=restored.waitForEvent('download');await restored.locator('#draftReqif').click();const xml=await downloaded;
   const bytes=await readFile(await xml.path());assert.match(bytes.toString('utf8'),/A &amp; B &lt; C/);
-  await restored.locator('#draftExchange').setInputFiles({name:'roundtrip.reqif',mimeType:'application/xml',buffer:bytes});await restored.waitForFunction(()=>document.querySelector('#draftState').textContent.includes('revision 0')&&document.querySelector('#draftRows').textContent.includes('PRQ-LOCAL'));
+  await restored.getByText('Review project requirement exchange',{exact:true}).click();
+  await restored.locator('#draftExchange').setInputFiles({name:'roundtrip.reqif',mimeType:'application/xml',buffer:bytes});
+  await restored.waitForFunction(()=>document.querySelector('#draftExchangeStatus').textContent.includes('Preview ready'));
+  assert.match(await restored.locator('#draftState').textContent(),/revision 1/);
+  const preview=JSON.parse(await restored.locator('#draftExchangePreview').textContent());
+  assert.equal(preview.format,'REQIF');assert.equal(preview.incomingRecords,1);
+  await restored.locator('#draftExchangeApply').click();
+  await restored.waitForFunction(()=>document.querySelector('#draftState').textContent.includes('revision 0')&&document.querySelector('#draftRows').textContent.includes('PRQ-LOCAL'));
   await restored.locator('#draftLoad').click();await restored.waitForFunction(()=>document.querySelector('#draftStorageStatus').textContent.includes('Loaded revision 1'));await restored.locator('#draftForget').click();await restored.waitForFunction(()=>document.querySelector('#draftStorageStatus').textContent.includes('Stored copy deleted'));await context.close();
  }finally{await browser?.close();await host.close()}
 });
