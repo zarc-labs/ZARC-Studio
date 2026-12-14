@@ -23,8 +23,9 @@ finish() {
 trap finish EXIT
 scratch=$(mktemp -d)
 cache="$scratch/cache"
+seed="$scratch/seed"
 restored="$scratch/restored"
-mkdir "$cache" "$restored"
+mkdir "$cache" "$seed" "$restored"
 stage=source-identity
 git rev-parse HEAD > "$evidence/studio-revision.txt"
 git diff --exit-code HEAD -- package.json package-lock.json tools/verify-offline-install.sh
@@ -32,11 +33,15 @@ node --version > "$evidence/node-version.txt"
 npm --version > "$evidence/npm-version.txt"
 printf '%s\n' "${GITHUB_RUN_ID:-local}" > "$evidence/workflow-run-id.txt"
 sha256sum package.json package-lock.json tools/verify-offline-install.sh > "$evidence/source-sha256.txt"
+cp package.json package-lock.json "$seed/"
 cp package.json package-lock.json "$restored/"
 stage=seed-cache
-# Preserve the ordinary Foundation install, with a new dedicated cache.
-npm ci --ignore-scripts --cache "$cache" 2>&1 | tee "$evidence/seed-install.log"
-npm ls --all --json > "$evidence/seed-inventory.json"
+# Never remove or replace the operator's installed application dependencies.
+(
+  cd "$seed"
+  npm ci --ignore-scripts --no-audit --no-fund --cache "$cache" 2>&1 | tee "$evidence/seed-install.log"
+  npm ls --all --json > "$evidence/seed-inventory.json"
+)
 stage=cache-verification
 npm cache verify --cache "$cache" 2>&1 | tee "$evidence/cache-verify.log"
 stage=offline-install
@@ -53,6 +58,6 @@ cmp package.json "$restored/package.json"
 cmp package-lock.json "$restored/package-lock.json"
 # Compare the actual installed trees, including npm's local lock metadata.
 # Current dependency inventory is one locked package; no platform-specific binary.
-diff -qr node_modules "$restored/node_modules" > "$evidence/install-differences.txt" 2>&1
+diff -qr "$seed/node_modules" "$restored/node_modules" > "$evidence/install-differences.txt" 2>&1
 stage=complete
 printf '%s\n' 'Scoped npm offline restoration completed; no product acceptance or network-isolation claim.'
