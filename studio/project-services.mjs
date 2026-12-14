@@ -11,6 +11,23 @@ export function mountProjectServices($,{t,snapshot,install,canReplace,markSaved,
  const shareControl=$('shareSelection'),selectionStatus=$('selectionStatus');
  const autosaveControl=$('nativeAutosave'),autosaveStatus=$('nativeAutosaveStatus'),autosaveOptions=$('nativeAutosaveOptions');
  const storedPanel=$('nativeStoredProjects'),storedList=$('nativeProjectsList'),storedStatus=$('nativeProjectsStatus'),storedRefresh=$('nativeProjectsRefresh'),storedAppend=$('nativeProjectAppend'),backupExport=$('nativeBackupExport'),backupImport=$('nativeBackupImport');
+ const sessionRemember=$('nativeSessionRemember'),sessionForget=$('nativeSessionForget'),sessionStatus=$('nativeSessionStatus');
+ const SESSION_KEY='zarc-studio.native-project-reference.v1',DIGEST=/^[a-f0-9]{64}$/;
+ const digestText=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),b=>b.toString(16).padStart(2,'0')).join('');
+ function readSessionReference(){
+  const raw=localStorage.getItem(SESSION_KEY);if(raw===null)return null;
+  if(raw.length>512)throw Error('Remembered project reference exceeds its size limit.');
+  const v=JSON.parse(raw),keys=['version','workspaceSha256','projectSha256','projectIndex'];
+  if(!v||typeof v!=='object'||Array.isArray(v)||Object.keys(v).length!==keys.length||!keys.every(k=>Object.hasOwn(v,k))||v.version!==1||typeof v.workspaceSha256!=='string'||!DIGEST.test(v.workspaceSha256)||typeof v.projectSha256!=='string'||!DIGEST.test(v.projectSha256)||!Number.isSafeInteger(v.projectIndex)||v.projectIndex<0||v.projectIndex>=8)throw Error('Invalid remembered project reference.');
+  return v;
+ }
+ function renderSessionReference(){
+  if(!nativeOnly||!sessionStatus)return;
+  try{
+   const v=readSessionReference(),label=v?'Remembered project '+(v.projectIndex+1)+' · workspace '+v.workspaceSha256.slice(0,12)+'. Exact revision only.':'No remembered project reference.';
+   if(sessionStatus.textContent!==label)sessionStatus.textContent=label;
+  }catch(e){sessionStatus.textContent='Remembered reference unavailable: '+e.message;}
+ }
  if(storedPanel)storedPanel.hidden=!nativeOnly;
  function storedWorkspace(record){
   if(record?.state!=='VALID')throw Error('Valid stored workspace required.');
@@ -66,7 +83,9 @@ export function mountProjectServices($,{t,snapshot,install,canReplace,markSaved,
   if(storedRefresh)storedRefresh.disabled=!nativeOnly||closed||busy||!connected;
   if(storedAppend)storedAppend.disabled=!nativeOnly||closed||busy||!connected||known?.state!=='VALID';
   for(const control of [backupExport,backupImport])if(control)control.disabled=!nativeOnly||closed||busy||!connected||known?.state!=='VALID';
-  renderStoredInventory();
+  renderStoredInventory();renderSessionReference();
+  if(sessionRemember)sessionRemember.disabled=!nativeOnly||closed||busy||!connected||!binding.state()||known?.state!=='VALID'||known.sha256!==binding.state()?.sha256;
+  if(sessionForget)sessionForget.disabled=!nativeOnly||closed||busy;
   if(storedList)for(const button of storedList.querySelectorAll('button'))button.disabled=busy||closed||!connected;
   if(autosaveControl){if(autosaveControl.checked&&!binding.state())stopAutosave('Autosave stopped: load the current stored revision.');autosaveControl.disabled=!nativeOnly||closed||(!autosaveControl.checked&&(busy||!binding.state()));}
 if(shareControl)shareControl.disabled=busy||!binding.state();$('storageLoad').disabled=busy;$('storageToken').disabled=busy||nativeOnly;$('storageInit').disabled=busy||!connected||known?.state!=='MISSING';$('storageSave').disabled=busy||!binding.state();$('storageRestore').disabled=busy||!connected||!known||known.state==='MISSING';$('buildStart').disabled=nativeOnly||busy||!binding.state()||Boolean(build&&['PREPARING','RUNNING'].includes(build.state));$('buildRefresh').disabled=nativeOnly||busy||!connected;$('buildHistory').disabled=nativeOnly||busy||!connected;$('buildCancel').disabled=nativeOnly||busy||!build||!['PREPARING','RUNNING'].includes(build.state);}
@@ -109,6 +128,20 @@ if(shareControl)shareControl.disabled=busy||!binding.state();$('storageLoad').di
   const saved=await persistWorkspaceCandidate(w,expected,before,{installActive:true});
   message('Selected stored project · '+saved.sha256.slice(0,12));
  }
+ if(sessionRemember)sessionRemember.onclick=run(async()=>{
+  const current=binding.state(),attempt=epoch,before=snapshot();
+  if(!nativeOnly||!current||boundText!==before||known?.sha256!==current.sha256)throw Error('Load or save the current configuration before remembering its revision.');
+  const observed=await client.workspace('read'),w=storedWorkspace(observed);
+  if(observed.sha256!==current.sha256||w.selected()!==current.index||serializeProject(w.active())!==before)throw Error('Stored project changed; load/check before remembering.');
+  const projectSha256=await digestText(before);
+  if(closed||epoch!==attempt||snapshot()!==before||binding.state()?.sha256!==current.sha256)throw Error('Local project session changed.');
+  if(!confirm('Remember this exact saved project reference locally for a later explicit restore? Existing remembered reference will be replaced.'))return;
+  localStorage.setItem(SESSION_KEY,JSON.stringify({version:1,workspaceSha256:current.sha256,projectSha256,projectIndex:current.index}));
+  message('Saved project reference remembered; no configuration or credential copied.');
+ },{preserveAutosaveCandidate:true});
+ if(sessionForget)sessionForget.onclick=run(async()=>{
+  if(nativeOnly&&confirm('Forget the local remembered project reference? Stored workspace configurations are not affected.'))localStorage.removeItem(SESSION_KEY);
+ },{preserveAutosaveCandidate:true});
  if(backupExport)backupExport.onclick=run(async()=>{
   const record=known,w=storedWorkspace(record);
   download('zarc-stored-workspace-'+record.sha256.slice(0,12)+'.json',w.exportText(),'application/json');
