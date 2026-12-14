@@ -270,6 +270,32 @@ function contactShadow(B,scene){
  return plane;
 }
 
+// Copy each completed WebGL frame synchronously, before the drawing buffer is discarded.
+// The encoder receives actual rendered pixels from a separate 2D capture surface.
+export function createRenderedVideoCapture(source,size,createCanvas=()=>document.createElement('canvas')){
+ const {width,height}=size;
+ if(source.width!==width||source.height!==height)throw Error('Capture source size mismatch');
+ const target=createCanvas();target.width=width;target.height=height;
+ const context=target.getContext('2d',{alpha:false});
+ if(!context||typeof target.captureStream!=='function')throw Error('Rendered video capture unavailable');
+ const stream=target.captureStream(0),track=stream.getVideoTracks()[0];
+ let closed=false,error=null,frames=0,last=null;
+ const close=()=>{if(closed)return;closed=true;for(const item of stream.getTracks())item.stop();};
+ if(!track||typeof track.requestFrame!=='function'){close();throw Error('Explicit video frame capture unavailable');}
+ return Object.freeze({stream,close,get frames(){return frames;},get error(){return error;},
+  submit(now){
+   if(closed)return false;
+   try{
+    if(!Number.isFinite(now)||(last!==null&&now<last))throw Error('Invalid capture timestamp');
+    if(last!==null&&now-last<1000/30)return false;
+    if(source.width!==width||source.height!==height)throw Error('Capture source resized');
+    track.requestFrame();context.drawImage(source,0,0,width,height);
+    last=now;frames++;return true;
+   }catch(e){error=e;close();return false;}
+  }
+ });
+}
+
 export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false,onEngineeringPick=null}={}){
  const B=globalThis.BABYLON;if(!B)throw Error('Local Babylon.js not installed');
  const engine=new B.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true,powerPreference:'high-performance'});
@@ -383,7 +409,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   if(!geometry.components.some(p=>p.group===groupFilter))groupFilter='';
   for(const [role,spec] of Object.entries(geometry.materials)){const material=new B.PBRMaterial('authored-'+role,scene);material.albedoColor=new B.Color3(...spec.baseColor.slice(0,3));material.metallic=spec.metallic;material.roughness=spec.roughness;material.backFaceCulling=!spec.doubleSided;material.twoSidedLighting=spec.doubleSided;if(role==='lamp'){material.emissiveColor=new B.Color3(.38,.72,1);material.emissiveIntensity=.9;}if(role==='paint'){material.clearCoat.isEnabled=true;material.clearCoat.intensity=.7;material.clearCoat.roughness=.09;}if(['paint','rubber','interior','grille','trim'].includes(role)){try{const texture=authoredNormalTexture(B,scene,role);material.bumpTexture=texture;material.bumpTexture.level=role==='paint'?.12:role==='rubber'?.65:.35;authoredTextures.push(texture);}catch{}}authoredMaterials.set(role,{material,alpha:spec.baseColor[3]});}
   for(const part of geometry.components){const mesh=new B.Mesh('authored-'+part.id,scene),data=new B.VertexData();data.positions=part.positions.map((v,i)=>i%3===2?-v:v);data.normals=part.normals.map((v,i)=>i%3===2?-v:v);data.indices=part.indices.slice();for(let i=0;i<data.indices.length;i+=3){const tmp=data.indices[i+1];data.indices[i+1]=data.indices[i+2];data.indices[i+2]=tmp;}data.uvs=part.uvs;data.applyToMesh(mesh);const base=new B.Vector3(part.transform.translation[0],part.transform.translation[1],-part.transform.translation[2]),offset=new B.Vector3(part.explodeOffset[0],part.explodeOffset[1],-part.explodeOffset[2]);mesh.position.copyFrom(base);mesh.material=authoredMaterials.get(part.role).material;mesh.parent=part.wheel?root:shell;mesh.receiveShadows=true;mesh.isPickable=false;cast(mesh);authoredParts.push({mesh,base,offset,id:part.id,name:part.name,group:part.group,role:part.role,wheel:part.wheel??null,triangles:part.indices.length/3});}authoredKind=kind;authoredDetail=geometry.detail;}
- const opacityTargets=new Map();let walkthrough=false,videoSize=null;
+ const opacityTargets=new Map();let walkthrough=false,videoSize=null,videoCapture=null;
  const assetSurfaces=new Map(),assetTextures=new Map(),assetWheels=[],defaultAssetSurface=Object.freeze({name:'default glTF',baseColor:[1,1,1,1],metallic:1,roughness:1,doubleSided:false,texture:null,alphaMode:'OPAQUE'});let assetJob=null,disposed=false;
  let qualityMode='auto',scaling=1,flowLimit=MAX_FLOWS,flows=true,reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches??false;
  let motionState=null,pitch=0,roll=0,spin=0,degraded=false,idleEnabled=false,forcedContinuous=false,idle=false,wakeUntil=performance.now()+1500;
@@ -615,7 +641,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   if(id&&typeof onPick==='function')onPick(id);
  });
  let firstProjectFrame=false;
- const frame=()=>{if(!visibleViewport()){lastFrame=null;loopController.suspend();return;}const animated=opacityTargets.size>0||orbit&&!reduced&&!userReduced||(['xray','network'].includes(view)&&flows&&!reduced&&!userReduced&&packets.length>0);const shouldRender=!idleEnabled||forcedContinuous||animated||assetJob!==null||videoSize!==null||pendingCaptures.size>0||performance.now()<wakeUntil;if(!shouldRender){if(!idle){idle=true;lastFrame=null;sinceCheck=0;frameCount=0;frameWindow.reset();intervalStats=frameWindow.stats();report(0);}loopController.suspend();return;}if(idle){idle=false;lastFrame=null;sinceCheck=0;frameCount=0;}if(authoredGeometry&&snapshot&&authoredDetail!==desiredDetail){buildAuthored(snapshot.kind);apply();report();}scene.render();if(snapshot&&!firstProjectFrame){firstProjectFrame=true;performance.mark('studio-first-project-frame');}};
+ const frame=()=>{if(!visibleViewport()){lastFrame=null;loopController.suspend();return;}const animated=opacityTargets.size>0||orbit&&!reduced&&!userReduced||(['xray','network'].includes(view)&&flows&&!reduced&&!userReduced&&packets.length>0);const shouldRender=!idleEnabled||forcedContinuous||animated||assetJob!==null||videoSize!==null||pendingCaptures.size>0||performance.now()<wakeUntil;if(!shouldRender){if(!idle){idle=true;lastFrame=null;sinceCheck=0;frameCount=0;frameWindow.reset();intervalStats=frameWindow.stats();report(0);}loopController.suspend();return;}if(idle){idle=false;lastFrame=null;sinceCheck=0;frameCount=0;}if(authoredGeometry&&snapshot&&authoredDetail!==desiredDetail){buildAuthored(snapshot.kind);apply();report();}scene.render();videoCapture?.submit(performance.now());if(snapshot&&!firstProjectFrame){firstProjectFrame=true;performance.mark('studio-first-project-frame');}};
  loopController=createRenderLoopController(engine,frame);if(visibleViewport())loopController.resume();
  const visibility=()=>{lastFrame=null;sinceCheck=0;frameCount=0;lastFps=0;adaptive.reset();frameWindow.reset();intervalStats=frameWindow.stats();if(visibleViewport()){if(!videoSize)engine.resize();wake();}else loopController.suspend();};
  document.addEventListener('visibilitychange',visibility);
@@ -671,7 +697,8 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   environmentProvenance(){return environmentProvenance?{...environmentProvenance}:null;},
   setAmbientOcclusion(enabled){aoRequested=Boolean(enabled);updateAO();wake();report();return aoState;},
   beginVideo(width){if(videoSize)throw Error('Capture already active');const size=videoDimensions(width);videoSize=size;try{engine.setHardwareScalingLevel(1);scaling=1;engine.setSize(size.width,size.height,true);if(engine.getRenderWidth()!==size.width||engine.getRenderHeight()!==size.height)throw Error('Requested render resolution unavailable');updateOrtho();wake();scene.render();return {...size};}catch(e){videoSize=null;applyQuality(adaptive.settings());engine.resize();throw e;}},
-  endVideo(){if(!videoSize)return;videoSize=null;applyQuality(adaptive.settings());engine.resize();updateOrtho();wake();},
+  openVideoCapture(){if(!videoSize||videoCapture)throw Error('Video capture is not available');videoCapture=createRenderedVideoCapture(canvas,videoSize);return videoCapture;},
+  endVideo(){videoCapture?.close();videoCapture=null;if(!videoSize)return;videoSize=null;applyQuality(adaptive.settings());engine.resize();updateOrtho();wake();},
   setSection(axis,offset){wake();if(!['off','x','y','z'].includes(axis)||!Number.isFinite(offset)||Math.abs(offset)>3)throw Error('Invalid section');scene.clipPlane=axis==='off'?null:new B.Plane(axis==='x'?1:0,axis==='y'?1:0,axis==='z'?1:0,-offset);},
   groups(){return asset?[]:[...new Set(authoredParts.map(p=>p.group))].sort()},
   groupSelection(){return groupFilter;},
@@ -721,7 +748,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   motion(state){if(state!==motionState)wake(700);motionState=state},
   stats(){const info=engine.getGlInfo?.()??{};return {backend,idle,renderLoopRunning:loopController.running,mode:qualityMode,scaling,degraded,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,environmentMode,ambientOcclusion:aoState,walkthrough,videoResolution:videoSize?{width:videoSize.width,height:videoSize.height}:null,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),webGPUProbe:{...webGPUProbe},triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,proceduralNormalTextures:asset?0:authoredTextures.length,assetProcessing:asset?.assetProcessing??null,assetProcessingTimings:asset?.processingTimings?{...asset.processingTimings}:null,links:arcCount,linkDrawMeshes:arcBatches.length,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,renderedFrames:totalFrames,fps:lastFps,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,recentFrameSamplesMs:frameWindow.samples(),renderWidth:engine.getRenderWidth(),renderHeight:engine.getRenderHeight(),hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier,graphics:{vendor:String(info.vendor??'unknown').slice(0,256),renderer:String(info.renderer??'unknown').slice(0,256),version:String(info.version??'unknown').slice(0,256)},hardwareGpuQualification:'NOT ASSERTED'}},
   dispose(){
-   disposed=true;beginEnvironmentChange();opacityTargets.clear();try{disposeNamedRenderPipeline(scene.postProcessRenderPipelineManager,'studio-ao',ao);}catch{}ao=null;loopController.dispose();viewportObserver?.disconnect();if(restored)engine.onContextRestoredObservable?.remove(restored);for(const cancel of [...pendingCaptures])cancel();
+   disposed=true;videoCapture?.close();videoCapture=null;beginEnvironmentChange();opacityTargets.clear();try{disposeNamedRenderPipeline(scene.postProcessRenderPipelineManager,'studio-ao',ao);}catch{}ao=null;loopController.dispose();viewportObserver?.disconnect();if(restored)engine.onContextRestoredObservable?.remove(restored);for(const cancel of [...pendingCaptures])cancel();
    globalThis.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',visibility);for(const name of ['pointerdown','pointermove','pointerup','wheel','keydown'])canvas.removeEventListener(name,cameraWake);
    assetJob?.abort();engineeringAssembly?.dispose();disposeAsset();clearAuthored();
    for(const p of parts)p.mesh.dispose();

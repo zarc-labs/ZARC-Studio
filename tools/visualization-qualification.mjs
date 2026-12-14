@@ -94,23 +94,28 @@ try{
   stage=`video ${width}: capture`;
   const video=await page.evaluate(async width=>{
    const r=testRenderer,canvas=document.querySelector('canvas'),size=r.beginVideo(width);
-   let stream,recorder;
+   let stream,recorder,capture;
    try{
-    stream=canvas.captureStream(30);recorder=new MediaRecorder(stream,{videoBitsPerSecond:size.bitrate});const chunks=[];
+    capture=r.openVideoCapture();stream=capture.stream;recorder=new MediaRecorder(stream,{videoBitsPerSecond:size.bitrate});const chunks=[];
     const recorded=new Promise((resolve,reject)=>{recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};recorder.onerror=()=>reject(Error('Encoder failed'));recorder.onstop=()=>resolve(new Blob(chunks,{type:recorder.mimeType}));});
     // Require observed rendering, not merely a wall-clock sleep. Software rendering can
     // deliver fewer than two frames in the original 1.5 s sample window.
     const started=performance.now(),firstFrame=r.stats().renderedFrames,deadline=started+30000;
     recorder.start(250);
-    while(performance.now()-started<1500||r.stats().renderedFrames-firstFrame<3){
+    while(true){
+     if(capture.error)throw capture.error;
      if(recorder.state!=='recording')throw Error('Encoder stopped before frame sample completed');
-     if(performance.now()>=deadline)throw Error('Insufficient rendered frames for video sample at '+width);
+     const now=performance.now(),enough=now-started>=1500&&r.stats().renderedFrames-firstFrame>=3&&capture.frames>=3;
+     if(enough&&(chunks.length||now>=deadline))break;
+     if(now>=deadline)throw Error('Insufficient rendered frames for video sample at '+width);
      await new Promise(resolve=>setTimeout(resolve,100));
     }
+    if(capture.error)throw capture.error;
+    const capturedFrames=capture.frames;
     const observedFrames=r.stats().renderedFrames-firstFrame,recordingElapsedMs=Math.round(performance.now()-started);
     recorder.stop();const blob=await recorded;if(!blob.size)throw Error('Encoder returned no bytes at '+width+' after '+observedFrames+' rendered frames');
     const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob);});
-    return {requested:size,mimeType:blob.type,bytes:blob.size,observedFrames,recordingElapsedMs,data};
+    return {requested:size,mimeType:blob.type,bytes:blob.size,observedFrames,capturedFrames,recordingElapsedMs,data};
    }finally{if(recorder?.state==='recording')recorder.stop();for(const track of stream?.getTracks()??[])track.stop();r.endVideo();}
   },width);
   // Preserve the actual encoded bytes even when metadata decode subsequently fails.
