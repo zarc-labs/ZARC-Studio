@@ -551,9 +551,34 @@ $('measurementCatalogExport').onclick=()=>guard(()=>{
 function metric(label,value){const n=text('div','','metric');n.append(text('small',label),text('strong',value));return n;}
 let replayTimer=null,replayIndex=0;
 function stopReplay(){if(replayTimer!==null){clearInterval(replayTimer);replayTimer=null;}$('replayPlay').textContent=t('playRetained');}
-function replayControls(){const count=seriesCache?.points.length??0;for(const id of ['replayPlay','replayPrev','replayNext','replayPosition'])$(id).disabled=!count;$('replayPosition').max=String(Math.max(0,count-1));$('replayPosition').value=String(replayIndex);$('replayStatus').textContent=count?'Sample '+(replayIndex+1)+' / '+count+' · retained sequence; display playback, not source execution.':'No retained samples.';}
+function replayControls(){const count=seriesCache?.points.length??0;for(const id of ['replayPlay','replayPrev','replayNext','replayPosition','replayFirst','replayLast'])$(id).disabled=!count;$('replayPosition').max=String(Math.max(0,count-1));$('replayPosition').value=String(replayIndex);$('replayStatus').textContent=count?'Sample '+(replayIndex+1)+' / '+count+' · retained sequence; display playback, not source execution.':'No retained samples.';}
 function moveReplay(index){if(!seriesCache?.points.length)return;replayIndex=Math.max(0,Math.min(seriesCache.points.length-1,index));$('cursorA').value=String(seriesCache.points[replayIndex].timestamp.timeMs);replayControls();drawRecorded();}
-$('replayPrev').onclick=()=>guard(()=>{stopReplay();moveReplay(replayIndex-1);});$('replayNext').onclick=()=>guard(()=>{stopReplay();moveReplay(replayIndex+1);});$('replayPosition').oninput=()=>guard(()=>{stopReplay();moveReplay(Number($('replayPosition').value));});$('replayPlay').onclick=()=>guard(()=>{if(replayTimer!==null){stopReplay();return;}if(!seriesCache?.points.length)return;if(replayIndex>=seriesCache.points.length-1)moveReplay(0);$('replayPlay').textContent=t('pausePlayback');replayTimer=setInterval(()=>{try{if(!visiblePage('measurement')||replayIndex>=seriesCache.points.length-1){stopReplay();return;}moveReplay(replayIndex+1);}catch(e){stopReplay();notify(e.message);}},500);});
+$('replayPrev').onclick=()=>guard(()=>{stopReplay();moveReplay(replayIndex-1);});$('replayNext').onclick=()=>guard(()=>{stopReplay();moveReplay(replayIndex+1);});$('replayPosition').oninput=()=>guard(()=>{stopReplay();moveReplay(Number($('replayPosition').value));});function selectedReplayRange(){
+ const points=seriesCache?.points??[];
+ if(!points.length)throw Error('No retained samples available.');
+ if($('replayRange').value==='all')return {first:0,last:points.length-1};
+ if(!windowRange||$('replayRange').value!=='window')throw Error('Choose a valid analysis window.');
+ let first=-1,last=-1;
+ for(let i=0;i<points.length;i++){const ms=points[i].timestamp.timeMs;if(ms>=windowRange[0]&&ms<=windowRange[1]){if(first<0)first=i;last=i;}}
+ if(first<0)throw Error('No retained samples in the selected window.');
+ return {first,last};
+}
+for(const id of ['replayInterval','replayRange'])$(id).onchange=()=>{stopReplay();};
+$('replayFirst').onclick=()=>guard(()=>{stopReplay();moveReplay(selectedReplayRange().first);});
+$('replayLast').onclick=()=>guard(()=>{stopReplay();moveReplay(selectedReplayRange().last);});
+$('replayPlay').onclick=()=>guard(()=>{
+ if(replayTimer!==null){stopReplay();return;}
+ if(!seriesCache?.points.length)return;
+ const {first,last}=selectedReplayRange(),interval=Number($('replayInterval').value),owner=recording,series=seriesCache,windowKey=JSON.stringify(windowRange),range=$('replayRange').value;
+ if(![250,500,1000].includes(interval))throw Error('Unsupported display interval.');
+ if(replayIndex<first||replayIndex>=last)moveReplay(first);
+ if(first===last)return;
+ $('replayPlay').textContent=t('pausePlayback');
+ replayTimer=setInterval(()=>{try{
+  if(!visiblePage('measurement')||recording!==owner||seriesCache!==series||$('replayRange').value!==range||Number($('replayInterval').value)!==interval||(range==='window'&&JSON.stringify(windowRange)!==windowKey)||replayIndex>=last){stopReplay();return;}
+  moveReplay(replayIndex+1);if(replayIndex>=last)stopReplay();
+ }catch(e){stopReplay();notify(e.message);}},interval);
+});
 let eventReplay=null,eventRecording=null,campaign=null,campaignEpoch=0;
 function clearEventReplay(){eventReplay=null;eventRecording=null;opts('eventClock',[]);$('eventPosition').value='0';$('eventPosition').max='0';for(const id of ['eventFirst','eventPrevious','eventNext','eventLast','eventPosition'])$(id).disabled=true;$('eventRetention').textContent='No recording.';$('eventSignals').replaceChildren();$('eventRows').replaceChildren();}
 function installEventReplay(r){eventRecording=r;eventReplay=playback(r);opts('eventClock',[...new Set([...r.catalog.map(d=>d.clockDomain),...r.events.map(e=>e.timestamp.clockDomain)])].sort().map(d=>[d,d]));$('eventPosition').max=String(eventReplay.length);renderEventReplay();}
@@ -584,7 +609,7 @@ function drawRecorded(){const key=$('recordedSignal').value;if(!recording||!key)
 function renderOverlay(s,a,b){if(!$('overlayPlot').offsetWidth)return;const key=$('overlaySignal').value;const clear=()=>{$('overlaySampleTable').replaceChildren();$('overlayPrev').disabled=$('overlayNext').disabled=true;$('overlaySampleStatus').textContent='No comparison samples.';overlaySampleKey='';};if(!key){$('overlaySummary').textContent='No comparison selected.';chart($('overlayPlot'),[]);clear();return;}const o=recordedSeries.get(recording,key);if(o.definition.clockDomain!==s.definition.clockDomain){$('overlaySummary').textContent='Different source clock domains — comparison refused.';chart($('overlayPlot'),[]);clear();return;}const prepared=o.plotWindow(windowRange),retained=prepared.retained,points=prepared.points;chart($('overlayPlot'),points,[a,b],windowRange,prepared);const pageKey=JSON.stringify([key,windowRange]);if(pageKey!==overlaySampleKey){overlaySampleKey=pageKey;overlaySamplePage=0;}overlaySamplePage=showSamplePage('overlaySampleTable','overlaySampleStatus','overlayPrev','overlayNext',retained,overlaySamplePage,o.definition);const p=prepared.plot();$('overlaySummary').textContent=o.definition.localId+' · '+o.definition.unit+' · '+o.definition.clockDomain+' · '+p.validCount+' valid samples; independent vertical scale.';}
 $('overlaySignal').onchange=()=>guard(drawRecorded);for(const d of $('overlayPlot').closest('details')?[ $('overlayPlot').closest('details') ]:[])d.addEventListener('toggle',()=>{if(d.open)guard(drawRecorded);});
 function resetWindow(){analysisKey=null;drawRecorded();}
-$('applyWindow').onclick=()=>guard(()=>{if(!seriesCache)return;const a=Number($('windowStart').value),b=Number($('windowEnd').value);if(!Number.isSafeInteger(a)||!Number.isSafeInteger(b)||a<0||b<a)throw Error('Use an ordered, nonnegative integer time window.');windowRange=[a,b];drawRecorded();});
+$('applyWindow').onclick=()=>guard(()=>{if(!seriesCache)return;const a=Number($('windowStart').value),b=Number($('windowEnd').value);if(!Number.isSafeInteger(a)||!Number.isSafeInteger(b)||a<0||b<a)throw Error('Use an ordered, nonnegative integer time window.');stopReplay();windowRange=[a,b];drawRecorded();});
 $('resetWindow').onclick=()=>guard(resetWindow);
 for(const id of ['cursorA','cursorB'])$(id).onchange=()=>guard(drawRecorded);
 onFile('measurementOpen',16000000,(data,file)=>installRecording(file.name.toLowerCase().endsWith('.csv')?importMeasurementCSV(data):importMeasurementJSON(data)));
