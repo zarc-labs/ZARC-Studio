@@ -90,7 +90,7 @@ jobs:
       - run: bash tools/ci-gate.sh architecture_self_test python tools/architecture.py --self-test
       - run: bash tools/ci-gate.sh gate_recorder_self_test bash tools/ci-gate.sh --self-test
       - run: bash tools/ci-gate.sh integration_preflight python -B tests/test_integration_preflight.py
-      - run: bash tools/ci-gate.sh node_test_suite node --test tests/*.test.mjs
+      - run: bash tools/ci-gate.sh node_test_suite npm test
       - name: Require every declared gate to report a pass
         if: always()
         run: |

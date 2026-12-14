@@ -24,7 +24,7 @@ test('direct source trace pins and unique selectors resolve in current checkout'
       if(a.selector)assert.equal(b.toString('utf8').split(a.selector).length,2,row.requirement_id+' '+a.selector);
     }
     const w=read(t.workflow.path).toString('utf8');
-    assert.ok(w.includes('  '+t.workflow.job+':')&&w.includes('node --test tests/*.test.mjs'));
+    assert.ok(w.includes('  '+t.workflow.job+':')&&w.includes('bash tools/ci-gate.sh node_test_suite npm test'));
   }
   assert.ok(n>=15);
 });
