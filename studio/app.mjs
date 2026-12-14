@@ -524,6 +524,23 @@ let searchIndex=-1,replacePreview=null,outline=[],outlineSource=null,suggestions
 function invalidateSourceTools(){replacePreview=null;$('sourceApply').disabled=true;outline=[];outlineSource=null;opts('sourceSymbols',[]);$('sourceJump').disabled=true;suggestions=[];suggestionSource=null;opts('sourceSuggestions',[]);$('sourceInsert').disabled=true;searchIndex=-1;}
 function sourcePosition(){const field=$('sourceText'),lines=field.value.slice(0,field.selectionStart).split('\n');$('sourcePosition').textContent=t('sourcePosition',{line:displayNumber(lines.length,{useGrouping:false}),column:displayNumber(lines.at(-1).length+1,{useGrouping:false}),language:sourceLanguage($('sourceName').value)});}
 $('sourceText').addEventListener('input',()=>{invalidateSourceTools();sourcePosition();});$('sourceName').addEventListener('input',invalidateSourceTools);for(const event of ['keyup','click','select'])$('sourceText').addEventListener(event,sourcePosition);
+function sourceLineSpans(value){
+ if(value.length>1000000)throw Error('Source exceeds the navigation size limit.');
+ const spans=[];let start=0;
+ for(let i=0;i<value.length;i++)if(value[i]==='\n'){spans.push({start,end:i>start&&value[i-1]==='\r'?i-1:i});start=i+1;}
+ spans.push({start,end:value.length});return spans;
+}
+$('sourceGoPosition').onclick=()=>guard(()=>{
+ const field=$('sourceText'),rows=sourceLineSpans(field.value),line=Number($('sourceGoLine').value),column=Number($('sourceGoColumn').value);
+ if(!Number.isSafeInteger(line)||line<1||line>rows.length||!Number.isSafeInteger(column)||column<1||column>rows[line-1].end-rows[line-1].start+1)throw Error('Line or column outside this document.');
+ const offset=rows[line-1].start+column-1;field.focus();field.setSelectionRange(offset,offset);sourcePosition();
+});
+$('sourceSelectLine').onclick=()=>guard(()=>{
+ const field=$('sourceText'),rows=sourceLineSpans(field.value),position=field.selectionStart;
+ const row=rows.find((r,i)=>position<(rows[i+1]?.start??field.value.length+1));
+ if(!row)throw Error('Source position unavailable.');
+ field.focus();field.setSelectionRange(row.start,row.end);sourcePosition();
+});
 $('sourceFind').oninput=()=>{searchIndex=-1;replacePreview=null;$('sourceApply').disabled=true;};$('sourceReplace').oninput=()=>{replacePreview=null;$('sourceApply').disabled=true;};
 function searchMove(direction){const field=$('sourceText'),hits=findSource(field.value,$('sourceFind').value);if(!hits.length){$('sourceResults').textContent='0 matches';searchIndex=-1;return;}searchIndex=searchIndex<0?(direction<0?hits.length-1:0):(searchIndex+direction+hits.length)%hits.length;$('sourceResults').textContent=hits.length+' matches · '+(searchIndex+1)+' of '+hits.length;field.focus();field.setSelectionRange(hits[searchIndex].start,hits[searchIndex].end);sourcePosition();}
 $('sourceSearch').onclick=()=>guard(()=>{searchIndex=-1;searchMove(1);});$('sourcePrev').onclick=()=>guard(()=>searchMove(-1));$('sourceNext').onclick=()=>guard(()=>searchMove(1));
