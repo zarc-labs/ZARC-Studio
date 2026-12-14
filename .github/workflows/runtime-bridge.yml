@@ -96,13 +96,15 @@ jobs:
       - name: Checkout source and install pinned upstream build prerequisites
         run: |
           set -euxo pipefail
+          ZARC_COMMIT=$(cat runtime/native-host-revision.txt)
+          [[ "$ZARC_COMMIT" =~ ^[a-f0-9]{40}$ ]]
           git clone --no-checkout https://github.com/zarc-labs/ZARC.git "$RUNNER_TEMP/zarc-source"
           git -C "$RUNNER_TEMP/zarc-source" checkout --detach "$ZARC_COMMIT"
           bash "$RUNNER_TEMP/zarc-source/.github/scripts/install-native-host-tools.sh"
           sudo apt-get install -y --no-install-recommends bubblewrap apparmor-profiles apparmor-utils qemu-system-arm
           python3 -m venv "$RUNNER_TEMP/renode-venv"
           echo "$RUNNER_TEMP/renode-venv/bin" >> "$GITHUB_PATH"
-          printf 'ZARC_SOURCE=%s\nZARC_RUNTIME_EVIDENCE=%s\nZARC_TEST_NAMESPACE=1\n' "$RUNNER_TEMP/zarc-source" "$RUNNER_TEMP/runtime-evidence" >> "$GITHUB_ENV"
+          printf 'ZARC_COMMIT=%s\nZARC_SOURCE=%s\nZARC_RUNTIME_EVIDENCE=%s\nZARC_TEST_NAMESPACE=1\n' "$ZARC_COMMIT" "$RUNNER_TEMP/zarc-source" "$RUNNER_TEMP/runtime-evidence" >> "$GITHUB_ENV"
       - name: Provision distribution-supported bubblewrap AppArmor policy if required
         run: |
           set -euxo pipefail
