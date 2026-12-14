@@ -7,7 +7,7 @@ import {importedBoardParts,importedMeshParts,describeAssemblyPresentation} from 
 import {parseAsset} from '../lab/gltf.mjs';
 import {mountVirtualWindow} from './virtual-window.mjs';
 
-export function mountTwin({root,inspector,pick,download,guard,projectIdentity,visualize,openVehicle,openTrace,graphRoot=null,referenceLifecycle=null,changeReferenceLifecycle=null}){
+export function mountTwin({root,inspector,pick,download,guard,projectIdentity,visualize,openVehicle,openTrace,graphRoot=null,referenceLifecycle=null,changeReferenceLifecycle=null,referenceObservation=null}){
  const el=(tag,value='')=>{const n=document.createElement(tag);n.textContent=value;return n;};
  const btn=(label,fn,key=label)=>{const n=el('button',label);n.type='button';n.dataset.twinFocus=key;n.onclick=()=>guard(fn);return n;};
  const label=(title,input)=>{const n=el('label',title);n.append(input);return n;};
@@ -83,6 +83,11 @@ export function mountTwin({root,inspector,pick,download,guard,projectIdentity,vi
    try{
     const scope=active.scope(),state=referenceLifecycle(scope,host);
     details.append(el('p',state.name+' · '+(state.enabled?'Declared enabled':'Declared disabled')+' · '+state.services.filter(s=>s.available).length+' / '+state.services.length+' declared services available. No physical or runtime state inferred.'));
+    if(referenceObservation){
+     const componentId=id,referenceModel=active;
+     const readObservation=()=>{if(active!==referenceModel||id!==componentId)throw Error('Twin selection changed; inspect again.');return referenceObservation(scope,host,componentId);};
+     details.append(el('h4','Historical measurement binding'),el('p','Select a matching reference signal and exact cursor A timestamp in Measurement Studio. Inspection creates a retained observation snapshot only; it does not change model state or establish live telemetry.'),btn('Inspect selected retained observation',()=>{comparison.textContent=JSON.stringify(readObservation(),null,2);comparison.focus();},'reference-observation-inspect'),btn('Export selected retained observation',()=>download('zarc-twin-retained-observation.json',JSON.stringify(readObservation(),null,2),'application/json'),'reference-observation-export'));
+    }
     if(changeReferenceLifecycle)details.append(btn(state.enabled?'Disable virtual host configuration':'Enable virtual host configuration',()=>changeReferenceLifecycle(scope,state),'virtual-host-lifecycle'));
    }catch(error){details.append(el('p','Virtual configuration unavailable: '+error.message));}
   }else if(active!==ref)details.append(el('p','Imported component lifecycle is documentary only; no project configuration action is available.'));
