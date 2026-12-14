@@ -4,6 +4,7 @@ import {createRequest,assertEcho,validateResult,validateBoundedJson,validateSust
 import {projectContextIdentity,sameProjectContext,BUILD_PROJECT_BINDINGS} from '../core/project-context.mjs';
 import {saveAndStartProjectBuild} from '../core/saved-project-build.mjs';
 import {validateSelectionRequest,validateSelectionResponse} from '../core/workspace-selection.mjs';
+import {readResponseText} from './response-text.mjs';
 const TOKEN=/^[a-f0-9]{64}$/,ID=/^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/;
 const SHA=/^[a-f0-9]{40}$/,DIGEST=/^[a-f0-9]{64}$/;
 const need=(ok,message)=>{if(!ok)throw Error(message)};
@@ -25,13 +26,9 @@ export function createRuntimeClient({fetchImpl=globalThis.fetch,requestId=()=>gl
    const response=await fetchImpl(path,{method:payload===undefined?'GET':'POST',headers:{Authorization:'Bearer '+secret,...(payload===undefined?{}:{'Content-Type':'application/json'})},...(payload===undefined?{}:{body:JSON.stringify(payload)}),cache:'no-store',credentials:'omit',mode:'same-origin',redirect:'error',signal:controller.signal});
    need(response.ok,'Local host request refused ('+response.status+')');
    need((response.headers.get('content-type')??'').startsWith('application/json'),'Local host did not return JSON');
-   const length=response.headers.get('content-length');if(length!==null)need(Number(length)<=limit,'Host response exceeds contract limit');
-   const reader=response.body?.getReader();
-   need(reader,'Host response body unavailable');
-   const decoder=new TextDecoder('utf-8',{fatal:true});let size=0,text='';
-   try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;need(size<=limit,'Host response exceeds contract limit');text+=decoder.decode(value,{stream:true})}text+=decoder.decode()}finally{reader.releaseLock()}
+   const text=await readResponseText(response,limit);
    const value=JSON.parse(text);if(bounded)validateBoundedJson(value);return value;
-  }finally{clearTimeout(timer)}
+  }catch(error){controller.abort();throw error;}finally{clearTimeout(timer)}
  }
  async function connect(secret){
   need(typeof secret==='string'&&TOKEN.test(secret),'Enter the local operator token');
@@ -310,7 +307,7 @@ export async function requestNativeDevelopment(token,path,payload,{fetchImpl=glo
  try{
   const response=await fetchImpl(path,{method:payload===undefined?'GET':'POST',headers:{Authorization:'Bearer '+token,...(payload===undefined?{}:{'Content-Type':'application/json'})},...(payload===undefined?{}:{body:JSON.stringify(payload)}),cache:'no-store',credentials:'omit',mode:'same-origin',redirect:'error',signal:controller.signal});
   if(!response.ok||!(response.headers.get('content-type')??'').startsWith('application/json'))throw Error('Native development refused or unavailable ('+response.status+')');
-  const raw=await response.text();if(raw.length>65536)throw Error('Development result exceeds bound');
+  const raw=await readResponseText(response,65536,'Development result exceeds bound');
   return JSON.parse(raw);
- }finally{clearTimeout(timer)}
+ }catch(error){controller.abort();throw error;}finally{clearTimeout(timer)}
 }
