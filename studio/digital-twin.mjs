@@ -124,7 +124,7 @@ export function mountTwin({root,inspector,pick,download,guard,projectIdentity,vi
   browse(details,related.length,relationOffset,n=>{relationOffset=n;},'relationships');
   details.append(btn('Dependency impact',()=>{const affected=active.impact(selection.size?[...selection]:[id]);comparison.textContent=affected.length+' potentially affected entities (containment, reverse allocations and dependencies; not a safety verdict)\n'+affected.join('\n');comparison.focus();},'dependency-impact'));
   details.append(btn('Compare selected',()=>{comparison.textContent=JSON.stringify(active.compare([...selection]),null,2);comparison.focus();}),btn('Clear selection',()=>{selection.clear();comparison.textContent='';render();}));
-  const host=active===ref?active.host(id):null;
+  const host=active===ref?(active.host(id)??lastHost):null;
   if(host&&referenceLifecycle){
    details.append(el('h4','Virtual component configuration lifecycle'));
    try{
