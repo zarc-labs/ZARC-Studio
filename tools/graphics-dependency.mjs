@@ -65,7 +65,10 @@ function runtimeChecks(read,exists,requireInstalled){
  if(!(parsed.pkg in dependencies))problems.push('studio/app.mjs loads '+parsed.pkg+' at runtime, which package.json does not declare as an admitted dependency');
 
  const key='node_modules/'+parsed.pkg,entry=lock?.packages?.[key];
- if(!entry)return {problems,facts};
+ if(!entry){
+  problems.push('package-lock.json is missing the admitted dependency entry '+key);
+  return {problems,facts};
+ }
  const spec=String(dependencies[parsed.pkg]??''),lockVersion=String(entry.version??'');
  facts.declaredVersion=spec;facts.lockVersion=lockVersion;facts.resolved=entry.resolved;
  if(spec!==lockVersion)problems.push('version drift: package.json declares '+parsed.pkg+' '+spec+' but package-lock.json pins '+lockVersion);
