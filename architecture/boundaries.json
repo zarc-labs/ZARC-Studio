@@ -132,7 +132,8 @@
       "files": [
         "cli/main.mjs",
         "cli/workspace.mjs",
-        "cli/collaboration.mjs"
+        "cli/collaboration.mjs",
+        "cli/delivery-preview.mjs"
       ],
       "may_import": [
         "core",
@@ -398,6 +399,11 @@
       "from": "tools/wp09-native-provider-benchmark.mjs",
       "to": "runtime/bridge.mjs",
       "reason": "The native provider benchmark supervises the runtime bridge it measures under an explicit operator authorization."
+    },
+    {
+      "from": "cli/delivery-preview.mjs",
+      "to": "contracts/contract-package.mjs",
+      "reason": "The explicit offline recipient preview reuses the vendored contract validator; the contracts layer remains independent and has no host authority."
     }
   ]
 }
