@@ -508,8 +508,36 @@ let diagnosticModel=null;
 function renderDiagnostics(){const root=$('diagnosticResult');root.replaceChildren();$('diagnosticCards').replaceChildren();$('diagnosticExport').disabled=!diagnosticModel;$('diagnosticRaw').textContent=diagnosticModel?json(diagnosticModel):'';if(!diagnosticModel){$('diagnosticStatus').textContent='No dataset loaded in this project.';return;}const d=diagnosticModel,q=$('diagnosticFilter').value.trim().toLowerCase(),matches=x=>!q||JSON.stringify(x).toLowerCase().includes(q);$('diagnosticStatus').textContent=d.datasetId+' · '+d.origin+' · acceptance '+d.acceptance+' · no physical health inference';$('diagnosticCards').append(metric('ECUs',d.inventory.length),metric('Fault records',d.faults.length),metric('Communication records',d.messages.length),metric('Dataset session',d.session.state));const sections=[['ECU inventory',['Identifier','Label','State'],d.inventory.filter(matches).map(x=>[x.id,x.label,x.state])],['Faults',['ID','ECU','Code','State','Description'],d.faults.filter(matches).map(x=>[x.id,x.ecu,x.code,x.state,x.description??'Unknown code'])],['Freeze frames',['Fault','Availability','Samples'],d.freezeFrames.filter(matches).map(x=>[x.faultId,x.availability,x.samples===null?'Unavailable':x.samples.map(s=>s.name+': '+s.value+' '+s.unit).join('; ')])],['Communication history',['Sequence','Source time (ms)','ECU','Observation'],d.messages.filter(matches).map(x=>[x.sequence,x.timeMs,x.ecu,x.label])]];for(const [title,headers,rows] of sections){const part=text('section','');part.append(text('h2',title));const body=text('div','');table(body,headers,rows.slice(0,500));part.append(body);if(rows.length>500)part.append(text('p','First 500 matching records; export retains all.','hint'));root.append(part);}}
 onFile('diagnosticOpen',2000000,data=>{diagnosticModel=buildReviewModel(parseDatasetText(data));renderDiagnostics();});$('diagnosticFilter').oninput=()=>guard(renderDiagnostics);$('diagnosticExport').onclick=()=>{if(diagnosticModel)download('zarc-diagnostic-review.json',json(diagnosticModel));};
 let sourceDocs=[{name:'main.c',text:'',dirty:false}],sourceActive=0,assistantSourceEpoch=0;
+const compilerProfiles=new Map();
+function readCompilerProfile(){
+ const value={schema:'zarc.studio.fixed-compiler-profile/1',compiler:$('compilerProfileTool').value,variant:$('compilerProfileVariant').value};
+ if(!['gcc','clang'].includes(value.compiler)||!['debug','release'].includes(value.variant))throw Error('Unsupported fixed compiler profile.');
+ return value;
+}
+function renderCompilerProfile(){
+ const profile=compilerProfiles.get(projectId)??{compiler:'gcc',variant:'debug'};
+ $('compilerProfileTool').value=profile.compiler;$('compilerProfileVariant').value=profile.variant;
+ $('compilerProfileStatus').textContent=profile.compiler+' · '+profile.variant+' · fixed C11 fixture planning only; build NOT RUN.';
+}
+function rememberCompilerProfile(){compilerProfiles.set(projectId,readCompilerProfile());renderCompilerProfile();}
+for(const id of ['compilerProfileTool','compilerProfileVariant'])$(id).onchange=()=>guard(rememberCompilerProfile);
+$('compilerProfileExport').onclick=()=>guard(()=>{
+ const profile=readCompilerProfile();download('zarc-fixed-compiler-profile.json',json(profile),'application/json');
+});
+$('compilerProfileImport').onchange=event=>{
+ const file=event.target.files?.[0];event.target.value='';if(!file)return;
+ const owner=projectId,revision=generation,before=JSON.stringify(readCompilerProfile());
+ void guard(async()=>{
+  if(file.size<1||file.size>2048)throw Error('Compiler profile exceeds size limit.');
+  const bytes=await file.arrayBuffer();if(bytes.byteLength!==file.size)throw Error('Profile changed during read.');
+  const v=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+  if(!v||typeof v!=='object'||Array.isArray(v)||Object.keys(v).sort().join(',')!=='compiler,schema,variant'||v.schema!=='zarc.studio.fixed-compiler-profile/1'||!['gcc','clang'].includes(v.compiler)||!['debug','release'].includes(v.variant))throw Error('Unsupported fixed compiler profile.');
+  if(appClosed||projectId!==owner||generation!==revision||JSON.stringify(readCompilerProfile())!==before)throw Error('Project or profile changed during import.');
+  compilerProfiles.set(owner,{...v});renderCompilerProfile();
+ });
+};
 function commitSource(){sourceDocs[sourceActive]={name:$('sourceName').value,text:$('sourceText').value,dirty:sourceDirty};}
-function renderSourceDocs(){opts('sourceDocuments',sourceDocs.map((d,i)=>[String(i),(d.dirty?'● ':'')+d.name]));$('sourceDocuments').value=String(sourceActive);$('sourceClose').disabled=sourceDocs.length<=1;}
+function renderSourceDocs(){renderCompilerProfile();opts('sourceDocuments',sourceDocs.map((d,i)=>[String(i),(d.dirty?'● ':'')+d.name]));$('sourceDocuments').value=String(sourceActive);$('sourceClose').disabled=sourceDocs.length<=1;}
 function switchSource(i){if(!Number.isInteger(i)||i<0||i>=sourceDocs.length)throw Error(t('unknownDocument'));commitSource();assistantSourceEpoch++;sourceActive=i;const d=sourceDocs[i];$('sourceName').value=d.name;$('sourceText').value=d.text;sourceDirty=d.dirty;invalidateSourceTools();sourcePosition();renderSourceDocs();}
 function addSource(name,value,dirty=false){commitSource();if(sourceDocs.length>=32)throw Error('At most 32 scratch documents per project');if(!name||name.length>100||/[\\/]/.test(name))throw Error('Use a simple document name');const existing=sourceDocs.findIndex(d=>d.name===name);if(existing>=0){if(sourceDocs[existing].text||sourceDocs[existing].dirty)throw Error(t('uniqueDocument'));assistantSourceEpoch++;sourceDocs[existing]={name,text:value,dirty};sourceActive=existing;$('sourceName').value=name;$('sourceText').value=value;sourceDirty=dirty;invalidateSourceTools();sourcePosition();renderSourceDocs();return;}sourceDocs.push({name,text:value,dirty});switchSource(sourceDocs.length-1);}
 onFile('sourceOpen',1000000,(data,file)=>addSource(file.name,data));
