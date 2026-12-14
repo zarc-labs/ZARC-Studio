@@ -176,6 +176,32 @@ class NativePackageTest(unittest.TestCase):
                 outputs.append(package.digest(output))
             self.assertEqual(outputs[0], outputs[1])
 
+    def test_windows_candidate_installs_are_revision_isolated(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for revision in ('a' * 40, 'b' * 40):
+                runtime = root / revision / 'runtime'
+                runtime.mkdir(parents=True)
+                (runtime / 'electron.exe').write_bytes(b'fixture only')
+                output = root / (revision + '.exe')
+                with patch.object(package, 'command', return_value='makensis'), \
+                        patch.object(package, 'run') as invoke:
+                    package.windows_package(runtime, output, revision)
+                script = (runtime.parent / 'installer.nsi').read_text(encoding='utf-8')
+                self.assertIn(r'InstallDir "$LOCALAPPDATA\ZARC-Studio-Candidate\0.3.0\${REVISION}"', script)
+                self.assertIn(r'IfFileExists "$INSTDIR\." 0 new_candidate', script)
+                self.assertLess(script.index('Abort'), script.index('File /r'))
+                self.assertEqual(script.count(r'$DESKTOP\ZARC Studio Candidate ${REVISION}.lnk'), 2)
+                self.assertIn('/DREVISION=' + revision, invoke.call_args.args)
+                self.assertNotIn('RMDir /r', script)
+            runtime = root / 'invalid'
+            runtime.mkdir()
+            (runtime / 'electron.exe').write_bytes(b'fixture only')
+            with self.assertRaises(ValueError):
+                package.windows_package(runtime, root / 'bad.exe', 'main')
+            self.assertTrue((runtime / 'electron.exe').is_file())
+
     def test_windows_and_macos_association_metadata(self):
         install, uninstall = package.windows_association_sections()
         for suffix, name in (('project', 'Project'), ('workspace', 'Workspace')):
