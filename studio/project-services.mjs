@@ -10,7 +10,7 @@ export function mountProjectServices($,{t,snapshot,install,canReplace,markSaved,
  let boundText=null,lastApplied=0,lastSelectionKey=null,selectionPending=false,pendingSelection=null,selectionEpoch=0;
  const shareControl=$('shareSelection'),selectionStatus=$('selectionStatus');
  const autosaveControl=$('nativeAutosave'),autosaveStatus=$('nativeAutosaveStatus'),autosaveOptions=$('nativeAutosaveOptions');
- const storedPanel=$('nativeStoredProjects'),storedList=$('nativeProjectsList'),storedStatus=$('nativeProjectsStatus'),storedRefresh=$('nativeProjectsRefresh'),storedAppend=$('nativeProjectAppend');
+ const storedPanel=$('nativeStoredProjects'),storedList=$('nativeProjectsList'),storedStatus=$('nativeProjectsStatus'),storedRefresh=$('nativeProjectsRefresh'),storedAppend=$('nativeProjectAppend'),backupExport=$('nativeBackupExport'),backupImport=$('nativeBackupImport');
  if(storedPanel)storedPanel.hidden=!nativeOnly;
  function storedWorkspace(record){
   if(record?.state!=='VALID')throw Error('Valid stored workspace required.');
@@ -65,6 +65,7 @@ export function mountProjectServices($,{t,snapshot,install,canReplace,markSaved,
  function controls(){const connected=Boolean(client.session);
   if(storedRefresh)storedRefresh.disabled=!nativeOnly||closed||busy||!connected;
   if(storedAppend)storedAppend.disabled=!nativeOnly||closed||busy||!connected||known?.state!=='VALID';
+  for(const control of [backupExport,backupImport])if(control)control.disabled=!nativeOnly||closed||busy||!connected||known?.state!=='VALID';
   renderStoredInventory();
   if(storedList)for(const button of storedList.querySelectorAll('button'))button.disabled=busy||closed||!connected;
   if(autosaveControl){if(autosaveControl.checked&&!binding.state())stopAutosave('Autosave stopped: load the current stored revision.');autosaveControl.disabled=!nativeOnly||closed||(!autosaveControl.checked&&(busy||!binding.state()));}
@@ -108,6 +109,28 @@ if(shareControl)shareControl.disabled=busy||!binding.state();$('storageLoad').di
   const saved=await persistWorkspaceCandidate(w,expected,before,{installActive:true});
   message('Selected stored project · '+saved.sha256.slice(0,12));
  }
+ if(backupExport)backupExport.onclick=run(async()=>{
+  const record=known,w=storedWorkspace(record);
+  download('zarc-stored-workspace-'+record.sha256.slice(0,12)+'.json',w.exportText(),'application/json');
+  message('Exported inspected stored workspace · '+record.sha256.slice(0,12)+' · configurations only.');
+ },{preserveAutosaveCandidate:true});
+ if(backupImport)backupImport.onchange=event=>{
+  const file=event.target.files?.[0];event.target.value='';if(!file)return;
+  void run(async()=>{
+   const expected=known?.sha256,current=storedWorkspace(known),before=snapshot(),attempt=epoch;
+   if(!Number.isSafeInteger(file.size)||file.size<1||file.size>8000000)throw Error('Backup exceeds the permitted workspace size or is empty.');
+   const bytes=await file.arrayBuffer();
+   if(bytes.byteLength!==file.size||bytes.byteLength>8000000)throw Error('Backup size changed while reading.');
+   const candidate=createProjectWorkspace();candidate.restore(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+   if(!candidate.active())throw Error('Backup must contain an active project.');
+   if(closed||epoch!==attempt||known?.sha256!==expected||snapshot()!==before||!canReplace())throw Error('Workspace or local session changed; refresh and reopen backup.');
+   if(candidate.exportText()===current.exportText()){message('Backup matches inspected stored configuration; no write requested.');return;}
+   const summary=w=>w.list().map(p=>(p.index===w.selected()?'Active: ':'')+p.name+' ('+p.kind+', '+p.architecture+')').join('\n');
+   if(!confirm('Replace stored workspace revision '+expected.slice(0,12)+' with this configuration-only backup?\n\nCurrent stored projects:\n'+summary(current)+'\n\nBackup projects:\n'+summary(candidate)+'\n\nExport any required current configuration and scratch work first. The open editor will remain unchanged; load/check afterward.'))return;
+   const restored=await persistWorkspaceCandidate(candidate,expected,before,{bindActive:false});
+   message('Backup restored to disk · '+restored.sha256.slice(0,12)+' · editor unchanged; load/check to bind.');
+  })();
+ };
  if(storedAppend)storedAppend.onclick=run(async()=>{
   const expected=known?.sha256,w=storedWorkspace(known),before=snapshot();
   const next=w.add(before);
