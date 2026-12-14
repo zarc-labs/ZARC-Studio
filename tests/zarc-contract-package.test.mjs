@@ -82,7 +82,7 @@ const registryText = (mutate) => {
 test('the vendored interface package loads with every integrity pin verified', async () => {
   const pkg = await load();
   const pins = Object.keys(pkg.integrity.files);
-  assert.equal(pins.length, 15, 'the published package has 15 files, including the registry and the manifest');
+  assert.equal(pins.length, 16, 'the published package includes the provider protocol, registry and manifest');
   assert.deepEqual(Object.keys(pkg.digests).sort(), pins.sort());
   for (const [source, pin] of Object.entries(pkg.integrity.files)) {
     assert.match(pin.git_blob, /^[0-9a-f]{40}$/, source);
@@ -90,7 +90,8 @@ test('the vendored interface package loads with every integrity pin verified', a
     assert.equal(pkg.digests[source].git_blob, pin.git_blob, source);
     assert.equal(pkg.digests[source].sha256, pin.sha256, source);
   }
-  assert.equal(pkg.coverage.package_commit, pkg.integrity.source_commit);
+  assert.equal(pkg.coverage.package_commit, pkg.integrity.schema_source_commit);
+  assert.match(pkg.integrity.source_commit,/^[a-f0-9]{40}$/);
   assert.deepEqual(pkg.consumedRecordTypes, ['synthetic.one-to-many-delivery']);
 });
 
@@ -101,7 +102,7 @@ test('the coverage manifest is complete: one entry per file, one defined status 
   assert.deepEqual([...listed].sort(), Object.keys(pkg.integrity.files).sort());
   const statuses = {};
   for (const row of pkg.coverage.published_files) statuses[row.status] = (statuses[row.status] || 0) + 1;
-  assert.deepEqual(statuses, {'not-shared': 12, 'authoritative-schema-consumed': 3},
+  assert.deepEqual(statuses, {'not-shared': 12, 'authoritative-schema-consumed': 3, 'ad-hoc-pending': 1},
     '12 published record types are not handled by Studio, 3 package files are consumed');
   assert.equal(pkg.coverage.shared_record_types.ad_hoc_pending, 22);
   assert.equal(pkg.coverage.shared_record_types.total_identified, 23);
@@ -179,7 +180,7 @@ test('a pin that points outside the vendor directory or at another package is re
   other.package = 'zarc.other';
   await assert.rejects(load({[INTEGRITY_PATH]: JSON.stringify(other)}), /not for the ZARC interface package/);
   const stale = integrity();
-  stale.source_commit = '0'.repeat(40);
+  stale.schema_source_commit = '0'.repeat(40);
   await assert.rejects(load({[INTEGRITY_PATH]: JSON.stringify(stale)}), /recorded against/);
 });
 
@@ -314,4 +315,19 @@ test('the pinned OAIF review candidate agrees with the existing delivery schema'
  assert.equal(contract.sha256,local.sha256);
  assert.equal(contract.git_blob,local.git_blob);
  assert.equal(contract.bytes,local.bytes);
+});
+
+test('published delivery product coverage is explicitly scoped and recorded evidence is not acceptance', async () => {
+  const pkg = await load();
+  const row = pkg.rows['interfaces/schemas/engineering-exchange/delivery.json'];
+  assert.equal(row.studio_execution_scope, 'product');
+  assert.equal(row.studio_product_entrypoint.scope, 'SYNTHETIC STRUCTURAL PREVIEW ONLY');
+  assert.equal(row.studio_product_evidence.acceptance, 'NOT RUN');
+  assert.equal(pkg.coverage.coverage_claim.published_schemas_confirmed_in_studio_product, 1);
+  assert.equal(pkg.rows['interfaces/schemas/studio-bridge/provider-protocol.json'].status, 'ad-hoc-pending');
+  assert.ok(pkg.published['interfaces/schemas/studio-bridge/provider-protocol.json']);
+  for (const mutate of [
+    m => {m.coverage_claim.published_schemas_confirmed_in_studio_product = 2},
+    m => {m.published_files.find(r => r.record_type === 'synthetic.one-to-many-delivery').studio_product_evidence.acceptance = 'PASS'}
+  ]) await assert.rejects(loadRePinned(manifestText(mutate)), /coverage counts|scoped product evidence/);
 });
