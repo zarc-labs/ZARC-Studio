@@ -45,10 +45,11 @@ export function mountProjectServices($,{t,snapshot,install,canReplace,markSaved,
     const item=document.createElement('li');item.textContent=p.name+' · '+p.kind+' · '+p.architecture+(p.index===w.selected()?' · Active on disk':'');
     if(p.index!==w.selected()){
      const button=document.createElement('button');button.type='button';button.textContent='Select '+p.name;button.onclick=run(()=>selectStoredProject(p.index,key));item.append(' ',button);
+     const remove=document.createElement('button');remove.type='button';remove.textContent='Remove '+p.name;remove.onclick=run(()=>removeStoredProject(p.index,key));item.append(' ',remove);
     }
     storedList.append(item);
    }
-   storedStatus.textContent=w.list().length+' stored configurations · revision '+known.sha256.slice(0,12)+'. Selecting a project changes the saved active selection.';
+   storedStatus.textContent=w.list().length+' stored configurations · revision '+known.sha256.slice(0,12)+'. Selecting changes the saved active selection. Only non-active configurations can be removed.';
   }catch(e){storedStatus.textContent='Stored project inventory unavailable: '+e.message;}
  }
  let autosaveCandidate=null,autosaveSince=0;
@@ -120,6 +121,17 @@ if(shareControl)shareControl.disabled=busy||!binding.state();$('storageLoad').di
    binding.invalidate();resetSelection();known=null;
    throw Error((saved?'Disk workspace saved; local binding unavailable. ':'Storage outcome unconfirmed. ')+error.message+' Load/check stored revision before further writes.');
   }
+ }
+ async function removeStoredProject(index,expected){
+  if(known?.sha256!==expected)throw Error('Stored project list changed; refresh first.');
+  const w=storedWorkspace(known),before=snapshot(),active=w.selected(),projects=w.list();
+  if(!Number.isSafeInteger(index)||index<0||index>=projects.length||index===active||projects.length<=1)throw Error('Select a non-active stored configuration to remove.');
+  const name=projects[index].name,activeText=serializeProject(w.active());
+  w.select(index);w.close();w.select(active-(index<active?1:0));
+  if(serializeProject(w.active())!==activeText)throw Error('Active configuration would change.');
+  if(!canReplace()||!confirm('Remove stored configuration '+name+' from the inspected disk workspace? Export a backup first if you need to keep it. The active disk configuration and local editor content will be preserved.'))return;
+  const saved=await persistWorkspaceCandidate(w,expected,before,{bindActive:false});
+  message('Removed stored configuration · '+saved.sha256.slice(0,12)+' · editor unchanged; load/check to bind.');
  }
  async function selectStoredProject(index,expected){
   if(known?.sha256!==expected)throw Error('Stored project list changed; refresh first.');
