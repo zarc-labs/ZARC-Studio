@@ -7,7 +7,7 @@ import {importedBoardParts,importedMeshParts,describeAssemblyPresentation} from 
 import {parseAsset} from '../lab/gltf.mjs';
 import {mountVirtualWindow} from './virtual-window.mjs';
 
-export function mountTwin({root,inspector,pick,download,guard,projectIdentity,visualize,openVehicle,openTrace,graphRoot=null}){
+export function mountTwin({root,inspector,pick,download,guard,projectIdentity,visualize,openVehicle,openTrace,graphRoot=null,referenceLifecycle=null,changeReferenceLifecycle=null}){
  const el=(tag,value='')=>{const n=document.createElement(tag);n.textContent=value;return n;};
  const btn=(label,fn,key=label)=>{const n=el('button',label);n.type='button';n.dataset.twinFocus=key;n.onclick=()=>guard(fn);return n;};
  const label=(title,input)=>{const n=el('label',title);n.append(input);return n;};
@@ -78,6 +78,14 @@ export function mountTwin({root,inspector,pick,download,guard,projectIdentity,vi
   details.append(btn('Dependency impact',()=>{const affected=active.impact(selection.size?[...selection]:[id]);comparison.textContent=affected.length+' potentially affected entities (containment, reverse allocations and dependencies; not a safety verdict)\n'+affected.join('\n');comparison.focus();},'dependency-impact'));
   details.append(btn('Compare selected',()=>{comparison.textContent=JSON.stringify(active.compare([...selection]),null,2);comparison.focus();}),btn('Clear selection',()=>{selection.clear();comparison.textContent='';render();}));
   const host=active===ref?active.host(id):null;
+  if(host&&referenceLifecycle){
+   details.append(el('h4','Virtual component configuration lifecycle'));
+   try{
+    const scope=active.scope(),state=referenceLifecycle(scope,host);
+    details.append(el('p',state.name+' · '+(state.enabled?'Declared enabled':'Declared disabled')+' · '+state.services.filter(s=>s.available).length+' / '+state.services.length+' declared services available. No physical or runtime state inferred.'));
+    if(changeReferenceLifecycle)details.append(btn(state.enabled?'Disable virtual host configuration':'Enable virtual host configuration',()=>changeReferenceLifecycle(scope,state),'virtual-host-lifecycle'));
+   }catch(error){details.append(el('p','Virtual configuration unavailable: '+error.message));}
+  }else if(active!==ref)details.append(el('p','Imported component lifecycle is documentary only; no project configuration action is available.'));
   const boardAvailable=active===imported&&active.node(active.root).properties.assetFormat==='KiCad PCB inspection profile';
   const importedAvailable=active===imported&&(boardAvailable||importedView?.model===active);
   const canView=!!host||importedAvailable;
