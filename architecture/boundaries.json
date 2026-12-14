@@ -117,6 +117,7 @@
       "description": "Reusable browser runtime transport and explicit local draft storage. Never decides native authorization.",
       "files": [
         "ui/runtime-client.mjs",
+        "ui/response-text.mjs",
         "requirements/draft-store.mjs",
         "ui/native-workspace-client.mjs"
       ],
