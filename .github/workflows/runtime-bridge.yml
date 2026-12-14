@@ -12,8 +12,6 @@ permissions:
 concurrency:
   group: runtime-bridge-${{ github.ref }}
   cancel-in-progress: true
-env:
-  ZARC_COMMIT: 9800eea6666e158f48b291eda43d99078f0bb36e
 jobs:
   native-host:
     runs-on: ubuntu-24.04
@@ -35,6 +33,7 @@ jobs:
           [[ "$ZARC_COMMIT" =~ ^[a-f0-9]{40}$ ]]
           git clone --no-checkout https://github.com/zarc-labs/ZARC.git "$RUNNER_TEMP/zarc-source"
           git -C "$RUNNER_TEMP/zarc-source" checkout --detach "$ZARC_COMMIT"
+          test "$(git -C "$RUNNER_TEMP/zarc-source" rev-parse HEAD)" = "$ZARC_COMMIT"
           printf 'ZARC_COMMIT=%s\nZARC_SOURCE=%s\nZARC_RUNTIME_EVIDENCE=%s\n' "$ZARC_COMMIT" "$RUNNER_TEMP/zarc-source" "$RUNNER_TEMP/runtime-evidence" >> "$GITHUB_ENV"
       - name: Execute actual upstream native runtime through Studio
         run: node --test --test-name-pattern='runtime supervisor|revision discovery|actual upstream|recorded Renode capture import|actual configurable core request' tests/runtime-bridge.test.mjs
@@ -68,12 +67,20 @@ jobs:
           sudo apt-get install -y --no-install-recommends clang lld qemu-system-arm qemu-system-misc
           mkdir -p "$RUNNER_TEMP/runtime-evidence"
           dpkg-query -W clang lld qemu-system-arm qemu-system-misc > "$RUNNER_TEMP/runtime-evidence/packages.txt"
+          ZARC_COMMIT=$(cat runtime/native-host-revision.txt)
+          [[ "$ZARC_COMMIT" =~ ^[a-f0-9]{40}$ ]]
           git clone --no-checkout https://github.com/zarc-labs/ZARC.git "$RUNNER_TEMP/zarc-source"
           git -C "$RUNNER_TEMP/zarc-source" checkout --detach "$ZARC_COMMIT"
-          printf 'ZARC_SOURCE=%s\nZARC_RUNTIME_EVIDENCE=%s\nZARC_QEMU_VECTORS=1\n' "$RUNNER_TEMP/zarc-source" "$RUNNER_TEMP/runtime-evidence" >> "$GITHUB_ENV"
+          test "$(git -C "$RUNNER_TEMP/zarc-source" rev-parse HEAD)" = "$ZARC_COMMIT"
+          printf 'ZARC_COMMIT=%s\nZARC_SOURCE=%s\nZARC_RUNTIME_EVIDENCE=%s\nZARC_QEMU_VECTORS=1\n' "$ZARC_COMMIT" "$RUNNER_TEMP/zarc-source" "$RUNNER_TEMP/runtime-evidence" >> "$GITHUB_ENV"
           printf 'ZARC_ARM_SHA256=%s\nZARC_RISCV_SHA256=%s\n' "$(sha256sum "$(readlink -f "$(command -v qemu-system-arm)")" | cut -d' ' -f1)" "$(sha256sum "$(readlink -f "$(command -v qemu-system-riscv32)")" | cut -d' ' -f1)" >> "$GITHUB_ENV"
       - name: Compile and execute all three actual target images
-        run: node --test --test-name-pattern='actual QEMU ARM and RV32 target vector execution' tests/runtime-bridge.test.mjs
+        run: |
+          set -euo pipefail
+          node --test --test-reporter=tap --test-name-pattern='actual QEMU ARM and RV32 target vector execution' tests/runtime-bridge.test.mjs | tee "$ZARC_RUNTIME_EVIDENCE/qemu-vectors.tap"
+          grep -Eq '^ok [0-9]+ - actual QEMU ARM and RV32 target vector execution$' "$ZARC_RUNTIME_EVIDENCE/qemu-vectors.tap"
+          grep -Fx '# pass 1' "$ZARC_RUNTIME_EVIDENCE/qemu-vectors.tap"
+          grep -Fx '# skipped 0' "$ZARC_RUNTIME_EVIDENCE/qemu-vectors.tap"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
@@ -100,6 +107,7 @@ jobs:
           [[ "$ZARC_COMMIT" =~ ^[a-f0-9]{40}$ ]]
           git clone --no-checkout https://github.com/zarc-labs/ZARC.git "$RUNNER_TEMP/zarc-source"
           git -C "$RUNNER_TEMP/zarc-source" checkout --detach "$ZARC_COMMIT"
+          test "$(git -C "$RUNNER_TEMP/zarc-source" rev-parse HEAD)" = "$ZARC_COMMIT"
           bash "$RUNNER_TEMP/zarc-source/.github/scripts/install-native-host-tools.sh"
           sudo apt-get install -y --no-install-recommends bubblewrap apparmor-profiles apparmor-utils qemu-system-arm
           python3 -m venv "$RUNNER_TEMP/renode-venv"
@@ -139,7 +147,14 @@ jobs:
           qemu=$(readlink -f "$(command -v qemu-system-arm)")
           printf 'ZARC_QEMU_BINARY=%s\nZARC_NATIVE_QEMU_SHA256=%s\nZARC_RENODE_SHA256=%s\n' "$qemu" "$(sha256sum "$qemu" | cut -d' ' -f1)" "$(sha256sum "$(readlink -f "$RUNNER_TEMP/renode/renode")" | cut -d' ' -f1)" >> "$GITHUB_ENV"
       - name: Execute actual Renode and Zephyr QEMU firmware and roundtrip capture
-        run: node --test --test-name-pattern='actual Renode four-role|actual Zephyr QEMU firmware' tests/runtime-bridge.test.mjs
+        run: |
+          set -euo pipefail
+          mkdir -p "$ZARC_RUNTIME_EVIDENCE"
+          node --test --test-reporter=tap --test-name-pattern='actual Renode four-role|actual Zephyr QEMU firmware' tests/runtime-bridge.test.mjs | tee "$ZARC_RUNTIME_EVIDENCE/firmware-roundtrip.tap"
+          grep -Eq '^ok [0-9]+ - actual Renode four-role native firmware and recorded capture roundtrip$' "$ZARC_RUNTIME_EVIDENCE/firmware-roundtrip.tap"
+          grep -Eq '^ok [0-9]+ - actual Zephyr QEMU firmware batch$' "$ZARC_RUNTIME_EVIDENCE/firmware-roundtrip.tap"
+          grep -Fx '# pass 2' "$ZARC_RUNTIME_EVIDENCE/firmware-roundtrip.tap"
+          grep -Fx '# skipped 0' "$ZARC_RUNTIME_EVIDENCE/firmware-roundtrip.tap"
       - name: Verify authorized firmware routing with actual execution
         run: |
           test "$ZARC_NATIVE_FIRMWARE" = 1
