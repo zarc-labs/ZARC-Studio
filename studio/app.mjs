@@ -543,7 +543,7 @@ onFile('scenarioImport',100000,data=>{const parsed=JSON.parse(data);expandScenar
 $('scenarioDefinitionExport').onclick=()=>guard(()=>{const segments=scenarioSegments();expandScenario(segments);download('zarc-scenario-definition.json',json(segments));if($('scenario').value==='custom')scenarioDirty=false;});
 let comparison=null,comparisonResult=null,calibration=null,calibrationOriginal=null,advancedResult=null,analysisResult=null,windowRange=null,analysisKey=null,seriesCache=null,statsCache=null,cursorQuery=null;
 const recordedSeries=createRetainedSeriesCache(signalSeries,2);
-function resetComparison(){comparisonResult=null;$('comparisonExport').disabled=true;$('comparisonRows').replaceChildren();$('comparisonAligned').checked=false;$('compareRuns').disabled=!recording||!comparison;$('comparisonStatus').textContent=comparison?'Comparison loaded; confirm origins before comparing.':'No comparison loaded.';}
+function resetComparison(){clearComparisonReview();$('comparisonAligned').checked=false;$('compareRuns').disabled=!recording||!comparison;$('comparisonStatus').textContent=comparison?'Comparison loaded; confirm origins before comparing.':'No comparison loaded.';}
 function installRecording(next){measurementTools.install(next);clearSamplePages();stopReplay();advancedResult=null;$('advancedResult').textContent='No analysis.';$('advancedExport').disabled=true;recording=next;resetMeasurementCatalog();recordedSeries.clear();cursorQuery=null;engineering.recordingChanged();opts('overlaySignal',[['','Off'],...next.catalog.map(d=>[signalKey(d),d.localId+' / '+d.clockDomain+' ('+d.unit+')'])]);$('overlaySignal').value='';installEventReplay(next);opts('derivedSignal',next.catalog.map(d=>[signalKey(d),d.localId+' / '+d.sourceId+' ('+d.unit+')']));analysisKey=null;seriesCache=null;statsCache=null;windowRange=null;analysisResult=null;resetComparison();opts('recordedSignal',next.catalog.map(d=>[signalKey(d),d.localId+' / '+d.sourceId+' ('+d.unit+')']));for(const id of ['measurementExport','measurementJson'])$(id).disabled=false;drawRecorded();}
 function filteredMeasurementCatalog(){
  const clock=$('measurementCatalogClock').value,query=$('measurementCatalogQuery').value.trim().toLowerCase();
@@ -640,9 +640,39 @@ $('measurementJson').onclick=()=>guard(()=>{if(recording)download('zarc-measurem
 $('inspectCapture').onclick=()=>guard(()=>{const r=capturing?capture.export():lastCapture;if(r){installRecording(r);navigate('measurement');}});
 $('analysisExport').onclick=()=>{if(analysisResult)download('zarc-measurement-analysis.json',json(analysisResult));};
 onFile('comparisonOpen',16000000,(data,file)=>{comparison=file.name.toLowerCase().endsWith('.csv')?importMeasurementCSV(data):importMeasurementJSON(data);resetComparison();});
-$('compareRuns').onclick=()=>guard(()=>{comparisonResult=null;$('comparisonExport').disabled=true;$('comparisonRows').replaceChildren();if(!recording||!comparison)return;try{comparisonResult=compareRuns(recording,comparison,$('recordedSignal').value,{aligned:$('comparisonAligned').checked});}catch(e){$('comparisonStatus').textContent=e.message;throw e;}const rows=comparisonResult.rows;table($('comparisonRows'),['Source time (ms)','Left','Right','Delta'],rows.slice(0,200).map(r=>[r.timeMs,r.left?.quality==='valid'?r.left.value:r.left?.quality??'Missing',r.right?.quality==='valid'?r.right.value:r.right?.quality??'Missing',r.delta]));$('comparisonStatus').textContent=rows.length+' exact timestamp rows; first 200 displayed. '+comparisonResult.alignment;$('comparisonExport').disabled=false;});
-$('comparisonAligned').onchange=()=>{comparisonResult=null;$('comparisonExport').disabled=true;$('comparisonRows').replaceChildren();};
-$('comparisonExport').onclick=()=>{if(comparisonResult)download('zarc-comparison.json',json(comparisonResult));};
+let comparisonPage=0;
+function clearComparisonReview(){
+ comparisonResult=null;comparisonPage=0;$('comparisonExport').disabled=true;$('comparisonRows').replaceChildren();$('comparisonSummary').textContent='';$('comparisonPageStatus').textContent='No comparison rows.';
+ for(const id of ['comparisonFilter','comparisonPrev','comparisonNext'])$(id).disabled=true;
+}
+function comparisonSummaryFor(result){
+ let paired=0,missingLeft=0,missingRight=0,nonComparable=0,min=null,max=null;
+ for(const r of result.rows){
+  if(r.left===null)missingLeft++;if(r.right===null)missingRight++;
+  if(Number.isFinite(r.delta)){paired++;min=min===null?r.delta:Math.min(min,r.delta);max=max===null?r.delta:Math.max(max,r.delta);}
+  else if(r.left!==null&&r.right!==null)nonComparable++;
+ }
+ return {timestamps:result.rows.length,finitePairedDifferences:paired,missingLeft,missingRight,nonComparablePairs:nonComparable,minDifference:min,maxDifference:max,unit:result.definition.unit,clockDomain:result.definition.clockDomain,alignment:result.alignment,acceptance:'NOT RUN'};
+}
+function renderComparisonReview(){
+ if(!comparisonResult)return;
+ const filter=$('comparisonFilter').value,rows=comparisonResult.rows.filter(r=>filter==='all'||(filter==='matched'?Number.isFinite(r.delta):!Number.isFinite(r.delta)));
+ comparisonPage=Math.max(0,Math.min(comparisonPage,Math.ceil(rows.length/200)-1));const start=comparisonPage*200;
+ table($('comparisonRows'),['Source time (ms)','Left','Right','Delta'],rows.slice(start,start+200).map(r=>[r.timeMs,r.left?.quality==='valid'?r.left.value:r.left?.quality??'Missing',r.right?.quality==='valid'?r.right.value:r.right?.quality??'Missing',r.delta]));
+ $('comparisonPageStatus').textContent=rows.length?(start+1)+'–'+Math.min(start+200,rows.length)+' of '+rows.length+' exact timestamps':'No matching timestamps.';
+ $('comparisonPrev').disabled=comparisonPage===0;$('comparisonNext').disabled=start+200>=rows.length;$('comparisonFilter').disabled=false;
+}
+$('compareRuns').onclick=()=>guard(()=>{
+ clearComparisonReview();if(!recording||!comparison)return;
+ try{comparisonResult=compareRuns(recording,comparison,$('recordedSignal').value,{aligned:$('comparisonAligned').checked});}catch(e){$('comparisonStatus').textContent=e.message;throw e;}
+ $('comparisonSummary').textContent=json(comparisonSummaryFor(comparisonResult));$('comparisonFilter').value='all';renderComparisonReview();
+ $('comparisonStatus').textContent=comparisonResult.rows.length+' exact timestamp rows. '+comparisonResult.alignment;$('comparisonExport').disabled=false;
+});
+$('comparisonFilter').onchange=()=>guard(()=>{comparisonPage=0;renderComparisonReview();});
+$('comparisonPrev').onclick=()=>guard(()=>{comparisonPage--;renderComparisonReview();});
+$('comparisonNext').onclick=()=>guard(()=>{comparisonPage++;renderComparisonReview();});
+$('comparisonAligned').onchange=()=>{clearComparisonReview();$('comparisonStatus').textContent='Alignment confirmation changed; compare again.';};
+$('comparisonExport').onclick=()=>{if(comparisonResult)download('zarc-comparison.json',json({...comparisonResult,summary:comparisonSummaryFor(comparisonResult)}));};
 function renderCalibration(){if(!calibration){$('calibrationApply').disabled=true;$('calibrationDifference').disabled=true;return;}const id=$('calibrationParam').value,p=calibration.parameters.find(p=>p.id===id);$('calibrationStatus').textContent=calibration.datasetId+' · revision '+calibration.revision+' · local offline document';$('calibrationRows').replaceChildren();$('calibrationApply').disabled=!p;$('calibrationDifference').disabled=!calibrationOriginal;if(!p)return;$('calibrationIndex').max=String(p.values.length-1);const model=calibrationTable(calibration,id),rows=model.rows.flatMap(r=>r.cells.map(c=>[c.index,r.coordinate??'Scalar',c.coordinate??'—',c.value,button('Edit',()=>{const v=prompt('New value ('+p.unit+'), '+p.min+' to '+p.max,c.value);if(v===null)return;if(!v.trim())throw Error(t('numericRequired'));calibration=editCalibration(calibration,id,c.index,Number(v));calibrationDirty=true;renderCalibration();})]));table($('calibrationRows'),['Index','Axis 1','Axis 2','Value ('+p.unit+')','Action'],rows.slice(0,256));if(rows.length>256)$('calibrationRows').append(text('p','First 256 cells displayed. Export retains all values.','hint'));}
 onFile('calibrationOpen',8000000,data=>{if(calibrationDirty&&!confirm('Replace unexported calibration changes?'))return;calibration=validateCalibration(JSON.parse(data));calibrationOriginal=structuredClone(calibration);calibrationDirty=false;$('calibrationDiffResult').textContent='';opts('calibrationParam',calibration.parameters.map(p=>[p.id,p.id+' ('+p.unit+')']));$('calibrationExport').disabled=false;renderCalibration();});
 function advanced(fn){return ()=>guard(()=>{advancedResult=null;$('advancedExport').disabled=true;if(!recording||!$('recordedSignal').value)throw Error(t('openRecordingFirst'));advancedResult=fn();$('advancedResult').textContent=json(advancedResult);$('advancedExport').disabled=false;});}
