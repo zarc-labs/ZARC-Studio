@@ -239,7 +239,9 @@ def macos_document_metadata():
                                'LSItemContentTypes': [uti]})
     return {'UTExportedTypeDeclarations': declarations, 'CFBundleDocumentTypes': document_types}
 
-def windows_package(runtime, output):
+def windows_package(runtime, output, revision):
+    if not re.fullmatch(r'[0-9a-f]{40}', revision):
+        raise ValueError('Exact candidate revision required for Windows installation')
     (runtime / 'electron.exe').rename(runtime / 'ZARC-Studio.exe')
     # Do not let an installer or uninstaller recursively remove user data.
     def literal(path):
@@ -257,20 +259,25 @@ def windows_package(runtime, output):
     script.write_text('''Unicode true
 Name "ZARC Studio native candidate"
 OutFile "${OUTFILE}"
-InstallDir "$LOCALAPPDATA\\ZARC-Studio-Candidate\\0.3.0"
+InstallDir "$LOCALAPPDATA\\ZARC-Studio-Candidate\\0.3.0\\${REVISION}"
 RequestExecutionLevel user
 Page instfiles
 Section "Install"
+ IfFileExists "$INSTDIR\\." 0 new_candidate
+ SetErrorLevel 1
+ MessageBox MB_OK|MB_ICONSTOP "Choose a new candidate installation. Existing installation has not been changed." /SD IDOK
+ Abort
+ new_candidate:
  SetOutPath "$INSTDIR"
  File /r "${STAGE}\\*"
- CreateShortCut "$DESKTOP\\ZARC Studio Candidate.lnk" "$INSTDIR\\ZARC-Studio.exe"
+ CreateShortCut "$DESKTOP\\ZARC Studio Candidate ${REVISION}.lnk" "$INSTDIR\\ZARC-Studio.exe"
  WriteUninstaller "$INSTDIR\\Uninstall.exe"
 ''' + association_install + '''
 SectionEnd
 Section "Uninstall"
- Delete "$DESKTOP\\ZARC Studio Candidate.lnk"
+ Delete "$DESKTOP\\ZARC Studio Candidate ${REVISION}.lnk"
 ''' + association_uninstall + '\n' + deletes + '\n Delete "$INSTDIR\\Uninstall.exe"\n' + removals + '\n RMDir "$INSTDIR"\nSectionEnd\n', encoding='utf-8')
-    run(command('makensis'), f'/DSTAGE={runtime}', f'/DOUTFILE={output}', str(script))
+    run(command('makensis'), f'/DSTAGE={runtime}', f'/DOUTFILE={output}', f'/DREVISION={revision}', str(script))
 
 
 def macos_package(runtime, output):
@@ -336,7 +343,7 @@ def main():
         if platform == 'linux':
             linux_package(runtime, output, {'x64':'amd64','arm64':'arm64'}[architecture], epoch)
         elif platform == 'win32':
-            windows_package(runtime, output)
+            windows_package(runtime, output, args.revision)
         else:
             macos_package(runtime, output)
     output.with_suffix(output.suffix + '.sha256').write_text(f'{digest(output)}  {output.name}\n', encoding='utf-8')
