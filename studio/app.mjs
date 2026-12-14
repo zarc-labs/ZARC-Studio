@@ -603,8 +603,31 @@ $('sourceApply').onclick=()=>guard(()=>{const p=replacePreview;if(!p||$('sourceT
 $('sourceFormat').onclick=()=>guard(()=>{const field=$('sourceText'),next=formatSourceWhitespace(field.value);if(next!==field.value){field.value=next;field.dispatchEvent(new Event('input'));}notify('Trailing horizontal whitespace trimmed; no language-aware formatting claimed.');});
 $('sourceOutline').onclick=()=>guard(()=>{outlineSource={name:$('sourceName').value,text:$('sourceText').value};outline=sourceSymbols(outlineSource.text,sourceLanguage(outlineSource.name));opts('sourceSymbols',outline.map((s,i)=>[String(i),s.kind+' '+s.name]));$('sourceJump').disabled=!outline.length;$('sourceResults').textContent=outline.length+' approximate lexical declarations; not a language-server index.';});
 $('sourceJump').onclick=()=>guard(()=>{const s=outline[Number($('sourceSymbols').value)];if(!s||outlineSource?.name!==$('sourceName').value||outlineSource?.text!==$('sourceText').value)throw Error('Refresh outline.');$('sourceText').focus();$('sourceText').setSelectionRange(s.start,s.end);sourcePosition();});
-$('sourceComplete').onclick=()=>guard(()=>{const field=$('sourceText'),prefix=$('sourcePrefix').value;suggestionSource={name:$('sourceName').value,text:field.value,start:field.selectionStart,end:field.selectionEnd,prefix};suggestions=sourceCompletions(field.value,sourceLanguage(suggestionSource.name),prefix);opts('sourceSuggestions',suggestions.map((s,i)=>[String(i),s]));$('sourceInsert').disabled=!suggestions.length;$('sourceResults').textContent=suggestions.length+' lexical suggestions.';});
-$('sourceInsert').onclick=()=>guard(()=>{const f=$('sourceText'),s=suggestionSource,value=suggestions[Number($('sourceSuggestions').value)];if(!s||!value||s.text!==f.value||s.name!==$('sourceName').value||s.prefix!==$('sourcePrefix').value)throw Error('Refresh completion suggestions.');const start=s.start===s.end&&s.text.slice(0,s.start).endsWith(s.prefix)?s.start-s.prefix.length:s.start;f.setRangeText(value,start,s.end,'end');f.dispatchEvent(new Event('input'));f.focus();});
+function suggestSource(atCursor){
+ const field=$('sourceText'),name=$('sourceName').value,start=field.selectionStart,end=field.selectionEnd;
+ suggestions=[];suggestionSource=null;opts('sourceSuggestions',[]);$('sourceInsert').disabled=true;
+ const token=field.value.slice(0,start).match(/[A-Za-z_$][\w$]*$/)?.[0]??'';
+ if(atCursor){
+  const prefix=start===end?token:field.value.slice(start,end);
+  if(!/^[A-Za-z_$][\w$]{0,99}$/.test(prefix))throw Error('Place the cursor after an identifier prefix or select one identifier.');
+  $('sourcePrefix').value=prefix;
+ }
+ const prefix=$('sourcePrefix').value;
+ if(!/^[A-Za-z_$][\w$]{0,99}$/.test(prefix))throw Error('Enter a valid identifier prefix.');
+ const replaceStart=start===end&&token===prefix?start-prefix.length:start;
+ suggestionSource={owner:projectId,revision:generation,index:sourceActive,name,text:field.value,start,end,prefix,replaceStart};
+ suggestions=sourceCompletions(field.value,sourceLanguage(name),prefix);
+ opts('sourceSuggestions',suggestions.map((value,i)=>[String(i),value]));
+ $('sourceInsert').disabled=!suggestions.length;$('sourceResults').textContent=suggestions.length+' lexical suggestions; local text only, not a language-server edit.';
+}
+$('sourceComplete').onclick=()=>guard(()=>suggestSource(false));
+$('sourceCompleteAtCursor').onclick=()=>guard(()=>suggestSource(true));
+$('sourcePrefix').addEventListener('input',()=>{suggestions=[];suggestionSource=null;opts('sourceSuggestions',[]);$('sourceInsert').disabled=true;});
+$('sourceInsert').onclick=()=>guard(()=>{
+ const f=$('sourceText'),s=suggestionSource,value=suggestions[Number($('sourceSuggestions').value)];
+ if(!s||!value||s.owner!==projectId||s.revision!==generation||s.index!==sourceActive||s.text!==f.value||s.name!==$('sourceName').value||s.prefix!==$('sourcePrefix').value||f.selectionStart!==s.start||f.selectionEnd!==s.end)throw Error('Source or cursor changed; refresh completion suggestions.');
+ f.setRangeText(value,s.replaceStart,s.end,'end');f.dispatchEvent(new Event('input'));f.focus();
+});
 function clearCompilerNavigation(){
  $('compilerNavigation').replaceChildren();$('compilerNavigationStatus').textContent='Inspect the current log to navigate local documents.';
 }
