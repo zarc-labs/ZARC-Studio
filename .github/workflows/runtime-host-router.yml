@@ -35,7 +35,8 @@ jobs:
       - name: Checkout exact upstream ZARC revision
         run: |
           set -eu
-          revision=9800eea6666e158f48b291eda43d99078f0bb36e
+          revision=$(cat runtime/native-host-revision.txt)
+          [[ "$revision" =~ ^[a-f0-9]{40}$ ]]
           git clone --no-checkout https://github.com/zarc-labs/ZARC.git "$RUNNER_TEMP/zarc-source"
           git -C "$RUNNER_TEMP/zarc-source" checkout --detach "$revision"
           test "$(git -C "$RUNNER_TEMP/zarc-source" rev-parse HEAD)" = "$revision"
