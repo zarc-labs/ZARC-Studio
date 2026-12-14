@@ -25,6 +25,9 @@ test('the real page inventories clean through the graph it loads', () => {
     .matchAll(/<script\b[^>]*\bsrc="([^"]+\.mjs)"/g)].map(match => match[1]);
   assert.deepEqual(inventory.entryScripts, declared, 'the inventory must follow the page, not a list');
   assert.ok(inventory.modules >= declared.length, 'imports narrower than the entry scripts are not a graph');
+  assert.equal(inventory.modulePaths.length, inventory.modules);
+  assert.equal(new Set(inventory.modulePaths).size, inventory.modules);
+  assert.ok(inventory.modulePaths.includes('studio/collaboration-launch.mjs'));
   assert.deepEqual(inventory.missing, []);
   assert.equal(inventory.controls.filter(control => control.kind === 'button' && !control.literalReference).length, 0);
 });
@@ -63,5 +66,23 @@ test('a page with no module scripts is reported as a blind inventory', () => {
     const result = run(dir);
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /no module scripts/);
+  } finally { rmSync(dir, {recursive: true, force: true}); }
+});
+
+test('transitive and shared relative imports are traversed exactly once', () => {
+  const dir = fixture({
+    'index.html': '<button id="go"></button><script src="a.mjs" type="module"></script><script src="classic.mjs"></script>',
+    'a.mjs': "import './b.mjs'; import './c.mjs';",
+    'b.mjs': "import './c.mjs';",
+    'c.mjs': "import './a.mjs'; const el = document.getElementById('go');",
+  });
+  try {
+    const result = run(dir);
+    assert.equal(result.status, 0, result.stderr);
+    const inventory = JSON.parse(result.stdout);
+    assert.deepEqual(inventory.entryScripts, ['a.mjs']);
+    assert.deepEqual(inventory.modulePaths, ['a.mjs','b.mjs','c.mjs']);
+    assert.equal(inventory.modules, 3);
+    assert.equal(inventory.controls[0].literalReference, true);
   } finally { rmSync(dir, {recursive: true, force: true}); }
 });
