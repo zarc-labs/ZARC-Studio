@@ -341,6 +341,71 @@ function selectProject(index){if(index===workspace.selected())return true;const 
 function renderWorkspace(){const list=workspace.list();opts('activeProject',list.map(p=>[String(p.index),p.name+' · '+p.kind]));$('activeProject').value=String(workspace.selected());$('projectClose').disabled=list.length<=1;table($('workspaceList'),['Project','Vehicle','Architecture','State'],list.map(p=>[p.index===workspace.selected()?p.name:button(p.name,()=>selectProject(p.index)),p.kind,p.architecture,(p.index===workspace.selected()?'Active · ':'')+(savedIds.has(projectIds[p.index])?'Configuration retained':'Not exported')]));}
 function recoveryControls(message){try{const enabled=recovery.enabled(),retained=recovery.retained()!==null;$('recoveryEnable').disabled=enabled||retained;$('recoveryStop').disabled=!enabled;$('recoveryRestore').disabled=enabled||!retained;$('recoveryDiscard').disabled=enabled||!retained;$('recoveryStatus').textContent=message??(enabled?'Recovery on · configurations only.':retained?'Retained configuration copy available.':'Recovery off.');}catch(e){for(const id of ['recoveryEnable','recoveryStop','recoveryRestore','recoveryDiscard'])$(id).disabled=true;$('recoveryStatus').textContent='Local recovery unavailable: '+e.message;}}
 function persistRecovery(){try{if(recovery.enabled())recovery.save(workspace.exportText());recoveryControls();}catch(e){recoveryControls('Recovery stopped: '+e.message);}checkpointScratch();}
+const REVISION_HISTORY_KEY='zarc.studio.configuration-history/1',REVISION_HISTORY_LIMIT=2000000;
+let revisionHistoryRaw=null,revisionHistoryRows=[],revisionHistoryInspected=false,revisionHistoryBusy=false;
+function readRevisionHistory(){
+ const raw=localStorage.getItem(REVISION_HISTORY_KEY);if(raw===null)return {raw,rows:[]};
+ if(raw.length>REVISION_HISTORY_LIMIT||new TextEncoder().encode(raw).length>REVISION_HISTORY_LIMIT)throw Error('Retained history exceeds limit.');
+ const v=JSON.parse(raw);
+ if(!v||Object.keys(v).sort().join(',')!=='revisions,schema'||v.schema!=='zarc.studio.configuration-history/1'||!Array.isArray(v.revisions)||v.revisions.length>5)throw Error('Invalid retained revision history.');
+ const seen=new Set(),rows=v.revisions.map(r=>{
+  if(!r||Object.keys(r).sort().join(',')!=='capturedAt,sha256,workspace'||typeof r.capturedAt!=='string'||r.capturedAt.length>32||!Number.isFinite(Date.parse(r.capturedAt))||typeof r.workspace!=='string'||!/^[a-f0-9]{64}$/.test(r.sha256??'')||seen.has(r.sha256))throw Error('Invalid or duplicate revision metadata.');
+  const w=createProjectWorkspace();w.restore(r.workspace);if(!w.active()||w.exportText()!==r.workspace)throw Error('Invalid canonical checkpoint workspace.');
+  seen.add(r.sha256);return r;
+ });
+ return {raw,rows};
+}
+function renderRevisionHistory(){
+ const select=$('revisionHistorySelect'),prior=select.value;
+ select.replaceChildren(...revisionHistoryRows.map(r=>new Option(r.capturedAt+' · '+r.sha256.slice(0,12),r.sha256)));
+ if(revisionHistoryRows.some(r=>r.sha256===prior))select.value=prior;
+ for(const id of ['revisionHistorySelect','revisionHistoryRestore','revisionHistoryExport','revisionHistoryRemove'])$(id).disabled=revisionHistoryBusy||!revisionHistoryInspected||!revisionHistoryRows.length;
+ $('revisionHistoryCapture').disabled=revisionHistoryBusy;$('revisionHistoryRefresh').disabled=revisionHistoryBusy;
+}
+function inspectRevisionHistory(){
+ revisionHistoryInspected=false;revisionHistoryRows=[];revisionHistoryRaw=null;renderRevisionHistory();
+ const {raw,rows}=readRevisionHistory();revisionHistoryRaw=raw;revisionHistoryRows=rows;revisionHistoryInspected=true;renderRevisionHistory();
+ $('revisionHistoryStatus').textContent=rows.length+' / 5 retained configuration checkpoints. Digests checked before use.';
+}
+function commitRevisionHistory(expected,rows){
+ if(rows.length>5)throw Error('History is full; remove a checkpoint explicitly.');
+ const raw=rows.length?JSON.stringify({schema:'zarc.studio.configuration-history/1',revisions:rows}):null;
+ if(raw!==null&&new TextEncoder().encode(raw).length>REVISION_HISTORY_LIMIT)throw Error('History exceeds 2 MB; export and remove a checkpoint.');
+ if(localStorage.getItem(REVISION_HISTORY_KEY)!==expected)throw Error('History changed elsewhere; inspect again before writing.');
+ if(raw===null)localStorage.removeItem(REVISION_HISTORY_KEY);else localStorage.setItem(REVISION_HISTORY_KEY,raw);
+ inspectRevisionHistory();
+}
+const historyAction=fn=>()=>guard(async()=>{
+ if(revisionHistoryBusy)return;revisionHistoryBusy=true;renderRevisionHistory();
+ try{await fn();}finally{revisionHistoryBusy=false;renderRevisionHistory();}
+});
+$('revisionHistoryRefresh').onclick=historyAction(inspectRevisionHistory);
+$('revisionHistoryCapture').onclick=historyAction(async()=>{
+ const submitted=workspace.exportText(),owner=workspaceId,revision=generation,{raw,rows}=readRevisionHistory();
+ const digest=await evidenceDigest(submitted);
+ if(owner!==workspaceId||revision!==generation||submitted!==workspace.exportText())throw Error('Open configuration collection changed; capture again.');
+ if(rows.some(r=>r.sha256===digest.sha256)){inspectRevisionHistory();$('revisionHistoryStatus').textContent='Exact configuration checkpoint already retained.';return;}
+ if(!confirm('Retain this configuration collection in plaintext local browser storage? No scratch source, notes or observations are included.'))return;
+ commitRevisionHistory(raw,[...rows,{capturedAt:new Date().toISOString(),sha256:digest.sha256,workspace:submitted}]);
+});
+async function checkedHistorySelection(){
+ const key=$('revisionHistorySelect').value,expected=revisionHistoryRaw;
+ const current=readRevisionHistory();if(!revisionHistoryInspected||current.raw!==expected)throw Error('History changed; inspect again.');
+ const row=current.rows.find(r=>r.sha256===key);if(!row)throw Error('Select a retained checkpoint.');
+ if((await evidenceDigest(row.workspace)).sha256!==row.sha256||localStorage.getItem(REVISION_HISTORY_KEY)!==expected||$('revisionHistorySelect').value!==key)throw Error('Checkpoint digest mismatch or selection changed.');
+ return {row,expected,rows:current.rows};
+}
+$('revisionHistoryRestore').onclick=historyAction(async()=>{
+ const owner=workspaceId,revision=generation,before=workspace.exportText(),{row}=await checkedHistorySelection();
+ if(owner!==workspaceId||revision!==generation||before!==workspace.exportText())throw Error('Current workspace changed; reopen checkpoint.');
+ if(!confirm('Restore the selected configuration checkpoint into the open workspace? Current local scratch and unsupported session artifacts are not included. Export required work first.'))return;
+ if(installWorkspace(row.workspace))$('revisionHistoryStatus').textContent='Checkpoint configuration restored; no disk write. Scratch artifacts are not restored.';
+});
+$('revisionHistoryExport').onclick=historyAction(async()=>{const {row}=await checkedHistorySelection();download('zarc-workspace-'+row.sha256.slice(0,12)+'.json',row.workspace);});
+$('revisionHistoryRemove').onclick=historyAction(async()=>{
+ const {row,expected,rows}=await checkedHistorySelection();
+ if(confirm('Remove this retained local configuration checkpoint? Export first if needed.'))commitRevisionHistory(expected,rows.filter(r=>r.sha256!==row.sha256));
+});
 function installWorkspace(data){const w=createProjectWorkspace();w.restore(data);if(!w.active())throw Error('Imported workspace has no active project.');if((workspaceDirty||hasScratch(currentArtifacts())||[...projectArtifacts.values()].some(hasScratch))&&!confirm('Replace open configurations and local scratch work? '+sessionRiskNotice()+' Export any work you need first.'))return false;return activateWorkspace(w,w.list().map(()=>crypto.randomUUID()),{retainCurrent:false,replaceAll:true});}
 $('activeProject').onchange=()=>guard(()=>{try{selectProject(Number($('activeProject').value));}finally{$('activeProject').value=String(workspace.selected());}});
 $('workspaceExport').onclick=()=>guard(()=>{download('zarc-workspace.json',workspace.exportText());savedIds=new Set(projectIds);workspaceDirty=false;dirty=false;renderProject();notify('Workspace configurations exported; scratch documents are separate.');});
