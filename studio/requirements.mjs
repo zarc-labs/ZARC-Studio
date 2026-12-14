@@ -93,6 +93,12 @@ export function mountDraft($,{t,notify,download,table,button,projectScope=null,s
   appendDraftLink('evidence','local-file:'+hash+':'+file.size+':'+file.name);
   verificationStatus.textContent='Pending file reference · '+file.name+' · '+file.size+' bytes · SHA-256 '+hash+'. Evidence contents and acceptance NOT VERIFIED. Submit requirement to retain link.';
  });
+ const exchangeApply=$('draftExchangeApply'),exchangeCancel=$('draftExchangeCancel'),exchangeStatus=$('draftExchangeStatus'),exchangePreview=$('draftExchangePreview'),scopedReqif=$('draftScopedReqif');
+ let stagedExchange=null;
+ function clearExchangePreview(message='No exchange preview retained.'){
+  stagedExchange=null;exchangePreview.textContent='';exchangeStatus.textContent=message;
+  exchangeApply.disabled=true;exchangeCancel.disabled=true;
+ }
  function reset(){clearVerificationInput();formDirty=false;editing=null;$('draftId').value='';$('draftId').readOnly=false;$('draftStatement').value='';$('draftAcceptance').value='';$('draftLinks').value='[]';$('draftParent').value='';}
  function render(){const p=draft.state==='DRAFT';$('draftState').textContent='Local '+draft.state+' · revision '+draft.revision+' · '+draft.records.length+' requirements';$('draftApply').disabled=!p;$('draftSubmit').disabled=!p||!draft.records.length;$('draftFreeze').disabled=draft.state!=='IN_REVIEW';$('draftReopen').disabled=p;
   const old=$('draftParent').value;$('draftParent').replaceChildren(new Option('No parent',''),...draft.records.filter(r=>r.id!==editing).map(r=>new Option(r.id,r.id)));if([...$('draftParent').options].some(o=>o.value===old))$('draftParent').value=old;
@@ -103,6 +109,7 @@ export function mountDraft($,{t,notify,download,table,button,projectScope=null,s
   const now=projectScope?.();return Boolean(now&&now.id===context.id&&now.configuration===context.configuration);
  }
  function storageControls(){
+  exchangeApply.disabled=storageBusy||!stagedExchange;exchangeCancel.disabled=storageBusy||!stagedExchange;scopedReqif.disabled=storageBusy||typeof projectScope!=='function';
   for(const control of [verificationFile,verificationTest,verificationAddTest])control.disabled=storageBusy||draft.state!=='DRAFT';
   if(sourceAdd)sourceAdd.disabled=storageBusy||draft.state!=='DRAFT'||!sourceInventory.length||!scopeMatches(sourceContext);
   if(architectureAdd)architectureAdd.disabled=storageBusy||draft.state!=='DRAFT'||!architectureTargets.length||!scopeMatches(architectureContext);
@@ -119,7 +126,35 @@ export function mountDraft($,{t,notify,download,table,button,projectScope=null,s
  $('draftExport').onclick=()=>{download('zarc-project-requirements.json',JSON.stringify(draft,null,2));dirty=false;};
  $('draftCsv').onclick=()=>guard(()=>download('zarc-project-requirements.csv',exportDraftCSV(draft),'text/csv'));
  $('draftReqif').onclick=()=>guard(()=>download('zarc-project-requirements.reqif',exportReqIF(draft),'application/xml'));
- $('draftExchange').onchange=()=>{if(storageBusy)return;const f=$('draftExchange').files[0];$('draftExchange').value='';const attempt=++epoch;if(!f)return;guard(async()=>{if(f.size>5000000)throw Error('Exchange exceeds import limit.');const text=await f.text(),next=f.name.toLowerCase().endsWith('.csv')?importDraftCSV(text):importReqIF(text);if(attempt!==epoch||storageBusy)return;if((dirty||formDirty)&&!confirm('Replace the current draft with imported records? Exchange profiles do not preserve review history.'))return;draft=next;dirty=true;reset();detachStorage();render();});};
+ $('draftExchange').onchange=()=>{
+  const f=$('draftExchange').files?.[0];$('draftExchange').value='';if(!f||storageBusy)return;
+  clearExchangePreview();const attempt=++epoch,context=projectScope?.(),before=editorStamp();
+  guard(async()=>{
+   if(!context||f.size<1||f.size>5000000)throw Error('Active configuration and exchange file up to 5 MB required.');
+   const bytes=await f.arrayBuffer();if(bytes.byteLength!==f.size)throw Error('Exchange size changed.');
+   const text=new TextDecoder('utf-8',{fatal:true}).decode(bytes),format=f.name.toLowerCase().endsWith('.csv')?'CSV':'REQIF';
+   const next=format==='CSV'?importDraftCSV(text):importReqIF(text),hash=await sha256Bytes(bytes);
+   if(attempt!==epoch||storageBusy||!scopeMatches(context)||editorStamp()!==before)throw Error('Project or draft changed while inspecting exchange.');
+   const comparison=compareDraft(draft,next);
+   stagedExchange={next,context,before,attempt,hash,format};
+   exchangePreview.textContent=JSON.stringify({format,sha256:hash,scope:'LOCAL_RECORD_EXCHANGE_ONLY',currentRevision:draft.revision,currentState:draft.state,currentRecords:draft.records.length,incomingRecords:next.records.length,changes:comparison,reviewHistoryRetained:false,existingHistoryEntries:draft.history.length,existingComments:draft.comments.length,acceptance:'NOT RUN'},null,2);
+   exchangeStatus.textContent='Preview ready. Review record changes and export existing history before applying.';storageControls();
+  });
+ };
+ exchangeCancel.onclick=()=>{clearExchangePreview();epoch++;};
+ exchangeApply.onclick=()=>guard(()=>{
+  const p=stagedExchange;
+  if(storageBusy||!p||epoch!==p.attempt||!scopeMatches(p.context)||editorStamp()!==p.before){clearExchangePreview('Exchange preview stale; select the file again.');throw Error('Exchange preview no longer matches the current draft.');}
+  if(!confirm('Replace this local requirements draft with the reviewed '+p.format+' records? Current local history, review state and unsubmitted form edits will be replaced. Export a full JSON draft first if needed.'))return;
+  draft=p.next;dirty=true;epoch++;reset();detachStorage();clearExchangePreview('Reviewed exchange applied as a new local draft.');render();
+ });
+ scopedReqif.onclick=()=>guard(async()=>{
+  const context=projectScope?.(),before=editorStamp(),attempt=epoch;if(!context||storageBusy)throw Error('Active project configuration required.');
+  const xml=exportReqIF(draft),hash=await sha256Text(context.configuration);
+  if(epoch!==attempt||!scopeMatches(context)||editorStamp()!==before)throw Error('Project or draft changed before export.');
+  download('zarc-project-'+hash.slice(0,16)+'-r'+draft.revision+'.reqif',xml,'application/xml');
+  exchangeStatus.textContent='Exported canonical ReqIF for configuration '+hash.slice(0,16)+'; digest in filename only, not a normative project identity.';
+ });
  $('addComment').onclick=()=>guard(()=>{change({type:'comment',comment:{id:$('reviewRequirement').value,author:$('commentAuthor').value.trim(),text:$('commentText').value.trim()}});$('commentText').value='';});
  $('showImpact').onclick=()=>guard(()=>{$('draftInspection').textContent=JSON.stringify(impactDraft(draft,$('reviewRequirement').value),null,2);});
  $('draftDiff').onclick=()=>guard(()=>{$('draftInspection').textContent=JSON.stringify(compareDraft(historicalDraft(draft,Number($('draftHistory').value)),draft),null,2);});
@@ -167,5 +202,5 @@ export function mountDraft($,{t,notify,download,table,button,projectScope=null,s
  });
  $('draftSubmit').onclick=()=>guard(()=>{change({type:'submit'});reset();render();});
  $('draftFreeze').onclick=()=>guard(()=>{if(!confirm(t('confirmFreezeDraft')))return;change({type:'freeze',reviewer:$('draftReviewer').value.trim(),reason:$('draftReason').value.trim()});reset();render();});
- $('draftReopen').onclick=()=>guard(()=>{change({type:'reopen'});reset();render();});render();return {configurationChanged(){clearVerificationInput();clearSourceInventory();clearArchitectureTargets();if(scopedContext&&!scopeMatches(scopedContext)){epoch++;detachStorage();$('draftSlot').value='';$('draftStorageStatus').textContent='Configuration changed; local draft retained. Load/check current configuration before saving.';}},busy:()=>storageBusy,dirty:()=>dirty||formDirty,snapshot:()=>({draft:structuredClone(draft),dirty,formDirty,editing,form:Object.fromEntries(fields.map(id=>[id,$(id).value]))}),restore(value){epoch++;clearSourceInventory();clearArchitectureTargets();detachStorage();$('draftSlot').value='';$('draftInspection').textContent='';draft=value?validateDraft(structuredClone(value.draft)):newDraft();dirty=value?.dirty??false;reset();editing=value?.editing??null;render();for(const id of fields)if(typeof value?.form?.[id]==='string')$(id).value=value.form[id];$('draftId').readOnly=Boolean(editing);formDirty=value?.formDirty??false;}};
+ $('draftReopen').onclick=()=>guard(()=>{change({type:'reopen'});reset();render();});render();return {configurationChanged(){clearExchangePreview();clearVerificationInput();clearSourceInventory();clearArchitectureTargets();if(scopedContext&&!scopeMatches(scopedContext)){epoch++;detachStorage();$('draftSlot').value='';$('draftStorageStatus').textContent='Configuration changed; local draft retained. Load/check current configuration before saving.';}},busy:()=>storageBusy,dirty:()=>dirty||formDirty,snapshot:()=>({draft:structuredClone(draft),dirty,formDirty,editing,form:Object.fromEntries(fields.map(id=>[id,$(id).value]))}),restore(value){epoch++;clearExchangePreview();clearSourceInventory();clearArchitectureTargets();detachStorage();$('draftSlot').value='';$('draftInspection').textContent='';draft=value?validateDraft(structuredClone(value.draft)):newDraft();dirty=value?.dirty??false;reset();editing=value?.editing??null;render();for(const id of fields)if(typeof value?.form?.[id]==='string')$(id).value=value.form[id];$('draftId').readOnly=Boolean(editing);formDirty=value?.formDirty??false;}};
 }
