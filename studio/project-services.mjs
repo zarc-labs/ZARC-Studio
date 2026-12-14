@@ -1,7 +1,7 @@
 /* Direct trusted storage/build integration for the new workbench. */
 import {createRuntimeClient} from '../ui/runtime-client.mjs';
 import {createNativeWorkspaceClient} from '../ui/native-workspace-client.mjs';
-import {createWorkspaceProjectBinding,createProjectWorkspace} from '../lab/project.mjs';
+import {createWorkspaceProjectBinding,createProjectWorkspace,serializeProject} from '../lab/project.mjs';
 import {saveAndStartProjectBuild} from '../core/saved-project-build.mjs';
 import {sameSelectionBinding} from '../core/workspace-selection.mjs';
 export function mountProjectServices($,{t,snapshot,install,canReplace,markSaved,notify,download,applySelection=()=>{}}){
@@ -25,9 +25,13 @@ export function mountProjectServices($,{t,snapshot,install,canReplace,markSaved,
   try{
    const w=storedWorkspace(known);
    for(const p of w.list()){
-    const item=document.createElement('li');item.textContent=p.name+' · '+p.kind+' · '+p.architecture+(p.index===w.selected()?' · Active on disk':'');storedList.append(item);
+    const item=document.createElement('li');item.textContent=p.name+' · '+p.kind+' · '+p.architecture+(p.index===w.selected()?' · Active on disk':'');
+    if(p.index!==w.selected()){
+     const button=document.createElement('button');button.type='button';button.textContent='Select '+p.name;button.onclick=run(()=>selectStoredProject(p.index,key));item.append(' ',button);
+    }
+    storedList.append(item);
    }
-   storedStatus.textContent=w.list().length+' stored configurations · revision '+known.sha256.slice(0,12)+'. Inventory is read-only.';
+   storedStatus.textContent=w.list().length+' stored configurations · revision '+known.sha256.slice(0,12)+'. Selecting a project changes the saved active selection.';
   }catch(e){storedStatus.textContent='Stored project inventory unavailable: '+e.message;}
  }
  let autosaveCandidate=null,autosaveSince=0;
@@ -61,9 +65,48 @@ export function mountProjectServices($,{t,snapshot,install,canReplace,markSaved,
  function controls(){const connected=Boolean(client.session);
   if(storedRefresh)storedRefresh.disabled=!nativeOnly||closed||busy||!connected;
   renderStoredInventory();
+  if(storedList)for(const button of storedList.querySelectorAll('button'))button.disabled=busy||closed||!connected;
   if(autosaveControl){if(autosaveControl.checked&&!binding.state())stopAutosave('Autosave stopped: load the current stored revision.');autosaveControl.disabled=!nativeOnly||closed||(!autosaveControl.checked&&(busy||!binding.state()));}
 if(shareControl)shareControl.disabled=busy||!binding.state();$('storageLoad').disabled=busy;$('storageToken').disabled=busy||nativeOnly;$('storageInit').disabled=busy||!connected||known?.state!=='MISSING';$('storageSave').disabled=busy||!binding.state();$('storageRestore').disabled=busy||!connected||!known||known.state==='MISSING';$('buildStart').disabled=nativeOnly||busy||!binding.state()||Boolean(build&&['PREPARING','RUNNING'].includes(build.state));$('buildRefresh').disabled=nativeOnly||busy||!connected;$('buildHistory').disabled=nativeOnly||busy||!connected;$('buildCancel').disabled=nativeOnly||busy||!build||!['PREPARING','RUNNING'].includes(build.state);}
  const run=(fn,{preserveAutosaveCandidate=false}={})=>async()=>{if(busy||closed)return;busy=true;if(!preserveAutosaveCandidate)clearAutosaveCandidate();controls();try{await fn();}catch(e){message(e.message);notify(e.message);}finally{busy=false;controls();}};
+ // All explicit disk workspace changes use the inspected revision, the existing
+ // storage authority, and a validated complete workspace candidate.
+ async function persistWorkspaceCandidate(workspace,expected,before,{installActive=false,bindActive=true}={}){
+  if(!nativeOnly||closed||known?.state!=='VALID'||known.sha256!==expected||snapshot()!==before||!canReplace())throw Error('Stored workspace or current editor changed; refresh before writing.');
+  const text=workspace.exportText(),attempt=epoch;let saved=false;
+  stopAutosave();binding.invalidate();resetSelection();known=null;build=null;
+  try{
+   const result=await client.workspace('save',expected,JSON.parse(text));
+   if(storedWorkspace(result).exportText()!==text)throw Error('Stored workspace differs from submitted candidate.');
+   saved=true;
+   if(closed||epoch!==attempt)throw Error('Local session changed during storage request.');
+   const observed=await client.workspace('read');
+   if(observed.sha256!==result.sha256||storedWorkspace(observed).exportText()!==text)throw Error('Stored revision changed after save.');
+   if(closed||epoch!==attempt)throw Error('Local session changed after save.');
+   known=observed;
+   if(bindActive){
+    if(snapshot()!==before||!canReplace())throw Error('Local editor changed after save.');
+    const next=await binding.load(),state=binding.state();
+    if(closed||epoch!==attempt||!state||state.sha256!==observed.sha256||state.index!==workspace.selected()||serializeProject(next)!==serializeProject(workspace.active())||snapshot()!==before||!canReplace())throw Error('Saved selection or local session changed.');
+    if(installActive)install(next);
+    const retained=serializeProject(next);
+    if(snapshot()!==retained)throw Error('Local editor is not bound to the saved configuration.');
+    markSaved(retained);resetSelection(retained);
+   }
+   return observed;
+  }catch(error){
+   binding.invalidate();resetSelection();known=null;
+   throw Error((saved?'Disk workspace saved; local binding unavailable. ':'Storage outcome unconfirmed. ')+error.message+' Load/check stored revision before further writes.');
+  }
+ }
+ async function selectStoredProject(index,expected){
+  if(known?.sha256!==expected)throw Error('Stored project list changed; refresh first.');
+  const w=storedWorkspace(known),before=snapshot();if(index===w.selected())return;
+  const next=w.select(index);
+  if(!canReplace()||!confirm('Select stored project '+next.name+' on disk and replace the active editor configuration? Export local configuration and scratch work you need first. Other windows may need to reload.'))return;
+  const saved=await persistWorkspaceCandidate(w,expected,before,{installActive:true});
+  message('Selected stored project · '+saved.sha256.slice(0,12));
+ }
  if(storedRefresh)storedRefresh.onclick=run(async()=>{
   const attempt=epoch,observed=await client.workspace('read');if(closed||attempt!==epoch)return;
   known=observed;const current=binding.state();
