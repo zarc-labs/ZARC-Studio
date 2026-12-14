@@ -71,3 +71,12 @@ button,input,select,textarea,summary{min-height:24px}input[type=checkbox],input[
 
 /* WP06: distinct virtual cursor and committed selection. */
 .wp09-virtual-row[data-virtual-active=true]{outline:2px solid var(--focus);outline-offset:-2px}.wp09-virtual-row[aria-selected=true]{background:var(--select)}#currentLayoutPreview{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;max-height:18rem;overflow:auto;scroll-padding:8px}@media(forced-colors:active){.wp09-virtual-row[data-virtual-active=true]{outline:2px solid Highlight}}
+
+/* WP06: retain readable modal/dock/assistant controls under zoom and forced colors. */
+#assistantWorkspace{grid-template-columns:minmax(0,1fr);max-width:100%}
+#assistantWorkspace>*{min-width:0;max-width:100%}
+#assistantWorkspace label{min-width:0;overflow-wrap:anywhere}
+#assistantWorkspace input[type=checkbox]{width:24px;min-width:24px;height:24px;min-height:24px;flex:0 0 24px}
+#assistantWorkspace input[type=file]{width:100%;max-width:100%}
+#assistantWorkspace legend{overflow-wrap:anywhere}
+@media(forced-colors:active){.brand span,.mode-label,.eyebrow,#sessionScopeWarning{color:CanvasText;background-color:Canvas;forced-color-adjust:auto}}

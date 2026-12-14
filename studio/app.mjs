@@ -39,6 +39,18 @@ const displayLocale=()=>{const value=document.getElementById('numberLocale')?.va
 const displayNumber=(value,options={})=>i18n.number(value,options,displayLocale());
 const displayUnit=(value,unit,options={})=>i18n.unit(value,unit,options,displayLocale());
 const $=id=>document.getElementById(id);
+// Keep keyboard traversal inside the active modal; native dialog inertness alone can
+// allow Tab to move to browser chrome at the boundary. Re-evaluate dynamic controls.
+document.addEventListener('keydown',event=>{
+ if(event.key!=='Tab'||event.defaultPrevented)return;
+ const dialog=document.querySelector('dialog:modal');if(!dialog)return;
+ const stops=[...dialog.querySelectorAll('a[href],button,input,select,textarea,summary,[tabindex],[contenteditable="true"]')].filter(el=>el.tabIndex>=0&&!el.matches(':disabled')&&!el.closest('[hidden],[inert]')&&el.getClientRects().length&&getComputedStyle(el).visibility==='visible');
+ const first=stops[0],last=stops.at(-1),active=document.activeElement;
+ if(!first){event.preventDefault();dialog.focus();return;}
+ if(!dialog.contains(active)||(!event.shiftKey&&active===last)||(event.shiftKey&&active===first)){
+  event.preventDefault();(event.shiftKey?last:first).focus();
+ }
+});
 const pageLabel=id=>t(id);
 
 const text=(tag,value,cls)=>{const n=document.createElement(tag);n.textContent=String(value??'');if(cls)n.className=cls;return n;};
