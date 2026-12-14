@@ -23,6 +23,7 @@ export function deriveSeries(left,right,operator){
  check(a.definition.unit===b.definition.unit&&a.definition.clockDomain===b.definition.clockDomain&&['version','workspaceId','projectId','sessionGeneration','sessionId','providerId','mode'].every(k=>a.identity[k]===b.identity[k])&&['providerVersion','sourceRevision','artifactSha256','origin'].every(k=>a.provenance[k]===b.provenance[k]),'Incompatible source identity, unit or clock');
  const am=new Map(a.points.map(p=>[p.timestamp.timeMs,p])),bm=new Map(b.points.map(p=>[p.timestamp.timeMs,p]));
  const times=[...new Set([...am.keys(),...bm.keys()])].sort((x,y)=>x-y);
+ check(times.length<=10000,'Derived series exceeds retained output budget');
  const points=times.map(timeMs=>{
   const l=am.get(timeMs),r=bm.get(timeMs);let value=null,quality='missing';
   if(l&&r){quality='invalid';if(l.quality==='valid'&&r.quality==='valid'){
