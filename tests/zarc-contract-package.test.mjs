@@ -15,7 +15,7 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {loadContractPackage, gitBlob, INTEGRITY_PATH, VENDOR_ROOT, COVERAGE_PATH} from '../contracts/contract-package.mjs';
-import {checkSchemaKeywords, SchemaDefinitionError, SUPPORTED_KEYWORDS, DECLARED_EXTENSION_KEYWORDS} from '../contracts/schema-subset.mjs';
+import {checkSchemaKeywords, validate, SchemaDefinitionError, SUPPORTED_KEYWORDS, DECLARED_EXTENSION_KEYWORDS} from '../contracts/schema-subset.mjs';
 import * as contracts from '../core/contracts.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -278,4 +278,16 @@ test('the existing hand-written Studio assertions are still in force', async () 
   }
   assert.throws(() => contracts.validateCommand({id: 'x', label: 'l'}), /missing the field/,
     'the retained assertion still refuses an incomplete command');
+});
+
+test('exclusive numeric bounds reject malformed definitions and enforce strict boundaries', () => {
+  for (const key of DECLARED_EXTENSION_KEYWORDS) {
+    for (const bound of [true, false, null, '0', [], {}, Infinity, NaN]) {
+      assert.throws(() => validate({}, {properties: {x: {[key]: bound}}}), SchemaDefinitionError);
+    }
+  }
+  const schema = {type: 'number', exclusiveMinimum: 0, exclusiveMaximum: 2};
+  for (const value of [0.001, 1, 1.999]) assert.deepEqual(validate(value, schema), []);
+  for (const value of [-1, 0, 2, 3]) assert.ok(validate(value, schema).length);
+  assert.deepEqual(validate('unconstrained', {exclusiveMinimum: 0}), []);
 });

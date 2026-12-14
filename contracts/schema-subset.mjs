@@ -75,6 +75,11 @@ export function checkSchemaKeywords(schema, where = '$') {
   }
   const unknown = Object.keys(schema).filter((key) => !ALLOWED.has(key)).sort();
   if (unknown.length) throw new SchemaDefinitionError(where + ': unsupported keywords ' + unknown.join(', '));
+  for (const key of DECLARED_EXTENSION_KEYWORDS) {
+    if (key in schema && (typeof schema[key] !== 'number' || !Number.isFinite(schema[key]))) {
+      throw new SchemaDefinitionError(where + '/' + key + ': must be a finite number');
+    }
+  }
   for (const key of ['properties', '$defs', 'definitions']) {
     if (key in schema) {
       const holder = schema[key];
