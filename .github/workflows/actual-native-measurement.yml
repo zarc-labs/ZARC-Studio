@@ -25,7 +25,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
-      ZARC_COMMIT: 9800eea6666e158f48b291eda43d99078f0bb36e
+      # Live provider execution requires an advertised compatible protocol. This is a
+      # CI execution revision, not a change to the historical requirements baseline.
+      ZARC_COMMIT: 1498b75786f6834c1991d1c1da3c4d3c37f52b72
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -42,6 +44,8 @@ jobs:
           git clone --no-checkout https://github.com/zarc-labs/ZARC.git "$RUNNER_TEMP/measurement-source"
           git -C "$RUNNER_TEMP/measurement-source" checkout --detach "$ZARC_COMMIT"
           test "$(git -C "$RUNNER_TEMP/measurement-source" rev-parse HEAD)" = "$ZARC_COMMIT"
+          # Fail with the actual prerequisite before attempting browser/provider execution.
+          git -C "$RUNNER_TEMP/measurement-source" show "$ZARC_COMMIT:interfaces/schemas/studio-bridge/provider-protocol.json" | python3 -c 'import json,sys; p=json.load(sys.stdin); assert p["schema"]=="zarc.studio-provider-bridge-protocol/1" and p["protocol_version"]=="1.0.0" and p["protocol_supported"]["minimum"]=="1.0.0" and p["protocol_supported"]["maximum"]=="1.0.0", "CI fixture requires provider bridge protocol 1.0.0"; print("Native candidate advertises",p["protocol_version"])'
           printf 'ZARC_SOURCE=%s\n' "$RUNNER_TEMP/measurement-source" >> "$GITHUB_ENV"
       - name: Verify genuine native observations and loss-preserving exchange
         run: |
