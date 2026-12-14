@@ -16,16 +16,16 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22'
-      # These retained standalone suites do not match test_*.py discovery.
+      # Run these suites directly to preserve dedicated regression results.
       # Require their existing tools so a missing tool cannot silently skip a fixture.
       - name: Require existing packaging fixture tools
         run: |
           command -v node
           command -v dpkg-deb
       - name: Verify bounded offline ODX and PDX metadata fixtures
-        run: python -B tests/diagnostic_odx_test.py -v
+        run: python -B tests/test_diagnostic_odx.py -v
       - name: Verify unsigned native packaging mechanics using fixture bytes
-        run: python -B tests/native-package-test.py -v
+        run: python -B tests/test_native_package.py -v
 
       - name: Record fixture verification scope and exact revision
         if: always()

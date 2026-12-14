@@ -4,6 +4,9 @@ on:
   pull_request:
     paths:
       - 'tools/paired_native.py'
+      - 'cli/main.mjs'
+      - 'contracts/**'
+      - 'tests/cli.test.mjs'
       - 'runtime/native-host-revision.txt'
       - 'tests/test_paired_native.py'
       - '.github/workflows/paired-native.yml'
@@ -32,17 +35,38 @@ jobs:
           python-version: '3.12'
       - name: Test verdict classification
         run: python3 -B tests/test_paired_native.py
-      - name: Checkout exact upstream and execute native host tests
+      - name: Checkout exact upstream, verify produced delivery preview and execute native host tests
         run: |
           set -euo pipefail
           ZARC_COMMIT=${ZARC_COMMIT:-$(cat runtime/native-host-revision.txt)}
           [[ "$ZARC_COMMIT" =~ ^[a-f0-9]{40}$ ]]
           git clone --no-checkout https://github.com/zarc-labs/ZARC.git "$RUNNER_TEMP/paired-source"
           git -C "$RUNNER_TEMP/paired-source" checkout --detach "$ZARC_COMMIT"
+          test "$(git -C "$RUNNER_TEMP/paired-source" rev-parse HEAD)" = "$ZARC_COMMIT"
+          # Synthetic loopback only; derive raw file pins for this test.
+          source="$RUNNER_TEMP/paired-source"
+          preview="$source/build/paired-delivery-preview"
+          PYTHONPATH="$source/src:$source" python3 -B -m engineering.local_exchange.engineering_studio --repeats 1 --out "$preview"
+          mkdir "$RUNNER_TEMP/paired-delivery-evidence"
+          printf '%s\n' "$ZARC_COMMIT" > "$RUNNER_TEMP/paired-delivery-evidence/source-commit.txt"
+          for recipient in OEM-A OEM-B OEM-C; do
+            file="$preview/recipients/$recipient/delivery.json"
+            file_sha=$(sha256sum "$file" | cut -d' ' -f1)
+            source_sha=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["source_manifest_sha256"])' "$preview/recipients/$recipient/local-pins.json")
+            node cli/main.mjs delivery preview "$file" "$file_sha" "$source_sha" > "$RUNNER_TEMP/paired-delivery-evidence/$recipient.json"
+            node --input-type=module -e 'import assert from "node:assert/strict"; import {readFileSync} from "node:fs"; const [path,id]=process.argv.slice(1),v=JSON.parse(readFileSync(path)); assert.equal(v.recipientId,id); assert.equal(v.structuralValidation,"PASS"); assert.equal(v.declaredChecks.length,2); assert.equal(v.semanticVerification,"NOT RUN"); assert.equal(v.acceptance,"NOT RUN");' "$RUNNER_TEMP/paired-delivery-evidence/$recipient.json" "$recipient"
+          done
           python3 -B tools/paired_native.py --source "$RUNNER_TEMP/paired-source" --commit "$ZARC_COMMIT" --output "$RUNNER_TEMP/paired-evidence"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: paired-native-host-evidence
           path: ${{ runner.temp }}/paired-evidence/
+          if-no-files-found: warn
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: paired-synthetic-delivery-preview
+          path: ${{ runner.temp }}/paired-delivery-evidence/
           if-no-files-found: warn

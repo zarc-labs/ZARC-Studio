@@ -12,7 +12,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | studio | 23 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
 | services | 7 | core, domain | permitted | Trusted local storage and opt-in collaboration candidate services. No renderer imports or implicit filesystem authority; workspace and project-session services remain planned. |
 | ui | 3 | core, domain | refused | Reusable browser runtime transport and explicit local draft storage. Never decides native authorization. |
-| cli | 3 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
+| cli | 4 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
 | desktop | 12 | core, domain, services, ui, runtime | permitted | Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; isolated native main with explicit one-shot document, local storage-only and revision-scoped presentation docking grants. CommonJS preloads have dedicated tests outside the ES-module graph. Structural checks do not qualify native process isolation. |
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | tooling | 38 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
@@ -129,7 +129,8 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 ### cli
 
 - `cli/collaboration.mjs` imports: services/collaboration-credentials.mjs, services/collaboration-http.mjs, services/collaboration-metadata.mjs, services/collaboration.mjs, services/storage.mjs
-- `cli/main.mjs` imports: core/source-workbench.mjs, lab/architecture-model.mjs, lab/domain.mjs, lab/extension-sdk-v1.mjs, lab/measurement.mjs, lab/project.mjs
+- `cli/delivery-preview.mjs` imports: contracts/contract-package.mjs, core/contracts.mjs
+- `cli/main.mjs` imports: cli/delivery-preview.mjs, core/source-workbench.mjs, lab/architecture-model.mjs, lab/domain.mjs, lab/extension-sdk-v1.mjs, lab/measurement.mjs, lab/project.mjs
 - `cli/workspace.mjs` imports: services/storage.mjs
 
 ### desktop
@@ -391,6 +392,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/wp08-collaboration-browser.mjs` imports `services/storage.mjs`: The collaboration browser harness seeds a real project store, so it opens the storage service it is qualifying.
 - `tools/wp08-collaboration-browser.mjs` imports `cli/collaboration.mjs`: The harness reuses the reviewed collaboration entry point to provision and start a session instead of reimplementing it.
 - `tools/wp09-native-provider-benchmark.mjs` imports `runtime/bridge.mjs`: The native provider benchmark supervises the runtime bridge it measures under an explicit operator authorization.
+- `cli/delivery-preview.mjs` imports `contracts/contract-package.mjs`: The explicit offline recipient preview reuses the vendored contract validator; the contracts layer remains independent and has no host authority.
 
 ## Rules enforced here
 

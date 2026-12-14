@@ -11,6 +11,7 @@ import {sourceLanguage,sourceSymbols,parseCompilerDiagnostics,summarizeRecordedT
 import {discoverExtensionsV1,EXTENSION_SDK_V1} from '../lab/extension-sdk-v1.mjs';
 import {importP01Campaign,MAX_P01_CAMPAIGN_BYTES} from '../lab/measurement.mjs';
 import {webcrypto} from 'node:crypto';
+import {inspectDelivery,MAX_DELIVERY_BYTES} from './delivery-preview.mjs';
 
 const HELP = `ZARC Studio CLI (local configuration only)
 Usage:
@@ -35,6 +36,7 @@ Usage:
   node cli/main.mjs p01 create NAME COMMIT [DEMAND_FILE]
   node cli/main.mjs p01 inspect CAMPAIGN COMMIT SHA256
   node cli/main.mjs p01 compare BEFORE BEFORE_SHA256 AFTER AFTER_SHA256 COMMIT
+  node cli/main.mjs delivery preview FILE FILE_SHA256 SOURCE_SHA256
   node cli/main.mjs batch run CONFIG
 
 All data commands print JSON (project changes print a replacement project).
@@ -274,6 +276,19 @@ export async function run(args,{out=process.stdout,err=process.stderr}={}) {
       const [before,beforeSha,after,afterSha,commit]=rest;
       const a=await readCampaign(before,commit,beforeSha),b=await readCampaign(after,commit,afterSha);
       output(out,compareCampaigns(a,b));
+      return 0;
+    }
+    if(group==='delivery' && command==='preview'){
+      expectArgs(rest,3,'delivery preview FILE FILE_SHA256 SOURCE_SHA256');
+      const [file,expectedFileSha256,expectedSourceSha256]=rest;
+      const bytes=await readBoundedFile(file,MAX_DELIVERY_BYTES,'Delivery exceeds the 2 MiB input bound');
+      const readFile=async rel=>{
+        if(rel!=='contracts/integrity.json'&&
+           !/^contracts\/zarc-interfaces\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\.json$/.test(rel))
+          throw Error('Contract package path outside local preview scope');
+        return readBoundedFile(new URL('../'+rel,import.meta.url),MAX_DELIVERY_BYTES,'Contract package file exceeds input bound');
+      };
+      output(out,await inspectDelivery(bytes,{expectedFileSha256,expectedSourceSha256,readFile,crypto:webcrypto}));
       return 0;
     }
     if(group==='batch' && command==='run'){

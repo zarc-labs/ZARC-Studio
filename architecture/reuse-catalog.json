@@ -171,7 +171,8 @@
       "layer": "cli",
       "paths": [
         "cli/main.mjs",
-        "cli/workspace.mjs"
+        "cli/workspace.mjs",
+        "cli/delivery-preview.mjs"
       ],
       "tests": [
         "tests/cli.test.mjs",

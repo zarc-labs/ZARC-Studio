@@ -141,3 +141,33 @@ test('P01 CLI inspects and compares exact pinned historical reports without clai
   assert.equal(readFileSync(a.path,'utf8'),a.raw);assert.equal(readFileSync(b.path,'utf8'),b.raw);
  }finally{rmSync(dir,{recursive:true,force:true})}
 });
+
+test('recipient delivery preview refuses invalid pins, duplicate names, malformed or oversized input',()=>{
+ const dir=mkdtempSync(join(tmpdir(),'studio-delivery-preview-'));
+ try{
+  const path=join(dir,'delivery.json'),source='a'.repeat(64);
+  for(const [bytes,pattern] of [
+   [Buffer.from('{"schema":"x","schema":"y"}'),/Duplicate JSON member/],
+   [Buffer.from('{"outer":{"key":1,"\\u006bey":2}}'),/Duplicate JSON member/],
+   [Buffer.from('{bad'),/JSON|property name/i],
+   [Buffer.from([0xff]),/utf-8/i],
+   [Buffer.from('{}'),/refused by the published contract/],
+   [Buffer.alloc(2*1024*1024+1,0x20),/2 MiB/]
+  ]){
+   writeFileSync(path,bytes);
+   const pin=createHash('sha256').update(bytes).digest('hex');
+   const result=call('delivery','preview',path,pin,source);
+   assert.equal(result.status,1,result.stderr);
+   assert.equal(result.stdout,'');
+   assert.match(result.stderr,pattern);
+   assert.deepEqual(readFileSync(path),bytes);
+  }
+  writeFileSync(path,'{}');
+  for(const pin of ['bad','b'.repeat(64)]){
+   const result=call('delivery','preview',path,pin,source);
+   assert.equal(result.status,1,result.stderr);
+   assert.equal(result.stdout,'');
+   assert.match(result.stderr,/SHA-256/);
+  }
+ }finally{rmSync(dir,{recursive:true,force:true});}
+});

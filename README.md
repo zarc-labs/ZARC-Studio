@@ -90,3 +90,15 @@ Saved architecture projects now support an optional operator-authorized per-ECU 
 The [approved paired engineering work-package scope](docs/governance/engineering-work-packages.md) records the ten user-approved implementation targets; it is not acceptance evidence.
 
 See the [revision-bound engineering closure status](docs/governance/engineering-closure-status.md) for the latest recorded integration review and outstanding qualification. The [criterion/evidence provenance candidate](docs/criterion-evidence-provenance.md) defines a proposed stronger record identity; it does not migrate or approve existing evidence.
+
+### Offline recipient delivery preview
+
+Inspect an explicitly selected synthetic ZARC delivery using the locally pinned contract package:
+
+```sh
+node cli/main.mjs delivery preview delivery.json "$FILE_SHA256" "$SOURCE_SHA256"
+```
+
+Supply the expected SHA-256 of the **raw delivery file bytes** and the expected source-manifest SHA-256 separately from a trusted process. The raw file hash is not the canonical-object digest in ZARC's local pin file. The command refuses malformed UTF-8/JSON, duplicate member names, oversized inputs, incorrect pins and structural schema failures. It prints a bounded read-only JSON summary without changing the source file, contacting a network service or granting any runtime or write authority.
+
+This is a synthetic structural preview, not recipient admission or semantic verification. Use the existing ZARC standalone recipient verifier and selected profile to check canonical digests and declared comparison semantics. Source authenticity, organizational authorization, independent review and acceptance remain unverified. The paired CI workflow generates real synthetic producer outputs at its pinned ZARC revision; its locally derived hashes are loopback evidence only.

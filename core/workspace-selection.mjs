@@ -23,7 +23,11 @@ export function createWorkspaceSelection(read){
   const request=validateSelectionRequest(value),epoch=revisionEpoch,record=await read();
   if(epoch!==revisionEpoch||record?.state!=='VALID'||record.sha256!==request.expectedSha256||record.workspace?.active!==request.index||!record.workspace.projects?.[request.index]?.ecus?.some(e=>e.id===request.entityId))throw Error('Shared selection requires the current saved project revision and an admitted ECU');
   if(sequence===Number.MAX_SAFE_INTEGER)throw Error('Selection sequence exhausted');
-  knownRevision=record.sha256;selection={sha256:record.sha256,index:request.index,entityId:request.entityId,sequence:++sequence};return observe();
+  // A publication can discover a changed revision before the store's
+  // explicit revision notification arrives. Advance the same epoch so
+  // an older in-flight read cannot subsequently replace that selection.
+  revision(record.sha256);
+  selection={sha256:record.sha256,index:request.index,entityId:request.entityId,sequence:++sequence};return observe();
  }
  return Object.freeze({observe,publish,revision});
 }

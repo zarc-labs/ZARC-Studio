@@ -157,9 +157,10 @@ export function correlate(record,key,eventSequence,windowMs){
 }
 // Separate runs are never merged. Caller must explicitly attest that elapsed
 // clock origins are comparable. Exact timestamp matching, no interpolation.
+// Admitted definitions have the same closed set of scalar fields; property order is irrelevant.
 export function compareRuns(left,right,key,{aligned=false}={}){
  const a=signalSeries(left,key),b=signalSeries(right,key);
- check(aligned===true&&a.identity.workspaceId===b.identity.workspaceId&&a.identity.projectId===b.identity.projectId&&a.identity.sessionId!==b.identity.sessionId&&a.identity.providerId===b.identity.providerId&&a.identity.mode===b.identity.mode&&a.provenance.providerVersion===b.provenance.providerVersion&&a.provenance.sourceRevision===b.provenance.sourceRevision&&JSON.stringify(a.definition)===JSON.stringify(b.definition),'Incompatible comparison scope or unconfirmed clock alignment');
+ check(aligned===true&&a.identity.workspaceId===b.identity.workspaceId&&a.identity.projectId===b.identity.projectId&&a.identity.sessionId!==b.identity.sessionId&&a.identity.providerId===b.identity.providerId&&a.identity.mode===b.identity.mode&&a.provenance.providerVersion===b.provenance.providerVersion&&a.provenance.sourceRevision===b.provenance.sourceRevision&&Object.keys(a.definition).every(field=>a.definition[field]===b.definition[field]),'Incompatible comparison scope or unconfirmed clock alignment');
  const unique=points=>{const m=new Map();for(const p of points){check(!m.has(p.timestamp.timeMs),'Ambiguous duplicate timestamp');m.set(p.timestamp.timeMs,p);}return m;};
  const am=unique(a.points),bm=unique(b.points);
  const times=[...new Set([...am.keys(),...bm.keys()])].sort((x,y)=>x-y);

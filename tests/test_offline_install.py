@@ -48,7 +48,8 @@ class OfflineInstallTests(unittest.TestCase):
         self.addCleanup(self.server.shutdown)
         address = f"http://127.0.0.1:{self.server.server_port}"
         self.env = dict(os.environ, npm_config_registry=address, npm_config_audit="false",
-                        npm_config_fund="false", npm_config_fetch_retries="0")
+                        npm_config_fund="false", npm_config_fetch_retries="0",
+                        npm_config_update_notifier="false")
         # A lifecycle script would fail installation if the ignore-scripts policy regressed.
         manifest = {"name": "zarc-test-fixture", "version": "1.0.0",
                     "scripts": {"install": 'node -e "process.exit(99)"'}}
@@ -93,6 +94,20 @@ class OfflineInstallTests(unittest.TestCase):
         self.assertEqual((self.root / "evidence/install-differences.txt").read_text(), "")
         self.assertNotEqual(self.invoke("evidence").returncode, 0)
         self.status("evidence", "complete", 0)
+
+    def test_existing_install_survives_success_and_failed_recovery(self):
+        installed = self.root / "node_modules"
+        installed.mkdir()
+        marker = installed / "existing-install.txt"
+        marker.write_bytes(b"keep existing installation")
+        result = self.invoke("successful-recovery")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(marker.read_bytes(), b"keep existing installation")
+        (self.registry / "fixture.tgz").unlink()
+        result = self.invoke("failed-recovery")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(marker.read_bytes(), b"keep existing installation")
+        self.assertEqual(list(installed.iterdir()), [marker])
 
     def test_source_drift_refused_before_install(self):
         package = self.root / "package.json"

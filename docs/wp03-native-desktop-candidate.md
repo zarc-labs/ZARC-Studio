@@ -37,7 +37,7 @@ The package recipe records pinned input artifacts and uses the source revision t
 
 ## Verification
 
-Run node --test tests/desktop-workspace-layout.test.mjs tests/native-window-manager.test.mjs tests/native-session.test.mjs and python tests/native-package-test.py. These exercise layout transactions, simulated native event/permission behavior, independent partitions, operator-confirmed close, monitor removal, persistent display-only records, malformed/oversized/linked storage rejection, safe archive paths, dependency inventory and an actual Debian package build using fixture bytes.
+Run node --test tests/desktop-workspace-layout.test.mjs tests/native-window-manager.test.mjs tests/native-session.test.mjs and python tests/test_native_package.py. These exercise layout transactions, simulated native event/permission behavior, independent partitions, operator-confirmed close, monitor removal, persistent display-only records, malformed/oversized/linked storage rejection, safe archive paths, dependency inventory and an actual Debian package build using fixture bytes.
 
 Executed locally in Node 22.16.0: 11 JavaScript tests passed. Python packaging: 3 tests passed, including dpkg-deb fixture build and package inspection. Syntax check of native-shell.mjs and package-native.py passed. The fixture package is not a ZARC Studio executable. Full checkout is still DNS-blocked and Electron is not installed here. Real renderer/OS windows, monitor hotplug, crash and unsaved recovery, actual installer output, target OS installation/uninstallation, GPU and full regression verification are NOT RUN. No GitHub Actions completion awaited. No controlled requirement promoted.
 

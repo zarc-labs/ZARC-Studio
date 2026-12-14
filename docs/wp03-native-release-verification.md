@@ -13,3 +13,20 @@ Set the sequence floor to the independently retained last accepted sequence (0 o
 Qualification gates: approved release key custody/rotation/revocation, independently retained sequence floor, authenticated distribution and signed native platform packages, target-platform installer/upgrade/rollback and atomic automatic update lifecycle remain outstanding. Do not configure production automatic updates based on this candidate verifier.
 
 Verification: four Node 22.16.0 tests executed using locally generated ephemeral RSA keys and fixture bytes; all passed. Tested positive validation, bad key pin, expired and non-increasing sequences, wrong platform, tampered manifest/package/inventory, invalid and duplicate targets, path input, inconsistent inventory and linked artifacts. No real release signing or installation was performed.
+
+## Windows candidate coexistence
+
+New unsigned Windows candidate installers use the full reviewed source revision
+under the per-user candidate installation directory. The generated installer
+refuses an already existing destination before copying files. Each revision has
+its own desktop shortcut, and its uninstaller removes only its own enumerated
+files and shortcut. The existing conditional association cleanup is retained:
+an older uninstaller must not remove a newer candidate's association. A prior
+installed revision remains available for a separately authorized manual recovery;
+this does not authorize installing a downgraded or unverified artifact.
+
+No automatic update, user-data migration/rollback, platform signing or actual
+Windows install/upgrade/uninstall test is asserted by the generator regression.
+Preserve separately backed-up compatible workspaces before selecting any prior
+revision. The installer remains a candidate and the existing signed-manifest
+sequence and admission requirements remain in force.
