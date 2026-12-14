@@ -2,7 +2,7 @@
 import {newDraft,changeDraft,importDraftJSON,exportDraftCSV,draftReport,validateDraft,importDraftCSV,impactDraft,historicalDraft,compareDraft} from '../requirements/draft-model.mjs';
 import {importReqIF,exportReqIF} from '../requirements/reqif.mjs';
 import {openDraftStore} from '../requirements/draft-store.mjs';
-export function mountDraft($,{t,notify,download,table,button,projectScope=null}){
+export function mountDraft($,{t,notify,download,table,button,projectScope=null,sourceDocuments=null}){
  let draft=newDraft(),dirty=false,formDirty=false,editing=null,epoch=0,storageBusy=false,storage=null,storageToken=null,loadedSlot=null,scopedContext=null;const projectSlot=$('draftProjectSlot');const fields=['draftId','draftKind','draftParent','draftStatement','draftAcceptance','draftLinks'];const guard=async fn=>{try{await fn();}catch(e){notify(e.message);}};
  const architectureTarget=$('draftArchitectureTarget'),architectureAdd=$('draftArchitectureAdd'),architectureStatus=$('draftArchitectureStatus');
  let architectureContext=null,architectureTargets=[];
@@ -36,6 +36,38 @@ export function mountDraft($,{t,notify,download,table,button,projectScope=null})
   if(!item||!scopeMatches(architectureContext)||!['architecture','allocation'].includes(kind))throw Error('Configuration or target changed; refresh the inventory.');
   appendDraftLink(kind,item.target);architectureStatus.textContent='Pending '+kind+' link to '+item.target+'. Submit the requirement to retain it.';
  });
+ const sourceTarget=$('draftSourceTarget'),sourceAdd=$('draftSourceAdd'),sourceStatus=$('draftSourceStatus');
+ let sourceContext=null,sourceInventory=[];
+ const sha256Bytes=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+ const sha256Text=text=>sha256Bytes(new TextEncoder().encode(text));
+ function clearSourceInventory(){
+  sourceContext=null;sourceInventory=[];sourceTarget?.replaceChildren();
+  if(sourceTarget)sourceTarget.disabled=true;if(sourceAdd)sourceAdd.disabled=true;
+  if(sourceStatus)sourceStatus.textContent='Refresh the open source document inventory.';
+ }
+ function inspectSourceDocuments(){
+  const docs=sourceDocuments?.();if(!Array.isArray(docs)||docs.length>32)throw Error('Local source inventory unavailable.');
+  const encoder=new TextEncoder(),names=new Set();let total=0;
+  return docs.map(d=>{
+   if(typeof d.name!=='string'||!d.name.trim()||d.name.length>100||/[\\/]/.test(d.name)||/[\u0000-\u001f\u007f]/.test(d.name)||names.has(d.name)||typeof d.text!=='string'||d.text.length>1000000)throw Error('Resolve invalid or duplicate source document names.');
+   const bytes=encoder.encode(d.text);if(bytes.length>1000000||(total+=bytes.length)>2000000)throw Error('Source inventory exceeds text budget.');
+   names.add(d.name);return {name:d.name,text:d.text};
+  });
+ }
+ $('draftSourceRefresh').onclick=()=>guard(()=>{
+  clearSourceInventory();sourceContext=projectScope?.();sourceInventory=inspectSourceDocuments();
+  sourceTarget.replaceChildren(...sourceInventory.map((d,i)=>new Option(d.name,String(i))));
+  sourceTarget.disabled=!sourceInventory.length;storageControls();
+  sourceStatus.textContent=sourceInventory.length+' open scratch documents. Exact digest calculated only when adding a link.';
+ });
+ sourceAdd.onclick=()=>guard(async()=>{
+  const index=Number(sourceTarget.value),doc=sourceInventory[index],context=sourceContext,attempt=epoch,before=editorStamp();
+  if(!doc||storageBusy||draft.state!=='DRAFT'||!scopeMatches(context))throw Error('Refresh source inventory before adding a link.');
+  const hash=await sha256Text(doc.text),current=inspectSourceDocuments();
+  if(epoch!==attempt||!scopeMatches(context)||editorStamp()!==before||sourceInventory[index]!==doc||sourceTarget.value!==String(index)||current[index]?.name!==doc.name||current[index]?.text!==doc.text)throw Error('Source or requirement form changed; refresh and retry.');
+  appendDraftLink('source','local-source:'+hash+':'+doc.name);
+  sourceStatus.textContent='Pending exact source reference · '+doc.name+' · '+hash.slice(0,12)+'. Submit the requirement to retain it.';
+ });
  function reset(){formDirty=false;editing=null;$('draftId').value='';$('draftId').readOnly=false;$('draftStatement').value='';$('draftAcceptance').value='';$('draftLinks').value='[]';$('draftParent').value='';}
  function render(){const p=draft.state==='DRAFT';$('draftState').textContent='Local '+draft.state+' · revision '+draft.revision+' · '+draft.records.length+' requirements';$('draftApply').disabled=!p;$('draftSubmit').disabled=!p||!draft.records.length;$('draftFreeze').disabled=draft.state!=='IN_REVIEW';$('draftReopen').disabled=p;
   const old=$('draftParent').value;$('draftParent').replaceChildren(new Option('No parent',''),...draft.records.filter(r=>r.id!==editing).map(r=>new Option(r.id,r.id)));if([...$('draftParent').options].some(o=>o.value===old))$('draftParent').value=old;
@@ -46,6 +78,7 @@ export function mountDraft($,{t,notify,download,table,button,projectScope=null})
   const now=projectScope?.();return Boolean(now&&now.id===context.id&&now.configuration===context.configuration);
  }
  function storageControls(){
+  if(sourceAdd)sourceAdd.disabled=storageBusy||draft.state!=='DRAFT'||!sourceInventory.length||!scopeMatches(sourceContext);
   if(architectureAdd)architectureAdd.disabled=storageBusy||draft.state!=='DRAFT'||!architectureTargets.length||!scopeMatches(architectureContext);
   for(const id of ['draftLoad','draftSlot'])$(id).disabled=storageBusy;
   if(projectSlot)projectSlot.disabled=storageBusy||typeof projectScope!=='function';
@@ -108,5 +141,5 @@ export function mountDraft($,{t,notify,download,table,button,projectScope=null})
  });
  $('draftSubmit').onclick=()=>guard(()=>{change({type:'submit'});reset();render();});
  $('draftFreeze').onclick=()=>guard(()=>{if(!confirm(t('confirmFreezeDraft')))return;change({type:'freeze',reviewer:$('draftReviewer').value.trim(),reason:$('draftReason').value.trim()});reset();render();});
- $('draftReopen').onclick=()=>guard(()=>{change({type:'reopen'});reset();render();});render();return {configurationChanged(){clearArchitectureTargets();if(scopedContext&&!scopeMatches(scopedContext)){epoch++;detachStorage();$('draftSlot').value='';$('draftStorageStatus').textContent='Configuration changed; local draft retained. Load/check current configuration before saving.';}},busy:()=>storageBusy,dirty:()=>dirty||formDirty,snapshot:()=>({draft:structuredClone(draft),dirty,formDirty,editing,form:Object.fromEntries(fields.map(id=>[id,$(id).value]))}),restore(value){epoch++;clearArchitectureTargets();detachStorage();$('draftSlot').value='';$('draftInspection').textContent='';draft=value?validateDraft(structuredClone(value.draft)):newDraft();dirty=value?.dirty??false;reset();editing=value?.editing??null;render();for(const id of fields)if(typeof value?.form?.[id]==='string')$(id).value=value.form[id];$('draftId').readOnly=Boolean(editing);formDirty=value?.formDirty??false;}};
+ $('draftReopen').onclick=()=>guard(()=>{change({type:'reopen'});reset();render();});render();return {configurationChanged(){clearSourceInventory();clearArchitectureTargets();if(scopedContext&&!scopeMatches(scopedContext)){epoch++;detachStorage();$('draftSlot').value='';$('draftStorageStatus').textContent='Configuration changed; local draft retained. Load/check current configuration before saving.';}},busy:()=>storageBusy,dirty:()=>dirty||formDirty,snapshot:()=>({draft:structuredClone(draft),dirty,formDirty,editing,form:Object.fromEntries(fields.map(id=>[id,$(id).value]))}),restore(value){epoch++;clearSourceInventory();clearArchitectureTargets();detachStorage();$('draftSlot').value='';$('draftInspection').textContent='';draft=value?validateDraft(structuredClone(value.draft)):newDraft();dirty=value?.dirty??false;reset();editing=value?.editing??null;render();for(const id of fields)if(typeof value?.form?.[id]==='string')$(id).value=value.form[id];$('draftId').readOnly=Boolean(editing);formDirty=value?.formDirty??false;}};
 }
