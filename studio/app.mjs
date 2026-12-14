@@ -740,6 +740,36 @@ $('diagnosticTraceExport').onclick=()=>guard(()=>{
  const d=diagnosticTrace;
  download('zarc-diagnostic-component-trace.json',json({schema:'zarc.studio.diagnostic-component-trace/1',scope:'DECLARED_IDENTIFIER_CANDIDATES',projectId:d.owner,configuration:JSON.parse(d.configuration),datasetId:d.review.datasetId,origin:d.review.origin,rows:d.rows,acceptance:'NOT RUN'}));
 });
+let diagnosticComparison=null;
+function resetDiagnosticComparison(){
+ diagnosticComparison=null;$('diagnosticCompareRows').replaceChildren();$('diagnosticCompareExport').disabled=true;
+ const targets=diagnosticInventory.filter(e=>JSON.stringify(e.review)!==JSON.stringify(diagnosticModel));
+ $('diagnosticCompareTarget').replaceChildren(...targets.map(e=>new Option(e.review.datasetId+' · '+e.id.slice(0,8),e.id)));
+ $('diagnosticCompareTarget').disabled=$('diagnosticCompare').disabled=!diagnosticModel||!targets.length;
+ $('diagnosticCompareStatus').textContent='No comparison retained.';
+}
+$('diagnosticCompareTarget').onchange=()=>{diagnosticComparison=null;$('diagnosticCompareRows').replaceChildren();$('diagnosticCompareExport').disabled=true;$('diagnosticCompareStatus').textContent='Selection changed; compare again.';};
+$('diagnosticCompare').onclick=()=>guard(()=>{
+ const left=diagnosticModel,entry=diagnosticInventory.find(e=>e.id===$('diagnosticCompareTarget').value),right=entry?.review;
+ if(!left||!right||left.origin!=='SYNTHETIC'||right.origin!=='SYNTHETIC'||JSON.stringify(left)===JSON.stringify(right))throw Error('Select two distinct synthetic offline reviews.');
+ const changes=[];
+ for(const [section,key] of [['inventory','id'],['definitions','code'],['faults','id'],['freezeFrames','faultId'],['messages','sequence']]){
+  const a=new Map(left[section].map(r=>[r[key],r])),b=new Map(right[section].map(r=>[r[key],r]));
+  for(const id of new Set([...a.keys(),...b.keys()])){
+   const before=a.get(id)??null,after=b.get(id)??null;
+   if(JSON.stringify(before)!==JSON.stringify(after))changes.push({section,id,kind:before===null?'ONLY_COMPARISON':after===null?'ONLY_OPEN':'DIFFERENT',before,after});
+  }
+ }
+ const report={schema:'zarc.studio.diagnostic-record-comparison/1',scope:'SYNTHETIC_OFFLINE_RECORD_DIFFERENCES',left:left.datasetId,right:right.datasetId,summary:Object.fromEntries(['inventory','definitions','faults','freezeFrames','messages'].map(k=>[k,changes.filter(c=>c.section===k).length])),changes,limitations:'Record keys and message sequence positions only; no common clock, causal relationship or physical state inferred.',acceptance:'NOT RUN'};
+ diagnosticComparison={left,right,entryId:entry.id,owner:projectId,report};
+ table($('diagnosticCompareRows'),['Section','Record key','Difference','Open review','Comparison review'],changes.map(c=>[c.section,c.id,c.kind,JSON.stringify(c.before),JSON.stringify(c.after)]));
+ $('diagnosticCompareStatus').textContent=changes.length+' different records · documentary comparison only · acceptance NOT RUN.';
+ $('diagnosticCompareExport').disabled=false;
+});
+$('diagnosticCompareExport').onclick=()=>guard(()=>{
+ const c=diagnosticComparison;if(!c||c.owner!==projectId||c.left!==diagnosticModel||!diagnosticInventory.some(e=>e.id===c.entryId&&e.review===c.right))throw Error('Comparison is stale; compare again.');
+ download('zarc-diagnostic-record-comparison.json',json(c.report));
+});
 function renderDiagnosticInventory(){
  const select=$('diagnosticInventory'),prior=select.value;
  select.replaceChildren(...diagnosticInventory.map(entry=>new Option(entry.review.datasetId+' · '+entry.review.origin,entry.id)));
@@ -764,7 +794,7 @@ $('diagnosticInventoryExport').onclick=()=>guard(()=>{
  if(!diagnosticInventory.length)return;
  download('zarc-project-diagnostic-inventory.json',json({schema:'zarc.studio.diagnostic-inventory/1',scope:'LOCAL_OFFLINE_OBSERVATION_REVIEWS',reviews:diagnosticInventory.map(e=>e.review),acceptance:'NOT RUN'}),'application/json');
 });
-function renderDiagnostics(){clearDiagnosticTrace();renderDiagnosticInventory();const root=$('diagnosticResult');root.replaceChildren();$('diagnosticCards').replaceChildren();$('diagnosticExport').disabled=!diagnosticModel;$('diagnosticRaw').textContent=diagnosticModel?json(diagnosticModel):'';if(!diagnosticModel){$('diagnosticStatus').textContent='No dataset loaded in this project.';return;}const d=diagnosticModel,q=$('diagnosticFilter').value.trim().toLowerCase(),matches=x=>!q||JSON.stringify(x).toLowerCase().includes(q);$('diagnosticStatus').textContent=d.datasetId+' · '+d.origin+' · acceptance '+d.acceptance+' · no physical health inference';$('diagnosticCards').append(metric('ECUs',d.inventory.length),metric('Fault records',d.faults.length),metric('Communication records',d.messages.length),metric('Dataset session',d.session.state));const sections=[['ECU inventory',['Identifier','Label','State'],d.inventory.filter(matches).map(x=>[x.id,x.label,x.state])],['Faults',['ID','ECU','Code','State','Description'],d.faults.filter(matches).map(x=>[x.id,x.ecu,x.code,x.state,x.description??'Unknown code'])],['Freeze frames',['Fault','Availability','Samples'],d.freezeFrames.filter(matches).map(x=>[x.faultId,x.availability,x.samples===null?'Unavailable':x.samples.map(s=>s.name+': '+s.value+' '+s.unit).join('; ')])],['Communication history',['Sequence','Source time (ms)','ECU','Observation'],d.messages.filter(matches).map(x=>[x.sequence,x.timeMs,x.ecu,x.label])]];for(const [title,headers,rows] of sections){const part=text('section','');part.append(text('h2',title));const body=text('div','');table(body,headers,rows.slice(0,500));part.append(body);if(rows.length>500)part.append(text('p','First 500 matching records; export retains all.','hint'));root.append(part);}}
+function renderDiagnostics(){clearDiagnosticTrace();renderDiagnosticInventory();resetDiagnosticComparison();const root=$('diagnosticResult');root.replaceChildren();$('diagnosticCards').replaceChildren();$('diagnosticExport').disabled=!diagnosticModel;$('diagnosticRaw').textContent=diagnosticModel?json(diagnosticModel):'';if(!diagnosticModel){$('diagnosticStatus').textContent='No dataset loaded in this project.';return;}const d=diagnosticModel,q=$('diagnosticFilter').value.trim().toLowerCase(),matches=x=>!q||JSON.stringify(x).toLowerCase().includes(q);$('diagnosticStatus').textContent=d.datasetId+' · '+d.origin+' · acceptance '+d.acceptance+' · no physical health inference';$('diagnosticCards').append(metric('ECUs',d.inventory.length),metric('Fault records',d.faults.length),metric('Communication records',d.messages.length),metric('Dataset session',d.session.state));const sections=[['ECU inventory',['Identifier','Label','State'],d.inventory.filter(matches).map(x=>[x.id,x.label,x.state])],['Faults',['ID','ECU','Code','State','Description'],d.faults.filter(matches).map(x=>[x.id,x.ecu,x.code,x.state,x.description??'Unknown code'])],['Freeze frames',['Fault','Availability','Samples'],d.freezeFrames.filter(matches).map(x=>[x.faultId,x.availability,x.samples===null?'Unavailable':x.samples.map(s=>s.name+': '+s.value+' '+s.unit).join('; ')])],['Communication history',['Sequence','Source time (ms)','ECU','Observation'],d.messages.filter(matches).map(x=>[x.sequence,x.timeMs,x.ecu,x.label])]];for(const [title,headers,rows] of sections){const part=text('section','');part.append(text('h2',title));const body=text('div','');table(body,headers,rows.slice(0,500));part.append(body);if(rows.length>500)part.append(text('p','First 500 matching records; export retains all.','hint'));root.append(part);}}
 onFile('diagnosticOpen',2000000,data=>{
  const next=buildReviewModel(parseDatasetText(data)),existing=diagnosticInventory.find(e=>JSON.stringify(e.review)===JSON.stringify(next));
  if(existing){diagnosticModel=existing.review;renderDiagnostics();return;}
