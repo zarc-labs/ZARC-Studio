@@ -37,3 +37,9 @@ test('the stylesheet still makes pre output scrollable', () => {
   const css = readFileSync('studio/style.css', 'utf8');
   assert.match(css, /pre\{[^}]*overflow:\s*auto/, 'pre no longer scrolls; revisit the focus rule');
 });
+
+ test('imported compiler diagnostics are not labelled as execution', () => {
+  const tag = opens.find(value => value.includes('id="compilerResult"'));
+  assert.ok(tag);
+  assert.match(tag, /aria-label="Parsed compiler diagnostics"/);
+});

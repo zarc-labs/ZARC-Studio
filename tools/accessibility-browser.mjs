@@ -9,18 +9,23 @@ import {join} from 'node:path';
 const origin='http://127.0.0.1:8760';
 const output=mkdtempSync((mkdirSync('build/browser',{recursive:true}),'build/browser/accessibility-'));
 const report={schema:'zarc-studio.accessibility/1',revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),axeVersion:axe.version,startedAt:new Date().toISOString(),conformance:'NOT ESTABLISHED',manualAssistiveTechnology:'NOT RUN',checks:[],scans:[],sources:{},errors:[]};
-let browser;
+let browser,page;
 // A showModal() dialog makes the rest of the document inert, so one failed keyboard assertion
 // would otherwise leave the dialog open and turn a single defect into a cascade of unrelated
 // failures. Recovery closes overlays after the verdict is recorded and changes no assertion.
-const resetOverlays=async()=>{try{await page.evaluate(()=>{for(const open of document.querySelectorAll('dialog[open]')) open.close();});}catch{}};
-const check=async(id,fn)=>{try{const observations=await fn();report.checks.push({id,result:'PASS',observations});}catch(e){report.checks.push({id,result:'FAIL',error:String(e.stack??e)});await resetOverlays();report.checks.at(-1).recovery='closed retained modal dialogs';}};
+const resetOverlays=async(activePage)=>{
+  try{
+    const closed=await activePage.evaluate(()=>{const dialogs=[...document.querySelectorAll('dialog[open]')];for(const dialog of dialogs)dialog.close();return {closed:dialogs.length,remaining:document.querySelectorAll('dialog[open]').length};});
+    return {...closed,result:closed.remaining?'FAIL':closed.closed?'PASS':'NOT NEEDED'};
+  }catch(error){return {result:'FAIL',error:String(error.stack??error)};}
+};
+const check=async(id,fn)=>{try{const observations=await fn();report.checks.push({id,result:'PASS',observations});}catch(e){const finding={id,result:'FAIL',error:String(e.stack??e)};report.checks.push(finding);finding.recovery=await resetOverlays(page);}};
 const views=['vehicle','architecture','hardware','software','simulation','measurement','diagnostics','requirements','verification','project','assistant'];
 const tags=['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa'];
 try{
  for(const path of ['index.html','studio/app.mjs','studio/style.css']){const disk=readFileSync(path),res=await fetch(origin+'/'+path);assert.equal(res.status,200);assert.deepEqual(Buffer.from(await res.arrayBuffer()),disk);report.sources[path]=createHash('sha256').update(disk).digest('hex');}
  browser=await chromium.launch({headless:true,args:['--disable-dev-shm-usage']});
- const context=await browser.newContext({viewport:{width:1600,height:1000},locale:'en-US',reducedMotion:'reduce',acceptDownloads:true,serviceWorkers:'block'}),page=await context.newPage();
+ const context=await browser.newContext({viewport:{width:1600,height:1000},locale:'en-US',reducedMotion:'reduce',acceptDownloads:true,serviceWorkers:'block'});page=await context.newPage();
  page.on('pageerror',e=>report.errors.push(e.message));
  await page.route('**/*',route=>{const u=new URL(route.request().url());return u.origin===origin||['data:','blob:'].includes(u.protocol)?route.continue():route.abort();});
  const press=async(id,key='Enter')=>{await page.locator('#'+id).focus();await page.keyboard.press(key);};
