@@ -1,5 +1,6 @@
 name: Offline replay browser
 on:
+  workflow_call:
   pull_request:
     paths:
       - 'studio/**'

@@ -1,5 +1,6 @@
 name: Agent 12 synthetic integration
 on:
+  workflow_call:
   pull_request:
     paths:
       - 'core/**'
