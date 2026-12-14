@@ -16,7 +16,8 @@ export async function saveAndStartProjectBuild({submitted,binding,snapshot,save,
   const unchanged=expected=>need(sameBinding(binding(),expected)&&snapshot()===submitted,'Workspace binding or editor changed');
   unchanged(initial);
   const before=await context(),identity=projectContextIdentity(before);
-  need(before.projectBuild===true&&modes.includes(before.projectBuildMode),'Native project build unavailable');
+  const buildMode=before.projectBuildMode;
+  need(before.projectBuild===true&&modes.includes(buildMode),'Native project build unavailable');
   need(identity.workspaceSha256===initial.sha256&&identity.projectIndex===initial.index&&identity.name===initial.name,'Stored project changed; reload before saving');
   const active=await status();
   need(active===null||['COMPLETED','FAILED','CANCELLED'].includes(active.state),'A project build is active or its state is unknown');
@@ -29,7 +30,7 @@ export async function saveAndStartProjectBuild({submitted,binding,snapshot,save,
   const saved=captureBinding();need(saved&&saved.index===initial.index,'Saved binding unavailable or selection changed');
   unchanged(saved);
   const after=await context(),selected=projectContextIdentity(after);
-  need(after.projectBuild===true&&after.projectBuildMode===before.projectBuildMode&&selected.sourceRevision===identity.sourceRevision,'Build host configuration changed after save');
+  need(after.projectBuild===true&&after.projectBuildMode===buildMode&&selected.sourceRevision===identity.sourceRevision,'Build host configuration changed after save');
   need(selected.workspaceSha256===saved.sha256&&selected.projectIndex===saved.index&&selected.name===saved.name&&selected.projectSha256===projectSha256,'Saved project identity differs from submitted configuration');
   unchanged(saved);
   stage='START_REQUESTED';
