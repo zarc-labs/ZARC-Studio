@@ -30,7 +30,9 @@ import {workspacePreset} from './workspace-presets.mjs';
 import {replacementTypes,planEcuReplacement} from './ecu-replacement.mjs';
 import {planServiceAllocation} from './service-allocation.mjs';
 import {createNestedDock,initialNestedDock} from './nested-docking.mjs';
-import {createScratchRecovery,summarizeScratchCheckpoint} from './scratch-recovery.mjs';
+import {createScratchRecovery,summarizeScratchCheckpoint,validateScratchCheckpoint} from './scratch-recovery.mjs';
+import {importDraftJSON} from '../requirements/draft-model.mjs';
+import {parse as parsePortableTwin} from '../lab/digital-twin.mjs';
 import {createLayoutRecovery} from './layout-recovery.mjs';
 let languageStorage;try{languageStorage=globalThis.localStorage;}catch{}
 const i18n=createI18n({storage:languageStorage,preferredLanguages:navigator.languages??[navigator.language]});
@@ -238,6 +240,68 @@ $('artifactInventoryExport').onclick=()=>guard(()=>{
  if(new TextEncoder().encode(payload).length>32000000)throw Error('Selected artifact export exceeds 32 MB; choose fewer artifacts.');
  if(confirm('Export selected local artifacts as plaintext? Source, notes and observations may contain confidential information.'))download('zarc-selected-project-artifacts.json',payload);
 });
+const PORTABLE_SESSION_LIMIT=32000000;
+let portableSessionCandidate=null;
+function inspectScratchWorkspace(raw){const w=createProjectWorkspace();w.restore(raw);return w.active()?w.list().length:0;}
+function portableDiagnostic(review){
+ if(!review)return null;
+ return buildReviewModel(parseDatasetText(JSON.stringify({schema:'zarc-studio.synthetic-diagnostics/1',origin:review.origin,datasetId:review.datasetId,ecus:review.inventory,definitions:review.definitions,faults:review.faults.map(f=>({id:f.id,ecu:f.ecu,code:f.code,state:f.state,freezeFrame:f.freezeFrame})),messages:review.messages})));
+}
+function portableEvidenceReference(e){
+ if(!e||!['LOCAL_SYNTHETIC_RUN','INSPECTED_REGRESSION_REVIEW'].includes(e.kind)||!/^[a-f0-9]{64}$/.test(e.sha256??'')||!/^[a-f0-9]{64}$/.test(e.configurationSha256??'')||!Number.isSafeInteger(e.bytes)||e.bytes<1||e.bytes>72000000)throw Error('Invalid portable evidence digest reference.');
+ return {kind:e.kind,sha256:e.sha256,bytes:e.bytes,configurationSha256:e.configurationSha256,encoding:'UTF-8 serialized local JSON record, not original imported bytes',authentication:'NOT VERIFIED',acceptance:'NOT RUN'};
+}
+function portableSessionDocument(){
+ const scratch=validateScratchCheckpoint(scratchSnapshot(),inspectScratchWorkspace),active=currentArtifacts();
+ return {schema:'zarc.studio.portable-session/1',scratch,artifacts:projectIds.map(id=>{
+  const a=id===projectId?active:projectArtifacts.get(id);
+  return {draft:a?.draft?.draft??null,scenarioProfiles:(a?.scenarioProfiles??[]).map(x=>x.profile),evidenceReferences:(a?.evidenceReferences??[]).map(portableEvidenceReference),diagnosticReviews:(a?.diagnosticInventory??[]).map(x=>x.review),recording:a?.recording??null,twin:a?.twin?.imported??null};
+ })};
+}
+function admitPortableSession(raw){
+ const value=JSON.parse(raw);
+ const exact=(v,keys)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).sort().join(',')===keys.slice().sort().join(',');
+ if(!exact(value,['schema','scratch','artifacts'])||value.schema!=='zarc.studio.portable-session/1')throw Error('Unsupported portable session.');
+ const scratch=validateScratchCheckpoint(value.scratch,inspectScratchWorkspace),w=createProjectWorkspace();w.restore(scratch.workspace);
+ if(!Array.isArray(value.artifacts)||value.artifacts.length!==scratch.projects.length)throw Error('Session artifact count differs from configuration count.');
+ const artifacts=value.artifacts.map((a,i)=>{
+  if(!exact(a,['draft','scenarioProfiles','evidenceReferences','diagnosticReviews','recording','twin'])||!Array.isArray(a.scenarioProfiles)||a.scenarioProfiles.length>16||!Array.isArray(a.evidenceReferences)||a.evidenceReferences.length>32||!Array.isArray(a.diagnosticReviews)||a.diagnosticReviews.length>5)throw Error('Invalid session artifact fields or limits.');
+  const local=scratch.projects[i],docs=local?.documents;
+  if(docs&&new Set(docs.map(d=>d.name)).size!==docs.length)throw Error('Duplicate scratch document names.');
+  if(docs?.some(d=>!d.name.trim()||/[\\/]/.test(d.name)||/[\u0000-\u001f\u007f]/.test(d.name)||d.name==='.'||d.name==='..'))throw Error('Invalid scratch document name.');
+  const draftValue=a.draft===null?null:importDraftJSON(JSON.stringify(a.draft));
+  const profiles=a.scenarioProfiles.map(profile=>({id:crypto.randomUUID(),profile:validateScenarioProfile(profile),exported:false}));
+  const refs=a.evidenceReferences.map(e=>({id:crypto.randomUUID(),...portableEvidenceReference(e),configurationMatchesAtRetention:null,provenance:{integrity:'IMPORTED_REFERENCE_ONLY',execution:'NOT VERIFIED'}}));
+  const diagnostics=a.diagnosticReviews.map(review=>({id:crypto.randomUUID(),review:portableDiagnostic(review)}));
+  if(diagnostics.some(e=>!e.review))throw Error('Missing diagnostic review.');
+  const source=local?{sourceDocs:docs,sourceActive:local.active,sourceName:docs[local.active].name,sourceText:docs[local.active].text,sourceDirty:true,notes:local.notes,notesDirty:true}:{};
+  return {...source,draft:draftValue?{draft:draftValue,dirty:true}:null,scenarioProfiles:profiles,scenarioProfilesDirty:profiles.length>0,evidenceReferences:refs,evidenceReferencesDirty:refs.length>0,diagnosticInventory:diagnostics,diagnosticModel:diagnostics[0]?.review??null,recording:a.recording===null?null:importMeasurementJSON(JSON.stringify(a.recording)),twin:a.twin===null?null:{imported:parsePortableTwin(JSON.stringify(a.twin)).document(),dirty:true}};
+ });
+ return {w,artifacts};
+}
+function clearPortableSession(message='No session inspected.'){
+ portableSessionCandidate=null;$('portableSessionRows').replaceChildren();$('portableSessionApply').disabled=$('portableSessionCancel').disabled=true;$('portableSessionStatus').textContent=message;
+}
+$('portableSessionExport').onclick=()=>guard(()=>{
+ const value=portableSessionDocument(),raw=json(value);
+ if(new TextEncoder().encode(raw).length>PORTABLE_SESSION_LIMIT)throw Error('Portable session exceeds 32 MB; export individual artifacts instead.');
+ if(confirm('Export all supported open-project records as plaintext? Source, notes and observations may contain confidential information. Unsupported artifacts and active operations are excluded.'))download('zarc-portable-session.json',raw);
+});
+onFile('portableSessionImport',PORTABLE_SESSION_LIMIT,data=>{
+ clearPortableSession();if(new TextEncoder().encode(data).length>PORTABLE_SESSION_LIMIT)throw Error('Session exceeds 32 MB.');
+ const next=admitPortableSession(data);
+ portableSessionCandidate={...next,owner:projectId,revision:generation,before:JSON.stringify(portableSessionDocument())};
+ table($('portableSessionRows'),['Project','Source documents','Requirements','Scenario profiles','Evidence references','Diagnostic reviews','Recording','Twin'],next.w.list().map((p,i)=>{const a=next.artifacts[i];return [p.name,a.sourceDocs?.length??0,a.draft?.draft.records.length??0,a.scenarioProfiles.length,a.evidenceReferences.length,a.diagnosticInventory.length,a.recording?'Present':'None',a.twin?'Present':'None'];}));
+ $('portableSessionStatus').textContent='Validated supported portable records. Restore replaces current open projects; unsupported state is excluded.';
+ $('portableSessionApply').disabled=$('portableSessionCancel').disabled=false;
+});
+$('portableSessionCancel').onclick=()=>clearPortableSession();
+$('portableSessionApply').onclick=()=>guard(()=>{
+ const c=portableSessionCandidate;
+ if(!c||c.owner!==projectId||c.revision!==generation||c.before!==JSON.stringify(portableSessionDocument()))throw Error('Current session changed; reopen the session preview.');
+ if(!confirm('Replace all open configurations and local artifacts with this inspected session? Export any required current work first. No native storage write or active process restoration.'))return;
+ if(activateWorkspace(c.w,c.w.list().map(()=>crypto.randomUUID()),{retainCurrent:false,replaceAll:true,recoveredArtifacts:c.artifacts})){clearPortableSession('Portable session restored. Imported records require review; acceptance NOT RUN.');}
+});
 function hasScratch(a){return Boolean(a&&(a.twin?.dirty||a.measurementTools?.dirty||a.engineering?.safetyDirty||a.engineering?.editDirty||a.sourceDirty||a.sourceDocs?.some(d=>d.dirty)||a.notesDirty||a.triggerDirty||a.scenarioDirty||a.scenarioAssertionsDirty||a.scenarioProfilesDirty||a.evidenceReferencesDirty||a.captureDirty||a.calibrationDirty||a.draft?.dirty||a.draft?.formDirty));}
 /* Session state that workspace storage does not retain. The categories, wording and
    order come from the single declaration in lab/project.mjs; each flag below is a
@@ -261,14 +325,14 @@ function renderSessionStateWarning(){
  const scope=$('persistenceScope'),statement=workspaceScopeStatement();
  if(scope.textContent!==statement)scope.textContent=statement;
 }
-function restoreArtifacts(a){clearArtifactInventoryView();clearIntegratedReport();restoreSimulationControls(a?.simulationInputs);tablePages=new WeakMap();tableVirtualModes=new WeakSet();tableVirtualViews=new WeakMap();clearInspectedGeometry();$('mediaDescription').value='';clearMediaCompanion();twin.restore(a?.twin);stopVideo();renderer?.cancelAsset();if(['local-hdri','bundled-studio'].includes(renderer?.stats().environmentMode)||hdriBusy){try{renderer.setEnvironment('ldr');$('environmentMode').value='ldr';}catch{}}$('hdriSource').value='';$('hdriLicense').value='';$('hdriAttribution').value='';assetProvenance=null;$('assetSource').value='';$('assetLicense').value='';$('assetAttribution').value='';renderAssetProvenance();additionalEcus=a?.additionalEcus??[];lastTrigger=a?.lastTrigger??null;triggerDirty=a?.triggerDirty??false;scenarioDirty=a?.scenarioDirty??false;scenarioProfiles=structuredClone(a?.scenarioProfiles??[]);scenarioProfilesDirty=a?.scenarioProfilesDirty===true;evidenceEpoch++;evidenceReferences=structuredClone(a?.evidenceReferences??[]);evidenceReferencesDirty=a?.evidenceReferencesDirty===true;inspectedScenarioPackage=null;renderEvidenceReferences();renderScenarioProfiles();$('scenarioDefinition').value=a?.scenarioDefinition??defaultScenario;$('scenarioAssertions').value=a?.scenarioAssertions??'[]';clearScenarioFieldError('scenarioAssertions');clearScenarioFieldError('scenarioDefinition');scenarioAssertionsDirty=a?.scenarioAssertionsDirty??false;$('scenario').value='acceleration';$('triggerEnabled').checked=false;triggerCatalogGeneration=null;viewpoints=a?.viewpoints??[];refreshViewpoints();$('anchorResult').textContent='No distance calculated.';if(renderer){renderer.setSection('off',0);renderer.setGroup('');renderer.setOrbit(false);setWalkthrough(false);$('sectionAxis').value='off';$('geometryGroup').value='';$('orbitCamera').setAttribute('aria-pressed','false');$('orbitCamera').textContent=t('orbitPreview');}sourceDirty=a?.sourceDirty??false;sourceDocs=a?.sourceDocs?structuredClone(a.sourceDocs):[{name:a?.sourceName??'main.c',text:a?.sourceText??'',dirty:a?.sourceDirty??false}];sourceActive=a?.sourceActive??0;notesDirty=a?.notesDirty??false;captureDirty=a?.captureDirty??false;calibrationDirty=a?.calibrationDirty??false;$('sourceName').value=a?.sourceName??'main.c';$('sourceText').value=a?.sourceText??'';$('notes').value=a?.notes??'';$('sourceResults').textContent='';$('compilerLog').value='';$('compilerResult').textContent='';clearCompilerNavigation();invalidateSourceTools();sourcePosition();renderSourceDocs();draft.restore(a?.draft);lastCapture=a?.lastCapture??null;comparison=a?.comparison??null;calibration=a?.calibration??null;calibrationOriginal=a?.calibrationOriginal??null;advancedResult=null;$('advancedResult').textContent='No analysis.';$('advancedExport').disabled=true;
+function restoreArtifacts(a){clearPortableSession();clearArtifactInventoryView();clearIntegratedReport();restoreSimulationControls(a?.simulationInputs);tablePages=new WeakMap();tableVirtualModes=new WeakSet();tableVirtualViews=new WeakMap();clearInspectedGeometry();$('mediaDescription').value='';clearMediaCompanion();twin.restore(a?.twin);stopVideo();renderer?.cancelAsset();if(['local-hdri','bundled-studio'].includes(renderer?.stats().environmentMode)||hdriBusy){try{renderer.setEnvironment('ldr');$('environmentMode').value='ldr';}catch{}}$('hdriSource').value='';$('hdriLicense').value='';$('hdriAttribution').value='';assetProvenance=null;$('assetSource').value='';$('assetLicense').value='';$('assetAttribution').value='';renderAssetProvenance();additionalEcus=a?.additionalEcus??[];lastTrigger=a?.lastTrigger??null;triggerDirty=a?.triggerDirty??false;scenarioDirty=a?.scenarioDirty??false;scenarioProfiles=structuredClone(a?.scenarioProfiles??[]);scenarioProfilesDirty=a?.scenarioProfilesDirty===true;evidenceEpoch++;evidenceReferences=structuredClone(a?.evidenceReferences??[]);evidenceReferencesDirty=a?.evidenceReferencesDirty===true;inspectedScenarioPackage=null;renderEvidenceReferences();renderScenarioProfiles();$('scenarioDefinition').value=a?.scenarioDefinition??defaultScenario;$('scenarioAssertions').value=a?.scenarioAssertions??'[]';clearScenarioFieldError('scenarioAssertions');clearScenarioFieldError('scenarioDefinition');scenarioAssertionsDirty=a?.scenarioAssertionsDirty??false;$('scenario').value='acceleration';$('triggerEnabled').checked=false;triggerCatalogGeneration=null;viewpoints=a?.viewpoints??[];refreshViewpoints();$('anchorResult').textContent='No distance calculated.';if(renderer){renderer.setSection('off',0);renderer.setGroup('');renderer.setOrbit(false);setWalkthrough(false);$('sectionAxis').value='off';$('geometryGroup').value='';$('orbitCamera').setAttribute('aria-pressed','false');$('orbitCamera').textContent=t('orbitPreview');}sourceDirty=a?.sourceDirty??false;sourceDocs=a?.sourceDocs?structuredClone(a.sourceDocs):[{name:a?.sourceName??'main.c',text:a?.sourceText??'',dirty:a?.sourceDirty??false}];sourceActive=a?.sourceActive??0;notesDirty=a?.notesDirty??false;captureDirty=a?.captureDirty??false;calibrationDirty=a?.calibrationDirty??false;$('sourceName').value=a?.sourceName??'main.c';$('sourceText').value=a?.sourceText??'';$('notes').value=a?.notes??'';$('sourceResults').textContent='';$('compilerLog').value='';$('compilerResult').textContent='';clearCompilerNavigation();invalidateSourceTools();sourcePosition();renderSourceDocs();draft.restore(a?.draft);lastCapture=a?.lastCapture??null;comparison=a?.comparison??null;calibration=a?.calibration??null;calibrationOriginal=a?.calibrationOriginal??null;advancedResult=null;$('advancedResult').textContent='No analysis.';$('advancedExport').disabled=true;
  measurementTools.restore(null,null);recording=null;resetMeasurementCatalog();recordedSeries.clear();cursorQuery=null;clearSamplePages();opts('overlaySignal',[]);$('overlaySummary').replaceChildren();$('histogramRows').replaceChildren();clearEventReplay();clearCampaign();seriesCache=null;analysisKey=null;statsCache=null;analysisResult=null;windowRange=null;opts('recordedSignal',[]);$('recordedRows').replaceChildren();opts('derivedSignal',[]);replayIndex=0;replayControls();$('cursorResult').replaceChildren();$('signalStats').replaceChildren();$('recordingInfo').textContent='No recording loaded in this project.';for(const id of ['measurementExport','measurementJson','analysisExport','applyWindow','resetWindow','cursorA','cursorB'])$(id).disabled=true;chart($('recordedPlot'),[]);resetComparison();if(a?.recording){installRecording(a.recording);measurementTools.restore(a.recording,a.measurementTools);if(visiblePage('measurement'))drawRecorded();}
  opts('calibrationParam',(calibration?.parameters??[]).map(p=>[p.id,p.id+' ('+p.unit+')']));$('calibrationExport').disabled=!calibration;$('calibrationRows').replaceChildren();$('calibrationStatus').textContent='No calibration dataset.';renderCalibration();
  engineering.restore(a?.engineering);development.invalidate();diagnosticModel=a?.diagnosticModel??null;diagnosticInventory=Array.isArray(a?.diagnosticInventory)?structuredClone(a.diagnosticInventory):diagnosticModel?[{id:crypto.randomUUID(),review:diagnosticModel}]:[];renderDiagnostics();stopReplay();renderer?.clearAsset();$('assetInfo').textContent='Reference geometry. No measured vehicle model.';}
 function ensureTransition({stored=false}={}){if(scenarioJob)throw Error('Cancel or finish the running synthetic scenario before switching projects.');if(capturing||video)throw Error(t('stopRecordingSwitch'));if(draft.busy())throw Error('Finish the local requirements storage request first.');if(assetBusy)throw Error(t('waitAsset'));if(development.active())throw Error('Finish or explicitly close the native development operation before switching.');if(!stored&&projectServices.busy())throw Error('Finish the current storage or build request before switching.');if(['running','paused'].includes(engine.status)&&!confirm(t('confirmSwitch')))return false;return true;}
-function activateWorkspace(next,ids,{stored=false,retainCurrent=true,replaceAll=false,removeId=null,recoveredScratch=null}={}){if(!ensureTransition({stored}))return false;const selectedIndex=next.selected(),config=next.active();if(!config)throw Error('A workspace must contain an active project.');const candidate=new Project(config),nextEngine=createReferenceSimulation(candidate,{vehicleModel:'si-motion/1'});
+function activateWorkspace(next,ids,{stored=false,retainCurrent=true,replaceAll=false,removeId=null,recoveredScratch=null,recoveredArtifacts=null}={}){if(!ensureTransition({stored}))return false;const selectedIndex=next.selected(),config=next.active();if(!config)throw Error('A workspace must contain an active project.');const candidate=new Project(config),nextEngine=createReferenceSimulation(candidate,{vehicleModel:'si-motion/1'});
  if(retainCurrent)projectArtifacts.set(projectId,currentArtifacts());else projectArtifacts.delete(projectId);
- if(replaceAll){projectArtifacts.clear();savedIds.clear();workspaceId=crypto.randomUUID();if(recoveredScratch)for(const [i,a] of recoveredScratch.entries()){if(a){const d=a.documents[a.active];projectArtifacts.set(ids[i],{sourceDocs:a.documents,sourceActive:a.active,sourceName:d.name,sourceText:d.text,sourceDirty:d.dirty,notes:a.notes,notesDirty:a.notesDirty});}}}
+ if(replaceAll){projectArtifacts.clear();savedIds.clear();workspaceId=crypto.randomUUID();if(recoveredArtifacts)for(const [i,a] of recoveredArtifacts.entries())projectArtifacts.set(ids[i],a);if(recoveredScratch)for(const [i,a] of recoveredScratch.entries()){if(a){const d=a.documents[a.active];projectArtifacts.set(ids[i],{sourceDocs:a.documents,sourceActive:a.active,sourceName:d.name,sourceText:d.text,sourceDirty:d.dirty,notes:a.notes,notesDirty:a.notesDirty});}}}
  if(removeId){projectArtifacts.delete(removeId);savedIds.delete(removeId);}
  stop();fileEpoch++;if(!stored)projectServices.invalidate();workspace=next;projectIds=ids;project=candidate;projectId=ids[selectedIndex];if(stored)savedIds.add(projectId);dirty=!savedIds.has(projectId);workspaceDirty=true;selected=config.ecus[0]?.id??null;restoreArtifacts(projectArtifacts.get(projectId));resetModel(nextEngine);renderProject();persistRecovery();return true;}
 function workspaceClone(){const w=createProjectWorkspace();w.restore(workspace.exportText());return w;}
