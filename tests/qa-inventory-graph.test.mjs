@@ -69,12 +69,15 @@ test('a page with no module scripts is reported as a blind inventory', () => {
   } finally { rmSync(dir, {recursive: true, force: true}); }
 });
 
+// Construct the synthetic modules explicitly; these are not dependencies of this test file.
+const fixtureImport = name => ['import', JSON.stringify('./' + name)].join(' ') + ';';
+
 test('transitive and shared relative imports are traversed exactly once', () => {
   const dir = fixture({
     'index.html': '<button id="go"></button><script src="a.mjs" type="module"></script><script src="classic.mjs"></script>',
-    'a.mjs': "import './b.mjs'; import './c.mjs';",
-    'b.mjs': "import './c.mjs';",
-    'c.mjs': "import './a.mjs'; const el = document.getElementById('go');",
+    'a.mjs': [fixtureImport('b.mjs'), fixtureImport('c.mjs')].join('\n'),
+    'b.mjs': fixtureImport('c.mjs'),
+    'c.mjs': fixtureImport('a.mjs') + "\nconst el = document.getElementById('go');",
   });
   try {
     const result = run(dir);
