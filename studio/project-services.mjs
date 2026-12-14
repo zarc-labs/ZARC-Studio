@@ -10,6 +10,26 @@ export function mountProjectServices($,{t,snapshot,install,canReplace,markSaved,
  let boundText=null,lastApplied=0,lastSelectionKey=null,selectionPending=false,pendingSelection=null,selectionEpoch=0;
  const shareControl=$('shareSelection'),selectionStatus=$('selectionStatus');
  const autosaveControl=$('nativeAutosave'),autosaveStatus=$('nativeAutosaveStatus'),autosaveOptions=$('nativeAutosaveOptions');
+ const storedPanel=$('nativeStoredProjects'),storedList=$('nativeProjectsList'),storedStatus=$('nativeProjectsStatus'),storedRefresh=$('nativeProjectsRefresh');
+ if(storedPanel)storedPanel.hidden=!nativeOnly;
+ function storedWorkspace(record){
+  if(record?.state!=='VALID')throw Error('Valid stored workspace required.');
+  const w=createProjectWorkspace();w.restore(JSON.stringify(record.workspace));return w;
+ }
+ let renderedInventory=null;
+ function renderStoredInventory(){
+  if(!nativeOnly||!storedList||!storedStatus)return;
+  const key=known?.state==='VALID'?known.sha256:known?.state??'UNKNOWN';
+  if(renderedInventory===key)return;renderedInventory=key;storedList.replaceChildren();
+  if(known?.state!=='VALID'){storedStatus.textContent=known?'Stored workspace '+known.state+'.':'No stored revision inspected.';return;}
+  try{
+   const w=storedWorkspace(known);
+   for(const p of w.list()){
+    const item=document.createElement('li');item.textContent=p.name+' · '+p.kind+' · '+p.architecture+(p.index===w.selected()?' · Active on disk':'');storedList.append(item);
+   }
+   storedStatus.textContent=w.list().length+' stored configurations · revision '+known.sha256.slice(0,12)+'. Inventory is read-only.';
+  }catch(e){storedStatus.textContent='Stored project inventory unavailable: '+e.message;}
+ }
  let autosaveCandidate=null,autosaveSince=0;
  const AUTOSAVE_DELAY_MS=3000;
  if(autosaveOptions)autosaveOptions.hidden=!nativeOnly;
@@ -39,9 +59,19 @@ export function mountProjectServices($,{t,snapshot,install,canReplace,markSaved,
  const timer=shareControl?setInterval(()=>{if(shareControl.checked)void selectionTick();},1500):null;
  const message=s=>{$('storageStatus').textContent=s;};
  function controls(){const connected=Boolean(client.session);
+  if(storedRefresh)storedRefresh.disabled=!nativeOnly||closed||busy||!connected;
+  renderStoredInventory();
   if(autosaveControl){if(autosaveControl.checked&&!binding.state())stopAutosave('Autosave stopped: load the current stored revision.');autosaveControl.disabled=!nativeOnly||closed||(!autosaveControl.checked&&(busy||!binding.state()));}
 if(shareControl)shareControl.disabled=busy||!binding.state();$('storageLoad').disabled=busy;$('storageToken').disabled=busy||nativeOnly;$('storageInit').disabled=busy||!connected||known?.state!=='MISSING';$('storageSave').disabled=busy||!binding.state();$('storageRestore').disabled=busy||!connected||!known||known.state==='MISSING';$('buildStart').disabled=nativeOnly||busy||!binding.state()||Boolean(build&&['PREPARING','RUNNING'].includes(build.state));$('buildRefresh').disabled=nativeOnly||busy||!connected;$('buildHistory').disabled=nativeOnly||busy||!connected;$('buildCancel').disabled=nativeOnly||busy||!build||!['PREPARING','RUNNING'].includes(build.state);}
  const run=(fn,{preserveAutosaveCandidate=false}={})=>async()=>{if(busy||closed)return;busy=true;if(!preserveAutosaveCandidate)clearAutosaveCandidate();controls();try{await fn();}catch(e){message(e.message);notify(e.message);}finally{busy=false;controls();}};
+ if(storedRefresh)storedRefresh.onclick=run(async()=>{
+  const attempt=epoch,observed=await client.workspace('read');if(closed||attempt!==epoch)return;
+  known=observed;const current=binding.state();
+  if(current&&(observed.state!=='VALID'||observed.sha256!==current.sha256)){
+   binding.invalidate();resetSelection();stopAutosave('Autosave stopped: stored project revision changed.');
+   message('Stored revision changed; local edits retained. Load/check before writing.');
+  }
+ },{preserveAutosaveCandidate:true});
  if(autosaveControl)autosaveControl.onchange=()=>{
   if(!autosaveControl.checked){stopAutosave(busy?'Autosave off; any save already submitted may finish.':'Native autosave off.');return;}
   if(!nativeOnly||closed||busy||!binding.state()||boundText===null||snapshot()!==boundText){stopAutosave('Load or manually save the current configuration before enabling autosave.');return;}
