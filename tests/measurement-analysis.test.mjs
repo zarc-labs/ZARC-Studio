@@ -115,3 +115,13 @@ test('reusable cursor retains isolated snapshot and last equal-timestamp sample'
  assert.equal(query('simulation',0).signals[0].value,1);
  assert.throws(()=>query('simulation',0,['unknown']));
 });
+
+ test('binary derived series bounds the union of disjoint retained timestamps',()=>{
+ const series=(offset,count)=>({identity:{workspaceId:'w',projectId:'p',sessionId:'s'},provenance:{origin:'fixture'},definition:{type:'number',clockDomain:'logical',unit:'V'},points:Array.from({length:count},(_,i)=>({sequence:i,timestamp:{clockDomain:'logical',timeMs:i*2+offset},quality:'valid',value:1}))});
+ const left=series(0,5000),right=series(1,5000);
+ const result=deriveSeries(left,right,'add');
+ assert.equal(result.points.length,10000);
+ assert.ok(result.points.every(p=>p.quality==='missing'&&p.value===null));
+ assert.throws(()=>deriveSeries(left,series(1,5001),'add'),/retained output budget/);
+ assert.equal(deriveSeries(series(0,10000),series(0,10000),'add').points.length,10000);
+ });
