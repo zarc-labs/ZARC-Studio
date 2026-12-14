@@ -10,7 +10,11 @@ const origin='http://127.0.0.1:8760';
 const output=mkdtempSync((mkdirSync('build/browser',{recursive:true}),'build/browser/accessibility-'));
 const report={schema:'zarc-studio.accessibility/1',revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),axeVersion:axe.version,startedAt:new Date().toISOString(),conformance:'NOT ESTABLISHED',manualAssistiveTechnology:'NOT RUN',checks:[],scans:[],sources:{},errors:[]};
 let browser;
-const check=async(id,fn)=>{try{const observations=await fn();report.checks.push({id,result:'PASS',observations});}catch(e){report.checks.push({id,result:'FAIL',error:String(e.stack??e)});}};
+// A showModal() dialog makes the rest of the document inert, so one failed keyboard assertion
+// would otherwise leave the dialog open and turn a single defect into a cascade of unrelated
+// failures. Recovery closes overlays after the verdict is recorded and changes no assertion.
+const resetOverlays=async()=>{try{await page.evaluate(()=>{for(const open of document.querySelectorAll('dialog[open]')) open.close();});}catch{}};
+const check=async(id,fn)=>{try{const observations=await fn();report.checks.push({id,result:'PASS',observations});}catch(e){report.checks.push({id,result:'FAIL',error:String(e.stack??e)});await resetOverlays();report.checks.at(-1).recovery='closed retained modal dialogs';}};
 const views=['vehicle','architecture','hardware','software','simulation','measurement','diagnostics','requirements','verification','project','assistant'];
 const tags=['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa'];
 try{
