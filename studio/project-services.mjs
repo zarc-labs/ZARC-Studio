@@ -6,7 +6,7 @@ import {saveAndStartProjectBuild} from '../core/saved-project-build.mjs';
 import {sameSelectionBinding} from '../core/workspace-selection.mjs';
 import {distributedTopology} from '../lab/architecture-model.mjs';
 import {projectContextIdentity} from '../core/project-context.mjs';
-export function mountProjectServices($,{t,snapshot,install,canReplace,markSaved,notify,download,applySelection=()=>{}}){
+export function mountProjectServices($,{t,snapshot,install,canReplace,markSaved,notify,download,applySelection=()=>{},workspaceSnapshot=null,markWorkspaceSaved=null}){
  const nativeOnly=Boolean(globalThis.zarcNativeWorkspace),client=nativeOnly?createNativeWorkspaceClient(globalThis.zarcNativeWorkspace):createRuntimeClient(),binding=createWorkspaceProjectBinding({read:()=>client.workspace('read'),save:(sha,workspace)=>client.workspace('save',sha,workspace)});
  let busy=false,known=null,build=null,epoch=0,closed=false,buildObservation='NOT_OBSERVED';
  const buildMonitor=$('buildMonitor'),buildLifecycleStatus=$('buildLifecycleStatus');
@@ -31,6 +31,7 @@ export function mountProjectServices($,{t,snapshot,install,canReplace,markSaved,
  let boundText=null,lastApplied=0,lastSelectionKey=null,selectionPending=false,pendingSelection=null,selectionEpoch=0;
  const shareControl=$('shareSelection'),selectionStatus=$('selectionStatus');
  const autosaveControl=$('nativeAutosave'),autosaveStatus=$('nativeAutosaveStatus'),autosaveOptions=$('nativeAutosaveOptions');
+ const saveAll=$('nativeWorkspaceSaveAll');
  const storedPanel=$('nativeStoredProjects'),storedList=$('nativeProjectsList'),storedStatus=$('nativeProjectsStatus'),storedRefresh=$('nativeProjectsRefresh'),storedAppend=$('nativeProjectAppend'),backupExport=$('nativeBackupExport'),backupImport=$('nativeBackupImport');
  const buildPreview=$('buildPreviewExport'),buildPreviewSource=$('buildPreviewSource'),buildPreviewSourceLabel=$('buildPreviewSourceLabel'),buildPreviewStatus=$('buildPreviewStatus');
  if(buildPreviewSourceLabel)buildPreviewSourceLabel.hidden=!nativeOnly;
@@ -116,6 +117,7 @@ export function mountProjectServices($,{t,snapshot,install,canReplace,markSaved,
   if(buildMonitor){buildMonitor.disabled=nativeOnly||closed||!connected;if(buildMonitor.disabled)buildMonitor.checked=false;}
   renderBuildLifecycle();
   if(storedRefresh)storedRefresh.disabled=!nativeOnly||closed||busy||!connected;
+  if(saveAll)saveAll.disabled=!nativeOnly||closed||busy||!connected||known?.state!=='VALID'||typeof workspaceSnapshot!=='function';
   if(storedAppend)storedAppend.disabled=!nativeOnly||closed||busy||!connected||known?.state!=='VALID';
   for(const control of [backupExport,backupImport])if(control)control.disabled=!nativeOnly||closed||busy||!connected||known?.state!=='VALID';
   if(buildPreview)buildPreview.disabled=closed||busy||!connected||!binding.state();
@@ -130,8 +132,8 @@ if(shareControl)shareControl.disabled=busy||!binding.state();$('storageLoad').di
  const run=(fn,{preserveAutosaveCandidate=false}={})=>async()=>{if(busy||closed)return;busy=true;if(!preserveAutosaveCandidate)clearAutosaveCandidate();controls();try{await fn();}catch(e){message(e.message);notify(e.message);}finally{busy=false;controls();}};
  // All explicit disk workspace changes use the inspected revision, the existing
  // storage authority, and a validated complete workspace candidate.
- async function persistWorkspaceCandidate(workspace,expected,before,{installActive=false,bindActive=true}={}){
-  if(!nativeOnly||closed||known?.state!=='VALID'||known.sha256!==expected||snapshot()!==before||!canReplace())throw Error('Stored workspace or current editor changed; refresh before writing.');
+ async function persistWorkspaceCandidate(workspace,expected,before,{installActive=false,bindActive=true,localWorkspace=null}={}){
+  if(!nativeOnly||closed||known?.state!=='VALID'||known.sha256!==expected||snapshot()!==before||!canReplace()||(localWorkspace!==null&&workspaceSnapshot?.()!==localWorkspace))throw Error('Stored workspace or current editor changed; refresh before writing.');
   const text=workspace.exportText(),attempt=epoch;let saved=false;
   stopAutosave();binding.invalidate();resetSelection();known=null;build=null;buildObservation='NOT_OBSERVED';
   try{
@@ -144,9 +146,9 @@ if(shareControl)shareControl.disabled=busy||!binding.state();$('storageLoad').di
    if(closed||epoch!==attempt)throw Error('Local session changed after save.');
    known=observed;
    if(bindActive){
-    if(snapshot()!==before||!canReplace())throw Error('Local editor changed after save.');
+    if(snapshot()!==before||!canReplace()||(localWorkspace!==null&&workspaceSnapshot?.()!==localWorkspace))throw Error('Local editor or workspace changed after save.');
     const next=await binding.load(),state=binding.state();
-    if(closed||epoch!==attempt||!state||state.sha256!==observed.sha256||state.index!==workspace.selected()||serializeProject(next)!==serializeProject(workspace.active())||snapshot()!==before||!canReplace())throw Error('Saved selection or local session changed.');
+    if(closed||epoch!==attempt||!state||state.sha256!==observed.sha256||state.index!==workspace.selected()||serializeProject(next)!==serializeProject(workspace.active())||snapshot()!==before||!canReplace()||(localWorkspace!==null&&workspaceSnapshot?.()!==localWorkspace))throw Error('Saved selection or local session changed.');
     if(installActive)install(next);
     const retained=serializeProject(next);
     if(snapshot()!==retained)throw Error('Local editor is not bound to the saved configuration.');
@@ -158,6 +160,20 @@ if(shareControl)shareControl.disabled=busy||!binding.state();$('storageLoad').di
    throw Error((saved?'Disk workspace saved; local binding unavailable. ':'Storage outcome unconfirmed. ')+error.message+' Load/check stored revision before further writes.');
   }
  }
+ if(saveAll)saveAll.onclick=run(async()=>{
+  if(!nativeOnly||!workspaceSnapshot||known?.state!=='VALID')throw Error('Inspect a valid native workspace first.');
+  const expected=known.sha256,before=snapshot(),submitted=workspaceSnapshot(),disk=storedWorkspace(known),candidate=createProjectWorkspace();
+  candidate.restore(submitted);
+  if(!candidate.active()||serializeProject(candidate.active())!==before||!canReplace())throw Error('Local active configuration or operation is not ready for persistence.');
+  if(candidate.exportText()===disk.exportText()){
+   message('Open configurations already match the inspected disk revision. Load/check to bind if needed.');return;
+  }
+  const names=w=>w.list().map(p=>(p.index===w.selected()?'Active: ':'')+p.name).join('\n');
+  if(!confirm('Replace the inspected native workspace '+expected.slice(0,12)+' with all open configurations?\n\nOn disk:\n'+names(disk)+'\n\nProposed:\n'+names(candidate)+'\n\nExport a backup first. Scratch files, recordings and requirements drafts are not written.'))return;
+  const saved=await persistWorkspaceCandidate(candidate,expected,before,{localWorkspace:submitted});
+  if(workspaceSnapshot()!==submitted)throw Error('Disk save completed, but local workspace changed; retained state not marked saved.');
+  markWorkspaceSaved?.(submitted);message('All open configurations saved · '+saved.sha256.slice(0,12));
+ });
  async function removeStoredProject(index,expected){
   if(known?.sha256!==expected)throw Error('Stored project list changed; refresh first.');
   const w=storedWorkspace(known),before=snapshot(),active=w.selected(),projects=w.list();
