@@ -4,7 +4,7 @@
   "version": "0.3.0-draft",
   "type": "module",
   "scripts": {
-    "test": "node --test tests/*.test.mjs",
+    "test": "node tools/run-tests.mjs",
     "start": "python -m http.server 8760 --bind 127.0.0.1",
     "asset": "node tools/make-asset.mjs",
     "smoke": "node tools/browser-smoke.mjs",
