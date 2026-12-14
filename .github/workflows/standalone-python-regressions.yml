@@ -1,5 +1,5 @@
 name: Standalone Python regressions
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
@@ -26,3 +26,17 @@ jobs:
         run: python -B tests/diagnostic_odx_test.py -v
       - name: Verify unsigned native packaging mechanics using fixture bytes
         run: python -B tests/native-package-test.py -v
+
+      - name: Record fixture verification scope and exact revision
+        if: always()
+        run: |
+          {
+            echo "## Standalone Python regression fixtures"
+            echo "Checkout: $(git rev-parse HEAD)"
+            echo "Python: $(python --version)"
+            echo "Node: $(node --version)"
+            echo "Packaging tool: $(dpkg-deb --version | head -n 1)"
+            echo "Job status: ${{ job.status }}"
+            echo "Scope: offline diagnostic metadata and unsigned native packaging fixtures."
+            echo "Product installation, signing and independent qualification: NOT RUN."
+          } >> "$GITHUB_STEP_SUMMARY"
