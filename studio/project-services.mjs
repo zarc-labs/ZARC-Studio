@@ -10,7 +10,7 @@ export function mountProjectServices($,{t,snapshot,install,canReplace,markSaved,
  let boundText=null,lastApplied=0,lastSelectionKey=null,selectionPending=false,pendingSelection=null,selectionEpoch=0;
  const shareControl=$('shareSelection'),selectionStatus=$('selectionStatus');
  const autosaveControl=$('nativeAutosave'),autosaveStatus=$('nativeAutosaveStatus'),autosaveOptions=$('nativeAutosaveOptions');
- const storedPanel=$('nativeStoredProjects'),storedList=$('nativeProjectsList'),storedStatus=$('nativeProjectsStatus'),storedRefresh=$('nativeProjectsRefresh');
+ const storedPanel=$('nativeStoredProjects'),storedList=$('nativeProjectsList'),storedStatus=$('nativeProjectsStatus'),storedRefresh=$('nativeProjectsRefresh'),storedAppend=$('nativeProjectAppend');
  if(storedPanel)storedPanel.hidden=!nativeOnly;
  function storedWorkspace(record){
   if(record?.state!=='VALID')throw Error('Valid stored workspace required.');
@@ -64,6 +64,7 @@ export function mountProjectServices($,{t,snapshot,install,canReplace,markSaved,
  const message=s=>{$('storageStatus').textContent=s;};
  function controls(){const connected=Boolean(client.session);
   if(storedRefresh)storedRefresh.disabled=!nativeOnly||closed||busy||!connected;
+  if(storedAppend)storedAppend.disabled=!nativeOnly||closed||busy||!connected||known?.state!=='VALID';
   renderStoredInventory();
   if(storedList)for(const button of storedList.querySelectorAll('button'))button.disabled=busy||closed||!connected;
   if(autosaveControl){if(autosaveControl.checked&&!binding.state())stopAutosave('Autosave stopped: load the current stored revision.');autosaveControl.disabled=!nativeOnly||closed||(!autosaveControl.checked&&(busy||!binding.state()));}
@@ -107,6 +108,13 @@ if(shareControl)shareControl.disabled=busy||!binding.state();$('storageLoad').di
   const saved=await persistWorkspaceCandidate(w,expected,before,{installActive:true});
   message('Selected stored project · '+saved.sha256.slice(0,12));
  }
+ if(storedAppend)storedAppend.onclick=run(async()=>{
+  const expected=known?.sha256,w=storedWorkspace(known),before=snapshot();
+  const next=w.add(before);
+  if(!canReplace()||!confirm('Add '+next.name+' as a new stored configuration and make it active? Existing stored projects are retained. Scratch files, notes and recordings are not included.'))return;
+  const saved=await persistWorkspaceCandidate(w,expected,before);
+  message('Added and bound stored project · '+saved.sha256.slice(0,12));
+ });
  if(storedRefresh)storedRefresh.onclick=run(async()=>{
   const attempt=epoch,observed=await client.workspace('read');if(closed||attempt!==epoch)return;
   known=observed;const current=binding.state();
