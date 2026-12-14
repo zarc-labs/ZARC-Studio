@@ -59,3 +59,14 @@ test('in-place saved binding mutation during host context refresh refuses build'
  await assert.rejects(saveAndStartProjectBuild(f.args),/Project saved; no build requested/);
  assert.ok(f.calls.includes('save')&&!f.calls.includes('start'));
 });
+
+test('in-place preflight host mode mutation after save refuses build',async()=>{
+ const f=fixture(),save=f.args.save;
+ f.args.save=async value=>{
+  await save(value);
+  f.before.projectBuildMode='PER_ECU_RENODE';
+  f.after.projectBuildMode='PER_ECU_RENODE';
+ };
+ await assert.rejects(saveAndStartProjectBuild(f.args),/Project saved; no build requested.*Build host configuration changed after save/);
+ assert.ok(f.calls.includes('save')&&!f.calls.includes('start'));
+});
