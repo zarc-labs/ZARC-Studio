@@ -102,10 +102,12 @@ try{
     // deliver fewer than two frames in the original 1.5 s sample window.
     const started=performance.now(),firstFrame=r.stats().renderedFrames,deadline=started+30000;
     recorder.start(250);
-    while(performance.now()-started<1500||r.stats().renderedFrames-firstFrame<3||capture.frames<3||(!chunks.length&&performance.now()<deadline)){
+    while(true){
      if(capture.error)throw capture.error;
      if(recorder.state!=='recording')throw Error('Encoder stopped before frame sample completed');
-     if(performance.now()>=deadline)throw Error('Insufficient rendered frames for video sample at '+width);
+     const now=performance.now(),enough=now-started>=1500&&r.stats().renderedFrames-firstFrame>=3&&capture.frames>=3;
+     if(enough&&(chunks.length||now>=deadline))break;
+     if(now>=deadline)throw Error('Insufficient rendered frames for video sample at '+width);
      await new Promise(resolve=>setTimeout(resolve,100));
     }
     if(capture.error)throw capture.error;
