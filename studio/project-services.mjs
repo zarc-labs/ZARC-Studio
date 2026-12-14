@@ -11,7 +11,7 @@ export function mountProjectServices($,{t,snapshot,install,canReplace,markSaved,
  const shareControl=$('shareSelection'),selectionStatus=$('selectionStatus');
  const autosaveControl=$('nativeAutosave'),autosaveStatus=$('nativeAutosaveStatus'),autosaveOptions=$('nativeAutosaveOptions');
  const storedPanel=$('nativeStoredProjects'),storedList=$('nativeProjectsList'),storedStatus=$('nativeProjectsStatus'),storedRefresh=$('nativeProjectsRefresh'),storedAppend=$('nativeProjectAppend'),backupExport=$('nativeBackupExport'),backupImport=$('nativeBackupImport');
- const sessionRemember=$('nativeSessionRemember'),sessionForget=$('nativeSessionForget'),sessionStatus=$('nativeSessionStatus');
+ const sessionRemember=$('nativeSessionRemember'),sessionForget=$('nativeSessionForget'),sessionRestore=$('nativeSessionRestore'),sessionStatus=$('nativeSessionStatus');
  const SESSION_KEY='zarc-studio.native-project-reference.v1',DIGEST=/^[a-f0-9]{64}$/;
  const digestText=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),b=>b.toString(16).padStart(2,'0')).join('');
  function readSessionReference(){
@@ -86,6 +86,7 @@ export function mountProjectServices($,{t,snapshot,install,canReplace,markSaved,
   renderStoredInventory();renderSessionReference();
   if(sessionRemember)sessionRemember.disabled=!nativeOnly||closed||busy||!connected||!binding.state()||known?.state!=='VALID'||known.sha256!==binding.state()?.sha256;
   if(sessionForget)sessionForget.disabled=!nativeOnly||closed||busy;
+  if(sessionRestore){let retained=false;try{retained=nativeOnly&&Boolean(readSessionReference());}catch{}sessionRestore.disabled=!retained||closed||busy||!connected;}
   if(storedList)for(const button of storedList.querySelectorAll('button'))button.disabled=busy||closed||!connected;
   if(autosaveControl){if(autosaveControl.checked&&!binding.state())stopAutosave('Autosave stopped: load the current stored revision.');autosaveControl.disabled=!nativeOnly||closed||(!autosaveControl.checked&&(busy||!binding.state()));}
 if(shareControl)shareControl.disabled=busy||!binding.state();$('storageLoad').disabled=busy;$('storageToken').disabled=busy||nativeOnly;$('storageInit').disabled=busy||!connected||known?.state!=='MISSING';$('storageSave').disabled=busy||!binding.state();$('storageRestore').disabled=busy||!connected||!known||known.state==='MISSING';$('buildStart').disabled=nativeOnly||busy||!binding.state()||Boolean(build&&['PREPARING','RUNNING'].includes(build.state));$('buildRefresh').disabled=nativeOnly||busy||!connected;$('buildHistory').disabled=nativeOnly||busy||!connected;$('buildCancel').disabled=nativeOnly||busy||!build||!['PREPARING','RUNNING'].includes(build.state);}
@@ -138,6 +139,27 @@ if(shareControl)shareControl.disabled=busy||!binding.state();$('storageLoad').di
   if(!confirm('Remember this exact saved project reference locally for a later explicit restore? Existing remembered reference will be replaced.'))return;
   localStorage.setItem(SESSION_KEY,JSON.stringify({version:1,workspaceSha256:current.sha256,projectSha256,projectIndex:current.index}));
   message('Saved project reference remembered; no configuration or credential copied.');
+ },{preserveAutosaveCandidate:true});
+ if(sessionRestore)sessionRestore.onclick=run(async()=>{
+  const reference=readSessionReference(),attempt=epoch,before=snapshot();
+  if(!nativeOnly||!reference||!canReplace())throw Error('A remembered reference and a replaceable editor are required.');
+  const observed=await client.workspace('read'),w=storedWorkspace(observed);
+  if(observed.sha256!==reference.workspaceSha256||w.selected()!==reference.projectIndex||!w.active())throw Error('Remembered workspace revision is no longer current. Load/check explicitly.');
+  const savedText=serializeProject(w.active());
+  if(await digestText(savedText)!==reference.projectSha256)throw Error('Remembered project digest differs.');
+  const fresh=()=>!closed&&epoch===attempt&&snapshot()===before&&canReplace()&&JSON.stringify(readSessionReference())===JSON.stringify(reference);
+  if(!fresh())throw Error('Local session changed during reference inspection.');
+  if(!confirm('Restore the remembered saved configuration '+w.active().name+' into the current editor? Export unsaved configuration and scratch work first. No disk write is requested.'))return;
+  if(!fresh())throw Error('Local session changed before restore.');
+  stopAutosave();binding.invalidate();resetSelection();known=null;build=null;
+  try{
+   const next=await binding.load(),state=binding.state();
+   if(!fresh()||!state||state.sha256!==reference.workspaceSha256||state.index!==reference.projectIndex||serializeProject(next)!==savedText)throw Error('Saved revision changed during restore.');
+   install(next);
+   if(snapshot()!==savedText)throw Error('Restored editor configuration differs.');
+   known=observed;markSaved(savedText);resetSelection(savedText);
+   message('Restored remembered exact saved configuration · '+state.sha256.slice(0,12)+' · autosave remains off.');
+  }catch(e){binding.invalidate();resetSelection();known=null;throw e;}
  },{preserveAutosaveCandidate:true});
  if(sessionForget)sessionForget.onclick=run(async()=>{
   if(nativeOnly&&confirm('Forget the local remembered project reference? Stored workspace configurations are not affected.'))localStorage.removeItem(SESSION_KEY);
