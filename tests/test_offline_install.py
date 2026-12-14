@@ -95,6 +95,20 @@ class OfflineInstallTests(unittest.TestCase):
         self.assertNotEqual(self.invoke("evidence").returncode, 0)
         self.status("evidence", "complete", 0)
 
+    def test_existing_install_survives_success_and_failed_recovery(self):
+        installed = self.root / "node_modules"
+        installed.mkdir()
+        marker = installed / "existing-install.txt"
+        marker.write_bytes(b"keep existing installation")
+        result = self.invoke("successful-recovery")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(marker.read_bytes(), b"keep existing installation")
+        (self.registry / "fixture.tgz").unlink()
+        result = self.invoke("failed-recovery")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(marker.read_bytes(), b"keep existing installation")
+        self.assertEqual(list(installed.iterdir()), [marker])
+
     def test_source_drift_refused_before_install(self):
         package = self.root / "package.json"
         package.write_text(package.read_text() + "\n", encoding="utf-8")
