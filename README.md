@@ -51,7 +51,7 @@ Use separate clean Git checkouts of Studio and ZARC, Node.js 22, Python 3, GCC/C
 
 ```sh
 export ZARC_SOURCE=/absolute/path/to/ZARC
-export ZARC_COMMIT=9800eea6666e158f48b291eda43d99078f0bb36e
+export ZARC_COMMIT=$(cat runtime/native-host-revision.txt)
 python3 -B runtime/bridge.py discover --source "$ZARC_SOURCE" --commit "$ZARC_COMMIT"
 python3 -B runtime/bridge.py run --source "$ZARC_SOURCE" --commit "$ZARC_COMMIT" --profile native-service --output /tmp/zarc-native-service-new --timeout 120
 node --test tests/runtime-bridge.test.mjs
