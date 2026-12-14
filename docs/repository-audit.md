@@ -217,7 +217,7 @@ Upstream approval remains **PENDING**: `approval.json` reports `status: PENDING`
 | File | Purpose | Test | Status |
 |---|---|---|---|
 | `runtime/bridge.mjs` | Native execution bridge | `tests/runtime-bridge.test.mjs` | Active |
-| `runtime/bridge.py` | Python bridge adapter | `tests/runtime_bridge_test.py` | Active |
+| `runtime/bridge.py` | Python bridge adapter | `tests/test_runtime_bridge.py` | Active |
 | `runtime/README.md` | Runtime documentation | — | Active |
 | `runtime/grant-campaign.md` | Grant campaign docs | — | Active |
 | `runtime/evidence/native-service-source-subset.json` | Native service evidence | — | Active |
@@ -275,7 +275,7 @@ Upstream approval remains **PENDING**: `approval.json` reports `status: PENDING`
 |---|---|---|---|
 | `diagnostics/app.mjs` | Diagnostic app | `tests/diagnostic-lifecycle.test.mjs` | Active |
 | `diagnostics/lifecycle.mjs` | Lifecycle diagnostic | `tests/diagnostic-lifecycle.test.mjs` | Active |
-| `diagnostics/odx_metadata.py` | ODX metadata | `tests/diagnostic-odx.test.mjs`, `tests/diagnostic_odx_test.py` | Active |
+| `diagnostics/odx_metadata.py` | ODX metadata | `tests/diagnostic-odx.test.mjs`, `tests/test_diagnostic_odx.py` | Active |
 | `diagnostics/review.mjs` | Review diagnostic | `tests/diagnostic-review.test.mjs` | Active |
 | `diagnostics/view.mjs` | View diagnostic | `tests/diagnostic-view.test.mjs` | Active |
 | `diagnostics/virtual-ecu.mjs` | Virtual ECU | `tests/diagnostic-virtual.test.mjs` | Active |

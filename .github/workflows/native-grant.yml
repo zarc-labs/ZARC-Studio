@@ -5,14 +5,13 @@ on:
     paths:
       - 'runtime/bridge.py'
       - 'runtime/bridge.mjs'
+      - 'runtime/native-host-revision.txt'
       - 'runtime/fixtures/native_qemu_pair.cpp'
       - 'tests/native-grant.test.mjs'
       - '.github/workflows/native-grant.yml'
   workflow_dispatch:
 permissions:
   contents: read
-env:
-  ZARC_COMMIT: 9800eea6666e158f48b291eda43d99078f0bb36e
 jobs:
   arm-grant:
     runs-on: ubuntu-24.04
@@ -30,13 +29,15 @@ jobs:
       - name: Checkout source and install pinned upstream build prerequisites
         run: |
           set -euxo pipefail
+          ZARC_COMMIT=$(cat runtime/native-host-revision.txt)
+          [[ "$ZARC_COMMIT" =~ ^[a-f0-9]{40}$ ]]
           git clone --no-checkout https://github.com/zarc-labs/ZARC.git "$RUNNER_TEMP/zarc-source"
           git -C "$RUNNER_TEMP/zarc-source" checkout --detach "$ZARC_COMMIT"
           bash "$RUNNER_TEMP/zarc-source/.github/scripts/install-native-host-tools.sh" synchronized
           sudo apt-get install -y --no-install-recommends bubblewrap apparmor-profiles apparmor-utils qemu-system-arm
           python3 -m venv "$RUNNER_TEMP/renode-venv"
           echo "$RUNNER_TEMP/renode-venv/bin" >> "$GITHUB_PATH"
-          printf 'ZARC_SOURCE=%s\nZARC_RUNTIME_EVIDENCE=%s\nZARC_TEST_NAMESPACE=1\n' "$RUNNER_TEMP/zarc-source" "$RUNNER_TEMP/runtime-evidence" >> "$GITHUB_ENV"
+          printf 'ZARC_COMMIT=%s\nZARC_SOURCE=%s\nZARC_RUNTIME_EVIDENCE=%s\nZARC_TEST_NAMESPACE=1\n' "$ZARC_COMMIT" "$RUNNER_TEMP/zarc-source" "$RUNNER_TEMP/runtime-evidence" >> "$GITHUB_ENV"
       - name: Provision distribution-supported bubblewrap AppArmor policy if required
         run: |
           set -euxo pipefail
@@ -48,7 +49,7 @@ jobs:
           fi
           bwrap --unshare-pid --unshare-net --die-with-parent --bind / / --dev /dev --proc /proc -- /usr/bin/true
       - name: Require actual namespace and detached process cleanup
-        run: python3 -B tests/runtime_bridge_test.py
+        run: python3 -B tests/test_runtime_bridge.py
       - name: Provision exact upstream Zephyr, SDK and Renode
         run: |
           set -euxo pipefail

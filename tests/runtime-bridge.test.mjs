@@ -9,7 +9,7 @@ import {createHash} from 'node:crypto';
 import {discoverRuntime,RuntimeSession,verifyCompleted} from '../runtime/bridge.mjs';
 
 test('runtime supervisor negative and real process tests',{skip:process.platform!=='linux'},()=>{
- execFileSync('python3',['-B','tests/runtime_bridge_test.py'],{stdio:'inherit',timeout:30000});
+ execFileSync('python3',['-B','tests/test_runtime_bridge.py'],{stdio:'inherit',timeout:30000});
 });
 const config={source:process.env.ZARC_SOURCE,commit:process.env.ZARC_COMMIT,timeout:240};
 const enabled=process.platform==='linux'&&!!config.source&&!!config.commit;
