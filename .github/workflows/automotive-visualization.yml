@@ -21,6 +21,7 @@ on:
     branches: [main]
     paths:
       - 'lab/renderer.mjs'
+      - 'tests/wp09-renderer-frame.test.mjs'
       - 'lab/assets/**'
       - 'tests/photographic-studio-environment.test.mjs'
       - 'lab/vehicle-geometry.mjs'
