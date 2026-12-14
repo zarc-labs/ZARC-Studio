@@ -72,6 +72,26 @@ test('comparison retains separate run identities and requires clock alignment',(
  const c=compareRuns(a.export(),b.export(),signalKey(speed),{aligned:true});
  assert.equal(c.rows[0].delta,1);assert.equal(c.left.identity.sessionId,'run-1');assert.equal(c.right.identity.sessionId,'run-2');
 });
+test('comparison accepts reordered definition fields but rejects semantic differences',()=>{
+ const id={...identity,sessionId:'run-2'};
+ const a=session({catalog:[speed]});a.append(signal(0,0,3));
+ const recording=a.export(),key=signalKey(speed);
+ const run=definition=>{
+  const b=session({identity:id,catalog:[definition]});
+  b.append(signal(0,0,4,{identity:id}));
+  return b.export();
+ };
+ const reordered=Object.fromEntries(Object.entries(speed).reverse());
+ const result=compareRuns(recording,run(reordered),key,{aligned:true});
+ assert.equal(result.rows[0].delta,1);
+ assert.throws(()=>compareRuns(recording,run(reordered),key),/Incompatible comparison scope/);
+ for(const definition of [
+  {...speed,unit:'km/h'},{...speed,max:100},{...speed,min:-1},
+  {...speed,staleAfterMs:11},{...speed,type:'integer'}
+ ]){
+  assert.throws(()=>compareRuns(recording,run(definition),key,{aligned:true}),/Incompatible comparison scope/);
+ }
+});
 test('vendor adapter retains declarative authorization boundary and namespace',()=>{
  const pkg={apiVersion:1,id:'vendor.example',version:'1.0.0',permissions:[],dependencies:[],capabilities:['signal-definitions'],signals:[{id:'rpm',unit:'rpm',schemaVersion:1,type:'number'}]};
  const data={version:1,packageId:pkg.id,packageVersion:pkg.version,clockDomain:'vendor.clock',frames:[{timestampMs:1,values:{rpm:10}},{timestampMs:2,values:{}}]};
