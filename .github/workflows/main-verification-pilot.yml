@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: MIT
+name: Consolidated main verification pilot
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/main-verification-pilot.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: studio-main-verification-pilot-${{ github.ref }}
+  cancel-in-progress: false
+# Retain the standalone automatic triggers until the combined run is verified.
+# Every job is independent; a failure must not prevent unrelated evidence.
+jobs:
+  foundation:
+    uses: ./.github/workflows/verify.yml
+  frontend:
+    uses: ./.github/workflows/lab-browser.yml
+  accessibility:
+    uses: ./.github/workflows/wp06-accessibility.yml
+  replay:
+    uses: ./.github/workflows/replay-browser.yml
+  synthetic-exchange:
+    uses: ./.github/workflows/agent12-synthetic-integration.yml
