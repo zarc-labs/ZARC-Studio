@@ -87,7 +87,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 ### studio
 
 - `studio/analysis.mjs` imports: studio/nested-docking.mjs
-- `studio/app.mjs` imports: core/assistant-context.mjs, core/source-workbench.mjs, diagnostics/view.mjs, lab/architecture-model.mjs, lab/asset-worker-client.mjs, lab/domain.mjs, lab/gltf.mjs, lab/measurement-analysis.mjs, lab/measurement.mjs, lab/project.mjs, lab/renderer.mjs, lab/simulation-reference.mjs, lab/vehicle-geometry.mjs, requirements/trace-model.mjs, studio/analysis.mjs, studio/assistant-workspace.mjs, studio/development.mjs, studio/digital-twin.mjs, studio/ecu-replacement.mjs, studio/engineering.mjs, studio/i18n.mjs, studio/layout-recovery.mjs, studio/measurement-tools.mjs, studio/nested-docking.mjs, studio/project-services.mjs, studio/requirements.mjs, studio/runtime.mjs, studio/scenario-regression.mjs, studio/scratch-recovery.mjs, studio/service-allocation.mjs, studio/virtual-window.mjs, studio/workspace-presets.mjs
+- `studio/app.mjs` imports: core/assistant-context.mjs, core/source-workbench.mjs, diagnostics/view.mjs, lab/architecture-model.mjs, lab/asset-worker-client.mjs, lab/digital-twin.mjs, lab/domain.mjs, lab/gltf.mjs, lab/measurement-analysis.mjs, lab/measurement.mjs, lab/project.mjs, lab/renderer.mjs, lab/simulation-reference.mjs, lab/vehicle-geometry.mjs, requirements/draft-model.mjs, requirements/trace-model.mjs, studio/analysis.mjs, studio/assistant-workspace.mjs, studio/development.mjs, studio/digital-twin.mjs, studio/ecu-replacement.mjs, studio/engineering.mjs, studio/i18n.mjs, studio/layout-recovery.mjs, studio/measurement-tools.mjs, studio/nested-docking.mjs, studio/project-services.mjs, studio/requirements.mjs, studio/runtime.mjs, studio/scenario-regression.mjs, studio/scratch-recovery.mjs, studio/service-allocation.mjs, studio/virtual-window.mjs, studio/workspace-presets.mjs
 - `studio/assistant-workspace.mjs` imports: core/assistant-context.mjs, core/assistant-engineering.mjs, core/assistant-policy.mjs
 - `studio/collaboration-launch.mjs` imports: none
 - `studio/development.mjs` imports: core/semantic-rename.mjs, ui/runtime-client.mjs
@@ -99,7 +99,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `studio/layout-recovery.mjs` imports: none
 - `studio/measurement-tools.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs, studio/analysis.mjs
 - `studio/nested-docking.mjs` imports: core/desktop-layout.mjs
-- `studio/project-services.mjs` imports: core/saved-project-build.mjs, core/workspace-selection.mjs, lab/project.mjs, ui/native-workspace-client.mjs, ui/runtime-client.mjs
+- `studio/project-services.mjs` imports: core/project-context.mjs, core/saved-project-build.mjs, core/workspace-selection.mjs, lab/architecture-model.mjs, lab/project.mjs, ui/native-workspace-client.mjs, ui/runtime-client.mjs
 - `studio/requirements.mjs` imports: requirements/draft-model.mjs, requirements/draft-store.mjs, requirements/reqif.mjs
 - `studio/runtime-observation.mjs` imports: core/contracts.mjs
 - `studio/runtime.mjs` imports: core/contracts.mjs, lab/architecture-model.mjs, lab/measurement.mjs, lab/native-twin-observations.mjs, lab/project.mjs, lab/renderer.mjs, studio/analysis.mjs, studio/runtime-observation.mjs, ui/runtime-client.mjs

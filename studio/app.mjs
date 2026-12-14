@@ -7,7 +7,7 @@ import {processLocalAsset} from '../lab/asset-worker-client.mjs';
 import {createReferenceSimulation,REFERENCE_DESCRIPTOR} from '../lab/simulation-reference.mjs';
 import {inspectArchitecture,editConnection,buildVariantMatrix,compareArchitectureTradeoffs,compareArchitecture,componentDependencyView,filterDeclaredLinks,referenceArchitectureReview} from '../lab/architecture-model.mjs';
 import {createReferenceMeasurement,importMeasurementJSON,importMeasurementCSV,exportMeasurementJSON,exportMeasurementCSV,signalSeries,signalKey,playback,importP01Campaign,MAX_P01_CAMPAIGN_BYTES,importVendorMeasurement,exportTriggerWindowJSON} from '../lab/measurement.mjs';
-import {findSource,parseCompilerDiagnostics,previewReplacement,sourceLanguage,sourceSymbols,sourceCompletions,formatSourceWhitespace} from '../core/source-workbench.mjs';
+import {findSource,bindCompilerDiagnostics,previewReplacement,sourceLanguage,sourceSymbols,sourceCompletions,formatSourceWhitespace} from '../core/source-workbench.mjs';
 import {createMeasurementCursor,validateCalibration,editCalibration,calibrationTable,measurementCadence,measurementSpectrum,deriveMeasurement,compareCalibration,deriveMeasurementExpression} from '../lab/measurement-analysis.mjs';
 import {measurementStatistics,compareRuns} from '../lab/measurement.mjs';
 import {parseDatasetText,buildReviewModel} from '../diagnostics/view.mjs';
@@ -30,7 +30,9 @@ import {workspacePreset} from './workspace-presets.mjs';
 import {replacementTypes,planEcuReplacement} from './ecu-replacement.mjs';
 import {planServiceAllocation} from './service-allocation.mjs';
 import {createNestedDock,initialNestedDock} from './nested-docking.mjs';
-import {createScratchRecovery,summarizeScratchCheckpoint} from './scratch-recovery.mjs';
+import {createScratchRecovery,summarizeScratchCheckpoint,validateScratchCheckpoint} from './scratch-recovery.mjs';
+import {importDraftJSON} from '../requirements/draft-model.mjs';
+import {parse as parsePortableTwin} from '../lab/digital-twin.mjs';
 import {createLayoutRecovery} from './layout-recovery.mjs';
 let languageStorage;try{languageStorage=globalThis.localStorage;}catch{}
 const i18n=createI18n({storage:languageStorage,preferredLanguages:navigator.languages??[navigator.language]});
@@ -194,15 +196,113 @@ $('holdReferenceDisplay').onclick=()=>guard(toggleReferenceDisplay);
 $('ecuForm').querySelector('h3').textContent='Host ECU properties';
 const twinInspector=text('section','');twinInspector.setAttribute('aria-label','Digital twin component inspector');$('selectedInfo').after(twinInspector);
 const twinGraph=text('section','');twinGraph.setAttribute('aria-label','Engineering component relationships');$('architectureGraph').after(twinGraph);
-const twin=mountTwin({graphRoot:twinGraph,root:$('engineeringHierarchy'),inspector:twinInspector,pick:id=>pick(id,true),download,guard,projectIdentity:()=>projectId,openVehicle:()=>navigate('vehicle'),openTrace:async link=>{if(!trace)await $('loadTrace').onclick();if(!trace||trace.version!==link.revision)throw Error('Link revision does not match the loaded Studio register');const rows=trace.rows.filter(r=>link.kind==='requirement'?r.id===link.id:link.kind==='verification'?r.verificationId===link.id:r.evidenceInputs.includes(link.id));if(rows.length!==1)throw Error('Link unavailable or ambiguous in the controlled Studio register');navigate('requirements');$('traceFilter').value=rows[0].id;renderTrace();},visualize:spec=>{if(spec&&graphicsFailed)throw Error('3D unavailable; hierarchy remains available');if(spec)setWalkthrough(false);pendingAssembly=spec;renderer?.setEngineeringAssembly(spec);if(spec)$('twinModeLegend').textContent=spec.imported?'USER-SUPPLIED GEOMETRY · normalized display, not verified physical CAD or runtime evidence':'SCHEMATIC REFERENCE ASSEMBLY · not actual CAD or runtime evidence';else renderTwinOverlay(project.snapshot());}});
+const twin=mountTwin({graphRoot:twinGraph,root:$('engineeringHierarchy'),inspector:twinInspector,pick:id=>pick(id,true),download,guard,projectIdentity:()=>projectId,referenceLifecycle:inspectTwinLifecycle,changeReferenceLifecycle:changeTwinLifecycle,referenceObservation:inspectTwinObservation,openVehicle:()=>navigate('vehicle'),openTrace:async link=>{if(!trace)await $('loadTrace').onclick();if(!trace||trace.version!==link.revision)throw Error('Link revision does not match the loaded Studio register');const rows=trace.rows.filter(r=>link.kind==='requirement'?r.id===link.id:link.kind==='verification'?r.verificationId===link.id:r.evidenceInputs.includes(link.id));if(rows.length!==1)throw Error('Link unavailable or ambiguous in the controlled Studio register');navigate('requirements');$('traceFilter').value=rows[0].id;renderTrace();},visualize:spec=>{if(spec&&graphicsFailed)throw Error('3D unavailable; hierarchy remains available');if(spec)setWalkthrough(false);pendingAssembly=spec;renderer?.setEngineeringAssembly(spec);if(spec)$('twinModeLegend').textContent=spec.imported?'USER-SUPPLIED GEOMETRY · normalized display, not verified physical CAD or runtime evidence':'SCHEMATIC REFERENCE ASSEMBLY · not actual CAD or runtime evidence';else renderTwinOverlay(project.snapshot());}});
 function stop(){if(timer!==null){clearInterval(timer);timer=null;}if(['running','paused'].includes(engine.status))observation=engine.stop();renderTelemetry();}
 function finishCapture(){if(capturing&&capture){lastCapture=capture.export();captureDirty=true;if(capture.triggerWindow){capture.finishTrigger();lastTrigger=capture.triggerWindow();triggerDirty=true;}capturing=false;capture=null;}}
-function resetModel(candidate=createReferenceSimulation(project,{vehicleModel:'si-motion/1'})){engineering.configurationChanged();development.invalidate();cancelScenario('Configuration changed');stop();finishCapture();engine.close();engine=candidate;observation=engine.snapshot();trend=[];referenceDisplay.invalidate();referenceDisplayControls();$('liveSampleTable').replaceChildren();$('liveTableStatus').textContent='Reference changed. Request a new sample table.';generation++;assistant?.refreshScope();triggerCatalogGeneration=null;scenarioReport=null;scenarioBaseline=null;$('scenarioAssertionRows').replaceChildren();resetScenarioRegression();clearScenarioPackageReview();$('scenarioStatus').textContent='NOT RUN for current configuration';$('scenarioProgress').value=0;$('scenarioExport').disabled=true;$('scenarioResult').textContent='NOT RUN for current configuration';renderTelemetry();}
+function resetModel(candidate=createReferenceSimulation(project,{vehicleModel:'si-motion/1'})){clearWorkflowReview();clearArtifactInventoryView();clearIntegratedReport();clearDiagnosticTrace();$('simCheckpointStatus').textContent='Reference session changed; previous checkpoint not attached.';clearVirtualEcuInventory();engineering.configurationChanged();development.invalidate();cancelScenario('Configuration changed');stop();finishCapture();engine.close();engine=candidate;observation=engine.snapshot();trend=[];referenceDisplay.invalidate();referenceDisplayControls();$('liveSampleTable').replaceChildren();$('liveTableStatus').textContent='Reference changed. Request a new sample table.';generation++;renderScenarioProfiles();draft.configurationChanged();assistant?.refreshScope();triggerCatalogGeneration=null;scenarioReport=null;scenarioBaseline=null;$('scenarioAssertionRows').replaceChildren();resetScenarioRegression();clearScenarioPackageReview();$('scenarioStatus').textContent='NOT RUN for current configuration';$('scenarioProgress').value=0;$('scenarioExport').disabled=true;$('scenarioResult').textContent='NOT RUN for current configuration';renderTelemetry();}
 function mutate(fn,revert=()=>project.undo()){if(scenarioJob)throw Error('Cancel or finish the running synthetic scenario before editing configuration.');if(capturing||video||assetBusy)throw Error(t('finishRecordingEdit'));if(engine.status==='running')throw Error(t('pauseSimulationEdit'));fn();let next;try{next=createReferenceSimulation(project,{vehicleModel:'si-motion/1'});workspace.replace(serializeProject(project.snapshot()));}catch(e){next?.close();revert();throw Error('Configuration refused: '+e.message);}dirty=true;savedIds.delete(projectId);workspaceDirty=true;resetModel(next);renderProject();persistRecovery();}
 let viewpoints=[],lastTrigger=null,triggerDirty=false,triggerCatalogGeneration=null,scenarioJob=null,scenarioDirty=false,scenarioAssertionsDirty=false,scenarioBaseline=null,scenarioRegression=null;
+let scenarioProfiles=[],scenarioProfilesDirty=false,evidenceReferences=[],evidenceReferencesDirty=false,inspectedScenarioPackage=null,evidenceEpoch=0,integratedReport=null,integratedReportEpoch=0;
 const defaultScenario='[{"steps":50,"throttle":0.65,"friction":1},{"steps":50,"brake":0.7,"friction":1}]';
-function currentArtifacts(){commitSource();return {twin:twin.snapshot(),measurementTools:measurementTools.snapshot(),additionalEcus:additionalEcus.slice(),engineering:engineering.snapshot(),viewpoints:structuredClone(viewpoints),lastTrigger,triggerDirty,scenarioDefinition:$('scenarioDefinition').value,scenarioAssertions:$('scenarioAssertions').value,scenarioAssertionsDirty,scenarioDirty,sourceDocs:structuredClone(sourceDocs),sourceActive,sourceName:$('sourceName').value,sourceText:$('sourceText').value,sourceDirty,notes:$('notes').value,notesDirty,draft:draft.snapshot(),lastCapture,captureDirty,recording,comparison,calibration,calibrationOriginal,calibrationDirty,diagnosticModel};}
-function hasScratch(a){return Boolean(a&&(a.twin?.dirty||a.measurementTools?.dirty||a.engineering?.safetyDirty||a.engineering?.editDirty||a.sourceDirty||a.sourceDocs?.some(d=>d.dirty)||a.notesDirty||a.triggerDirty||a.scenarioDirty||a.scenarioAssertionsDirty||a.captureDirty||a.calibrationDirty||a.draft?.dirty||a.draft?.formDirty));}
+function currentArtifacts(){commitSource();return {simulationInputs:readSimulationControls(),twin:twin.snapshot(),measurementTools:measurementTools.snapshot(),additionalEcus:additionalEcus.slice(),engineering:engineering.snapshot(),viewpoints:structuredClone(viewpoints),lastTrigger,triggerDirty,scenarioDefinition:$('scenarioDefinition').value,scenarioAssertions:$('scenarioAssertions').value,scenarioAssertionsDirty,scenarioDirty,scenarioProfiles:structuredClone(scenarioProfiles),scenarioProfilesDirty,evidenceReferences:structuredClone(evidenceReferences),evidenceReferencesDirty,sourceDocs:structuredClone(sourceDocs),sourceActive,sourceName:$('sourceName').value,sourceText:$('sourceText').value,sourceDirty,notes:$('notes').value,notesDirty,draft:draft.snapshot(),lastCapture,captureDirty,recording,comparison,calibration,calibrationOriginal,calibrationDirty,diagnosticModel,diagnosticInventory:structuredClone(diagnosticInventory)};}
+let artifactInventory=null;
+function collectArtifactInventory(){
+ const a=currentArtifacts(),p=project.snapshot(),rows=[];
+ const add=(id,label,payload,count)=>{if(payload!==null&&payload!==undefined)rows.push({id,label,payload,count});};
+ add('configuration','Portable configuration',JSON.parse(serializeProject(p)),1);
+ add('source','Scratch source documents',a.sourceDocs,a.sourceDocs.length);
+ add('notes','Scratch notes',a.notes,a.notes.length);
+ add('requirements','Local requirement draft',a.draft.draft,a.draft.draft.records.length);
+ add('scenarios','Scenario profile definitions',a.scenarioProfiles.map(x=>x.profile),a.scenarioProfiles.length);
+ add('evidence','Evidence reference metadata',a.evidenceReferences,a.evidenceReferences.length);
+ add('diagnostics','Offline diagnostic reviews',a.diagnosticInventory.map(x=>x.review),a.diagnosticInventory.length);
+ add('measurement','Admitted historical recording',a.recording,a.recording?.events.length??0);
+ add('twin','Imported twin document',a.twin.imported,a.twin.imported?.nodes.length??0);
+ return rows;
+}
+function clearArtifactInventoryView(){
+ artifactInventory=null;$('artifactInventoryRows').replaceChildren();$('artifactInventoryExport').disabled=true;$('artifactInventoryStatus').textContent='Refresh inventory for the active project.';
+}
+$('artifactInventoryRefresh').onclick=()=>guard(()=>{
+ clearArtifactInventoryView();const rows=collectArtifactInventory(),owner=projectId,stamp=JSON.stringify(rows);
+ artifactInventory={owner,stamp,rows};
+ table($('artifactInventoryRows'),['Artifact','Records / characters','Select'],rows.map(r=>{
+  const check=document.createElement('input');check.type='checkbox';check.value=r.id;check.setAttribute('aria-label','Include '+r.label);return [r.label,r.count,check];
+ }));
+ $('artifactInventoryStatus').textContent=rows.length+' available artifact categories · explicit selection required.';
+ $('artifactInventoryExport').disabled=false;
+});
+$('artifactInventoryExport').onclick=()=>guard(()=>{
+ const a=artifactInventory;if(!a||a.owner!==projectId||a.stamp!==JSON.stringify(collectArtifactInventory())){clearArtifactInventoryView();throw Error('Artifact inventory changed; refresh.');}
+ const ids=new Set([...$('artifactInventoryRows').querySelectorAll('input:checked')].map(e=>e.value)),selected=a.rows.filter(r=>ids.has(r.id));
+ if(!selected.length)throw Error('Select at least one artifact.');
+ const payload=json({schema:'zarc.studio.selected-artifacts/1',scope:'LOCAL_PLAINTEXT_EXPORT',artifacts:selected.map(({id,payload})=>({id,payload})),acceptance:'NOT RUN'});
+ if(new TextEncoder().encode(payload).length>32000000)throw Error('Selected artifact export exceeds 32 MB; choose fewer artifacts.');
+ if(confirm('Export selected local artifacts as plaintext? Source, notes and observations may contain confidential information.'))download('zarc-selected-project-artifacts.json',payload);
+});
+const PORTABLE_SESSION_LIMIT=32000000;
+let portableSessionCandidate=null;
+function inspectScratchWorkspace(raw){const w=createProjectWorkspace();w.restore(raw);return w.active()?w.list().length:0;}
+function portableDiagnostic(review){
+ if(!review)return null;
+ return buildReviewModel(parseDatasetText(JSON.stringify({schema:'zarc-studio.synthetic-diagnostics/1',origin:review.origin,datasetId:review.datasetId,ecus:review.inventory,definitions:review.definitions,faults:review.faults.map(f=>({id:f.id,ecu:f.ecu,code:f.code,state:f.state,freezeFrame:f.freezeFrame})),messages:review.messages})));
+}
+function portableEvidenceReference(e){
+ if(!e||!['LOCAL_SYNTHETIC_RUN','INSPECTED_REGRESSION_REVIEW'].includes(e.kind)||!/^[a-f0-9]{64}$/.test(e.sha256??'')||!/^[a-f0-9]{64}$/.test(e.configurationSha256??'')||!Number.isSafeInteger(e.bytes)||e.bytes<1||e.bytes>72000000)throw Error('Invalid portable evidence digest reference.');
+ return {kind:e.kind,sha256:e.sha256,bytes:e.bytes,configurationSha256:e.configurationSha256,encoding:'UTF-8 serialized local JSON record, not original imported bytes',authentication:'NOT VERIFIED',acceptance:'NOT RUN'};
+}
+function portableSessionDocument(){
+ const scratch=validateScratchCheckpoint(scratchSnapshot(),inspectScratchWorkspace),active=currentArtifacts();
+ return {schema:'zarc.studio.portable-session/1',scratch,artifacts:projectIds.map(id=>{
+  const a=id===projectId?active:projectArtifacts.get(id);
+  return {draft:a?.draft?.draft??null,scenarioProfiles:(a?.scenarioProfiles??[]).map(x=>x.profile),evidenceReferences:(a?.evidenceReferences??[]).map(portableEvidenceReference),diagnosticReviews:(a?.diagnosticInventory??[]).map(x=>x.review),recording:a?.recording??null,twin:a?.twin?.imported??null};
+ })};
+}
+function admitPortableSession(raw){
+ const value=JSON.parse(raw);
+ const exact=(v,keys)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).sort().join(',')===keys.slice().sort().join(',');
+ if(!exact(value,['schema','scratch','artifacts'])||value.schema!=='zarc.studio.portable-session/1')throw Error('Unsupported portable session.');
+ const scratch=validateScratchCheckpoint(value.scratch,inspectScratchWorkspace),w=createProjectWorkspace();w.restore(scratch.workspace);
+ if(!Array.isArray(value.artifacts)||value.artifacts.length!==scratch.projects.length)throw Error('Session artifact count differs from configuration count.');
+ const artifacts=value.artifacts.map((a,i)=>{
+  if(!exact(a,['draft','scenarioProfiles','evidenceReferences','diagnosticReviews','recording','twin'])||!Array.isArray(a.scenarioProfiles)||a.scenarioProfiles.length>16||!Array.isArray(a.evidenceReferences)||a.evidenceReferences.length>32||!Array.isArray(a.diagnosticReviews)||a.diagnosticReviews.length>5)throw Error('Invalid session artifact fields or limits.');
+  const local=scratch.projects[i],docs=local?.documents;
+  if(docs&&new Set(docs.map(d=>d.name)).size!==docs.length)throw Error('Duplicate scratch document names.');
+  if(docs?.some(d=>!d.name.trim()||/[\\/]/.test(d.name)||/[\u0000-\u001f\u007f]/.test(d.name)||d.name==='.'||d.name==='..'))throw Error('Invalid scratch document name.');
+  const draftValue=a.draft===null?null:importDraftJSON(JSON.stringify(a.draft));
+  const profiles=a.scenarioProfiles.map(profile=>({id:crypto.randomUUID(),profile:validateScenarioProfile(profile),exported:false}));
+  const refs=a.evidenceReferences.map(e=>({id:crypto.randomUUID(),...portableEvidenceReference(e),configurationMatchesAtRetention:null,provenance:{integrity:'IMPORTED_REFERENCE_ONLY',execution:'NOT VERIFIED'}}));
+  const diagnostics=a.diagnosticReviews.map(review=>({id:crypto.randomUUID(),review:portableDiagnostic(review)}));
+  if(diagnostics.some(e=>!e.review))throw Error('Missing diagnostic review.');
+  const source=local?{sourceDocs:docs,sourceActive:local.active,sourceName:docs[local.active].name,sourceText:docs[local.active].text,sourceDirty:true,notes:local.notes,notesDirty:true}:{};
+  return {...source,draft:draftValue?{draft:draftValue,dirty:true}:null,scenarioProfiles:profiles,scenarioProfilesDirty:profiles.length>0,evidenceReferences:refs,evidenceReferencesDirty:refs.length>0,diagnosticInventory:diagnostics,diagnosticModel:diagnostics[0]?.review??null,recording:a.recording===null?null:importMeasurementJSON(JSON.stringify(a.recording)),twin:a.twin===null?null:{imported:parsePortableTwin(JSON.stringify(a.twin)).document(),dirty:true}};
+ });
+ return {w,artifacts};
+}
+function clearPortableSession(message='No session inspected.'){
+ portableSessionCandidate=null;$('portableSessionRows').replaceChildren();$('portableSessionApply').disabled=$('portableSessionCancel').disabled=true;$('portableSessionStatus').textContent=message;
+}
+$('portableSessionExport').onclick=()=>guard(()=>{
+ const value=portableSessionDocument(),raw=json(value);
+ if(new TextEncoder().encode(raw).length>PORTABLE_SESSION_LIMIT)throw Error('Portable session exceeds 32 MB; export individual artifacts instead.');
+ if(confirm('Export all supported open-project records as plaintext? Source, notes and observations may contain confidential information. Unsupported artifacts and active operations are excluded.'))download('zarc-portable-session.json',raw);
+});
+onFile('portableSessionImport',PORTABLE_SESSION_LIMIT,data=>{
+ clearPortableSession();if(new TextEncoder().encode(data).length>PORTABLE_SESSION_LIMIT)throw Error('Session exceeds 32 MB.');
+ const next=admitPortableSession(data);
+ portableSessionCandidate={...next,owner:projectId,revision:generation,before:JSON.stringify(portableSessionDocument())};
+ table($('portableSessionRows'),['Project','Source documents','Requirements','Scenario profiles','Evidence references','Diagnostic reviews','Recording','Twin'],next.w.list().map((p,i)=>{const a=next.artifacts[i];return [p.name,a.sourceDocs?.length??0,a.draft?.draft.records.length??0,a.scenarioProfiles.length,a.evidenceReferences.length,a.diagnosticInventory.length,a.recording?'Present':'None',a.twin?'Present':'None'];}));
+ $('portableSessionStatus').textContent='Validated supported portable records. Restore replaces current open projects; unsupported state is excluded.';
+ $('portableSessionApply').disabled=$('portableSessionCancel').disabled=false;
+});
+$('portableSessionCancel').onclick=()=>clearPortableSession();
+$('portableSessionApply').onclick=()=>guard(()=>{
+ const c=portableSessionCandidate;
+ if(!c||c.owner!==projectId||c.revision!==generation||c.before!==JSON.stringify(portableSessionDocument()))throw Error('Current session changed; reopen the session preview.');
+ if(!confirm('Replace all open configurations and local artifacts with this inspected session? Export any required current work first. No native storage write or active process restoration.'))return;
+ if(activateWorkspace(c.w,c.w.list().map(()=>crypto.randomUUID()),{retainCurrent:false,replaceAll:true,recoveredArtifacts:c.artifacts})){clearPortableSession('Portable session restored. Imported records require review; acceptance NOT RUN.');}
+});
+function hasScratch(a){return Boolean(a&&(a.twin?.dirty||a.measurementTools?.dirty||a.engineering?.safetyDirty||a.engineering?.editDirty||a.sourceDirty||a.sourceDocs?.some(d=>d.dirty)||a.notesDirty||a.triggerDirty||a.scenarioDirty||a.scenarioAssertionsDirty||a.scenarioProfilesDirty||a.evidenceReferencesDirty||a.captureDirty||a.calibrationDirty||a.draft?.dirty||a.draft?.formDirty));}
 /* Session state that workspace storage does not retain. The categories, wording and
    order come from the single declaration in lab/project.mjs; each flag below is a
    change the running application genuinely observes, never an assumed one.
@@ -213,7 +313,7 @@ function layoutRetained(){try{return currentLayoutRecovery.enabled()||namedLayou
 function sessionStateFlags(){commitSource();let otherScratch=false;for(const [id,a] of projectArtifacts.entries())if(id!==projectId&&hasScratch(a)){otherScratch=true;break;}
  return {projectConfiguration:dirty||workspaceDirty,scratchSourceDocuments:sourceDirty||sourceDocs.some(d=>d.dirty),projectNotes:notesDirty,otherProjectScratch:otherScratch,
   measurementRecordings:Boolean(recording),signalCaptures:captureDirty,triggerWindows:triggerDirty,calibrationDocuments:calibrationDirty,
-  scenarioDefinitions:scenarioDirty||scenarioAssertionsDirty,measurementToolState:measurementTools.dirty(),requirementsDrafts:draft.dirty(),
+  scenarioDefinitions:scenarioDirty||scenarioAssertionsDirty||scenarioProfilesDirty||evidenceReferencesDirty,measurementToolState:measurementTools.dirty(),requirementsDrafts:draft.dirty(),
   engineeringAnnotations:engineering.dirty(),twinWorkingModel:twin.dirty(),viewpoints:viewpoints.length>0,mediaRecordings:Boolean(video),
   activeOperations:Boolean(scenarioJob)||capturing||development.active()||engineering.active(),presentationLayout:!layoutRetained()};}
 function unsavedSessionState({forLoss=false}={}){const flags=sessionStateFlags();return describeUnsavedSessionState(Object.keys(flags).filter(key=>flags[key]&&(!forLoss||SESSION_LOSS_KEYS.includes(key))))}
@@ -225,14 +325,14 @@ function renderSessionStateWarning(){
  const scope=$('persistenceScope'),statement=workspaceScopeStatement();
  if(scope.textContent!==statement)scope.textContent=statement;
 }
-function restoreArtifacts(a){tablePages=new WeakMap();tableVirtualModes=new WeakSet();tableVirtualViews=new WeakMap();clearInspectedGeometry();$('mediaDescription').value='';clearMediaCompanion();twin.restore(a?.twin);stopVideo();renderer?.cancelAsset();if(['local-hdri','bundled-studio'].includes(renderer?.stats().environmentMode)||hdriBusy){try{renderer.setEnvironment('ldr');$('environmentMode').value='ldr';}catch{}}$('hdriSource').value='';$('hdriLicense').value='';$('hdriAttribution').value='';assetProvenance=null;$('assetSource').value='';$('assetLicense').value='';$('assetAttribution').value='';renderAssetProvenance();additionalEcus=a?.additionalEcus??[];lastTrigger=a?.lastTrigger??null;triggerDirty=a?.triggerDirty??false;scenarioDirty=a?.scenarioDirty??false;$('scenarioDefinition').value=a?.scenarioDefinition??defaultScenario;$('scenarioAssertions').value=a?.scenarioAssertions??'[]';clearScenarioFieldError('scenarioAssertions');clearScenarioFieldError('scenarioDefinition');scenarioAssertionsDirty=a?.scenarioAssertionsDirty??false;$('scenario').value='acceleration';$('triggerEnabled').checked=false;triggerCatalogGeneration=null;viewpoints=a?.viewpoints??[];refreshViewpoints();$('anchorResult').textContent='No distance calculated.';if(renderer){renderer.setSection('off',0);renderer.setGroup('');renderer.setOrbit(false);setWalkthrough(false);$('sectionAxis').value='off';$('geometryGroup').value='';$('orbitCamera').setAttribute('aria-pressed','false');$('orbitCamera').textContent=t('orbitPreview');}sourceDirty=a?.sourceDirty??false;sourceDocs=a?.sourceDocs?structuredClone(a.sourceDocs):[{name:a?.sourceName??'main.c',text:a?.sourceText??'',dirty:a?.sourceDirty??false}];sourceActive=a?.sourceActive??0;notesDirty=a?.notesDirty??false;captureDirty=a?.captureDirty??false;calibrationDirty=a?.calibrationDirty??false;$('sourceName').value=a?.sourceName??'main.c';$('sourceText').value=a?.sourceText??'';$('notes').value=a?.notes??'';$('sourceResults').textContent='';$('compilerLog').value='';$('compilerResult').textContent='';invalidateSourceTools();sourcePosition();renderSourceDocs();draft.restore(a?.draft);lastCapture=a?.lastCapture??null;comparison=a?.comparison??null;calibration=a?.calibration??null;calibrationOriginal=a?.calibrationOriginal??null;advancedResult=null;$('advancedResult').textContent='No analysis.';$('advancedExport').disabled=true;
- measurementTools.restore(null,null);recording=null;recordedSeries.clear();cursorQuery=null;clearSamplePages();opts('overlaySignal',[]);$('overlaySummary').replaceChildren();$('histogramRows').replaceChildren();clearEventReplay();clearCampaign();seriesCache=null;analysisKey=null;statsCache=null;analysisResult=null;windowRange=null;opts('recordedSignal',[]);$('recordedRows').replaceChildren();opts('derivedSignal',[]);replayIndex=0;replayControls();$('cursorResult').replaceChildren();$('signalStats').replaceChildren();$('recordingInfo').textContent='No recording loaded in this project.';for(const id of ['measurementExport','measurementJson','analysisExport','applyWindow','resetWindow','cursorA','cursorB'])$(id).disabled=true;chart($('recordedPlot'),[]);resetComparison();if(a?.recording){installRecording(a.recording);measurementTools.restore(a.recording,a.measurementTools);if(visiblePage('measurement'))drawRecorded();}
+function restoreArtifacts(a){clearWorkflowReview();clearPortableSession();clearArtifactInventoryView();clearIntegratedReport();restoreSimulationControls(a?.simulationInputs);tablePages=new WeakMap();tableVirtualModes=new WeakSet();tableVirtualViews=new WeakMap();clearInspectedGeometry();$('mediaDescription').value='';clearMediaCompanion();twin.restore(a?.twin);stopVideo();renderer?.cancelAsset();if(['local-hdri','bundled-studio'].includes(renderer?.stats().environmentMode)||hdriBusy){try{renderer.setEnvironment('ldr');$('environmentMode').value='ldr';}catch{}}$('hdriSource').value='';$('hdriLicense').value='';$('hdriAttribution').value='';assetProvenance=null;$('assetSource').value='';$('assetLicense').value='';$('assetAttribution').value='';renderAssetProvenance();additionalEcus=a?.additionalEcus??[];lastTrigger=a?.lastTrigger??null;triggerDirty=a?.triggerDirty??false;scenarioDirty=a?.scenarioDirty??false;scenarioProfiles=structuredClone(a?.scenarioProfiles??[]);scenarioProfilesDirty=a?.scenarioProfilesDirty===true;evidenceEpoch++;evidenceReferences=structuredClone(a?.evidenceReferences??[]);evidenceReferencesDirty=a?.evidenceReferencesDirty===true;inspectedScenarioPackage=null;renderEvidenceReferences();renderScenarioProfiles();$('scenarioDefinition').value=a?.scenarioDefinition??defaultScenario;$('scenarioAssertions').value=a?.scenarioAssertions??'[]';clearScenarioFieldError('scenarioAssertions');clearScenarioFieldError('scenarioDefinition');scenarioAssertionsDirty=a?.scenarioAssertionsDirty??false;$('scenario').value='acceleration';$('triggerEnabled').checked=false;triggerCatalogGeneration=null;viewpoints=a?.viewpoints??[];refreshViewpoints();$('anchorResult').textContent='No distance calculated.';if(renderer){renderer.setSection('off',0);renderer.setGroup('');renderer.setOrbit(false);setWalkthrough(false);$('sectionAxis').value='off';$('geometryGroup').value='';$('orbitCamera').setAttribute('aria-pressed','false');$('orbitCamera').textContent=t('orbitPreview');}sourceDirty=a?.sourceDirty??false;sourceDocs=a?.sourceDocs?structuredClone(a.sourceDocs):[{name:a?.sourceName??'main.c',text:a?.sourceText??'',dirty:a?.sourceDirty??false}];sourceActive=a?.sourceActive??0;notesDirty=a?.notesDirty??false;captureDirty=a?.captureDirty??false;calibrationDirty=a?.calibrationDirty??false;$('sourceName').value=a?.sourceName??'main.c';$('sourceText').value=a?.sourceText??'';$('notes').value=a?.notes??'';$('sourceResults').textContent='';$('compilerLog').value='';$('compilerResult').textContent='';clearCompilerNavigation();invalidateSourceTools();sourcePosition();renderSourceDocs();draft.restore(a?.draft);lastCapture=a?.lastCapture??null;comparison=a?.comparison??null;calibration=a?.calibration??null;calibrationOriginal=a?.calibrationOriginal??null;advancedResult=null;$('advancedResult').textContent='No analysis.';$('advancedExport').disabled=true;
+ measurementTools.restore(null,null);recording=null;resetMeasurementCatalog();recordedSeries.clear();cursorQuery=null;clearSamplePages();opts('overlaySignal',[]);$('overlaySummary').replaceChildren();$('histogramRows').replaceChildren();clearEventReplay();clearCampaign();seriesCache=null;analysisKey=null;statsCache=null;analysisResult=null;windowRange=null;opts('recordedSignal',[]);$('recordedRows').replaceChildren();opts('derivedSignal',[]);replayIndex=0;replayControls();$('cursorResult').replaceChildren();$('signalStats').replaceChildren();$('recordingInfo').textContent='No recording loaded in this project.';for(const id of ['measurementExport','measurementJson','analysisExport','applyWindow','resetWindow','cursorA','cursorB'])$(id).disabled=true;chart($('recordedPlot'),[]);resetComparison();if(a?.recording){installRecording(a.recording);measurementTools.restore(a.recording,a.measurementTools);if(visiblePage('measurement'))drawRecorded();}
  opts('calibrationParam',(calibration?.parameters??[]).map(p=>[p.id,p.id+' ('+p.unit+')']));$('calibrationExport').disabled=!calibration;$('calibrationRows').replaceChildren();$('calibrationStatus').textContent='No calibration dataset.';renderCalibration();
- engineering.restore(a?.engineering);development.invalidate();diagnosticModel=a?.diagnosticModel??null;renderDiagnostics();stopReplay();renderer?.clearAsset();$('assetInfo').textContent='Reference geometry. No measured vehicle model.';}
+ engineering.restore(a?.engineering);development.invalidate();diagnosticModel=a?.diagnosticModel??null;diagnosticInventory=Array.isArray(a?.diagnosticInventory)?structuredClone(a.diagnosticInventory):diagnosticModel?[{id:crypto.randomUUID(),review:diagnosticModel}]:[];renderDiagnostics();stopReplay();renderer?.clearAsset();$('assetInfo').textContent='Reference geometry. No measured vehicle model.';}
 function ensureTransition({stored=false}={}){if(scenarioJob)throw Error('Cancel or finish the running synthetic scenario before switching projects.');if(capturing||video)throw Error(t('stopRecordingSwitch'));if(draft.busy())throw Error('Finish the local requirements storage request first.');if(assetBusy)throw Error(t('waitAsset'));if(development.active())throw Error('Finish or explicitly close the native development operation before switching.');if(!stored&&projectServices.busy())throw Error('Finish the current storage or build request before switching.');if(['running','paused'].includes(engine.status)&&!confirm(t('confirmSwitch')))return false;return true;}
-function activateWorkspace(next,ids,{stored=false,retainCurrent=true,replaceAll=false,removeId=null,recoveredScratch=null}={}){if(!ensureTransition({stored}))return false;const selectedIndex=next.selected(),config=next.active();if(!config)throw Error('A workspace must contain an active project.');const candidate=new Project(config),nextEngine=createReferenceSimulation(candidate,{vehicleModel:'si-motion/1'});
+function activateWorkspace(next,ids,{stored=false,retainCurrent=true,replaceAll=false,removeId=null,recoveredScratch=null,recoveredArtifacts=null}={}){if(!ensureTransition({stored}))return false;const selectedIndex=next.selected(),config=next.active();if(!config)throw Error('A workspace must contain an active project.');const candidate=new Project(config),nextEngine=createReferenceSimulation(candidate,{vehicleModel:'si-motion/1'});
  if(retainCurrent)projectArtifacts.set(projectId,currentArtifacts());else projectArtifacts.delete(projectId);
- if(replaceAll){projectArtifacts.clear();savedIds.clear();workspaceId=crypto.randomUUID();if(recoveredScratch)for(const [i,a] of recoveredScratch.entries()){if(a){const d=a.documents[a.active];projectArtifacts.set(ids[i],{sourceDocs:a.documents,sourceActive:a.active,sourceName:d.name,sourceText:d.text,sourceDirty:d.dirty,notes:a.notes,notesDirty:a.notesDirty});}}}
+ if(replaceAll){projectArtifacts.clear();savedIds.clear();workspaceId=crypto.randomUUID();if(recoveredArtifacts)for(const [i,a] of recoveredArtifacts.entries())projectArtifacts.set(ids[i],a);if(recoveredScratch)for(const [i,a] of recoveredScratch.entries()){if(a){const d=a.documents[a.active];projectArtifacts.set(ids[i],{sourceDocs:a.documents,sourceActive:a.active,sourceName:d.name,sourceText:d.text,sourceDirty:d.dirty,notes:a.notes,notesDirty:a.notesDirty});}}}
  if(removeId){projectArtifacts.delete(removeId);savedIds.delete(removeId);}
  stop();fileEpoch++;if(!stored)projectServices.invalidate();workspace=next;projectIds=ids;project=candidate;projectId=ids[selectedIndex];if(stored)savedIds.add(projectId);dirty=!savedIds.has(projectId);workspaceDirty=true;selected=config.ecus[0]?.id??null;restoreArtifacts(projectArtifacts.get(projectId));resetModel(nextEngine);renderProject();persistRecovery();return true;}
 function workspaceClone(){const w=createProjectWorkspace();w.restore(workspace.exportText());return w;}
@@ -241,6 +341,71 @@ function selectProject(index){if(index===workspace.selected())return true;const 
 function renderWorkspace(){const list=workspace.list();opts('activeProject',list.map(p=>[String(p.index),p.name+' · '+p.kind]));$('activeProject').value=String(workspace.selected());$('projectClose').disabled=list.length<=1;table($('workspaceList'),['Project','Vehicle','Architecture','State'],list.map(p=>[p.index===workspace.selected()?p.name:button(p.name,()=>selectProject(p.index)),p.kind,p.architecture,(p.index===workspace.selected()?'Active · ':'')+(savedIds.has(projectIds[p.index])?'Configuration retained':'Not exported')]));}
 function recoveryControls(message){try{const enabled=recovery.enabled(),retained=recovery.retained()!==null;$('recoveryEnable').disabled=enabled||retained;$('recoveryStop').disabled=!enabled;$('recoveryRestore').disabled=enabled||!retained;$('recoveryDiscard').disabled=enabled||!retained;$('recoveryStatus').textContent=message??(enabled?'Recovery on · configurations only.':retained?'Retained configuration copy available.':'Recovery off.');}catch(e){for(const id of ['recoveryEnable','recoveryStop','recoveryRestore','recoveryDiscard'])$(id).disabled=true;$('recoveryStatus').textContent='Local recovery unavailable: '+e.message;}}
 function persistRecovery(){try{if(recovery.enabled())recovery.save(workspace.exportText());recoveryControls();}catch(e){recoveryControls('Recovery stopped: '+e.message);}checkpointScratch();}
+const REVISION_HISTORY_KEY='zarc.studio.configuration-history/1',REVISION_HISTORY_LIMIT=2000000;
+let revisionHistoryRaw=null,revisionHistoryRows=[],revisionHistoryInspected=false,revisionHistoryBusy=false;
+function readRevisionHistory(){
+ const raw=localStorage.getItem(REVISION_HISTORY_KEY);if(raw===null)return {raw,rows:[]};
+ if(raw.length>REVISION_HISTORY_LIMIT||new TextEncoder().encode(raw).length>REVISION_HISTORY_LIMIT)throw Error('Retained history exceeds limit.');
+ const v=JSON.parse(raw);
+ if(!v||Object.keys(v).sort().join(',')!=='revisions,schema'||v.schema!=='zarc.studio.configuration-history/1'||!Array.isArray(v.revisions)||v.revisions.length>5)throw Error('Invalid retained revision history.');
+ const seen=new Set(),rows=v.revisions.map(r=>{
+  if(!r||Object.keys(r).sort().join(',')!=='capturedAt,sha256,workspace'||typeof r.capturedAt!=='string'||r.capturedAt.length>32||!Number.isFinite(Date.parse(r.capturedAt))||typeof r.workspace!=='string'||!/^[a-f0-9]{64}$/.test(r.sha256??'')||seen.has(r.sha256))throw Error('Invalid or duplicate revision metadata.');
+  const w=createProjectWorkspace();w.restore(r.workspace);if(!w.active()||w.exportText()!==r.workspace)throw Error('Invalid canonical checkpoint workspace.');
+  seen.add(r.sha256);return r;
+ });
+ return {raw,rows};
+}
+function renderRevisionHistory(){
+ const select=$('revisionHistorySelect'),prior=select.value;
+ select.replaceChildren(...revisionHistoryRows.map(r=>new Option(r.capturedAt+' · '+r.sha256.slice(0,12),r.sha256)));
+ if(revisionHistoryRows.some(r=>r.sha256===prior))select.value=prior;
+ for(const id of ['revisionHistorySelect','revisionHistoryRestore','revisionHistoryExport','revisionHistoryRemove'])$(id).disabled=revisionHistoryBusy||!revisionHistoryInspected||!revisionHistoryRows.length;
+ $('revisionHistoryCapture').disabled=revisionHistoryBusy;$('revisionHistoryRefresh').disabled=revisionHistoryBusy;
+}
+function inspectRevisionHistory(){
+ revisionHistoryInspected=false;revisionHistoryRows=[];revisionHistoryRaw=null;renderRevisionHistory();
+ const {raw,rows}=readRevisionHistory();revisionHistoryRaw=raw;revisionHistoryRows=rows;revisionHistoryInspected=true;renderRevisionHistory();
+ $('revisionHistoryStatus').textContent=rows.length+' / 5 retained configuration checkpoints. Digests checked before use.';
+}
+function commitRevisionHistory(expected,rows){
+ if(rows.length>5)throw Error('History is full; remove a checkpoint explicitly.');
+ const raw=rows.length?JSON.stringify({schema:'zarc.studio.configuration-history/1',revisions:rows}):null;
+ if(raw!==null&&new TextEncoder().encode(raw).length>REVISION_HISTORY_LIMIT)throw Error('History exceeds 2 MB; export and remove a checkpoint.');
+ if(localStorage.getItem(REVISION_HISTORY_KEY)!==expected)throw Error('History changed elsewhere; inspect again before writing.');
+ if(raw===null)localStorage.removeItem(REVISION_HISTORY_KEY);else localStorage.setItem(REVISION_HISTORY_KEY,raw);
+ inspectRevisionHistory();
+}
+const historyAction=fn=>()=>guard(async()=>{
+ if(revisionHistoryBusy)return;revisionHistoryBusy=true;renderRevisionHistory();
+ try{await fn();}finally{revisionHistoryBusy=false;renderRevisionHistory();}
+});
+$('revisionHistoryRefresh').onclick=historyAction(inspectRevisionHistory);
+$('revisionHistoryCapture').onclick=historyAction(async()=>{
+ const submitted=workspace.exportText(),owner=workspaceId,revision=generation,{raw,rows}=readRevisionHistory();
+ const digest=await evidenceDigest(submitted);
+ if(owner!==workspaceId||revision!==generation||submitted!==workspace.exportText())throw Error('Open configuration collection changed; capture again.');
+ if(rows.some(r=>r.sha256===digest.sha256)){inspectRevisionHistory();$('revisionHistoryStatus').textContent='Exact configuration checkpoint already retained.';return;}
+ if(!confirm('Retain this configuration collection in plaintext local browser storage? No scratch source, notes or observations are included.'))return;
+ commitRevisionHistory(raw,[...rows,{capturedAt:new Date().toISOString(),sha256:digest.sha256,workspace:submitted}]);
+});
+async function checkedHistorySelection(){
+ const key=$('revisionHistorySelect').value,expected=revisionHistoryRaw;
+ const current=readRevisionHistory();if(!revisionHistoryInspected||current.raw!==expected)throw Error('History changed; inspect again.');
+ const row=current.rows.find(r=>r.sha256===key);if(!row)throw Error('Select a retained checkpoint.');
+ if((await evidenceDigest(row.workspace)).sha256!==row.sha256||localStorage.getItem(REVISION_HISTORY_KEY)!==expected||$('revisionHistorySelect').value!==key)throw Error('Checkpoint digest mismatch or selection changed.');
+ return {row,expected,rows:current.rows};
+}
+$('revisionHistoryRestore').onclick=historyAction(async()=>{
+ const owner=workspaceId,revision=generation,before=workspace.exportText(),{row}=await checkedHistorySelection();
+ if(owner!==workspaceId||revision!==generation||before!==workspace.exportText())throw Error('Current workspace changed; reopen checkpoint.');
+ if(!confirm('Restore the selected configuration checkpoint into the open workspace? Current local scratch and unsupported session artifacts are not included. Export required work first.'))return;
+ if(installWorkspace(row.workspace))$('revisionHistoryStatus').textContent='Checkpoint configuration restored; no disk write. Scratch artifacts are not restored.';
+});
+$('revisionHistoryExport').onclick=historyAction(async()=>{const {row}=await checkedHistorySelection();download('zarc-workspace-'+row.sha256.slice(0,12)+'.json',row.workspace);});
+$('revisionHistoryRemove').onclick=historyAction(async()=>{
+ const {row,expected,rows}=await checkedHistorySelection();
+ if(confirm('Remove this retained local configuration checkpoint? Export first if needed.'))commitRevisionHistory(expected,rows.filter(r=>r.sha256!==row.sha256));
+});
 function installWorkspace(data){const w=createProjectWorkspace();w.restore(data);if(!w.active())throw Error('Imported workspace has no active project.');if((workspaceDirty||hasScratch(currentArtifacts())||[...projectArtifacts.values()].some(hasScratch))&&!confirm('Replace open configurations and local scratch work? '+sessionRiskNotice()+' Export any work you need first.'))return false;return activateWorkspace(w,w.list().map(()=>crypto.randomUUID()),{retainCurrent:false,replaceAll:true});}
 $('activeProject').onchange=()=>guard(()=>{try{selectProject(Number($('activeProject').value));}finally{$('activeProject').value=String(workspace.selected());}});
 $('workspaceExport').onclick=()=>guard(()=>{download('zarc-workspace.json',workspace.exportText());savedIds=new Set(projectIds);workspaceDirty=false;dirty=false;renderProject();notify('Workspace configurations exported; scratch documents are separate.');});
@@ -252,6 +417,35 @@ $('recoveryDiscard').onclick=()=>guard(()=>{const retained=recovery.retained();i
 let graphPage=0,graphProject=null,graphKey=null;
 function renderGraph(p,{followSelection=false}={}){if(graphProject!==projectId){graphProject=projectId;graphPage=0;graphKey=null;followSelection=true;}if(followSelection){const i=p.ecus.findIndex(e=>e.id===selected);if(i>=0)graphPage=Math.floor(i/32);}const window=accessibleSamplePage(p.ecus,graphPage,32);graphPage=window.page;const root=$('architectureGraph'),layer=$('architectureGraphLayer').value,links=filterDeclaredLinks(p.links,layer),key=JSON.stringify([projectId,graphPage,layer,p.ecus.map(e=>[e.id,e.name,e.enabled]),links]);$('architectureGraphStatus').textContent=links.length+' declared '+(layer==='power'?'electrical':layer==='network'?'network':'network/electrical')+' connections; selected layer only.';if(key===graphKey&&root.querySelector('svg')){for(const g of root.querySelectorAll('[data-ecu-id]')){const active=g.dataset.ecuId===selected;g.classList.toggle('selected',active);g.setAttribute('aria-pressed',String(active));}return;}const ns='http://www.w3.org/2000/svg',node=(name,attrs={})=>{const el=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));return el;};const shown=window.rows,cols=Math.min(4,Math.max(1,shown.length)),rows=Math.ceil(shown.length/cols),width=cols*144+20,height=Math.max(100,rows*90+18),svg=node('svg',{viewBox:'0 0 '+width+' '+height,role:'group','aria-label':'Declared connections and ECU selection'}),positions=new Map(shown.map((e,i)=>[e.id,[82+i%cols*144,48+Math.floor(i/cols)*90]]));let crossing=0;for(const l of links){const a=positions.get(l.from),b=positions.get(l.to);if(Boolean(a)!==Boolean(b))crossing++;if(a&&b)svg.append(node('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],class:'edge'+(l.kind==='power'?' power':'')}));}for(const e of shown){const [x,y]=positions.get(e.id),g=node('g',{class:'node'+(e.id===selected?' selected':'')+(!e.enabled?' disabled':''),tabindex:0,role:'button','data-ecu-id':e.id,'aria-label':e.name+' · '+e.id+' · '+(e.enabled?'Enabled':'Disabled'),'aria-pressed':String(e.id===selected)});g.append(node('rect',{x:x-63,y:y-23,width:126,height:46,rx:9}));const label=node('text',{x,y:y-2,'text-anchor':'middle'});label.textContent=e.name.length>19?e.name.slice(0,17)+'…':e.name;const id=node('text',{x,y:y+13,'text-anchor':'middle'});id.textContent=e.id.length>18?e.id.slice(0,16)+'…':e.id;g.append(label,id);g.addEventListener('click',()=>pick(e.id));g.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();pick(e.id);}});svg.append(g);}root.replaceChildren(svg);graphKey=key;if(window.count>32){const nav=text('div','','view-tools'),status=text('p',(window.start+1)+'–'+window.end+' of '+window.count+' ECUs · '+crossing+' links to other graph pages. Complete connections remain in the table.','hint');status.setAttribute('role','status');const move=delta=>{graphPage+=delta;renderGraph(project.snapshot());const target=root.querySelector(delta<0?'[data-graph-previous]':'[data-graph-next]');(target?.disabled?root.querySelector('[data-ecu-id]'):target)?.focus();};const previous=button('Previous graph page',()=>move(-1)),next=button('Next graph page',()=>move(1));previous.dataset.graphPrevious='';next.dataset.graphNext='';previous.disabled=!window.hasPrevious;next.disabled=!window.hasNext;nav.append(previous,next);root.append(status,nav);}}
 $('architectureGraphLayer').onchange=()=>renderGraph(project.snapshot());
+function inspectTwinLifecycle(scope,host){
+ if(scope?.datasetId!==projectId||scope.revision!==String(generation))throw Error('Reference hierarchy changed; refresh selection.');
+ const p=project.snapshot(),e=p.ecus.find(x=>x.id===host);
+ if(!e)throw Error('Virtual ECU no longer in configuration.');
+ const available=availability(p),services=p.services.filter(s=>s.ecu===host);
+ return {host:e.id,name:e.name,enabled:e.enabled,configuration:serializeProject(p),services:services.map(s=>({id:s.id,name:s.name,available:available[s.id]===true})),scope:'DECLARED_SYNTHETIC_CONFIGURATION'};
+}
+function inspectTwinObservation(scope,host,nodeId){
+ const state=inspectTwinLifecycle(scope,host),r=recording,key=$('recordedSignal').value,time=Number($('cursorA').value);
+ if(!r||!key||$('cursorA').disabled||!Number.isSafeInteger(time)||time<0)throw Error('Open a matching reference recording and select a signal and cursor A time in Measurement Studio.');
+ if(r.identity.mode!=='synthetic'||r.identity.providerId!==REFERENCE_DESCRIPTOR.id||r.identity.workspaceId!==workspaceId||r.identity.projectId!==projectId||r.identity.sessionGeneration!==generation)throw Error('Recording is not bound to this exact synthetic project session. No historical-to-current mapping inferred.');
+ const p=project.snapshot(),series=signalSeries(r,key),d=series.definition;
+ const candidates=p.services.filter(s=>s.ecu===host&&s.signal===d.localId&&s.unit===d.unit);
+ if(d.namespace!=='zarc.reference'||d.sourceId!==host||d.clockDomain!=='simulation'||candidates.length!==1)throw Error('Selected recording signal does not match an exact declared service on this virtual host.');
+ const service=candidates[0],serviceNode='service:'+encodeURIComponent(service.id),ecuNode='ecu:'+encodeURIComponent(host);
+ if(![ecuNode,serviceNode,serviceNode+'/signal',serviceNode+'/interface'].includes(nodeId))throw Error('No declared direct signal relationship for this component; select its virtual ECU or matching service.');
+ const points=series.points.filter(point=>point.timestamp.timeMs===time);
+ if(points.length!==1)throw Error(points.length?'Multiple retained observations at cursor time; choose an unambiguous exact timestamp.':'No retained observation at cursor A; no interpolation or last-value inference.');
+ const point=points[0];
+ return {schema:'zarc.studio.twin-retained-observation/1',scope:'LOCAL_SYNTHETIC_HISTORICAL_OBSERVATION',component:{datasetId:scope.datasetId,revision:scope.revision,id:nodeId,host:state.host,service:service.id},identity:series.identity,provenance:series.provenance,definition:d,observation:{sequence:point.sequence,timestamp:point.timestamp,quality:point.quality,value:point.quality==='valid'?point.value:null},binding:'Exact declared host, service signal, unit and session identity; retained timestamp only',sourceAuthentication:'NOT VERIFIED',acceptance:'NOT RUN'};
+}
+function changeTwinLifecycle(scope,expected){
+ const observed=inspectTwinLifecycle(scope,expected.host);
+ if(observed.configuration!==expected.configuration||observed.enabled!==expected.enabled)throw Error('Virtual configuration changed; refresh before editing.');
+ if(engine.status==='running'||capturing||scenarioJob||video||assetBusy)throw Error('Pause or stop the reference session and finish active recording/scenario before editing.');
+ const impact=observed.enabled?describeEcuImpact(project.preview(observed.host)):'Declared dependency availability will be recomputed.';
+ if(!confirm((observed.enabled?'Disable ':'Enable ')+observed.name+' in the local virtual configuration? '+impact+' The educational reference session will reset.'))return;
+ mutate(()=>observed.enabled?project.remove(observed.host):project.restore(observed.host));
+}
 function selectedEcu(){return project.snapshot().ecus.find(e=>e.id===selected);}
 function describeEcuImpact(impact){return 'Newly unavailable services: '+(impact.services.join(', ')||'none')+'; newly unavailable signals: '+(impact.signals.join(', ')||'none')+'. Declared virtual dependencies only.';}
 let shareEngineeringSelection=()=>{};
@@ -376,24 +570,164 @@ function chart(canvas,points,cursors=[],range=null,prepared=null){if(canvas.offs
 function livePlot(){const canvas=$('livePlot');if(!canvas.offsetWidth)return;const key=$('liveSignal').value;chart(canvas,displayedReference().trend.map(f=>{const s=f.find(x=>x.id===key);return {time:s?.timestampMs,value:s?.quality==='valid'?s.value:null};}));}
 let metricNodes=new Map(),metricKey='';
 function renderTelemetry(){const shown=displayedReference(),model=shown.observation.model,samples=model.projectSamples;opts('liveSignal',samples.map(s=>[s.id,s.id+' ('+s.unit+')']));const signature=json(samples.map(s=>[s.id,s.unit]));if(signature!==metricKey){metricKey=signature;metricNodes.clear();$('metrics').replaceChildren(...samples.map(s=>{const n=text('div','','metric'),value=text('strong','');n.append(text('small',s.id),value);metricNodes.set(s.id,value);return n;}));}for(const s of samples){const value=s.quality==='valid'&&Number.isFinite(s.value)?displayNumber(s.value,{minimumFractionDigits:2,maximumFractionDigits:2})+' '+s.unit:s.quality;const node=metricNodes.get(s.id);if(node&&node.textContent!==value)node.textContent=value;}const speed=samples.find(s=>s.id==='speed'),unit=$('speedUnit').value;const displayedSpeed=speed?.quality==='valid'?displayUnit(speed.value*(unit==='mph'?2.236936:unit==='ms'?1:3.6),unit==='mph'?'mile-per-hour':unit==='ms'?'meter-per-second':'kilometer-per-hour',{maximumFractionDigits:1,minimumFractionDigits:1})+' · '+t('synthetic'):t('speedUnavailable');$('hudSpeed').textContent=displayedSpeed+(referenceDisplay.paused()?' · '+t('frozenAt',{time:displayUnit(shown.observation.clock.elapsedMs,'millisecond')}):'');$('simClock').textContent=t('logicalTime',{value:displayNumber(observation.clock.elapsedMs/1000,{maximumFractionDigits:1,minimumFractionDigits:1})});const status=engine.status+' · '+model.metadata.fidelity;if($('simulationStatus').textContent!==status)$('simulationStatus').textContent=status;$('simRun').textContent=engine.status==='running'?t('pauseReference'):t('runReference');$('simRun').disabled=!['ready','running','paused','stopped'].includes(engine.status);$('simStop').disabled=!['running','paused'].includes(engine.status);$('simStep').disabled=!['ready','paused','stopped'].includes(engine.status);$('capture').textContent=capturing?t('stopRecording'):t('record');$('capture').disabled=!capturing&&observation.clock.ticks!==0;$('capture').title=$('capture').disabled?t('recordResetHint'):'';renderTrigger();$('captureExport').disabled=!lastCapture&&!capturing;$('inspectCapture').disabled=!lastCapture&&!capturing;if(visiblePage('hardware')){const hardware=[...model.hardwareSamples,...model.peripheralSamples];table($('observedHardwareSignals'),['Signal','Source','Value','Quality','Source time (ms)'],hardware.map(s=>[s.id,s.source,s.quality==='valid'?String(s.value)+' '+s.unit:'Unavailable',s.quality,s.timestampMs]));$('hardwareObserved').textContent=json({hardware:model.hardware,peripherals:model.peripherals});}renderer?.motion(model.vehicle);livePlot();refreshDetached();}
+function clearVirtualEcuInventory(){
+ $('virtualEcuRows').replaceChildren();$('virtualEcuStatus').textContent='Configuration changed; refresh virtual ECU inventory.';
+}
+function renderVirtualEcuInventory(){
+ const p=project.snapshot(),configuration=serializeProject(p),owner=projectId,available=availability(p);
+ const rows=p.ecus.map(e=>{
+  const assigned=p.services.filter(s=>s.ecu===e.id),active=assigned.filter(s=>available[s.id]).length;
+  return [e.name,e.id,e.enabled?'Declared enabled':'Declared disabled',assigned.length,active,button(e.enabled?'Disable virtual ECU':'Enable virtual ECU',()=>guard(()=>{
+   if(owner!==projectId||serializeProject(project.snapshot())!==configuration)throw Error('Virtual ECU inventory changed; refresh.');
+   if(engine.status==='running'||capturing||scenarioJob||video||assetBusy)throw Error('Pause or stop the reference session and finish active recording/scenario before editing.');
+   const impact=e.enabled?describeEcuImpact(project.preview(e.id)):'Declared dependency availability will be recomputed.';
+   if(!confirm((e.enabled?'Disable ':'Enable ')+e.name+' in the local virtual configuration? '+impact+' The reference session will reset.'))return;
+   mutate(()=>e.enabled?project.remove(e.id):project.restore(e.id));renderVirtualEcuInventory();
+  }))];
+ });
+ table($('virtualEcuRows'),['Virtual ECU','Identifier','Declared state','Assigned services','Available services','Configuration action'],rows);
+ $('virtualEcuStatus').textContent=p.ecus.length+' virtual ECUs · '+p.ecus.filter(e=>e.enabled).length+' declared enabled · no physical health or execution evidence.';
+}
+$('virtualEcuRefresh').onclick=()=>guard(renderVirtualEcuInventory);
+const simulationControlDefaults=Object.freeze({throttle:'40',brake:'0',steering:'0',friction:'1',virtualSwitch:false,virtualButton:false,virtualSupply:true,virtualAnalog:'0',virtualPwm:'0',virtualAmbient:'20',virtualCharge:'0'});
+function readSimulationControls(){
+ return Object.fromEntries(Object.entries(simulationControlDefaults).map(([id,value])=>[id,typeof value==='boolean'?$(id).checked:$(id).value]));
+}
+function validateSimulationControls(values){
+ const keys=Object.keys(simulationControlDefaults);
+ if(!values||typeof values!=='object'||Array.isArray(values)||Object.keys(values).length!==keys.length||!keys.every(k=>Object.hasOwn(values,k)))throw Error('Invalid synthetic input profile fields.');
+ for(const [id,value] of Object.entries(values)){
+  const field=$(id),initial=simulationControlDefaults[id];
+  if(typeof initial==='boolean'){if(typeof value!=='boolean')throw Error('Invalid logical input '+id);continue;}
+  if(typeof value!=='string'||value.length>32||!value.trim()||!Number.isFinite(Number(value)))throw Error('Invalid numeric input '+id);
+  if(id==='friction'){if(![...field.options].some(o=>o.value===value))throw Error('Unknown surface profile.');continue;}
+  if(Number(value)<Number(field.min)||Number(value)>Number(field.max))throw Error('Input outside bounds: '+id);
+  if(['throttle','brake','steering','virtualPwm'].includes(id)&&!Number.isSafeInteger(Number(value)))throw Error('Integer input required: '+id);
+ }
+ return values;
+}
+function restoreSimulationControls(values=simulationControlDefaults){
+ for(const [id,initial] of Object.entries(simulationControlDefaults)){
+  const value=values?.[id];if(typeof initial==='boolean')$(id).checked=typeof value==='boolean'?value:initial;else $(id).value=typeof value==='string'?value:initial;
+ }
+ $('simProfileStatus').textContent='Local inputs restored for current project; simulation not started.';
+}
+function allowSimulationProfileChange(){
+ if(engine.status==='running'||capturing||scenarioJob)throw Error('Pause or stop the reference session and finish any capture/scenario before replacing inputs.');
+}
+$('simProfileExport').onclick=()=>guard(()=>{
+ const values=validateSimulationControls(readSimulationControls());
+ download('zarc-synthetic-input-profile.json',json({schema:'zarc.studio.synthetic-input-profile/1',scope:'LOCAL_SYNTHETIC_REFERENCE',inputs:values}),'application/json');
+ $('simProfileStatus').textContent='Exported input profile; no execution requested.';
+});
+$('simProfileDefaults').onclick=()=>guard(()=>{allowSimulationProfileChange();if(confirm('Restore default local reference inputs?'))restoreSimulationControls();});
+onFile('simProfileImport',16000,data=>{
+ allowSimulationProfileChange();const v=JSON.parse(data);
+ if(!v||Object.keys(v).sort().join(',')!=='inputs,schema,scope'||v.schema!=='zarc.studio.synthetic-input-profile/1'||v.scope!=='LOCAL_SYNTHETIC_REFERENCE')throw Error('Unsupported synthetic input profile.');
+ const values=validateSimulationControls(v.inputs);
+ if(confirm('Replace local synthetic reference inputs? No simulation will start.'))restoreSimulationControls(values);
+});
+function requireCheckpointIdle(){
+ if(!['ready','paused','stopped','failed'].includes(engine.status)||capturing||scenarioJob||video||assetBusy)throw Error('Pause or stop the reference session and finish active recording/scenario before checkpoint operations.');
+}
+$('simCheckpointExport').onclick=()=>guard(()=>{
+ requireCheckpointIdle();
+ if(engine.status==='failed')throw Error('Failed reference session cannot be checkpointed; reset first.');
+ const checkpoint=engine.checkpoint(),configuration=serializeProject(project.snapshot());
+ const payload={schema:'zarc.studio.reference-checkpoint/1',scope:'LOCAL_SYNTHETIC_REFERENCE',configuration,checkpoint};
+ const serialized=json(payload);
+ if(new TextEncoder().encode(serialized).length>3000000)throw Error('Checkpoint exchange exceeds 3 MB.');
+ download('zarc-reference-checkpoint.json',serialized,'application/json');
+ $('simCheckpointStatus').textContent='Exported '+checkpoint.ticks+' logical ticks; input-history checkpoint, not a verification result.';
+});
+onFile('simCheckpointImport',3000000,data=>{
+ requireCheckpointIdle();const v=JSON.parse(data),configuration=serializeProject(project.snapshot());
+ if(!v||Object.keys(v).sort().join(',')!=='checkpoint,configuration,schema,scope'||v.schema!=='zarc.studio.reference-checkpoint/1'||v.scope!=='LOCAL_SYNTHETIC_REFERENCE'||v.configuration!==configuration||!v.checkpoint)throw Error('Checkpoint does not match the exact current synthetic configuration.');
+ if(!confirm('Replace the current reference session with the imported synthetic checkpoint? The restored session will be paused. Existing retained recordings are not replaced.'))return;
+ const candidate=createReferenceSimulation(project,{vehicleModel:'si-motion/1'});
+ let restored;
+ try{restored=candidate.restore(v.checkpoint);}catch(error){candidate.close();throw error;}
+ resetModel(candidate);
+ $('simCheckpointStatus').textContent='Restored '+restored.clock.ticks+' logical ticks into a paused synthetic reference session. Historical display trend starts empty; acceptance NOT RUN.';
+});
 function input(){return {throttle:Number($('throttle').value)/100,brake:Number($('brake').value)/100,steering:Number($('steering').value)/100,friction:Number($('friction').value),switch:Number($('virtualSwitch').checked),button:Number($('virtualButton').checked),powerEnabled:Number($('virtualSupply').checked),analogV:Number($('virtualAnalog').value),pwm:Number($('virtualPwm').value),ambientC:Number($('virtualAmbient').value),charge:Number($('virtualCharge').value)};}
 function accept(next){observation=next;trend.push(next.model.projectSamples);if(trend.length>240)trend.shift();if(capturing){try{capture.appendSnapshot(next);}catch(e){finishCapture();notify('Recording stopped: '+e.message);}}renderTelemetry();}
 function tick(){try{accept(engine.step(input()));}catch(e){stop();notify(e.message);}}
 $('simRun').onclick=()=>guard(()=>{if(engine.status==='running'){clearInterval(timer);timer=null;observation=engine.pause();}else{observation=engine.status==='paused'?engine.resume():engine.start();timer=setInterval(tick,100);}renderTelemetry();});
 $('simStop').onclick=()=>guard(stop);$('simStep').onclick=()=>guard(()=>{if(engine.status==='stopped'){engine.start();engine.pause();}accept(engine.singleStep(input()));});
-$('simReset').onclick=()=>guard(()=>{cancelScenario('Reference reset');stop();finishCapture();observation=engine.reset();trend=[];referenceDisplay.invalidate();referenceDisplayControls();$('liveSampleTable').replaceChildren();$('liveTableStatus').textContent='Reference reset. Request a new sample table.';generation++;clearScenarioPackageReview();assistant?.refreshScope();triggerCatalogGeneration=null;renderTelemetry();});
+$('simReset').onclick=()=>guard(()=>{$('simCheckpointStatus').textContent='Reference reset; checkpoint not attached.';cancelScenario('Reference reset');stop();finishCapture();observation=engine.reset();trend=[];referenceDisplay.invalidate();referenceDisplayControls();$('liveSampleTable').replaceChildren();$('liveTableStatus').textContent='Reference reset. Request a new sample table.';generation++;clearScenarioPackageReview();assistant?.refreshScope();triggerCatalogGeneration=null;renderTelemetry();});
 $('liveSignal').onchange=()=>{livePlot();$('liveSampleTable').replaceChildren();$('liveTableStatus').textContent='Signal changed. Request a new sample table.';};$('liveTableRefresh').onclick=()=>{const key=$('liveSignal').value,rows=displayedReference().trend.map(frame=>frame.find(s=>s.id===key)).filter(Boolean);table($('liveSampleTable'),['Time (ms)','Signal','Value','Unit','Quality'],rows.map(s=>[s.timestampMs,s.id,s.quality==='valid'&&Number.isFinite(s.value)?s.value:'Unavailable',s.unit,s.quality]));$('liveTableStatus').textContent='Snapshot of '+rows.length+' retained samples for '+key+(referenceDisplay.paused()?'; frozen display snapshot.':'; refresh for new observations.');};
 function referenceIdentity(){return {version:1,workspaceId,projectId,sessionGeneration:generation,sessionId:crypto.randomUUID(),providerId:REFERENCE_DESCRIPTOR.id,mode:'synthetic'};}
-function renderTrigger(){const ready=observation.clock.ticks===0&&!capturing;if(ready&&triggerCatalogGeneration!==generation){const catalog=createReferenceMeasurement(referenceIdentity(),engine.snapshot()).export().catalog;opts('triggerSignal',catalog.filter(d=>['number','integer'].includes(d.type)).map(d=>[signalKey(d),d.localId+' · '+d.sourceId+' ('+d.unit+')']));const speed=catalog.find(d=>d.localId==='speed');if(speed)$('triggerSignal').value=signalKey(speed);triggerCatalogGeneration=generation;}for(const id of ['triggerEnabled','triggerSignal','triggerOperator','triggerThreshold','triggerPre','triggerPost'])$(id).disabled=!ready;
+function readTriggerProfile(){
+ const pre=Number($('triggerPre').value),post=Number($('triggerPost').value),threshold=Number($('triggerThreshold').value),signal=$('triggerSignal').value,operator=$('triggerOperator').value;
+ if(!['triggerPre','triggerPost','triggerThreshold'].every(id=>$(id).value.trim())||!Number.isInteger(pre)||!Number.isInteger(post)||pre<0||post<0||pre>500||post>500||!Number.isFinite(threshold)||!signal||!['rising','falling','at-or-above','at-or-below'].includes(operator))throw Error('Invalid bounded trigger profile.');
+ return {enabled:$('triggerEnabled').checked,signal,operator,threshold,pre,post};
+}
+function requireTriggerProfileReady(){
+ if(observation.clock.ticks!==0||capturing||engine.status==='running'||scenarioJob)throw Error('Stop or reset the reference session at logical time zero before changing trigger profiles.');
+}
+$('triggerProfileExport').onclick=()=>guard(()=>{
+ requireTriggerProfileReady();const profile=readTriggerProfile();
+ download('zarc-reference-trigger-profile.json',json({schema:'zarc.studio.reference-trigger-profile/1',scope:'LOCAL_SYNTHETIC_REFERENCE',profile}),'application/json');
+ $('triggerProfileStatus').textContent='Exported trigger configuration; no recording started.';
+});
+onFile('triggerProfileImport',16000,data=>{
+ requireTriggerProfileReady();const v=JSON.parse(data),p=v?.profile;
+ if(!v||Object.keys(v).sort().join(',')!=='profile,schema,scope'||v.schema!=='zarc.studio.reference-trigger-profile/1'||v.scope!=='LOCAL_SYNTHETIC_REFERENCE'||!p||Object.keys(p).sort().join(',')!=='enabled,operator,post,pre,signal,threshold'||typeof p.enabled!=='boolean'||typeof p.signal!=='string'||!Array.from($('triggerSignal').options).some(o=>o.value===p.signal)||!['rising','falling','at-or-above','at-or-below'].includes(p.operator)||!Number.isFinite(p.threshold)||![p.pre,p.post].every(n=>Number.isInteger(n)&&n>=0&&n<=500))throw Error('Invalid profile or unavailable synthetic signal.');
+ if(!confirm('Replace the current synthetic trigger configuration? No recording will start.'))return;
+ $('triggerEnabled').checked=p.enabled;$('triggerSignal').value=p.signal;$('triggerOperator').value=p.operator;$('triggerThreshold').value=String(p.threshold);$('triggerPre').value=String(p.pre);$('triggerPost').value=String(p.post);
+ $('triggerProfileStatus').textContent='Imported trigger configuration; press Record explicitly to arm.';
+});
+function renderTrigger(){const ready=observation.clock.ticks===0&&!capturing;
+ $('triggerProfileExport').disabled=$('triggerProfileImport').disabled=!ready||engine.status==='running'||Boolean(scenarioJob);if(ready&&triggerCatalogGeneration!==generation){const catalog=createReferenceMeasurement(referenceIdentity(),engine.snapshot()).export().catalog;opts('triggerSignal',catalog.filter(d=>['number','integer'].includes(d.type)).map(d=>[signalKey(d),d.localId+' · '+d.sourceId+' ('+d.unit+')']));const speed=catalog.find(d=>d.localId==='speed');if(speed)$('triggerSignal').value=signalKey(speed);triggerCatalogGeneration=generation;}for(const id of ['triggerEnabled','triggerSignal','triggerOperator','triggerThreshold','triggerPre','triggerPost'])$(id).disabled=!ready;
  const retained=capturing&&capture?.triggerWindow?capture.triggerWindow():lastTrigger;$('triggerStatus').textContent=retained?retained.state+' · '+retained.events.length+' retained events · '+retained.postCount+' post-trigger events · synthetic only':ready?'Ready to configure trigger at logical time zero.':'Reset simulation to arm a new trigger.';$('triggerExport').disabled=capturing||!lastTrigger;}
-$('capture').onclick=()=>guard(()=>{if(capturing)finishCapture();else{if(observation.clock.ticks!==0)throw Error('Reset reference simulation before recording');if(captureDirty&&lastCapture&&!confirm('Replace the previous unexported reference capture?'))return;let triggerCapture=null;if($('triggerEnabled').checked){if(triggerDirty&&!confirm('Replace unexported trigger window when the new recording stops?'))return;const pre=Number($('triggerPre').value),post=Number($('triggerPost').value),threshold=Number($('triggerThreshold').value);if(!Number.isInteger(pre)||!Number.isInteger(post)||pre<0||post<0||pre>500||post>500||!$('triggerThreshold').value.trim()||!Number.isFinite(threshold))throw Error('Invalid bounded trigger window');triggerCapture={trigger:{signalKey:$('triggerSignal').value,operator:$('triggerOperator').value,threshold},preEvents:pre,postEvents:post};}
+$('capture').onclick=()=>guard(()=>{if(capturing)finishCapture();else{if(observation.clock.ticks!==0)throw Error('Reset reference simulation before recording');if(captureDirty&&lastCapture&&!confirm('Replace the previous unexported reference capture?'))return;let triggerCapture=null;if($('triggerEnabled').checked){if(triggerDirty&&!confirm('Replace unexported trigger window when the new recording stops?'))return;const p=readTriggerProfile();triggerCapture={trigger:{signalKey:p.signal,operator:p.operator,threshold:p.threshold},preEvents:p.pre,postEvents:p.post};}
  capture=createReferenceMeasurement(referenceIdentity(),engine.snapshot(),{triggerCapture});capturing=true;}renderTelemetry();});
 $('triggerExport').onclick=()=>guard(()=>{if(lastTrigger&&!capturing){download('zarc-reference-trigger.json',exportTriggerWindowJSON(lastTrigger));triggerDirty=false;}});
 $('captureExport').onclick=()=>guard(()=>{const r=capturing?capture.export():lastCapture;if(r){download('zarc-reference-recording.json',exportMeasurementJSON(r));if(!capturing)captureDirty=false;}});
+function validateScenarioProfile(profile){
+ if(!profile||typeof profile!=='object'||Array.isArray(profile)||Object.keys(profile).sort().join(',')!=='assertions,configuration,name,schema,segments'||profile.schema!=='zarc.studio.synthetic-scenario-profile/1'||typeof profile.name!=='string'||!profile.name.trim()||profile.name.length>100||/[\u0000-\u001f\u007f]/.test(profile.name)||typeof profile.configuration!=='string'||new TextEncoder().encode(profile.configuration).length>MAX_PROJECT_BYTES)throw Error('Invalid synthetic scenario profile.');
+ const configuration=serializeProject(parseProject(profile.configuration));if(configuration!==profile.configuration)throw Error('Profile configuration is not canonical.');
+ expandScenario(profile.segments);const assertions=validateScenarioAssertions(profile.assertions);
+ return {...profile,assertions};
+}
+function selectedScenarioProfile(){return scenarioProfiles.find(p=>p.id===$('scenarioProfileSelect').value);}
+function renderScenarioProfiles(){
+ const select=$('scenarioProfileSelect'),prior=select.value,configuration=serializeProject(project.snapshot());
+ select.replaceChildren(...scenarioProfiles.map(p=>new Option(p.profile.name+(p.profile.configuration===configuration?'':' · other configuration'),p.id)));
+ if(scenarioProfiles.some(p=>p.id===prior))select.value=prior;
+ const entry=selectedScenarioProfile(),busy=Boolean(scenarioJob);
+ select.disabled=busy||!scenarioProfiles.length;
+ $('scenarioProfileLoad').disabled=busy||!entry||entry.profile.configuration!==configuration;
+ $('scenarioProfileRemove').disabled=$('scenarioProfileExport').disabled=busy||!entry;
+ $('scenarioProfileSave').disabled=busy||scenarioProfiles.length>=16;$('scenarioProfileImport').disabled=busy||scenarioProfiles.length>=16;
+ $('scenarioProfileStatus').textContent=scenarioProfiles.length+' / 16 retained profiles · '+(scenarioProfilesDirty?'unexported library changes · ':'')+'definitions only; no execution or acceptance inferred.';
+}
+function retainScenarioProfile(profile){
+ if(scenarioJob||scenarioProfiles.length>=16)throw Error('Finish the running scenario or remove a retained profile first.');
+ const checked=validateScenarioProfile(profile);
+ if(scenarioProfiles.some(e=>JSON.stringify(e.profile)===JSON.stringify(checked)))throw Error('Identical profile already retained.');
+ const entry={id:crypto.randomUUID(),profile:checked,exported:false};scenarioProfiles.push(entry);scenarioProfilesDirty=true;renderScenarioProfiles();$('scenarioProfileSelect').value=entry.id;renderScenarioProfiles();
+}
+$('scenarioProfileSelect').onchange=renderScenarioProfiles;
+$('scenarioProfileSave').onclick=()=>guard(()=>retainScenarioProfile({schema:'zarc.studio.synthetic-scenario-profile/1',name:$('scenarioProfileName').value.trim(),configuration:serializeProject(project.snapshot()),segments:scenarioSegments(),assertions:checkedScenarioField('scenarioAssertions',validateScenarioAssertions)}));
+$('scenarioProfileLoad').onclick=()=>guard(()=>{
+ const entry=selectedScenarioProfile();if(scenarioJob||!entry||entry.profile.configuration!==serializeProject(project.snapshot()))throw Error('Select a profile for the exact current configuration.');
+ if((scenarioDirty||scenarioAssertionsDirty)&&!confirm('Replace the unexported scenario definition and assertions?'))return;
+ $('scenario').value='custom';$('scenarioDefinition').value=json(entry.profile.segments);$('scenarioAssertions').value=json(entry.profile.assertions);scenarioDirty=true;scenarioAssertionsDirty=true;clearScenarioFieldError('scenarioDefinition');clearScenarioFieldError('scenarioAssertions');
+ $('scenarioProfileStatus').textContent='Loaded '+entry.profile.name+' · execute explicitly when ready.';
+});
+$('scenarioProfileRemove').onclick=()=>guard(()=>{
+ const entry=selectedScenarioProfile();if(scenarioJob||!entry)return;if(!confirm('Remove this retained profile? The active scenario editor is unchanged.'))return;scenarioProfiles=scenarioProfiles.filter(e=>e!==entry);scenarioProfilesDirty=scenarioProfiles.some(e=>!e.exported);renderScenarioProfiles();
+});
+$('scenarioProfileExport').onclick=()=>guard(()=>{
+ const entry=selectedScenarioProfile();if(scenarioJob||!entry)return;download('zarc-scenario-profile-'+entry.id.slice(0,8)+'.json',json(entry.profile));entry.exported=true;scenarioProfilesDirty=scenarioProfiles.some(e=>!e.exported);renderScenarioProfiles();
+});
+onFile('scenarioProfileImport',2000000,data=>retainScenarioProfile(JSON.parse(data)));
 function scenarioSegments(){const kind=$('scenario').value;if(kind==='custom')return checkedScenarioField('scenarioDefinition',value=>{expandScenario(value);return value;});if(kind==='brake')return [{steps:50,throttle:.65,friction:1},{steps:50,brake:.7,friction:1}];return [{steps:100,throttle:.65,steering:kind==='wet'?.4:0,friction:kind==='wet'?.3:1}];}
 function checkedScenarioField(id,validator){const field=$(id),error=$(id+'Error'),result=inspectScenarioInput(field.value,validator);if(result.valid){field.removeAttribute('aria-invalid');error.textContent='';return result.value;}field.setAttribute('aria-invalid','true');error.textContent=result.message;const section=field.closest('details');if(section)section.open=true;field.focus();throw Error((field.labels[0]?.textContent.trim()??id)+': '+result.message);}
 function clearScenarioFieldError(id){$(id).removeAttribute('aria-invalid');$(id+'Error').textContent='';}
-function scenarioControls(){if(!scenarioReport)$('scenarioAssertionRows').replaceChildren();$('scenarioAssertions').disabled=Boolean(scenarioJob);$('scenarioRun').disabled=Boolean(scenarioJob);$('scenarioCancel').disabled=!scenarioJob;$('scenarioExport').disabled=!scenarioReport;resetScenarioRegression();}
+function scenarioControls(){renderEvidenceReferences();renderScenarioProfiles();if(!scenarioReport)$('scenarioAssertionRows').replaceChildren();$('scenarioAssertions').disabled=Boolean(scenarioJob);$('scenarioRun').disabled=Boolean(scenarioJob);$('scenarioCancel').disabled=!scenarioJob;$('scenarioExport').disabled=!scenarioReport;resetScenarioRegression();}
 function cancelScenario(reason='Cancelled by operator'){if(!scenarioJob)return;scenarioJob.worker.terminate();scenarioJob=null;scenarioReport=null;$('scenarioStatus').textContent=reason+' · acceptance NOT RUN';$('scenarioResult').textContent='NOT RUN: '+reason;$('scenarioProgress').value=0;scenarioControls();}
 $('scenarioRun').onclick=()=>guard(()=>{if(scenarioJob)return;const segments=scenarioSegments(),total=expandScenario(segments).length,p=project.snapshot(),kind=$('scenario').value,id=crypto.randomUUID(),assertions=checkedScenarioField('scenarioAssertions',validateScenarioAssertions);scenarioReport=null;const worker=new Worker(new URL('./scenario-worker.mjs',import.meta.url),{type:'module'}),job={worker,id,projectId,generation};scenarioJob=job;scenarioControls();$('scenarioProgress').max=total;$('scenarioProgress').value=0;$('scenarioStatus').textContent='Synthetic worker running';$('scenarioResult').textContent='Awaiting actual worker result';
  const fail=message=>{if(scenarioJob!==job)return;cancelScenario('Scenario failed: '+message);$('scenarioResult').textContent='NOT RUN to completion: '+message;};
@@ -401,8 +735,55 @@ $('scenarioRun').onclick=()=>guard(()=>{if(scenarioJob)return;const segments=sce
 $('scenarioCancel').onclick=()=>cancelScenario();$('scenarioExport').onclick=()=>{if(scenarioReport)download('zarc-scenario.json',json(scenarioReport));};
 $('scenarioDefinition').oninput=()=>{scenarioDirty=true;$('scenario').value='custom';clearScenarioFieldError('scenarioDefinition');};
 let scenarioPackageReviewEpoch=0;
+function renderEvidenceReferences(){
+ const select=$('evidenceReferenceSelect'),prior=select.value;
+ select.replaceChildren(...evidenceReferences.map(e=>new Option(e.kind+' · '+e.sha256.slice(0,12),e.id)));
+ if(evidenceReferences.some(e=>e.id===prior))select.value=prior;
+ const selected=evidenceReferences.find(e=>e.id===select.value);
+ $('evidenceReferenceDetails').textContent=selected?json(selected):'';
+ $('evidenceRetainRun').disabled=!scenarioReport||Boolean(scenarioJob)||evidenceReferences.length>=32;
+ $('evidenceRetainPackage').disabled=!inspectedScenarioPackage||evidenceReferences.length>=32;
+ $('evidenceReferenceSelect').disabled=$('evidenceReferenceRemove').disabled=$('evidenceReferenceExport').disabled=!evidenceReferences.length;
+ $('evidenceReferenceStatus').textContent=evidenceReferences.length+' / 32 metadata references · '+(evidenceReferencesDirty?'unexported changes · ':'')+'original records must be retained separately.';
+}
+async function evidenceDigest(value){
+ const bytes=new TextEncoder().encode(value);
+ if(bytes.length>MAX_REGRESSION_PACKAGE_BYTES)throw Error('Evidence digest input exceeds exchange limit.');
+ const digest=await crypto.subtle.digest('SHA-256',bytes);
+ return {bytes:bytes.length,sha256:Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')};
+}
+async function retainEvidenceReference(kind){
+ const owner=projectId,epoch=evidenceEpoch,configuration=serializeProject(project.snapshot()),revision=generation;
+ const source=kind==='LOCAL_SYNTHETIC_RUN'?scenarioReport:inspectedScenarioPackage;
+ if(!source||evidenceReferences.length>=32||kind==='LOCAL_SYNTHETIC_RUN'&&scenarioJob)throw Error('No eligible source or reference capacity.');
+ let content,sourceConfiguration,provenance;
+ if(kind==='LOCAL_SYNTHETIC_RUN'){
+  admitScenarioRun(source);content=json(source);sourceConfiguration=serializeProject(source.project);
+  provenance={runId:source.runId,assertions:source.assertionReview.status,retainedFrames:source.output.frames.length,droppedFrames:source.output.dropped,integrity:'LOCAL_RECORD_DIGEST_ONLY',execution:'LOCALLY_REPORTED_SYNTHETIC_RUN'};
+ }else{
+  content=json(source.review);sourceConfiguration=source.configuration;
+  provenance={manifest:source.review.manifest,comparison:source.review.comparison.status,integrity:source.review.integrity,execution:'NOT VERIFIED'};
+ }
+ const digest=await evidenceDigest(content),configDigest=await evidenceDigest(sourceConfiguration);
+ if(owner!==projectId||epoch!==evidenceEpoch||revision!==generation||configuration!==serializeProject(project.snapshot())||(kind==='LOCAL_SYNTHETIC_RUN'?scenarioReport:inspectedScenarioPackage)!==source||evidenceReferences.length>=32)throw Error('Project or evidence selection changed during digest.');
+ if(evidenceReferences.some(e=>e.kind===kind&&e.sha256===digest.sha256))throw Error('Identical reference already retained.');
+ evidenceReferences.push({id:crypto.randomUUID(),kind,...digest,configurationSha256:configDigest.sha256,configurationMatchesAtRetention:sourceConfiguration===configuration,encoding:'UTF-8 serialized local JSON record, not original imported bytes',provenance,authentication:'NOT VERIFIED',acceptance:'NOT RUN'});
+ evidenceReferencesDirty=true;renderEvidenceReferences();$('evidenceReferenceSelect').value=evidenceReferences.at(-1).id;renderEvidenceReferences();
+}
+$('evidenceRetainRun').onclick=()=>guard(()=>retainEvidenceReference('LOCAL_SYNTHETIC_RUN'));
+$('evidenceRetainPackage').onclick=()=>guard(()=>retainEvidenceReference('INSPECTED_REGRESSION_REVIEW'));
+$('evidenceReferenceSelect').onchange=renderEvidenceReferences;
+$('evidenceReferenceRemove').onclick=()=>guard(()=>{
+ const id=$('evidenceReferenceSelect').value;if(!id||!confirm('Remove this local reference only? Original evidence is unchanged.'))return;
+ evidenceEpoch++;evidenceReferences=evidenceReferences.filter(e=>e.id!==id);evidenceReferencesDirty=true;renderEvidenceReferences();
+});
+$('evidenceReferenceExport').onclick=()=>guard(()=>{
+ if(!evidenceReferences.length)return;
+ download('zarc-verification-reference-inventory.json',json({schema:'zarc.studio.verification-reference-inventory/1',scope:'LOCAL_METADATA_ONLY',references:evidenceReferences,acceptance:'NOT RUN'}));
+ evidenceReferencesDirty=false;renderEvidenceReferences();
+});
 function clearScenarioPackageReview(){
- scenarioPackageReviewEpoch++;$('scenarioPackageReview').replaceChildren();$('scenarioPackageStatus').textContent='No evidence package verified.';
+ scenarioPackageReviewEpoch++;inspectedScenarioPackage=null;renderEvidenceReferences();$('scenarioPackageReview').replaceChildren();$('scenarioPackageStatus').textContent='No evidence package verified.';
 }
 $('scenarioPackageClear').onclick=clearScenarioPackageReview;
 onFile('scenarioPackageOpen',MAX_REGRESSION_PACKAGE_BYTES,async data=>{
@@ -410,7 +791,8 @@ onFile('scenarioPackageOpen',MAX_REGRESSION_PACKAGE_BYTES,async data=>{
  const current=()=>{if(epoch!==scenarioPackageReviewEpoch||owner!==projectId||revision!==generation)return false;if(requestEpoch!==fileEpoch){clearScenarioPackageReview();$('scenarioPackageStatus').textContent='Inspection superseded by a newer file operation.';return false;}return true;};
  $('scenarioPackageStatus').textContent='Checking embedded UTF-8 hashes and recomputing comparison.';
  try{
-  const review=await verifyScenarioRegressionPackage(JSON.parse(data));if(!current())return;
+  const pkg=JSON.parse(data),review=await verifyScenarioRegressionPackage(pkg);if(!current())return;
+  inspectedScenarioPackage={review,configuration:serializeProject(JSON.parse(pkg.files['current.json']).project)};renderEvidenceReferences();
   table($('scenarioPackageReview'),['Embedded record','Bytes','SHA-256'],review.manifest.map(r=>[r.name,r.bytes,r.sha256]));
   $('scenarioPackageStatus').textContent='Embedded content VERIFIED · recomputed comparison '+review.comparison.status+' · authenticity NOT VERIFIED · execution NOT VERIFIED · acceptance NOT RUN.';
  }catch(error){if(!current())return;$('scenarioPackageStatus').textContent='Package refused: '+error.message;throw error;}
@@ -442,14 +824,63 @@ onFile('scenarioImport',100000,data=>{const parsed=JSON.parse(data);expandScenar
 $('scenarioDefinitionExport').onclick=()=>guard(()=>{const segments=scenarioSegments();expandScenario(segments);download('zarc-scenario-definition.json',json(segments));if($('scenario').value==='custom')scenarioDirty=false;});
 let comparison=null,comparisonResult=null,calibration=null,calibrationOriginal=null,advancedResult=null,analysisResult=null,windowRange=null,analysisKey=null,seriesCache=null,statsCache=null,cursorQuery=null;
 const recordedSeries=createRetainedSeriesCache(signalSeries,2);
-function resetComparison(){comparisonResult=null;$('comparisonExport').disabled=true;$('comparisonRows').replaceChildren();$('comparisonAligned').checked=false;$('compareRuns').disabled=!recording||!comparison;$('comparisonStatus').textContent=comparison?'Comparison loaded; confirm origins before comparing.':'No comparison loaded.';}
-function installRecording(next){measurementTools.install(next);clearSamplePages();stopReplay();advancedResult=null;$('advancedResult').textContent='No analysis.';$('advancedExport').disabled=true;recording=next;recordedSeries.clear();cursorQuery=null;engineering.recordingChanged();opts('overlaySignal',[['','Off'],...next.catalog.map(d=>[signalKey(d),d.localId+' / '+d.clockDomain+' ('+d.unit+')'])]);$('overlaySignal').value='';installEventReplay(next);opts('derivedSignal',next.catalog.map(d=>[signalKey(d),d.localId+' / '+d.sourceId+' ('+d.unit+')']));analysisKey=null;seriesCache=null;statsCache=null;windowRange=null;analysisResult=null;resetComparison();opts('recordedSignal',next.catalog.map(d=>[signalKey(d),d.localId+' / '+d.sourceId+' ('+d.unit+')']));for(const id of ['measurementExport','measurementJson'])$(id).disabled=false;drawRecorded();}
+function resetComparison(){clearComparisonReview();$('comparisonAligned').checked=false;$('compareRuns').disabled=!recording||!comparison;$('comparisonStatus').textContent=comparison?'Comparison loaded; confirm origins before comparing.':'No comparison loaded.';}
+function installRecording(next){measurementTools.install(next);clearSamplePages();stopReplay();advancedResult=null;$('advancedResult').textContent='No analysis.';$('advancedExport').disabled=true;recording=next;resetMeasurementCatalog();recordedSeries.clear();cursorQuery=null;engineering.recordingChanged();opts('overlaySignal',[['','Off'],...next.catalog.map(d=>[signalKey(d),d.localId+' / '+d.clockDomain+' ('+d.unit+')'])]);$('overlaySignal').value='';installEventReplay(next);opts('derivedSignal',next.catalog.map(d=>[signalKey(d),d.localId+' / '+d.sourceId+' ('+d.unit+')']));analysisKey=null;seriesCache=null;statsCache=null;windowRange=null;analysisResult=null;resetComparison();opts('recordedSignal',next.catalog.map(d=>[signalKey(d),d.localId+' / '+d.sourceId+' ('+d.unit+')']));for(const id of ['measurementExport','measurementJson'])$(id).disabled=false;drawRecorded();}
+function filteredMeasurementCatalog(){
+ const clock=$('measurementCatalogClock').value,query=$('measurementCatalogQuery').value.trim().toLowerCase();
+ return (recording?.catalog??[]).filter(d=>(!clock||d.clockDomain===clock)&&(!query||[d.localId,d.sourceId,d.clockDomain,d.unit,d.type].some(v=>String(v??'').toLowerCase().includes(query))));
+}
+function renderMeasurementCatalog(){
+ const rows=filteredMeasurementCatalog(),owner=recording;
+ table($('measurementCatalogRows'),['Signal','Source','Clock domain','Unit','Type','Action'],rows.slice(0,500).map(d=>[d.localId,d.sourceId,d.clockDomain,d.unit,d.type,button('Inspect signal',()=>guard(()=>{
+  if(recording!==owner||!recording.catalog.some(x=>signalKey(x)===signalKey(d)))throw Error('Recording changed; refresh catalog.');
+  stopReplay();$('recordedSignal').value=signalKey(d);drawRecorded();
+ }))]));
+ $('measurementCatalogStatus').textContent=recording?rows.length+' matching retained signal definitions · first 500 displayed · clock domains remain independent.':'No recording catalog loaded.';
+ $('measurementCatalogExport').disabled=!recording;
+}
+function resetMeasurementCatalog(){
+ $('measurementCatalogQuery').value='';
+ const select=$('measurementCatalogClock');select.replaceChildren(new Option('All clocks',''),...[...new Set((recording?.catalog??[]).map(d=>d.clockDomain))].sort().map(d=>new Option(d,d)));
+ renderMeasurementCatalog();
+}
+$('measurementCatalogClock').onchange=()=>guard(renderMeasurementCatalog);
+$('measurementCatalogQuery').oninput=()=>guard(renderMeasurementCatalog);
+$('measurementCatalogExport').onclick=()=>guard(()=>{
+ if(!recording)throw Error('Open an admitted recording.');
+ download('zarc-retained-signal-catalog.json',json({schema:'zarc.studio.retained-signal-catalog/1',identity:recording.identity,provenance:recording.provenance,clockFilter:$('measurementCatalogClock').value,query:$('measurementCatalogQuery').value.trim(),catalog:filteredMeasurementCatalog(),acceptance:'NOT RUN'}),'application/json');
+});
 function metric(label,value){const n=text('div','','metric');n.append(text('small',label),text('strong',value));return n;}
 let replayTimer=null,replayIndex=0;
 function stopReplay(){if(replayTimer!==null){clearInterval(replayTimer);replayTimer=null;}$('replayPlay').textContent=t('playRetained');}
-function replayControls(){const count=seriesCache?.points.length??0;for(const id of ['replayPlay','replayPrev','replayNext','replayPosition'])$(id).disabled=!count;$('replayPosition').max=String(Math.max(0,count-1));$('replayPosition').value=String(replayIndex);$('replayStatus').textContent=count?'Sample '+(replayIndex+1)+' / '+count+' · retained sequence; display playback, not source execution.':'No retained samples.';}
+function replayControls(){const count=seriesCache?.points.length??0;for(const id of ['replayPlay','replayPrev','replayNext','replayPosition','replayFirst','replayLast'])$(id).disabled=!count;$('replayPosition').max=String(Math.max(0,count-1));$('replayPosition').value=String(replayIndex);$('replayStatus').textContent=count?'Sample '+(replayIndex+1)+' / '+count+' · retained sequence; display playback, not source execution.':'No retained samples.';}
 function moveReplay(index){if(!seriesCache?.points.length)return;replayIndex=Math.max(0,Math.min(seriesCache.points.length-1,index));$('cursorA').value=String(seriesCache.points[replayIndex].timestamp.timeMs);replayControls();drawRecorded();}
-$('replayPrev').onclick=()=>guard(()=>{stopReplay();moveReplay(replayIndex-1);});$('replayNext').onclick=()=>guard(()=>{stopReplay();moveReplay(replayIndex+1);});$('replayPosition').oninput=()=>guard(()=>{stopReplay();moveReplay(Number($('replayPosition').value));});$('replayPlay').onclick=()=>guard(()=>{if(replayTimer!==null){stopReplay();return;}if(!seriesCache?.points.length)return;if(replayIndex>=seriesCache.points.length-1)moveReplay(0);$('replayPlay').textContent=t('pausePlayback');replayTimer=setInterval(()=>{try{if(!visiblePage('measurement')||replayIndex>=seriesCache.points.length-1){stopReplay();return;}moveReplay(replayIndex+1);}catch(e){stopReplay();notify(e.message);}},500);});
+$('replayPrev').onclick=()=>guard(()=>{stopReplay();moveReplay(replayIndex-1);});$('replayNext').onclick=()=>guard(()=>{stopReplay();moveReplay(replayIndex+1);});$('replayPosition').oninput=()=>guard(()=>{stopReplay();moveReplay(Number($('replayPosition').value));});function selectedReplayRange(){
+ const points=seriesCache?.points??[];
+ if(!points.length)throw Error('No retained samples available.');
+ if($('replayRange').value==='all')return {first:0,last:points.length-1};
+ if(!windowRange||$('replayRange').value!=='window')throw Error('Choose a valid analysis window.');
+ let first=-1,last=-1;
+ for(let i=0;i<points.length;i++){const ms=points[i].timestamp.timeMs;if(ms>=windowRange[0]&&ms<=windowRange[1]){if(first<0)first=i;last=i;}}
+ if(first<0)throw Error('No retained samples in the selected window.');
+ return {first,last};
+}
+for(const id of ['replayInterval','replayRange'])$(id).onchange=()=>{stopReplay();};
+$('replayFirst').onclick=()=>guard(()=>{stopReplay();moveReplay(selectedReplayRange().first);});
+$('replayLast').onclick=()=>guard(()=>{stopReplay();moveReplay(selectedReplayRange().last);});
+$('replayPlay').onclick=()=>guard(()=>{
+ if(replayTimer!==null){stopReplay();return;}
+ if(!seriesCache?.points.length)return;
+ const {first,last}=selectedReplayRange(),interval=Number($('replayInterval').value),owner=recording,series=seriesCache,windowKey=JSON.stringify(windowRange),range=$('replayRange').value;
+ if(![250,500,1000].includes(interval))throw Error('Unsupported display interval.');
+ if(replayIndex<first||replayIndex>=last)moveReplay(first);
+ if(first===last)return;
+ $('replayPlay').textContent=t('pausePlayback');
+ replayTimer=setInterval(()=>{try{
+  if(!visiblePage('measurement')||recording!==owner||seriesCache!==series||$('replayRange').value!==range||Number($('replayInterval').value)!==interval||(range==='window'&&JSON.stringify(windowRange)!==windowKey)||replayIndex>=last){stopReplay();return;}
+  moveReplay(replayIndex+1);if(replayIndex>=last)stopReplay();
+ }catch(e){stopReplay();notify(e.message);}},interval);
+});
 let eventReplay=null,eventRecording=null,campaign=null,campaignEpoch=0;
 function clearEventReplay(){eventReplay=null;eventRecording=null;opts('eventClock',[]);$('eventPosition').value='0';$('eventPosition').max='0';for(const id of ['eventFirst','eventPrevious','eventNext','eventLast','eventPosition'])$(id).disabled=true;$('eventRetention').textContent='No recording.';$('eventSignals').replaceChildren();$('eventRows').replaceChildren();}
 function installEventReplay(r){eventRecording=r;eventReplay=playback(r);opts('eventClock',[...new Set([...r.catalog.map(d=>d.clockDomain),...r.events.map(e=>e.timestamp.clockDomain)])].sort().map(d=>[d,d]));$('eventPosition').max=String(eventReplay.length);renderEventReplay();}
@@ -480,7 +911,7 @@ function drawRecorded(){const key=$('recordedSignal').value;if(!recording||!key)
 function renderOverlay(s,a,b){if(!$('overlayPlot').offsetWidth)return;const key=$('overlaySignal').value;const clear=()=>{$('overlaySampleTable').replaceChildren();$('overlayPrev').disabled=$('overlayNext').disabled=true;$('overlaySampleStatus').textContent='No comparison samples.';overlaySampleKey='';};if(!key){$('overlaySummary').textContent='No comparison selected.';chart($('overlayPlot'),[]);clear();return;}const o=recordedSeries.get(recording,key);if(o.definition.clockDomain!==s.definition.clockDomain){$('overlaySummary').textContent='Different source clock domains — comparison refused.';chart($('overlayPlot'),[]);clear();return;}const prepared=o.plotWindow(windowRange),retained=prepared.retained,points=prepared.points;chart($('overlayPlot'),points,[a,b],windowRange,prepared);const pageKey=JSON.stringify([key,windowRange]);if(pageKey!==overlaySampleKey){overlaySampleKey=pageKey;overlaySamplePage=0;}overlaySamplePage=showSamplePage('overlaySampleTable','overlaySampleStatus','overlayPrev','overlayNext',retained,overlaySamplePage,o.definition);const p=prepared.plot();$('overlaySummary').textContent=o.definition.localId+' · '+o.definition.unit+' · '+o.definition.clockDomain+' · '+p.validCount+' valid samples; independent vertical scale.';}
 $('overlaySignal').onchange=()=>guard(drawRecorded);for(const d of $('overlayPlot').closest('details')?[ $('overlayPlot').closest('details') ]:[])d.addEventListener('toggle',()=>{if(d.open)guard(drawRecorded);});
 function resetWindow(){analysisKey=null;drawRecorded();}
-$('applyWindow').onclick=()=>guard(()=>{if(!seriesCache)return;const a=Number($('windowStart').value),b=Number($('windowEnd').value);if(!Number.isSafeInteger(a)||!Number.isSafeInteger(b)||a<0||b<a)throw Error('Use an ordered, nonnegative integer time window.');windowRange=[a,b];drawRecorded();});
+$('applyWindow').onclick=()=>guard(()=>{if(!seriesCache)return;const a=Number($('windowStart').value),b=Number($('windowEnd').value);if(!Number.isSafeInteger(a)||!Number.isSafeInteger(b)||a<0||b<a)throw Error('Use an ordered, nonnegative integer time window.');stopReplay();windowRange=[a,b];drawRecorded();});
 $('resetWindow').onclick=()=>guard(resetWindow);
 for(const id of ['cursorA','cursorB'])$(id).onchange=()=>guard(drawRecorded);
 onFile('measurementOpen',16000000,(data,file)=>installRecording(file.name.toLowerCase().endsWith('.csv')?importMeasurementCSV(data):importMeasurementJSON(data)));
@@ -490,9 +921,39 @@ $('measurementJson').onclick=()=>guard(()=>{if(recording)download('zarc-measurem
 $('inspectCapture').onclick=()=>guard(()=>{const r=capturing?capture.export():lastCapture;if(r){installRecording(r);navigate('measurement');}});
 $('analysisExport').onclick=()=>{if(analysisResult)download('zarc-measurement-analysis.json',json(analysisResult));};
 onFile('comparisonOpen',16000000,(data,file)=>{comparison=file.name.toLowerCase().endsWith('.csv')?importMeasurementCSV(data):importMeasurementJSON(data);resetComparison();});
-$('compareRuns').onclick=()=>guard(()=>{comparisonResult=null;$('comparisonExport').disabled=true;$('comparisonRows').replaceChildren();if(!recording||!comparison)return;try{comparisonResult=compareRuns(recording,comparison,$('recordedSignal').value,{aligned:$('comparisonAligned').checked});}catch(e){$('comparisonStatus').textContent=e.message;throw e;}const rows=comparisonResult.rows;table($('comparisonRows'),['Source time (ms)','Left','Right','Delta'],rows.slice(0,200).map(r=>[r.timeMs,r.left?.quality==='valid'?r.left.value:r.left?.quality??'Missing',r.right?.quality==='valid'?r.right.value:r.right?.quality??'Missing',r.delta]));$('comparisonStatus').textContent=rows.length+' exact timestamp rows; first 200 displayed. '+comparisonResult.alignment;$('comparisonExport').disabled=false;});
-$('comparisonAligned').onchange=()=>{comparisonResult=null;$('comparisonExport').disabled=true;$('comparisonRows').replaceChildren();};
-$('comparisonExport').onclick=()=>{if(comparisonResult)download('zarc-comparison.json',json(comparisonResult));};
+let comparisonPage=0;
+function clearComparisonReview(){
+ comparisonResult=null;comparisonPage=0;$('comparisonExport').disabled=true;$('comparisonRows').replaceChildren();$('comparisonSummary').textContent='';$('comparisonPageStatus').textContent='No comparison rows.';
+ for(const id of ['comparisonFilter','comparisonPrev','comparisonNext'])$(id).disabled=true;
+}
+function comparisonSummaryFor(result){
+ let paired=0,missingLeft=0,missingRight=0,nonComparable=0,min=null,max=null;
+ for(const r of result.rows){
+  if(r.left===null)missingLeft++;if(r.right===null)missingRight++;
+  if(Number.isFinite(r.delta)){paired++;min=min===null?r.delta:Math.min(min,r.delta);max=max===null?r.delta:Math.max(max,r.delta);}
+  else if(r.left!==null&&r.right!==null)nonComparable++;
+ }
+ return {timestamps:result.rows.length,finitePairedDifferences:paired,missingLeft,missingRight,nonComparablePairs:nonComparable,minDifference:min,maxDifference:max,unit:result.definition.unit,clockDomain:result.definition.clockDomain,alignment:result.alignment,acceptance:'NOT RUN'};
+}
+function renderComparisonReview(){
+ if(!comparisonResult)return;
+ const filter=$('comparisonFilter').value,rows=comparisonResult.rows.filter(r=>filter==='all'||(filter==='matched'?Number.isFinite(r.delta):!Number.isFinite(r.delta)));
+ comparisonPage=Math.max(0,Math.min(comparisonPage,Math.ceil(rows.length/200)-1));const start=comparisonPage*200;
+ table($('comparisonRows'),['Source time (ms)','Left','Right','Delta'],rows.slice(start,start+200).map(r=>[r.timeMs,r.left?.quality==='valid'?r.left.value:r.left?.quality??'Missing',r.right?.quality==='valid'?r.right.value:r.right?.quality??'Missing',r.delta]));
+ $('comparisonPageStatus').textContent=rows.length?(start+1)+'–'+Math.min(start+200,rows.length)+' of '+rows.length+' exact timestamps':'No matching timestamps.';
+ $('comparisonPrev').disabled=comparisonPage===0;$('comparisonNext').disabled=start+200>=rows.length;$('comparisonFilter').disabled=false;
+}
+$('compareRuns').onclick=()=>guard(()=>{
+ clearComparisonReview();if(!recording||!comparison)return;
+ try{comparisonResult=compareRuns(recording,comparison,$('recordedSignal').value,{aligned:$('comparisonAligned').checked});}catch(e){$('comparisonStatus').textContent=e.message;throw e;}
+ $('comparisonSummary').textContent=json(comparisonSummaryFor(comparisonResult));$('comparisonFilter').value='all';renderComparisonReview();
+ $('comparisonStatus').textContent=comparisonResult.rows.length+' exact timestamp rows. '+comparisonResult.alignment;$('comparisonExport').disabled=false;
+});
+$('comparisonFilter').onchange=()=>guard(()=>{comparisonPage=0;renderComparisonReview();});
+$('comparisonPrev').onclick=()=>guard(()=>{comparisonPage--;renderComparisonReview();});
+$('comparisonNext').onclick=()=>guard(()=>{comparisonPage++;renderComparisonReview();});
+$('comparisonAligned').onchange=()=>{clearComparisonReview();$('comparisonStatus').textContent='Alignment confirmation changed; compare again.';};
+$('comparisonExport').onclick=()=>{if(comparisonResult)download('zarc-comparison.json',json({...comparisonResult,summary:comparisonSummaryFor(comparisonResult)}));};
 function renderCalibration(){if(!calibration){$('calibrationApply').disabled=true;$('calibrationDifference').disabled=true;return;}const id=$('calibrationParam').value,p=calibration.parameters.find(p=>p.id===id);$('calibrationStatus').textContent=calibration.datasetId+' · revision '+calibration.revision+' · local offline document';$('calibrationRows').replaceChildren();$('calibrationApply').disabled=!p;$('calibrationDifference').disabled=!calibrationOriginal;if(!p)return;$('calibrationIndex').max=String(p.values.length-1);const model=calibrationTable(calibration,id),rows=model.rows.flatMap(r=>r.cells.map(c=>[c.index,r.coordinate??'Scalar',c.coordinate??'—',c.value,button('Edit',()=>{const v=prompt('New value ('+p.unit+'), '+p.min+' to '+p.max,c.value);if(v===null)return;if(!v.trim())throw Error(t('numericRequired'));calibration=editCalibration(calibration,id,c.index,Number(v));calibrationDirty=true;renderCalibration();})]));table($('calibrationRows'),['Index','Axis 1','Axis 2','Value ('+p.unit+')','Action'],rows.slice(0,256));if(rows.length>256)$('calibrationRows').append(text('p','First 256 cells displayed. Export retains all values.','hint'));}
 onFile('calibrationOpen',8000000,data=>{if(calibrationDirty&&!confirm('Replace unexported calibration changes?'))return;calibration=validateCalibration(JSON.parse(data));calibrationOriginal=structuredClone(calibration);calibrationDirty=false;$('calibrationDiffResult').textContent='';opts('calibrationParam',calibration.parameters.map(p=>[p.id,p.id+' ('+p.unit+')']));$('calibrationExport').disabled=false;renderCalibration();});
 function advanced(fn){return ()=>guard(()=>{advancedResult=null;$('advancedExport').disabled=true;if(!recording||!$('recordedSignal').value)throw Error(t('openRecordingFirst'));advancedResult=fn();$('advancedResult').textContent=json(advancedResult);$('advancedExport').disabled=false;});}
@@ -504,12 +965,204 @@ function advanced(fn){return ()=>guard(()=>{advancedResult=null;$('advancedExpor
  $('calibrationApply').onclick=()=>guard(()=>{if(!calibration||!$('calibrationValue').value.trim())throw Error(t('finiteCalibration'));calibration=editCalibration(calibration,$('calibrationParam').value,Number($('calibrationIndex').value),Number($('calibrationValue').value));calibrationDirty=true;renderCalibration();});
  $('calibrationDifference').onclick=()=>guard(()=>{$('calibrationDiffResult').textContent=json(compareCalibration(calibrationOriginal,calibration));});
  $('calibrationParam').onchange=()=>guard(renderCalibration);$('calibrationExport').onclick=()=>{if(calibration){download('zarc-calibration.json',json(calibration));calibrationDirty=false;}};
-let diagnosticModel=null;
-function renderDiagnostics(){const root=$('diagnosticResult');root.replaceChildren();$('diagnosticCards').replaceChildren();$('diagnosticExport').disabled=!diagnosticModel;$('diagnosticRaw').textContent=diagnosticModel?json(diagnosticModel):'';if(!diagnosticModel){$('diagnosticStatus').textContent='No dataset loaded in this project.';return;}const d=diagnosticModel,q=$('diagnosticFilter').value.trim().toLowerCase(),matches=x=>!q||JSON.stringify(x).toLowerCase().includes(q);$('diagnosticStatus').textContent=d.datasetId+' · '+d.origin+' · acceptance '+d.acceptance+' · no physical health inference';$('diagnosticCards').append(metric('ECUs',d.inventory.length),metric('Fault records',d.faults.length),metric('Communication records',d.messages.length),metric('Dataset session',d.session.state));const sections=[['ECU inventory',['Identifier','Label','State'],d.inventory.filter(matches).map(x=>[x.id,x.label,x.state])],['Faults',['ID','ECU','Code','State','Description'],d.faults.filter(matches).map(x=>[x.id,x.ecu,x.code,x.state,x.description??'Unknown code'])],['Freeze frames',['Fault','Availability','Samples'],d.freezeFrames.filter(matches).map(x=>[x.faultId,x.availability,x.samples===null?'Unavailable':x.samples.map(s=>s.name+': '+s.value+' '+s.unit).join('; ')])],['Communication history',['Sequence','Source time (ms)','ECU','Observation'],d.messages.filter(matches).map(x=>[x.sequence,x.timeMs,x.ecu,x.label])]];for(const [title,headers,rows] of sections){const part=text('section','');part.append(text('h2',title));const body=text('div','');table(body,headers,rows.slice(0,500));part.append(body);if(rows.length>500)part.append(text('p','First 500 matching records; export retains all.','hint'));root.append(part);}}
-onFile('diagnosticOpen',2000000,data=>{diagnosticModel=buildReviewModel(parseDatasetText(data));renderDiagnostics();});$('diagnosticFilter').oninput=()=>guard(renderDiagnostics);$('diagnosticExport').onclick=()=>{if(diagnosticModel)download('zarc-diagnostic-review.json',json(diagnosticModel));};
+let diagnosticModel=null,diagnosticInventory=[],diagnosticTrace=null;
+function clearIntegratedReport(message='No integrated report prepared.'){
+ integratedReportEpoch++;integratedReport=null;$('integratedReportExport').disabled=true;$('integratedReportDetails').textContent='';$('integratedReportStatus').textContent=message;
+}
+let workflowReview=null;
+function clearWorkflowReview(){
+ workflowReview=null;$('workflowRows').replaceChildren();$('workflowNext').disabled=$('workflowExport').disabled=true;$('workflowStatus').textContent='Refresh readiness for the current project.';
+}
+function workflowSnapshot(){
+ const p=project.snapshot(),configuration=serializeProject(p),d=draft.snapshot().draft;
+ commitSource();
+ const activeOperations=Boolean(scenarioJob||capturing||assetBusy||video||development.active()||engineering.active()||draft.busy()||projectServices.busy()||engine.status==='running');
+ const scenarioMatches=Boolean(scenarioReport&&serializeProject(scenarioReport.project)===configuration);
+ const rows=[
+  {id:'configuration',page:'architecture',stage:'Architecture and configuration',state:p.ecus.length&&p.services.length?'DECLARED':'NEEDS_REVIEW',ready:Boolean(p.ecus.length&&p.services.length),detail:p.ecus.length+' ECUs; '+p.services.length+' declared services'},
+  {id:'requirements',page:'requirements',stage:'Local requirements and traceability',state:d.records.length?'RECORDS_PRESENT':'NOT PREPARED',ready:d.records.length>0,detail:d.records.length+' draft records; '+d.records.filter(r=>!r.links.length).length+' without declared links'},
+  {id:'source',page:'software',stage:'Source and build preparation',state:sourceDocs.some(x=>x.text.trim())?'LOCAL_SOURCE_PRESENT':'NOT PREPARED',ready:sourceDocs.some(x=>x.text.trim()),detail:sourceDocs.length+' scratch documents; host build not assessed'},
+  {id:'simulation',page:'simulation',stage:'Synthetic scenario review',state:scenarioMatches?'LOCAL_RESULT_PRESENT':'NO CURRENT RESULT',ready:scenarioMatches,detail:scenarioMatches?'Recorded assertions: '+scenarioReport.assertionReview.status:'Prepare a bounded scenario and execute explicitly'},
+  {id:'measurement',page:'measurement',stage:'Historical measurement review',state:recording?'RECORDING_PRESENT':'NOT PREPARED',ready:Boolean(recording),detail:recording?recording.events.length+' retained events; origin and configuration association require review':'No recording loaded'},
+  {id:'diagnostics',page:'diagnostics',stage:'Offline diagnostic review',state:diagnosticInventory.length?'RECORDS_PRESENT':'NOT PREPARED',ready:diagnosticInventory.length>0,detail:diagnosticInventory.length+' offline reviews; physical health unknown'},
+  {id:'evidence',page:'verification',stage:'Verification evidence review',state:evidenceReferences.length?'REFERENCES_PRESENT':'NOT PREPARED',ready:evidenceReferences.length>0,detail:evidenceReferences.length+' digest references; acceptance not established'},
+  {id:'report',page:'project',stage:'Project report and export',state:integratedReport?'REPORT_PREPARED':'NOT PREPARED',ready:Boolean(integratedReport&&integratedReport.stamp===JSON.stringify(collectIntegratedSummary())),detail:'Review and export supported artifacts explicitly'}
+ ];
+ return {configuration,activeOperations,rows};
+}
+function checkedWorkflow(){
+ if(!workflowReview||workflowReview.owner!==projectId||workflowReview.generation!==generation||workflowReview.stamp!==JSON.stringify(workflowSnapshot())){
+  clearWorkflowReview();throw Error('Project or workflow readiness changed; refresh the checklist.');
+ }
+ return workflowReview;
+}
+$('workflowRefresh').onclick=()=>guard(()=>{
+ clearWorkflowReview();const data=workflowSnapshot();
+ workflowReview={owner:projectId,generation,stamp:JSON.stringify(data),data};
+ table($('workflowRows'),['Stage','Recorded state','Review detail','Workspace'],data.rows.map(r=>[r.stage,r.state,r.detail,button('Open',()=>{checkedWorkflow();navigate(r.page);})]));
+ $('workflowNext').disabled=data.activeOperations||data.rows.every(r=>r.ready);
+ $('workflowExport').disabled=false;
+ $('workflowStatus').textContent=data.rows.filter(r=>r.ready).length+' / '+data.rows.length+' local readiness indicators present · '+(data.activeOperations?'active operation; next stage recommendation paused · ':'')+'not implementation coverage or qualification.';
+});
+$('workflowNext').onclick=()=>guard(()=>{
+ const review=checkedWorkflow(),next=review.data.rows.find(r=>!r.ready);
+ if(review.data.activeOperations||!next)throw Error('Finish active operations or review the recorded stages first.');
+ navigate(next.page);notify('Review stage: '+next.stage+'. No operation started.');
+});
+$('workflowExport').onclick=()=>guard(async()=>{
+ const review=checkedWorkflow(),digest=await evidenceDigest(review.data.configuration);
+ if(checkedWorkflow()!==review)throw Error('Workflow snapshot changed.');
+ download('zarc-engineering-workflow-readiness.json',json({schema:'zarc.studio.engineering-workflow-readiness/1',configurationSha256:digest.sha256,activeOperations:review.data.activeOperations,stages:review.data.rows,scope:'LOCAL_RECORD_PRESENCE_ONLY',acceptance:'NOT RUN'}));
+});
+function collectIntegratedSummary(){
+ commitSource();
+ const p=project.snapshot(),configuration=serializeProject(p),d=draft.snapshot().draft,twinState=twin.snapshot(),available=availability(p);
+ const requirementKinds={},linkKinds={};
+ for(const r of d.records){requirementKinds[r.kind]=(requirementKinds[r.kind]??0)+1;for(const link of r.links)linkKinds[link.kind]=(linkKinds[link.kind]??0)+1;}
+ return {configuration,summary:{
+  project:{name:p.name,kind:p.kind,architecture:p.architecture,ecus:p.ecus.length,declaredEnabledEcus:p.ecus.filter(e=>e.enabled).length,services:p.services.length,declaredAvailableServices:p.services.filter(s=>available[s.id]===true).length,links:p.links.length},
+  source:{scratchDocuments:sourceDocs.length,modifiedDocuments:sourceDocs.filter(x=>x.dirty).length,hostBuildVerification:'NOT ASSESSED'},
+  requirements:{revision:d.revision,state:d.state,recordCount:d.records.length,recordKinds:requirementKinds,declaredLinkCounts:linkKinds,recordsWithNoDeclaredLinks:d.records.filter(r=>!r.links.length).length,controlledBaselineAcceptance:'NOT ASSESSED'},
+  simulation:{referenceStatus:engine.status,logicalTicks:observation.clock.ticks,retainedProfiles:scenarioProfiles.length,profilesMatchingConfiguration:scenarioProfiles.filter(e=>e.profile.configuration===configuration).length,scenarioOperation:scenarioJob?'RUNNING':'NOT RUNNING',latestScenario:scenarioReport?{runId:scenarioReport.runId,assertions:scenarioReport.assertionReview.status,retainedFrames:scenarioReport.output.frames.length,droppedFrames:scenarioReport.output.dropped,configurationMatches:serializeProject(scenarioReport.project)===configuration}:null},
+  measurement:recording?{identity:recording.identity,provenance:recording.provenance,signals:recording.catalog.length,retainedEvents:recording.events.length,evictedEvents:recording.dropped,clockDomains:[...new Set(recording.catalog.map(x=>x.clockDomain))].sort()}:null,
+  twin:{importedDataset:twinState.imported?{datasetId:twinState.imported.datasetId,revision:twinState.imported.revision,components:twinState.imported.nodes.length,relationships:twinState.imported.edges.length}:null,inspectionBookmarks:twinState.inspectionBookmarks?.length??0,physicalGeometryVerification:'NOT ASSESSED'},
+  diagnostics:{retainedReviews:diagnosticInventory.map(e=>({datasetId:e.review.datasetId,origin:e.review.origin,inventory:e.review.inventory.length,faults:e.review.faults.length,communicationRecords:e.review.messages.length})),activeDataset:diagnosticModel?.datasetId??null,physicalHealth:'UNKNOWN'},
+  evidence:{referenceCount:evidenceReferences.length,references:evidenceReferences.map(e=>({kind:e.kind,sha256:e.sha256,bytes:e.bytes,configurationSha256:e.configurationSha256,authentication:e.authentication,acceptance:e.acceptance}))},
+  scope:'DECLARED_CONFIGURATION_AND_LOCAL_REVIEW_SUMMARIES',acceptance:'NOT RUN'
+ }};
+}
+$('integratedReportRefresh').onclick=()=>guard(async()=>{
+ clearIntegratedReport();const attempt=integratedReportEpoch,owner=projectId,revision=generation,snapshot=collectIntegratedSummary(),stamp=JSON.stringify(snapshot);
+ $('integratedReportStatus').textContent='Preparing configuration-bound report.';
+ const digest=await evidenceDigest(snapshot.configuration);
+ if(attempt!==integratedReportEpoch||owner!==projectId||revision!==generation||stamp!==JSON.stringify(collectIntegratedSummary()))throw Error('Project or review summaries changed while preparing report; refresh.');
+ const report={schema:'zarc.studio.integrated-engineering-report/1',configurationSha256:digest.sha256,configurationBytes:digest.bytes,configurationEncoding:'UTF-8 canonical portable configuration',...snapshot.summary,limitations:['Summary only; no source text, raw observations, original evidence files or credentials included.','Declared links and recorded assertions are not independent verification.','Native builds, deployment, physical qualification and controlled baseline approval not assessed.']};
+ integratedReport={owner,revision,stamp,report};
+ $('integratedReportDetails').textContent=json(report);$('integratedReportStatus').textContent='Prepared local engineering report · '+digest.sha256.slice(0,12)+' · acceptance NOT RUN.';
+ $('integratedReportExport').disabled=false;
+});
+$('integratedReportExport').onclick=()=>guard(()=>{
+ const r=integratedReport;if(!r||r.owner!==projectId||r.revision!==generation||r.stamp!==JSON.stringify(collectIntegratedSummary())){clearIntegratedReport('Report stale; prepare a new snapshot.');throw Error('Project report changed; refresh before exporting.');}
+ download('zarc-integrated-engineering-report.json',json(r.report));
+});
+function clearDiagnosticTrace(){
+ diagnosticTrace=null;$('diagnosticTraceRows').replaceChildren();$('diagnosticTraceExport').disabled=true;$('diagnosticTraceRefresh').disabled=!diagnosticModel;$('diagnosticTraceStatus').textContent='Review current offline dataset and declared project identifiers.';
+}
+function currentDiagnosticTrace(){
+ return diagnosticTrace&&diagnosticTrace.owner===projectId&&diagnosticTrace.review===diagnosticModel&&diagnosticTrace.configuration===serializeProject(project.snapshot());
+}
+$('diagnosticTraceRefresh').onclick=()=>guard(()=>{
+ clearDiagnosticTrace();if(!diagnosticModel)throw Error('Open an offline diagnostic review.');
+ const p=project.snapshot(),configuration=serializeProject(p),review=diagnosticModel,owner=projectId;
+ const rows=review.inventory.map(e=>{
+  const matches=p.ecus.filter(c=>c.id===e.id);
+  return {diagnosticId:e.id,diagnosticLabel:e.label,component:matches.length===1?{id:matches[0].id,name:matches[0].name}:null,match:matches.length===1?'EXACT_DECLARED_IDENTIFIER':'UNRESOLVED',faultReferences:review.faults.filter(f=>f.ecu===e.id).map(f=>f.id),communicationRecords:review.messages.filter(m=>m.ecu===e.id).length};
+ });
+ diagnosticTrace={owner,configuration,review,rows};
+ table($('diagnosticTraceRows'),['Diagnostic ECU','Declared component','Fault references','Communication records','Navigation'],rows.map(r=>[r.diagnosticId,r.component?.name??'Unresolved',r.faultReferences.join(', ')||'None',r.communicationRecords,r.component?button('Inspect declared ECU',()=>{
+  if(!currentDiagnosticTrace())throw Error('Project or diagnostic review changed; refresh trace.');
+  if(confirm('Inspect the virtual ECU with the same declared identifier? This is not a verified physical mapping.')){pick(r.component.id);navigate('vehicle');}
+ }):'No exact match']));
+ $('diagnosticTraceStatus').textContent=rows.filter(r=>r.component).length+' / '+rows.length+' exact identifier candidates; source authentication and physical identity NOT VERIFIED.';
+ $('diagnosticTraceExport').disabled=false;
+});
+$('diagnosticTraceExport').onclick=()=>guard(()=>{
+ if(!currentDiagnosticTrace()){clearDiagnosticTrace();throw Error('Trace is stale; refresh before export.');}
+ const d=diagnosticTrace;
+ download('zarc-diagnostic-component-trace.json',json({schema:'zarc.studio.diagnostic-component-trace/1',scope:'DECLARED_IDENTIFIER_CANDIDATES',projectId:d.owner,configuration:JSON.parse(d.configuration),datasetId:d.review.datasetId,origin:d.review.origin,rows:d.rows,acceptance:'NOT RUN'}));
+});
+let diagnosticComparison=null;
+function resetDiagnosticComparison(){
+ diagnosticComparison=null;$('diagnosticCompareRows').replaceChildren();$('diagnosticCompareExport').disabled=true;
+ const targets=diagnosticInventory.filter(e=>JSON.stringify(e.review)!==JSON.stringify(diagnosticModel));
+ $('diagnosticCompareTarget').replaceChildren(...targets.map(e=>new Option(e.review.datasetId+' · '+e.id.slice(0,8),e.id)));
+ $('diagnosticCompareTarget').disabled=$('diagnosticCompare').disabled=!diagnosticModel||!targets.length;
+ $('diagnosticCompareStatus').textContent='No comparison retained.';
+}
+$('diagnosticCompareTarget').onchange=()=>{diagnosticComparison=null;$('diagnosticCompareRows').replaceChildren();$('diagnosticCompareExport').disabled=true;$('diagnosticCompareStatus').textContent='Selection changed; compare again.';};
+$('diagnosticCompare').onclick=()=>guard(()=>{
+ const left=diagnosticModel,entry=diagnosticInventory.find(e=>e.id===$('diagnosticCompareTarget').value),right=entry?.review;
+ if(!left||!right||left.origin!=='SYNTHETIC'||right.origin!=='SYNTHETIC'||JSON.stringify(left)===JSON.stringify(right))throw Error('Select two distinct synthetic offline reviews.');
+ const changes=[];
+ for(const [section,key] of [['inventory','id'],['definitions','code'],['faults','id'],['freezeFrames','faultId'],['messages','sequence']]){
+  const a=new Map(left[section].map(r=>[r[key],r])),b=new Map(right[section].map(r=>[r[key],r]));
+  for(const id of new Set([...a.keys(),...b.keys()])){
+   const before=a.get(id)??null,after=b.get(id)??null;
+   if(JSON.stringify(before)!==JSON.stringify(after))changes.push({section,id,kind:before===null?'ONLY_COMPARISON':after===null?'ONLY_OPEN':'DIFFERENT',before,after});
+  }
+ }
+ const report={schema:'zarc.studio.diagnostic-record-comparison/1',scope:'SYNTHETIC_OFFLINE_RECORD_DIFFERENCES',left:left.datasetId,right:right.datasetId,summary:Object.fromEntries(['inventory','definitions','faults','freezeFrames','messages'].map(k=>[k,changes.filter(c=>c.section===k).length])),changes,limitations:'Record keys and message sequence positions only; no common clock, causal relationship or physical state inferred.',acceptance:'NOT RUN'};
+ diagnosticComparison={left,right,entryId:entry.id,owner:projectId,report};
+ table($('diagnosticCompareRows'),['Section','Record key','Difference','Open review','Comparison review'],changes.map(c=>[c.section,c.id,c.kind,JSON.stringify(c.before),JSON.stringify(c.after)]));
+ $('diagnosticCompareStatus').textContent=changes.length+' different records · documentary comparison only · acceptance NOT RUN.';
+ $('diagnosticCompareExport').disabled=false;
+});
+$('diagnosticCompareExport').onclick=()=>guard(()=>{
+ const c=diagnosticComparison;if(!c||c.owner!==projectId||c.left!==diagnosticModel||!diagnosticInventory.some(e=>e.id===c.entryId&&e.review===c.right))throw Error('Comparison is stale; compare again.');
+ download('zarc-diagnostic-record-comparison.json',json(c.report));
+});
+function renderDiagnosticInventory(){
+ const select=$('diagnosticInventory'),prior=select.value;
+ select.replaceChildren(...diagnosticInventory.map(entry=>new Option(entry.review.datasetId+' · '+entry.review.origin,entry.id)));
+ const active=diagnosticInventory.find(entry=>entry.review===diagnosticModel||JSON.stringify(entry.review)===JSON.stringify(diagnosticModel));
+ select.value=diagnosticInventory.some(e=>e.id===prior)?prior:active?.id??diagnosticInventory[0]?.id??'';
+ for(const id of ['diagnosticInventory','diagnosticSelect','diagnosticRemove','diagnosticInventoryExport'])$(id).disabled=!diagnosticInventory.length;
+ $('diagnosticInventoryStatus').textContent=diagnosticInventory.length+' / 5 retained offline reviews · no provider connection or physical health inference.';
+}
+$('diagnosticSelect').onclick=()=>guard(()=>{
+ const entry=diagnosticInventory.find(e=>e.id===$('diagnosticInventory').value);if(!entry)throw Error('Select a retained review.');
+ diagnosticModel=entry.review;$('diagnosticFilter').value='';renderDiagnostics();
+});
+$('diagnosticRemove').onclick=()=>guard(()=>{
+ const entry=diagnosticInventory.find(e=>e.id===$('diagnosticInventory').value);if(!entry)return;
+ if(!confirm('Remove this retained local diagnostic review? Export first if needed. No source dataset or host record will be changed.'))return;
+ const wasActive=JSON.stringify(diagnosticModel)===JSON.stringify(entry.review);
+ diagnosticInventory=diagnosticInventory.filter(e=>e.id!==entry.id);
+ if(wasActive)diagnosticModel=diagnosticInventory[0]?.review??null;
+ renderDiagnostics();
+});
+$('diagnosticInventoryExport').onclick=()=>guard(()=>{
+ if(!diagnosticInventory.length)return;
+ download('zarc-project-diagnostic-inventory.json',json({schema:'zarc.studio.diagnostic-inventory/1',scope:'LOCAL_OFFLINE_OBSERVATION_REVIEWS',reviews:diagnosticInventory.map(e=>e.review),acceptance:'NOT RUN'}),'application/json');
+});
+function renderDiagnostics(){clearDiagnosticTrace();renderDiagnosticInventory();resetDiagnosticComparison();const root=$('diagnosticResult');root.replaceChildren();$('diagnosticCards').replaceChildren();$('diagnosticExport').disabled=!diagnosticModel;$('diagnosticRaw').textContent=diagnosticModel?json(diagnosticModel):'';if(!diagnosticModel){$('diagnosticStatus').textContent='No dataset loaded in this project.';return;}const d=diagnosticModel,q=$('diagnosticFilter').value.trim().toLowerCase(),matches=x=>!q||JSON.stringify(x).toLowerCase().includes(q);$('diagnosticStatus').textContent=d.datasetId+' · '+d.origin+' · acceptance '+d.acceptance+' · no physical health inference';$('diagnosticCards').append(metric('ECUs',d.inventory.length),metric('Fault records',d.faults.length),metric('Communication records',d.messages.length),metric('Dataset session',d.session.state));const sections=[['ECU inventory',['Identifier','Label','State'],d.inventory.filter(matches).map(x=>[x.id,x.label,x.state])],['Faults',['ID','ECU','Code','State','Description'],d.faults.filter(matches).map(x=>[x.id,x.ecu,x.code,x.state,x.description??'Unknown code'])],['Freeze frames',['Fault','Availability','Samples'],d.freezeFrames.filter(matches).map(x=>[x.faultId,x.availability,x.samples===null?'Unavailable':x.samples.map(s=>s.name+': '+s.value+' '+s.unit).join('; ')])],['Communication history',['Sequence','Source time (ms)','ECU','Observation'],d.messages.filter(matches).map(x=>[x.sequence,x.timeMs,x.ecu,x.label])]];for(const [title,headers,rows] of sections){const part=text('section','');part.append(text('h2',title));const body=text('div','');table(body,headers,rows.slice(0,500));part.append(body);if(rows.length>500)part.append(text('p','First 500 matching records; export retains all.','hint'));root.append(part);}}
+onFile('diagnosticOpen',2000000,data=>{
+ const next=buildReviewModel(parseDatasetText(data)),existing=diagnosticInventory.find(e=>JSON.stringify(e.review)===JSON.stringify(next));
+ if(existing){diagnosticModel=existing.review;renderDiagnostics();return;}
+ if(diagnosticInventory.length>=5)throw Error('Diagnostic inventory limit reached. Export and remove a retained review before importing.');
+ diagnosticInventory.push({id:crypto.randomUUID(),review:next});diagnosticModel=next;renderDiagnostics();
+});$('diagnosticFilter').oninput=()=>guard(renderDiagnostics);$('diagnosticExport').onclick=()=>{if(diagnosticModel)download('zarc-diagnostic-review.json',json(diagnosticModel));};
 let sourceDocs=[{name:'main.c',text:'',dirty:false}],sourceActive=0,assistantSourceEpoch=0;
+const compilerProfiles=new Map();
+function readCompilerProfile(){
+ const value={schema:'zarc.studio.fixed-compiler-profile/1',compiler:$('compilerProfileTool').value,variant:$('compilerProfileVariant').value};
+ if(!['gcc','clang'].includes(value.compiler)||!['debug','release'].includes(value.variant))throw Error('Unsupported fixed compiler profile.');
+ return value;
+}
+function renderCompilerProfile(){
+ const profile=compilerProfiles.get(projectId)??{compiler:'gcc',variant:'debug'};
+ $('compilerProfileTool').value=profile.compiler;$('compilerProfileVariant').value=profile.variant;
+ $('compilerProfileStatus').textContent=profile.compiler+' · '+profile.variant+' · fixed C11 fixture planning only; build NOT RUN.';
+}
+function rememberCompilerProfile(){compilerProfiles.set(projectId,readCompilerProfile());renderCompilerProfile();}
+for(const id of ['compilerProfileTool','compilerProfileVariant'])$(id).onchange=()=>guard(rememberCompilerProfile);
+$('compilerProfileExport').onclick=()=>guard(()=>{
+ const profile=readCompilerProfile();download('zarc-fixed-compiler-profile.json',json(profile),'application/json');
+});
+$('compilerProfileImport').onchange=event=>{
+ const file=event.target.files?.[0];event.target.value='';if(!file)return;
+ const owner=projectId,revision=generation,before=JSON.stringify(readCompilerProfile());
+ void guard(async()=>{
+  if(file.size<1||file.size>2048)throw Error('Compiler profile exceeds size limit.');
+  const bytes=await file.arrayBuffer();if(bytes.byteLength!==file.size)throw Error('Profile changed during read.');
+  const v=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+  if(!v||typeof v!=='object'||Array.isArray(v)||Object.keys(v).sort().join(',')!=='compiler,schema,variant'||v.schema!=='zarc.studio.fixed-compiler-profile/1'||!['gcc','clang'].includes(v.compiler)||!['debug','release'].includes(v.variant))throw Error('Unsupported fixed compiler profile.');
+  if(appClosed||projectId!==owner||generation!==revision||JSON.stringify(readCompilerProfile())!==before)throw Error('Project or profile changed during import.');
+  compilerProfiles.set(owner,{...v});renderCompilerProfile();
+ });
+};
 function commitSource(){sourceDocs[sourceActive]={name:$('sourceName').value,text:$('sourceText').value,dirty:sourceDirty};}
-function renderSourceDocs(){opts('sourceDocuments',sourceDocs.map((d,i)=>[String(i),(d.dirty?'● ':'')+d.name]));$('sourceDocuments').value=String(sourceActive);$('sourceClose').disabled=sourceDocs.length<=1;}
+function renderSourceDocs(){renderCompilerProfile();opts('sourceDocuments',sourceDocs.map((d,i)=>[String(i),(d.dirty?'● ':'')+d.name]));$('sourceDocuments').value=String(sourceActive);$('sourceClose').disabled=sourceDocs.length<=1;}
 function switchSource(i){if(!Number.isInteger(i)||i<0||i>=sourceDocs.length)throw Error(t('unknownDocument'));commitSource();assistantSourceEpoch++;sourceActive=i;const d=sourceDocs[i];$('sourceName').value=d.name;$('sourceText').value=d.text;sourceDirty=d.dirty;invalidateSourceTools();sourcePosition();renderSourceDocs();}
 function addSource(name,value,dirty=false){commitSource();if(sourceDocs.length>=32)throw Error('At most 32 scratch documents per project');if(!name||name.length>100||/[\\/]/.test(name))throw Error('Use a simple document name');const existing=sourceDocs.findIndex(d=>d.name===name);if(existing>=0){if(sourceDocs[existing].text||sourceDocs[existing].dirty)throw Error(t('uniqueDocument'));assistantSourceEpoch++;sourceDocs[existing]={name,text:value,dirty};sourceActive=existing;$('sourceName').value=name;$('sourceText').value=value;sourceDirty=dirty;invalidateSourceTools();sourcePosition();renderSourceDocs();return;}sourceDocs.push({name,text:value,dirty});switchSource(sourceDocs.length-1);}
 onFile('sourceOpen',1000000,(data,file)=>addSource(file.name,data));
@@ -520,10 +1173,53 @@ $('sourceText').oninput=()=>{sourceDirty=true;commitSource();renderSourceDocs();
 $('sourceSave').onclick=()=>guard(()=>{const name=$('sourceName').value.trim();if(!name||/[\\/]/.test(name)||sourceDocs.some((d,i)=>i!==sourceActive&&d.name===name))throw Error('Use a unique simple filename.');download(name,$('sourceText').value,'text/plain');$('sourceName').value=name;sourceDirty=false;commitSource();renderSourceDocs();});
 $('sourceSearchAll').onclick=()=>guard(()=>{commitSource();const query=$('sourceFind').value,rows=[];for(const [i,d] of sourceDocs.entries())for(const h of findSource(d.text,query)){if(rows.length>=5000)throw Error(t('searchLimit'));rows.push([d.name,h.start,button('Open match',()=>{if(sourceDocs[i]?.text!==d.text)throw Error(t('documentChanged'));switchSource(i);$('sourceText').focus();$('sourceText').setSelectionRange(h.start,h.end);sourcePosition();})]);}table($('sourceMatches'),['Document','Offset','Action'],rows.slice(0,500));notify(rows.length+' matches; first 500 displayed.');});
 $('sourceExportAll').onclick=()=>guard(()=>{commitSource();const names=sourceDocs.map(d=>d.name.trim());if(names.some(n=>!n||/[\\/]/.test(n))||new Set(names).size!==names.length)throw Error('Resolve invalid or duplicate names before export.');download('zarc-scratch-source.json',json({schema:'zarc-studio.scratch-source/1',documents:sourceDocs.map((d,i)=>({name:names[i],text:d.text}))}));sourceDocs=sourceDocs.map(d=>({...d,dirty:false}));sourceDirty=false;renderSourceDocs();});
+$('sourceImportAll').onchange=event=>{
+ const file=event.target.files?.[0];event.target.value='';if(!file)return;
+ const owner=projectId,revision=generation,sourceEpoch=assistantSourceEpoch;
+ commitSource();const before=JSON.stringify(sourceDocs),active=sourceActive;
+ void guard(async()=>{
+  if(!Number.isSafeInteger(file.size)||file.size<1||file.size>3000000)throw Error('Document bundle outside permitted size.');
+  const bytes=await file.arrayBuffer();if(bytes.byteLength!==file.size||bytes.byteLength>3000000)throw Error('Document bundle changed while reading.');
+  const v=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+  const exact=(x,keys)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
+  if(!exact(v,['schema','documents'])||v.schema!=='zarc-studio.scratch-source/1'||!Array.isArray(v.documents)||v.documents.length<1||v.documents.length>32)throw Error('Invalid source bundle.');
+  const names=new Set();let total=0;const encoder=new TextEncoder();
+  const next=v.documents.map(d=>{
+   if(!exact(d,['name','text'])||typeof d.name!=='string'||!d.name.trim()||d.name!==d.name.trim()||d.name.length>100||/[\\/]/.test(d.name)||/[\u0000-\u001f\u007f]/.test(d.name)||d.name==='.'||d.name==='..'||names.has(d.name)||typeof d.text!=='string'||d.text.length>1000000)throw Error('Invalid or duplicate document name or text.');
+   const size=encoder.encode(d.text).length;if(size>1000000||(total+=size)>2000000)throw Error('Source bundle exceeds text budget.');
+   names.add(d.name);return {name:d.name,text:d.text,dirty:true};
+  });
+  const fresh=()=>{commitSource();return !appClosed&&projectId===owner&&generation===revision&&assistantSourceEpoch===sourceEpoch&&sourceActive===active&&JSON.stringify(sourceDocs)===before&&!development.active();};
+  if(!fresh())throw Error('Active project or local documents changed during import.');
+  if(!confirm('Replace the active project scratch documents with '+next.length+' imported documents? Export local edits first. Other projects and host files are unchanged.'))return;
+  if(!fresh())throw Error('Local documents changed before import.');
+  assistantSourceEpoch++;sourceDocs=next;sourceActive=0;
+  $('sourceName').value=next[0].name;$('sourceText').value=next[0].text;sourceDirty=true;
+  invalidateSourceTools();sourcePosition();renderSourceDocs();checkpointScratch();
+  notify('Imported '+next.length+' scratch documents into this project only.');
+ });
+};
 let searchIndex=-1,replacePreview=null,outline=[],outlineSource=null,suggestions=[],suggestionSource=null;
-function invalidateSourceTools(){replacePreview=null;$('sourceApply').disabled=true;outline=[];outlineSource=null;opts('sourceSymbols',[]);$('sourceJump').disabled=true;suggestions=[];suggestionSource=null;opts('sourceSuggestions',[]);$('sourceInsert').disabled=true;searchIndex=-1;}
+function invalidateSourceTools(){clearWorkspaceSymbols();replacePreview=null;$('sourceApply').disabled=true;outline=[];outlineSource=null;opts('sourceSymbols',[]);$('sourceJump').disabled=true;suggestions=[];suggestionSource=null;opts('sourceSuggestions',[]);$('sourceInsert').disabled=true;searchIndex=-1;}
 function sourcePosition(){const field=$('sourceText'),lines=field.value.slice(0,field.selectionStart).split('\n');$('sourcePosition').textContent=t('sourcePosition',{line:displayNumber(lines.length,{useGrouping:false}),column:displayNumber(lines.at(-1).length+1,{useGrouping:false}),language:sourceLanguage($('sourceName').value)});}
 $('sourceText').addEventListener('input',()=>{invalidateSourceTools();sourcePosition();});$('sourceName').addEventListener('input',invalidateSourceTools);for(const event of ['keyup','click','select'])$('sourceText').addEventListener(event,sourcePosition);
+function sourceLineSpans(value){
+ if(value.length>1000000)throw Error('Source exceeds the navigation size limit.');
+ const spans=[];let start=0;
+ for(let i=0;i<value.length;i++)if(value[i]==='\n'){spans.push({start,end:i>start&&value[i-1]==='\r'?i-1:i});start=i+1;}
+ spans.push({start,end:value.length});return spans;
+}
+$('sourceGoPosition').onclick=()=>guard(()=>{
+ const field=$('sourceText'),rows=sourceLineSpans(field.value),line=Number($('sourceGoLine').value),column=Number($('sourceGoColumn').value);
+ if(!Number.isSafeInteger(line)||line<1||line>rows.length||!Number.isSafeInteger(column)||column<1||column>rows[line-1].end-rows[line-1].start+1)throw Error('Line or column outside this document.');
+ const offset=rows[line-1].start+column-1;field.focus();field.setSelectionRange(offset,offset);sourcePosition();
+});
+$('sourceSelectLine').onclick=()=>guard(()=>{
+ const field=$('sourceText'),rows=sourceLineSpans(field.value),position=field.selectionStart;
+ const row=rows.find((r,i)=>position<(rows[i+1]?.start??field.value.length+1));
+ if(!row)throw Error('Source position unavailable.');
+ field.focus();field.setSelectionRange(row.start,row.end);sourcePosition();
+});
 $('sourceFind').oninput=()=>{searchIndex=-1;replacePreview=null;$('sourceApply').disabled=true;};$('sourceReplace').oninput=()=>{replacePreview=null;$('sourceApply').disabled=true;};
 function searchMove(direction){const field=$('sourceText'),hits=findSource(field.value,$('sourceFind').value);if(!hits.length){$('sourceResults').textContent='0 matches';searchIndex=-1;return;}searchIndex=searchIndex<0?(direction<0?hits.length-1:0):(searchIndex+direction+hits.length)%hits.length;$('sourceResults').textContent=hits.length+' matches · '+(searchIndex+1)+' of '+hits.length;field.focus();field.setSelectionRange(hits[searchIndex].start,hits[searchIndex].end);sourcePosition();}
 $('sourceSearch').onclick=()=>guard(()=>{searchIndex=-1;searchMove(1);});$('sourcePrev').onclick=()=>guard(()=>searchMove(-1));$('sourceNext').onclick=()=>guard(()=>searchMove(1));
@@ -532,9 +1228,72 @@ $('sourceApply').onclick=()=>guard(()=>{const p=replacePreview;if(!p||$('sourceT
 $('sourceFormat').onclick=()=>guard(()=>{const field=$('sourceText'),next=formatSourceWhitespace(field.value);if(next!==field.value){field.value=next;field.dispatchEvent(new Event('input'));}notify('Trailing horizontal whitespace trimmed; no language-aware formatting claimed.');});
 $('sourceOutline').onclick=()=>guard(()=>{outlineSource={name:$('sourceName').value,text:$('sourceText').value};outline=sourceSymbols(outlineSource.text,sourceLanguage(outlineSource.name));opts('sourceSymbols',outline.map((s,i)=>[String(i),s.kind+' '+s.name]));$('sourceJump').disabled=!outline.length;$('sourceResults').textContent=outline.length+' approximate lexical declarations; not a language-server index.';});
 $('sourceJump').onclick=()=>guard(()=>{const s=outline[Number($('sourceSymbols').value)];if(!s||outlineSource?.name!==$('sourceName').value||outlineSource?.text!==$('sourceText').value)throw Error('Refresh outline.');$('sourceText').focus();$('sourceText').setSelectionRange(s.start,s.end);sourcePosition();});
-$('sourceComplete').onclick=()=>guard(()=>{const field=$('sourceText'),prefix=$('sourcePrefix').value;suggestionSource={name:$('sourceName').value,text:field.value,start:field.selectionStart,end:field.selectionEnd,prefix};suggestions=sourceCompletions(field.value,sourceLanguage(suggestionSource.name),prefix);opts('sourceSuggestions',suggestions.map((s,i)=>[String(i),s]));$('sourceInsert').disabled=!suggestions.length;$('sourceResults').textContent=suggestions.length+' lexical suggestions.';});
-$('sourceInsert').onclick=()=>guard(()=>{const f=$('sourceText'),s=suggestionSource,value=suggestions[Number($('sourceSuggestions').value)];if(!s||!value||s.text!==f.value||s.name!==$('sourceName').value||s.prefix!==$('sourcePrefix').value)throw Error('Refresh completion suggestions.');const start=s.start===s.end&&s.text.slice(0,s.start).endsWith(s.prefix)?s.start-s.prefix.length:s.start;f.setRangeText(value,start,s.end,'end');f.dispatchEvent(new Event('input'));f.focus();});
-$('compilerParse').onclick=()=>guard(()=>{$('compilerResult').textContent=json(parseCompilerDiagnostics($('compilerLog').value));});
+function clearWorkspaceSymbols(){
+ $('workspaceSymbolRows').replaceChildren();$('workspaceSymbolStatus').textContent='Index current open documents to navigate symbols.';
+}
+$('workspaceSymbolQuery').addEventListener('input',clearWorkspaceSymbols);
+$('workspaceSymbolIndex').onclick=()=>guard(()=>{
+ clearWorkspaceSymbols();commitSource();
+ const owner=projectId,revision=generation,docs=structuredClone(sourceDocs),filter=$('workspaceSymbolQuery').value.trim().toLowerCase(),rows=[];
+ const encoder=new TextEncoder();let total=0;
+ for(const d of docs){if((total+=encoder.encode(d.text).length)>2000000)throw Error('Open document index exceeds source budget.');}
+ for(const [index,d] of docs.entries()){
+  for(const sym of sourceSymbols(d.text,sourceLanguage(d.name))){
+   if(filter&&!sym.name.toLowerCase().includes(filter)&&!d.name.toLowerCase().includes(filter))continue;
+   if(rows.length>=5000)throw Error('Too many matching declarations; narrow the filter.');
+   const line=d.text.slice(0,sym.start).split('\n').length;
+   rows.push([sym.name,sym.kind,d.name,line,button('Open symbol',()=>{
+    commitSource();const current=sourceDocs[index];
+    if(projectId!==owner||generation!==revision||!current||current.name!==d.name||current.text!==d.text||$('workspaceSymbolQuery').value.trim().toLowerCase()!==filter)throw Error('Source index is stale; rebuild it.');
+    switchSource(index);const field=$('sourceText');field.focus();field.setSelectionRange(sym.start,sym.end);sourcePosition();
+   })]);
+  }
+ }
+ table($('workspaceSymbolRows'),['Symbol','Kind','Document','Line','Action'],rows.slice(0,500));
+ $('workspaceSymbolStatus').textContent=rows.length+' approximate declarations · first 500 displayed · no semantic resolution.';
+});
+function suggestSource(atCursor){
+ const field=$('sourceText'),name=$('sourceName').value,start=field.selectionStart,end=field.selectionEnd;
+ suggestions=[];suggestionSource=null;opts('sourceSuggestions',[]);$('sourceInsert').disabled=true;
+ const token=field.value.slice(0,start).match(/[A-Za-z_$][\w$]*$/)?.[0]??'';
+ if(atCursor){
+  const prefix=start===end?token:field.value.slice(start,end);
+  if(!/^[A-Za-z_$][\w$]{0,99}$/.test(prefix))throw Error('Place the cursor after an identifier prefix or select one identifier.');
+  $('sourcePrefix').value=prefix;
+ }
+ const prefix=$('sourcePrefix').value;
+ if(!/^[A-Za-z_$][\w$]{0,99}$/.test(prefix))throw Error('Enter a valid identifier prefix.');
+ const replaceStart=start===end&&token===prefix?start-prefix.length:start;
+ suggestionSource={owner:projectId,revision:generation,index:sourceActive,name,text:field.value,start,end,prefix,replaceStart};
+ suggestions=sourceCompletions(field.value,sourceLanguage(name),prefix);
+ opts('sourceSuggestions',suggestions.map((value,i)=>[String(i),value]));
+ $('sourceInsert').disabled=!suggestions.length;$('sourceResults').textContent=suggestions.length+' lexical suggestions; local text only, not a language-server edit.';
+}
+$('sourceComplete').onclick=()=>guard(()=>suggestSource(false));
+$('sourceCompleteAtCursor').onclick=()=>guard(()=>suggestSource(true));
+$('sourcePrefix').addEventListener('input',()=>{suggestions=[];suggestionSource=null;opts('sourceSuggestions',[]);$('sourceInsert').disabled=true;});
+$('sourceInsert').onclick=()=>guard(()=>{
+ const f=$('sourceText'),s=suggestionSource,value=suggestions[Number($('sourceSuggestions').value)];
+ if(!s||!value||s.owner!==projectId||s.revision!==generation||s.index!==sourceActive||s.text!==f.value||s.name!==$('sourceName').value||s.prefix!==$('sourcePrefix').value||f.selectionStart!==s.start||f.selectionEnd!==s.end)throw Error('Source or cursor changed; refresh completion suggestions.');
+ f.setRangeText(value,s.replaceStart,s.end,'end');f.dispatchEvent(new Event('input'));f.focus();
+});
+function clearCompilerNavigation(){
+ $('compilerNavigation').replaceChildren();$('compilerNavigationStatus').textContent='Inspect the current log to navigate local documents.';
+}
+$('compilerLog').addEventListener('input',clearCompilerNavigation);
+$('compilerParse').onclick=()=>guard(()=>{
+ clearCompilerNavigation();commitSource();
+ const owner=projectId,revision=generation,log=$('compilerLog').value,docs=structuredClone(sourceDocs),rows=bindCompilerDiagnostics(docs,log);
+ $('compilerResult').textContent=json(rows);
+ const displayed=rows.slice(0,500).map(row=>[row.severity,row.file,row.line,row.column??'—',row.message,row.binding==='line-only'?button('Open line',()=>{
+  commitSource();
+  const current=sourceDocs[row.documentIndex],original=docs[row.documentIndex];
+  if(projectId!==owner||generation!==revision||$('compilerLog').value!==log||!current||current.name!==original.name||current.text!==original.text)throw Error('Document or compiler log changed; inspect diagnostics again.');
+  switchSource(row.documentIndex);const field=$('sourceText');field.focus();field.setSelectionRange(row.start,row.end);sourcePosition();
+ }):row.binding]);
+ table($('compilerNavigation'),['Severity','Document','Line','Reported column','Message','Local navigation'],displayed);
+ $('compilerNavigationStatus').textContent=rows.length+' parsed diagnostics · '+rows.filter(r=>r.binding==='line-only').length+' exact-name local line matches · first 500 displayed. Imported log provenance is unverified; columns are not mapped.';
+});
 let tracePage=0;
 function renderTrace(){
  if(!trace)return;const rows=filterRows(trace.rows,{query:$('traceFilter').value}),window=accessibleSamplePage(rows,tracePage,100);tracePage=window.page;
@@ -548,10 +1307,10 @@ for(const [id,delta] of [['tracePrevious',-1],['traceNext',1]])$(id).onclick=()=
 $('loadTrace').onclick=()=>guard(async()=>{$('loadTrace').disabled=true;try{const files=await Promise.all(['register','trace','evidence','features','upstream-baseline'].map(async name=>{const response=await fetch('requirements/'+name+'.json');if(!response.ok)throw Error('Register unavailable: '+name);return response.json();}));trace=buildTrace(...files);tracePage=0;$('traceExport').disabled=false;renderTrace();}finally{$('loadTrace').disabled=false;}});
 $('traceFilter').oninput=()=>{tracePage=0;guard(renderTrace);};$('traceExport').onclick=()=>guard(()=>{if(trace)download('zarc-trace.csv',exportCsv(filterRows(trace.rows,{query:$('traceFilter').value})),'text/csv');});$('traceNavigate').onclick=()=>navigate('requirements');
 
-const projectServices=mountProjectServices($,{t,snapshot:()=>serializeProject(project.snapshot()),install:next=>{if(!switchProject(next,{stored:true}))throw Error('Stored project replacement declined.');},canReplace:()=>!capturing&&!assetBusy&&!development.active(),markSaved:submitted=>{if(serializeProject(project.snapshot())===submitted){dirty=false;savedIds.add(projectId);if(projectIds.length===1)workspaceDirty=false;renderProject();}},notify,download,applySelection:id=>{if(project.snapshot().ecus.some(e=>e.id===id)&&selected!==id){selected=id;renderProject();}}});
+const projectServices=mountProjectServices($,{t,snapshot:()=>serializeProject(project.snapshot()),workspaceSnapshot:()=>workspace.exportText(),markWorkspaceSaved:submitted=>{if(workspace.exportText()===submitted){savedIds=new Set(projectIds);workspaceDirty=false;dirty=false;renderProject();}},install:next=>{if(!switchProject(next,{stored:true}))throw Error('Stored project replacement declined.');},canReplace:()=>!capturing&&!assetBusy&&!video&&!scenarioJob&&!draft.busy()&&!engineering.active()&&!development.active()&&engine.status!=='running',markSaved:submitted=>{if(serializeProject(project.snapshot())===submitted){dirty=false;savedIds.add(projectId);if(projectIds.length===1)workspaceDirty=false;renderProject();}},notify,download,applySelection:id=>{if(project.snapshot().ecus.some(e=>e.id===id)&&selected!==id){selected=id;renderProject();}}});
 shareEngineeringSelection=projectServices.share;
 const native=mountNativeRuntime($,notify,download,next=>{installRecording(next);navigate('measurement');},t,()=>project.snapshot());
-const draft=mountDraft($,{t,notify,download,table,button});const development=mountDevelopment($,notify,download,{t,identity:()=>projectId+':'+generation,documents:()=>{commitSource();return structuredClone(sourceDocs);},replace:docs=>{assistantSourceEpoch++;sourceDocs=structuredClone(docs);const d=sourceDocs[sourceActive];$('sourceName').value=d.name;$('sourceText').value=d.text;sourceDirty=d.dirty;invalidateSourceTools();sourcePosition();renderSourceDocs();}});
+const draft=mountDraft($,{t,notify,download,table,button,projectScope:()=>({id:projectId,configuration:serializeProject(project.snapshot())}),sourceDocuments:()=>{commitSource();return structuredClone(sourceDocs);}});const development=mountDevelopment($,notify,download,{t,identity:()=>projectId+':'+generation,documents:()=>{commitSource();return structuredClone(sourceDocs);},navigate:(index,expected,start,end)=>{commitSource();const doc=sourceDocs[index];if(!doc||doc.name!==expected.name||doc.text!==expected.text)throw Error('Local document changed.');switchSource(index);const field=$('sourceText');field.focus();field.setSelectionRange(start,end);sourcePosition();},replace:docs=>{assistantSourceEpoch++;sourceDocs=structuredClone(docs);const d=sourceDocs[sourceActive];$('sourceName').value=d.name;$('sourceText').value=d.text;sourceDirty=d.dirty;invalidateSourceTools();sourcePosition();renderSourceDocs();}});
 const measurementTools=mountMeasurementTools($,{table,button,guard,download,onFile,chart,notify,redraw:drawRecorded,t,displayNumber});
 const engineering=mountEngineering($,{onSafetyChange:value=>{allocationSafetyReview=value;renderAllocationPreview();},snapshot:()=>project.snapshot(),projectIdentity:()=>projectId+':'+generation,configurationText:()=>serializeProject(project.snapshot()),draft:()=>draft.snapshot().draft,recording:()=>recording,segments:scenarioSegments,onFile,guard,download,table,notify,t,displayDate:(value,options)=>i18n.date(value,options)});
 function refreshViewpoints(){opts('savedView',viewpoints.map((v,i)=>[String(i),v.name]));$('saveView').disabled=!renderer;$('loadView').disabled=!renderer||!viewpoints.length;$('removeView').disabled=!viewpoints.length;}
