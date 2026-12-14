@@ -575,7 +575,7 @@ $('sourceImportAll').onchange=event=>{
  });
 };
 let searchIndex=-1,replacePreview=null,outline=[],outlineSource=null,suggestions=[],suggestionSource=null;
-function invalidateSourceTools(){replacePreview=null;$('sourceApply').disabled=true;outline=[];outlineSource=null;opts('sourceSymbols',[]);$('sourceJump').disabled=true;suggestions=[];suggestionSource=null;opts('sourceSuggestions',[]);$('sourceInsert').disabled=true;searchIndex=-1;}
+function invalidateSourceTools(){clearWorkspaceSymbols();replacePreview=null;$('sourceApply').disabled=true;outline=[];outlineSource=null;opts('sourceSymbols',[]);$('sourceJump').disabled=true;suggestions=[];suggestionSource=null;opts('sourceSuggestions',[]);$('sourceInsert').disabled=true;searchIndex=-1;}
 function sourcePosition(){const field=$('sourceText'),lines=field.value.slice(0,field.selectionStart).split('\n');$('sourcePosition').textContent=t('sourcePosition',{line:displayNumber(lines.length,{useGrouping:false}),column:displayNumber(lines.at(-1).length+1,{useGrouping:false}),language:sourceLanguage($('sourceName').value)});}
 $('sourceText').addEventListener('input',()=>{invalidateSourceTools();sourcePosition();});$('sourceName').addEventListener('input',invalidateSourceTools);for(const event of ['keyup','click','select'])$('sourceText').addEventListener(event,sourcePosition);
 function sourceLineSpans(value){
@@ -603,6 +603,30 @@ $('sourceApply').onclick=()=>guard(()=>{const p=replacePreview;if(!p||$('sourceT
 $('sourceFormat').onclick=()=>guard(()=>{const field=$('sourceText'),next=formatSourceWhitespace(field.value);if(next!==field.value){field.value=next;field.dispatchEvent(new Event('input'));}notify('Trailing horizontal whitespace trimmed; no language-aware formatting claimed.');});
 $('sourceOutline').onclick=()=>guard(()=>{outlineSource={name:$('sourceName').value,text:$('sourceText').value};outline=sourceSymbols(outlineSource.text,sourceLanguage(outlineSource.name));opts('sourceSymbols',outline.map((s,i)=>[String(i),s.kind+' '+s.name]));$('sourceJump').disabled=!outline.length;$('sourceResults').textContent=outline.length+' approximate lexical declarations; not a language-server index.';});
 $('sourceJump').onclick=()=>guard(()=>{const s=outline[Number($('sourceSymbols').value)];if(!s||outlineSource?.name!==$('sourceName').value||outlineSource?.text!==$('sourceText').value)throw Error('Refresh outline.');$('sourceText').focus();$('sourceText').setSelectionRange(s.start,s.end);sourcePosition();});
+function clearWorkspaceSymbols(){
+ $('workspaceSymbolRows').replaceChildren();$('workspaceSymbolStatus').textContent='Index current open documents to navigate symbols.';
+}
+$('workspaceSymbolQuery').addEventListener('input',clearWorkspaceSymbols);
+$('workspaceSymbolIndex').onclick=()=>guard(()=>{
+ clearWorkspaceSymbols();commitSource();
+ const owner=projectId,revision=generation,docs=structuredClone(sourceDocs),filter=$('workspaceSymbolQuery').value.trim().toLowerCase(),rows=[];
+ const encoder=new TextEncoder();let total=0;
+ for(const d of docs){if((total+=encoder.encode(d.text).length)>2000000)throw Error('Open document index exceeds source budget.');}
+ for(const [index,d] of docs.entries()){
+  for(const sym of sourceSymbols(d.text,sourceLanguage(d.name))){
+   if(filter&&!sym.name.toLowerCase().includes(filter)&&!d.name.toLowerCase().includes(filter))continue;
+   if(rows.length>=5000)throw Error('Too many matching declarations; narrow the filter.');
+   const line=d.text.slice(0,sym.start).split('\n').length;
+   rows.push([sym.name,sym.kind,d.name,line,button('Open symbol',()=>{
+    commitSource();const current=sourceDocs[index];
+    if(projectId!==owner||generation!==revision||!current||current.name!==d.name||current.text!==d.text||$('workspaceSymbolQuery').value.trim().toLowerCase()!==filter)throw Error('Source index is stale; rebuild it.');
+    switchSource(index);const field=$('sourceText');field.focus();field.setSelectionRange(sym.start,sym.end);sourcePosition();
+   })]);
+  }
+ }
+ table($('workspaceSymbolRows'),['Symbol','Kind','Document','Line','Action'],rows.slice(0,500));
+ $('workspaceSymbolStatus').textContent=rows.length+' approximate declarations · first 500 displayed · no semantic resolution.';
+});
 function suggestSource(atCursor){
  const field=$('sourceText'),name=$('sourceName').value,start=field.selectionStart,end=field.selectionEnd;
  suggestions=[];suggestionSource=null;opts('sourceSuggestions',[]);$('sourceInsert').disabled=true;
