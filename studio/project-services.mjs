@@ -10,6 +10,24 @@ export function mountProjectServices($,{t,snapshot,install,canReplace,markSaved,
  const nativeOnly=Boolean(globalThis.zarcNativeWorkspace),client=nativeOnly?createNativeWorkspaceClient(globalThis.zarcNativeWorkspace):createRuntimeClient(),binding=createWorkspaceProjectBinding({read:()=>client.workspace('read'),save:(sha,workspace)=>client.workspace('save',sha,workspace)});
  let busy=false,known=null,build=null,epoch=0,closed=false,buildObservation='NOT_OBSERVED';
  const buildMonitor=$('buildMonitor'),buildLifecycleStatus=$('buildLifecycleStatus');
+ const artifactRefresh=$('buildArtifactRefresh'),artifactSelect=$('buildArtifactSelect'),artifactExport=$('buildArtifactExport'),artifactStatus=$('buildArtifactStatus'),artifactReport=$('buildArtifactReport');
+ let retainedArtifacts=[],artifactObservedAt=null;
+ function clearArtifactInventory(){
+  retainedArtifacts=[];artifactObservedAt=null;artifactSelect?.replaceChildren();
+  if(artifactReport)artifactReport.textContent='';
+  if(artifactStatus)artifactStatus.textContent='No retained artifact inventory observed.';
+ }
+ function selectedArtifact(){
+  if(!artifactSelect||artifactSelect.value==='')return null;
+  const index=Number(artifactSelect.value);
+  return Number.isSafeInteger(index)&&index>=0?retainedArtifacts[index]??null:null;
+ }
+ function renderArtifactMetadata(){
+  const record=selectedArtifact();
+  if(artifactReport)artifactReport.textContent=record?JSON.stringify({scope:'HOST_REPORTED_RETAINED_BUILD_METADATA',observedAt:artifactObservedAt,record},null,2):'';
+  if(artifactStatus&&artifactObservedAt)artifactStatus.textContent=retainedArtifacts.length+' retained builds · '+(record?'Selected: '+(record.artifactVerification??'NOT_AVAILABLE')+' · '+(record.artifactCount??0)+' artifact references reported.':'No build selected.')+' Acceptance NOT RUN.';
+ }
+
  let boundText=null,lastApplied=0,lastSelectionKey=null,selectionPending=false,pendingSelection=null,selectionEpoch=0;
  const shareControl=$('shareSelection'),selectionStatus=$('selectionStatus');
  const autosaveControl=$('nativeAutosave'),autosaveStatus=$('nativeAutosaveStatus'),autosaveOptions=$('nativeAutosaveOptions');
@@ -92,6 +110,9 @@ export function mountProjectServices($,{t,snapshot,install,canReplace,markSaved,
   if(buildLifecycleStatus.textContent!==label)buildLifecycleStatus.textContent=label;
  }
  function controls(){const connected=Boolean(client.session);
+  if(artifactRefresh)artifactRefresh.disabled=nativeOnly||closed||busy||!connected;
+  if(artifactSelect)artifactSelect.disabled=nativeOnly||closed||busy||!connected||!retainedArtifacts.length;
+  if(artifactExport)artifactExport.disabled=nativeOnly||closed||busy||!connected||!selectedArtifact();
   if(buildMonitor){buildMonitor.disabled=nativeOnly||closed||!connected;if(buildMonitor.disabled)buildMonitor.checked=false;}
   renderBuildLifecycle();
   if(storedRefresh)storedRefresh.disabled=!nativeOnly||closed||busy||!connected;
@@ -277,7 +298,7 @@ if(shareControl)shareControl.disabled=busy||!binding.state();$('storageLoad').di
  }
  const autosaveTimer=nativeOnly&&autosaveControl?setInterval(()=>{void autosaveTick();},1000):null;
  async function loadBound(before){const next=await binding.load();if(!canReplace()||snapshot()!==before||!confirm('Replace current editor with stored active configuration '+next.name+'?')){binding.invalidate();throw Error('Stored revision checked; local project unchanged.');}try{install(next);resetSelection(snapshot());}catch(e){binding.invalidate();throw e;}message('Loaded validated active project · '+binding.state().sha256.slice(0,12));}
- $('storageLoad').onclick=run(async()=>{stopAutosave();binding.invalidate();resetSelection();known=null;build=null;buildObservation='NOT_OBSERVED';const before=snapshot(),token=$('storageToken').value;$('storageToken').value='';if(token&&!nativeOnly)await client.connect(token);else if(!client.session)throw Error(t('tokenRequired'));known=await client.workspace('read');if(known.state==='VALID')await loadBound(before);else message('Disk workspace '+known.state+'; no editor replacement.');});
+ $('storageLoad').onclick=run(async()=>{clearArtifactInventory();stopAutosave();binding.invalidate();resetSelection();known=null;build=null;buildObservation='NOT_OBSERVED';const before=snapshot(),token=$('storageToken').value;$('storageToken').value='';if(token&&!nativeOnly)await client.connect(token);else if(!client.session)throw Error(t('tokenRequired'));known=await client.workspace('read');if(known.state==='VALID')await loadBound(before);else message('Disk workspace '+known.state+'; no editor replacement.');});
  $('storageInit').onclick=run(async()=>{stopAutosave();if(known?.state!=='MISSING'||!confirm('Create initial native workspace containing current project?'))return;const submitted=snapshot(),attempt=epoch,w=createProjectWorkspace();w.add(submitted);const result=await client.workspace('save',null,JSON.parse(w.exportText()));if(attempt!==epoch||result.state!=='VALID')throw Error('Storage initialization response no longer current. Reload.');known=result;await binding.load();if(snapshot()!==submitted){binding.invalidate();throw Error('Stored workspace created, but editor changed. Reload before saving.');}markSaved(submitted);resetSelection(submitted);message('Initial workspace saved · '+result.durability);});
  $('storageSave').onclick=run(async()=>{const submitted=snapshot();if(!binding.state()||!confirm(t('confirmSaveStored')))return;await binding.save(JSON.parse(submitted));known=await client.workspace('read');if(known.sha256!==binding.state()?.sha256){binding.invalidate();throw Error('Stored workspace changed after save; reload.');}markSaved(submitted);resetSelection(submitted);message('Stored project saved · '+known.sha256.slice(0,12));});
  $('storageRestore').onclick=run(async()=>{if(!known||!confirm('Restore the prior disk revision? Current disk bytes are retained by the storage service.'))return;stopAutosave();const before=snapshot();binding.invalidate();resetSelection();const expected=known.sha256;known=null;known=await client.workspace('restore',expected);if(known.state==='VALID')await loadBound(before);else message('Restored disk state '+known.state+'; local editor unchanged.');});
@@ -302,7 +323,23 @@ if(shareControl)shareControl.disabled=busy||!binding.state();$('storageLoad').di
   try{const current=await client.projectBuild('status');show(current);if(!current||current.id!==requested||!['PREPARING','RUNNING'].includes(current.state))throw Error('Observed build changed; cancellation not requested.');show(await client.projectBuild('cancel',{id:requested}));}
   catch(e){buildObservation='UNKNOWN';renderBuildLifecycle();throw e;}
  });
- $('buildHistory').onclick=run(async()=>{$('buildReport').textContent=JSON.stringify(await client.projectBuildHistory(),null,2);});
+ async function loadArtifactInventory(){
+  clearArtifactInventory();
+  const attempt=epoch;
+  const records=await client.projectBuildHistory();
+  if(closed||epoch!==attempt)throw Error('Local session changed during artifact inventory read.');
+  retainedArtifacts=structuredClone(records);artifactObservedAt=new Date().toISOString();
+  artifactSelect?.replaceChildren(...retainedArtifacts.map((r,i)=>new Option(r.retained+' · '+r.state+' · '+(r.artifactVerification??'NOT_AVAILABLE'),String(i))));
+  renderArtifactMetadata();
+  return records;
+ }
+ $('buildHistory').onclick=run(async()=>{$('buildReport').textContent=JSON.stringify(await loadArtifactInventory(),null,2);},{preserveAutosaveCandidate:true});
+ if(artifactRefresh)artifactRefresh.onclick=run(loadArtifactInventory,{preserveAutosaveCandidate:true});
+ if(artifactSelect)artifactSelect.onchange=()=>{renderArtifactMetadata();controls();};
+ if(artifactExport)artifactExport.onclick=run(async()=>{
+  const record=selectedArtifact();if(!record||!artifactObservedAt)throw Error('Refresh and select retained build metadata.');
+  download('zarc-retained-build-metadata.json',JSON.stringify({schema:'zarc.studio.retained-build-metadata/1',scope:'HOST_REPORTED_METADATA_ONLY',observedAt:artifactObservedAt,record,independentArtifactVerification:'NOT RUN',acceptance:'NOT RUN'},null,2),'application/json');
+ },{preserveAutosaveCandidate:true});
  const followBuild=run(async()=>{
   try{await observeBuild();}
   catch(e){if(buildMonitor)buildMonitor.checked=false;message('Build monitoring paused: '+e.message);notify('Build status unavailable. Refresh explicitly before another action.');}
@@ -315,5 +352,5 @@ if(shareControl)shareControl.disabled=busy||!binding.state();$('storageLoad').di
  if(nativeOnly){message('Local shared workspace selected. Load/check or initialize the stored project; no token required.');$('buildReport').textContent='Local workspace storage grant only. Native build is not authorized.';}
  function dockBinding(){const b=binding.state();return nativeOnly&&!busy&&!closed&&b&&boundText===snapshot()?{sha256:b.sha256,index:b.index}:null;}
  async function adoptDock(offer,stillFresh){if(!nativeOnly||busy||closed||binding.state()||!stillFresh())throw Error('Fresh saved-project destination required');busy=true;controls();try{const before=snapshot();known=await client.workspace('read');if(known.state!=='VALID'||known.sha256!==offer.sha256)throw Error('Saved revision changed');const next=await binding.load(),b=binding.state();if(!b||b.sha256!==offer.sha256||b.index!==offer.index||snapshot()!==before||!stillFresh()||!canReplace())throw Error('Dock destination or saved revision changed');install(next);markSaved(snapshot());resetSelection(snapshot());message('Bound to saved docked project · '+b.sha256.slice(0,12));}catch(e){binding.invalidate();resetSelection();throw e;}finally{busy=false;controls();}}
- controls();return {busy:()=>busy,dockBinding,adoptDock,share(id){if(sharingBinding()){pendingSelection=id;void selectionTick();}},invalidate(){epoch++;stopAutosave();binding.invalidate();resetSelection();known=null;message('Local project replaced. Load stored context before writing.');controls();},close(){closed=true;epoch++;stopAutosave();if(buildTimer!==null)clearInterval(buildTimer);if(buildMonitor)buildMonitor.checked=false;if(autosaveTimer!==null)clearInterval(autosaveTimer);binding.invalidate();resetSelection();if(timer!==null)clearInterval(timer);if(revisionTimer!==null)clearInterval(revisionTimer);window.removeEventListener('focus',onFocus);client.disconnect();}};
+ controls();return {busy:()=>busy,dockBinding,adoptDock,share(id){if(sharingBinding()){pendingSelection=id;void selectionTick();}},invalidate(){epoch++;clearArtifactInventory();stopAutosave();binding.invalidate();resetSelection();known=null;message('Local project replaced. Load stored context before writing.');controls();},close(){closed=true;epoch++;stopAutosave();if(buildTimer!==null)clearInterval(buildTimer);if(buildMonitor)buildMonitor.checked=false;if(autosaveTimer!==null)clearInterval(autosaveTimer);binding.invalidate();resetSelection();if(timer!==null)clearInterval(timer);if(revisionTimer!==null)clearInterval(revisionTimer);window.removeEventListener('focus',onFocus);client.disconnect();}};
 }
