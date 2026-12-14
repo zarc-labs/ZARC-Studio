@@ -291,3 +291,27 @@ test('exclusive numeric bounds reject malformed definitions and enforce strict b
   for (const value of [-1, 0, 2, 3]) assert.ok(validate(value, schema).length);
   assert.deepEqual(validate('unconstrained', {exclusiveMinimum: 0}), []);
 });
+
+// Candidate comparison is offline and review-only; the current package authority is unchanged.
+test('the pinned OAIF review candidate agrees with the existing delivery schema',async()=>{
+ const pin=JSON.parse(read('docs/oaif-review-pin.json'));
+ const manifestBytes=readFileSync(path.join(ROOT,'docs/oaif-review-manifest.json'));
+ const candidate=JSON.parse(manifestBytes);
+ assert.equal(pin.schema,'oaif.consumer-review-pin/1');
+ assert.equal(pin.candidate_repository,'zarc-labs/OAIF');
+ assert.match(pin.candidate_commit,/^[0-9a-f]{40}$/);
+ assert.equal(pin.status,'REVIEW_ONLY');
+ assert.equal(pin.normative_admission,false);
+ assert.equal(await gitBlob(manifestBytes,globalThis.crypto),pin.manifest_git_blob);
+ assert.equal(candidate.version,pin.candidate_version);
+ assert.equal(candidate.authority,pin.authority);
+ assert.equal(pin.authority,'zarc-labs/ZARC');
+ assert.equal(candidate.normative_admission,false);
+ assert.equal(candidate.contracts.length,1);
+ const contract=candidate.contracts[0],local=(await load()).digests['interfaces/schemas/engineering-exchange/delivery.json'];
+ assert.equal(contract.id,'synthetic.one-to-many-delivery/1');
+ assert.equal(contract.license,'MIT');
+ assert.equal(contract.sha256,local.sha256);
+ assert.equal(contract.git_blob,local.git_blob);
+ assert.equal(contract.bytes,local.bytes);
+});
