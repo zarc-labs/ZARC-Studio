@@ -19,7 +19,7 @@ const resetOverlays=async(activePage)=>{
     return {...closed,result:closed.remaining?'FAIL':closed.closed?'PASS':'NOT NEEDED'};
   }catch(error){return {result:'FAIL',error:String(error.stack??error)};}
 };
-const check=async(id,fn)=>{try{const observations=await fn();report.checks.push({id,result:'PASS',observations});}catch(e){const finding={id,result:'FAIL',error:String(e.stack??e)};report.checks.push(finding);finding.recovery=await resetOverlays(page);}};
+const check=async(id,fn,activePage=page,checks=report.checks)=>{try{const observations=await fn();checks.push({id,result:'PASS',observations});}catch(e){const finding={id,result:'FAIL',error:String(e.stack??e)};checks.push(finding);finding.recovery=await resetOverlays(activePage);}};
 const views=['vehicle','architecture','hardware','software','simulation','measurement','diagnostics','requirements','verification','project','assistant'];
 const tags=['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa'];
 try{
@@ -34,6 +34,27 @@ try{
  await page.goto(origin+'/');await page.waitForFunction(()=>document.querySelector('#nav')?.children.length===11);
  await page.waitForFunction(()=>document.querySelector('#renderState').textContent!=='Initializing renderer',{},{timeout:60000});
  report.browser=await browser.version();
+ await check('modal-recovery-regression',async()=>{
+   const fixture=await context.newPage(),findings=[];
+   try{
+     await fixture.setContent('<button id="next">Next</button><dialog id="fixture"><button>Close</button></dialog>');
+     await check('deliberately-failing-fixture',async()=>{
+       await fixture.locator('#fixture').evaluate(dialog=>dialog.showModal());
+       throw new Error('expected fixture failure');
+     },fixture,findings);
+     assert.equal(findings[0].result,'FAIL');
+     assert.match(findings[0].error,/expected fixture failure/);
+     assert.deepEqual(findings[0].recovery,{closed:1,remaining:0,result:'PASS'});
+     assert.equal(await fixture.locator('dialog[open]').count(),0);
+     await fixture.locator('#next').focus();
+     assert.equal(await fixture.locator(':focus').getAttribute('id'),'next');
+     assert.equal((await resetOverlays(fixture)).result,'NOT NEEDED');
+     const refused=await resetOverlays({evaluate:async()=>{throw new Error('fixture recovery failure');}});
+     assert.equal(refused.result,'FAIL');
+     assert.match(refused.error,/fixture recovery failure/);
+     return {isolatedFixture:'PASS',originalFailurePreserved:true,subsequentFocusRestored:true};
+   }finally{await fixture.close();}
+ });
  await check('skip-link-from-document-start',async()=>{await page.keyboard.press('Tab');assert.equal(await page.locator(':focus').getAttribute('class'),'skip');await page.keyboard.press('Enter');assert.equal(await page.locator(':focus').getAttribute('id'),'workbench');});
  for(const view of views){await check('keyboard-navigation-'+view,()=>go(view));await scan('dark/'+view);}
  await check('tab-roving-reorder-close-focus',async()=>{await go('vehicle');await go('architecture');await press('tab-architecture','Home');assert.equal(await page.locator(':focus').getAttribute('id'),'tab-vehicle');await press('tabLater');assert.equal(await page.locator(':focus').getAttribute('id'),'tab-vehicle');const tabs=await page.getByRole('tab').allTextContents();assert.notEqual(tabs[0],'Vehicle');await press('tabClose');assert.equal(await page.getByRole('tab',{name:'Vehicle',exact:true}).count(),0);assert.equal(await page.locator(':focus').getAttribute('role'),'tab');});
