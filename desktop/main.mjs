@@ -25,7 +25,7 @@ const assets=new Map([
  ...['view','review','virtual-ecu'].map(n=>['/diagnostics/'+n+'.mjs','diagnostics/'+n+'.mjs']),
  ...['draft-model','trace-model','reqif','artifact-signature','draft-store','upstream-applicability'].map(n=>['/requirements/'+n+'.mjs','requirements/'+n+'.mjs']),
  ...['register','trace','evidence','features','upstream-baseline'].map(n=>['/requirements/'+n+'.json','requirements/'+n+'.json']),
- ['/node_modules/babylonjs/babylon.js','node_modules/babylonjs/babylon.js'],['/ui/runtime-client.mjs','ui/runtime-client.mjs'],['/ui/native-workspace-client.mjs','ui/native-workspace-client.mjs'],['/docs/requirements.md','docs/requirements.md']
+ ['/node_modules/babylonjs/babylon.js','node_modules/babylonjs/babylon.js'],['/ui/runtime-client.mjs','ui/runtime-client.mjs'],['/ui/response-text.mjs','ui/response-text.mjs'],['/ui/native-workspace-client.mjs','ui/native-workspace-client.mjs'],['/docs/requirements.md','docs/requirements.md']
 ]);
 const mime=path=>path.endsWith('.hdr')?'application/octet-stream':path.endsWith('.html')?'text/html; charset=utf-8':path.endsWith('.css')?'text/css; charset=utf-8':path.endsWith('.json')?'application/json; charset=utf-8':path.endsWith('.md')?'text/plain; charset=utf-8':'text/javascript; charset=utf-8';
 const headers={
