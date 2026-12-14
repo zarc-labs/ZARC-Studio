@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'runtime/bridge.py'
+      - 'runtime/native-host-revision.txt'
       - 'runtime/bridge.mjs'
       - 'runtime/fixtures/native_qemu_pair.cpp'
       - 'tests/native-grant.test.mjs'
@@ -12,14 +13,13 @@ on:
     branches: [main]
     paths:
       - 'runtime/bridge.py'
+      - 'runtime/native-host-revision.txt'
       - 'runtime/bridge.mjs'
       - 'tests/native-grant.test.mjs'
       - '.github/workflows/runtime-lockstep.yml'
   workflow_dispatch:
 permissions:
   contents: read
-env:
-  ZARC_COMMIT: 9800eea6666e158f48b291eda43d99078f0bb36e
 jobs:
   synchronized-campaign:
     runs-on: ubuntu-24.04
@@ -37,8 +37,12 @@ jobs:
       - name: Checkout source and install pinned upstream build prerequisites
         run: |
           set -euxo pipefail
+          ZARC_COMMIT=$(cat runtime/native-host-revision.txt)
+          [[ "$ZARC_COMMIT" =~ ^[a-f0-9]{40}$ ]]
           git clone --no-checkout https://github.com/zarc-labs/ZARC.git "$RUNNER_TEMP/zarc-source"
           git -C "$RUNNER_TEMP/zarc-source" checkout --detach "$ZARC_COMMIT"
+          test "$(git -C "$RUNNER_TEMP/zarc-source" rev-parse HEAD)" = "$ZARC_COMMIT"
+          printf 'ZARC_COMMIT=%s\n' "$ZARC_COMMIT" >> "$GITHUB_ENV"
           bash "$RUNNER_TEMP/zarc-source/.github/scripts/install-native-host-tools.sh" synchronized
           sudo apt-get install -y --no-install-recommends bubblewrap apparmor-profiles apparmor-utils qemu-system-arm
           python3 -m venv "$RUNNER_TEMP/renode-venv"
