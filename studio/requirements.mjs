@@ -68,7 +68,32 @@ export function mountDraft($,{t,notify,download,table,button,projectScope=null,s
   appendDraftLink('source','local-source:'+hash+':'+doc.name);
   sourceStatus.textContent='Pending exact source reference · '+doc.name+' · '+hash.slice(0,12)+'. Submit the requirement to retain it.';
  });
- function reset(){formDirty=false;editing=null;$('draftId').value='';$('draftId').readOnly=false;$('draftStatement').value='';$('draftAcceptance').value='';$('draftLinks').value='[]';$('draftParent').value='';}
+ const verificationFile=$('draftVerificationFile'),verificationTest=$('draftVerificationTest'),verificationAddTest=$('draftVerificationAddTest'),verificationStatus=$('draftVerificationStatus');
+ let evidenceReadGeneration=0;
+ function clearVerificationInput(){
+  evidenceReadGeneration++;verificationFile.value='';verificationTest.value='';
+  verificationStatus.textContent='No evidence file inspected.';
+ }
+ verificationAddTest.onclick=()=>guard(()=>{
+  const id=verificationTest.value.trim();
+  if(!/^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$/.test(id))throw Error('Enter a bounded declared test identifier.');
+  appendDraftLink('test',id);verificationStatus.textContent='Pending declared test link '+id+' · execution and acceptance NOT RUN.';
+ });
+ verificationFile.onchange=()=>guard(async()=>{
+  const file=verificationFile.files?.[0];verificationFile.value='';if(!file)return;
+  if(storageBusy||draft.state!=='DRAFT')throw Error('Open an editable local requirement first.');
+  if(!Number.isSafeInteger(file.size)||file.size<1||file.size>16000000||typeof file.name!=='string'||!file.name.trim()||file.name.length>150||/[\\/]/.test(file.name)||/[\u0000-\u001f\u007f]/.test(file.name))throw Error('Choose a named local evidence file up to 16 MB.');
+  const context=projectScope?.(),attempt=epoch,before=editorStamp(),read=++evidenceReadGeneration;
+  if(!context)throw Error('Active project configuration required.');
+  verificationStatus.textContent='Reading selected file for local digest only.';
+  const bytes=await file.arrayBuffer();
+  if(bytes.byteLength!==file.size)throw Error('File size changed during read.');
+  const hash=await sha256Bytes(bytes);
+  if(read!==evidenceReadGeneration||epoch!==attempt||!scopeMatches(context)||editorStamp()!==before||storageBusy||draft.state!=='DRAFT')throw Error('Project or requirement changed during evidence inspection; select again.');
+  appendDraftLink('evidence','local-file:'+hash+':'+file.size+':'+file.name);
+  verificationStatus.textContent='Pending file reference · '+file.name+' · '+file.size+' bytes · SHA-256 '+hash+'. Evidence contents and acceptance NOT VERIFIED. Submit requirement to retain link.';
+ });
+ function reset(){clearVerificationInput();formDirty=false;editing=null;$('draftId').value='';$('draftId').readOnly=false;$('draftStatement').value='';$('draftAcceptance').value='';$('draftLinks').value='[]';$('draftParent').value='';}
  function render(){const p=draft.state==='DRAFT';$('draftState').textContent='Local '+draft.state+' · revision '+draft.revision+' · '+draft.records.length+' requirements';$('draftApply').disabled=!p;$('draftSubmit').disabled=!p||!draft.records.length;$('draftFreeze').disabled=draft.state!=='IN_REVIEW';$('draftReopen').disabled=p;
   const old=$('draftParent').value;$('draftParent').replaceChildren(new Option('No parent',''),...draft.records.filter(r=>r.id!==editing).map(r=>new Option(r.id,r.id)));if([...$('draftParent').options].some(o=>o.value===old))$('draftParent').value=old;
   table($('draftRows'),['ID','Kind','Statement','Parent','Action'],draft.records.slice(0,500).map(r=>[r.id,r.kind,r.statement,r.parent??'None',button(p?'Edit':'Inspect',()=>{editing=r.id;$('draftId').value=r.id;$('draftId').readOnly=true;$('draftKind').value=r.kind;$('draftStatement').value=r.statement;$('draftAcceptance').value=r.acceptance;$('draftLinks').value=JSON.stringify(r.links,null,2);render();$('draftParent').value=r.parent??'';})]));
@@ -78,6 +103,7 @@ export function mountDraft($,{t,notify,download,table,button,projectScope=null,s
   const now=projectScope?.();return Boolean(now&&now.id===context.id&&now.configuration===context.configuration);
  }
  function storageControls(){
+  for(const control of [verificationFile,verificationTest,verificationAddTest])control.disabled=storageBusy||draft.state!=='DRAFT';
   if(sourceAdd)sourceAdd.disabled=storageBusy||draft.state!=='DRAFT'||!sourceInventory.length||!scopeMatches(sourceContext);
   if(architectureAdd)architectureAdd.disabled=storageBusy||draft.state!=='DRAFT'||!architectureTargets.length||!scopeMatches(architectureContext);
   for(const id of ['draftLoad','draftSlot'])$(id).disabled=storageBusy;
@@ -141,5 +167,5 @@ export function mountDraft($,{t,notify,download,table,button,projectScope=null,s
  });
  $('draftSubmit').onclick=()=>guard(()=>{change({type:'submit'});reset();render();});
  $('draftFreeze').onclick=()=>guard(()=>{if(!confirm(t('confirmFreezeDraft')))return;change({type:'freeze',reviewer:$('draftReviewer').value.trim(),reason:$('draftReason').value.trim()});reset();render();});
- $('draftReopen').onclick=()=>guard(()=>{change({type:'reopen'});reset();render();});render();return {configurationChanged(){clearSourceInventory();clearArchitectureTargets();if(scopedContext&&!scopeMatches(scopedContext)){epoch++;detachStorage();$('draftSlot').value='';$('draftStorageStatus').textContent='Configuration changed; local draft retained. Load/check current configuration before saving.';}},busy:()=>storageBusy,dirty:()=>dirty||formDirty,snapshot:()=>({draft:structuredClone(draft),dirty,formDirty,editing,form:Object.fromEntries(fields.map(id=>[id,$(id).value]))}),restore(value){epoch++;clearSourceInventory();clearArchitectureTargets();detachStorage();$('draftSlot').value='';$('draftInspection').textContent='';draft=value?validateDraft(structuredClone(value.draft)):newDraft();dirty=value?.dirty??false;reset();editing=value?.editing??null;render();for(const id of fields)if(typeof value?.form?.[id]==='string')$(id).value=value.form[id];$('draftId').readOnly=Boolean(editing);formDirty=value?.formDirty??false;}};
+ $('draftReopen').onclick=()=>guard(()=>{change({type:'reopen'});reset();render();});render();return {configurationChanged(){clearVerificationInput();clearSourceInventory();clearArchitectureTargets();if(scopedContext&&!scopeMatches(scopedContext)){epoch++;detachStorage();$('draftSlot').value='';$('draftStorageStatus').textContent='Configuration changed; local draft retained. Load/check current configuration before saving.';}},busy:()=>storageBusy,dirty:()=>dirty||formDirty,snapshot:()=>({draft:structuredClone(draft),dirty,formDirty,editing,form:Object.fromEntries(fields.map(id=>[id,$(id).value]))}),restore(value){epoch++;clearSourceInventory();clearArchitectureTargets();detachStorage();$('draftSlot').value='';$('draftInspection').textContent='';draft=value?validateDraft(structuredClone(value.draft)):newDraft();dirty=value?.dirty??false;reset();editing=value?.editing??null;render();for(const id of fields)if(typeof value?.form?.[id]==='string')$(id).value=value.form[id];$('draftId').readOnly=Boolean(editing);formDirty=value?.formDirty??false;}};
 }
