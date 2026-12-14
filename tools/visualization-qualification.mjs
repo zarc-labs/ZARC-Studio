@@ -11,13 +11,14 @@ const origin='http://127.0.0.1:8760',profile=process.env.ZARC_GPU_PROFILE??'defa
 assert.ok(['default','software'].includes(profile),'Unknown GPU profile');
 mkdirSync('build/browser',{recursive:true});const output=mkdtempSync('build/browser/visualization-');
 const report={schema:'zarc-studio.visualization-diagnostic/1',revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),profile,startedAt:new Date().toISOString(),status:'incomplete',visualReview:'NOT REVIEWED',hardwareQualification:'NOT ASSERTED',checks:[],captures:[],statistics:[],sources:{}};
-const errors=[],external=[];let browser;
+const errors=[],external=[];let browser,stage='source verification';
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 try{
  for(const path of ['lab/renderer.mjs','lab/vehicle-geometry.mjs','lab/gltf.mjs','lab/domain.mjs','node_modules/babylonjs/babylon.js','examples/lab-asset.glb','examples/reference-vehicles/ev.glb','examples/reference-vehicles/ice.glb','examples/reference-vehicles/hybrid.glb','examples/reference-vehicles/commercial.glb','examples/reference-vehicles/manifest.json','lab/assets/studio_small_03_1k.hdr','lab/assets/studio_small_03.manifest.json']){
   const served=await fetch(origin+'/'+path);assert.equal(served.status,200,path);
   const bytes=Buffer.from(await served.arrayBuffer());assert.deepEqual(bytes,readFileSync(path),path);report.sources[path]=sha(bytes);
  }
+ stage='browser launch';
  browser=await chromium.launch({headless:true,channel:process.env.PW_CHANNEL||undefined,args:['--disable-dev-shm-usage',...(profile==='software'?['--use-angle=swiftshader','--enable-unsafe-swiftshader']:[])]});
  const context=await browser.newContext({viewport:{width:1600,height:1000},reducedMotion:'reduce',serviceWorkers:'block'}),page=await context.newPage();
  page.on('pageerror',e=>errors.push(e.message));
@@ -27,6 +28,7 @@ try{
   if(url.origin===origin||url.protocol==='blob:'||url.protocol==='data:')return route.continue();
   external.push(url.origin);return route.abort();
  });
+ stage='renderer initialization';
  await page.goto(origin+'/__visualization-test');
  await page.evaluate(async()=>{
   const {makeRenderer}=await import('/lab/renderer.mjs'),{template}=await import('/lab/domain.mjs');
@@ -35,10 +37,12 @@ try{
   testRenderer.setReducedMotion(true);testRenderer.setIdleRendering(false);testRenderer.setFlows(false);
  });
  for(const kind of ['EV','ICE','Hybrid','Commercial']){
+  stage=`${kind}: geometry initialization`;
   await page.evaluate(kind=>{
    const r=testRenderer;r.sync(testTemplate(kind,'zonal'),'ecu-0');r.setView('solid');r.setCamera('engineering');r.setLighting('softbox');r.quality('cinematic');
   },kind);
   await page.waitForFunction(()=>testRenderer.stats().detail==='high');
+  stage=`${kind}: controls`;
   const controls=await page.evaluate(()=>{
    const r=testRenderer,views=['xray','solid','wireframe','transparent','exploded','isolated','network','power','allocation','services'],cameras=['engineering','chase','cockpit','interior','top','side','front','rear','low-front'];
    for(const v of views)r.setView(v);r.setView('solid');
@@ -56,6 +60,7 @@ try{
   });
   report.checks.push({kind,controls,status:'completed without exception; appearance not reviewed'});
   for(const [mode,detail] of [['battery','low'],['high','standard'],['cinematic','high']]){
+   stage=`${kind}: quality ${mode}`;
    await page.evaluate(mode=>testRenderer.quality(mode),mode);
    await page.waitForFunction(detail=>testRenderer.stats().detail===detail,detail);
    const before=await page.evaluate(()=>testRenderer.stats());await page.waitForTimeout(3000);
@@ -64,6 +69,7 @@ try{
    report.statistics.push({kind,mode,detail,framesDuringInterval:after.renderedFrames-before.renderedFrames,stats:after});
   }
   for(const width of [1920,2560,3840]){
+   stage=`${kind}: image ${width}`;
    const data=await page.evaluate(width=>testRenderer.captureImage(width),width);
    assert.match(data,/^data:image\/png;base64,/);const bytes=Buffer.from(data.split(',')[1],'base64');
    assert.equal(bytes.readUInt32BE(16),width);assert.equal(bytes.readUInt32BE(20),width*9/16);
@@ -71,6 +77,7 @@ try{
    report.captures.push({kind,width,height:width*9/16,file,bytes:bytes.length,sha256:sha(bytes),review:'NOT REVIEWED'});
   }
  }
+ stage='photographic environment';
  const photo=await page.evaluate(async()=>{const r=testRenderer;try{const provenance=await r.loadBundledEnvironment();return {status:'loaded',provenance};}catch(e){return {status:'not loaded',reason:String(e)};}});
  if(photo.status==='loaded')assert.equal(photo.provenance.sha256,report.sources['lab/assets/studio_small_03_1k.hdr']);report.checks.push({photographicEnvironment:photo});
  if(photo.status==='loaded'){
@@ -78,11 +85,13 @@ try{
   assert.equal(bytes.readUInt32BE(16),1920);assert.equal(bytes.readUInt32BE(20),1080);writeFileSync(join(output,file),bytes);report.captures.push({kind:'Commercial',environment:'bundled-studio',width:1920,height:1080,file,bytes:bytes.length,sha256:sha(bytes),review:'NOT REVIEWED'});
   await page.evaluate(()=>testRenderer.setEnvironment('ldr'));
  }
+ stage='WebGPU probe';
  report.webGPU=await page.evaluate(()=>testRenderer.probeWebGPU());
  // Record actual render buffer into a local browser encoder, then decode its metadata.
  // Capture 1080p, 1440p and 4K briefly; unsupported combinations are explicit failures.
  report.video=[];
  for(const width of [1920,2560,3840]){
+  stage=`video ${width}: capture`;
   const video=await page.evaluate(async width=>{
    const r=testRenderer,canvas=document.querySelector('canvas'),size=r.beginVideo(width);
    let stream,recorder;
@@ -108,6 +117,7 @@ try{
   const data=video.data,bytes=Buffer.from(data.split(',')[1],'base64'),file='cinematic-'+width+'.'+(video.mimeType.includes('mp4')?'mp4':'webm');
   assert.equal(bytes.length,video.bytes);assert.ok(bytes.length>0);writeFileSync(join(output,file),bytes);
   delete video.data;const entry={...video,file,sha256:sha(bytes),decode:'NOT COMPLETED',review:'NOT REVIEWED'};report.video.push(entry);
+  stage=`video ${width}: decode`;
   try{
    const dimensions=await page.evaluate(async data=>{
     const blob=await (await fetch(data)).blob(),url=URL.createObjectURL(blob),player=document.createElement('video');player.muted=true;
@@ -120,6 +130,7 @@ try{
    entry.decode='PASS';
   }catch(e){entry.decode='FAIL';entry.decodeError=String(e);throw e;}
  }
+ stage='asset loading and recovery';
  const asset=await page.evaluate(async()=>{
   const r=testRenderer,bytes=await (await fetch('/examples/lab-asset.glb')).arrayBuffer(),file=new File([bytes],'fixture.glb'),stages=[];
   const result=await r.loadAsset(file,{onProgress:(stage,fraction)=>stages.push({stage,fraction})});
@@ -132,7 +143,8 @@ try{
   r.clearAsset();const reference=[];for(const kind of ['ev','ice','hybrid','commercial']){const file=new File([await (await fetch('/examples/reference-vehicles/'+kind+'.glb')).arrayBuffer()],kind+'.glb');const loaded=await r.loadAsset(file);reference.push({kind,sha256:loaded.sha256,triangles:loaded.triangles});r.clearAsset();}return {result,stages,rejected,cancelled,reference};
  });
  assert.equal(asset.result.sha256,report.sources['examples/lab-asset.glb']);for(const item of asset.reference)assert.equal(item.sha256,report.sources['examples/reference-vehicles/'+item.kind+'.glb']);report.checks.push({asset,status:'passed'});
+ stage='renderer disposal and final assertions';
  await page.evaluate(()=>testRenderer.dispose());
  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);report.status='executed; independent visual review required';
-} catch(e){report.error=String(e);process.exitCode=1;}
+} catch(e){report.error=String(e);report.failedStage=stage;console.error(`Visualization diagnostic failed at ${stage}:`,e);process.exitCode=1;}
 finally{report.finishedAt=new Date().toISOString();report.pageErrors=errors;report.externalRequests=external;writeFileSync(join(output,'report.json'),JSON.stringify(report,null,2));await browser?.close();console.log(output);}
