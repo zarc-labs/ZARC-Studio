@@ -111,7 +111,7 @@
       "evidence": "NOT RUN",
       "source_trace": {
         "state": "PARTIAL",
-        "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
+        "basis": "45350bc9580ddf6674edfed45c86a8a702ab66e4",
         "scope": "Declared types, add/reposition, rehost, removal and graph validation; dedicated replacement and physical effects remain open.",
         "design": {
           "path": "docs/architecture.md",
@@ -144,7 +144,7 @@
         "workflow": {
           "path": ".github/workflows/verify.yml",
           "job": "verify",
-          "blob": "b755c43bd0a3a7e827b4dc5a18547f9d9fa12aa5"
+          "blob": "a87f890aa5ebe718172c7448aefc5aee2a481d2d"
         }
       }
     },
@@ -155,7 +155,7 @@
       "evidence": "NOT RUN",
       "source_trace": {
         "state": "PARTIAL",
-        "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
+        "basis": "45350bc9580ddf6674edfed45c86a8a702ab66e4",
         "scope": "Declared affected services and signals; broader impact not modelled.",
         "design": {
           "path": "docs/architecture.md",
@@ -188,7 +188,7 @@
         "workflow": {
           "path": ".github/workflows/verify.yml",
           "job": "verify",
-          "blob": "b755c43bd0a3a7e827b4dc5a18547f9d9fa12aa5"
+          "blob": "a87f890aa5ebe718172c7448aefc5aee2a481d2d"
         }
       }
     },
@@ -199,7 +199,7 @@
       "evidence": "NOT RUN",
       "source_trace": {
         "state": "PARTIAL",
-        "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
+        "basis": "45350bc9580ddf6674edfed45c86a8a702ab66e4",
         "scope": "Declared capability, enabled state, CPU and graph checks; full safety/timing constraints remain open.",
         "design": {
           "path": "docs/architecture.md",
@@ -232,7 +232,7 @@
         "workflow": {
           "path": ".github/workflows/verify.yml",
           "job": "verify",
-          "blob": "b755c43bd0a3a7e827b4dc5a18547f9d9fa12aa5"
+          "blob": "a87f890aa5ebe718172c7448aefc5aee2a481d2d"
         }
       }
     },
@@ -243,7 +243,7 @@
       "evidence": "NOT RUN",
       "source_trace": {
         "state": "PARTIAL",
-        "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
+        "basis": "45350bc9580ddf6674edfed45c86a8a702ab66e4",
         "scope": "Five declared architectures; physical topology qualification open.",
         "design": {
           "path": "docs/architecture.md",
@@ -271,7 +271,7 @@
         "workflow": {
           "path": ".github/workflows/verify.yml",
           "job": "verify",
-          "blob": "b755c43bd0a3a7e827b4dc5a18547f9d9fa12aa5"
+          "blob": "a87f890aa5ebe718172c7448aefc5aee2a481d2d"
         }
       }
     },
@@ -282,7 +282,7 @@
       "evidence": "NOT RUN",
       "source_trace": {
         "state": "PARTIAL",
-        "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
+        "basis": "45350bc9580ddf6674edfed45c86a8a702ab66e4",
         "scope": "In-memory transactions; durable collaborative history not established.",
         "design": {
           "path": "docs/architecture.md",
@@ -315,7 +315,7 @@
         "workflow": {
           "path": ".github/workflows/verify.yml",
           "job": "verify",
-          "blob": "b755c43bd0a3a7e827b4dc5a18547f9d9fa12aa5"
+          "blob": "a87f890aa5ebe718172c7448aefc5aee2a481d2d"
         }
       }
     },
@@ -326,7 +326,7 @@
       "evidence": "NOT RUN",
       "source_trace": {
         "state": "PARTIAL",
-        "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
+        "basis": "45350bc9580ddf6674edfed45c86a8a702ab66e4",
         "scope": "Declared network, power links and software dependencies; not solved electrical or live topology.",
         "design": {
           "path": "docs/architecture.md",
@@ -359,7 +359,7 @@
         "workflow": {
           "path": ".github/workflows/verify.yml",
           "job": "verify",
-          "blob": "b755c43bd0a3a7e827b4dc5a18547f9d9fa12aa5"
+          "blob": "a87f890aa5ebe718172c7448aefc5aee2a481d2d"
         }
       }
     },
@@ -376,7 +376,7 @@
       "evidence": "NOT RUN",
       "source_trace": {
         "state": "PARTIAL",
-        "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
+        "basis": "45350bc9580ddf6674edfed45c86a8a702ab66e4",
         "scope": "Namespace, version, original identity, unit and recorded provenance; no raw vendor transport decoding.",
         "design": {
           "path": "docs/signals.md",
@@ -409,7 +409,7 @@
         "workflow": {
           "path": ".github/workflows/verify.yml",
           "job": "verify",
-          "blob": "b755c43bd0a3a7e827b4dc5a18547f9d9fa12aa5"
+          "blob": "a87f890aa5ebe718172c7448aefc5aee2a481d2d"
         }
       }
     },
@@ -420,7 +420,7 @@
       "evidence": "NOT RUN",
       "source_trace": {
         "state": "PARTIAL",
-        "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
+        "basis": "45350bc9580ddf6674edfed45c86a8a702ab66e4",
         "scope": "Recorder admission of required sample metadata; other providers require separate review.",
         "design": {
           "path": "docs/signals.md",
@@ -448,7 +448,7 @@
         "workflow": {
           "path": ".github/workflows/verify.yml",
           "job": "verify",
-          "blob": "b755c43bd0a3a7e827b4dc5a18547f9d9fa12aa5"
+          "blob": "a87f890aa5ebe718172c7448aefc5aee2a481d2d"
         }
       }
     },
@@ -459,7 +459,7 @@
       "evidence": "NOT RUN",
       "source_trace": {
         "state": "PARTIAL",
-        "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
+        "basis": "45350bc9580ddf6674edfed45c86a8a702ab66e4",
         "scope": "Unavailable source yields null; invalid/stale producer behavior remains separate.",
         "design": {
           "path": "docs/signals.md",
@@ -487,7 +487,7 @@
         "workflow": {
           "path": ".github/workflows/verify.yml",
           "job": "verify",
-          "blob": "b755c43bd0a3a7e827b4dc5a18547f9d9fa12aa5"
+          "blob": "a87f890aa5ebe718172c7448aefc5aee2a481d2d"
         }
       }
     },
@@ -510,7 +510,7 @@
       "evidence": "NOT RUN",
       "source_trace": {
         "state": "PARTIAL",
-        "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
+        "basis": "45350bc9580ddf6674edfed45c86a8a702ab66e4",
         "scope": "Bounded retention and drop counter; producer backpressure remains open.",
         "design": {
           "path": "docs/signals.md",
@@ -543,7 +543,7 @@
         "workflow": {
           "path": ".github/workflows/verify.yml",
           "job": "verify",
-          "blob": "b755c43bd0a3a7e827b4dc5a18547f9d9fa12aa5"
+          "blob": "a87f890aa5ebe718172c7448aefc5aee2a481d2d"
         }
       }
     },
@@ -554,7 +554,7 @@
       "evidence": "NOT RUN",
       "source_trace": {
         "state": "PARTIAL",
-        "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
+        "basis": "45350bc9580ddf6674edfed45c86a8a702ab66e4",
         "scope": "Exact fixture recording round trip; playback synchronization remains separate.",
         "design": {
           "path": "docs/signals.md",
@@ -592,7 +592,7 @@
         "workflow": {
           "path": ".github/workflows/verify.yml",
           "job": "verify",
-          "blob": "b755c43bd0a3a7e827b4dc5a18547f9d9fa12aa5"
+          "blob": "a87f890aa5ebe718172c7448aefc5aee2a481d2d"
         }
       }
     },
@@ -615,7 +615,7 @@
       "evidence": "NOT RUN",
       "source_trace": {
         "state": "PARTIAL",
-        "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
+        "basis": "45350bc9580ddf6674edfed45c86a8a702ab66e4",
         "scope": "Local declarative install/uninstall and namespaced packages; no executable or remote discovery.",
         "design": {
           "path": "docs/extensions.md",
@@ -653,7 +653,7 @@
         "workflow": {
           "path": ".github/workflows/verify.yml",
           "job": "verify",
-          "blob": "b755c43bd0a3a7e827b4dc5a18547f9d9fa12aa5"
+          "blob": "a87f890aa5ebe718172c7448aefc5aee2a481d2d"
         }
       }
     },
@@ -664,7 +664,7 @@
       "evidence": "INTERNAL TEST",
       "source_trace": {
         "state": "PARTIAL",
-        "basis": "4be4c113c7cd97a31b205849d2a099e83f11b491",
+        "basis": "45350bc9580ddf6674edfed45c86a8a702ab66e4",
         "scope": "Declarative v1 admission checks manifest compatibility, bounded fields and duplicate namespaces; dependency loading and wider API ranges are not admitted.",
         "design": {
           "path": "docs/extension-sdk-v1.md",
@@ -697,7 +697,7 @@
         "workflow": {
           "path": ".github/workflows/verify.yml",
           "job": "verify",
-          "blob": "b755c43bd0a3a7e827b4dc5a18547f9d9fa12aa5"
+          "blob": "a87f890aa5ebe718172c7448aefc5aee2a481d2d"
         }
       }
     },
@@ -714,7 +714,7 @@
       "evidence": "INTERNAL TEST",
       "source_trace": {
         "state": "PARTIAL",
-        "basis": "4be4c113c7cd97a31b205849d2a099e83f11b491",
+        "basis": "45350bc9580ddf6674edfed45c86a8a702ab66e4",
         "scope": "Declarative profile refuses executable entries and nonempty permissions; discovery explicitly reports executable:false. Executable-plugin isolation and independent trust qualification remain outside this candidate.",
         "design": {
           "path": "docs/extension-sdk-v1.md",
@@ -747,7 +747,7 @@
         "workflow": {
           "path": ".github/workflows/verify.yml",
           "job": "verify",
-          "blob": "b755c43bd0a3a7e827b4dc5a18547f9d9fa12aa5"
+          "blob": "a87f890aa5ebe718172c7448aefc5aee2a481d2d"
         }
       }
     },
@@ -758,7 +758,7 @@
       "evidence": "NOT RUN",
       "source_trace": {
         "state": "PARTIAL",
-        "basis": "4be4c113c7cd97a31b205849d2a099e83f11b491",
+        "basis": "45350bc9580ddf6674edfed45c86a8a702ab66e4",
         "scope": "Snapshot install and removal preserve unrelated configuration and reject duplicate/unknown packages; disable, update, rollback and durable integration remain unverified.",
         "design": {
           "path": "docs/extension-sdk-v1.md",
@@ -786,7 +786,7 @@
         "workflow": {
           "path": ".github/workflows/verify.yml",
           "job": "verify",
-          "blob": "b755c43bd0a3a7e827b4dc5a18547f9d9fa12aa5"
+          "blob": "a87f890aa5ebe718172c7448aefc5aee2a481d2d"
         }
       }
     },
@@ -809,7 +809,7 @@
       "evidence": "NOT RUN",
       "source_trace": {
         "state": "PARTIAL",
-        "basis": "4be4c113c7cd97a31b205849d2a099e83f11b491",
+        "basis": "45350bc9580ddf6674edfed45c86a8a702ab66e4",
         "scope": "Versioned declarative SDK contracts, examples, compatibility checks and migration limitations are documented; independent adapter development remains open.",
         "design": {
           "path": "docs/extension-sdk-v1.md",
@@ -857,7 +857,7 @@
         "workflow": {
           "path": ".github/workflows/verify.yml",
           "job": "verify",
-          "blob": "b755c43bd0a3a7e827b4dc5a18547f9d9fa12aa5"
+          "blob": "a87f890aa5ebe718172c7448aefc5aee2a481d2d"
         }
       }
     },
@@ -874,7 +874,7 @@
       "evidence": "NOT RUN",
       "source_trace": {
         "state": "PARTIAL",
-        "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
+        "basis": "45350bc9580ddf6674edfed45c86a8a702ab66e4",
         "scope": "Legacy educational analytic fixture; physical model validation not established.",
         "design": {
           "path": "docs/simulation.md",
@@ -902,7 +902,7 @@
         "workflow": {
           "path": ".github/workflows/verify.yml",
           "job": "verify",
-          "blob": "b755c43bd0a3a7e827b4dc5a18547f9d9fa12aa5"
+          "blob": "a87f890aa5ebe718172c7448aefc5aee2a481d2d"
         }
       }
     },
@@ -919,7 +919,7 @@
       "evidence": "NOT RUN",
       "source_trace": {
         "state": "PARTIAL",
-        "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
+        "basis": "45350bc9580ddf6674edfed45c86a8a702ab66e4",
         "scope": "Identical fixed-step input sequence repeats; full seeded scenarios, recovery and co-simulation remain open.",
         "design": {
           "path": "docs/simulation.md",
@@ -947,7 +947,7 @@
         "workflow": {
           "path": ".github/workflows/verify.yml",
           "job": "verify",
-          "blob": "b755c43bd0a3a7e827b4dc5a18547f9d9fa12aa5"
+          "blob": "a87f890aa5ebe718172c7448aefc5aee2a481d2d"
         }
       }
     },
@@ -976,7 +976,7 @@
       "evidence": "NOT RUN",
       "source_trace": {
         "state": "PARTIAL",
-        "basis": "1d06a7c11398d4c5429a9847c9a1aff8cee3b17e",
+        "basis": "45350bc9580ddf6674edfed45c86a8a702ab66e4",
         "scope": "Declared service metadata, host, dependencies and CPU, with logical availability; typed interface and actual deployment/health remain separate.",
         "design": {
           "path": "docs/architecture.md",
@@ -1009,7 +1009,7 @@
         "workflow": {
           "path": ".github/workflows/verify.yml",
           "job": "verify",
-          "blob": "b755c43bd0a3a7e827b4dc5a18547f9d9fa12aa5"
+          "blob": "a87f890aa5ebe718172c7448aefc5aee2a481d2d"
         }
       }
     },
@@ -1062,7 +1062,7 @@
       "evidence": "INTERNAL TEST",
       "source_trace": {
         "state": "PARTIAL",
-        "basis": "4be4c113c7cd97a31b205849d2a099e83f11b491",
+        "basis": "45350bc9580ddf6674edfed45c86a8a702ab66e4",
         "scope": "Portable version-1 configuration round trip and rejection of unsupported or oversized documents; native persistence integration, migration to other versions and independent qualification remain separate.",
         "design": {
           "path": "docs/project-storage.md",
@@ -1100,7 +1100,7 @@
         "workflow": {
           "path": ".github/workflows/verify.yml",
           "job": "verify",
-          "blob": "b755c43bd0a3a7e827b4dc5a18547f9d9fa12aa5"
+          "blob": "a87f890aa5ebe718172c7448aefc5aee2a481d2d"
         }
       }
     },
