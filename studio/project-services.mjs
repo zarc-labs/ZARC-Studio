@@ -9,6 +9,16 @@ export function mountProjectServices($,{t,snapshot,install,canReplace,markSaved,
  let busy=false,known=null,build=null,epoch=0,closed=false;
  let boundText=null,lastApplied=0,lastSelectionKey=null,selectionPending=false,pendingSelection=null,selectionEpoch=0;
  const shareControl=$('shareSelection'),selectionStatus=$('selectionStatus');
+ const autosaveControl=$('nativeAutosave'),autosaveStatus=$('nativeAutosaveStatus'),autosaveOptions=$('nativeAutosaveOptions');
+ let autosaveCandidate=null,autosaveSince=0;
+ const AUTOSAVE_DELAY_MS=3000;
+ if(autosaveOptions)autosaveOptions.hidden=!nativeOnly;
+ function autosaveMessage(value){if(autosaveStatus&&autosaveStatus.textContent!==value)autosaveStatus.textContent=value;}
+ function clearAutosaveCandidate(){autosaveCandidate=null;autosaveSince=0;}
+ function stopAutosave(reason='Native autosave off.'){
+  if(autosaveControl)autosaveControl.checked=false;
+  clearAutosaveCandidate();autosaveMessage(reason);
+ }
  function resetSelection(text=null){boundText=text;selectionEpoch++;pendingSelection=null;lastApplied=0;lastSelectionKey=null;}
  function sharingBinding(){const b=binding.state();return !busy&&!closed&&shareControl?.checked&&b&&boundText===snapshot()?b:null;}
  async function selectionTick(){
@@ -28,23 +38,51 @@ export function mountProjectServices($,{t,snapshot,install,canReplace,markSaved,
  if(shareControl)shareControl.onchange=()=>{resetSelection(boundText);if(selectionStatus)selectionStatus.textContent=shareControl.checked?'Selection sharing enabled for matching saved revisions.':'Selection sharing off.';void selectionTick();};
  const timer=shareControl?setInterval(()=>{if(shareControl.checked)void selectionTick();},1500):null;
  const message=s=>{$('storageStatus').textContent=s;};
- function controls(){const connected=Boolean(client.session);if(shareControl)shareControl.disabled=busy||!binding.state();$('storageLoad').disabled=busy;$('storageToken').disabled=busy||nativeOnly;$('storageInit').disabled=busy||!connected||known?.state!=='MISSING';$('storageSave').disabled=busy||!binding.state();$('storageRestore').disabled=busy||!connected||!known||known.state==='MISSING';$('buildStart').disabled=nativeOnly||busy||!binding.state()||Boolean(build&&['PREPARING','RUNNING'].includes(build.state));$('buildRefresh').disabled=nativeOnly||busy||!connected;$('buildHistory').disabled=nativeOnly||busy||!connected;$('buildCancel').disabled=nativeOnly||busy||!build||!['PREPARING','RUNNING'].includes(build.state);}
- const run=fn=>async()=>{if(busy||closed)return;busy=true;controls();try{await fn();}catch(e){message(e.message);notify(e.message);}finally{busy=false;controls();}};
+ function controls(){const connected=Boolean(client.session);
+  if(autosaveControl){if(autosaveControl.checked&&!binding.state())stopAutosave('Autosave stopped: load the current stored revision.');autosaveControl.disabled=!nativeOnly||closed||(!autosaveControl.checked&&(busy||!binding.state()));}
+if(shareControl)shareControl.disabled=busy||!binding.state();$('storageLoad').disabled=busy;$('storageToken').disabled=busy||nativeOnly;$('storageInit').disabled=busy||!connected||known?.state!=='MISSING';$('storageSave').disabled=busy||!binding.state();$('storageRestore').disabled=busy||!connected||!known||known.state==='MISSING';$('buildStart').disabled=nativeOnly||busy||!binding.state()||Boolean(build&&['PREPARING','RUNNING'].includes(build.state));$('buildRefresh').disabled=nativeOnly||busy||!connected;$('buildHistory').disabled=nativeOnly||busy||!connected;$('buildCancel').disabled=nativeOnly||busy||!build||!['PREPARING','RUNNING'].includes(build.state);}
+ const run=fn=>async()=>{if(busy||closed)return;busy=true;clearAutosaveCandidate();controls();try{await fn();}catch(e){message(e.message);notify(e.message);}finally{busy=false;controls();}};
+ if(autosaveControl)autosaveControl.onchange=()=>{
+  if(!autosaveControl.checked){stopAutosave(busy?'Autosave off; any save already submitted may finish.':'Native autosave off.');return;}
+  if(!nativeOnly||closed||busy||!binding.state()||boundText===null||snapshot()!==boundText){stopAutosave('Load or manually save the current configuration before enabling autosave.');return;}
+  clearAutosaveCandidate();autosaveMessage('Autosave enabled for the current saved configuration.');
+ };
+ async function autosaveTick(){
+  if(!nativeOnly||closed||!autosaveControl?.checked||busy||document.visibilityState==='hidden'||!canReplace()){clearAutosaveCandidate();return;}
+  if(!binding.state()||boundText===null){stopAutosave('Autosave stopped: reload the stored project.');return;}
+  const submitted=snapshot();
+  if(submitted===boundText){clearAutosaveCandidate();return;}
+  if(autosaveCandidate!==submitted){autosaveCandidate=submitted;autosaveSince=performance.now();autosaveMessage('Autosave pending: waiting for configuration edits to settle.');return;}
+  if(performance.now()-autosaveSince<AUTOSAVE_DELAY_MS)return;
+  const attempt=epoch;busy=true;clearAutosaveCandidate();controls();autosaveMessage('Saving current configuration…');
+  try{
+   await binding.save(JSON.parse(submitted));
+   const observed=await client.workspace('read');
+   if(closed||attempt!==epoch)return;
+   if(observed.state!=='VALID'||observed.sha256!==binding.state()?.sha256)throw Error('Stored workspace changed after save.');
+   known=observed;markSaved(submitted);resetSelection(submitted);
+   if(autosaveControl.checked)autosaveMessage(snapshot()===submitted?'Configuration autosaved.':'Saved previous configuration; newer local edits pending.');
+   message('Stored project autosaved · '+observed.sha256.slice(0,12));
+  }catch(e){
+   if(!closed&&attempt===epoch){binding.invalidate();known=null;resetSelection();stopAutosave('Autosave stopped: '+e.message+' Local edits retained; load/check before saving.');notify('Autosave stopped. Local edits retained; check stored revision.');}
+  }finally{busy=false;controls();}
+ }
+ const autosaveTimer=nativeOnly&&autosaveControl?setInterval(()=>{void autosaveTick();},1000):null;
  async function loadBound(before){const next=await binding.load();if(!canReplace()||snapshot()!==before||!confirm('Replace current editor with stored active configuration '+next.name+'?')){binding.invalidate();throw Error('Stored revision checked; local project unchanged.');}try{install(next);resetSelection(snapshot());}catch(e){binding.invalidate();throw e;}message('Loaded validated active project · '+binding.state().sha256.slice(0,12));}
- $('storageLoad').onclick=run(async()=>{binding.invalidate();resetSelection();known=null;build=null;const before=snapshot(),token=$('storageToken').value;$('storageToken').value='';if(token&&!nativeOnly)await client.connect(token);else if(!client.session)throw Error(t('tokenRequired'));known=await client.workspace('read');if(known.state==='VALID')await loadBound(before);else message('Disk workspace '+known.state+'; no editor replacement.');});
- $('storageInit').onclick=run(async()=>{if(known?.state!=='MISSING'||!confirm('Create initial native workspace containing current project?'))return;const submitted=snapshot(),attempt=epoch,w=createProjectWorkspace();w.add(submitted);const result=await client.workspace('save',null,JSON.parse(w.exportText()));if(attempt!==epoch||result.state!=='VALID')throw Error('Storage initialization response no longer current. Reload.');known=result;await binding.load();if(snapshot()!==submitted){binding.invalidate();throw Error('Stored workspace created, but editor changed. Reload before saving.');}markSaved(submitted);resetSelection(submitted);message('Initial workspace saved · '+result.durability);});
+ $('storageLoad').onclick=run(async()=>{stopAutosave();binding.invalidate();resetSelection();known=null;build=null;const before=snapshot(),token=$('storageToken').value;$('storageToken').value='';if(token&&!nativeOnly)await client.connect(token);else if(!client.session)throw Error(t('tokenRequired'));known=await client.workspace('read');if(known.state==='VALID')await loadBound(before);else message('Disk workspace '+known.state+'; no editor replacement.');});
+ $('storageInit').onclick=run(async()=>{stopAutosave();if(known?.state!=='MISSING'||!confirm('Create initial native workspace containing current project?'))return;const submitted=snapshot(),attempt=epoch,w=createProjectWorkspace();w.add(submitted);const result=await client.workspace('save',null,JSON.parse(w.exportText()));if(attempt!==epoch||result.state!=='VALID')throw Error('Storage initialization response no longer current. Reload.');known=result;await binding.load();if(snapshot()!==submitted){binding.invalidate();throw Error('Stored workspace created, but editor changed. Reload before saving.');}markSaved(submitted);resetSelection(submitted);message('Initial workspace saved · '+result.durability);});
  $('storageSave').onclick=run(async()=>{const submitted=snapshot();if(!binding.state()||!confirm(t('confirmSaveStored')))return;await binding.save(JSON.parse(submitted));known=await client.workspace('read');if(known.sha256!==binding.state()?.sha256){binding.invalidate();throw Error('Stored workspace changed after save; reload.');}markSaved(submitted);resetSelection(submitted);message('Stored project saved · '+known.sha256.slice(0,12));});
- $('storageRestore').onclick=run(async()=>{if(!known||!confirm('Restore the prior disk revision? Current disk bytes are retained by the storage service.'))return;const before=snapshot();binding.invalidate();resetSelection();const expected=known.sha256;known=null;known=await client.workspace('restore',expected);if(known.state==='VALID')await loadBound(before);else message('Restored disk state '+known.state+'; local editor unchanged.');});
+ $('storageRestore').onclick=run(async()=>{if(!known||!confirm('Restore the prior disk revision? Current disk bytes are retained by the storage service.'))return;stopAutosave();const before=snapshot();binding.invalidate();resetSelection();const expected=known.sha256;known=null;known=await client.workspace('restore',expected);if(known.state==='VALID')await loadBound(before);else message('Restored disk state '+known.state+'; local editor unchanged.');});
  const show=v=>{build=v;$('buildReport').textContent=v?JSON.stringify(v,null,2):'No build retained.';};
  $('buildStart').onclick=run(async()=>{if(!binding.state()||!confirm('Save current project and start exact authorized native build? Saving may succeed even if build cannot start.'))return;const submitted=snapshot(),job=await saveAndStartProjectBuild({submitted,binding:()=>binding.state(),snapshot,save:p=>binding.save(p),context:()=>client.projectContext(),status:()=>client.projectBuild('status'),start:expected=>client.projectBuild('start',expected),digest:async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),b=>b.toString(16).padStart(2,'0')).join('')});show(job);markSaved(submitted);resetSelection(submitted);known=await client.workspace('read');message('Build request returned for exact saved revision. Acceptance NOT RUN.');});
  $('buildRefresh').onclick=run(async()=>show(await client.projectBuild('status')));
  $('buildCancel').onclick=run(async()=>{if(build&&confirm(t('confirmCancelBuild')))show(await client.projectBuild('cancel',{id:build.id}));});
  $('buildHistory').onclick=run(async()=>{$('buildReport').textContent=JSON.stringify(await client.projectBuildHistory(),null,2);});
- const checkRevision=run(async()=>{const before=binding.state(),attempt=epoch;if(!before)return;const next=nativeOnly?await client.workspaceRevision():await client.workspace('read');if(attempt!==epoch||binding.state()?.sha256!==before.sha256)return;if(next.state!=='VALID'||next.sha256!==before.sha256){binding.invalidate();known=null;resetSelection();const detail='Stored project changed in another window; local edits retained. Load/check before writing.';message(detail);notify(detail);}});
+ const checkRevision=run(async()=>{const before=binding.state(),attempt=epoch;if(!before)return;const next=nativeOnly?await client.workspaceRevision():await client.workspace('read');if(attempt!==epoch||binding.state()?.sha256!==before.sha256)return;if(next.state!=='VALID'||next.sha256!==before.sha256){binding.invalidate();known=null;resetSelection();stopAutosave('Autosave stopped: stored project changed in another window.');const detail='Stored project changed in another window; local edits retained. Load/check before writing.';message(detail);notify(detail);}});
  const onFocus=()=>{if(binding.state())void checkRevision();};window.addEventListener('focus',onFocus);
  const revisionTimer=nativeOnly?setInterval(()=>{if(document.visibilityState!=='hidden'&&binding.state())void checkRevision();},3000):null;
  if(nativeOnly){message('Local shared workspace selected. Load/check or initialize the stored project; no token required.');$('buildReport').textContent='Local workspace storage grant only. Native build is not authorized.';}
  function dockBinding(){const b=binding.state();return nativeOnly&&!busy&&!closed&&b&&boundText===snapshot()?{sha256:b.sha256,index:b.index}:null;}
  async function adoptDock(offer,stillFresh){if(!nativeOnly||busy||closed||binding.state()||!stillFresh())throw Error('Fresh saved-project destination required');busy=true;controls();try{const before=snapshot();known=await client.workspace('read');if(known.state!=='VALID'||known.sha256!==offer.sha256)throw Error('Saved revision changed');const next=await binding.load(),b=binding.state();if(!b||b.sha256!==offer.sha256||b.index!==offer.index||snapshot()!==before||!stillFresh()||!canReplace())throw Error('Dock destination or saved revision changed');install(next);markSaved(snapshot());resetSelection(snapshot());message('Bound to saved docked project · '+b.sha256.slice(0,12));}catch(e){binding.invalidate();resetSelection();throw e;}finally{busy=false;controls();}}
- controls();return {busy:()=>busy,dockBinding,adoptDock,share(id){if(sharingBinding()){pendingSelection=id;void selectionTick();}},invalidate(){epoch++;binding.invalidate();resetSelection();known=null;message('Local project replaced. Load stored context before writing.');controls();},close(){closed=true;epoch++;binding.invalidate();resetSelection();if(timer!==null)clearInterval(timer);if(revisionTimer!==null)clearInterval(revisionTimer);window.removeEventListener('focus',onFocus);client.disconnect();}};
+ controls();return {busy:()=>busy,dockBinding,adoptDock,share(id){if(sharingBinding()){pendingSelection=id;void selectionTick();}},invalidate(){epoch++;stopAutosave();binding.invalidate();resetSelection();known=null;message('Local project replaced. Load stored context before writing.');controls();},close(){closed=true;epoch++;stopAutosave();if(autosaveTimer!==null)clearInterval(autosaveTimer);binding.invalidate();resetSelection();if(timer!==null)clearInterval(timer);if(revisionTimer!==null)clearInterval(revisionTimer);window.removeEventListener('focus',onFocus);client.disconnect();}};
 }
