@@ -99,8 +99,64 @@ export function mountDraft($,{t,notify,download,table,button,projectScope=null,s
   stagedExchange=null;exchangePreview.textContent='';exchangeStatus.textContent=message;
   exchangeApply.disabled=true;exchangeCancel.disabled=true;
  }
+ const coverageRefresh=$('draftCoverageRefresh'),coverageFilter=$('draftCoverageFilter'),coverageExport=$('draftCoverageExport'),coverageStatus=$('draftCoverageStatus'),coverageRows=$('draftCoverageRows'),coverageSummary=$('draftCoverageSummary'),coverageImpactRoot=$('draftCoverageImpactRoot'),coverageImpact=$('draftCoverageImpact'),coverageImpactReport=$('draftCoverageImpactReport');
+ let coverageSnapshot=null,coverageSequence=0;
+ function clearCoverage(message='Refresh coverage for the current project and draft.'){
+  coverageSequence++;coverageSnapshot=null;coverageRows.replaceChildren();coverageSummary.textContent='';coverageImpactReport.textContent='';coverageImpactRoot.replaceChildren();coverageImpactRoot.disabled=true;coverageImpact.disabled=true;coverageExport.disabled=true;coverageStatus.textContent=message;
+ }
+ function currentCoverage(){
+  const p=coverageSnapshot;if(!p||!scopeMatches(p.context)||JSON.stringify(draft)!==p.draftText)return false;
+  try{return JSON.stringify(inspectSourceDocuments())===p.sourcesText;}catch{return false;}
+ }
+ function renderCoverage(){
+  if(!currentCoverage()){clearCoverage('Coverage snapshot is stale; refresh before inspection.');return;}
+  const report=coverageSnapshot.report,filter=coverageFilter.value;
+  const rows=report.requirements.filter(r=>filter==='all'||filter==='gap'&&r.missing.length>0||filter==='unresolved'&&r.unresolved.length>0||filter==='evidence'&&r.declared.evidence>0);
+  table(coverageRows,['Requirement','Architecture / allocation resolved','Source digest matches','Test references','Evidence references','Missing links','Unresolved targets'],rows.slice(0,500).map(r=>[r.id,r.architectureResolved,r.sourceMatched,r.declared.test,r.declared.evidence,r.missing.join(', ')||'None',r.unresolved.length]));
+  coverageStatus.textContent=rows.length+' matching requirements · first 500 displayed · acceptance NOT RUN.';
+ }
+ coverageRefresh.onclick=()=>guard(async()=>{
+  clearCoverage();if(storageBusy)throw Error('Finish the draft storage operation first.');
+  const context=projectScope?.(),attempt=epoch,sequence=coverageSequence,draftText=JSON.stringify(draft),sources=inspectSourceDocuments(),sourcesText=JSON.stringify(sources);
+  if(!context)throw Error('Active project configuration required.');
+  const snapshot=JSON.parse(draftText);validateDraft(snapshot);
+  const knownArchitecture=new Set(architectureInventory(context).map(x=>x.target)),knownSources=new Set();
+  for(const d of sources)knownSources.add('local-source:'+await sha256Text(d.text)+':'+d.name);
+  const configurationSha256=await sha256Text(context.configuration);
+  if(attempt!==epoch||sequence!==coverageSequence||storageBusy||!scopeMatches(context)||JSON.stringify(draft)!==draftText||JSON.stringify(inspectSourceDocuments())!==sourcesText)throw Error('Project, source or requirements changed while deriving coverage.');
+  const kinds=['architecture','allocation','source','test','evidence'];
+  let linkCount=0;const requirements=snapshot.records.map(r=>{
+   const declared=Object.fromEntries(kinds.map(k=>[k,0])),unresolved=[];let architectureResolved=0,sourceMatched=0;
+   for(const link of r.links){
+    if(++linkCount>200000)throw Error('Trace dashboard exceeds link budget.');
+    if(Object.hasOwn(declared,link.kind))declared[link.kind]++;
+    if(link.kind==='architecture'||link.kind==='allocation'){
+     if(knownArchitecture.has(link.target))architectureResolved++;else unresolved.push({...link,state:'UNRESOLVED_CURRENT_ARCHITECTURE'});
+    }else if(link.kind==='source'){
+     if(knownSources.has(link.target))sourceMatched++;else unresolved.push({...link,state:'NO_EXACT_CURRENT_LOCAL_SOURCE_MATCH'});
+    }
+   }
+   const missing=kinds.filter(k=>declared[k]===0);
+   return {id:r.id,kind:r.kind,declared,architectureResolved,sourceMatched,missing,unresolved,verification:'NOT RUN',acceptance:'NOT RUN'};
+  });
+  const summary={records:requirements.length,declaredCoverage:Object.fromEntries(kinds.map(k=>[k,requirements.filter(r=>r.declared[k]>0).length])),withResolvedArchitecture:requirements.filter(r=>r.architectureResolved>0).length,withMatchedLocalSource:requirements.filter(r=>r.sourceMatched>0).length,withMissingLinks:requirements.filter(r=>r.missing.length>0).length,withUnresolvedTargets:requirements.filter(r=>r.unresolved.length>0).length,verifiedEvidence:'NOT VERIFIED',acceptance:'NOT RUN'};
+  const report={schema:'zarc.studio.project-trace-coverage/1',scope:'LOCAL_DECLARED_TRACE_SNAPSHOT',configurationSha256,draftRevision:snapshot.revision,draftState:snapshot.state,summary,requirements,note:'All gap categories are review prompts, not universal obligations. Test/evidence counts are declared references only. No controlled-baseline or external evidence verification.'};
+  coverageSnapshot={context,draftText,sourcesText,report};
+  coverageSummary.textContent=JSON.stringify(summary,null,2);coverageImpactRoot.replaceChildren(...requirements.map(r=>new Option(r.id,r.id)));coverageImpactRoot.disabled=!requirements.length;coverageImpact.disabled=!requirements.length;coverageExport.disabled=false;renderCoverage();
+ });
+ coverageFilter.onchange=()=>guard(renderCoverage);
+ coverageExport.onclick=()=>guard(()=>{
+  if(!currentCoverage()){clearCoverage('Coverage snapshot stale.');throw Error('Refresh coverage before export.');}
+  const report=coverageSnapshot.report;download('zarc-project-trace-coverage-r'+report.draftRevision+'.json',JSON.stringify(report,null,2),'application/json');
+ });
+ coverageImpact.onclick=()=>guard(()=>{
+  if(!currentCoverage()){clearCoverage('Coverage snapshot stale.');throw Error('Refresh coverage before impact inspection.');}
+  const result=impactDraft(JSON.parse(coverageSnapshot.draftText),coverageImpactRoot.value);
+  const byId=new Map(coverageSnapshot.report.requirements.map(r=>[r.id,r]));
+  coverageImpactReport.textContent=JSON.stringify({...result,traceSummary:[result.root,...result.affected].map(id=>byId.get(id)),scope:'DECLARED_DEPENDENCY_AND_HIERARCHY_ONLY',acceptance:'NOT RUN'},null,2);
+ });
  function reset(){clearVerificationInput();formDirty=false;editing=null;$('draftId').value='';$('draftId').readOnly=false;$('draftStatement').value='';$('draftAcceptance').value='';$('draftLinks').value='[]';$('draftParent').value='';}
- function render(){const p=draft.state==='DRAFT';$('draftState').textContent='Local '+draft.state+' · revision '+draft.revision+' · '+draft.records.length+' requirements';$('draftApply').disabled=!p;$('draftSubmit').disabled=!p||!draft.records.length;$('draftFreeze').disabled=draft.state!=='IN_REVIEW';$('draftReopen').disabled=p;
+ function render(){if(coverageSnapshot&&JSON.stringify(draft)!==coverageSnapshot.draftText)clearCoverage('Draft changed; refresh coverage.');const p=draft.state==='DRAFT';$('draftState').textContent='Local '+draft.state+' · revision '+draft.revision+' · '+draft.records.length+' requirements';$('draftApply').disabled=!p;$('draftSubmit').disabled=!p||!draft.records.length;$('draftFreeze').disabled=draft.state!=='IN_REVIEW';$('draftReopen').disabled=p;
   const old=$('draftParent').value;$('draftParent').replaceChildren(new Option('No parent',''),...draft.records.filter(r=>r.id!==editing).map(r=>new Option(r.id,r.id)));if([...$('draftParent').options].some(o=>o.value===old))$('draftParent').value=old;
   table($('draftRows'),['ID','Kind','Statement','Parent','Action'],draft.records.slice(0,500).map(r=>[r.id,r.kind,r.statement,r.parent??'None',button(p?'Edit':'Inspect',()=>{editing=r.id;$('draftId').value=r.id;$('draftId').readOnly=true;$('draftKind').value=r.kind;$('draftStatement').value=r.statement;$('draftAcceptance').value=r.acceptance;$('draftLinks').value=JSON.stringify(r.links,null,2);render();$('draftParent').value=r.parent??'';})]));
   $('draftReport').textContent=JSON.stringify(draftReport(draft),null,2);const fill=(id,rows)=>{const s=$(id),old=s.value;s.replaceChildren(...rows.map(([v,l])=>new Option(l,v)));if(rows.some(([v])=>v===old))s.value=old;s.disabled=!rows.length;};fill('reviewRequirement',draft.records.map(r=>[r.id,r.id]));fill('draftHistory',draft.history.map(h=>[String(h.revision),'Revision '+h.revision+' · '+h.state]));$('addComment').disabled=!draft.records.length||draft.state==='FROZEN';$('showImpact').disabled=!draft.records.length;$('draftDiff').disabled=$('draftHistoryExport').disabled=!draft.history.length;table($('draftComments'),['Requirement','Author','Comment'],draft.comments.map(c=>[c.id,c.author,c.text]));storageControls();}
@@ -109,6 +165,7 @@ export function mountDraft($,{t,notify,download,table,button,projectScope=null,s
   const now=projectScope?.();return Boolean(now&&now.id===context.id&&now.configuration===context.configuration);
  }
  function storageControls(){
+  coverageRefresh.disabled=storageBusy;coverageExport.disabled=storageBusy||!coverageSnapshot;coverageImpact.disabled=storageBusy||!coverageSnapshot||!coverageSnapshot.report.requirements.length;
   exchangeApply.disabled=storageBusy||!stagedExchange;exchangeCancel.disabled=storageBusy||!stagedExchange;scopedReqif.disabled=storageBusy||typeof projectScope!=='function';
   for(const control of [verificationFile,verificationTest,verificationAddTest])control.disabled=storageBusy||draft.state!=='DRAFT';
   if(sourceAdd)sourceAdd.disabled=storageBusy||draft.state!=='DRAFT'||!sourceInventory.length||!scopeMatches(sourceContext);
@@ -202,5 +259,5 @@ export function mountDraft($,{t,notify,download,table,button,projectScope=null,s
  });
  $('draftSubmit').onclick=()=>guard(()=>{change({type:'submit'});reset();render();});
  $('draftFreeze').onclick=()=>guard(()=>{if(!confirm(t('confirmFreezeDraft')))return;change({type:'freeze',reviewer:$('draftReviewer').value.trim(),reason:$('draftReason').value.trim()});reset();render();});
- $('draftReopen').onclick=()=>guard(()=>{change({type:'reopen'});reset();render();});render();return {configurationChanged(){clearExchangePreview();clearVerificationInput();clearSourceInventory();clearArchitectureTargets();if(scopedContext&&!scopeMatches(scopedContext)){epoch++;detachStorage();$('draftSlot').value='';$('draftStorageStatus').textContent='Configuration changed; local draft retained. Load/check current configuration before saving.';}},busy:()=>storageBusy,dirty:()=>dirty||formDirty,snapshot:()=>({draft:structuredClone(draft),dirty,formDirty,editing,form:Object.fromEntries(fields.map(id=>[id,$(id).value]))}),restore(value){epoch++;clearExchangePreview();clearSourceInventory();clearArchitectureTargets();detachStorage();$('draftSlot').value='';$('draftInspection').textContent='';draft=value?validateDraft(structuredClone(value.draft)):newDraft();dirty=value?.dirty??false;reset();editing=value?.editing??null;render();for(const id of fields)if(typeof value?.form?.[id]==='string')$(id).value=value.form[id];$('draftId').readOnly=Boolean(editing);formDirty=value?.formDirty??false;}};
+ $('draftReopen').onclick=()=>guard(()=>{change({type:'reopen'});reset();render();});render();return {configurationChanged(){clearCoverage();clearExchangePreview();clearVerificationInput();clearSourceInventory();clearArchitectureTargets();if(scopedContext&&!scopeMatches(scopedContext)){epoch++;detachStorage();$('draftSlot').value='';$('draftStorageStatus').textContent='Configuration changed; local draft retained. Load/check current configuration before saving.';}},busy:()=>storageBusy,dirty:()=>dirty||formDirty,snapshot:()=>({draft:structuredClone(draft),dirty,formDirty,editing,form:Object.fromEntries(fields.map(id=>[id,$(id).value]))}),restore(value){epoch++;clearCoverage();clearExchangePreview();clearSourceInventory();clearArchitectureTargets();detachStorage();$('draftSlot').value='';$('draftInspection').textContent='';draft=value?validateDraft(structuredClone(value.draft)):newDraft();dirty=value?.dirty??false;reset();editing=value?.editing??null;render();for(const id of fields)if(typeof value?.form?.[id]==='string')$(id).value=value.form[id];$('draftId').readOnly=Boolean(editing);formDirty=value?.formDirty??false;}};
 }
