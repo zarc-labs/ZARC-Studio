@@ -2,15 +2,24 @@
 import {newDraft,changeDraft,importDraftJSON,exportDraftCSV,draftReport,validateDraft,importDraftCSV,impactDraft,historicalDraft,compareDraft} from '../requirements/draft-model.mjs';
 import {importReqIF,exportReqIF} from '../requirements/reqif.mjs';
 import {openDraftStore} from '../requirements/draft-store.mjs';
-export function mountDraft($,{t,notify,download,table,button}){
- let draft=newDraft(),dirty=false,formDirty=false,editing=null,epoch=0,storageBusy=false,storage=null,storageToken=null,loadedSlot=null;const fields=['draftId','draftKind','draftParent','draftStatement','draftAcceptance','draftLinks'];const guard=async fn=>{try{await fn();}catch(e){notify(e.message);}};
+export function mountDraft($,{t,notify,download,table,button,projectScope=null}){
+ let draft=newDraft(),dirty=false,formDirty=false,editing=null,epoch=0,storageBusy=false,storage=null,storageToken=null,loadedSlot=null,scopedContext=null;const projectSlot=$('draftProjectSlot');const fields=['draftId','draftKind','draftParent','draftStatement','draftAcceptance','draftLinks'];const guard=async fn=>{try{await fn();}catch(e){notify(e.message);}};
  function reset(){formDirty=false;editing=null;$('draftId').value='';$('draftId').readOnly=false;$('draftStatement').value='';$('draftAcceptance').value='';$('draftLinks').value='[]';$('draftParent').value='';}
  function render(){const p=draft.state==='DRAFT';$('draftState').textContent='Local '+draft.state+' · revision '+draft.revision+' · '+draft.records.length+' requirements';$('draftApply').disabled=!p;$('draftSubmit').disabled=!p||!draft.records.length;$('draftFreeze').disabled=draft.state!=='IN_REVIEW';$('draftReopen').disabled=p;
   const old=$('draftParent').value;$('draftParent').replaceChildren(new Option('No parent',''),...draft.records.filter(r=>r.id!==editing).map(r=>new Option(r.id,r.id)));if([...$('draftParent').options].some(o=>o.value===old))$('draftParent').value=old;
   table($('draftRows'),['ID','Kind','Statement','Parent','Action'],draft.records.slice(0,500).map(r=>[r.id,r.kind,r.statement,r.parent??'None',button(p?'Edit':'Inspect',()=>{editing=r.id;$('draftId').value=r.id;$('draftId').readOnly=true;$('draftKind').value=r.kind;$('draftStatement').value=r.statement;$('draftAcceptance').value=r.acceptance;$('draftLinks').value=JSON.stringify(r.links,null,2);render();$('draftParent').value=r.parent??'';})]));
   $('draftReport').textContent=JSON.stringify(draftReport(draft),null,2);const fill=(id,rows)=>{const s=$(id),old=s.value;s.replaceChildren(...rows.map(([v,l])=>new Option(l,v)));if(rows.some(([v])=>v===old))s.value=old;s.disabled=!rows.length;};fill('reviewRequirement',draft.records.map(r=>[r.id,r.id]));fill('draftHistory',draft.history.map(h=>[String(h.revision),'Revision '+h.revision+' · '+h.state]));$('addComment').disabled=!draft.records.length||draft.state==='FROZEN';$('showImpact').disabled=!draft.records.length;$('draftDiff').disabled=$('draftHistoryExport').disabled=!draft.history.length;table($('draftComments'),['Requirement','Author','Comment'],draft.comments.map(c=>[c.id,c.author,c.text]));storageControls();}
- function storageControls(){for(const id of ['draftLoad','draftSlot'])$(id).disabled=storageBusy;$('draftSave').disabled=storageBusy||!storage||loadedSlot!==$('draftSlot').value.trim();$('draftForget').disabled=$('draftSave').disabled||storageToken===null;}
- function detachStorage(){storage=null;storageToken=null;loadedSlot=null;$('draftStorageStatus').textContent='No slot loaded.';storageControls();}
+ function scopeMatches(context){
+  if(!context)return true;
+  const now=projectScope?.();return Boolean(now&&now.id===context.id&&now.configuration===context.configuration);
+ }
+ function storageControls(){
+  for(const id of ['draftLoad','draftSlot'])$(id).disabled=storageBusy;
+  if(projectSlot)projectSlot.disabled=storageBusy||typeof projectScope!=='function';
+  $('draftSave').disabled=storageBusy||!storage||loadedSlot!==$('draftSlot').value.trim()||!scopeMatches(scopedContext);
+  $('draftForget').disabled=$('draftSave').disabled||storageToken===null;
+ }
+ function detachStorage(){storage=null;storageToken=null;loadedSlot=null;scopedContext=null;$('draftStorageStatus').textContent='No slot loaded.';storageControls();}
  function change(action){if(storageBusy)throw Error(t('finishStorage'));draft=changeDraft(draft,action);dirty=true;render();}for(const id of fields)$(id).addEventListener('input',()=>{formDirty=true;});
  $('draftForm').onsubmit=e=>{e.preventDefault();guard(()=>{const r={id:$('draftId').value.trim(),kind:$('draftKind').value,statement:$('draftStatement').value.trim(),acceptance:$('draftAcceptance').value.trim(),parent:$('draftParent').value||null,links:JSON.parse($('draftLinks').value)};change(editing?{type:'edit',id:editing,record:r}:{type:'add',record:r});reset();render();});};
  $('draftClear').onclick=()=>{reset();render();};$('draftNew').onclick=()=>{if(storageBusy)return;if((dirty||formDirty)&&!confirm(t('confirmReplaceDraft')))return;draft=newDraft();dirty=false;epoch++;reset();render();};
@@ -25,10 +34,46 @@ export function mountDraft($,{t,notify,download,table,button}){
  $('draftHistoryExport').onclick=()=>guard(()=>download('zarc-draft-revision-'+$('draftHistory').value+'.json',JSON.stringify(historicalDraft(draft,Number($('draftHistory').value)),null,2)));
  $('draftSlot').oninput=detachStorage;
  const storageRun=fn=>()=>guard(async()=>{if(storageBusy)return;storageBusy=true;epoch++;storageControls();try{await fn();}catch(e){$('draftStorageStatus').textContent=e.message;throw e;}finally{storageBusy=false;render();}});
- $('draftLoad').onclick=storageRun(async()=>{const slot=$('draftSlot').value.trim();if(!slot)throw Error(t('slotRequired'));const candidate=openDraftStore(globalThis.indexedDB,{slot,database:'zarc-next-drafts-v1'}),loaded=await candidate.load();if(loaded){if((dirty||formDirty)&&!confirm('Replace local draft with stored revision?'))return;draft=loaded.draft;dirty=false;reset();}storage=candidate;storageToken=loaded?.token??null;loadedSlot=slot;$('draftStorageStatus').textContent=loaded?'Loaded revision '+draft.revision:'Empty slot; explicit save is available.';});
- $('draftSave').onclick=storageRun(async()=>{if(!storage||loadedSlot!==$('draftSlot').value.trim())throw Error(t('loadSlotFirst'));const submitted=JSON.stringify(draft);storageToken=await storage.save(draft,storageToken);if(JSON.stringify(draft)===submitted)dirty=false;$('draftStorageStatus').textContent='Saved revision '+draft.revision+'; unsubmitted form changes are not persisted.';});
- $('draftForget').onclick=storageRun(async()=>{if(!storage||storageToken===null||!confirm(t('confirmDeleteDraft')))return;await storage.remove(storageToken);storageToken=null;$('draftStorageStatus').textContent='Stored copy deleted. Current in-memory draft retained.';dirty=true;});
+ function editorStamp(){return JSON.stringify({draft,dirty,formDirty,editing,form:fields.map(id=>$(id).value)});}
+ async function loadSlot(slot,context){
+  const before=editorStamp(),attempt=epoch,database=context?'zarc-next-config-drafts-v1':'zarc-next-drafts-v1';
+  const candidate=openDraftStore(globalThis.indexedDB,{slot,database}),loaded=await candidate.load();
+  if(epoch!==attempt||!scopeMatches(context)||editorStamp()!==before)throw Error('Project or requirements changed while checking the slot; current draft retained.');
+  if(loaded&&(dirty||formDirty)&&!confirm('Replace local draft with stored revision? Export unsaved work first.'))return;
+  if(epoch!==attempt||!scopeMatches(context)||editorStamp()!==before)throw Error('Project or requirements changed before attachment.');
+  if(loaded){draft=loaded.draft;dirty=false;reset();}
+  storage=candidate;storageToken=loaded?.token??null;loadedSlot=slot;scopedContext=context;$('draftSlot').value=slot;
+  $('draftStorageStatus').textContent=(context?'Configuration-scoped · ':'')+(loaded?'Loaded revision '+draft.revision:'Empty slot; explicit save is available.');
+ }
+ $('draftLoad').onclick=storageRun(async()=>{
+  const slot=$('draftSlot').value.trim();if(!slot)throw Error(t('slotRequired'));
+  if(scopedContext&&slot===loadedSlot){if(!scopeMatches(scopedContext))throw Error('Configuration changed; use current configuration draft.');await loadSlot(slot,scopedContext);return;}
+  if(slot.startsWith('config-')&&/^config-[a-f0-9]{64}$/.test(slot))throw Error('Use Load/check current configuration draft for configuration-scoped slots.');
+  await loadSlot(slot,null);
+ });
+ if(projectSlot)projectSlot.onclick=storageRun(async()=>{
+  const context=projectScope?.();if(!context||typeof context.id!=='string'||typeof context.configuration!=='string'||!context.configuration)throw Error('Active project configuration required.');
+  const attempt=epoch,before=editorStamp(),hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(context.configuration))),b=>b.toString(16).padStart(2,'0')).join('');
+  if(epoch!==attempt||!scopeMatches(context)||editorStamp()!==before)throw Error('Project or draft changed during configuration identification.');
+  await loadSlot('config-'+hash,{...context,hash});
+ });
+ $('draftSave').onclick=storageRun(async()=>{
+  if(!storage||loadedSlot!==$('draftSlot').value.trim()||!scopeMatches(scopedContext))throw Error(t('loadSlotFirst'));
+  const submitted=JSON.stringify(draft),target=storage,context=scopedContext,attempt=epoch,token=storageToken;
+  const next=await target.save(JSON.parse(submitted),token);
+  if(epoch!==attempt||storage!==target||!scopeMatches(context))throw Error('Save completed for the previous slot; current draft remains detached.');
+  storageToken=next;if(JSON.stringify(draft)===submitted)dirty=false;
+  $('draftStorageStatus').textContent=(context?'Configuration-scoped · ':'')+'Saved revision '+draft.revision+'; unsubmitted form changes are not persisted.';
+ });
+ $('draftForget').onclick=storageRun(async()=>{
+  if(!storage||storageToken===null||!scopeMatches(scopedContext)||!confirm(t('confirmDeleteDraft')))return;
+  const target=storage,context=scopedContext,attempt=epoch,token=storageToken;
+  if(!scopeMatches(context))throw Error('Configuration changed before removal.');
+  await target.remove(token);
+  if(epoch!==attempt||storage!==target||!scopeMatches(context))throw Error('Previous slot removal completed; current draft remains detached.');
+  storageToken=null;$('draftStorageStatus').textContent='Stored copy deleted. Current in-memory draft retained.';dirty=true;
+ });
  $('draftSubmit').onclick=()=>guard(()=>{change({type:'submit'});reset();render();});
  $('draftFreeze').onclick=()=>guard(()=>{if(!confirm(t('confirmFreezeDraft')))return;change({type:'freeze',reviewer:$('draftReviewer').value.trim(),reason:$('draftReason').value.trim()});reset();render();});
- $('draftReopen').onclick=()=>guard(()=>{change({type:'reopen'});reset();render();});render();return {busy:()=>storageBusy,dirty:()=>dirty||formDirty,snapshot:()=>({draft:structuredClone(draft),dirty,formDirty,editing,form:Object.fromEntries(fields.map(id=>[id,$(id).value]))}),restore(value){epoch++;detachStorage();$('draftSlot').value='';$('draftInspection').textContent='';draft=value?validateDraft(structuredClone(value.draft)):newDraft();dirty=value?.dirty??false;reset();editing=value?.editing??null;render();for(const id of fields)if(typeof value?.form?.[id]==='string')$(id).value=value.form[id];$('draftId').readOnly=Boolean(editing);formDirty=value?.formDirty??false;}};
+ $('draftReopen').onclick=()=>guard(()=>{change({type:'reopen'});reset();render();});render();return {configurationChanged(){if(scopedContext&&!scopeMatches(scopedContext)){epoch++;detachStorage();$('draftSlot').value='';$('draftStorageStatus').textContent='Configuration changed; local draft retained. Load/check current configuration before saving.';}},busy:()=>storageBusy,dirty:()=>dirty||formDirty,snapshot:()=>({draft:structuredClone(draft),dirty,formDirty,editing,form:Object.fromEntries(fields.map(id=>[id,$(id).value]))}),restore(value){epoch++;detachStorage();$('draftSlot').value='';$('draftInspection').textContent='';draft=value?validateDraft(structuredClone(value.draft)):newDraft();dirty=value?.dirty??false;reset();editing=value?.editing??null;render();for(const id of fields)if(typeof value?.form?.[id]==='string')$(id).value=value.form[id];$('draftId').readOnly=Boolean(editing);formDirty=value?.formDirty??false;}};
 }
