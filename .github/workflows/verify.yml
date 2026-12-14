@@ -7,6 +7,9 @@ env:
   # live under the workspace instead of the runner temporary directory.
   ZARC_GATE_DIR: ${{ github.workspace }}/.ci-gates
 jobs:
+  standalone-regressions:
+    # The retained ODX/PDX and packaging tests run on every Foundation invocation.
+    uses: ./.github/workflows/standalone-python-regressions.yml
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 30
