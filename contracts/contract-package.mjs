@@ -76,8 +76,14 @@ export async function loadContractPackage({readFile, crypto = globalThis.crypto}
   const coverage = files[COVERAGE_PATH];
   need(coverage.schema === 'zarc.interface-coverage-manifest/1.0.0', 'unsupported coverage manifest schema');
   need(coverage.package === 'zarc.interfaces/schemas', 'coverage manifest is not for the ZARC interface package');
-  need(coverage.package_commit === integrity.source_commit,
-    'coverage manifest is recorded against ' + coverage.package_commit + ' but the pins are ' + integrity.source_commit);
+  // The manifest cannot contain the digest of its own committed bytes.
+  // Distinguish the published package revision from its non-manifest schema basis.
+  const schemaBasis = integrity.schema_source_commit ?? integrity.source_commit;
+  need(typeof integrity.source_commit === 'string' && /^[a-f0-9]{40}$/.test(integrity.source_commit),
+    'invalid published package revision');
+  need(typeof schemaBasis === 'string' && /^[a-f0-9]{40}$/.test(schemaBasis), 'invalid schema basis revision');
+  need(coverage.package_commit === schemaBasis,
+    'coverage manifest is recorded against ' + coverage.package_commit + ' but the schema pins are ' + schemaBasis);
   need(coverage.consumption_mechanism.vendor_directory === VENDOR_ROOT, 'coverage manifest names another vendor directory');
   need(coverage.consumption_mechanism.integrity_pin === INTEGRITY_PATH, 'coverage manifest names another integrity pin');
   need(coverage.consumption_mechanism.validator.indexOf('schema-subset.mjs') >= 0, 'coverage manifest names another validator');
@@ -159,7 +165,9 @@ export async function loadContractPackage({readFile, crypto = globalThis.crypto}
     if (row.kind !== 'record-schema') continue;
     const gap = dialectGap(files[digests[row.path].vendored]);
     if (gap.length) {
-      need(row.platform_validator === 'declared-dialect-gap',
+      // Both previously declared exclusive bounds are now implemented upstream.
+      // Keep the explicit extension inventory for backward-compatible pins.
+      need(row.platform_validator === 'declared-dialect-gap' || row.platform_validator === 'supported',
         row.path + ': uses ' + gap.join(', ') + ' but is recorded as ' + row.platform_validator);
       need(gap.every((keyword) => declared.includes(keyword)),
         row.path + ': uses extension keywords no declared extension covers: ' + gap.join(', '));
@@ -178,6 +186,29 @@ export async function loadContractPackage({readFile, crypto = globalThis.crypto}
   need(consumedRecordTypes.length === summary.authoritative_schema_consumed,
     'the manifest claims ' + summary.authoritative_schema_consumed + ' consumed record types but ' +
     consumedRecordTypes.length + ' are recorded');
+  const claims = coverage.coverage_claim;
+  if (Object.hasOwn(claims, 'published_schemas_confirmed_in_studio_product')) {
+    const consumed = Object.values(rows).filter(r => r.kind === 'record-schema' && r.status === 'authoritative-schema-consumed');
+    need(consumed.every(r => ['test-only', 'product'].includes(r.studio_execution_scope)), 'invalid Studio execution scope');
+    const product = consumed.filter(r => r.studio_execution_scope === 'product');
+    const tested = consumed.filter(r => r.studio_consumers.some(c => c.startsWith('tests/')));
+    need(claims.published_schemas_consumed_by_studio === consumed.length &&
+      claims.published_schemas_confirmed_in_studio_product === product.length &&
+      claims.published_schemas_checked_by_studio_tests === tested.length, 'Studio coverage counts disagree with execution scopes');
+    for (const r of product) {
+      const e = r.studio_product_evidence, p = r.studio_product_entrypoint;
+      need(r.record_type === 'synthetic.one-to-many-delivery' &&
+        p?.scope === 'SYNTHETIC STRUCTURAL PREVIEW ONLY' && p.acceptance === 'NOT RUN' &&
+        p.command === 'node cli/main.mjs delivery preview FILE FILE_SHA256 SOURCE_SHA256' &&
+        JSON.stringify(p.source_files) === JSON.stringify(['cli/main.mjs','cli/delivery-preview.mjs']),
+        'unrecognized product consumption scope');
+      need(e && /^[a-f0-9]{40}$/.test(e.studio_head) && /^[a-f0-9]{40}$/.test(e.zarc_source) &&
+        Number.isSafeInteger(e.workflow_run) && e.workflow_run > 0 &&
+        Number.isSafeInteger(e.artifact_id) && e.artifact_id > 0 && e.recipients === 3 &&
+        e.structural_validation === 'PASS' && e.semantic_verification === 'NOT RUN' && e.acceptance === 'NOT RUN',
+        'missing or inconsistent scoped product evidence');
+    }
+  }
 
   const registry = files[REGISTRY_PATH];
   need(registry.schema === 'zarc.schema-registry/1.0.0', 'unsupported schema registry');
