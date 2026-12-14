@@ -136,6 +136,16 @@ test('the runtime path may not name a package the manifest does not admit',()=>{
  }
 });
 
+test('a missing admitted lock entry is refused even when installation is optional',()=>{
+ const missing=lock();
+ delete missing.packages['node_modules/babylonjs'];
+ for(const requireInstalled of [true,false]){
+  const problems=problemsOf({'package-lock.json':JSON.stringify(missing)},
+   {requireInstalled,sections:['runtime']});
+  assert.match(joined(problems),/package-lock\.json is missing the admitted dependency entry node_modules\/babylonjs/);
+ }
+});
+
 test('a declared version the lockfile does not pin is refused',()=>{
  assert.match(joined(problemsOf({'package.json':JSON.stringify(manifest('8.1.0'))})),
   /version drift: package\.json declares babylonjs 8\.1\.0 but package-lock\.json pins 7\.54\.3/);
