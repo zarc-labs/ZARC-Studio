@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createFrameIntervalWindow,createRenderLoopController,disposeNamedRenderPipeline} from '../lab/renderer.mjs';
+import {createFrameIntervalWindow,createRenderLoopController,disposeNamedRenderPipeline,createRenderedVideoCapture} from '../lab/renderer.mjs';
 
 test('frame timing window preserves chronological order and isolation on wrap',()=>{
  const w=createFrameIntervalWindow(3);for(const n of [1,2,3,4,5])w.push(n);
@@ -51,4 +51,26 @@ test('retiring an SSAO pipeline unregisters it after camera cleanup',()=>{
  active.set('studio-ao',failed);
  disposeNamedRenderPipeline(manager,'studio-ao',null);
  assert.equal(active.size,0);
+});
+
+test('video capture submits completed pixels at a bounded rate and releases its track',()=>{
+ const source={width:1920,height:1080},calls=[];
+ const track={requestFrame(){calls.push('request');},stop(){calls.push('stop');}};
+ const stream={getVideoTracks:()=>[track],getTracks:()=>[track]};
+ const target={getContext:()=>({drawImage(...args){calls.push(args);}}),captureStream(rate){assert.equal(rate,0);return stream;}};
+ const capture=createRenderedVideoCapture(source,source,()=>target);
+ assert.equal(capture.stream,stream);assert.equal(capture.submit(0),true);assert.equal(capture.submit(10),false);
+ assert.equal(capture.submit(40),true);assert.equal(capture.frames,2);
+ assert.deepEqual(calls,['request',[source,0,0,1920,1080],'request',[source,0,0,1920,1080]]);
+ source.width=1;assert.equal(capture.submit(80),false);assert.match(capture.error.message,/resized/);
+ capture.close();assert.equal(capture.submit(120),false);assert.equal(calls.filter(x=>x==='stop').length,1);
+});
+
+test('video capture rejects unavailable explicit frame requests and stops tracks',()=>{
+ let stopped=0;
+ const track={stop(){stopped++;}},stream={getVideoTracks:()=>[track],getTracks:()=>[track]};
+ const target={getContext:()=>({}),captureStream:()=>stream};
+ const source={width:1920,height:1080};
+ assert.throws(()=>createRenderedVideoCapture(source,source,()=>target),/Explicit video frame capture unavailable/);
+ assert.equal(stopped,1);
 });
