@@ -100,16 +100,25 @@ try{
     }
     const observedFrames=r.stats().renderedFrames-firstFrame,recordingElapsedMs=Math.round(performance.now()-started);
     recorder.stop();const blob=await recorded;if(!blob.size)throw Error('Encoder returned no bytes at '+width+' after '+observedFrames+' rendered frames');
-    const url=URL.createObjectURL(blob),player=document.createElement('video');player.muted=true;
-    try{await new Promise((resolve,reject)=>{const timeout=setTimeout(()=>reject(Error('Video metadata timeout')),10000);player.onloadedmetadata=()=>{clearTimeout(timeout);resolve();};player.onerror=()=>{clearTimeout(timeout);reject(Error('Video decode failed'));};player.src=url;});
-     const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob);});
-     return {requested:size,encodedWidth:player.videoWidth,encodedHeight:player.videoHeight,mimeType:blob.type,bytes:blob.size,observedFrames,recordingElapsedMs,data};
-    }finally{player.removeAttribute('src');player.load();URL.revokeObjectURL(url);}
+    const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob);});
+    return {requested:size,mimeType:blob.type,bytes:blob.size,observedFrames,recordingElapsedMs,data};
    }finally{if(recorder?.state==='recording')recorder.stop();for(const track of stream?.getTracks()??[])track.stop();r.endVideo();}
   },width);
-  assert.equal(video.encodedWidth,width);assert.equal(video.encodedHeight,width*9/16);
-  const bytes=Buffer.from(video.data.split(',')[1],'base64'),file='cinematic-'+width+'.'+(video.mimeType.includes('mp4')?'mp4':'webm');writeFileSync(join(output,file),bytes);
-  delete video.data;report.video.push({...video,file,sha256:sha(bytes),review:'NOT REVIEWED'});
+  // Preserve the actual encoded bytes even when metadata decode subsequently fails.
+  const data=video.data,bytes=Buffer.from(data.split(',')[1],'base64'),file='cinematic-'+width+'.'+(video.mimeType.includes('mp4')?'mp4':'webm');
+  assert.equal(bytes.length,video.bytes);assert.ok(bytes.length>0);writeFileSync(join(output,file),bytes);
+  delete video.data;const entry={...video,file,sha256:sha(bytes),decode:'NOT COMPLETED',review:'NOT REVIEWED'};report.video.push(entry);
+  try{
+   const dimensions=await page.evaluate(async data=>{
+    const blob=await (await fetch(data)).blob(),url=URL.createObjectURL(blob),player=document.createElement('video');player.muted=true;
+    try{await new Promise((resolve,reject)=>{const timeout=setTimeout(()=>reject(Error('Video metadata timeout')),10000);player.onloadedmetadata=()=>{clearTimeout(timeout);resolve();};player.onerror=()=>{clearTimeout(timeout);reject(Error('Video decode failed'));};player.src=url;});
+     return {encodedWidth:player.videoWidth,encodedHeight:player.videoHeight};
+    }finally{player.removeAttribute('src');player.load();URL.revokeObjectURL(url);}
+   },data);
+   Object.assign(entry,dimensions);
+   assert.equal(entry.encodedWidth,width);assert.equal(entry.encodedHeight,width*9/16);
+   entry.decode='PASS';
+  }catch(e){entry.decode='FAIL';entry.decodeError=String(e);throw e;}
  }
  const asset=await page.evaluate(async()=>{
   const r=testRenderer,bytes=await (await fetch('/examples/lab-asset.glb')).arrayBuffer(),file=new File([bytes],'fixture.glb'),stages=[];
