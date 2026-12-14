@@ -30,10 +30,14 @@ class OfflineInstallTests(unittest.TestCase):
         self.registry.mkdir()
         self.requests = []
         observed = self.requests
+        self.request_hooks = []
+        hooks = self.request_hooks
 
         class Handler(http.server.SimpleHTTPRequestHandler):
             def do_GET(self):
                 observed.append(self.path)
+                for hook in hooks:
+                    hook()
                 super().do_GET()
 
             def log_message(self, *_):
@@ -90,6 +94,9 @@ class OfflineInstallTests(unittest.TestCase):
         result = self.invoke("evidence")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.status("evidence", "complete", 0)
+        evidence = self.root / "evidence"
+        self.assertEqual((evidence / "studio-revision.txt").read_bytes(),
+                         (evidence / "studio-revision-recheck.txt").read_bytes())
         self.assertEqual(self.requests, ["/fixture.tgz"])
         self.assertEqual((self.root / "evidence/install-differences.txt").read_text(), "")
         self.assertNotEqual(self.invoke("evidence").returncode, 0)
@@ -137,6 +144,20 @@ class OfflineInstallTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.status("untracked-input", "source-identity", result.returncode)
         self.assertEqual(self.requests, [])
+
+    def test_revision_change_holds_evidence_even_when_inputs_match(self):
+        def advance_revision():
+            self.git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                     "commit", "--allow-empty", "-qm", "advance fixture revision")
+
+        self.request_hooks.append(advance_revision)
+        result = self.invoke("revision-change")
+        self.assertNotEqual(result.returncode, 0)
+        self.status("revision-change", "compare", result.returncode)
+        evidence = self.root / "revision-change"
+        self.assertNotEqual((evidence / "studio-revision.txt").read_bytes(),
+                            (evidence / "studio-revision-recheck.txt").read_bytes())
+        self.assertEqual(self.requests, ["/fixture.tgz"])
 
     def test_missing_package_retains_seed_failure(self):
         (self.registry / "fixture.tgz").unlink()
