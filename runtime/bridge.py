@@ -219,7 +219,7 @@ def p01_namespace_device_ready(runner, root):
         return False
 
 
-def provider_protocol(root):
+def provider_protocol(root, *, expected_bytes=None):
     """Report the protocol advertisement published by the pinned checkout.
 
     Three causes stay three causes: the checkout publishes nothing, it publishes
@@ -232,12 +232,15 @@ def provider_protocol(root):
     if not path.is_file():
         return refused("absent", "pinned checkout publishes no provider-bridge protocol advertisement")
     try:
-        raw = path.read_bytes()
+        with path.open("rb") as stream:
+            raw = stream.read(PROTOCOL_LIMIT + 1)
     except OSError:
         return refused("invalid", "provider-bridge protocol advertisement is not readable")
     if len(raw) > PROTOCOL_LIMIT:
         return refused("invalid", "provider-bridge protocol advertisement exceeds "
                            + str(PROTOCOL_LIMIT) + " bytes")
+    if expected_bytes is not None and raw != expected_bytes:
+        return refused("invalid", "provider-bridge advertisement differs from the admitted vendored protocol")
     repeated = []
     def unique(pairs):
         names = [name for name, _ in pairs]
@@ -285,6 +288,36 @@ def provider_protocol(root):
             "supported": [bounds["minimum"], bounds["maximum"]], "reason": None}
 
 
+def pinned_protocol_bytes(studio=None):
+    """Read the exact local protocol metadata and verify its existing package pins."""
+    studio = Path(__file__).resolve().parents[1] if studio is None else studio
+    integrity = read_json(studio / "contracts/integrity.json")
+    require(integrity["schema"] == "zarc.studio-contract-integrity/1.0.0" and
+            integrity["package"] == "zarc.interfaces/schemas", "invalid interface package identity")
+    pin = integrity["files"][PROTOCOL_PATH]
+    vendor = "contracts/zarc-interfaces/studio-bridge/provider-protocol.json"
+    require(pin["vendored_path"] == vendor, "invalid provider protocol vendor path")
+    path = studio / vendor
+    require(path.is_file() and not path.is_symlink(), "regular vendored provider protocol required")
+    with path.open("rb") as stream:
+        raw = stream.read(PROTOCOL_LIMIT + 1)
+    require(0 < len(raw) <= PROTOCOL_LIMIT and len(raw) == pin["bytes"],
+            "vendored provider protocol byte count differs from pin")
+    require(hashlib.sha256(raw).hexdigest() == pin["sha256"] and
+            hashlib.sha1(b"blob %d\0" % len(raw) + raw).hexdigest() == pin["git_blob"],
+            "vendored provider protocol digest differs from pin")
+    return raw
+
+
+def admitted_provider_protocol(root):
+    try:
+        expected = pinned_protocol_bytes()
+    except (OSError, ValueError, KeyError, TypeError):
+        return {"state": "invalid", "version": None, "supported": None,
+                "reason": "local provider protocol integrity pin is unavailable or invalid"}
+    return provider_protocol(root, expected_bytes=expected)
+
+
 def discovery(runner, root, pin):
     rev = checkout(runner, root, pin)
     providers = {}
@@ -314,7 +347,7 @@ def discovery(runner, root, pin):
                            "health": "unavailable" if missing else "unknown", "missing": missing,
                            "step": False, "stimulus": False, "reset": False,
                            "batch_stimulus": {"request_value": {"minimum": 0, "maximum": 100, "default": 50}} if name == "native-core-scenario" else None}
-    return {"source_revision": rev, "provider_protocol": provider_protocol(root),
+    return {"source_revision": rev, "provider_protocol": admitted_provider_protocol(root),
             "providers": providers, "unavailable": BLOCKED, "acceptance": "NOT RUN"}
 
 
@@ -887,6 +920,8 @@ def main():
             print(json.dumps(info))
             return 0
         require(args.profile and args.output, "profile and new output directory required")
+        require(info["provider_protocol"]["state"] == "advertised",
+                "admitted provider protocol required: " + str(info["provider_protocol"]["reason"]))
         require((args.p01_project is None and args.p01_project_sha256 is None) or args.profile in P01_PROFILES,
                 "P01 project options belong only to P01 profiles")
         require(args.value is None or (args.profile == "native-core-scenario" and 0 <= args.value <= 100), "batch request value is admitted only by native-core-scenario (0..100)")
