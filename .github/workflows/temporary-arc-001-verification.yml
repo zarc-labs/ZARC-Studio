@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: b28997b89c4063c3c0c2e3f9214541b7bcbcecf6
+          ref: 13749270b4fa548264868d625033111cce1aa141
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -23,7 +23,7 @@ jobs:
       - name: Verify architecture and declared virtual ECU operations twice
         run: |
           set -eu
-          test "$(git rev-parse HEAD)" = "b28997b89c4063c3c0c2e3f9214541b7bcbcecf6"
+          test "$(git rev-parse HEAD)" = "13749270b4fa548264868d625033111cce1aa141"
           node --version
           python --version
           sha256sum lab/domain.mjs studio/ecu-replacement.mjs studio/app.mjs index.html lab/project.mjs tests/ecu-replacement.test.mjs tests/evidence.test.mjs tests/lab.test.mjs tests/architecture.test.mjs architecture/boundaries.json docs/architecture-boundaries.md tools/architecture.py
