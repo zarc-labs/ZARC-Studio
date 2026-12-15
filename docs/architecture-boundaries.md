@@ -274,7 +274,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/measurement-dense-catalog.test.mjs` imports: lab/measurement.mjs
 - `tests/measurement-inspect.test.mjs` imports: lab/measurement.mjs, tools/measurement-inspect.mjs
 - `tests/measurement-plot-projection.test.mjs` imports: studio/analysis.mjs
-- `tests/measurement-presentation-range.test.mjs` imports: studio/analysis.mjs
+- `tests/measurement-presentation-range.test.mjs` imports: lab/measurement.mjs, studio/analysis.mjs, studio/measurement-tools.mjs
 - `tests/measurement-review.test.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs, tools/measurement-review.mjs
 - `tests/measurement.test.mjs` imports: lab/architecture-model.mjs, lab/instruments.mjs, lab/measurement.mjs, lab/simulation-reference.mjs
 - `tests/native-crash-recovery.test.mjs` imports: desktop/window-manager.mjs
