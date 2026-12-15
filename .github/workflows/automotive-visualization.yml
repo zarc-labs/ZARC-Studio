@@ -1,38 +1,5 @@
 name: Automotive visualization diagnostic evidence
-on:
-  pull_request:
-    paths:
-      - 'lab/renderer.mjs'
-      - 'lab/assets/**'
-      - 'tests/photographic-studio-environment.test.mjs'
-      - 'lab/vehicle-geometry.mjs'
-      - 'lab/gltf.mjs'
-      - 'studio/**'
-      - 'index.html'
-      - 'examples/reference-vehicles/**'
-      - 'tools/visualization-qualification.mjs'
-      - 'tools/make-reference-assets.mjs'
-      - 'tests/wp09-renderer-frame.test.mjs'
-      - 'tests/cinematic-visualization.test.mjs'
-      - 'tests/automotive-pbr.test.mjs'
-      - 'lab/asset-worker*.mjs'
-      - '.github/workflows/automotive-visualization.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'lab/renderer.mjs'
-      - 'tests/wp09-renderer-frame.test.mjs'
-      - 'lab/assets/**'
-      - 'tests/photographic-studio-environment.test.mjs'
-      - 'lab/vehicle-geometry.mjs'
-      - 'lab/gltf.mjs'
-      - 'studio/**'
-      - 'index.html'
-      - 'examples/reference-vehicles/**'
-      - 'tools/visualization-qualification.mjs'
-      - 'tools/make-reference-assets.mjs'
-      - '.github/workflows/automotive-visualization.yml'
-  workflow_dispatch:
+on: [workflow_call, workflow_dispatch]
 permissions:
   contents: read
 jobs:
