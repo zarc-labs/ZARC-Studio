@@ -55,7 +55,8 @@
         "lab/digital-twin.mjs",
         "lab/native-twin-observations.mjs",
         "lab/twin-imports.mjs",
-        "lab/twin-registry.mjs"
+        "lab/twin-registry.mjs",
+        "lab/oaif-review-inspection.mjs"
       ],
       "may_import": [
         "core"

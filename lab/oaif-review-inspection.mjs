@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-import {createHash} from 'node:crypto';
 
 // Internal parsed-record validator. Call inspectPinnedReview for actual bytes.
-function inspectReviewRecord(report) {
+export function inspectReviewRecord(report) {
  const obj=x=>x!==null&&typeof x==="object"&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
  const keys=(x,fields)=>obj(x)&&Object.keys(x).length===fields.length&&fields.every(k=>Object.hasOwn(x,k));
  const require=ok=>{if(!ok)throw new TypeError("invalid OAIF review record");};
@@ -36,12 +35,13 @@ function inspectReviewRecord(report) {
  return {schema:"studio.oaif-offline-inspection/1",scope:"READ_ONLY_REVIEW",source_authority:"zarc-labs/ZARC",normative_admission:false,acceptance:"NOT RUN",target:{...t},row_count:rows.length,rows,portable_clock_order:"NOT ESTABLISHED",source_summary_inspected:false};
 }
 
-export function inspectPinnedReview(bytes,expectedSha256){
+export async function inspectPinnedReview(bytes,expectedSha256){
  if(!(bytes instanceof Uint8Array)||bytes.byteLength===0||bytes.byteLength>2*1024*1024||
     typeof expectedSha256!=="string"||expectedSha256.length!==64||!/^[a-f0-9]{64}$/.test(expectedSha256))
     throw new TypeError("invalid pinned review input");
- const snapshot=Buffer.from(bytes);
- const actual=createHash("sha256").update(snapshot).digest("hex");
+ const snapshot=new Uint8Array(bytes);
+ if(!globalThis.crypto?.subtle)throw new TypeError("local SHA-256 verification unavailable");
+ const actual=Array.from(new Uint8Array(await globalThis.crypto.subtle.digest("SHA-256",snapshot)),b=>b.toString(16).padStart(2,"0")).join("");
  if(actual!==expectedSha256)throw new TypeError("review digest mismatch");
  let report;
  try{report=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(snapshot));}

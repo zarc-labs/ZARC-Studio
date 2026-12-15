@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {inspectPinnedReview} from '../lab/oaif-review-inspection.mjs';
+import {inspectPinnedReview,inspectReviewRecord} from '../lab/oaif-review-inspection.mjs';
 function runShapeCases(inspect) {
  const target={repository:"zarc-labs/OAIF",commit:"0741c52b534628dc2db5bd291031c0db177e5a1f",profile_blob:"31c43f17740bd1fe5c2b1bedcf580ba5083a9de5",validator_blob:"bd4e41633d0ebbc69a82f61557f7cbc68bb2d7eb",contract:"draft.oaif.resource-measurement/1",revision:"1.0.0"};
  const report={schema:"zarc.oaif-observation-review/1",scope:"READ_ONLY_REVIEW",authority:"zarc-labs/ZARC",normative_admission:false,acceptance:"NOT RUN",target,provenance:{},records:[],source_summary:{private:"not projected",distributed_time_order_verified:true}};
@@ -27,13 +27,13 @@ function runShapeCases(inspect) {
 }
 const pin=bytes=>createHash("sha256").update(bytes).digest("hex");
 const bytes=record=>Buffer.from(JSON.stringify(record),"utf8");
-const inspect=record=>{const b=bytes(record);return inspectPinnedReview(b,pin(b));};
+const inspect=inspectReviewRecord;
 test("read-only shape and refusal campaign",()=>assert.equal(runShapeCases(inspect).cases,21));
-test("exact byte digest and size gates",()=>{
+test("exact byte digest and size gates",async()=>{
  const {report}=runShapeCases(inspect), b=bytes(report);
- assert.equal(inspectPinnedReview(b,pin(b)).source_record_sha256,pin(b));
- assert.throws(()=>inspectPinnedReview(b,"0".repeat(64)),TypeError);
- assert.throws(()=>inspectPinnedReview(Buffer.concat([b,Buffer.from(" ")]),pin(b)),TypeError);
- const invalid=Buffer.from([0xff]);assert.throws(()=>inspectPinnedReview(invalid,pin(invalid)),TypeError);
- const big=Buffer.alloc(2*1024*1024+1);assert.throws(()=>inspectPinnedReview(big,pin(big)),TypeError);
+ assert.equal((await inspectPinnedReview(b,pin(b))).source_record_sha256,pin(b));
+ await assert.rejects(()=>inspectPinnedReview(b,"0".repeat(64)),TypeError);
+ await assert.rejects(()=>inspectPinnedReview(Buffer.concat([b,Buffer.from(" ")]),pin(b)),TypeError);
+ const invalid=Buffer.from([0xff]);await assert.rejects(()=>inspectPinnedReview(invalid,pin(invalid)),TypeError);
+ const big=Buffer.alloc(2*1024*1024+1);await assert.rejects(()=>inspectPinnedReview(big,pin(big)),TypeError);
 });
