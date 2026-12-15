@@ -22,6 +22,7 @@ function configuration(source){
 }
 function checked(source){
  const document=configuration(source);
+ if(typeof document.name==='string'&&!document.name.trim())throw new Error('Invalid project document: Project name must not be blank');
  try{validate(document)}catch(error){throw new Error('Invalid project document: '+error.message)}
  return document;
 }

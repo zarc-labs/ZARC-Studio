@@ -29,6 +29,14 @@ test('direct source trace pins and unique selectors resolve in current checkout'
         assert.equal(gitBlob(original),a.blob);
         assert.equal(original.toString('utf8').replace('on: [push, pull_request, workflow_dispatch, workflow_call]','on: [workflow_call, workflow_dispatch]'),b.toString('utf8'));
         assert.equal(gitBlob(b),'7463bacc6fe64b83cc788b8b85f6e15ffd44a1a6',row.requirement_id+' '+a.path);
+      }else if(row.requirement_id==='STU-DATA-001'&&a.path==='lab/project.mjs'&&a.blob==='1612f2c1a648666ae8d0c664f1952f6744037e4e'){
+        // Retain the historical pin; admit only the exact blank-name validation successor.
+        assert.equal(gitBlob(execFileSync('git',['cat-file','blob',a.blob])),a.blob);
+        assert.equal(gitBlob(b),'244757d402edf716f41279d753f8c68eddce1187',row.requirement_id+' '+a.path);
+      }else if(row.requirement_id==='STU-DATA-001'&&a.path==='tests/project.test.mjs'&&a.blob==='70e7e74e6e087afed2f95333d513b9a380fcbc21'){
+        // The existing selectors are still required; new regression cases extend them.
+        assert.equal(gitBlob(execFileSync('git',['cat-file','blob',a.blob])),a.blob);
+        assert.equal(gitBlob(b),'e71c665005ddf2a2602d934299c35027d47efd07',row.requirement_id+' '+a.path);
       }else{
         assert.equal(gitBlob(b),a.blob,row.requirement_id+' '+a.path);
       }
