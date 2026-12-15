@@ -6272,11 +6272,11 @@
       "priority": "P0/P1",
       "priority_default": false,
       "description": "Implement artifact browsing.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "PRJ-001"
       ],
-      "commit": null,
+      "commit": "fefc8e30b690259fe456e33c17adbb0ac5df7890",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -6391,11 +6391,11 @@
       "priority": "P0/P1",
       "priority_default": false,
       "description": "Implement project-sharing packages.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "PRJ-001"
       ],
-      "commit": null,
+      "commit": "fefc8e30b690259fe456e33c17adbb0ac5df7890",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -18508,11 +18508,11 @@
       "priority": "P0/P2",
       "priority_default": false,
       "description": "Implement safety validation planning.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "SAF-001"
       ],
-      "commit": null,
+      "commit": "fefc8e30b690259fe456e33c17adbb0ac5df7890",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -18537,11 +18537,11 @@
       "priority": "P0/P2",
       "priority_default": false,
       "description": "Implement safety verification tracking.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "SAF-001"
       ],
-      "commit": null,
+      "commit": "fefc8e30b690259fe456e33c17adbb0ac5df7890",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -18685,11 +18685,11 @@
       "priority": "P0/P2",
       "priority_default": false,
       "description": "Implement independent review records.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "SAF-001"
       ],
-      "commit": null,
+      "commit": "fefc8e30b690259fe456e33c17adbb0ac5df7890",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -18715,11 +18715,11 @@
       "priority": "P0/P2",
       "priority_default": false,
       "description": "Implement tool confidence documentation.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "SAF-001"
       ],
-      "commit": null,
+      "commit": "fefc8e30b690259fe456e33c17adbb0ac5df7890",
       "tests": [],
       "evidence": [],
       "blocker": null,

@@ -8,8 +8,8 @@ different claims; blocked and not-applicable work is excluded from both.
 | Measure | Count |
 |---|---|
 | Tasks imported from the directive | 1207 |
-| Not started | 457 |
-| In progress | 610 |
+| Not started | 451 |
+| In progress | 616 |
 | Implemented, not yet tested | 39 |
 | Tested | 82 |
 | Verified | 0 |
@@ -28,7 +28,7 @@ different claims; blocked and not-applicable work is excluded from both.
 | PHASE 3 — GLOBAL COMPETITIVE BENCHMARKING | 30 | 0 | 0 | 27 |
 | PHASE 4 — PLATFORM ARCHITECTURE | 30 | 9 | 0 | 3 |
 | PHASE 5 — PROFESSIONAL DESKTOP USER INTERFACE | 45 | 6 | 0 | 1 |
-| PHASE 6 — WORKSPACE AND PROJECT MANAGEMENT | 22 | 9 | 0 | 3 |
+| PHASE 6 — WORKSPACE AND PROJECT MANAGEMENT | 22 | 9 | 0 | 1 |
 | PHASE 7 — REQUIREMENTS STUDIO | 32 | 3 | 0 | 0 |
 | PHASE 8 — VEHICLE ARCHITECTURE STUDIO | 34 | 7 | 0 | 11 |
 | PHASE 9 — SOURCE CODE DEVELOPMENT STUDIO | 35 | 0 | 0 | 12 |
@@ -41,7 +41,7 @@ different claims; blocked and not-applicable work is excluded from both.
 | PHASE 16 — SIMULATION AND VIRTUAL ECU STUDIO | 39 | 6 | 0 | 10 |
 | PHASE 17 — TEST AND VALIDATION STUDIO | 42 | 1 | 1 | 15 |
 | PHASE 18 — TIMING AND PERFORMANCE ANALYSIS STUDIO | 20 | 0 | 0 | 13 |
-| PHASE 19 — FUNCTIONAL SAFETY STUDIO | 29 | 5 | 0 | 17 |
+| PHASE 19 — FUNCTIONAL SAFETY STUDIO | 29 | 5 | 0 | 13 |
 | PHASE 20 — DEFENSIVE CYBERSECURITY STUDIO | 32 | 0 | 0 | 19 |
 | PHASE 21 — SDV APPLICATION AND SERVICE STUDIO | 32 | 0 | 0 | 17 |
 | PHASE 22 — EVIDENCE AND ARTIFACT STUDIO | 38 | 0 | 0 | 15 |
