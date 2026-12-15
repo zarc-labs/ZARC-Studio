@@ -30,3 +30,47 @@ Windows install/upgrade/uninstall test is asserted by the generator regression.
 Preserve separately backed-up compatible workspaces before selecting any prior
 revision. The installer remains a candidate and the existing signed-manifest
 sequence and admission requirements remain in force.
+
+## Linux candidate identity and desktop runtime evaluation — 2026-12-15
+
+The existing Debian generator assigned every source and Electron runtime the same
+package version, `0.3.0~draft`. It now derives the version from the source commit
+timestamp, full source revision and full admitted runtime SHA-256. Digest digits
+0–9 map bijectively to g–p (a–f unchanged), avoiding Debian numeric-run comparison
+ambiguity; the original hexadecimal identities remain in the build inventory.
+The package name and installation location are unchanged. Linux candidates do
+not coexist in the same package slot, and a distinct version is not an approval
+sequence, authorization to downgrade, or qualified rollback. The signed release
+manifest and independently retained sequence floor remain authoritative.
+
+Scoped fixture evidence: Python 3.13.5, Linux x86-64, dpkg-deb 1.22.22. Six
+isolated tests of the reconstructed generator functions passed: reproduce old
+version ambiguity, distinct source/runtime identities, Debian comparison of
+digest digit runs, reproducible fixture package bytes, amd64/arm64 metadata and
+launcher extraction, and invalid input refusal before staging mutation. No actual
+Electron runtime, installer, target ARM hardware, package manager installation,
+upgrade, rollback or clean uninstall was executed. The complete checkout suite
+remains NOT RUN in this preparation environment. Added regressions retain the
+existing fixture packaging and admission tests.
+
+Electron 45.7.0 (2026-12-09; Chromium 156.0.8078.129, Node 24.23.0) is an
+appropriate candidate for exact-artifact review as of 2026-12-15, not an admitted
+binary. See https://releases.electronjs.org/release/v45.7.0 and
+https://www.electronjs.org/docs/latest/tutorial/application-distribution/.
+The existing manual packager follows the upstream prebuilt-binary composition;
+retain the current browser/Node default and avoid adding Forge or a new runtime
+package before evidence warrants it. The upstream supported-release policy
+requires tracking maintenance of the selected major; recheck current patch
+availability before admission. No version or archive digest is approved here.
+
+Windows x64, Linux x64 and Linux arm64 are existing package targets. Windows
+arm64 remains a host-matrix candidate without a package target. Before native
+release, obtain and independently review exact official runtime archive bytes,
+source URL, SHA-256, Electron and Chromium notices, complete third-party notice
+inventory, dependency and asset distribution rights, and owner admission per
+platform/architecture. Record exact Electron/Chromium/Node and build toolchain
+identities, OS and hardware minima, offline cache evidence, launch and native
+window/document journeys, dependency compatibility, clean install, upgrade,
+rollback, uninstall and signed distribution verification. Linux distribution
+library availability and sandbox compatibility require actual target testing.
+No runtime added to package.json or lockfile; product acceptance NOT RUN.

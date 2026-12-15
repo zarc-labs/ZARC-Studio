@@ -182,7 +182,21 @@ def stage_app(source_zip, app, runtime_sha, target, revision, env, admission, no
     (app / 'native-build-inventory.json').write_text(json.dumps(inventory, indent=2) + '\n', encoding='utf-8')
 
 
-def linux_package(runtime, output, arch, epoch):
+def linux_candidate_version(epoch, revision, runtime_sha):
+    """Deterministic candidate identity; not release sequence or approval."""
+    if type(epoch) is not int or epoch < 0:
+        raise ValueError('Nonnegative source commit timestamp required')
+    if (type(revision) is not str or not re.fullmatch(r'[0-9a-f]{40}', revision)
+            or type(runtime_sha) is not str or not re.fullmatch(r'[0-9a-f]{64}', runtime_sha)):
+        raise ValueError('Exact candidate source and runtime digests required')
+    # Debian compares numeric runs numerically, so raw hex can compare equal
+    # for different strings (e.g. a01b2 vs a1b02). Encode digits as letters.
+    alphabet = str.maketrans('0123456789', 'ghijklmnop')
+    return f'0.3.0~draft+git{epoch}.{revision.translate(alphabet)}.runtime{runtime_sha.translate(alphabet)}'
+
+
+def linux_package(runtime, output, arch, epoch, revision, runtime_sha):
+    version = linux_candidate_version(epoch, revision, runtime_sha)
     package = runtime.parent / 'deb-root'
     destination = package / 'opt/zarc-studio'
     destination.parent.mkdir(parents=True)
@@ -190,7 +204,7 @@ def linux_package(runtime, output, arch, epoch):
     (destination / 'electron').rename(destination / 'zarc-studio')
     control = package / 'DEBIAN'
     control.mkdir()
-    (control / 'control').write_text(f'Package: zarc-studio\nVersion: 0.3.0~draft\nArchitecture: {arch}\nMaintainer: ZARC Labs\nDepends: libgtk-3-0, libnss3, libasound2, libgbm1, libxss1, shared-mime-info\nDescription: ZARC Studio unsigned native engineering candidate\n', encoding='utf-8')
+    (control / 'control').write_text(f'Package: zarc-studio\nVersion: {version}\nArchitecture: {arch}\nMaintainer: ZARC Labs\nDepends: libgtk-3-0, libnss3, libasound2, libgbm1, libxss1, shared-mime-info\nDescription: ZARC Studio unsigned native engineering candidate\n', encoding='utf-8')
     desktop = package / 'usr/share/applications/zarc-studio.desktop'
     desktop.parent.mkdir(parents=True)
     desktop.write_text('[Desktop Entry]\nType=Application\nName=ZARC Studio\nExec=/opt/zarc-studio/zarc-studio %f\nTerminal=false\nCategories=Development;Engineering;\nMimeType=application/vnd.zarc.project+json;application/vnd.zarc.workspace+json;\n', encoding='utf-8')
@@ -341,7 +355,8 @@ def main():
         stage_app(source_zip, resource / 'app', args.runtime_sha256, args.target, args.revision, env, admission, notices)
         inventory = (resource / 'app/native-build-inventory.json').read_text(encoding='utf-8')
         if platform == 'linux':
-            linux_package(runtime, output, {'x64':'amd64','arm64':'arm64'}[architecture], epoch)
+            linux_package(runtime, output, {'x64':'amd64','arm64':'arm64'}[architecture], epoch,
+                          args.revision, args.runtime_sha256)
         elif platform == 'win32':
             windows_package(runtime, output, args.revision)
         else:
