@@ -4,9 +4,10 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {inspectSafetyReview,MAX_REVIEW_BYTES} from '../tools/safety-review-record.mjs';
-import {parseSafetyProject} from '../lab/safety-project.mjs';
-const bytes=readFileSync(new URL('../examples/safety-project.json',import.meta.url));
-const project=parseSafetyProject(bytes.toString('utf8'));
+import {parseSafetyProject,addSafetyRecord,serializeSafetyProject} from '../lab/safety-project.mjs';
+const base=parseSafetyProject(readFileSync(new URL('../examples/safety-project.json',import.meta.url),'utf8'));
+const project=addSafetyRecord(base,'items',{id:'ITEM-REVIEW',name:'Synthetic fixture',function:'Display state',boundary:'Virtual model',assumptions:'Offline review fixture'},base.revision);
+const bytes=Buffer.from(serializeSafetyProject(project),'utf8');
 const record={schema:'zarc-studio.safety-review-record/1',reviewId:'REVIEW-1',projectId:project.projectId,projectRevision:project.revision,projectSha256:createHash('sha256').update(bytes).digest('hex'),reviewer:'Synthetic example reviewer',independenceDeclaration:'Fixture only; independence not verified',scope:'Offline example',findings:[{id:'FINDING-1',targetKind:'item',targetId:project.items[0].id,observation:'Example finding',disposition:'OPEN'}]};
 const encode=value=>Buffer.from(JSON.stringify(value),'utf8');
 test('SAF-023 revision-bound review record is deterministic and never grants approval',()=>{
