@@ -105,7 +105,7 @@ export function compareCalibration(left,right){
 function annotationReport(r,annotations=[]){
  check(Array.isArray(annotations)&&annotations.length<=1000,'Invalid annotation count');
  const bySequence=new Map(r.events.map(e=>[e.sequence,e])),ids=new Set();
- const notes=annotations.map(n=>{
+ const notes=Array.from(annotations,n=>{
   check(n&&Object.keys(n).length===3&&typeof n.id==='string'&&/^[A-Za-z0-9_.-]{1,80}$/.test(n.id)&&!ids.has(n.id)&&Number.isSafeInteger(n.sequence)&&typeof n.text==='string'&&n.text.trim().length>0&&n.text.length<=500&&!/[\x00-\x1f\x7f]/.test(n.text),'Invalid or duplicate annotation');
   const event=bySequence.get(n.sequence);check(event,'Annotation requires retained event sequence');ids.add(n.id);
   return {id:n.id,sequence:n.sequence,text:n.text,timestamp:copy(event.timestamp)};
