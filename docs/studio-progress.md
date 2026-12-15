@@ -8,8 +8,8 @@ different claims; blocked and not-applicable work is excluded from both.
 | Measure | Count |
 |---|---|
 | Tasks imported from the directive | 1207 |
-| Not started | 497 |
-| In progress | 570 |
+| Not started | 465 |
+| In progress | 602 |
 | Implemented, not yet tested | 39 |
 | Tested | 82 |
 | Verified | 0 |
@@ -27,7 +27,7 @@ different claims; blocked and not-applicable work is excluded from both.
 | PHASE 2 — REQUIREMENTS BASELINE AND GOVERNANCE | 30 | 30 | 0 | 0 |
 | PHASE 3 — GLOBAL COMPETITIVE BENCHMARKING | 30 | 0 | 0 | 27 |
 | PHASE 4 — PLATFORM ARCHITECTURE | 30 | 9 | 0 | 3 |
-| PHASE 5 — PROFESSIONAL DESKTOP USER INTERFACE | 45 | 6 | 0 | 6 |
+| PHASE 5 — PROFESSIONAL DESKTOP USER INTERFACE | 45 | 6 | 0 | 1 |
 | PHASE 6 — WORKSPACE AND PROJECT MANAGEMENT | 22 | 9 | 0 | 6 |
 | PHASE 7 — REQUIREMENTS STUDIO | 32 | 3 | 0 | 0 |
 | PHASE 8 — VEHICLE ARCHITECTURE STUDIO | 34 | 7 | 0 | 11 |
@@ -47,7 +47,7 @@ different claims; blocked and not-applicable work is excluded from both.
 | PHASE 22 — EVIDENCE AND ARTIFACT STUDIO | 38 | 0 | 0 | 15 |
 | PHASE 23 — DATA ENGINEERING AND ANALYTICS STUDIO | 20 | 0 | 0 | 4 |
 | PHASE 24 — COLLABORATION AND ENTERPRISE STUDIO | 22 | 0 | 0 | 12 |
-| PHASE 25 — AI ENGINEERING ASSISTANT | 28 | 0 | 0 | 27 |
+| PHASE 25 — AI ENGINEERING ASSISTANT | 28 | 0 | 0 | 0 |
 | PHASE 26 — EXTENSION SDK AND MARKETPLACE | 30 | 0 | 0 | 18 |
 | PHASE 27 — COMMAND-LINE INTERFACE AND AUTOMATION | 25 | 3 | 0 | 1 |
 | PHASE 28 — STANDARDS AND INTEROPERABILITY | 40 | 0 | 0 | 20 |
