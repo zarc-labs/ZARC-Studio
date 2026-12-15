@@ -29,3 +29,20 @@ npm test runner discovers the suite. There is no browser UI integration,
 network access, command execution, live vehicle access, or authority
 change. Exact upstream validator comparison, UI integration, data rights,
 independent qualification and authorized product admission remain pending.
+
+## Workspace inspection
+
+Open Measurement Studio → OAIF offline observation review. Choose the raw
+record JSON and enter the independently supplied SHA-256. The same browser-safe
+validator is used by the Node CLI and browser through Web Crypto (Node 22 or
+secure local browser context). The panel displays source-local clock/epoch
+groups, units, status counts and paginated rows, including diagnostic quality.
+It preserves zero and unavailable reasons, never aligns clocks or infers
+semantic equivalence. The session is deliberately independent of the active
+project and is not saved or sent anywhere. Clear it explicitly or reload the
+page. Changing selection or pin invalidates in-flight work and clears results.
+No general signal import, unit conversion, target data or native execution.
+
+Run node --test tests/oaif-review-inspection.test.mjs tests/oaif-review-panel.test.mjs.
+Architecture classification and publication are reconciled for both increments.
+Actual browser interaction and complete repository verification remain required.

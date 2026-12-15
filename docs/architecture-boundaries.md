@@ -1,4 +1,4 @@
-# Architecture boundaries
+| test | NaN || tooling | NaN || studio | NaN || domain | NaN |# Architecture boundaries
 
 Published by `tools/architecture.py` from `architecture/boundaries.json` and the resolved import graph. Every statement below is a fact read from this repository; edit the manifest or the code, never this file.
 
@@ -55,6 +55,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/measurement.mjs` imports: core/contracts.mjs, lab/simulation-reference.mjs, lab/vendor.mjs
 - `lab/native-twin-observations.mjs` imports: lab/measurement.mjs
 - `lab/network-observations.mjs` imports: lab/measurement.mjs
+- `lab/oaif-review-inspection.mjs` imports: none
 - `lab/project.mjs` imports: lab/domain.mjs
 - `lab/retention-policy.mjs` imports: none
 - `lab/safety-project.mjs` imports: requirements/draft-model.mjs
@@ -99,6 +100,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `studio/layout-recovery.mjs` imports: none
 - `studio/measurement-tools.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs, studio/analysis.mjs
 - `studio/nested-docking.mjs` imports: core/desktop-layout.mjs
+- `studio/oaif-review-panel.mjs` imports: lab/oaif-review-inspection.mjs
 - `studio/project-services.mjs` imports: core/project-context.mjs, core/saved-project-build.mjs, core/workspace-selection.mjs, lab/architecture-model.mjs, lab/project.mjs, ui/native-workspace-client.mjs, ui/runtime-client.mjs
 - `studio/requirements.mjs` imports: requirements/draft-model.mjs, requirements/draft-store.mjs, requirements/reqif.mjs
 - `studio/runtime-observation.mjs` imports: core/contracts.mjs
@@ -158,6 +160,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/accessibility-browser.mjs` imports: none
 - `tools/browser-smoke.mjs` imports: studio/workspace-presets.mjs, tools/qa-control-snapshot.mjs, tools/qa-dialog-plan.mjs, tools/qa-visual-artifact.mjs, tools/qa-workspace-coverage.mjs
 - `tools/graphics-dependency.mjs` imports: none
+- `tools/inspect-oaif-review.mjs` imports: lab/oaif-review-inspection.mjs
 - `tools/licence-policy.mjs` imports: none
 - `tools/licence.mjs` imports: tools/licence-policy.mjs
 - `tools/make-asset.mjs` imports: none
@@ -288,6 +291,8 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/nested-docking.test.mjs` imports: core/desktop-layout.mjs, studio/nested-docking.mjs
 - `tests/network-observations.test.mjs` imports: lab/network-observations.mjs
 - `tests/next-studio.test.mjs` imports: desktop/main.mjs, studio/analysis.mjs, studio/engineering.mjs, studio/workspace-presets.mjs, tools/qa-workspace-coverage.mjs
+- `tests/oaif-review-inspection.test.mjs` imports: lab/oaif-review-inspection.mjs
+- `tests/oaif-review-panel.test.mjs` imports: lab/oaif-review-inspection.mjs, studio/oaif-review-panel.mjs
 - `tests/p01-live.test.mjs` imports: desktop/ipc.mjs
 - `tests/p01-sustained-progress.test.mjs` imports: desktop/ipc.mjs, desktop/main.mjs
 - `tests/package-entrypoint-declaration.test.mjs` imports: none

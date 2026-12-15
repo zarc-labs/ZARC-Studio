@@ -11,5 +11,5 @@ try{
  const data=Buffer.alloc(2*1024*1024+1);
  let n=0;
  while(n<data.length){const got=readSync(fd,data,n,data.length-n,null);if(!got)break;n+=got;}
- console.log(JSON.stringify(inspectPinnedReview(data.subarray(0,n),pin),null,2));
+ console.log(JSON.stringify(await inspectPinnedReview(data.subarray(0,n),pin),null,2));
 }finally{closeSync(fd);}
