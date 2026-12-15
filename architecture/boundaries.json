@@ -136,7 +136,8 @@
         "cli/workspace.mjs",
         "cli/collaboration.mjs",
         "cli/delivery-preview.mjs",
-        "cli/project-watch.mjs"
+        "cli/project-watch.mjs",
+        "cli/project-git-status.mjs"
       ],
       "may_import": [
         "core",
