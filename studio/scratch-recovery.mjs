@@ -25,7 +25,7 @@ export function createScratchRecovery(storage,inspectWorkspace){
  function save(value){if(!enabled)throw Error('Scratch recovery is off');try{const next=encode(value);if(read()!==last)throw Error('Scratch checkpoint changed elsewhere; no overwrite');if(next!==last){storage.setItem(SCRATCH_RECOVERY_KEY,next);last=next;}}catch(e){stop();throw e;}}
  return Object.freeze({enabled:()=>enabled,retained:read,stop,save,
   enable(value){if(enabled||read()!==null)throw Error('Retained scratch checkpoint must be reviewed or removed first');enabled=true;last=null;save(value);},
-  restore(expected){if(enabled||expected===null||read()!==expected)throw Error('Scratch checkpoint changed or recovery is active');return decode(expected);},
+  restore(expected){if(enabled||expected===null||read()!==expected)throw Error('Scratch checkpoint changed or recovery is active');const checkpoint=decode(expected);if(read()!==expected)throw Error('Scratch checkpoint changed during review');return checkpoint;},
   discard(expected){if(enabled||expected===null||read()!==expected)throw Error('Scratch checkpoint changed or recovery is active');storage.removeItem(SCRATCH_RECOVERY_KEY);}
  });
 }
