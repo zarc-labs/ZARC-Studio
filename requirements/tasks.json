@@ -5879,13 +5879,18 @@
       "priority": "P0/P1",
       "priority_default": false,
       "description": "Implement multi-project workspaces.",
-      "status": "NOT_STARTED",
+      "status": "TESTED",
       "dependencies": [
         "PRJ-001"
       ],
-      "commit": null,
-      "tests": [],
-      "evidence": [],
+      "commit": "c07c7cca34848ca27c8459b7bfff95741349388d",
+      "tests": [
+        "npm test (scoped candidate verification, job 152940304928)"
+      ],
+      "evidence": [
+        "evidence/tasks/prj-006.txt",
+        "https://github.com/zarc-labs/ZARC-Studio/actions/runs/49655690322/job/152940304928"
+      ],
       "blocker": null,
       "requirements": [
         "STU-DATA-001"
@@ -5913,13 +5918,15 @@
       "dependencies": [
         "PRJ-001"
       ],
-      "commit": "110536c8ce7accd80e08fbf10da958f7968e9533",
+      "commit": "c07c7cca34848ca27c8459b7bfff95741349388d",
       "tests": [
-        "npm test (node tools/run-tests.mjs), verify / verify job 152847331398"
+        "npm test (node tools/run-tests.mjs), verify / verify job 152847331398",
+        "npm test (scoped candidate verification, job 152940304928)"
       ],
       "evidence": [
         "evidence/tasks/prj-007.txt",
-        "https://github.com/zarc-labs/ZARC-Studio/actions/runs/49629762072/job/152847331398"
+        "https://github.com/zarc-labs/ZARC-Studio/actions/runs/49629762072/job/152847331398",
+        "https://github.com/zarc-labs/ZARC-Studio/actions/runs/49655690322/job/152940304928"
       ],
       "blocker": null,
       "requirements": [
@@ -5978,13 +5985,15 @@
       "dependencies": [
         "PRJ-001"
       ],
-      "commit": "110536c8ce7accd80e08fbf10da958f7968e9533",
+      "commit": "c07c7cca34848ca27c8459b7bfff95741349388d",
       "tests": [
-        "npm test (node tools/run-tests.mjs), verify / verify job 152847331398"
+        "npm test (node tools/run-tests.mjs), verify / verify job 152847331398",
+        "npm test (scoped candidate verification, job 152940304928)"
       ],
       "evidence": [
         "evidence/tasks/prj-009.txt",
-        "https://github.com/zarc-labs/ZARC-Studio/actions/runs/49629762072/job/152847331398"
+        "https://github.com/zarc-labs/ZARC-Studio/actions/runs/49629762072/job/152847331398",
+        "https://github.com/zarc-labs/ZARC-Studio/actions/runs/49655690322/job/152940304928"
       ],
       "blocker": null,
       "requirements": [
@@ -15717,12 +15726,14 @@
       "priority": "P1/P2",
       "priority_default": false,
       "description": "Implement parameter sweeps.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "SIM-001"
       ],
-      "commit": null,
-      "tests": [],
+      "commit": "c07c7cca34848ca27c8459b7bfff95741349388d",
+      "tests": [
+        "npm test (scoped candidate verification, job 152940304928); four named SIM-023 cases passed for the bounded synthetic reference sweep; SIM-001 remains IN_PROGRESS"
+      ],
       "evidence": [],
       "blocker": null,
       "requirements": [],
