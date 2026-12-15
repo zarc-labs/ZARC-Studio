@@ -1,0 +1,45 @@
+name: Scoped PRJ-016 portable paths verification
+on:
+  push:
+    branches: [ops/verify-prj-016-portable-paths-20261215]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 3025e60195da6e95c3825d775d2bbe9dfc30731f
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Confirm exact revision and exercise portable declarations
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "3025e60195da6e95c3825d775d2bbe9dfc30731f"
+          node --test tests/project-paths.test.mjs tests/project.test.mjs tests/storage.test.mjs
+          node cli/project-paths.mjs projects/A projects/B > "$RUNNER_TEMP/paths.json"
+          python -m json.tool "$RUNNER_TEMP/paths.json"
+          if node cli/project-paths.mjs projects/A projects/a; then exit 1; fi
+      - name: Validate architecture, reuse, source and publication
+        run: |
+          set -eu
+          python tools/architecture.py --generate
+          git --no-pager diff --no-color --exit-code -- docs/architecture-boundaries.md
+          python tools/architecture.py
+          python tools/reuse-catalog.py
+          python tools/source_quality.py
+          python tools/tasks.py
+          python tools/verify.py
+      - name: Execute full Node suite
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm test
+          git diff --exit-code
