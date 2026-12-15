@@ -37,9 +37,15 @@ test('all four high reference assemblies round trip through the existing bounded
   assert.deepEqual(first,second);
   const model=createVehicleGeometry(kind,{detail:'high'}),asset=parseAsset(first);
   assert.equal(asset.triangles,model.components.reduce((n,p)=>n+p.indices.length/3,0));
-  assert.equal(asset.meshes.length,model.components.length);assert.equal(asset.materials,8);assert.equal(asset.anchors.length,0);
+  assert.equal(asset.meshes.length,model.components.length);assert.equal(asset.materials,9);assert.equal(asset.anchors.length,0);
   assert.equal(asset.units,'m');assert.ok(first.byteLength<8388608);
   assert.deepEqual(asset.meshes.map(p=>p.name),model.components.map(p=>p.id));
+  assert.equal(asset.revision,'reference-glb/2');
+  for(const mesh of asset.meshes.filter(p=>p.name.startsWith('lamp-'))){
+   const role=mesh.name.startsWith('lamp-tail-')?'tail-lamp':'lamp';
+   assert.deepEqual(mesh.material.emissive,model.materials[role].emissive);
+   assert.deepEqual(mesh.material.baseColor,model.materials[role].baseColor);
+  }
   for(const bound of ['min','max'])for(let axis=0;axis<3;axis++)assert.ok(Math.abs(asset.bounds[bound][axis]-model.bounds[bound][axis])<.001);
  }
 });

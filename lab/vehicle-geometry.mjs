@@ -325,7 +325,8 @@ function materialsFor(kind){
   glass:{baseColor:[.30,.44,.50,.42],metallic:.08,roughness:.06,doubleSided:true},
   rubber:{baseColor:[.045,.05,.055,1],metallic:.02,roughness:.94,doubleSided:false},
   metal:{baseColor:[.62,.66,.72,1],metallic:.95,roughness:.2,doubleSided:false},
-  lamp:{baseColor:[.86,.92,1,.92],metallic:.12,roughness:.12,doubleSided:false},
+  lamp:{baseColor:[.86,.92,1,.92],metallic:0,roughness:.12,doubleSided:false,emissive:[.78,.86,.95]},
+  'tail-lamp':{baseColor:[.52,.025,.018,.92],metallic:0,roughness:.15,doubleSided:false,emissive:[.65,.018,.012]},
   trim:{baseColor:[.10,.12,.15,1],metallic:.42,roughness:.52,doubleSided:false},
   interior:{baseColor:[.075,.085,.10,1],metallic:.05,roughness:.82,doubleSided:false},
   grille:{baseColor:[.065,.075,.09,1],metallic:.62,roughness:.38,doubleSided:false}
@@ -532,7 +533,7 @@ function assemble(kind,shape,detail){
   add({id:'lamp-head-'+name,name:(name==='left'?'Left':'Right')+' headlamp',role:'lamp',group:'lamps',explodeOffset:[.12,0,0]},head);
   const tail=soup(),tz=side*(halfWidth(rear)-.18);
   curvedPanel(tail,[[rear-.004,tailY-.06,tz-.14],[rear-.004,tailY-.06,tz+.14],[rear-.004,tailY+.06,tz+.14],[rear-.004,tailY+.06,tz-.14]],d.panelU,d.panelV,.01,probe);
-  add({id:'lamp-tail-'+name,name:(name==='left'?'Left':'Right')+' tail lamp',role:'lamp',group:'lamps',explodeOffset:[-.12,0,0]},tail);
+  add({id:'lamp-tail-'+name,name:(name==='left'?'Left':'Right')+' tail lamp',role:'tail-lamp',group:'lamps',explodeOffset:[-.12,0,0]},tail);
  }
 
  // Lower body details ------------------------------------------------------------------
@@ -632,7 +633,7 @@ export function encodeReferenceGlb(kind,detail='high'){
  const model=createVehicleGeometry(kind,{detail}),chunks=[],views=[],accessors=[],meshes=[],nodes=[];
  const roles=Object.keys(model.materials),materials=roles.map(role=>{
   const m=model.materials[role];
-  return {name:role,pbrMetallicRoughness:{baseColorFactor:m.baseColor,metallicFactor:m.metallic,roughnessFactor:m.roughness},doubleSided:m.doubleSided,alphaMode:m.baseColor[3]<1?'BLEND':'OPAQUE'};
+  return {name:role,pbrMetallicRoughness:{baseColorFactor:m.baseColor,metallicFactor:m.metallic,roughnessFactor:m.roughness},doubleSided:m.doubleSided,alphaMode:m.baseColor[3]<1?'BLEND':'OPAQUE',...(m.emissive?{emissiveFactor:m.emissive}:{})};
  });
  let offset=0;
  function add(values,components,type,integer=false,bounds=false){
@@ -649,7 +650,7 @@ export function encodeReferenceGlb(kind,detail='high'){
   meshes.push({name:p.id,primitives:[{attributes,indices,material:roles.indexOf(p.role),mode:4}]});
   nodes.push({name:p.name,mesh,translation:p.transform.translation,extras:{referenceComponent:p.id,referenceGroup:p.group}});
  }
- const gltf={asset:{version:'2.0',generator:'ZARC Studio authored reference geometry',copyright:'Repository-authored reference; see Apache-2.0 LICENSE',extras:{zarc:{units:'m',title:'ZARC '+kind+' '+detail+' fictional reference',revision:'reference-glb/1'}}},scene:0,scenes:[{nodes:nodes.map((_,i)=>i)}],nodes,meshes,materials,buffers:[{byteLength:offset}],bufferViews:views,accessors};
+ const gltf={asset:{version:'2.0',generator:'ZARC Studio authored reference geometry',copyright:'Repository-authored reference; see Apache-2.0 LICENSE',extras:{zarc:{units:'m',title:'ZARC '+kind+' '+detail+' fictional reference',revision:'reference-glb/2'}}},scene:0,scenes:[{nodes:nodes.map((_,i)=>i)}],nodes,meshes,materials,buffers:[{byteLength:offset}],bufferViews:views,accessors};
  const json=new TextEncoder().encode(JSON.stringify(gltf)),jsonLength=Math.ceil(json.length/4)*4,total=12+8+jsonLength+8+offset;
  if(total>geometryLimits.bytes)throw Error('Generated GLB exceeds reference budget');
  const bytes=new Uint8Array(total),view=new DataView(bytes.buffer);
