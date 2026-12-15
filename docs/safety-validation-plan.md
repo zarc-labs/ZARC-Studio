@@ -24,3 +24,22 @@ tool is for synthetic/offline planning and does not execute tests, determine
 ASIL, approve safety, or control hardware. Managed storage, UI, independent
 review and validation execution remain separate; no task status is promoted
 until corresponding evidence is recorded.
+
+## SAF-018 — Declared evidence tracking
+
+Optional third JSON input: schema `zarc-studio.safety-verification-tracking/1`,
+`projectId`, `safetyRevision`, `safetyProjectSha256`, `planSha256` (SHA-256 of exact
+plan UTF-8 bytes), and `records`. Each record contains exactly one known
+`planEntryId`, `evidenceRef`, `evidenceSha256` and operator-authored
+`observation`. This increment admits one declaration per planned entry.
+
+```sh
+node tools/safety-validation-plan.mjs safety.json plan.json tracking.json
+```
+
+The report distinguishes DECLARED_NOT_VERIFIED from NO_DECLARATION, preserves
+unplanned goals, and refuses stale identities, duplicate or unknown entries,
+malformed digests and approval fields. Evidence labels are not opened or
+followed. Artifact bytes, authenticity, execution and safety conclusions
+remain unverified. Actual artifact verification, authorized review, durable
+storage and independent acceptance remain open.

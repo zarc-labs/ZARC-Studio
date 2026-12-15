@@ -33,6 +33,31 @@ export function buildSafetyValidationPlan(projectText,planText){
  if(Buffer.byteLength(JSON.stringify(report,null,2),'utf8')>MAX_SAFETY_BYTES)throw Error('Safety validation plan: oversized report');
  return report;
 }
+function trackPlan(report,planDigest,tracking){
+ const fail=message=>{throw Error('Safety verification tracking: '+message)};
+ const exact=(value,keys)=>value!==null&&typeof value==='object'&&!Array.isArray(value)&&Object.getPrototypeOf(value)===Object.prototype&&Object.keys(value).length===keys.length&&keys.every(k=>Object.hasOwn(value,k));
+ const digest=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
+ const label=(value,max)=>typeof value==='string'&&value.trim().length>0&&value.length<=max&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(value);
+ if(!digest(planDigest)||!exact(tracking,['schema','projectId','safetyRevision','safetyProjectSha256','planSha256','records'])||tracking.schema!=='zarc-studio.safety-verification-tracking/1')fail('invalid or unsupported tracking document');
+ if(tracking.projectId!==report.projectId||tracking.safetyRevision!==report.safetyRevision||tracking.safetyProjectSha256!==report.safetyProjectSha256||tracking.planSha256!==planDigest)fail('stale or mismatched project or plan identity');
+ if(!Array.isArray(tracking.records)||tracking.records.length>1000)fail('invalid record count');
+ const entries=new Set(report.entries.map(e=>e.id)),byId=new Map();
+ for(const record of tracking.records){
+  if(!exact(record,['planEntryId','evidenceRef','evidenceSha256','observation'])||!entries.has(record.planEntryId)||byId.has(record.planEntryId)||!label(record.evidenceRef,256)||!digest(record.evidenceSha256)||!label(record.observation,1000))fail('invalid, duplicate or unbound evidence declaration');
+  byId.set(record.planEntryId,{...record});
+ }
+ const rows=report.entries.map(e=>({planEntryId:e.id,goalId:e.goalId,method:e.method,plannedEvidenceRef:e.plannedEvidenceRef,declaration:byId.get(e.id)??null,tracking:byId.has(e.id)?'DECLARED_NOT_VERIFIED':'NO_DECLARATION'}));
+ return {schema:'zarc-studio.safety-verification-tracking-report/1',projectId:report.projectId,safetyRevision:report.safetyRevision,safetyProjectSha256:report.safetyProjectSha256,planSha256:planDigest,rows,goalsWithoutPlan:[...report.goalsWithoutPlan],counts:{planned:rows.length,declared:byId.size,missing:rows.length-byId.size},evidenceVerification:'NOT RUN',execution:'NOT VERIFIED',review:'INDEPENDENT REVIEW REQUIRED',acceptance:'NOT RUN',limitations:'Evidence references and observations are operator declarations only. No artifact bytes, authenticity, execution or safety conclusion are verified.'};
+}
+
+export function buildSafetyVerificationTracking(projectText,planText,trackingText){
+ if(typeof trackingText!=='string'||Buffer.byteLength(trackingText,'utf8')>MAX_SAFETY_BYTES)throw Error('Safety verification tracking: invalid or oversized input');
+ const report=buildSafetyValidationPlan(projectText,planText);
+ const planDigest=createHash('sha256').update(planText,'utf8').digest('hex');
+ const result=trackPlan(report,planDigest,JSON.parse(trackingText));
+ if(Buffer.byteLength(JSON.stringify(result,null,2),'utf8')>MAX_SAFETY_BYTES)throw Error('Safety verification tracking: oversized report');
+ return result;
+}
 function readLocal(path){
  const fd=openSync(path,constants.O_RDONLY|(constants.O_NONBLOCK??0));
  try{
@@ -45,7 +70,9 @@ function readLocal(path){
 }
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
  try{
-  if(process.argv.length!==4)throw Error('Usage: node tools/safety-validation-plan.mjs safety.json plan.json');
-  console.log(JSON.stringify(buildSafetyValidationPlan(readLocal(process.argv[2]),readLocal(process.argv[3])),null,2));
+  if(![4,5].includes(process.argv.length))throw Error('Usage: node tools/safety-validation-plan.mjs safety.json plan.json [tracking.json]');
+  const project=readLocal(process.argv[2]),plan=readLocal(process.argv[3]);
+  const result=process.argv.length===5?buildSafetyVerificationTracking(project,plan,readLocal(process.argv[4])):buildSafetyValidationPlan(project,plan);
+  console.log(JSON.stringify(result,null,2));
  }catch(error){console.error(error.message);process.exitCode=1}
 }
