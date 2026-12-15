@@ -11,14 +11,14 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 7932532dc21045ed197a1bc0395f6bf7796c5969
+          ref: 2d8e8cac178a3bb477f15d0907b02d1c1973b64c
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
       - run: |
-          test "$(git rev-parse HEAD)" = "7932532dc21045ed197a1bc0395f6bf7796c5969"
+          test "$(git rev-parse HEAD)" = "2d8e8cac178a3bb477f15d0907b02d1c1973b64c"
           node --check studio/app.mjs
           node --check studio/measurement-tools.mjs
           node --check tools/browser-smoke.mjs
