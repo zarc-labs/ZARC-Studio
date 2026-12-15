@@ -4,7 +4,7 @@ import {createVehicleGeometry,VEHICLE_KINDS,DETAIL_LEVELS,geometryLimits} from '
 import {architectures,types,template} from '../lab/domain.mjs';
 
 const KINDS=[...VEHICLE_KINDS];
-const ROLES=['paint','glass','rubber','metal','lamp','trim','interior','grille'];
+const ROLES=['paint','glass','rubber','metal','lamp','tail-lamp','trim','interior','grille'];
 const clone=value=>JSON.parse(JSON.stringify(value));
 const triangles=geometry=>geometry.components.reduce((total,part)=>total+part.indices.length/3,0);
 const byteFloor=geometry=>geometry.components.reduce((total,part)=>total+(part.positions.length+part.normals.length+part.uvs.length+part.indices.length)*4,0);
@@ -291,7 +291,8 @@ test('multiple explodable body meshes keep the engineering picking groups',()=>{
   assert.ok(geometry.components.some(part=>part.id.startsWith('arch-')),'wheel arches');
   assert.ok(geometry.components.some(part=>part.id.startsWith('pillars-')),'pillars');
   assert.equal(geometry.components.filter(part=>part.role==='glass').length,4);
-  assert.equal(geometry.components.filter(part=>part.role==='lamp').length,4);
+  assert.equal(geometry.components.filter(part=>part.role==='lamp').length,2);
+  assert.equal(geometry.components.filter(part=>part.role==='tail-lamp').length,2);
   assert.equal(geometry.components.filter(part=>part.role==='rubber').length,4);
   assert.ok(geometry.components.filter(part=>part.role==='metal').length>=5);
   assert.equal(geometry.components.some(part=>part.id==='body-cargo'),kind==='Commercial','only the commercial body carries a cargo shell');
@@ -329,3 +330,17 @@ test('detailed fictional vehicle groups expose cabin, brakes, suspension, powert
  for(const bound of ['min','max'])for(const axis of [0,1,2])assert.ok(Math.abs(high.bounds[bound][axis]-standard.bounds[bound][axis])<.06);
  }
  });
+
+test('fictional reference lamps use separate authored front and rear optical materials',()=>{
+ for(const kind of VEHICLE_KINDS)for(const detail of DETAIL_LEVELS){
+  const model=createVehicleGeometry(kind,{detail});
+  const head=model.components.filter(p=>p.id.startsWith('lamp-head-')),rear=model.components.filter(p=>p.id.startsWith('lamp-tail-'));
+  assert.equal(head.length,2);assert.equal(rear.length,2);
+  assert.ok(head.every(p=>p.role==='lamp'));assert.ok(rear.every(p=>p.role==='tail-lamp'));
+  const front=model.materials.lamp,tail=model.materials['tail-lamp'];
+  assert.equal(front.metallic,0);assert.equal(tail.metallic,0);
+  assert.ok(front.emissive.every(v=>v>=.75&&v<=1));
+  assert.ok(tail.emissive[0]>tail.emissive[1]*10&&tail.emissive[0]>tail.emissive[2]*10);
+  assert.ok(tail.baseColor[0]>tail.baseColor[1]*10);
+ }
+});
