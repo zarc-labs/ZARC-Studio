@@ -83,6 +83,34 @@ try{
  });
  await check('skip-link-from-document-start',async()=>{await page.keyboard.press('Tab');assert.equal(await page.locator(':focus').getAttribute('class'),'skip');await page.keyboard.press('Enter');assert.equal(await page.locator(':focus').getAttribute('id'),'workbench');});
  for(const view of views){await check('keyboard-navigation-'+view,()=>go(view));await scan('dark/'+view);}
+ await check('contextual-quick-start',async()=>{
+   const project=await page.locator('#projectTitle').textContent(),guides=new Map();
+   for(const view of views){
+     await go(view);
+     const label=await page.locator('#nav button[data-page-id='+view+']').textContent();
+     await press('quickStart');
+     assert.equal(await page.locator('#quickContextTitle').textContent(),label);
+     assert.equal(await page.locator('#quickContextList').getAttribute('data-help-page'),view);
+     const items=await page.locator('#quickContextList li').allTextContents();
+     assert.ok(items.length>=3,view);
+     assert.ok(items.every(item=>item.trim()&&!/^\[[^\]]+\]$/.test(item)),view);
+     guides.set(view,items.join('\n'));
+     await page.keyboard.press('Escape');
+     assert.equal(await page.locator('#quickDialog').isVisible(),false);
+     assert.equal(await page.locator(':focus').getAttribute('id'),'quickStart');
+     assert.equal(await page.locator('#projectTitle').textContent(),project);
+   }
+   assert.equal(new Set(guides.values()).size,views.length);
+   await press('commands');
+   await page.locator('#commandQuery').fill('Quick start');
+   const command=page.locator('#commandList button').filter({hasText:'Quick start'});
+   assert.equal(await command.count(),1);
+   await command.click();
+   assert.ok(await page.locator('#quickDialog').isVisible());
+   assert.equal(await page.locator('#quickContextList').getAttribute('data-help-page'),'assistant');
+   await page.keyboard.press('Escape');
+   return {workspaces:views.length,distinctGuides:guides.size};
+ });
  await check('tab-roving-reorder-close-focus',async()=>{await go('vehicle');await go('architecture');await press('tab-architecture','Home');assert.equal(await page.locator(':focus').getAttribute('id'),'tab-vehicle');await press('tabLater');assert.equal(await page.locator(':focus').getAttribute('id'),'tab-vehicle');const tabs=await page.getByRole('tab').allTextContents();assert.notEqual(tabs[0],'Vehicle');await press('tabClose');assert.equal(await page.getByRole('tab',{name:'Vehicle',exact:true}).count(),0);assert.equal(await page.locator(':focus').getAttribute('role'),'tab');});
  await check('architecture-alternative-selection-focus',async()=>{await go('architecture');const b=page.locator('#architectureComponents button').first();const id=await b.getAttribute('data-ecu-id');await b.focus();await page.keyboard.press('Space');assert.equal(await page.locator(':focus').getAttribute('data-ecu-id'),id);assert.equal(await page.locator(':focus').getAttribute('aria-pressed'),'true');assert.match(await page.locator('#notice').textContent(),/Selected/);return await page.locator('#architectureComponents').ariaSnapshot();});
  await check('keyboard-splitter',async()=>{await press('leftSplitter','Home');assert.equal(await page.locator('#leftSplitter').getAttribute('aria-valuenow'),'160');await page.keyboard.press('ArrowRight');assert.equal(await page.locator('#leftSplitter').getAttribute('aria-valuenow'),'170');await page.keyboard.press('End');assert.equal(await page.locator('#leftSplitter').getAttribute('aria-valuenow'),'340');});
