@@ -1,0 +1,32 @@
+name: Scoped controlled task phase verification
+on:
+  push:
+    branches: [ops/verify-task-queue-phase-20261215]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: f20a878bffbda4da1c55f6fda05d78ef8997fd88
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "f20a878bffbda4da1c55f6fda05d78ef8997fd88"
+          python tools/tasks.py
+          python tools/task-queue.py --self-test
+          python tools/task-queue.py --state all > "$RUNNER_TEMP/all.json"
+          python tools/task-queue.py --phase 'PHASE 6 — WORKSPACE AND PROJECT MANAGEMENT' > "$RUNNER_TEMP/project.json"
+          python -c 'import json,sys; a=json.load(open(sys.argv[1])); p=json.load(open(sys.argv[2])); expected=[t for t in a["tasks"] if t["queueState"]=="ready" and t["phase"]==p["phase"]]; assert expected and p["tasks"]==expected and p["count"]==len(expected)' "$RUNNER_TEMP/all.json" "$RUNNER_TEMP/project.json"
+          if python tools/task-queue.py --phase 'UNKNOWN PHASE'; then
+            echo "Unknown phase should be rejected" >&2
+            exit 1
+          fi
+          git diff --exit-code
