@@ -75,9 +75,9 @@ function table(root,headers,rows){
  tableVirtualViews.delete(root);
  const window=accessibleSamplePage(rows,tablePages.get(root)??0,200);tablePages.set(root,window.page);
  const wrap=document.createElement('div');wrap.className='table-wrap';wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label',(root.previousElementSibling?.matches('h2,h3')?root.previousElementSibling.textContent:headers.join(', '))+' table');
- const t=document.createElement('table'),head=t.createTHead(),r=head.insertRow();for(const h of headers){const cell=text('th',h);cell.scope='col';r.append(cell);}
- const body=t.createTBody();for(const row of window.rows){const tr=body.insertRow();for(const val of row){const cell=tr.insertCell();if(val instanceof Node)cell.append(val);else cell.textContent=String(val??i18n.t('unavailable'));}}
- wrap.append(t);root.replaceChildren(wrap);
+ const grid=document.createElement('table'),head=grid.createTHead(),r=head.insertRow();for(const h of headers){const cell=text('th',h);cell.scope='col';r.append(cell);}
+ const body=grid.createTBody();for(const row of window.rows){const tr=body.insertRow();for(const val of row){const cell=tr.insertCell();if(val instanceof Node)cell.append(val);else cell.textContent=String(val??i18n.t('unavailable'));}}
+ wrap.append(grid);root.replaceChildren(wrap);
  if(window.count>200){
   const nav=text('div','','view-tools'),status=text('p','Rows '+(window.start+1)+'–'+window.end+' of '+window.count,'hint');status.setAttribute('role','status');
   const move=delta=>{tablePages.set(root,window.page+delta);table(root,headers,rows);const target=root.querySelector(delta<0?'[data-table-previous]':'[data-table-next]');(target?.disabled?root.firstElementChild:target)?.focus({preventScroll:true});};

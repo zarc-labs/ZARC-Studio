@@ -36,6 +36,24 @@ test('new shell browser journey: graph, simulation, recording, drafts and displa
  await page.locator('#draftSubmit').click();assert.match(await page.locator('#draftState').textContent(),/IN_REVIEW/);assert.equal(await page.locator('#draftApply').isDisabled(),true);
  await page.locator('#nav button[data-page-id=software]').click();await page.locator('#sourceText').fill('int main(void) { return 0; }');await page.locator('#sourceFind').fill('main');await page.locator('#sourceSearch').click();assert.match(await page.locator('#sourceResults').textContent(),/1 matches/);
  await page.locator('#sourceReplace').fill('entry');await page.locator('#sourcePreview').click();assert.match(await page.locator('#sourceResults').textContent(),/1 replacements/);await page.locator('#sourceApply').click();assert.match(await page.locator('#sourceText').inputValue(),/entry/);
+ // Large multi-document search must expose every retained result via localized paging.
+ const savedSource=await page.locator('#sourceText').inputValue(),needle='pagination_fixture_needle';
+ await page.locator('#sourceText').fill(Array(201).fill(needle).join('\n'));
+ await page.locator('#sourceFind').fill(needle);await page.locator('#sourceSearchAll').click();
+ const results=page.locator('#sourceMatches'),previous=results.locator('[data-table-previous]'),next=results.locator('[data-table-next]');
+ assert.equal(await results.locator('tbody tr').count(),200);
+ assert.equal(await previous.isDisabled(),true);assert.equal(await next.isEnabled(),true);
+ assert.match(await results.getByRole('status').textContent(),/Rows 1–200 of 201/);
+ await next.focus();await page.keyboard.press('Enter');
+ assert.equal(await results.locator('tbody tr').count(),1);
+ assert.match(await results.getByRole('status').textContent(),/Rows 201–201 of 201/);
+ assert.equal(await next.isDisabled(),true);assert.equal(await previous.isEnabled(),true);
+ assert.equal(await results.locator('.table-wrap').evaluate(e=>e===document.activeElement),true);
+ await previous.click();
+ assert.equal(await results.locator('tbody tr').count(),200);
+ await page.locator('#sourceText').fill(savedSource);
+ await page.locator('#sourceFind').fill('entry');await page.locator('#sourceSearchAll').click();
+ assert.equal(await results.locator('tbody tr').count(),1);assert.equal(await next.count(),0);
  await page.locator('#nav button[data-page-id=measurement]').click();await page.locator('#inspectCapture').click();assert.match(await page.locator('#recordingInfo').textContent(),/Historical/);assert.equal(await page.locator('#analysisExport').isEnabled(),true);assert.match(await page.locator('#cursorResult').textContent(),/Δt/);
  await page.locator('#toggleExplorer').click();assert.equal(await page.locator('#explorer').isVisible(),false);await page.locator('#toggleExplorer').click();assert.equal(await page.locator('#explorer').isVisible(),true);await page.locator('#leftSplitter').focus();await page.keyboard.press('ArrowRight');assert.equal(await page.locator('#leftSplitter').getAttribute('aria-valuenow'),'220');
  assert.ok(await page.locator('#workspaceTabs [role=tab]').count()>1);await page.locator('#splitPage').selectOption('vehicle');assert.equal(await page.locator('[data-page=vehicle]').isVisible(),true);assert.equal(await page.locator('[data-page=measurement]').isVisible(),true);await page.locator('#splitPage').selectOption('');
