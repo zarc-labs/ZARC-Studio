@@ -296,6 +296,21 @@ export function createRenderedVideoCapture(source,size,createCanvas=()=>document
  });
 }
 
+// Authored and imported buffers use a right-handed mathematical normal convention.
+ // After reflecting z and reversing the triangle, an outward-facing surface projects
+ // clockwise through Babylon's left-handed camera. Its custom mesh default is CCW.
+ // Explicitly select the matching orientation; do not disable back-face culling.
+export function applyMirroredSurface(B,mesh,geometry){
+ const data=new B.VertexData();
+ data.positions=geometry.positions.map((v,i)=>i%3===2?-v:v);
+ data.normals=geometry.normals.map((v,i)=>i%3===2?-v:v);
+ data.indices=geometry.indices.slice();
+ for(let i=0;i<data.indices.length;i+=3)[data.indices[i+1],data.indices[i+2]]=[data.indices[i+2],data.indices[i+1]];
+ if(geometry.uvs)data.uvs=geometry.uvs;
+ data.applyToMesh(mesh);
+ mesh.sideOrientation=B.Material.ClockWiseSideOrientation;
+}
+
 export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false,onEngineeringPick=null}={}){
  const B=globalThis.BABYLON;if(!B)throw Error('Local Babylon.js not installed');
  const engine=new B.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true,powerPreference:'high-performance'});
@@ -408,7 +423,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   if(!geometry.components.some(p=>p.id===componentId)){componentId='';componentIsolated=false;}
   if(!geometry.components.some(p=>p.group===groupFilter))groupFilter='';
   for(const [role,spec] of Object.entries(geometry.materials)){const material=new B.PBRMaterial('authored-'+role,scene);material.albedoColor=new B.Color3(...spec.baseColor.slice(0,3));material.metallic=spec.metallic;material.roughness=spec.roughness;material.backFaceCulling=!spec.doubleSided;material.twoSidedLighting=spec.doubleSided;if(spec.emissive){material.emissiveColor=new B.Color3(...spec.emissive);material.emissiveIntensity=1;}if(role==='paint'){material.clearCoat.isEnabled=true;material.clearCoat.intensity=.7;material.clearCoat.roughness=.09;}if(['paint','rubber','interior','grille','trim'].includes(role)){try{const texture=authoredNormalTexture(B,scene,role);material.bumpTexture=texture;material.bumpTexture.level=role==='paint'?.12:role==='rubber'?.65:.35;authoredTextures.push(texture);}catch{}}authoredMaterials.set(role,{material,alpha:spec.baseColor[3]});}
-  for(const part of geometry.components){const mesh=new B.Mesh('authored-'+part.id,scene),data=new B.VertexData();data.positions=part.positions.map((v,i)=>i%3===2?-v:v);data.normals=part.normals.map((v,i)=>i%3===2?-v:v);data.indices=part.indices.slice();for(let i=0;i<data.indices.length;i+=3){const tmp=data.indices[i+1];data.indices[i+1]=data.indices[i+2];data.indices[i+2]=tmp;}data.uvs=part.uvs;data.applyToMesh(mesh);const base=new B.Vector3(part.transform.translation[0],part.transform.translation[1],-part.transform.translation[2]),offset=new B.Vector3(part.explodeOffset[0],part.explodeOffset[1],-part.explodeOffset[2]);mesh.position.copyFrom(base);mesh.material=authoredMaterials.get(part.role).material;mesh.parent=part.wheel?root:shell;mesh.receiveShadows=true;mesh.isPickable=false;cast(mesh);authoredParts.push({mesh,base,offset,id:part.id,name:part.name,group:part.group,role:part.role,wheel:part.wheel??null,triangles:part.indices.length/3});}authoredKind=kind;authoredDetail=geometry.detail;}
+  for(const part of geometry.components){const mesh=new B.Mesh('authored-'+part.id,scene);applyMirroredSurface(B,mesh,part);const base=new B.Vector3(part.transform.translation[0],part.transform.translation[1],-part.transform.translation[2]),offset=new B.Vector3(part.explodeOffset[0],part.explodeOffset[1],-part.explodeOffset[2]);mesh.position.copyFrom(base);mesh.material=authoredMaterials.get(part.role).material;mesh.parent=part.wheel?root:shell;mesh.receiveShadows=true;mesh.isPickable=false;cast(mesh);authoredParts.push({mesh,base,offset,id:part.id,name:part.name,group:part.group,role:part.role,wheel:part.wheel??null,triangles:part.indices.length/3});}authoredKind=kind;authoredDetail=geometry.detail;}
  const opacityTargets=new Map();let walkthrough=false,videoSize=null,videoCapture=null;
  const assetSurfaces=new Map(),assetTextures=new Map(),assetWheels=[],defaultAssetSurface=Object.freeze({name:'default glTF',baseColor:[1,1,1,1],metallic:1,roughness:1,doubleSided:false,texture:null,alphaMode:'OPAQUE'});let assetJob=null,disposed=false;
  let qualityMode='auto',scaling=1,flowLimit=MAX_FLOWS,flows=true,reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches??false;
@@ -557,16 +572,8 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   const geometryStart=performance.now();let batchStart=geometryStart,uploaded=0;
   for(const geometry of parsed.meshes){
    checkAssetSignal(signal);
-   const mesh=new B.Mesh(geometry.name,scene),data=new B.VertexData();mesh.parent=assetRoot;
-   // glTF is right-handed and Babylon is left-handed: mirror z, then reverse winding so
-   // declared front faces stay front faces under back-face culling.
-   data.positions=geometry.positions.map((v,i)=>i%3===2?-v:v);
-   data.normals=geometry.normals.map((v,i)=>i%3===2?-v:v);
-   if(geometry.uvs)data.uvs=geometry.uvs;
-   const indices=geometry.indices.slice();
-   for(let i=0;i<indices.length;i+=3){const swap=indices[i+1];indices[i+1]=indices[i+2];indices[i+2]=swap}
-   data.indices=indices;
-   data.applyToMesh(mesh);
+   const mesh=new B.Mesh(geometry.name,scene);mesh.parent=assetRoot;
+   applyMirroredSurface(B,mesh,geometry);
    mesh.material=assetMaterial(geometry.material);mesh.receiveShadows=true;mesh.isPickable=false;cast(mesh);
    if(geometry.wheel){
     const [px,py,pz]=geometry.wheel.pivot,pivot=new B.TransformNode('wheel pivot '+geometry.name,scene);
@@ -713,6 +720,8 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    }[value];
    scene.clearColor=new B.Color4(...preset.background,1);
    ground.material.albedoTexture=value==='engineering'?grid:null;ground.material.albedoColor=B.Color3.FromHexString(preset.floor);ground.material.roughness=preset.roughness;
+   // Extend the neutral studio floor beyond the camera's framing without rescaling the engineering grid.
+   ground.scaling.x=ground.scaling.z=value==='engineering'?1:8;
    key.intensity=preset.key;fill.intensity=preset.fill;rim.intensity=preset.rim;hemi.intensity=preset.ambient;scene.environmentIntensity=preset.environment;
    apply();
   },
