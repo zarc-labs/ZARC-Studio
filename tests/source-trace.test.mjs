@@ -27,6 +27,7 @@ test('direct source trace pins and unique selectors resolve in current checkout'
       if(a.path==='.github/workflows/verify.yml'&&a.blob==='dc48dfa37b81517538d4e78b270ec3438d1bd190'){
         const original=execFileSync('git',['cat-file','blob',a.blob]);
         assert.equal(gitBlob(original),a.blob);
+        assert.equal(original.toString('utf8').replace('on: [push, pull_request, workflow_dispatch, workflow_call]','on: [workflow_call, workflow_dispatch]'),b.toString('utf8'));
         assert.equal(gitBlob(b),'7463bacc6fe64b83cc788b8b85f6e15ffd44a1a6',row.requirement_id+' '+a.path);
       }else{
         assert.equal(gitBlob(b),a.blob,row.requirement_id+' '+a.path);
