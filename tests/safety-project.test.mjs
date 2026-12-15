@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
-import {createSafetyProject,validateSafetyProject,parseSafetyProject,serializeSafetyProject,addSafetyRecord,safetyProjectReport,editSafetyRecords,parseSafetyEdits,haraReviewReport,MAX_SAFETY_EDITS,MAX_SAFETY_BYTES} from '../lab/safety-project.mjs';
+import {createSafetyProject,validateSafetyProject,parseSafetyProject,serializeSafetyProject,addSafetyRecord,safetyProjectReport,editSafetyRecords,parseSafetyEdits,haraReviewReport,safetyChangeImpact,MAX_SAFETY_EDITS,MAX_SAFETY_BYTES} from '../lab/safety-project.mjs';
 const config={projectId:'SAF-DEMO',title:'Synthetic project',scope:'Offline example only',vehicleProjectSha256:'a'.repeat(64)};
 const item={id:'ITEM-1',name:'Example',function:'Display state',boundary:'Virtual model',assumptions:'Synthetic input'};
 const hazard={id:'HAZ-1',itemId:item.id,description:'Incorrect state',operatingSituation:'Simulated operation',consequence:'Misleading indication',assessment:null};
@@ -151,4 +151,34 @@ test('HARA report bounds repeated allocation expansion before producing a report
  const draft=JSON.stringify({schema:'studio.project-requirements/1',revision:0,state:'DRAFT',records:[{id:'PRQ-STATE',kind:'software',statement:'Synthetic',acceptance:'Synthetic check',parent:null,links}],comments:[],history:[],review:null});
  assert.ok(Buffer.byteLength(draft)<MAX_SAFETY_BYTES);
  assert.throws(()=>haraReviewReport(p,draft),/review output byte limit/);
+});
+
+
+test('SAF-021 offline declared impact follows old and new item, hazard and goal links',()=>{
+ let p=add(fresh(),'items',item);p=add(p,'items',{...item,id:'ITEM-2'});
+ p=add(p,'hazards',hazard);p=add(p,'goals',goal);
+ const q=editSafetyRecords(p,p.revision,[
+  {action:'replace',collection:'items',id:item.id,record:{...item,name:'Revised item'}},
+  {action:'replace',collection:'hazards',id:hazard.id,record:{...hazard,itemId:'ITEM-2'}},
+  {action:'replace',collection:'goals',id:goal.id,record:{...goal,requirementIds:['PRQ-NEW']}}
+ ]);
+ const snapshot=serializeSafetyProject(p),report=safetyChangeImpact(p,q);
+ assert.deepEqual(report.changes.items.modified,['ITEM-1']);
+ assert.deepEqual(report.affected,{items:['ITEM-1'],hazards:['HAZ-1'],goals:['GOAL-1']});
+ assert.deepEqual(report.declaredLinks.requirementIds,['PRQ-NEW','PRQ-STATE']);
+ assert.deepEqual(safetyChangeImpact(p,q),report);
+ assert.equal(serializeSafetyProject(p),snapshot);
+ assert.equal(report.acceptance,'NOT RUN');
+ const r=editSafetyRecords(p,p.revision,[{action:'remove',collection:'goals',id:goal.id}]);
+ assert.deepEqual(safetyChangeImpact(p,r).changes.goals.removed,['GOAL-1']);
+ assert.deepEqual(safetyChangeImpact(p,r).declaredLinks.requirementIds,['PRQ-STATE']);
+});
+test('SAF-021 unchanged declarations, changed binding and refused comparisons',()=>{
+ let p=add(fresh(),'items',item);p=add(p,'hazards',hazard);p=add(p,'goals',goal);
+ const next={...p,revision:p.revision+1};
+ assert.deepEqual(safetyChangeImpact(p,next).affected,{items:[],hazards:[],goals:[]});
+ assert.deepEqual(safetyChangeImpact(p,{...next,vehicleProjectSha256:'b'.repeat(64)}).affected,{items:['ITEM-1'],hazards:['HAZ-1'],goals:['GOAL-1']});
+ assert.throws(()=>safetyChangeImpact(p,p),/newer revision/);
+ assert.throws(()=>safetyChangeImpact(p,{...next,projectId:'OTHER'}),/same project/);
+ assert.throws(()=>safetyChangeImpact(p,{...next,approved:true}),/invalid configuration/);
 });

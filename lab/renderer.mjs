@@ -275,6 +275,25 @@ function contactShadow(B,scene){
  return plane;
 }
 
+// Encode the existing unsigned-byte RGBA render-target readback without creating a second WebGL context.
+// Babylon's screenshot readback is bottom-up; copy rows into the browser's top-down image buffer.
+export function encodeRenderedPng(width,height,pixels,invertY=true,createCanvas=()=>document.createElement('canvas')){
+ if(!Number.isSafeInteger(width)||!Number.isSafeInteger(height)||width<1||height<1||width>3840||height>2160)throw Error('Invalid PNG dimensions');
+ if(!(pixels instanceof Uint8Array||pixels instanceof Uint8ClampedArray)||pixels.length!==width*height*4||typeof invertY!=='boolean')throw Error('Invalid RGBA screenshot pixels');
+ const target=createCanvas();target.width=width;target.height=height;
+ const context=target.getContext('2d');
+ if(!context||typeof target.toDataURL!=='function')throw Error('PNG encoding unavailable');
+ const image=context.createImageData(width,height),stride=width*4;
+ for(let row=0;row<height;row++){
+  const start=(invertY?height-1-row:row)*stride;
+  image.data.set(pixels.subarray(start,start+stride),row*stride);
+ }
+ context.putImageData(image,0,0);
+ const result=target.toDataURL('image/png');
+ if(typeof result!=='string'||!result.startsWith('data:image/png;base64,')||result.length<23)throw Error('Invalid renderer image');
+ return result;
+}
+
 // Copy each completed WebGL frame synchronously, before the drawing buffer is discarded.
 // The encoder receives actual rendered pixels from a separate 2D capture surface.
 export function createRenderedVideoCapture(source,size,createCanvas=()=>document.createElement('canvas')){
@@ -707,7 +726,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   },
   environmentProvenance(){return environmentProvenance?{...environmentProvenance}:null;},
   setAmbientOcclusion(enabled){aoRequested=Boolean(enabled);updateAO();wake();report();return aoState;},
-  beginVideo(width){if(videoSize)throw Error('Capture already active');const size=videoDimensions(width);videoSize=size;try{engine.setHardwareScalingLevel(1);scaling=1;engine.setSize(size.width,size.height,true);if(engine.getRenderWidth()!==size.width||engine.getRenderHeight()!==size.height)throw Error('Requested render resolution unavailable');updateOrtho();wake();scene.render();return {...size};}catch(e){videoSize=null;applyQuality(adaptive.settings());engine.resize();throw e;}},
+  beginVideo(width){if(videoSize||pendingCaptures.size)throw Error('Capture already active');const size=videoDimensions(width);videoSize=size;try{engine.setHardwareScalingLevel(1);scaling=1;engine.setSize(size.width,size.height,true);if(engine.getRenderWidth()!==size.width||engine.getRenderHeight()!==size.height)throw Error('Requested render resolution unavailable');updateOrtho();wake();scene.render();return {...size};}catch(e){videoSize=null;applyQuality(adaptive.settings());engine.resize();throw e;}},
   openVideoCapture(){if(!videoSize||videoCapture)throw Error('Video capture is not available');videoCapture=createRenderedVideoCapture(canvas,videoSize);return videoCapture;},
   endVideo(){videoCapture?.close();videoCapture=null;if(!videoSize)return;videoSize=null;applyQuality(adaptive.settings());engine.resize();updateOrtho();wake();},
   setSection(axis,offset){wake();if(!['off','x','y','z'].includes(axis)||!Number.isFinite(offset)||Math.abs(offset)>3)throw Error('Invalid section');scene.clipPlane=axis==='off'?null:new B.Plane(axis==='x'?1:0,axis==='y'?1:0,axis==='z'?1:0,-offset);},
@@ -737,13 +756,23 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   restoreViewpoint(v){if(!v||![v.alpha,v.beta,v.radius,...(v.target??[])].every(Number.isFinite)||v.target?.length!==3||v.beta<.05||v.beta>Math.PI-.05||v.radius<1.2||v.radius>24||v.target.some(n=>Math.abs(n)>100))throw Error('Invalid viewpoint');camera.setTarget(new B.Vector3(...v.target));camera.alpha=v.alpha;camera.beta=v.beta;camera.radius=v.radius;setProjection(v.projection);},
   captureImage(width){
    if(disposed||!IMAGE_WIDTHS.includes(width)||!visibleViewport())throw Error('Open the visible viewport before exporting');
+   if(videoSize||pendingCaptures.size)throw Error('Capture already active');
    if(typeof B.Tools.CreateScreenshotUsingRenderTarget!=='function')throw Error('Screenshot unavailable on this renderer');
    return new Promise((resolve,reject)=>{
     let settled=false,timeout=null;
     const finish=(error,data)=>{if(settled)return;settled=true;clearTimeout(timeout);pendingCaptures.delete(cancel);if(error)reject(error);else resolve(data);};
     const cancel=()=>finish(Error('Renderer disposed before screenshot completed'));
     pendingCaptures.add(cancel);wake();timeout=setTimeout(()=>finish(Error('Renderer did not return an image')),20000);
-    try{B.Tools.CreateScreenshotUsingRenderTarget(engine,camera,{width,height:width*9/16},data=>{if(typeof data!=='string'||!data.startsWith('data:image/png;base64,'))finish(Error('Invalid renderer image'));else finish(null,data);},'image/png');}catch(e){finish(e);}
+    // Babylon 7.54.3 accepts a customDumpData callback after customizeTexture.
+    // Keep the existing render target, camera, sample count, deadline and image dimensions.
+    const dump=(w,h,pixels,onImage,mimeType,_fileName,invertY,toArrayBuffer)=>{
+     if(settled)return;
+     try{
+      if(w!==width||h!==width*9/16||mimeType!=='image/png'||toArrayBuffer)throw Error('Unexpected screenshot readback format');
+      onImage(encodeRenderedPng(w,h,pixels,invertY));
+     }catch(e){finish(e);}
+    };
+    try{B.Tools.CreateScreenshotUsingRenderTarget(engine,camera,{width,height:width*9/16},data=>{if(typeof data!=='string'||!data.startsWith('data:image/png;base64,'))finish(Error('Invalid renderer image'));else finish(null,data);},'image/png',1,false,undefined,false,false,true,undefined,undefined,dump);}catch(e){finish(e);}
    });
   },
   setCamera(v){wake();

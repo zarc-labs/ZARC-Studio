@@ -28,3 +28,7 @@ The model now accepts a bounded, atomic set of add/replace/remove operations. It
 This increment contributes to SAF-004/005/009/010/026. Full review authority, controlled methodology, safety requirements authoring and allocation lifecycle remain separate tasks. SAF-026 is internally TESTED for bounded offline report generation; [recorded run](../evidence/tasks/saf-026.txt). SAF-004/005/009/010 remain IN_PROGRESS. No controlled requirement verdict changes.
 
 Initial [Foundation execution](../evidence/agent04-hara-initial-ci.txt) passed. Output expansion is budgeted incrementally so repeated declarations cannot create an unbounded report; a separate exact-head regression checks this guard.
+
+## Offline safety change-impact candidate (SAF-021)
+
+`node tools/safety-project.mjs impact before.json after.json` compares two validated local safety configurations of the same project with increasing revision. It lists added, removed and modified item, hazard and goal declarations, follows both snapshots' item-to-hazard-to-goal links and retains old and new declared requirement, architecture and evidence references. A changed project digest, scope or title conservatively queues all supplied records. It is read-only and deterministic. It does not authenticate either revision, infer a safety verdict, verify external evidence or establish compliance. The output is a candidate review input; independent review and acceptance remain NOT RUN. No task or controlled requirement status is promoted by this implementation.
