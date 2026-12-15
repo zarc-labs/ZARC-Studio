@@ -795,6 +795,30 @@
         "tests/project-watch.test.mjs"
       ],
       "rationale": "Reuse the trusted local storage service for bounded revision observation; explicit operator inputs, no renderer or runtime authority."
+    },
+    {
+      "id": "project-autosave",
+      "decision": "adapter",
+      "layer": "cli",
+      "paths": [
+        "cli/project-autosave.mjs"
+      ],
+      "tests": [
+        "tests/project-autosave.test.mjs"
+      ],
+      "rationale": "Reuse the trusted local storage service for explicit revision-bound autosave; explicit operator inputs, no renderer or runtime authority."
+    },
+    {
+      "id": "project-git-status",
+      "decision": "adapter",
+      "layer": "cli",
+      "paths": [
+        "cli/project-git-status.mjs"
+      ],
+      "tests": [
+        "tests/project-git-status.test.mjs"
+      ],
+      "rationale": "Read bounded status from an explicitly selected trusted local Git worktree; no write, remote, renderer or runtime authority."
     }
   ]
 }
