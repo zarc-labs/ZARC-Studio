@@ -36,3 +36,12 @@ test('runner propagates real nested suite failures',t=>{
  writeFileSync(path,"import test from 'node:test'; test('nested fixture',()=>{throw Error('fixture failure')});\n");
  assert.notEqual(runTests(root),0);
 });
+
+test('runner supports repository-relative fixture paths from another caller directory',t=>{
+ const root=fixture(t),suites=join(root,'tests');
+ mkdirSync(suites);
+ writeFileSync(join(root,'marker.txt'),'expected');
+ writeFileSync(join(suites,'cwd.test.mjs'),
+  "import test from 'node:test'; import assert from 'node:assert/strict'; import {readFileSync} from 'node:fs'; test('relative marker',()=>assert.equal(readFileSync('marker.txt','utf8'),'expected'));\n");
+ assert.equal(runTests(suites,{cwd:root}),0);
+});
