@@ -49,7 +49,8 @@ test('the report separates direct, transitive, notice and script obligations tru
  assert.match(markdown,/without asserting/,'planned versions must not be reported as installed');
  assert.match(markdown,/a GDB-class debugger stays outside the shipped payload/);
  assert.match(markdown,/admits no GPL external binary by default/);
- assert.match(markdown,/The product licence and the code/);
+ assert.match(markdown,/contribution policy record Apache-2\.0/);
+ assert.match(markdown,/artifact rights, third-party notices and signing remain/);
  assert.doesNotMatch(markdown,/admitted binary|binary admission recorded|binary approved/i);
  assert.doesNotMatch(markdown,/[0-9a-f]{64}/,'the report must not carry a digest that would read as a recorded admission');
 });
@@ -120,6 +121,21 @@ test('scope comes from the lockfile root and the installed manifest is only a fa
  assert.equal(installed[0].installScript,false);
 });
 
+test('installed licence evidence must match the locked version and declared licence',()=>{
+ for(const installed of [{version:'2.0.0',license:'MIT'},{version:'1.0.0',license:'GPL-3.0-only'},{license:'MIT'}]){
+  const entries=inventory(single('MIT'),{readInstalled:()=>installed});
+  assert.equal(entries[0].verdict,'review');
+  assert.deepEqual(entries[0].selected,[]);
+  assert.throws(()=>assertCompliance(entries),/Licence review required/);
+ }
+ const missing=single(undefined);
+ assert.equal(inventory(missing,{readInstalled:()=>({version:'2.0.0',license:'MIT'})})[0].verdict,'review');
+ assert.equal(inventory(missing,{readInstalled:()=>({version:'1.0.0',license:'MIT'})})[0].verdict,'permitted');
+ assert.equal(inventory(single('MIT'),{readInstalled:()=>({version:'1.0.0',license:'MIT'})})[0].verdict,'permitted');
+});
+
 test('a lockfile without a package map is rejected',()=>{
- assert.throws(()=>inventory({}),/package map/);
+ for(const bad of [{},{packages:null},{packages:[]}]){
+  assert.throws(()=>inventory(bad),/package map/);
+ }
 });
