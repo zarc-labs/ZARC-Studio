@@ -158,12 +158,14 @@
       "decision": "adapter",
       "layer": "ui",
       "paths": [
-        "ui/runtime-client.mjs"
+        "ui/runtime-client.mjs",
+        "ui/response-text.mjs"
       ],
       "tests": [
-        "tests/runtime-workspace.test.mjs"
+        "tests/runtime-workspace.test.mjs",
+        "tests/response-text.test.mjs"
       ],
-      "rationale": "Reuse same-origin client adapter; host remains authority."
+      "rationale": "Reuse same-origin client adapter and shared bounded response reader; host remains authority."
     },
     {
       "id": "cli",
