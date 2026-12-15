@@ -4656,11 +4656,11 @@
       "priority": "P0/P1",
       "priority_default": false,
       "description": "Implement detachable windows.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "UI-001"
       ],
-      "commit": null,
+      "commit": "ac9332d48d542ab5ef61aae556a16f95334637d8",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -4686,11 +4686,11 @@
       "priority": "P0/P1",
       "priority_default": false,
       "description": "Implement multi-monitor support.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "UI-001"
       ],
-      "commit": null,
+      "commit": "ac9332d48d542ab5ef61aae556a16f95334637d8",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -5147,11 +5147,11 @@
       "priority": "P0/P1",
       "priority_default": false,
       "description": "Implement screen-reader accessibility.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "UI-001"
       ],
-      "commit": null,
+      "commit": "ac9332d48d542ab5ef61aae556a16f95334637d8",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -5349,11 +5349,11 @@
       "priority": "P0/P1",
       "priority_default": false,
       "description": "Implement contextual help.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "UI-001"
       ],
-      "commit": null,
+      "commit": "ac9332d48d542ab5ef61aae556a16f95334637d8",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -5377,11 +5377,11 @@
       "priority": "P0/P1",
       "priority_default": false,
       "description": "Implement interactive onboarding.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "UI-001"
       ],
-      "commit": null,
+      "commit": "ac9332d48d542ab5ef61aae556a16f95334637d8",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -23085,11 +23085,11 @@
       "priority": "P2/P3",
       "priority_default": false,
       "description": "Define provider-independent AI interfaces.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "PRJ-001"
       ],
-      "commit": null,
+      "commit": "ac9332d48d542ab5ef61aae556a16f95334637d8",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -23113,11 +23113,11 @@
       "priority": "P2/P3",
       "priority_default": false,
       "description": "Implement optional local AI integration.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "AI-001"
       ],
-      "commit": null,
+      "commit": "ac9332d48d542ab5ef61aae556a16f95334637d8",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -23141,11 +23141,11 @@
       "priority": "P2/P3",
       "priority_default": false,
       "description": "Implement optional remote AI integration.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "AI-001"
       ],
-      "commit": null,
+      "commit": "ac9332d48d542ab5ef61aae556a16f95334637d8",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -23170,11 +23170,11 @@
       "priority": "P2/P3",
       "priority_default": false,
       "description": "Implement engineering-context retrieval.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "AI-001"
       ],
-      "commit": null,
+      "commit": "ac9332d48d542ab5ef61aae556a16f95334637d8",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -23199,11 +23199,11 @@
       "priority": "P2/P3",
       "priority_default": false,
       "description": "Implement requirements explanation.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "AI-001"
       ],
-      "commit": null,
+      "commit": "ac9332d48d542ab5ef61aae556a16f95334637d8",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -23228,11 +23228,11 @@
       "priority": "P2/P3",
       "priority_default": false,
       "description": "Implement requirements quality suggestions.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "AI-001"
       ],
-      "commit": null,
+      "commit": "ac9332d48d542ab5ef61aae556a16f95334637d8",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -23257,11 +23257,11 @@
       "priority": "P2/P3",
       "priority_default": false,
       "description": "Implement code explanation.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "AI-001"
       ],
-      "commit": null,
+      "commit": "ac9332d48d542ab5ef61aae556a16f95334637d8",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -23286,11 +23286,11 @@
       "priority": "P2/P3",
       "priority_default": false,
       "description": "Implement code generation suggestions.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "AI-001"
       ],
-      "commit": null,
+      "commit": "ac9332d48d542ab5ef61aae556a16f95334637d8",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -23315,11 +23315,11 @@
       "priority": "P2/P3",
       "priority_default": false,
       "description": "Implement architecture suggestions.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "AI-001"
       ],
-      "commit": null,
+      "commit": "ac9332d48d542ab5ef61aae556a16f95334637d8",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -23344,11 +23344,11 @@
       "priority": "P2/P3",
       "priority_default": false,
       "description": "Implement test case suggestions.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "AI-001"
       ],
-      "commit": null,
+      "commit": "ac9332d48d542ab5ef61aae556a16f95334637d8",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -23373,11 +23373,11 @@
       "priority": "P2/P3",
       "priority_default": false,
       "description": "Implement build error explanation.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "AI-001"
       ],
-      "commit": null,
+      "commit": "ac9332d48d542ab5ef61aae556a16f95334637d8",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -23402,11 +23402,11 @@
       "priority": "P2/P3",
       "priority_default": false,
       "description": "Implement log summarization.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "AI-001"
       ],
-      "commit": null,
+      "commit": "ac9332d48d542ab5ef61aae556a16f95334637d8",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -23431,11 +23431,11 @@
       "priority": "P2/P3",
       "priority_default": false,
       "description": "Implement traceability gap identification.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "AI-001"
       ],
-      "commit": null,
+      "commit": "ac9332d48d542ab5ef61aae556a16f95334637d8",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -23460,11 +23460,11 @@
       "priority": "P2/P3",
       "priority_default": false,
       "description": "Implement evidence search assistance.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "AI-001"
       ],
-      "commit": null,
+      "commit": "ac9332d48d542ab5ef61aae556a16f95334637d8",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -23489,11 +23489,11 @@
       "priority": "P2/P3",
       "priority_default": false,
       "description": "Implement engineering report drafting.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "AI-001"
       ],
-      "commit": null,
+      "commit": "ac9332d48d542ab5ef61aae556a16f95334637d8",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -23518,11 +23518,11 @@
       "priority": "P2/P3",
       "priority_default": false,
       "description": "Implement configuration assistance.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "AI-001"
       ],
-      "commit": null,
+      "commit": "ac9332d48d542ab5ef61aae556a16f95334637d8",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -23547,11 +23547,11 @@
       "priority": "P2/P3",
       "priority_default": false,
       "description": "Implement user-controlled context sharing.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "AI-001"
       ],
-      "commit": null,
+      "commit": "ac9332d48d542ab5ef61aae556a16f95334637d8",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -23576,11 +23576,11 @@
       "priority": "P2/P3",
       "priority_default": false,
       "description": "Implement secret and sensitive-data protection.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "AI-001"
       ],
-      "commit": null,
+      "commit": "ac9332d48d542ab5ef61aae556a16f95334637d8",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -23604,11 +23604,11 @@
       "priority": "P2/P3",
       "priority_default": false,
       "description": "Implement AI-generated content identification.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "AI-001"
       ],
-      "commit": null,
+      "commit": "ac9332d48d542ab5ef61aae556a16f95334637d8",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -23632,11 +23632,11 @@
       "priority": "P2/P3",
       "priority_default": false,
       "description": "Implement human review of generated changes.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "AI-001"
       ],
-      "commit": null,
+      "commit": "ac9332d48d542ab5ef61aae556a16f95334637d8",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -23660,11 +23660,11 @@
       "priority": "P2/P3",
       "priority_default": false,
       "description": "Implement AI change provenance.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "AI-001"
       ],
-      "commit": null,
+      "commit": "ac9332d48d542ab5ef61aae556a16f95334637d8",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -23688,11 +23688,11 @@
       "priority": "P2/P3",
       "priority_default": false,
       "description": "Implement approval requirements for critical changes.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "AI-001"
       ],
-      "commit": null,
+      "commit": "ac9332d48d542ab5ef61aae556a16f95334637d8",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -23717,11 +23717,11 @@
       "priority": "P2/P3",
       "priority_default": false,
       "description": "Prevent autonomous modification of frozen requirements.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "AI-001"
       ],
-      "commit": null,
+      "commit": "ac9332d48d542ab5ef61aae556a16f95334637d8",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -23747,11 +23747,11 @@
       "priority": "P2/P3",
       "priority_default": false,
       "description": "Prevent autonomous approval of safety and verification evidence.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "AI-001"
       ],
-      "commit": null,
+      "commit": "ac9332d48d542ab5ef61aae556a16f95334637d8",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -23777,11 +23777,11 @@
       "priority": "P2/P3",
       "priority_default": false,
       "description": "Prevent fabrication of engineering results.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "AI-001"
       ],
-      "commit": null,
+      "commit": "ac9332d48d542ab5ef61aae556a16f95334637d8",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -23807,11 +23807,11 @@
       "priority": "P2/P3",
       "priority_default": false,
       "description": "Implement AI provider configuration and cost controls.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "AI-001"
       ],
-      "commit": null,
+      "commit": "ac9332d48d542ab5ef61aae556a16f95334637d8",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -23865,11 +23865,11 @@
       "priority": "P2/P3",
       "priority_default": false,
       "description": "Implement AI behavior and security regression testing.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "AI-001"
       ],
-      "commit": null,
+      "commit": "ac9332d48d542ab5ef61aae556a16f95334637d8",
       "tests": [],
       "evidence": [],
       "blocker": null,

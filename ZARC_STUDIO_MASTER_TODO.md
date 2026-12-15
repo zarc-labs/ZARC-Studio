@@ -9,7 +9,7 @@ Requirement verdicts stay owned by `requirements/register.json` and the ladder i
 a requirement: a task that claims TESTED must name requirements that are already
 TESTED, and ACCEPTED needs a named owner approval. The agent never signs acceptance.
 
-Progress: 1207 tasks; 121 implemented or better; 82 tested or better; 18 blocked; 497 not started.
+Progress: 1207 tasks; 121 implemented or better; 82 tested or better; 18 blocked; 465 not started.
 Blocked and not-applicable tasks are never counted as implemented features.
 
 Planning: 763 tasks name a controlled requirement, 444 argue a disposition for a dimension no requirement covers, 1207 carry a planned acceptance check and 1207 planned evidence artefacts. Planning is prospective:
@@ -191,8 +191,8 @@ not renumbered here; they still gate every task they describe.
 - [ ] UI-007 — Implement multi-tab document editing. — `IN_PROGRESS`
 - [ ] UI-008 — Implement split editors. — `IN_PROGRESS`
 - [ ] UI-009 — Implement dockable panels. — `IN_PROGRESS`
-- [ ] UI-010 — Implement detachable windows.
-- [ ] UI-011 — Implement multi-monitor support.
+- [ ] UI-010 — Implement detachable windows. — `IN_PROGRESS`
+- [ ] UI-011 — Implement multi-monitor support. — `IN_PROGRESS`
 - [ ] UI-012 — Implement saved engineering perspectives. — `IN_PROGRESS`
 - [ ] UI-013 — Implement configurable layouts. — `IN_PROGRESS`
 - [ ] UI-014 — Implement the status bar. — `IN_PROGRESS`
@@ -208,15 +208,15 @@ not renumbered here; they still gate every task they describe.
 - [ ] UI-024 — Implement a consistent icon and component system. — `IN_PROGRESS`
 - [ ] UI-025 — Implement accessible typography and color usage. — `IN_PROGRESS`
 - [ ] UI-026 — Implement keyboard navigation. — `IN_PROGRESS`
-- [ ] UI-027 — Implement screen-reader accessibility.
+- [ ] UI-027 — Implement screen-reader accessibility. — `IN_PROGRESS`
 - [ ] UI-028 — Implement notification center. — `IN_PROGRESS`
 - [ ] UI-029 — Implement task progress and cancellation. — `IN_PROGRESS`
 - [ ] UI-030 — Implement problems and warnings panel. — `IN_PROGRESS`
 - [ ] UI-031 — Implement integrated output console. — `IN_PROGRESS`
 - [ ] UI-032 — Implement integrated terminal.
 - [x] UI-033 — Implement configurable settings. — `IMPLEMENTED`
-- [ ] UI-034 — Implement contextual help.
-- [ ] UI-035 — Implement interactive onboarding.
+- [ ] UI-034 — Implement contextual help. — `IN_PROGRESS`
+- [ ] UI-035 — Implement interactive onboarding. — `IN_PROGRESS`
 - [ ] UI-036 — Implement session restoration. — `IN_PROGRESS`
 - [ ] UI-037 — Implement automatic crash recovery. — `IN_PROGRESS`
 - [ ] UI-038 — Implement localization infrastructure. — `IN_PROGRESS`
@@ -901,34 +901,34 @@ not renumbered here; they still gate every task they describe.
 ## PHASE 25 — AI ENGINEERING ASSISTANT
 28 tasks, 0 implemented or better, 0 blocked, 15 requirement-linked, 13 dispositions
 
-- [ ] AI-001 — Define provider-independent AI interfaces. (ready: prerequisites verified)
-- [ ] AI-002 — Implement optional local AI integration.
-- [ ] AI-003 — Implement optional remote AI integration.
-- [ ] AI-004 — Implement engineering-context retrieval.
-- [ ] AI-005 — Implement requirements explanation.
-- [ ] AI-006 — Implement requirements quality suggestions.
-- [ ] AI-007 — Implement code explanation.
-- [ ] AI-008 — Implement code generation suggestions.
-- [ ] AI-009 — Implement architecture suggestions.
-- [ ] AI-010 — Implement test case suggestions.
-- [ ] AI-011 — Implement build error explanation.
-- [ ] AI-012 — Implement log summarization.
-- [ ] AI-013 — Implement traceability gap identification.
-- [ ] AI-014 — Implement evidence search assistance.
-- [ ] AI-015 — Implement engineering report drafting.
-- [ ] AI-016 — Implement configuration assistance.
-- [ ] AI-017 — Implement user-controlled context sharing.
-- [ ] AI-018 — Implement secret and sensitive-data protection.
-- [ ] AI-019 — Implement AI-generated content identification.
-- [ ] AI-020 — Implement human review of generated changes.
-- [ ] AI-021 — Implement AI change provenance.
-- [ ] AI-022 — Implement approval requirements for critical changes.
-- [ ] AI-023 — Prevent autonomous modification of frozen requirements.
-- [ ] AI-024 — Prevent autonomous approval of safety and verification evidence.
-- [ ] AI-025 — Prevent fabrication of engineering results.
-- [ ] AI-026 — Implement AI provider configuration and cost controls.
+- [ ] AI-001 — Define provider-independent AI interfaces. — `IN_PROGRESS`
+- [ ] AI-002 — Implement optional local AI integration. — `IN_PROGRESS`
+- [ ] AI-003 — Implement optional remote AI integration. — `IN_PROGRESS`
+- [ ] AI-004 — Implement engineering-context retrieval. — `IN_PROGRESS`
+- [ ] AI-005 — Implement requirements explanation. — `IN_PROGRESS`
+- [ ] AI-006 — Implement requirements quality suggestions. — `IN_PROGRESS`
+- [ ] AI-007 — Implement code explanation. — `IN_PROGRESS`
+- [ ] AI-008 — Implement code generation suggestions. — `IN_PROGRESS`
+- [ ] AI-009 — Implement architecture suggestions. — `IN_PROGRESS`
+- [ ] AI-010 — Implement test case suggestions. — `IN_PROGRESS`
+- [ ] AI-011 — Implement build error explanation. — `IN_PROGRESS`
+- [ ] AI-012 — Implement log summarization. — `IN_PROGRESS`
+- [ ] AI-013 — Implement traceability gap identification. — `IN_PROGRESS`
+- [ ] AI-014 — Implement evidence search assistance. — `IN_PROGRESS`
+- [ ] AI-015 — Implement engineering report drafting. — `IN_PROGRESS`
+- [ ] AI-016 — Implement configuration assistance. — `IN_PROGRESS`
+- [ ] AI-017 — Implement user-controlled context sharing. — `IN_PROGRESS`
+- [ ] AI-018 — Implement secret and sensitive-data protection. — `IN_PROGRESS`
+- [ ] AI-019 — Implement AI-generated content identification. — `IN_PROGRESS`
+- [ ] AI-020 — Implement human review of generated changes. — `IN_PROGRESS`
+- [ ] AI-021 — Implement AI change provenance. — `IN_PROGRESS`
+- [ ] AI-022 — Implement approval requirements for critical changes. — `IN_PROGRESS`
+- [ ] AI-023 — Prevent autonomous modification of frozen requirements. — `IN_PROGRESS`
+- [ ] AI-024 — Prevent autonomous approval of safety and verification evidence. — `IN_PROGRESS`
+- [ ] AI-025 — Prevent fabrication of engineering results. — `IN_PROGRESS`
+- [ ] AI-026 — Implement AI provider configuration and cost controls. — `IN_PROGRESS`
 - [ ] AI-027 — Implement AI-disabled operation for all essential workflows. — `IN_PROGRESS`
-- [ ] AI-028 — Implement AI behavior and security regression testing.
+- [ ] AI-028 — Implement AI behavior and security regression testing. — `IN_PROGRESS`
 
 ## PHASE 26 — EXTENSION SDK AND MARKETPLACE
 30 tasks, 0 implemented or better, 0 blocked, 30 requirement-linked, 0 dispositions
