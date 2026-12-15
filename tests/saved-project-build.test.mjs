@@ -70,3 +70,11 @@ test('in-place preflight host mode mutation after save refuses build',async()=>{
  await assert.rejects(saveAndStartProjectBuild(f.args),/Project saved; no build requested.*Build host configuration changed after save/);
  assert.ok(f.calls.includes('save')&&!f.calls.includes('start'));
 });
+
+test('malformed or non-object project JSON is refused before requesting save or build',async()=>{
+ for(const submitted of ['{','null','[]','42','"project"']){
+  const f=fixture();f.args.submitted=submitted;f.args.snapshot=()=>submitted;
+  await assert.rejects(saveAndStartProjectBuild(f.args),/No save or build requested/);
+  assert.deepEqual(f.calls,[]);
+ }
+});
