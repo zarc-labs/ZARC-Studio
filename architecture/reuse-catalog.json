@@ -783,6 +783,18 @@
         "tests/oaif-review-panel.test.mjs"
       ],
       "rationale": "Display only verified review rows in transient independent presentation state; no live signal or project mutation."
+    },
+    {
+      "id": "project-autosave",
+      "decision": "adapter",
+      "layer": "cli",
+      "paths": [
+        "cli/project-autosave.mjs"
+      ],
+      "tests": [
+        "tests/project-autosave.test.mjs"
+      ],
+      "rationale": "Reuse the trusted local storage service for explicit revision-bound autosave; explicit operator inputs, no renderer or runtime authority."
     }
   ]
 }
