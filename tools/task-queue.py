@@ -6,10 +6,12 @@ import sys
 import tasks
 
 
-def queue(document, state="ready", priority=None, requirement=None, feature=None):
+def queue(document, state="ready", priority=None, requirement=None, feature=None, phase=None):
     """Use the controlled task validator's readiness rule, not a second verdict ladder."""
     entries = document["tasks"]
     by_id = {entry["id"]: entry for entry in entries}
+    if phase is not None and phase not in {entry["phase"] for entry in entries}:
+        raise ValueError(f"unknown controlled task phase: {phase}")
     result = []
     for entry in entries:
         ready = tasks.ready(entry, by_id)
@@ -25,6 +27,8 @@ def queue(document, state="ready", priority=None, requirement=None, feature=None
             "other"
         )
         if state != "all" and state != category:
+            continue
+        if phase is not None and phase != entry["phase"]:
             continue
         if priority is not None and priority != entry["priority"].split("/")[0]:
             continue
@@ -48,6 +52,7 @@ def queue(document, state="ready", priority=None, requirement=None, feature=None
     result.sort(key=lambda entry: int(entry["priority"].split("/")[0][1:]))
     return {"schema": 1, "selection": state, "priority": priority,
             "requirement": requirement, "feature": feature,
+            **({"phase": phase} if phase is not None else {}),
             "count": len(result), "tasks": result}
 
 
@@ -70,6 +75,9 @@ def self_test():
     document["tasks"][3]["requirements"] = ["STU-SIM-004"]
     document["tasks"][3]["features"] = ["STU-FEAT-001"]
     document["tasks"][4]["requirements"] = ["STU-SIG-002"]
+    document["tasks"][3]["phase"] = "workspace"
+    document["tasks"][4]["phase"] = "workspace"
+    document["tasks"][2]["phase"] = "workspace"
     original = json.dumps(document, sort_keys=True)
 
     def ids(result):
@@ -94,7 +102,20 @@ def self_test():
     require(ids(queue(document, requirement="STU-SIG-002", feature="STU-FEAT-001")) == [], "intersection")
     require(queue(document, feature="STU-FEAT-001")["feature"] == "STU-FEAT-001", "filter metadata")
     require(json.dumps(document, sort_keys=True) == original, "filters mutated input")
-    print("13 task-queue regression checks passed")
+    require(ids(queue(document, phase="workspace")) == ["T-005", "T-004"], "phase/readiness")
+    require(ids(queue(document, "waiting", phase="workspace")) == ["T-003"], "phase/waiting")
+    require(ids(queue(document, phase="workspace", priority="P2", feature="STU-FEAT-001")) == ["T-004"], "phase/filter intersection")
+    require(ids(queue(document, phase="fixture")) == ["T-007"], "disjoint ready phase")
+    require(queue(document, phase="workspace")["phase"] == "workspace", "phase metadata")
+    require("phase" not in queue(document), "preserve default response shape")
+    try:
+        queue(document, phase="unknown")
+    except ValueError as error:
+        require("unknown controlled task phase" in str(error), "unknown phase refusal")
+    else:
+        raise RuntimeError("unknown phase was admitted")
+    require(json.dumps(document, sort_keys=True) == original, "phase filter mutated input")
+    print("21 task-queue regression checks passed")
 
 
 def main(argv=None):
@@ -103,6 +124,7 @@ def main(argv=None):
     parser.add_argument("--priority", choices=tuple("P" + str(n) for n in range(10)))
     parser.add_argument("--requirement", help="exact controlled requirement ID")
     parser.add_argument("--feature", help="exact controlled feature ID")
+    parser.add_argument("--phase", help="exact controlled task phase heading")
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args(argv)
     if args.self_test:
@@ -116,7 +138,7 @@ def main(argv=None):
             raise ValueError(f"unknown controlled requirement: {args.requirement}")
         if args.feature is not None and args.feature not in {item["id"] for item in features}:
             raise ValueError(f"unknown controlled feature: {args.feature}")
-        result = queue(document, args.state, args.priority, args.requirement, args.feature)
+        result = queue(document, args.state, args.priority, args.requirement, args.feature, args.phase)
     except (tasks.TasksError, OSError, ValueError) as error:
         print(f"task queue: {error}", file=sys.stderr)
         return 1

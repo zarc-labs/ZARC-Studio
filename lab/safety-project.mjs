@@ -147,3 +147,38 @@ export function haraReviewReport(p,requirementsDraft=null){
  checkSize(JSON.stringify(report));
  return report;
 }
+
+
+// Compare caller-supplied offline revisions; dependencies are declarations,
+// not verified safety evidence. Object key order is irrelevant; array order
+// is conservatively treated as a change.
+export function safetyChangeImpact(before,after){
+ const a=validateSafetyProject(before),b=validateSafetyProject(after);
+ if(a.projectId!==b.projectId||b.revision<=a.revision)fail('impact comparison requires newer revision of the same project');
+ const canonical=value=>Array.isArray(value)?value.map(canonical):plain(value)?Object.fromEntries(Object.keys(value).sort().map(k=>[k,canonical(value[k])])):value;
+ const equal=(x,y)=>JSON.stringify(canonical(x))===JSON.stringify(canonical(y));
+ const changes={},affected={items:new Set(),hazards:new Set(),goals:new Set()};
+ for(const key of ['items','hazards','goals']){
+  const old=new Map(a[key].map(r=>[r.id,r])),next=new Map(b[key].map(r=>[r.id,r]));
+  const added=[...next.keys()].filter(id=>!old.has(id)).sort();
+  const removed=[...old.keys()].filter(id=>!next.has(id)).sort();
+  const modified=[...next.keys()].filter(id=>old.has(id)&&!equal(old.get(id),next.get(id))).sort();
+  changes[key]={added,removed,modified};
+  affected[key]=new Set([...added,...removed,...modified]);
+ }
+ const configurationChanged=['title','scope','vehicleProjectSha256'].filter(k=>a[k]!==b[k]);
+ // A changed project binding or scope requires review of all declared records.
+ if(configurationChanged.length)for(const p of [a,b])for(const key of ['items','hazards','goals'])for(const row of p[key])affected[key].add(row.id);
+ // Consult both revisions, so deleted or redirected links are not forgotten.
+ for(const p of [a,b])for(const h of p.hazards)if(affected.items.has(h.itemId))affected.hazards.add(h.id);
+ for(const p of [a,b])for(const g of p.goals)if(g.hazardIds.some(id=>affected.hazards.has(id)))affected.goals.add(g.id);
+ const links={requirementIds:new Set(),architectureRefs:new Set(),evidenceRefs:new Set()};
+ for(const p of [a,b])for(const g of p.goals)if(affected.goals.has(g.id))for(const key of Object.keys(links))for(const value of g[key])links[key].add(value);
+ const ordered=sets=>Object.fromEntries(Object.entries(sets).map(([k,v])=>[k,[...v].sort()]));
+ const report={schema:'zarc-studio.safety-change-impact/1',projectId:a.projectId,fromRevision:a.revision,toRevision:b.revision,
+  configurationChanged,changes,affected:ordered(affected),declaredLinks:ordered(links),
+  classification:'CANDIDATE DECLARATION IMPACT ONLY',review:'INDEPENDENT REVIEW REQUIRED',acceptance:'NOT RUN',
+  limitations:'Forward impact over supplied item, hazard and goal declarations only. No validated safety impact, source authentication or approval.'};
+ checkSize(JSON.stringify(report));
+ return report;
+}
