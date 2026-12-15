@@ -63,10 +63,12 @@ export class SimulationEngine {
     catch (error) { if (this.#status !== 'failed') this.#status = prior; throw error; }
   }
   /** Checkpoints are optional provider capabilities, distinct from observations.
+   * Both capture and restore are bounded by MAX_SCENARIO_STEPS.
    * Restore is admitted only outside running sessions and must be transactional. */
   checkpoint() {
     this.#require('ready','running','paused','stopped');
     check(typeof this.#provider.checkpoint==='function','Provider has no checkpoint capability',CODES.CONFLICT);
+    check(this.#clock.ticks<=MAX_SCENARIO_STEPS,'Checkpoint tick limit exceeded; reset required',CODES.LIMIT_EXCEEDED);
     return copy({version:1,stepMs:this.#clock.stepMs,ticks:this.#clock.ticks,provider:this.#provider.checkpoint()});
   }
   restore(checkpoint) {
