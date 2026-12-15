@@ -22,11 +22,11 @@ export function createScratchRecovery(storage,inspectWorkspace){
  const encode=v=>JSON.stringify(validateScratchCheckpoint(v,inspectWorkspace));
  const decode=raw=>{need(typeof raw==='string'&&raw.length<=limit&&size(raw)<=limit);return validateScratchCheckpoint(JSON.parse(raw),inspectWorkspace);};
  function stop(){enabled=false;last=null;}
- function save(value){if(!enabled)throw Error('Scratch recovery is off');try{const next=encode(value);if(read()!==last)throw Error('Scratch checkpoint changed elsewhere; no overwrite');if(next!==last){storage.setItem(SCRATCH_RECOVERY_KEY,next);last=next;}}catch(e){stop();throw e;}}
+ function save(value){if(!enabled)throw Error('Scratch recovery is off');try{const next=encode(value);if(read()!==last)throw Error('Scratch checkpoint changed elsewhere; no overwrite');if(next!==last){storage.setItem(SCRATCH_RECOVERY_KEY,next);if(read()!==next)throw Error('Scratch checkpoint write could not be confirmed; capture stopped');last=next;}}catch(e){stop();throw e;}}
  return Object.freeze({enabled:()=>enabled,retained:read,stop,save,
   enable(value){if(enabled||read()!==null)throw Error('Retained scratch checkpoint must be reviewed or removed first');enabled=true;last=null;save(value);},
   restore(expected){if(enabled||expected===null||read()!==expected)throw Error('Scratch checkpoint changed or recovery is active');const checkpoint=decode(expected);if(read()!==expected)throw Error('Scratch checkpoint changed during review');return checkpoint;},
-  discard(expected){if(enabled||expected===null||read()!==expected)throw Error('Scratch checkpoint changed or recovery is active');storage.removeItem(SCRATCH_RECOVERY_KEY);}
+  discard(expected){if(enabled||expected===null||read()!==expected)throw Error('Scratch checkpoint changed or recovery is active');storage.removeItem(SCRATCH_RECOVERY_KEY);if(read()!==null)throw Error('Scratch checkpoint removal could not be confirmed');}
  });
 }
 

@@ -24,3 +24,14 @@ test('inspect is read-only and requires the reviewed layout identity',()=>{
  assert.throws(()=>r.inspect(raw),/changed elsewhere/);assert.throws(()=>r.resume(raw),/changed elsewhere/);
  assert.equal(r.enabled(),false);assert.equal(f.writes(),1);
 });
+
+test('layout retention verifies write and removal read-back before reporting success',()=>{
+ const {values,storage}=fixture();let writeMode='ignore',removeMode='ignore';
+ const adapted={...storage,setItem(k,value){if(writeMode==='normal')storage.setItem(k,value);else if(writeMode==='foreign')values.set(k,'foreign');},removeItem(k){if(removeMode==='normal')storage.removeItem(k);}};
+ const r=createLayoutRecovery(adapted,validate);
+ assert.throws(()=>r.enable(sample),/write could not be confirmed/);assert.equal(r.enabled(),false);assert.equal(r.retained(),null);
+ writeMode='normal';r.enable(sample);const before=r.retained();writeMode='ignore';assert.throws(()=>r.save({page:'software',ratio:65}),/write could not be confirmed/);assert.equal(r.enabled(),false);assert.equal(r.retained(),before);
+ assert.throws(()=>r.forget(before),/removal could not be confirmed/);assert.equal(r.retained(),before);assert.equal(r.enabled(),false);
+ removeMode='normal';r.forget(before);assert.equal(r.retained(),null);
+ writeMode='foreign';assert.throws(()=>r.enable(sample),/write could not be confirmed/);assert.equal(r.enabled(),false);assert.equal(r.retained(),'foreign');
+});
