@@ -210,7 +210,14 @@ $('scratchDiscard').onclick=()=>guard(()=>{const raw=scratchRecovery.retained();
 let scratchCandidate=null;
 $('scratchRestore').onclick=()=>guard(()=>{const raw=scratchRecovery.retained();if(raw===null)return;const saved=scratchRecovery.restore(raw),w=createProjectWorkspace();w.restore(saved.workspace);scratchCandidate={raw,owner:projectId,revision:generation};const rows=summarizeScratchCheckpoint(saved,w.list());table($('scratchReviewRows'),['Project','Vehicle','Architecture','Source documents','Modified documents','Notes characters','Notes modified'],rows.map(p=>[p.name,p.kind,p.architecture,p.documents,p.dirtyDocuments,p.notesCharacters,p.notesDirty?'Yes':'No']));$('scratchReviewError').textContent='';$('scratchReview').showModal();$('scratchReviewCancel').focus();});
 $('scratchReviewCancel').onclick=()=>$('scratchReview').close();
-$('scratchReview').addEventListener('close',()=>{scratchCandidate=null;$('scratchReviewRows').replaceChildren();$('scratchReviewError').textContent='';const target=$('scratchRestore');(target.disabled?$('workbench'):target).focus({preventScroll:true});});
+$('scratchReview').addEventListener('close',()=>{
+ scratchCandidate=null;$('scratchReviewRows').replaceChildren();$('scratchReviewError').textContent='';
+ const dialog=$('scratchReview'),target=$('scratchRestore'),focused=document.activeElement;
+ // The native dialog already restores its opener. Do not steal focus if the
+ // operator has moved to another control before the queued close event runs.
+ if(!focused||focused===document.body||dialog.contains(focused)||(focused===target&&target.disabled))
+  (target.disabled?$('workbench'):target).focus({preventScroll:true});
+});
 $('scratchReviewAccept').onclick=()=>{try{if(!scratchCandidate||scratchCandidate.owner!==projectId||scratchCandidate.revision!==generation)throw Error('Configuration changed during review; reopen the checkpoint.');const saved=scratchRecovery.restore(scratchCandidate.raw),w=createProjectWorkspace();w.restore(saved.workspace);if(!activateWorkspace(w,w.list().map(()=>crypto.randomUUID()),{retainCurrent:false,replaceAll:true,recoveredScratch:saved.projects})){ $('scratchReviewError').textContent='Restore declined; current configuration remains unchanged.';return;}scratchControls('Checkpoint restored; capture remains off. Review and export recovered work.');$('scratchReview').close();}catch(e){$('scratchReviewError').textContent=e.message;}};
 
 let additionalEcus=[],detached=null,detachedLast=0,video=null,assetProvenance=null;let selected=project.snapshot().ecus[0]?.id??null,renderer=null,engine=createReferenceSimulation(project,{vehicleModel:'si-motion/1'}),observation=engine.snapshot(),timer=null,capture=null,capturing=false,lastCapture=null,trend=[],recording=null,trace=null,scenarioReport=null,sourceDirty=false,fileEpoch=0,assetBusy=false,hdriBusy=false;
