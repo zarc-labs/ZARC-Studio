@@ -27,6 +27,14 @@ jobs:
       - name: Verify unsigned native packaging mechanics using fixture bytes
         run: python -B tests/test_native_package.py -v
 
+      - name: Verify source-bound candidate hardware compatibility inventory
+        run: |
+          set -eu
+          python -B -m unittest discover -s tests -p test_hardware_compatibility.py -v
+          python -B tools/hardware_compatibility.py > "$RUNNER_TEMP/hardware-first.json"
+          python -B tools/hardware_compatibility.py > "$RUNNER_TEMP/hardware-second.json"
+          cmp "$RUNNER_TEMP/hardware-first.json" "$RUNNER_TEMP/hardware-second.json"
+
       - name: Record fixture verification scope and exact revision
         if: always()
         run: |
@@ -37,6 +45,6 @@ jobs:
             echo "Node: $(node --version)"
             echo "Packaging tool: $(dpkg-deb --version | head -n 1)"
             echo "Job status: ${{ job.status }}"
-            echo "Scope: offline diagnostic metadata and unsigned native packaging fixtures."
+            echo "Scope: offline diagnostic metadata, unsigned native packaging fixtures and candidate hardware inventory."
             echo "Product installation, signing and independent qualification: NOT RUN."
           } >> "$GITHUB_STEP_SUMMARY"
