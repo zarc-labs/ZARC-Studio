@@ -9,7 +9,7 @@ function requireValid(condition){if(!condition)throw Error('Invalid desktop layo
 function bounds(v){requireValid(exact(v,['x','y','width','height'])&&int(v.x,-100000,100000)&&int(v.y,-100000,100000)&&int(v.width,1,32768)&&int(v.height,1,32768));return {...v};}
 export function recoverWindowBounds(requested,displays){
  const r=bounds(requested);requireValid(Array.isArray(displays)&&displays.length>0&&displays.length<=32);
- const work=displays.map(bounds);
+ const work=Array.from(displays,bounds);
  const overlap=d=>Math.max(0,Math.min(r.x+r.width,d.x+d.width)-Math.max(r.x,d.x))*Math.max(0,Math.min(r.y+r.height,d.y+d.height)-Math.max(r.y,d.y));
  // Caller supplies primary first. Prefer greatest visible area; use primary if disconnected.
  const d=work.reduce((best,next)=>overlap(next)>overlap(best)?next:best,work[0]);
