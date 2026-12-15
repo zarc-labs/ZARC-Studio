@@ -1,0 +1,30 @@
+name: Scoped PRJ-014 project migration admission verification
+on:
+  push:
+    branches: [ops/verify-prj-014-migration-admission-20261215]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 8ddb07d04f940582ad86be4b724d7f8c5db0dc40
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "8ddb07d04f940582ad86be4b724d7f8c5db0dc40"
+          npm ci --ignore-scripts --no-audit --no-fund
+          node --test tests/project-migration.test.mjs tests/project.test.mjs
+          python tools/architecture.py
+          npm test
+          git diff --exit-code
