@@ -75,9 +75,9 @@ function table(root,headers,rows){
  tableVirtualViews.delete(root);
  const window=accessibleSamplePage(rows,tablePages.get(root)??0,200);tablePages.set(root,window.page);
  const wrap=document.createElement('div');wrap.className='table-wrap';wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label',(root.previousElementSibling?.matches('h2,h3')?root.previousElementSibling.textContent:headers.join(', '))+' table');
- const t=document.createElement('table'),head=t.createTHead(),r=head.insertRow();for(const h of headers){const cell=text('th',h);cell.scope='col';r.append(cell);}
- const body=t.createTBody();for(const row of window.rows){const tr=body.insertRow();for(const val of row){const cell=tr.insertCell();if(val instanceof Node)cell.append(val);else cell.textContent=String(val??i18n.t('unavailable'));}}
- wrap.append(t);root.replaceChildren(wrap);
+ const grid=document.createElement('table'),head=grid.createTHead(),r=head.insertRow();for(const h of headers){const cell=text('th',h);cell.scope='col';r.append(cell);}
+ const body=grid.createTBody();for(const row of window.rows){const tr=body.insertRow();for(const val of row){const cell=tr.insertCell();if(val instanceof Node)cell.append(val);else cell.textContent=String(val??i18n.t('unavailable'));}}
+ wrap.append(grid);root.replaceChildren(wrap);
  if(window.count>200){
   const nav=text('div','','view-tools'),status=text('p','Rows '+(window.start+1)+'–'+window.end+' of '+window.count,'hint');status.setAttribute('role','status');
   const move=delta=>{tablePages.set(root,window.page+delta);table(root,headers,rows);const target=root.querySelector(delta<0?'[data-table-previous]':'[data-table-next]');(target?.disabled?root.firstElementChild:target)?.focus({preventScroll:true});};
@@ -106,11 +106,38 @@ const requestedWorkspace=pages.includes(location.hash.slice(11))&&location.hash.
 function navigate(id){if(!pages.includes(id))return;if(nestedDock.enabled){nestedDock.navigate(id);syncNestedDock();renderPages();$('nested-tab-'+id)?.focus({preventScroll:true});return;}if(id===secondaryPage)secondaryPage=page;page=id;if(!openPages.includes(id))openPages.push(id);if(requestedWorkspace)history.replaceState(null,'','#workspace='+id);renderPages();$('workbench').focus({preventScroll:true});}
 $('splitPage').onchange=()=>{const id=$('splitPage').value;secondaryPage=id&&id!==page?id:null;if(secondaryPage&&!openPages.includes(secondaryPage))openPages.push(secondaryPage);renderPages();};
 for(const id of ['splitDirection','splitRatio'])$(id).onchange=renderPages;$('splitDrop').addEventListener('dragover',e=>{if(draggedTab&&draggedTab!==page)e.preventDefault();});$('splitDrop').addEventListener('drop',e=>{if(!draggedTab||draggedTab===page||!openPages.includes(draggedTab))return;e.preventDefault();secondaryPage=draggedTab;draggedTab=null;renderPages();});
-$('quickStart').onclick=()=>$('quickDialog').showModal();$('quickClose').onclick=()=>$('quickDialog').close();for(const [id,target] of [['quickVehicle','vehicle'],['quickSimulation','simulation'],['quickMeasure','measurement'],['quickNative','simulation'],['quickTrace','requirements']])$(id).onclick=()=>{$('quickDialog').close();navigate(target);if(id==='quickNative')$('nativeToken').focus();};$('quickCreate').onclick=()=>{$('quickDialog').close();$('newProject').click();};
+// Contextual help is read-only and reuses admitted workspace labels and guidance.
+const quickHelp=Object.freeze({
+ vehicle:['quickVehicleHelp','a11yTextMode','engineeringOverlay'],
+ architecture:['architectureComponentSelection','networkLinks','servicePlacement','architectureSnapshotReview'],
+ hardware:['declaredAllocation','observedSignals','observedHardware'],
+ software:['newDocument','searchAllDocuments','authorizedNativeDevelopment'],
+ simulation:['quickSimulationHelp','helpSyntheticStimulus','helpNativeHost'],
+ measurement:['helpRecording','helpComparison','helpCalibration'],
+ diagnostics:['helpDiagnostics','fullRetainedReview','exportReview'],
+ requirements:['helpControlled','helpDraft','reviewHistory'],
+ verification:['helpScenario','finalAssertions','scenarioRegression'],
+ project:['helpPortableConfiguration','helpOpenConfigurations','helpRecovery'],
+ assistant:[]
+});
+function renderQuickContext(){
+ $('quickContextTitle').textContent=pageLabel(page);
+ const root=$('quickContextList');
+ root.dataset.helpPage=page;
+ const items=quickHelp[page].map(key=>text('li',t(key)));
+ // The existing assistant workspace remains English; mark its guidance accordingly.
+ if(page==='assistant'){
+  for(const sentence of ['The optional assistant is disabled by default.','Preview selected context before approving a run.','Review proposed changes separately before applying them to local scratch or configuration.']){
+   const item=text('li',sentence);item.lang='en';items.push(item);
+  }
+ }
+ root.replaceChildren(...items);
+}
+$('quickStart').onclick=()=>{renderQuickContext();$('quickDialog').showModal();};$('quickClose').onclick=()=>$('quickDialog').close();for(const [id,target] of [['quickVehicle','vehicle'],['quickSimulation','simulation'],['quickMeasure','measurement'],['quickNative','simulation'],['quickTrace','requirements']])$(id).onclick=()=>{$('quickDialog').close();navigate(target);if(id==='quickNative')$('nativeToken').focus();};$('quickCreate').onclick=()=>{$('quickDialog').close();$('newProject').click();};
 $('nav').append(...pages.map(id=>{const b=button(pageLabel(id),()=>navigate(id));b.dataset.pageId=id;return b;}));
 function renderBreadcrumb(){$('breadcrumb').textContent=project.snapshot().name+' / '+pageLabel(page);}
 function commands(){const p=project.snapshot(),q=$('commandQuery').value,entries=[...pages.map(id=>({label:t('openPage',{name:pageLabel(id)}),detail:t('workspace'),group:'workspace',run:()=>navigate(id)})),...[
- ['newProject','newProject'],['exportProject','saveProject'],['toggleExplorer','toggleExplorer'],['toggleInspector','toggleInspector'],['toggleMonitor','toggleMonitor'],['displaySettings','settings'],['runPause','simRun'],['stopReference','simStop']].map(([key,id])=>({label:t(key),detail:t('command'),group:'command',run:()=>$(id).click()})),
+ ['newProject','newProject'],['exportProject','saveProject'],['toggleExplorer','toggleExplorer'],['toggleInspector','toggleInspector'],['toggleMonitor','toggleMonitor'],['displaySettings','settings'],['quickStart','quickStart'],['runPause','simRun'],['stopReference','simStop']].map(([key,id])=>({label:t(key),detail:t('command'),group:'command',run:()=>$(id).click()})),
  ...p.ecus.map(e=>({label:e.name,detail:'ECU · '+e.id,run:()=>{navigate('vehicle');pick(e.id)}})),
  ...p.services.map(s=>({label:s.name,detail:'Service · '+s.id+' · '+s.signal+' · '+s.unit,run:()=>{navigate('architecture');pick(s.ecu);$('serviceChoice').value=s.id;renderAllocationPreview();}})),
  ...sourceDocs.map((d,i)=>({label:d.name,detail:'Local source document',run:()=>{navigate('software');switchSource(i)}})),
