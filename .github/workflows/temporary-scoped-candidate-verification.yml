@@ -1,0 +1,33 @@
+name: Scoped host support matrix candidate verification
+on:
+  push:
+    branches: [ops/verify-ctl-012-host-matrix-20261215]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 2ac29d335c65a8a00bd4feccfa6b653fad22355e
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "2ac29d335c65a8a00bd4feccfa6b653fad22355e"
+          node --test tests/host-support-matrix.test.mjs
+          node tools/host-support-matrix.mjs > "$RUNNER_TEMP/host-matrix-1.json"
+          node tools/host-support-matrix.mjs > "$RUNNER_TEMP/host-matrix-2.json"
+          cmp "$RUNNER_TEMP/host-matrix-1.json" "$RUNNER_TEMP/host-matrix-2.json"
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm test
+          python tools/tasks.py
+          git diff --exit-code
