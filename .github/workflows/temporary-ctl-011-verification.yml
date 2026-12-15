@@ -1,0 +1,154 @@
+name: Exact CTL-011 candidate verification
+on:
+  push:
+    branches: [ops/verify-ctl-011-611-current]
+permissions:
+  contents: read
+env:
+  ZARC_GATE_DIR: ${{ github.workspace }}/.ci-gates
+jobs:
+  foundation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: cf5ca861d1b29364cbb4c22fd3c2d1ab026264e8
+          persist-credentials: false
+          # The pin gate compares manifest.json with the tree at its recorded
+          # source_commit, so the job needs that commit. A shallow checkout would
+          # make the gate fail for want of history rather than for a real defect.
+          fetch-depth: 0
+      - name: Confirm exact CTL-011 candidate revision
+        run: test "$(git rev-parse HEAD)" = "cf5ca861d1b29364cbb4c22fd3c2d1ab026264e8"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: Measure five synthetic reference architecture workloads
+        timeout-minutes: 3
+        run: >-
+          bash tools/ci-gate.sh reference_performance
+          bash -c 'set -eu; mkdir -p "$RUNNER_TEMP/studio-reference-performance";
+          node tools/reference-performance.mjs > "$RUNNER_TEMP/studio-reference-performance/report.json"
+          2> "$RUNNER_TEMP/studio-reference-performance/stderr.txt"'
+      - name: Retain reference host performance measurements
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: studio-reference-performance
+          path: ${{ runner.temp }}/studio-reference-performance
+          if-no-files-found: warn
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - name: Verify isolated offline restoration, then provision this CI checkout
+        run: >-
+          bash tools/ci-gate.sh dependency_install
+          bash -c 'set -eu; bash tools/verify-offline-install.sh "$RUNNER_TEMP/studio-offline-install-evidence";
+          npm ci --ignore-scripts --no-audit --no-fund'
+      - name: Retain dependency installation evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: studio-offline-install-evidence
+          path: ${{ runner.temp }}/studio-offline-install-evidence
+          if-no-files-found: warn
+      - run: bash tools/ci-gate.sh offline_install_tests python -B tests/test_offline_install.py -v
+      - run: bash tools/ci-gate.sh licence_check node tools/licence.mjs --check
+      # STUDIO-REV-000008: the 3D engine is fetched from node_modules at runtime, which is not
+      # tracked. These two gates prove the documented start path from the installed tree: the
+      # runtime path literal must be the file the admitted dependency provides, and the README
+      # commands a reader follows must exist and serve the port the app is opened on.
+      - name: Bind the runtime engine path to the admitted dependency
+        run: bash tools/ci-gate.sh graphics_runtime_path node tools/graphics-dependency.mjs --check runtime
+      - name: Bind the documented start commands to real scripts
+        run: bash tools/ci-gate.sh documented_start_path node tools/graphics-dependency.mjs --check documentation
+      - run: bash tools/ci-gate.sh source_quality python tools/source_quality.py
+      - run: bash tools/ci-gate.sh source_quality_tests python -m unittest discover -s tests -p test_source_quality.py -v
+      - run: bash tools/ci-gate.sh verify_entrypoint_tests python -m unittest discover -s tests -p test_verify_entrypoint.py -v
+      - run: bash tools/ci-gate.sh register_validate python tools/verify.py
+      - run: bash tools/ci-gate.sh register_self_test python tools/register.py --self-test
+      - run: bash tools/ci-gate.sh requirements_quality python tools/requirements_quality.py
+      - run: bash tools/ci-gate.sh requirements_quality_tests python -m unittest discover -s tests -p test_requirements_quality.py -v
+      - run: bash tools/ci-gate.sh tasks_validate python tools/tasks.py
+      - run: bash tools/ci-gate.sh tasks_self_test python tools/tasks.py --self-test
+      - run: bash tools/ci-gate.sh baseline_validate python tools/baseline.py
+      - run: bash tools/ci-gate.sh baseline_self_test python tools/baseline.py --self-test
+      - run: bash tools/ci-gate.sh features_validate python tools/features.py
+      - run: bash tools/ci-gate.sh features_self_test python tools/features.py --self-test
+      - run: bash tools/ci-gate.sh benchmark_validate python tools/benchmark.py
+      - run: bash tools/ci-gate.sh benchmark_self_test python tools/benchmark.py --self-test
+      - name: Compare the foundation manifest pins with the commit they claim to describe
+        run: bash tools/ci-gate.sh manifest_pins_validate python tools/manifest_pins.py
+      - run: bash tools/ci-gate.sh manifest_pins_self_test python tools/manifest_pins.py --self-test
+      - name: Regenerate architecture publication and reject drift
+        run: >-
+          bash tools/ci-gate.sh architecture_publication_drift
+          bash -c 'set -eu; python tools/architecture.py --generate;
+          git --no-pager diff --no-color --exit-code -- docs/architecture-boundaries.md'
+      - run: bash tools/ci-gate.sh architecture_validate python tools/architecture.py
+      - run: bash tools/ci-gate.sh architecture_self_test python tools/architecture.py --self-test
+      - run: bash tools/ci-gate.sh gate_recorder_self_test bash tools/ci-gate.sh --self-test
+      - run: bash tools/ci-gate.sh integration_preflight python -B tests/test_integration_preflight.py
+      - run: bash tools/ci-gate.sh node_test_suite npm test
+      - name: Require every declared gate to report a pass
+        if: always()
+        run: |
+          bash tools/ci-gate.sh --summary \
+            reference_performance dependency_install offline_install_tests licence_check \
+            graphics_runtime_path documented_start_path \
+            source_quality source_quality_tests verify_entrypoint_tests \
+            register_validate register_self_test requirements_quality requirements_quality_tests \
+            tasks_validate tasks_self_test baseline_validate baseline_self_test \
+            features_validate features_self_test benchmark_validate benchmark_self_test \
+            manifest_pins_validate manifest_pins_self_test \
+            architecture_publication_drift architecture_validate architecture_self_test \
+            gate_recorder_self_test integration_preflight node_test_suite
+  regressions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: cf5ca861d1b29364cbb4c22fd3c2d1ab026264e8
+          persist-credentials: false
+      - name: Confirm exact CTL-011 candidate revision
+        run: test "$(git rev-parse HEAD)" = "cf5ca861d1b29364cbb4c22fd3c2d1ab026264e8"
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      # Run these suites directly to preserve dedicated regression results.
+      # Require their existing tools so a missing tool cannot silently skip a fixture.
+      - name: Require existing packaging fixture tools
+        run: |
+          command -v node
+          command -v dpkg-deb
+      - name: Verify bounded offline ODX and PDX metadata fixtures
+        run: python -B tests/test_diagnostic_odx.py -v
+      - name: Verify unsigned native packaging mechanics using fixture bytes
+        run: python -B tests/test_native_package.py -v
+
+      - name: Verify source-bound candidate hardware compatibility inventory
+        run: |
+          set -eu
+          python -B -m unittest discover -s tests -p test_hardware_compatibility.py -v
+          python -B tools/hardware_compatibility.py > "$RUNNER_TEMP/hardware-first.json"
+          python -B tools/hardware_compatibility.py > "$RUNNER_TEMP/hardware-second.json"
+          cmp "$RUNNER_TEMP/hardware-first.json" "$RUNNER_TEMP/hardware-second.json"
+
+      - name: Record fixture verification scope and exact revision
+        if: always()
+        run: |
+          {
+            echo "## Standalone Python regression fixtures"
+            echo "Checkout: $(git rev-parse HEAD)"
+            echo "Python: $(python --version)"
+            echo "Node: $(node --version)"
+            echo "Packaging tool: $(dpkg-deb --version | head -n 1)"
+            echo "Job status: ${{ job.status }}"
+            echo "Scope: offline diagnostic metadata, unsigned native packaging fixtures and candidate hardware inventory."
+            echo "Product installation, signing and independent qualification: NOT RUN."
+          } >> "$GITHUB_STEP_SUMMARY"
