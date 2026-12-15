@@ -1,0 +1,28 @@
+name: Scoped CTL-023 safety applicability verification
+on:
+  push:
+    branches: [ops/verify-ctl-023-safety-applicability]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 64f0045d28f2285eef3c69a04123e42f9e27b28a
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "64f0045d28f2285eef3c69a04123e42f9e27b28a"
+          python -m unittest discover -s tests -p test_safety_applicability.py -v
+          python tools/safety_applicability.py > "$RUNNER_TEMP/first.json"
+          python tools/safety_applicability.py > "$RUNNER_TEMP/second.json"
+          cmp "$RUNNER_TEMP/first.json" "$RUNNER_TEMP/second.json"
+          python tools/tasks.py
+          git diff --exit-code
