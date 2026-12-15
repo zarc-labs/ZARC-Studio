@@ -6,18 +6,18 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 
 | Layer | Files | May import | Node built-ins | Description |
 | --- | --- | --- | --- | --- |
-| core | 15 | nothing | refused | Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry, and the protocol-version-1 contracts shared by every consumer. Environment-neutral, so no Node built-in may appear here. |
+| core | 16 | nothing | refused | Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry, and the protocol-version-1 contracts shared by every consumer. Environment-neutral, so no Node built-in may appear here. |
 | domain | 32 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
 | view | 6 | core, domain | refused | Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state. |
 | studio | 24 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
 | services | 7 | core, domain | permitted | Trusted local storage and opt-in collaboration candidate services. No renderer imports or implicit filesystem authority; workspace and project-session services remain planned. |
 | ui | 4 | core, domain | refused | Reusable browser runtime transport and explicit local draft storage. Never decides native authorization. |
-| cli | 7 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
+| cli | 8 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
 | desktop | 12 | core, domain, services, ui, runtime | permitted | Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; isolated native main with explicit one-shot document, local storage-only and revision-scoped presentation docking grants. CommonJS preloads have dedicated tests outside the ES-module graph. Structural checks do not qualify native process isolation. |
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
-| tooling | 41 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
+| tooling | 42 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 4 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 169 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 171 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -34,6 +34,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `core/contracts.mjs` imports: core/errors.mjs
 - `core/desktop-layout.mjs` imports: none
 - `core/errors.mjs` imports: none
+- `core/portable-project-paths.mjs` imports: none
 - `core/project-context.mjs` imports: none
 - `core/saved-project-build.mjs` imports: core/project-context.mjs
 - `core/schema.mjs` imports: core/errors.mjs
@@ -136,6 +137,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `cli/main.mjs` imports: cli/delivery-preview.mjs, core/source-workbench.mjs, lab/architecture-model.mjs, lab/domain.mjs, lab/extension-sdk-v1.mjs, lab/measurement.mjs, lab/project.mjs
 - `cli/project-autosave.mjs` imports: services/storage.mjs
 - `cli/project-git-status.mjs` imports: none
+- `cli/project-paths.mjs` imports: core/portable-project-paths.mjs
 - `cli/project-watch.mjs` imports: services/storage.mjs
 - `cli/workspace.mjs` imports: services/storage.mjs
 
@@ -185,6 +187,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/replay-browser-smoke.mjs` imports: lab/measurement.mjs
 - `tools/run-tests.mjs` imports: none
 - `tools/safety-project.mjs` imports: lab/safety-project.mjs
+- `tools/safety-validation-plan.mjs` imports: lab/safety-project.mjs
 - `tools/simulation-headless.mjs` imports: lab/domain.mjs, lab/simulation-engine.mjs, lab/simulation-reference.mjs, lab/simulation-sweep.mjs
 - `tools/visualization-qualification.mjs` imports: none
 - `tools/wp08-collaboration-browser.mjs` imports: cli/collaboration.mjs, lab/project.mjs, requirements/draft-model.mjs, services/storage.mjs
@@ -313,6 +316,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/project-autosave.test.mjs` imports: cli/project-autosave.mjs, lab/project.mjs, services/storage.mjs
 - `tests/project-context.test.mjs` imports: core/project-context.mjs
 - `tests/project-git-status.test.mjs` imports: cli/project-git-status.mjs
+- `tests/project-paths.test.mjs` imports: cli/project-paths.mjs, core/portable-project-paths.mjs
 - `tests/project-watch.test.mjs` imports: cli/project-watch.mjs, lab/project.mjs, services/storage.mjs
 - `tests/project.test.mjs` imports: lab/domain.mjs, lab/project.mjs
 - `tests/qa-dialog-plan.test.mjs` imports: tools/qa-dialog-plan.mjs
@@ -335,6 +339,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/runtime-protocol.test.mjs` imports: core/contracts.mjs, runtime/bridge.mjs
 - `tests/runtime-workspace.test.mjs` imports: core/contracts.mjs, core/saved-project-build.mjs, desktop/ipc.mjs, desktop/main.mjs, lab/project.mjs, services/storage.mjs, ui/runtime-client.mjs
 - `tests/safety-project.test.mjs` imports: lab/safety-project.mjs
+- `tests/safety-validation-plan.test.mjs` imports: lab/safety-project.mjs, tools/safety-validation-plan.mjs
 - `tests/saved-project-build.test.mjs` imports: core/saved-project-build.mjs
 - `tests/scenario-assertions.test.mjs` imports: studio/analysis.mjs
 - `tests/scenario-regression.test.mjs` imports: lab/domain.mjs, studio/analysis.mjs, studio/scenario-regression.mjs

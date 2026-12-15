@@ -1,0 +1,733 @@
+{
+  "schema": "studio.task-source-status-delta/1",
+  "scope": "SCOPED_MAIN_SOURCE_RECONCILIATION_NOT_FULL_ACCEPTANCE_AUDIT",
+  "baseline_commit": "ac9332d48d542ab5ef61aae556a16f95334637d8",
+  "baseline_tree": "a72a14aee016c7436b353d314538c49130e2675f",
+  "prior_delta": "docs/task-source-status-delta-2026-12-15.json",
+  "input_task_blob": "61841223adf77ff86d90bb7cba1e8e2c1abf251e",
+  "input_requirement_blob": "748e3af9a41ffd685b510675873fa0397498e9ff",
+  "counts_before": {
+    "TESTED": 82,
+    "IMPLEMENTED": 39,
+    "NOT_STARTED": 497,
+    "NOT_APPLICABLE": 1,
+    "IN_PROGRESS": 570,
+    "BLOCKED": 18
+  },
+  "counts_after": {
+    "TESTED": 82,
+    "IMPLEMENTED": 39,
+    "NOT_STARTED": 465,
+    "NOT_APPLICABLE": 1,
+    "IN_PROGRESS": 602,
+    "BLOCKED": 18
+  },
+  "reviewed": [
+    {
+      "id": "UI-010",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_anchors": [
+        {
+          "path": "desktop/native-dock.mjs",
+          "blob": "b6d4f0bc060fd9c90b8916582cfb58d206b23bf0",
+          "selector": "case 'detach':case 'reattach'"
+        },
+        {
+          "path": "studio/app.mjs",
+          "blob": "c864fb697b7710a9dfb71b600e82cbf37b78e330",
+          "selector": "const result=await nativeDock[mode]"
+        },
+        {
+          "path": "tests/native-dock.test.mjs",
+          "blob": "c4f373109b4f8b5dba505f43ef8d7599e4e24a71",
+          "selector": "detach waits for acknowledged destination"
+        }
+      ],
+      "remaining": "Saved-project detach/reattach authority and native transfer; actual native lifecycle and arbitrary scratch transfer remain open.",
+      "execution_claim": "NONE; source and test definitions inspected, no task acceptance asserted"
+    },
+    {
+      "id": "UI-011",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_anchors": [
+        {
+          "path": "desktop/window-manager.mjs",
+          "blob": "9e8a49d053b91ea7a4d48d99552a7c39fded8d91",
+          "selector": "function recoverDisplays()"
+        },
+        {
+          "path": "desktop/native-shell.mjs",
+          "blob": "33175fc1af838f67b78a3f58f78f065c384daf1e",
+          "selector": "'display-added','display-removed','display-metrics-changed'"
+        },
+        {
+          "path": "tests/native-window-manager.test.mjs",
+          "blob": "abf6db63b4609a7fc3580c436d2d32041d28c98b",
+          "selector": "display recovery uses one consistent display snapshot"
+        }
+      ],
+      "remaining": "Native screen work areas, display recovery and subscriptions; real multi-monitor platform qualification open.",
+      "execution_claim": "NONE; source and test definitions inspected, no task acceptance asserted"
+    },
+    {
+      "id": "UI-027",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_anchors": [
+        {
+          "path": "index.html",
+          "blob": "efab8137d9602092500a8a12b766b8edad8b4141",
+          "selector": "aria-live=\"polite\""
+        },
+        {
+          "path": "tools/accessibility-browser.mjs",
+          "blob": "159f544d0f4a213d471106b74c8262c908193973",
+          "selector": "text-focused-twin"
+        },
+        {
+          "path": "docs/wp06-manual-qualification.md",
+          "blob": "9dc637c83ac0b18436c093c48c99962762f61c14",
+          "selector": "Status: NOT RUN"
+        }
+      ],
+      "remaining": "Named dialogs, status announcements and accessible alternatives; real screen-reader matrix explicitly NOT RUN.",
+      "execution_claim": "NONE; source and test definitions inspected, no task acceptance asserted"
+    },
+    {
+      "id": "UI-034",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_anchors": [
+        {
+          "path": "studio/app.mjs",
+          "blob": "c864fb697b7710a9dfb71b600e82cbf37b78e330",
+          "selector": "function renderQuickContext()"
+        },
+        {
+          "path": "index.html",
+          "blob": "efab8137d9602092500a8a12b766b8edad8b4141",
+          "selector": "id=\"quickDialog\""
+        }
+      ],
+      "remaining": "Quick-start context changes with perspective; comprehensive contextual help and user validation remain open.",
+      "execution_claim": "NONE; source and test definitions inspected, no task acceptance asserted"
+    },
+    {
+      "id": "UI-035",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_anchors": [
+        {
+          "path": "studio/app.mjs",
+          "blob": "c864fb697b7710a9dfb71b600e82cbf37b78e330",
+          "selector": "$('quickStart').onclick"
+        },
+        {
+          "path": "index.html",
+          "blob": "efab8137d9602092500a8a12b766b8edad8b4141",
+          "selector": "id=\"quickCreate\""
+        }
+      ],
+      "remaining": "Interactive quick-start routes to workflows and new project; full guided onboarding open.",
+      "execution_claim": "NONE; source and test definitions inspected, no task acceptance asserted"
+    },
+    {
+      "id": "AI-001",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_anchors": [
+        {
+          "path": "core/assistant-policy.mjs",
+          "blob": "f601e1d23c66a38182bbca1adda5363b595a0844",
+          "selector": "export function createAssistant("
+        },
+        {
+          "path": "studio/assistant-workspace.mjs",
+          "blob": "086d2c4e7d57749daa3388da68f935ba4c869ff0",
+          "selector": "providers:[createMockProvider(),createEngineeringProvider(),modelProvider]"
+        },
+        {
+          "path": "tests/assistant-policy.test.mjs",
+          "blob": "bfbf7bf435d0b1a24f31f0bde5a028710fe355e6",
+          "selector": "reject invalid proposal and external provider"
+        }
+      ],
+      "remaining": "Admitted provider adapters; formal contract extension in open PR #602 excluded.",
+      "execution_claim": "NONE; source and test definitions inspected, no task acceptance asserted"
+    },
+    {
+      "id": "AI-002",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_anchors": [
+        {
+          "path": "core/assistant-engineering.mjs",
+          "blob": "75458f5152e1e68db20f4fcf4fef1036255ddfd4",
+          "selector": "export function createEngineeringProvider()"
+        },
+        {
+          "path": "services/assistant-broker.mjs",
+          "blob": "dcc359034ce6489ad454f17c06858aa9115653c8",
+          "selector": "mode==='local'"
+        },
+        {
+          "path": "studio/assistant-workspace.mjs",
+          "blob": "086d2c4e7d57749daa3388da68f935ba4c869ff0",
+          "selector": "Local engineering analysis (no language model)"
+        }
+      ],
+      "remaining": "Optional local deterministic engine and configured loopback path; real model qualification open.",
+      "execution_claim": "NONE; source and test definitions inspected, no task acceptance asserted"
+    },
+    {
+      "id": "AI-003",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_anchors": [
+        {
+          "path": "services/assistant-broker.mjs",
+          "blob": "dcc359034ce6489ad454f17c06858aa9115653c8",
+          "selector": "export function configuredAssistant"
+        },
+        {
+          "path": "core/assistant-model-admission.mjs",
+          "blob": "b97aa8eb631393edf750bd7dfaea6372087109a2",
+          "selector": "export function admitModelProfile"
+        },
+        {
+          "path": "tests/assistant-broker.test.mjs",
+          "blob": "6a603777eb6136c454c462afd980eb7b082c3efb",
+          "selector": "cloud credential stays in transport header"
+        }
+      ],
+      "remaining": "Operator-authorized cloud broker and separate model admission; actual cloud and data-governance qualification open.",
+      "execution_claim": "NONE; source and test definitions inspected, no task acceptance asserted"
+    },
+    {
+      "id": "AI-004",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_anchors": [
+        {
+          "path": "core/assistant-context.mjs",
+          "blob": "753a7bbc28fd56e378662d7ec465bee4b3b6ab17",
+          "selector": "export function createEngineeringCorpus"
+        },
+        {
+          "path": "studio/app.mjs",
+          "blob": "c864fb697b7710a9dfb71b600e82cbf37b78e330",
+          "selector": "getContext:kinds=>"
+        },
+        {
+          "path": "tests/assistant-context.test.mjs",
+          "blob": "1f4ff7259b34053530c9de7cc487b3ac3b6cf4cf",
+          "selector": "explicit corpus, bounded retrieval"
+        }
+      ],
+      "remaining": "Bounded document corpus and selected context adapters; general retrieval quality open.",
+      "execution_claim": "NONE; source and test definitions inspected, no task acceptance asserted"
+    },
+    {
+      "id": "AI-005",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_anchors": [
+        {
+          "path": "core/assistant-engineering.mjs",
+          "blob": "75458f5152e1e68db20f4fcf4fef1036255ddfd4",
+          "selector": "case 'requirement-explanation':"
+        },
+        {
+          "path": "tests/assistant-engineering.test.mjs",
+          "blob": "9d9697106af829a725ae8e6b8d92e290221d1965",
+          "selector": "controlled requirements, gaps and unexecuted tests"
+        }
+      ],
+      "remaining": "Selected requirement statement, acceptance and method explanation; general semantics open.",
+      "execution_claim": "NONE; source and test definitions inspected, no task acceptance asserted"
+    },
+    {
+      "id": "AI-006",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_anchors": [
+        {
+          "path": "core/assistant-engineering.mjs",
+          "blob": "75458f5152e1e68db20f4fcf4fef1036255ddfd4",
+          "selector": "case 'requirement-quality':"
+        },
+        {
+          "path": "tests/assistant-engineering.test.mjs",
+          "blob": "9d9697106af829a725ae8e6b8d92e290221d1965",
+          "selector": "requirements quality and evidence search flag review gaps"
+        }
+      ],
+      "remaining": "Heuristic missing/ambiguous requirement checks, not baseline mutation; full quality analysis open.",
+      "execution_claim": "NONE; source and test definitions inspected, no task acceptance asserted"
+    },
+    {
+      "id": "AI-007",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_anchors": [
+        {
+          "path": "core/assistant-engineering.mjs",
+          "blob": "75458f5152e1e68db20f4fcf4fef1036255ddfd4",
+          "selector": "case 'code-explanation':"
+        },
+        {
+          "path": "studio/app.mjs",
+          "blob": "c864fb697b7710a9dfb71b600e82cbf37b78e330",
+          "selector": "if(kinds.includes('source'))"
+        }
+      ],
+      "remaining": "Source explanation limited to excerpts and line counts, not semantic analysis.",
+      "execution_claim": "NONE; source and test definitions inspected, no task acceptance asserted"
+    },
+    {
+      "id": "AI-008",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_anchors": [
+        {
+          "path": "core/assistant-engineering.mjs",
+          "blob": "75458f5152e1e68db20f4fcf4fef1036255ddfd4",
+          "selector": "case 'source-proposal':"
+        },
+        {
+          "path": "core/assistant-policy.mjs",
+          "blob": "f601e1d23c66a38182bbca1adda5363b595a0844",
+          "selector": "function applySource(id)"
+        },
+        {
+          "path": "tests/assistant-engineering.test.mjs",
+          "blob": "9d9697106af829a725ae8e6b8d92e290221d1965",
+          "selector": "exact explicit offline proposals"
+        }
+      ],
+      "remaining": "Explicit literal scratch replacement and admitted proposal path; general code generation and validation open.",
+      "execution_claim": "NONE; source and test definitions inspected, no task acceptance asserted"
+    },
+    {
+      "id": "AI-009",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_anchors": [
+        {
+          "path": "core/assistant-engineering.mjs",
+          "blob": "75458f5152e1e68db20f4fcf4fef1036255ddfd4",
+          "selector": "case 'architecture-suggestions':"
+        },
+        {
+          "path": "tests/assistant-engineering.test.mjs",
+          "blob": "9d9697106af829a725ae8e6b8d92e290221d1965",
+          "selector": "architecture comparisons use declared capacity only"
+        }
+      ],
+      "remaining": "Declared resource and disabled-host comparisons produce advisory suggestions, not approved allocation.",
+      "execution_claim": "NONE; source and test definitions inspected, no task acceptance asserted"
+    },
+    {
+      "id": "AI-010",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_anchors": [
+        {
+          "path": "core/assistant-engineering.mjs",
+          "blob": "75458f5152e1e68db20f4fcf4fef1036255ddfd4",
+          "selector": "case 'test-suggestions':"
+        },
+        {
+          "path": "tests/assistant-engineering.test.mjs",
+          "blob": "9d9697106af829a725ae8e6b8d92e290221d1965",
+          "selector": "controlled requirements, gaps and unexecuted tests"
+        }
+      ],
+      "remaining": "Draft test suggestions from acceptance criteria explicitly NOT RUN; executable generation open.",
+      "execution_claim": "NONE; source and test definitions inspected, no task acceptance asserted"
+    },
+    {
+      "id": "AI-011",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_anchors": [
+        {
+          "path": "core/assistant-engineering.mjs",
+          "blob": "75458f5152e1e68db20f4fcf4fef1036255ddfd4",
+          "selector": "case 'compiler-diagnostics':"
+        },
+        {
+          "path": "studio/app.mjs",
+          "blob": "c864fb697b7710a9dfb71b600e82cbf37b78e330",
+          "selector": "'compiler-log','diagnostic'"
+        }
+      ],
+      "remaining": "Bounded compiler diagnostic extraction; root-cause reasoning and compiler qualification open.",
+      "execution_claim": "NONE; source and test definitions inspected, no task acceptance asserted"
+    },
+    {
+      "id": "AI-012",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_anchors": [
+        {
+          "path": "core/assistant-engineering.mjs",
+          "blob": "75458f5152e1e68db20f4fcf4fef1036255ddfd4",
+          "selector": "case 'log-summary':"
+        },
+        {
+          "path": "tests/assistant-engineering.test.mjs",
+          "blob": "9d9697106af829a725ae8e6b8d92e290221d1965",
+          "selector": "log summaries are bounded"
+        }
+      ],
+      "remaining": "Selected logs categorized by keywords, not verified severity or complete semantic interpretation.",
+      "execution_claim": "NONE; source and test definitions inspected, no task acceptance asserted"
+    },
+    {
+      "id": "AI-013",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_anchors": [
+        {
+          "path": "core/assistant-engineering.mjs",
+          "blob": "75458f5152e1e68db20f4fcf4fef1036255ddfd4",
+          "selector": "case 'traceability':"
+        },
+        {
+          "path": "tests/assistant-engineering.test.mjs",
+          "blob": "9d9697106af829a725ae8e6b8d92e290221d1965",
+          "selector": "controlled requirements, gaps and unexecuted tests"
+        }
+      ],
+      "remaining": "Selected trace records expose missing links/evidence and integrity; completeness and independent review open.",
+      "execution_claim": "NONE; source and test definitions inspected, no task acceptance asserted"
+    },
+    {
+      "id": "AI-014",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_anchors": [
+        {
+          "path": "core/assistant-engineering.mjs",
+          "blob": "75458f5152e1e68db20f4fcf4fef1036255ddfd4",
+          "selector": "case 'evidence-search':"
+        },
+        {
+          "path": "tests/assistant-engineering.test.mjs",
+          "blob": "9d9697106af829a725ae8e6b8d92e290221d1965",
+          "selector": "requirements quality and evidence search flag review gaps"
+        }
+      ],
+      "remaining": "Evidence-search lists recorded references and selected excerpts; does not verify acceptance.",
+      "execution_claim": "NONE; source and test definitions inspected, no task acceptance asserted"
+    },
+    {
+      "id": "AI-015",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_anchors": [
+        {
+          "path": "core/assistant-engineering.mjs",
+          "blob": "75458f5152e1e68db20f4fcf4fef1036255ddfd4",
+          "selector": "case 'review-summary':case 'documentation':"
+        },
+        {
+          "path": "core/assistant-policy.mjs",
+          "blob": "f601e1d23c66a38182bbca1adda5363b595a0844",
+          "selector": "function applyNotes(id)"
+        },
+        {
+          "path": "tests/assistant-engineering.test.mjs",
+          "blob": "9d9697106af829a725ae8e6b8d92e290221d1965",
+          "selector": "redacted artifacts excluded"
+        }
+      ],
+      "remaining": "Selected context can produce draft review notes with approval; full report workflow open.",
+      "execution_claim": "NONE; source and test definitions inspected, no task acceptance asserted"
+    },
+    {
+      "id": "AI-016",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_anchors": [
+        {
+          "path": "core/assistant-engineering.mjs",
+          "blob": "75458f5152e1e68db20f4fcf4fef1036255ddfd4",
+          "selector": "case 'configuration-proposal':"
+        },
+        {
+          "path": "studio/app.mjs",
+          "blob": "c864fb697b7710a9dfb71b600e82cbf37b78e330",
+          "selector": "const configCanApply="
+        },
+        {
+          "path": "tests/assistant-policy.test.mjs",
+          "blob": "bfbf7bf435d0b1a24f31f0bde5a028710fe355e6",
+          "selector": "configuration write requires distinct grant"
+        }
+      ],
+      "remaining": "Configuration review and display-name proposal, domain-admitted separate synthetic candidate; no deployment.",
+      "execution_claim": "NONE; source and test definitions inspected, no task acceptance asserted"
+    },
+    {
+      "id": "AI-017",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_anchors": [
+        {
+          "path": "studio/assistant-workspace.mjs",
+          "blob": "086d2c4e7d57749daa3388da68f935ba4c869ff0",
+          "selector": "Preview selected context"
+        },
+        {
+          "path": "core/assistant-policy.mjs",
+          "blob": "f601e1d23c66a38182bbca1adda5363b595a0844",
+          "selector": "function prepare(task,question,items)"
+        },
+        {
+          "path": "tests/assistant-policy.test.mjs",
+          "blob": "bfbf7bf435d0b1a24f31f0bde5a028710fe355e6",
+          "selector": "selected context and single-use approval"
+        }
+      ],
+      "remaining": "Selected context, destination preview and one-use consent; independent privacy review open.",
+      "execution_claim": "NONE; source and test definitions inspected, no task acceptance asserted"
+    },
+    {
+      "id": "AI-018",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_anchors": [
+        {
+          "path": "core/assistant-policy.mjs",
+          "blob": "f601e1d23c66a38182bbca1adda5363b595a0844",
+          "selector": "export function redact("
+        },
+        {
+          "path": "services/assistant-broker.mjs",
+          "blob": "dcc359034ce6489ad454f17c06858aa9115653c8",
+          "selector": "if(credential&&JSON.stringify(request).includes(credential))"
+        },
+        {
+          "path": "tests/assistant-broker.test.mjs",
+          "blob": "6a603777eb6136c454c462afd980eb7b082c3efb",
+          "selector": "cloud credential stays in transport header"
+        }
+      ],
+      "remaining": "Heuristic sensitive-content refusal and host credential separation; comprehensive detection not established.",
+      "execution_claim": "NONE; source and test definitions inspected, no task acceptance asserted"
+    },
+    {
+      "id": "AI-019",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_anchors": [
+        {
+          "path": "core/assistant-policy.mjs",
+          "blob": "f601e1d23c66a38182bbca1adda5363b595a0844",
+          "selector": "classification:'UNVERIFIED_ASSISTANCE'"
+        },
+        {
+          "path": "studio/assistant-workspace.mjs",
+          "blob": "086d2c4e7d57749daa3388da68f935ba4c869ff0",
+          "selector": "Complete unverified response JSON"
+        }
+      ],
+      "remaining": "Responses and change metadata labelled UNVERIFIED_ASSISTANCE; all downstream artifacts not covered.",
+      "execution_claim": "NONE; source and test definitions inspected, no task acceptance asserted"
+    },
+    {
+      "id": "AI-020",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_anchors": [
+        {
+          "path": "core/assistant-policy.mjs",
+          "blob": "f601e1d23c66a38182bbca1adda5363b595a0844",
+          "selector": "function applyNotes(id)"
+        },
+        {
+          "path": "studio/assistant-workspace.mjs",
+          "blob": "086d2c4e7d57749daa3388da68f935ba4c869ff0",
+          "selector": "Proposed change: review before and after"
+        },
+        {
+          "path": "tests/assistant-policy.test.mjs",
+          "blob": "bfbf7bf435d0b1a24f31f0bde5a028710fe355e6",
+          "selector": "explicit scratch-only approval"
+        }
+      ],
+      "remaining": "Separate approval, before-text checks and rollback for admitted scratch changes; broader review open.",
+      "execution_claim": "NONE; source and test definitions inspected, no task acceptance asserted"
+    },
+    {
+      "id": "AI-021",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_anchors": [
+        {
+          "path": "core/assistant-policy.mjs",
+          "blob": "f601e1d23c66a38182bbca1adda5363b595a0844",
+          "selector": "const changeProvenance="
+        },
+        {
+          "path": "studio/assistant-workspace.mjs",
+          "blob": "086d2c4e7d57749daa3388da68f935ba4c869ff0",
+          "selector": "Export session audit metadata"
+        },
+        {
+          "path": "tests/assistant-policy.test.mjs",
+          "blob": "bfbf7bf435d0b1a24f31f0bde5a028710fe355e6",
+          "selector": "approved change and rollback retain metadata provenance"
+        }
+      ],
+      "remaining": "Provider and response identifiers and metadata-only audit events; durable end-to-end provenance open.",
+      "execution_claim": "NONE; source and test definitions inspected, no task acceptance asserted"
+    },
+    {
+      "id": "AI-022",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_anchors": [
+        {
+          "path": "core/assistant-policy.mjs",
+          "blob": "f601e1d23c66a38182bbca1adda5363b595a0844",
+          "selector": "function applyConfiguration(id"
+        },
+        {
+          "path": "studio/assistant-workspace.mjs",
+          "blob": "086d2c4e7d57749daa3388da68f935ba4c869ff0",
+          "selector": "Approve creation of separate synthetic configuration candidate"
+        },
+        {
+          "path": "tests/assistant-policy.test.mjs",
+          "blob": "bfbf7bf435d0b1a24f31f0bde5a028710fe355e6",
+          "selector": "isolated candidate creation has explicit action"
+        }
+      ],
+      "remaining": "Configuration application requires separate grant and domain validation; safety-critical approvals outside scope.",
+      "execution_claim": "NONE; source and test definitions inspected, no task acceptance asserted"
+    },
+    {
+      "id": "AI-023",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_anchors": [
+        {
+          "path": "core/assistant-policy.mjs",
+          "blob": "f601e1d23c66a38182bbca1adda5363b595a0844",
+          "selector": "['notes','configuration','source'].includes(p.kind)"
+        },
+        {
+          "path": "studio/app.mjs",
+          "blob": "c864fb697b7710a9dfb71b600e82cbf37b78e330",
+          "selector": "if(kinds.includes('requirement'))"
+        }
+      ],
+      "remaining": "Controlled requirements selected read-only; permitted proposal targets exclude frozen requirement edits. Independent boundary review open.",
+      "execution_claim": "NONE; source and test definitions inspected, no task acceptance asserted"
+    },
+    {
+      "id": "AI-024",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_anchors": [
+        {
+          "path": "core/assistant-policy.mjs",
+          "blob": "f601e1d23c66a38182bbca1adda5363b595a0844",
+          "selector": "classification:'UNVERIFIED_ASSISTANCE'"
+        },
+        {
+          "path": "studio/assistant-workspace.mjs",
+          "blob": "086d2c4e7d57749daa3388da68f935ba4c869ff0",
+          "selector": "assistant audit, not verification evidence"
+        },
+        {
+          "path": "core/assistant-engineering.mjs",
+          "blob": "75458f5152e1e68db20f4fcf4fef1036255ddfd4",
+          "selector": "Acceptance NOT RUN."
+        }
+      ],
+      "remaining": "Assistant responses and audit exports unverified; proposal types exclude safety approval and evidence acceptance.",
+      "execution_claim": "NONE; source and test definitions inspected, no task acceptance asserted"
+    },
+    {
+      "id": "AI-025",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_anchors": [
+        {
+          "path": "core/assistant-engineering.mjs",
+          "blob": "75458f5152e1e68db20f4fcf4fef1036255ddfd4",
+          "selector": "No test, build, physical measurement or safety verification was executed."
+        },
+        {
+          "path": "tests/assistant-engineering.test.mjs",
+          "blob": "9d9697106af829a725ae8e6b8d92e290221d1965",
+          "selector": "reported statistics and scenario remain declared, never invented"
+        },
+        {
+          "path": "core/assistant-policy.mjs",
+          "blob": "f601e1d23c66a38182bbca1adda5363b595a0844",
+          "selector": "classification:'UNVERIFIED_ASSISTANCE'"
+        }
+      ],
+      "remaining": "Deterministic analysis distinguishes supplied observations; model outputs unverified. Cannot guarantee absence of fabricated model text.",
+      "execution_claim": "NONE; source and test definitions inspected, no task acceptance asserted"
+    },
+    {
+      "id": "AI-026",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_anchors": [
+        {
+          "path": "services/assistant-broker.mjs",
+          "blob": "dcc359034ce6489ad454f17c06858aa9115653c8",
+          "selector": "reservationMicros"
+        },
+        {
+          "path": "services/assistant-broker.mjs",
+          "blob": "dcc359034ce6489ad454f17c06858aa9115653c8",
+          "selector": "ZARC_AI_BUDGET_MICROS"
+        },
+        {
+          "path": "tests/assistant-broker.test.mjs",
+          "blob": "6a603777eb6136c454c462afd980eb7b082c3efb",
+          "selector": "reservation budget limits requests"
+        }
+      ],
+      "remaining": "Provider request, token, input and reserved-cost budget limits; real billing and model performance qualification open.",
+      "execution_claim": "NONE; source and test definitions inspected, no task acceptance asserted"
+    },
+    {
+      "id": "AI-028",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_anchors": [
+        {
+          "path": "tests/assistant-policy.test.mjs",
+          "blob": "bfbf7bf435d0b1a24f31f0bde5a028710fe355e6",
+          "selector": "scope change invalidates pending result"
+        },
+        {
+          "path": "tests/assistant-broker.test.mjs",
+          "blob": "6a603777eb6136c454c462afd980eb7b082c3efb",
+          "selector": "expired and cancelled previews never invoke provider"
+        },
+        {
+          "path": "tests/assistant-engineering.test.mjs",
+          "blob": "9d9697106af829a725ae8e6b8d92e290221d1965",
+          "selector": "all twenty declared task handlers"
+        }
+      ],
+      "remaining": "Policy, local provider and broker regression suites exist; independent model and boundary evaluation open.",
+      "execution_claim": "NONE; source and test definitions inspected, no task acceptance asserted"
+    }
+  ],
+  "unreviewed_task_count": 1175,
+  "requirements_changed": 0,
+  "limitations": "Only named existing merged source contributions inspected. No new implementation or executed-task evidence claimed; no independent approval. PR #602 remains separate."
+}

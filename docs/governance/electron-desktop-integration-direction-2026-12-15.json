@@ -1,0 +1,43 @@
+{
+  "schema": "zarc.studio.desktop-integration-direction/1",
+  "date": "2026-12-15",
+  "status": "OWNER_DIRECTION_CONFIRMED",
+  "owner_direction": "Approve Electron integration for Windows, Linux and macOS, subject to verification.",
+  "scope": {
+    "framework": "Electron",
+    "operating_systems": [
+      "Windows",
+      "Linux",
+      "macOS"
+    ],
+    "architecture_allocation": "Reuse CR-011 candidate host matrix; qualify each supported OS and architecture separately.",
+    "browser_default": "Retain existing browser/Node product entry point until native admission is evidenced."
+  },
+  "basis": {
+    "commit": "ac9332d48d542ab5ef61aae556a16f95334637d8",
+    "paths": [
+      "architecture/platform-stack.json",
+      "docs/platform-stack.md",
+      "docs/governance/cr-011-host-support-direction.json",
+      "package.json",
+      "desktop/README.md",
+      "desktop/native-shell.mjs"
+    ]
+  },
+  "tasks": [
+    "ARC-004",
+    "CTL-012"
+  ],
+  "implementation_gates": [
+    "Select a supported exact runtime version and pinned dependency and binary identities; review third-party licenses and notices, distribution terms and vulnerability advisories.",
+    "Reuse the existing native shell and trusted host interfaces; retain isolation and least privilege; no new unrestricted renderer or hardware authority.",
+    "Verify clean installation, offline scope, launch, local storage, renderer and lifecycle on each target; exercise installer and update/rollback behavior where applicable.",
+    "Publish exact environment identities, passed and failed tests, exclusions and independent review requirements. Do not equate owner direction with verified platform support."
+  ],
+  "runtime_admission": "PENDING_VERIFICATION",
+  "qualification": "NOT_QUALIFIED",
+  "release_approval": "NOT_GRANTED",
+  "independent_review": "NOT_RUN",
+  "acceptance": "NOT_RUN",
+  "notes": "Owner authorizes engineering integration subject to verification, not unrestricted dependency admission, paid signing or production publication."
+}

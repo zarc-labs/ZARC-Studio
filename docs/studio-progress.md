@@ -8,8 +8,8 @@ different claims; blocked and not-applicable work is excluded from both.
 | Measure | Count |
 |---|---|
 | Tasks imported from the directive | 1207 |
-| Not started | 497 |
-| In progress | 570 |
+| Not started | 457 |
+| In progress | 610 |
 | Implemented, not yet tested | 39 |
 | Tested | 82 |
 | Verified | 0 |
@@ -22,13 +22,13 @@ different claims; blocked and not-applicable work is excluded from both.
 
 | Phase | Tasks | Implemented or better | Blocked | Not started |
 |---|---|---|---|---|
-| 0. MASTER EXECUTION INSTRUCTIONS | 20 | 2 | 0 | 18 |
+| 0. MASTER EXECUTION INSTRUCTIONS | 20 | 2 | 0 | 16 |
 | PHASE 1 — REPOSITORY AUDIT AND RECONCILIATION | 30 | 29 | 0 | 0 |
 | PHASE 2 — REQUIREMENTS BASELINE AND GOVERNANCE | 30 | 30 | 0 | 0 |
 | PHASE 3 — GLOBAL COMPETITIVE BENCHMARKING | 30 | 0 | 0 | 27 |
 | PHASE 4 — PLATFORM ARCHITECTURE | 30 | 9 | 0 | 3 |
-| PHASE 5 — PROFESSIONAL DESKTOP USER INTERFACE | 45 | 6 | 0 | 6 |
-| PHASE 6 — WORKSPACE AND PROJECT MANAGEMENT | 22 | 9 | 0 | 6 |
+| PHASE 5 — PROFESSIONAL DESKTOP USER INTERFACE | 45 | 6 | 0 | 1 |
+| PHASE 6 — WORKSPACE AND PROJECT MANAGEMENT | 22 | 9 | 0 | 3 |
 | PHASE 7 — REQUIREMENTS STUDIO | 32 | 3 | 0 | 0 |
 | PHASE 8 — VEHICLE ARCHITECTURE STUDIO | 34 | 7 | 0 | 11 |
 | PHASE 9 — SOURCE CODE DEVELOPMENT STUDIO | 35 | 0 | 0 | 12 |
@@ -41,13 +41,13 @@ different claims; blocked and not-applicable work is excluded from both.
 | PHASE 16 — SIMULATION AND VIRTUAL ECU STUDIO | 39 | 6 | 0 | 10 |
 | PHASE 17 — TEST AND VALIDATION STUDIO | 42 | 1 | 1 | 15 |
 | PHASE 18 — TIMING AND PERFORMANCE ANALYSIS STUDIO | 20 | 0 | 0 | 13 |
-| PHASE 19 — FUNCTIONAL SAFETY STUDIO | 29 | 5 | 0 | 18 |
+| PHASE 19 — FUNCTIONAL SAFETY STUDIO | 29 | 5 | 0 | 17 |
 | PHASE 20 — DEFENSIVE CYBERSECURITY STUDIO | 32 | 0 | 0 | 19 |
 | PHASE 21 — SDV APPLICATION AND SERVICE STUDIO | 32 | 0 | 0 | 17 |
 | PHASE 22 — EVIDENCE AND ARTIFACT STUDIO | 38 | 0 | 0 | 15 |
 | PHASE 23 — DATA ENGINEERING AND ANALYTICS STUDIO | 20 | 0 | 0 | 4 |
 | PHASE 24 — COLLABORATION AND ENTERPRISE STUDIO | 22 | 0 | 0 | 12 |
-| PHASE 25 — AI ENGINEERING ASSISTANT | 28 | 0 | 0 | 27 |
+| PHASE 25 — AI ENGINEERING ASSISTANT | 28 | 0 | 0 | 0 |
 | PHASE 26 — EXTENSION SDK AND MARKETPLACE | 30 | 0 | 0 | 18 |
 | PHASE 27 — COMMAND-LINE INTERFACE AND AUTOMATION | 25 | 3 | 0 | 1 |
 | PHASE 28 — STANDARDS AND INTEROPERABILITY | 40 | 0 | 0 | 20 |
@@ -60,7 +60,7 @@ different claims; blocked and not-applicable work is excluded from both.
 | PHASE 35 — GLOBAL PRODUCT HARDENING | 34 | 0 | 2 | 8 |
 | PHASE 36 — FINAL END-TO-END ACCEPTANCE | 32 | 0 | 3 | 29 |
 | PHASE 37 — FINAL REPOSITORY SYNCHRONIZATION AND RELEASE | 34 | 0 | 1 | 19 |
-| MANDATORY ENGINEERING CONTROL FILES | 25 | 9 | 0 | 2 |
+| MANDATORY ENGINEERING CONTROL FILES | 25 | 9 | 0 | 0 |
 
 ## Planning traceability
 
@@ -132,8 +132,6 @@ not unblock a dependant, so a prerequisite counts only once it is tested;
 a task is not tested until a recorded command has passed.
 
 - EXEC-003 (P0) — Inspect existing implementations before creating replacement functionality.
-- EXEC-004 (P0) — Implement tasks in dependency order.
-- EXEC-005 (P0) — Work on the next unblocked task whenever a dependency is unavailable.
 - EXEC-006 (P0) — Make small, reviewable and independently testable changes.
 - EXEC-007 (P0) — Run relevant tests after every implementation batch.
 - EXEC-008 (P0) — Commit verified work using descriptive commit messages.
@@ -143,6 +141,8 @@ a task is not tested until a recorded command has passed.
 - EXEC-012 (P0) — Never fabricate tests, test results, hardware measurements, approvals or compliance evidence.
 - EXEC-013 (P0) — Do not use placeholders as completed production features.
 - EXEC-014 (P0) — Preserve signed requirements, published tags, historical commits and evidence.
+- EXEC-015 (P0) — Document all independently made architecture decisions.
+- EXEC-016 (P0) — Minimize unnecessary questions; escalate only decisions requiring owner authorization.
 
 ## Blockers
 
