@@ -40,7 +40,7 @@ test('all four high reference assemblies round trip through the existing bounded
   assert.equal(asset.meshes.length,model.components.length);assert.equal(asset.materials,9);assert.equal(asset.anchors.length,0);
   assert.equal(asset.units,'m');assert.ok(first.byteLength<8388608);
   assert.deepEqual(asset.meshes.map(p=>p.name),model.components.map(p=>p.id));
-  assert.equal(asset.revision,'reference-glb/2');
+  assert.equal(asset.revision,'reference-glb/3');
   for(const mesh of asset.meshes.filter(p=>p.name.startsWith('lamp-'))){
    const role=mesh.name.startsWith('lamp-tail-')?'tail-lamp':'lamp';
    assert.deepEqual(mesh.material.emissive,model.materials[role].emissive);

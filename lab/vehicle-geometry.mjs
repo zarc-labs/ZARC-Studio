@@ -333,6 +333,32 @@ function materialsFor(kind){
  };
 }
 
+// Assign stable six-direction texture charts. Split vertices only at chart seams;
+// the original smoothed normals and triangle winding remain unchanged.
+// A dominant face projection avoids collapsed UVs on vertical or curved surfaces.
+// Charts intentionally overlap for tileable procedural materials, not baked textures.
+function chartSurface(positions,normals,indices){
+ const extent=boundsOf(positions),span=extent.max.map((n,i)=>n-extent.min[i]);
+ const result={positions:[],normals:[],indices:[],uvs:[]},vertices=new Map();
+ for(let offset=0;offset<indices.length;offset+=3){
+  const triangle=indices.slice(offset,offset+3),points=triangle.map(i=>positions.slice(i*3,i*3+3));
+  const n=cross(sub(points[1],points[0]),sub(points[2],points[0]));
+  const axis=[0,1,2].reduce((best,i)=>Math.abs(n[i])>Math.abs(n[best])?i:best,0);
+  const negative=n[axis]<0,u=(axis+1)%3,v=(axis+2)%3;
+  for(const i of triangle){
+   const key=i+':'+axis+':'+Number(negative);
+   if(!vertices.has(key)){
+    const index=result.positions.length/3,point=positions.slice(i*3,i*3+3);
+    const x=span[u]?(point[u]-extent.min[u])/span[u]:0;
+    const y=span[v]?(point[v]-extent.min[v])/span[v]:0;
+    result.positions.push(...point);result.normals.push(...normals.slice(i*3,i*3+3));
+    result.uvs.push(negative?1-x:x,y);vertices.set(key,index);
+   }
+   result.indices.push(vertices.get(key));
+  }
+ }
+ return result;
+}
 // Finish one component: split vertices at creases, orient outward, recentre and round.
 function component(spec,s,probe,origin){
  if(!s.index.length)throw new Error('Empty geometry component: '+spec.id);
@@ -343,10 +369,7 @@ function component(spec,s,probe,origin){
  const out={
   id:spec.id,name:spec.name,role:spec.role,group:spec.group,
   transform:{translation:centre},
-  positions:s.position.map((v,i)=>round(v-centre[i%3])),
-  normals:normals.map(round),
-  indices:s.index.slice(),
-  uvs:s.uv.map(round),
+  ...chartSurface(s.position.map((v,i)=>round(v-centre[i%3])),normals.map(round),s.index),
   explodeOffset:spec.explodeOffset.slice()
  };
  if(spec.wheel)out.wheel={radius:round(spec.wheel.radius),axle:'z',pivot:spec.wheel.pivot.map(round),spokes:spec.wheel.spokes};
@@ -650,7 +673,7 @@ export function encodeReferenceGlb(kind,detail='high'){
   meshes.push({name:p.id,primitives:[{attributes,indices,material:roles.indexOf(p.role),mode:4}]});
   nodes.push({name:p.name,mesh,translation:p.transform.translation,extras:{referenceComponent:p.id,referenceGroup:p.group}});
  }
- const gltf={asset:{version:'2.0',generator:'ZARC Studio authored reference geometry',copyright:'Repository-authored reference; see Apache-2.0 LICENSE',extras:{zarc:{units:'m',title:'ZARC '+kind+' '+detail+' fictional reference',revision:'reference-glb/2'}}},scene:0,scenes:[{nodes:nodes.map((_,i)=>i)}],nodes,meshes,materials,buffers:[{byteLength:offset}],bufferViews:views,accessors};
+ const gltf={asset:{version:'2.0',generator:'ZARC Studio authored reference geometry',copyright:'Repository-authored reference; see Apache-2.0 LICENSE',extras:{zarc:{units:'m',title:'ZARC '+kind+' '+detail+' fictional reference',revision:'reference-glb/3'}}},scene:0,scenes:[{nodes:nodes.map((_,i)=>i)}],nodes,meshes,materials,buffers:[{byteLength:offset}],bufferViews:views,accessors};
  const json=new TextEncoder().encode(JSON.stringify(gltf)),jsonLength=Math.ceil(json.length/4)*4,total=12+8+jsonLength+8+offset;
  if(total>geometryLimits.bytes)throw Error('Generated GLB exceeds reference budget');
  const bytes=new Uint8Array(total),view=new DataView(bytes.buffer);
