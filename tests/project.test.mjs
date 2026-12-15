@@ -26,6 +26,18 @@ test('new project names are trimmed and bounded at 100 characters',()=>{
  assert.throws(()=>createProject({name:'Fleet',kind:'Truck',architecture:'zonal'}),/kind or architecture/);
  assert.throws(()=>createProject({name:'Fleet',kind:'EV',architecture:'mesh'}),/kind or architecture/);
 });
+test('portable project import and workspace replacement refuse blank names without changing state',()=>{
+ const valid=base(),w=createProjectWorkspace();
+ w.add(serializeProject(valid));const before=w.exportText();
+ for(const name of [' ','\t\n','\u00a0']){
+  const invalid={...valid,name},text=JSON.stringify(invalid);
+  assert.throws(()=>parseProject(text),/Project name must not be blank/);
+  assert.throws(()=>serializeProject(invalid),/Project name must not be blank/);
+  assert.throws(()=>w.replace(text),/Project name must not be blank/);
+  assert.equal(w.exportText(),before);
+ }
+ assert.equal(parseProject(JSON.stringify({...valid,name:'  Existing name  '})).name,'  Existing name  ');
+});
 test('serialization is deterministic and preserves configuration metadata',()=>{
  const project=new Project(createProject({name:'Round trip',kind:'EV',architecture:'zonal'}));
  project.install(vendor());
