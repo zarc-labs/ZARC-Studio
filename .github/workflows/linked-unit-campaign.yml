@@ -1,12 +1,15 @@
 # SPDX-License-Identifier: MIT
 name: ZARC linked unit campaign
 on:
-  pull_request:
-    paths:
-      - 'tools/linked_unit_campaign.py'
-      - 'tests/test_linked_unit_campaign.py'
-      - '.github/workflows/linked-unit-campaign.yml'
-      - 'requirements/upstream-baseline.json'
+  workflow_call:
+    inputs:
+      zarc_commit:
+        type: string
+        required: false
+        default: '84f405c1ca2e8b6b9e4a416296f83c0d38682282'
+      execute:
+        type: boolean
+        default: false
   workflow_dispatch:
     inputs:
       zarc_commit:
