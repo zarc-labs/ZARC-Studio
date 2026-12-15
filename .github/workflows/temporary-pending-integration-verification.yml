@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: fbea1e26613efc1bc99acd6a57168e1737b7de11
+          ref: c07c7cca34848ca27c8459b7bfff95741349388d
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -22,7 +22,7 @@ jobs:
           python-version: '3.12'
       - run: |
           set -eu
-          test "$(git rev-parse HEAD)" = "fbea1e26613efc1bc99acd6a57168e1737b7de11"
+          test "$(git rev-parse HEAD)" = "c07c7cca34848ca27c8459b7bfff95741349388d"
           python tools/tasks.py
           python tools/tasks.py --self-test
           python tools/tasks.py --generate
@@ -36,7 +36,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 7416af87e4a629867b0c816dab1040832af81ff8
+          ref: c07c7cca34848ca27c8459b7bfff95741349388d
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -44,7 +44,7 @@ jobs:
           node-version: '22'
       - run: |
           set -eu
-          test "$(git rev-parse HEAD)" = "7416af87e4a629867b0c816dab1040832af81ff8"
+          test "$(git rev-parse HEAD)" = "c07c7cca34848ca27c8459b7bfff95741349388d"
           npm ci --ignore-scripts --no-audit --no-fund
           node tools/graphics-dependency.mjs --check runtime
           node --test tests/measurement-presentation-range.test.mjs tests/wp09-renderer-frame.test.mjs
@@ -59,7 +59,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 7416af87e4a629867b0c816dab1040832af81ff8
+          ref: c07c7cca34848ca27c8459b7bfff95741349388d
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -70,7 +70,7 @@ jobs:
           python-version: '3.12'
       - run: |
           set -eu
-          test "$(git rev-parse HEAD)" = "7416af87e4a629867b0c816dab1040832af81ff8"
+          test "$(git rev-parse HEAD)" = "c07c7cca34848ca27c8459b7bfff95741349388d"
           npm ci --ignore-scripts
           node tools/graphics-dependency.mjs --check runtime
           node --test tests/wp09-renderer-frame.test.mjs tests/vehicle-geometry.test.mjs tests/gltf.test.mjs tests/visualization-controls.test.mjs tests/cinematic-visualization.test.mjs tests/automotive-pbr.test.mjs tests/photographic-studio-environment.test.mjs
