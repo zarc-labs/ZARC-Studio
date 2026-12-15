@@ -30,7 +30,7 @@ function definition(x){
 export function signalKey(x){return JSON.stringify([x.namespace,x.schemaVersion,x.localId,x.sourceId,x.clockDomain]);}
 export function createSignalCatalog(defs){
  check(Array.isArray(defs)&&defs.length<=MAX_SIGNALS,'Invalid catalog size');
- const result=defs.map(definition);
+ const result=Array.from(defs,definition);
  check(new Set(result.map(signalKey)).size===result.length,'Duplicate signal identity');
  return result;
 }
