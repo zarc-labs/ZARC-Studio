@@ -71,6 +71,21 @@ test('vendor namespace packages and rejection',()=>{
  assert.equal(p.snapshot().packages[0].id,'vendor.beta');
 });
 
+test('PRJ-008 service prerequisites must be distinct and edits are transactional',()=>{
+ const p=new Project(),before=p.snapshot();
+ const setRequires=requires=>p.edit(d=>{d.services.find(s=>s.id==='pose').requires=requires});
+ setRequires(['motion','drive']);
+ const updated=p.snapshot();
+ assert.deepEqual(updated.services.find(s=>s.id==='pose').requires,['motion','drive']);
+ for(const requires of [['motion','motion'],['drive','drive'],['missing'],['pose']]){
+  assert.throws(()=>setRequires(requires),requires[0]===requires[1]?/Duplicate service prerequisite/:/Invalid service/);
+  assert.deepEqual(p.snapshot(),updated);
+ }
+ assert.equal(p.undo(),true);
+ assert.deepEqual(p.snapshot(),before);
+ assert.equal(p.redo(),true);
+ assert.deepEqual(p.snapshot(),updated);
+});
 test('project rejects cyclic dependencies',()=>{
  const p=template();
  p.services[0].requires=['drive'];
