@@ -102,3 +102,7 @@ node cli/main.mjs delivery preview delivery.json "$FILE_SHA256" "$SOURCE_SHA256"
 Supply the expected SHA-256 of the **raw delivery file bytes** and the expected source-manifest SHA-256 separately from a trusted process. The raw file hash is not the canonical-object digest in ZARC's local pin file. The command refuses malformed UTF-8/JSON, duplicate member names, oversized inputs, incorrect pins and structural schema failures. It prints a bounded read-only JSON summary without changing the source file, contacting a network service or granting any runtime or write authority.
 
 This is a synthetic structural preview, not recipient admission or semantic verification. Use the existing ZARC standalone recipient verifier and selected profile to check canonical digests and declared comparison semantics. Source authenticity, organizational authorization, independent review and acceptance remain unverified. The paired CI workflow generates real synthetic producer outputs at its pinned ZARC revision; its locally derived hashes are loopback evidence only.
+
+## Licensing
+
+Eligible first-party ZARC Studio material is governed by [Apache License 2.0](LICENSE). Existing third-party code, assets, dependencies and applicable notices retain their original terms; see [dependency licences](docs/licences.md). This policy does not confer rights to material that ZARC Labs is not authorized to license or change published evidence and releases.
