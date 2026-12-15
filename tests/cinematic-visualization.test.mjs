@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {advanceWalkPose,approachOpacity,videoDimensions,inspectWebGPU,WALK_ACTIONS,decodeRadianceHdr,radianceCubeFaces} from '../lab/renderer.mjs';
+import {advanceWalkPose,approachOpacity,videoDimensions,inspectWebGPU,WALK_ACTIONS,decodeRadianceHdr,radianceCubeFaces,applyMirroredSurface} from '../lab/renderer.mjs';
 import {createVehicleGeometry,encodeReferenceGlb,VEHICLE_KINDS} from '../lab/vehicle-geometry.mjs';
 import {parseAsset} from '../lab/gltf.mjs';
 const pose={alpha:0,beta:Math.PI/2,radius:2,target:[0,1,0],projection:'perspective'};
@@ -55,4 +55,17 @@ test('Radiance HDRI literal and RLE scanlines preserve values above one in cube 
  assert.throws(()=>decodeRadianceHdr(Uint8Array.from([...bytes,0])),/trailing/);
  const tooLarge=new TextEncoder().encode('#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y 4096 +X 8192\n');assert.throws(()=>decodeRadianceHdr(tooLarge),/budget/);
  const smallHeader=new TextEncoder().encode('#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y 2 +X 4\n'),small=Uint8Array.from([...smallHeader,...Array.from({length:8},()=>[128,64,32,130]).flat()]);assert.deepEqual([...decodeRadianceHdr(small).rgb.slice(0,3)],[2,1,.5]);
+});
+
+test('custom mirrored surfaces retain outward normals, reverse exactly once and select clockwise culling',()=>{
+ const geometry={positions:[-1,-1,2,1,-1,2,0,1,2],normals:[0,0,1,0,0,1,0,0,1],indices:[0,1,2],uvs:[0,0,1,0,.5,1]};
+ const mesh={},B={VertexData:class{applyToMesh(target){target.data=this}},Material:{ClockWiseSideOrientation:0}};
+ applyMirroredSurface(B,mesh,geometry);
+ assert.equal(mesh.sideOrientation,0);
+ assert.deepEqual(mesh.data.positions,[-1,-1,-2,1,-1,-2,0,1,-2]);
+ assert.deepEqual(mesh.data.normals,[0,0,-1,0,0,-1,0,0,-1]);
+ assert.deepEqual(mesh.data.indices,[0,2,1]);assert.deepEqual(mesh.data.uvs,geometry.uvs);
+ assert.deepEqual(geometry.indices,[0,1,2]);assert.equal(geometry.positions[2],2);
+ const typed={positions:Float32Array.from(geometry.positions),normals:Float32Array.from(geometry.normals),indices:Uint32Array.from(geometry.indices)};
+ const second={};applyMirroredSurface(B,second,typed);assert.deepEqual([...second.data.indices],[0,2,1]);assert.equal(second.data.uvs,undefined);
 });
