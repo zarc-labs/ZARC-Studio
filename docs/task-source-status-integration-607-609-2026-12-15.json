@@ -1,0 +1,138 @@
+{
+  "schema": "studio.task-source-status-delta/1",
+  "scope": "SCOPED_MAIN_SOURCE_RECONCILIATION_NOT_FULL_ACCEPTANCE_AUDIT",
+  "baseline_commit": "fdaf2518ca392806236a0d5cb318a49288a94b5f",
+  "baseline_tree": "186e4e411cb92f8df3912bfd5b3144ea8ea831e1",
+  "input_task_blob": "0caad5905c27403e1274c54eb1bd47453086901a",
+  "input_requirement_blob": "748e3af9a41ffd685b510675873fa0397498e9ff",
+  "counts_before": {
+    "TESTED": 82,
+    "IMPLEMENTED": 39,
+    "NOT_STARTED": 465,
+    "NOT_APPLICABLE": 1,
+    "IN_PROGRESS": 602,
+    "BLOCKED": 18
+  },
+  "counts_after": {
+    "TESTED": 82,
+    "IMPLEMENTED": 39,
+    "NOT_STARTED": 457,
+    "IN_PROGRESS": 610,
+    "NOT_APPLICABLE": 1,
+    "BLOCKED": 18
+  },
+  "reviewed": [
+    {
+      "id": "EXEC-004",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_and_test_blobs_matching_main": {
+        "tools/task-queue.py": "c361c4e999609f855ba8518f4b2f0f6e56330be6"
+      },
+      "source_selector": "def queue(document, state=\"ready\", priority=None, requirement=None, feature=None, phase=None)",
+      "executed_candidate": "42b8520f7d0d8957fb8c75ef0bade832326853e3",
+      "run": 49664599945,
+      "tests": "python tools/task-queue.py --self-test (21 checks passed; run 49664599945 job 152972120951)",
+      "remaining": "Phase-specific dependency-ready ordering exists; ongoing execution process not fully audited."
+    },
+    {
+      "id": "EXEC-005",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_and_test_blobs_matching_main": {
+        "tools/task-queue.py": "c361c4e999609f855ba8518f4b2f0f6e56330be6"
+      },
+      "source_selector": "disjoint ready phase",
+      "executed_candidate": "42b8520f7d0d8957fb8c75ef0bade832326853e3",
+      "run": 49664599945,
+      "tests": "python tools/task-queue.py --self-test (21 checks passed; run 49664599945 job 152972120951)",
+      "remaining": "Disjoint ready/waiting queues exist; actual task execution and repeated operational review remain separate."
+    },
+    {
+      "id": "PRJ-011",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_and_test_blobs_matching_main": {
+        "cli/project-autosave.mjs": "2993c30fa0d0695b248374789783d5a763d2a718",
+        "tests/project-autosave.test.mjs": "78e6da3db9f647438681e1fcc38b095f0c0029dd"
+      },
+      "source_selector": "export async function* autosaveRevisions",
+      "executed_candidate": "42b8520f7d0d8957fb8c75ef0bade832326853e3",
+      "run": 49664599945,
+      "tests": "npm test (three named PRJ-011 tests passed; run 49664599945 job 152972121261)",
+      "remaining": "Explicit bounded CLI autosave; desktop editor integration not complete."
+    },
+    {
+      "id": "PRJ-016",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_and_test_blobs_matching_main": {
+        "core/portable-project-paths.mjs": "40d2fd2fc1e60cb5d566318e27ffc5a7fe955032",
+        "cli/project-paths.mjs": "b5e8afbfb270476d928aa6bfacc282da51453ec6",
+        "tests/project-paths.test.mjs": "87d5d5cfb8b68166b15aff8f818291264c09fc36"
+      },
+      "source_selector": "validatePortableProjectPath",
+      "executed_candidate": "3025e60195da6e95c3825d775d2bbe9dfc30731f",
+      "run": 49665051375,
+      "tests": "node --test tests/project-paths.test.mjs tests/project.test.mjs tests/storage.test.mjs; npm test (43 scoped passes, 1052 full-suite passes, 29 skips, 0 failures; run 49665051375 job 152973731375)",
+      "remaining": "Portable relative directory declaration and CLI only; actual filesystem resolution and native workspace integration open."
+    },
+    {
+      "id": "PRJ-020",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_and_test_blobs_matching_main": {
+        "cli/project-git-status.mjs": "35204141f5c07f06f0fe91cf10f0e798bc19dbc0",
+        "tests/project-git-status.test.mjs": "bf16b78a57fe604b4a38fde01efa6302002f8d2d"
+      },
+      "source_selector": "export function readProjectGitStatus",
+      "executed_candidate": "42b8520f7d0d8957fb8c75ef0bade832326853e3",
+      "run": 49664599945,
+      "tests": "npm test (four named Git status tests passed; run 49664599945 job 152972121261)",
+      "remaining": "Read-only CLI; project binding, native UI and cross-platform qualification open."
+    },
+    {
+      "id": "SAF-021",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_and_test_blobs_matching_main": {
+        "lab/safety-project.mjs": "39035de91fbcd310a886c6db81804887e74d6e34",
+        "tests/safety-project.test.mjs": "e927e3a377c878b1d6eeb1a0aff6c1fb4ac75487"
+      },
+      "source_selector": "export function safetyChangeImpact",
+      "executed_candidate": "42b8520f7d0d8957fb8c75ef0bade832326853e3",
+      "run": 49664599945,
+      "tests": "npm test (two named SAF-021 tests passed; run 49664599945 job 152972121261)",
+      "remaining": "Offline forward impact of declared links; broader safety impact validation and independent review remain open."
+    },
+    {
+      "id": "CTL-011",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_and_test_blobs_matching_main": {
+        "tools/host-support-matrix.mjs": "369886b307a7546e1825e25174327f72fd1a698f",
+        "tests/host-support-matrix.test.mjs": "6f1aa80170d5c90c85a7f5750b6090618eba039a"
+      },
+      "source_selector": "CTL-011/012 preserves actual allocations",
+      "executed_candidate": "42b8520f7d0d8957fb8c75ef0bade832326853e3",
+      "run": 49664599945,
+      "tests": "npm test (four host matrix regressions passed; run 49664599945 job 152972121261)",
+      "remaining": "Host candidate allocations and missing fields only; real hardware qualification and measured minima open."
+    },
+    {
+      "id": "CTL-012",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_and_test_blobs_matching_main": {
+        "tools/host-support-matrix.mjs": "369886b307a7546e1825e25174327f72fd1a698f",
+        "tests/host-support-matrix.test.mjs": "6f1aa80170d5c90c85a7f5750b6090618eba039a"
+      },
+      "source_selector": "export function reportHostSupport",
+      "executed_candidate": "42b8520f7d0d8957fb8c75ef0bade832326853e3",
+      "run": 49664599945,
+      "tests": "npm test (four host matrix regressions passed; run 49664599945 job 152972121261)",
+      "remaining": "Six candidate host targets; no OS/architecture qualification, independent support assessment or acceptance."
+    }
+  ],
+  "limitations": "Eight merged source increments only. Scoped regression execution is not whole-task acceptance; no requirement verdict or approval changed. Other open PRs excluded."
+}

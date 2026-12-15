@@ -819,6 +819,30 @@
         "tests/project-git-status.test.mjs"
       ],
       "rationale": "Read bounded status from an explicitly selected trusted local Git worktree; no write, remote, renderer or runtime authority."
+    },
+    {
+      "id": "portable-project-directory-paths",
+      "decision": "reuse",
+      "layer": "core",
+      "paths": [
+        "core/portable-project-paths.mjs"
+      ],
+      "tests": [
+        "tests/project-paths.test.mjs"
+      ],
+      "rationale": "Bounded environment-neutral portable project directory declarations; no filesystem access, resolution or authority."
+    },
+    {
+      "id": "project-paths-cli",
+      "decision": "adapter",
+      "layer": "cli",
+      "paths": [
+        "cli/project-paths.mjs"
+      ],
+      "tests": [
+        "tests/project-paths.test.mjs"
+      ],
+      "rationale": "Expose the pure path admission model to an explicit local operator; no filesystem reads or writes."
     }
   ]
 }
