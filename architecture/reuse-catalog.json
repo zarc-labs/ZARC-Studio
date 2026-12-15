@@ -795,6 +795,18 @@
         "tests/project-watch.test.mjs"
       ],
       "rationale": "Reuse the trusted local storage service for bounded revision observation; explicit operator inputs, no renderer or runtime authority."
+    },
+    {
+      "id": "project-autosave",
+      "decision": "adapter",
+      "layer": "cli",
+      "paths": [
+        "cli/project-autosave.mjs"
+      ],
+      "tests": [
+        "tests/project-autosave.test.mjs"
+      ],
+      "rationale": "Reuse the trusted local storage service for explicit revision-bound autosave; explicit operator inputs, no renderer or runtime authority."
     }
   ]
 }
