@@ -1,0 +1,22 @@
+name: Scoped source trace repair verification
+on:
+  push:
+    branches: [ops/verify-source-trace-repair-20261215]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 15a76e136bde83624bb28a76e9d2e2c04635161c
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: |
+          test "$(git rev-parse HEAD)" = "15a76e136bde83624bb28a76e9d2e2c04635161c"
+          node --test tests/source-trace.test.mjs
