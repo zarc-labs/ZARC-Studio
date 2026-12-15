@@ -14,6 +14,6 @@ export function createLayoutRecovery(storage,validate){
   inspect(expected){if(expected===null||read()!==expected)throw Error('Current layout changed elsewhere; review again');const layout=decode(expected);if(read()!==expected)throw Error('Current layout changed elsewhere; review again');return layout;},
   resume(expected){if(enabled)throw Error('Layout retention already active');const raw=read();if(expected!==undefined&&raw!==expected)throw Error('Current layout changed elsewhere; review again');if(raw===null)return null;const layout=decode(raw);if(read()!==raw)throw Error('Current layout changed elsewhere');enabled=true;last=raw;return layout;},
   enable(layout){if(enabled||read()!==null)throw Error('Review or forget the retained layout first');enabled=true;last=null;save(layout);},
-  forget(expected){if(expected===null||read()!==expected||enabled&&last!==expected)throw Error('Current layout changed elsewhere; no deletion');storage.removeItem(CURRENT_LAYOUT_KEY);stop();}
+  forget(expected){if(expected===null||read()!==expected||enabled&&last!==expected)throw Error('Current layout changed elsewhere; no deletion');try{storage.removeItem(CURRENT_LAYOUT_KEY);}finally{stop();}}
  });
 }
