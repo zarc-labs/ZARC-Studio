@@ -1,0 +1,86 @@
+{
+  "schema": "studio.task-source-status-delta/1",
+  "scope": "SCOPED_DEVELOPMENT_SOURCE_RECONCILIATION",
+  "baseline_commit": "fefc8e30b690259fe456e33c17adbb0ac5df7890",
+  "baseline_tree": "aea43965d6272c64a4d017bda3cc958a7df9c7b0",
+  "counts_before": {
+    "TESTED": 82,
+    "IMPLEMENTED": 39,
+    "NOT_STARTED": 457,
+    "IN_PROGRESS": 610,
+    "NOT_APPLICABLE": 1,
+    "BLOCKED": 18
+  },
+  "counts_after": {
+    "TESTED": 82,
+    "IMPLEMENTED": 39,
+    "NOT_STARTED": 451,
+    "IN_PROGRESS": 616,
+    "NOT_APPLICABLE": 1,
+    "BLOCKED": 18
+  },
+  "reviewed": [
+    {
+      "id": "PRJ-018",
+      "source_commit": "fefc8e30b690259fe456e33c17adbb0ac5df7890",
+      "path": "cli/project-artifacts.mjs",
+      "blob": "a7f8fd86fbadfd9dee9f98f1aae56915d30bafad",
+      "selector": "export function browseProjectArtifacts",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "remaining": "Metadata-only local inventory; native artifact browser and live binding open."
+    },
+    {
+      "id": "PRJ-022",
+      "source_commit": "fefc8e30b690259fe456e33c17adbb0ac5df7890",
+      "path": "tools/project-sharing-package.mjs",
+      "blob": "a6c046fd80ed7a84fb76cb44e7bd206b8e31ca18",
+      "selector": "export function createProjectSharingPackage",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "remaining": "Configuration-only local envelope; authenticated sharing and wider artifact integration open."
+    },
+    {
+      "id": "SAF-017",
+      "source_commit": "fefc8e30b690259fe456e33c17adbb0ac5df7890",
+      "path": "tools/safety-validation-plan.mjs",
+      "blob": "78de36eb72c93c51264610d77b425dda66c41311",
+      "selector": "export function buildSafetyValidationPlan",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "remaining": "Offline declarations; actual validation and independent assessment remain open."
+    },
+    {
+      "id": "SAF-018",
+      "source_commit": "fefc8e30b690259fe456e33c17adbb0ac5df7890",
+      "path": "tools/safety-validation-plan.mjs",
+      "blob": "78de36eb72c93c51264610d77b425dda66c41311",
+      "selector": "export function buildSafetyVerificationTracking",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "remaining": "Declared tracking only; no verified evidence or acceptance."
+    },
+    {
+      "id": "SAF-023",
+      "source_commit": "fefc8e30b690259fe456e33c17adbb0ac5df7890",
+      "path": "tools/safety-review-record.mjs",
+      "blob": "d0c674a883ce44399cb0ec4199ba869cb2c4be9e",
+      "selector": "export function inspectSafetyReview",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "remaining": "Identity and independence not authenticated; no review approval."
+    },
+    {
+      "id": "SAF-024",
+      "source_commit": "fefc8e30b690259fe456e33c17adbb0ac5df7890",
+      "path": "tools/tool_confidence.py",
+      "blob": "cd1342ca71b220e61319457979f34e3feaa1cfff",
+      "selector": "def build_report(",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "remaining": "Declared tool confidence work product; no classification or qualification."
+    }
+  ],
+  "verification": "No new CI requested for register reconciliation. Source observations only; no test verdict or requirement acceptance promoted.",
+  "limitations": "Existing scoped tests and prior evidence are not whole-task acceptance; four stale requirement source pins from #591 still require genuine requalification."
+}
