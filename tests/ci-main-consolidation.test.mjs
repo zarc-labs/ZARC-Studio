@@ -1,0 +1,52 @@
+/* SPDX-License-Identifier: MIT */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readdirSync,readFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+const workflowDir=fileURLToPath(new URL('../.github/workflows/',import.meta.url));
+const main='main-verification-pilot.yml';
+function triggerBlock(source){
+ const lines=source.split(/\r?\n/),start=lines.findIndex(line=>line.startsWith('on:'));
+ assert.ok(start>=0,'Workflow must declare its events');
+ let end=start+1;
+ while(end<lines.length&&(/^\s/.test(lines[end])||lines[end]===''))end++;
+ return lines.slice(start,end).join('\n');
+}
+function calls(source){
+ return Array.from(source.matchAll(/^\s+uses: \.\/\.github\/workflows\/([A-Za-z0-9_.-]+\.ya?ml)\s*$/gm),match=>match[1]);
+}
+test('exactly one automatic main workflow reaches every existing standalone verification workflow',()=>{
+ const files=readdirSync(workflowDir).filter(name=>/\.ya?ml$/.test(name)).sort();
+ const contents=new Map(files.map(name=>[name,readFileSync(join(workflowDir,name),'utf8')]));
+ assert.ok(contents.has(main));
+ const seen=new Set(),active=new Set();
+ function visit(name){
+  assert.ok(contents.has(name),'Missing called workflow: '+name);
+  assert.ok(!active.has(name),'Recursive workflow: '+name);
+  assert.ok(!seen.has(name),'Duplicate workflow execution: '+name);
+  seen.add(name);active.add(name);
+  for(const child of calls(contents.get(name)))visit(child);
+  active.delete(name);
+ }
+ visit(main);
+ assert.deepEqual([...seen].sort(),files);
+ assert.match(triggerBlock(contents.get(main)),/^on:\n  push:\n    branches: \[main\]\n  workflow_dispatch:\s*$/);
+ for(const name of files.filter(name=>name!==main)){
+  const events=triggerBlock(contents.get(name));
+  assert.match(events,/\bworkflow_call\b/,name);
+  assert.match(events,/\bworkflow_dispatch\b/,name);
+  assert.doesNotMatch(events,/\b(?:push|pull_request|pull_request_target|schedule|workflow_run|repository_dispatch)\b/,name);
+ }
+});
+test('consolidation retains manual linked execution and scopes deployment to main',()=>{
+ const read=name=>readFileSync(join(workflowDir,name),'utf8');
+ const caller=read(main),linked=read('linked-unit-campaign.yml'),site=read('public-information-site.yml');
+ assert.match(caller,/linked-unit-campaign:\n    uses: .*linked-unit-campaign\.yml\n    with:\n      execute: false/);
+ assert.match(linked,/workflow_dispatch:\n[\s\S]*?execute:\n[\s\S]*?default: true/);
+ assert.match(site,/if: github\.ref == 'refs\/heads\/main' && needs\.validate\.outputs\.publish == 'true'/);
+ assert.match(site,/git diff --quiet "\$BEFORE" "\$AFTER" -- public-site \.github\/workflows\/public-information-site\.yml/);
+ assert.match(caller,/actual-renode-measurement:\n[\s\S]*?actions: read/);
+ assert.match(caller,/public-information-site:\n[\s\S]*?pages: write\n      id-token: write/);
+});
