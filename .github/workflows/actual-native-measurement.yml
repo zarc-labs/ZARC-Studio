@@ -1,23 +1,5 @@
 name: Actual native measurement
-on:
-  pull_request:
-    paths:
-      - 'core/**'
-      - 'desktop/**'
-      - 'runtime/**'
-      - 'lab/measurement.mjs'
-      - 'tests/runtime-native-measurement.test.mjs'
-      - '.github/workflows/actual-native-measurement.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'core/**'
-      - 'desktop/**'
-      - 'runtime/**'
-      - 'lab/measurement.mjs'
-      - 'tests/runtime-native-measurement.test.mjs'
-      - '.github/workflows/actual-native-measurement.yml'
-  workflow_dispatch:
+on: [workflow_call, workflow_dispatch]
 permissions:
   contents: read
 jobs:

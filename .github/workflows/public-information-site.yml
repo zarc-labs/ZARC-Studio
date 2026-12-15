@@ -1,15 +1,16 @@
 name: Publish Studio information site
 on:
+  workflow_call:
+    inputs:
+      publish:
+        type: boolean
+        default: false
   workflow_dispatch:
-  pull_request:
-    paths:
-      - 'public-site/**'
-      - '.github/workflows/public-information-site.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'public-site/**'
-      - '.github/workflows/public-information-site.yml'
+    inputs:
+      publish:
+        description: Publish the validated site on main
+        type: boolean
+        default: true
 permissions:
   contents: read
 concurrency:
@@ -17,12 +18,40 @@ concurrency:
   cancel-in-progress: false
 jobs:
   validate:
+    outputs:
+      publish: ${{ steps.publication-scope.outputs.publish }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - name: Select publication scope
+        id: publication-scope
+        shell: bash
+        env:
+          REQUESTED: ${{ inputs.publish }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          publish=false
+          if [[ "$REQUESTED" == true && "$GITHUB_REF" == refs/heads/main ]]; then
+            if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch || "$BEFORE" =~ ^0{40}$ ]]; then
+              publish=true
+            elif [[ "$GITHUB_EVENT_NAME" == push ]]; then
+              [[ "$BEFORE" =~ ^[0-9a-f]{40}$ && "$AFTER" =~ ^[0-9a-f]{40}$ ]]
+              if git diff --quiet "$BEFORE" "$AFTER" -- public-site .github/workflows/public-information-site.yml; then
+                publish=false
+              else
+                status=$?
+                [[ "$status" == 1 ]] || exit "$status"
+                publish=true
+              fi
+            fi
+          fi
+          printf 'publish=%s\n' "$publish" >> "$GITHUB_OUTPUT"
       - name: Check static publication
         run: |
           python - <<'PY'
@@ -46,7 +75,7 @@ jobs:
           PY
   publish:
     needs: validate
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && needs.validate.outputs.publish == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

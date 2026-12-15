@@ -1,14 +1,5 @@
 name: Task queue verification
-on:
-  pull_request:
-    paths:
-      - 'tools/task-queue.py'
-      - 'tools/tasks.py'
-      - 'requirements/**'
-      - 'ZARC_STUDIO_MASTER_TODO.md'
-      - 'docs/studio-progress.md'
-      - '.github/workflows/task-queue.yml'
-  workflow_dispatch:
+on: [workflow_call, workflow_dispatch]
 permissions:
   contents: read
 jobs:

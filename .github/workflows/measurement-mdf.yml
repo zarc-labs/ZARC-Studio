@@ -1,12 +1,5 @@
 name: Optional MDF exchange evaluation
-on:
-  pull_request:
-    paths:
-      - 'tools/measurement_mdf.py'
-      - 'tests/test_measurement_mdf.py'
-      - 'examples/measurement-mdf-fixture.json'
-      - '.github/workflows/measurement-mdf.yml'
-  workflow_dispatch:
+on: [workflow_call, workflow_dispatch]
 permissions:
   contents: read
 jobs:

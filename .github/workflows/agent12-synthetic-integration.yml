@@ -1,16 +1,5 @@
 name: Agent 12 synthetic integration
-on:
-  workflow_call:
-  pull_request:
-    paths:
-      - 'core/**'
-      - 'lab/**'
-      - 'tools/measurement-inspect.mjs'
-      - 'tests/integration/agent12-synthetic-exchange.test.mjs'
-      - '.github/workflows/agent12-synthetic-integration.yml'
-  push:
-    branches: [main]
-  workflow_dispatch:
+on: [workflow_call, workflow_dispatch]
 permissions:
   contents: read
 jobs:
