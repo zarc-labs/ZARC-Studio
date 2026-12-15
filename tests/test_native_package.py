@@ -59,8 +59,10 @@ class NativePackageTest(unittest.TestCase):
             (runtime / 'electron').chmod(0o755)
             (runtime / 'resources').mkdir()
             output = root / 'fixture.deb'
-            package.linux_package(runtime, output, 'amd64', 1700000000)
+            package.linux_package(runtime, output, 'amd64', 1700000000, 'a' * 40, 'b' * 64)
             self.assertEqual(subprocess.check_output(['dpkg-deb', '-f', str(output), 'Architecture'], text=True).strip(), 'amd64')
+            version = subprocess.check_output(['dpkg-deb', '-f', str(output), 'Version'], text=True).strip()
+            self.assertEqual(version, '0.3.0~draft+git1700000000.' + 'a' * 40 + '.runtime' + 'b' * 64)
             listing = subprocess.check_output(['dpkg-deb', '-c', str(output)], text=True)
             self.assertIn('./opt/zarc-studio/zarc-studio', listing)
             self.assertIn('./usr/share/applications/zarc-studio.desktop', listing)
@@ -172,9 +174,46 @@ class NativePackageTest(unittest.TestCase):
                 (runtime / 'electron').chmod(0o755)
                 (runtime / 'resources').mkdir()
                 output = root / (name + '.deb')
-                package.linux_package(runtime, output, 'amd64', 1700000000)
+                package.linux_package(runtime, output, 'amd64', 1700000000, 'a' * 40, 'b' * 64)
                 outputs.append(package.digest(output))
             self.assertEqual(outputs[0], outputs[1])
+
+    def test_linux_candidate_version_requires_exact_identity(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            runtime = root / 'runtime'
+            runtime.mkdir()
+            (runtime / 'electron').write_text('fixture only')
+            for epoch, revision, runtime_sha in ((-1, 'a' * 40, 'b' * 64),
+                    (True, 'a' * 40, 'b' * 64), (1700000000, 'main', 'b' * 64),
+                    (1700000000, 'a' * 40, 'b' * 63), (1700000000, None, 'b' * 64)):
+                with self.subTest(epoch=epoch, revision=revision, runtime_sha=runtime_sha), self.assertRaises(ValueError):
+                    package.linux_package(runtime, root / 'invalid.deb', 'amd64', epoch, revision, runtime_sha)
+                self.assertTrue((runtime / 'electron').is_file())
+                self.assertFalse((root / 'deb-root').exists())
+
+    @unittest.skipUnless(shutil.which('dpkg-deb'), 'dpkg-deb not available')
+    def test_debian_candidate_version_distinguishes_source_and_runtime(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            versions = []
+            for name, revision, runtime_sha in (('first', 'a' * 40, 'b' * 64),
+                    ('second', 'c' * 40, 'b' * 64), ('third', 'a' * 40, 'd' * 64)):
+                runtime = root / name / 'runtime'
+                runtime.mkdir(parents=True)
+                (runtime / 'electron').write_text('fixture only')
+                (runtime / 'electron').chmod(0o755)
+                (runtime / 'resources').mkdir()
+                output = root / (name + '.deb')
+                package.linux_package(runtime, output, 'amd64', 1700000000, revision, runtime_sha)
+                versions.append(subprocess.check_output(['dpkg-deb', '-f', str(output), 'Version'], text=True).strip())
+            self.assertEqual(len(set(versions)), 3)
+
+    @unittest.skipUnless(shutil.which('dpkg'), 'dpkg not available')
+    def test_debian_comparison_distinguishes_digest_digits(self):
+        a = package.linux_candidate_version(1700000000, 'a01b2' + 'c' * 35, 'b' * 64)
+        b = package.linux_candidate_version(1700000000, 'a1b02' + 'c' * 35, 'b' * 64)
+        subprocess.run(['dpkg', '--compare-versions', a, 'ne', b], check=True)
 
     def test_windows_candidate_installs_are_revision_isolated(self):
         from unittest.mock import patch
