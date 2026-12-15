@@ -9,9 +9,9 @@ different claims; blocked and not-applicable work is excluded from both.
 |---|---|
 | Tasks imported from the directive | 1207 |
 | Not started | 501 |
-| In progress | 569 |
+| In progress | 567 |
 | Implemented, not yet tested | 39 |
-| Tested | 79 |
+| Tested | 81 |
 | Verified | 0 |
 | Awaiting independent review | 0 |
 | Accepted | 0 |
@@ -28,7 +28,7 @@ different claims; blocked and not-applicable work is excluded from both.
 | PHASE 3 — GLOBAL COMPETITIVE BENCHMARKING | 30 | 0 | 0 | 27 |
 | PHASE 4 — PLATFORM ARCHITECTURE | 30 | 9 | 0 | 3 |
 | PHASE 5 — PROFESSIONAL DESKTOP USER INTERFACE | 45 | 6 | 0 | 6 |
-| PHASE 6 — WORKSPACE AND PROJECT MANAGEMENT | 22 | 6 | 0 | 8 |
+| PHASE 6 — WORKSPACE AND PROJECT MANAGEMENT | 22 | 8 | 0 | 8 |
 | PHASE 7 — REQUIREMENTS STUDIO | 32 | 3 | 0 | 0 |
 | PHASE 8 — VEHICLE ARCHITECTURE STUDIO | 34 | 7 | 0 | 11 |
 | PHASE 9 — SOURCE CODE DEVELOPMENT STUDIO | 35 | 0 | 0 | 12 |

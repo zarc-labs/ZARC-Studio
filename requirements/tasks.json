@@ -5909,13 +5909,18 @@
       "priority": "P0/P1",
       "priority_default": false,
       "description": "Implement project configuration.",
-      "status": "IN_PROGRESS",
+      "status": "TESTED",
       "dependencies": [
         "PRJ-001"
       ],
-      "commit": "27728ede50bc8b9a1f3d94dbd748cf8052c55761",
-      "tests": [],
-      "evidence": [],
+      "commit": "110536c8ce7accd80e08fbf10da958f7968e9533",
+      "tests": [
+        "npm test (node tools/run-tests.mjs), verify / verify job 152847331398"
+      ],
+      "evidence": [
+        "evidence/tasks/prj-007.txt",
+        "https://github.com/zarc-labs/ZARC-Studio/actions/runs/49629762072/job/152847331398"
+      ],
       "blocker": null,
       "requirements": [
         "STU-DATA-001"
@@ -5969,13 +5974,18 @@
       "priority": "P0/P1",
       "priority_default": false,
       "description": "Implement workspace validation.",
-      "status": "IN_PROGRESS",
+      "status": "TESTED",
       "dependencies": [
         "PRJ-001"
       ],
-      "commit": "27728ede50bc8b9a1f3d94dbd748cf8052c55761",
-      "tests": [],
-      "evidence": [],
+      "commit": "110536c8ce7accd80e08fbf10da958f7968e9533",
+      "tests": [
+        "npm test (node tools/run-tests.mjs), verify / verify job 152847331398"
+      ],
+      "evidence": [
+        "evidence/tasks/prj-009.txt",
+        "https://github.com/zarc-labs/ZARC-Studio/actions/runs/49629762072/job/152847331398"
+      ],
       "blocker": null,
       "requirements": [
         "STU-DATA-001"
