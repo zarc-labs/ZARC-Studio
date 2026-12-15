@@ -17,7 +17,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | tooling | 39 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 4 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 155 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 160 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -225,6 +225,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/build-evidence.test.mjs` imports: desktop/build-evidence.mjs
 - `tests/cinematic-visualization.test.mjs` imports: lab/gltf.mjs, lab/renderer.mjs, lab/vehicle-geometry.mjs
 - `tests/cli.test.mjs` imports: lab/project.mjs
+- `tests/clock-finite-advance.test.mjs` imports: core/clock.mjs
 - `tests/collaboration-artifacts.test.mjs` imports: lab/project.mjs, requirements/draft-model.mjs, services/collaboration-metadata.mjs, services/collaboration.mjs, services/storage.mjs
 - `tests/collaboration-client.test.mjs` imports: collaboration/client.mjs
 - `tests/collaboration-credentials.test.mjs` imports: services/collaboration-credentials.mjs
@@ -247,6 +248,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/diagnostic-view.test.mjs` imports: diagnostics/view.mjs
 - `tests/diagnostic-virtual.test.mjs` imports: diagnostics/virtual-ecu.mjs
 - `tests/digital-twin.test.mjs` imports: lab/digital-twin.mjs, lab/electronic-assembly.mjs, studio/digital-twin.mjs
+- `tests/display-layout-dense-work-areas.test.mjs` imports: core/desktop-layout.mjs
 - `tests/domain.test.mjs` imports: lab/domain.mjs, lab/vendor.mjs
 - `tests/ecu-impact-preview.test.mjs` imports: lab/domain.mjs
 - `tests/ecu-replacement.test.mjs` imports: lab/domain.mjs, studio/ecu-replacement.mjs
@@ -264,6 +266,8 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/licence.test.mjs` imports: tools/licence.mjs
 - `tests/measurement-analysis.test.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs
 - `tests/measurement-archive.test.mjs` imports: lab/measurement.mjs, tools/measurement-archive.mjs
+- `tests/measurement-dense-annotations.test.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs
+- `tests/measurement-dense-catalog.test.mjs` imports: lab/measurement.mjs
 - `tests/measurement-inspect.test.mjs` imports: lab/measurement.mjs, tools/measurement-inspect.mjs
 - `tests/measurement-plot-projection.test.mjs` imports: studio/analysis.mjs
 - `tests/measurement-presentation-range.test.mjs` imports: studio/analysis.mjs
@@ -319,6 +323,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/saved-project-build.test.mjs` imports: core/saved-project-build.mjs
 - `tests/scenario-assertions.test.mjs` imports: studio/analysis.mjs
 - `tests/scenario-regression.test.mjs` imports: lab/domain.mjs, studio/analysis.mjs, studio/scenario-regression.mjs
+- `tests/scratch-recovery-consistency.test.mjs` imports: studio/scratch-recovery.mjs
 - `tests/scratch-recovery.test.mjs` imports: studio/scratch-recovery.mjs
 - `tests/semantic-rename.test.mjs` imports: core/semantic-rename.mjs
 - `tests/service-allocation.test.mjs` imports: lab/domain.mjs, studio/service-allocation.mjs
