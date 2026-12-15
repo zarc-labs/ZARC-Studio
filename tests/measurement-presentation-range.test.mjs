@@ -46,3 +46,38 @@ test('retained series cache rejects invalid input and never retains failed loads
  for(const args of [[null,'x'],[r,''],[r,1]])assert.throws(()=>cache.get(...args));
  for(const n of [0,9,NaN])assert.throws(()=>createRetainedSeriesCache(()=>({points:[]}),n));
 });
+
+import {admitTrackLayout} from '../studio/measurement-tools.mjs';
+import {signalKey} from '../lab/measurement.mjs';
+const layoutSignal={namespace:'fixture',schemaVersion:1,localId:'speed',sourceId:'ecu',clockDomain:'simulation',type:'number',unit:'m/s',min:0,max:100,staleAfterMs:null};
+const layoutSecond={...layoutSignal,localId:'acceleration',unit:'m/s²'};
+const layoutRecord={identity:{sessionId:'fixture'},provenance:{origin:'synthetic fixture'},catalog:[layoutSignal,layoutSecond,{...layoutSignal,localId:'ready',type:'boolean'},{...layoutSignal,clockDomain:'other'}]};
+const fixtureLayout=()=>({schema:'zarc.studio.measurement-track-layout/1',identity:layoutRecord.identity,provenance:layoutRecord.provenance,clockDomain:'simulation',window:[10,90],tracks:[layoutSecond,layoutSignal],scope:'HISTORICAL_DISPLAY_LAYOUT',acceptance:'NOT RUN'});
+test('track layout restores order and time range without modifying the loaded recording',()=>{
+ const input=fixtureLayout(),before=JSON.stringify(layoutRecord);
+ const result=admitTrackLayout(JSON.parse(JSON.stringify(input)),layoutRecord,'simulation');
+ assert.deepEqual(result,{tracks:[signalKey(layoutSecond),signalKey(layoutSignal)],window:[10,90]});
+ result.window[0]=0;assert.equal(input.window[0],10);assert.equal(JSON.stringify(layoutRecord),before);
+});
+test('track layout refuses wrong identity, clock, metadata, duplicate tracks and invalid windows',()=>{
+ const variants=[
+  {...fixtureLayout(),identity:{sessionId:'wrong'}},
+  {...fixtureLayout(),provenance:{origin:'different'}},
+  {...fixtureLayout(),clockDomain:'other'},
+  {...fixtureLayout(),tracks:[{...layoutSignal,unit:'km/h'}]},
+  {...fixtureLayout(),tracks:[layoutSignal,layoutSignal]},
+  {...fixtureLayout(),tracks:[layoutRecord.catalog[2]]},
+  {...fixtureLayout(),tracks:[layoutRecord.catalog[3]]},
+  {...fixtureLayout(),tracks:[]},
+  {...fixtureLayout(),tracks:Array(7).fill(layoutSignal)},
+  {...fixtureLayout(),window:[90,10]},
+  {...fixtureLayout(),window:[-1,10]},
+  {...fixtureLayout(),window:[0,1.5]},
+  {...fixtureLayout(),window:[0,Infinity]},
+  {...fixtureLayout(),acceptance:'PASS'},
+  {...fixtureLayout(),extra:true}
+ ];
+ for(const value of variants)assert.throws(()=>admitTrackLayout(value,layoutRecord,'simulation'));
+ assert.throws(()=>admitTrackLayout(fixtureLayout(),null,'simulation'));
+ assert.throws(()=>admitTrackLayout(fixtureLayout(),layoutRecord,'other'));
+});
