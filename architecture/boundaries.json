@@ -139,7 +139,8 @@
         "cli/project-watch.mjs",
         "cli/project-autosave.mjs",
         "cli/project-git-status.mjs",
-        "cli/project-paths.mjs"
+        "cli/project-paths.mjs",
+        "cli/project-artifacts.mjs"
       ],
       "may_import": [
         "core",

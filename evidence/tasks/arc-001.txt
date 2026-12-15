@@ -10,3 +10,7 @@ node --test tests/ecu-replacement.test.mjs tests/evidence.test.mjs tests/lab.tes
 npm test
 Observed: 14 layers, 331 classified files, 533 edges; publication consistent on both executions. Scoped tests: 47 passed, 0 failed, 0 skipped on each execution. Full suite: 1085 tests, 1056 passed, 0 failed, 29 skipped.
 The declared ECU add, reposition, rehost, disable and validated replacement paths are present. Replacement retains identity, topology, position and enabled state, rejects insufficient capacity, and supports undo/redo. No physical actuation or independent approval asserted. This records the actual earlier source revision, not an execution of later unrelated additions. Candidate publication and consistency gates must be rerun before integration.
+
+Successor source revision: 13749270b4fa548264868d625033111cce1aa141
+Run: https://github.com/zarc-labs/ZARC-Studio/actions/runs/49667053974/job/152980825269
+48/48 scoped tests passed twice. Architecture check: 14 layers, 335 files, 539 edges. Full workflow stopped at stale EXT-002 before npm test; no successor full-suite pass claimed. The previous full-suite result remains historical. Four existing evidence records refreshed against re-executed cases, preserving prior record history in Git. Candidate full verification still required.

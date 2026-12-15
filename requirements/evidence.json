@@ -83,19 +83,19 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/domain.mjs": "5491dc8a3232bbe9ef9c3bd50aa9cefdc5f8fe6251554a3d20f4d4a1c806667f",
+          "lab/domain.mjs": "33e68c2942247c24110536245b79796b3ae5c90c1b2cb753dc5d1477baddc983",
           "schemas/extension.schema.json": "040a9440f274b6a77430252da00cf615ea50b766333db271f956100ee0c310b7",
           "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a"
         },
-        "tree": "a6451fd9c82657d548d47a50759a52936d067637a462a2fbaa4773b143ebd9a2"
+        "tree": "7561ac6fd6fe7bc7f07de1c66c7cddcf173656cc47cab59add5366e2fbb75190"
       },
-      "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
+      "environment": "Original: Node v26.13.0, Python 3.14.10, Windows 26H2; re-execution: Ubuntu 24.04, Node v22.23.5, Python 3.12.16",
       "input": "Mutate a valid manifest eleven ways: remove dependencies or capabilities, declare a dependency, a non-admitted or empty capability, a permission, an upper-case or dotless id, a non-semver version and an unknown field",
       "expected": "Malformed, conflicting and incompatible manifests are rejected and the published schema describes the same contract",
-      "actual": "All eleven mutations are rejected; the schema and the runtime validator now agree on reverse-DNS ids, semver, empty permissions and dependencies, the single signal-definitions capability, and the optional protocol, license and ecuTypes metadata that the earlier schema would have refused",
+      "actual": "All eleven mutations are rejected; the schema and the runtime validator now agree on reverse-DNS ids, semver, empty permissions and dependencies, the single signal-definitions capability, and the optional protocol, license and ecuTypes metadata that the earlier schema would have refused. Re-executed the pinned evidence.test.mjs suite twice on 13749270b4fa548264868d625033111cce1aa141; all 48 scoped tests passed in each run, including the relevant original case. https://github.com/zarc-labs/ZARC-Studio/actions/runs/49667053974/job/152980825269. The full workflow stopped at the stale-record check; no new browser execution or full-suite result is claimed.",
       "limitations": "The schema is checked by inspection and by the runtime validator, not by a JSON Schema engine against the fixtures; API range compatibility is limited to apiVersion 1.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-12T15:26:54Z"
+      "timestamp": "2026-12-15T22:48:29Z"
     },
     {
       "verification_id": "V-STU-EXT-004",
@@ -103,19 +103,19 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/domain.mjs": "5491dc8a3232bbe9ef9c3bd50aa9cefdc5f8fe6251554a3d20f4d4a1c806667f",
+          "lab/domain.mjs": "33e68c2942247c24110536245b79796b3ae5c90c1b2cb753dc5d1477baddc983",
           "lab/vendor.mjs": "5a18dfafd8436314d0c467423bbadc8ca1d68e7270911cb98d3792b4c50d5211",
           "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a"
         },
-        "tree": "9aafc46d9eb88b2518dcc4c68cc573ebed9a1c9f9476925c7b3e5fb4c98c2c57"
+        "tree": "9566a5405539951ed1d85fa3ace7bcefca768bf7c4e71cec42f4f06d8067731a"
       },
-      "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
+      "environment": "Original: Node v26.13.0, Python 3.14.10, Windows 26H2; re-execution: Ubuntu 24.04, Node v22.23.5, Python 3.12.16",
       "input": "Scan every lab module for eval, new Function, dynamic import and network APIs, and attempt to install packages with permissions or non-admitted capabilities",
       "expected": "Third-party execution is denied by default and no executable path is reachable",
-      "actual": "No lab module contains eval, new Function, a dynamic import with a specifier or a network API; permissions must be empty and capabilities must be exactly signal-definitions, so an executable plugin cannot be declared or run",
+      "actual": "No lab module contains eval, new Function, a dynamic import with a specifier or a network API; permissions must be empty and capabilities must be exactly signal-definitions, so an executable plugin cannot be declared or run. Re-executed the pinned evidence.test.mjs suite twice on 13749270b4fa548264868d625033111cce1aa141; all 48 scoped tests passed in each run, including the relevant original case. https://github.com/zarc-labs/ZARC-Studio/actions/runs/49667053974/job/152980825269. The full workflow stopped at the stale-record check; no new browser execution or full-suite result is claimed.",
       "limitations": "This is a static source scan plus schema denial, not a runtime sandbox or capability monitor; no executable plugin path exists to isolate, so isolation itself is untested.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-12T15:26:54Z"
+      "timestamp": "2026-12-15T22:48:29Z"
     },
     {
       "verification_id": "V-STU-DATA-001",
@@ -123,18 +123,18 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/domain.mjs": "5491dc8a3232bbe9ef9c3bd50aa9cefdc5f8fe6251554a3d20f4d4a1c806667f",
+          "lab/domain.mjs": "33e68c2942247c24110536245b79796b3ae5c90c1b2cb753dc5d1477baddc983",
           "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a"
         },
-        "tree": "518b20e0500476c48f10d0f5bdfad2b15000509025fb3eae60f4b4c0ee1a791a"
+        "tree": "01bfa65571428e006bedc49ec746d5c1767536cd5f036daa11e2100096920db7"
       },
-      "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
+      "environment": "Original: Node v26.13.0, Python 3.14.10, Windows 26H2; re-execution: Ubuntu 24.04, Node v22.23.5, Python 3.12.16",
       "input": "Serialise a project with an installed package and a reassigned service to JSON and reload it, then submit version 2, a missing parameters block, an empty ECU list and an unknown vehicle kind",
       "expected": "A save/load round trip preserves the project and unsupported documents are rejected",
-      "actual": "The reloaded snapshot deep-equals the saved one; version 2, missing parameters, an empty ECU list and kind Truck are all rejected; the lab UI writes the same document as zarc-project.json, which the browser smoke asserts",
+      "actual": "The reloaded snapshot deep-equals the saved one; version 2, missing parameters, an empty ECU list and kind Truck are all rejected; the lab UI writes the same document as zarc-project.json, which the browser smoke asserts. Re-executed the pinned evidence.test.mjs suite twice on 13749270b4fa548264868d625033111cce1aa141; all 48 scoped tests passed in each run, including the relevant original case. https://github.com/zarc-labs/ZARC-Studio/actions/runs/49667053974/job/152980825269. The full workflow stopped at the stale-record check; no new browser execution or full-suite result is claimed.",
       "limitations": "There is no migration path: unsupported versions are rejected rather than upgraded. Saving is a browser download and the on-disk format has no version beyond 1.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-12T15:26:54Z"
+      "timestamp": "2026-12-15T22:48:29Z"
     },
     {
       "verification_id": "V-STU-DOC-003",
@@ -160,18 +160,18 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/domain.mjs": "5491dc8a3232bbe9ef9c3bd50aa9cefdc5f8fe6251554a3d20f4d4a1c806667f",
+          "lab/domain.mjs": "33e68c2942247c24110536245b79796b3ae5c90c1b2cb753dc5d1477baddc983",
           "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a"
         },
-        "tree": "518b20e0500476c48f10d0f5bdfad2b15000509025fb3eae60f4b4c0ee1a791a"
+        "tree": "01bfa65571428e006bedc49ec746d5c1767536cd5f036daa11e2100096920db7"
       },
-      "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
+      "environment": "Original: Node v26.13.0, Python 3.14.10, Windows 26H2; re-execution: Ubuntu 24.04, Node v22.23.5, Python 3.12.16",
       "input": "Preview then remove the ECU hosting steer and brake in the default fixture and inspect placement, availability, samples and the rendering path",
       "expected": "Removal exposes the affected placement and the unavailable functions, and undo restores the state",
-      "actual": "preview('ecu-2') reports exactly the services brake and steer; after removal steer and brake are unavailable while drive stays available; the services still name ecu-2 as their host and the steering sample reports unavailable; the lab inspector and the browser smoke both report the removed state; undo restores the prior snapshot",
+      "actual": "preview('ecu-2') reports exactly the services brake and steer; after removal steer and brake are unavailable while drive stays available; the services still name ecu-2 as their host and the steering sample reports unavailable; the lab inspector and the browser smoke both report the removed state; undo restores the prior snapshot. Re-executed the pinned evidence.test.mjs suite twice on 13749270b4fa548264868d625033111cce1aa141; all 48 scoped tests passed in each run, including the relevant original case. https://github.com/zarc-labs/ZARC-Studio/actions/runs/49667053974/job/152980825269. The full workflow stopped at the stale-record check; no new browser execution or full-suite result is claimed.",
       "limitations": "Visualization is the inspector list and the availability markers in the lab page; there is no topology diagram of service placement.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-12T15:26:54Z"
+      "timestamp": "2026-12-15T22:48:29Z"
     },
     {
       "verification_id": "V-STU-ARC-001",
@@ -179,24 +179,24 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/domain.mjs": "5491dc8a3232bbe9ef9c3bd50aa9cefdc5f8fe6251554a3d20f4d4a1c806667f",
+          "lab/domain.mjs": "33e68c2942247c24110536245b79796b3ae5c90c1b2cb753dc5d1477baddc983",
           "studio/ecu-replacement.mjs": "2c7f6d6f19efe060100536f4449df9912a9f2fa7e64397cf898fb7df716b9f0d",
           "studio/app.mjs": "ae9818ffbe2e2cd3758feac32e03be6119bacc2edec1d32e3b36bde4d7198ad2",
           "index.html": "25a431a793599b3d1a91b8f8570c6cfb9aeef0ac5ca728b3a20a1a85961754d4",
           "lab/project.mjs": "f88110881e271ae7f19022123418ab4da94b8a1959d344b74c67331c1382aa78",
           "tests/ecu-replacement.test.mjs": "d7b2c60cb300be5fffda6a9aeee3ac35625a626c7b2f8e5b441127a31668d917",
           "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a",
-          "tests/lab.test.mjs": "dd04e3231bdccd293468b978566abc1e55cf23a5ce9f48de319bf1fe7b8817ae"
+          "tests/lab.test.mjs": "9f45029d48372d1db6e0f448a954a515794d549f05a69eee1abf5e876eae01b3"
         },
-        "tree": "7eb04b56b13b323d299aa2426d2fdcbd2b3c9d5d17c51da1cfa048e6da3db191"
+        "tree": "bc40d9370b0b8a0ab6f0d2c876d8601222fabb7ee33f646b722f4a9145bbb4cb"
       },
-      "environment": "GitHub Actions ubuntu-24.04; Node v22.23.5; Python 3.12.16; checkout b28997b89c4063c3c0c2e3f9214541b7bcbcecf6",
-      "input": "Declared package ECU types, virtual graph modifications, replacement and refusal fixtures; node --test tests/ecu-replacement.test.mjs tests/evidence.test.mjs tests/lab.test.mjs tests/architecture.test.mjs (twice); https://github.com/zarc-labs/ZARC-Studio/actions/runs/49666035230/job/152977230098",
+      "environment": "GitHub Actions ubuntu-24.04; Node v22.23.5; Python 3.12.16; checkout b28997b89c4063c3c0c2e3f9214541b7bcbcecf6; scoped re-execution at 13749270b4fa548264868d625033111cce1aa141",
+      "input": "Declared package ECU types, virtual graph modifications, replacement and refusal fixtures; node --test tests/ecu-replacement.test.mjs tests/evidence.test.mjs tests/lab.test.mjs tests/architecture.test.mjs (twice); https://github.com/zarc-labs/ZARC-Studio/actions/runs/49666035230/job/152977230098; successor scoped run https://github.com/zarc-labs/ZARC-Studio/actions/runs/49667053974/job/152980825269",
       "expected": "A declared virtual ECU can be added, removed (disabled), replaced and repositioned without editing core code; validate the graph, preserve identities and links on replacement, and refuse invalid capacity without mutation.",
-      "actual": "47 scoped tests passed in each of two runs; architecture publication check reported 14 layers, 331 classified files and 533 edges twice. The full Node suite reported 1056 passed, 0 failed, 29 skipped of 1085. Replacement tests exercised logical identity, position, allocation, links, disabled state, undo/redo and insufficient CPU rejection. Exact run: https://github.com/zarc-labs/ZARC-Studio/actions/runs/49666035230/job/152977230098",
+      "actual": "47 scoped tests passed in each of two runs; architecture publication check reported 14 layers, 331 classified files and 533 edges twice. The full Node suite reported 1056 passed, 0 failed, 29 skipped of 1085. Replacement tests exercised logical identity, position, allocation, links, disabled state, undo/redo and insufficient CPU rejection. Exact run: https://github.com/zarc-labs/ZARC-Studio/actions/runs/49666035230/job/152977230098. On successor 13749270b4fa548264868d625033111cce1aa141, both repeated scoped executions passed 48/48; architecture check reported 14 layers, 335 classified files, 539 edges twice. The full workflow failed at the existing stale EXT-002 evidence gate before running the full suite. https://github.com/zarc-labs/ZARC-Studio/actions/runs/49667053974/job/152980825269. Source pins now describe that successor's executed scoped checks, not the earlier full run.",
       "limitations": "Internal offline model and source-level verification only. No physical effects, independent acceptance, current native host qualification or new end-to-end browser execution claimed. Source hashes are those printed by the run; subsequent independent additions are not retrospectively covered by the run.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-15T22:43:03Z"
+      "timestamp": "2026-12-15T22:48:29Z"
     }
   ]
 }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createFrameIntervalWindow,createRenderLoopController,disposeNamedRenderPipeline,createRenderedVideoCapture,wheelRotationForTravel} from '../lab/renderer.mjs';
+import {createFrameIntervalWindow,createRenderLoopController,disposeNamedRenderPipeline,createRenderedVideoCapture,wheelRotationForTravel,encodeRenderedPng} from '../lab/renderer.mjs';
 
 test('frame timing window preserves chronological order and isolation on wrap',()=>{
  const w=createFrameIntervalWindow(3);for(const n of [1,2,3,4,5])w.push(n);
@@ -85,4 +85,26 @@ test('all wheel representations use current logical travel and their actual radi
  for(const position of [NaN,Infinity,undefined])assert.equal(wheelRotationForTravel(position,.36),0);
  for(const radius of [0,-1,NaN])assert.throws(()=>wheelRotationForTravel(1,radius),/Invalid wheel rotation geometry/);
  assert.throws(()=>wheelRotationForTravel(1,.36,0),/Invalid wheel rotation geometry/);
+});
+
+test('PNG encoding copies bottom-up RGBA readback into top-down rows without mutating the source',()=>{
+ const memory=new Uint8Array([99,99,99,99,1,2,3,255,4,5,6,128,7,8,9,255,10,11,12,64,99]);
+ const pixels=memory.subarray(4,20),before=Array.from(memory);let copied;
+ const target={getContext(kind){assert.equal(kind,'2d');return {createImageData(w,h){return {data:new Uint8ClampedArray(w*h*4)};},putImageData(image,x,y){assert.deepEqual([x,y],[0,0]);copied=Array.from(image.data);}};},toDataURL(mime){assert.equal(mime,'image/png');return 'data:image/png;base64,AAAA';}};
+ assert.equal(encodeRenderedPng(2,2,pixels,true,()=>target),'data:image/png;base64,AAAA');
+ assert.deepEqual([target.width,target.height],[2,2]);
+ assert.deepEqual(copied,[7,8,9,255,10,11,12,64,1,2,3,255,4,5,6,128]);
+ assert.deepEqual(Array.from(memory),before);
+ encodeRenderedPng(2,2,pixels,false,()=>target);assert.deepEqual(copied,Array.from(pixels));
+});
+
+test('PNG encoding refuses invalid dimensions, format, pixel count and unavailable encoding',()=>{
+ const pixels=new Uint8Array(16),unused=()=>{throw Error('Canvas should not be allocated');};
+ assert.throws(()=>encodeRenderedPng(3841,1,pixels,true,unused),/Invalid PNG dimensions/);
+ assert.throws(()=>encodeRenderedPng(2,2,pixels.subarray(0,15),true,unused),/Invalid RGBA/);
+ assert.throws(()=>encodeRenderedPng(2,2,new Float32Array(16),true,unused),/Invalid RGBA/);
+ assert.throws(()=>encodeRenderedPng(2,2,pixels,'true',unused),/Invalid RGBA/);
+ assert.throws(()=>encodeRenderedPng(2,2,pixels,true,()=>({getContext:()=>null})),/PNG encoding unavailable/);
+ const context={createImageData:()=>({data:new Uint8ClampedArray(16)}),putImageData(){}};
+ assert.throws(()=>encodeRenderedPng(2,2,pixels,true,()=>({getContext:()=>context,toDataURL:()=>'data:,'})),/Invalid renderer image/);
 });
