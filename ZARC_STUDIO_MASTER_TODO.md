@@ -9,7 +9,7 @@ Requirement verdicts stay owned by `requirements/register.json` and the ladder i
 a requirement: a task that claims TESTED must name requirements that are already
 TESTED, and ACCEPTED needs a named owner approval. The agent never signs acceptance.
 
-Progress: 1207 tasks; 118 implemented or better; 79 tested or better; 18 blocked; 501 not started.
+Progress: 1207 tasks; 120 implemented or better; 81 tested or better; 18 blocked; 501 not started.
 Blocked and not-applicable tasks are never counted as implemented features.
 
 Planning: 763 tasks name a controlled requirement, 444 argue a disposition for a dimension no requirement covers, 1207 carry a planned acceptance check and 1207 planned evidence artefacts. Planning is prospective:
@@ -229,7 +229,7 @@ not renumbered here; they still gate every task they describe.
 - [ ] UI-045 — Audit every visible button, menu, command and interaction. — `IN_PROGRESS`
 
 ## PHASE 6 — WORKSPACE AND PROJECT MANAGEMENT
-22 tasks, 6 implemented or better, 0 blocked, 22 requirement-linked, 0 dispositions
+22 tasks, 8 implemented or better, 0 blocked, 22 requirement-linked, 0 dispositions
 
 - [x] PRJ-001 — Create new projects. — `TESTED`
 - [x] PRJ-002 — Open existing projects. — `TESTED`
@@ -237,9 +237,9 @@ not renumbered here; they still gate every task they describe.
 - [x] PRJ-004 — Export portable projects. — `TESTED`
 - [x] PRJ-005 — Implement project templates. — `TESTED`
 - [ ] PRJ-006 — Implement multi-project workspaces. (ready: prerequisites verified)
-- [ ] PRJ-007 — Implement project configuration. — `IN_PROGRESS`
+- [x] PRJ-007 — Implement project configuration. — `TESTED`
 - [ ] PRJ-008 — Implement project dependency management. — `IN_PROGRESS`
-- [ ] PRJ-009 — Implement workspace validation. — `IN_PROGRESS`
+- [x] PRJ-009 — Implement workspace validation. — `TESTED`
 - [ ] PRJ-010 — Implement file watching. (ready: prerequisites verified)
 - [ ] PRJ-011 — Implement autosave. (ready: prerequisites verified)
 - [ ] PRJ-012 — Implement project backup and restore. — `IN_PROGRESS`

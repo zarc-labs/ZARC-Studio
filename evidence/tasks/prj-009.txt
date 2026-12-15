@@ -1,0 +1,14 @@
+PRJ-009 — Implement workspace validation.
+Recorded 2026-12-15. Internal implementation verification only; independent acceptance NOT RUN.
+Executed command: npm test (node tools/run-tests.mjs).
+Exact tested revision: 110536c8ce7accd80e08fbf10da958f7968e9533
+GitHub Actions verify / verify: https://github.com/zarc-labs/ZARC-Studio/actions/runs/49629762072/job/152847331398 (success; 1053 tests, 0 failures; skipped tests not claimed).
+Current inspected revision: 5b5bd5cf59b1e9c6d697025334522e6fe254d8e1
+The relevant source, tests and fixture Git blobs are identical in both revisions:
+lab/project.mjs 1612f2c1a648666ae8d0c664f1952f6744037e4e
+lab/domain.mjs c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa
+tests/project.test.mjs 70e7e74e6e087afed2f95333d513b9a380fcbc21
+examples/lab-project.json 3ce487609c465a29629a6c49ab4157daa4b7b16d
+examples/lab-vendor.json f1d4e5e8762a9ccd3a33fd6f24a7bd0f71008ef0
+No new run is asserted for the evidence-only revision. Reproduce with node --test tests/project.test.mjs.
+Executed result: TAP 639 workspace duplicate, invalid graph, invalid selection and unsupported schema are transactional. The test explicitly checks unchanged exported workspace after each refusal, including duplicate names, malformed JSON, unsupported schema, invalid active selection and additional fields. Scope: admitted version-1 configuration workspace; no filesystem authorization, multi-user locking or product qualification claimed.
