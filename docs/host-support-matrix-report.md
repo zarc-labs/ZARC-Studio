@@ -16,3 +16,9 @@ The current report does not establish hardware minima, installer behavior,
 offline operation, measured performance, or product acceptance. New host
 qualification evidence requires a reviewed update to the reporting contract.
 No requirement or task verdict is advanced by this candidate.
+
+The CTL-011/012 projection also preserves declared resource allocations and
+records the SHA-256 of both exact input files. Its deterministic order is the
+owner-directed HOST-1 through HOST-6 sequence. Unknown values remain null;
+invalid resource allocations, malformed digests and changed acceptance states
+are refused. This remains an inventory, not hardware qualification.

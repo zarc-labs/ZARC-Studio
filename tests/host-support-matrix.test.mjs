@@ -30,3 +30,26 @@ test('CTL-012 refuses incomplete, duplicate, or unreviewed host claims',()=>{
  const changed=stack();changed.qualification.hostMatrix='QUALIFIED';
  assert.throws(()=>reportHostSupport(direction(),changed),/fresh qualification review/);
 });
+
+test('CTL-011/012 preserves actual allocations, source hashes and deterministic order',()=>{
+ const d=direction(),s=stack(),before=JSON.stringify([d,s]);
+ const report=reportHostSupport(d,s);
+ assert.deepEqual(report,reportHostSupport({...d,candidate_host_matrix:d.candidate_host_matrix.slice().reverse()},s));
+ assert.equal(report.unqualifiedHosts,6);
+ assert.equal(JSON.stringify([d,s]),before);
+ assert.ok(report.hosts.every(row=>row.support==='NOT QUALIFIED'&&row.allocations.minimum_ram_bytes===null&&row.missing.includes('minimum_ram_bytes')));
+ assert.equal(report.hosts[0].osRelease,d.candidate_host_matrix[0].os_release);
+ const hashes=readHostSupport().inputSha256;
+ assert.deepEqual(Object.keys(hashes),['docs/governance/cr-011-host-support-direction.json','architecture/platform-stack.json']);
+ for(const digest of Object.values(hashes))assert.match(digest,/^[a-f0-9]{64}$/);
+});
+test('CTL-011/012 refuses false qualification, invalid minima and malformed identity digests',()=>{
+ for(const [mutate,pattern] of [
+  [d=>d.candidate_host_matrix[0].minimum_ram_bytes=-1,/Invalid host resource/],
+  [d=>d.candidate_host_matrix[0].configuration_sha256='bad',/Invalid host digest/],
+  [d=>d.candidate_host_matrix[0].evidence='unreviewed',/Host verdict/],
+  [d=>d.acceptance='PASS',/fresh qualification review/]
+ ]){
+  const d=direction();mutate(d);assert.throws(()=>reportHostSupport(d,stack()),pattern);
+ }
+});
