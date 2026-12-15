@@ -79,7 +79,7 @@ Every Studio requirement appears once. A requirement without a feature is planne
 | STU-3D-005 | DRAFT | STU-FEAT-003 | tests/lab.test.mjs |
 | STU-3D-006 | DRAFT | no feature | none |
 | STU-3D-007 | DRAFT | no feature | none |
-| STU-ARC-001 | DRAFT | STU-FEAT-001 | tests/next-studio.test.mjs |
+| STU-ARC-001 | TESTED | STU-FEAT-001 | tests/next-studio.test.mjs |
 | STU-ARC-002 | DRAFT | STU-FEAT-005 | tests/domain.test.mjs, tests/evidence.test.mjs, tests/next-studio.test.mjs |
 | STU-ARC-003 | DRAFT | STU-FEAT-005 | tests/domain.test.mjs, tests/evidence.test.mjs, tests/next-studio.test.mjs |
 | STU-ARC-004 | DRAFT | STU-FEAT-001, STU-FEAT-015 | tests/architecture-topology.test.mjs, tests/next-studio.test.mjs, tests/topology-workspace.test.mjs |

@@ -179,8 +179,8 @@
       "acceptance": "Modify a project using declared ECU types; validate resulting graph.",
       "verification_id": "V-STU-ARC-001",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
     },
     {
       "id": "STU-ARC-002",

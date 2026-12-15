@@ -108,11 +108,11 @@
       "requirement_id": "STU-ARC-001",
       "verification_id": "V-STU-ARC-001",
       "method": "test/review",
-      "evidence": "NOT RUN",
+      "evidence": "INTERNAL TEST",
       "source_trace": {
         "state": "PARTIAL",
         "basis": "45350bc9580ddf6674edfed45c86a8a702ab66e4",
-        "scope": "Declared types, add/reposition, rehost, removal and graph validation; dedicated replacement and physical effects remain open.",
+        "scope": "Historical direct anchors cover declared types, add/reposition, rehost, removal and graph validation. Current dedicated virtual replacement evidence is separately recorded in requirements/evidence.json; physical effects are outside this virtual test.",
         "design": {
           "path": "docs/architecture.md",
           "blob": "223d738a044932323dd8bca8d97a399f76928b90"

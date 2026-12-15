@@ -3498,11 +3498,18 @@
       "priority": "P0",
       "priority_default": false,
       "description": "Define the Studio architecture and system boundaries.",
-      "status": "IMPLEMENTED",
+      "status": "TESTED",
       "dependencies": [],
-      "commit": null,
-      "tests": [],
-      "evidence": [],
+      "commit": "b28997b89c4063c3c0c2e3f9214541b7bcbcecf6",
+      "tests": [
+        "python tools/architecture.py",
+        "python tools/architecture.py --self-test",
+        "node --test tests/ecu-replacement.test.mjs tests/evidence.test.mjs tests/lab.test.mjs tests/architecture.test.mjs",
+        "npm test"
+      ],
+      "evidence": [
+        "evidence/tasks/arc-001.txt"
+      ],
       "blocker": null,
       "requirements": [
         "STU-ARC-001"

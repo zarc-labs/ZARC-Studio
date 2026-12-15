@@ -172,6 +172,31 @@
       "limitations": "Visualization is the inspector list and the availability markers in the lab page; there is no topology diagram of service placement.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
       "timestamp": "2026-12-12T15:26:54Z"
+    },
+    {
+      "verification_id": "V-STU-ARC-001",
+      "kind": "internal-test",
+      "state": "TESTED",
+      "source": {
+        "files": {
+          "lab/domain.mjs": "5491dc8a3232bbe9ef9c3bd50aa9cefdc5f8fe6251554a3d20f4d4a1c806667f",
+          "studio/ecu-replacement.mjs": "2c7f6d6f19efe060100536f4449df9912a9f2fa7e64397cf898fb7df716b9f0d",
+          "studio/app.mjs": "ae9818ffbe2e2cd3758feac32e03be6119bacc2edec1d32e3b36bde4d7198ad2",
+          "index.html": "25a431a793599b3d1a91b8f8570c6cfb9aeef0ac5ca728b3a20a1a85961754d4",
+          "lab/project.mjs": "f88110881e271ae7f19022123418ab4da94b8a1959d344b74c67331c1382aa78",
+          "tests/ecu-replacement.test.mjs": "d7b2c60cb300be5fffda6a9aeee3ac35625a626c7b2f8e5b441127a31668d917",
+          "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a",
+          "tests/lab.test.mjs": "dd04e3231bdccd293468b978566abc1e55cf23a5ce9f48de319bf1fe7b8817ae"
+        },
+        "tree": "7eb04b56b13b323d299aa2426d2fdcbd2b3c9d5d17c51da1cfa048e6da3db191"
+      },
+      "environment": "GitHub Actions ubuntu-24.04; Node v22.23.5; Python 3.12.16; checkout b28997b89c4063c3c0c2e3f9214541b7bcbcecf6",
+      "input": "Declared package ECU types, virtual graph modifications, replacement and refusal fixtures; node --test tests/ecu-replacement.test.mjs tests/evidence.test.mjs tests/lab.test.mjs tests/architecture.test.mjs (twice); https://github.com/zarc-labs/ZARC-Studio/actions/runs/49666035230/job/152977230098",
+      "expected": "A declared virtual ECU can be added, removed (disabled), replaced and repositioned without editing core code; validate the graph, preserve identities and links on replacement, and refuse invalid capacity without mutation.",
+      "actual": "47 scoped tests passed in each of two runs; architecture publication check reported 14 layers, 331 classified files and 533 edges twice. The full Node suite reported 1056 passed, 0 failed, 29 skipped of 1085. Replacement tests exercised logical identity, position, allocation, links, disabled state, undo/redo and insufficient CPU rejection. Exact run: https://github.com/zarc-labs/ZARC-Studio/actions/runs/49666035230/job/152977230098",
+      "limitations": "Internal offline model and source-level verification only. No physical effects, independent acceptance, current native host qualification or new end-to-end browser execution claimed. Source hashes are those printed by the run; subsequent independent additions are not retrospectively covered by the run.",
+      "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
+      "timestamp": "2026-12-15T22:43:03Z"
     }
   ]
 }

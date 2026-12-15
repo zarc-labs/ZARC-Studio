@@ -1,0 +1,12 @@
+ARC-001 — Studio architecture and system boundaries / STU-ARC-001
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: b28997b89c4063c3c0c2e3f9214541b7bcbcecf6
+Run: https://github.com/zarc-labs/ZARC-Studio/actions/runs/49666035230/job/152977230098
+Environment: GitHub Actions Ubuntu 24.04, Node v22.23.5, Python 3.12.16.
+Commands (architecture and scoped Node tests executed twice):
+python tools/architecture.py
+python tools/architecture.py --self-test
+node --test tests/ecu-replacement.test.mjs tests/evidence.test.mjs tests/lab.test.mjs tests/architecture.test.mjs
+npm test
+Observed: 14 layers, 331 classified files, 533 edges; publication consistent on both executions. Scoped tests: 47 passed, 0 failed, 0 skipped on each execution. Full suite: 1085 tests, 1056 passed, 0 failed, 29 skipped.
+The declared ECU add, reposition, rehost, disable and validated replacement paths are present. Replacement retains identity, topology, position and enabled state, rejects insufficient capacity, and supports undo/redo. No physical actuation or independent approval asserted. This records the actual earlier source revision, not an execution of later unrelated additions. Candidate publication and consistency gates must be rerun before integration.

@@ -9,7 +9,7 @@ Requirement verdicts stay owned by `requirements/register.json` and the ladder i
 a requirement: a task that claims TESTED must name requirements that are already
 TESTED, and ACCEPTED needs a named owner approval. The agent never signs acceptance.
 
-Progress: 1207 tasks; 121 implemented or better; 82 tested or better; 18 blocked; 457 not started.
+Progress: 1207 tasks; 121 implemented or better; 83 tested or better; 18 blocked; 457 not started.
 Blocked and not-applicable tasks are never counted as implemented features.
 
 Planning: 763 tasks name a controlled requirement, 444 argue a disposition for a dimension no requirement covers, 1207 carry a planned acceptance check and 1207 planned evidence artefacts. Planning is prospective:
@@ -148,7 +148,7 @@ not renumbered here; they still gate every task they describe.
 ## PHASE 4 — PLATFORM ARCHITECTURE
 30 tasks, 9 implemented or better, 0 blocked, 29 requirement-linked, 1 dispositions
 
-- [x] ARC-001 — Define the Studio architecture and system boundaries. — `IMPLEMENTED`
+- [x] ARC-001 — Define the Studio architecture and system boundaries. — `TESTED`
 - [x] ARC-002 — Identify reusable existing components. — `TESTED`
 - [x] ARC-003 — Evaluate the existing technology stack. — `IMPLEMENTED`
 - [ ] ARC-004 — Select or retain the desktop application framework. — `IN_PROGRESS`
@@ -170,11 +170,11 @@ not renumbered here; they still gate every task they describe.
 - [ ] ARC-020 — Define security trust boundaries. — `IN_PROGRESS`
 - [ ] ARC-021 — Define resource management. — `IN_PROGRESS`
 - [ ] ARC-022 — Define offline-first behavior. — `IN_PROGRESS`
-- [ ] ARC-023 — Define cross-platform abstraction.
-- [ ] ARC-024 — Define public API compatibility rules.
+- [ ] ARC-023 — Define cross-platform abstraction. (ready: prerequisites verified)
+- [ ] ARC-024 — Define public API compatibility rules. (ready: prerequisites verified)
 - [ ] ARC-025 — Define hardware-independent execution. — `IN_PROGRESS`
 - [ ] ARC-026 — Define application recovery mechanisms. — `IN_PROGRESS`
-- [ ] ARC-027 — Define scalability and performance budgets.
+- [ ] ARC-027 — Define scalability and performance budgets. (ready: prerequisites verified)
 - [x] ARC-028 — Define deterministic execution requirements. — `IMPLEMENTED`
 - [ ] ARC-029 — Document architecture decisions. — `IN_PROGRESS`
 - [ ] ARC-030 — Implement and test the architectural foundation. — `IN_PROGRESS`
