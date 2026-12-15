@@ -12,9 +12,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - revision: e4150cf420dd261289efb58cf04d7f9b09af7fcd
-            suite: tests/project-watch.test.mjs
-          - revision: d2d20ce1897f3a6f762fcf2fcd1399e1df9ac4f7
+          - revision: 3acb6cab882c0562adbaa3636e43ddcd6520503a
             suite: tests/project-autosave.test.mjs
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -32,7 +30,10 @@ jobs:
           set -eu
           test "$(git rev-parse HEAD)" = "${{ matrix.revision }}"
           npm ci --ignore-scripts --no-audit --no-fund
-          node --test "${{ matrix.suite }}" tests/storage.test.mjs
+          node --test "${{ matrix.suite }}" tests/project-watch.test.mjs tests/storage.test.mjs
           npm test
           python tools/tasks.py
+          python tools/tasks.py --self-test
+          python tools/tasks.py --generate
+          python tools/architecture.py --generate
           git diff --exit-code
