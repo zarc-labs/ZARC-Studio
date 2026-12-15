@@ -1,0 +1,54 @@
+name: Scoped exact render-target PNG candidate verification
+on:
+  push:
+    branches: [ops/verify-render-target-png-20261215]
+permissions:
+  contents: read
+jobs:
+  render:
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [default, software]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 75ac2529349bb33a795b90bcc18235df15502536
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Confirm exact source revision
+        run: test "$(git rev-parse HEAD)" = "75ac2529349bb33a795b90bcc18235df15502536"
+      - run: npm ci --ignore-scripts
+      # STUDIO-REV-000008: the qualification page loads ../node_modules/babylonjs/babylon.js, so the
+      # admitted dependency must be proven present before any render evidence is collected.
+      - run: node tools/graphics-dependency.mjs --check runtime
+      - run: node --test tests/wp09-renderer-frame.test.mjs tests/vehicle-geometry.test.mjs tests/gltf.test.mjs tests/visualization-controls.test.mjs tests/cinematic-visualization.test.mjs tests/automotive-pbr.test.mjs tests/photographic-studio-environment.test.mjs
+      - run: npm test
+      - run: node tools/make-reference-assets.mjs
+      - run: npm install --ignore-scripts --no-save --no-package-lock playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - name: Execute actual diagnostic render matrix
+        env:
+          ZARC_GPU_PROFILE: ${{ matrix.profile }}
+        run: |
+          set -euo pipefail
+          mkdir -p build/browser
+          python -m http.server 8760 --bind 127.0.0.1 > build/browser/visualization-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8760/ > /dev/null && break; sleep 1; done
+          node tools/visualization-qualification.mjs
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: automotive-visualization-${{ matrix.profile }}
+          path: build/browser/
+          if-no-files-found: warn
