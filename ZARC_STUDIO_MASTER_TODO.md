@@ -9,7 +9,7 @@ Requirement verdicts stay owned by `requirements/register.json` and the ladder i
 a requirement: a task that claims TESTED must name requirements that are already
 TESTED, and ACCEPTED needs a named owner approval. The agent never signs acceptance.
 
-Progress: 1207 tasks; 121 implemented or better; 82 tested or better; 18 blocked; 465 not started.
+Progress: 1207 tasks; 121 implemented or better; 82 tested or better; 18 blocked; 457 not started.
 Blocked and not-applicable tasks are never counted as implemented features.
 
 Planning: 763 tasks name a controlled requirement, 444 argue a disposition for a dimension no requirement covers, 1207 carry a planned acceptance check and 1207 planned evidence artefacts. Planning is prospective:
@@ -25,8 +25,8 @@ not renumbered here; they still gate every task they describe.
 - [x] EXEC-001 — Create `ZARC_STUDIO_MASTER_TODO.md` and maintain every task in this checklist. — `TESTED`
 - [x] EXEC-002 — Create a machine-readable task register containing task ID, description, priority, dependencies, status, commits, tests, evidence and blockers. — `IMPLEMENTED`
 - [ ] EXEC-003 — Inspect existing implementations before creating replacement functionality. (ready: prerequisites verified)
-- [ ] EXEC-004 — Implement tasks in dependency order. (ready: prerequisites verified)
-- [ ] EXEC-005 — Work on the next unblocked task whenever a dependency is unavailable. (ready: prerequisites verified)
+- [ ] EXEC-004 — Implement tasks in dependency order. — `IN_PROGRESS`
+- [ ] EXEC-005 — Work on the next unblocked task whenever a dependency is unavailable. — `IN_PROGRESS`
 - [ ] EXEC-006 — Make small, reviewable and independently testable changes. (ready: prerequisites verified)
 - [ ] EXEC-007 — Run relevant tests after every implementation batch. (ready: prerequisites verified)
 - [ ] EXEC-008 — Commit verified work using descriptive commit messages. (ready: prerequisites verified)
@@ -241,16 +241,16 @@ not renumbered here; they still gate every task they describe.
 - [ ] PRJ-008 — Implement project dependency management. — `IN_PROGRESS`
 - [x] PRJ-009 — Implement workspace validation. — `TESTED`
 - [ ] PRJ-010 — Implement file watching. — `IN_PROGRESS`
-- [ ] PRJ-011 — Implement autosave. (ready: prerequisites verified)
+- [ ] PRJ-011 — Implement autosave. — `IN_PROGRESS`
 - [ ] PRJ-012 — Implement project backup and restore. — `IN_PROGRESS`
 - [ ] PRJ-013 — Implement project snapshots. — `IN_PROGRESS`
 - [ ] PRJ-014 — Implement project migration. (ready: prerequisites verified)
 - [ ] PRJ-015 — Implement project import conflict handling. — `IN_PROGRESS`
-- [ ] PRJ-016 — Implement portable relative paths. (ready: prerequisites verified)
+- [ ] PRJ-016 — Implement portable relative paths. — `IN_PROGRESS`
 - [ ] PRJ-017 — Implement workspace locking and concurrency protection. — `IN_PROGRESS`
 - [ ] PRJ-018 — Implement artifact browsing. (ready: prerequisites verified)
 - [x] PRJ-019 — Implement configurable project metadata. — `IMPLEMENTED`
-- [ ] PRJ-020 — Implement Git-aware project status. (ready: prerequisites verified)
+- [ ] PRJ-020 — Implement Git-aware project status. — `IN_PROGRESS`
 - [x] PRJ-021 — Implement reproducible example projects. — `IMPLEMENTED`
 - [ ] PRJ-022 — Implement project-sharing packages. (ready: prerequisites verified)
 
@@ -724,7 +724,7 @@ not renumbered here; they still gate every task they describe.
 - [ ] SAF-018 — Implement safety verification tracking. (ready: prerequisites verified)
 - [ ] SAF-019 — Implement safety case management. (ready: prerequisites verified)
 - [ ] SAF-020 — Implement safety evidence linking. — `IN_PROGRESS`
-- [ ] SAF-021 — Implement safety change impact analysis. (ready: prerequisites verified)
+- [ ] SAF-021 — Implement safety change impact analysis. — `IN_PROGRESS`
 - [ ] SAF-022 — Implement safety review workflows. (ready: prerequisites verified)
 - [ ] SAF-023 — Implement independent review records. (ready: prerequisites verified)
 - [ ] SAF-024 — Implement tool confidence documentation. (ready: prerequisites verified)
@@ -1366,8 +1366,8 @@ not renumbered here; they still gate every task they describe.
 - [ ] CTL-008 — License inventory. — `IN_PROGRESS`
 - [ ] CTL-009 — Standards applicability register. — `IN_PROGRESS`
 - [ ] CTL-010 — Interoperability matrix. — `IN_PROGRESS`
-- [ ] CTL-011 — Hardware compatibility matrix. (ready: prerequisites verified)
-- [ ] CTL-012 — Platform support matrix. (ready: prerequisites verified)
+- [ ] CTL-011 — Hardware compatibility matrix. — `IN_PROGRESS`
+- [ ] CTL-012 — Platform support matrix. — `IN_PROGRESS`
 - [x] CTL-013 — Test inventory. — `TESTED`
 - [ ] CTL-014 — Verification evidence index. — `IN_PROGRESS`
 - [x] CTL-015 — Historical assessment reconciliation register. — `TESTED`
