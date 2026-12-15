@@ -6018,12 +6018,14 @@
       "priority": "P0/P1",
       "priority_default": false,
       "description": "Implement file watching.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "PRJ-001"
       ],
-      "commit": null,
-      "tests": [],
+      "commit": "a934cece4d33452320f5a2cdcd3ecc6df5182065",
+      "tests": [
+        "node --test tests/project-watch.test.mjs tests/storage.test.mjs; npm test (scoped CLI increment; run 49662375890 job 152964179917)"
+      ],
       "evidence": [],
       "blocker": null,
       "requirements": [
@@ -6048,12 +6050,14 @@
       "priority": "P0/P1",
       "priority_default": false,
       "description": "Implement autosave.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "PRJ-001"
       ],
-      "commit": null,
-      "tests": [],
+      "commit": "ffbb65e06b5ed07e7df5a864cfeb2e191ba28777",
+      "tests": [
+        "node --test tests/project-autosave.test.mjs tests/storage.test.mjs; npm test (original CLI candidate d2d20ce1897f3a6f762fcf2fcd1399e1df9ac4f7; run 49662375890 job 152964179545; combined candidate verification pending)"
+      ],
       "evidence": [],
       "blocker": null,
       "requirements": [
