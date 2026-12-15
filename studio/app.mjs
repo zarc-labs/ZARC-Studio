@@ -1171,7 +1171,26 @@ $('sourceDocuments').onchange=()=>guard(()=>switchSource(Number($('sourceDocumen
 $('sourceClose').onclick=()=>guard(()=>{if(sourceDocs.length<=1)return;commitSource();if(sourceDirty&&!confirm(t('confirmDiscardDocument')))return;assistantSourceEpoch++;sourceDocs.splice(sourceActive,1);sourceActive=Math.min(sourceActive,sourceDocs.length-1);const d=sourceDocs[sourceActive];$('sourceName').value=d.name;$('sourceText').value=d.text;sourceDirty=d.dirty;invalidateSourceTools();sourcePosition();renderSourceDocs();});
 $('sourceText').oninput=()=>{sourceDirty=true;commitSource();renderSourceDocs();};$('sourceName').oninput=()=>{assistantSourceEpoch++;sourceDirty=true;commitSource();renderSourceDocs();};
 $('sourceSave').onclick=()=>guard(()=>{const name=$('sourceName').value.trim();if(!name||/[\\/]/.test(name)||sourceDocs.some((d,i)=>i!==sourceActive&&d.name===name))throw Error('Use a unique simple filename.');download(name,$('sourceText').value,'text/plain');$('sourceName').value=name;sourceDirty=false;commitSource();renderSourceDocs();});
-$('sourceSearchAll').onclick=()=>guard(()=>{commitSource();const query=$('sourceFind').value,rows=[];for(const [i,d] of sourceDocs.entries())for(const h of findSource(d.text,query)){if(rows.length>=5000)throw Error(t('searchLimit'));rows.push([d.name,h.start,button('Open match',()=>{if(sourceDocs[i]?.text!==d.text)throw Error(t('documentChanged'));switchSource(i);$('sourceText').focus();$('sourceText').setSelectionRange(h.start,h.end);sourcePosition();})]);}table($('sourceMatches'),['Document','Offset','Action'],rows.slice(0,500));notify(rows.length+' matches; first 500 displayed.');});
+$('sourceSearchAll').onclick=()=>guard(()=>{
+ commitSource();
+ const owner=projectId,query=$('sourceFind').value,root=$('sourceMatches'),rows=[];
+ // A failed new search must not leave actionable results from the previous search.
+ tablePages.delete(root);root.replaceChildren();
+ for(const [i,d] of sourceDocs.entries()){
+  const {name,text:source}=d;
+  for(const h of findSource(source,query)){
+   if(rows.length>=5000)throw Error(t('searchLimit'));
+   rows.push([name,h.start,button('Open match',()=>{
+    commitSource();
+    const current=sourceDocs[i];
+    if(projectId!==owner||!current||current.name!==name||current.text!==source)throw Error(t('documentChanged'));
+    switchSource(i);$('sourceText').focus();$('sourceText').setSelectionRange(h.start,h.end);sourcePosition();
+   })]);
+  }
+ }
+ table(root,['Document','Offset','Action'],rows);
+ notify(rows.length+' matches across open documents.');
+});
 $('sourceExportAll').onclick=()=>guard(()=>{commitSource();const names=sourceDocs.map(d=>d.name.trim());if(names.some(n=>!n||/[\\/]/.test(n))||new Set(names).size!==names.length)throw Error('Resolve invalid or duplicate names before export.');download('zarc-scratch-source.json',json({schema:'zarc-studio.scratch-source/1',documents:sourceDocs.map((d,i)=>({name:names[i],text:d.text}))}));sourceDocs=sourceDocs.map(d=>({...d,dirty:false}));sourceDirty=false;renderSourceDocs();});
 $('sourceImportAll').onchange=event=>{
  const file=event.target.files?.[0];event.target.value='';if(!file)return;
