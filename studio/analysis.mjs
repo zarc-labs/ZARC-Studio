@@ -138,6 +138,34 @@ export function projectPlotSegments(points,timeAxis,valueAxis){
 // Bounded presentation cache for an immutable recording. A new recording
 // identity invalidates every entry, even when signal keys are identical.
 // Immutable recording display cache. Cursor movement does not invalidate retained data.
+/* Statistics over the selected retained numeric window; no interpolation or time weighting. */
+export function windowNumericStatistics(retained){
+ if(!Array.isArray(retained)||retained.length>10000)throw Error('Invalid retained numeric window');
+ const qualityCounts={valid:0,invalid:0,stale:0,missing:0,unavailable:0,disconnected:0,unknown:0,unverified:0},values=[];
+ for(const point of retained){
+  if(!point||!Object.hasOwn(qualityCounts,point.quality))throw Error('Unknown retained sample quality');
+  qualityCounts[point.quality]++;
+  if(point.quality==='valid'){
+   if(typeof point.value!=='number'||!Number.isFinite(point.value))throw Error('Valid numeric sample must be finite');
+   values.push(point.value);
+  }
+ }
+ let min=null,max=null,mean=null,rms=null,populationStdDev=null;
+ if(values.length){
+  min=Math.min(...values);max=Math.max(...values);
+  const scale=Math.max(Math.abs(min),Math.abs(max));
+  if(scale===0){mean=0;rms=0;populationStdDev=0;}
+  else{
+   const normalized=values.map(v=>v/scale);
+   const average=Math.max(-1,Math.min(1,normalized.reduce((sum,v)=>sum+v,0)/values.length));
+   mean=average*scale;
+   rms=Math.sqrt(Math.min(1,normalized.reduce((sum,v)=>sum+v*v,0)/values.length))*scale;
+   populationStdDev=Math.sqrt(Math.min(1,normalized.reduce((sum,v)=>sum+(v-average)**2,0)/values.length))*scale;
+  }
+ }
+ return Object.freeze({method:'unweighted valid retained observations; population standard deviation',qualityCounts:Object.freeze(qualityCounts),retainedSamples:retained.length,validSamples:values.length,min,max,mean,rms,populationStdDev});
+}
+
 export function createRetainedPlotWindow(within){
  if(typeof within!=='function')throw Error('Retained range function required');
  let key=null,current=null;
@@ -145,8 +173,8 @@ export function createRetainedPlotWindow(within){
   if(!Array.isArray(range)||range.length!==2||!range.every(Number.isFinite)||range[0]>range[1])throw Error('Invalid retained time window');
   if(key&&range[0]===key[0]&&range[1]===key[1])return current;
   const retained=within(range),points=retained.map(p=>({time:p.timestamp.timeMs,value:p.quality==='valid'&&typeof p.value==='number'?p.value:null}));
-  let summary=null,distribution=null,budget=null,prepared=null;
-  current=Object.freeze({retained,points,plot(maxPoints=1000){if(maxPoints===1000)return summary??=boundedPlot(points);if(maxPoints!==budget){prepared=boundedPlot(points,maxPoints);budget=maxPoints;}return prepared;},histogram(){return distribution??=histogram(points);}});
+  let summary=null,distribution=null,statistics=null,budget=null,prepared=null;
+  current=Object.freeze({retained,points,plot(maxPoints=1000){if(maxPoints===1000)return summary??=boundedPlot(points);if(maxPoints!==budget){prepared=boundedPlot(points,maxPoints);budget=maxPoints;}return prepared;},histogram(){return distribution??=histogram(points);},statistics(){return statistics??=windowNumericStatistics(retained);}});
   key=range.slice();return current;
  };
 }

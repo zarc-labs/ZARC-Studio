@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createFrameIntervalWindow,createRenderLoopController,disposeNamedRenderPipeline,createRenderedVideoCapture} from '../lab/renderer.mjs';
+import {createFrameIntervalWindow,createRenderLoopController,disposeNamedRenderPipeline,createRenderedVideoCapture,wheelRotationForTravel} from '../lab/renderer.mjs';
 
 test('frame timing window preserves chronological order and isolation on wrap',()=>{
  const w=createFrameIntervalWindow(3);for(const n of [1,2,3,4,5])w.push(n);
@@ -73,4 +73,16 @@ test('video capture rejects unavailable explicit frame requests and stops tracks
  const source={width:1920,height:1080};
  assert.throws(()=>createRenderedVideoCapture(source,source,()=>target),/Explicit video frame capture unavailable/);
  assert.equal(stopped,1);
+});
+
+test('all wheel representations use current logical travel and their actual radius',()=>{
+ const positions=[0,3.6,-1.8,7.2,0];
+ for(const position of positions){
+  assert.ok(Math.abs(wheelRotationForTravel(position,.36)-position/.36)<1e-12);
+  assert.ok(Math.abs(wheelRotationForTravel(position,.45,-1)+position/.45)<1e-12);
+  assert.ok(Math.abs(wheelRotationForTravel(position,.6,1)-position/.6)<1e-12);
+ }
+ for(const position of [NaN,Infinity,undefined])assert.equal(wheelRotationForTravel(position,.36),0);
+ for(const radius of [0,-1,NaN])assert.throws(()=>wheelRotationForTravel(1,radius),/Invalid wheel rotation geometry/);
+ assert.throws(()=>wheelRotationForTravel(1,.36,0),/Invalid wheel rotation geometry/);
 });

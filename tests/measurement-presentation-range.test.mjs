@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {histogram,createRetainedRangeIndex,createRetainedSeriesCache} from '../studio/analysis.mjs';
+import {histogram,createRetainedRangeIndex,createRetainedSeriesCache,windowNumericStatistics} from '../studio/analysis.mjs';
 test('histogram preserves finite extreme and subnormal samples without overflow',()=>{
  for(const values of [[-Number.MAX_VALUE,0,Number.MAX_VALUE],[-Number.MAX_VALUE,Number.MAX_VALUE],[0,Number.MIN_VALUE,Number.MIN_VALUE*2],[-Number.MIN_VALUE,0,Number.MIN_VALUE],[0,0,1,2,3,4]]){
   const h=histogram(values.map((value,time)=>({time,value})),16);
@@ -80,4 +80,19 @@ test('track layout refuses wrong identity, clock, metadata, duplicate tracks and
  for(const value of variants)assert.throws(()=>admitTrackLayout(value,layoutRecord,'simulation'));
  assert.throws(()=>admitTrackLayout(fixtureLayout(),null,'simulation'));
  assert.throws(()=>admitTrackLayout(fixtureLayout(),layoutRecord,'other'));
+});
+
+test('selected window statistics exclude non-valid samples and preserve finite extreme values',()=>{
+ const p=value=>({quality:'valid',value}),points=[p(1),p(3),{quality:'stale',value:900},{quality:'missing',value:null}],before=JSON.stringify(points);
+ const s=windowNumericStatistics(points);assert.deepEqual([s.retainedSamples,s.validSamples,s.min,s.max,s.mean,s.populationStdDev],[4,2,1,3,2,1]);assert.equal(s.qualityCounts.stale,1);assert.equal(s.qualityCounts.missing,1);assert.equal(JSON.stringify(points),before);
+ const extremes=windowNumericStatistics([p(-Number.MAX_VALUE),p(Number.MAX_VALUE)]);assert.equal(extremes.mean,0);assert.equal(extremes.rms,Number.MAX_VALUE);assert.equal(extremes.populationStdDev,Number.MAX_VALUE);
+ assert.equal(windowNumericStatistics([]).mean,null);assert.equal(windowNumericStatistics([p(0),p(0)]).rms,0);
+ for(const invalid of [[p(Infinity)],[p('1')],[{quality:'forged',value:1}],Array(10001).fill(p(1)),null])assert.throws(()=>windowNumericStatistics(invalid));
+});
+test('retained window statistics are cached by exact selected interval, not full recording',()=>{
+ const r={points:[{timestamp:{timeMs:1},quality:'valid',value:1},{timestamp:{timeMs:2},quality:'valid',value:3},{timestamp:{timeMs:3},quality:'missing',value:null}]};
+ const series=createRetainedSeriesCache(record=>({points:record.points})).get(r,'numeric');
+ const first=series.plotWindow([1,1]),stats=first.statistics();assert.equal(stats.mean,1);assert.equal(first.statistics(),stats);assert.equal(series.plotWindow([1,1]).statistics(),stats);
+ const second=series.plotWindow([2,3]).statistics();assert.equal(second.mean,3);assert.equal(second.retainedSamples,2);assert.equal(second.validSamples,1);
+ assert.equal(series.plotWindow([4,5]).statistics().mean,null);
 });
