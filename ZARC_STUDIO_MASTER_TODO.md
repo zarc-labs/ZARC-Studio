@@ -9,7 +9,7 @@ Requirement verdicts stay owned by `requirements/register.json` and the ladder i
 a requirement: a task that claims TESTED must name requirements that are already
 TESTED, and ACCEPTED needs a named owner approval. The agent never signs acceptance.
 
-Progress: 1207 tasks; 121 implemented or better; 82 tested or better; 18 blocked; 499 not started.
+Progress: 1207 tasks; 121 implemented or better; 82 tested or better; 18 blocked; 497 not started.
 Blocked and not-applicable tasks are never counted as implemented features.
 
 Planning: 763 tasks name a controlled requirement, 444 argue a disposition for a dimension no requirement covers, 1207 carry a planned acceptance check and 1207 planned evidence artefacts. Planning is prospective:
@@ -240,7 +240,7 @@ not renumbered here; they still gate every task they describe.
 - [x] PRJ-007 — Implement project configuration. — `TESTED`
 - [ ] PRJ-008 — Implement project dependency management. — `IN_PROGRESS`
 - [x] PRJ-009 — Implement workspace validation. — `TESTED`
-- [ ] PRJ-010 — Implement file watching. (ready: prerequisites verified)
+- [ ] PRJ-010 — Implement file watching. — `IN_PROGRESS`
 - [ ] PRJ-011 — Implement autosave. (ready: prerequisites verified)
 - [ ] PRJ-012 — Implement project backup and restore. — `IN_PROGRESS`
 - [ ] PRJ-013 — Implement project snapshots. — `IN_PROGRESS`
@@ -1378,6 +1378,6 @@ not renumbered here; they still gate every task they describe.
 - [x] CTL-020 — Blocked-task register. — `TESTED`
 - [ ] CTL-021 — Performance benchmark register. — `IN_PROGRESS`
 - [ ] CTL-022 — Security control register. — `IN_PROGRESS`
-- [ ] CTL-023 — Safety applicability register. (ready: prerequisites verified)
+- [ ] CTL-023 — Safety applicability register. — `IN_PROGRESS`
 - [ ] CTL-024 — Release gate register. — `IN_PROGRESS`
 - [ ] CTL-025 — Release readiness assessment. — `IN_PROGRESS`
