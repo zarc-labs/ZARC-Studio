@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: dd72f4b2e2c1e1b713973ce4ac0c227504fe2ceb
+          ref: f7bb80717fe3e4ef821163631124e7707d10a7a2
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -22,7 +22,7 @@ jobs:
           python-version: '3.12'
       - run: |
           set -eu
-          test "$(git rev-parse HEAD)" = "dd72f4b2e2c1e1b713973ce4ac0c227504fe2ceb"
+          test "$(git rev-parse HEAD)" = "f7bb80717fe3e4ef821163631124e7707d10a7a2"
           npm ci --ignore-scripts --no-audit --no-fund
           node --test tests/project.test.mjs tests/storage.test.mjs
           npm test
