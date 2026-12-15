@@ -783,6 +783,18 @@
         "tests/oaif-review-panel.test.mjs"
       ],
       "rationale": "Display only verified review rows in transient independent presentation state; no live signal or project mutation."
+    },
+    {
+      "id": "project-watch",
+      "decision": "adapter",
+      "layer": "cli",
+      "paths": [
+        "cli/project-watch.mjs"
+      ],
+      "tests": [
+        "tests/project-watch.test.mjs"
+      ],
+      "rationale": "Reuse the trusted local storage service for bounded revision observation; explicit operator inputs, no renderer or runtime authority."
     }
   ]
 }
