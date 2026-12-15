@@ -1,41 +1,5 @@
 name: Actual native workspace browser
-on:
-  pull_request:
-    paths:
-      - 'desktop/**'
-      - 'core/**'
-      - 'runtime/**'
-      - 'ui/**'
-      - 'studio/**'
-      - 'index.html'
-      - 'tests/runtime-workspace.test.mjs'
-      - 'tests/test_native_development.py'
-      - 'tests/test_native_debug_session.py'
-      - 'tools/native_debug_session.py'
-      - 'tests/native-development.test.mjs'
-      - 'tools/native_development.py'
-      - 'tools/project_build.py'
-      - 'lab/architecture-model.mjs'
-      - '.github/workflows/actual-native-workspace.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'desktop/**'
-      - 'core/**'
-      - 'runtime/**'
-      - 'ui/**'
-      - 'studio/**'
-      - 'index.html'
-      - 'tests/runtime-workspace.test.mjs'
-      - 'tests/test_native_development.py'
-      - 'tests/test_native_debug_session.py'
-      - 'tools/native_debug_session.py'
-      - 'tests/native-development.test.mjs'
-      - 'tools/native_development.py'
-      - 'tools/project_build.py'
-      - 'lab/architecture-model.mjs'
-      - '.github/workflows/actual-native-workspace.yml'
-  workflow_dispatch:
+on: [workflow_call, workflow_dispatch]
 permissions:
   contents: read
 jobs:

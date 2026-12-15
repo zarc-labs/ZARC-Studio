@@ -1,26 +1,67 @@
 # SPDX-License-Identifier: MIT
-name: Consolidated main verification pilot
+name: Consolidated main verification
 on:
   push:
     branches: [main]
-    paths:
-      - '.github/workflows/main-verification-pilot.yml'
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: studio-main-verification-pilot-${{ github.ref }}
-  cancel-in-progress: false
-# Retain the standalone automatic triggers until the combined run is verified.
-# Every job is independent; a failure must not prevent unrelated evidence.
+  group: studio-main-verification-${{ github.ref }}
+  cancel-in-progress: true
+# All existing verification jobs remain reusable and manually runnable.
+# The foundation workflow already calls standalone-python-regressions.
 jobs:
-  foundation:
-    uses: ./.github/workflows/verify.yml
-  frontend:
-    uses: ./.github/workflows/lab-browser.yml
-  accessibility:
-    uses: ./.github/workflows/wp06-accessibility.yml
-  replay:
-    uses: ./.github/workflows/replay-browser.yml
-  synthetic-exchange:
+  actual-native-measurement:
+    uses: ./.github/workflows/actual-native-measurement.yml
+  actual-native-workspace:
+    uses: ./.github/workflows/actual-native-workspace.yml
+  actual-renode-measurement:
+    uses: ./.github/workflows/actual-renode-measurement.yml
+    permissions:
+      contents: read
+      actions: read
+  agent12-synthetic-integration:
     uses: ./.github/workflows/agent12-synthetic-integration.yml
+  automotive-visualization:
+    uses: ./.github/workflows/automotive-visualization.yml
+  lab-browser:
+    uses: ./.github/workflows/lab-browser.yml
+  linked-unit-campaign:
+    uses: ./.github/workflows/linked-unit-campaign.yml
+    with:
+      execute: false
+  measurement-mdf:
+    uses: ./.github/workflows/measurement-mdf.yml
+  native-grant:
+    uses: ./.github/workflows/native-grant.yml
+  paired-native:
+    uses: ./.github/workflows/paired-native.yml
+  public-information-site:
+    uses: ./.github/workflows/public-information-site.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    with:
+      publish: ${{ github.event_name == 'push' }}
+  replay-browser:
+    uses: ./.github/workflows/replay-browser.yml
+  runtime-bridge:
+    uses: ./.github/workflows/runtime-bridge.yml
+  runtime-host-router:
+    uses: ./.github/workflows/runtime-host-router.yml
+  runtime-lockstep:
+    uses: ./.github/workflows/runtime-lockstep.yml
+  task-queue:
+    uses: ./.github/workflows/task-queue.yml
+  upstream-candidate-plan:
+    uses: ./.github/workflows/upstream-candidate-plan.yml
+  upstream-obligations:
+    uses: ./.github/workflows/upstream-obligations.yml
+  verify:
+    uses: ./.github/workflows/verify.yml
+  wp06-accessibility:
+    uses: ./.github/workflows/wp06-accessibility.yml
+  zarc-browser-cutover:
+    uses: ./.github/workflows/zarc-browser-cutover.yml

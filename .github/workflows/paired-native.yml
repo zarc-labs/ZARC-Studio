@@ -1,15 +1,11 @@
 # SPDX-License-Identifier: MIT
 name: Paired ZARC native host verification
 on:
-  pull_request:
-    paths:
-      - 'tools/paired_native.py'
-      - 'cli/main.mjs'
-      - 'contracts/**'
-      - 'tests/cli.test.mjs'
-      - 'runtime/native-host-revision.txt'
-      - 'tests/test_paired_native.py'
-      - '.github/workflows/paired-native.yml'
+  workflow_call:
+    inputs:
+      zarc_commit:
+        type: string
+        required: false
   workflow_dispatch:
     inputs:
       zarc_commit:

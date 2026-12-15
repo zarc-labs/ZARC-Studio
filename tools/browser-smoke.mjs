@@ -10,7 +10,7 @@ import {createHash} from 'node:crypto';
 import {mkdirSync,readFileSync,writeFileSync,mkdtempSync} from 'node:fs';
 import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
-const origin='http://127.0.0.1:8760',sources=['index.html','studio/app.mjs','studio/style.css','studio/runtime.mjs','studio/requirements.mjs','studio/project-services.mjs','studio/development.mjs','studio/analysis.mjs','studio/scenario-worker.mjs','studio/engineering.mjs','studio/measurement-tools.mjs','studio/assistant-workspace.mjs','studio/workspace-presets.mjs','studio/ecu-replacement.mjs','studio/service-allocation.mjs','core/assistant-policy.mjs','core/semantic-rename.mjs','lab/simulation-sweep.mjs','lab/safety-project.mjs','lab/dbc-profile.mjs','lab/network-observations.mjs','lab/domain.mjs','lab/project.mjs','lab/renderer.mjs','lab/vehicle-geometry.mjs','lab/measurement.mjs'];
+const origin='http://127.0.0.1:8760',sources=['index.html','studio/app.mjs','studio/style.css','studio/runtime.mjs','studio/requirements.mjs','studio/project-services.mjs','studio/development.mjs','studio/analysis.mjs','studio/scenario-worker.mjs','studio/engineering.mjs','studio/measurement-tools.mjs','studio/oaif-review-panel.mjs','lab/oaif-review-inspection.mjs','studio/assistant-workspace.mjs','studio/workspace-presets.mjs','studio/ecu-replacement.mjs','studio/service-allocation.mjs','core/assistant-policy.mjs','core/semantic-rename.mjs','lab/simulation-sweep.mjs','lab/safety-project.mjs','lab/dbc-profile.mjs','lab/network-observations.mjs','lab/domain.mjs','lab/project.mjs','lab/renderer.mjs','lab/vehicle-geometry.mjs','lab/measurement.mjs'];
 mkdirSync('build/browser',{recursive:true});const output=mkdtempSync('build/browser/studio-');
 const report={schema:'zarc-studio.browser-smoke/2',revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),acceptance:'NOT RUN',classification:'synthetic browser verification candidate',checks:[],sources:{},status:'incomplete',startedAt:new Date().toISOString()};
 let browser;const check=(id)=>report.checks.push({id,status:'passed'});const dialogs=createDialogPlan();report.dialogDecisions=dialogs.records;report.dialogFailures=dialogs.failures;
@@ -36,6 +36,56 @@ try{
  await page.locator('details').filter({has:page.locator('#tradeoffForm')}).locator('summary').click();assert.match(await page.locator('#tradeoffRows').textContent(),/Unknown/);assert.match(await page.locator('#tradeoffBomRows').textContent(),/ecu-0/);await page.locator('#tradeoffRoute').fill('2');await page.locator('#tradeoffWireCost').fill('3');await page.locator('#tradeoffPower').fill('40');await page.locator('#tradeoffDuration').fill('2');assert.doesNotMatch(await page.locator('#tradeoffRows').textContent(),/Unknown/);assert.equal(await page.locator('#tradeoffExport').isEnabled(),true);await page.locator('#tradeoffRoute').fill('0');assert.equal(await page.locator('#tradeoffExport').isDisabled(),true);await page.locator('#tradeoffRoute').fill('');await page.locator('#tradeoffWireCost').fill('');await page.locator('#tradeoffPower').fill('');await page.locator('#tradeoffDuration').fill('');assert.match(await page.locator('#tradeoffRows').textContent(),/Unknown/);assert.equal(await page.locator('#projectJson').textContent(),semanticBefore);check('architecture-tradeoff-bom-and-unknown-assumptions');
  await page.locator('#splitPage').selectOption('vehicle');assert.equal(await page.locator('[data-page=vehicle]').isVisible(),true);await page.screenshot({path:join(output,'split.png'),fullPage:true});await page.locator('#splitPage').selectOption('');
  await go('simulation');await page.locator('#capture').click();await page.locator('#simStep').click();await page.locator('#capture').click();assert.match(await page.locator('#simClock').textContent(),/0\.1 s/);await go('measurement');await page.locator('#inspectCapture').click();assert.match(await page.locator('#recordingInfo').textContent(),/Historical/);assert.match(await page.locator('#cursorResult').textContent(),/Δt/);check('reference-capture-and-analysis');
+
+ {
+ // Keep imported review records separate from historical and active-project state.
+ const priorRecording=await page.locator('#recordingInfo').textContent(),priorProject=await page.locator('#projectTitle').textContent();
+ await page.locator('#oaifReviewPanel > summary').click();
+ const contract='draft.oaif.resource-measurement/1';
+ const target={repository:'zarc-labs/OAIF',commit:'0741c52b534628dc2db5bd291031c0db177e5a1f',profile_blob:'31c43f17740bd1fe5c2b1bedcf580ba5083a9de5',validator_blob:'bd4e41633d0ebbc69a82f61557f7cbc68bb2d7eb',contract,revision:'1.0.0'};
+ const row={contract,revision:'1.0.0',measurement:'stack',scope:'supplied-samples',origin:'supplied',quantity:'memory-peak',unit:'B',clock_domain:'local',epoch:'boot',interval_start:0,interval_end:10,status:'available',value:0};
+ const absent={...row,status:'unavailable',reason:'not-observed'};delete absent.value;
+ const review={schema:'zarc.oaif-observation-review/1',scope:'READ_ONLY_REVIEW',authority:'zarc-labs/ZARC',normative_admission:false,acceptance:'NOT RUN',target,provenance:{},records:[row,absent,...Array.from({length:51},(_,i)=>({...row,measurement:'stack-'+i}))],source_summary:{private:'not displayed'}};
+ const loadReview=async record=>{
+  const bytes=Buffer.from(JSON.stringify(record)),pin=createHash('sha256').update(bytes).digest('hex');
+  await page.locator('#oaifReviewFile').setInputFiles({name:'review.json',mimeType:'application/json',buffer:bytes});
+  await page.locator('#oaifReviewPin').fill(pin);await page.locator('#oaifReviewLoad').click();
+  await page.waitForFunction(()=>document.querySelector('#oaifReviewStatus').textContent.startsWith('Review verified'));
+  assert.match(await page.locator('#oaifReviewResult').textContent(),/Acceptance NOT RUN/);
+  assert.match(await page.locator('#oaifReviewResult').textContent(),/Cross-domain time ordering NOT ESTABLISHED/);
+  assert.ok((await page.locator('#oaifReviewResult').textContent()).includes(pin));
+ };
+ await loadReview(review);
+ const reviewRows=page.locator('#oaifReviewResult table').last().locator('tbody tr');
+ assert.equal(await reviewRows.count(),50);
+ assert.equal(await reviewRows.nth(0).locator('td').last().textContent(),'0');
+ assert.equal(await reviewRows.nth(1).locator('td').last().textContent(),'not-observed');
+ await page.locator('#oaifReviewNext').click();assert.equal(await reviewRows.count(),3);
+ await page.locator('#oaifReviewPrev').click();assert.equal(await reviewRows.count(),50);
+ await page.locator('#oaifReviewFilter').fill('stack-50');assert.equal(await reviewRows.count(),1);
+ assert.equal(await reviewRows.first().locator('td').first().textContent(),'stack-50');
+ check('oaif-review-local-import-pagination-and-zero-absence');
+ await page.locator('#oaifReviewPin').fill('0'.repeat(64));
+ assert.equal(await page.locator('#oaifReviewResult').textContent(),'');
+ await page.locator('#oaifReviewLoad').click();
+ await page.waitForFunction(()=>document.querySelector('#oaifReviewStatus').textContent.includes('digest mismatch'));
+ assert.equal(await page.locator('#oaifReviewResult').textContent(),'');
+ check('oaif-review-digest-refusal-clears-stale-output');
+ const diagnosticContract='draft.oaif.diagnostic-correlation/1';
+ const diag={contract:diagnosticContract,revision:'1.0.0',correlation:'corr',producer:'sensor',epoch:'boot',clock_domain:'local',timestamp_ms:0,quality:'degraded',build_sha256:'a'.repeat(64),configuration_sha256:'b'.repeat(64)};
+ await loadReview({...review,target:{...target,contract:diagnosticContract},records:[diag]});
+ assert.match(await page.locator('#oaifReviewResult').textContent(),/degraded/);
+ assert.ok(!(await page.locator('#oaifReviewResult').textContent()).includes(diag.build_sha256));
+ await page.locator('#oaifReviewClear').click();
+ assert.equal(await page.locator('#oaifReviewResult').textContent(),'');
+ assert.equal(await page.locator('#oaifReviewPin').inputValue(),'');
+ assert.equal(await page.locator('#oaifReviewFilter').isDisabled(),true);
+ assert.equal(await page.locator('#recordingInfo').textContent(),priorRecording);
+ assert.equal(await page.locator('#projectTitle').textContent(),priorProject);
+ await page.locator('#oaifReviewPanel > summary').click();
+ check('oaif-review-diagnostic-quality-clear-and-workspace-isolation');
+ }
+
  await page.locator('details').filter({hasText:'Retained event timeline'}).locator('summary').click();await page.locator('#eventLast').click();assert.match(await page.locator('#eventRetention').textContent(),/retained events consumed/);check('retained-event-replay');
  await go('software');await page.locator('#sourceText').fill('int main(void) { return 0; }');await page.locator('#sourceFind').fill('main');await page.locator('#sourceReplace').fill('entry');await page.locator('#sourcePreview').click();assert.equal(await page.locator('#sourceApply').isEnabled(),true);await page.locator('#sourceReplace').fill('stale');assert.equal(await page.locator('#sourceApply').isDisabled(),true);assert.match(await page.locator('#sourceText').inputValue(),/main/);await page.locator('#sourceReplace').fill('entry');await page.locator('#sourcePreview').click();check('source-preview-invalidated-on-edit');const beforeSource=await page.locator('#sourceText').inputValue();await confirmClick('sourceApply','replacements to this local copy?','dismiss');assert.equal(await page.locator('#sourceText').inputValue(),beforeSource);check('source-preview-refusal-preserves-text');await confirmClick('sourceApply','replacements to this local copy?','accept');assert.match(await page.locator('#sourceText').inputValue(),/entry/);check('source-preview');
  await go('requirements');await page.locator('#draftId').fill('PRQ-SMOKE');await page.locator('#draftStatement').fill('A & B');await page.locator('#draftAcceptance').fill('Inspect');await page.locator('#draftApply').click();assert.match(await page.locator('#draftState').textContent(),/1 requirements/);const dl=page.waitForEvent('download');await page.locator('#draftReqif').click();assert.match((await dl).suggestedFilename(),/\.reqif$/);check('requirements-exchange');const retainedDraft=await page.locator('#draftState').textContent();await confirmClick('draftNew','Replace unsaved local draft?','dismiss');assert.equal(await page.locator('#draftState').textContent(),retainedDraft);assert.match(await page.locator('#draftRows').textContent(),/PRQ-SMOKE/);check('draft-reset-refusal-preserves-record');
@@ -48,6 +98,23 @@ try{
  await go('simulation');await page.locator('#simReset').click();await go('measurement');await page.locator('details').filter({hasText:'Triggered reference recording'}).locator('summary').click();await page.locator('#triggerEnabled').check();await page.locator('#triggerOperator').selectOption('at-or-above');await page.locator('#triggerThreshold').fill('0');await page.locator('#triggerPre').fill('0');await page.locator('#triggerPost').fill('2');const beforeCapture=await page.locator('#capture').textContent();await confirmClick('capture','Replace the previous unexported reference capture?','dismiss');assert.equal(await page.locator('#capture').textContent(),beforeCapture);assert.equal(await page.locator('#captureExport').isEnabled(),true);check('recording-replacement-refusal');await confirmClick('capture','Replace the previous unexported reference capture?','accept');await go('simulation');await page.locator('#simStep').click();await page.locator('#capture').click();await go('measurement');assert.match(await page.locator('#triggerStatus').textContent(),/completed/);check('triggered-capture');
  await page.locator('#inspectCapture').click();await page.locator('details').filter({hasText:'Synchronized signal tracks and retained event annotations'}).locator('summary').click();await page.locator('#annotationText').fill('Browser fixture annotation');await page.locator('#annotationAdd').click();assert.match(await page.locator('#annotationStatus').textContent(),/1 user annotations/);const trackOptions=await page.locator('#trackSignals option').evaluateAll(options=>options.slice(0,2).map(o=>o.value));await page.locator('#trackSignals').selectOption(trackOptions);await page.locator('#trackApply').click();assert.equal(await page.locator('#trackCharts canvas').count(),trackOptions.length);check('synchronized-tracks-and-annotations');
  await page.locator('#commands').click();await page.locator('#commandQuery').fill('ecu-0');await page.locator('#commandQuery').press('Enter');assert.equal(await page.locator('[data-page=vehicle]').isVisible(),true);check('engineering-search');
+ // Local command search supports explicit categories and keyboard result traversal.
+ await page.locator('#commands').click();
+ const commandFilter=page.locator('#commandFilter'),commandQuery=page.locator('#commandQuery'),commandResults=page.locator('#commandList button');
+ assert.equal(await commandFilter.inputValue(),'all');
+ await commandFilter.selectOption('workspace');assert.equal(await commandResults.count(),workspaceIds.length);
+ assert.ok((await commandResults.evaluateAll(nodes=>nodes.map(n=>n.dataset.commandGroup))).every(g=>g==='workspace'));
+ await commandQuery.focus();await page.keyboard.press('ArrowDown');assert.equal(await commandResults.first().evaluate(e=>e===document.activeElement),true);
+ await page.keyboard.press('End');assert.equal(await commandResults.last().evaluate(e=>e===document.activeElement),true);
+ await page.keyboard.press('Home');assert.equal(await commandResults.first().evaluate(e=>e===document.activeElement),true);
+ await page.keyboard.press('ArrowUp');assert.equal(await commandQuery.evaluate(e=>e===document.activeElement),true);
+ await commandFilter.selectOption('ecu');await commandQuery.fill('ecu-0');
+ assert.equal(await commandResults.count(),1);assert.equal(await commandResults.first().getAttribute('data-command-group'),'ecu');
+ await commandFilter.selectOption('workspace');assert.equal(await commandResults.count(),0);
+ await commandQuery.fill('');await commandFilter.selectOption('command');assert.ok(await commandResults.count()>0);assert.ok((await commandResults.evaluateAll(nodes=>nodes.map(n=>n.dataset.commandGroup))).every(g=>g==='command'));
+ await page.screenshot({path:join(output,'command-search-filtered.png'),scale:'css'});
+ await page.keyboard.press('Escape');await page.locator('#commands').click();assert.equal(await commandFilter.inputValue(),'all');
+ await page.keyboard.press('Escape');check('categorized-command-search-and-keyboard-navigation');
  await page.locator('#settings').click();await page.locator('details').filter({hasText:'Named workspace layouts'}).locator('summary').click();await page.locator('#layoutName').fill('Smoke layout');await page.locator('#layoutSave').click();assert.equal(await page.locator('#layoutLoad').isEnabled(),true);await page.locator('#layoutLoad').click();const layoutCount=await page.locator('#layoutPreset option').count();await confirmClick('layoutRemove','Smoke layout','dismiss');assert.equal(await page.locator('#layoutPreset option').count(),layoutCount);check('layout-removal-refusal');await confirmClick('layoutRemove','Smoke layout','accept');assert.equal(await page.locator('#layoutPreset option').count(),layoutCount-1);await page.locator('#settingsClose').click();check('named-layout');
  const presetProject=await page.locator('#projectTitle').textContent(),presetSelection=await page.locator('#activeProject').inputValue(),presetSource=await page.locator('#sourceText').inputValue(),presetDraft=await page.locator('#draftState').textContent(),presetNotes=await page.locator('#notes').inputValue();for(const id of workspacePresetIds){const layout=workspacePreset(id);await page.locator('#settings').click();await page.locator('#roleWorkspacePreset').selectOption(id);await page.locator('#applyRoleWorkspacePreset').click();await page.locator('#settingsClose').click();assert.equal(await page.locator('#nav button[data-page-id='+layout.page+']').getAttribute('aria-current'),'page');assert.equal(await page.locator('#pageDeck > section[data-page='+layout.page+']').isVisible(),true);if(layout.secondary)assert.equal(await page.locator('#pageDeck > section[data-page='+layout.secondary+']').isVisible(),true);assert.equal(await page.locator('#projectTitle').textContent(),presetProject);assert.equal(await page.locator('#activeProject').inputValue(),presetSelection);assert.equal(await page.locator('#sourceText').inputValue(),presetSource);assert.equal(await page.locator('#draftState').textContent(),presetDraft);assert.equal(await page.locator('#notes').inputValue(),presetNotes);}check('six-role-presets-preserve-project-scratch');
  const navTimes=[];for(let i=0;i<2;i++)for(const id of workspaceIds){const ms=await page.evaluate(async id=>{const start=performance.now();document.querySelector('#nav button[data-page-id='+id+']').click();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return performance.now()-start;},id);navTimes.push(ms);}navTimes.sort((a,b)=>a-b);report.performance.navigationToSecondAnimationFrame={samples:navTimes.length,p50Ms:navTimes[Math.ceil(navTimes.length*.5)-1],p95Ms:navTimes[Math.ceil(navTimes.length*.95)-1],maxMs:navTimes.at(-1),scope:'Local DOM activation to two animation-frame callbacks; not input-to-photon'};

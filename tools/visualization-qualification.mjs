@@ -28,8 +28,30 @@ try{
   if(url.origin===origin||url.protocol==='blob:'||url.protocol==='data:')return route.continue();
   external.push(url.origin);return route.abort();
  });
- stage='renderer initialization';
+ stage='mirrored surface pixel culling probe';
  await page.goto(origin+'/__visualization-test');
+ const culling=await page.evaluate(async()=>{
+  const B=globalThis.BABYLON,{applyMirroredSurface}=await import('/lab/renderer.mjs');
+  const canvas=document.createElement('canvas');canvas.width=64;canvas.height=64;document.body.append(canvas);
+  const engine=new B.Engine(canvas,false,{preserveDrawingBuffer:true});
+  try{
+   const scene=new B.Scene(engine);scene.clearColor=new B.Color4(0,0,0,1);
+   const camera=new B.FreeCamera('fixture camera',new B.Vector3(0,0,-2),scene);camera.setTarget(B.Vector3.Zero());scene.activeCamera=camera;
+   const mesh=new B.Mesh('fixture outward triangle',scene);
+   applyMirroredSurface(B,mesh,{positions:[-.8,-.7,0,.8,-.7,0,0,.8,0],normals:[0,0,1,0,0,1,0,0,1],indices:[0,1,2]});
+   const material=new B.StandardMaterial('fixture red',scene);material.disableLighting=true;material.emissiveColor=new B.Color3(1,0,0);material.backFaceCulling=true;mesh.material=material;
+   await scene.whenReadyAsync();
+   const pixel=async()=>{scene.render();return Array.from(await engine.readPixels(Math.floor(engine.getRenderWidth()/2),Math.floor(engine.getRenderHeight()/2),1,1));};
+   const front=await pixel();
+   camera.position.z=2;camera.setTarget(B.Vector3.Zero());const back=await pixel();
+   scene.dispose();return {front,back,orientation:mesh.sideOrientation,clockwise:B.Material.ClockWiseSideOrientation};
+  }finally{engine.dispose();canvas.remove();}
+ });
+ assert.equal(culling.orientation,culling.clockwise,'Mirrored surface winding must be explicitly clockwise');
+ assert.ok(culling.front[0]>128&&culling.front[1]<40&&culling.front[2]<40,'Front-facing triangle missing or wrong colour: '+JSON.stringify(culling));
+ assert.ok(culling.back[0]<40&&culling.back[1]<40&&culling.back[2]<40,'Back-face culling did not reject reverse view: '+JSON.stringify(culling));
+ report.checks.push({id:'mirrored-surface-real-pixel-culling',...culling});
+ stage='renderer initialization';
  await page.evaluate(async()=>{
   const {makeRenderer}=await import('/lab/renderer.mjs'),{template}=await import('/lab/domain.mjs');
   globalThis.testTemplate=template;

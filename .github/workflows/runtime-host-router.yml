@@ -1,21 +1,5 @@
 name: Authorized native runtime routing
-on:
-  pull_request:
-    paths:
-      - 'desktop/**'
-      - 'core/**'
-      - 'runtime/**'
-      - 'tests/runtime-host-routing.test.mjs'
-      - '.github/workflows/runtime-host-router.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'desktop/**'
-      - 'core/**'
-      - 'runtime/**'
-      - 'tests/runtime-host-routing.test.mjs'
-      - '.github/workflows/runtime-host-router.yml'
-  workflow_dispatch:
+on: [workflow_call, workflow_dispatch]
 permissions:
   contents: read
 jobs:

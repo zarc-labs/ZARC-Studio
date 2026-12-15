@@ -46,9 +46,11 @@ All participants are expected to uphold the [Contributor Covenant Code of Conduc
 
 5. Keep pull requests focused. One logical change per PR. Target `pre-main` for feature changes; promote reviewed integrated changes to `main` in a separate PR. Preserve `pre-main` after promotion.
 
-6. Write a clear PR description using the [pull request template](.github/pull_request_template.md). Reference any related issue.
+6. Keep verification and publication in the consolidated main workflow. Feature PRs target `pre-main`; run focused tests locally or invoke an existing verification workflow manually when needed. The consolidated workflow runs once per push to `main`. The linked upstream campaign generates its plan there; full execution remains an explicit manual workflow with `execute: true`. Static site validation runs on every main push; publication is gated by a relevant path change or an explicit standalone manual publication. Do not remove required checks until their replacement execution paths and branch rules have been reviewed.
 
-7. Respond to review feedback promptly and constructively.
+7. Write a clear PR description using the [pull request template](.github/pull_request_template.md). Reference any related issue.
+
+8. Respond to review feedback promptly and constructively.
 
 ## Code Standards
 

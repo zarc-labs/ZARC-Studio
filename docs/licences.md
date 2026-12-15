@@ -58,5 +58,6 @@ artefact, and notices must list the full notice set. Unknown or missing fields a
 approval of its own, so it cannot mint a licence or an approval that was never reviewed.
 Nothing in this repository downloads a binary at checkout, install or application start.
 This report covers dependency and binary admission only. It is not a product licence text, and
-no product licence file is created or inferred by this tool. The product licence and the code
-signing identity remain owner decisions that are pending, so nothing here is a release approval.
+no product licence file is created or inferred by this tool. The existing root LICENSE and
+contribution policy record Apache-2.0; artifact rights, third-party notices and signing remain
+separate review obligations. Nothing here is a release approval.

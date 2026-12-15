@@ -1,14 +1,6 @@
 # SPDX-License-Identifier: MIT
 name: ZARC browser cutover compatibility
-on:
-  pull_request:
-    paths:
-      - '.github/workflows/zarc-browser-cutover.yml'
-      - 'runtime/native-host-revision.txt'
-      - 'studio/**'
-      - 'index.html'
-      - 'tests/next-studio.test.mjs'
-  workflow_dispatch:
+on: [workflow_call, workflow_dispatch]
 permissions:
   contents: read
 jobs:

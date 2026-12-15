@@ -19,8 +19,10 @@ export function createWorkspaceSelection(read){
  if(typeof read!=='function')throw Error('Trusted workspace reader required');let selection=null,sequence=0,revisionEpoch=0,knownRevision;
  function revision(sha256){if(knownRevision===sha256)return;knownRevision=sha256;if(selection&&selection.sha256!==sha256)selection=null;revisionEpoch++;}
  function observe(){return validateSelectionResponse({version:1,selection});}
- async function publish(value){
+ async function publish(value,stillCurrent=()=>true){
+  if(typeof stillCurrent!=='function'||!stillCurrent())throw Error('Shared selection admission no longer current');
   const request=validateSelectionRequest(value),epoch=revisionEpoch,record=await read();
+  if(!stillCurrent())throw Error('Shared selection admission no longer current');
   if(epoch!==revisionEpoch||record?.state!=='VALID'||record.sha256!==request.expectedSha256||record.workspace?.active!==request.index||!record.workspace.projects?.[request.index]?.ecus?.some(e=>e.id===request.entityId))throw Error('Shared selection requires the current saved project revision and an admitted ECU');
   if(sequence===Number.MAX_SAFE_INTEGER)throw Error('Selection sequence exhausted');
   // A publication can discover a changed revision before the store's

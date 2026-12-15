@@ -19,7 +19,7 @@ export const permitted=PERMITTED;
 export const classifyLicence=(value,options={})=>evaluateLicenceExpression(value,options);
 
 export function inventory(lock,options={}){
- if(!lock||typeof lock!=='object'||typeof lock.packages!=='object')throw Error('Lockfile has no package map');
+ if(!lock||typeof lock!=='object'||!lock.packages||typeof lock.packages!=='object'||Array.isArray(lock.packages))throw Error('Lockfile has no package map');
  const readInstalled=options.readInstalled??(name=>{
   const file=path.join(root,'node_modules',name,'package.json');
   if(!existsSync(file))return null;
@@ -30,11 +30,17 @@ export function inventory(lock,options={}){
  return Object.keys(lock.packages).filter(key=>key.startsWith('node_modules/')).sort().map(key=>{
   const entry=lock.packages[key]??{},name=key.slice('node_modules/'.length);
   const installed=readInstalled(name);
-  const licence=entry.license??installed?.license;
-  const {expression,verdict,reason,selected}=classifyLicence(licence);
+  // Installed metadata is a fallback only for the same locked version.
+  // Conflicting observed metadata requires review rather than silent admission.
+  const matching=installed!==null&&installed!==undefined&&typeof entry.version==='string'&&installed.version===entry.version;
+  const licence=entry.license??(matching?installed?.license:undefined);
+  let {expression,verdict,reason,selected}=classifyLicence(licence);
+  if(installed!=null&&(!matching||(entry.license!=null&&installed.license!=null&&entry.license!==installed.license))){
+   verdict='review';reason='Installed metadata conflicts with the locked version or licence';selected=[];
+  }
   return {
    name,
-   version:String(entry.version??installed?.version??'unknown'),
+   version:String(entry.version??'unknown'),
    licence:expression,
    verdict,
    reason,
@@ -117,8 +123,9 @@ export function render(entries,meta={}){
   'approval of its own, so it cannot mint a licence or an approval that was never reviewed.',
   'Nothing in this repository downloads a binary at checkout, install or application start.',
   'This report covers dependency and binary admission only. It is not a product licence text, and',
-  'no product licence file is created or inferred by this tool. The product licence and the code',
-  'signing identity remain owner decisions that are pending, so nothing here is a release approval.',
+  'no product licence file is created or inferred by this tool. The existing root LICENSE and',
+  'contribution policy record Apache-2.0; artifact rights, third-party notices and signing remain',
+  'separate review obligations. Nothing here is a release approval.',
   ''
  );
  return lines.join('\n');

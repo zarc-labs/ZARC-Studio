@@ -88,6 +88,25 @@ test('new shell browser journey: graph, simulation, recording, drafts and displa
  assert.match(await page.locator('#engineeringHierarchy').textContent(),new RegExp(selectedName.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
  await page.locator('details').filter({hasText:'Precision visualization and viewpoints'}).locator('summary').click();await page.locator('#anchorA').selectOption('ecu-0');await page.locator('#anchorB').selectOption('ecu-1');await page.locator('#measureAnchors').click();assert.match(await page.locator('#anchorResult').textContent(),/configured anchor separation/);
  if(await page.locator('#saveView').isEnabled()){await page.locator('#projection').selectOption('orthographic');await page.locator('#sectionAxis').selectOption('y');await page.locator('#viewName').fill('Section A');await page.locator('#saveView').click();await page.locator('#sectionAxis').selectOption('off');await page.locator('#loadView').click();assert.equal(await page.locator('#sectionAxis').inputValue(),'y');}
+ // All admitted source search matches, including those beyond the former 500-row cap, are reachable.
+ await page.locator('#nav button[data-page-id=software]').click();
+ const denseSource=page.locator('#sourceText'),denseName=page.locator('#sourceName'),denseFind=page.locator('#sourceFind');
+ const savedDenseText=await denseSource.inputValue(),savedDenseName=await denseName.inputValue(),denseNeedle='source_full_result_fixture';
+ const denseText=Array(601).fill(denseNeedle).join('\n');
+ await denseSource.fill(denseText);await denseFind.fill(denseNeedle);await page.locator('#sourceSearchAll').click();
+ const denseResults=page.locator('#sourceMatches'),denseNext=denseResults.locator('[data-table-next]');
+ for(let i=0;i<3;i++){assert.equal(await denseNext.isEnabled(),true);await denseNext.click();}
+ assert.match(await denseResults.getByRole('status').textContent(),/Rows 601–601 of 601/);
+ assert.equal(await denseResults.locator('tbody tr').count(),1);
+ await denseResults.getByRole('button',{name:'Open match',exact:true}).click();
+ assert.deepEqual(await denseSource.evaluate(e=>[e.selectionStart,e.selectionEnd]),[denseText.length-denseNeedle.length,denseText.length]);
+ await denseName.fill('renamed-search-fixture.c');
+ await denseResults.getByRole('button',{name:'Open match',exact:true}).click();
+ assert.equal(await denseName.inputValue(),'renamed-search-fixture.c');
+ assert.match(await page.locator('#notice').textContent(),/document.*changed/i);
+ await denseFind.fill('');await page.locator('#sourceSearchAll').click();
+ assert.equal(await denseResults.locator('tbody tr').count(),0);
+ await denseName.fill(savedDenseName);await denseSource.fill(savedDenseText);
  await page.locator('#nav button[data-page-id=hardware]').click();assert.ok(await page.locator('#resourceBars progress').count()>0);assert.match(await page.locator('#observedHardwareSignals').textContent(),/Quality/);assert.deepEqual(errors,[]);
  }finally{await browser?.close();await host.close();}
 });

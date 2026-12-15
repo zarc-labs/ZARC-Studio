@@ -116,6 +116,31 @@ try{
  await check('keyboard-splitter',async()=>{await press('leftSplitter','Home');assert.equal(await page.locator('#leftSplitter').getAttribute('aria-valuenow'),'160');await page.keyboard.press('ArrowRight');assert.equal(await page.locator('#leftSplitter').getAttribute('aria-valuenow'),'170');await page.keyboard.press('End');assert.equal(await page.locator('#leftSplitter').getAttribute('aria-valuenow'),'340');});
  await check('split-without-drag',async()=>{await go('architecture');await page.locator('#splitPage').selectOption('vehicle');assert.ok(await page.locator('[data-page=vehicle]').isVisible());assert.equal(await page.locator('[data-page=vehicle]').getAttribute('role'),'region');assert.equal(await page.locator('[data-page=architecture]').getAttribute('role'),'tabpanel');assert.equal(await page.locator('#tab-vehicle').getAttribute('aria-selected'),'false');await scan('split-architecture-vehicle');await page.locator('#splitPage').selectOption('');});
  for(const [opener,dialog] of [['quickStart','quickDialog'],['newProject','newDialog'],['commands','commandDialog'],['settings','settingsDialog']]){await check('dialog-'+dialog,async()=>{await press(opener);const d=page.locator('#'+dialog);assert.ok(await d.isVisible());assert.ok(await d.getAttribute('aria-labelledby'));const snapshot=await d.ariaSnapshot();for(let i=0;i<25;i++){await page.keyboard.press('Tab');assert.ok(await d.evaluate(e=>e.contains(document.activeElement)));}for(let i=0;i<25;i++){await page.keyboard.press('Shift+Tab');assert.ok(await d.evaluate(e=>e.contains(document.activeElement)));}await scan('dialog/'+dialog);await page.keyboard.press('Escape');assert.equal(await d.isVisible(),false);assert.equal(await page.locator(':focus').getAttribute('id'),opener);return snapshot;});}
+ await check('presentation-preserves-workbench-and-accessible-camera',async()=>{
+   await go('architecture');await page.locator('#splitPage').selectOption('software');
+   const tabs=await page.locator('#workspaceTabs [role=tab]').allTextContents();
+   const title=await page.locator('#projectTitle').textContent();
+   await press('presentation');
+   assert.equal(await page.locator('body').evaluate(e=>e.classList.contains('presentation')),true);
+   assert.ok(await page.locator('[data-page=vehicle]').isVisible());
+   assert.equal(await page.locator('[data-page=architecture]').isVisible(),false);
+   for(const id of ['twinTextMode','twinTextExport','vehicleView','camera','studioLighting','quality'])assert.ok(await page.locator('#'+id).isVisible(),id);
+   await page.locator('#vehicleView').selectOption('solid');
+   await page.locator('#camera').selectOption('front');
+   assert.equal(await page.locator('#vehicleView').inputValue(),'solid');
+   assert.equal(await page.locator('#camera').inputValue(),'front');
+   await page.keyboard.press('Escape');
+   assert.equal(await page.locator('body').evaluate(e=>e.classList.contains('presentation')),false);
+   assert.ok(await page.locator('[data-page=architecture]').isVisible());
+   assert.ok(await page.locator('[data-page=software]').isVisible());
+   assert.equal(await page.locator('#splitPage').inputValue(),'software');
+   assert.deepEqual(await page.locator('#workspaceTabs [role=tab]').allTextContents(),tabs);
+   assert.equal(await page.locator('#projectTitle').textContent(),title);
+   assert.equal(await page.locator(':focus').getAttribute('id'),'presentation');
+   await page.locator('#splitPage').selectOption('');
+   await go('vehicle');await page.locator('#vehicleView').selectOption('xray');await page.locator('#camera').selectOption('engineering');
+   return {restored:true,accessibleCamera:true,projectUnchanged:true};
+ });
  await check('command-keyboard-result',async()=>{await press('commands');await page.locator('#commandQuery').fill('architecture');await page.keyboard.press('ArrowDown');assert.ok(await page.locator('#commandList button:focus').count());await page.keyboard.press('Enter');assert.ok(await page.locator('[data-page=architecture]').isVisible());});
  await check('form-native-required-validation',async()=>{await press('newProject');await page.locator('#newName').fill('');await page.locator('#newForm button').first().focus();await page.keyboard.press('Enter');assert.equal(await page.locator('#newName').evaluate(e=>e.validity.valueMissing),true);assert.ok(await page.locator('#newName').evaluate(e=>e.validationMessage.length>0));assert.equal(await page.locator(':focus').getAttribute('id'),'newName');await page.keyboard.press('Escape');});
  await check('live-recording-table-alternative',async()=>{await go('simulation');await press('simReset');await press('capture');await press('simStep');await press('capture');await press('liveTableRefresh');assert.ok(await page.locator('#liveSampleTable tbody tr').count()>0);assert.match(await page.locator('#liveTableStatus').textContent(),/Snapshot of/);await go('measurement');await press('inspectCapture');assert.match(await page.locator('#recordingInfo').textContent(),/Historical/);await scan('measurement/recording');});

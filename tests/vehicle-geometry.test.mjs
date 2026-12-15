@@ -344,3 +344,19 @@ test('fictional reference lamps use separate authored front and rear optical mat
   assert.ok(tail.baseColor[0]>tail.baseColor[1]*10);
  }
 });
+
+// Tileable procedural charts must remain usable after the GLB float32 conversion.
+test('all authored faces have noncollapsed, consistently oriented UV charts at every detail',()=>{
+ for(const kind of VEHICLE_KINDS)for(const detail of DETAIL_LEVELS){
+  const model=createVehicleGeometry(kind,{detail});
+  assert.ok(byteFloor(model)<geometryLimits.bytes);
+  for(const part of model.components){
+   const uv=new Float32Array(part.uvs);
+   for(let i=0;i<part.indices.length;i+=3){
+    const [a,b,c]=part.indices.slice(i,i+3).map(v=>v*2);
+    const area=(uv[b]-uv[a])*(uv[c+1]-uv[a+1])-(uv[b+1]-uv[a+1])*(uv[c]-uv[a]);
+    assert.ok(area>0,kind+' / '+detail+' / '+part.id+' / triangle '+i/3);
+   }
+  }
+ }
+});

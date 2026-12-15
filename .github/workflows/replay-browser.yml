@@ -1,17 +1,5 @@
 name: Offline replay browser
-on:
-  workflow_call:
-  pull_request:
-    paths:
-      - 'studio/**'
-      - 'index.html'
-      - 'lab/measurement.mjs'
-      - 'core/**'
-      - 'tools/replay-browser-smoke.mjs'
-      - '.github/workflows/replay-browser.yml'
-  push:
-    branches: [main]
-  workflow_dispatch:
+on: [workflow_call, workflow_dispatch]
 permissions:
   contents: read
 jobs:

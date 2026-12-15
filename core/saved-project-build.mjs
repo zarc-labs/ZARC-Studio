@@ -12,6 +12,8 @@ export async function saveAndStartProjectBuild({submitted,binding,snapshot,save,
  let stage='PREFLIGHT';
  try{
   need(typeof submitted==='string'&&submitted.length>0&&[binding,snapshot,save,context,status,start,digest].every(f=>typeof f==='function'),'Invalid save/build request');
+  const project=JSON.parse(submitted);
+  need(project!==null&&typeof project==='object'&&!Array.isArray(project),'Invalid project JSON object');
   const initial=captureBinding();need(initial,'Load a saved project before building');
   const unchanged=expected=>need(sameBinding(binding(),expected)&&snapshot()===submitted,'Workspace binding or editor changed');
   unchanged(initial);
@@ -25,7 +27,7 @@ export async function saveAndStartProjectBuild({submitted,binding,snapshot,save,
   need(typeof projectSha256==='string'&&/^[a-f0-9]{64}$/.test(projectSha256),'Project digest unavailable');
   unchanged(initial);
   stage='SAVE_REQUESTED';
-  await save(JSON.parse(submitted));
+  await save(project);
   stage='SAVED';
   const saved=captureBinding();need(saved&&saved.index===initial.index,'Saved binding unavailable or selection changed');
   unchanged(saved);

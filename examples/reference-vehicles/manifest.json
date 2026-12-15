@@ -2,7 +2,7 @@
   "schema": "zarc-studio.reference-vehicles/1",
   "classification": "REPOSITORY_AUTHORED_ILLUSTRATIVE",
   "source": "lab/vehicle-geometry.mjs::encodeReferenceGlb",
-  "sourceBlob": "d432f7017194f362a4cad10a600fcf0cb5d983b3",
+  "sourceBlob": "c5474f848ca66bd3d3c84a76c8360d774cce4d2b",
   "license": "Apache-2.0",
   "attribution": "ZARC Studio repository-authored reference geometry",
   "manufacturerAssets": false,
@@ -12,9 +12,9 @@
     {
       "kind": "EV",
       "path": "examples/reference-vehicles/ev.glb",
-      "bytes": 639680,
-      "sha256": "144062a0dde15581d11e265f2d13debc9f8a173e652eec0d050271ef6460f8e6",
-      "gitBlob": "f194f00a2d501df8b8688e4ff7d933dd54c6304c",
+      "bytes": 659264,
+      "sha256": "c150fdd3de3e8a480ff96dfdc414de6208c87d91535f0c98d88c22c205bfa9d3",
+      "gitBlob": "2acd055bc583f12bb5c190402d1592cb5ce4fb81",
       "triangles": 14684,
       "components": 41,
       "materials": 9
@@ -22,9 +22,9 @@
     {
       "kind": "ICE",
       "path": "examples/reference-vehicles/ice.glb",
-      "bytes": 640200,
-      "sha256": "304cd5a89bb27f16b731b9864a095dd01eb6b90db8b30a209920b2325423b5e6",
-      "gitBlob": "ffbfac8796fbf246817a0f7f369ed5e2b4e58c9d",
+      "bytes": 661256,
+      "sha256": "1d4bf8709cc3c70d7205ebffee6043d515518d19e1f138d26636c9be3a4b2ae5",
+      "gitBlob": "b38e8eae1b1172d6e9deaabf79f86c1b0bf0a579",
       "triangles": 14696,
       "components": 41,
       "materials": 9
@@ -32,9 +32,9 @@
     {
       "kind": "Hybrid",
       "path": "examples/reference-vehicles/hybrid.glb",
-      "bytes": 646456,
-      "sha256": "0363f49a5d1ab78413b77b31e04d593db95d8d2c904d060a1244dfaaabf8a36c",
-      "gitBlob": "11d789587decb9dba07d63ec7ba551d8a2c7d8e8",
+      "bytes": 667544,
+      "sha256": "41736705aba8d89921d9b025ed85fb59672e39957d737dbb84b0872f06cb8d7d",
+      "gitBlob": "e5bdcc217efee776a4e717f4c44a2a55a1ca277b",
       "triangles": 14768,
       "components": 42,
       "materials": 9
@@ -42,9 +42,9 @@
     {
       "kind": "Commercial",
       "path": "examples/reference-vehicles/commercial.glb",
-      "bytes": 696796,
-      "sha256": "a5b22a8fb2f82667653ff104c073646227ad02de8c0eb3d2a39318b745549ae8",
-      "gitBlob": "f30997ffa79690e433614cb7b119490bce8dea99",
+      "bytes": 721536,
+      "sha256": "c6fbfda12d2a80298c589112366a679f11a0417d301c7b80a4fa6db9d30283e9",
+      "gitBlob": "be8c88a7e417190be7bda884d492d671b76b1a3e",
       "triangles": 16688,
       "components": 41,
       "materials": 9

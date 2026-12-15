@@ -1,5 +1,5 @@
 name: WP06 accessibility browser
-on: [push, pull_request, workflow_call]
+on: [workflow_call, workflow_dispatch]
 permissions:
   contents: read
 jobs:

@@ -35,3 +35,15 @@ test('out of range and non-identifier replacements refuse',async()=>{
   const invalid=await fixture();invalid.renamePreview[0].character=0;invalid.renamePreview[0].endCharacter=4;
   await assert.rejects(applySemanticRename(docs,invalid,'long_name',digest));
 });
+test('partial identifier spans refuse without changing imported source',async()=>{
+  const original=[{name:'a.c',text:'int older; int behold; int old;'}];
+  const report=await fixture();
+  const edit={document:'src/a.c',sourceSha256:await digest(original[0].text),line:0,newText:'long_name',endLine:0};
+  for(const [character,endCharacter] of [[4,7],[18,21]]){
+    const partial={...report,totalEdits:1,renamePreview:[{...edit,character,endCharacter}]};
+    await assert.rejects(applySemanticRename(original,partial,'long_name',digest),/semantic rename/);
+    assert.equal(original[0].text,'int older; int behold; int old;');
+  }
+  const valid={...report,totalEdits:1,renamePreview:[{...edit,character:27,endCharacter:30}]};
+  assert.deepEqual(await applySemanticRename(original,valid,'long_name',digest),[{name:'a.c',text:'int older; int behold; int long_name;'}]);
+});
