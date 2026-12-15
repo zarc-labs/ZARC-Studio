@@ -32,7 +32,10 @@ export async function applySemanticRename(documents, report, identifier, digest)
     const group = groups.get(i);
     if (group.pin !== edit.sourceSha256) fail();
     const start = position(doc.text, edit.line, edit.character), end = position(doc.text, edit.endLine, edit.endCharacter);
-    if (start >= end || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(doc.text.slice(start,end))) fail();
+    // A rename preview must cover a complete ASCII identifier, not a substring.
+    const identifierChar = /[A-Za-z0-9_]/;
+    if (start >= end || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(doc.text.slice(start,end)) ||
+        identifierChar.test(doc.text[start-1] ?? '') || identifierChar.test(doc.text[end] ?? '')) fail();
     group.edits.push({start,end});
   }
   for (const [i, group] of groups) {
