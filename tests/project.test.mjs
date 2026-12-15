@@ -98,6 +98,15 @@ test('invalid graphs and packages are reported explicitly',()=>{
  copy.packages=[];
  assert.equal(validate(JSON.parse(JSON.stringify(copy))),true,'mutations must start from an admitted document');
 });
+test('portable project import and workspace replacement refuse duplicate prerequisites',()=>{
+ const valid=base(),w=createProjectWorkspace();
+ w.add(serializeProject(valid));const before=w.exportText();
+ const invalid=base();invalid.services.find(s=>s.id==='drive').requires=['motion','motion'];
+ const text=JSON.stringify(invalid);
+ for(const action of [()=>parseProject(text),()=>serializeProject(invalid),()=>w.replace(text)])
+  assert.throws(action,/Duplicate service prerequisite: drive/);
+ assert.equal(w.exportText(),before);
+});
 test('serialization refuses invalid hosted snapshots',()=>{
  assert.throws(()=>serializeProject({...base(),version:2}),/Invalid project document: Invalid project/);
  const dangling=base();
