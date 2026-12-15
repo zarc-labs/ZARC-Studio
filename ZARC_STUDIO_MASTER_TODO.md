@@ -9,7 +9,7 @@ Requirement verdicts stay owned by `requirements/register.json` and the ladder i
 a requirement: a task that claims TESTED must name requirements that are already
 TESTED, and ACCEPTED needs a named owner approval. The agent never signs acceptance.
 
-Progress: 1207 tasks; 120 implemented or better; 81 tested or better; 18 blocked; 501 not started.
+Progress: 1207 tasks; 121 implemented or better; 82 tested or better; 18 blocked; 499 not started.
 Blocked and not-applicable tasks are never counted as implemented features.
 
 Planning: 763 tasks name a controlled requirement, 444 argue a disposition for a dimension no requirement covers, 1207 carry a planned acceptance check and 1207 planned evidence artefacts. Planning is prospective:
@@ -229,14 +229,14 @@ not renumbered here; they still gate every task they describe.
 - [ ] UI-045 — Audit every visible button, menu, command and interaction. — `IN_PROGRESS`
 
 ## PHASE 6 — WORKSPACE AND PROJECT MANAGEMENT
-22 tasks, 8 implemented or better, 0 blocked, 22 requirement-linked, 0 dispositions
+22 tasks, 9 implemented or better, 0 blocked, 22 requirement-linked, 0 dispositions
 
 - [x] PRJ-001 — Create new projects. — `TESTED`
 - [x] PRJ-002 — Open existing projects. — `TESTED`
 - [ ] PRJ-003 — Import external projects. — `IN_PROGRESS`
 - [x] PRJ-004 — Export portable projects. — `TESTED`
 - [x] PRJ-005 — Implement project templates. — `TESTED`
-- [ ] PRJ-006 — Implement multi-project workspaces. (ready: prerequisites verified)
+- [x] PRJ-006 — Implement multi-project workspaces. — `TESTED`
 - [x] PRJ-007 — Implement project configuration. — `TESTED`
 - [ ] PRJ-008 — Implement project dependency management. — `IN_PROGRESS`
 - [x] PRJ-009 — Implement workspace validation. — `TESTED`
@@ -613,7 +613,7 @@ not renumbered here; they still gate every task they describe.
 - [x] SIM-020 — Implement simulation checkpointing. — `IMPLEMENTED`
 - [ ] SIM-021 — Implement simulation replay. — `IN_PROGRESS`
 - [ ] SIM-022 — Implement scenario management. — `IN_PROGRESS`
-- [ ] SIM-023 — Implement parameter sweeps.
+- [ ] SIM-023 — Implement parameter sweeps. — `IN_PROGRESS`
 - [x] SIM-024 — Implement reproducible randomized scenarios. — `IMPLEMENTED`
 - [x] SIM-025 — Implement bounded fault simulation for isolated models. — `IMPLEMENTED`
 - [ ] SIM-026 — Implement simulation-time synchronization. — `IN_PROGRESS`

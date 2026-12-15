@@ -12,3 +12,12 @@ examples/lab-project.json 3ce487609c465a29629a6c49ab4157daa4b7b16d
 examples/lab-vendor.json f1d4e5e8762a9ccd3a33fd6f24a7bd0f71008ef0
 No new run is asserted for the evidence-only revision. Reproduce with node --test tests/project.test.mjs.
 Executed positive results: TAP 624 every admitted kind and architecture combination creates a named project; 626 serialization is deterministic and preserves configuration metadata; 632 portable fixture valid and stable under round trip. Executed refusal: TAP 628 unsupported versions and malformed documents rejected; 629 invalid graphs and packages reported explicitly. Scope: admitted version-1 portable project configurations; no arbitrary foreign-format support, native build or product qualification claimed.
+
+Source reconciliation 2026-12-15 — retain historical evidence above.
+Exact tested revision c07c7cca34848ca27c8459b7bfff95741349388d; inspected merged revision 50066c20d895df286420399392d08e5650a49ee8.
+https://github.com/zarc-labs/ZARC-Studio/actions/runs/49655690322/job/152940304928
+lab/project.mjs 244757d402edf716f41279d753f8c68eddce1187
+tests/project.test.mjs e71c665005ddf2a2602d934299c35027d47efd07
+lab/domain.mjs c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa
+studio/app.mjs c864fb697b7710a9dfb71b600e82cbf37b78e330
+Observed successful cases: TAP 628 create configuration; 630 blank-name refusal without mutation; 631 deterministic serialization; 633 unsupported versions refused. Final npm test: 1059 total, 1030 passed, 29 skipped, 0 failures. Scope unchanged; independent acceptance NOT RUN.

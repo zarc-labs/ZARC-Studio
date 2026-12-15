@@ -1,0 +1,14 @@
+PRJ-006 — Implement multi-project workspaces.
+Source-backed reconciliation, 2026-12-15. Internal implementation testing only; independent acceptance NOT RUN.
+Exact tested revision: c07c7cca34848ca27c8459b7bfff95741349388d
+Inspected merged revision: 50066c20d895df286420399392d08e5650a49ee8
+Complete tracked file tree identity checked between tested revision and PR #588; the merged source retains the same implementation blobs. Executed npm test (scoped candidate verification, job 152940304928).
+https://github.com/zarc-labs/ZARC-Studio/actions/runs/49655690322/job/152940304928
+lab/project.mjs 244757d402edf716f41279d753f8c68eddce1187
+tests/project.test.mjs e71c665005ddf2a2602d934299c35027d47efd07
+studio/app.mjs c864fb697b7710a9dfb71b600e82cbf37b78e330
+studio/project-services.mjs 471b509b34c58b41701dd96bb44bb2417348d7b7
+tests/native-workspace-authority.test.mjs aedaef167de033d1f22db9e1d92399d6d7eff1ba
+lab/domain.mjs c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa
+Observed TAP 643: PRJ-006 multi-project workspace selects, closes and round-trips independent configurations; TAP 644: workspace duplicate, invalid graph, invalid selection and unsupported schema are transactional; TAP 645: workspace project-count and UTF-8 byte bounds refuse excess input without partial publication; TAP 908: PRJ-006 durable workspace saves independently of single projects and restores previous revisions. Final npm test summary: 1059 total, 1030 passed, 29 skipped, 0 failures; skipped tests not claimed.
+Source inspection: createProjectWorkspace maintains bounded independent snapshots; studio/app.mjs calls the workspace model for selection, close, export and restore. Project-services provides revision-bound local retention. Dependencies: PRJ-001 TESTED; linked STU-DATA-001 TESTED. Scope: admitted version-1 configuration workspaces, not arbitrary foreign formats, distributed collaboration, safety certification or acceptance.
