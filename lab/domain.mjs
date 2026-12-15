@@ -33,6 +33,7 @@ function createLabDomain(){
   const em=new Map(p.ecus.map(e=>[e.id,e])),sm=new Map(p.services.map(s=>[s.id,s])),load=new Map();
   for(const s of p.services){
    if(!ident(s.id)||!label(s.name)||!ident(s.signal)||!label(s.unit)||!finite(s.cpu,0,10000)||!label(s.version)||!Array.isArray(s.requires)||s.requires.some(d=>!sm.has(d)||d===s.id)||!em.has(s.ecu))fail("Invalid service");
+   if(new Set(s.requires).size!==s.requires.length)fail("Duplicate service prerequisite: "+s.id);
    const e=em.get(s.ecu);if(!e.capabilities.includes("simulation"))fail("Incompatible service host");load.set(e.id,(load.get(e.id)||0)+s.cpu);
   }
   for(const e of p.ecus)if((load.get(e.id)||0)>e.cpu)fail("CPU budget exceeded");

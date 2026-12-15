@@ -33,10 +33,18 @@ test('direct source trace pins and unique selectors resolve in current checkout'
         // Retain the historical pin; admit only the exact blank-name validation successor.
         assert.equal(gitBlob(execFileSync('git',['cat-file','blob',a.blob])),a.blob);
         assert.equal(gitBlob(b),'244757d402edf716f41279d753f8c68eddce1187',row.requirement_id+' '+a.path);
-      }else if(row.requirement_id==='STU-DATA-001'&&a.path==='tests/project.test.mjs'&&a.blob==='70e7e74e6e087afed2f95333d513b9a380fcbc21'){
-        // The existing selectors are still required; new regression cases extend them.
+      }else if(a.path==='lab/domain.mjs'&&a.blob==='c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa'){
+        // PRJ-008 adds duplicate prerequisite refusal; preserve original evidence and selectors.
         assert.equal(gitBlob(execFileSync('git',['cat-file','blob',a.blob])),a.blob);
-        assert.equal(gitBlob(b),'e71c665005ddf2a2602d934299c35027d47efd07',row.requirement_id+' '+a.path);
+        assert.equal(gitBlob(b),'56ac866fd04573325f72ffadd0a3fb071bce1eb0',row.requirement_id+' '+a.path);
+      }else if(a.path==='tests/lab.test.mjs'&&a.blob==='552b5f67c41d717799e5d8a6a31a7a4898b7b98c'){
+        // PRJ-008 adds regression cases without replacing the historical test anchors.
+        assert.equal(gitBlob(execFileSync('git',['cat-file','blob',a.blob])),a.blob);
+        assert.equal(gitBlob(b),'f67402662d09d82ee9ae3ca136c6e2bafe3f3054',row.requirement_id+' '+a.path);
+      }else if(row.requirement_id==='STU-DATA-001'&&a.path==='tests/project.test.mjs'&&a.blob==='70e7e74e6e087afed2f95333d513b9a380fcbc21'){
+        // The existing selectors are still required; PRJ-008 extends the admitted regressions.
+        assert.equal(gitBlob(execFileSync('git',['cat-file','blob',a.blob])),a.blob);
+        assert.equal(gitBlob(b),'fc5f09d9e40ce298e4501aafba3fdfb05cf6bc45',row.requirement_id+' '+a.path);
       }else{
         assert.equal(gitBlob(b),a.blob,row.requirement_id+' '+a.path);
       }
