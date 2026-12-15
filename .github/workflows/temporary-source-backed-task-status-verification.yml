@@ -1,0 +1,43 @@
+name: Scoped main source status delta verification
+on:
+  push:
+    branches: [ops/verify-main-source-status-delta-20261215]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: 95df1acbbffa17573c18409eaf4a8ee87f4f4c73
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - name: Regenerate controlled task publications and reject drift
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "95df1acbbffa17573c18409eaf4a8ee87f4f4c73"
+          python tools/tasks.py
+          python tools/tasks.py --self-test
+          python tools/tasks.py --generate
+          git --no-pager diff --no-color --exit-code -- ZARC_STUDIO_MASTER_TODO.md docs/studio-progress.md
+      - name: Exercise queue regressions and actual controlled register
+        run: |
+          set -eu
+          python tools/task-queue.py --self-test
+          python tools/task-queue.py --state all > "$RUNNER_TEMP/tasks.json"
+          python tools/task-queue.py --state ready > "$RUNNER_TEMP/ready.json"
+          python tools/task-queue.py --state waiting > "$RUNNER_TEMP/waiting.json"
+          python tools/task-queue.py --state blocked > "$RUNNER_TEMP/blocked.json"
+          python -m json.tool "$RUNNER_TEMP/ready.json" > /dev/null
+          python tools/task-queue.py --state all --requirement STU-SIM-004 > "$RUNNER_TEMP/sim-tasks.json"
+          python -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["count"] > 0; assert all("STU-SIM-004" in t["requirements"] for t in d["tasks"])' "$RUNNER_TEMP/sim-tasks.json"
+          if python tools/task-queue.py --requirement STU-GHOST-999; then
+            echo "Unknown requirement should be rejected" >&2
+            exit 1
+          fi
+          git diff --exit-code
