@@ -843,6 +843,18 @@
         "tests/project-paths.test.mjs"
       ],
       "rationale": "Expose the pure path admission model to an explicit local operator; no filesystem reads or writes."
+    },
+    {
+      "id": "project-artifacts-cli",
+      "decision": "adapter",
+      "layer": "cli",
+      "paths": [
+        "cli/project-artifacts.mjs"
+      ],
+      "tests": [
+        "tests/project-artifacts.test.mjs"
+      ],
+      "rationale": "Reuse the validated collaboration metadata ledger to expose only bounded offline artifact inventory for an explicitly selected local file; no artifact content disclosure, live authorization or runtime authority."
     }
   ]
 }
