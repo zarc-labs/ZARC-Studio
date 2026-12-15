@@ -12,9 +12,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - revision: 9f993d70ba4d8059db29762cdda1d84f1e5c1638
+          - revision: e4150cf420dd261289efb58cf04d7f9b09af7fcd
             suite: tests/project-watch.test.mjs
-          - revision: 9489912b0d3e36b1f8e1802827a4b281c36c1cd4
+          - revision: d2d20ce1897f3a6f762fcf2fcd1399e1df9ac4f7
             suite: tests/project-autosave.test.mjs
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
