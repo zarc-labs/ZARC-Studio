@@ -1,0 +1,34 @@
+name: Scoped PRJ-022 configuration sharing verification
+on:
+  push:
+    branches: [ops/verify-prj-022-sharing-20261215]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 6b69c539b13332ae3d7ec41af755dbeefde44682
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Verify exact candidate
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "6b69c539b13332ae3d7ec41af755dbeefde44682"
+          npm ci --ignore-scripts --no-audit --no-fund
+          node --test tests/project-sharing-package.test.mjs tests/project.test.mjs
+          python tools/architecture.py --generate
+          git diff --exit-code -- docs/architecture-boundaries.md
+          python tools/architecture.py
+          python tools/tasks.py
+          npm test
+          git diff --exit-code
