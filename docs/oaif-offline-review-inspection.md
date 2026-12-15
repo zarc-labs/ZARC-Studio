@@ -25,9 +25,9 @@ only trusted producer output; JSON parsing is not a general canonical
 JSON or arbitrary untrusted-document validator.
 
 Tests: node --test tests/oaif-review-inspection.test.mjs. The existing
-npm test runner discovers the suite. There is no browser UI integration,
-network access, command execution, live vehicle access, or authority
-change. Exact upstream validator comparison, UI integration, data rights,
+npm test runner discovers the suite. The CLI has no network access, command execution, live vehicle access, or
+authority change. The separate workspace panel is described below. Exact
+upstream validator comparison, data rights,
 independent qualification and authorized product admission remain pending.
 
 ## Workspace inspection
@@ -46,3 +46,23 @@ No general signal import, unit conversion, target data or native execution.
 Run node --test tests/oaif-review-inspection.test.mjs tests/oaif-review-panel.test.mjs.
 Architecture classification and publication are reconciled for both increments.
 Actual browser interaction and complete repository verification remain required.
+
+## Consolidated verification update — 2026-12-15
+
+The trusted Node workspace host now serves both review modules from its
+explicit static asset list. No API route or native authorization changes.
+The existing browser-smoke campaign checks actual served module bytes,
+local file import, digest mismatch, pagination/filtering, unavailable
+versus zero, diagnostic quality, clear, and isolation from the existing
+recording and project. Run the existing smoke command with a properly
+installed Studio and loopback server.
+
+Seven Node test methods passed in Node 22.16.0 using four locally
+reconstructed files whose Git blob hashes match the #555 head exactly.
+Browser execution could not start: the provided Chromium environment
+blocked navigation to the local loopback test page (ERR_BLOCKED_BY_ADMINISTRATOR).
+This is a blocked test, not a browser failure in the application and not
+a passing browser result. The full architecture checker, complete Studio
+suite, trusted host execution and full cross-repository campaign remain
+NOT RUN. The original #554 and #555 histories are preserved in this
+integration candidate. No production acceptance or admission is asserted.
