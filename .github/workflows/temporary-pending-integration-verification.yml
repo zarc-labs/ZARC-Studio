@@ -1,0 +1,95 @@
+name: Scoped pending integration verification
+on:
+  push:
+    branches: [ops/verify-pending-integration-20261215]
+permissions:
+  contents: read
+jobs:
+  project-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: fbea1e26613efc1bc99acd6a57168e1737b7de11
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "fbea1e26613efc1bc99acd6a57168e1737b7de11"
+          python tools/tasks.py
+          python tools/tasks.py --self-test
+          python tools/tasks.py --generate
+          git --no-pager diff --no-color --exit-code -- ZARC_STUDIO_MASTER_TODO.md docs/studio-progress.md
+          python tools/task-queue.py --self-test
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm test
+  renderer-unit-and-measurement:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 7416af87e4a629867b0c816dab1040832af81ff8
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "7416af87e4a629867b0c816dab1040832af81ff8"
+          npm ci --ignore-scripts --no-audit --no-fund
+          node tools/graphics-dependency.mjs --check runtime
+          node --test tests/measurement-presentation-range.test.mjs tests/wp09-renderer-frame.test.mjs
+          npm test
+  actual-render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [default, software]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 7416af87e4a629867b0c816dab1040832af81ff8
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "7416af87e4a629867b0c816dab1040832af81ff8"
+          npm ci --ignore-scripts
+          node tools/graphics-dependency.mjs --check runtime
+          node --test tests/wp09-renderer-frame.test.mjs tests/vehicle-geometry.test.mjs tests/gltf.test.mjs tests/visualization-controls.test.mjs tests/cinematic-visualization.test.mjs tests/automotive-pbr.test.mjs tests/photographic-studio-environment.test.mjs
+          node tools/make-reference-assets.mjs
+          npm install --ignore-scripts --no-save --no-package-lock playwright@1.58.2
+          npx playwright install --with-deps chromium
+      - name: Execute actual diagnostic render matrix
+        env:
+          ZARC_GPU_PROFILE: ${{ matrix.profile }}
+        run: |
+          set -euo pipefail
+          mkdir -p build/browser
+          python -m http.server 8760 --bind 127.0.0.1 > build/browser/visualization-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8760/ > /dev/null && break; sleep 1; done
+          node tools/visualization-qualification.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: pending-integration-render-${{ matrix.profile }}
+          path: build/browser/
