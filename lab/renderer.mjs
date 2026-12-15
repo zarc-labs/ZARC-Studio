@@ -74,6 +74,11 @@ export function advanceWalkPose(pose,action,step=.2){
  if(eye.some(v=>Math.abs(v)>50)||target.some(v=>Math.abs(v)>100))throw Error('Walkthrough boundary reached');
  return {alpha,beta,radius:pose.radius,target,projection:'perspective'};
 }
+// Wheel angles use the current logical travel, never a previous render-frame value.
+export function wheelRotationForTravel(position,radius,sign=1){
+ if(!Number.isFinite(radius)||radius<=0||(sign!==1&&sign!==-1))throw Error('Invalid wheel rotation geometry');
+ return Number.isFinite(position)?sign*position/radius:0;
+}
 export function approachOpacity(current,target,seconds,instant=false){
  if(![current,target,seconds].every(Number.isFinite)||current<0||current>1||target<0||target>1||seconds<0)throw Error('Invalid opacity transition');
  const next=instant?target:current+(target-current)*Math.min(1,seconds*12);
@@ -427,7 +432,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
  const opacityTargets=new Map();let walkthrough=false,videoSize=null,videoCapture=null;
  const assetSurfaces=new Map(),assetTextures=new Map(),assetWheels=[],defaultAssetSurface=Object.freeze({name:'default glTF',baseColor:[1,1,1,1],metallic:1,roughness:1,doubleSided:false,texture:null,alphaMode:'OPAQUE'});let assetJob=null,disposed=false;
  let qualityMode='auto',scaling=1,flowLimit=MAX_FLOWS,flows=true,reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches??false;
- let motionState=null,pitch=0,roll=0,spin=0,degraded=false,idleEnabled=false,forcedContinuous=false,idle=false,wakeUntil=performance.now()+1500;
+ let motionState=null,pitch=0,roll=0,degraded=false,idleEnabled=false,forcedContinuous=false,idle=false,wakeUntil=performance.now()+1500;
  let loopController=null;const pendingCaptures=new Set();
  const visibleViewport=()=>!document.hidden&&canvas.isConnected&&canvas.clientWidth>0&&canvas.clientHeight>0;
  function wake(ms=1000){if(disposed)return;wakeUntil=Math.max(wakeUntil,performance.now()+ms);if(visibleViewport())loopController?.resume();}
@@ -614,17 +619,16 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   for(const [material,target] of opacityTargets){const value=approachOpacity(material.alpha,target,dt,reduced||userReduced);setAlpha(material,value);if(value===target)opacityTargets.delete(material);}
   explode+=(explodeTarget-explode)*(reduced||userReduced?1:Math.min(1,dt*6));if(orbit&&!reduced&&!userReduced)camera.alpha+=dt*.15;updateOrtho();
   for(const p of parts){if(Math.abs(p.explode.y)>0&&p.mesh.isEnabled())p.mesh.position.y=p.base.y+p.explode.y*explode}
-  for(const p of authoredParts)if(p.mesh.isEnabled()){p.mesh.position.set(p.base.x+p.offset.x*explode,p.base.y+p.offset.y*explode,p.base.z+p.offset.z*explode);if(p.wheel&&motionState)p.mesh.rotation.z=-spin*.36/p.wheel.radius;}
+  for(const p of authoredParts)if(p.mesh.isEnabled()){p.mesh.position.set(p.base.x+p.offset.x*explode,p.base.y+p.offset.y*explode,p.base.z+p.offset.z*explode);if(p.wheel&&motionState)p.mesh.rotation.z=wheelRotationForTravel(motionState.position,p.wheel.radius,-1);}
   for(const [id,marker] of markers){marker.position.y=marker.metadata.y+explode*.95;if(!reduced&&!userReduced)marker.rotation.y+=dt*.6;const pulse=(id===selected||additionalSelection.has(id))&&!reduced&&!userReduced?1+Math.sin(now/260)*.08:1;marker.scaling.set(pulse,1,pulse)}
   if(motionState){
    const targetPitch=clamp(-motionState.acceleration*.012,-.05,.05),targetRoll=clamp(-motionState.steering*motionState.speed*.0014,-.07,.07);
    pitch+=(targetPitch-pitch)*(reduced||userReduced?1:Math.min(1,dt*4));roll+=(targetRoll-roll)*(reduced||userReduced?1:Math.min(1,dt*4));
    shell.rotation.x=pitch;shell.rotation.z=roll;root.rotation.y=motionState.heading;
    // Travel is determined by the model's logical position, not wall-clock render frames.
-   spin=Number.isFinite(motionState.position)?motionState.position/.36:0;
-   for(const axle of wheelSpin)axle.rotation.y=spin;
+   for(const axle of wheelSpin)axle.rotation.y=wheelRotationForTravel(motionState.position,.36);
    for(const pivot of wheelPivots)pivot.rotation.y=-motionState.steering*.42;
-   for(const wheel of assetWheels)wheel.pivot.rotation[wheel.axis]=spin*.36/wheel.radius*wheel.sign;
+   for(const wheel of assetWheels)wheel.pivot.rotation[wheel.axis]=wheelRotationForTravel(motionState.position,wheel.radius,wheel.sign);
   }
   if(flows&&!reduced&&!userReduced)for(let i=0,n=Math.min(packets.length,flowLimit);i<n;i++){const packet=packets[i];
    packet.t=(packet.t+dt*packet.speed)%1;
