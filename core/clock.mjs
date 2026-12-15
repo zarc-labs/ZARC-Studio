@@ -40,12 +40,21 @@ export class Clock{
   expect(Number.isFinite(deltaMs),'invalid-input','Delta must be a finite number of milliseconds');
   expect(deltaMs>=0,'invalid-input','Delta must not be negative',{deltaMs});
   const clamped=Math.min(deltaMs,MAX_STEP_MS);
-  this.droppedMs+=deltaMs-clamped;this.pendingMs+=clamped;
-  let fired=0;
-  while(this.pendingMs>=this.stepMs&&fired<this.maxTicks){
-   this.#tick();this.pendingMs-=this.stepMs;fired+=1;
+  // Calculate the prospective state first: an overflow must not partially advance a run.
+  let dropped=this.droppedMs+(deltaMs-clamped),pending=this.pendingMs+clamped;
+  let ticks=this.ticks,elapsed=this.elapsedMs,fired=0;
+  expect(Number.isFinite(dropped)&&Number.isFinite(pending),CODES.LIMIT_EXCEEDED,'Clock accumulation range exhausted');
+  while(pending>=this.stepMs&&fired<this.maxTicks){
+   const next=ticks+1,nextElapsed=next*this.stepMs;
+   expect(Number.isSafeInteger(next)&&Number.isFinite(nextElapsed),CODES.LIMIT_EXCEEDED,'Logical clock range exhausted');
+   ticks=next;elapsed=nextElapsed;pending-=this.stepMs;fired+=1;
   }
-  if(this.pendingMs>=this.stepMs){const excess=Math.floor(this.pendingMs/this.stepMs)*this.stepMs;this.pendingMs-=excess;this.droppedMs+=excess}
+  if(pending>=this.stepMs){
+   // Remainder avoids overflow in the quotient for tiny positive steps.
+   const remainder=pending%this.stepMs;dropped+=pending-remainder;pending=remainder;
+  }
+  expect(Number.isFinite(dropped)&&Number.isFinite(pending),CODES.LIMIT_EXCEEDED,'Clock accumulation range exhausted');
+  this.droppedMs=dropped;this.pendingMs=pending;this.ticks=ticks;this.elapsedMs=elapsed;
   return fired;
  }
  /** Elapsed time expressed in seconds. @returns {number} */
