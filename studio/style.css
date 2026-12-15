@@ -92,3 +92,44 @@ button,input,select,textarea,summary{min-height:24px}input[type=checkbox],input[
 
 /* Keep the inspector's comparison checkbox within its flex-row label at enlarged text spacing. */
 .inspector input:is([type=checkbox],[type=radio]){inline-size:24px;min-inline-size:24px;block-size:24px;min-block-size:24px;flex:0 0 24px}
+
+/* UX refinement: visual hierarchy across the shared shell and local search dialog.
+   Keep the existing contrast-qualified field edges, focus rings, layout tracks
+   and control dimensions. Decorative depth is omitted in contrast modes. */
+:root{--ux-space-2:8px;--ux-space-3:12px;--ux-space-4:16px;--ux-radius:10px}
+#commandDialog{width:min(44rem,calc(100% - 24px))}
+#commandQuery,#commandFilter{inline-size:100%}
+#commandList{max-block-size:min(46vh,27rem);overflow:auto;padding:4px;scroll-padding-block:var(--ux-space-2)}
+#commandList button{padding:var(--ux-space-3);scroll-margin-block:var(--ux-space-2);border-radius:var(--ux-radius)}
+#commandList button strong{font-weight:650}
+#quickContextList{padding-inline-start:1.35em;margin-block:var(--ux-space-2) var(--ux-space-4)}
+#quickContextList li+li{margin-block-start:var(--ux-space-2)}
+#quickContextTitle{margin-block-start:var(--ux-space-3)}
+#projectTitle,.metric strong,#hudSpeed{font-variant-numeric:tabular-nums}
+@media (forced-colors:none){
+ :root:not([data-theme=contrast]) .topbar{
+  background:linear-gradient(180deg,var(--raised),var(--surface));
+ }
+ :root:not([data-theme=contrast]) #workbench{
+  background:var(--bg);
+ }
+ :root:not([data-theme=contrast]) #nav button[aria-current=page]{
+  box-shadow:inset 3px 0 0 var(--accent);
+  font-weight:650;
+ }
+ :root[dir=rtl]:not([data-theme=contrast]) #nav button[aria-current=page]{
+  box-shadow:inset -3px 0 0 var(--accent);
+ }
+ :root:not([data-theme=contrast]) .metric,
+ :root:not([data-theme=contrast]) .vehicle-tools{
+  background:linear-gradient(145deg,var(--surface),var(--bg));
+  border-radius:var(--ux-radius);
+ }
+ :root:not([data-theme=contrast]) dialog{
+  box-shadow:0 20px 60px rgb(0 0 0 / .32);
+ }
+ :root:not([data-theme=contrast]) #quickContextTitle{
+  border-block-start:1px solid var(--line);
+  padding-block-start:var(--ux-space-3);
+ }
+}
