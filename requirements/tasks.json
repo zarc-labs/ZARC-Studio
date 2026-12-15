@@ -6018,12 +6018,14 @@
       "priority": "P0/P1",
       "priority_default": false,
       "description": "Implement file watching.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "PRJ-001"
       ],
-      "commit": null,
-      "tests": [],
+      "commit": "e4150cf420dd261289efb58cf04d7f9b09af7fcd",
+      "tests": [
+        "node --test tests/project-watch.test.mjs tests/storage.test.mjs; npm test (scoped local CLI candidate, run 49662375890 job 152964179917)"
+      ],
       "evidence": [],
       "blocker": null,
       "requirements": [
@@ -35569,12 +35571,14 @@
       "priority": "P0",
       "priority_default": true,
       "description": "Safety applicability register.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "CTL-001"
       ],
-      "commit": null,
-      "tests": [],
+      "commit": "64f0045d28f2285eef3c69a04123e42f9e27b28a",
+      "tests": [
+        "python -m unittest discover -s tests -p test_safety_applicability.py -v; repeated CLI output comparison (3 tests passed, run 49662749388 job 152965526350)"
+      ],
       "evidence": [],
       "blocker": null,
       "requirements": [

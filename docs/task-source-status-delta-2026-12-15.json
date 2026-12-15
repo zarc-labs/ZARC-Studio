@@ -1,0 +1,61 @@
+{
+  "schema": "studio.task-source-status-delta/1",
+  "scope": "SCOPED_MAIN_SOURCE_RECONCILIATION_NOT_FULL_ACCEPTANCE_AUDIT",
+  "baseline_commit": "e84e795b94fc988af03e28340aa51c8ad541e1d0",
+  "baseline_tree": "97096289cf059e43e33d0dd7f533f915d77cb82e",
+  "prior_inventory": "docs/task-source-status-inventory-2026-12-15.json",
+  "input_task_blob": "b44e3f60e42f8770ba44287101055f77cf22a6ff",
+  "input_requirement_blob": "748e3af9a41ffd685b510675873fa0397498e9ff",
+  "counts_before": {
+    "TESTED": 82,
+    "IMPLEMENTED": 39,
+    "NOT_STARTED": 499,
+    "NOT_APPLICABLE": 1,
+    "IN_PROGRESS": 568,
+    "BLOCKED": 18
+  },
+  "counts_after": {
+    "TESTED": 82,
+    "IMPLEMENTED": 39,
+    "NOT_STARTED": 497,
+    "NOT_APPLICABLE": 1,
+    "IN_PROGRESS": 570,
+    "BLOCKED": 18
+  },
+  "reviewed": [
+    {
+      "id": "PRJ-010",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_and_test_blobs_matching_main": {
+        "cli/project-watch.mjs": "cf18ac8f9c075856f49f695616d454218a6a40a7",
+        "tests/project-watch.test.mjs": "402750ec0b6cc28065c8d3a6bd6b4b608c86c914",
+        "services/storage.mjs": "7765abc4d3c4af335ff963201f30c24d9f0f85e1",
+        "lab/project.mjs": "244757d402edf716f41279d753f8c68eddce1187",
+        "lab/domain.mjs": "c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa"
+      },
+      "executed_candidate": "e4150cf420dd261289efb58cf04d7f9b09af7fcd",
+      "run": 49662375890,
+      "job": 152964179917,
+      "remaining": "Sampled local CLI only; editor integration, recursive monitoring, OS event delivery and cross-platform qualification remain open."
+    },
+    {
+      "id": "CTL-023",
+      "previous": "NOT_STARTED",
+      "proposed": "IN_PROGRESS",
+      "source_and_test_blobs_matching_main": {
+        "tools/safety_applicability.py": "bf831da95777bf3c8010879facb483f06c51f5e2",
+        "tests/test_safety_applicability.py": "65d851e03ee51a1aa37e628a6e02c149a2f06c51",
+        "docs/governance/cr-001-safety-qualification-direction.json": "66ecb412f73ab89bb14758d048aaead389d73b1d",
+        "requirements/standards-applicability.json": "4c45175b6630845c61ba08d5b4cc4b3b6fd12f93"
+      },
+      "executed_candidate": "64f0045d28f2285eef3c69a04123e42f9e27b28a",
+      "run": 49662749388,
+      "job": 152965526350,
+      "remaining": "Read-only register view, nine work products and two standards. Configuration-specific applicability, independent review and STU-SAFE-002 (DRAFT) remain open."
+    }
+  ],
+  "unreviewed_task_count": 1205,
+  "requirements_changed": 0,
+  "limitations": "Only two newly merged scoped implementations reviewed here. Open PRs are not main evidence. No requirement or independent acceptance promotion. PR #600 overlaps PRJ-010 and must reconcile this register change before merge."
+}
