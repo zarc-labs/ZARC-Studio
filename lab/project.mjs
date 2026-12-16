@@ -1,14 +1,17 @@
 import {template,validate} from './domain.mjs';
 import {createScene} from './scene-model.mjs';
+import {validateEnvironmentDocument} from './environment-generator.mjs';
 
 /* Portable project documents keep the admitted version-1 configuration only.
    Captures, reports, assets, undo history and simulation state are session data
    and never travel with a project. Import and export share one UTF-8 byte cap.
    The scene editor document (W1-SCENE) is part of the admitted configuration:
    hierarchy, transforms, layers, metadata and collision declarations persist
-   with the project and survive save/reopen. */
+   with the project and survive save/reopen. A generated/custom environment
+   document (W1-ENV-WORLD, mission §12) also persists with the project: it is
+   admitted through the environment validator and travels as configuration. */
 export const MAX_PROJECT_BYTES=2000000;
-const PROJECT_CONFIGURATION=Object.freeze(['version','name','kind','architecture','parameters','ecus','services','links','packages','scene']);
+const PROJECT_CONFIGURATION=Object.freeze(['version','name','kind','architecture','parameters','ecus','services','links','packages','scene','environment']);
 /* Persistence scope declaration. Single source of truth for what a portable
    project or workspace document carries and which session state it deliberately
    does not. The Studio UI, docs/project-storage.md and the scope tests read this
@@ -25,12 +28,19 @@ function configuration(source){
  // A document written before the scene editor schema carries no scene; admit
  // the empty default so every persisted project owns one authoritative scene.
  document.scene=copy.scene??createScene();
+ // A document written before the environment schema carries no environment;
+ // null keeps the project environment-free until one is generated or imported.
+ document.environment=copy.environment??null;
  return document;
 }
 function checked(source){
  const document=configuration(source);
  if(typeof document.name==='string'&&!document.name.trim())throw new Error('Invalid project document: Project name must not be blank');
  try{validate(document)}catch(error){throw new Error('Invalid project document: '+error.message)}
+ if(document.environment!==null){
+  try{document.environment=validateEnvironmentDocument(document.environment)}
+  catch(error){throw new Error('Invalid project document: environment '+error.message)}
+ }
  return document;
 }
 /* Replacement ordering and session identity are deliberately separate. A newer
