@@ -917,6 +917,23 @@
       "rationale": "Reuse the bounded deterministic physics kernel, tire, powertrain and vehicle-dynamics models; every result is simulated or estimated, never physical validation."
     },
     {
+      "id": "test-engineering-models",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-test-model.mjs",
+        "lab/w3-test-execution.mjs",
+        "lab/w3-test-report.mjs"
+      ],
+      "tests": [
+        "tests/w3-test-model.test.mjs",
+        "tests/w3-test-execution.test.mjs",
+        "tests/w3-test-report.test.mjs",
+        "tests/w3-test-run.test.mjs"
+      ],
+      "rationale": "Reuse the bounded deterministic test-engineering model, execution accounting and report generation; cases are generated from published contracts, outcomes record their measured/simulated/declared basis, coverage is never invented, and no physical qualification is claimed."
+    },
+    {
       "id": "signal-views",
       "decision": "reuse",
       "layer": "domain",
