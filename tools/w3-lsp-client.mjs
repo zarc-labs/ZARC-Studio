@@ -78,7 +78,10 @@ export function parseMessageStream(bytes,{outputBytes=LSP_CLIENT_LIMITS.OUTPUT_B
  const messages=[];
  let offset=0;
  while(offset<bytes.length){
-  const headerEnd=bytes.indexOf('\r\n\r\n',offset,offset+8192+4);
+  const windowEnd=Math.min(bytes.length,offset+8192+4);
+  const localHeaderEnd=bytes.subarray(offset,windowEnd).indexOf('\r\n\r\n');
+  if(localHeaderEnd<0)throw Error('lsp output contains an incomplete frame header');
+  const headerEnd=offset+localHeaderEnd;
   if(headerEnd<0)throw Error('lsp output contains an incomplete frame header');
   const header=bytes.toString('ascii',offset,headerEnd);
   const lengths=header.split('\r\n').filter(line=>line.toLowerCase().startsWith('content-length:'));
