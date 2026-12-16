@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """CTL-011: read-only candidate target hardware inventory, not qualification."""
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -72,9 +73,19 @@ def read_report(root=ROOT):
     return result
 
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true",
+                        help="validate the direction inventory and print a one-line verdict")
+    args = parser.parse_args(argv)
     try:
-        print(json.dumps(read_report(), indent=2, ensure_ascii=False))
+        result = read_report()
+        if args.check:
+            candidates = sum(len(group["candidates"]) for group in result["groups"])
+            print("hardware compatibility: OK candidates=%d qualified=%d execution=NOT RUN acceptance=NOT RUN"
+                  % (candidates, result["qualified_configurations"]))
+            return 0
+        print(json.dumps(result, indent=2, ensure_ascii=False))
     except (OSError, ValueError, TypeError) as error:
         print("hardware compatibility: " + str(error), file=sys.stderr)
         return 1

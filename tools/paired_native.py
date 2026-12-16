@@ -31,6 +31,32 @@ def assess(tap):
         results[name] = ("PASS" if matches == [("ok", "")] else "FAIL_OR_NOT_RUN")
     return results
 
+def check(source, commit):
+    """Validate the exact-revision source preconditions of run() without
+    executing any native campaign; every execution field stays NOT RUN. The
+    Studio tree state is reported as data: run() still requires both trees
+    clean before launching."""
+    studio = Path(__file__).resolve().parents[1]
+    source = source.resolve()
+    if not re.fullmatch(r"[a-f0-9]{40}", commit) or git(source, "rev-parse", "HEAD") != commit:
+        raise ValueError("Exact ZARC revision required")
+    if source == studio:
+        raise ValueError("Use separate source and an external evidence directory")
+    if git(source, "status", "--porcelain", "--untracked-files=no"):
+        raise ValueError("Tracked source must be clean")
+    manifest = source / "docs/requirements/5.0.0/manifest.json"
+    report = {
+        "schema": "zarc.studio.paired-native-host-check/1",
+        "zarc_commit": commit, "studio_commit": git(studio, "rev-parse", "HEAD"),
+        "studio_tracked_clean": not git(studio, "status", "--porcelain", "--untracked-files=no"),
+        "requirements_manifest_sha256": hashlib.sha256(manifest.read_bytes()).hexdigest(),
+        "preconditions": "OK", "native_campaign": "NOT RUN",
+        "emulator_campaign": "NOT RUN", "physical_hardware": "NOT RUN",
+        "requirement_acceptance": "NOT RUN",
+    }
+    print(json.dumps(report, indent=2))
+    return 0
+
 def run(source, commit, output):
     studio = Path(__file__).resolve().parents[1]
     source, output = source.resolve(), output.resolve()
@@ -83,9 +109,17 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--commit", required=True)
-    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--check", action="store_true",
+                        help="validate exact-revision preconditions without running the native campaign")
     args = parser.parse_args()
     try:
+        if args.check:
+            if args.output is not None:
+                parser.error("--output is not used with --check")
+            sys.exit(check(args.source, args.commit))
+        if args.output is None:
+            parser.error("--output is required unless --check is given")
         sys.exit(run(args.source, args.commit, args.output))
     except (ValueError, OSError, subprocess.SubprocessError) as error:
         parser.exit(1, str(error) + "\n")

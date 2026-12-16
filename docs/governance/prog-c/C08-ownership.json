@@ -50,6 +50,8 @@
     "any ZARC upstream file (Programme B owns ZARC-side changes)"
   ],
   "integration_items": [
-    "TBD: recorded in docs/governance/prog-c/C08-track-report.md and the PR body before push."
+    "No register edits made (forbidden); if the owner links the four new C08 test files to any requirement, that is a central register action.",
+    "ZARC-side (Programme B): VIRTUAL_BOARD_TARGETS mirrors the fixed bridge profiles qemu-zephyr-native (qemu_cortex_m3, qemu_riscv32) and renode-native plus the upstream Zephyr pin referenced by bridge.py; synchronize lab/virtual-hardware.mjs if B06/B07 change them.",
+    "docs/architecture-boundaries.md regenerated deterministically via tools/architecture.py --generate; safe even if PR #631 merges first."
   ]
 }
