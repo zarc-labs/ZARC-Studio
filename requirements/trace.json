@@ -30,7 +30,35 @@
       "requirement_id": "STU-GOV-005",
       "verification_id": "V-STU-GOV-005",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "NOT RUN",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "f6c2f0ad3eacfafa37ec74b0eb8666c30ae1e4e4",
+        "scope": "Candidate trace derived from feature STU-FEAT-029 (IMPLEMENTED) and its named test files; Git identity unchecked.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
+        },
+        "source": [
+          {
+            "path": "lab/release-record.mjs",
+            "selector": "export const {validateReleaseRecord,dependencyInventory}=createReleaseRecordModel();",
+            "blob": "5831d7cbda18f48ccd753f2314215e1533cc6666"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/release-record.test.mjs",
+            "selector": "a complete pending record validates and honestly reports no approval",
+            "blob": "91d8165d36b0cce01e95b38b3f78b1005dc3418a"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "9ee92ba3196b656464f8903d07e978e2425bfab9"
+        }
+      }
     },
     {
       "requirement_id": "STU-UX-001",
@@ -42,13 +70,89 @@
       "requirement_id": "STU-UX-002",
       "verification_id": "V-STU-UX-002",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "NOT RUN",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "f6c2f0ad3eacfafa37ec74b0eb8666c30ae1e4e4",
+        "scope": "Candidate trace derived from feature STU-FEAT-030 (IMPLEMENTED) and its named test files; Git identity unchecked.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
+        },
+        "source": [
+          {
+            "path": "lab/accessibility-model.mjs",
+            "selector": "export const {validateLabel,createFocusOrder,TEXT_SCALE_STEPS,resolveTextScale,MOTION_FEATURES,resolveReducedMotion,assertMotion,STATUS_ENCODINGS,encodeStatus}=createAccessibilityModel();",
+            "blob": "aa99b211bc552a776efeb240e4f747e166320f3b"
+          },
+          {
+            "path": "lab/viewport-cameras.mjs",
+            "selector": "export const {CAMERA_PRESETS,INTERIOR_EYE,validateViewpoint,interiorPose,cameraPreset,transition,PROBE_STATES,resolveViewportMode,xrMode}=createViewportCameras();",
+            "blob": "47dc2488e1da9bb100bfed3a97288d5b829837f6"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/ux-accessibility.test.mjs",
+            "selector": "accessible labels are meaningful: trimmed, non-empty, bounded and identity-bound",
+            "blob": "4c96ebca81b25ae7c220aa15eb5f4875063ad777"
+          },
+          {
+            "path": "tests/viewport-cameras.test.mjs",
+            "selector": "every camera preset validates as a viewpoint and matches the documented renderer values",
+            "blob": "97b8528e55b2d9053face33f8038a6afaccdb85a"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "9ee92ba3196b656464f8903d07e978e2425bfab9"
+        }
+      }
     },
     {
       "requirement_id": "STU-UX-003",
       "verification_id": "V-STU-UX-003",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "NOT RUN",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "f6c2f0ad3eacfafa37ec74b0eb8666c30ae1e4e4",
+        "scope": "Candidate trace derived from feature STU-FEAT-030 (IMPLEMENTED) and its named test files; Git identity unchecked.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
+        },
+        "source": [
+          {
+            "path": "lab/accessibility-model.mjs",
+            "selector": "export const {validateLabel,createFocusOrder,TEXT_SCALE_STEPS,resolveTextScale,MOTION_FEATURES,resolveReducedMotion,assertMotion,STATUS_ENCODINGS,encodeStatus}=createAccessibilityModel();",
+            "blob": "aa99b211bc552a776efeb240e4f747e166320f3b"
+          },
+          {
+            "path": "lab/viewport-cameras.mjs",
+            "selector": "export const {CAMERA_PRESETS,INTERIOR_EYE,validateViewpoint,interiorPose,cameraPreset,transition,PROBE_STATES,resolveViewportMode,xrMode}=createViewportCameras();",
+            "blob": "47dc2488e1da9bb100bfed3a97288d5b829837f6"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/ux-accessibility.test.mjs",
+            "selector": "accessible labels are meaningful: trimmed, non-empty, bounded and identity-bound",
+            "blob": "4c96ebca81b25ae7c220aa15eb5f4875063ad777"
+          },
+          {
+            "path": "tests/viewport-cameras.test.mjs",
+            "selector": "every camera preset validates as a viewpoint and matches the documented renderer values",
+            "blob": "97b8528e55b2d9053face33f8038a6afaccdb85a"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "9ee92ba3196b656464f8903d07e978e2425bfab9"
+        }
+      }
     },
     {
       "requirement_id": "STU-UX-004",
@@ -66,43 +170,319 @@
       "requirement_id": "STU-3D-001",
       "verification_id": "V-STU-3D-001",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "NOT RUN",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "f6c2f0ad3eacfafa37ec74b0eb8666c30ae1e4e4",
+        "scope": "Candidate trace derived from feature STU-FEAT-003 (IMPLEMENTED) and its named test files; Git identity unchecked.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
+        },
+        "source": [
+          {
+            "path": "lab/renderer.mjs",
+            "selector": "export const bundledStudioEnvironment=Object.freeze({",
+            "blob": "2379f3236103f4cf802084d07fd0733020e2890e"
+          },
+          {
+            "path": "lab/domain.mjs",
+            "selector": "provider and recording. The domain is self-contained — every export is",
+            "blob": "84dad3a0cf4ca024973fd4b17de01c6b51c67962"
+          },
+          {
+            "path": "lab/vehicle-geometry.mjs",
+            "selector": "export const VEHICLE_KINDS=Object.freeze(['EV','ICE','Hybrid','Commercial']);",
+            "blob": "c5474f848ca66bd3d3c84a76c8360d774cce4d2b"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/lab.test.mjs",
+            "selector": "twenty valid vehicle architecture fixtures",
+            "blob": "f67402662d09d82ee9ae3ca136c6e2bafe3f3054"
+          },
+          {
+            "path": "tests/vehicle-geometry.test.mjs",
+            "selector": "every authored kind is deterministic and returns the documented contract",
+            "blob": "6c7c53fcfe0e009d143f42aff55d8fb283eeee88"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "9ee92ba3196b656464f8903d07e978e2425bfab9"
+        }
+      }
     },
     {
       "requirement_id": "STU-3D-002",
       "verification_id": "V-STU-3D-002",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "NOT RUN",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "f6c2f0ad3eacfafa37ec74b0eb8666c30ae1e4e4",
+        "scope": "Candidate trace derived from feature STU-FEAT-003 (IMPLEMENTED) and its named test files; Git identity unchecked.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
+        },
+        "source": [
+          {
+            "path": "lab/renderer.mjs",
+            "selector": "export const bundledStudioEnvironment=Object.freeze({",
+            "blob": "2379f3236103f4cf802084d07fd0733020e2890e"
+          },
+          {
+            "path": "lab/domain.mjs",
+            "selector": "provider and recording. The domain is self-contained — every export is",
+            "blob": "84dad3a0cf4ca024973fd4b17de01c6b51c67962"
+          },
+          {
+            "path": "lab/vehicle-geometry.mjs",
+            "selector": "export const VEHICLE_KINDS=Object.freeze(['EV','ICE','Hybrid','Commercial']);",
+            "blob": "c5474f848ca66bd3d3c84a76c8360d774cce4d2b"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/lab.test.mjs",
+            "selector": "twenty valid vehicle architecture fixtures",
+            "blob": "f67402662d09d82ee9ae3ca136c6e2bafe3f3054"
+          },
+          {
+            "path": "tests/vehicle-geometry.test.mjs",
+            "selector": "every authored kind is deterministic and returns the documented contract",
+            "blob": "6c7c53fcfe0e009d143f42aff55d8fb283eeee88"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "9ee92ba3196b656464f8903d07e978e2425bfab9"
+        }
+      }
     },
     {
       "requirement_id": "STU-3D-003",
       "verification_id": "V-STU-3D-003",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "NOT RUN",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "f6c2f0ad3eacfafa37ec74b0eb8666c30ae1e4e4",
+        "scope": "Candidate trace derived from feature STU-FEAT-004 (IMPLEMENTED) and its named test files; Git identity unchecked.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
+        },
+        "source": [
+          {
+            "path": "lab/gltf.mjs",
+            "selector": "export const assetLimits=Object.freeze({bytes:8388608,nodes:256,meshes:64,primitives:128,triangles:300000,anchors:64,chunks:3,buffers:4,materials:32,images:8,imageBytes:2097152,imageDimension:4096,imagePixels:4194304,totalImagePixels:8388608,textureBindings:32,totalBindingPixels:8388608});",
+            "blob": "aab8145ff64916a63113983de107342a74420276"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/gltf.test.mjs",
+            "selector": "repository fixture parses with metres, geometry, materials and declared anchors",
+            "blob": "7795db924a1a2a9939ce43d7ee3ac5b0f5353f6e"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "9ee92ba3196b656464f8903d07e978e2425bfab9"
+        }
+      }
     },
     {
       "requirement_id": "STU-3D-004",
       "verification_id": "V-STU-3D-004",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "NOT RUN",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "f6c2f0ad3eacfafa37ec74b0eb8666c30ae1e4e4",
+        "scope": "Candidate trace derived from feature STU-FEAT-003 (IMPLEMENTED) and its named test files; Git identity unchecked.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
+        },
+        "source": [
+          {
+            "path": "lab/renderer.mjs",
+            "selector": "export const bundledStudioEnvironment=Object.freeze({",
+            "blob": "2379f3236103f4cf802084d07fd0733020e2890e"
+          },
+          {
+            "path": "lab/domain.mjs",
+            "selector": "provider and recording. The domain is self-contained — every export is",
+            "blob": "84dad3a0cf4ca024973fd4b17de01c6b51c67962"
+          },
+          {
+            "path": "lab/vehicle-geometry.mjs",
+            "selector": "export const VEHICLE_KINDS=Object.freeze(['EV','ICE','Hybrid','Commercial']);",
+            "blob": "c5474f848ca66bd3d3c84a76c8360d774cce4d2b"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/lab.test.mjs",
+            "selector": "twenty valid vehicle architecture fixtures",
+            "blob": "f67402662d09d82ee9ae3ca136c6e2bafe3f3054"
+          },
+          {
+            "path": "tests/vehicle-geometry.test.mjs",
+            "selector": "every authored kind is deterministic and returns the documented contract",
+            "blob": "6c7c53fcfe0e009d143f42aff55d8fb283eeee88"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "9ee92ba3196b656464f8903d07e978e2425bfab9"
+        }
+      }
     },
     {
       "requirement_id": "STU-3D-005",
       "verification_id": "V-STU-3D-005",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "NOT RUN",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "f6c2f0ad3eacfafa37ec74b0eb8666c30ae1e4e4",
+        "scope": "Candidate trace derived from feature STU-FEAT-003 (IMPLEMENTED) and its named test files; Git identity unchecked.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
+        },
+        "source": [
+          {
+            "path": "lab/renderer.mjs",
+            "selector": "export const bundledStudioEnvironment=Object.freeze({",
+            "blob": "2379f3236103f4cf802084d07fd0733020e2890e"
+          },
+          {
+            "path": "lab/domain.mjs",
+            "selector": "provider and recording. The domain is self-contained — every export is",
+            "blob": "84dad3a0cf4ca024973fd4b17de01c6b51c67962"
+          },
+          {
+            "path": "lab/vehicle-geometry.mjs",
+            "selector": "export const VEHICLE_KINDS=Object.freeze(['EV','ICE','Hybrid','Commercial']);",
+            "blob": "c5474f848ca66bd3d3c84a76c8360d774cce4d2b"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/lab.test.mjs",
+            "selector": "twenty valid vehicle architecture fixtures",
+            "blob": "f67402662d09d82ee9ae3ca136c6e2bafe3f3054"
+          },
+          {
+            "path": "tests/vehicle-geometry.test.mjs",
+            "selector": "every authored kind is deterministic and returns the documented contract",
+            "blob": "6c7c53fcfe0e009d143f42aff55d8fb283eeee88"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "9ee92ba3196b656464f8903d07e978e2425bfab9"
+        }
+      }
     },
     {
       "requirement_id": "STU-3D-006",
       "verification_id": "V-STU-3D-006",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "NOT RUN",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "f6c2f0ad3eacfafa37ec74b0eb8666c30ae1e4e4",
+        "scope": "Candidate trace derived from feature STU-FEAT-030 (IMPLEMENTED) and its named test files; Git identity unchecked.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
+        },
+        "source": [
+          {
+            "path": "lab/accessibility-model.mjs",
+            "selector": "export const {validateLabel,createFocusOrder,TEXT_SCALE_STEPS,resolveTextScale,MOTION_FEATURES,resolveReducedMotion,assertMotion,STATUS_ENCODINGS,encodeStatus}=createAccessibilityModel();",
+            "blob": "aa99b211bc552a776efeb240e4f747e166320f3b"
+          },
+          {
+            "path": "lab/viewport-cameras.mjs",
+            "selector": "export const {CAMERA_PRESETS,INTERIOR_EYE,validateViewpoint,interiorPose,cameraPreset,transition,PROBE_STATES,resolveViewportMode,xrMode}=createViewportCameras();",
+            "blob": "47dc2488e1da9bb100bfed3a97288d5b829837f6"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/ux-accessibility.test.mjs",
+            "selector": "accessible labels are meaningful: trimmed, non-empty, bounded and identity-bound",
+            "blob": "4c96ebca81b25ae7c220aa15eb5f4875063ad777"
+          },
+          {
+            "path": "tests/viewport-cameras.test.mjs",
+            "selector": "every camera preset validates as a viewpoint and matches the documented renderer values",
+            "blob": "97b8528e55b2d9053face33f8038a6afaccdb85a"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "9ee92ba3196b656464f8903d07e978e2425bfab9"
+        }
+      }
     },
     {
       "requirement_id": "STU-3D-007",
       "verification_id": "V-STU-3D-007",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "NOT RUN",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "f6c2f0ad3eacfafa37ec74b0eb8666c30ae1e4e4",
+        "scope": "Candidate trace derived from feature STU-FEAT-030 (IMPLEMENTED) and its named test files; Git identity unchecked.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
+        },
+        "source": [
+          {
+            "path": "lab/accessibility-model.mjs",
+            "selector": "export const {validateLabel,createFocusOrder,TEXT_SCALE_STEPS,resolveTextScale,MOTION_FEATURES,resolveReducedMotion,assertMotion,STATUS_ENCODINGS,encodeStatus}=createAccessibilityModel();",
+            "blob": "aa99b211bc552a776efeb240e4f747e166320f3b"
+          },
+          {
+            "path": "lab/viewport-cameras.mjs",
+            "selector": "export const {CAMERA_PRESETS,INTERIOR_EYE,validateViewpoint,interiorPose,cameraPreset,transition,PROBE_STATES,resolveViewportMode,xrMode}=createViewportCameras();",
+            "blob": "47dc2488e1da9bb100bfed3a97288d5b829837f6"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/ux-accessibility.test.mjs",
+            "selector": "accessible labels are meaningful: trimmed, non-empty, bounded and identity-bound",
+            "blob": "4c96ebca81b25ae7c220aa15eb5f4875063ad777"
+          },
+          {
+            "path": "tests/viewport-cameras.test.mjs",
+            "selector": "every camera preset validates as a viewpoint and matches the documented renderer values",
+            "blob": "97b8528e55b2d9053face33f8038a6afaccdb85a"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "9ee92ba3196b656464f8903d07e978e2425bfab9"
+        }
+      }
     },
     {
       "requirement_id": "STU-ARC-001",
@@ -367,7 +747,40 @@
       "requirement_id": "STU-ARC-007",
       "verification_id": "V-STU-ARC-007",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "NOT RUN",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "f6c2f0ad3eacfafa37ec74b0eb8666c30ae1e4e4",
+        "scope": "Candidate trace derived from feature STU-FEAT-027 (IMPLEMENTED) and its named test files; Git identity unchecked.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
+        },
+        "source": [
+          {
+            "path": "lab/domain.mjs",
+            "selector": "provider and recording. The domain is self-contained — every export is",
+            "blob": "84dad3a0cf4ca024973fd4b17de01c6b51c67962"
+          },
+          {
+            "path": "lab/architecture-model.mjs",
+            "selector": "export function inspectArchitecture(snapshot){",
+            "blob": "6a2fc33ce72d65234c2949c1d4b1344a38c842f1"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/architecture-tradeoff.test.mjs",
+            "selector": "known explicit wiring and energy assumptions reproduce declared fixture",
+            "blob": "a26e526e4dcd0448f08cf8a2e73fdefeaafb0e2c"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "9ee92ba3196b656464f8903d07e978e2425bfab9"
+        }
+      }
     },
     {
       "requirement_id": "STU-SIG-001",
@@ -495,13 +908,74 @@
       "requirement_id": "STU-SIG-004",
       "verification_id": "V-STU-SIG-004",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "NOT RUN",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "f6c2f0ad3eacfafa37ec74b0eb8666c30ae1e4e4",
+        "scope": "Candidate trace derived from feature STU-FEAT-037 (IMPLEMENTED) and its named test files; Git identity unchecked.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
+        },
+        "source": [
+          {
+            "path": "lab/measurement.mjs",
+            "selector": "export const QUALITY=Object.freeze(['valid','invalid','stale','missing','unavailable','disconnected','unknown','unverified']);",
+            "blob": "7febc285847341dbdb0b15cf5d5f40e1d8c59e82"
+          },
+          {
+            "path": "lab/signal-views.mjs",
+            "selector": "import {importMeasurementJSON,exportMeasurementJSON,signalKey} from './measurement.mjs';",
+            "blob": "65e0715185900c551d7d04a921e773f8ecb32be4"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/signal-views.test.mjs",
+            "selector": "synchronized view shares one domain-local window and exact retained samples",
+            "blob": "6a4cca0b1888c3623f110ad3c42fa5a974106411"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "9ee92ba3196b656464f8903d07e978e2425bfab9"
+        }
+      }
     },
     {
       "requirement_id": "STU-SIG-005",
       "verification_id": "V-STU-SIG-005",
       "method": "test/review",
-      "evidence": "INTERNAL TEST"
+      "evidence": "INTERNAL TEST",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "f6c2f0ad3eacfafa37ec74b0eb8666c30ae1e4e4",
+        "scope": "Candidate trace derived from feature STU-FEAT-019 (IMPLEMENTED) and its named test files; Git identity unchecked.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
+        },
+        "source": [
+          {
+            "path": "lab/vendor.mjs",
+            "selector": "export function importVendorCapture(packages,data){",
+            "blob": "0bdfc4990873129fa4b15b545cd30514053107f7"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/vendor.test.mjs",
+            "selector": "vendor recording preserves namespace, unit, original identity, clock and unavailable samples",
+            "blob": "c6aa31b46c35b2d65271a3c38ec43ecd055f31d3"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "9ee92ba3196b656464f8903d07e978e2425bfab9"
+        }
+      }
     },
     {
       "requirement_id": "STU-SIG-006",
@@ -606,7 +1080,65 @@
       "requirement_id": "STU-SIG-009",
       "verification_id": "V-STU-SIG-009",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "NOT RUN",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "f6c2f0ad3eacfafa37ec74b0eb8666c30ae1e4e4",
+        "scope": "Candidate trace derived from feature STU-FEAT-016 (IMPLEMENTED) and its named test files; Git identity unchecked.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
+        },
+        "source": [
+          {
+            "path": "lab/measurement.mjs",
+            "selector": "export const QUALITY=Object.freeze(['valid','invalid','stale','missing','unavailable','disconnected','unknown','unverified']);",
+            "blob": "7febc285847341dbdb0b15cf5d5f40e1d8c59e82"
+          },
+          {
+            "path": "lab/instruments.mjs",
+            "selector": "export function mountInstrumentation(root,session){",
+            "blob": "225b955dbcd7432be0e7f155805743e5b2e10ec3"
+          },
+          {
+            "path": "lab/simulation-reference.mjs",
+            "selector": "export const REFERENCE_DESCRIPTOR = Object.freeze({",
+            "blob": "250982d60c69e516de205f6388c1df6d738edc49"
+          },
+          {
+            "path": "lab/architecture-model.mjs",
+            "selector": "export function inspectArchitecture(snapshot){",
+            "blob": "6a2fc33ce72d65234c2949c1d4b1344a38c842f1"
+          },
+          {
+            "path": "lab/measurement-analysis.mjs",
+            "selector": "import {signalSeries,signalKey,importMeasurementJSON,exportMeasurementJSON} from './measurement.mjs';",
+            "blob": "d1caa0c1088aaaf2c1274284f01419bb5f12f21b"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/measurement.test.mjs",
+            "selector": "typed catalog and strict session, sequence, clock, range and quality admission",
+            "blob": "2e859411dec53e0d803cb37cce79b2535414c071"
+          },
+          {
+            "path": "tests/runtime-native-measurement.test.mjs",
+            "selector": "actual native queue measurement preserves logical timestamp and evidence identity",
+            "blob": "45005a78dfad899b2485c16762a55743a1977f86"
+          },
+          {
+            "path": "tests/derived-expression.test.mjs",
+            "selector": "nested typed expressions retain identity, exact timestamps and input qualities",
+            "blob": "c26780e1ff746542295a7bfed84ce366f045bfd8"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "9ee92ba3196b656464f8903d07e978e2425bfab9"
+        }
+      }
     },
     {
       "requirement_id": "STU-EXT-001",
@@ -705,7 +1237,35 @@
       "requirement_id": "STU-EXT-003",
       "verification_id": "V-STU-EXT-003",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "NOT RUN",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "f6c2f0ad3eacfafa37ec74b0eb8666c30ae1e4e4",
+        "scope": "Candidate trace derived from feature STU-FEAT-022 (IMPLEMENTED) and its named test files; Git identity unchecked.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
+        },
+        "source": [
+          {
+            "path": "lab/extension-lifecycle.mjs",
+            "selector": "export const EXTENSION_LIFECYCLE_V1=Object.freeze({",
+            "blob": "1cc99c744aea0ca3698cf670a42899a880e087b4"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/extension-lifecycle.test.mjs",
+            "selector": "controlled install, disable, enable and uninstall transitions with history",
+            "blob": "4dc639361f4636651b43bf0a1f4b1f04fdb62368"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "9ee92ba3196b656464f8903d07e978e2425bfab9"
+        }
+      }
     },
     {
       "requirement_id": "STU-EXT-004",
@@ -794,13 +1354,69 @@
       "requirement_id": "STU-EXT-006",
       "verification_id": "V-STU-EXT-006",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "NOT RUN",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "f6c2f0ad3eacfafa37ec74b0eb8666c30ae1e4e4",
+        "scope": "Candidate trace derived from feature STU-FEAT-022 (IMPLEMENTED) and its named test files; Git identity unchecked.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
+        },
+        "source": [
+          {
+            "path": "lab/extension-lifecycle.mjs",
+            "selector": "export const EXTENSION_LIFECYCLE_V1=Object.freeze({",
+            "blob": "1cc99c744aea0ca3698cf670a42899a880e087b4"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/extension-lifecycle.test.mjs",
+            "selector": "controlled install, disable, enable and uninstall transitions with history",
+            "blob": "4dc639361f4636651b43bf0a1f4b1f04fdb62368"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "9ee92ba3196b656464f8903d07e978e2425bfab9"
+        }
+      }
     },
     {
       "requirement_id": "STU-EXT-007",
       "verification_id": "V-STU-EXT-007",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "NOT RUN",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "f6c2f0ad3eacfafa37ec74b0eb8666c30ae1e4e4",
+        "scope": "Candidate trace derived from feature STU-FEAT-023 (IMPLEMENTED) and its named test files; Git identity unchecked.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
+        },
+        "source": [
+          {
+            "path": "lab/package-discovery.mjs",
+            "selector": "export function discoverLocalPackages(root,options={}){",
+            "blob": "6b23de18559ee936cb5a953f87dc6cd5c2323711"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/package-discovery.test.mjs",
+            "selector": "offline local discovery admits validated manifests with licensing metadata",
+            "blob": "98d518c3ad4daead6fdb37d95d1ecdf9502e6b76"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "9ee92ba3196b656464f8903d07e978e2425bfab9"
+        }
+      }
     },
     {
       "requirement_id": "STU-EXT-008",
@@ -865,7 +1481,90 @@
       "requirement_id": "STU-SIM-001",
       "verification_id": "V-STU-SIM-001",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "NOT RUN",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "f6c2f0ad3eacfafa37ec74b0eb8666c30ae1e4e4",
+        "scope": "Candidate trace derived from feature STU-FEAT-017 (IMPLEMENTED) and its named test files; Git identity unchecked.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
+        },
+        "source": [
+          {
+            "path": "lab/renderer.mjs",
+            "selector": "export const bundledStudioEnvironment=Object.freeze({",
+            "blob": "2379f3236103f4cf802084d07fd0733020e2890e"
+          },
+          {
+            "path": "lab/domain.mjs",
+            "selector": "provider and recording. The domain is self-contained — every export is",
+            "blob": "84dad3a0cf4ca024973fd4b17de01c6b51c67962"
+          },
+          {
+            "path": "lab/measurement.mjs",
+            "selector": "export const QUALITY=Object.freeze(['valid','invalid','stale','missing','unavailable','disconnected','unknown','unverified']);",
+            "blob": "7febc285847341dbdb0b15cf5d5f40e1d8c59e82"
+          },
+          {
+            "path": "lab/instruments.mjs",
+            "selector": "export function mountInstrumentation(root,session){",
+            "blob": "225b955dbcd7432be0e7f155805743e5b2e10ec3"
+          },
+          {
+            "path": "lab/simulation-reference.mjs",
+            "selector": "export const REFERENCE_DESCRIPTOR = Object.freeze({",
+            "blob": "250982d60c69e516de205f6388c1df6d738edc49"
+          },
+          {
+            "path": "lab/architecture-model.mjs",
+            "selector": "export function inspectArchitecture(snapshot){",
+            "blob": "6a2fc33ce72d65234c2949c1d4b1344a38c842f1"
+          },
+          {
+            "path": "lab/simulation-engine.mjs",
+            "selector": "export const MAX_SCENARIO_STEPS = 10000;",
+            "blob": "68b8b97d266852d21a9e8dd168268a2e856a256d"
+          },
+          {
+            "path": "lab/virtual-hardware.mjs",
+            "selector": "export const PERIPHERAL_LIMITS = Object.freeze({gpio:1,adc:65535,dac:65535,pwm:10000,timer:2147483647});",
+            "blob": "607adc065d7b5f423e38c09d0116afe76bbff697"
+          },
+          {
+            "path": "lab/si-motion.mjs",
+            "selector": "export const SI_MODEL='si-motion/1';",
+            "blob": "bf8bfef1f492e4117be758955c9c1a5e07234cdd"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/lab.test.mjs",
+            "selector": "twenty valid vehicle architecture fixtures",
+            "blob": "f67402662d09d82ee9ae3ca136c6e2bafe3f3054"
+          },
+          {
+            "path": "tests/measurement.test.mjs",
+            "selector": "typed catalog and strict session, sequence, clock, range and quality admission",
+            "blob": "2e859411dec53e0d803cb37cce79b2535414c071"
+          },
+          {
+            "path": "tests/simulation-engine.test.mjs",
+            "selector": "provider-independent lifecycle and exact clock, no renderer or wall time",
+            "blob": "1f7afa21ad67acbb3553d000e3871c94c3e56778"
+          },
+          {
+            "path": "tests/si-motion.test.mjs",
+            "selector": "SI constant force integration, stop and mechanical work",
+            "blob": "16749ec6a14040c365b82b809c88ca351c46aef5"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "9ee92ba3196b656464f8903d07e978e2425bfab9"
+        }
+      }
     },
     {
       "requirement_id": "STU-SIM-002",
@@ -910,7 +1609,35 @@
       "requirement_id": "STU-SIM-003",
       "verification_id": "V-STU-SIM-003",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "NOT RUN",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "f6c2f0ad3eacfafa37ec74b0eb8666c30ae1e4e4",
+        "scope": "Candidate trace derived from feature STU-FEAT-038 (IMPLEMENTED) and its named test files; Git identity unchecked.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
+        },
+        "source": [
+          {
+            "path": "lab/simulation-fidelity.mjs",
+            "selector": "export const {DYNAMICS_FIDELITY,DYNAMICS_MODELS,dynamicsCatalog,admitDynamicsSelection,evaluateDynamics,SYNC_POLICIES,convertTimebase,createCoSimulation,FAULT_CONTEXTS,validateFaultInjection}=createSimulationFidelity();",
+            "blob": "35fc6933758a91c52895335c210e69d9d4e769d3"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/simulation-fidelity.test.mjs",
+            "selector": "STU-SIM-003 admitted declarative dynamics catalog covers the five model families with published limits",
+            "blob": "7e5b0f4a3b1b6dc4fe423f81a90c5dbc2c193ca6"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "9ee92ba3196b656464f8903d07e978e2425bfab9"
+        }
+      }
     },
     {
       "requirement_id": "STU-SIM-004",
@@ -955,19 +1682,103 @@
       "requirement_id": "STU-SIM-005",
       "verification_id": "V-STU-SIM-005",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "NOT RUN",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "f6c2f0ad3eacfafa37ec74b0eb8666c30ae1e4e4",
+        "scope": "Candidate trace derived from feature STU-FEAT-038 (IMPLEMENTED) and its named test files; Git identity unchecked.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
+        },
+        "source": [
+          {
+            "path": "lab/simulation-fidelity.mjs",
+            "selector": "export const {DYNAMICS_FIDELITY,DYNAMICS_MODELS,dynamicsCatalog,admitDynamicsSelection,evaluateDynamics,SYNC_POLICIES,convertTimebase,createCoSimulation,FAULT_CONTEXTS,validateFaultInjection}=createSimulationFidelity();",
+            "blob": "35fc6933758a91c52895335c210e69d9d4e769d3"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/simulation-fidelity.test.mjs",
+            "selector": "STU-SIM-003 admitted declarative dynamics catalog covers the five model families with published limits",
+            "blob": "7e5b0f4a3b1b6dc4fe423f81a90c5dbc2c193ca6"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "9ee92ba3196b656464f8903d07e978e2425bfab9"
+        }
+      }
     },
     {
       "requirement_id": "STU-SIM-006",
       "verification_id": "V-STU-SIM-006",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "NOT RUN",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "f6c2f0ad3eacfafa37ec74b0eb8666c30ae1e4e4",
+        "scope": "Candidate trace derived from feature STU-FEAT-039 (IMPLEMENTED) and its named test files; Git identity unchecked.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
+        },
+        "source": [
+          {
+            "path": "lab/environment-models.mjs",
+            "selector": "export const {ENVIRONMENT_FIDELITIES,SURFACES,FACET_MINIMUM,validateEnvironment,deriveEnvironmentEffects,compareEnvironmentFixture,ENVIRONMENT_FIXTURES}=createEnvironmentModels();",
+            "blob": "e4645526310a963dc9554e34a70663278e8bf056"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/environment-models.test.mjs",
+            "selector": "STU-SIM-006 environment fidelity gates road, traffic, weather, friction and sensor facets",
+            "blob": "60090828f875c3dde3397e5c199959cb62e3cf3e"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "9ee92ba3196b656464f8903d07e978e2425bfab9"
+        }
+      }
     },
     {
       "requirement_id": "STU-SIM-007",
       "verification_id": "V-STU-SIM-007",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "NOT RUN",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "f6c2f0ad3eacfafa37ec74b0eb8666c30ae1e4e4",
+        "scope": "Candidate trace derived from feature STU-FEAT-038 (IMPLEMENTED) and its named test files; Git identity unchecked.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
+        },
+        "source": [
+          {
+            "path": "lab/simulation-fidelity.mjs",
+            "selector": "export const {DYNAMICS_FIDELITY,DYNAMICS_MODELS,dynamicsCatalog,admitDynamicsSelection,evaluateDynamics,SYNC_POLICIES,convertTimebase,createCoSimulation,FAULT_CONTEXTS,validateFaultInjection}=createSimulationFidelity();",
+            "blob": "35fc6933758a91c52895335c210e69d9d4e769d3"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/simulation-fidelity.test.mjs",
+            "selector": "STU-SIM-003 admitted declarative dynamics catalog covers the five model families with published limits",
+            "blob": "7e5b0f4a3b1b6dc4fe423f81a90c5dbc2c193ca6"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "9ee92ba3196b656464f8903d07e978e2425bfab9"
+        }
+      }
     },
     {
       "requirement_id": "STU-SDV-001",
@@ -1017,43 +1828,279 @@
       "requirement_id": "STU-SDV-002",
       "verification_id": "V-STU-SDV-002",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "NOT RUN",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "f6c2f0ad3eacfafa37ec74b0eb8666c30ae1e4e4",
+        "scope": "Candidate trace derived from feature STU-FEAT-014 (IMPLEMENTED) and its named test files; Git identity unchecked.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
+        },
+        "source": [
+          {
+            "path": "lab/project.mjs",
+            "selector": "and never travel with a project. Import and export share one UTF-8 byte cap.",
+            "blob": "eefb16a9cea5e2b9c4bde2eda53392a569db3a4c"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/desktop-workspace-layout.test.mjs",
+            "selector": "nested splits, resize, reorder and collapse on move",
+            "blob": "d8bb6c51b8dfd7722decf01f3eaba5f833947fa3"
+          },
+          {
+            "path": "tests/native-development.test.mjs",
+            "selector": "development actions require trusted fixed configuration and separate debugger opt-in",
+            "blob": "f880cdfaa4c71d2a5788dd3fb98ea0fb36268164"
+          },
+          {
+            "path": "tests/cli.test.mjs",
+            "selector": "CLI help is discoverable and unknown commands fail with a diagnostic",
+            "blob": "2c37b87310ab264a1d57ff847eb1e5297e4f1da6"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "9ee92ba3196b656464f8903d07e978e2425bfab9"
+        }
+      }
     },
     {
       "requirement_id": "STU-SDV-003",
       "verification_id": "V-STU-SDV-003",
       "method": "test/review",
-      "evidence": "INTERNAL TEST"
+      "evidence": "INTERNAL TEST",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "f6c2f0ad3eacfafa37ec74b0eb8666c30ae1e4e4",
+        "scope": "Candidate trace derived from feature STU-FEAT-020 (IMPLEMENTED) and its named test files; Git identity unchecked.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
+        },
+        "source": [
+          {
+            "path": "lab/domain.mjs",
+            "selector": "provider and recording. The domain is self-contained — every export is",
+            "blob": "84dad3a0cf4ca024973fd4b17de01c6b51c67962"
+          },
+          {
+            "path": "lab/vendor.mjs",
+            "selector": "export function importVendorCapture(packages,data){",
+            "blob": "0bdfc4990873129fa4b15b545cd30514053107f7"
+          },
+          {
+            "path": "lab/renderer.mjs",
+            "selector": "export const bundledStudioEnvironment=Object.freeze({",
+            "blob": "2379f3236103f4cf802084d07fd0733020e2890e"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/evidence.test.mjs",
+            "selector": "declared ECU types can be added, repositioned and rehosted without editing core",
+            "blob": "4eddd51b9f6c8827dd7416a384d53d4c9c648845"
+          },
+          {
+            "path": "tests/lab.test.mjs",
+            "selector": "twenty valid vehicle architecture fixtures",
+            "blob": "f67402662d09d82ee9ae3ca136c6e2bafe3f3054"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "9ee92ba3196b656464f8903d07e978e2425bfab9"
+        }
+      }
     },
     {
       "requirement_id": "STU-SDV-004",
       "verification_id": "V-STU-SDV-004",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "NOT RUN",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "f6c2f0ad3eacfafa37ec74b0eb8666c30ae1e4e4",
+        "scope": "Candidate trace derived from feature STU-FEAT-031 (IMPLEMENTED) and its named test files; Git identity unchecked.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
+        },
+        "source": [
+          {
+            "path": "lab/sdv-bindings.mjs",
+            "selector": "export const {BINDING_KINDS,WIDGET_TYPES,LIMITS,createBindingSet}=createSdvBindings();",
+            "blob": "75dd73497a4366229692947b6c4763014f2e4f9a"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/sdv-bindings.test.mjs",
+            "selector": "declares the closed binding kinds and widget types",
+            "blob": "585f75aa74eb2e4ccc385bafd4ef88ed3da0a7e9"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "9ee92ba3196b656464f8903d07e978e2425bfab9"
+        }
+      }
     },
     {
       "requirement_id": "STU-TEST-001",
       "verification_id": "V-STU-TEST-001",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "NOT RUN",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "f6c2f0ad3eacfafa37ec74b0eb8666c30ae1e4e4",
+        "scope": "Candidate trace derived from feature STU-FEAT-026 (IMPLEMENTED) and its named test files; Git identity unchecked.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
+        },
+        "source": [
+          {
+            "path": "lab/domain.mjs",
+            "selector": "provider and recording. The domain is self-contained — every export is",
+            "blob": "84dad3a0cf4ca024973fd4b17de01c6b51c67962"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/scenario-assertions.test.mjs",
+            "selector": "synthetic assertions retain user test identity, inclusive limits and actual units",
+            "blob": "d813af90ae9ba5b4b291cbb49e62af6af5a076ae"
+          },
+          {
+            "path": "tests/scenario-regression.test.mjs",
+            "selector": "distinct equivalent retained synthetic runs compare without mutation",
+            "blob": "18ba218894b2090100a195a05b6821906552766d"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "9ee92ba3196b656464f8903d07e978e2425bfab9"
+        }
+      }
     },
     {
       "requirement_id": "STU-TEST-002",
       "verification_id": "V-STU-TEST-002",
       "method": "test/review",
-      "evidence": "INTERNAL REVIEW"
+      "evidence": "INTERNAL REVIEW",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "f6c2f0ad3eacfafa37ec74b0eb8666c30ae1e4e4",
+        "scope": "Candidate trace derived from feature STU-FEAT-010 (IMPLEMENTED) and its named test files; Git identity unchecked.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
+        },
+        "source": [
+          {
+            "path": "lab/domain.mjs",
+            "selector": "provider and recording. The domain is self-contained — every export is",
+            "blob": "84dad3a0cf4ca024973fd4b17de01c6b51c67962"
+          },
+          {
+            "path": "lab/vendor.mjs",
+            "selector": "export function importVendorCapture(packages,data){",
+            "blob": "0bdfc4990873129fa4b15b545cd30514053107f7"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/evidence.test.mjs",
+            "selector": "declared ECU types can be added, repositioned and rehosted without editing core",
+            "blob": "4eddd51b9f6c8827dd7416a384d53d4c9c648845"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "9ee92ba3196b656464f8903d07e978e2425bfab9"
+        }
+      }
     },
     {
       "requirement_id": "STU-TEST-003",
       "verification_id": "V-STU-TEST-003",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "NOT RUN",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "f6c2f0ad3eacfafa37ec74b0eb8666c30ae1e4e4",
+        "scope": "Candidate trace derived from feature STU-FEAT-025 (IMPLEMENTED) and its named test files; Git identity unchecked.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
+        },
+        "source": [
+          {
+            "path": "lab/simulation-adapters.mjs",
+            "selector": "export const {FIDELITIES,CAPABILITIES,RUNTIMES,admitSimulationAdapter,admitAdapterCatalog}=createSimulationAdapters();",
+            "blob": "aa6a58fa475a9e4f3b2f8b4069efb92d5fb34449"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/simulation-adapters.test.mjs",
+            "selector": "all three fidelity levels admit frozen declaration-only descriptors",
+            "blob": "916dedfe020cad775aff91a984a66a91a5e50ee7"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "9ee92ba3196b656464f8903d07e978e2425bfab9"
+        }
+      }
     },
     {
       "requirement_id": "STU-TEST-004",
       "verification_id": "V-STU-TEST-004",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "NOT RUN",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "f6c2f0ad3eacfafa37ec74b0eb8666c30ae1e4e4",
+        "scope": "Candidate trace derived from feature STU-FEAT-026 (IMPLEMENTED) and its named test files; Git identity unchecked.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
+        },
+        "source": [
+          {
+            "path": "lab/domain.mjs",
+            "selector": "provider and recording. The domain is self-contained — every export is",
+            "blob": "84dad3a0cf4ca024973fd4b17de01c6b51c67962"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/scenario-assertions.test.mjs",
+            "selector": "synthetic assertions retain user test identity, inclusive limits and actual units",
+            "blob": "d813af90ae9ba5b4b291cbb49e62af6af5a076ae"
+          },
+          {
+            "path": "tests/scenario-regression.test.mjs",
+            "selector": "distinct equivalent retained synthetic runs compare without mutation",
+            "blob": "18ba218894b2090100a195a05b6821906552766d"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "9ee92ba3196b656464f8903d07e978e2425bfab9"
+        }
+      }
     },
     {
       "requirement_id": "STU-DATA-001",
@@ -1108,13 +2155,89 @@
       "requirement_id": "STU-DATA-002",
       "verification_id": "V-STU-DATA-002",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "NOT RUN",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "f6c2f0ad3eacfafa37ec74b0eb8666c30ae1e4e4",
+        "scope": "Candidate trace derived from feature STU-FEAT-011 (IMPLEMENTED) and its named test files; Git identity unchecked.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
+        },
+        "source": [
+          {
+            "path": "lab/domain.mjs",
+            "selector": "provider and recording. The domain is self-contained — every export is",
+            "blob": "84dad3a0cf4ca024973fd4b17de01c6b51c67962"
+          },
+          {
+            "path": "lab/project.mjs",
+            "selector": "and never travel with a project. Import and export share one UTF-8 byte cap.",
+            "blob": "eefb16a9cea5e2b9c4bde2eda53392a569db3a4c"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/project.test.mjs",
+            "selector": "every admitted kind and architecture combination creates a named project",
+            "blob": "18bfea89a5e5141e9c71d6deabc2b2d6cd4cb37a"
+          },
+          {
+            "path": "tests/next-studio.test.mjs",
+            "selector": "new shell has unique controls, required perspectives and no embedded legacy UI",
+            "blob": "6ceb49c51b4f5c4baf1bbd8177816d2da540c91e"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "9ee92ba3196b656464f8903d07e978e2425bfab9"
+        }
+      }
     },
     {
       "requirement_id": "STU-DATA-003",
       "verification_id": "V-STU-DATA-003",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "NOT RUN",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "f6c2f0ad3eacfafa37ec74b0eb8666c30ae1e4e4",
+        "scope": "Candidate trace derived from feature STU-FEAT-014 (IMPLEMENTED) and its named test files; Git identity unchecked.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
+        },
+        "source": [
+          {
+            "path": "lab/project.mjs",
+            "selector": "and never travel with a project. Import and export share one UTF-8 byte cap.",
+            "blob": "eefb16a9cea5e2b9c4bde2eda53392a569db3a4c"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/desktop-workspace-layout.test.mjs",
+            "selector": "nested splits, resize, reorder and collapse on move",
+            "blob": "d8bb6c51b8dfd7722decf01f3eaba5f833947fa3"
+          },
+          {
+            "path": "tests/native-development.test.mjs",
+            "selector": "development actions require trusted fixed configuration and separate debugger opt-in",
+            "blob": "f880cdfaa4c71d2a5788dd3fb98ea0fb36268164"
+          },
+          {
+            "path": "tests/cli.test.mjs",
+            "selector": "CLI help is discoverable and unknown commands fail with a diagnostic",
+            "blob": "2c37b87310ab264a1d57ff847eb1e5297e4f1da6"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "9ee92ba3196b656464f8903d07e978e2425bfab9"
+        }
+      }
     },
     {
       "requirement_id": "STU-DATA-004",
@@ -1126,13 +2249,99 @@
       "requirement_id": "STU-SAFE-001",
       "verification_id": "V-STU-SAFE-001",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "NOT RUN",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "f6c2f0ad3eacfafa37ec74b0eb8666c30ae1e4e4",
+        "scope": "Candidate trace derived from feature STU-FEAT-034 (IMPLEMENTED) and its named test files; Git identity unchecked.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
+        },
+        "source": [
+          {
+            "path": "lab/network-observations.mjs",
+            "selector": "import {MeasurementSession, importMeasurementJSON, exportMeasurementJSON, exportMeasurementCSV, QUALITY} from './measurement.mjs';",
+            "blob": "34f215e71843292a56407c99853f4c9295008561"
+          },
+          {
+            "path": "lab/domain.mjs",
+            "selector": "provider and recording. The domain is self-contained — every export is",
+            "blob": "84dad3a0cf4ca024973fd4b17de01c6b51c67962"
+          },
+          {
+            "path": "lab/simulation-engine.mjs",
+            "selector": "export const MAX_SCENARIO_STEPS = 10000;",
+            "blob": "68b8b97d266852d21a9e8dd168268a2e856a256d"
+          },
+          {
+            "path": "lab/simulation-reference.mjs",
+            "selector": "export const REFERENCE_DESCRIPTOR = Object.freeze({",
+            "blob": "250982d60c69e516de205f6388c1df6d738edc49"
+          },
+          {
+            "path": "lab/virtual-hardware.mjs",
+            "selector": "export const PERIPHERAL_LIMITS = Object.freeze({gpio:1,adc:65535,dac:65535,pwm:10000,timer:2147483647});",
+            "blob": "607adc065d7b5f423e38c09d0116afe76bbff697"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/network-observations.test.mjs",
+            "selector": "explicit bounded channel declarations and synthetic-only admission",
+            "blob": "70b9fe34c53fb7c7c95d041510c8718dcf934a3f"
+          },
+          {
+            "path": "tests/simulation-engine.test.mjs",
+            "selector": "provider-independent lifecycle and exact clock, no renderer or wall time",
+            "blob": "1f7afa21ad67acbb3553d000e3871c94c3e56778"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "9ee92ba3196b656464f8903d07e978e2425bfab9"
+        }
+      }
     },
     {
       "requirement_id": "STU-SAFE-002",
       "verification_id": "V-STU-SAFE-002",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "NOT RUN",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "f6c2f0ad3eacfafa37ec74b0eb8666c30ae1e4e4",
+        "scope": "Candidate trace derived from feature STU-FEAT-010 (IMPLEMENTED) and its named test files; Git identity unchecked.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
+        },
+        "source": [
+          {
+            "path": "lab/domain.mjs",
+            "selector": "provider and recording. The domain is self-contained — every export is",
+            "blob": "84dad3a0cf4ca024973fd4b17de01c6b51c67962"
+          },
+          {
+            "path": "lab/vendor.mjs",
+            "selector": "export function importVendorCapture(packages,data){",
+            "blob": "0bdfc4990873129fa4b15b545cd30514053107f7"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/evidence.test.mjs",
+            "selector": "declared ECU types can be added, repositioned and rehosted without editing core",
+            "blob": "4eddd51b9f6c8827dd7416a384d53d4c9c648845"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "9ee92ba3196b656464f8903d07e978e2425bfab9"
+        }
+      }
     },
     {
       "requirement_id": "STU-SAFE-003",
@@ -1144,7 +2353,35 @@
       "requirement_id": "STU-SAFE-004",
       "verification_id": "V-STU-SAFE-004",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "NOT RUN",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "f6c2f0ad3eacfafa37ec74b0eb8666c30ae1e4e4",
+        "scope": "Candidate trace derived from feature STU-FEAT-028 (IMPLEMENTED) and its named test files; Git identity unchecked.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
+        },
+        "source": [
+          {
+            "path": "lab/security-events.mjs",
+            "selector": "// fragment but the exported record must never contain it.",
+            "blob": "f51357fd552a913a9a81827b62c403f9f7393f86"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/security-events.test.mjs",
+            "selector": "records security and configuration events with sequence, time and honest outcome",
+            "blob": "70150bf137c0374d1a04a6c29ac812c6fe3948c7"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "9ee92ba3196b656464f8903d07e978e2425bfab9"
+        }
+      }
     },
     {
       "requirement_id": "STU-SAFE-005",
@@ -1156,13 +2393,89 @@
       "requirement_id": "STU-PERF-001",
       "verification_id": "V-STU-PERF-001",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "NOT RUN",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "f6c2f0ad3eacfafa37ec74b0eb8666c30ae1e4e4",
+        "scope": "Candidate trace derived from feature STU-FEAT-036 (IMPLEMENTED) and its named test files; Git identity unchecked.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
+        },
+        "source": [
+          {
+            "path": "lab/interaction-budget.mjs",
+            "selector": "export const {createBudget}=createInteractionBudget();",
+            "blob": "f3e85c04ea6f5623a4fbf52cebec1246ba383e9e"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/reference-performance.test.mjs",
+            "selector": "actual reference provider exercises each of the five architecture templates",
+            "blob": "7b3ea3e37eeea0be99a6aae5c23bcaf87e6f9fc8"
+          },
+          {
+            "path": "tests/performance-harness.test.mjs",
+            "selector": "nearest-rank frame percentiles are deterministic and nonmutating",
+            "blob": "e1ac005abff9f776f4a08634c3307cd446802abb"
+          },
+          {
+            "path": "tests/interaction-budget.test.mjs",
+            "selector": "a valid declared budget starts without samples",
+            "blob": "581ff612d2d43b7f53a8f78324ffb731c31d5821"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "9ee92ba3196b656464f8903d07e978e2425bfab9"
+        }
+      }
     },
     {
       "requirement_id": "STU-PERF-002",
       "verification_id": "V-STU-PERF-002",
       "method": "test/review",
-      "evidence": "NOT RUN"
+      "evidence": "NOT RUN",
+      "source_trace": {
+        "state": "PARTIAL",
+        "basis": "f6c2f0ad3eacfafa37ec74b0eb8666c30ae1e4e4",
+        "scope": "Candidate trace derived from feature STU-FEAT-036 (IMPLEMENTED) and its named test files; Git identity unchecked.",
+        "design": {
+          "path": "docs/architecture.md",
+          "blob": "223d738a044932323dd8bca8d97a399f76928b90"
+        },
+        "source": [
+          {
+            "path": "lab/interaction-budget.mjs",
+            "selector": "export const {createBudget}=createInteractionBudget();",
+            "blob": "f3e85c04ea6f5623a4fbf52cebec1246ba383e9e"
+          }
+        ],
+        "tests": [
+          {
+            "path": "tests/reference-performance.test.mjs",
+            "selector": "actual reference provider exercises each of the five architecture templates",
+            "blob": "7b3ea3e37eeea0be99a6aae5c23bcaf87e6f9fc8"
+          },
+          {
+            "path": "tests/performance-harness.test.mjs",
+            "selector": "nearest-rank frame percentiles are deterministic and nonmutating",
+            "blob": "e1ac005abff9f776f4a08634c3307cd446802abb"
+          },
+          {
+            "path": "tests/interaction-budget.test.mjs",
+            "selector": "a valid declared budget starts without samples",
+            "blob": "581ff612d2d43b7f53a8f78324ffb731c31d5821"
+          }
+        ],
+        "workflow": {
+          "path": ".github/workflows/verify.yml",
+          "job": "verify",
+          "blob": "9ee92ba3196b656464f8903d07e978e2425bfab9"
+        }
+      }
     },
     {
       "requirement_id": "STU-PERF-003",

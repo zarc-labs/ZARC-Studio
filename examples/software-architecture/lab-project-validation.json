@@ -1,0 +1,1 @@
+{"valid":true,"scope":"declared-virtual-topology","warnings":[{"code":"DISABLED_ENDPOINT","fromService":"motion","toService":"brake"},{"code":"DISABLED_ENDPOINT","fromService":"motion","toService":"steer"}]}
