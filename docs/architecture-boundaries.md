@@ -337,8 +337,8 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/project-autosave.test.mjs` imports: cli/project-autosave.mjs, lab/project.mjs, services/storage.mjs
 - `tests/project-context.test.mjs` imports: core/project-context.mjs
 - `tests/project-git-status.test.mjs` imports: cli/project-git-status.mjs
-- `tests/project-paths.test.mjs` imports: cli/project-paths.mjs, core/portable-project-paths.mjs
 - `tests/project-migration.test.mjs` imports: lab/project.mjs, tools/project-migration.mjs
+- `tests/project-paths.test.mjs` imports: cli/project-paths.mjs, core/portable-project-paths.mjs
 - `tests/project-sharing-package.test.mjs` imports: lab/project.mjs, tools/project-sharing-package.mjs
 - `tests/project-watch.test.mjs` imports: cli/project-watch.mjs, lab/project.mjs, services/storage.mjs
 - `tests/project.test.mjs` imports: lab/domain.mjs, lab/project.mjs
