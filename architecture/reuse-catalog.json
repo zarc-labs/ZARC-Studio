@@ -77,14 +77,16 @@
       "paths": [
         "lab/measurement.mjs",
         "lab/measurement-analysis.mjs",
-        "lab/network-observations.mjs"
+        "lab/network-observations.mjs",
+        "lab/measurement-advanced.mjs"
       ],
       "tests": [
         "tests/measurement.test.mjs",
         "tests/measurement-analysis.test.mjs",
-        "tests/network-observations.test.mjs"
+        "tests/network-observations.test.mjs",
+        "tests/measurement-advanced.test.mjs"
       ],
-      "rationale": "Reuse admitted sample and offline analysis models; no physical write authority."
+      "rationale": "Reuse admitted sample and offline analysis models; no physical write authority. Advanced analysis adds histograms, scatter, thresholds, markers, synchronization, comparison, overlay and aggregation over retained recordings only."
     },
     {
       "id": "formats",
@@ -95,16 +97,18 @@
         "lab/legacy-format-metadata.mjs",
         "lab/standards-inventory.mjs",
         "lab/vendor.mjs",
-        "lab/gltf.mjs"
+        "lab/gltf.mjs",
+        "lab/w3-assets-pipeline.mjs"
       ],
       "tests": [
         "tests/agent06-interoperability.test.mjs",
         "tests/agent06-legacy-formats.test.mjs",
         "tests/agent06-standards-inventory.test.mjs",
         "tests/vendor.test.mjs",
-        "tests/gltf.test.mjs"
+        "tests/gltf.test.mjs",
+        "tests/w3-assets-pipeline.test.mjs"
       ],
-      "rationale": "Reuse bounded parsers and inventories only for their documented profiles."
+      "rationale": "Reuse bounded parsers and inventories only for their documented profiles. The W3-ASSETS pipeline adds bounded OBJ/STL/PLY import-export, deterministic mesh processing, collision proxies, registries and thumbnails, all fail-closed and reproducible."
     },
     {
       "id": "requirements",
@@ -231,15 +235,24 @@
         "diagnostics/lifecycle.mjs",
         "diagnostics/review.mjs",
         "diagnostics/view.mjs",
-        "diagnostics/virtual-ecu.mjs"
+        "diagnostics/virtual-ecu.mjs",
+        "diagnostics/session.mjs",
+        "diagnostics/dtc.mjs",
+        "diagnostics/fault-tree.mjs",
+        "diagnostics/injection.mjs",
+        "diagnostics/history.mjs",
+        "diagnostics/export.mjs"
       ],
       "tests": [
         "tests/diagnostic-lifecycle.test.mjs",
         "tests/diagnostic-review.test.mjs",
         "tests/diagnostic-view.test.mjs",
-        "tests/diagnostic-virtual.test.mjs"
+        "tests/diagnostic-virtual.test.mjs",
+        "tests/diagnostic-session.test.mjs",
+        "tests/diagnostic-fault-tree.test.mjs",
+        "tests/diagnostic-injection-recovery.test.mjs"
       ],
-      "rationale": "Reuse within offline diagnostics boundary; no physical transport."
+      "rationale": "Reuse within offline diagnostics boundary; no physical transport. Virtual session, DTC, fault-tree, injection, history and export modules stay self-contained."
     },
     {
       "id": "safety-project",
@@ -380,6 +393,26 @@
         "tests/twin-shared-registry.test.mjs"
       ],
       "rationale": "Read-only projection of validated project configuration and admitted measurement data. No independent authority or invented observation. Reuse admitted geometry and add bounded offline EDA inventory and operator-maintained portable identity associations."
+    },
+    {
+      "id": "parametric-twin-contracts",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/twin-vehicle-parameters.mjs",
+        "lab/twin-vehicle-classes.mjs",
+        "lab/twin-components.mjs",
+        "lab/twin-component-geometry.mjs",
+        "lab/twin-functions.mjs",
+        "lab/twin-persistence.mjs"
+      ],
+      "tests": [
+        "tests/w2-twin-vehicle-parameters.test.mjs",
+        "tests/w2-twin-components.test.mjs",
+        "tests/w2-twin-functions.test.mjs",
+        "tests/w2-twin-integration.test.mjs"
+      ],
+      "rationale": "Original W2-TWIN contracts: versioned parametric vehicle model, component instantiation, function-state runtime and dataset persistence. Synthetic reference data only; physical accuracy not asserted; no independent authority."
     },
     {
       "id": "assistant-provider-broker",
@@ -1002,38 +1035,44 @@
       "rationale": "Reuse the declarative package lifecycle store, version coexistence and conversion adapters; admission boundaries unchanged."
     },
     {
-      "id": "sensor-framework",
+      "id": "render-configurations",
       "decision": "reuse",
       "layer": "domain",
       "paths": [
-        "lab/sensor-models.mjs",
-        "lab/sensor-recording.mjs",
-        "lab/sensor-rng.mjs",
-        "lab/sensor-scene.mjs",
-        "lab/sensor-schema.mjs",
-        "lab/sensor-views.mjs"
+        "lab/render-config.mjs",
+        "lab/render-features.mjs"
       ],
       "tests": [
-        "tests/sensor-boundary.test.mjs",
-        "tests/sensor-framework.test.mjs"
+        "tests/w1-render-configurations.test.mjs",
+        "tests/w1-render-features-nullengine.test.mjs",
+        "tests/w1-renderer-integration-nullengine.test.mjs"
       ],
-      "rationale": "First-party virtual sensor framework (mission §20): bounded schema, seeded deterministic RNG, scene ray casting, recording/replay and image projections. Virtual basis only; never a production-qualified perception claim and no hardware measurement."
+      "rationale": "First-party rendering configuration and feature modules (mission §5): seven-tier configuration catalogue, runtime GPU capability detection and feature-support description, plus procedural sky/DoF/volumetric/reflection/decal/glass/subsurface/paint feature builders. Detection is asserted locally only; unsupported features are reported as unsupported, never operational, and no photorealism or platform claim follows from the modules themselves."
     },
     {
-      "id": "adas-controllers",
+      "id": "w3-ux-cockpit-models",
       "decision": "reuse",
       "layer": "domain",
       "paths": [
-        "lab/adas-contract.mjs",
-        "lab/adas-controllers.mjs",
-        "lab/adas-demo-b.mjs",
-        "lab/adas-sha256.mjs"
+        "lab/w3-ux-cockpit.mjs",
+        "lab/w3-ux-perspectives.mjs"
       ],
       "tests": [
-        "tests/adas-controllers.test.mjs",
-        "tests/demo-b.test.mjs"
+        "tests/w3-ux-cockpit.test.mjs"
       ],
-      "rationale": "First-party illustrative ADAS controllers (mission §21) and the headless Demo B campaign over the virtual sensor framework: bounded action contracts, deterministic replay with digest verification, no real-world ADAS qualification, no physical-system claim and no safety certification."
+      "rationale": "Reuse bounded DOM-free cockpit models (console log, notification center, terminal dispatch, menu-bar navigation, configuration problem derivation, test explorer) and the 20 mission workspace perspectives bound to admitted workspace pages; perspectives only reconfigure views over the shared project data and never alter project data, authorization or evidence."
+    },
+    {
+      "id": "w3-ux-cockpit-studio",
+      "decision": "adapter",
+      "layer": "studio",
+      "paths": [
+        "studio/w3-ux-cockpit.mjs"
+      ],
+      "tests": [
+        "tests/w3-ux-cockpit.test.mjs"
+      ],
+      "rationale": "Adapt the cockpit models into the Studio shell: menu bar, console, terminal, problem/test explorers, notification center and perspective application wired to real admitted host behaviour (existing controls, layout restore, i18n, project snapshot); no cosmetic engineering function and no wall clock, storage or network access in the models."
     },
     {
       "id": "scenario-authoring-models",
@@ -1113,6 +1152,296 @@
         "tests/w2-environment-validation.test.mjs"
       ],
       "rationale": "Reuse the W2-ENVIRONMENT procedural environment generator, condition contracts, scene serialization and validation harness; simulated fixtures only, no photorealism or physical qualification."
+    },
+    {
+      "id": "w3-scenario-generation",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-ai-scenario.mjs"
+      ],
+      "tests": [
+        "tests/w3-ai-scenario.test.mjs"
+      ],
+      "rationale": "Reuse the deterministic rule-based scenario drafter; every draft is labelled review-required, not executed and never presented as model inference."
+    },
+    {
+      "id": "w3-plugin-host",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-plugin-host.mjs"
+      ],
+      "tests": [
+        "tests/w3-plugin-host.test.mjs"
+      ],
+      "rationale": "Reuse the declarative plugin host with fail-closed manifest validation, compatibility and permission boundaries, trust gating, per-plugin discovery isolation and honest descriptor-only surfaces; no executable plugin loading."
+    },
+    {
+      "id": "test-engineering-models",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-test-model.mjs",
+        "lab/w3-test-execution.mjs",
+        "lab/w3-test-report.mjs"
+      ],
+      "tests": [
+        "tests/w3-test-model.test.mjs",
+        "tests/w3-test-execution.test.mjs",
+        "tests/w3-test-report.test.mjs",
+        "tests/w3-test-run.test.mjs"
+      ],
+      "rationale": "Reuse the bounded deterministic test-engineering model, execution accounting and report generation; cases are generated from published contracts, outcomes record their measured/simulated/declared basis, coverage is never invented, and no physical qualification is claimed."
+    },
+    {
+      "id": "w3-sim-execution-interop",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-sim-execution.mjs",
+        "lab/w3-interop-fmi.mjs",
+        "lab/w3-interop-models.mjs"
+      ],
+      "tests": [
+        "tests/w3-sim-execution.test.mjs",
+        "tests/w3-interop-fmi.test.mjs",
+        "tests/w3-interop-models.test.mjs"
+      ],
+      "rationale": "Reuse the admitted SimulationEngine, Clock and fidelity contracts: W3 adds only rate-scheduled deterministic execution, declared variable-step sessions, bounded batch/service surfaces and honest bounded FMU/Modelica descriptor import boundaries. No external conformance or qualification is claimed; the parallel child-process batch stays in the tooling layer."
+    },
+    {
+      "id": "comm-network-models",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/comm-bus.mjs",
+        "lab/comm-can.mjs",
+        "lab/comm-lin.mjs",
+        "lab/comm-someip.mjs",
+        "lab/comm-doip.mjs",
+        "lab/comm-uds.mjs",
+        "lab/comm-mqtt.mjs",
+        "lab/comm-transports.mjs",
+        "lab/comm-faults.mjs",
+        "lab/comm-network.mjs",
+        "lab/comm-zarc-native.mjs",
+        "lab/comm-asc.mjs",
+        "lab/comm-pcap.mjs",
+        "lab/comm-a2l.mjs",
+        "lab/comm-protobuf.mjs",
+        "lab/comm-exporters.mjs",
+        "lab/comm-compatibility.mjs"
+      ],
+      "tests": [
+        "tests/comm-modules.test.mjs"
+      ],
+      "rationale": "Reuse the deterministic in-process communication network simulations (CAN/CAN FD, LIN, SOME/IP, DoIP subset, virtual UDS, MQTT, transports, fault injection, ZARC-native contract exchange) and the bounded automotive data-format codecs (ASC, PCAP, A2L, Protobuf, exporters, compatibility); all artifacts carry simulated basis labels, partial implementations are labelled bounded subsets, and no standards-conformance or physical-interface claim is made."
+    },
+    {
+      "id": "calibration-environment",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/calibration-maps.mjs",
+        "lab/calibration-parameters.mjs",
+        "lab/calibration-datasets.mjs",
+        "lab/calibration-simulation.mjs",
+        "lab/calibration-external.mjs"
+      ],
+      "tests": [
+        "tests/calibration-environment.test.mjs"
+      ],
+      "rationale": "Virtual calibration environment: interpolation with declared extrapolation policies, role-gated datasets, simulated closed-loop probes and honest external-interface boundaries. No physical calibration authority."
+    },
+    {
+      "id": "w3-project-lifecycle",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-project-lifecycle.mjs"
+      ],
+      "tests": [
+        "tests/w3-project-lifecycle.test.mjs"
+      ],
+      "rationale": "Reuse the W3 project-lifecycle layer: curated templates, duplication, bounded recent-project registry, external asset reference manifests, dependency resolution, version compatibility and canonical archive integrity checking on top of the admitted version-1 project document."
+    },
+    {
+      "id": "w3-data-platform",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-data-platform.mjs"
+      ],
+      "tests": [
+        "tests/w3-data-platform.test.mjs"
+      ],
+      "rationale": "Reuse the W3 engineering data platform: bounded schema-tagged record store, time-series channels, search, index summary, canonical export with fail-closed re-import, retention review delegated to the admitted policy, and provenance chains. Storage authority stays in services/storage.mjs."
+    },
+    {
+      "id": "sensor-framework",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/sensor-models.mjs",
+        "lab/sensor-recording.mjs",
+        "lab/sensor-rng.mjs",
+        "lab/sensor-scene.mjs",
+        "lab/sensor-schema.mjs",
+        "lab/sensor-views.mjs"
+      ],
+      "tests": [
+        "tests/sensor-boundary.test.mjs",
+        "tests/sensor-framework.test.mjs"
+      ],
+      "rationale": "First-party virtual sensor framework (mission §20): bounded schema, seeded deterministic RNG, scene ray casting, recording/replay and image projections. Virtual basis only; never a production-qualified perception claim and no hardware measurement."
+    },
+    {
+      "id": "adas-controllers",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/adas-contract.mjs",
+        "lab/adas-controllers.mjs",
+        "lab/adas-demo-b.mjs",
+        "lab/adas-sha256.mjs"
+      ],
+      "tests": [
+        "tests/adas-controllers.test.mjs",
+        "tests/demo-b.test.mjs"
+      ],
+      "rationale": "First-party illustrative ADAS controllers (mission §21) and the headless Demo B campaign over the virtual sensor framework: bounded action contracts, deterministic replay with digest verification, no real-world ADAS qualification, no physical-system claim and no safety certification."
+    },
+    {
+      "id": "scene-model",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/scene-model.mjs"
+      ],
+      "tests": [
+        "tests/scene-editor.test.mjs"
+      ],
+      "rationale": "First-party scene domain model for the mission scene editor: bounded schema, hierarchy, transforms and declared extents. New module classified by boundaries.json; no external component is reused and no rendering or physics claim follows from the model."
+    },
+    {
+      "id": "scene-editor",
+      "decision": "reuse",
+      "layer": "studio",
+      "paths": [
+        "studio/scene-editor.mjs"
+      ],
+      "tests": [
+        "tests/scene-editor.test.mjs"
+      ],
+      "rationale": "First-party editor command surface over the scene domain model (create, duplicate, clipboard, group/ungroup, align, transform, layers). New module; editor state is presentation state and never project data or evidence."
+    },
+    {
+      "id": "w3-perf-scene-stream",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-perf-scene.mjs",
+        "lab/w3-perf-stream.mjs"
+      ],
+      "tests": [
+        "tests/w3-perf-scene.test.mjs",
+        "tests/w3-perf-stream.test.mjs",
+        "tests/w3-perf-benchmarks.test.mjs"
+      ],
+      "rationale": "Reuse deterministic scene-performance primitives (spatial index, frustum culling, LOD, instancing batches, occlusion estimates) and bounded streaming/scheduling models; measurement happens only through tools/w3-perf-benchmarks.mjs and is labelled measured-in-this-environment, never hardware qualification."
+    },
+    {
+      "id": "w3-reliability-runtime",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-reliability-runtime.mjs"
+      ],
+      "tests": [
+        "tests/w3-reliability-runtime.test.mjs"
+      ],
+      "rationale": "Reuse the in-memory crash-consistent journal with checksummed replay and truncation diagnostics, bounded snapshot retention, degradation aggregation, cancellation tokens and fail-closed envelope validation; no storage or host authority."
+    },
+    {
+      "id": "w3-security-gate",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-security-gate.mjs"
+      ],
+      "tests": [
+        "tests/w3-security-gate.test.mjs"
+      ],
+      "rationale": "Reuse the decision-only authorization gate: role table, explicit scoped grants for consequential operations, redacting audit via the security event log, import validation and physical-system isolation; it never executes and never infers approval."
+    },
+    {
+      "id": "engineering-visualization-views",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-viz-engineering-views.mjs"
+      ],
+      "tests": [
+        "tests/w3-viz-engineering-views.test.mjs",
+        "tests/w3-viz-nullengine.test.mjs"
+      ],
+      "rationale": "Reuse the W3-VIZ-CAM engineering-visualization kernel: view modes with honest gating, projection and standard-view math, exploded assemblies, cutaway half-spaces, isolation plans, provenance-declared data overlays (thermal, electrical, network, signal flow, services, faults, stress, flow), sensor coverage, trajectories, collision geometry and measurement. Every computation is pinned numerically; stress and flow refuse invented fields and state that no solver ships here."
+    },
+    {
+      "id": "camera-cinematic-systems",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-camera-math.mjs",
+        "lab/w3-camera-cinematic-systems.mjs"
+      ],
+      "tests": [
+        "tests/w3-camera-math.test.mjs",
+        "tests/w3-camera-cinematic-systems.test.mjs",
+        "tests/w3-camera-nullengine.test.mjs"
+      ],
+      "rationale": "Reuse the shared deterministic 3D math kernel and the W3-VIZ-CAM camera/cinematic systems: eleven camera rigs (orbit through sensor-mounted, reusing the viewport-cameras interior eye points), keyframe animation, arc-length Catmull-Rom cinematic paths, sequence state machines, bookmarks, checksummed camera-state persistence, synchronized viewport groups, split layouts and deterministic capture sessions. All time sources are injected synthetic clocks; capture claims stop at frame manifests — no pixel or encoder claims headlessly."
+    },
+    {
+      "id": "w3-devws-engineering-modules",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-devws-codegen.mjs",
+        "lab/w3-devws-virtual-ecu.mjs",
+        "lab/w3-devws-workspace.mjs"
+      ],
+      "tests": [
+        "tests/w3-devws-codegen.test.mjs",
+        "tests/w3-devws-virtual-ecu.test.mjs",
+        "tests/w3-devws-workspace.test.mjs"
+      ],
+      "rationale": "Reuse the W3-DEVWS bounded development-workspace models, reproducible engineering-code generation and synthetic virtual-ECU scenario model; all outputs are deterministic models or generated text and never claim compilation, execution, measurement or physical qualification."
+    },
+    {
+      "id": "w3-ee-architectures",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-ee-architectures.mjs"
+      ],
+      "tests": [
+        "tests/w3-ee-architectures.test.mjs"
+      ],
+      "rationale": "Reuse the computed E/E architecture rules (attachment, gateway bridging, switch fan-out, bus-load arithmetic, power feeds, style rules) over the validated domain snapshot; declarative virtual design only, no standard conformance claimed."
+    },
+    {
+      "id": "w3-swa-model",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-swa-model.mjs"
+      ],
+      "tests": [
+        "tests/w3-swa-model.test.mjs"
+      ],
+      "rationale": "Reuse the bounded declarative software-architecture document with computed port satisfaction, DAG, state-machine, scheduling-heuristic and deployment cross-check rules; no executable code, runtime discovery or schedulability proof."
     }
   ]
 }

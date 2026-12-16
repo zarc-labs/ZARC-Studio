@@ -1,0 +1,4530 @@
+{
+ "schema": "studio.twin-dataset/1",
+ "datasetId": "zarc:example:heavy-truck",
+ "revision": "example-1",
+ "origin": "authored",
+ "parameters": {
+  "schema": "studio.vehicle-parameters/1",
+  "datasetId": "zarc:example:heavy-truck",
+  "revision": "example-1",
+  "origin": "authored",
+  "coordinateConvention": {
+   "standard": "ISO 8855",
+   "handedness": "right-handed",
+   "axes": {
+    "x": "forward",
+    "y": "left",
+    "z": "up"
+   },
+   "origin": {
+    "description": "rear-axle centreline intersected with the ground plane",
+    "units": "m"
+   },
+   "angleUnits": "deg",
+   "massUnits": "kg",
+   "lengthUnits": "m",
+   "note": "All positions and lengths in this parameter set are ISO 8855 (x forward, y left, z up), metres and degrees. Consumers in other frames must apply a documented mapping; the geometry kernel lab/vehicle-geometry.mjs uses a right-handed Y-up frame with +x forward and maps iso(x,y,z) to geo(x, z, ±y) per its declared handedness rules. This parameter set asserts no physical accuracy."
+  },
+  "parameters": {
+   "identification": {
+    "name": {
+     "value": "ZARC synthetic reference vehicle",
+     "unit": null,
+     "provenance": "authored",
+     "source": null
+    },
+    "programNote": {
+     "value": "SYNTHETIC authored baseline; illustrative values only; physical accuracy NOT ASSERTED · rigid distribution truck",
+     "unit": "count",
+     "provenance": "authored",
+     "source": null
+    },
+    "vehicleClass": {
+     "value": "truck",
+     "unit": null,
+     "provenance": "authored",
+     "source": null
+    }
+   },
+   "body": {
+    "doorCount": {
+     "value": 2,
+     "unit": "count",
+     "provenance": "authored",
+     "source": null
+    },
+    "windowCount": {
+     "value": 2,
+     "unit": "count",
+     "provenance": "authored",
+     "source": null
+    },
+    "seatCount": {
+     "value": 2,
+     "unit": "count",
+     "provenance": "authored",
+     "source": null
+    }
+   },
+   "dimensions": {
+    "lengthM": {
+     "value": 9,
+     "unit": "m",
+     "provenance": "authored",
+     "source": null
+    },
+    "widthM": {
+     "value": 2.5,
+     "unit": "m",
+     "provenance": "authored",
+     "source": null
+    },
+    "heightM": {
+     "value": 3.5,
+     "unit": "m",
+     "provenance": "authored",
+     "source": null
+    }
+   },
+   "mass": {
+    "curbMassKg": {
+     "value": 7600,
+     "unit": "kg",
+     "provenance": "authored",
+     "source": null
+    },
+    "grossMassKg": {
+     "value": 18000,
+     "unit": "kg",
+     "provenance": "authored",
+     "source": null
+    },
+    "payloadKg": {
+     "value": 10000,
+     "unit": "kg",
+     "provenance": "authored",
+     "source": null
+    }
+   },
+   "centerOfGravity": {
+    "xM": {
+     "value": 3.4,
+     "unit": "m",
+     "provenance": "authored",
+     "source": null
+    },
+    "yM": {
+     "value": 0,
+     "unit": "m",
+     "provenance": "authored",
+     "source": null
+    },
+    "zM": {
+     "value": 1.35,
+     "unit": "m",
+     "provenance": "authored",
+     "source": null
+    }
+   },
+   "wheels": {
+    "wheelCount": {
+     "value": 6,
+     "unit": "count",
+     "provenance": "authored",
+     "source": null
+    },
+    "axleCount": {
+     "value": 3,
+     "unit": "count",
+     "provenance": "authored",
+     "source": null
+    },
+    "wheelbaseM": {
+     "value": 4.6,
+     "unit": "m",
+     "provenance": "authored",
+     "source": null
+    },
+    "frontTrackM": {
+     "value": 2.05,
+     "unit": "m",
+     "provenance": "authored",
+     "source": null
+    },
+    "rearTrackM": {
+     "value": 1.86,
+     "unit": "m",
+     "provenance": "authored",
+     "source": null
+    }
+   },
+   "tire": {
+    "rimDiameterM": {
+     "value": 0.575,
+     "unit": "m",
+     "provenance": "authored",
+     "source": null
+    },
+    "tireWidthM": {
+     "value": 0.295,
+     "unit": "m",
+     "provenance": "authored",
+     "source": null
+    },
+    "tireAspectRatio": {
+     "value": 0.75,
+     "unit": "ratio",
+     "provenance": "authored",
+     "source": null
+    },
+    "nominalFrictionMu": {
+     "value": 0.7,
+     "unit": "ratio",
+     "provenance": "authored",
+     "source": null
+    },
+    "wheelMassKg": {
+     "value": 55,
+     "unit": "kg",
+     "provenance": "authored",
+     "source": null
+    }
+   },
+   "suspension": {
+    "front": {
+     "type": {
+      "value": "leaf-spring",
+      "unit": null,
+      "provenance": "authored",
+      "source": null
+     },
+     "springRateNPerM": {
+      "value": 300000,
+      "unit": "N_per_m",
+      "provenance": "authored",
+      "source": null
+     },
+     "damperNsPerM": {
+      "value": 9000,
+      "unit": "Ns_per_m",
+      "provenance": "authored",
+      "source": null
+     },
+     "antiRollBarNPerM": null
+    },
+    "rear": {
+     "type": {
+      "value": "leaf-spring",
+      "unit": null,
+      "provenance": "authored",
+      "source": null
+     },
+     "springRateNPerM": {
+      "value": 380000,
+      "unit": "N_per_m",
+      "provenance": "authored",
+      "source": null
+     },
+     "damperNsPerM": {
+      "value": 12000,
+      "unit": "Ns_per_m",
+      "provenance": "authored",
+      "source": null
+     },
+     "antiRollBarNPerM": null
+    }
+   },
+   "steering": {
+    "type": {
+     "value": "recirculating-ball",
+     "unit": null,
+     "provenance": "authored",
+     "source": null
+    },
+    "ratio": {
+     "value": 24,
+     "unit": "ratio",
+     "provenance": "authored",
+     "source": null
+    },
+    "maxAngleDeg": {
+     "value": 35,
+     "unit": "deg",
+     "provenance": "authored",
+     "source": null
+    },
+    "ackermann": {
+     "value": false,
+     "unit": null,
+     "provenance": "authored",
+     "source": null
+    },
+    "assist": {
+     "value": "hydraulic",
+     "unit": null,
+     "provenance": "authored",
+     "source": null
+    }
+   },
+   "drivetrain": {
+    "layout": {
+     "value": "rwd",
+     "unit": null,
+     "provenance": "authored",
+     "source": null
+    },
+    "drivenWheelCount": {
+     "value": 4,
+     "unit": "count",
+     "provenance": "authored",
+     "source": null
+    }
+   },
+   "powertrain": {
+    "primeMovers": {
+     "value": [
+      {
+       "id": "ice-0",
+       "type": "ice",
+       "fuel": "diesel",
+       "displacementL": 7,
+       "maxPowerKw": 210,
+       "maxTorqueNm": 1100
+      }
+     ],
+     "unit": "count",
+     "provenance": "authored",
+     "source": null
+    }
+   },
+   "transmission": {
+    "type": {
+     "value": "amt",
+     "unit": null,
+     "provenance": "authored",
+     "source": null
+    },
+    "forwardRatios": {
+     "value": [
+      12,
+      8,
+      5,
+      3.5,
+      2.5,
+      1.8,
+      1.2,
+      1
+     ],
+     "unit": "ratio",
+     "provenance": "authored",
+     "source": null
+    },
+    "reverseRatio": {
+     "value": 12,
+     "unit": "ratio",
+     "provenance": "authored",
+     "source": null
+    },
+    "finalDriveRatio": {
+     "value": 4.4,
+     "unit": "ratio",
+     "provenance": "authored",
+     "source": null
+    }
+   },
+   "aerodynamics": {
+    "dragCoefficientCd": {
+     "value": 0.7,
+     "unit": "ratio",
+     "provenance": "authored",
+     "source": null
+    },
+    "frontalAreaM2": {
+     "value": 8.5,
+     "unit": "m",
+     "provenance": "authored",
+     "source": null
+    },
+    "cdA": {
+     "value": 5.95,
+     "unit": "m",
+     "provenance": "derived",
+     "source": "dragCoefficientCd × frontalAreaM2"
+    }
+   },
+   "sensors": {
+    "value": [
+     {
+      "id": "cam-front",
+      "type": "camera-front",
+      "positionM": {
+       "xM": 8.6,
+       "yM": 0,
+       "zM": 2.4
+      },
+      "mounting": "body-mounted",
+      "fovDeg": 120,
+      "fovProvenance": "authored",
+      "rangeM": 200,
+      "rangeProvenance": "authored"
+     },
+     {
+      "id": "radar-front",
+      "type": "radar-front",
+      "positionM": {
+       "xM": 8.8,
+       "yM": 0,
+       "zM": 0.8
+      },
+      "mounting": "bumper-mounted",
+      "rangeM": 250,
+      "rangeProvenance": "authored"
+     },
+     {
+      "id": "gnss-imu-0",
+      "type": "gnss-imu",
+      "positionM": {
+       "xM": 3,
+       "yM": 0,
+       "zM": 3.4
+      },
+      "mounting": "roof-mounted"
+     }
+    ],
+    "unit": "count",
+    "provenance": "authored",
+    "source": null
+   },
+   "ecus": {
+    "value": [
+     {
+      "id": "ecu-powertrain",
+      "name": "Truck powertrain controller",
+      "role": "powertrain",
+      "positionM": {
+       "xM": 6.5,
+       "yM": 0.5,
+       "zM": 0.8
+      }
+     },
+     {
+      "id": "ecu-safety",
+      "name": "Safety domain controller",
+      "role": "domain-controller",
+      "positionM": {
+       "xM": 4,
+       "yM": 0,
+       "zM": 1.6
+      }
+     },
+     {
+      "id": "ecu-body",
+      "name": "Truck body controller",
+      "role": "body",
+      "positionM": {
+       "xM": 7.5,
+       "yM": -0.8,
+       "zM": 1.8
+      }
+     },
+     {
+      "id": "ecu-gateway",
+      "name": "Central gateway",
+      "role": "gateway",
+      "positionM": {
+       "xM": 5,
+       "yM": 0,
+       "zM": 1.5
+      }
+     }
+    ],
+    "unit": "count",
+    "provenance": "authored",
+    "source": null
+   },
+   "network": {
+    "value": [
+     {
+      "id": "bus-powertrain",
+      "type": "can-fd",
+      "bitrateMbps": 5,
+      "bitrateProvenance": "authored",
+      "terminated": true,
+      "nodeCount": 8,
+      "nodeCountProvenance": "authored"
+     },
+     {
+      "id": "bus-safety",
+      "type": "ethernet-100base-t1",
+      "bitrateMbps": 100,
+      "bitrateProvenance": "authored",
+      "terminated": true,
+      "nodeCount": 6,
+      "nodeCountProvenance": "authored"
+     },
+     {
+      "id": "bus-body",
+      "type": "can",
+      "bitrateMbps": 0.5,
+      "bitrateProvenance": "authored",
+      "terminated": true,
+      "nodeCount": 10,
+      "nodeCountProvenance": "authored"
+     }
+    ],
+    "unit": "count",
+    "provenance": "authored",
+    "source": null
+   },
+   "software": {
+    "value": [
+     {
+      "id": "sw-engine-control",
+      "name": "Diesel engine control",
+      "version": "3.0.0",
+      "targetEcu": "ecu-powertrain",
+      "deployment": "bare-metal"
+     },
+     {
+      "id": "sw-aeb-sample",
+      "name": "Sample AEB controller (simulation-only)",
+      "version": "0.3.0",
+      "targetEcu": "ecu-safety",
+      "deployment": "hypervisor-partition"
+     },
+     {
+      "id": "sw-fleet-telemetry",
+      "name": "Fleet telemetry service",
+      "version": "1.1.0",
+      "targetEcu": "ecu-gateway",
+      "deployment": "container"
+     }
+    ],
+    "unit": "count",
+    "provenance": "authored",
+    "source": null
+   }
+  }
+ },
+ "components": {
+  "schema": "studio.twin-components/1",
+  "datasetId": "zarc:example:heavy-truck",
+  "revision": "example-1",
+  "vehicleName": "ZARC synthetic reference vehicle",
+  "vehicleClass": "truck",
+  "components": [
+   {
+    "id": "chassis",
+    "kind": "chassis",
+    "name": "Chassis structure",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 8.82,
+      "y": 2.25,
+      "z": 0.12
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "chassis envelope ≈ declared body footprint at 0.12 m rail depth; illustrative",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": "chassis mass is not separately declared; use curb mass at vehicle level"
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "vehicle-body",
+    "kind": "vehicle-body",
+    "name": "Vehicle body",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 9,
+      "y": 2.5,
+      "z": 3.5
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "body envelope taken verbatim from declared dimensions",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": "body mass is not separately declared"
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "steering",
+    "kind": "steering",
+    "name": "Steering system",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.05,
+      "lengthM": 0.8,
+      "axis": "x"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "steering column envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "transmission",
+    "kind": "transmission",
+    "name": "Transmission",
+    "category": "powertrain",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.8,
+      "y": 0.4,
+      "z": 0.4
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "transmission envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {
+      "selectedGear": "D"
+     }
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "differential/main",
+    "kind": "differential",
+    "name": "Drive differential",
+    "category": "powertrain",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.25,
+      "lengthM": 0.3,
+      "axis": "z"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "differential envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "wheel/axle0-left",
+    "kind": "wheel",
+    "name": "Wheel — axle0-left",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 1.0175,
+      "lengthM": 0.295,
+      "axis": "y"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "wheel envelope from derived wheel radius and declared tire width",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": 55,
+     "massSource": "parameter tire.wheelMassKg",
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {
+      "rotationDeg": 295.517420790286
+     }
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "tire/axle0-left",
+    "kind": "tire",
+    "name": "Tire — axle0-left",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 1.0175,
+      "lengthM": 0.295,
+      "axis": "y"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "tire envelope from derived wheel radius and declared tire width",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": "tire carcass mass is not separately declared"
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "suspension/axle0-left",
+    "kind": "suspension",
+    "name": "Suspension corner — axle0-left",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.12,
+      "lengthM": 0.9,
+      "axis": "z"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "damper envelope heuristic; declared spring/damper rates carry no geometric envelope",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "brake/axle0-left",
+    "kind": "brake",
+    "name": "Brake corner — axle0-left",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.71225,
+      "lengthM": 0.06,
+      "axis": "y"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "brake disc envelope ≈ 1.4 × wheel radius; illustrative heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "actuator/brake-axle0-left",
+    "kind": "actuator",
+    "name": "Brake actuator — axle0-left",
+    "category": "sensing",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.1,
+      "lengthM": 0.15,
+      "axis": "x"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "actuator envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": "lv",
+     "notes": "actuator supply domain not declared"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "wheel/axle0-right",
+    "kind": "wheel",
+    "name": "Wheel — axle0-right",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 1.0175,
+      "lengthM": 0.295,
+      "axis": "y"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "wheel envelope from derived wheel radius and declared tire width",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": 55,
+     "massSource": "parameter tire.wheelMassKg",
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {
+      "rotationDeg": 295.517420790286
+     }
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "tire/axle0-right",
+    "kind": "tire",
+    "name": "Tire — axle0-right",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 1.0175,
+      "lengthM": 0.295,
+      "axis": "y"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "tire envelope from derived wheel radius and declared tire width",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": "tire carcass mass is not separately declared"
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "suspension/axle0-right",
+    "kind": "suspension",
+    "name": "Suspension corner — axle0-right",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.12,
+      "lengthM": 0.9,
+      "axis": "z"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "damper envelope heuristic; declared spring/damper rates carry no geometric envelope",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "brake/axle0-right",
+    "kind": "brake",
+    "name": "Brake corner — axle0-right",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.71225,
+      "lengthM": 0.06,
+      "axis": "y"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "brake disc envelope ≈ 1.4 × wheel radius; illustrative heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "actuator/brake-axle0-right",
+    "kind": "actuator",
+    "name": "Brake actuator — axle0-right",
+    "category": "sensing",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.1,
+      "lengthM": 0.15,
+      "axis": "x"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "actuator envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": "lv",
+     "notes": "actuator supply domain not declared"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "wheel/axle1-left",
+    "kind": "wheel",
+    "name": "Wheel — axle1-left",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 1.0175,
+      "lengthM": 0.295,
+      "axis": "y"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "wheel envelope from derived wheel radius and declared tire width",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": 55,
+     "massSource": "parameter tire.wheelMassKg",
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {
+      "rotationDeg": 295.517420790286
+     }
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "tire/axle1-left",
+    "kind": "tire",
+    "name": "Tire — axle1-left",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 1.0175,
+      "lengthM": 0.295,
+      "axis": "y"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "tire envelope from derived wheel radius and declared tire width",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": "tire carcass mass is not separately declared"
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "suspension/axle1-left",
+    "kind": "suspension",
+    "name": "Suspension corner — axle1-left",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.12,
+      "lengthM": 0.9,
+      "axis": "z"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "damper envelope heuristic; declared spring/damper rates carry no geometric envelope",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "brake/axle1-left",
+    "kind": "brake",
+    "name": "Brake corner — axle1-left",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.71225,
+      "lengthM": 0.06,
+      "axis": "y"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "brake disc envelope ≈ 1.4 × wheel radius; illustrative heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "actuator/brake-axle1-left",
+    "kind": "actuator",
+    "name": "Brake actuator — axle1-left",
+    "category": "sensing",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.1,
+      "lengthM": 0.15,
+      "axis": "x"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "actuator envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": "lv",
+     "notes": "actuator supply domain not declared"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "wheel/axle1-right",
+    "kind": "wheel",
+    "name": "Wheel — axle1-right",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 1.0175,
+      "lengthM": 0.295,
+      "axis": "y"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "wheel envelope from derived wheel radius and declared tire width",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": 55,
+     "massSource": "parameter tire.wheelMassKg",
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {
+      "rotationDeg": 295.517420790286
+     }
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "tire/axle1-right",
+    "kind": "tire",
+    "name": "Tire — axle1-right",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 1.0175,
+      "lengthM": 0.295,
+      "axis": "y"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "tire envelope from derived wheel radius and declared tire width",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": "tire carcass mass is not separately declared"
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "suspension/axle1-right",
+    "kind": "suspension",
+    "name": "Suspension corner — axle1-right",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.12,
+      "lengthM": 0.9,
+      "axis": "z"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "damper envelope heuristic; declared spring/damper rates carry no geometric envelope",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "brake/axle1-right",
+    "kind": "brake",
+    "name": "Brake corner — axle1-right",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.71225,
+      "lengthM": 0.06,
+      "axis": "y"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "brake disc envelope ≈ 1.4 × wheel radius; illustrative heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "actuator/brake-axle1-right",
+    "kind": "actuator",
+    "name": "Brake actuator — axle1-right",
+    "category": "sensing",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.1,
+      "lengthM": 0.15,
+      "axis": "x"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "actuator envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": "lv",
+     "notes": "actuator supply domain not declared"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "wheel/axle2-left",
+    "kind": "wheel",
+    "name": "Wheel — axle2-left",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 1.0175,
+      "lengthM": 0.295,
+      "axis": "y"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "wheel envelope from derived wheel radius and declared tire width",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": 55,
+     "massSource": "parameter tire.wheelMassKg",
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {
+      "rotationDeg": 295.517420790286
+     }
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "tire/axle2-left",
+    "kind": "tire",
+    "name": "Tire — axle2-left",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 1.0175,
+      "lengthM": 0.295,
+      "axis": "y"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "tire envelope from derived wheel radius and declared tire width",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": "tire carcass mass is not separately declared"
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "suspension/axle2-left",
+    "kind": "suspension",
+    "name": "Suspension corner — axle2-left",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.12,
+      "lengthM": 0.9,
+      "axis": "z"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "damper envelope heuristic; declared spring/damper rates carry no geometric envelope",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "brake/axle2-left",
+    "kind": "brake",
+    "name": "Brake corner — axle2-left",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.71225,
+      "lengthM": 0.06,
+      "axis": "y"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "brake disc envelope ≈ 1.4 × wheel radius; illustrative heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "actuator/brake-axle2-left",
+    "kind": "actuator",
+    "name": "Brake actuator — axle2-left",
+    "category": "sensing",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.1,
+      "lengthM": 0.15,
+      "axis": "x"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "actuator envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": "lv",
+     "notes": "actuator supply domain not declared"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "wheel/axle2-right",
+    "kind": "wheel",
+    "name": "Wheel — axle2-right",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 1.0175,
+      "lengthM": 0.295,
+      "axis": "y"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "wheel envelope from derived wheel radius and declared tire width",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": 55,
+     "massSource": "parameter tire.wheelMassKg",
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {
+      "rotationDeg": 295.517420790286
+     }
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "tire/axle2-right",
+    "kind": "tire",
+    "name": "Tire — axle2-right",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 1.0175,
+      "lengthM": 0.295,
+      "axis": "y"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "tire envelope from derived wheel radius and declared tire width",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": "tire carcass mass is not separately declared"
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "suspension/axle2-right",
+    "kind": "suspension",
+    "name": "Suspension corner — axle2-right",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.12,
+      "lengthM": 0.9,
+      "axis": "z"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "damper envelope heuristic; declared spring/damper rates carry no geometric envelope",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "brake/axle2-right",
+    "kind": "brake",
+    "name": "Brake corner — axle2-right",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.71225,
+      "lengthM": 0.06,
+      "axis": "y"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "brake disc envelope ≈ 1.4 × wheel radius; illustrative heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "actuator/brake-axle2-right",
+    "kind": "actuator",
+    "name": "Brake actuator — axle2-right",
+    "category": "sensing",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.1,
+      "lengthM": 0.15,
+      "axis": "x"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "actuator envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": "lv",
+     "notes": "actuator supply domain not declared"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "actuator/steering",
+    "kind": "actuator",
+    "name": "Steering actuator",
+    "category": "sensing",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.1,
+      "lengthM": 0.15,
+      "axis": "x"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "actuator envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": "lv",
+     "notes": "actuator supply domain not declared"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "engine/ice-0",
+    "kind": "engine",
+    "name": "Engine — ice-0",
+    "category": "powertrain",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.5,
+      "lengthM": 0.7,
+      "axis": "x"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "engine envelope heuristic; declared displacement has no direct geometric envelope",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "thermal-management/main",
+    "kind": "thermal-management",
+    "name": "Thermal management — engine cooling",
+    "category": "energy",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.5,
+      "y": 0.4,
+      "z": 0.2
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "thermal management envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "wiring-harness/bus-powertrain",
+    "kind": "wiring-harness",
+    "name": "Wiring harness bundle — bus-powertrain",
+    "category": "electrical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "unspecified",
+     "dimensionsM": null,
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "unavailable",
+     "note": "envelope not declared in the parameter set — harness routing is not declared; only the bus bundle identity exists",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [
+      "bus-powertrain"
+     ],
+     "notes": "bundle declared for bus bus-powertrain; conductor-level detail is not declared"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "wiring-harness/bus-safety",
+    "kind": "wiring-harness",
+    "name": "Wiring harness bundle — bus-safety",
+    "category": "electrical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "unspecified",
+     "dimensionsM": null,
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "unavailable",
+     "note": "envelope not declared in the parameter set — harness routing is not declared; only the bus bundle identity exists",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [
+      "bus-safety"
+     ],
+     "notes": "bundle declared for bus bus-safety; conductor-level detail is not declared"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "wiring-harness/bus-body",
+    "kind": "wiring-harness",
+    "name": "Wiring harness bundle — bus-body",
+    "category": "electrical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "unspecified",
+     "dimensionsM": null,
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "unavailable",
+     "note": "envelope not declared in the parameter set — harness routing is not declared; only the bus bundle identity exists",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [
+      "bus-body"
+     ],
+     "notes": "bundle declared for bus bus-body; conductor-level detail is not declared"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "sensor/cam-front",
+    "kind": "sensor",
+    "name": "Sensor — cam-front",
+    "category": "sensing",
+    "classification": "synthetic-reference",
+    "placement": {
+     "xM": 8.6,
+     "yM": 0,
+     "zM": 2.4
+    },
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.08,
+      "y": 0.12,
+      "z": 0.06
+     },
+     "placementNote": "declared from parameter placement (ISO 8855)",
+     "provenance": "derived-heuristic",
+     "note": "camera envelope heuristic",
+     "placement": {
+      "xM": 8.6,
+      "yM": 0,
+      "zM": 2.4
+     }
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "sensor supply domain not declared"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "sensor/radar-front",
+    "kind": "sensor",
+    "name": "Sensor — radar-front",
+    "category": "sensing",
+    "classification": "synthetic-reference",
+    "placement": {
+     "xM": 8.8,
+     "yM": 0,
+     "zM": 0.8
+    },
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.12,
+      "y": 0.08,
+      "z": 0.05
+     },
+     "placementNote": "declared from parameter placement (ISO 8855)",
+     "provenance": "derived-heuristic",
+     "note": "radar envelope heuristic",
+     "placement": {
+      "xM": 8.8,
+      "yM": 0,
+      "zM": 0.8
+     }
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "sensor supply domain not declared"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "sensor/gnss-imu-0",
+    "kind": "sensor",
+    "name": "Sensor — gnss-imu-0",
+    "category": "sensing",
+    "classification": "synthetic-reference",
+    "placement": {
+     "xM": 3,
+     "yM": 0,
+     "zM": 3.4
+    },
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.06,
+      "y": 0.06,
+      "z": 0.04
+     },
+     "placementNote": "declared from parameter placement (ISO 8855)",
+     "provenance": "derived-heuristic",
+     "note": "sensor envelope heuristic",
+     "placement": {
+      "xM": 3,
+      "yM": 0,
+      "zM": 3.4
+     }
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "sensor supply domain not declared"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "ecu/ecu-powertrain",
+    "kind": "ecu",
+    "name": "ECU — ecu-powertrain",
+    "category": "eeu",
+    "classification": "synthetic-reference",
+    "placement": {
+     "xM": 6.5,
+     "yM": 0.5,
+     "zM": 0.8
+    },
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.3,
+      "y": 0.2,
+      "z": 0.1
+     },
+     "placementNote": "declared from parameter placement (ISO 8855)",
+     "provenance": "derived-heuristic",
+     "note": "controller box envelope heuristic",
+     "placement": {
+      "xM": 6.5,
+      "yM": 0.5,
+      "zM": 0.8
+     }
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set"
+    },
+    "software": {
+     "deployed": [
+      "sw-engine-control"
+     ]
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "ecu/ecu-safety",
+    "kind": "domain-controller",
+    "name": "domain controller — ecu-safety",
+    "category": "eeu",
+    "classification": "synthetic-reference",
+    "placement": {
+     "xM": 4,
+     "yM": 0,
+     "zM": 1.6
+    },
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.3,
+      "y": 0.2,
+      "z": 0.1
+     },
+     "placementNote": "declared from parameter placement (ISO 8855)",
+     "provenance": "derived-heuristic",
+     "note": "controller box envelope heuristic",
+     "placement": {
+      "xM": 4,
+      "yM": 0,
+      "zM": 1.6
+     }
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set"
+    },
+    "software": {
+     "deployed": [
+      "sw-aeb-sample"
+     ]
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "ecu/ecu-body",
+    "kind": "ecu",
+    "name": "ECU — ecu-body",
+    "category": "eeu",
+    "classification": "synthetic-reference",
+    "placement": {
+     "xM": 7.5,
+     "yM": -0.8,
+     "zM": 1.8
+    },
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.3,
+      "y": 0.2,
+      "z": 0.1
+     },
+     "placementNote": "declared from parameter placement (ISO 8855)",
+     "provenance": "derived-heuristic",
+     "note": "controller box envelope heuristic",
+     "placement": {
+      "xM": 7.5,
+      "yM": -0.8,
+      "zM": 1.8
+     }
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "ecu/ecu-gateway",
+    "kind": "gateway",
+    "name": "gateway — ecu-gateway",
+    "category": "eeu",
+    "classification": "synthetic-reference",
+    "placement": {
+     "xM": 5,
+     "yM": 0,
+     "zM": 1.5
+    },
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.3,
+      "y": 0.2,
+      "z": 0.1
+     },
+     "placementNote": "declared from parameter placement (ISO 8855)",
+     "provenance": "derived-heuristic",
+     "note": "controller box envelope heuristic",
+     "placement": {
+      "xM": 5,
+      "yM": 0,
+      "zM": 1.5
+     }
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [
+      "bus-powertrain",
+      "bus-safety",
+      "bus-body"
+     ],
+     "notes": "gateway role: declared attachment to every declared bus; routing policy is not asserted"
+    },
+    "software": {
+     "deployed": [
+      "sw-fleet-telemetry"
+     ]
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "display/instrument-cluster",
+    "kind": "display",
+    "name": "Instrument cluster display",
+    "category": "cabin",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.4,
+      "y": 0.02,
+      "z": 0.25
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "display envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "display/infotainment",
+    "kind": "display",
+    "name": "Infotainment display",
+    "category": "cabin",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.4,
+      "y": 0.02,
+      "z": 0.25
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "display envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "infotainment/unit",
+    "kind": "infotainment",
+    "name": "Infotainment head unit",
+    "category": "cabin",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.25,
+      "y": 0.2,
+      "z": 0.15
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "head unit envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "seat/driver",
+    "kind": "seat-restraint",
+    "name": "Driver seat and restraint ",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.5,
+      "y": 0.5,
+      "z": 0.9
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "seat envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "seat/passenger-01",
+    "kind": "seat-restraint",
+    "name": "Passenger seat and restraint 01",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.5,
+      "y": 0.5,
+      "z": 0.9
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "seat envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "door/01",
+    "kind": "door",
+    "name": "Door 1",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.05,
+      "y": 1,
+      "z": 1.75
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "door/window leaf envelope heuristic from declared body dimensions",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {
+      "open": false,
+      "locked": false
+     }
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "door/02",
+    "kind": "door",
+    "name": "Door 2",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.05,
+      "y": 1,
+      "z": 1.75
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "door/window leaf envelope heuristic from declared body dimensions",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {
+      "open": false,
+      "locked": false
+     }
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "window/01",
+    "kind": "window",
+    "name": "Window 1",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.05,
+      "y": 1,
+      "z": 1.75
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "door/window leaf envelope heuristic from declared body dimensions",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "window/02",
+    "kind": "window",
+    "name": "Window 2",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.05,
+      "y": 1,
+      "z": 1.75
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "door/window leaf envelope heuristic from declared body dimensions",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "lighting/head-left",
+    "kind": "lighting",
+    "name": "Headlight left",
+    "category": "cabin",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.3,
+      "y": 0.15,
+      "z": 0.1
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "lighting assembly envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {
+      "illuminated": true
+     }
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "lighting/head-right",
+    "kind": "lighting",
+    "name": "Headlight right",
+    "category": "cabin",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.3,
+      "y": 0.15,
+      "z": 0.1
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "lighting assembly envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {
+      "illuminated": true
+     }
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "lighting/brake-left",
+    "kind": "lighting",
+    "name": "Brake light left",
+    "category": "cabin",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.3,
+      "y": 0.15,
+      "z": 0.1
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "lighting assembly envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "lighting/brake-right",
+    "kind": "lighting",
+    "name": "Brake light right",
+    "category": "cabin",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.3,
+      "y": 0.15,
+      "z": 0.1
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "lighting assembly envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "lighting/indicator-left",
+    "kind": "lighting",
+    "name": "Indicator left",
+    "category": "cabin",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.3,
+      "y": 0.15,
+      "z": 0.1
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "lighting assembly envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "lighting/indicator-right",
+    "kind": "lighting",
+    "name": "Indicator right",
+    "category": "cabin",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.3,
+      "y": 0.15,
+      "z": 0.1
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "lighting assembly envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "lighting/hazard",
+    "kind": "lighting",
+    "name": "Hazard light assembly",
+    "category": "cabin",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.3,
+      "y": 0.15,
+      "z": 0.1
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "lighting assembly envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "lighting/interior",
+    "kind": "lighting",
+    "name": "Interior lighting assembly",
+    "category": "cabin",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.3,
+      "y": 0.15,
+      "z": 0.1
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "lighting assembly envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:heavy-truck",
+     "revision": "example-1",
+     "vehicleClass": "truck",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   }
+  ]
+ },
+ "functions": {
+  "schema": "studio.twin-functions/1",
+  "datasetId": "zarc:example:heavy-truck",
+  "revision": "example-1",
+  "functions": {
+   "doors": {
+    "state": "closed",
+    "values": {},
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": [
+     {
+      "seq": 0,
+      "event": "open",
+      "from": "closed",
+      "to": "open",
+      "summary": null
+     },
+     {
+      "seq": 1,
+      "event": "close",
+      "from": "open",
+      "to": "closed",
+      "summary": null
+     }
+    ]
+   },
+   "windows": {
+    "state": "closed",
+    "values": {},
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": []
+   },
+   "hood": {
+    "state": "closed",
+    "values": {},
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": []
+   },
+   "trunk": {
+    "state": "closed",
+    "values": {},
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": []
+   },
+   "steering": {
+    "state": "active",
+    "values": {},
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": []
+   },
+   "wheel-rotation": {
+    "state": "active",
+    "values": {
+     "rotationDeg": 295.517420790286
+    },
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": [
+     {
+      "seq": 0,
+      "event": "advance",
+      "from": "active",
+      "to": "active",
+      "summary": "distanceM=25 rotationDeg=295.517"
+     }
+    ]
+   },
+   "brakes": {
+    "state": "active",
+    "values": {},
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": []
+   },
+   "accelerator": {
+    "state": "active",
+    "values": {},
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": []
+   },
+   "gear-selection": {
+    "state": "D",
+    "values": {
+     "selectedGear": "D"
+    },
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": [
+     {
+      "seq": 0,
+      "event": "select",
+      "from": "P",
+      "to": "D",
+      "summary": "gear=D"
+     }
+    ]
+   },
+   "suspension": {
+    "state": null,
+    "values": {},
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": []
+   },
+   "headlights": {
+    "state": "on",
+    "values": {},
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": [
+     {
+      "seq": 0,
+      "event": "on",
+      "from": "off",
+      "to": "on",
+      "summary": null
+     }
+    ]
+   },
+   "brake-lights": {
+    "state": "off",
+    "values": {},
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": []
+   },
+   "indicators": {
+    "state": "off",
+    "values": {},
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": []
+   },
+   "hazard-lights": {
+    "state": "off",
+    "values": {},
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": []
+   },
+   "interior-lighting": {
+    "state": "off",
+    "values": {},
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": []
+   },
+   "instrument-cluster": {
+    "state": "off",
+    "values": {},
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": []
+   },
+   "infotainment": {
+    "state": "off",
+    "values": {},
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": []
+   },
+   "climate": {
+    "state": null,
+    "values": {},
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": []
+   },
+   "charging": {
+    "state": null,
+    "values": {},
+    "availability": {
+     "available": false,
+     "reason": "no battery declared in the parameter set"
+    },
+    "log": []
+   },
+   "battery-state": {
+    "state": null,
+    "values": {},
+    "availability": {
+     "available": false,
+     "reason": "no battery declared in the parameter set"
+    },
+    "log": []
+   },
+   "drive-modes": {
+    "state": "eco",
+    "values": {},
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": [
+     {
+      "seq": 0,
+      "event": "select",
+      "from": "comfort",
+      "to": "eco",
+      "summary": "mode=eco"
+     }
+    ]
+   },
+   "vehicle-state": {
+    "state": "driving",
+    "values": {},
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": [
+     {
+      "seq": 0,
+      "event": "ignition-accessory",
+      "from": "parked",
+      "to": "accessory",
+      "summary": null
+     },
+     {
+      "seq": 1,
+      "event": "prepare-drive",
+      "from": "accessory",
+      "to": "preparing",
+      "summary": null
+     },
+     {
+      "seq": 2,
+      "event": "engage-drive",
+      "from": "preparing",
+      "to": "driving",
+      "summary": null
+     }
+    ]
+   }
+  }
+ },
+ "description": "Rigid distribution truck (synthetic authored baseline)",
+ "classification": "REPOSITORY_AUTHORED_SYNTHETIC",
+ "physicalAccuracy": "NOT ASSERTED",
+ "manifestNote": "Deterministic generated artifact; regenerate with tools/make-twin-examples.mjs. Simulated data only; no acceptance or certification claims.",
+ "demonstrationScenario": [
+  {
+   "id": "doors",
+   "event": "open",
+   "status": "applied"
+  },
+  {
+   "id": "doors",
+   "event": "close",
+   "status": "applied"
+  },
+  {
+   "id": "headlights",
+   "event": "on",
+   "status": "applied"
+  },
+  {
+   "id": "gear-selection",
+   "event": "select",
+   "status": "applied"
+  },
+  {
+   "id": "vehicle-state",
+   "event": "ignition-accessory",
+   "status": "applied"
+  },
+  {
+   "id": "vehicle-state",
+   "event": "prepare-drive",
+   "status": "applied"
+  },
+  {
+   "id": "vehicle-state",
+   "event": "engage-drive",
+   "status": "applied"
+  },
+  {
+   "id": "wheel-rotation",
+   "event": "advance",
+   "status": "applied"
+  },
+  {
+   "id": "charging",
+   "event": "plug-in",
+   "status": "refused",
+   "reason": "Function charging is not applicable to this vehicle: no battery declared in the parameter set"
+  },
+  {
+   "id": "charging",
+   "event": "start-charging",
+   "status": "refused",
+   "reason": "Function charging is not applicable to this vehicle: no battery declared in the parameter set"
+  },
+  {
+   "id": "battery-state",
+   "event": "set-soc",
+   "status": "refused",
+   "reason": "Function battery-state is not applicable to this vehicle: no battery declared in the parameter set"
+  },
+  {
+   "id": "drive-modes",
+   "event": "select",
+   "status": "applied"
+  },
+  {
+   "id": "suspension",
+   "event": "set-height",
+   "status": "refused",
+   "reason": "Function suspension is UNCONNECTED: no owning service, signal, state machine or simulation model exists yet (No suspension dynamics model, service or signal contract exists in the repository yet. Declared UNCONNECTED on purpose: actuation is refused rather than faked. Target owner when built: the W1-PHYSICS suspension model.) — actuation refused rather than faked"
+  }
+ ]
+}

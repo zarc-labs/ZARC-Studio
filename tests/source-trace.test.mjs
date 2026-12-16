@@ -32,21 +32,27 @@ test('direct source trace pins and unique selectors resolve in current checkout'
         assert.equal(original.toString('utf8').replace('on: [push, pull_request, workflow_dispatch, workflow_call]','on: [pull_request, workflow_call, workflow_dispatch]'),b.toString('utf8'));
         assert.equal(gitBlob(b),'9ee92ba3196b656464f8903d07e978e2425bfab9',row.requirement_id+' '+a.path);
       }else if(row.requirement_id==='STU-DATA-001'&&a.path==='lab/project.mjs'&&a.blob==='1612f2c1a648666ae8d0c664f1952f6744037e4e'){
-        // Retain the historical pin; admit only the exact blank-name validation successor.
+        // Retain the historical pin; admit the blank-name validation successor,
+        // then the W1-SCENE scene-persistence successor (scene document rides
+        // with the admitted configuration); the linked source claims are unchanged.
         assert.equal(gitBlob(execFileSync('git',['cat-file','blob',a.blob])),a.blob);
-        assert.equal(gitBlob(b),'244757d402edf716f41279d753f8c68eddce1187',row.requirement_id+' '+a.path);
+        assert.equal(gitBlob(b),'349f71ff4300a2808adadac01878691ab2306388',row.requirement_id+' '+a.path);
       }else if(a.path==='lab/domain.mjs'&&a.blob==='c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa'){
         // PRJ-008 adds duplicate prerequisite refusal; preserve original evidence and selectors.
+        // The W1-SCENE scene-editor increment extends lab/domain.mjs with the
+        // project-embedded scene document and scene transactions; the linked
+        // source claims are unchanged.
         assert.equal(gitBlob(execFileSync('git',['cat-file','blob',a.blob])),a.blob);
-        assert.equal(gitBlob(b),'56ac866fd04573325f72ffadd0a3fb071bce1eb0',row.requirement_id+' '+a.path);
+        assert.equal(gitBlob(b),'56b3c0f9ac1575e0919c82fec1e397baf79271d2',row.requirement_id+' '+a.path);
       }else if(a.path==='tests/lab.test.mjs'&&a.blob==='552b5f67c41d717799e5d8a6a31a7a4898b7b98c'){
         // PRJ-008 adds regression cases without replacing the historical test anchors.
         assert.equal(gitBlob(execFileSync('git',['cat-file','blob',a.blob])),a.blob);
         assert.equal(gitBlob(b),'f67402662d09d82ee9ae3ca136c6e2bafe3f3054',row.requirement_id+' '+a.path);
       }else if(row.requirement_id==='STU-DATA-001'&&a.path==='tests/project.test.mjs'&&a.blob==='70e7e74e6e087afed2f95333d513b9a380fcbc21'){
-        // The existing selectors are still required; PRJ-008 extends the admitted regressions.
+        // The existing selectors are still required; PRJ-008 extends the admitted
+        // regressions and W1-SCENE extends them for the persisted scene document.
         assert.equal(gitBlob(execFileSync('git',['cat-file','blob',a.blob])),a.blob);
-        assert.equal(gitBlob(b),'fc5f09d9e40ce298e4501aafba3fdfb05cf6bc45',row.requirement_id+' '+a.path);
+        assert.equal(gitBlob(b),'2bd5f9408e619c7b91399e1e6c2ecd2bebddb901',row.requirement_id+' '+a.path);
       }else{
         assert.equal(gitBlob(b),a.blob,row.requirement_id+' '+a.path);
       }

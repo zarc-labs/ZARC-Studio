@@ -1,0 +1,6 @@
+{"schema":"zarc-studio.diagnostic-history-entry/1","sequence":0,"timeMs":0,"kind":"session-event","informationClass":"SIMULATED","payload":{"action":"start","response":0}}
+{"schema":"zarc-studio.diagnostic-history-entry/1","sequence":1,"timeMs":1100,"kind":"fault-injected","informationClass":"SIMULATED","payload":{"faultId":"demo-fault-1","kind":"logic-fault","target":"coolant-temperature","severity":1,"isolationLabel":"VIRTUAL_ONLY"}}
+{"schema":"zarc-studio.diagnostic-history-entry/1","sequence":2,"timeMs":1200,"kind":"fault-detected","informationClass":"SIMULATED","payload":{"code":"P01A0","channelId":"coolant-temperature","reason":"signal-implausible","isolationLabel":"VIRTUAL_ONLY"}}
+{"schema":"zarc-studio.diagnostic-history-entry/1","sequence":3,"timeMs":1200,"kind":"dtc-event","informationClass":"SIMULATED","payload":{"code":"P01A0","reason":"signal-implausible"}}
+{"schema":"zarc-studio.diagnostic-history-entry/1","sequence":4,"timeMs":3300,"kind":"fault-cleared","informationClass":"SIMULATED","payload":{"faultId":"demo-fault-1","kind":"logic-fault","isolationLabel":"VIRTUAL_ONLY"}}
+{"schema":"zarc-studio.diagnostic-history-entry/1","sequence":5,"timeMs":3600,"kind":"recovery-verified","informationClass":"SIMULATED","payload":{"verified":true,"isolationLabel":"VIRTUAL_ONLY"}}

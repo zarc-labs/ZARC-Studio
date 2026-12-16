@@ -133,3 +133,18 @@ button,input,select,textarea,summary{min-height:24px}input[type=checkbox],input[
   padding-block-start:var(--ux-space-3);
  }
 }
+/* W3-UX engineering cockpit: menu bar, cockpit dialogs, context menu, notification badge. */
+.menubar{position:relative;display:flex;gap:4px;align-items:center;background:var(--surface);padding:4px 16px;border-bottom:1px solid var(--line)}
+.cockpit-menu-button{background:transparent;border-color:transparent;padding:6px 10px}
+.cockpit-menu-button[aria-expanded=true]{background:var(--select);border-color:var(--accent)}
+.cockpit-dropdown{position:absolute;top:100%;left:16px;z-index:40;display:flex;flex-direction:column;gap:2px;min-width:260px;max-height:70vh;overflow:auto;background:var(--raised);border:1px solid var(--line);border-radius:8px;padding:6px}
+.cockpit-dropdown button{text-align:left;background:transparent;border-color:transparent}
+.cockpit-dropdown button:hover:not(:disabled),.cockpit-dropdown button:focus-visible{border-color:var(--accent);background:var(--select)}
+.cockpit-context-menu{position:fixed;z-index:60;display:flex;flex-direction:column;gap:2px;min-width:180px;background:var(--raised);border:1px solid var(--line);border-radius:8px;padding:6px}
+.cockpit-context-menu button{text-align:left;background:transparent;border-color:transparent}
+.cockpit-badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;border-radius:10px;background:var(--accent);color:var(--bg);font-size:.72rem;font-weight:700;padding:0 6px}
+#cockpitConsoleDialog .console-row,#cockpitProblemsDialog .problem-row,#cockpitTestsDialog .test-row,#cockpitNotificationsDialog .notification-row{font-family:ui-monospace,monospace;font-size:.8rem;margin:0 0 4px;overflow-wrap:anywhere}
+.console-row[data-level=error],.problem-row[data-severity=error],.test-row[data-status=fail]{color:var(--danger)}
+.notification-row[data-read=false]{font-weight:650}
+#cockpitConsoleList,#cockpitProblemsList,#cockpitTestsList,#cockpitNotificationsList{max-height:46vh;overflow:auto}
+@media(prefers-reduced-motion:reduce){.menubar *,.cockpit-dropdown *,.cockpit-context-menu *{animation:none!important;transition:none!important}}

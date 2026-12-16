@@ -1,0 +1,54 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+// W3-DELIVERY: SBOM derivation regressions.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {dirname,resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {buildSbom,sbomText} from '../tools/w3-delivery-sbom.mjs';
+
+const ROOT=resolve(dirname(fileURLToPath(import.meta.url)),'..');
+const read=path=>readFileSync(resolve(ROOT,path),'utf8');
+
+const sampleLock=JSON.stringify({
+ lockfileVersion:3,
+ packages:{
+  '':{name:'zarc-studio',version:'0.3.0-draft',license:'Apache-2.0'},
+  'node_modules/babylonjs':{name:'babylonjs',version:'7.54.3',resolved:'https://registry.npmjs.org/babylonjs/-/babylonjs-7.54.3.tgz',integrity:'sha512-abc'},
+  'node_modules/zlib':{name:'zlib',version:'1.0.0'},
+ },
+});
+const samplePackage=JSON.stringify({name:'zarc-studio',version:'0.3.0-draft',license:'Apache-2.0'});
+
+test('buildSbom derives sorted components from the lockfile',()=>{
+ const sbom=buildSbom({lockText:sampleLock,packageText:samplePackage});
+ assert.equal(sbom.product,'zarc-studio');
+ assert.equal(sbom.rootLicense,'Apache-2.0');
+ assert.deepEqual(sbom.components.map(component=>component.name),['babylonjs','zlib']);
+ assert.equal(sbom.components[0].integrity,'sha512-abc');
+ assert.equal(sbom.components[1].license,'UNDECLARED_IN_LOCKFILE');
+ assert.equal(sbom.componentCount,2);
+});
+
+test('buildSbom never invents licenses and is deterministic',()=>{
+ const a=buildSbom({lockText:sampleLock,packageText:samplePackage});
+ const b=buildSbom({lockText:sampleLock,packageText:samplePackage});
+ assert.equal(sbomText(a),sbomText(b));
+ assert.ok(sbomText(a).endsWith('\n'));
+ for(const component of a.components)assert.ok(!/MIT|GPL|BSD/.test(component.license));
+});
+
+test('buildSbom refuses malformed inputs',()=>{
+ assert.throws(()=>buildSbom({lockText:'not json',packageText:samplePackage}),/package-lock/);
+ assert.throws(()=>buildSbom({lockText:sampleLock,packageText:'nope'}),/package.json/);
+ assert.throws(()=>buildSbom({lockText:'{}',packageText:samplePackage}),/lockfileVersion/);
+ assert.throws(()=>buildSbom({lockText:'{"lockfileVersion":3}',packageText:samplePackage}),/packages/);
+});
+
+test('the repository SBOM covers the admitted dependency',()=>{
+ const sbom=buildSbom({lockText:read('package-lock.json'),packageText:read('package.json')});
+ assert.ok(sbom.componentCount>=1);
+ assert.ok(sbom.components.some(component=>component.name==='babylonjs'&&component.version==='7.54.3'));
+ assert.equal(sbom.rootLicense,'Apache-2.0');
+ assert.match(sbom.note,/no license/i);
+});

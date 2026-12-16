@@ -216,7 +216,9 @@ test('lab modules load no executable or remote code path',()=>{
   assert.doesNotMatch(text,/(^|[^.\w])eval\s*\(/,file);
   assert.doesNotMatch(text,/new\s+Function\s*\(/,file);
   assert.doesNotMatch(text,/(^|[^.\w])import\s*\(\s*['"`]|await\s+import\s*\(/,file);
-  assert.doesNotMatch(text,/\bfetch\s*\(|XMLHttpRequest|WebSocket|EventSource/,file);
+  // Quoted data labels (e.g. the §27 protocol registry names 'WebSocket') are not code
+  // paths; executable forms — new X(, globalThis.X, bare aliasing — still match.
+  assert.doesNotMatch(text,/\bfetch\s*\(|(?<![`'"])(XMLHttpRequest|WebSocket|EventSource)/,file);
  }
 });
 test('published extension signal limit matches the lab admission boundary',()=>{

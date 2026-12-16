@@ -114,3 +114,69 @@ DIA-019 (authorized ECU update provider), and DIA-023 (independent isolated
 provider verification) remain open. No task register or product acceptance
 promotion. Owner requested a development merge without waiting for Actions;
 do not change branch protections or required checks.
+
+## W2-DIAGNOSTICS virtual diagnostic environment (mission §32/§54)
+
+A second, self-contained cluster added by workstream W2-DIAGNOSTICS. Like the
+foundation above, these modules import nothing, hold no Node authority and
+never touch hardware. Every artifact carries an explicit information class
+(SYNTHETIC/SIMULATED/RECORDED/MEASURED) and acceptance NOT RUN.
+
+- session.mjs: virtual UDS-style session state machine. Kinds default /
+  extended / programming are virtual equivalents only; the programming-
+  equivalent kind admits no write services. Closed virtual service set
+  (session-control, read-fault-memory, clear-fault-memory, read-ecu-health,
+  inspect-service-state) with explicit positive and negative responses; an
+  unsupported service is always refused explicitly, never silently. Status
+  bit vocabulary round-trips through interpretation; no ISO 14229 conformance
+  is claimed.
+- dtc.mjs: bounded virtual DTC memory — codes, occurrence counters, per-entry
+  history, freeze frames captured once on the first occurrence, deterministic
+  operation-cycle completion and clear rules.
+- fault-tree.mjs: genuine fault-tree data model (root cause -> branches ->
+  observable symptoms; <=64 nodes, depth <=8, single root, no cycles) with
+  deterministic state propagation (observed / suspected / confirmed /
+  ruled-out / unexamined) and a levels+edges layout projection for a view.
+- injection.mjs: controlled virtual diagnostic environment. Fault kinds
+  sensor-dropout / comm-error / logic-fault with severity in (0,1]; every
+  injection is hard-labelled VIRTUAL_ONLY. Deterministic step observations,
+  plausibility detection raising DTCs with freeze frames, ECU health mapping,
+  recovery verification with measured steps and latencies, defined-state
+  check. The closed shape exposes no transport, device or host surface.
+- history.mjs: append-only diagnostic event history (monotonic global sequence
+  that survives in-memory capacity trimming, injected-sink persistence, reload
+  sequence validation) and bounded level-checked diagnostic logs.
+- export.mjs: bounded closed-section diagnostic result bundle. The bundle
+  information class must equal the strongest section class; a relabelled
+  (upgraded) bundle is refused.
+
+### Integration contracts for the orchestrator
+
+1. The diagnostics layer stays import-isolated (may_import: []). UI or studio
+   consumption must route through the view layer or an admitted tooling edge.
+2. tools/demo-d.mjs and tools/w2-file-store.mjs are the only admitted tooling
+   consumers of these modules (admitted_edges with reasons in
+   architecture/boundaries.json). Add no new cross-layer edges without a
+   manifest entry and a regenerated publication.
+3. Persistence is deliberately absent from this layer; tools/w2-file-store.mjs
+   (tooling) owns the append-only JSONL history file and bounded JSON artifacts.
+4. Demo D (mission §54) is headless: `node tools/demo-d.mjs` prints the report;
+   `--out <path> [--history <path>]` writes committed evidence. The report
+   schema zarc-studio.demo-d-report/1 is the stable evidence shape; steps are
+   marked by name. Committed evidence: evidence/w2-diag-demo-d-20261217.json
+   and evidence/w2-diag-demo-d-history-20261217.jsonl (overall PASS, all 7
+   steps PASS, SIMULATED, VIRTUAL_ONLY, acceptance NOT RUN).
+5. faultTreeLayout is the rendering contract for a diagnostic fault-tree view;
+   states are deterministic and synthetic-labelled.
+6. Diagnostic session UI visualization is not wired; the state machine,
+   request log and service-state inspection are the data contract for it.
+
+### Verification
+
+`node --test tests/diagnostic-session.test.mjs tests/diagnostic-fault-tree.test.mjs
+tests/diagnostic-injection-recovery.test.mjs tests/demo-d.test.mjs` covers the
+new cluster (20 tests, all passing locally). Calibration (§31) and advanced
+measurement (§30) companions live in lab/calibration-*.mjs and
+lab/measurement-advanced.mjs; see tests/calibration-environment.test.mjs and
+tests/measurement-advanced.test.mjs. Nothing here is measured on hardware and
+no acceptance is claimed.

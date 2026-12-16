@@ -9,7 +9,11 @@
     "asset": "node tools/make-asset.mjs",
     "smoke": "node tools/browser-smoke.mjs",
     "start:workspace": "node desktop/main.mjs",
-    "start:desktop-candidate": "electron ."
+    "start:desktop-candidate": "electron .",
+    "package": "node tools/w3-delivery-package.mjs",
+    "package:verify": "node tools/w3-delivery-package.mjs --verify",
+    "sbom": "node tools/w3-delivery-sbom.mjs",
+    "platform-support": "node tools/w3-delivery-platform-support.mjs"
   },
   "dependencies": {
     "babylonjs": "7.54.3"

@@ -39,7 +39,7 @@ test('migrated catalog keys have explicit source bindings (not a whole-product s
  const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
  const html=read('index.html'),app=read('studio/app.mjs'),core=read('studio/i18n.mjs');
  const used=new Set([...html.matchAll(/data-i18n(?:-aria|-title|-placeholder)?="([^"]+)"/g)].map(m=>m[1]));
- for(const file of [app,core,...['engineering','measurement-tools','runtime','project-services','requirements','development','nested-docking','virtual-window'].map(n=>read('studio/'+n+'.mjs'))])for(const m of file.matchAll(/\b(?:t|tr|plural)\('([^']+)'/g))used.add(m[1]);
+ for(const file of [app,core,...['engineering','measurement-tools','runtime','project-services','requirements','development','nested-docking','virtual-window','w3-ux-cockpit'].map(n=>read('studio/'+n+'.mjs'))])for(const m of file.matchAll(/\b(?:t|tr|plural)\('([^']+)'/g))used.add(m[1]);
  for(const m of html.matchAll(/data-page="([^"]+)"/g))used.add(m[1]);
  for(const key of ['toggleExplorer','toggleInspector','toggleMonitor','runPause','stopReference','results.one','playRetained','pausePlayback','detachMonitor','closeDetached','a11yDockEnable','a11yDockDisable'])used.add(key);
  for(const key of Object.keys(catalogs.en))assert.ok(used.has(key),'unused key '+key);

@@ -1,0 +1,2109 @@
+{
+ "schema": "zarc-studio.demo-d-report/1",
+ "informationClass": "SIMULATED",
+ "scenario": "Isolated virtual scenario: controlled logic fault on a virtual coolant-temperature channel",
+ "isolationLabel": "VIRTUAL_ONLY",
+ "steps": [
+  {
+   "step": "baseline-observed",
+   "result": "PASS",
+   "evidence": {
+    "note": "10 baseline steps at nominal 90 C",
+    "stepCount": 10
+   },
+   "informationClass": "SIMULATED"
+  },
+  {
+   "step": "fault-injected",
+   "result": "PASS",
+   "evidence": {
+    "faultId": "demo-fault-1",
+    "kind": "logic-fault",
+    "severity": 1,
+    "isolationLabel": "VIRTUAL_ONLY"
+   },
+   "informationClass": "SIMULATED"
+  },
+  {
+   "step": "condition-detected",
+   "result": "PASS",
+   "evidence": {
+    "code": "P01A0",
+    "reason": "signal-implausible",
+    "freezeFrameCaptured": true,
+    "detectionLatencySteps": 1
+   },
+   "informationClass": "SIMULATED"
+  },
+  {
+   "step": "fault-visible-in-workspace",
+   "result": "PASS",
+   "evidence": {
+    "dtcReadResponse": 0,
+    "healthState": "DEGRADED",
+    "faultTreeStates": {
+     "symptom-dtc": "observed",
+     "symptom-high-temp": "unexamined",
+     "branch-plausibility": "suspected",
+     "root-sensor-drift": "suspected"
+    }
+   },
+   "informationClass": "SIMULATED"
+  },
+  {
+   "step": "measurements-recorded",
+   "result": "PASS",
+   "evidence": {
+    "triggerState": "completed",
+    "triggerSequence": 10,
+    "crossingCount": 1,
+    "retainedEvents": 31,
+    "mean": 95.08064516129033
+   },
+   "informationClass": "SIMULATED"
+  },
+  {
+   "step": "recovery-evaluated",
+   "result": "PASS",
+   "evidence": {
+    "verified": true,
+    "measured": {
+     "recoverySteps": 3,
+     "note": "Step and clock measurements are taken inside the deterministic virtual simulation; not physical timings"
+    },
+    "detectionLatency": [
+     {
+      "steps": 1,
+      "ms": 100
+     }
+    ],
+    "dtcCleared": true
+   },
+   "informationClass": "SIMULATED"
+  },
+  {
+   "step": "environment-returned-to-defined-state",
+   "result": "PASS",
+   "evidence": {
+    "definedState": [
+     {
+      "channelId": "coolant-temperature",
+      "nominal": 90,
+      "tolerance": 5
+     }
+    ],
+    "activeFaults": 0
+   },
+   "informationClass": "SIMULATED"
+  }
+ ],
+ "overall": "PASS",
+ "artifacts": {
+  "diagnosticResults": {
+   "schema": "zarc-studio.diagnostic-results/1",
+   "environmentId": "demo-d-environment",
+   "informationClass": "SIMULATED",
+   "sections": {
+    "environment": {
+     "environmentId": "demo-d-environment",
+     "definedState": [
+      {
+       "channelId": "coolant-temperature",
+       "nominal": 90,
+       "tolerance": 5
+      }
+     ],
+     "activeFaults": [],
+     "faultRecords": [
+      {
+       "faultId": "demo-fault-1",
+       "kind": "logic-fault",
+       "target": "coolant-temperature",
+       "severity": 1,
+       "injectedAtStep": 10,
+       "injectedAtTimeMs": 1100,
+       "isolationLabel": "VIRTUAL_ONLY",
+       "status": "CLEARED",
+       "detectedAtStep": 11,
+       "detectedAtTimeMs": 1200,
+       "clearedAtStep": 31,
+       "clearedAtTimeMs": 3300
+      }
+     ],
+     "stepCount": 34
+    },
+    "faultMemory": {
+     "schema": "zarc-studio.dtc-memory/1",
+     "informationClass": "SIMULATED",
+     "entries": [
+      {
+       "code": "P01A0",
+       "label": "Virtual signal-implausible on coolant-temperature",
+       "statusMask": 3,
+       "occurrences": {
+        "testFailedCounter": 1,
+        "operationCycleCounter": 0,
+        "testFailedSinceClearCounter": 0
+       },
+       "firstSeenTimeMs": 1200,
+       "lastSeenTimeMs": 1200,
+       "freezeFrame": null,
+       "freezeFrameTimeMs": null,
+       "history": [
+        {
+         "timeMs": 1200,
+         "statusMask": 71,
+         "testFailedCounter": 1,
+         "freezeFrameCaptured": true
+        }
+       ],
+       "statusInterpretation": {
+        "mask": 3,
+        "bits": {
+         "testFailed": true,
+         "testFailedThisOperationCycle": true,
+         "pendingDTC": false,
+         "confirmedDTC": false,
+         "testNotCompletedThisCycle": false,
+         "testFailedSinceClear": false,
+         "warningIndicatorRequested": false,
+         "testNotCompletedSinceClear": false
+        },
+        "summary": "TEST_FAILED",
+        "interpretation": "Virtual UDS-style status interpretation; no ISO 14229 conformance claimed"
+       }
+      }
+     ],
+     "interpretation": "Virtual DTC memory; occurrence counters and status bits are simulated, not measured",
+     "acceptance": "NOT RUN"
+    },
+    "health": {
+     "schema": "zarc-studio.ecu-health-report/1",
+     "informationClass": "SIMULATED",
+     "environmentId": "demo-d-environment",
+     "ecus": [
+      {
+       "ecuId": "virtual-ecu-0",
+       "label": "Virtual demo ECU",
+       "state": "HEALTHY",
+       "activeFaults": []
+      }
+     ],
+     "activeFaultCount": 0,
+     "interpretation": "Virtual ECU health derived deterministically from active virtual faults; not measured hardware health",
+     "isolationLabel": "VIRTUAL_ONLY",
+     "acceptance": "NOT RUN"
+    },
+    "faultTreeEvaluation": {
+     "schema": "zarc-studio.fault-tree-evaluation/1",
+     "informationClass": "SYNTHETIC",
+     "treeId": "demo-d-tree",
+     "states": {
+      "symptom-dtc": "observed",
+      "symptom-high-temp": "unexamined",
+      "branch-plausibility": "suspected",
+      "root-sensor-drift": "suspected"
+     },
+     "confirmedCauses": [],
+     "observedSymptoms": [
+      "symptom-dtc"
+     ],
+     "ruledOutCauses": [],
+     "interpretation": "Deterministic state propagation over synthetic evidence; not a physical diagnosis",
+     "acceptance": "NOT RUN"
+    },
+    "recoveryVerification": {
+     "schema": "zarc-studio.recovery-verification/1",
+     "informationClass": "SIMULATED",
+     "environmentId": "demo-d-environment",
+     "timeMs": 3600,
+     "verified": true,
+     "perChannel": [
+      {
+       "channelId": "coolant-temperature",
+       "expectedNominal": 90,
+       "tolerance": 5,
+       "observedValue": 90,
+       "quality": "valid",
+       "withinDefinedState": true
+      }
+     ],
+     "measured": {
+      "recoverySteps": 3,
+      "note": "Step and clock measurements are taken inside the deterministic virtual simulation; not physical timings"
+     },
+     "faults": [
+      {
+       "faultId": "demo-fault-1",
+       "kind": "logic-fault",
+       "detectionLatencySteps": 1,
+       "detectionLatencyMs": 100,
+       "recoveryLatencySteps": 3
+      }
+     ],
+     "isolationLabel": "VIRTUAL_ONLY",
+     "acceptance": "NOT RUN"
+    },
+    "history": {
+     "schema": "zarc-studio.diagnostic-history/1",
+     "historyId": "demo-d-history",
+     "informationClasses": [
+      "SYNTHETIC",
+      "SIMULATED",
+      "RECORDED",
+      "MEASURED"
+     ],
+     "totalEntries": 6,
+     "appendOnly": true,
+     "entries": [
+      {
+       "schema": "zarc-studio.diagnostic-history-entry/1",
+       "sequence": 0,
+       "timeMs": 0,
+       "kind": "session-event",
+       "informationClass": "SIMULATED",
+       "payload": {
+        "action": "start",
+        "response": 0
+       }
+      },
+      {
+       "schema": "zarc-studio.diagnostic-history-entry/1",
+       "sequence": 1,
+       "timeMs": 1100,
+       "kind": "fault-injected",
+       "informationClass": "SIMULATED",
+       "payload": {
+        "faultId": "demo-fault-1",
+        "kind": "logic-fault",
+        "target": "coolant-temperature",
+        "severity": 1,
+        "isolationLabel": "VIRTUAL_ONLY"
+       }
+      },
+      {
+       "schema": "zarc-studio.diagnostic-history-entry/1",
+       "sequence": 2,
+       "timeMs": 1200,
+       "kind": "fault-detected",
+       "informationClass": "SIMULATED",
+       "payload": {
+        "code": "P01A0",
+        "channelId": "coolant-temperature",
+        "reason": "signal-implausible",
+        "isolationLabel": "VIRTUAL_ONLY"
+       }
+      },
+      {
+       "schema": "zarc-studio.diagnostic-history-entry/1",
+       "sequence": 3,
+       "timeMs": 1200,
+       "kind": "dtc-event",
+       "informationClass": "SIMULATED",
+       "payload": {
+        "code": "P01A0",
+        "reason": "signal-implausible"
+       }
+      },
+      {
+       "schema": "zarc-studio.diagnostic-history-entry/1",
+       "sequence": 4,
+       "timeMs": 3300,
+       "kind": "fault-cleared",
+       "informationClass": "SIMULATED",
+       "payload": {
+        "faultId": "demo-fault-1",
+        "kind": "logic-fault",
+        "isolationLabel": "VIRTUAL_ONLY"
+       }
+      },
+      {
+       "schema": "zarc-studio.diagnostic-history-entry/1",
+       "sequence": 5,
+       "timeMs": 3600,
+       "kind": "recovery-verified",
+       "informationClass": "SIMULATED",
+       "payload": {
+        "verified": true,
+        "isolationLabel": "VIRTUAL_ONLY"
+       }
+      }
+     ],
+     "interpretation": "Append-only virtual diagnostic history; persistence is delegated to the injected sink",
+     "acceptance": "NOT RUN"
+    },
+    "sessionRequestLog": [
+     {
+      "request": {
+       "service": "session-control",
+       "params": {
+        "action": "start"
+       },
+       "timeMs": 0,
+       "sequence": 0
+      }
+     },
+     {
+      "request": {
+       "service": "read-fault-memory",
+       "params": null,
+       "timeMs": 1200,
+       "sequence": 1
+      }
+     },
+     {
+      "request": {
+       "service": "read-ecu-health",
+       "params": null,
+       "timeMs": 1200,
+       "sequence": 2
+      }
+     },
+     {
+      "request": {
+       "service": "session-control",
+       "params": {
+        "action": "set-kind",
+        "kind": "extended"
+       },
+       "timeMs": 3600,
+       "sequence": 3
+      }
+     },
+     {
+      "request": {
+       "service": "clear-fault-memory",
+       "params": null,
+       "timeMs": 3600,
+       "sequence": 4
+      }
+     }
+    ]
+   },
+   "provenance": {
+    "note": "Virtual diagnostic environment export; every section keeps its own information class",
+    "classes": [
+     "SYNTHETIC",
+     "SIMULATED",
+     "RECORDED",
+     "MEASURED"
+    ]
+   },
+   "acceptance": "NOT RUN"
+  },
+  "recording": {
+   "schema": "zarc-studio.measurement-recording/1",
+   "identity": {
+    "version": 1,
+    "workspaceId": "w2-diag-demo",
+    "projectId": "demo-d",
+    "sessionGeneration": 0,
+    "sessionId": "demo-d-session",
+    "providerId": "zarc-demo-d-virtual",
+    "mode": "synthetic"
+   },
+   "provenance": {
+    "providerVersion": "1.0.0",
+    "sourceRevision": null,
+    "artifactSha256": null,
+    "origin": "Virtual Demo D environment; deterministic simulated observations only"
+   },
+   "catalog": [
+    {
+     "namespace": "zarc.demo-d",
+     "schemaVersion": 1,
+     "localId": "coolant-temperature",
+     "sourceId": "virtual-ecu-0",
+     "clockDomain": "simulation",
+     "type": "number",
+     "unit": "C",
+     "min": -40,
+     "max": 215,
+     "staleAfterMs": null
+    }
+   ],
+   "capacity": 2000,
+   "dropped": 0,
+   "droppedSignals": 0,
+   "events": [
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 0,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 100
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 90
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 1,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 200
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 90
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 2,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 300
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 90
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 3,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 400
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 90
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 4,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 500
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 90
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 5,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 600
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 90
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 6,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 700
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 90
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 7,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 800
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 90
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 8,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 900
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 90
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 9,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 1000
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 90
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 10,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 1200
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 11,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 1300
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 12,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 1400
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 13,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 1500
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 14,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 1600
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 15,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 1700
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 16,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 1800
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 17,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 1900
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 18,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 2000
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 19,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 2100
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 20,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 2200
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 21,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 2300
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 22,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 2400
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 23,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 2500
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 24,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 2600
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 25,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 2700
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 26,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 2800
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 27,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 2900
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 28,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 3000
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 29,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 3100
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 30,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 3200
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    }
+   ]
+  },
+  "triggerWindow": {
+   "schema": "zarc-studio.trigger-window/1",
+   "identity": {
+    "version": 1,
+    "workspaceId": "w2-diag-demo",
+    "projectId": "demo-d",
+    "sessionGeneration": 0,
+    "sessionId": "demo-d-session",
+    "providerId": "zarc-demo-d-virtual",
+    "mode": "synthetic"
+   },
+   "provenance": {
+    "providerVersion": "1.0.0",
+    "sourceRevision": null,
+    "artifactSha256": null,
+    "origin": "Virtual Demo D environment; deterministic simulated observations only"
+   },
+   "catalog": [
+    {
+     "namespace": "zarc.demo-d",
+     "schemaVersion": 1,
+     "localId": "coolant-temperature",
+     "sourceId": "virtual-ecu-0",
+     "clockDomain": "simulation",
+     "type": "number",
+     "unit": "C",
+     "min": -40,
+     "max": 215,
+     "staleAfterMs": null
+    }
+   ],
+   "trigger": {
+    "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+    "operator": "at-or-above",
+    "threshold": 95
+   },
+   "preEvents": 20,
+   "postEvents": 20,
+   "state": "completed",
+   "triggerSequence": 10,
+   "seen": 31,
+   "omittedBefore": 0,
+   "omittedBeforeSignals": 0,
+   "postCount": 20,
+   "events": [
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 0,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 100
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 90
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 1,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 200
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 90
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 2,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 300
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 90
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 3,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 400
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 90
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 4,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 500
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 90
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 5,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 600
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 90
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 6,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 700
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 90
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 7,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 800
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 90
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 8,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 900
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 90
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 9,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 1000
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 90
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 10,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 1200
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 11,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 1300
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 12,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 1400
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 13,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 1500
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 14,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 1600
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 15,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 1700
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 16,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 1800
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 17,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 1900
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 18,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 2000
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 19,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 2100
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 20,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 2200
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 21,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 2300
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 22,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 2400
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 23,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 2500
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 24,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 2600
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 25,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 2700
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 26,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 2800
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 27,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 2900
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 28,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 3000
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 29,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 3100
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    },
+    {
+     "version": 1,
+     "identity": {
+      "version": 1,
+      "workspaceId": "w2-diag-demo",
+      "projectId": "demo-d",
+      "sessionGeneration": 0,
+      "sessionId": "demo-d-session",
+      "providerId": "zarc-demo-d-virtual",
+      "mode": "synthetic"
+     },
+     "sequence": 30,
+     "timestamp": {
+      "clockDomain": "simulation",
+      "timeMs": 3200
+     },
+     "type": "signal",
+     "payload": {
+      "schema": "zarc-studio.measurement/1",
+      "signalKey": "[\"zarc.demo-d\",1,\"coolant-temperature\",\"virtual-ecu-0\",\"simulation\"]",
+      "quality": "valid",
+      "value": 97.5
+     }
+    }
+   ]
+  },
+  "thresholdCrossings": {
+   "schema": "zarc-studio.threshold-crossings/1",
+   "definition": {
+    "namespace": "zarc.demo-d",
+    "schemaVersion": 1,
+    "localId": "coolant-temperature",
+    "sourceId": "virtual-ecu-0",
+    "clockDomain": "simulation",
+    "type": "number",
+    "unit": "C",
+    "min": -40,
+    "max": 215,
+    "staleAfterMs": null
+   },
+   "identity": {
+    "version": 1,
+    "workspaceId": "w2-diag-demo",
+    "projectId": "demo-d",
+    "sessionGeneration": 0,
+    "sessionId": "demo-d-session",
+    "providerId": "zarc-demo-d-virtual",
+    "mode": "synthetic"
+   },
+   "provenance": {
+    "providerVersion": "1.0.0",
+    "sourceRevision": null,
+    "artifactSha256": null,
+    "origin": "Virtual Demo D environment; deterministic simulated observations only"
+   },
+   "thresholds": [
+    {
+     "id": "coolant-high",
+     "limit": 95,
+     "operator": "at-or-above"
+    }
+   ],
+   "crossings": [
+    {
+     "thresholdId": "coolant-high",
+     "limit": 95,
+     "operator": "at-or-above",
+     "sequence": 10,
+     "timeMs": 1200,
+     "value": 97.5,
+     "direction": "entered"
+    }
+   ],
+   "validSamples": 31,
+   "interpretation": "Crossings over valid retained samples; no sample between retained points is inferred"
+  },
+  "statistics": {
+   "mean": 95.08064516129033,
+   "min": 90,
+   "max": 97.5
+  },
+  "aggregation": {
+   "bucketCount": 16,
+   "buckets": 16
+  },
+  "faultTreeLayout": {
+   "schema": "zarc-studio.fault-tree-layout/1",
+   "informationClass": "SYNTHETIC",
+   "treeId": "demo-d-tree",
+   "nodes": [
+    {
+     "id": "root-sensor-drift",
+     "kind": "root-cause",
+     "label": "Coolant sensor drift (virtual)",
+     "depth": 1,
+     "state": "suspected"
+    },
+    {
+     "id": "branch-plausibility",
+     "kind": "branch",
+     "label": "Signal plausibility branch",
+     "depth": 2,
+     "state": "suspected"
+    },
+    {
+     "id": "symptom-dtc",
+     "kind": "symptom",
+     "label": "DTC P01A0 present",
+     "depth": 3,
+     "state": "observed"
+    },
+    {
+     "id": "symptom-high-temp",
+     "kind": "symptom",
+     "label": "Temperature above plausibility tolerance",
+     "depth": 3,
+     "state": "unexamined"
+    }
+   ],
+   "levels": [
+    [
+     "root-sensor-drift"
+    ],
+    [
+     "branch-plausibility"
+    ],
+    [
+     "symptom-dtc",
+     "symptom-high-temp"
+    ]
+   ],
+   "edges": [
+    {
+     "from": "root-sensor-drift"
+    },
+    {
+     "from": "branch-plausibility"
+    },
+    {
+     "from": "branch-plausibility"
+    }
+   ],
+   "interpretation": "Layout projection of the evaluated fault tree; a view may render this data model",
+   "acceptance": "NOT RUN"
+  },
+  "log": [
+   {
+    "sequence": 0,
+    "level": "info",
+    "message": "Demo D virtual session started",
+    "timeMs": 0,
+    "informationClass": "SIMULATED"
+   },
+   {
+    "sequence": 1,
+    "level": "info",
+    "message": "Demo D completed with 7/7 passing steps",
+    "timeMs": 3600,
+    "informationClass": "SIMULATED"
+   }
+  ],
+  "history": {
+   "persisted": true,
+   "path": "evidence/w2-diag-demo-d-history-20261217.jsonl",
+   "note": "Append-only JSONL history persisted by the tooling file store"
+  }
+ },
+ "acceptance": "NOT RUN",
+ "interpretation": "Every artifact is simulated inside the deterministic virtual environment; no physical measurement or acceptance claim"
+}
