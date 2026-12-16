@@ -31,8 +31,10 @@ export function twinSignalFeed(record,{clockDomain=null}={}){
  const times=[...new Set(events.map(e=>e.timestamp.timeMs))].sort((a,b)=>a-b);
  const at=timeMs=>{
   if(!Number.isSafeInteger(timeMs)||timeMs<0)throw Error('Invalid observation time');
-  // A timestamp with no retained observation reports unavailability; the most
-  // recent earlier sample is never presented as a current value.
+  // When the requested timestamp has no retained observation, the most recent
+  // earlier sample is returned carrying its own timeMs and sequence, so a
+  // consumer can always tell that it is not a reading for the requested time.
+  // Before the first retained observation there is nothing to return but null.
   return [...observed.values()].map(series=>{
    let latest=null;
    for(const observation of series.observations){
