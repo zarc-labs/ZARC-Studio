@@ -1,0 +1,162 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+import { test, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { CONSUMPTION_AREAS } from '../studio/oaif-consumer.mjs';
+import {
+ DEFAULT_ROOT_SPECIFIER,
+ ROOT_ENVIRONMENT_VARIABLE,
+ consumeSiblingOaif,
+ createSiblingReader,
+ inspectOaifRoot,
+ resolveOaifRoot,
+} from '../tools/oaif-consumer-source.mjs';
+
+const REPOSITORY_ROOT = resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
+const PLAN_ARTIFACTS = CONSUMPTION_AREAS.flatMap(area => area.artifacts).length;
+const temporary = [];
+const scratch = () => {
+ const directory = mkdtempSync(join(tmpdir(), 'e03-oaif-'));
+ temporary.push(directory);
+ return directory;
+};
+after(() => { for (const directory of temporary) rmSync(directory, { recursive: true, force: true }); });
+
+test('the checkout root comes from the environment or the documented default', () => {
+ const fallback = resolveOaifRoot({ env: {}, repositoryRoot: REPOSITORY_ROOT });
+ assert.equal(fallback.source, 'default');
+ assert.equal(fallback.specifier, DEFAULT_ROOT_SPECIFIER);
+ assert.equal(fallback.root, resolve(REPOSITORY_ROOT, '../../OAIF'));
+
+ const relative = resolveOaifRoot({ env: { OAIF_STUDIO_ROOT: '../oaif-reference' }, repositoryRoot: REPOSITORY_ROOT });
+ assert.equal(relative.source, 'environment');
+ assert.equal(relative.root, resolve(REPOSITORY_ROOT, '../oaif-reference'));
+
+ const absolute = resolveOaifRoot({ env: { OAIF_STUDIO_ROOT: 'C:/workspace/OAIF' }, repositoryRoot: REPOSITORY_ROOT });
+ assert.equal(absolute.root, resolve('C:/workspace/OAIF'));
+
+ // A blank value is not an override; the documented default still applies.
+ assert.equal(resolveOaifRoot({ env: { OAIF_STUDIO_ROOT: '   ' }, repositoryRoot: REPOSITORY_ROOT }).source, 'default');
+ assert.equal(ROOT_ENVIRONMENT_VARIABLE, 'OAIF_STUDIO_ROOT');
+});
+
+test('an absent or non-directory checkout is reported with an actionable reason', async () => {
+ const absent = await inspectOaifRoot({ env: { OAIF_STUDIO_ROOT: join(scratch(), 'missing') }, repositoryRoot: REPOSITORY_ROOT });
+ assert.equal(absent.available, false);
+ assert.match(absent.reason, /OAIF checkout not found at/);
+ assert.match(absent.reason, /OAIF_STUDIO_ROOT/);
+ assert.equal(absent.source, 'environment');
+
+ const filePath = join(scratch(), 'not-a-directory.json');
+ writeFileSync(filePath, '{}', 'utf8');
+ const notDirectory = await inspectOaifRoot({ env: { OAIF_STUDIO_ROOT: filePath }, repositoryRoot: REPOSITORY_ROOT });
+ assert.equal(notDirectory.available, false);
+ assert.match(notDirectory.reason, /is not a directory/);
+
+ const directory = scratch();
+ writeFileSync(join(directory, 'registry.json'), '{}', 'utf8');
+ const present = await inspectOaifRoot({ env: { OAIF_STUDIO_ROOT: directory }, repositoryRoot: REPOSITORY_ROOT });
+ assert.equal(present.available, true);
+ assert.equal(present.reason, null);
+});
+
+test('the sibling reader is read-only, bounded and refuses paths that leave the checkout', async () => {
+ const root = scratch();
+ writeFileSync(join(root, 'artifact.json'), '{"a":1}', 'utf8');
+ mkdirSync(join(root, 'nested'));
+ const read = createSiblingReader(root);
+
+ const available = await read('artifact.json');
+ assert.equal(available.status, 'available');
+ assert.equal(available.text, '{"a":1}');
+ assert.equal(available.bytes, 7);
+
+ for (const [specifier, pattern] of [
+  ['../escape.json', /artifact specifier refused/],
+  ['/etc/passwd', /artifact specifier refused/],
+  ['nested\\artifact.json', /artifact specifier refused/],
+  ['missing.json', /not present in the sibling checkout/],
+  ['nested', /not a regular file/],
+ ]) {
+  const refused = await read(specifier);
+  assert.equal(refused.status, 'unavailable');
+  assert.match(refused.reason, pattern);
+  assert.equal(refused.text, undefined);
+ }
+ assert.equal((await read('')).status, 'unavailable');
+ assert.equal((await read(undefined)).status, 'unavailable');
+
+ const bounded = createSiblingReader(root, { maxBytes: 4 });
+ assert.equal((await bounded('artifact.json')).status, 'unavailable');
+ const empty = scratch();
+ writeFileSync(join(empty, 'empty.json'), '', 'utf8');
+ assert.match((await createSiblingReader(empty)('empty.json')).reason, /outside the \d+ byte read bound/);
+});
+
+test('an absent checkout skips every area with the checkout reason instead of failing', async () => {
+ const { source, report } = await consumeSiblingOaif({ env: { OAIF_STUDIO_ROOT: join(scratch(), 'absent') }, repositoryRoot: REPOSITORY_ROOT });
+ assert.equal(source.available, false);
+ assert.equal(report.totals.areas, 6);
+ assert.equal(report.totals.areas_consumed, 0);
+ assert.equal(report.totals.artifacts_skipped, PLAN_ARTIFACTS);
+ for (const area of report.areas) {
+  assert.equal(area.status, 'skipped');
+  assert.equal(area.reason, source.reason);
+ }
+ assert.equal(report.normative_admission, false);
+ assert.equal(report.contract_approval, 'PENDING');
+ assert.equal(report.acceptance, 'NOT RUN');
+});
+
+test('the real sibling checkout is consumed or skipped with an explicit reason', async () => {
+ const { source, report } = await consumeSiblingOaif();
+ assert.equal(typeof source.root, 'string');
+ assert.ok(['default', 'environment'].includes(source.source));
+ assert.equal(report.totals.artifacts, PLAN_ARTIFACTS);
+ assert.equal(report.totals.artifacts_consumed + report.totals.artifacts_skipped + report.totals.artifacts_refused, PLAN_ARTIFACTS);
+ for (const area of report.areas) {
+  for (const artifact of area.artifacts) {
+   if (artifact.status === 'consumed') {
+    assert.match(artifact.digest, /^[a-f0-9]{64}$/);
+    assert.ok(Array.isArray(artifact.rows));
+   } else {
+    assert.equal(typeof artifact.reason, 'string');
+    assert.ok(artifact.reason.length > 0);
+   }
+  }
+ }
+ assert.equal(report.normative_admission, false);
+ assert.equal(report.acceptance, 'NOT RUN');
+ // With the draft surface present and understood, all six areas are consumed.
+ if (source.available && report.totals.artifacts_refused === 0) {
+  assert.equal(report.totals.areas_consumed, 6);
+ }
+});
+
+test('the command line report is reproducible and never fails on a missing checkout', () => {
+ const run = env => {
+  const result = spawnSync(process.execPath, ['tools/oaif-consume.mjs'], { cwd: REPOSITORY_ROOT, encoding: 'utf8', env: { ...process.env, ...env } });
+  assert.equal(result.status, 0, result.stderr);
+  return JSON.parse(result.stdout);
+ };
+ const absent = run({ OAIF_STUDIO_ROOT: join(scratch(), 'absent') });
+ assert.equal(absent.source.available, false);
+ assert.equal(absent.report.totals.areas_skipped, 6);
+ assert.match(absent.report.scope, /READ_ONLY/);
+
+ // A blank override selects the documented default, so the run does not depend
+ // on whatever the ambient environment happens to declare.
+ const present = run({ OAIF_STUDIO_ROOT: '' });
+ assert.equal(present.source.source, 'default');
+ assert.equal(typeof present.report.totals.rows, 'number');
+ assert.equal(present.report.contract_approval, 'PENDING');
+ assert.deepEqual(run({ OAIF_STUDIO_ROOT: '' }).report, present.report);
+
+ const rejected = spawnSync(process.execPath, ['tools/oaif-consume.mjs', 'unexpected'], { cwd: REPOSITORY_ROOT, encoding: 'utf8', env: { ...process.env } });
+ assert.notEqual(rejected.status, 0);
+ assert.match(rejected.stderr, /usage: node tools\/oaif-consume\.mjs/);
+});
