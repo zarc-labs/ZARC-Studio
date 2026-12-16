@@ -7,7 +7,7 @@ import {createSafetyProject,addSafetyRecord,safetyEvidenceBinding,validateSafety
 
 const sha=v=>v.repeat(64);
 const identity={projectId:'SAF-PRJ',projectSha256:sha('a')};
-const config={projectId:'SAF-DEMO',title:'Synthetic project',scope:'Offline example only',vehicleProjectSha256:sha('e')};
+const config={projectId:'SAF-DEMO',title:'Synthetic project',scope:'Offline example only',vehicleProjectSha256:sha('a')};
 const item={id:'ITEM-1',name:'Example',function:'Display state',boundary:'Virtual model',assumptions:'Synthetic input'};
 const hazard={id:'HAZ-1',itemId:'ITEM-1',description:'Incorrect state',operatingSituation:'Simulated operation',consequence:'Misleading indication',assessment:null};
 const goal=over=>({id:'GOAL-1',statement:'Show state correctly',hazardIds:['HAZ-1'],requirementIds:['PRQ-STATE'],architectureRefs:['component:demo'],evidenceRefs:[],...over});
@@ -52,6 +52,7 @@ test('invalid identity and malformed references are rejected without mutation',(
  const p=withGoal([sha('b')]),before=JSON.stringify(p);
  assert.throws(()=>safetyEvidenceBinding(p,[],{projectId:'',projectSha256:sha('a')}),/invalid project identity/);
  assert.throws(()=>safetyEvidenceBinding(p,[],{projectId:'SAF-PRJ'}),/invalid project identity/);
+ assert.throws(()=>safetyEvidenceBinding(p,[reference()],{projectId:'SAF-PRJ',projectSha256:sha('e')}),/project identity differs/);
  assert.throws(()=>safetyEvidenceBinding(p,[{sha256:sha('b')}],identity),/invalid retained evidence reference/);
  assert.throws(()=>safetyEvidenceBinding(p,[reference({configurationSha256:'nope'})],identity),/invalid retained evidence reference/);
  assert.throws(()=>safetyEvidenceBinding(p,[],identity)&&safetyEvidenceBinding({...p,revision:-1},[],identity),/invalid configuration/);
