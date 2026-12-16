@@ -469,6 +469,13 @@
       "reason": "Demo E live media-export leg: optional browser capture provisioned outside the lockfile by the verifying workflow (no new npm dependency); the leg stays on the INJECTED-STUB surface when Playwright or Chromium is absent."
     },
     {
+      "specifier": "playwright",
+      "files": [
+        "tools/r3b-demo-browser-verification.mjs"
+      ],
+      "reason": "R3b mission-leg browser verification harness (S51-12, S55-02/07/08/12/13): optional browser runner provisioned outside the lockfile by the verifying environment (no new npm dependency); the committed evidence directory pins the run it produced."
+    },
+    {
       "specifier": "/lab/asset-worker-client.mjs",
       "files": [
         "tools/wp09-asset-worker-browser.mjs"

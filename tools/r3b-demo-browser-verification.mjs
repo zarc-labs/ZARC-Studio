@@ -13,7 +13,7 @@
 // stops it on exit.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {mkdirSync,readFileSync,writeFileSync,existsSync} from 'node:fs';
+import {mkdirSync,readFileSync,writeFileSync,unlinkSync} from 'node:fs';
 import {join,resolve,dirname} from 'node:path';
 import {execFileSync,spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
@@ -204,9 +204,12 @@ try{
  console.log(JSON.stringify({overall:report.overall,out,revision:report.revision,legs:report.legs.map(l=>l.leg+':'+l.status),artifacts:report.artifacts.length},null,2));
 }
 
-// Download helper: save to a temp path inside the output dir and read the bytes back.
+// Download helper: save to a temp path inside the output dir, read the bytes
+// back, and remove the temp file so only evidence artifacts remain.
 async function saveDownload(download){
  const path=join(out,'.download-tmp');
  await download.saveAs(path);
- return readFileSync(path);
+ const bytes=readFileSync(path);
+ try{unlinkSync(path);}catch{}
+ return bytes;
 }
