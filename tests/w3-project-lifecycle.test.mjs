@@ -1,14 +1,15 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {createProject,parseProject,serializeProject} from '../lab/project.mjs';
+import {createProject,parseProject,serializeProject,createProjectWorkspace} from '../lab/project.mjs';
 import {
  PROJECT_TEMPLATES,findProjectTemplate,createProjectFromTemplate,
  duplicateProject,createProjectManifest,serializeProjectManifest,parseProjectManifest,
  createProjectArchive,parseProjectArchive,checkProjectIntegrity,
  createRecentProjects,RECENT_PROJECTS_SCHEMA,MAX_RECENT_ENTRIES,
  resolveDependencies,detectMissingAssets,
- checkProjectCompatibility,SUPPORTED_PROJECT_VERSIONS
+ checkProjectCompatibility,SUPPORTED_PROJECT_VERSIONS,
+ saveProjectAs,SAVE_AS_SCHEMA
 } from '../lab/w3-project-lifecycle.mjs';
 
 const asset=(id,expectedSha256=null,required=true)=>({id,kind:'model',label:'Asset '+id,expectedSha256,required});
@@ -144,4 +145,57 @@ test('W3-PRJ archives round-trip, restore fail-closed and integrity detects drif
  const pretty=JSON.stringify(parsed,null,2);
  assert.equal(parseProjectArchive(pretty).manifest.project.name,'Archive fixture');
  assert.throws(()=>checkProjectIntegrity(pretty),/drifted/);
+});
+test('W3 save-as binds a new identity in one atomic operation',async()=>{
+ const source=createProject({name:'Baseline',kind:'EV',architecture:'zonal'});
+ const workspace=createProjectWorkspace();
+ workspace.add(serializeProject(source));
+ const before=workspace.exportText();
+ const saved=[];
+ const store={save:async(text,expected)=>{saved.push({text,expected});return {state:'VALID',sha256:shaB,changed:true}}};
+ const result=await saveProjectAs({project:source,newName:'  Branch A  ',workspace,store});
+ assert.equal(result.schema,SAVE_AS_SCHEMA);
+ assert.equal(result.status,'SAVED');
+ assert.equal(result.name,'Branch A');
+ assert.equal(result.index,1);
+ assert.equal(result.sha256,shaB);
+ assert.equal(result.changed,true);
+ assert.equal(result.projectCount,2);
+ assert.equal(result.acceptance,'NOT RUN');
+ assert.deepEqual(saved,[{text:workspace.exportText(),expected:null}]);
+ assert.equal(workspace.list()[1].name,'Branch A');
+ // Re-saving under a name the workspace already holds is refused, not merged.
+ await assert.rejects(()=>saveProjectAs({project:source,newName:'Branch A',workspace,store}),/conflicts|name/i);
+ assert.equal(workspace.list().length,2);
+});
+
+test('W3 save-as rolls the workspace back when the store refuses',async()=>{
+ const source=createProject({name:'Baseline',kind:'EV',architecture:'zonal'});
+ const workspace=createProjectWorkspace();
+ workspace.add(serializeProject(source));
+ const before=workspace.exportText();
+ const refusing={save:async()=>{throw Error('Storage entry exceeds limit')}};
+ await assert.rejects(()=>saveProjectAs({project:source,newName:'Branch B',workspace,store:refusing}),/Storage entry exceeds limit/);
+ assert.equal(workspace.exportText(),before);
+ assert.equal(workspace.list().length,1);
+ // A store that does not report a valid document is refused and rolled back too.
+ await assert.rejects(()=>saveProjectAs({project:source,newName:'Branch C',workspace,store:{save:async()=>({state:'CORRUPT',sha256:shaA,changed:true})}}),/valid document/);
+ assert.equal(workspace.exportText(),before);
+ await assert.rejects(()=>saveProjectAs({project:source,newName:'Branch D',workspace,store:{save:async()=>({state:'VALID',sha256:'nope',changed:true})}}),/checksum/);
+ assert.equal(workspace.exportText(),before);
+});
+
+test('W3 save-as refuses an invalid name, a missing workspace or store',async()=>{
+ const source=createProject({name:'Baseline',kind:'EV',architecture:'zonal'});
+ const workspace=createProjectWorkspace();
+ workspace.add(serializeProject(source));
+ const before=workspace.exportText();
+ const ok={save:async()=>({state:'VALID',sha256:shaA,changed:true})};
+ await assert.rejects(()=>saveProjectAs({project:source,newName:'   ',workspace,store:ok}),/Duplicate project name/);
+ assert.equal(workspace.exportText(),before);
+ await assert.rejects(()=>saveProjectAs({project:source,newName:'Branch',store:ok}),/project workspace/);
+ await assert.rejects(()=>saveProjectAs({project:source,newName:'Branch',workspace}),/document store/);
+ // A name already held by the workspace is refused by the workspace rule.
+ await assert.rejects(()=>saveProjectAs({project:source,newName:'Baseline',workspace,store:ok}),/Workspace|name/i);
+ assert.equal(workspace.exportText(),before);
 });
