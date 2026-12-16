@@ -8,16 +8,16 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | --- | --- | --- | --- | --- |
 | core | 16 | nothing | refused | Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry, and the protocol-version-1 contracts shared by every consumer. Environment-neutral, so no Node built-in may appear here. |
 | domain | 126 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
-| view | 6 | core, domain | refused | Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state. |
+| view | 7 | core, domain | refused | Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state. |
 | studio | 28 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
-| services | 15 | core, domain | permitted | Trusted local storage and opt-in collaboration candidate services. No renderer imports or implicit filesystem authority; workspace and project-session services remain planned. |
+| services | 16 | core, domain | permitted | Trusted local storage and opt-in collaboration candidate services. No renderer imports or implicit filesystem authority; workspace and project-session services remain planned. |
 | ui | 4 | core, domain | refused | Reusable browser runtime transport and explicit local draft storage. Never decides native authorization. |
 | cli | 9 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
 | desktop | 12 | core, domain, services, ui, runtime | permitted | Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; isolated native main with explicit one-shot document, local storage-only and revision-scoped presentation docking grants. CommonJS preloads have dedicated tests outside the ES-module graph. Structural checks do not qualify native process isolation. |
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
-| tooling | 67 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
+| tooling | 69 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 284 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 287 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -176,6 +176,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/architecture-viewport.mjs` imports: lab/vehicle-geometry.mjs
 - `lab/asset-worker-client.mjs` imports: lab/gltf.mjs
 - `lab/asset-worker.mjs` imports: lab/gltf.mjs
+- `lab/demo-diagnostics-view.mjs` imports: diagnostics/dtc.mjs, diagnostics/fault-tree.mjs, diagnostics/injection.mjs
 - `lab/electronic-assembly.mjs` imports: lab/twin-imports.mjs
 - `lab/instruments.mjs` imports: lab/measurement.mjs
 - `lab/renderer.mjs` imports: lab/asset-worker-client.mjs, lab/electronic-assembly.mjs, lab/gltf.mjs, lab/render-config.mjs, lab/render-features.mjs, lab/scene-model.mjs, lab/vehicle-geometry.mjs
@@ -213,6 +214,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 
 ### services
 
+- `lab/demo-runtime-interop.mjs` imports: none
 - `lab/package-discovery.mjs` imports: lab/extension-sdk-v1.mjs
 - `services/assistant-broker.mjs` imports: core/assistant-model-admission.mjs, core/assistant-policy.mjs
 - `services/collaboration-artifacts.mjs` imports: requirements/draft-model.mjs
@@ -275,6 +277,8 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/comm-reference-run.mjs` imports: lab/comm-asc.mjs, lab/comm-can.mjs, lab/comm-compatibility.mjs, lab/comm-doip.mjs, lab/comm-exporters.mjs, lab/comm-faults.mjs, lab/comm-lin.mjs, lab/comm-mqtt.mjs, lab/comm-network.mjs, lab/comm-pcap.mjs, lab/comm-someip.mjs, lab/comm-transports.mjs, lab/comm-uds.mjs, lab/comm-zarc-native.mjs
 - `tools/demo-b-headless.mjs` imports: lab/adas-demo-b.mjs
 - `tools/demo-c-campaign.mjs` imports: services/demo-c-campaign.mjs, services/runtime-bridge-transport.mjs, services/runtime-loopback-transport.mjs
+- `tools/demo-c-live.mjs` imports: lab/demo-runtime-interop.mjs, services/demo-c-campaign.mjs, services/runtime-loopback-transport.mjs, services/runtime-session-manager.mjs, tools/oaif-consumer-source.mjs
+- `tools/demo-d-live.mjs` imports: diagnostics/export.mjs, lab/demo-diagnostics-view.mjs, tools/demo-d.mjs
 - `tools/demo-d.mjs` imports: diagnostics/export.mjs, diagnostics/fault-tree.mjs, diagnostics/history.mjs, diagnostics/injection.mjs, diagnostics/session.mjs, lab/measurement-advanced.mjs, lab/measurement.mjs, tools/w2-file-store.mjs
 - `tools/e05-architecture-campaign.mjs` imports: lab/architecture-model.mjs, lab/domain.mjs
 - `tools/environment-campaign.mjs` imports: lab/environment-conditions.mjs, lab/environment-generator.mjs, lab/environment-serialization.mjs, lab/environment-validation.mjs
@@ -404,7 +408,10 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/debug-coordination.test.mjs` imports: diagnostics/lifecycle.mjs
 - `tests/demo-b.test.mjs` imports: lab/adas-demo-b.mjs, lab/adas-sha256.mjs
 - `tests/demo-c-campaign.test.mjs` imports: services/demo-c-campaign.mjs, services/runtime-loopback-transport.mjs
+- `tests/demo-c-live.test.mjs` imports: services/demo-c-campaign.mjs, services/runtime-loopback-transport.mjs, tools/demo-c-live.mjs
+- `tests/demo-d-live.test.mjs` imports: lab/demo-diagnostics-view.mjs, tools/demo-d-live.mjs, tools/demo-d.mjs
 - `tests/demo-d.test.mjs` imports: tools/demo-d.mjs, tools/w2-file-store.mjs
+- `tests/demo-runtime-interop.test.mjs` imports: lab/demo-runtime-interop.mjs
 - `tests/derived-expression.test.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs
 - `tests/desktop-host-cause.test.mjs` imports: core/contracts.mjs, core/errors.mjs, desktop/ipc.mjs, desktop/main.mjs
 - `tests/desktop-workspace-layout.test.mjs` imports: desktop/workspace-layout.mjs
@@ -686,6 +693,14 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/demo-c-campaign.mjs` imports `services/demo-c-campaign.mjs`: The mission §53 Demo C campaign CLI runs the reference campaign service headless and writes its honest evidence report.
 - `tools/demo-c-campaign.mjs` imports `services/runtime-loopback-transport.mjs`: The Demo C campaign CLI offers the documented FIXTURE loopback transport for development runs, tagged FIXTURE and never presented as real interop.
 - `tools/demo-c-campaign.mjs` imports `services/runtime-bridge-transport.mjs`: The Demo C campaign CLI can select the real-upstream bridge transport on Linux/CI, which wraps runtime/bridge.mjs through the session transport contract.
+- `tools/demo-c-live.mjs` imports `services/demo-c-campaign.mjs`: The Demo C live runner reuses the reviewed campaign to trace all thirteen §53 legs over the admitted loopback fixture transport rather than reimplementing the protocol.
+- `tools/demo-c-live.mjs` imports `services/runtime-loopback-transport.mjs`: The Demo C live runner drives the deterministic loopback FIXTURE transport; every leg is tagged real_interop:false and never claims real ZARC interop.
+- `tools/demo-c-live.mjs` imports `services/runtime-session-manager.mjs`: The Demo C live runner builds the in-memory hash-chained evidence ledger and re-verifies its chain end to end as committed evidence.
+- `tools/demo-c-live.mjs` imports `lab/demo-runtime-interop.mjs`: The Demo C live runner records the honest ZARC peer interop status (genuine exchange or fail-closed NOT-RUN with reason) instead of faking real interop.
+- `tools/demo-d-live.mjs` imports `diagnostics/export.mjs`: The Demo D live runner re-validates the generated result bundle through the admitted export module, enforcing the class-equality rule rather than relabelling classes.
+- `lab/demo-diagnostics-view.mjs` imports `diagnostics/fault-tree.mjs`: The diagnostics workspace view binds its fault-tree panel to the admitted fault-tree layout and node-state contract; it consumes state through admitted edges only and adds no transport or host surface.
+- `lab/demo-diagnostics-view.mjs` imports `diagnostics/dtc.mjs`: The diagnostics workspace view binds its DTC panel to the admitted DTC memory snapshot and code-validation contract.
+- `lab/demo-diagnostics-view.mjs` imports `diagnostics/injection.mjs`: The diagnostics workspace view binds its injection, recovery and defined-state panels to the admitted injection/recovery reports, keeping every panel hard-labelled VIRTUAL_ONLY.
 
 ## Rules enforced here
 
