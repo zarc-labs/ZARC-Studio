@@ -7,7 +7,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | Layer | Files | May import | Node built-ins | Description |
 | --- | --- | --- | --- | --- |
 | core | 16 | nothing | refused | Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry, and the protocol-version-1 contracts shared by every consumer. Environment-neutral, so no Node built-in may appear here. |
-| domain | 76 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
+| domain | 93 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
 | view | 6 | core, domain | refused | Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state. |
 | studio | 27 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
 | services | 15 | core, domain | permitted | Trusted local storage and opt-in collaboration candidate services. No renderer imports or implicit filesystem authority; workspace and project-session services remain planned. |
@@ -15,9 +15,9 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | cli | 9 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
 | desktop | 12 | core, domain, services, ui, runtime | permitted | Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; isolated native main with explicit one-shot document, local storage-only and revision-scoped presentation docking grants. CommonJS preloads have dedicated tests outside the ES-module graph. Structural checks do not qualify native process isolation. |
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
-| tooling | 55 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
+| tooling | 56 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 242 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 243 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -56,6 +56,23 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/calibration-maps.mjs` imports: none
 - `lab/calibration-parameters.mjs` imports: lab/domain.mjs
 - `lab/calibration-simulation.mjs` imports: lab/calibration-datasets.mjs, lab/calibration-maps.mjs
+- `lab/comm-a2l.mjs` imports: none
+- `lab/comm-asc.mjs` imports: none
+- `lab/comm-bus.mjs` imports: none
+- `lab/comm-can.mjs` imports: lab/comm-bus.mjs, lab/dbc-profile.mjs
+- `lab/comm-compatibility.mjs` imports: none
+- `lab/comm-doip.mjs` imports: none
+- `lab/comm-exporters.mjs` imports: none
+- `lab/comm-faults.mjs` imports: none
+- `lab/comm-lin.mjs` imports: lab/comm-bus.mjs, lab/legacy-format-metadata.mjs
+- `lab/comm-mqtt.mjs` imports: none
+- `lab/comm-network.mjs` imports: lab/comm-bus.mjs, lab/comm-can.mjs, lab/comm-doip.mjs, lab/comm-faults.mjs, lab/comm-lin.mjs, lab/comm-mqtt.mjs, lab/comm-someip.mjs, lab/comm-transports.mjs, lab/comm-uds.mjs
+- `lab/comm-pcap.mjs` imports: none
+- `lab/comm-protobuf.mjs` imports: none
+- `lab/comm-someip.mjs` imports: none
+- `lab/comm-transports.mjs` imports: none
+- `lab/comm-uds.mjs` imports: none
+- `lab/comm-zarc-native.mjs` imports: none
 - `lab/dbc-profile.mjs` imports: none
 - `lab/digital-twin.mjs` imports: lab/dbc-profile.mjs
 - `lab/domain.mjs` imports: lab/scene-model.mjs
@@ -220,6 +237,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 
 - `tools/accessibility-browser.mjs` imports: none
 - `tools/browser-smoke.mjs` imports: studio/workspace-presets.mjs, tools/qa-control-snapshot.mjs, tools/qa-dialog-plan.mjs, tools/qa-visual-artifact.mjs, tools/qa-workspace-coverage.mjs
+- `tools/comm-reference-run.mjs` imports: lab/comm-asc.mjs, lab/comm-can.mjs, lab/comm-compatibility.mjs, lab/comm-doip.mjs, lab/comm-exporters.mjs, lab/comm-faults.mjs, lab/comm-lin.mjs, lab/comm-mqtt.mjs, lab/comm-network.mjs, lab/comm-pcap.mjs, lab/comm-someip.mjs, lab/comm-transports.mjs, lab/comm-uds.mjs, lab/comm-zarc-native.mjs
 - `tools/demo-b-headless.mjs` imports: lab/adas-demo-b.mjs
 - `tools/demo-c-campaign.mjs` imports: services/demo-c-campaign.mjs, services/runtime-bridge-transport.mjs, services/runtime-loopback-transport.mjs
 - `tools/demo-d.mjs` imports: diagnostics/export.mjs, diagnostics/fault-tree.mjs, diagnostics/history.mjs, diagnostics/injection.mjs, diagnostics/session.mjs, lab/measurement-advanced.mjs, lab/measurement.mjs, tools/w2-file-store.mjs
@@ -334,6 +352,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/collaboration-tls.test.mjs` imports: lab/project.mjs, services/collaboration-http.mjs, services/collaboration-metadata.mjs, services/collaboration.mjs, services/storage.mjs
 - `tests/collaboration-workflows.test.mjs` imports: lab/project.mjs, services/collaboration-metadata.mjs, services/collaboration.mjs, services/storage.mjs
 - `tests/collaboration.test.mjs` imports: services/collaboration-http.mjs, services/collaboration.mjs
+- `tests/comm-modules.test.mjs` imports: lab/comm-a2l.mjs, lab/comm-asc.mjs, lab/comm-bus.mjs, lab/comm-compatibility.mjs, lab/comm-doip.mjs, lab/comm-exporters.mjs, lab/comm-faults.mjs, lab/comm-mqtt.mjs, lab/comm-pcap.mjs, lab/comm-protobuf.mjs, lab/comm-someip.mjs, lab/comm-transports.mjs, lab/comm-uds.mjs, lab/comm-zarc-native.mjs
 - `tests/contracts.test.mjs` imports: core/contracts.mjs, core/errors.mjs
 - `tests/core.test.mjs` imports: core/bus.mjs, core/clock.mjs, core/errors.mjs, core/schema.mjs
 - `tests/dbc-arxml-profiles.test.mjs` imports: lab/dbc-profile.mjs, lab/network-observations.mjs
