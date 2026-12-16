@@ -208,3 +208,22 @@ test('test explorer records verified runs, aggregates and bounds history',()=>{
  const parsed=JSON.parse(createTestExplorer().exportJSON());
  assert.equal(parsed.version,1);assert.deepEqual(parsed.runs,[]);
 });
+// ----- S37-09/S37-10 perspective coverage must name shipped tooling -----
+test('ADAS and sensor-engineering coverage notes name controllers that actually ship',async()=>{
+ const {ADAS_CONTROLLER_IDS,createAdasController}=await import('../lab/adas-controllers.mjs');
+ const adas=perspectiveDescriptor('adas-development').coverage;
+ const sensor=perspectiveDescriptor('sensor-engineering').coverage;
+ // The declared perception/planner/fusion/calibration tooling must exist.
+ for(const id of ['obstacle-detection','localization','path-planning','trajectory-tracking','acc','aeb','fcw','sensor-fusion'])assert.ok(ADAS_CONTROLLER_IDS.includes(id),id+' ships');
+ assert.match(adas,/obstacle detection/i);
+ assert.match(adas,/path planning/i);
+ assert.match(adas,/never CARLA-class qualification/);
+ assert.match(sensor,/sensor-fusion controller/i);
+ assert.match(sensor,/calibration-map tooling/i);
+ assert.match(sensor,/never calibrated hardware sensor models/);
+ // Both perspectives remain honest about their basis: illustrative fixtures.
+ assert.match(adas,/Illustrative educational implementations/);
+ assert.match(sensor,/Educational fixtures/);
+ // The fusion controller is constructible through the admitted factory.
+ assert.ok(createAdasController('sensor-fusion'));
+});
