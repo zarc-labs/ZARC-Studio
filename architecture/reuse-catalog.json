@@ -1014,6 +1014,36 @@
         "tests/w1-renderer-integration-nullengine.test.mjs"
       ],
       "rationale": "First-party rendering configuration and feature modules (mission §5): seven-tier configuration catalogue, runtime GPU capability detection and feature-support description, plus procedural sky/DoF/volumetric/reflection/decal/glass/subsurface/paint feature builders. Detection is asserted locally only; unsupported features are reported as unsupported, never operational, and no photorealism or platform claim follows from the modules themselves."
+    },
+    {
+      "id": "w4-render-kernels",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w4-render-pipeline.mjs",
+        "lab/w4-render-materials.mjs",
+        "lab/w4-render-lighting.mjs",
+        "lab/w4-render-effects.mjs"
+      ],
+      "tests": [
+        "tests/w4-render-pipeline.test.mjs",
+        "tests/w4-render-materials.test.mjs",
+        "tests/w4-render-lighting.test.mjs",
+        "tests/w4-render-effects.test.mjs"
+      ],
+      "rationale": "W4-RENDER modern rendering kernels (mission §5) over W1-RENDER's honest gating: declarative, validated post-processing (bloom/DoF/CA/grain/sharpen/FXAA/probe-gated MSAA/ACES tone mapping), metallic-roughness PBR with probe/HDRI IBL and per-material capability matrix, PCF/PCSS shadow filtering with engine-demotion reporting and engine-gated cascaded shadow maps, and planar-mirror/reflection-probe/particle/projected-decal configurations. Every effect maps onto a Babylon.js 7.54.3 capability the admitted build actually exposes; effects it does not expose (pipeline motion blur, SMAA, TAA, wired SSR, MeshDecal) are refused with explicit engine-probe reasons and never reported operational. No pixel-quality, cinema-grade or photorealism claim is made."
+    },
+    {
+      "id": "w4-render-surfaces",
+      "decision": "reuse",
+      "layer": "studio",
+      "paths": [
+        "studio/w4-render-surfaces.mjs"
+      ],
+      "tests": [
+        "tests/w4-render-surfaces.test.mjs"
+      ],
+      "rationale": "W4-RENDER studio wiring surface (mission §5): exposes the rendering kernels as declarative scene-surface descriptors and a deterministic config-to-Babylon-object wiring plan consumed by the app shell, with honest per-surface capability status (operational/gated/unavailable plus reasons). No UI controls and no fabricated wiring; surfaces the engine or probes refuse are reported as such."
     }
   ]
 }
