@@ -7,7 +7,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | Layer | Files | May import | Node built-ins | Description |
 | --- | --- | --- | --- | --- |
 | core | 16 | nothing | refused | Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry, and the protocol-version-1 contracts shared by every consumer. Environment-neutral, so no Node built-in may appear here. |
-| domain | 136 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
+| domain | 135 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
 | view | 7 | core, domain | refused | Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state. |
 | studio | 31 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
 | services | 17 | core, domain | permitted | Trusted local storage and opt-in collaboration candidate services. No renderer imports or implicit filesystem authority; workspace and project-session services remain planned. |
@@ -15,7 +15,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | cli | 9 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
 | desktop | 12 | core, domain, services, ui, runtime | permitted | Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; isolated native main with explicit one-shot document, local storage-only and revision-scoped presentation docking grants. CommonJS preloads have dedicated tests outside the ES-module graph. Structural checks do not qualify native process isolation. |
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
-| tooling | 80 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
+| tooling | 81 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
 | test | 313 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
@@ -155,7 +155,6 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/w3-devws-virtual-ecu.mjs` imports: core/errors.mjs
 - `lab/w3-devws-workspace.mjs` imports: core/errors.mjs
 - `lab/w3-ee-architectures.mjs` imports: lab/architecture-model.mjs, lab/domain.mjs
-- `lab/w3-interop-fmi.mjs` imports: core/errors.mjs
 - `lab/w3-interop-models.mjs` imports: core/errors.mjs
 - `lab/w3-perf-scene.mjs` imports: none
 - `lab/w3-perf-stream.mjs` imports: none
@@ -292,6 +291,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/demo-comms-ptp.mjs` imports: core/errors.mjs
 - `lab/demo-comms-serial.mjs` imports: core/errors.mjs
 - `lab/demo-comms-ws.mjs` imports: core/errors.mjs
+- `lab/w3-interop-fmi.mjs` imports: core/errors.mjs
 - `lab/w3-sim-batch.mjs` imports: core/errors.mjs
 - `tools/accessibility-browser.mjs` imports: none
 - `tools/browser-smoke.mjs` imports: studio/workspace-presets.mjs, tools/qa-control-snapshot.mjs, tools/qa-dialog-plan.mjs, tools/qa-visual-artifact.mjs, tools/qa-workspace-coverage.mjs
