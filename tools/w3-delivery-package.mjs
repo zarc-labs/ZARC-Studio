@@ -1,0 +1,313 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+// W3-DELIVERY: deterministic source-distribution packaging (mission §49/§50).
+//
+// Builds a versioned, checksummed source distribution of the tracked tree:
+//
+//   zarc-studio-<version>-<revision12>-source.zip        (stored ZIP, fixed DOS timestamps)
+//   zarc-studio-<version>-<revision12>-source.manifest.json
+//   zarc-studio-<version>-<revision12>-source.SHA256SUMS.txt
+//
+// The same tracked tree and revision always produce byte-identical output:
+// entries are sorted by POSIX name, ZIP entries use the store method with a
+// fixed 1980-01-01 timestamp, and no run clock, host name or path appears in
+// the archive. This supports reproducible-build and rollback claims (keep the
+// manifest and sums with each artifact); it is NOT a signed release and makes
+// no installation or platform-qualification claim.
+//
+// Usage:
+//   node tools/w3-delivery-package.mjs                 package the tracked tree into dist/
+//   node tools/w3-delivery-package.mjs --out DIR       choose the output directory
+//   node tools/w3-delivery-package.mjs --verify        re-verify the newest dist/ artifacts
+import {createHash} from 'node:crypto';
+import {mkdirSync,readdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import {join,resolve,dirname} from 'node:path';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {parseArgs} from 'node:util';
+
+const ROOT=resolve(dirname(fileURLToPath(import.meta.url)),'..');
+const PRODUCT='zarc-studio';
+const ZIP_DOS_TIME=0; // 00:00:00
+const ZIP_DOS_DATE=0x21; // 1980-01-01
+const EXCLUDE_TOP=new Set(['dist','.git','node_modules','build','.ci-gates']);
+
+const sha256=bytes=>createHash('sha256').update(bytes).digest('hex');
+
+// Entry names are POSIX relative paths, whatever separator the host handed us.
+// Windows backslash paths are normalised, never emitted; traversal, absolute
+// paths, drive letters and control characters are refused outright.
+export function normalizeEntryPath(input){
+ if(typeof input!=='string'||!input.length)throw Error('Entry path must be a non-empty string');
+ const posix=input.replaceAll('\\','/');
+ if(posix.startsWith('/')||/^[A-Za-z]:/.test(posix))throw Error(`Refused absolute entry path: ${input}`);
+ if(/[\x00-\x1f]/.test(posix))throw Error(`Refused control character in entry path: ${input}`);
+ const parts=posix.split('/');
+ if(parts.some(part=>part===''||part==='.'||part==='..'))throw Error(`Refused non-canonical entry path: ${input}`);
+ if(parts.at(-1)==='')throw Error(`Refused directory entry path: ${input}`);
+ return parts.join('/');
+}
+
+function excluded(path){
+ const top=path.split('/')[0];
+ return EXCLUDE_TOP.has(top);
+}
+
+// Collect the tracked files of a git worktree. git always reports POSIX
+// separators; the result is sorted for determinism.
+export function collectTrackedFiles(root=ROOT,{git='git'}={}){
+ const result=spawnSync(git,['ls-files','-z'],{cwd:root,encoding:'buffer',maxBuffer:64*1024*1024});
+ if(result.error)throw Error(`git ls-files failed: ${result.error.message}`);
+ if(result.status!==0)throw Error(`git ls-files failed: ${String(result.stderr)}`);
+ const names=result.stdout.toString('utf8').split('\0').filter(Boolean).map(normalizeEntryPath);
+ const seen=new Set();
+ const files=[];
+ for(const name of names){
+  if(excluded(name)||seen.has(name))continue;
+  seen.add(name);
+  files.push(name);
+ }
+ return files.sort();
+}
+
+const CRC_TABLE=(()=>{
+ const table=new Uint32Array(256);
+ for(let n=0;n<256;n+=1){
+  let c=n;
+  for(let k=0;k<8;k+=1)c=c&1?0xedb88320^(c>>>1):c>>>1;
+  table[n]=c>>>0;
+ }
+ return table;
+})();
+
+export function crc32(bytes){
+ let c=0xffffffff;
+ for(let i=0;i<bytes.length;i+=1)c=CRC_TABLE[(c^bytes[i])&0xff]^(c>>>8);
+ return (c^0xffffffff)>>>0;
+}
+
+function dosDateTime(){return {time:ZIP_DOS_TIME,date:ZIP_DOS_DATE};}
+
+function localHeader(nameBytes,crc,size){
+ const header=Buffer.alloc(30);
+ header.writeUInt32LE(0x04034b50,0);
+ header.writeUInt16LE(20,4); // version needed: deflate/store, deflating not required
+ header.writeUInt16LE(0,6); // flags
+ header.writeUInt16LE(0,8); // method: store
+ const {time,date}=dosDateTime();
+ header.writeUInt16LE(time,10);
+ header.writeUInt16LE(date,12);
+ header.writeUInt32LE(crc,14);
+ header.writeUInt32LE(size,18);
+ header.writeUInt32LE(size,22);
+ header.writeUInt16LE(nameBytes.length,26);
+ header.writeUInt16LE(0,28);
+ return header;
+}
+
+function centralHeader(nameBytes,crc,size,offset){
+ const header=Buffer.alloc(46);
+ header.writeUInt32LE(0x02014b50,0);
+ header.writeUInt16LE(20,4); // version made by
+ header.writeUInt16LE(20,6); // version needed
+ header.writeUInt16LE(0,8);
+ header.writeUInt16LE(0,10); // method: store
+ const {time,date}=dosDateTime();
+ header.writeUInt16LE(time,12);
+ header.writeUInt16LE(date,14);
+ header.writeUInt32LE(crc,16);
+ header.writeUInt32LE(size,20);
+ header.writeUInt32LE(size,24);
+ header.writeUInt16LE(nameBytes.length,28); // name length
+ header.writeUInt16LE(0,30); // extra length
+ header.writeUInt16LE(0,32); // comment length
+ header.writeUInt16LE(0,32); // disk number
+ header.writeUInt16LE(0,34); // internal attributes
+ header.writeUInt32LE(0o644<<16,38); // external attributes: regular file 0644
+ header.writeUInt32LE(offset,42);
+ return header;
+}
+
+// Deterministic ZIP: store method only, fixed timestamps, entries sorted by
+// the byte order of their POSIX names.
+export function buildZip(entries){
+ const sorted=[...entries].sort((a,b)=>Buffer.compare(Buffer.from(a.path,'utf8'),Buffer.from(b.path,'utf8')));
+ const locals=[],centrals=[];
+ let offset=0;
+ for(const entry of sorted){
+  const name=Buffer.from(entry.path,'utf8');
+  if(name.length>0xffff)throw Error(`Entry name too long: ${entry.path}`);
+  const data=Buffer.from(entry.bytes);
+  const crc=crc32(data);
+  const head=localHeader(name,crc,data.length);
+  locals.push(head,name,data);
+  centrals.push(centralHeader(name,crc,data.length,offset),name);
+  offset+=head.length+name.length+data.length;
+ }
+ const central=Buffer.concat(centrals);
+ const end=Buffer.alloc(22);
+ end.writeUInt32LE(0x06054b50,0);
+ end.writeUInt16LE(0,4);
+ end.writeUInt16LE(0,6);
+ end.writeUInt16LE(sorted.length,8);
+ end.writeUInt16LE(sorted.length,10);
+ end.writeUInt32LE(central.length,12);
+ end.writeUInt32LE(offset,16);
+ end.writeUInt16LE(0,20);
+ return Buffer.concat([...locals,central,end]);
+}
+
+// Read a stored-method ZIP produced by buildZip (or any store-method ZIP) and
+// return its entries. Refuses traversal and non-canonical names.
+export function readZip(bytes){
+ if(bytes.length<22)throw Error('Truncated ZIP');
+ let end=-1;
+ for(let i=bytes.length-22;i>=0;i-=1){
+  if(bytes.readUInt32LE(i)===0x06054b50){end=i;break;}
+ }
+ if(end<0)throw Error('ZIP end-of-central-directory record not found');
+ const count=bytes.readUInt16LE(end+10);
+ let pointer=bytes.readUInt32LE(end+16);
+ const entries=[];
+ for(let n=0;n<count;n+=1){
+  if(bytes.readUInt32LE(pointer)!==0x02014b50)throw Error('Corrupt ZIP central directory');
+  const method=bytes.readUInt16LE(pointer+10);
+  if(method!==0)throw Error(`ZIP entry uses unsupported compression method ${method}`);
+  const crc=bytes.readUInt32LE(pointer+16);
+  const size=bytes.readUInt32LE(pointer+24);
+  const nameLength=bytes.readUInt16LE(pointer+28);
+  const extraLength=bytes.readUInt16LE(pointer+30);
+  const commentLength=bytes.readUInt16LE(pointer+32);
+  const localOffset=bytes.readUInt32LE(pointer+42);
+  const name=bytes.subarray(pointer+46,pointer+46+nameLength).toString('utf8');
+  if(bytes.readUInt32LE(localOffset)!==0x04034b50)throw Error('Corrupt ZIP local header');
+  const localNameLength=bytes.readUInt16LE(localOffset+26);
+  const localExtraLength=bytes.readUInt16LE(localOffset+28);
+  const start=localOffset+30+localNameLength+localExtraLength;
+  const data=bytes.subarray(start,start+size);
+  if(data.length!==size)throw Error('Truncated ZIP entry data');
+  if(crc32(data)!==crc)throw Error(`ZIP CRC mismatch for ${name}`);
+  entries.push({path:normalizeEntryPath(name),bytes:Buffer.from(data),crc});
+  pointer+=46+nameLength+extraLength+commentLength;
+ }
+ return entries;
+}
+
+// Build the full distribution from an explicit file map. Pure and deterministic:
+// the same inputs always yield the same archive bytes, manifest and sums.
+export function buildDistribution({files,version,revision,product=PRODUCT}){
+ if(!/^[a-z][a-z0-9.-]*$/.test(product))throw Error('Invalid product name');
+ if(typeof version!=='string'||!version.length)throw Error('Version required');
+ if(!/^[a-f0-9]{7,40}$/.test(revision))throw Error('Revision must be a git hash');
+ const normalized=new Map();
+ for(const [path,bytes]of Object.entries(files)){
+  const entry=normalizeEntryPath(path);
+  if(normalized.has(entry))throw Error(`Duplicate entry after normalisation: ${entry}`);
+  normalized.set(entry,Buffer.from(bytes));
+ }
+ const records=[...normalized.keys()].sort().map(path=>{
+  const bytes=normalized.get(path);
+  return {path,bytes:bytes.length,sha256:sha256(bytes)};
+ });
+ const treeLines=records.map(record=>`${record.path} ${record.sha256} ${record.bytes}\n`).join('');
+ const treeSha256=sha256(Buffer.from(treeLines,'utf8'));
+ const zip=buildZip([...normalized].map(([path,bytes])=>({path,bytes})));
+ const archiveSha256=sha256(zip);
+ const manifest={
+  schema:1,
+  product,
+  version,
+  channel:'source-distribution',
+  revision,
+  fileCount:records.length,
+  totalBytes:records.reduce((total,record)=>total+record.bytes,0),
+  treeSha256,
+  archiveSha256,
+  signing:'NOT_SIGNED',
+  qualification:'NOT_RUN',
+  note:'Deterministic source distribution of the tracked tree. Reproducible for the same revision; not a signed release and not a platform qualification.',
+  files:records,
+ };
+ const manifestText=JSON.stringify(manifest,null,2)+'\n';
+ const sums=[`${archiveSha256}  ${product}-${version}-${revision.slice(0,12)}-source.zip`,
+  `${sha256(Buffer.from(manifestText,'utf8'))}  ${product}-${version}-${revision.slice(0,12)}-source.manifest.json`].join('\n')+'\n';
+ return {zip,manifestText,sums,manifest,archiveSha256};
+}
+
+// Re-verify a built distribution: archive digest against the manifest, every
+// entry digest against the manifest, and the manifest tree hash recomputed.
+export function verifyDistribution({zip,manifestText}){
+ const manifest=JSON.parse(manifestText);
+ const archiveSha=sha256(zip);
+ if(archiveSha!==manifest.archiveSha256)throw Error('Archive digest does not match the manifest');
+ const entries=readZip(zip);
+ if(entries.length!==manifest.fileCount)throw Error(`Entry count ${entries.length} does not match manifest ${manifest.fileCount}`);
+ const byPath=new Map(manifest.files.map(record=>[record.path,record]));
+ const seen=new Set();
+ for(const entry of entries){
+  const record=byPath.get(entry.path);
+  if(!record)throw Error(`Archive entry missing from the manifest: ${entry.path}`);
+  if(seen.has(entry.path))throw Error(`Duplicate archive entry: ${entry.path}`);
+  seen.add(entry.path);
+  const digest=sha256(entry.bytes);
+  if(digest!==record.sha256||entry.bytes.length!==record.bytes)throw Error(`Entry digest mismatch: ${entry.path}`);
+ }
+ if(seen.size!==byPath.size)throw Error('Manifest lists entries missing from the archive');
+ const treeLines=[...byPath.values()].sort((a,b)=>Buffer.compare(Buffer.from(a.path),Buffer.from(b.path)))
+  .map(record=>`${record.path} ${record.sha256} ${record.bytes}\n`).join('');
+ if(sha256(Buffer.from(treeLines,'utf8'))!==manifest.treeSha256)throw Error('Manifest tree hash mismatch');
+ return {files:entries.length,treeSha256:manifest.treeSha256,archiveSha256:archiveSha};
+}
+
+function artifactBase(manifest){
+ return `${manifest.product}-${manifest.version}-${manifest.revision.slice(0,12)}-source`;
+}
+
+function writeArtifacts(outDir,built){
+ const base=artifactBase(built.manifest);
+ mkdirSync(outDir,{recursive:true});
+ writeFileSync(join(outDir,`${base}.zip`),built.zip);
+ writeFileSync(join(outDir,`${base}.manifest.json`),built.manifestText);
+ writeFileSync(join(outDir,`${base}.SHA256SUMS.txt`),built.sums);
+ return {zip:join(outDir,`${base}.zip`),manifest:join(outDir,`${base}.manifest.json`),sums:join(outDir,`${base}.SHA256SUMS.txt`)};
+}
+
+export function packageRepository(root=ROOT,outDir=join(root,'dist')){
+ const packageManifest=JSON.parse(readFileSync(join(root,'package.json'),'utf8'));
+ const revision=spawnSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'});
+ if(revision.status!==0)throw Error('git rev-parse HEAD failed; refusing to package without a revision');
+ const files=collectTrackedFiles(root);
+ if(!files.length)throw Error('No tracked files to package');
+ const payloads=files.map(path=>[path,readFileSync(join(root,path))]);
+ const built=buildDistribution({files:Object.fromEntries(payloads),version:packageManifest.version,revision:revision.stdout.trim()});
+ return {built,paths:writeArtifacts(outDir,built)};
+}
+
+export function verifyLatest(outDir=join(ROOT,'dist')){
+ const archives=readdirSync(outDir).filter(name=>name.endsWith('-source.zip')).sort();
+ if(!archives.length)throw Error('No source distribution found in dist/');
+ const base=archives.at(-1).slice(0,-'.zip'.length);
+ const zip=readFileSync(join(outDir,`${base}.zip`));
+ const manifestText=readFileSync(join(outDir,`${base}.manifest.json`),'utf8');
+ const result=verifyDistribution({zip,manifestText});
+ const sums=readFileSync(join(outDir,`${base}.SHA256SUMS.txt`),'utf8');
+ const expected=`${result.archiveSha256}  ${base}.zip`;
+ if(!sums.split('\n').includes(expected))throw Error('SHA256SUMS does not cover this archive');
+ return {base,...result};
+}
+
+if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
+ const {values:options}=parseArgs({options:{out:{type:'string'},verify:{type:'boolean'}},strict:true});
+ try{
+  if(options.verify){
+   console.log(JSON.stringify(verifyLatest(options.out?resolve(options.out):undefined),null,2));
+  }else{
+   const {built,paths}=packageRepository(ROOT,options.out?resolve(options.out):undefined);
+   console.log(JSON.stringify({archive:paths.zip,manifest:paths.manifest,sums:paths.sums,
+    files:built.manifest.fileCount,totalBytes:built.manifest.totalBytes,
+    archiveSha256:built.archiveSha256,treeSha256:built.manifest.treeSha256},null,2));
+  }
+ }catch(error){
+  console.error(`w3-delivery-package: ${error.message}`);
+  process.exitCode=1;
+ }
+}

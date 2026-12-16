@@ -15,9 +15,9 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | cli | 9 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
 | desktop | 12 | core, domain, services, ui, runtime | permitted | Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; isolated native main with explicit one-shot document, local storage-only and revision-scoped presentation docking grants. CommonJS preloads have dedicated tests outside the ES-module graph. Structural checks do not qualify native process isolation. |
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
-| tooling | 48 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
+| tooling | 51 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 4 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 220 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 223 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -214,6 +214,9 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/safety-validation-plan.mjs` imports: lab/safety-project.mjs
 - `tools/simulation-headless.mjs` imports: lab/domain.mjs, lab/simulation-engine.mjs, lab/simulation-reference.mjs, lab/simulation-sweep.mjs
 - `tools/visualization-qualification.mjs` imports: none
+- `tools/w3-delivery-package.mjs` imports: none
+- `tools/w3-delivery-platform-support.mjs` imports: none
+- `tools/w3-delivery-sbom.mjs` imports: none
 - `tools/wp08-collaboration-browser.mjs` imports: cli/collaboration.mjs, lab/project.mjs, requirements/draft-model.mjs, services/storage.mjs
 - `tools/wp09-asset-worker-browser.mjs` imports: lab/gltf.mjs
 - `tools/wp09-browser-benchmark.mjs` imports: tools/wp09-drm-clients.mjs, tools/wp09-host-metrics.mjs
@@ -436,6 +439,9 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/viewport-cameras.test.mjs` imports: lab/viewport-cameras.mjs
 - `tests/virtual-hardware-deployment.test.mjs` imports: core/errors.mjs, lab/virtual-hardware.mjs
 - `tests/visualization-controls.test.mjs` imports: lab/gltf.mjs, lab/renderer.mjs
+- `tests/w3-delivery-package.test.mjs` imports: tools/w3-delivery-package.mjs
+- `tests/w3-delivery-platform-support.test.mjs` imports: tools/w3-delivery-platform-support.mjs
+- `tests/w3-delivery-sbom.test.mjs` imports: tools/w3-delivery-sbom.mjs
 - `tests/workspace-persistence-scope.test.mjs` imports: lab/project.mjs, services/storage.mjs
 - `tests/workspace-presets.test.mjs` imports: studio/workspace-presets.mjs
 - `tests/workspace-selection.test.mjs` imports: core/workspace-selection.mjs

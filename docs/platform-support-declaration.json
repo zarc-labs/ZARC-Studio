@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "recordedAt": "2026-12-16T18:03:10.929Z",
+  "targets": [
+    {
+      "id": "windows-x64",
+      "status": "VERIFIED",
+      "evidence": [
+        {
+          "kind": "local-probe",
+          "host": {
+            "os": "win32",
+            "arch": "x64",
+            "node": "v26.13.0",
+            "python": "Python 3.14.10",
+            "osRelease": "10.0.26300"
+          },
+          "toolchain": "bash tooling, Node.js, Python 3 (versions recorded in the probe)",
+          "claim": "Executed the repository toolchain and test suite on this host for windows-x64."
+        }
+      ],
+      "notes": "Verified execution evidence only. Installation, signing, upgrade and qualification remain unassessed."
+    },
+    {
+      "id": "windows-arm64",
+      "status": "PENDING",
+      "evidence": [],
+      "notes": "Declared target without execution evidence. Nothing has been run or verified here; do not treat as supported."
+    },
+    {
+      "id": "linux-x64",
+      "status": "VERIFIED",
+      "evidence": [
+        {
+          "kind": "ci-workflow",
+          "workflow": ".github/workflows/verify.yml",
+          "sha256": "2659e1ae73ee436c9936b4eee51c1e6d2b53a78d51fd54337a7b7d7b462ca783",
+          "claim": "GitHub Actions ubuntu-latest (x86-64) runs the Foundation gate battery, including npm test, for every pull request (workflow on disk, pinned by SHA-256 above)."
+        }
+      ],
+      "notes": "Verified execution evidence only. Installation, signing, upgrade and qualification remain unassessed."
+    },
+    {
+      "id": "linux-arm64",
+      "status": "PENDING",
+      "evidence": [],
+      "notes": "Declared target without execution evidence. Nothing has been run or verified here; do not treat as supported."
+    },
+    {
+      "id": "macos-x64",
+      "status": "PENDING",
+      "evidence": [],
+      "notes": "Declared target without execution evidence. Nothing has been run or verified here; do not treat as supported."
+    },
+    {
+      "id": "macos-arm64",
+      "status": "PENDING",
+      "evidence": [],
+      "notes": "Declared target without execution evidence. Nothing has been run or verified here; do not treat as supported."
+    }
+  ],
+  "probeError": null,
+  "refusal": "This declaration reports execution evidence per target. It is not platform qualification, not an installation or signing claim, and no target is QUALIFIED by this document. Architecture-level portability is never offered as evidence."
+}
