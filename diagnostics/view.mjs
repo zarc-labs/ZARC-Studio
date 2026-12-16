@@ -24,6 +24,21 @@ export function compareDatasets(left,right){
  }
  return {schema:'zarc-studio.synthetic-comparison/1',origin:'SYNTHETIC',left:a.datasetId,right:b.datasetId,changes,acceptance:'NOT RUN'};
 }
+export function buildTraceTimeline(input){
+ const data=validateDataset(input);
+ const events=[];
+ for(const message of data.messages){
+  events.push({type:'communication',sequence:message.sequence,timeMs:message.timeMs,ecu:message.ecu,label:message.label});
+ }
+ for(const fault of data.faults){
+  const faultMessages=data.messages.filter(m=>m.ecu===fault.ecu);
+  for(const msg of faultMessages){
+   events.push({type:'fault',sequence:msg.sequence,timeMs:msg.timeMs,ecu:fault.ecu,faultId:fault.id,state:fault.state,code:fault.code});
+  }
+ }
+ events.sort((a,b)=>a.timeMs-b.timeMs||a.sequence-b.sequence);
+ return {schema:'zarc-studio.trace-timeline/1',origin:'SYNTHETIC',datasetId:data.datasetId,events,acceptance:'NOT RUN'};
+}
 export function renderReview(root,model){
  const doc=root.ownerDocument;
  const element=(tag,value)=>{const node=doc.createElement(tag);if(value!==undefined)node.textContent=String(value);return node;};

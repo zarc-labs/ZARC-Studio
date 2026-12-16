@@ -87,6 +87,11 @@ def command_for(action, request, line_count, breakpoints):
         frame = request.get("frame")
         require(type(frame) is int and 0 <= frame <= 15, "Invalid stack frame index")
         return "-stack-select-frame %d" % frame, False
+    if action == "watch":
+        expression = request.get("expression")
+        require(type(expression) is str and len(expression) <= 256, "Invalid watch expression")
+        require(re.match(r'^[a-zA-Z_][a-zA-Z0-9_\.\[\]]*$', expression), "Watch expression contains invalid characters")
+        return '-break-insert -a %s' % expression, False
     table = {"next": ("-exec-next", True), "step": ("-exec-step", True),
              "stack": ("-stack-list-frames 0 15", False),
              "continue": ("-exec-continue", True),
@@ -176,7 +181,7 @@ def serve(source, commit):
                         and request["id"] == expected and type(request.get("action")) is str,
                         "Invalid debugger request identity")
                 action = request["action"]
-                extra = {"line"} if action == "break" else {"number"} if action == "delete" else {"frame"} if action == "frame" else set()
+                extra = {"line"} if action == "break" else {"number"} if action == "delete" else {"frame"} if action == "frame" else {"expression"} if action == "watch" else set()
                 require(set(request) == {"id", "action"} | extra, "Unexpected debugger request fields")
                 if action == "stop":
                     state = "CLOSED"
@@ -186,6 +191,8 @@ def serve(source, commit):
                     command, running = command_for(action, request, line_count, ids)
                     result, stopped, lines = mi.request(command, running)
                     if action == "break":
+                        breakpoint(result)
+                    elif action == "watch":
                         breakpoint(result)
                     elif action == "delete":
                         ids.remove(request["number"])

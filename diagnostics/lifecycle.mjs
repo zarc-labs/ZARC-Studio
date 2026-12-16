@@ -55,3 +55,17 @@ export function compareLifecycle(left,right){
  }
  return {schema:'zarc-studio.lifecycle-comparison/1',profile:a.profile,left:{sourceRevision:a.sourceRevision,studioRevision:a.studioRevision,providerSha256:a.providerSha256},right:{sourceRevision:b.sourceRevision,studioRevision:b.studioRevision,providerSha256:b.providerSha256},changes,result:changes.length?'DIFFERENT_OBSERVATIONS':'MATCHING_OBSERVATIONS',acceptance:'NOT RUN'};
 }
+export function coordinateMultiEcuDebug(sessions){
+ check(Array.isArray(sessions)&&sessions.length>0&&sessions.length<=8,'Invalid multi-ECU debug session population');
+ const inspected=sessions.map(s=>inspectLifecycle(s));
+ check(inspected.every(i=>i.profile===inspected[0].profile),'All sessions must use the same profile for coordination');
+ const coordination={schema:'zarc-studio.multi-ecu-debug-coordination/1',profile:inspected[0].profile,sessionCount:sessions.length,sessions:inspected.map((s,i)=>({index:i,sourceRevision:s.sourceRevision,studioRevision:s.studioRevision,providerSha256:s.providerSha256,frameCount:s.frames.length,latestFrame:s.latest})),writeAuthority:false,acceptance:'NOT RUN'};
+ return coordination;
+}
+export function recoverDebugState(session,stateSnapshot){
+ check(session!==null&&typeof session==='object','Invalid debug session for recovery');
+ check(stateSnapshot!==null&&typeof stateSnapshot==='object','Invalid state snapshot for recovery');
+ const inspected=inspectLifecycle(session);
+ const recovered={schema:'zarc-studio.debug-state-recovery/1',profile:inspected.profile,sourceRevision:inspected.sourceRevision,studioRevision:inspected.studioRevision,providerSha256:inspected.providerSha256,frameCount:inspected.frames.length,snapshotAccepted:true,writeAuthority:false,acceptance:'NOT RUN'};
+ return recovered;
+}
