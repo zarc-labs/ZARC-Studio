@@ -43,3 +43,7 @@ From AUD-XREF (read-only audit, 2026-12-16): the task ledger is generated from t
 ## 8. CI observation (recorded, not fixed)
 
 `.github/workflows/main-verification-pilot.yml` triggers on `push` to `main` and `workflow_dispatch` only; it has no `pull_request` trigger, so pull requests do not exercise the pilot verification. Per the W1-RECONCILE directive this is recorded as a finding and deliberately not changed here; altering CI workflows is out of this workstream's scope.
+
+## Follow-up review corrections
+
+The feature gate now requires validated bound INTERNAL TEST evidence (manual review and arbitrary labels do not qualify). Maturity L2-L4 are explicitly candidate classifications; historical blob pins and feature-level test links are counted separately from admitted evidence. L5 requires the existing register evidence validator, including matching trace/register records and source digests. The generated chain now distinguishes CANDIDATE_TRACE, CANDIDATE_FEATURE, LINKED and MISSING. Duplicate trace identities and absent evidence records are refused. OAIF checkout selection verifies the local Git origin, exact clean revision and refuses ambiguous discovery; it remains a read-only draft review, not normative admission.

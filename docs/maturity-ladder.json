@@ -5,7 +5,8 @@
     "requirements/register.json": "3cdcbf5b3368d177ecb80e682281b75ba0c247b18bf840dee8fe32ac915ecbe5",
     "requirements/trace.json": "b52898d522a9d41d220cfdd7ced4e16039030d7c1da4544b94874f041909c0c8",
     "requirements/features.json": "61e605c3151ade1277886b146cf73b9bf879b011961a6f783712e239f50741e1",
-    "requirements/tasks.json": "26ba851b890ff31f7ead3732e3167c7d6cebcc28ea9bbf41eb9833989d2ec9d2"
+    "requirements/tasks.json": "26ba851b890ff31f7ead3732e3167c7d6cebcc28ea9bbf41eb9833989d2ec9d2",
+    "requirements/evidence.json": "75bcd5d5fb94cc1f0cee2e4ca7164f4a9fce93980528e75e8f4a86b921ec7d6b"
   },
   "ladder": [
     {
@@ -18,15 +19,15 @@
     },
     {
       "level": 2,
-      "meaning": "Designed"
+      "meaning": "Design candidate"
     },
     {
       "level": 3,
-      "meaning": "Implemented"
+      "meaning": "Implementation candidate"
     },
     {
       "level": 4,
-      "meaning": "Integrated"
+      "meaning": "Integration candidate"
     },
     {
       "level": 5,
@@ -43,12 +44,12 @@
   ],
   "rules": [
     "L1 Defined: the requirement is declared in requirements/register.json with a statement, acceptance criteria and a verification method.",
-    "L2 Designed: a blob-pinned design link is recorded in requirements/trace.json (source_trace.design).",
-    "L3 Implemented: blob-pinned source links are recorded in requirements/trace.json (source_trace.source).",
-    "L4 Integrated: L3 plus at least one product feature in requirements/features.json (state IMPLEMENTED or TESTED) realising the requirement; feature tests exercise the code but never substitute for requirement evidence.",
-    "L5 Automatically verified: the authoritative trace record carries INTERNAL TEST evidence, a recorded automated test execution. INTERNAL REVIEW is manual review and never reaches L5.",
+    "L2 Design candidate: a syntactically valid historical design pin is recorded; its Git identity is not verified by this report.",
+    "L3 Implementation candidate: syntactically valid historical source pins are recorded; no verified realization claim follows.",
+    "L4 Integration candidate: L3 plus a recorded implementing feature; neither source links nor feature status proves integration.",
+    "L5 Automatically verified (internal evidence): the controlled register and trace agree and the existing evidence validator admits the bound internal-test record and source digests. INTERNAL REVIEW never reaches L5.",
     "L6 End-to-end virtually validated and L7 Physically or independently qualified: require evidence of those kinds. No such evidence exists in this repository, so no requirement reaches L6 or L7; physical qualification remains out of scope per mission §62 and owner approval stays null.",
-    "Task-register statuses, feature states alone, documentation, mocks, screenshots and successful compilation never raise a maturity level."
+    "Task statuses, feature states alone, documentation, mocks, screenshots and compilation never raise a level; candidate links are not verified evidence."
   ],
   "requirements": [
     {
@@ -109,15 +110,15 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "LINKED",
         "result": "LINKED",
         "release_decision": "MISSING"
       },
       "blockers": [
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "internal review recorded; not automated verification (L5 requires INTERNAL TEST)",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
@@ -128,7 +129,7 @@
       "level": 5,
       "basis": [
         "L1: register record with statement, acceptance and verification method",
-        "L5: INTERNAL TEST evidence recorded in trace.json"
+        "L5: INTERNAL TEST record admitted by the register evidence validator"
       ],
       "evidence": "INTERNAL TEST",
       "register_status": "TESTED",
@@ -182,15 +183,15 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "LINKED",
         "verification_evidence": "LINKED",
         "result": "LINKED",
         "release_decision": "MISSING"
       },
       "blockers": [
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -251,7 +252,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -259,8 +260,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -304,7 +305,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -312,8 +313,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -391,7 +392,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -399,8 +400,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -428,7 +429,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -436,8 +437,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -472,7 +473,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -480,8 +481,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -511,7 +512,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -519,8 +520,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -568,7 +569,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -576,8 +577,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -606,7 +607,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -614,8 +615,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -640,7 +641,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -648,8 +649,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -672,7 +673,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -680,8 +681,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -704,7 +705,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -712,8 +713,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -738,7 +739,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -746,8 +747,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -772,7 +773,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -780,8 +781,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -804,7 +805,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -812,8 +813,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -836,7 +837,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -844,8 +845,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -855,9 +856,9 @@
       "level": 4,
       "basis": [
         "L1: register record with statement, acceptance and verification method",
-        "L2: blob-pinned design link recorded in trace.json",
-        "L3: blob-pinned source links recorded in trace.json",
-        "L4: integrated through features STU-FEAT-001"
+        "L2: candidate design pin recorded in trace.json (Git identity not checked)",
+        "L3: candidate source pins recorded in trace.json (Git identity not checked)",
+        "L4: integration candidate through features STU-FEAT-001"
       ],
       "evidence": "NOT RUN",
       "register_status": "DRAFT",
@@ -886,10 +887,10 @@
       "chain": {
         "requirement": "LINKED",
         "architecture": "MISSING",
-        "design": "LINKED",
-        "source_code": "LINKED",
+        "design": "CANDIDATE_TRACE",
+        "source_code": "CANDIDATE_TRACE",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_TRACE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -906,9 +907,9 @@
       "level": 4,
       "basis": [
         "L1: register record with statement, acceptance and verification method",
-        "L2: blob-pinned design link recorded in trace.json",
-        "L3: blob-pinned source links recorded in trace.json",
-        "L4: integrated through features STU-FEAT-005"
+        "L2: candidate design pin recorded in trace.json (Git identity not checked)",
+        "L3: candidate source pins recorded in trace.json (Git identity not checked)",
+        "L4: integration candidate through features STU-FEAT-005"
       ],
       "evidence": "NOT RUN",
       "register_status": "DRAFT",
@@ -923,10 +924,10 @@
       "chain": {
         "requirement": "LINKED",
         "architecture": "MISSING",
-        "design": "LINKED",
-        "source_code": "LINKED",
+        "design": "CANDIDATE_TRACE",
+        "source_code": "CANDIDATE_TRACE",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_TRACE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -943,9 +944,9 @@
       "level": 4,
       "basis": [
         "L1: register record with statement, acceptance and verification method",
-        "L2: blob-pinned design link recorded in trace.json",
-        "L3: blob-pinned source links recorded in trace.json",
-        "L4: integrated through features STU-FEAT-005"
+        "L2: candidate design pin recorded in trace.json (Git identity not checked)",
+        "L3: candidate source pins recorded in trace.json (Git identity not checked)",
+        "L4: integration candidate through features STU-FEAT-005"
       ],
       "evidence": "NOT RUN",
       "register_status": "DRAFT",
@@ -961,10 +962,10 @@
       "chain": {
         "requirement": "LINKED",
         "architecture": "MISSING",
-        "design": "LINKED",
-        "source_code": "LINKED",
+        "design": "CANDIDATE_TRACE",
+        "source_code": "CANDIDATE_TRACE",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_TRACE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -981,9 +982,9 @@
       "level": 4,
       "basis": [
         "L1: register record with statement, acceptance and verification method",
-        "L2: blob-pinned design link recorded in trace.json",
-        "L3: blob-pinned source links recorded in trace.json",
-        "L4: integrated through features STU-FEAT-001, STU-FEAT-015"
+        "L2: candidate design pin recorded in trace.json (Git identity not checked)",
+        "L3: candidate source pins recorded in trace.json (Git identity not checked)",
+        "L4: integration candidate through features STU-FEAT-001, STU-FEAT-015"
       ],
       "evidence": "NOT RUN",
       "register_status": "DRAFT",
@@ -1002,10 +1003,10 @@
       "chain": {
         "requirement": "LINKED",
         "architecture": "MISSING",
-        "design": "LINKED",
-        "source_code": "LINKED",
+        "design": "CANDIDATE_TRACE",
+        "source_code": "CANDIDATE_TRACE",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_TRACE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -1022,9 +1023,9 @@
       "level": 4,
       "basis": [
         "L1: register record with statement, acceptance and verification method",
-        "L2: blob-pinned design link recorded in trace.json",
-        "L3: blob-pinned source links recorded in trace.json",
-        "L4: integrated through features STU-FEAT-005, STU-FEAT-015"
+        "L2: candidate design pin recorded in trace.json (Git identity not checked)",
+        "L3: candidate source pins recorded in trace.json (Git identity not checked)",
+        "L4: integration candidate through features STU-FEAT-005, STU-FEAT-015"
       ],
       "evidence": "NOT RUN",
       "register_status": "DRAFT",
@@ -1040,10 +1041,10 @@
       "chain": {
         "requirement": "LINKED",
         "architecture": "MISSING",
-        "design": "LINKED",
-        "source_code": "LINKED",
+        "design": "CANDIDATE_TRACE",
+        "source_code": "CANDIDATE_TRACE",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_TRACE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -1060,9 +1061,9 @@
       "level": 4,
       "basis": [
         "L1: register record with statement, acceptance and verification method",
-        "L2: blob-pinned design link recorded in trace.json",
-        "L3: blob-pinned source links recorded in trace.json",
-        "L4: integrated through features STU-FEAT-001, STU-FEAT-015"
+        "L2: candidate design pin recorded in trace.json (Git identity not checked)",
+        "L3: candidate source pins recorded in trace.json (Git identity not checked)",
+        "L4: integration candidate through features STU-FEAT-001, STU-FEAT-015"
       ],
       "evidence": "NOT RUN",
       "register_status": "DRAFT",
@@ -1085,10 +1086,10 @@
       "chain": {
         "requirement": "LINKED",
         "architecture": "MISSING",
-        "design": "LINKED",
-        "source_code": "LINKED",
+        "design": "CANDIDATE_TRACE",
+        "source_code": "CANDIDATE_TRACE",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_TRACE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -1120,7 +1121,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -1128,8 +1129,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -1139,9 +1140,9 @@
       "level": 4,
       "basis": [
         "L1: register record with statement, acceptance and verification method",
-        "L2: blob-pinned design link recorded in trace.json",
-        "L3: blob-pinned source links recorded in trace.json",
-        "L4: integrated through features STU-FEAT-002"
+        "L2: candidate design pin recorded in trace.json (Git identity not checked)",
+        "L3: candidate source pins recorded in trace.json (Git identity not checked)",
+        "L4: integration candidate through features STU-FEAT-002"
       ],
       "evidence": "NOT RUN",
       "register_status": "DRAFT",
@@ -1161,10 +1162,10 @@
       "chain": {
         "requirement": "LINKED",
         "architecture": "MISSING",
-        "design": "LINKED",
-        "source_code": "LINKED",
+        "design": "CANDIDATE_TRACE",
+        "source_code": "CANDIDATE_TRACE",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_TRACE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -1181,9 +1182,9 @@
       "level": 4,
       "basis": [
         "L1: register record with statement, acceptance and verification method",
-        "L2: blob-pinned design link recorded in trace.json",
-        "L3: blob-pinned source links recorded in trace.json",
-        "L4: integrated through features STU-FEAT-002, STU-FEAT-016"
+        "L2: candidate design pin recorded in trace.json (Git identity not checked)",
+        "L3: candidate source pins recorded in trace.json (Git identity not checked)",
+        "L4: integration candidate through features STU-FEAT-002, STU-FEAT-016"
       ],
       "evidence": "NOT RUN",
       "register_status": "DRAFT",
@@ -1198,10 +1199,10 @@
       "chain": {
         "requirement": "LINKED",
         "architecture": "MISSING",
-        "design": "LINKED",
-        "source_code": "LINKED",
+        "design": "CANDIDATE_TRACE",
+        "source_code": "CANDIDATE_TRACE",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_TRACE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -1218,9 +1219,9 @@
       "level": 4,
       "basis": [
         "L1: register record with statement, acceptance and verification method",
-        "L2: blob-pinned design link recorded in trace.json",
-        "L3: blob-pinned source links recorded in trace.json",
-        "L4: integrated through features STU-FEAT-002, STU-FEAT-016"
+        "L2: candidate design pin recorded in trace.json (Git identity not checked)",
+        "L3: candidate source pins recorded in trace.json (Git identity not checked)",
+        "L4: integration candidate through features STU-FEAT-002, STU-FEAT-016"
       ],
       "evidence": "NOT RUN",
       "register_status": "DRAFT",
@@ -1238,10 +1239,10 @@
       "chain": {
         "requirement": "LINKED",
         "architecture": "MISSING",
-        "design": "LINKED",
-        "source_code": "LINKED",
+        "design": "CANDIDATE_TRACE",
+        "source_code": "CANDIDATE_TRACE",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_TRACE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -1285,7 +1286,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -1293,8 +1294,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -1304,7 +1305,7 @@
       "level": 5,
       "basis": [
         "L1: register record with statement, acceptance and verification method",
-        "L5: INTERNAL TEST evidence recorded in trace.json"
+        "L5: INTERNAL TEST record admitted by the register evidence validator"
       ],
       "evidence": "INTERNAL TEST",
       "register_status": "TESTED",
@@ -1320,15 +1321,15 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "LINKED",
         "verification_evidence": "LINKED",
         "result": "LINKED",
         "release_decision": "MISSING"
       },
       "blockers": [
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -1338,9 +1339,9 @@
       "level": 4,
       "basis": [
         "L1: register record with statement, acceptance and verification method",
-        "L2: blob-pinned design link recorded in trace.json",
-        "L3: blob-pinned source links recorded in trace.json",
-        "L4: integrated through features STU-FEAT-016"
+        "L2: candidate design pin recorded in trace.json (Git identity not checked)",
+        "L3: candidate source pins recorded in trace.json (Git identity not checked)",
+        "L4: integration candidate through features STU-FEAT-016"
       ],
       "evidence": "NOT RUN",
       "register_status": "DRAFT",
@@ -1359,10 +1360,10 @@
       "chain": {
         "requirement": "LINKED",
         "architecture": "MISSING",
-        "design": "LINKED",
-        "source_code": "LINKED",
+        "design": "CANDIDATE_TRACE",
+        "source_code": "CANDIDATE_TRACE",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_TRACE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -1379,9 +1380,9 @@
       "level": 4,
       "basis": [
         "L1: register record with statement, acceptance and verification method",
-        "L2: blob-pinned design link recorded in trace.json",
-        "L3: blob-pinned source links recorded in trace.json",
-        "L4: integrated through features STU-FEAT-016, STU-FEAT-017"
+        "L2: candidate design pin recorded in trace.json (Git identity not checked)",
+        "L3: candidate source pins recorded in trace.json (Git identity not checked)",
+        "L4: integration candidate through features STU-FEAT-016, STU-FEAT-017"
       ],
       "evidence": "NOT RUN",
       "register_status": "DRAFT",
@@ -1405,10 +1406,10 @@
       "chain": {
         "requirement": "LINKED",
         "architecture": "MISSING",
-        "design": "LINKED",
-        "source_code": "LINKED",
+        "design": "CANDIDATE_TRACE",
+        "source_code": "CANDIDATE_TRACE",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_TRACE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -1467,7 +1468,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -1475,8 +1476,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -1501,7 +1502,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -1509,8 +1510,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -1520,9 +1521,9 @@
       "level": 4,
       "basis": [
         "L1: register record with statement, acceptance and verification method",
-        "L2: blob-pinned design link recorded in trace.json",
-        "L3: blob-pinned source links recorded in trace.json",
-        "L4: integrated through features STU-FEAT-002"
+        "L2: candidate design pin recorded in trace.json (Git identity not checked)",
+        "L3: candidate source pins recorded in trace.json (Git identity not checked)",
+        "L4: integration candidate through features STU-FEAT-002"
       ],
       "evidence": "NOT RUN",
       "register_status": "DRAFT",
@@ -1546,10 +1547,10 @@
       "chain": {
         "requirement": "LINKED",
         "architecture": "MISSING",
-        "design": "LINKED",
-        "source_code": "LINKED",
+        "design": "CANDIDATE_TRACE",
+        "source_code": "CANDIDATE_TRACE",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_TRACE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -1566,10 +1567,10 @@
       "level": 5,
       "basis": [
         "L1: register record with statement, acceptance and verification method",
-        "L2: blob-pinned design link recorded in trace.json",
-        "L3: blob-pinned source links recorded in trace.json",
-        "L4: integrated through features STU-FEAT-002, STU-FEAT-012",
-        "L5: INTERNAL TEST evidence recorded in trace.json"
+        "L2: candidate design pin recorded in trace.json (Git identity not checked)",
+        "L3: candidate source pins recorded in trace.json (Git identity not checked)",
+        "L4: integration candidate through features STU-FEAT-002, STU-FEAT-012",
+        "L5: INTERNAL TEST record admitted by the register evidence validator"
       ],
       "evidence": "INTERNAL TEST",
       "register_status": "TESTED",
@@ -1584,10 +1585,10 @@
       "chain": {
         "requirement": "LINKED",
         "architecture": "MISSING",
-        "design": "LINKED",
-        "source_code": "LINKED",
+        "design": "CANDIDATE_TRACE",
+        "source_code": "CANDIDATE_TRACE",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_TRACE",
         "test_execution": "LINKED",
         "verification_evidence": "LINKED",
         "result": "LINKED",
@@ -1622,7 +1623,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -1630,8 +1631,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -1641,10 +1642,10 @@
       "level": 5,
       "basis": [
         "L1: register record with statement, acceptance and verification method",
-        "L2: blob-pinned design link recorded in trace.json",
-        "L3: blob-pinned source links recorded in trace.json",
-        "L4: integrated through features STU-FEAT-021",
-        "L5: INTERNAL TEST evidence recorded in trace.json"
+        "L2: candidate design pin recorded in trace.json (Git identity not checked)",
+        "L3: candidate source pins recorded in trace.json (Git identity not checked)",
+        "L4: integration candidate through features STU-FEAT-021",
+        "L5: INTERNAL TEST record admitted by the register evidence validator"
       ],
       "evidence": "INTERNAL TEST",
       "register_status": "TESTED",
@@ -1658,10 +1659,10 @@
       "chain": {
         "requirement": "LINKED",
         "architecture": "MISSING",
-        "design": "LINKED",
-        "source_code": "LINKED",
+        "design": "CANDIDATE_TRACE",
+        "source_code": "CANDIDATE_TRACE",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_TRACE",
         "test_execution": "LINKED",
         "verification_evidence": "LINKED",
         "result": "LINKED",
@@ -1677,9 +1678,9 @@
       "level": 4,
       "basis": [
         "L1: register record with statement, acceptance and verification method",
-        "L2: blob-pinned design link recorded in trace.json",
-        "L3: blob-pinned source links recorded in trace.json",
-        "L4: integrated through features STU-FEAT-022"
+        "L2: candidate design pin recorded in trace.json (Git identity not checked)",
+        "L3: candidate source pins recorded in trace.json (Git identity not checked)",
+        "L4: integration candidate through features STU-FEAT-022"
       ],
       "evidence": "NOT RUN",
       "register_status": "DRAFT",
@@ -1697,10 +1698,10 @@
       "chain": {
         "requirement": "LINKED",
         "architecture": "MISSING",
-        "design": "LINKED",
-        "source_code": "LINKED",
+        "design": "CANDIDATE_TRACE",
+        "source_code": "CANDIDATE_TRACE",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_TRACE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -1741,7 +1742,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -1749,8 +1750,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -1775,7 +1776,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -1783,8 +1784,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -1794,9 +1795,9 @@
       "level": 4,
       "basis": [
         "L1: register record with statement, acceptance and verification method",
-        "L2: blob-pinned design link recorded in trace.json",
-        "L3: blob-pinned source links recorded in trace.json",
-        "L4: integrated through features STU-FEAT-024"
+        "L2: candidate design pin recorded in trace.json (Git identity not checked)",
+        "L3: candidate source pins recorded in trace.json (Git identity not checked)",
+        "L4: integration candidate through features STU-FEAT-024"
       ],
       "evidence": "NOT RUN",
       "register_status": "DRAFT",
@@ -1814,10 +1815,10 @@
       "chain": {
         "requirement": "LINKED",
         "architecture": "MISSING",
-        "design": "LINKED",
-        "source_code": "LINKED",
+        "design": "CANDIDATE_TRACE",
+        "source_code": "CANDIDATE_TRACE",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_TRACE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -1854,7 +1855,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -1862,8 +1863,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -1873,9 +1874,9 @@
       "level": 4,
       "basis": [
         "L1: register record with statement, acceptance and verification method",
-        "L2: blob-pinned design link recorded in trace.json",
-        "L3: blob-pinned source links recorded in trace.json",
-        "L4: integrated through features STU-FEAT-006, STU-FEAT-017"
+        "L2: candidate design pin recorded in trace.json (Git identity not checked)",
+        "L3: candidate source pins recorded in trace.json (Git identity not checked)",
+        "L4: integration candidate through features STU-FEAT-006, STU-FEAT-017"
       ],
       "evidence": "NOT RUN",
       "register_status": "DRAFT",
@@ -1889,10 +1890,10 @@
       "chain": {
         "requirement": "LINKED",
         "architecture": "MISSING",
-        "design": "LINKED",
-        "source_code": "LINKED",
+        "design": "CANDIDATE_TRACE",
+        "source_code": "CANDIDATE_TRACE",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_TRACE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -1924,7 +1925,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -1932,8 +1933,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -1943,9 +1944,9 @@
       "level": 4,
       "basis": [
         "L1: register record with statement, acceptance and verification method",
-        "L2: blob-pinned design link recorded in trace.json",
-        "L3: blob-pinned source links recorded in trace.json",
-        "L4: integrated through features STU-FEAT-006, STU-FEAT-017"
+        "L2: candidate design pin recorded in trace.json (Git identity not checked)",
+        "L3: candidate source pins recorded in trace.json (Git identity not checked)",
+        "L4: integration candidate through features STU-FEAT-006, STU-FEAT-017"
       ],
       "evidence": "NOT RUN",
       "register_status": "DRAFT",
@@ -1971,10 +1972,10 @@
       "chain": {
         "requirement": "LINKED",
         "architecture": "MISSING",
-        "design": "LINKED",
-        "source_code": "LINKED",
+        "design": "CANDIDATE_TRACE",
+        "source_code": "CANDIDATE_TRACE",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_TRACE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -2008,7 +2009,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -2016,8 +2017,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -2042,7 +2043,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -2050,8 +2051,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -2077,7 +2078,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -2085,8 +2086,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -2096,9 +2097,9 @@
       "level": 4,
       "basis": [
         "L1: register record with statement, acceptance and verification method",
-        "L2: blob-pinned design link recorded in trace.json",
-        "L3: blob-pinned source links recorded in trace.json",
-        "L4: integrated through features STU-FEAT-012"
+        "L2: candidate design pin recorded in trace.json (Git identity not checked)",
+        "L3: candidate source pins recorded in trace.json (Git identity not checked)",
+        "L4: integration candidate through features STU-FEAT-012"
       ],
       "evidence": "NOT RUN",
       "register_status": "DRAFT",
@@ -2122,10 +2123,10 @@
       "chain": {
         "requirement": "LINKED",
         "architecture": "MISSING",
-        "design": "LINKED",
-        "source_code": "LINKED",
+        "design": "CANDIDATE_TRACE",
+        "source_code": "CANDIDATE_TRACE",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_TRACE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -2165,7 +2166,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -2173,8 +2174,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -2184,7 +2185,7 @@
       "level": 5,
       "basis": [
         "L1: register record with statement, acceptance and verification method",
-        "L5: INTERNAL TEST evidence recorded in trace.json"
+        "L5: INTERNAL TEST record admitted by the register evidence validator"
       ],
       "evidence": "INTERNAL TEST",
       "register_status": "TESTED",
@@ -2200,15 +2201,15 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "LINKED",
         "verification_evidence": "LINKED",
         "result": "LINKED",
         "release_decision": "MISSING"
       },
       "blockers": [
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -2235,7 +2236,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -2243,8 +2244,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -2281,7 +2282,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -2289,8 +2290,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -2360,15 +2361,15 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "LINKED",
         "result": "LINKED",
         "release_decision": "MISSING"
       },
       "blockers": [
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "internal review recorded; not automated verification (L5 requires INTERNAL TEST)",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
@@ -2398,7 +2399,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -2406,8 +2407,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -2436,7 +2437,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -2444,8 +2445,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -2455,10 +2456,10 @@
       "level": 5,
       "basis": [
         "L1: register record with statement, acceptance and verification method",
-        "L2: blob-pinned design link recorded in trace.json",
-        "L3: blob-pinned source links recorded in trace.json",
-        "L4: integrated through features STU-FEAT-011, STU-FEAT-013",
-        "L5: INTERNAL TEST evidence recorded in trace.json"
+        "L2: candidate design pin recorded in trace.json (Git identity not checked)",
+        "L3: candidate source pins recorded in trace.json (Git identity not checked)",
+        "L4: integration candidate through features STU-FEAT-011, STU-FEAT-013",
+        "L5: INTERNAL TEST record admitted by the register evidence validator"
       ],
       "evidence": "INTERNAL TEST",
       "register_status": "TESTED",
@@ -2503,10 +2504,10 @@
       "chain": {
         "requirement": "LINKED",
         "architecture": "MISSING",
-        "design": "LINKED",
-        "source_code": "LINKED",
+        "design": "CANDIDATE_TRACE",
+        "source_code": "CANDIDATE_TRACE",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_TRACE",
         "test_execution": "LINKED",
         "verification_evidence": "LINKED",
         "result": "LINKED",
@@ -2544,7 +2545,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -2552,8 +2553,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -2589,7 +2590,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -2597,8 +2598,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -2638,7 +2639,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -2646,8 +2647,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -2691,7 +2692,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -2699,8 +2700,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -2750,7 +2751,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -2758,8 +2759,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -2801,7 +2802,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -2809,8 +2810,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -2846,7 +2847,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -2854,8 +2855,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -2889,7 +2890,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -2897,8 +2898,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -2940,7 +2941,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -2948,8 +2949,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -3001,7 +3002,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -3009,8 +3010,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -3093,7 +3094,7 @@
         "design": "MISSING",
         "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "LINKED",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -3101,8 +3102,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -3152,8 +3153,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -3192,8 +3193,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -3227,8 +3228,8 @@
         "release_decision": "MISSING"
       },
       "blockers": [
-        "no recorded design link (caps at L1)",
-        "no recorded source link (caps below L3)",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "internal review recorded; not automated verification (L5 requires INTERNAL TEST)",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
@@ -3254,42 +3255,62 @@
     "chain": {
       "Requirement": {
         "LINKED": 71,
+        "CANDIDATE_TRACE": 0,
+        "CANDIDATE_FEATURE": 0,
         "MISSING": 0
       },
       "Architecture": {
         "LINKED": 0,
+        "CANDIDATE_TRACE": 0,
+        "CANDIDATE_FEATURE": 0,
         "MISSING": 71
       },
       "Design": {
-        "LINKED": 20,
+        "LINKED": 0,
+        "CANDIDATE_TRACE": 20,
+        "CANDIDATE_FEATURE": 0,
         "MISSING": 51
       },
       "Source Code": {
-        "LINKED": 20,
+        "LINKED": 0,
+        "CANDIDATE_TRACE": 20,
+        "CANDIDATE_FEATURE": 0,
         "MISSING": 51
       },
       "Build Artifact": {
         "LINKED": 0,
+        "CANDIDATE_TRACE": 0,
+        "CANDIDATE_FEATURE": 0,
         "MISSING": 71
       },
       "Test Case": {
-        "LINKED": 68,
+        "LINKED": 0,
+        "CANDIDATE_TRACE": 20,
+        "CANDIDATE_FEATURE": 48,
         "MISSING": 3
       },
       "Test Execution": {
         "LINKED": 6,
+        "CANDIDATE_TRACE": 0,
+        "CANDIDATE_FEATURE": 0,
         "MISSING": 65
       },
       "Verification Evidence": {
         "LINKED": 9,
+        "CANDIDATE_TRACE": 0,
+        "CANDIDATE_FEATURE": 0,
         "MISSING": 62
       },
       "Result": {
         "LINKED": 9,
+        "CANDIDATE_TRACE": 0,
+        "CANDIDATE_FEATURE": 0,
         "MISSING": 62
       },
       "Release Decision": {
         "LINKED": 0,
+        "CANDIDATE_TRACE": 0,
+        "CANDIDATE_FEATURE": 0,
         "MISSING": 71
       }
     }

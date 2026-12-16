@@ -4,15 +4,15 @@ The ladder classifies every authoritative Studio requirement by the realization
 maturity its recorded evidence actually supports. Nothing in this tool can
 inflate a level:
 
-  * only blob-pinned trace links (requirements/trace.json source_trace) and
-    recorded verification evidence raise a level;
+  * syntactically valid historical trace pins support candidate levels only;
+    admitted verification evidence can support L5;
   * task-register statuses (requirements/tasks.json) are bulk historical claims
     and never raise a level; they are reported as context only;
-  * feature states (requirements/features.json) evidence integration at L4 but
+  * feature states (requirements/features.json) identify integration candidates at L4 but
     a feature's tests never substitute for requirement evidence;
   * documentation, mocks, screenshots and successful compilation raise nothing;
   * INTERNAL REVIEW is manual review: it never reaches L5 (automatically
-    verified); L5 requires recorded INTERNAL TEST evidence;
+    verified); L5 requires a validated bound INTERNAL TEST evidence record;
   * L6 (end-to-end virtually validated) and L7 (physically or independently
     qualified) require evidence of those kinds; no such evidence exists in this
     repository, so no requirement reaches them. Physical qualification stays
@@ -36,13 +36,20 @@ import hashlib
 import json
 import os
 import pathlib
+import re
 import sys
+
+try:
+    from . import register as register_checks
+except ImportError:
+    import register as register_checks
 
 DEFAULT_ROOT = pathlib.Path(__file__).resolve().parents[1]
 ROOT = pathlib.Path(os.environ.get('ZARC_STUDIO_MATURITY_ROOT') or DEFAULT_ROOT).resolve()
 
 REGISTER = ROOT / 'requirements/register.json'
 TRACE = ROOT / 'requirements/trace.json'
+EVIDENCE = ROOT / 'requirements/evidence.json'
 FEATURES = ROOT / 'requirements/features.json'
 TASKS = ROOT / 'requirements/tasks.json'
 PUBLICATION_MD = ROOT / 'docs/maturity-ladder.md'
@@ -51,9 +58,9 @@ PUBLICATION_JSON = ROOT / 'docs/maturity-ladder.json'
 LEVELS = (
     (0, 'Missing'),
     (1, 'Defined'),
-    (2, 'Designed'),
-    (3, 'Implemented'),
-    (4, 'Integrated'),
+    (2, 'Design candidate'),
+    (3, 'Implementation candidate'),
+    (4, 'Integration candidate'),
     (5, 'Automatically verified'),
     (6, 'End-to-end virtually validated'),
     (7, 'Physically or independently qualified'),
@@ -77,12 +84,12 @@ CHAIN_STAGES = (
 )
 RULES = (
     'L1 Defined: the requirement is declared in requirements/register.json with a statement, acceptance criteria and a verification method.',
-    'L2 Designed: a blob-pinned design link is recorded in requirements/trace.json (source_trace.design).',
-    'L3 Implemented: blob-pinned source links are recorded in requirements/trace.json (source_trace.source).',
-    'L4 Integrated: L3 plus at least one product feature in requirements/features.json (state IMPLEMENTED or TESTED) realising the requirement; feature tests exercise the code but never substitute for requirement evidence.',
-    'L5 Automatically verified: the authoritative trace record carries INTERNAL TEST evidence, a recorded automated test execution. INTERNAL REVIEW is manual review and never reaches L5.',
+    'L2 Design candidate: a syntactically valid historical design pin is recorded; its Git identity is not verified by this report.',
+    'L3 Implementation candidate: syntactically valid historical source pins are recorded; no verified realization claim follows.',
+    'L4 Integration candidate: L3 plus a recorded implementing feature; neither source links nor feature status proves integration.',
+    'L5 Automatically verified (internal evidence): the controlled register and trace agree and the existing evidence validator admits the bound internal-test record and source digests. INTERNAL REVIEW never reaches L5.',
     'L6 End-to-end virtually validated and L7 Physically or independently qualified: require evidence of those kinds. No such evidence exists in this repository, so no requirement reaches L6 or L7; physical qualification remains out of scope per mission §62 and owner approval stays null.',
-    'Task-register statuses, feature states alone, documentation, mocks, screenshots and successful compilation never raise a maturity level.',
+    'Task statuses, feature states alone, documentation, mocks, screenshots and compilation never raise a level; candidate links are not verified evidence.',
 )
 
 
@@ -99,7 +106,7 @@ def digest(path):
 
 
 def load():
-    for path in (REGISTER, TRACE, FEATURES, TASKS):
+    for path in (REGISTER, TRACE, FEATURES, TASKS, EVIDENCE):
         if not path.is_file():
             fail(f'missing {path.relative_to(ROOT)}')
     register = json.loads(REGISTER.read_text(encoding='utf-8'))
@@ -110,7 +117,7 @@ def load():
         fail('register has no requirements')
     if not isinstance(trace.get('records'), list) or not trace['records']:
         fail('trace has no records')
-    return register, trace, features, tasks
+    return register, trace, features, tasks, json.loads(EVIDENCE.read_text(encoding='utf-8'))
 
 
 def _index_by(items, key):
@@ -123,23 +130,26 @@ def _index_by(items, key):
 
 
 def _has_pin(record, *fields):
-    return isinstance(record, dict) and all(
+    return (isinstance(record, dict) and all(
         isinstance(record.get(field), str) and record[field].strip() for field in fields)
+        and re.fullmatch(r'[0-9a-f]{40}', record.get('blob', '')) is not None)
 
 
-def assess(requirement, trace_record, features_for_requirement, tasks_for_requirement):
+def assess(requirement, trace_record, features_for_requirement, tasks_for_requirement, evidence_record=None):
     """Compute one requirement's honest maturity record from recorded evidence."""
     if requirement is None:
         return {'level': 0, 'basis': ['L0: no register record'], 'chain': {key: 'MISSING' for key, _ in CHAIN_STAGES},
                 'blockers': ['requirement absent from the register']}
     ident = requirement['id']
     source_trace = (trace_record or {}).get('source_trace') or {}
-    design = _has_pin(source_trace.get('design'), 'path', 'blob')
+    basis_valid = re.fullmatch(r'[0-9a-f]{40}', str(source_trace.get('basis', ''))) is not None
+    design = basis_valid and _has_pin(source_trace.get('design'), 'path', 'blob')
     sources = source_trace.get('source')
     sources = [entry for entry in sources if isinstance(entry, dict)] if isinstance(sources, list) else []
-    source_linked = bool(sources) and all(_has_pin(entry, 'path', 'blob') for entry in sources)
+    source_linked = basis_valid and bool(sources) and all(_has_pin(entry, 'path', 'blob') for entry in sources)
     tests = source_trace.get('tests')
     tests = [entry for entry in tests if isinstance(entry, dict)] if isinstance(tests, list) else []
+    trace_tests = basis_valid and bool(tests) and all(_has_pin(entry, 'path', 'blob') for entry in tests)
     evidence = (trace_record or {}).get('evidence') or 'NOT RUN'
     register_status = requirement.get('status')
 
@@ -151,29 +161,31 @@ def assess(requirement, trace_record, features_for_requirement, tasks_for_requir
     basis.append('L1: register record with statement, acceptance and verification method')
     if design:
         level = max(level, 2)
-        basis.append('L2: blob-pinned design link recorded in trace.json')
+        basis.append('L2: candidate design pin recorded in trace.json (Git identity not checked)')
     if source_linked:
         level = max(level, 3)
-        basis.append('L3: blob-pinned source links recorded in trace.json')
+        basis.append('L3: candidate source pins recorded in trace.json (Git identity not checked)')
     if source_linked and integrating:
         level = max(level, 4)
-        basis.append('L4: integrated through features ' + ', '.join(sorted(integrating)))
-    floor = EVIDENCE_FLOORS.get(evidence, 0)
+        basis.append('L4: integration candidate through features ' + ', '.join(sorted(integrating)))
+    admitted = (evidence_record is not None and evidence_record.get('kind') ==
+                {'INTERNAL TEST': 'internal-test', 'INTERNAL REVIEW': 'internal-review'}.get(evidence))
+    floor = EVIDENCE_FLOORS.get(evidence, 0) if admitted else 0
     if floor:
         level = max(level, floor)
-        basis.append(f'L{floor}: {evidence} evidence recorded in trace.json')
+        basis.append(f'L{floor}: {evidence} record admitted by the register evidence validator')
     level = min(level, 5)  # L6/L7 require evidence kinds that do not exist here.
 
     chain = {
         'requirement': 'LINKED',
         'architecture': 'MISSING',  # no per-requirement architecture record exists
-        'design': 'LINKED' if design else 'MISSING',
-        'source_code': 'LINKED' if source_linked else 'MISSING',
+        'design': 'CANDIDATE_TRACE' if design else 'MISSING',
+        'source_code': 'CANDIDATE_TRACE' if source_linked else 'MISSING',
         'build_artifact': 'MISSING',  # no per-requirement build artifact is recorded
-        'test_case': 'LINKED' if (tests or feature_tested) else 'MISSING',
-        'test_execution': 'LINKED' if evidence == 'INTERNAL TEST' else 'MISSING',
-        'verification_evidence': 'LINKED' if evidence != 'NOT RUN' else 'MISSING',
-        'result': 'LINKED' if register_status == 'TESTED' else 'MISSING',
+        'test_case': 'CANDIDATE_TRACE' if trace_tests else ('CANDIDATE_FEATURE' if feature_tested else 'MISSING'),
+        'test_execution': 'LINKED' if admitted and evidence == 'INTERNAL TEST' else 'MISSING',
+        'verification_evidence': 'LINKED' if admitted else 'MISSING',
+        'result': 'LINKED' if admitted and register_status == 'TESTED' else 'MISSING',
         'release_decision': 'MISSING',  # no release exists; owner_approval is null
     }
 
@@ -181,11 +193,11 @@ def assess(requirement, trace_record, features_for_requirement, tasks_for_requir
     if evidence == 'NOT RUN':
         blockers.append('verification evidence NOT RUN')
     if not design:
-        blockers.append('no recorded design link (caps at L1)')
+        blockers.append('no recorded design candidate')
     if not source_linked:
-        blockers.append('no recorded source link (caps below L3)')
+        blockers.append('no recorded source candidate')
     if not integrating:
-        blockers.append('no product-feature integration recorded (caps below L4)')
+        blockers.append('no product-feature integration candidate recorded')
     if evidence == 'INTERNAL REVIEW':
         blockers.append('internal review recorded; not automated verification (L5 requires INTERNAL TEST)')
     blockers.append('chain gap: no build artifact, release decision or owner approval recorded')
@@ -201,7 +213,17 @@ def assess(requirement, trace_record, features_for_requirement, tasks_for_requir
     }
 
 
-def build(register, trace, features, tasks):
+def build(register, trace, features, tasks, evidence):
+    previous_root = register_checks.ROOT
+    try:
+        register_checks.ROOT = ROOT
+        reqs = register_checks.check_register(register)
+        register_checks.check_trace(reqs, trace)
+        evidence_by_vid = register_checks.check_evidence(reqs, evidence)
+    except register_checks.RegisterError as error:
+        fail(str(error))
+    finally:
+        register_checks.ROOT = previous_root
     trace_by_req = _index_by(trace['records'], 'requirement_id')
     features_by_req = {}
     for feature in features.get('features') or []:
@@ -217,7 +239,8 @@ def build(register, trace, features, tasks):
         if ident not in trace_by_req:
             fail(f'{ident} has no trace record')
         record = assess(requirement, trace_by_req[ident][0],
-                        features_by_req.get(ident, []), tasks_by_req.get(ident, []))
+                        features_by_req.get(ident, []), tasks_by_req.get(ident, []),
+                        evidence_by_vid.get(requirement['verification_id']))
         record = {'id': ident, 'domain': requirement.get('domain'), **record}
         assessments.append(record)
     level_counts = {f'L{level}': 0 for level, _ in LEVELS}
@@ -229,6 +252,8 @@ def build(register, trace, features, tasks):
     chain_counts = {
         label: {
             'LINKED': sum(1 for r in assessments if r['chain'][key] == 'LINKED'),
+            'CANDIDATE_TRACE': sum(1 for r in assessments if r['chain'][key] == 'CANDIDATE_TRACE'),
+            'CANDIDATE_FEATURE': sum(1 for r in assessments if r['chain'][key] == 'CANDIDATE_FEATURE'),
             'MISSING': sum(1 for r in assessments if r['chain'][key] == 'MISSING'),
         }
         for key, label in CHAIN_STAGES
@@ -241,6 +266,7 @@ def build(register, trace, features, tasks):
             'requirements/trace.json': digest(TRACE),
             'requirements/features.json': digest(FEATURES),
             'requirements/tasks.json': digest(TASKS),
+            'requirements/evidence.json': digest(EVIDENCE),
         },
         'ladder': [{'level': level, 'meaning': meaning} for level, meaning in LEVELS],
         'rules': list(RULES),
@@ -264,11 +290,11 @@ def render_md(document):
         '# Requirement realization maturity ladder (mission §42)',
         '',
         'Generated by `tools/maturity.py` from `requirements/register.json`, `requirements/trace.json`,',
-        '`requirements/features.json` and `requirements/tasks.json`. Never edit this file by hand;',
+        '`requirements/features.json`, `requirements/tasks.json` and `requirements/evidence.json`. Never edit this file by hand;',
         'run `python tools/maturity.py --generate` after any register change.',
         '',
-        'Levels are computed only from recorded evidence. Documentation, mocks, screenshots, successful',
-        'compilation, task-register claims and feature states never inflate a level; INTERNAL REVIEW is',
+        'L2-L4 are explicitly candidate classifications, not verified design, implementation or integration.',
+        'The register validator checks bound evidence and source digests; INTERNAL REVIEW is',
         'manual review and never reaches L5; L6 and L7 require end-to-end or physical/independent',
         'qualification evidence that does not exist in this repository, so no requirement reaches them.',
         'Physical qualification remains out of scope per mission §62 and owner approval stays null',
@@ -314,14 +340,14 @@ def render_md(document):
         '',
         'The chain from mission §42 is Requirement > Architecture > Design > Source Code > Build',
         'Artifact > Test Case > Test Execution > Verification Evidence > Result > Release Decision.',
-        'A stage counts as LINKED only when a recorded artifact or register row pins it; every other',
-        'stage is an honest MISSING gap and is never fabricated.',
+        'LINKED means an admitted record. CANDIDATE_TRACE and CANDIDATE_FEATURE identify unverified',
+        'historical trace pins and feature-level links respectively; MISSING indicates no recorded link.',
         '',
-        '| Stage | Linked | Missing |', '|---|---|---|',
+        '| Stage | Linked | Trace candidate | Feature candidate | Missing |', '|---|---|---|---|---|',
     ]
     for _, label in CHAIN_STAGES:
         counts = summary['chain'][label]
-        lines.append(f'| {label} | {counts["LINKED"]} | {counts["MISSING"]} |')
+        lines.append(f'| {label} | {counts["LINKED"]} | {counts["CANDIDATE_TRACE"]} | {counts["CANDIDATE_FEATURE"]} | {counts["MISSING"]} |')
     lines += [
         '',
         'Recorded blockers and limitations per requirement:',
@@ -341,8 +367,8 @@ def render_md(document):
 
 
 def generate():
-    register, trace, features, tasks = load()
-    document = build(register, trace, features, tasks)
+    register, trace, features, tasks, evidence = load()
+    document = build(register, trace, features, tasks, evidence)
     PUBLICATION_MD.parent.mkdir(parents=True, exist_ok=True)
     PUBLICATION_MD.write_text(render_md(document), encoding='utf-8', newline='\n')
     PUBLICATION_JSON.write_text(render_json(document), encoding='utf-8', newline='\n')
@@ -360,8 +386,8 @@ def check_publication(document):
 
 
 def validate():
-    register, trace, features, tasks = load()
-    document = build(register, trace, features, tasks)
+    register, trace, features, tasks, evidence = load()
+    document = build(register, trace, features, tasks, evidence)
     check_publication(document)
     summary = document['summary']
     levels = ', '.join(f'{key} {value}' for key, value in summary['level_counts'].items() if value)
@@ -385,7 +411,7 @@ def self_test():
         if tests is not None:
             trace['tests'] = tests
         if trace:
-            entry['source_trace'] = {'state': 'PARTIAL', **trace}
+            entry['source_trace'] = {'state': 'PARTIAL', 'basis': 'd' * 40, **trace}
         return entry
 
     def feature(ident='STU-FEAT-001', state='IMPLEMENTED', tests=('tests/x.test.mjs',)):
@@ -417,8 +443,12 @@ def self_test():
     case('INTERNAL REVIEW never reaches L5', reviewed['level'] == 4)
     case('INTERNAL REVIEW is recorded as a limitation',
          any('not automated verification' in b for b in reviewed['blockers']))
-    tested = assess(requirement(status='TESTED'), record(evidence='INTERNAL TEST'), [], [])
-    case('INTERNAL TEST evidence floors at L5', tested['level'] == 5)
+    tested = assess(requirement(status='TESTED'), record(evidence='INTERNAL TEST'), [], [], {'kind': 'internal-test'})
+    case('unbound INTERNAL TEST label never reaches L5',
+         assess(requirement(status='TESTED'), record(evidence='INTERNAL TEST'), [], [])['level'] == 1)
+    case('invalid blob does not establish a candidate',
+         assess(requirement(), record(design={'path': 'x', 'blob': 'invalid'}), [], [])['level'] == 1)
+    case('admitted INTERNAL TEST evidence floors at L5', tested['level'] == 5)
     case('test execution links only on INTERNAL TEST',
          tested['chain']['test_execution'] == 'LINKED' and bare['chain']['test_execution'] == 'MISSING')
     case('verification evidence links when recorded',
@@ -433,7 +463,7 @@ def self_test():
     case('no level ever exceeds the integration tier on unknown evidence kinds',
          assess(requirement(), record(evidence='E2E VALIDATED', design=design, source=source), [feature()], [])['level'] == 4)
     case('test case links via recorded trace tests',
-         assess(requirement(), record(tests=tests), [], [])['chain']['test_case'] == 'LINKED')
+         assess(requirement(), record(tests=tests), [], [])['chain']['test_case'] == 'CANDIDATE_TRACE')
     case('missing requirement is L0', assess(None, None, [], [])['level'] == 0)
     case('NOT RUN evidence is recorded as a blocker',
          any('NOT RUN' in b for b in bare['blockers']))

@@ -1,18 +1,26 @@
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 const python = process.platform === 'win32' ? 'python' : 'python3';
 const repo = process.cwd();
 const run = (root, ...args) => spawnSync(python, [join(repo, 'tools/maturity.py'), ...args], {
   cwd: repo, encoding: 'utf8', env: { ...process.env, ZARC_STUDIO_MATURITY_ROOT: root },
 });
+const temporary = [];
+after(() => { for (const root of temporary) rmSync(root, { recursive: true, force: true }); });
 const copyRoot = () => {
   const root = mkdtempSync(join(tmpdir(), 'zarc-maturity-'));
+  temporary.push(root);
   for (const path of ['requirements', 'docs']) cpSync(path, join(root, path), { recursive: true });
+  const evidence = JSON.parse(readFileSync(join(repo, 'requirements/evidence.json'), 'utf8'));
+  for (const record of evidence.records) for (const path of Object.keys(record.source.files)) {
+    mkdirSync(dirname(join(root, path)), { recursive: true });
+    cpSync(join(repo, path), join(root, path));
+  }
   return root;
 };
 
@@ -66,4 +74,20 @@ test('generating inside a copied root rewrites a stale publication', () => {
   const validated = run(root);
   assert.equal(validated.status, 0, validated.stderr);
   assert.match(validated.stdout, /chain and publications consistent/);
+});
+
+test('duplicate trace identities and missing bound evidence are rejected', () => {
+  const root = copyRoot();
+  const path = join(root, 'requirements/trace.json');
+  const trace = JSON.parse(readFileSync(path, 'utf8'));
+  trace.records.push(trace.records[0]);
+  writeFileSync(path, JSON.stringify(trace));
+  assert.notEqual(run(root, '--generate').status, 0);
+  trace.records.pop();
+  writeFileSync(path, JSON.stringify(trace));
+  const evidencePath = join(root, 'requirements/evidence.json');
+  const evidence = JSON.parse(readFileSync(evidencePath, 'utf8'));
+  evidence.records = evidence.records.filter(record => record.kind !== 'internal-test');
+  writeFileSync(evidencePath, JSON.stringify(evidence));
+  assert.notEqual(run(root, '--generate').status, 0);
 });
