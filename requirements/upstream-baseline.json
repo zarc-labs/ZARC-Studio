@@ -2,7 +2,7 @@
   "schema": 1,
   "source": {
     "repository": "https://github.com/zarc-labs/ZARC",
-    "commit": "9800eea6666e158f48b291eda43d99078f0bb36e",
+    "commit": "057cd9924db1937137b57ab36bf8e46653d74887",
     "path": "docs/requirements/5.0.0",
     "baseline": "requirements-v5.0.0-terminology-draft.1",
     "change_request": "https://github.com/zarc-labs/ZARC/issues/345"
@@ -25,7 +25,7 @@
     "trace_rows": 380
   },
   "recording": {
-    "reason": "add identifier sets, SRS text coverage and the recording reason used for offline mapping checks"
+    "reason": "closure-w8 re-pin: refresh upstream commit pin from 9800eea to current ZARC main checkout 057cd992 (baseline file digests unchanged; approval still PENDING)"
   },
   "srs": {
     "document": "software-requirements.docx",
