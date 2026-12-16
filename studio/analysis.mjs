@@ -267,7 +267,12 @@ export function requirementEvidenceChain(rows,references,identity){
  const known=Object.freeze(references.map(reference=>{
   if(!reference||typeof reference!=='object'||Array.isArray(reference)||!chainReferenceKinds.includes(reference.kind)||!chainDigest(reference.sha256)||!chainDigest(reference.configurationSha256)||!Number.isSafeInteger(reference.bytes)||reference.bytes<1||reference.bytes>72000000||seenRefs.has(reference.sha256))throw Error('Invalid or duplicate retained evidence reference');
   seenRefs.add(reference.sha256);
-  return Object.freeze({kind:reference.kind,sha256:reference.sha256,bytes:reference.bytes,identityBound:reference.configurationSha256===identity.projectSha256});
+  // A project-level digest is not a requirement/test association. Only an
+  // explicit pair of declaration identifiers can link a reference to a row.
+  const link=reference.requirementId===undefined&&reference.verificationId===undefined?null:
+   {requirementId:reference.requirementId,verificationId:reference.verificationId};
+  if(link&&Object.values(link).some(v=>typeof v!=='string'||!v.trim()||v.length>256))throw Error('Invalid retained evidence reference association');
+  return Object.freeze({kind:reference.kind,sha256:reference.sha256,bytes:reference.bytes,identityBound:reference.configurationSha256===identity.projectSha256,association:link===null?null:Object.freeze(link)});
  }));
  const text=value=>typeof value==='string'&&value.length>0&&value.length<=256;
  const stringList=(value,label)=>{if(!Array.isArray(value)||value.some(item=>!text(item))||new Set(value).size!==value.length)throw Error('Invalid '+label);return value;};
@@ -278,9 +283,11 @@ export function requirementEvidenceChain(rows,references,identity){
   if(!text(row.verificationId)||!text(row.method)||typeof row.tracePresent!=='boolean'||typeof row.evidencePresent!=='boolean')throw Error('Invalid trace requirement fields');
   if(row.evidencePresent!==(row.evidenceRecord!==null&&typeof row.evidenceRecord==='object'))throw Error('Inconsistent evidence presence in trace requirement');
   const tests=Object.freeze([...new Set([...stringList(row.tests,'trace tests'),...stringList(row.directTestSelectors??[],'direct test selectors')])].sort());
-  const bound=known.filter(reference=>reference.identityBound);
+  if(row.evidencePresent&&row.evidenceRecord.verification_id!==row.verificationId)throw Error('Mismatched evidence verification identity');
+  const relevant=Object.freeze(known.filter(reference=>reference.association?.requirementId===row.id&&reference.association?.verificationId===row.verificationId));
+  const bound=relevant.filter(reference=>reference.identityBound);
   const status=!row.tracePresent?'TRACE_MISSING':!row.evidencePresent?'EVIDENCE_RECORD_MISSING':bound.length?'RECORDED_CHAIN':'NO_IDENTITY_BOUND_REFERENCE';
-  return Object.freeze({requirementId:row.id,verificationId:row.verificationId,method:row.method,status,candidateTests:tests,gaps:Object.freeze(stringList(row.gaps??[],'trace gaps')),evidenceRecord:row.evidencePresent?Object.freeze({state:text(row.evidenceRecord.state)?row.evidenceRecord.state:null,integrity:'NOT CHECKED'}):null,retainedReferences:known,identity:Object.freeze({bound:bound.length,foreign:known.length-bound.length}),execution:'NOT RUN'});
+  return Object.freeze({requirementId:row.id,verificationId:row.verificationId,method:row.method,status,candidateTests:tests,gaps:Object.freeze(stringList(row.gaps??[],'trace gaps')),evidenceRecord:row.evidencePresent?Object.freeze({state:text(row.evidenceRecord.state)?row.evidenceRecord.state:null,integrity:'NOT CHECKED'}):null,retainedReferences:relevant,identity:Object.freeze({bound:bound.length,foreign:relevant.length-bound.length}),execution:'NOT RUN'});
  });
  return Object.freeze({schema:'zarc-studio.requirement-evidence-chain/1',projectId:identity.projectId,projectSha256:identity.projectSha256,rows:Object.freeze(chain),counts:Object.freeze({requirements:chain.length,traceMissing:chain.filter(row=>row.status==='TRACE_MISSING').length,evidenceRecordMissing:chain.filter(row=>row.status==='EVIDENCE_RECORD_MISSING').length,recordedChain:chain.filter(row=>row.status==='RECORDED_CHAIN').length,identityBoundReferences:known.filter(reference=>reference.identityBound).length,foreignReferences:known.filter(reference=>!reference.identityBound).length}),execution:'NOT RUN',acceptance:'NOT RUN',classification:'DECLARED REGISTER AND RETAINED METADATA ONLY',limitations:'Join of caller-supplied trace rows and project-retained evidence metadata under one project identity. Recorded test paths are register declarations; no test execution, artifact byte verification, provenance authentication or acceptance is performed.'});
 }
