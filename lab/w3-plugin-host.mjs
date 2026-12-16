@@ -1,7 +1,7 @@
 /* Declarative plugin and extension host (mission S45).
    Honest scope: a plugin is validated, permission-bounded, compatibility-checked,
    trust-gated DATA. No plugin code is loaded, executed or sandboxed, because no
-   executable plugin loading is admitted. Bound kinds (mission S45-01/02/05/06/07/08/11/12)
+   executable plugin loading is admitted. Bound kinds (mission S45-01/02/05/06/07/08/10/11/12)
    route admitted descriptors through the real in-repository consumer modules via
    bindPluginSurface; kinds without a backing runtime surface remain explicitly
    descriptor-only. Untrusted or over-permissioned manifests are refused at
@@ -15,6 +15,11 @@ import {exportNetworkXml,exportSignalsYaml,exportMeasurementsCsv,exportTraceJson
 import {shadeModeStatus,PROJECTION_MODES,STANDARD_VIEWS,standardViewPose} from './w3-viz-engineering-views.mjs';
 import {createMenuBarModel} from './w3-ux-cockpit.mjs';
 import {perspectiveDescriptor,perspectiveLayout} from './w3-ux-perspectives.mjs';
+// Mission S45-10: the runtime-integration kind validates declared provider
+// integrations through the real bridge protocol vocabulary. Admitted as an
+// explicit cross-layer edge (architecture/boundaries.json admitted_edges); the
+// host never launches a session or a native process from a plugin declaration.
+import {providerDescriptors} from '../runtime/bridge.mjs';
 
 export const PLUGIN_HOST_V1=Object.freeze({
   apiVersion:1,
@@ -66,7 +71,7 @@ export const PLUGIN_HOST_V1=Object.freeze({
     importer:'bound via bindPluginSurface -> lab/twin-imports.mjs importer entry points',
     exporter:'bound via bindPluginSurface -> lab/comm-exporters.mjs exporter functions',
     'test-provider':'descriptor-only',
-    'runtime-integration':'descriptor-only',
+    'runtime-integration':'bound via bindPluginSurface -> runtime/bridge.mjs providerDescriptors protocol validation',
     dashboard:'bound via bindPluginSurface -> lab/w3-ux-perspectives.mjs perspective descriptors',
     'automation-workflow':'bound via bindPluginSurface -> bounded step interpreter (admitted action vocabulary only)'
   }),
@@ -398,13 +403,15 @@ export function samplePluginManifestTexts(){
    capability spec is validated at bind time against the real in-repository
    consumer, and invoke() dispatches to that consumer function. Plugin code
    never executes: the binding routes admitted DATA through reviewed modules.
-   Kinds without a backing consumer (runtime-integration, test-provider) stay
-   descriptor-only and refuse to bind. */
+   Kinds without a backing consumer (test-provider) stay descriptor-only and refuse to bind. */
 export const PLUGIN_CONSUMPTION_V1=Object.freeze({
   apiVersion:1,executable:false,
-  boundKinds:Object.freeze(['visualization','engineering-panel','simulation-model','communication-adapter','importer','exporter','dashboard','automation-workflow']),
-  descriptorOnlyKinds:Object.freeze(['runtime-integration','test-provider']),
+  boundKinds:Object.freeze(['visualization','engineering-panel','simulation-model','communication-adapter','importer','exporter','dashboard','runtime-integration','automation-workflow']),
+  descriptorOnlyKinds:Object.freeze(['test-provider']),
   maxPanels:8,maxPanelItems:12,maxPerspectives:8,
+  runtimeProtocolVersionShape:/^\d+\.\d+\.\d+$/,
+  runtimeProviderModes:Object.freeze(['replay','execute']),
+  runtimeProviderHealth:Object.freeze(['ok','degraded','unavailable','unknown']),
   importerFormats:Object.freeze(['gltf','kicad-netlist','kicad-board','vehicle-parameters','twin-components']),
   exporterFormats:Object.freeze(['network-xml','signals-yaml','measurements-csv','trace-json']),
   legacyProfileFormats:Object.freeze(['dbc','LDF','A2L','ASC','MDF','BLF']),
@@ -560,6 +567,38 @@ export function bindPluginSurface(host,id,version){
           if(!spec.formats.includes(format))fail('Exporter format not declared by the plugin: '+format);
           return EXPORTER_ROUTES[format];
         }});
+    }
+    case 'runtime-integration':{
+      // Mission S45-10: the declared provider integration is validated through
+      // the real runtime bridge protocol vocabulary and the provider contract.
+      // Data validation only: no session is launched and no native process runs
+      // from a plugin declaration; an incompatible advertisement simply yields
+      // the bridge's loud incompatible state with every capability withheld.
+      if(!exact(spec,['providerProtocol','providers'])||!obj(spec.providerProtocol)||
+        !Array.isArray(spec.providers)||!spec.providers.length||spec.providers.length>8)
+        fail('Runtime-integration spec must declare a provider protocol and 1-8 providers');
+      const declaredProtocol=spec.providerProtocol;
+      // Shape is checked here; compatibility is the real bridge's decision.
+      if(!exact(declaredProtocol,['version','supported'])||
+        !PLUGIN_CONSUMPTION_V1.runtimeProtocolVersionShape.test(declaredProtocol.version)||
+        !Array.isArray(declaredProtocol.supported)||declaredProtocol.supported.length!==2||
+        declaredProtocol.supported.some(version=>typeof version!=='string'||
+          !PLUGIN_CONSUMPTION_V1.runtimeProtocolVersionShape.test(version)))
+        fail('Provider protocol must declare a well-formed bridge version and range');
+      const providers={};
+      for(const provider of spec.providers){
+        if(!exact(provider,['id','mode','health'])||!ident(provider.id)||
+          !PLUGIN_CONSUMPTION_V1.runtimeProviderModes.includes(provider.mode)||
+          !PLUGIN_CONSUMPTION_V1.runtimeProviderHealth.includes(provider.health)||
+          Object.hasOwn(providers,provider.id))
+          fail('Invalid declared runtime provider');
+        providers[provider.id]={mode:provider.mode,missing:[],health:provider.health,batch_stimulus:false};
+      }
+      const {protocol,descriptors}=providerDescriptors({
+        provider_protocol:{state:'advertised',version:declaredProtocol.version,supported:declaredProtocol.supported},
+        providers});
+      return freeze({...base,consumer:'runtime/bridge.mjs#providerDescriptors',
+        invoke:()=>({protocol,descriptors})});
     }
     case 'automation-workflow':{
       if(!exact(spec,['steps'])||!Array.isArray(spec.steps)||!spec.steps.length)

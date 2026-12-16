@@ -343,3 +343,38 @@ test('dashboard bindings dispatch through the real perspective consumer',()=>{
   dup.admit(boundManifest('dashboard',{perspectives:['simulation','simulation']}));
   assert.throws(()=>bindPluginSurface(dup,'fictional.bound-dashboard','1.0.0'),/unique workspace perspectives/);
 });
+
+test('runtime-integration bindings validate providers through the real bridge protocol',()=>{
+  const host=createPluginHost({grants:['read-project'],trust});
+  host.admit(boundManifest('runtime-integration',{providerProtocol:{version:'1.0.0',supported:['1.0.0','1.0.0']},
+    providers:[{id:'native-core-scenario',mode:'execute',health:'ok'},{id:'replay-fixture',mode:'replay',health:'degraded'}]}));
+  const surface=bindPluginSurface(host,'fictional.bound-runtime-integration','1.0.0');
+  assert.match(surface.consumer,/runtime\/bridge\.mjs#providerDescriptors/);
+  const result=surface.invoke();
+  assert.equal(result.protocol.state,'compatible');
+  assert.equal(result.descriptors.length,2);
+  const execute=result.descriptors.find(d=>d.id==='native-core-scenario');
+  assert.ok(execute.capabilities.includes('run-batch'));
+  assert.ok(execute.capabilities.includes('host-batch-resource-observation'));
+  const replay=result.descriptors.find(d=>d.id==='replay-fixture');
+  assert.ok(replay.capabilities.includes('import-recorded'));
+  // Interactive capabilities are always withheld: the bridge never grants them here.
+  assert.ok(execute.unsupported.some(u=>u.capability==='live-control'));
+  // An incompatible advertisement yields the loud incompatible state, never a silent accept.
+  const odd=createPluginHost({grants:['read-project'],trust});
+  odd.admit(boundManifest('runtime-integration',{providerProtocol:{version:'2.0.0',supported:['2.0.0','2.0.0']},
+    providers:[{id:'native-core-scenario',mode:'execute',health:'ok'}]}));
+  const oddResult=bindPluginSurface(odd,'fictional.bound-runtime-integration','1.0.0').invoke();
+  assert.equal(oddResult.protocol.state,'incompatible');
+  assert.equal(oddResult.descriptors[0].capabilities.length,0);
+  // Vocabulary outside the admitted provider vocabularies refuses at bind time;
+  // a malformed protocol version refuses before the bridge is ever consulted.
+  const bogus=createPluginHost({grants:['read-project'],trust});
+  bogus.admit(boundManifest('runtime-integration',{providerProtocol:{version:'1.0',supported:['1.0','1.0']},
+    providers:[{id:'native-core-scenario',mode:'execute',health:'ok'}]}));
+  assert.throws(()=>bindPluginSurface(bogus,'fictional.bound-runtime-integration','1.0.0'),/well-formed bridge version/);
+  const badHealth=createPluginHost({grants:['read-project'],trust});
+  badHealth.admit(boundManifest('runtime-integration',{providerProtocol:{version:'1.0.0',supported:['1.0.0','1.0.0']},
+    providers:[{id:'native-core-scenario',mode:'execute',health:'healthy'}]}));
+  assert.throws(()=>bindPluginSurface(badHealth,'fictional.bound-runtime-integration','1.0.0'),/Invalid declared runtime provider/);
+});

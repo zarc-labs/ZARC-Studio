@@ -157,7 +157,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/w3-interop-models.mjs` imports: core/errors.mjs
 - `lab/w3-perf-scene.mjs` imports: none
 - `lab/w3-perf-stream.mjs` imports: none
-- `lab/w3-plugin-host.mjs` imports: lab/comm-exporters.mjs, lab/dbc-profile.mjs, lab/legacy-format-metadata.mjs, lab/simulation-adapters.mjs, lab/twin-imports.mjs, lab/w3-ux-cockpit.mjs, lab/w3-ux-perspectives.mjs, lab/w3-viz-engineering-views.mjs
+- `lab/w3-plugin-host.mjs` imports: lab/comm-exporters.mjs, lab/dbc-profile.mjs, lab/legacy-format-metadata.mjs, lab/simulation-adapters.mjs, lab/twin-imports.mjs, lab/w3-ux-cockpit.mjs, lab/w3-ux-perspectives.mjs, lab/w3-viz-engineering-views.mjs, runtime/bridge.mjs
 - `lab/w3-project-lifecycle.mjs` imports: lab/project.mjs
 - `lab/w3-reliability-runtime.mjs` imports: none
 - `lab/w3-security-gate.mjs` imports: lab/security-events.mjs
@@ -768,6 +768,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/demo-diagnostics-view.mjs` imports `diagnostics/fault-tree.mjs`: The diagnostics workspace view binds its fault-tree panel to the admitted fault-tree layout and node-state contract; it consumes state through admitted edges only and adds no transport or host surface.
 - `lab/demo-diagnostics-view.mjs` imports `diagnostics/dtc.mjs`: The diagnostics workspace view binds its DTC panel to the admitted DTC memory snapshot and code-validation contract.
 - `lab/demo-diagnostics-view.mjs` imports `diagnostics/injection.mjs`: The diagnostics workspace view binds its injection, recovery and defined-state panels to the admitted injection/recovery reports, keeping every panel hard-labelled VIRTUAL_ONLY.
+- `lab/w3-plugin-host.mjs` imports `runtime/bridge.mjs`: Mission S45-10: the runtime-integration plugin kind validates declared provider integrations through the real bridge protocol vocabulary (providerDescriptors); data validation only, no session launch and no native process from a plugin declaration.
 
 ## Rules enforced here
 
