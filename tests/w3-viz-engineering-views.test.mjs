@@ -19,14 +19,19 @@ test('shade modes are honestly gated: photorealistic is refused with its reason'
   assert.deepEqual([...SHADE_MODES], ['wireframe', 'solid', 'photorealistic', 'transparent', 'xray']);
   const photo = shadeModeStatus('photorealistic');
   assert.equal(photo.operational, false);
-  assert.match(photo.reason, /mission\/w1-render/);
-  assert.match(photo.reason, /unmerged mission\/w1-render branch/);
+  // S07-03 re-assessment (W2-CLOSURE): the photorealistic stack now ships on main
+  // (render-config 'ultra-photorealistic' + render-features), so the stale
+  // "unmerged mission/w1-render branch" reason was replaced with the honest
+  // approximation-only ceiling. The refusal itself is unchanged and still pinned.
+  assert.match(photo.reason, /ships on main/);
+  assert.match(photo.reason, /approximation-only stack/);
+  assert.doesNotMatch(photo.reason, /unmerged mission\/w1-render/);
   for (const mode of ['wireframe', 'solid', 'transparent', 'xray']) {
     assert.equal(shadeModeStatus(mode).operational, true);
   }
   assert.throws(() => shadeModeStatus('nope'), /Unknown shade mode/);
   // Applying the refused mode throws the honest reason.
-  assert.throws(() => applyShadeMode(null, {alpha: 1}, 'photorealistic'), /mission\/w1-render/);
+  assert.throws(() => applyShadeMode(null, {alpha: 1}, 'photorealistic'), /approximation-only stack/);
 });
 
 test('shade modes compute real material state on a bare material record', () => {

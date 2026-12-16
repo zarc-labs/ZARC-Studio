@@ -73,8 +73,13 @@ test('engine feature support is verified against the installed 7.54.3 build and 
  assert.equal(facts.depthOfField.wired,'pipeline');
  assert.equal(facts.volumetricLightScattering.wired,'post-process');
  assert.equal(facts.reflectionProbe.wired,'probe');
- assert.equal(facts.cascadedShadowMaps.inEngine,false,'cascades are not a Babylon core feature');
- assert.equal(facts.cascadedShadowMaps.wired,'partial','static dual rig only; PARTIAL');
+ // W2-CLOSURE (S05-13) re-pin: the 7.54.3 package DOES export CascadedShadowGenerator
+ // (probe: typeof B.CascadedShadowGenerator === 'function'); runtime support is decided by
+ // the engine's IsSupported static, which is false on NullEngine/WebGL1. The old
+ // "cascades are not a Babylon core feature" pin was factually wrong; wired stays 'partial'
+ // because camera-following splits are verified only in a real WebGL2 runtime.
+ assert.equal(facts.cascadedShadowMaps.inEngine,true,'the package exports CascadedShadowGenerator; IsSupported decides at runtime');
+ assert.equal(facts.cascadedShadowMaps.wired,'partial','engine rig preferred with static fallback; PARTIAL headlessly');
 });
 
 test('capability detection keeps unprobed features unprobed and never assumes operational',()=>{

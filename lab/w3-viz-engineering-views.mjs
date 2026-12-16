@@ -12,8 +12,9 @@
 //    data — this product ships no stress solver and no CFD solver, and says so;
 //  * 'photorealistic' view mode is refused with its reason: the configuration-
 //    gated photorealistic stack (lab/render-config.mjs / lab/render-features.mjs)
-//    lives on the unmerged mission/w1-render branch, so on main it is not
-//    operational.
+//    ships on main, but it is an approximation-only stack (analytic sky, post-
+//    processes, reflection probes; no ray tracing, path tracing or GI), so this
+//    engineering-visualization mode refuses the label rather than overclaiming.
 import {
   finiteNumber, vec3, vecAdd, vecSub, vecScale, vecDot, vecCross, vecLength, vecDistance,
   vecNormalize, vecLerp, clamp, smoothstep, yawPitchRollMatrix, forwardFromYawPitch,
@@ -33,16 +34,19 @@ const fail = (message) => { throw new Error(message); };
 
 export const SHADE_MODES = Object.freeze(['wireframe', 'solid', 'photorealistic', 'transparent', 'xray']);
 
-// Honest per-mode status. operational reflects what main (d2e6203) can actually
-// do; the photorealistic stack is gated on the unmerged mission/w1-render branch.
+// Honest per-mode status. operational reflects what the shipped build can actually
+// do; the gated photorealistic stack (render-config 'ultra-photorealistic' plus
+// render-features) ships on main but is an approximation-only stack, so the
+// engineering-visualization 'photorealistic' shade mode refuses the label.
 export function shadeModeStatus(mode) {
   if (!SHADE_MODES.includes(mode)) fail(`Unknown shade mode: ${String(mode)}`);
   if (mode === 'photorealistic') {
     return Object.freeze({mode, operational: false,
       reason: 'The configuration-gated photorealistic stack (render configurations, procedural sky, '
-        + 'post-processes) lives on the unmerged mission/w1-render branch; main ships standard PBR '
-        + 'shading only, so photorealistic is not operational here. Ray tracing, path tracing, GI, '
-        + 'motion blur and SSR are not operational in any build of this product.'});
+        + 'post-processes) ships on main, but it is an approximation-only stack: analytic single-scattering '
+        + 'sky, reflection probes and post-processing with no ray tracing, no path tracing and no global '
+        + 'illumination. Engineering-visualization shading here is standard PBR, so photorealistic is '
+        + 'refused rather than overclaimed. Motion blur and SSR carry their own engine-probe ceilings.'});
   }
   return Object.freeze({mode, operational: true, basis: 'material state computed and applied below; pinned numerically in tests'});
 }

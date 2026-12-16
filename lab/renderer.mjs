@@ -5,8 +5,13 @@ import {describeAsset,textureBindingKey} from './gltf.mjs';
 import {processLocalAsset} from './asset-worker-client.mjs';
 import {createVehicleGeometry} from './vehicle-geometry.mjs';
 import {validateScene} from './scene-model.mjs';
-import {RENDER_CONFIGURATIONS,CONFIGURATION_QUALITY_MODES,describeEngineFeatureSupport,detectGraphicsCapabilities,selectRenderConfiguration,cascadeSplits,thinInstanceMatrices} from './render-config.mjs';
+import {RENDER_CONFIGURATIONS,CONFIGURATION_QUALITY_MODES,describeEngineFeatureSupport,detectGraphicsCapabilities,selectRenderConfiguration,thinInstanceMatrices} from './render-config.mjs';
 import {createProceduralSky,configureDepthOfField,createVolumetricScattering,attachReflectionProbe,createContactDecals,configureGlassRefraction,configureSubsurface,configureAutomotivePaint} from './render-features.mjs';
+import {configureParallax} from './w4-render-materials.mjs';
+import {planCascadeConfiguration,createCascadedShadowRig} from './w4-render-lighting.mjs';
+import {planVolumetricFog,createHeightFogRig,applySceneFogApproximation} from './w2-render-fog.mjs';
+import {configureMultiLobePaint} from './w2-render-paint.mjs';
+import {instanceBatches,planInstancingBatches,createGpuUsageProbe,estimateGpuMemoryBudget,planResourceRelease,RESOURCE_RELEASE_ORDER} from './w2-perf-resources.mjs';
 import {buildEnvironmentView,signalPhaseAt} from './de-environment-view.mjs';
 // Pinned local photographic asset; licence is specific to these admitted bytes.
 export const bundledStudioEnvironment=Object.freeze({
@@ -412,6 +417,14 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
  const rim=new B.DirectionalLight('rim',new B.Vector3(.7,-.35,-.9),scene);rim.intensity=.7;rim.diffuse=new B.Color3(.45,.75,1);
  const fill=new B.DirectionalLight('fill',new B.Vector3(-.2,-.4,-1),scene);fill.intensity=.4;fill.diffuse=new B.Color3(.75,.82,1);
  let pipeline=null,shadows=null,ao=null,aoRequested=false,aoState='off';
+ // W2-CLOSURE state: fog / motion blur / SSR / parallax / multi-lobe paint / instancing plan.
+ // Every feature reports its real runtime state through featureStatus(); nothing is claimed
+ // operational without a passed probe and a constructed engine object.
+ let fogRig=null,fogStatus='off',motionBlurPost=null,motionBlurStatus='off',ssrPipeline=null,ssrStatus='off',
+  parallaxState=null,multiLobePaintState=null,instancingPlan=null;
+ const fogPlan=planVolumetricFog({extinctionPerM:.018,heightFallOff:.09,baseHeight:0,cameraHeight:1.6,
+  colorHex:'#8fa3b8',noiseStrength:.22,maxDistance:48});
+ const gpuUsageProbe=createGpuUsageProbe({gl:engine._gl??null,engine});
  try{
   shadows=new B.ShadowGenerator(1024,key);shadows.useBlurExponentialShadowMap=true;shadows.blurKernel=24;shadows.darkness=.4;
  }catch(e){shadows=null}
@@ -545,14 +558,33 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    studMesh=B.MeshBuilder.CreateCylinder('survey stud',{diameter:.06,height:.03,tessellation:8},scene);
    studMesh.material=ringMat;studMesh.isPickable=false;studMesh.receiveShadows=false;
    const positions=Array.from({length:48},(_,i)=>{const angle=i/48*Math.PI*2;return [Math.cos(angle)*4.7,.015,Math.sin(angle)*4.7];});
+   // W2-CLOSURE (S46-11): the draw plan is computed through the generalized instancing pipeline
+   // (geometry-keyed batches -> thin-instance plan gated on the real caps probe), not a hardcoded
+   // thin-instance call. Merge-mode batches keep the CPU-merge fallback.
+   const batches=instanceBatches(positions.map((_,i)=>({id:'stud-'+i,geometryKey:'survey-stud'})));
+   instancingPlan=planInstancingBatches({batches,caps:engine.getCaps()});
+   const plan=instancingPlan.plans[0];
+   if(plan.mode!=='thin-instance'){studStatus='unsupported: instancing plan reports mode '+plan.mode+' ('+plan.reason+')';studMesh.dispose();studMesh=null;return;}
    studMesh.thinInstanceSetBuffer('matrix',thinInstanceMatrices(positions));
-   studStatus='enabled: '+studMesh.thinInstanceCount+' thin instances';
+   studStatus='enabled: '+studMesh.thinInstanceCount+' thin instances via generalized instancing plan';
   }catch(e){studStatus='unavailable: '+e.message;}
  }
  function ensureCascadeRig(){
   if(cascadeRig||!shadows||cascadeStatus==='unavailable')return;
   try{
-   const splits=cascadeSplits({near:.5,far:14,count:2,strategy:'logarithmic'});
+   // W2-CLOSURE (S05-13): prefer the engine-provided CascadedShadowGenerator (camera-following
+   // splits, engine-managed blending), gated on the engine's own IsSupported probe. Under
+   // NullEngine/WebGL1 the probe reports false and the rig refuses; the static dual-cascade
+   // fallback keeps the previous honest behaviour with its recorded limitation.
+   const plan=planCascadeConfiguration({near:.5,far:14,cascades:2,strategy:'logarithmic',mapSize:1024});
+   const engineRig=createCascadedShadowRig(B,scene,{light:key,plan,capabilities:{webGL:{version:engine.webGLVersion}}});
+   if(engineRig.generator){
+    cascadeRig={splits:plan.splits,engineRig,engineManaged:true,nearSplit:plan.splits[0].far};
+    cascadeStatus='enabled: engine CascadedShadowGenerator rig (camera-following splits; engine-managed blending)';
+    for(const caster of shadowCasters)routeCaster(caster);
+    return;
+   }
+   const splits=plan.splits;
    const farLight=new B.DirectionalLight('key far cascade',key.direction.clone(),scene);
    farLight.intensity=key.intensity;farLight.diffuse=key.diffuse.clone();farLight.position=key.position.clone();
    const farShadows=new B.ShadowGenerator(1024,farLight);
@@ -561,24 +593,87 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    // mesh distance from the vehicle root: camera-following splits are not implemented.
    key.orthoLeft=-3.2;key.orthoRight=3.2;key.orthoTop=3.2;key.orthoBottom=-3.2;
    farLight.orthoLeft=-8;farLight.orthoRight=8;farLight.orthoTop=8;farLight.orthoBottom=-8;
-   cascadeRig={splits,farLight,farShadows,nearSplit:splits[0].far};
-   cascadeStatus='enabled: static dual-cascade rig; camera-following splits not implemented';
+   cascadeRig={splits,farLight,farShadows,nearSplit:splits[0].far,engineManaged:false,engineRigReason:engineRig.reason};
+   cascadeStatus='enabled: static dual-cascade rig; camera-following splits not implemented (engine cascade probe: '+engineRig.reason+')';
    for(const caster of shadowCasters)routeCaster(caster);
   }catch(e){cascadeStatus='unavailable: '+e.message;cascadeRig=null;}
  }
  function disposeCascadeRig(){
   if(!cascadeRig)return;
-  for(const caster of shadowCasters)try{cascadeRig.farShadows.removeShadowCaster(caster);shadows?.addShadowCaster(caster);}catch(e){}
-  try{cascadeRig.farShadows.dispose();}catch(e){}
-  cascadeRig.farLight.dispose();cascadeRig=null;cascadeStatus='off';
+  for(const caster of shadowCasters)try{
+   if(cascadeRig.engineManaged){cascadeRig.engineRig.generator.removeShadowCaster(caster);shadows?.addShadowCaster(caster);}
+   else{cascadeRig.farShadows.removeShadowCaster(caster);shadows?.addShadowCaster(caster);}
+  }catch(e){}
+  if(cascadeRig.engineManaged){try{cascadeRig.engineRig.dispose();}catch(e){}}
+  else{try{cascadeRig.farShadows.dispose();}catch(e){}cascadeRig.farLight.dispose();}
+  cascadeRig=null;cascadeStatus='off';
  }
  function routeCaster(mesh){
   if(!cascadeRig||!shadows)return;
+  if(cascadeRig.engineManaged){try{shadows.removeShadowCaster(mesh);cascadeRig.engineRig.generator.addShadowCaster(mesh);}catch(e){}return;}
   const distance=mesh.position?.length()??0;
   try{
    if(distance>cascadeRig.nearSplit){shadows.removeShadowCaster(mesh);cascadeRig.farShadows.addShadowCaster(mesh);}
    else{cascadeRig.farShadows.removeShadowCaster(mesh);shadows.addShadowCaster(mesh);}
   }catch(e){}
+ }
+ // W2-CLOSURE (S05-16): volumetric height fog. The depth-aware post-process rig is constructed
+ // when the engine can hold it; pixel output requires a verified browser runtime and is never
+ // claimed headlessly. When the rig cannot be built, the validated plan degrades honestly to an
+ // exponential scene-fog approximation configured from the same plan.
+ function ensureFog(){
+  if(fogRig||fogStatus!=='off')return fogRig;
+  const rig=createHeightFogRig(B,scene,{plan:fogPlan,camera});
+  if(rig.rig){fogRig=rig;fogStatus='constructed: depth-aware height-fog post-process; pixel output requires a verified browser runtime';}
+  else{
+   try{applySceneFogApproximation(B,scene,fogPlan);fogStatus='approximation: exponential scene fog from the validated plan ('+rig.reason+')';}
+   catch(e){fogStatus='unavailable: '+e.message;}
+  }
+  return fogRig;
+ }
+ function disposeFog(){
+  // The exponential approximation writes scene fog state; environment lighting re-asserts its
+  // own fog whenever it runs, so disposal only tears down the post-process rig.
+  if(fogRig){try{fogRig.dispose();}catch(e){}fogRig=null;}
+  fogStatus='off';
+ }
+ // W2-CLOSURE (S05-21): engine object-based MotionBlurPostProcess, gated on a verified WebGL2
+ // runtime (object-based motion blur needs multiple render targets). Velocity derives from mesh
+ // transform deltas — the engine has no screen-space velocity buffer in this build.
+ function ensureMotionBlur(){
+  if(motionBlurPost||motionBlurStatus!=='off')return motionBlurPost;
+  if(engine.webGLVersion!==2||typeof B.MotionBlurPostProcess!=='function'){
+   motionBlurStatus='unavailable: DefaultRenderingPipeline 7.54.3 exposes no motion blur and the object-based MotionBlurPostProcess requires a verified WebGL2 runtime (probe: webGLVersion '+engine.webGLVersion+')';
+   return null;}
+  try{
+   motionBlurPost=new B.MotionBlurPostProcess('studio motion blur',scene,1.0,camera);
+   motionBlurPost.motionStrength=.6;
+   motionBlurStatus='enabled: engine object-based MotionBlurPostProcess (per-mesh transform velocity; no screen-space velocity buffer in this engine build)';
+  }catch(e){motionBlurPost=null;motionBlurStatus='unavailable: '+e.message;}
+  return motionBlurPost;
+ }
+ function disposeMotionBlur(){
+  if(motionBlurPost){try{motionBlurPost.dispose(camera);}catch(e){}motionBlurPost=null;}
+  motionBlurStatus='off';
+ }
+ // W2-CLOSURE (S05-24): engine SSRRenderingPipeline, gated on a verified WebGL2 runtime with
+ // read-back of the constructed pipeline state. Until then reflections stay probe-based.
+ function ensureScreenSpaceReflections(){
+  if(ssrPipeline||ssrStatus!=='off')return ssrPipeline;
+  if(engine.webGLVersion!==2||typeof B.SSRRenderingPipeline!=='function'){
+   ssrStatus='unavailable: ScreenSpaceReflectionPostProcess is present in 7.54.3 but unwired here — the SSR pipeline requires a verified WebGL2 runtime (probe: webGLVersion '+engine.webGLVersion+', pipeline class present='+(typeof B.SSRRenderingPipeline==='function')+')';
+   return null;}
+  try{
+   ssrPipeline=new B.SSRRenderingPipeline('studio-ssr',scene,[camera]);
+   ssrPipeline.step=1;ssrPipeline.strength=.6;ssrPipeline.reflectionSpecularFalloffExponent=1;
+   ssrPipeline.roughnessFactor=.25;ssrPipeline.maxSteps=80;
+   ssrStatus='enabled: engine SSRRenderingPipeline (read-back: step '+ssrPipeline.step+', strength '+ssrPipeline.strength+')';
+  }catch(e){ssrPipeline=null;ssrStatus='unavailable: '+e.message;}
+  return ssrPipeline;
+ }
+ function disposeScreenSpaceReflections(){
+  if(ssrPipeline){try{ssrPipeline.dispose(camera);}catch(e){}ssrPipeline=null;}
+  ssrStatus='off';
  }
  function applyConfiguration(){
   wake();const definition=configurationDefinition();
@@ -595,6 +690,14 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   ensureStuds();
   const enhanced=definition.paint==='enhanced';
   configureAutomotivePaint(B,paint,{enhanced,clearCoatIntensity:.75,clearCoatRoughness:.08});
+  // W2-CLOSURE (S05-05): engine-native parallax mapping wired into the live viewport for the
+  // enhanced paint tier. Occlusion parallax stays off: it needs a compatible normal map this
+  // product does not ship, and the kernel records that dependency.
+  parallaxState=configureParallax(B,paint,{enabled:enhanced,occlusion:false,scaleBias:[.015,.008]});
+  for(const [role,entry] of authoredMaterials)if(role==='paint')configureParallax(B,entry.material,{enabled:enhanced,occlusion:false,scaleBias:[.015,.008]});
+  // W2-CLOSURE (S05-33): bounded flip-flop multi-lobe paint configuration (engine-side
+  // single-anisotropic-lobe approximation informed by the dual-lobe kernel).
+  multiLobePaintState=enhanced?configureMultiLobePaint(B,paint,{enabled:true,baseRoughness:.28,flipRoughness:.12,anisotropyIntensity:.6}):null;
   for(const [role,entry] of authoredMaterials)if(role==='paint')configureAutomotivePaint(B,entry.material,{enhanced,clearCoatIntensity:.7,clearCoatRoughness:.09});
   for(const [role,entry] of authoredMaterials)if(role==='interior')configureSubsurface(entry.material,{enabled:definition.subsurfaceTranslucency,intensity:.4});
   configureGlassRefraction(glass,{enabled:definition.refraction,refractionTexture:scene.environmentTexture});
@@ -602,6 +705,10 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   if(definition.depthOfField&&pipeline){try{dofState=configureDepthOfField(pipeline,{enabled:true,focusDistanceMm:Math.max(500,camera.radius*1000),focalLengthMm:50,fStop:2.8,blurLevel:1});}catch(e){dofState=null;}}
   else dofState=null;
   if(definition.shadows==='dual-cascade')ensureCascadeRig();else disposeCascadeRig();
+  // W2-CLOSURE (S05-16): height fog rides the scattering stack (ultra/cinematic tiers); the rig
+  // degrades to an exponential scene-fog approximation when the depth-aware post-process is not
+  // available on this runtime.
+  if(definition.volumetricLightScattering)ensureFog();else disposeFog();
   report();
  }
  function featureStatus(){
@@ -611,10 +718,16 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    rayTracing:Object.freeze({operational:false,reason:'Babylon.js 7.54.3 ships no hardware ray-tracing backend; never reported operational'}),
    pathTracing:Object.freeze({operational:false,reason:'No offline path tracer in the admitted engine; offline-cinematic is a real-time capture mode'}),
    globalIllumination:Object.freeze({operational:false,reason:'No GI implementation; reflection probes plus optional SSAO approximate ambient bounce only'}),
-   motionBlur:Object.freeze({operational:false,reason:'DefaultRenderingPipeline 7.54.3 exposes no motion blur; engine MotionBlurPostProcess is object-based and unwired'}),
-   screenSpaceReflections:Object.freeze({operational:false,reason:'Engine post-process present in 7.54.3 but unwired; ReflectionProbe cube capture provides real-time reflections'}),
+   motionBlur:Object.freeze({operational:motionBlurPost!==null,state:motionBlurStatus,
+    reason:motionBlurPost!==null?motionBlurStatus:'DefaultRenderingPipeline 7.54.3 exposes no motion blur; the object-based MotionBlurPostProcess is wired through the motion-blur toggle only on a verified WebGL2 runtime'}),
+   screenSpaceReflections:Object.freeze({operational:ssrPipeline!==null,state:ssrStatus,
+    reason:ssrPipeline!==null?ssrStatus:'Engine ScreenSpaceReflectionPostProcess is present in 7.54.3 but unwired by default; ReflectionProbe cube capture provides real-time reflections until the SSR toggle is enabled on a verified WebGL2 runtime'}),
    realTimeReflections:Object.freeze({operational:probeRig!==null,evidence:probeRig?'reflection-probe':'none'}),
-   cascadedShadowMaps:Object.freeze({operational:cascadeRig!==null,partial:cascadeRig!==null,reason:cascadeRig?cascadeStatus:'single blurred map only'}),
+   cascadedShadowMaps:Object.freeze({operational:cascadeRig!==null,partial:cascadeRig!==null,engineManaged:Boolean(cascadeRig?.engineManaged),reason:cascadeRig?cascadeStatus:'single blurred map only'}),
+   volumetricFog:Object.freeze({operational:Boolean(fogRig)&&engine.webGLVersion===2,state:fogStatus,
+    note:'height-fog post-process; pixel output requires a verified browser runtime and is never claimed headlessly'}),
+   parallaxMapping:Object.freeze({operational:Boolean(parallaxState?.enabled),state:parallaxState?Object.freeze({enabled:parallaxState.enabled,occlusion:parallaxState.occlusion,scaleBias:[...parallaxState.scaleBias]}):null,
+    note:'engine-native PBR parallax; occlusion parallax needs a compatible normal map this product does not ship'}),
    depthOfField:Object.freeze({operational:Boolean(dofState),evidence:pipeline?'default-rendering-pipeline':'none'}),
    volumetricLightScattering:Object.freeze({operational:vls!==null,evidence:vls?'volumetric-light-scattering-post-process':'none'}),
    sky:Object.freeze({operational:sky!==null&&sky.mesh.isEnabled(),evidence:sky?'procedural-scattering-shader':'none',note:'analytic single-scattering approximation, not full atmospheric integration'}),
@@ -624,7 +737,29 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    subsurfaceScattering:Object.freeze({operational:[...authoredMaterials].some(([role,entry])=>role==='interior'&&entry.material.subSurface?.isTranslucencyEnabled===true),evidence:'pbr-sub-surface-translucency'}),
    refraction:Object.freeze({operational:glass.subSurface?.isRefractionEnabled===true&&Boolean(glass.subSurface?.refractionTexture),evidence:'pbr-sub-surface-refraction-against-environment'}),
    ambientOcclusion:Object.freeze({operational:aoState==='enabled',state:aoState}),
-   automotivePaint:Object.freeze({mode:definition.paint,note:'clear coat plus sheen lobe approximation; no multi-lobe flip-flop paint'})});
+   automotivePaint:Object.freeze({mode:definition.paint,note:'clear coat plus sheen lobe approximation',
+    multiLobe:multiLobePaintState?Object.freeze({configured:true,rendered:false,note:multiLobePaintState.note}):null})});
+ }
+ // W2-CLOSURE (S46-02): simulated reference model over the renderer's declared live resources.
+ // Never a hardware measurement; hardwareGpuQualification stays NOT ASSERTED.
+ function gpuBudgetReport(){
+  try{
+   const textures=scene.textures.filter(t=>typeof t.getSize==='function').map(t=>{
+    const size=t.getSize();return {width:Math.max(1,Math.round(size.width)),height:Math.max(1,Math.round(size.height)),format:'rgba8'};});
+   const cascadeMaps=cascadeRig?.engineManaged?cascadeRig.engineRig.plan.splits.map(()=>({size:1024})):cascadeRig?[{size:1024}]:[];
+   return estimateGpuMemoryBudget({textures,cascadeMaps,budgetBytes:512*1024*1024});
+  }catch(e){return null;}
+ }
+ // W2-CLOSURE (S46-02): deterministic resource-release ordering over the resources actually
+ // present on this runtime.
+ function releasePlan(){
+  const present=new Set(['textures','geometry']);
+  if(motionBlurPost||ssrPipeline||fogRig||ao)present.add('post-processes');
+  if(pipeline)present.add('render-targets');
+  if(cascadeRig)present.add('cascade-rigs');
+  if(shadows||cascadeRig)present.add('shadows');
+  if(probeRig)present.add('reflection-probes');
+  try{return planResourceRelease({present:[...present]});}catch(e){return null;}
  }
  let lighting='engineering';
  const root=new B.TransformNode('vehicle',scene),shell=new B.TransformNode('shell',scene);shell.parent=root;
@@ -1245,6 +1380,13 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    if(!Object.hasOwn(RENDER_CONFIGURATIONS,id))throw Error('Unknown rendering configuration');
    configuration=selectRenderConfiguration({capabilities,requested:id});applyConfiguration();report();return {...configuration,features:featureStatus()};},
   configuration(){return {...configuration,features:featureStatus()};},
+  // W2-CLOSURE (S05-21/S05-24): opt-in engine post-process toggles. Each gates on a real
+  // runtime probe and reports the constructed state through featureStatus(); a refused or
+  // failed construction stays visibly non-operational with its reason.
+  setMotionBlur(enabled){if(disposed)throw Error('Renderer disposed');wake();
+   if(enabled)ensureMotionBlur();else disposeMotionBlur();report();return featureStatus().motionBlur;},
+  setScreenSpaceReflections(enabled){if(disposed)throw Error('Renderer disposed');wake();
+   if(enabled)ensureScreenSpaceReflections();else disposeScreenSpaceReflections();report();return featureStatus().screenSpaceReflections;},
   setWalkthrough(enabled){wake();enabled=Boolean(enabled);if(enabled===walkthrough)return;walkthrough=enabled;if(walkthrough){orbit=false;setProjection('perspective');camera.detachControl();camera.inertialAlphaOffset=camera.inertialBetaOffset=camera.inertialRadiusOffset=camera.inertialPanningX=camera.inertialPanningY=0;}else camera.attachControl(canvas,true);},
   walk(action,step){if(!walkthrough)throw Error('Enable walkthrough first');wake();const next=advanceWalkPose({alpha:camera.alpha,beta:camera.beta,radius:camera.radius,target:camera.target.asArray()},action,step);camera.setTarget(new B.Vector3(...next.target));camera.alpha=next.alpha;camera.beta=next.beta;camera.radius=next.radius;},
   async probeWebGPU(){webGPUProbe=await inspectWebGPU();if(!disposed)report();return {...webGPUProbe,activeBackend:backend,webGPUStartup:'not-admitted; local compiler dependencies not packaged'};},
@@ -1340,7 +1482,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   },
   quality:setQuality,
   motion(state){if(state!==motionState)wake(700);motionState=state},
-  stats(){const info=engine.getGlInfo?.()??{};return {backend,idle,renderLoopRunning:loopController.running,mode:qualityMode,scaling,degraded,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,environmentMode,environmentWorld:envWorldReport?{...envWorldReport}:null,ambientOcclusion:aoState,walkthrough,videoResolution:videoSize?{width:videoSize.width,height:videoSize.height}:null,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),webGPUProbe:{...webGPUProbe},triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,proceduralNormalTextures:asset?0:authoredTextures.length,assetProcessing:asset?.assetProcessing??null,assetProcessingTimings:asset?.processingTimings?{...asset.processingTimings}:null,links:arcCount,linkDrawMeshes:arcBatches.length,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,renderedFrames:totalFrames,fps:lastFps,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,recentFrameSamplesMs:frameWindow.samples(),renderWidth:engine.getRenderWidth(),renderHeight:engine.getRenderHeight(),hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier,graphics:{vendor:String(info.vendor??'unknown').slice(0,256),renderer:String(info.renderer??'unknown').slice(0,256),version:String(info.version??'unknown').slice(0,256)},hardwareGpuQualification:'NOT ASSERTED',observedIndications:observedIndicationState(),configuration:{...configuration,features:featureStatus()},engineFeatureSupport,capabilityClassification:capabilities.classification}},
+  stats(){const info=engine.getGlInfo?.()??{};return {backend,idle,renderLoopRunning:loopController.running,mode:qualityMode,scaling,degraded,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,environmentMode,environmentWorld:envWorldReport?{...envWorldReport}:null,ambientOcclusion:aoState,walkthrough,videoResolution:videoSize?{width:videoSize.width,height:videoSize.height}:null,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),webGPUProbe:{...webGPUProbe},triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,proceduralNormalTextures:asset?0:authoredTextures.length,assetProcessing:asset?.assetProcessing??null,assetProcessingTimings:asset?.processingTimings?{...asset.processingTimings}:null,links:arcCount,linkDrawMeshes:arcBatches.length,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,renderedFrames:totalFrames,fps:lastFps,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,recentFrameSamplesMs:frameWindow.samples(),renderWidth:engine.getRenderWidth(),renderHeight:engine.getRenderHeight(),hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier,graphics:{vendor:String(info.vendor??'unknown').slice(0,256),renderer:String(info.renderer??'unknown').slice(0,256),version:String(info.version??'unknown').slice(0,256)},hardwareGpuQualification:'NOT ASSERTED',gpuMemoryBudget:gpuBudgetReport(),gpuUsageProbe:gpuUsageProbe.summary(),resourceReleasePlan:releasePlan(),instancingPlan:instancingPlan,observedIndications:observedIndicationState(),configuration:{...configuration,features:featureStatus()},engineFeatureSupport,capabilityClassification:capabilities.classification}},
   dispose(){
    disposed=true;videoCapture?.close();videoCapture=null;beginEnvironmentChange();opacityTargets.clear();observedIndications.clear();observedUnobserved=0;try{disposeNamedRenderPipeline(scene.postProcessRenderPipelineManager,'studio-ao',ao);}catch{}ao=null;loopController.dispose();viewportObserver?.disconnect();if(restored)engine.onContextRestoredObservable?.remove(restored);for(const cancel of [...pendingCaptures])cancel();
    globalThis.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',visibility);for(const name of ['pointerdown','pointermove','pointerup','wheel','keydown'])canvas.removeEventListener(name,cameraWake);
@@ -1362,6 +1504,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    probeRig?.dispose();probeRig=null;probeStatus='off';
    particles?.dispose();particles=null;particlesStatus='off';
    decalRig?.dispose();decalRig=null;
+   disposeFog();disposeMotionBlur();disposeScreenSpaceReflections();
    studMesh?.dispose();studMesh=null;studStatus='off';
    try{scene.dispose()}catch(e){}
    engine.dispose();

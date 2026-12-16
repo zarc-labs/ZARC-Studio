@@ -1523,6 +1523,35 @@
       "rationale": "W4-RENDER modern rendering kernels (mission §5) over W1-RENDER's honest gating: declarative, validated post-processing (bloom/DoF/CA/grain/sharpen/FXAA/probe-gated MSAA/ACES tone mapping), metallic-roughness PBR with probe/HDRI IBL and per-material capability matrix, PCF/PCSS shadow filtering with engine-demotion reporting and engine-gated cascaded shadow maps, and planar-mirror/reflection-probe/particle/projected-decal configurations. Every effect maps onto a Babylon.js 7.54.3 capability the admitted build actually exposes; effects it does not expose (pipeline motion blur, SMAA, TAA, wired SSR, MeshDecal) are refused with explicit engine-probe reasons and never reported operational. No pixel-quality, cinema-grade or photorealism claim is made."
     },
     {
+      "id": "w2-render-features",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w2-render-fog.mjs",
+        "lab/w2-render-paint.mjs",
+        "lab/w2-render-material-families.mjs"
+      ],
+      "tests": [
+        "tests/de-render-fog.test.mjs",
+        "tests/de-render-paint.test.mjs",
+        "tests/de-render-materials.test.mjs"
+      ],
+      "rationale": "W2-CLOSURE render kernels (mission §5) on the W4 validated kernels: bounded height-fog plan/post-process with honest exponential scene-fog degradation (distinct from light scattering), a bounded dual-lobe GGX flip-flop automotive paint BRDF whose engine-side configuration never claims a second rendered lobe, and distinct leather/fabric/plastics/rubber/carbon-fibre/metals material families authored over the W4 metallic-roughness/transparency/anisotropy/parallax kernels. Every figure is an authored approximation; no scanned assets, no measured material data, no pixel-quality claims."
+    },
+    {
+      "id": "w2-perf-resources",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w2-perf-resources.mjs"
+      ],
+      "tests": [
+        "tests/de-perf-resources.test.mjs",
+        "tests/de-perf-decoupling.test.mjs"
+      ],
+      "rationale": "W2-CLOSURE §46 performance kernels: a simulated reference model for GPU memory budgeting with a deterministic resource-release policy (hardware qualification stays NOT ASSERTED), a declared-geometry cell-visibility segment solver (never a hardware occlusion query), a generalized thin-instance draw plan gated on real engine caps over the W3 instanceBatches grouping, a bounded LRU texture-streaming plan over the W3 stream window, and a browser-runtime GPU usage probe that collects timer-query/engine-instrumentation counters only where the runtime exposes them and reports unavailability headlessly. The decoupling contract test pins simulation/render independence."
+    },
+    {
       "id": "w4-render-surfaces",
       "decision": "reuse",
       "layer": "studio",

@@ -7,7 +7,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | Layer | Files | May import | Node built-ins | Description |
 | --- | --- | --- | --- | --- |
 | core | 16 | nothing | refused | Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry, and the protocol-version-1 contracts shared by every consumer. Environment-neutral, so no Node built-in may appear here. |
-| domain | 134 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
+| domain | 138 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
 | view | 7 | core, domain | refused | Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state. |
 | studio | 31 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
 | services | 16 | core, domain | permitted | Trusted local storage and opt-in collaboration candidate services. No renderer imports or implicit filesystem authority; workspace and project-session services remain planned. |
@@ -17,7 +17,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | tooling | 80 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 310 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 317 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -144,6 +144,10 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/vendor.mjs` imports: lab/domain.mjs
 - `lab/viewport-cameras.mjs` imports: none
 - `lab/virtual-hardware.mjs` imports: core/errors.mjs
+- `lab/w2-perf-resources.mjs` imports: lab/w3-perf-scene.mjs, lab/w3-perf-stream.mjs
+- `lab/w2-render-fog.mjs` imports: none
+- `lab/w2-render-material-families.mjs` imports: lab/w4-render-materials.mjs
+- `lab/w2-render-paint.mjs` imports: none
 - `lab/w3-ai-scenario.mjs` imports: none
 - `lab/w3-assets-pipeline.mjs` imports: none
 - `lab/w3-camera-cinematic-systems.mjs` imports: lab/viewport-cameras.mjs, lab/w3-camera-math.mjs
@@ -187,7 +191,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/demo-diagnostics-view.mjs` imports: diagnostics/dtc.mjs, diagnostics/fault-tree.mjs, diagnostics/injection.mjs
 - `lab/electronic-assembly.mjs` imports: lab/twin-imports.mjs
 - `lab/instruments.mjs` imports: lab/measurement.mjs
-- `lab/renderer.mjs` imports: lab/asset-worker-client.mjs, lab/de-environment-view.mjs, lab/electronic-assembly.mjs, lab/gltf.mjs, lab/render-config.mjs, lab/render-features.mjs, lab/scene-model.mjs, lab/vehicle-geometry.mjs
+- `lab/renderer.mjs` imports: lab/asset-worker-client.mjs, lab/de-environment-view.mjs, lab/electronic-assembly.mjs, lab/gltf.mjs, lab/render-config.mjs, lab/render-features.mjs, lab/scene-model.mjs, lab/vehicle-geometry.mjs, lab/w2-perf-resources.mjs, lab/w2-render-fog.mjs, lab/w2-render-paint.mjs, lab/w4-render-lighting.mjs, lab/w4-render-materials.mjs
 
 ### studio
 
@@ -429,6 +433,13 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/dbc-arxml-profiles.test.mjs` imports: lab/dbc-profile.mjs, lab/network-observations.mjs
 - `tests/de-environment-conditions.test.mjs` imports: lab/de-environment-view.mjs, lab/environment-conditions.mjs, lab/environment-generator.mjs, lab/physics-tires.mjs, lab/sensor-models.mjs, lab/sensor-scene.mjs, lab/sensor-schema.mjs
 - `tests/de-environment-render.test.mjs` imports: lab/de-environment-view.mjs, lab/environment-conditions.mjs, lab/environment-generator.mjs, lab/physics-kernel.mjs, lab/physics-tires.mjs, lab/project.mjs, lab/renderer.mjs
+- `tests/de-perf-decoupling.test.mjs` imports: lab/renderer.mjs, lab/simulation-engine.mjs
+- `tests/de-perf-resources.test.mjs` imports: lab/w2-perf-resources.mjs
+- `tests/de-render-fog.test.mjs` imports: lab/w2-render-fog.mjs
+- `tests/de-render-materials.test.mjs` imports: lab/w2-render-material-families.mjs
+- `tests/de-render-paint.test.mjs` imports: lab/w2-render-paint.mjs
+- `tests/de-render-sky.test.mjs` imports: lab/render-features.mjs
+- `tests/de-render-wiring.test.mjs` imports: lab/renderer.mjs, lab/w2-perf-resources.mjs
 - `tests/debug-coordination.test.mjs` imports: diagnostics/lifecycle.mjs
 - `tests/demo-b-live.test.mjs` imports: tools/demo-b-live.mjs
 - `tests/demo-b.test.mjs` imports: lab/adas-demo-b.mjs, lab/adas-sha256.mjs
