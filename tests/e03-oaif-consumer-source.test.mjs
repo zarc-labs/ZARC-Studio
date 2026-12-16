@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawnSync, execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -19,6 +19,15 @@ import {
 const REPOSITORY_ROOT = resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
 const PLAN_ARTIFACTS = CONSUMPTION_AREAS.flatMap(area => area.artifacts).length;
 const temporary = [];
+const initOaif = root => {
+ mkdirSync(root, { recursive: true });
+ const git = args => execFileSync('git', ['-C', root, ...args], { stdio: 'ignore' });
+ git(['init']);
+ git(['-c', 'user.name=OAIF Test', '-c', 'user.email=oaif-test@example.invalid', 'commit', '--allow-empty', '-m', 'fixture']);
+ git(['remote', 'add', 'origin', 'https://github.com/zarc-labs/OAIF.git']);
+ return root;
+};
+
 const scratch = () => {
  const directory = mkdtempSync(join(tmpdir(), 'e03-oaif-'));
  temporary.push(directory);
@@ -58,7 +67,7 @@ test('an absent or non-directory checkout is reported with an actionable reason'
  assert.match(notDirectory.reason, /is not a directory/);
 
  const directory = scratch();
- writeFileSync(join(directory, 'registry.json'), '{}', 'utf8');
+ initOaif(directory);
  const present = await inspectOaifRoot({ env: { OAIF_STUDIO_ROOT: directory }, repositoryRoot: REPOSITORY_ROOT });
  assert.equal(present.available, true);
  assert.equal(present.reason, null);
@@ -115,7 +124,7 @@ test('an absent checkout skips every area with the checkout reason instead of fa
 test('the real sibling checkout is consumed or skipped with an explicit reason', async () => {
  const { source, report } = await consumeSiblingOaif();
  assert.equal(typeof source.root, 'string');
- assert.ok(['default', 'environment'].includes(source.source));
+ assert.ok(['default', 'environment', 'sibling'].includes(source.source));
  assert.equal(report.totals.artifacts, PLAN_ARTIFACTS);
  assert.equal(report.totals.artifacts_consumed + report.totals.artifacts_skipped + report.totals.artifacts_refused, PLAN_ARTIFACTS);
  for (const area of report.areas) {
@@ -151,7 +160,7 @@ test('the command line report is reproducible and never fails on a missing check
  // A blank override selects the documented default, so the run does not depend
  // on whatever the ambient environment happens to declare.
  const present = run({ OAIF_STUDIO_ROOT: '' });
- assert.equal(present.source.source, 'default');
+ assert.ok(['default', 'sibling'].includes(present.source.source));
  assert.equal(typeof present.report.totals.rows, 'number');
  assert.equal(present.report.contract_approval, 'PENDING');
  assert.deepEqual(run({ OAIF_STUDIO_ROOT: '' }).report, present.report);

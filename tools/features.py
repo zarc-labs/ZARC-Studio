@@ -27,10 +27,13 @@ ROOT = pathlib.Path(os.environ.get('ZARC_STUDIO_FEATURES_ROOT') or DEFAULT_ROOT)
 FEATURES = ROOT / 'requirements/features.json'
 REGISTER = ROOT / 'requirements/register.json'
 SNAPSHOT = ROOT / 'requirements/upstream-baseline.json'
+TRACE = ROOT / 'requirements/trace.json'
+EVIDENCE = ROOT / 'requirements/evidence.json'
 PUBLICATION = ROOT / 'docs/features.md'
 
 STATES = ('PROPOSED', 'IMPLEMENTED', 'TESTED')
 IDENTIFIER = re.compile(r'^STU-FEAT-\d{3}$')
+RECONCILED_NOTE = 'Reconciled 2026-12-16 (W1-RECONCILE)'
 
 
 class FeaturesError(Exception):
@@ -46,7 +49,30 @@ def load():
     return document, register, snapshot
 
 
-def check_document(document, requirement_ids, baseline_ids, exists):
+try:
+    from . import register as register_checks
+except ImportError:
+    import register as register_checks
+
+
+def automated_evidence_ids(reqs, by_vid):
+    return {item['id'] for item in reqs
+            if item.get('evidence') == 'INTERNAL TEST'
+            and by_vid.get(item['verification_id'], {}).get('kind') == 'internal-test'}
+
+
+def evidenced_requirements():
+    """Only validated internal automated test evidence admits TESTED features."""
+    try:
+        reqs = register_checks.check_register(register_checks.load(REGISTER))
+        register_checks.check_trace(reqs, register_checks.load(TRACE))
+        records = register_checks.check_evidence(reqs, register_checks.load(EVIDENCE))
+    except register_checks.RegisterError as error:
+        raise FeaturesError(str(error)) from error
+    return automated_evidence_ids(reqs, records)
+
+
+def check_document(document, requirement_ids, baseline_ids, exists, evidenced=frozenset()):
     problems = []
     if document.get('schema') != 1:
         problems.append(f'features schema {document.get("schema")} is not 1')
@@ -107,6 +133,12 @@ def check_document(document, requirement_ids, baseline_ids, exists):
                 problems.append(f'{ident} names a missing test {path}')
         if state == 'TESTED' and not tests:
             problems.append(f'{ident} is TESTED without a test')
+        if state == 'TESTED':
+            unevidenced = [link for link in links if link not in evidenced]
+            if unevidenced:
+                problems.append(
+                    f'{ident} is TESTED while requirements '
+                    f'{", ".join(unevidenced)} carry no recorded evidence in requirements/trace.json')
         if state == 'PROPOSED' and tests:
             problems.append(f'{ident} is PROPOSED but names executed tests')
         for path in feature.get('docs') or []:
@@ -126,7 +158,9 @@ def render(document, register, snapshot):
         '',
         'Published by `tools/features.py` from `requirements/features.json`, the Studio requirement '
         'register and the recorded upstream baseline. A feature is a proposed Studio capability; it '
-        'does not raise a requirement verdict and it never claims upstream approval.',
+        'does not raise a requirement verdict and it never claims upstream approval. A feature may '
+        'only be marked TESTED when every Studio requirement it realises carries validated INTERNAL TEST evidence '
+        'in `requirements/trace.json`; feature-level tests never substitute for requirement evidence.',
         '',
         '## Features',
         '',
@@ -192,7 +226,7 @@ def validate():
     baseline_ids = set(snapshot['ids']['requirements']) | set(snapshot['ids']['clauses'])
     problems = check_document(
         document, requirement_ids, baseline_ids,
-        lambda path: (ROOT / path).is_file())
+        lambda path: (ROOT / path).is_file(), evidenced_requirements())
     problems += check_publication(document, register, snapshot)
     if problems:
         print('feature check failed:', file=sys.stderr)
@@ -217,14 +251,23 @@ def self_test():
             'tests': ['tests/example.test.mjs'], 'docs': ['docs/governance.md'],
         }],
     }
-    if check_document(document, requirement_ids, baseline_ids, lambda path: True):
-        raise FeaturesError(f'feature fixture is not valid: {check_document(document, requirement_ids, baseline_ids, lambda path: True)}')
+    if check_document(document, requirement_ids, baseline_ids, lambda path: True,
+                      evidenced={'STU-GOV-001'}):
+        raise FeaturesError(f'feature fixture is not valid: {check_document(document, requirement_ids, baseline_ids, lambda path: True, evidenced={"STU-GOV-001"})}')
     cases = []
+    sample = {'id': 'STU-GOV-001', 'verification_id': 'V', 'evidence': 'INTERNAL REVIEW'}
+    if automated_evidence_ids([sample], {'V': {'kind': 'internal-review'}}):
+        raise FeaturesError('manual review must not admit TESTED features')
+    if automated_evidence_ids([dict(sample, evidence='UNKNOWN')], {'V': {'kind': 'internal-test'}}):
+        raise FeaturesError('unknown evidence must not admit TESTED features')
+    if automated_evidence_ids([dict(sample, evidence='INTERNAL TEST')], {}):
+        raise FeaturesError('unbound evidence must not admit TESTED features')
 
     def case(name, mutate, needle):
         item = copy.deepcopy(document)
         mutate(item['features'][0])
-        found = ' | '.join(check_document(item, requirement_ids, baseline_ids, lambda path: True))
+        found = ' | '.join(check_document(item, requirement_ids, baseline_ids, lambda path: True,
+                                          evidenced={'STU-GOV-001'}))
         if needle not in found:
             raise FeaturesError(f'{name}: expected {needle!r}, got {found or "no problems"}')
         cases.append(name)
@@ -233,6 +276,9 @@ def self_test():
     case('unknown baseline record', lambda f: f.__setitem__('baseline', ['ZARC-ENG-999']), 'unknown baseline record')
     case('unknown state', lambda f: f.__setitem__('state', 'DONE'), 'unknown state')
     case('tested without tests', lambda f: f.__setitem__('tests', []), 'TESTED without a test')
+    case('tested without requirement evidence',
+         lambda f: f.__setitem__('requirements', ['STU-GOV-002']),
+         'carry no recorded evidence')
     case('proposed with tests', lambda f: f.__setitem__('state', 'PROPOSED'), 'PROPOSED but names executed tests')
     case('no requirement', lambda f: f.__setitem__('requirements', []), 'names no Studio requirement')
     case('duplicate requirement', lambda f: f.__setitem__('requirements', ['STU-GOV-001', 'STU-GOV-001']), 'repeats a requirement')

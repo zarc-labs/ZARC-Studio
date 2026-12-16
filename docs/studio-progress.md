@@ -8,9 +8,9 @@ different claims; blocked and not-applicable work is excluded from both.
 | Measure | Count |
 |---|---|
 | Tasks imported from the directive | 1207 |
-| Not started | 451 |
-| In progress | 616 |
-| Implemented, not yet tested | 39 |
+| Not started | 453 |
+| In progress | 615 |
+| Implemented, not yet tested | 38 |
 | Tested | 82 |
 | Verified | 0 |
 | Awaiting independent review | 0 |
@@ -38,7 +38,7 @@ different claims; blocked and not-applicable work is excluded from both.
 | PHASE 13 — VEHICLE NETWORK STUDIO | 42 | 0 | 0 | 20 |
 | PHASE 14 — DIAGNOSTICS STUDIO | 23 | 0 | 0 | 4 |
 | PHASE 15 — MEASUREMENT AND CALIBRATION STUDIO | 39 | 0 | 0 | 3 |
-| PHASE 16 — SIMULATION AND VIRTUAL ECU STUDIO | 39 | 6 | 0 | 10 |
+| PHASE 16 — SIMULATION AND VIRTUAL ECU STUDIO | 39 | 5 | 0 | 12 |
 | PHASE 17 — TEST AND VALIDATION STUDIO | 42 | 1 | 1 | 15 |
 | PHASE 18 — TIMING AND PERFORMANCE ANALYSIS STUDIO | 20 | 0 | 0 | 13 |
 | PHASE 19 — FUNCTIONAL SAFETY STUDIO | 29 | 5 | 0 | 13 |
