@@ -2,6 +2,8 @@
 // inferred physical allocation. Sources remain user-supplied.
 import {model} from './digital-twin.mjs';
 import {parseAsset,describeAsset} from './gltf.mjs';
+import {parseVehicleParameters,COORDINATE_CONVENTION} from './twin-vehicle-parameters.mjs';
+import {parseComponentModel} from './twin-components.mjs';
 const need=(ok,msg)=>{if(!ok)throw Error(msg);};
 const text=(v,max=256)=>typeof v==='string'&&v.length>0&&v.length<=max&&!/[\x00-\x1f\x7f]/.test(v);
 const id=v=>text(v,128)&&/^[A-Za-z0-9][A-Za-z0-9._:%/-]*$/.test(v);
@@ -339,5 +341,73 @@ export function fromKicadBoard(input,scope){
   }
  }
  boardProperties.omittedTopLevelRecords=omitted;
+ return b.finish();
+}
+
+// W2-TWIN §9/§10 projections into the portable twin hierarchy. These make the
+// parametric contract and the component inventory searchable, diffable and
+// registry-bindable with the existing twin tooling. Projections are indexes:
+// the canonical documents (parameter/component/function files) remain the
+// source of truth, and oversized values are explicitly truncated here.
+const scalarProp=v=>v===null||typeof v==='boolean'||typeof v==='number'&&Number.isFinite(v)||typeof v==='string'&&v.length<=1024;
+const propString=v=>{const s=typeof v==='string'?v:JSON.stringify(v);return s.length<=1024?s:'[omitted:'+s.length+' bytes; canonical document holds the full value]';};
+export function fromVehicleParameters(text,scope){
+ const parsed=parseVehicleParameters(text);
+ const doc=parsed.document();
+ const b=builder(scope,'studio.vehicle-parameters/1');
+ b.add('domain/parameters','vehicle','domain','Parametric vehicle contract (§9)',{vehicleClass:doc.parameters.identification.vehicleClass.value,coordinateConvention:JSON.stringify(COORDINATE_CONVENTION).slice(0,1024),provenance:doc.origin});
+ const GROUPS=['identification','body','dimensions','mass','centerOfGravity','wheels','tire','suspension','steering','drivetrain','powertrain','transmission','aerodynamics','battery'];
+ const ARRAY_GROUPS=['sensors','ecus','network','software'];
+ let leaves=0;
+ for(const group of GROUPS){
+  if(doc.parameters[group]===undefined)continue;
+  b.add('domain/parameters/'+group,'domain/parameters','subsystem',group+' parameters',{});
+  const walkLeaf=(node,path)=>{
+   for(const [key,value] of Object.entries(node)){
+    if(value&&typeof value==='object'&&!Array.isArray(value)){walkLeaf(value,path+'/'+key);continue;}
+    const id='domain/parameters/'+group+'/'+path+'/'+key;
+    b.add(id,'domain/parameters/'+group,'zone',group+' · '+path+'/'+key,{parameterPath:path+'/'+key,value:scalarProp(value)?value??null:propString(value),unit:value&&typeof value==='object'&&'unit' in value?value.unit??null:null,provenance:value&&typeof value==='object'&&'provenance' in value?value.provenance??null:null},doc.origin==='authored'?'synthetic-reference':'user-supplied');
+    leaves++;
+   }
+  };
+  walkLeaf(doc.parameters[group],group);
+ }
+ for(const group of ARRAY_GROUPS){
+  const rows=doc.parameters[group]?.value??[];
+  b.add('domain/parameters/'+group,'domain/parameters','subsystem',group+' placements (declared)',{});
+  rows.forEach((row,i)=>{
+   b.add('domain/parameters/'+group+'/item/'+i,'domain/parameters/'+group,'zone',group+' item '+i,{itemPath:group+'/'+i,item:propString(row)},doc.origin==='authored'?'synthetic-reference':'user-supplied');
+   leaves++;
+  });
+ }
+ void leaves;
+ return b.finish();
+}
+export function fromTwinComponents(text,scope){
+ const parsed=parseComponentModel(text);
+ const doc=parsed.document();
+ const b=builder(scope,'studio.twin-components/1');
+ b.add('domain/components','vehicle','domain','Vehicle component inventory (§10)',{vehicleClass:doc.vehicleClass??null,componentCount:doc.components.length,linkPolicy:'requirement/verification links remain in the canonical component document; this projection is a search/diff index only'});
+ for(const category of new Set(doc.components.map(c=>c.category))){
+  b.add('domain/components/'+category,'domain/components','subsystem',category+' components',{});
+ }
+ for(const c of doc.components){
+  const id='domain/components/'+c.id;
+  b.add(id,'domain/components/'+c.category,'zone',c.name,{
+   componentKind:c.kind,category:c.category,classification:c.classification,
+   massKg:c.physical?.massKg??null,massSource:c.physical?.massSource??null,
+   nominalVoltageV:c.electrical?.nominalVoltageV??null,
+   placement:c.placement?propString(c.placement):null,
+   buses:propString(c.communication?.buses??[]),
+   deployedSoftware:propString(c.software?.deployed??[]),
+   liveState:propString(c.liveState??{}),
+   fault:c.faultState?.fault??null,faultCode:c.faultState?.code??null,
+   geometryShape:c.geometry?.shape??'unspecified'
+  },c.classification==='synthetic-reference'?'synthetic-reference':'user-supplied');
+ }
+ // Declared gateway attachment edges only; routing policy is never asserted.
+ const gateways=doc.components.filter(c=>c.kind==='gateway');
+ const harnesses=doc.components.filter(c=>c.kind==='wiring-harness');
+ for(const g of gateways)for(const h of harnesses)b.edge('domain/components/'+g.id,'domain/components/'+h.id,'network');
  return b.finish();
 }

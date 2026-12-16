@@ -1,0 +1,5956 @@
+{
+ "schema": "studio.twin-dataset/1",
+ "datasetId": "zarc:example:ev-sedan",
+ "revision": "example-1",
+ "origin": "authored",
+ "parameters": {
+  "schema": "studio.vehicle-parameters/1",
+  "datasetId": "zarc:example:ev-sedan",
+  "revision": "example-1",
+  "origin": "authored",
+  "coordinateConvention": {
+   "standard": "ISO 8855",
+   "handedness": "right-handed",
+   "axes": {
+    "x": "forward",
+    "y": "left",
+    "z": "up"
+   },
+   "origin": {
+    "description": "rear-axle centreline intersected with the ground plane",
+    "units": "m"
+   },
+   "angleUnits": "deg",
+   "massUnits": "kg",
+   "lengthUnits": "m",
+   "note": "All positions and lengths in this parameter set are ISO 8855 (x forward, y left, z up), metres and degrees. Consumers in other frames must apply a documented mapping; the geometry kernel lab/vehicle-geometry.mjs uses a right-handed Y-up frame with +x forward and maps iso(x,y,z) to geo(x, z, ±y) per its declared handedness rules. This parameter set asserts no physical accuracy."
+  },
+  "parameters": {
+   "identification": {
+    "name": {
+     "value": "ZARC synthetic reference vehicle",
+     "unit": null,
+     "provenance": "authored",
+     "source": null
+    },
+    "programNote": {
+     "value": "SYNTHETIC authored baseline; illustrative values only; physical accuracy NOT ASSERTED · battery-electric passenger car",
+     "unit": "count",
+     "provenance": "authored",
+     "source": null
+    },
+    "vehicleClass": {
+     "value": "electric-vehicle",
+     "unit": null,
+     "provenance": "authored",
+     "source": null
+    }
+   },
+   "body": {
+    "doorCount": {
+     "value": 4,
+     "unit": "count",
+     "provenance": "authored",
+     "source": null
+    },
+    "windowCount": {
+     "value": 4,
+     "unit": "count",
+     "provenance": "authored",
+     "source": null
+    },
+    "seatCount": {
+     "value": 5,
+     "unit": "count",
+     "provenance": "authored",
+     "source": null
+    }
+   },
+   "dimensions": {
+    "lengthM": {
+     "value": 4.6,
+     "unit": "m",
+     "provenance": "authored",
+     "source": null
+    },
+    "widthM": {
+     "value": 1.85,
+     "unit": "m",
+     "provenance": "authored",
+     "source": null
+    },
+    "heightM": {
+     "value": 1.47,
+     "unit": "m",
+     "provenance": "authored",
+     "source": null
+    }
+   },
+   "mass": {
+    "curbMassKg": {
+     "value": 1450,
+     "unit": "kg",
+     "provenance": "authored",
+     "source": null
+    },
+    "grossMassKg": {
+     "value": 2050,
+     "unit": "kg",
+     "provenance": "authored",
+     "source": null
+    },
+    "payloadKg": {
+     "value": 600,
+     "unit": "kg",
+     "provenance": "authored",
+     "source": null
+    }
+   },
+   "centerOfGravity": {
+    "xM": {
+     "value": 1.35,
+     "unit": "m",
+     "provenance": "authored",
+     "source": null
+    },
+    "yM": {
+     "value": 0,
+     "unit": "m",
+     "provenance": "authored",
+     "source": null
+    },
+    "zM": {
+     "value": 0.52,
+     "unit": "m",
+     "provenance": "authored",
+     "source": null
+    }
+   },
+   "wheels": {
+    "wheelCount": {
+     "value": 4,
+     "unit": "count",
+     "provenance": "authored",
+     "source": null
+    },
+    "axleCount": {
+     "value": 2,
+     "unit": "count",
+     "provenance": "authored",
+     "source": null
+    },
+    "wheelbaseM": {
+     "value": 2.7,
+     "unit": "m",
+     "provenance": "authored",
+     "source": null
+    },
+    "frontTrackM": {
+     "value": 1.58,
+     "unit": "m",
+     "provenance": "authored",
+     "source": null
+    },
+    "rearTrackM": {
+     "value": 1.57,
+     "unit": "m",
+     "provenance": "authored",
+     "source": null
+    }
+   },
+   "tire": {
+    "rimDiameterM": {
+     "value": 0.43,
+     "unit": "m",
+     "provenance": "authored",
+     "source": null
+    },
+    "tireWidthM": {
+     "value": 0.225,
+     "unit": "m",
+     "provenance": "authored",
+     "source": null
+    },
+    "tireAspectRatio": {
+     "value": 0.45,
+     "unit": "ratio",
+     "provenance": "authored",
+     "source": null
+    },
+    "nominalFrictionMu": {
+     "value": 0.9,
+     "unit": "ratio",
+     "provenance": "authored",
+     "source": null
+    },
+    "wheelMassKg": {
+     "value": 19,
+     "unit": "kg",
+     "provenance": "authored",
+     "source": null
+    }
+   },
+   "suspension": {
+    "front": {
+     "type": {
+      "value": "macpherson",
+      "unit": null,
+      "provenance": "authored",
+      "source": null
+     },
+     "springRateNPerM": {
+      "value": 25000,
+      "unit": "N_per_m",
+      "provenance": "authored",
+      "source": null
+     },
+     "damperNsPerM": {
+      "value": 3000,
+      "unit": "Ns_per_m",
+      "provenance": "authored",
+      "source": null
+     },
+     "antiRollBarNPerM": {
+      "value": 18000,
+      "unit": "N_per_m_per_m",
+      "provenance": "authored",
+      "source": null
+     }
+    },
+    "rear": {
+     "type": {
+      "value": "torsion-beam",
+      "unit": null,
+      "provenance": "authored",
+      "source": null
+     },
+     "springRateNPerM": {
+      "value": 28000,
+      "unit": "N_per_m",
+      "provenance": "authored",
+      "source": null
+     },
+     "damperNsPerM": {
+      "value": 3400,
+      "unit": "Ns_per_m",
+      "provenance": "authored",
+      "source": null
+     },
+     "antiRollBarNPerM": {
+      "value": 12000,
+      "unit": "N_per_m_per_m",
+      "provenance": "authored",
+      "source": null
+     }
+    }
+   },
+   "steering": {
+    "type": {
+     "value": "rack-and-pinion",
+     "unit": null,
+     "provenance": "authored",
+     "source": null
+    },
+    "ratio": {
+     "value": 15,
+     "unit": "ratio",
+     "provenance": "authored",
+     "source": null
+    },
+    "maxAngleDeg": {
+     "value": 38,
+     "unit": "deg",
+     "provenance": "authored",
+     "source": null
+    },
+    "ackermann": {
+     "value": true,
+     "unit": null,
+     "provenance": "authored",
+     "source": null
+    },
+    "assist": {
+     "value": "electric",
+     "unit": null,
+     "provenance": "authored",
+     "source": null
+    }
+   },
+   "drivetrain": {
+    "layout": {
+     "value": "rwd",
+     "unit": null,
+     "provenance": "authored",
+     "source": null
+    },
+    "drivenWheelCount": {
+     "value": 2,
+     "unit": "count",
+     "provenance": "authored",
+     "source": null
+    }
+   },
+   "powertrain": {
+    "primeMovers": {
+     "value": [
+      {
+       "id": "motor-front",
+       "type": "electric",
+       "peakPowerKw": 150,
+       "peakTorqueNm": 310,
+       "maxSpeedRpm": 16000,
+       "peakEfficiencyPct": 96
+      }
+     ],
+     "unit": "count",
+     "provenance": "authored",
+     "source": null
+    }
+   },
+   "transmission": {
+    "type": {
+     "value": "single-speed",
+     "unit": null,
+     "provenance": "authored",
+     "source": null
+    },
+    "forwardRatios": {
+     "value": [
+      6
+     ],
+     "unit": "ratio",
+     "provenance": "authored",
+     "source": null
+    },
+    "reverseRatio": null,
+    "finalDriveRatio": {
+     "value": 1.5,
+     "unit": "ratio",
+     "provenance": "authored",
+     "source": null
+    }
+   },
+   "aerodynamics": {
+    "dragCoefficientCd": {
+     "value": 0.23,
+     "unit": "ratio",
+     "provenance": "authored",
+     "source": null
+    },
+    "frontalAreaM2": {
+     "value": 2.35,
+     "unit": "m",
+     "provenance": "authored",
+     "source": null
+    },
+    "cdA": {
+     "value": 0.5405,
+     "unit": "m",
+     "provenance": "derived",
+     "source": "dragCoefficientCd × frontalAreaM2"
+    }
+   },
+   "sensors": {
+    "value": [
+     {
+      "id": "cam-front",
+      "type": "camera-front",
+      "positionM": {
+       "xM": 4.4,
+       "yM": 0,
+       "zM": 1.2
+      },
+      "mounting": "body-mounted",
+      "fovDeg": 120,
+      "fovProvenance": "authored",
+      "rangeM": 150,
+      "rangeProvenance": "authored"
+     },
+     {
+      "id": "imu-0",
+      "type": "imu",
+      "positionM": {
+       "xM": 1.35,
+       "yM": 0,
+       "zM": 0.4
+      },
+      "mounting": "internal"
+     },
+     {
+      "id": "gnss-0",
+      "type": "gnss",
+      "positionM": {
+       "xM": 1.35,
+       "yM": 0,
+       "zM": 1.45
+      },
+      "mounting": "roof-mounted"
+     }
+    ],
+    "unit": "count",
+    "provenance": "authored",
+    "source": null
+   },
+   "ecus": {
+    "value": [
+     {
+      "id": "ecu-inverter",
+      "name": "Traction inverter controller",
+      "role": "powertrain",
+      "positionM": {
+       "xM": 3.4,
+       "yM": 0.3,
+       "zM": 0.5
+      }
+     },
+     {
+      "id": "ecu-bms",
+      "name": "Battery management system",
+      "role": "powertrain",
+      "positionM": {
+       "xM": 1.6,
+       "yM": 0,
+       "zM": 0.35
+      }
+     },
+     {
+      "id": "ecu-body",
+      "name": "Body controller",
+      "role": "body",
+      "positionM": {
+       "xM": 1,
+       "yM": -0.6,
+       "zM": 1
+      }
+     },
+     {
+      "id": "ecu-gateway",
+      "name": "Central gateway",
+      "role": "gateway",
+      "positionM": {
+       "xM": 1.6,
+       "yM": 0,
+       "zM": 0.9
+      }
+     }
+    ],
+    "unit": "count",
+    "provenance": "authored",
+    "source": null
+   },
+   "network": {
+    "value": [
+     {
+      "id": "bus-powertrain",
+      "type": "can-fd",
+      "bitrateMbps": 5,
+      "bitrateProvenance": "authored",
+      "terminated": true,
+      "nodeCount": 6,
+      "nodeCountProvenance": "authored"
+     },
+     {
+      "id": "bus-body",
+      "type": "can",
+      "bitrateMbps": 0.5,
+      "bitrateProvenance": "authored",
+      "terminated": true,
+      "nodeCount": 12,
+      "nodeCountProvenance": "authored"
+     }
+    ],
+    "unit": "count",
+    "provenance": "authored",
+    "source": null
+   },
+   "software": {
+    "value": [
+     {
+      "id": "sw-motor-control",
+      "name": "Traction motor control",
+      "version": "2.1.0",
+      "targetEcu": "ecu-inverter",
+      "deployment": "bare-metal"
+     },
+     {
+      "id": "sw-bms-monitor",
+      "name": "Battery state monitoring",
+      "version": "2.1.0",
+      "targetEcu": "ecu-bms",
+      "deployment": "bare-metal"
+     },
+     {
+      "id": "sw-charge-service",
+      "name": "Charging service",
+      "version": "1.4.0",
+      "targetEcu": "ecu-gateway",
+      "deployment": "hypervisor-partition"
+     }
+    ],
+    "unit": "count",
+    "provenance": "authored",
+    "source": null
+   },
+   "battery": {
+    "capacityKwh": {
+     "value": 58,
+     "unit": "kWh",
+     "provenance": "authored",
+     "source": null
+    },
+    "nominalVoltageV": {
+     "value": 400,
+     "unit": "V",
+     "provenance": "authored",
+     "source": null
+    },
+    "chemistry": {
+     "value": "li-ion-lfp",
+     "unit": null,
+     "provenance": "authored",
+     "source": null
+    },
+    "massKg": {
+     "value": 320,
+     "unit": "kg",
+     "provenance": "authored",
+     "source": null
+    },
+    "moduleCount": {
+     "value": 24,
+     "unit": "count",
+     "provenance": "authored",
+     "source": null
+    },
+    "packLengthM": {
+     "value": 2,
+     "unit": "m",
+     "provenance": "authored",
+     "source": null
+    },
+    "packWidthM": {
+     "value": 1.6,
+     "unit": "m",
+     "provenance": "authored",
+     "source": null
+    },
+    "packHeightM": {
+     "value": 0.13,
+     "unit": "m",
+     "provenance": "authored",
+     "source": null
+    },
+    "maxChargePowerKw": {
+     "value": 11,
+     "unit": "kW",
+     "provenance": "authored",
+     "source": null
+    },
+    "maxDischargePowerKw": {
+     "value": 150,
+     "unit": "kW",
+     "provenance": "authored",
+     "source": null
+    },
+    "chargingConnectors": {
+     "value": [
+      "acs-type-2",
+      "ccs-type-2"
+     ],
+     "unit": "count",
+     "provenance": "authored",
+     "source": null
+    }
+   }
+  }
+ },
+ "components": {
+  "schema": "studio.twin-components/1",
+  "datasetId": "zarc:example:ev-sedan",
+  "revision": "example-1",
+  "vehicleName": "ZARC synthetic reference vehicle",
+  "vehicleClass": "electric-vehicle",
+  "components": [
+   {
+    "id": "chassis",
+    "kind": "chassis",
+    "name": "Chassis structure",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 4.508,
+      "y": 1.665,
+      "z": 0.12
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "chassis envelope ≈ declared body footprint at 0.12 m rail depth; illustrative",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": "chassis mass is not separately declared; use curb mass at vehicle level"
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "vehicle-body",
+    "kind": "vehicle-body",
+    "name": "Vehicle body",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 4.6,
+      "y": 1.85,
+      "z": 1.47
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "body envelope taken verbatim from declared dimensions",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": "body mass is not separately declared"
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "steering",
+    "kind": "steering",
+    "name": "Steering system",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.05,
+      "lengthM": 0.8,
+      "axis": "x"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "steering column envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "transmission",
+    "kind": "transmission",
+    "name": "Transmission",
+    "category": "powertrain",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.8,
+      "y": 0.4,
+      "z": 0.4
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "transmission envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {
+      "selectedGear": "D"
+     }
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "differential/main",
+    "kind": "differential",
+    "name": "Drive differential",
+    "category": "powertrain",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.25,
+      "lengthM": 0.3,
+      "axis": "z"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "differential envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "wheel/front-left",
+    "kind": "wheel",
+    "name": "Wheel — front-left",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.6325,
+      "lengthM": 0.225,
+      "axis": "y"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "wheel envelope from derived wheel radius and declared tire width",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": 19,
+     "massSource": "parameter tire.wheelMassKg",
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {
+      "rotationDeg": 209.31063344524318
+     }
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "tire/front-left",
+    "kind": "tire",
+    "name": "Tire — front-left",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.6325,
+      "lengthM": 0.225,
+      "axis": "y"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "tire envelope from derived wheel radius and declared tire width",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": "tire carcass mass is not separately declared"
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "suspension/front-left",
+    "kind": "suspension",
+    "name": "Suspension corner — front-left",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.12,
+      "lengthM": 0.588,
+      "axis": "z"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "damper envelope heuristic; declared spring/damper rates carry no geometric envelope",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "brake/front-left",
+    "kind": "brake",
+    "name": "Brake corner — front-left",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.44275,
+      "lengthM": 0.06,
+      "axis": "y"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "brake disc envelope ≈ 1.4 × wheel radius; illustrative heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "actuator/brake-front-left",
+    "kind": "actuator",
+    "name": "Brake actuator — front-left",
+    "category": "sensing",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.1,
+      "lengthM": 0.15,
+      "axis": "x"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "actuator envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": "lv",
+     "notes": "actuator supply domain not declared"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "wheel/front-right",
+    "kind": "wheel",
+    "name": "Wheel — front-right",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.6325,
+      "lengthM": 0.225,
+      "axis": "y"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "wheel envelope from derived wheel radius and declared tire width",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": 19,
+     "massSource": "parameter tire.wheelMassKg",
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {
+      "rotationDeg": 209.31063344524318
+     }
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "tire/front-right",
+    "kind": "tire",
+    "name": "Tire — front-right",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.6325,
+      "lengthM": 0.225,
+      "axis": "y"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "tire envelope from derived wheel radius and declared tire width",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": "tire carcass mass is not separately declared"
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "suspension/front-right",
+    "kind": "suspension",
+    "name": "Suspension corner — front-right",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.12,
+      "lengthM": 0.588,
+      "axis": "z"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "damper envelope heuristic; declared spring/damper rates carry no geometric envelope",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "brake/front-right",
+    "kind": "brake",
+    "name": "Brake corner — front-right",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.44275,
+      "lengthM": 0.06,
+      "axis": "y"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "brake disc envelope ≈ 1.4 × wheel radius; illustrative heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "actuator/brake-front-right",
+    "kind": "actuator",
+    "name": "Brake actuator — front-right",
+    "category": "sensing",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.1,
+      "lengthM": 0.15,
+      "axis": "x"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "actuator envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": "lv",
+     "notes": "actuator supply domain not declared"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "wheel/rear-left",
+    "kind": "wheel",
+    "name": "Wheel — rear-left",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.6325,
+      "lengthM": 0.225,
+      "axis": "y"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "wheel envelope from derived wheel radius and declared tire width",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": 19,
+     "massSource": "parameter tire.wheelMassKg",
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {
+      "rotationDeg": 209.31063344524318
+     }
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "tire/rear-left",
+    "kind": "tire",
+    "name": "Tire — rear-left",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.6325,
+      "lengthM": 0.225,
+      "axis": "y"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "tire envelope from derived wheel radius and declared tire width",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": "tire carcass mass is not separately declared"
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "suspension/rear-left",
+    "kind": "suspension",
+    "name": "Suspension corner — rear-left",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.12,
+      "lengthM": 0.588,
+      "axis": "z"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "damper envelope heuristic; declared spring/damper rates carry no geometric envelope",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "brake/rear-left",
+    "kind": "brake",
+    "name": "Brake corner — rear-left",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.44275,
+      "lengthM": 0.06,
+      "axis": "y"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "brake disc envelope ≈ 1.4 × wheel radius; illustrative heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "actuator/brake-rear-left",
+    "kind": "actuator",
+    "name": "Brake actuator — rear-left",
+    "category": "sensing",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.1,
+      "lengthM": 0.15,
+      "axis": "x"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "actuator envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": "lv",
+     "notes": "actuator supply domain not declared"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "wheel/rear-right",
+    "kind": "wheel",
+    "name": "Wheel — rear-right",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.6325,
+      "lengthM": 0.225,
+      "axis": "y"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "wheel envelope from derived wheel radius and declared tire width",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": 19,
+     "massSource": "parameter tire.wheelMassKg",
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {
+      "rotationDeg": 209.31063344524318
+     }
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "tire/rear-right",
+    "kind": "tire",
+    "name": "Tire — rear-right",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.6325,
+      "lengthM": 0.225,
+      "axis": "y"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "tire envelope from derived wheel radius and declared tire width",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": "tire carcass mass is not separately declared"
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "suspension/rear-right",
+    "kind": "suspension",
+    "name": "Suspension corner — rear-right",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.12,
+      "lengthM": 0.588,
+      "axis": "z"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "damper envelope heuristic; declared spring/damper rates carry no geometric envelope",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "brake/rear-right",
+    "kind": "brake",
+    "name": "Brake corner — rear-right",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.44275,
+      "lengthM": 0.06,
+      "axis": "y"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "brake disc envelope ≈ 1.4 × wheel radius; illustrative heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "actuator/brake-rear-right",
+    "kind": "actuator",
+    "name": "Brake actuator — rear-right",
+    "category": "sensing",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.1,
+      "lengthM": 0.15,
+      "axis": "x"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "actuator envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": "lv",
+     "notes": "actuator supply domain not declared"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "actuator/steering",
+    "kind": "actuator",
+    "name": "Steering actuator",
+    "category": "sensing",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.1,
+      "lengthM": 0.15,
+      "axis": "x"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "actuator envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": "lv",
+     "notes": "actuator supply domain not declared"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "electric-motor/motor-front",
+    "kind": "electric-motor",
+    "name": "Electric motor — motor-front",
+    "category": "powertrain",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.35,
+      "lengthM": 0.4,
+      "axis": "x"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "motor envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": 400,
+     "system": "hv",
+     "notes": "declared from the battery nominal voltage; isolation and domain details are not declared"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "inverter/motor-front",
+    "kind": "inverter",
+    "name": "Traction inverter — motor-front",
+    "category": "energy",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.4,
+      "y": 0.3,
+      "z": 0.15
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "inverter envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": 400,
+     "system": "hv",
+     "notes": null
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "dc-dc-converter/main",
+    "kind": "dc-dc-converter",
+    "name": "DC-DC converter",
+    "category": "energy",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.25,
+      "y": 0.2,
+      "z": 0.1
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "DC-DC converter envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": 400,
+     "system": "hv",
+     "notes": "low-voltage output domain is not declared"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "onboard-charger/main",
+    "kind": "onboard-charger",
+    "name": "Onboard charger",
+    "category": "energy",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.35,
+      "y": 0.25,
+      "z": 0.12
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "onboard charger envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": 400,
+     "system": "hv",
+     "notes": null
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "battery-pack/main",
+    "kind": "battery-pack",
+    "name": "Battery pack",
+    "category": "energy",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 2,
+      "y": 1.6,
+      "z": 0.13
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "pack envelope taken verbatim from declared pack dimensions",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": 320,
+     "massSource": "parameter battery.massKg",
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": 400,
+     "system": "hv",
+     "notes": null
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {
+      "charging": true,
+      "socPct": 72
+     }
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "battery-module/001",
+    "kind": "battery-module",
+    "name": "Battery module 1",
+    "category": "energy",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "unspecified",
+     "dimensionsM": null,
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "unavailable",
+     "note": "envelope not declared in the parameter set — module envelope is not declared; only the module count is declared",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": 13.3333,
+     "massSource": "derived: battery.massKg / moduleCount",
+     "notes": "uniform module mass assumption; stated, not measured"
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "battery-module/002",
+    "kind": "battery-module",
+    "name": "Battery module 2",
+    "category": "energy",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "unspecified",
+     "dimensionsM": null,
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "unavailable",
+     "note": "envelope not declared in the parameter set — module envelope is not declared; only the module count is declared",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": 13.3333,
+     "massSource": "derived: battery.massKg / moduleCount",
+     "notes": "uniform module mass assumption; stated, not measured"
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "battery-module/003",
+    "kind": "battery-module",
+    "name": "Battery module 3",
+    "category": "energy",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "unspecified",
+     "dimensionsM": null,
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "unavailable",
+     "note": "envelope not declared in the parameter set — module envelope is not declared; only the module count is declared",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": 13.3333,
+     "massSource": "derived: battery.massKg / moduleCount",
+     "notes": "uniform module mass assumption; stated, not measured"
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "battery-module/004",
+    "kind": "battery-module",
+    "name": "Battery module 4",
+    "category": "energy",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "unspecified",
+     "dimensionsM": null,
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "unavailable",
+     "note": "envelope not declared in the parameter set — module envelope is not declared; only the module count is declared",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": 13.3333,
+     "massSource": "derived: battery.massKg / moduleCount",
+     "notes": "uniform module mass assumption; stated, not measured"
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "battery-module/005",
+    "kind": "battery-module",
+    "name": "Battery module 5",
+    "category": "energy",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "unspecified",
+     "dimensionsM": null,
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "unavailable",
+     "note": "envelope not declared in the parameter set — module envelope is not declared; only the module count is declared",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": 13.3333,
+     "massSource": "derived: battery.massKg / moduleCount",
+     "notes": "uniform module mass assumption; stated, not measured"
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "battery-module/006",
+    "kind": "battery-module",
+    "name": "Battery module 6",
+    "category": "energy",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "unspecified",
+     "dimensionsM": null,
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "unavailable",
+     "note": "envelope not declared in the parameter set — module envelope is not declared; only the module count is declared",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": 13.3333,
+     "massSource": "derived: battery.massKg / moduleCount",
+     "notes": "uniform module mass assumption; stated, not measured"
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "battery-module/007",
+    "kind": "battery-module",
+    "name": "Battery module 7",
+    "category": "energy",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "unspecified",
+     "dimensionsM": null,
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "unavailable",
+     "note": "envelope not declared in the parameter set — module envelope is not declared; only the module count is declared",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": 13.3333,
+     "massSource": "derived: battery.massKg / moduleCount",
+     "notes": "uniform module mass assumption; stated, not measured"
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "battery-module/008",
+    "kind": "battery-module",
+    "name": "Battery module 8",
+    "category": "energy",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "unspecified",
+     "dimensionsM": null,
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "unavailable",
+     "note": "envelope not declared in the parameter set — module envelope is not declared; only the module count is declared",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": 13.3333,
+     "massSource": "derived: battery.massKg / moduleCount",
+     "notes": "uniform module mass assumption; stated, not measured"
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "battery-module/009",
+    "kind": "battery-module",
+    "name": "Battery module 9",
+    "category": "energy",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "unspecified",
+     "dimensionsM": null,
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "unavailable",
+     "note": "envelope not declared in the parameter set — module envelope is not declared; only the module count is declared",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": 13.3333,
+     "massSource": "derived: battery.massKg / moduleCount",
+     "notes": "uniform module mass assumption; stated, not measured"
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "battery-module/010",
+    "kind": "battery-module",
+    "name": "Battery module 10",
+    "category": "energy",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "unspecified",
+     "dimensionsM": null,
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "unavailable",
+     "note": "envelope not declared in the parameter set — module envelope is not declared; only the module count is declared",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": 13.3333,
+     "massSource": "derived: battery.massKg / moduleCount",
+     "notes": "uniform module mass assumption; stated, not measured"
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "battery-module/011",
+    "kind": "battery-module",
+    "name": "Battery module 11",
+    "category": "energy",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "unspecified",
+     "dimensionsM": null,
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "unavailable",
+     "note": "envelope not declared in the parameter set — module envelope is not declared; only the module count is declared",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": 13.3333,
+     "massSource": "derived: battery.massKg / moduleCount",
+     "notes": "uniform module mass assumption; stated, not measured"
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "battery-module/012",
+    "kind": "battery-module",
+    "name": "Battery module 12",
+    "category": "energy",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "unspecified",
+     "dimensionsM": null,
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "unavailable",
+     "note": "envelope not declared in the parameter set — module envelope is not declared; only the module count is declared",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": 13.3333,
+     "massSource": "derived: battery.massKg / moduleCount",
+     "notes": "uniform module mass assumption; stated, not measured"
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "battery-module/013",
+    "kind": "battery-module",
+    "name": "Battery module 13",
+    "category": "energy",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "unspecified",
+     "dimensionsM": null,
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "unavailable",
+     "note": "envelope not declared in the parameter set — module envelope is not declared; only the module count is declared",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": 13.3333,
+     "massSource": "derived: battery.massKg / moduleCount",
+     "notes": "uniform module mass assumption; stated, not measured"
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "battery-module/014",
+    "kind": "battery-module",
+    "name": "Battery module 14",
+    "category": "energy",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "unspecified",
+     "dimensionsM": null,
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "unavailable",
+     "note": "envelope not declared in the parameter set — module envelope is not declared; only the module count is declared",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": 13.3333,
+     "massSource": "derived: battery.massKg / moduleCount",
+     "notes": "uniform module mass assumption; stated, not measured"
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "battery-module/015",
+    "kind": "battery-module",
+    "name": "Battery module 15",
+    "category": "energy",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "unspecified",
+     "dimensionsM": null,
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "unavailable",
+     "note": "envelope not declared in the parameter set — module envelope is not declared; only the module count is declared",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": 13.3333,
+     "massSource": "derived: battery.massKg / moduleCount",
+     "notes": "uniform module mass assumption; stated, not measured"
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "battery-module/016",
+    "kind": "battery-module",
+    "name": "Battery module 16",
+    "category": "energy",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "unspecified",
+     "dimensionsM": null,
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "unavailable",
+     "note": "envelope not declared in the parameter set — module envelope is not declared; only the module count is declared",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": 13.3333,
+     "massSource": "derived: battery.massKg / moduleCount",
+     "notes": "uniform module mass assumption; stated, not measured"
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "battery-module/017",
+    "kind": "battery-module",
+    "name": "Battery module 17",
+    "category": "energy",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "unspecified",
+     "dimensionsM": null,
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "unavailable",
+     "note": "envelope not declared in the parameter set — module envelope is not declared; only the module count is declared",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": 13.3333,
+     "massSource": "derived: battery.massKg / moduleCount",
+     "notes": "uniform module mass assumption; stated, not measured"
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "battery-module/018",
+    "kind": "battery-module",
+    "name": "Battery module 18",
+    "category": "energy",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "unspecified",
+     "dimensionsM": null,
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "unavailable",
+     "note": "envelope not declared in the parameter set — module envelope is not declared; only the module count is declared",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": 13.3333,
+     "massSource": "derived: battery.massKg / moduleCount",
+     "notes": "uniform module mass assumption; stated, not measured"
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "battery-module/019",
+    "kind": "battery-module",
+    "name": "Battery module 19",
+    "category": "energy",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "unspecified",
+     "dimensionsM": null,
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "unavailable",
+     "note": "envelope not declared in the parameter set — module envelope is not declared; only the module count is declared",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": 13.3333,
+     "massSource": "derived: battery.massKg / moduleCount",
+     "notes": "uniform module mass assumption; stated, not measured"
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "battery-module/020",
+    "kind": "battery-module",
+    "name": "Battery module 20",
+    "category": "energy",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "unspecified",
+     "dimensionsM": null,
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "unavailable",
+     "note": "envelope not declared in the parameter set — module envelope is not declared; only the module count is declared",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": 13.3333,
+     "massSource": "derived: battery.massKg / moduleCount",
+     "notes": "uniform module mass assumption; stated, not measured"
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "battery-module/021",
+    "kind": "battery-module",
+    "name": "Battery module 21",
+    "category": "energy",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "unspecified",
+     "dimensionsM": null,
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "unavailable",
+     "note": "envelope not declared in the parameter set — module envelope is not declared; only the module count is declared",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": 13.3333,
+     "massSource": "derived: battery.massKg / moduleCount",
+     "notes": "uniform module mass assumption; stated, not measured"
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "battery-module/022",
+    "kind": "battery-module",
+    "name": "Battery module 22",
+    "category": "energy",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "unspecified",
+     "dimensionsM": null,
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "unavailable",
+     "note": "envelope not declared in the parameter set — module envelope is not declared; only the module count is declared",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": 13.3333,
+     "massSource": "derived: battery.massKg / moduleCount",
+     "notes": "uniform module mass assumption; stated, not measured"
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "battery-module/023",
+    "kind": "battery-module",
+    "name": "Battery module 23",
+    "category": "energy",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "unspecified",
+     "dimensionsM": null,
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "unavailable",
+     "note": "envelope not declared in the parameter set — module envelope is not declared; only the module count is declared",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": 13.3333,
+     "massSource": "derived: battery.massKg / moduleCount",
+     "notes": "uniform module mass assumption; stated, not measured"
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "battery-module/024",
+    "kind": "battery-module",
+    "name": "Battery module 24",
+    "category": "energy",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "unspecified",
+     "dimensionsM": null,
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "unavailable",
+     "note": "envelope not declared in the parameter set — module envelope is not declared; only the module count is declared",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": 13.3333,
+     "massSource": "derived: battery.massKg / moduleCount",
+     "notes": "uniform module mass assumption; stated, not measured"
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "charging-port/acs-type-2",
+    "kind": "charging-port",
+    "name": "Charging port — acs-type-2",
+    "category": "energy",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.12,
+      "lengthM": 0.08,
+      "axis": "x"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "charging port envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": 400,
+     "system": "hv",
+     "notes": null
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {
+      "connected": true,
+      "charging": true
+     }
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "charging-port/ccs-type-2",
+    "kind": "charging-port",
+    "name": "Charging port — ccs-type-2",
+    "category": "energy",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "cylinder",
+     "dimensionsM": {
+      "diameterM": 0.12,
+      "lengthM": 0.08,
+      "axis": "x"
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "charging port envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": 400,
+     "system": "hv",
+     "notes": null
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {
+      "connected": true,
+      "charging": true
+     }
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "thermal-management/main",
+    "kind": "thermal-management",
+    "name": "Thermal management — battery and power electronics cooling",
+    "category": "energy",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.5,
+      "y": 0.4,
+      "z": 0.2
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "thermal management envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "wiring-harness/bus-powertrain",
+    "kind": "wiring-harness",
+    "name": "Wiring harness bundle — bus-powertrain",
+    "category": "electrical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "unspecified",
+     "dimensionsM": null,
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "unavailable",
+     "note": "envelope not declared in the parameter set — harness routing is not declared; only the bus bundle identity exists",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [
+      "bus-powertrain"
+     ],
+     "notes": "bundle declared for bus bus-powertrain; conductor-level detail is not declared"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "wiring-harness/bus-body",
+    "kind": "wiring-harness",
+    "name": "Wiring harness bundle — bus-body",
+    "category": "electrical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "unspecified",
+     "dimensionsM": null,
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "unavailable",
+     "note": "envelope not declared in the parameter set — harness routing is not declared; only the bus bundle identity exists",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [
+      "bus-body"
+     ],
+     "notes": "bundle declared for bus bus-body; conductor-level detail is not declared"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "sensor/cam-front",
+    "kind": "sensor",
+    "name": "Sensor — cam-front",
+    "category": "sensing",
+    "classification": "synthetic-reference",
+    "placement": {
+     "xM": 4.4,
+     "yM": 0,
+     "zM": 1.2
+    },
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.08,
+      "y": 0.12,
+      "z": 0.06
+     },
+     "placementNote": "declared from parameter placement (ISO 8855)",
+     "provenance": "derived-heuristic",
+     "note": "camera envelope heuristic",
+     "placement": {
+      "xM": 4.4,
+      "yM": 0,
+      "zM": 1.2
+     }
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "sensor supply domain not declared"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "sensor/imu-0",
+    "kind": "sensor",
+    "name": "Sensor — imu-0",
+    "category": "sensing",
+    "classification": "synthetic-reference",
+    "placement": {
+     "xM": 1.35,
+     "yM": 0,
+     "zM": 0.4
+    },
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.06,
+      "y": 0.06,
+      "z": 0.04
+     },
+     "placementNote": "declared from parameter placement (ISO 8855)",
+     "provenance": "derived-heuristic",
+     "note": "sensor envelope heuristic",
+     "placement": {
+      "xM": 1.35,
+      "yM": 0,
+      "zM": 0.4
+     }
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "sensor supply domain not declared"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "sensor/gnss-0",
+    "kind": "sensor",
+    "name": "Sensor — gnss-0",
+    "category": "sensing",
+    "classification": "synthetic-reference",
+    "placement": {
+     "xM": 1.35,
+     "yM": 0,
+     "zM": 1.45
+    },
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.06,
+      "y": 0.06,
+      "z": 0.04
+     },
+     "placementNote": "declared from parameter placement (ISO 8855)",
+     "provenance": "derived-heuristic",
+     "note": "sensor envelope heuristic",
+     "placement": {
+      "xM": 1.35,
+      "yM": 0,
+      "zM": 1.45
+     }
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "sensor supply domain not declared"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "ecu/ecu-inverter",
+    "kind": "ecu",
+    "name": "ECU — ecu-inverter",
+    "category": "eeu",
+    "classification": "synthetic-reference",
+    "placement": {
+     "xM": 3.4,
+     "yM": 0.3,
+     "zM": 0.5
+    },
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.3,
+      "y": 0.2,
+      "z": 0.1
+     },
+     "placementNote": "declared from parameter placement (ISO 8855)",
+     "provenance": "derived-heuristic",
+     "note": "controller box envelope heuristic",
+     "placement": {
+      "xM": 3.4,
+      "yM": 0.3,
+      "zM": 0.5
+     }
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set"
+    },
+    "software": {
+     "deployed": [
+      "sw-motor-control"
+     ]
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "ecu/ecu-bms",
+    "kind": "ecu",
+    "name": "ECU — ecu-bms",
+    "category": "eeu",
+    "classification": "synthetic-reference",
+    "placement": {
+     "xM": 1.6,
+     "yM": 0,
+     "zM": 0.35
+    },
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.3,
+      "y": 0.2,
+      "z": 0.1
+     },
+     "placementNote": "declared from parameter placement (ISO 8855)",
+     "provenance": "derived-heuristic",
+     "note": "controller box envelope heuristic",
+     "placement": {
+      "xM": 1.6,
+      "yM": 0,
+      "zM": 0.35
+     }
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set"
+    },
+    "software": {
+     "deployed": [
+      "sw-bms-monitor"
+     ]
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "ecu/ecu-body",
+    "kind": "ecu",
+    "name": "ECU — ecu-body",
+    "category": "eeu",
+    "classification": "synthetic-reference",
+    "placement": {
+     "xM": 1,
+     "yM": -0.6,
+     "zM": 1
+    },
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.3,
+      "y": 0.2,
+      "z": 0.1
+     },
+     "placementNote": "declared from parameter placement (ISO 8855)",
+     "provenance": "derived-heuristic",
+     "note": "controller box envelope heuristic",
+     "placement": {
+      "xM": 1,
+      "yM": -0.6,
+      "zM": 1
+     }
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "ecu/ecu-gateway",
+    "kind": "gateway",
+    "name": "gateway — ecu-gateway",
+    "category": "eeu",
+    "classification": "synthetic-reference",
+    "placement": {
+     "xM": 1.6,
+     "yM": 0,
+     "zM": 0.9
+    },
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.3,
+      "y": 0.2,
+      "z": 0.1
+     },
+     "placementNote": "declared from parameter placement (ISO 8855)",
+     "provenance": "derived-heuristic",
+     "note": "controller box envelope heuristic",
+     "placement": {
+      "xM": 1.6,
+      "yM": 0,
+      "zM": 0.9
+     }
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [
+      "bus-powertrain",
+      "bus-body"
+     ],
+     "notes": "gateway role: declared attachment to every declared bus; routing policy is not asserted"
+    },
+    "software": {
+     "deployed": [
+      "sw-charge-service"
+     ]
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "display/instrument-cluster",
+    "kind": "display",
+    "name": "Instrument cluster display",
+    "category": "cabin",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.4,
+      "y": 0.02,
+      "z": 0.25
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "display envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "display/infotainment",
+    "kind": "display",
+    "name": "Infotainment display",
+    "category": "cabin",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.4,
+      "y": 0.02,
+      "z": 0.25
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "display envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "infotainment/unit",
+    "kind": "infotainment",
+    "name": "Infotainment head unit",
+    "category": "cabin",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.25,
+      "y": 0.2,
+      "z": 0.15
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "head unit envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "seat/driver",
+    "kind": "seat-restraint",
+    "name": "Driver seat and restraint ",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.5,
+      "y": 0.5,
+      "z": 0.9
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "seat envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "seat/passenger-01",
+    "kind": "seat-restraint",
+    "name": "Passenger seat and restraint 01",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.5,
+      "y": 0.5,
+      "z": 0.9
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "seat envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "seat/passenger-02",
+    "kind": "seat-restraint",
+    "name": "Passenger seat and restraint 02",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.5,
+      "y": 0.5,
+      "z": 0.9
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "seat envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "seat/passenger-03",
+    "kind": "seat-restraint",
+    "name": "Passenger seat and restraint 03",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.5,
+      "y": 0.5,
+      "z": 0.9
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "seat envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "seat/passenger-04",
+    "kind": "seat-restraint",
+    "name": "Passenger seat and restraint 04",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.5,
+      "y": 0.5,
+      "z": 0.9
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "seat envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "door/01",
+    "kind": "door",
+    "name": "Door 1",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.05,
+      "y": 0.74,
+      "z": 0.735
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "door/window leaf envelope heuristic from declared body dimensions",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {
+      "open": false,
+      "locked": false
+     }
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "door/02",
+    "kind": "door",
+    "name": "Door 2",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.05,
+      "y": 0.74,
+      "z": 0.735
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "door/window leaf envelope heuristic from declared body dimensions",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {
+      "open": false,
+      "locked": false
+     }
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "door/03",
+    "kind": "door",
+    "name": "Door 3",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.05,
+      "y": 0.74,
+      "z": 0.735
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "door/window leaf envelope heuristic from declared body dimensions",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {
+      "open": false,
+      "locked": false
+     }
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "door/04",
+    "kind": "door",
+    "name": "Door 4",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.05,
+      "y": 0.74,
+      "z": 0.735
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "door/window leaf envelope heuristic from declared body dimensions",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {
+      "open": false,
+      "locked": false
+     }
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "window/01",
+    "kind": "window",
+    "name": "Window 1",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.05,
+      "y": 0.74,
+      "z": 0.735
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "door/window leaf envelope heuristic from declared body dimensions",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "window/02",
+    "kind": "window",
+    "name": "Window 2",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.05,
+      "y": 0.74,
+      "z": 0.735
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "door/window leaf envelope heuristic from declared body dimensions",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "window/03",
+    "kind": "window",
+    "name": "Window 3",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.05,
+      "y": 0.74,
+      "z": 0.735
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "door/window leaf envelope heuristic from declared body dimensions",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "window/04",
+    "kind": "window",
+    "name": "Window 4",
+    "category": "mechanical",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.05,
+      "y": 0.74,
+      "z": 0.735
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "door/window leaf envelope heuristic from declared body dimensions",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "lighting/head-left",
+    "kind": "lighting",
+    "name": "Headlight left",
+    "category": "cabin",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.3,
+      "y": 0.15,
+      "z": 0.1
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "lighting assembly envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {
+      "illuminated": true
+     }
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "lighting/head-right",
+    "kind": "lighting",
+    "name": "Headlight right",
+    "category": "cabin",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.3,
+      "y": 0.15,
+      "z": 0.1
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "lighting assembly envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {
+      "illuminated": true
+     }
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "lighting/brake-left",
+    "kind": "lighting",
+    "name": "Brake light left",
+    "category": "cabin",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.3,
+      "y": 0.15,
+      "z": 0.1
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "lighting assembly envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "lighting/brake-right",
+    "kind": "lighting",
+    "name": "Brake light right",
+    "category": "cabin",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.3,
+      "y": 0.15,
+      "z": 0.1
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "lighting assembly envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "lighting/indicator-left",
+    "kind": "lighting",
+    "name": "Indicator left",
+    "category": "cabin",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.3,
+      "y": 0.15,
+      "z": 0.1
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "lighting assembly envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "lighting/indicator-right",
+    "kind": "lighting",
+    "name": "Indicator right",
+    "category": "cabin",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.3,
+      "y": 0.15,
+      "z": 0.1
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "lighting assembly envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "lighting/hazard",
+    "kind": "lighting",
+    "name": "Hazard light assembly",
+    "category": "cabin",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.3,
+      "y": 0.15,
+      "z": 0.1
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "lighting assembly envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   },
+   {
+    "id": "lighting/interior",
+    "kind": "lighting",
+    "name": "Interior lighting assembly",
+    "category": "cabin",
+    "classification": "synthetic-reference",
+    "placement": null,
+    "geometry": {
+     "generator": "zarc-component-primitives/1",
+     "shape": "box",
+     "dimensionsM": {
+      "x": 0.3,
+      "y": 0.15,
+      "z": 0.1
+     },
+     "placementNote": "unplaced: no placement parameter declared for this component",
+     "provenance": "derived-heuristic",
+     "note": "lighting assembly envelope heuristic",
+     "placement": null
+    },
+    "metadata": {
+     "datasetId": "zarc:example:ev-sedan",
+     "revision": "example-1",
+     "vehicleClass": "electric-vehicle",
+     "sourceProvenance": "authored",
+     "generator": "lab/twin/components.mjs · studio.twin-components/1"
+    },
+    "physical": {
+     "massKg": null,
+     "massSource": null,
+     "notes": null
+    },
+    "electrical": {
+     "nominalVoltageV": null,
+     "system": null,
+     "notes": "voltage domain not declared in the parameter set"
+    },
+    "communication": {
+     "buses": [],
+     "notes": "per-node bus allocation is not declared in the parameter set; no physical wiring is asserted"
+    },
+    "software": {
+     "deployed": []
+    },
+    "liveState": {
+     "state": "nominal",
+     "values": {}
+    },
+    "faultState": {
+     "fault": null,
+     "code": null
+    },
+    "requirementLinks": [],
+    "verificationLinks": []
+   }
+  ]
+ },
+ "functions": {
+  "schema": "studio.twin-functions/1",
+  "datasetId": "zarc:example:ev-sedan",
+  "revision": "example-1",
+  "functions": {
+   "doors": {
+    "state": "closed",
+    "values": {},
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": [
+     {
+      "seq": 0,
+      "event": "open",
+      "from": "closed",
+      "to": "open",
+      "summary": null
+     },
+     {
+      "seq": 1,
+      "event": "close",
+      "from": "open",
+      "to": "closed",
+      "summary": null
+     }
+    ]
+   },
+   "windows": {
+    "state": "closed",
+    "values": {},
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": []
+   },
+   "hood": {
+    "state": "closed",
+    "values": {},
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": []
+   },
+   "trunk": {
+    "state": "closed",
+    "values": {},
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": []
+   },
+   "steering": {
+    "state": "active",
+    "values": {},
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": []
+   },
+   "wheel-rotation": {
+    "state": "active",
+    "values": {
+     "rotationDeg": 209.31063344524318
+    },
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": [
+     {
+      "seq": 0,
+      "event": "advance",
+      "from": "active",
+      "to": "active",
+      "summary": "distanceM=25 rotationDeg=209.311"
+     }
+    ]
+   },
+   "brakes": {
+    "state": "active",
+    "values": {},
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": []
+   },
+   "accelerator": {
+    "state": "active",
+    "values": {},
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": []
+   },
+   "gear-selection": {
+    "state": "D",
+    "values": {
+     "selectedGear": "D"
+    },
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": [
+     {
+      "seq": 0,
+      "event": "select",
+      "from": "P",
+      "to": "D",
+      "summary": "gear=D"
+     }
+    ]
+   },
+   "suspension": {
+    "state": null,
+    "values": {},
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": []
+   },
+   "headlights": {
+    "state": "on",
+    "values": {},
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": [
+     {
+      "seq": 0,
+      "event": "on",
+      "from": "off",
+      "to": "on",
+      "summary": null
+     }
+    ]
+   },
+   "brake-lights": {
+    "state": "off",
+    "values": {},
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": []
+   },
+   "indicators": {
+    "state": "off",
+    "values": {},
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": []
+   },
+   "hazard-lights": {
+    "state": "off",
+    "values": {},
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": []
+   },
+   "interior-lighting": {
+    "state": "off",
+    "values": {},
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": []
+   },
+   "instrument-cluster": {
+    "state": "off",
+    "values": {},
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": []
+   },
+   "infotainment": {
+    "state": "off",
+    "values": {},
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": []
+   },
+   "climate": {
+    "state": null,
+    "values": {},
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": []
+   },
+   "charging": {
+    "state": "charging",
+    "values": {},
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": [
+     {
+      "seq": 0,
+      "event": "plug-in",
+      "from": "unplugged",
+      "to": "negotiating",
+      "summary": null
+     },
+     {
+      "seq": 1,
+      "event": "start-charging",
+      "from": "negotiating",
+      "to": "charging",
+      "summary": null
+     }
+    ]
+   },
+   "battery-state": {
+    "state": "active",
+    "values": {
+     "socPct": 72
+    },
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": [
+     {
+      "seq": 0,
+      "event": "set-soc",
+      "from": "active",
+      "to": "active",
+      "summary": "socPct=72"
+     }
+    ]
+   },
+   "drive-modes": {
+    "state": "eco",
+    "values": {},
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": [
+     {
+      "seq": 0,
+      "event": "select",
+      "from": "comfort",
+      "to": "eco",
+      "summary": "mode=eco"
+     }
+    ]
+   },
+   "vehicle-state": {
+    "state": "driving",
+    "values": {},
+    "availability": {
+     "available": true,
+     "reason": null
+    },
+    "log": [
+     {
+      "seq": 0,
+      "event": "ignition-accessory",
+      "from": "parked",
+      "to": "accessory",
+      "summary": null
+     },
+     {
+      "seq": 1,
+      "event": "prepare-drive",
+      "from": "accessory",
+      "to": "preparing",
+      "summary": null
+     },
+     {
+      "seq": 2,
+      "event": "engage-drive",
+      "from": "preparing",
+      "to": "driving",
+      "summary": null
+     }
+    ]
+   }
+  }
+ },
+ "description": "Battery-electric passenger car (synthetic authored baseline)",
+ "classification": "REPOSITORY_AUTHORED_SYNTHETIC",
+ "physicalAccuracy": "NOT ASSERTED",
+ "manifestNote": "Deterministic generated artifact; regenerate with tools/make-twin-examples.mjs. Simulated data only; no acceptance or certification claims.",
+ "demonstrationScenario": [
+  {
+   "id": "doors",
+   "event": "open",
+   "status": "applied"
+  },
+  {
+   "id": "doors",
+   "event": "close",
+   "status": "applied"
+  },
+  {
+   "id": "headlights",
+   "event": "on",
+   "status": "applied"
+  },
+  {
+   "id": "gear-selection",
+   "event": "select",
+   "status": "applied"
+  },
+  {
+   "id": "vehicle-state",
+   "event": "ignition-accessory",
+   "status": "applied"
+  },
+  {
+   "id": "vehicle-state",
+   "event": "prepare-drive",
+   "status": "applied"
+  },
+  {
+   "id": "vehicle-state",
+   "event": "engage-drive",
+   "status": "applied"
+  },
+  {
+   "id": "wheel-rotation",
+   "event": "advance",
+   "status": "applied"
+  },
+  {
+   "id": "charging",
+   "event": "plug-in",
+   "status": "applied"
+  },
+  {
+   "id": "charging",
+   "event": "start-charging",
+   "status": "applied"
+  },
+  {
+   "id": "battery-state",
+   "event": "set-soc",
+   "status": "applied"
+  },
+  {
+   "id": "drive-modes",
+   "event": "select",
+   "status": "applied"
+  },
+  {
+   "id": "suspension",
+   "event": "set-height",
+   "status": "refused",
+   "reason": "Function suspension is UNCONNECTED: no owning service, signal, state machine or simulation model exists yet (No suspension dynamics model, service or signal contract exists in the repository yet. Declared UNCONNECTED on purpose: actuation is refused rather than faked. Target owner when built: the W1-PHYSICS suspension model.) — actuation refused rather than faked"
+  }
+ ]
+}
