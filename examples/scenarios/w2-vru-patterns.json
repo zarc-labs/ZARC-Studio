@@ -1,0 +1,35 @@
+{
+  "schema": "zarc-studio.scenario/1",
+  "version": 1,
+  "id": "w2-vru-patterns",
+  "name": "W2 reference: seeded pedestrian and cyclist movement patterns",
+  "description": "Deterministic VRU reference with seeded speed randomisation: a walking pedestrian and a cyclist run bounded movement patterns. Same seed reproduces byte-identical runs.",
+  "seed": 31,
+  "durationMs": 8000,
+  "randomization": { "speedVarianceRatio": 0.2 },
+  "actors": [
+    {
+      "id": "walker",
+      "kind": "pedestrian",
+      "controller": { "type": "pattern", "from": [0, 0], "to": [10, 0], "speedMps": 1.4, "pauseMs": 1000 },
+      "spawn": { "x": 0, "y": 0, "heading": 0 }
+    },
+    {
+      "id": "rider",
+      "kind": "cyclist",
+      "controller": { "type": "pattern", "from": [0, 5], "to": [20, 5], "speedMps": 4 },
+      "spawn": { "x": 0, "y": 5, "heading": 0 }
+    }
+  ],
+  "trafficRules": { "speedLimits": true, "signalCompliance": true, "minHeadwayM": 1.0 },
+  "termination": { "atMs": 8000 },
+  "expectedOutcomes": [
+    { "id": "o1", "statement": "The pedestrian covers a meaningful portion of its pattern leg.", "criterionId": "c-ped" },
+    { "id": "o2", "statement": "The cyclist stays within its seeded speed envelope.", "criterionId": "c-cyc" }
+  ],
+  "passFailCriteria": [
+    { "id": "c-ped", "metric": "distance-travelled", "actorId": "walker", "operator": ">=", "value": 5, "unit": "m" },
+    { "id": "c-cyc", "metric": "max-speed", "actorId": "rider", "operator": "<=", "value": 4.8, "unit": "m/s" },
+    { "id": "c-coll", "metric": "collisions", "operator": "<=", "value": 0, "unit": "count" }
+  ]
+}
