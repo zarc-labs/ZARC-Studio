@@ -687,6 +687,24 @@
       "rationale": "Reuse local synthetic scenario admission, comparison and portable package verification under a size bound; the result stays candidate evidence with no signature or qualification."
     },
     {
+      "id": "scenario-authoring-models",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/scenario-document.mjs",
+        "lab/scenario-xml.mjs",
+        "lab/scenario-opendrive.mjs",
+        "lab/scenario-openscenario.mjs",
+        "lab/scenario-batch.mjs",
+        "lab/scenario-simulation.mjs"
+      ],
+      "tests": [
+        "tests/w2-scenario-document.test.mjs",
+        "tests/w2-scenario-simulation.test.mjs"
+      ],
+      "rationale": "Reuse the authoritative bounded scenario document, the minimal original ASAM-subset importers (partial imports, compatibility surfaced, never compliance), and the deterministic seeded kinematic traffic simulation with bounded batch execution and sweeps; educational fixture statistics only, no physical or acceptance data."
+    },
+    {
       "id": "scratch-recovery",
       "decision": "adapter",
       "layer": "studio",
@@ -1002,58 +1020,6 @@
       "rationale": "Reuse the declarative package lifecycle store, version coexistence and conversion adapters; admission boundaries unchanged."
     },
     {
-      "id": "sensor-framework",
-      "decision": "reuse",
-      "layer": "domain",
-      "paths": [
-        "lab/sensor-models.mjs",
-        "lab/sensor-recording.mjs",
-        "lab/sensor-rng.mjs",
-        "lab/sensor-scene.mjs",
-        "lab/sensor-schema.mjs",
-        "lab/sensor-views.mjs"
-      ],
-      "tests": [
-        "tests/sensor-boundary.test.mjs",
-        "tests/sensor-framework.test.mjs"
-      ],
-      "rationale": "First-party virtual sensor framework (mission §20): bounded schema, seeded deterministic RNG, scene ray casting, recording/replay and image projections. Virtual basis only; never a production-qualified perception claim and no hardware measurement."
-    },
-    {
-      "id": "adas-controllers",
-      "decision": "reuse",
-      "layer": "domain",
-      "paths": [
-        "lab/adas-contract.mjs",
-        "lab/adas-controllers.mjs",
-        "lab/adas-demo-b.mjs",
-        "lab/adas-sha256.mjs"
-      ],
-      "tests": [
-        "tests/adas-controllers.test.mjs",
-        "tests/demo-b.test.mjs"
-      ],
-      "rationale": "First-party illustrative ADAS controllers (mission §21) and the headless Demo B campaign over the virtual sensor framework: bounded action contracts, deterministic replay with digest verification, no real-world ADAS qualification, no physical-system claim and no safety certification."
-    },
-    {
-      "id": "scenario-authoring-models",
-      "decision": "reuse",
-      "layer": "domain",
-      "paths": [
-        "lab/scenario-document.mjs",
-        "lab/scenario-xml.mjs",
-        "lab/scenario-opendrive.mjs",
-        "lab/scenario-openscenario.mjs",
-        "lab/scenario-batch.mjs",
-        "lab/scenario-simulation.mjs"
-      ],
-      "tests": [
-        "tests/w2-scenario-document.test.mjs",
-        "tests/w2-scenario-simulation.test.mjs"
-      ],
-      "rationale": "Reuse the authoritative bounded scenario document, the minimal original ASAM-subset importers (partial imports, compatibility surfaced, never compliance), and the deterministic seeded kinematic traffic simulation with bounded batch execution and sweeps; educational fixture statistics only, no physical or acceptance data."
-    },
-    {
       "id": "runtime-session-services",
       "decision": "adapter",
       "layer": "services",
@@ -1113,6 +1079,64 @@
         "tests/w2-environment-validation.test.mjs"
       ],
       "rationale": "Reuse the W2-ENVIRONMENT procedural environment generator, condition contracts, scene serialization and validation harness; simulated fixtures only, no photorealism or physical qualification."
+    },
+    {
+      "id": "sensor-framework",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/sensor-models.mjs",
+        "lab/sensor-recording.mjs",
+        "lab/sensor-rng.mjs",
+        "lab/sensor-scene.mjs",
+        "lab/sensor-schema.mjs",
+        "lab/sensor-views.mjs"
+      ],
+      "tests": [
+        "tests/sensor-boundary.test.mjs",
+        "tests/sensor-framework.test.mjs"
+      ],
+      "rationale": "First-party virtual sensor framework (mission §20): bounded schema, seeded deterministic RNG, scene ray casting, recording/replay and image projections. Virtual basis only; never a production-qualified perception claim and no hardware measurement."
+    },
+    {
+      "id": "adas-controllers",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/adas-contract.mjs",
+        "lab/adas-controllers.mjs",
+        "lab/adas-demo-b.mjs",
+        "lab/adas-sha256.mjs"
+      ],
+      "tests": [
+        "tests/adas-controllers.test.mjs",
+        "tests/demo-b.test.mjs"
+      ],
+      "rationale": "First-party illustrative ADAS controllers (mission §21) and the headless Demo B campaign over the virtual sensor framework: bounded action contracts, deterministic replay with digest verification, no real-world ADAS qualification, no physical-system claim and no safety certification."
+    },
+    {
+      "id": "scene-model",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/scene-model.mjs"
+      ],
+      "tests": [
+        "tests/scene-editor.test.mjs"
+      ],
+      "rationale": "First-party scene domain model for the mission scene editor: bounded schema, hierarchy, transforms and declared extents. New module classified by boundaries.json; no external component is reused and no rendering or physics claim follows from the model."
+    },
+    {
+      "id": "scene-editor",
+      "decision": "reuse",
+      "layer": "studio",
+      "paths": [
+        "studio/scene-editor.mjs"
+      ],
+      "tests": [
+        "tests/scene-editor.test.mjs"
+      ],
+      "rationale": "First-party editor command surface over the scene domain model (create, duplicate, clipboard, group/ungroup, align, transform, layers). New module; editor state is presentation state and never project data or evidence."
     }
   ]
 }

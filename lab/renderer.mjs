@@ -4,6 +4,7 @@
 import {describeAsset,textureBindingKey} from './gltf.mjs';
 import {processLocalAsset} from './asset-worker-client.mjs';
 import {createVehicleGeometry} from './vehicle-geometry.mjs';
+import {validateScene} from './scene-model.mjs';
 // Pinned local photographic asset; licence is specific to these admitted bytes.
 export const bundledStudioEnvironment=Object.freeze({
  "id": "studio-small-03",
@@ -376,7 +377,7 @@ export function applyMirroredSurface(B,mesh,geometry){
  mesh.sideOrientation=B.Material.ClockWiseSideOrientation;
 }
 
-export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false,onEngineeringPick=null}={}){
+export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false,onEngineeringPick=null,onScenePick=null,onSceneTransform=null}={}){
  const B=globalThis.BABYLON;if(!B)throw Error('Local Babylon.js not installed');
  const engine=new B.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true,powerPreference:'high-performance'});
  const backend=engine.webGLVersion===2?'WebGL2':'WebGL';
@@ -715,11 +716,161 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
  });
  scene.onPointerObservable.add(info=>{
   if(info.type!==B.PointerEventTypes.POINTERPICK)return;
+  const sceneEntityId=info.pickInfo?.pickedMesh?.metadata?.sceneEntity;
+  if(sceneEntityId&&typeof onScenePick==='function'){onScenePick(sceneEntityId);return;}
   const engineeringId=info.pickInfo?.pickedMesh?.metadata?.engineeringId;
    if(engineeringId&&typeof onEngineeringPick==='function'){onEngineeringPick(engineeringId);return;}
   const id=info.pickInfo?.pickedMesh?.metadata?.ecu;
   if(id&&typeof onPick==='function')onPick(id);
  });
+ // ---- Scene editor (W1-SCENE) -------------------------------------------------
+ // The authoritative scene document lives in the project (lab/scene-model.mjs).
+ // The renderer mirrors it: one TransformNode per entity carrying the declared
+ // transform, a primitive mesh child at the mesh offset, optional wireframe
+ // collision proxies (declared metadata only — no physics here), optional
+ // bounding-box visualization and Babylon gizmos for translate/rotate/scale.
+ // Gizmo drags drive the node directly; the committed transform is handed to
+ // the caller through onSceneTransform, which routes it into the project
+ // transaction so every edit is undoable and persisted. Locked entities never
+ // receive a gizmo. NullEngine does not instantiate gizmo meshes, so drag
+ // behaviour is only observable in a real rendering context.
+ const sceneRoot=new B.TransformNode('scene-editor',scene);
+ let sceneEditor=null,gizmoManager=null;
+ const sceneWire=new WeakSet();
+ function ensureGizmoManager(){
+  if(disposed||gizmoManager)return gizmoManager;
+  try{
+   gizmoManager=new B.GizmoManager(scene);
+   gizmoManager.usePointerToAttachGizmos=false;
+   gizmoManager.clearGizmoOnEmptyPointerEvent=false;
+  }catch{gizmoManager=null;}
+  return gizmoManager;
+ }
+ function wireGizmoObservables(){
+  if(!gizmoManager)return;
+  for(const key of ['positionGizmo','rotationGizmo','scaleGizmo']){
+   const gizmo=gizmoManager[key];
+   if(!gizmo||sceneWire.has(gizmo))continue;
+   sceneWire.add(gizmo);
+   gizmo.onDragObservable.add(()=>{
+    const node=gizmoManager?.attachedNode,snap=sceneEditor?.snap;
+    if(!node||!snap)return;
+    if(key==='positionGizmo'){
+     if(snap.position!==null&&snap.position!==undefined)node.position.set(snapValue(node.position.x,snap.position),snapValue(node.position.y,snap.position),snapValue(node.position.z,snap.position));
+     if(snap.ground!==null&&snap.ground!==undefined)node.position.y=snap.ground;
+    }else if(key==='rotationGizmo'&&snap.rotation!==null&&snap.rotation!==undefined){
+     const radians=snap.rotation*Math.PI/180;
+     node.rotation.set(Math.round(node.rotation.x/radians)*radians,Math.round(node.rotation.y/radians)*radians,Math.round(node.rotation.z/radians)*radians);
+    }
+   });
+   gizmo.onDragEndObservable.add(()=>{
+    const node=gizmoManager?.attachedNode;
+    if(!node||typeof onSceneTransform!=='function')return;
+    const id=node.metadata?.sceneEntity;
+    if(!id)return;
+    onSceneTransform(id,{position:node.position.asArray(),rotation:node.rotation.asArray(),scaling:node.scaling.asArray()});
+   });
+  }
+ }
+ function snapValue(v,step){return Number.isFinite(step)&&step>0?Math.round(v/step)*step:v;}
+ function sceneEntityMaterial(entity){
+  const spec=entity.material;
+  const material=new B.PBRMaterial('scene entity '+entity.id,scene);
+  material.albedoColor=B.Color3.FromHexString(spec?.albedo??'#8a97a6');
+  material.metallic=spec?.metallic??.2;material.roughness=spec?.roughness??.6;
+  if(spec&&spec.alpha<1){material.alpha=spec.alpha;material.transparencyMode=B.Material.MATERIAL_ALPHABLEND;material.backFaceCulling=false;}
+  return material;
+ }
+ function disposeSceneEntry(entry){
+  for(const proxy of entry.proxies)proxy.dispose();
+  entry.mesh?.dispose();entry.node.dispose();entry.material?.dispose();
+ }
+ function buildSceneEntity(entity,layerVisible,state){
+  const node=new B.TransformNode('scene:'+entity.id,scene);
+  node.metadata={sceneEntity:entity.id};
+  let mesh=null,material=null;
+  if(entity.kind!=='group'){
+   if(entity.kind==='box')mesh=B.MeshBuilder.CreateBox('scene mesh '+entity.id,{width:entity.dimensions.width,height:entity.dimensions.height,depth:entity.dimensions.depth},scene);
+   else if(entity.kind==='sphere')mesh=B.MeshBuilder.CreateSphere('scene mesh '+entity.id,{diameter:entity.dimensions.diameter,segments:16},scene);
+   else if(entity.kind==='cylinder')mesh=B.MeshBuilder.CreateCylinder('scene mesh '+entity.id,{diameter:entity.dimensions.diameter,height:entity.dimensions.height,tessellation:24},scene);
+   else mesh=B.MeshBuilder.CreateTorus('scene mesh '+entity.id,{diameter:entity.dimensions.diameter,thickness:entity.dimensions.thickness,tessellation:32},scene);
+   material=sceneEntityMaterial(entity);
+   mesh.parent=node;mesh.position.set(...entity.meshOffset);mesh.material=material;
+   mesh.isPickable=true;mesh.receiveShadows=true;mesh.metadata={sceneEntity:entity.id};
+   mesh.showBoundingBox=Boolean(state.showBounds);
+  }
+  node.position.set(...entity.position);node.rotation.set(...entity.rotation);node.scaling.set(...entity.scaling);
+  node.setEnabled(entity.visible&&layerVisible);
+  const proxies=[];
+  if(state.showCollision&&entity.collision){
+   for(const shape of entity.collision.shapes){
+    let proxy=null;
+    if(shape.kind==='box')proxy=B.MeshBuilder.CreateBox('scene collision '+entity.id,{width:shape.size[0],height:shape.size[1],depth:shape.size[2]},scene);
+    else if(shape.kind==='sphere')proxy=B.MeshBuilder.CreateSphere('scene collision '+entity.id,{diameter:shape.radius*2,segments:12},scene);
+    else proxy=B.MeshBuilder.CreateCapsule('scene collision '+entity.id,{radius:shape.radius,height:shape.height},scene);
+    if(!proxy)continue;
+    proxy.parent=node;proxy.position.set(...shape.offset);proxy.isPickable=false;
+    const proxyMaterial=new B.StandardMaterial('scene collision material '+entity.id,scene);
+    proxyMaterial.wireframe=true;proxyMaterial.emissiveColor=new B.Color3(.2,.9,.6);proxyMaterial.disableLighting=true;
+    proxy.material=proxyMaterial;proxies.push(proxy);
+   }
+  }
+  return {node,mesh,material,proxies,signature:sceneEntitySignature(entity,layerVisible,state)};
+ }
+ function sceneEntitySignature(entity,layerVisible,state){
+  return JSON.stringify([entity.kind,entity.dimensions??null,entity.position,entity.rotation,entity.scaling,entity.meshOffset,entity.visible,entity.locked,entity.layerId,entity.parent,entity.material??null,entity.collision??null,Boolean(state.showBounds),Boolean(state.showCollision),layerVisible]);
+ }
+ function setSceneEditor(state){
+  if(disposed)throw Error('Renderer disposed');
+  const sceneDocument=state?.scene;
+  validateScene(sceneDocument);
+  const selection=Array.isArray(state?.selection)?[...new Set(state.selection)]:[];
+  const gizmo=state?.gizmo??{tool:'none',space:'world',snap:{position:null,ground:null,rotation:null}};
+  if(!['none','position','rotation','scale'].includes(gizmo.tool))throw Error('Unknown gizmo tool');
+  if(!['world','local'].includes(gizmo.space))throw Error('Unknown gizmo coordinate space');
+  const snap=gizmo.snap??{};
+  if(snap.position!==null&&snap.position!==undefined&&!(Number.isFinite(snap.position)&&snap.position>0&&snap.position<=100))throw Error('Invalid snap step');
+  if(snap.rotation!==null&&snap.rotation!==undefined&&!(Number.isFinite(snap.rotation)&&snap.rotation>=.1&&snap.rotation<=90))throw Error('Invalid rotation snap');
+  const nextState={scene:sceneDocument,selection,showBounds:Boolean(state?.showBounds),showCollision:Boolean(state?.showCollision),gizmo,snap:{position:snap.position??null,ground:snap.ground??null,rotation:snap.rotation??null}};
+  const layerVisible=new Map(sceneDocument.layers.map(layer=>[layer.id,layer.visible]));
+  const entities=new Map(sceneDocument.entities.map(entity=>[entity.id,entity]));
+  const previous=sceneEditor??{nodes:new Map()};
+  const nodes=new Map();
+  for(const [id,entry] of previous.nodes){
+   const entity=entities.get(id);
+   if(!entity){disposeSceneEntry(entry);continue;}
+   const signature=sceneEntitySignature(entity,layerVisible.get(entity.layerId)??true,nextState);
+   if(signature===entry.signature){nodes.set(id,entry);continue;}
+   disposeSceneEntry(entry);
+   nodes.set(id,buildSceneEntity(entity,layerVisible.get(entity.layerId)??true,nextState));
+  }
+  for(const [id,entity] of entities){
+   if(nodes.has(id))continue;
+   nodes.set(id,buildSceneEntity(entity,layerVisible.get(entity.layerId)??true,nextState));
+  }
+  // Parent links resolve after every node exists so declaration order is free.
+  for(const [id,entry] of nodes){
+   const entity=entities.get(id);
+   entry.node.parent=entity.parent&&nodes.has(entity.parent)?nodes.get(entity.parent).node:sceneRoot;
+  }
+  sceneEditor={...nextState,nodes};
+  for(const [id,entry] of nodes){
+   if(!entry.mesh)continue;
+   const chosen=selection.includes(id);
+   entry.mesh.renderOutline=chosen;entry.mesh.outlineColor=new B.Color3(1,.72,.24);entry.mesh.outlineWidth=.01;
+  }
+  const manager=ensureGizmoManager();
+  if(manager){
+   wireGizmoObservables();
+   manager.positionGizmoEnabled=gizmo.tool==='position';
+   manager.rotationGizmoEnabled=gizmo.tool==='rotation';
+   manager.scaleGizmoEnabled=gizmo.tool==='scale';
+   manager.coordinatesMode=gizmo.space==='local'?B.GizmoCoordinatesMode.Local:B.GizmoCoordinatesMode.World;
+   const primary=selection.find(id=>{const entity=entities.get(id);return entity&&!entity.locked&&nodes.get(id);});
+   manager.attachToNode(primary?nodes.get(primary).node:null);
+  }
+  wake();
+ }
  let firstProjectFrame=false;
  const frame=()=>{if(!visibleViewport()){lastFrame=null;loopController.suspend();return;}const animated=opacityTargets.size>0||orbit&&!reduced&&!userReduced||(['xray','network'].includes(view)&&flows&&!reduced&&!userReduced&&packets.length>0);const shouldRender=!idleEnabled||forcedContinuous||animated||assetJob!==null||videoSize!==null||pendingCaptures.size>0||performance.now()<wakeUntil;if(!shouldRender){if(!idle){idle=true;lastFrame=null;sinceCheck=0;frameCount=0;frameWindow.reset();intervalStats=frameWindow.stats();report(0);}loopController.suspend();return;}if(idle){idle=false;lastFrame=null;sinceCheck=0;frameCount=0;}if(authoredGeometry&&snapshot&&authoredDetail!==desiredDetail){buildAuthored(snapshot.kind);apply();report();}scene.render();videoCapture?.submit(performance.now());if(snapshot&&!firstProjectFrame){firstProjectFrame=true;performance.mark('studio-first-project-frame');}};
  loopController=createRenderLoopController(engine,frame);if(visibleViewport())loopController.resume();
@@ -734,6 +885,13 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   backend,
   sync,
   setEngineeringAssembly,
+  setSceneEditor,
+  focusSceneEntity(id){
+   wake();const entry=sceneEditor?.nodes.get(id);
+   if(!entry)throw Error('Unknown scene entity');
+   entry.node.computeWorldMatrix(true);camera.setTarget(entry.node.getAbsolutePosition().clone());camera.radius=2.6;updateOrtho();
+  },
+  sceneEntityCount(){return sceneEditor?.nodes.size??0;},
   loadAsset,
   // Binary indications only, never provider health or physical motion.
   indicateNativeGrant(values){
@@ -860,6 +1018,9 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    disposed=true;videoCapture?.close();videoCapture=null;beginEnvironmentChange();opacityTargets.clear();observedIndications.clear();observedUnobserved=0;try{disposeNamedRenderPipeline(scene.postProcessRenderPipelineManager,'studio-ao',ao);}catch{}ao=null;loopController.dispose();viewportObserver?.disconnect();if(restored)engine.onContextRestoredObservable?.remove(restored);for(const cancel of [...pendingCaptures])cancel();
    globalThis.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',visibility);for(const name of ['pointerdown','pointermove','pointerup','wheel','keydown'])canvas.removeEventListener(name,cameraWake);
    assetJob?.abort();engineeringAssembly?.dispose();disposeAsset();clearAuthored();
+   if(gizmoManager){try{gizmoManager.dispose();}catch{}gizmoManager=null;}
+   if(sceneEditor)for(const entry of sceneEditor.nodes.values())disposeSceneEntry(entry);
+   sceneEditor=null;sceneRoot.dispose();
    for(const p of parts)p.mesh.dispose();
    for(const batch of arcBatches)batch.mesh.dispose();
    for(const packet of packets)packet.mesh.dispose();

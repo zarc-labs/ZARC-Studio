@@ -5,7 +5,10 @@
 
    Vehicle presets, ECU layouts and service definitions are educational
    references. The simulation is longitudinal + kinematic yaw only; it is
-   not a physical qualification. */
+   not a physical qualification. The scene editor document (lab/scene-model.mjs)
+   rides inside the project and is validated with it, so every scene edit is
+   covered by the project transaction/undo stack and by project persistence. */
+import {createScene,validateScene} from './scene-model.mjs';
 function createLabDomain(){
  const cp=x=>JSON.parse(JSON.stringify(x));
  const fail=m=>{throw new Error(m)};
@@ -23,7 +26,7 @@ function createLabDomain(){
   const groups={distributed:[0,1,2,3,4,5],domain:[0,1,0,1,2,0],zonal:[0,1,2,2,0,0],centralized:[0,0,0,0,0,0],hybrid:[0,1,2,1,0,0]}[architecture];
   const count=Math.max(...groups)+1;
   const ecus=Array.from({length:count},(_,i)=>ecu("ecu-"+i,architecture+" controller "+(i+1),count===1?0:-1.6+i*3.2/(count-1),i%2?.6:-.6,20));
-  return {version:1,name:kind+" virtual reference",kind,architecture,parameters:cp(types[kind]),ecus,services:defs.map(([id,name,signal,unit,cpu],i)=>({id,name,signal,unit,cpu,ecu:ecus[groups[i]].id,version:"1.0.0",requires:i===0?[]:["motion"]})),links:ecus.slice(1).map(x=>({from:ecus[0].id,to:x.id,kind:"network"})),packages:[]};
+  return {version:1,name:kind+" virtual reference",kind,architecture,parameters:cp(types[kind]),ecus,services:defs.map(([id,name,signal,unit,cpu],i)=>({id,name,signal,unit,cpu,ecu:ecus[groups[i]].id,version:"1.0.0",requires:i===0?[]:["motion"]})),links:ecus.slice(1).map(x=>({from:ecus[0].id,to:x.id,kind:"network"})),packages:[],scene:createScene()};
  }
  function validate(p){
   if(!p||p.version!==1||!label(p.name)||!Object.hasOwn(types,p.kind)||!architectures.includes(p.architecture)||!p.parameters||!finite(p.parameters.mass,100,50000)||!finite(p.parameters.drag,0,2)||!finite(p.parameters.traction,0,15))fail("Invalid project");
@@ -40,6 +43,7 @@ function createLabDomain(){
   const visiting=new Set(),visited=new Set();function visit(id){if(visiting.has(id))fail("Dependency cycle");if(visited.has(id))return;visiting.add(id);for(const d of sm.get(id).requires)visit(d);visiting.delete(id);visited.add(id)}for(const s of p.services)visit(s.id);
   for(const l of p.links)if(!em.has(l.from)||!em.has(l.to)||l.from===l.to||!["network","power"].includes(l.kind))fail("Invalid link");
   for(const m of p.packages)validatePackage(m);
+  if(p.scene!==undefined)validateScene(p.scene);
   return true;
  }
  function validatePackage(m){
@@ -67,6 +71,12 @@ function createLabDomain(){
   restore(id){this.edit(p=>{const e=p.ecus.find(x=>x.id===id);if(!e)fail("Unknown ECU");e.enabled=true})}
   add(e){this.edit(p=>p.ecus.push(cp(e)))}
   reposition(id,xyz){this.edit(p=>{const e=p.ecus.find(x=>x.id===id);if(!e)fail("Unknown ECU");e.xyz=xyz})}
+  /* Scene editor transactions. `apply` receives the current scene document and
+     returns the replacement (scene-model operations are pure). The edit runs
+     through the same transaction/undo stack as every configuration change, so
+     scene edits are undoable, validated and persisted with the project. */
+  sceneState(){return this.#p.scene?cp(this.#p.scene):createScene()}
+  editScene(apply){this.edit(p=>{if(typeof apply!=='function')fail("Scene edit requires a function");const current=p.scene??createScene();p.scene=apply(cp(current))??current})}
   assign(service,host){this.edit(p=>{const e=p.ecus.find(x=>x.id===host&&x.enabled),s=p.services.find(x=>x.id===service);if(!e||!s)fail("Unavailable target or unknown service");s.ecu=host})}
   updateService(id,version){this.edit(p=>{const s=p.services.find(x=>x.id===id);if(!s)fail("Unknown service");s.version=version})}
   install(m){validatePackage(m);this.edit(p=>p.packages.push(cp(m)))}

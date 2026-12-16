@@ -7,9 +7,9 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | Layer | Files | May import | Node built-ins | Description |
 | --- | --- | --- | --- | --- |
 | core | 16 | nothing | refused | Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry, and the protocol-version-1 contracts shared by every consumer. Environment-neutral, so no Node built-in may appear here. |
-| domain | 69 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
+| domain | 70 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
 | view | 6 | core, domain | refused | Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state. |
-| studio | 26 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
+| studio | 27 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
 | services | 15 | core, domain | permitted | Trusted local storage and opt-in collaboration candidate services. No renderer imports or implicit filesystem authority; workspace and project-session services remain planned. |
 | ui | 4 | core, domain | refused | Reusable browser runtime transport and explicit local draft storage. Never decides native authorization. |
 | cli | 9 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
@@ -17,7 +17,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | tooling | 53 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 4 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 235 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 236 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -53,7 +53,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/architecture-topology.mjs` imports: lab/architecture-model.mjs, lab/domain.mjs
 - `lab/dbc-profile.mjs` imports: none
 - `lab/digital-twin.mjs` imports: lab/dbc-profile.mjs
-- `lab/domain.mjs` imports: none
+- `lab/domain.mjs` imports: lab/scene-model.mjs
 - `lab/environment-conditions.mjs` imports: lab/environment-random.mjs, lab/environment-surfaces.mjs
 - `lab/environment-generator.mjs` imports: lab/environment-random.mjs, lab/environment-surfaces.mjs
 - `lab/environment-models.mjs` imports: none
@@ -75,7 +75,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/physics-powertrain.mjs` imports: lab/simulation-fidelity.mjs
 - `lab/physics-tires.mjs` imports: none
 - `lab/physics-vehicle.mjs` imports: lab/domain.mjs, lab/environment-models.mjs, lab/physics-kernel.mjs, lab/physics-powertrain.mjs, lab/physics-tires.mjs, lab/simulation-fidelity.mjs
-- `lab/project.mjs` imports: lab/domain.mjs
+- `lab/project.mjs` imports: lab/domain.mjs, lab/scene-model.mjs
 - `lab/release-record.mjs` imports: none
 - `lab/retention-policy.mjs` imports: none
 - `lab/safety-project.mjs` imports: requirements/draft-model.mjs
@@ -85,6 +85,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/scenario-openscenario.mjs` imports: lab/scenario-document.mjs, lab/scenario-xml.mjs
 - `lab/scenario-simulation.mjs` imports: core/errors.mjs, lab/scenario-document.mjs, lab/simulation-engine.mjs
 - `lab/scenario-xml.mjs` imports: none
+- `lab/scene-model.mjs` imports: none
 - `lab/sdv-bindings.mjs` imports: lab/measurement.mjs
 - `lab/security-events.mjs` imports: core/assistant-policy.mjs
 - `lab/sensor-models.mjs` imports: core/errors.mjs, lab/sensor-rng.mjs, lab/sensor-scene.mjs, lab/sensor-schema.mjs
@@ -121,12 +122,12 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/asset-worker.mjs` imports: lab/gltf.mjs
 - `lab/electronic-assembly.mjs` imports: lab/twin-imports.mjs
 - `lab/instruments.mjs` imports: lab/measurement.mjs
-- `lab/renderer.mjs` imports: lab/asset-worker-client.mjs, lab/electronic-assembly.mjs, lab/gltf.mjs, lab/vehicle-geometry.mjs
+- `lab/renderer.mjs` imports: lab/asset-worker-client.mjs, lab/electronic-assembly.mjs, lab/gltf.mjs, lab/scene-model.mjs, lab/vehicle-geometry.mjs
 
 ### studio
 
 - `studio/analysis.mjs` imports: studio/nested-docking.mjs
-- `studio/app.mjs` imports: core/assistant-context.mjs, core/source-workbench.mjs, diagnostics/view.mjs, lab/architecture-model.mjs, lab/asset-worker-client.mjs, lab/digital-twin.mjs, lab/domain.mjs, lab/gltf.mjs, lab/measurement-analysis.mjs, lab/measurement.mjs, lab/project.mjs, lab/renderer.mjs, lab/simulation-reference.mjs, lab/vehicle-geometry.mjs, requirements/draft-model.mjs, requirements/trace-model.mjs, studio/analysis.mjs, studio/assistant-workspace.mjs, studio/development.mjs, studio/digital-twin.mjs, studio/ecu-replacement.mjs, studio/engineering.mjs, studio/i18n.mjs, studio/layout-recovery.mjs, studio/measurement-tools.mjs, studio/nested-docking.mjs, studio/project-services.mjs, studio/requirements.mjs, studio/runtime.mjs, studio/scenario-regression.mjs, studio/scratch-recovery.mjs, studio/service-allocation.mjs, studio/virtual-window.mjs, studio/workspace-presets.mjs
+- `studio/app.mjs` imports: core/assistant-context.mjs, core/source-workbench.mjs, diagnostics/view.mjs, lab/architecture-model.mjs, lab/asset-worker-client.mjs, lab/digital-twin.mjs, lab/domain.mjs, lab/gltf.mjs, lab/measurement-analysis.mjs, lab/measurement.mjs, lab/project.mjs, lab/renderer.mjs, lab/simulation-reference.mjs, lab/vehicle-geometry.mjs, requirements/draft-model.mjs, requirements/trace-model.mjs, studio/analysis.mjs, studio/assistant-workspace.mjs, studio/development.mjs, studio/digital-twin.mjs, studio/ecu-replacement.mjs, studio/engineering.mjs, studio/i18n.mjs, studio/layout-recovery.mjs, studio/measurement-tools.mjs, studio/nested-docking.mjs, studio/project-services.mjs, studio/requirements.mjs, studio/runtime.mjs, studio/scenario-regression.mjs, studio/scene-editor.mjs, studio/scratch-recovery.mjs, studio/service-allocation.mjs, studio/virtual-window.mjs, studio/workspace-presets.mjs
 - `studio/assistant-workspace.mjs` imports: core/assistant-context.mjs, core/assistant-engineering.mjs, core/assistant-policy.mjs
 - `studio/collaboration-launch.mjs` imports: none
 - `studio/development.mjs` imports: core/semantic-rename.mjs, ui/runtime-client.mjs
@@ -147,6 +148,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `studio/scenario-editor.mjs` imports: lab/scenario-document.mjs, lab/scenario-simulation.mjs
 - `studio/scenario-regression.mjs` imports: lab/domain.mjs, studio/analysis.mjs
 - `studio/scenario-worker.mjs` imports: lab/simulation-reference.mjs, lab/simulation-sweep.mjs, studio/analysis.mjs
+- `studio/scene-editor.mjs` imports: lab/scene-model.mjs
 - `studio/scratch-recovery.mjs` imports: none
 - `studio/service-allocation.mjs` imports: lab/architecture-model.mjs, lab/domain.mjs
 - `studio/virtual-window.mjs` imports: none
@@ -447,6 +449,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/saved-project-build.test.mjs` imports: core/saved-project-build.mjs
 - `tests/scenario-assertions.test.mjs` imports: studio/analysis.mjs
 - `tests/scenario-regression.test.mjs` imports: lab/domain.mjs, studio/analysis.mjs, studio/scenario-regression.mjs
+- `tests/scene-editor.test.mjs` imports: lab/domain.mjs, lab/project.mjs, lab/scene-model.mjs
 - `tests/scratch-recovery-consistency.test.mjs` imports: studio/scratch-recovery.mjs
 - `tests/scratch-recovery.test.mjs` imports: studio/scratch-recovery.mjs
 - `tests/sdv-bindings.test.mjs` imports: lab/sdv-bindings.mjs
