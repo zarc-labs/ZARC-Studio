@@ -33,11 +33,21 @@ test('exactly one automatic main workflow reaches every existing standalone veri
  visit(main);
  assert.deepEqual([...seen].sort(),files);
  assert.match(triggerBlock(contents.get(main)),/^on:\n  push:\n    branches: \[main\]\n  workflow_dispatch:\s*$/);
+ // PR #630 (commit 27382aa) deliberately added pull_request triggers so
+ // Foundation and browser verification report on pull requests, matching the
+ // gates main pushes receive. Those two workflows may therefore carry
+ // pull_request alongside workflow_call and workflow_dispatch; every other
+ // standalone workflow stays call/dispatch-only and main-verification-pilot.yml
+ // remains the only workflow triggered automatically by push.
+ const prTriggered=new Set(['verify.yml','lab-browser.yml']);
  for(const name of files.filter(name=>name!==main)){
   const events=triggerBlock(contents.get(name));
   assert.match(events,/\bworkflow_call\b/,name);
   assert.match(events,/\bworkflow_dispatch\b/,name);
-  assert.doesNotMatch(events,/\b(?:push|pull_request|pull_request_target|schedule|workflow_run|repository_dispatch)\b/,name);
+  const forbidden=prTriggered.has(name)
+   ?/\b(?:push|pull_request_target|schedule|workflow_run|repository_dispatch)\b/
+   :/\b(?:push|pull_request|pull_request_target|schedule|workflow_run|repository_dispatch)\b/;
+  assert.doesNotMatch(events,forbidden,name);
  }
 });
 test('consolidation retains manual linked execution and scopes deployment to main',()=>{
