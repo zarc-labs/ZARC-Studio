@@ -2,7 +2,7 @@
   "schema": "zarc.studio-gpu-budget-sample/1",
   "label": "SIMULATED REFERENCE MODEL",
   "basis": "simulated-reference-model",
-  "capturedAt": "2026-12-21",
+  "capturedAt": "2026-12-16",
   "neverClaim": "hardware GPU memory measurement, hardware qualification or invented benchmarks",
   "budgetModel": {
     "rgba8BytesPerTexel": 4,

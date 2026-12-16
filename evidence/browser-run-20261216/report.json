@@ -1,6 +1,6 @@
 {
   "schema": "zarc.studio-w2-browser-evidence/1",
-  "startedAt": "2026-12-16T22:31:14.029Z",
+  "startedAt": "2026-12-16T22:37:33.568Z",
   "origin": "http://127.0.0.1:8760",
   "scope": "real-browser runtime evidence only; acceptance NOT RUN; no hardware or physical qualification asserted",
   "host": {
@@ -44,11 +44,49 @@
         "scope": "devicePixelRatio and canvas backing-store/CSS ratio observed in a real browser at two device scale factors"
       }
     },
+    "ultraTier": {
+      "scope": "ultra-photorealistic tier activated on this verified WebGL2 runtime via the app quality control; feature read-back through the app graphicsReport export; hardware qualification not asserted",
+      "renderState": "WebGL2 · 60 FPS · 0 · ultra-photorealistic · authored reference geometry · high",
+      "configuration": null,
+      "cascadedShadowMaps": {
+        "operational": true,
+        "partial": true,
+        "engineManaged": true,
+        "reason": "enabled: engine CascadedShadowGenerator rig (camera-following splits; engine-managed blending)"
+      },
+      "parallaxMapping": {
+        "operational": true,
+        "state": {
+          "enabled": true,
+          "occlusion": false,
+          "scaleBias": [
+            0.015,
+            0.008
+          ]
+        },
+        "note": "engine-native PBR parallax; occlusion parallax needs a compatible normal map this product does not ship"
+      },
+      "volumetricFog": {
+        "operational": true,
+        "state": "constructed: depth-aware height-fog post-process; pixel output requires a verified browser runtime",
+        "note": "height-fog post-process; pixel output requires a verified browser runtime and is never claimed headlessly"
+      },
+      "automotivePaint": {
+        "mode": "enhanced",
+        "note": "clear coat plus sheen lobe approximation",
+        "multiLobe": {
+          "configured": true,
+          "rendered": false,
+          "note": "engine-side approximation: Babylon.js 7.54.3 PBRMaterial renders one anisotropic lobe plus clear coat; the dual-lobe kernel (evaluateFlipFlopPaint) authors the coefficients and predicts lobe behaviour, it is not a second rendered lobe"
+        }
+      },
+      "acceptance": "NOT_RUN"
+    },
     "screenshotExport": {
       "item": "S08-17 + S55-13",
       "filename": "zarc-reference-vehicle.png",
-      "bytes": 1018888,
-      "sha256": "6fbbca9e7d3f68a57ad7768b48c8459f4949110042035e5805d4cfbc80708fae",
+      "bytes": 1027518,
+      "sha256": "d8d0b12ba8b4a66a59a4faf241645c858bace1ca1be771b9b4f780ed6e6d2baf",
       "widthPx": 1280,
       "heightPx": 720,
       "pngSignatureValid": true,
@@ -58,8 +96,8 @@
     "videoExport": {
       "item": "S08-18",
       "filename": "zarc-reference-1280x720.webm",
-      "bytes": 548399,
-      "sha256": "c1c9600962d193159f3e0fb178eaacb0e6911c6160a7871b4d9470ea1cad0d92",
+      "bytes": 503355,
+      "sha256": "b07c67e8b7e8d2afaeeecbdd4af9b44f0a956444b1ce93e04f7c6b9951d6a8c7",
       "videoStatus": "Renderer video exported. Review and separately download its text companion. Encoder dimensions and frame rate not independently verified.",
       "scope": "genuine browser MediaRecorder capture over the live renderer canvas stream (renderer.beginVideo -> openVideoCapture -> MediaRecorder -> browser download); encoder dimensions and frame rate not independently verified",
       "acceptance": "NOT_RUN"
@@ -67,17 +105,17 @@
     "viewportStatistics": {
       "item": "W2 wiring read-back (S05-13/16/21/24/33, S46-02/08/11/22)",
       "filename": "zarc-viewport-statistics.json",
-      "sha256": "eed170788b59c1b1f2fb82dabff80202b7e8fc4dbe729c73ae5e25b76eb2410b",
+      "sha256": "104119bcee2d5b7592a6e6293e871b9d5e078f14976d1f53843b6ff748964fc0",
       "featureStatus": null,
       "gpuMemoryBudget": {
-        "estimatedBytes": 9393502,
-        "textureBytes": 9393502,
+        "estimatedBytes": 14745952,
+        "textureBytes": 14745952,
         "renderTargetBytes": 0,
         "cascadeBytes": 0,
         "geometryBytes": 0,
         "budgetBytes": 536870912,
         "withinBudget": true,
-        "headroomBytes": 527477410,
+        "headroomBytes": 522124960,
         "model": "SIMULATED REFERENCE MODEL — authored per-resource byte estimates over declared counts; never a hardware measurement, never a hardware qualification",
         "hardwareGpuQualification": "NOT ASSERTED"
       },
@@ -166,5 +204,5 @@
   "failures": [],
   "pageErrorsDpr1": [],
   "httpErrorsDpr1": [],
-  "finishedAt": "2026-12-16T22:31:26.554Z"
+  "finishedAt": "2026-12-16T22:37:55.845Z"
 }
