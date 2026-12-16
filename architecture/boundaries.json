@@ -92,6 +92,10 @@
         "lab/w3-swa-model.mjs",
         "lab/w3-ux-cockpit.mjs",
         "lab/w3-ux-perspectives.mjs",
+        "lab/w4-render-effects.mjs",
+        "lab/w4-render-lighting.mjs",
+        "lab/w4-render-materials.mjs",
+        "lab/w4-render-pipeline.mjs",
         "requirements/artifact-signature.mjs",
         "requirements/draft-model.mjs",
         "requirements/reqif.mjs",
@@ -134,6 +138,8 @@
         "lab/sensor-scene.mjs",
         "lab/sensor-schema.mjs",
         "lab/sensor-views.mjs",
+        "lab/demo-render-daynight.mjs",
+        "lab/demo-render-coverage.mjs",
         "lab/scene-model.mjs",
         "lab/measurement-advanced.mjs",
         "lab/calibration-datasets.mjs",
@@ -455,6 +461,13 @@
       "reason": "Browser automation for the WP08 and WP09 qualification harnesses, provisioned without a lockfile entry by the workflow that runs them."
     },
     {
+      "specifier": "playwright",
+      "files": [
+        "tools/demo-e-live.mjs"
+      ],
+      "reason": "Demo E live media-export leg: optional browser capture provisioned outside the lockfile by the verifying workflow (no new npm dependency); the leg stays on the INJECTED-STUB surface when Playwright or Chromium is absent."
+    },
+    {
       "specifier": "/lab/asset-worker-client.mjs",
       "files": [
         "tools/wp09-asset-worker-browser.mjs"
@@ -502,6 +515,13 @@
         "collaboration/collaboration.mjs"
       ],
       "reason": "Browser-origin import of requirement draft comparison by the collaboration page."
+    },
+    {
+      "specifier": "/lab/render-features.mjs",
+      "files": [
+        "tools/demo-e-live.mjs"
+      ],
+      "reason": "Browser-origin import of the admitted W1 render features inside the Demo E live capture fixture page."
     }
   ],
   "admitted_edges": [

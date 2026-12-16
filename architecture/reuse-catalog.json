@@ -1490,6 +1490,62 @@
         "tests/demo-d-live.test.mjs"
       ],
       "rationale": "Reuse the pure presentation-layer diagnostics workspace view: its fault-tree, DTC, injection, recovery and defined-state panels bind to real diagnostic state consumed through admitted edges only (diagnostics/fault-tree.mjs, diagnostics/dtc.mjs, diagnostics/injection.mjs). It owns no engineering state, uses no Node built-ins, and refuses rather than inventing cosmetic controls; the diagnostics layer stays import-isolated."
+    },
+    {
+      "id": "w4-render-kernels",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w4-render-pipeline.mjs",
+        "lab/w4-render-materials.mjs",
+        "lab/w4-render-lighting.mjs",
+        "lab/w4-render-effects.mjs"
+      ],
+      "tests": [
+        "tests/w4-render-pipeline.test.mjs",
+        "tests/w4-render-materials.test.mjs",
+        "tests/w4-render-lighting.test.mjs",
+        "tests/w4-render-effects.test.mjs"
+      ],
+      "rationale": "W4-RENDER modern rendering kernels (mission §5) over W1-RENDER's honest gating: declarative, validated post-processing (bloom/DoF/CA/grain/sharpen/FXAA/probe-gated MSAA/ACES tone mapping), metallic-roughness PBR with probe/HDRI IBL and per-material capability matrix, PCF/PCSS shadow filtering with engine-demotion reporting and engine-gated cascaded shadow maps, and planar-mirror/reflection-probe/particle/projected-decal configurations. Every effect maps onto a Babylon.js 7.54.3 capability the admitted build actually exposes; effects it does not expose (pipeline motion blur, SMAA, TAA, wired SSR, MeshDecal) are refused with explicit engine-probe reasons and never reported operational. No pixel-quality, cinema-grade or photorealism claim is made."
+    },
+    {
+      "id": "w4-render-surfaces",
+      "decision": "reuse",
+      "layer": "studio",
+      "paths": [
+        "studio/w4-render-surfaces.mjs"
+      ],
+      "tests": [
+        "tests/w4-render-surfaces.test.mjs"
+      ],
+      "rationale": "W4-RENDER studio wiring surface (mission §5): exposes the rendering kernels as declarative scene-surface descriptors and a deterministic config-to-Babylon-object wiring plan consumed by the app shell, with honest per-surface capability status (operational/gated/unavailable plus reasons). No UI controls and no fabricated wiring; surfaces the engine or probes refuse are reported as such."
+    },
+    {
+      "id": "demo-render-kernels",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/demo-render-daynight.mjs",
+        "lab/demo-render-coverage.mjs"
+      ],
+      "tests": [
+        "tests/demo-render-daynight.test.mjs",
+        "tests/demo-render-coverage.test.mjs"
+      ],
+      "rationale": "WS4 Demo E kernels (mission §55): the day/night bridge stepping the admitted environment-conditions solarProfile fixture over one deterministic synthetic day onto the W1 procedural sky, the directional-light declaration and the IBL intensity channel across all seven DAY_PHASES, with engine-probe gating against the installed Babylon.js 7.54.3; and the sensor-coverage overlay deriving frustum/sweep/cone geometry exclusively through the admitted sensor-views builders from validated §20 sensor configurations behind a fail-closed provenance gate. No photorealism, GI or ray-tracing claim; coverage output carries the SIMULATION_ONLY sensor boundary and never invents a footprint."
+    },
+    {
+      "id": "demo-cockpit-views",
+      "decision": "reuse",
+      "layer": "studio",
+      "paths": [
+        "studio/demo-cockpit-views.mjs"
+      ],
+      "tests": [
+        "tests/demo-cockpit-views.test.mjs"
+      ],
+      "rationale": "WS4 demo-shell cockpit surface (mission §55): composes the admitted W3-UX perspectives and DOM-free cockpit models into declarative demo-shell view descriptors, a deterministic wiring plan and a host-timestamped session, admitted through the desktop static-asset allowlist like the W4 render surfaces. Perspectives only reconfigure admitted views over shared project data; declared PARTIAL coverage notes are preserved, timestamps are host-injected, and no wall clock, storage, network or cosmetic engineering control exists."
     }
   ]
 }
