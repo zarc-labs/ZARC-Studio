@@ -1,0 +1,35 @@
+{
+ "schema": "zarc-studio.parametric-reference-vehicles/1",
+ "classification": "REPOSITORY_AUTHORED_SYNTHETIC",
+ "source": "lab/twin/vehicle-classes.mjs + lab/twin/{components,functions,persistence}.mjs",
+ "license": "Apache-2.0",
+ "manufacturerAssets": false,
+ "physicalAccuracy": "NOT ASSERTED",
+ "generatedBy": "tools/make-twin-examples.mjs (deterministic)",
+ "assets": [
+  {
+   "name": "zarc-ev-sedan",
+   "vehicleClass": "electric-vehicle",
+   "path": "examples/reference-vehicles/parametric/zarc-ev-sedan/twin-dataset.json",
+   "bytes": 155999,
+   "sha256": "8fc47f3fb79a5416d31549ec4d2d293a445f9a4f2ad1174f7eb0592f1ba6f9b9",
+   "description": "Battery-electric passenger car (synthetic authored baseline)"
+  },
+  {
+   "name": "zarc-heavy-truck",
+   "vehicleClass": "truck",
+   "path": "examples/reference-vehicles/parametric/zarc-heavy-truck/twin-dataset.json",
+   "bytes": 114577,
+   "sha256": "894593c49e6fb395eab92df4302ef8491b4b02a877a5c24aec83e907307048a2",
+   "description": "Rigid distribution truck (synthetic authored baseline)"
+  },
+  {
+   "name": "zarc-electric-motorcycle",
+   "vehicleClass": "motorcycle",
+   "path": "examples/reference-vehicles/parametric/zarc-electric-motorcycle/twin-dataset.json",
+   "bytes": 96392,
+   "sha256": "3972ef1717d65f05fa682cee7d1608f6b7edcc25a1d5e97c218eb7d11800111a",
+   "description": "Electric motorcycle, two wheels (synthetic authored baseline)"
+  }
+ ]
+}

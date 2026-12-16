@@ -395,6 +395,26 @@
       "rationale": "Read-only projection of validated project configuration and admitted measurement data. No independent authority or invented observation. Reuse admitted geometry and add bounded offline EDA inventory and operator-maintained portable identity associations."
     },
     {
+      "id": "parametric-twin-contracts",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/twin-vehicle-parameters.mjs",
+        "lab/twin-vehicle-classes.mjs",
+        "lab/twin-components.mjs",
+        "lab/twin-component-geometry.mjs",
+        "lab/twin-functions.mjs",
+        "lab/twin-persistence.mjs"
+      ],
+      "tests": [
+        "tests/w2-twin-vehicle-parameters.test.mjs",
+        "tests/w2-twin-components.test.mjs",
+        "tests/w2-twin-functions.test.mjs",
+        "tests/w2-twin-integration.test.mjs"
+      ],
+      "rationale": "Original W2-TWIN contracts: versioned parametric vehicle model, component instantiation, function-state runtime and dataset persistence. Synthetic reference data only; physical accuracy not asserted; no independent authority."
+    },
+    {
       "id": "assistant-provider-broker",
       "layer": "services",
       "decision": "adapter",
