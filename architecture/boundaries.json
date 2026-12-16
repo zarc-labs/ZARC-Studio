@@ -67,6 +67,7 @@
         "lab/vendor.mjs",
         "lab/viewport-cameras.mjs",
         "lab/virtual-hardware.mjs",
+        "lab/w3-assets-pipeline.mjs",
         "requirements/artifact-signature.mjs",
         "requirements/draft-model.mjs",
         "requirements/reqif.mjs",

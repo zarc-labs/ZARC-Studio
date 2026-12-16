@@ -1,0 +1,361 @@
+// SPDX-License-Identifier: Apache-2.0
+// Acceptance tests for the bounded deterministic 3D asset pipeline (mission §40).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {
+ pipelineLimits,parseObj,parseStl,parsePly,encodeObj,encodeStlBinary,encodePlyAscii,
+ encodeGlb,encodeGltf,inspectMesh,weldVertices,optimizeMesh,decimateMesh,buildLod,
+ convexHull,buildCollisionProxy,convertCoordinates,convertUnits,buildAssetMetadata,
+ createAssetRegistry,registerAsset,registerMaterial,registerTexture,assignMaterial,
+ setDependencies,deduplicateAssets,trackDependencies,validateAssetRegistry,
+ renderThumbnailPNG,readAnimationTracks,
+} from '../lab/w3-assets-pipeline.mjs';
+import {parseAsset} from '../lab/gltf.mjs';
+
+const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
+
+function cube(){
+ const corners=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
+ const quads=[[0,1,2,3],[5,4,7,6],[4,0,3,7],[1,5,6,2],[3,2,6,7],[4,5,1,0]];
+ const indices=[];
+ for(const [a,b,c,d] of quads)indices.push(a,b,c,a,c,d);
+ return {name:'cube',positions:corners.flat(),indices,normals:null,uvs:null};
+}
+
+// ------------------------------------------------------------ OBJ
+test('OBJ import triangulates polygons, honours negative indices and splits materials',()=>{
+ const obj=[
+  'mtllib scene.mtl',
+  'o box',
+  'v 0 0 0','v 1 0 0','v 1 1 0','v 0 1 0',
+  'usemtl steel',
+  'f 1 2 3 4',
+  'usemtl glass',
+  'f -4 -3 -2',
+  'bogus-directive 1',
+ ].join('\n');
+ const parsed=parseObj(obj);
+ assert.equal(parsed.format,'wavefront-obj');
+ assert.deepEqual(parsed.mtllib,['scene.mtl']);
+ assert.equal(parsed.skippedDirectives,1);
+ assert.equal(parsed.meshes.length,2);
+ const [steel,glass]=parsed.meshes;
+ assert.equal(steel.material,'steel');
+ assert.equal(glass.material,'glass');
+ assert.equal(steel.indices.length,6); // quad fan -> 2 triangles
+ assert.equal(glass.indices.length,3);
+ assert.equal(parsed.meshes.reduce((s,m)=>s+m.positions.length,0)%3,0);
+ assert.throws(()=>parseObj('x'.repeat(pipelineLimits.textBytes+1)),/budget/);
+ assert.throws(()=>parseObj('o bad\nv 0 0 0\nv 1 0 0\nv 1 1 0\nusemtl \x01x\nf 1 2 3\n'),/material/i);
+});
+
+test('OBJ round-trips through encode and re-import',()=>{
+ const source=cube();
+ const text=encodeObj([source]);
+ const parsed=parseObj(text);
+ assert.equal(parsed.meshes.length,1);
+ const back=parsed.meshes[0];
+ // OBJ import rebuilds vertex order by first reference, so compare per triangle.
+ assert.equal(back.indices.length,source.indices.length);
+ for(let t=0;t<source.indices.length/3;t++){
+  for(const corner of [0,1,2]){
+   const src=source.indices[t*3+corner]*3;
+   const dst=back.indices[t*3+corner]*3;
+   assert.deepEqual(back.positions.slice(dst,dst+3),source.positions.slice(src,src+3));
+  }
+ }
+});
+
+// ------------------------------------------------------------ STL
+test('STL binary and ASCII import are bounded and consistent',()=>{
+ // one binary facet
+ const bytes=new Uint8Array(84+50);
+ const view=new DataView(bytes.buffer);
+ view.setUint32(80,1,true);
+ view.setFloat32(84,0,true);view.setFloat32(88,1,true);view.setFloat32(92,0,true);
+ for(let v=0;v<3;v++){view.setFloat32(96+v*12,0.1*v,true);view.setFloat32(100+v*12,0.2*v,true);view.setFloat32(104+v*12,0.3*v,true);}
+ const binary=parseStl(bytes);
+ assert.equal(binary.format,'binary');
+ assert.equal(binary.facets,1);
+ assert.equal(binary.mesh.indices.length,3);
+ const ascii='solid tri\n facet normal 0 1 0\n  outer loop\n   vertex 0 0 0\n   vertex 1 0 0\n   vertex 0 1 0\n  endloop\n endfacet\nendsolid tri\n';
+ const text=parseStl(new TextEncoder().encode(ascii));
+ assert.equal(text.format,'ascii');
+ assert.equal(text.facets,1);
+ assert.deepEqual(text.mesh.positions,[0,0,0,1,0,0,0,1,0]);
+ assert.throws(()=>parseStl(new Uint8Array(84)),/zero facets|Truncated/);
+ assert.throws(()=>parseStl(new Uint8Array(100)),/solid/);
+});
+
+test('STL binary export round-trips',()=>{
+ const source=cube();
+ const bytes=encodeStlBinary([source]);
+ const parsed=parseStl(bytes);
+ assert.equal(parsed.format,'binary');
+ assert.equal(parsed.facets,12);
+ // STL is a triangle soup: compare per-triangle vertex coordinates.
+ for(let t=0;t<12;t++){
+  for(const corner of [0,1,2]){
+   const src=(source.indices[t*3+corner])*3;
+   const dst=t*9+corner*3;
+   assert.deepEqual(parsed.mesh.positions.slice(dst,dst+3),source.positions.slice(src,src+3));
+  }
+ }
+});
+
+// ------------------------------------------------------------ PLY
+test('PLY ASCII mesh and point cloud import',()=>{
+ const meshPly='ply\nformat ascii 1.0\nelement vertex 4\nproperty float x\nproperty float y\nproperty float z\nelement face 2\nproperty list uchar int vertex_indices\nend_header\n0 0 0\n1 0 0\n1 1 0\n0 1 1\n3 0 1 2\n3 0 2 3\n';
+ const mesh=parsePly(new TextEncoder().encode(meshPly));
+ assert.equal(mesh.format,'ascii');
+ assert.equal(mesh.vertexCount,4);
+ assert.equal(mesh.faceCount,2);
+ assert.ok(mesh.mesh);
+ assert.equal(mesh.mesh.indices.length,6);
+ const points=[{x:0,y:0,z:0,red:255,green:0,blue:0},{x:1,y:1,z:1}];
+ const cloud=parsePly(new TextEncoder().encode('ply\nformat ascii 1.0\nelement vertex 2\nproperty float x\nproperty float y\nproperty float z\nproperty uchar red\nproperty uchar green\nproperty uchar blue\nend_header\n0 0 0 255 0 0\n1 1 1 0 0 0\n'));
+ assert.equal(cloud.mesh,null);
+ assert.equal(cloud.points.length,2);
+ assert.deepEqual(cloud.colors[0],[255,0,0]);
+ assert.throws(()=>parsePly(new TextEncoder().encode('ply\nformat binary_big_endian 1.0\nelement vertex 1\nproperty float x\nend_header\n')),/admitted/);
+ assert.throws(()=>parsePly(new TextEncoder().encode('ply\nformat ascii 1.0\nelement vertex 1\nproperty float bogus\nend_header\n1 2 3\n')),/refused/);
+});
+
+test('PLY binary little-endian mesh import',()=>{
+ const header='ply\nformat binary_little_endian 1.0\nelement vertex 3\nproperty float x\nproperty float y\nproperty float z\nelement face 1\nproperty list uchar int vertex_indices\nend_header\n';
+ const head=new TextEncoder().encode(header);
+ const body=new Uint8Array(3*12+1+3*4);
+ const view=new DataView(body.buffer);
+ const verts=[[0,0,0],[1,0,0],[0,1,0]];
+ verts.forEach((v,i)=>{view.setFloat32(i*12,v[0],true);view.setFloat32(i*12+4,v[1],true);view.setFloat32(i*12+8,v[2],true);});
+ let offset=36;
+ view.setUint8(offset,3);offset+=1;
+ view.setUint32(offset,0,true);view.setUint32(offset+4,1,true);view.setUint32(offset+8,2,true);
+ const bytes=new Uint8Array(head.length+body.length);
+ bytes.set(head,0);bytes.set(body,head.length);
+ const parsed=parsePly(bytes);
+ assert.equal(parsed.format,'binary_little_endian');
+ assert.equal(parsed.mesh.indices.length,3);
+ assert.deepEqual(parsed.mesh.positions.flat(),verts.flat());
+});
+
+test('PLY ASCII point export round-trips',()=>{
+ const points=[{x:0,y:0,z:0},{x:1,y:2,z:3}];
+ const text=encodePlyAscii(points,{points:true});
+ const parsed=parsePly(new TextEncoder().encode(text));
+ assert.equal(parsed.points.length,2);
+ assert.deepEqual(parsed.points[1],{x:1,y:2,z:3});
+});
+
+// ------------------------------------------------------------ glTF / GLB export
+test('GLB and glTF export round-trip through the admitted glTF reader',()=>{
+ const mesh={...cube(),material:'steel'};
+ const materials=[{name:'steel',baseColor:[0.8,0.2,0.2,1],metallic:0.9,roughness:0.3}];
+ const glb=encodeGlb([mesh],materials,{title:'Round trip',revision:'test/1'});
+ assert.equal(new DataView(glb.buffer,glb.byteOffset).getUint32(0,true),0x46546c67);
+ const parsed=parseAsset(glb);
+ assert.equal(parsed.triangles,12);
+ assert.equal(parsed.meshes.length,1);
+ assert.deepEqual(parsed.bounds.min,[-1,-1,-1]);
+ assert.deepEqual(parsed.bounds.max,[1,1,1]);
+ assert.equal(parsed.meshes[0].material.name,'steel');
+ const gltfText=encodeGltf([mesh],materials,{title:'Round trip'});
+ const gltfParsed=parseAsset(new TextEncoder().encode(gltfText));
+ assert.equal(gltfParsed.triangles,12);
+ assert.throws(()=>encodeGlb([mesh],[{name:'missing'}].map((m,i)=>({...m,baseColor:[0,0,0,1]}))),/not in the export material list/);
+});
+
+// ------------------------------------------------------------ processing
+test('welding merges duplicated vertices deterministically',()=>{
+ const mesh=cube();
+ // duplicate every vertex so each corner appears twice
+ const doubled={name:mesh.name,positions:[],indices:[]};
+ const remap=[];
+ for(let i=0;i<mesh.positions.length/3;i++){
+  doubled.positions.push(...mesh.positions.slice(i*3,i*3+3));
+  remap.push(doubled.positions.length/3-1);
+  doubled.positions.push(...mesh.positions.slice(i*3,i*3+3));
+  remap.push(doubled.positions.length/3-1);
+ }
+ // faces reference the first copy; welding must collapse the duplicates
+ doubled.indices=mesh.indices.map(i=>remap[i*2]);
+ const welded=weldVertices(doubled);
+ assert.equal(welded.report.verticesBefore,16);
+ assert.equal(welded.report.verticesAfter,8);
+ assert.equal(welded.report.welded,8);
+ assert.throws(()=>weldVertices(doubled,{epsilon:0}),/epsilon/);
+});
+
+test('optimization removes degenerate triangles and unreferenced vertices',()=>{
+ const mesh=cube();
+ const withDegenerate={...mesh,indices:[...mesh.indices,0,0,0]};
+ const result=optimizeMesh(withDegenerate);
+ assert.equal(result.report.degenerateRemoved,1);
+ assert.equal(result.report.triangles,12);
+ assert.equal(result.mesh.positions.length/3,8);
+ assert.ok(result.mesh.normals);
+});
+
+test('decimation and LOD generation are deterministic and shrink the mesh',()=>{
+ const mesh=cube();
+ const first=decimateMesh(mesh,{targetRatio:0.5});
+ const second=decimateMesh(mesh,{targetRatio:0.5});
+ assert.deepEqual(first.mesh.positions,second.mesh.positions);
+ assert.deepEqual(first.mesh.indices,second.mesh.indices);
+ assert.ok(first.report.trianglesAfter<=first.report.trianglesBefore);
+ const lod=buildLod(mesh,{ratios:[0.5,0.25]});
+ assert.equal(lod.levels.length,3);
+ assert.ok(lod.levels[1].triangles<=lod.levels[0].triangles);
+ assert.ok(lod.levels[2].triangles<=lod.levels[1].triangles);
+ assert.throws(()=>buildLod(mesh,{ratios:[0.25,0.5]}),/strictly decrease/);
+ assert.throws(()=>decimateMesh(mesh,{targetRatio:0}),/ratio/);
+});
+
+// ------------------------------------------------------------ collision
+test('convex hull of a cube has eight vertices and twelve triangles',()=>{
+ const hull=convexHull(cube());
+ assert.equal(hull.vertices,8);
+ assert.equal(hull.triangles,12);
+ assert.deepEqual(hull.bounds.min,[-1,-1,-1]);
+ assert.deepEqual(hull.bounds.max,[1,1,1]);
+ const proxy=buildCollisionProxy(cube());
+ assert.deepEqual(proxy.aabb.min,[-1,-1,-1]);
+ assert.ok(proxy.convexHull);
+ assert.equal(proxy.convexHull.triangles,12);
+ assert.throws(()=>convexHull({name:'flat',positions:[0,0,0,1,0,0,0,1,0,1,1,0],indices:[0,1,2]}),/coplanar|collinear/);
+});
+
+// ------------------------------------------------------------ transforms
+test('coordinate conversion is a right-handed rotation and round-trips',()=>{
+ const mesh=cube();
+ const zUp=convertCoordinates(mesh,{from:'y-up',to:'z-up'});
+ // (x,y,z) -> (x,z,-y)
+ assert.deepEqual(zUp.mesh.positions.slice(0,3),[-1,-1,1]);
+ const back=convertCoordinates(zUp.mesh,{from:'z-up',to:'y-up'});
+ assert.deepEqual(back.mesh.positions,mesh.positions);
+ assert.throws(()=>convertCoordinates(mesh,{from:'y-up',to:'left-handed'}),convention=>/convention/.test(convention.message));
+});
+
+test('unit conversion scales positions only',()=>{
+ const tiny={name:'u',positions:[0,0,0,1,0,0,0,1,0],indices:[0,1,2]};
+ const mm=convertUnits(tiny,{from:'m',to:'mm'});
+ assert.equal(mm.scale,1000);
+ assert.deepEqual(mm.mesh.positions,[0,0,0,1000,0,0,0,1000,0]);
+ const back=convertUnits(mm.mesh,{from:'mm',to:'m'});
+ assert.deepEqual(back.mesh.positions,tiny.positions);
+ assert.throws(()=>convertUnits(tiny,{from:'parsecs',to:'m'}),/unit/);
+});
+
+// ------------------------------------------------------------ inspection
+test('mesh inspection reports counts, degenerates and duplicates',()=>{
+ const report=inspectMesh(cube());
+ assert.equal(report.vertices,8);
+ assert.equal(report.triangles,12);
+ assert.equal(report.degenerateTriangles,0);
+ assert.equal(report.duplicateVertices,0);
+ assert.throws(()=>inspectMesh({name:'bad',positions:[0,0,'x'],indices:[0,1,2]}),/position/);
+});
+
+// ------------------------------------------------------------ metadata and registry
+test('asset metadata is caller-declared and never claims verified licensing',()=>{
+ const metadata=buildAssetMetadata({title:'Lab asset',revision:'r1',units:'m',origin:'procedural',license:'Apache-2.0',sha256:'a'.repeat(64)});
+ assert.equal(metadata.licenseVerified,false);
+ assert.match(metadata.provenanceNote,/no licence verification/);
+ assert.throws(()=>buildAssetMetadata({title:'x',revision:'r',units:'m',origin:'scanned\ninjected'}),/origin/);
+ assert.throws(()=>buildAssetMetadata({title:'x',revision:'r',units:'furlongs',origin:'procedural'}),/units/);
+});
+
+test('registry validation catches unknown references, cycles and duplicates',()=>{
+ let registry=createAssetRegistry();
+ const meta={title:'A',revision:'r1',units:'m',origin:'procedural'};
+ registerAsset(registry,{id:'alpha',metadata:meta});
+ registerAsset(registry,{id:'beta',metadata:{...meta,sha256:'b'.repeat(64)}});
+ registerAsset(registry,{id:'gamma',metadata:{...meta,sha256:'b'.repeat(64)}});
+ registerMaterial(registry,{id:'steel',name:'Steel'});
+ registerTexture(registry,{id:'tex',mimeType:'image/png',width:4,height:4,byteLength:64});
+ assignMaterial(registry,{assetId:'alpha',materialId:'steel',textureIds:['tex']});
+ setDependencies(registry,{assetId:'alpha',dependencies:['beta']});
+ setDependencies(registry,{assetId:'beta',dependencies:['alpha']});
+ const validation=validateAssetRegistry(registry);
+ assert.equal(validation.valid,false);
+ assert.ok(validation.errors.some(e=>/cycle/.test(e)));
+ const dedupe=deduplicateAssets(registry);
+ assert.equal(dedupe.duplicates.length,1);
+ assert.deepEqual(dedupe.duplicates[0].ids,['beta','gamma']);
+ assert.equal(dedupe.unique,2);
+ const deps=trackDependencies(registry);
+ assert.equal(deps.valid,false);
+ // fixing the cycle restores validity
+ registry.dependencies.length=0;
+ setDependencies(registry,{assetId:'alpha',dependencies:['beta']});
+ assert.equal(validateAssetRegistry(registry).valid,true);
+ assert.throws(()=>assignMaterial(registry,{assetId:'alpha',materialId:'nope'}),/material/);
+ assert.throws(()=>registerTexture(registry,{id:'tex',mimeType:'image/png',width:4,height:4,byteLength:64}),/Duplicate/);
+ assert.throws(()=>registerTexture(registry,{id:'ktx',mimeType:'image/ktx2',width:4,height:4,byteLength:64}),/PNG or JPEG/);
+});
+
+// ------------------------------------------------------------ thumbnails
+test('thumbnails are deterministic PNGs with the requested dimensions',()=>{
+ const first=renderThumbnailPNG(cube(),{width:32,height:32});
+ const second=renderThumbnailPNG(cube(),{width:32,height:32});
+ assert.equal(digest(first),digest(second));
+ assert.deepEqual(Array.from(first.subarray(0,8)),[137,80,78,71,13,10,26,10]);
+ const view=new DataView(first.buffer,first.byteOffset);
+ assert.equal(view.getUint32(16,false),32);
+ assert.equal(view.getUint32(20,false),32);
+ const points=renderThumbnailPNG([{x:0,y:0,z:0},{x:1,y:1,z:1}],{width:16,height:16});
+ assert.deepEqual(Array.from(points.subarray(0,8)),[137,80,78,71,13,10,26,10]);
+ assert.throws(()=>renderThumbnailPNG(cube(),{width:512,height:32}),/range/);
+});
+
+// ------------------------------------------------------------ animation
+function animatedGltf(){
+ const times=new Float32Array([0,1]);
+ const values=new Float32Array([0,0,0,1,2,3]);
+ const buffer=new Uint8Array(times.byteLength+values.byteLength);
+ buffer.set(new Uint8Array(times.buffer),0);
+ buffer.set(new Uint8Array(values.buffer),times.byteLength);
+ let binary='';for(const b of buffer)binary+=String.fromCharCode(b);
+ const base64=Buffer.from(buffer).toString('base64');
+ const gltf={asset:{version:'2.0'},scene:0,scenes:[{nodes:[0]}],nodes:[{name:'door'}],
+  buffers:[{byteLength:buffer.length,uri:'data:application/octet-stream;base64,'+base64}],
+  bufferViews:[{buffer:0,byteOffset:0,byteLength:8},{buffer:0,byteOffset:8,byteLength:24}],
+  accessors:[{bufferView:0,componentType:5126,count:2,type:'SCALAR'},{bufferView:1,componentType:5126,count:2,type:'VEC3'}],
+  animations:[{name:'door-slide',samplers:[{input:0,output:1,interpolation:'LINEAR'}],channels:[{sampler:0,target:{node:0,path:'translation'}}]}]};
+ return new TextEncoder().encode(JSON.stringify(gltf));
+}
+
+test('animation inspection reads bounded LINEAR tracks and refuses foreign interpolation',()=>{
+ const tracks=readAnimationTracks(animatedGltf());
+ assert.equal(tracks.animations.length,1);
+ assert.equal(tracks.animations[0].tracks.length,1);
+ const track=tracks.animations[0].tracks[0];
+ assert.equal(track.path,'translation');
+ assert.equal(track.interpolation,'LINEAR');
+ assert.deepEqual(track.times,[0,1]);
+ assert.deepEqual(track.values,[0,0,0,1,2,3]);
+ const doc=JSON.parse(new TextDecoder().decode(animatedGltf()));
+ doc.animations[0].samplers[0].interpolation='CUBICSPLINE';
+ assert.throws(()=>readAnimationTracks(new TextEncoder().encode(JSON.stringify(doc))),/LINEAR and STEP/);
+ doc.animations[0].samplers[0].interpolation='LINEAR';
+ doc.animations[0].channels[0].target.path='weights';
+ assert.throws(()=>readAnimationTracks(new TextEncoder().encode(JSON.stringify(doc))),/path/);
+ doc.animations[0].channels[0].target.path='translation';
+ doc.buffers[0].uri='https://example.com/external.bin';
+ assert.throws(()=>readAnimationTracks(new TextEncoder().encode(JSON.stringify(doc))),/External buffers/);
+});
+
+// ------------------------------------------------------------ determinism
+test('the whole export chain is byte-reproducible',()=>{
+ const mesh=cube();
+ const a=encodeGlb([mesh],[],{title:'Deterministic',revision:'r1'});
+ const b=encodeGlb([mesh],[],{title:'Deterministic',revision:'r1'});
+ assert.equal(digest(a),digest(b));
+ const objA=encodeObj([optimizeMesh(mesh).mesh]);
+ const objB=encodeObj([optimizeMesh(mesh).mesh]);
+ assert.equal(objA,objB);
+ const stlA=encodeStlBinary([decimateMesh(mesh,{targetRatio:0.5}).mesh]);
+ const stlB=encodeStlBinary([decimateMesh(mesh,{targetRatio:0.5}).mesh]);
+ assert.equal(digest(stlA),digest(stlB));
+});
