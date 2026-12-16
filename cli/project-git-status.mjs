@@ -3,13 +3,14 @@
 import {execFileSync} from 'node:child_process';
 import {realpathSync,statSync} from 'node:fs';
 import {devNull} from 'node:os';
+import {platform} from 'node:process';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
 const MAX_OUTPUT=4*1024*1024;
 function git(cwd,args){
  const env=Object.fromEntries(Object.entries(process.env).filter(([k])=>!/^GIT_/i.test(k)));
- Object.assign(env,{GIT_OPTIONAL_LOCKS:'0',GIT_TERMINAL_PROMPT:'0',GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:devNull,LC_ALL:'C'});
+ Object.assign(env,{GIT_OPTIONAL_LOCKS:'0',GIT_TERMINAL_PROMPT:'0',GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:platform==='win32'?'NUL':devNull,LC_ALL:'C'});
  try{return execFileSync('git',['--no-optional-locks','-c','core.fsmonitor=false','-c','core.untrackedCache=false',...args],{cwd,env,encoding:'utf8',timeout:15000,maxBuffer:MAX_OUTPUT,stdio:['ignore','pipe','pipe']});}
  catch{throw Error('Local Git status unavailable (missing Git, invalid checkout, timeout or output limit)');}
 }
