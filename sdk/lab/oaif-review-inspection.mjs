@@ -1,0 +1,50 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+// Internal parsed-record validator. Call inspectPinnedReview for actual bytes.
+export function inspectReviewRecord(report) {
+ const obj=x=>x!==null&&typeof x==="object"&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
+ const keys=(x,fields)=>obj(x)&&Object.keys(x).length===fields.length&&fields.every(k=>Object.hasOwn(x,k));
+ const require=ok=>{if(!ok)throw new TypeError("invalid OAIF review record");};
+ const id=x=>typeof x==="string"&&x.length<=64&&/^[A-Za-z][A-Za-z0-9._-]*$/.test(x)&&!/\s/.test(x);
+ const digest=x=>typeof x==="string"&&x.length===64&&/^[a-f0-9]{64}$/.test(x);
+ const uint=x=>Number.isSafeInteger(x)&&x>=0;
+ const diagnostic="draft.oaif.diagnostic-correlation/1",measurement="draft.oaif.resource-measurement/1";
+ require(keys(report,["schema","scope","authority","normative_admission","acceptance","target","provenance","records","source_summary"])&&
+ report.schema==="zarc.oaif-observation-review/1"&&report.scope==="READ_ONLY_REVIEW"&&report.authority==="zarc-labs/ZARC"&&report.normative_admission===false&&report.acceptance==="NOT RUN"&&obj(report.provenance)&&obj(report.source_summary)&&Array.isArray(report.records)&&report.records.length<=4096);
+ const t=report.target;
+ require(keys(t,["repository","commit","profile_blob","validator_blob","contract","revision"])&&t.repository==="zarc-labs/OAIF"&&
+ t.commit==="0741c52b534628dc2db5bd291031c0db177e5a1f"&&t.profile_blob==="31c43f17740bd1fe5c2b1bedcf580ba5083a9de5"&&t.validator_blob==="bd4e41633d0ebbc69a82f61557f7cbc68bb2d7eb"&&t.revision==="1.0.0"&&[diagnostic,measurement].includes(t.contract));
+ const rows=[],seen=new Set(),units={"memory-peak":"B","storage-read":"B","storage-write":"B","cpu-time":"ns","energy":"uJ","network-received":"B","network-sent":"B"};
+ for(const r of report.records){
+  require(obj(r)&&r.contract===t.contract&&r.revision===t.revision);
+  if(t.contract===diagnostic){
+   require(keys(r,["contract","revision","correlation","producer","epoch","clock_domain","timestamp_ms","quality","build_sha256","configuration_sha256"])&&
+    [r.correlation,r.producer,r.epoch,r.clock_domain].every(id)&&uint(r.timestamp_ms)&&["valid","degraded","unknown","unavailable"].includes(r.quality)&&digest(r.build_sha256)&&digest(r.configuration_sha256));
+   const key=r.correlation+"\0"+r.producer;require(!seen.has(key));seen.add(key);
+   rows.push({correlation:r.correlation,producer:r.producer,epoch:r.epoch,clock_domain:r.clock_domain,timestamp_ms:r.timestamp_ms,quality:r.quality});
+  }else{
+   const available=r.status==="available";
+   require(keys(r,["contract","revision","measurement","scope","origin","quantity","unit","clock_domain","epoch","interval_start","interval_end","status",available?"value":"reason"])&&
+    [r.measurement,r.clock_domain,r.epoch].every(id)&&["host-process","host-domain","supplied-samples"].includes(r.scope)&&
+    (r.scope==="supplied-samples"?r.origin==="supplied":r.origin==="observed")&&Object.hasOwn(units,r.quantity)&&r.unit===units[r.quantity]&&
+    uint(r.interval_start)&&uint(r.interval_end)&&r.interval_start<=r.interval_end&&
+    (available?uint(r.value):r.status==="unavailable"&&["unsupported","not-observed","invalid-source","out-of-range"].includes(r.reason)));
+   rows.push({measurement:r.measurement,scope:r.scope,origin:r.origin,quantity:r.quantity,unit:r.unit,clock_domain:r.clock_domain,epoch:r.epoch,interval_start:r.interval_start,interval_end:r.interval_end,status:r.status,...(available?{value:r.value}:{reason:r.reason})});
+  }
+ }
+ return {schema:"studio.oaif-offline-inspection/1",scope:"READ_ONLY_REVIEW",source_authority:"zarc-labs/ZARC",normative_admission:false,acceptance:"NOT RUN",target:{...t},row_count:rows.length,rows,portable_clock_order:"NOT ESTABLISHED",source_summary_inspected:false};
+}
+
+export async function inspectPinnedReview(bytes,expectedSha256){
+ if(!(bytes instanceof Uint8Array)||bytes.byteLength===0||bytes.byteLength>2*1024*1024||
+    typeof expectedSha256!=="string"||expectedSha256.length!==64||!/^[a-f0-9]{64}$/.test(expectedSha256))
+    throw new TypeError("invalid pinned review input");
+ const snapshot=new Uint8Array(bytes);
+ if(!globalThis.crypto?.subtle)throw new TypeError("local SHA-256 verification unavailable");
+ const actual=Array.from(new Uint8Array(await globalThis.crypto.subtle.digest("SHA-256",snapshot)),b=>b.toString(16).padStart(2,"0")).join("");
+ if(actual!==expectedSha256)throw new TypeError("review digest mismatch");
+ let report;
+ try{report=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(snapshot));}
+ catch{throw new TypeError("invalid review JSON");}
+ return {...inspectReviewRecord(report),source_record_sha256:actual};
+}

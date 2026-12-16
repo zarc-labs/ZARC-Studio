@@ -47,3 +47,98 @@ From AUD-XREF (read-only audit, 2026-12-16): the task ledger is generated from t
 ## Follow-up review corrections
 
 The feature gate now requires validated bound INTERNAL TEST evidence (manual review and arbitrary labels do not qualify). Maturity L2-L4 are explicitly candidate classifications; historical blob pins and feature-level test links are counted separately from admitted evidence. L5 requires the existing register evidence validator, including matching trace/register records and source digests. The generated chain now distinguishes CANDIDATE_TRACE, CANDIDATE_FEATURE, LINKED and MISSING. Duplicate trace identities and absent evidence records are refused. OAIF checkout selection verifies the local Git origin, exact clean revision and refuses ambiguous discovery; it remains a read-only draft review, not normative admission.
+
+## Closure wave W8 review note (2026-12-16)
+
+Re-assessment of the remaining bulk claims (S60-11/S60-20) with the register
+tooling on the current tree: `python tools/features.py` reports 39 features
+(IMPLEMENTED 39) with a consistent 71-requirement matrix;
+`PYTHONPATH=src python tools/register.py --check` and
+`PYTHONPATH=src python tools/verify.py --check` pass with 71 unique
+requirements, 9 TESTED, 0 accepted. Candidate trace links were extended
+honestly via `tools/de-trace-source-links.mjs` (43 requirements gained
+CANDIDATE design/source/test-case pins derived from features.json and the
+symbols their named tests import; 8 requirements were skipped because no
+realizing feature names an existing test file — recorded, not filled). The
+maturity ladder was regenerated (`python tools/maturity.py --self-test` 19
+negative cases; `--generate`): Design/Source Code/Test Case CANDIDATE_TRACE
+rose from 20 to 63 of 71; Test Execution stays 6/71 because only the register
+evidence validator admits it, and no evidence was invented to raise it.
+
+Remaining procedure for full closure of S60-11/S60-20 (recorded, not done):
+each of the 616 bulk-stamped ledger IN_PROGRESS claims must be individually
+re-adjudicated against source realization or demoted; the task ledger still
+derives from the older `requirements/studio-directive.md` (12 of 38 mission
+streams unrepresented). This is a per-claim review campaign, too large to
+complete inside one closure wave; no claim was silently closed here.
+
+S60-13 upstream/ledger trace-link validation stays blocked: ZARC PR #1367
+(verify-renode root-cause fix) is still OPEN as of 2026-12-16 (checked with
+`gh pr view 1367 --repo zarc-labs/ZARC`), so the ZARC native-verification CI
+re-run (S02-21) and the post-merge RTM re-run (S02-20) cannot honestly be
+executed. The OAIF zero requirement-level links and the stale runtime pin
+remain recorded above. `tools/maturity.py --self-test` and `--generate` were
+re-run and their publications regenerated on this tree.
+
+## Closure wave W8 continuation note (2026-12-16, second pass)
+
+The W8 trace derivation was tightened to the repository's real trace
+contract before this wave closed it. `tools/de-trace-source-links.mjs` now
+pins only unique anchors: a source selector must occur exactly once in its
+pinned file (the contract `tests/source-trace.test.mjs` enforces), source
+candidates are restricted to tracked `lab/` modules the named tests import,
+test selectors are unique test titles, and every record carries a workflow
+pin (`.github/workflows/verify.yml`, job `verify`) alongside design and
+source blobs. This is a strengthening: free-form "imported by" selectors
+were replaced by resolvable anchors, and requirements that cannot be
+anchored are skipped, not approximated. Consequence: Design/Source Code
+CANDIDATE_TRACE is 56 of 71 (not the 63 in the first-pass note above) with
+15 honest MISSING, Test Case 56 CANDIDATE_TRACE + 12 CANDIDATE_FEATURE + 3
+MISSING, Build Artifact CANDIDATE_TRACE 48 of 71; Test Execution stays 6/71.
+`requirements/trace.json`, `docs/maturity-ladder.json` and
+`docs/maturity-ladder.md` were regenerated via `tools/de-trace-source-links.mjs
+--apply` and `python tools/maturity.py --generate`; the maturity self-test
+now enforces 20 negative cases. `tests/maturity-ladder.test.mjs` was aligned
+with the committed build-artifact wave: it still refuses LINKED build
+artifacts (which would require a signed build artifact that does not exist),
+still refuses any architecture or release-decision linkage, and keeps every
+prior anti-fabrication assertion — an alignment with a strictly narrower
+allowed state set, not a weakening.
+
+S48-10 secure-communication surface: `services/collaboration-http.mjs` now
+sends `Strict-Transport-Security: max-age=31536000` on every TLS response,
+and `tests/de-secure-comms.test.mjs` enforces the documented guarantees
+against the live transport: TLS 1.2 handshakes refused (TLS 1.3 minimum),
+HSTS on API and static responses, oversized bodies refused before any
+service call, revoked credentials denied over the live transport, and the
+plain local server refusing browser-style requests (Origin /
+Sec-Fetch-Site) by construction.
+
+S61-11: the full automated suite was executed on this tree via `npm test`
+(tools/run-tests.mjs) and the verbatim output is committed as
+`evidence/node-tests-w8-2026-12-16.txt`; the entry is recorded in
+`evidence/README.md`. This is one internal execution, not CI and not an
+independent review; requirement verdicts are unchanged (9 of 71 with
+internal evidence, none accepted).
+
+S02-20/S02-21/S60-13 remain blocked on ZARC PR #1367, re-checked OPEN on
+2026-12-16 (`gh pr view 1367 --repo zarc-labs/ZARC`). The exact remaining
+procedure after it merges: re-run the ZARC native-verification CI
+(verify-renode/p01-hpc) on the fixed main and commit results (S02-21);
+re-run TR-18 RTM generation and assess Studio trace.json upstream
+allocation (S02-20); re-validate upstream/ledger trace links and refresh
+the runtime pin assessment (S60-13).
+
+Gate update (2026-12-16, end of W8 wave): ZARC PR #1367 MERGED at
+2026-12-16T21:40:05Z into ZARC main `3fa75bee` (checked with
+`gh pr view 1367 --repo zarc-labs/ZARC`; the earlier OPEN observation in
+this note predates the merge by minutes). The blocking dependency for
+S02-20/S02-21/S60-13 is therefore cleared, but no result is claimed here:
+the "Consolidated main verification" run for `3fa75bee` was still
+`in_progress` at wave close, and the TR-18 RTM re-run (ZARC #1366) is
+being watched by the traceability-programme session (merge on green).
+Remaining procedure once that run is green: commit the verify-renode/p01-hpc
+results (S02-21), re-run TR-18 RTM generation and assess Studio trace.json
+upstream allocation (S02-20), and re-validate upstream/ledger trace links
+plus refresh the runtime-pin assessment (S60-13). Nothing in this wave
+promotes a verdict, an acceptance or an upstream claim.

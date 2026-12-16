@@ -1,0 +1,266 @@
+/* SPDX-License-Identifier: MIT */
+// Trusted-host runtime service-session manager for ZARC runtime integration
+// (mission §25). The manager owns the discover → configure → deploy → start →
+// observe → stop lifecycle over an INJECTED transport. Two transports ship:
+//
+//  - bridge-transport.mjs wraps the existing runtime/bridge.mjs mechanisms
+//    (fixed profiles, bwrap namespacing, sha256-chained retained evidence).
+//    That path genuinely compiles and executes pinned upstream ZARC sources and
+//    is Linux/CI-only. It is the only real-upstream transport.
+//  - loopback-transport.mjs is a documented in-process FIXTURE for isolated
+//    development tests. Per mission §25 a mock is never evidence of real
+//    runtime integration, so every loopback artifact is tagged
+//    evidence_class:'FIXTURE' and real_interop:false.
+//
+// The interactive-grant block (runtime/bridge.py BLOCKED['runtime-interactive-
+// grant'], bridge.mjs refusal) is preserved exactly: this manager refuses the
+// same interactive capabilities with the same refusal and never offers a path
+// around it. Physical/interactive control stays gated as the repository
+// defines it.
+
+import {createHash} from 'node:crypto';
+import {appendFileSync} from 'node:fs';
+
+export const SESSION_SCHEMA='zarc-studio.runtime-service-session/1';
+export const MESSAGE_SCHEMA='zarc-studio.runtime-session-message/1';
+export const SESSION_STATES=Object.freeze(['DISCOVERED','CONFIGURED','DEPLOYED','RUNNING','STOPPED','FAILED']);
+// The transitions the session state machine admits. Anything else is refused.
+export const SESSION_TRANSITIONS=Object.freeze({
+ DISCOVERED:Object.freeze(['CONFIGURED']),
+ CONFIGURED:Object.freeze(['DEPLOYED']),
+ DEPLOYED:Object.freeze(['RUNNING']),
+ RUNNING:Object.freeze(['STOPPED','FAILED']),
+ STOPPED:Object.freeze([]),
+ FAILED:Object.freeze([]),
+});
+// Mirrors runtime/bridge.mjs: these capabilities are never exposed through the
+// bridge and this manager refuses them identically.
+export const INTERACTIVE_CAPABILITIES=Object.freeze(['step','stimulus','reset','pause','live-control','physical-health']);
+export const INTERACTIVE_REFUSAL='This provider does not expose interactive control through the bridge.';
+export const EVENT_LIMIT=1024;
+export const PROVIDER_LIMIT=64;
+
+const fail=message=>{throw new TypeError(message);};
+const require=(ok,message)=>{if(!ok)fail(message);};
+const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+const ident=x=>typeof x==='string'&&x.length<=64&&/^[A-Za-z][A-Za-z0-9._-]*$/.test(x);
+const token=x=>typeof x==='string'&&x.length<=64;
+const digest=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+const canonical=value=>{
+ if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';
+ if(value!==null&&typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';
+ return JSON.stringify(value);
+};
+const sha256=value=>createHash('sha256').update(typeof value==='string'?value:canonical(value),'utf8').digest('hex');
+
+// ---------------------------------------------------------------------------
+// Evidence ledger. Persisted, hash-chained, append-only session evidence:
+// every entry carries the digest of the previous entry, so a retained ledger
+// can be re-verified end to end. The memory ledger keeps entries in process;
+// the file ledger appends one canonical JSON line per entry.
+// ---------------------------------------------------------------------------
+export function createMemoryLedger(){
+ const entries=[];let previous=null;
+ return {
+  kind:'memory',
+  entries:()=>entries.slice(),
+  append(event){
+   require(plain(event),'ledger event must be a plain object');
+   const entry={ordinal:entries.length,prev_sha256:previous,event:JSON.parse(JSON.stringify(event))};
+   entry.sha256=sha256(entry);
+   previous=entry.sha256;entries.push(entry);
+   return entry;
+  },
+  digest(){return previous??sha256([]);},
+ };
+}
+
+export function createFileLedger(path,{appendEntry}={}){
+ // The writer is injected so the manager itself holds no filesystem policy;
+ // the default writer appends one canonical JSON line and re-reads nothing.
+ const write=appendEntry??(line=>{appendFileSync(path,line,'utf8');});
+ const entries=[];let previous=null;
+ return {
+  kind:'file',path,
+  entries:()=>entries.slice(),
+  append(event){
+   require(plain(event),'ledger event must be a plain object');
+   const entry={ordinal:entries.length,prev_sha256:previous,event:JSON.parse(JSON.stringify(event))};
+   entry.sha256=sha256(entry);
+   previous=entry.sha256;entries.push(entry);
+   write(JSON.stringify(entry)+'\n');
+   return entry;
+  },
+  digest(){return previous??sha256([]);},
+ };
+}
+
+// Re-verify a retained ledger chain. Returns {entries, valid, broken_at}.
+export function verifyLedgerChain(entries){
+ let previous=null;
+ for(const [index,entry] of entries.entries()){
+  if(!plain(entry)||entry.ordinal!==index||entry.prev_sha256!==previous)return {entries:entries.length,valid:false,broken_at:index};
+  const {sha256:self,...rest}=entry;
+  if(sha256(rest)!==self)return {entries:entries.length,valid:false,broken_at:index};
+  previous=self;
+ }
+ return {entries:entries.length,valid:true,broken_at:null};
+}
+
+// ---------------------------------------------------------------------------
+// Transport contract. A transport must provide:
+//   discover()                       → discovery payload (see bridge-transport)
+//   deploy(configuration)            → deployment record
+//   execute(deployment, {onEvent})   → terminal session result
+//   cancel()                         → request cancellation of a running execute
+// and must declare evidence_class and real_interop so the manager can never
+// mistake a fixture for real upstream interop.
+// ---------------------------------------------------------------------------
+function assertTransport(transport){
+ require(plain(transport),'a transport object is required');
+ for(const method of ['discover','deploy','execute','cancel'])require(typeof transport[method]==='function','transport.'+method+' is required');
+ require(typeof transport.evidence_class==='string'&&transport.evidence_class.length>0,'transport must declare evidence_class');
+ require(typeof transport.real_interop==='boolean','transport must declare real_interop');
+ require(transport.evidence_class==='FIXTURE'?(transport.real_interop===false):true,'a fixture transport must declare real_interop:false');
+ return transport;
+}
+
+function assertDiscovery(payload){
+ require(plain(payload),'discovery payload must be a plain object');
+ require(Array.isArray(payload.providers)&&payload.providers.length<=PROVIDER_LIMIT,'discovery providers bound violated');
+ require(plain(payload.protocol)&&typeof payload.protocol.state==='string','discovery protocol advertisement required');
+ const registrations=payload.providers.map(provider=>{
+  require(plain(provider),'provider entry must be a plain object');
+  require(typeof provider.id==='string'&&ident(provider.id),'provider id required');
+  require(Array.isArray(provider.capabilities),'provider capabilities required');
+  require(Array.isArray(provider.unsupported),'provider unsupported list required');
+  // Interactive capabilities are refused at the session boundary even if a
+  // transport somehow advertises them; the bridge block stays authoritative.
+  const leaked=provider.capabilities.filter(capability=>INTERACTIVE_CAPABILITIES.includes(capability));
+  require(!leaked.length,'interactive capability leaked through discovery: '+leaked.join(', '));
+  return Object.freeze({
+   id:provider.id,
+   version:typeof provider.version==='string'?provider.version:null,
+   mode:typeof provider.mode==='string'?provider.mode:null,
+   health:typeof provider.health==='string'?provider.health:'unknown',
+   capabilities:Object.freeze([...provider.capabilities]),
+   unsupported:Object.freeze(provider.unsupported.map(entry=>({capability:String(entry.capability),reason:String(entry.reason)}))),
+  });
+ });
+ return Object.freeze({registrations,protocol:Object.freeze({...payload.protocol}),origin:typeof payload.origin==='string'?payload.origin:null,real_interop:payload.real_interop===true,evidence_class:payload.evidence_class??'UNDECLARED'});
+}
+
+// ---------------------------------------------------------------------------
+// The session manager.
+// ---------------------------------------------------------------------------
+export function createRuntimeSessionManager({transport,ledger=createMemoryLedger(),sessionId='runtime-session'}={}){
+ assertTransport(transport);
+ require(ident(sessionId),'session id required');
+ let state='DISCOVERED';
+ let discovered=false;
+ let discovery=null,configuration=null,deployment=null,result=null;
+ const events=[];
+ const emit=(kind,event)=>{
+  const entry={kind,ordinal:events.length,...JSON.parse(JSON.stringify(event))};
+  events.push(entry);
+  if(events.length>EVENT_LIMIT)events.splice(0,events.length-EVENT_LIMIT);
+  ledger.append({session:sessionId,kind,ordinal:entry.ordinal,payload:entry});
+  return entry;
+ };
+ const transition=next=>{
+  require(Object.hasOwn(SESSION_TRANSITIONS,state)&&SESSION_TRANSITIONS[state].includes(next),'refused state transition '+state+' → '+next);
+  state=next;
+ };
+ const requireState=expected=>require(state===expected,'session is '+state+', expected '+expected);
+
+ return Object.freeze({
+  schema:SESSION_SCHEMA,
+  session_id:sessionId,
+  evidence_class:transport.evidence_class,
+  real_interop:transport.real_interop,
+  state:()=>state,
+  // discover → DISCOVERED. Service registration entries come from the actual
+  // provider advertisement; nothing is invented for a missing provider.
+  async discover(){
+   require(!discovered,'discovery already completed');
+   const payload=await transport.discover();
+   discovered=true;
+   discovery=assertDiscovery(payload);
+   emit('state',{from:null,to:'DISCOVERED',registrations:discovery.registrations.length,evidence_class:discovery.evidence_class,real_interop:discovery.real_interop});
+   return {state,registrations:discovery.registrations,protocol:discovery.protocol,evidence_class:discovery.evidence_class};
+  },
+  // configure → CONFIGURED. Only a discovered provider may be configured, and
+  // interactive capabilities are refused here exactly as the bridge refuses them.
+  configure({providerId,profile=null,parameters={}}={}){
+   requireState('DISCOVERED');
+   require(ident(providerId),'provider id required');
+   const registration=discovery?.registrations.find(entry=>entry.id===providerId);
+   require(registration,'provider was not discovered: '+providerId);
+   const refused=INTERACTIVE_CAPABILITIES.filter(capability=>registration.capabilities.includes(capability));
+   require(!refused.length,'interactive configuration refused: '+INTERACTIVE_REFUSAL);
+   if(profile!==null){
+    require(typeof profile==='string'&&profile.length<=64,'profile must be a bounded token');
+    require(registration.capabilities.includes('run-batch'),'provider does not advertise run-batch');
+   }
+   configuration=Object.freeze({provider_id:providerId,profile,parameters:JSON.parse(JSON.stringify(parameters??{})),registration_sha256:sha256(registration)});
+   transition('CONFIGURED');
+   emit('state',{from:'DISCOVERED',to:'CONFIGURED',provider_id:providerId,profile});
+   return {state,configuration};
+  },
+  // deploy → DEPLOYED. The deployment record hashes the exact admitted
+  // configuration so retained evidence pins what will execute.
+  async deploy(){
+   requireState('CONFIGURED');
+   require(typeof transport.deploy==='function','transport cannot deploy');
+   const record=await transport.deploy(Object.freeze({provider_id:configuration.provider_id,profile:configuration.profile,parameters:configuration.parameters}));
+   require(plain(record),'deployment record must be a plain object');
+   deployment=Object.freeze({deployment_id:typeof record.deployment_id==='string'?record.deployment_id:'deployment',config_sha256:sha256(configuration),transport:transport.evidence_class,...record});
+   transition('DEPLOYED');
+   emit('state',{from:'CONFIGURED',to:'DEPLOYED',deployment_id:deployment.deployment_id,config_sha256:deployment.config_sha256});
+   return {state,deployment};
+  },
+  // start → RUNNING. Structured log/metric/communication/error events arrive
+  // through the transport observation hook and are retained as events.
+  async start({onEvent=null}={}){
+   requireState('DEPLOYED');
+   transition('RUNNING');
+   emit('state',{from:'DEPLOYED',to:'RUNNING'});
+   const sink=onEvent?event=>{emit(event.kind??'observation',event);onEvent(event);}:event=>emit(event.kind??'observation',event);
+   let terminal;
+   try{terminal=await transport.execute(deployment,{onEvent:sink});}
+   catch(error){
+    const message=String(error).slice(0,2048);
+    emit('error',{message});
+    terminal={state:'FAILED',error:message};
+   }
+   require(plain(terminal),'terminal result must be a plain object');
+   if(!['COMPLETED','FAILED','CANCELLED'].includes(terminal.state))fail('unknown terminal state: '+String(terminal.state));
+   result=Object.freeze({state:terminal.state,error:terminal.error??null,origin:terminal.origin??null,observations:terminal.observations??null,evidence_class:terminal.evidence_class??transport.evidence_class,real_interop:terminal.real_interop===true||transport.real_interop});
+   transition(result.state==='FAILED'?'FAILED':'STOPPED');
+   emit('state',{from:'RUNNING',to:state,terminal:result.state,error:result.error,origin:result.origin});
+   return {state,result};
+  },
+  // stop → cancellation request while RUNNING. The bridge cancellation path is
+  // the only stop mechanism; there is no kill or interactive intervention.
+  stop(){
+   if(state!=='RUNNING')return {stopped:false,reason:'session is '+state};
+   const requested=transport.cancel();
+   emit('stop-requested',{requested:requested!==false});
+   return {stopped:true,reason:'cancellation requested through the transport'};
+  },
+  // Structured inspection of the whole session: state, registrations,
+  // deployment, retained events, metrics and error surface.
+  inspect(){
+   const metrics={events:events.length,log_events:events.filter(e=>e.kind==='log').length,metric_events:events.filter(e=>e.kind==='metric').length,communication_events:events.filter(e=>e.kind==='communication').length,error_events:events.filter(e=>e.kind==='error').length};
+   return Object.freeze({
+    schema:SESSION_SCHEMA,session_id:sessionId,state,evidence_class:transport.evidence_class,real_interop:transport.real_interop,
+    acceptance:'NOT RUN',
+    discovery:discovery?{registrations:discovery.registrations,protocol:discovery.protocol,origin:discovery.origin}:null,
+    configuration,deployment,result,metrics,
+    ledger_digest:ledger.digest(),ledger_entries:ledger.entries().length,
+    events:events.slice(),
+   });
+  },
+  ledger,
+ });
+}
