@@ -1,6 +1,6 @@
 # Studio product features
 
-Published by `tools/features.py` from `requirements/features.json`, the Studio requirement register and the recorded upstream baseline. A feature is a proposed Studio capability; it does not raise a requirement verdict and it never claims upstream approval. A feature may only be marked TESTED when every Studio requirement it realises carries recorded evidence in `requirements/trace.json`; feature-level tests never substitute for requirement evidence.
+Published by `tools/features.py` from `requirements/features.json`, the Studio requirement register and the recorded upstream baseline. A feature is a proposed Studio capability; it does not raise a requirement verdict and it never claims upstream approval. A feature may only be marked TESTED when every Studio requirement it realises carries validated INTERNAL TEST evidence in `requirements/trace.json`; feature-level tests never substitute for requirement evidence.
 
 ## Features
 

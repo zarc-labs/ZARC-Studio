@@ -5,6 +5,7 @@
 // derived sibling discovery, then an actionable reason naming the layout.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -18,6 +19,15 @@ import {
 } from '../tools/oaif-consumer-source.mjs';
 
 const temporary = [];
+const initOaif = root => {
+ mkdirSync(root, { recursive: true });
+ const git = args => execFileSync('git', ['-C', root, ...args], { stdio: 'ignore' });
+ git(['init']);
+ git(['-c', 'user.name=OAIF Test', '-c', 'user.email=oaif-test@example.invalid', 'commit', '--allow-empty', '-m', 'fixture']);
+ git(['remote', 'add', 'origin', 'https://github.com/zarc-labs/OAIF.git']);
+ return root;
+};
+
 const scratch = () => {
  const directory = mkdtempSync(join(tmpdir(), 'oaif-root-'));
  temporary.push(directory);
@@ -53,11 +63,12 @@ test('the documented default resolves when it exists', async () => {
  const studio = join(base, 'workspace', 'studio');
  const oaif = join(base, 'OAIF');
  mkdirSync(studio, { recursive: true });
- mkdirSync(oaif);
+ initOaif(oaif);
  const inspected = await inspectOaifRoot({ env: {}, repositoryRoot: studio });
  assert.equal(inspected.available, true);
  assert.equal(inspected.source, 'default');
  assert.equal(inspected.root, oaif);
+ assert.match(inspected.revision, /^[0-9a-f]{40}$/);
 });
 
 test('a relocated worktree finds the OAIF checkout by sibling discovery', async () => {
@@ -67,7 +78,7 @@ test('a relocated worktree finds the OAIF checkout by sibling discovery', async 
  const worktree = join(base, 'group', 'studio-wt', 'w1-reconcile');
  const oaif = join(base, 'OAIF');
  mkdirSync(worktree, { recursive: true });
- mkdirSync(oaif);
+ initOaif(oaif);
  const inspected = await inspectOaifRoot({ env: {}, repositoryRoot: worktree });
  assert.equal(inspected.available, true);
  assert.equal(inspected.source, 'sibling');
@@ -105,4 +116,19 @@ test('with nothing to find the reason names the expected sibling layout', async 
  const discovery = await discoverOaifSibling({ repositoryRoot: studio });
  assert.equal(discovery.root, null);
  assert.ok(discovery.tried.length >= 1);
+});
+
+test('automatic discovery refuses named impostors and ambiguous verified checkouts', async () => {
+ const base = scratch();
+ const studio = join(base, 'group', 'worktree', 'studio');
+ mkdirSync(studio, { recursive: true });
+ mkdirSync(join(base, 'OAIF'));
+ assert.equal((await discoverOaifSibling({ repositoryRoot: studio })).root, null);
+ initOaif(join(base, 'OAIF-one'));
+ initOaif(join(base, 'OAIF-two'));
+ const ambiguous = await discoverOaifSibling({ repositoryRoot: studio });
+ assert.equal(ambiguous.root, null);
+ assert.equal(ambiguous.ambiguous, true);
+ const explicit = await inspectOaifRoot({ env: { OAIF_STUDIO_ROOT: join(base, 'OAIF-one') }, repositoryRoot: studio });
+ assert.equal(explicit.available, true);
 });

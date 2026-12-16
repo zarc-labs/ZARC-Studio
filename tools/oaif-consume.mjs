@@ -3,7 +3,7 @@
 // Usage: node tools/oaif-consume.mjs
 //
 // Checkout resolution order: OAIF_STUDIO_ROOT, then the documented default
-// ../../OAIF, then git-remote-derived sibling discovery over the checkout's
+// ../../OAIF, then verified Git checkout discovery over the checkout's
 // ancestors (so programme worktrees and relocated checkouts resolve without
 // configuration); if nothing is found the report carries an actionable reason
 // naming the expected sibling layout.

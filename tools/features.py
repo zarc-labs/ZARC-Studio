@@ -28,6 +28,7 @@ FEATURES = ROOT / 'requirements/features.json'
 REGISTER = ROOT / 'requirements/register.json'
 SNAPSHOT = ROOT / 'requirements/upstream-baseline.json'
 TRACE = ROOT / 'requirements/trace.json'
+EVIDENCE = ROOT / 'requirements/evidence.json'
 PUBLICATION = ROOT / 'docs/features.md'
 
 STATES = ('PROPOSED', 'IMPLEMENTED', 'TESTED')
@@ -48,22 +49,27 @@ def load():
     return document, register, snapshot
 
 
-def evidenced_requirements():
-    """Requirement IDs whose authoritative trace record carries recorded evidence.
+try:
+    from . import register as register_checks
+except ImportError:
+    import register as register_checks
 
-    A feature state of TESTED claims automated verification of the capability.
-    The only admissible proof is a recorded verification evidence row in
-    `requirements/trace.json`; a feature may never sit above the evidence its
-    requirements actually carry (mission §42, §60).
-    """
-    if not TRACE.is_file():
-        raise FeaturesError('missing requirements/trace.json')
-    trace = json.loads(TRACE.read_text(encoding='utf-8'))
-    records = trace.get('records')
-    if not isinstance(records, list) or not records:
-        raise FeaturesError('trace.json has no records')
-    return {record['requirement_id'] for record in records
-            if isinstance(record.get('evidence'), str) and record['evidence'] not in ('', 'NOT RUN')}
+
+def automated_evidence_ids(reqs, by_vid):
+    return {item['id'] for item in reqs
+            if item.get('evidence') == 'INTERNAL TEST'
+            and by_vid.get(item['verification_id'], {}).get('kind') == 'internal-test'}
+
+
+def evidenced_requirements():
+    """Only validated internal automated test evidence admits TESTED features."""
+    try:
+        reqs = register_checks.check_register(register_checks.load(REGISTER))
+        register_checks.check_trace(reqs, register_checks.load(TRACE))
+        records = register_checks.check_evidence(reqs, register_checks.load(EVIDENCE))
+    except register_checks.RegisterError as error:
+        raise FeaturesError(str(error)) from error
+    return automated_evidence_ids(reqs, records)
 
 
 def check_document(document, requirement_ids, baseline_ids, exists, evidenced=frozenset()):
@@ -153,7 +159,7 @@ def render(document, register, snapshot):
         'Published by `tools/features.py` from `requirements/features.json`, the Studio requirement '
         'register and the recorded upstream baseline. A feature is a proposed Studio capability; it '
         'does not raise a requirement verdict and it never claims upstream approval. A feature may '
-        'only be marked TESTED when every Studio requirement it realises carries recorded evidence '
+        'only be marked TESTED when every Studio requirement it realises carries validated INTERNAL TEST evidence '
         'in `requirements/trace.json`; feature-level tests never substitute for requirement evidence.',
         '',
         '## Features',
@@ -249,6 +255,13 @@ def self_test():
                       evidenced={'STU-GOV-001'}):
         raise FeaturesError(f'feature fixture is not valid: {check_document(document, requirement_ids, baseline_ids, lambda path: True, evidenced={"STU-GOV-001"})}')
     cases = []
+    sample = {'id': 'STU-GOV-001', 'verification_id': 'V', 'evidence': 'INTERNAL REVIEW'}
+    if automated_evidence_ids([sample], {'V': {'kind': 'internal-review'}}):
+        raise FeaturesError('manual review must not admit TESTED features')
+    if automated_evidence_ids([dict(sample, evidence='UNKNOWN')], {'V': {'kind': 'internal-test'}}):
+        raise FeaturesError('unknown evidence must not admit TESTED features')
+    if automated_evidence_ids([dict(sample, evidence='INTERNAL TEST')], {}):
+        raise FeaturesError('unbound evidence must not admit TESTED features')
 
     def case(name, mutate, needle):
         item = copy.deepcopy(document)

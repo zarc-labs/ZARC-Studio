@@ -50,61 +50,68 @@ export function resolveOaifRoot({ env = process.env, repositoryRoot = REPOSITORY
  return { root: resolve(repositoryRoot, DEFAULT_ROOT_SPECIFIER), source: 'default', specifier: DEFAULT_ROOT_SPECIFIER };
 }
 
-/**
- * Git-remote-derived sibling discovery for worktree and relocated layouts:
- * walk the ancestors of the Studio checkout (bounded) and look for an OAIF
- * checkout directory sitting beside them. Read-only; returns the first
- * candidate directory found and every ancestor it tried.
- */
+/** Validate the actual checkout identity, not its directory name. */
+function checkoutIdentity(root) {
+ const git = args => execFileSync('git', ['-C', root, ...args],
+  { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 5000, windowsHide: true }).trim();
+ try {
+  const top = resolve(git(['rev-parse', '--show-toplevel']));
+  const comparable = path => process.platform === 'win32' ? resolve(path).toLowerCase() : resolve(path);
+  if (comparable(top) !== comparable(root)) return null;
+  const origin = git(['remote', 'get-url', 'origin']);
+  if (!/^(?:https:\/\/github\.com\/|ssh:\/\/git@github\.com\/|git@github\.com:)zarc-labs\/oaif(?:\.git)?\/?$/i.test(origin)) return null;
+  const revision = git(['rev-parse', '--verify', 'HEAD^{commit}']);
+  if (!/^[0-9a-f]{40}$/.test(revision)) return null;
+  if (git(['status', '--porcelain', '--untracked-files=all'])) return null;
+  return { origin, revision };
+ } catch { return null; }
+}
+
+/** Find verified OAIF checkouts in the bounded ancestor walk; refuse ambiguity. */
 export async function discoverOaifSibling({ repositoryRoot = REPOSITORY_ROOT } = {}) {
  const tried = [];
+ const matches = [];
  let ancestor = dirname(resolve(repositoryRoot));
  for (let depth = 0; depth < DISCOVERY_ANCESTOR_LIMIT && ancestor !== dirname(ancestor); depth += 1) {
   tried.push(ancestor);
   let entries;
-  try {
-   entries = await readdir(ancestor, { withFileTypes: true });
-  } catch {
-   entries = [];
+  try { entries = await readdir(ancestor, { withFileTypes: true }); }
+  catch { entries = []; }
+  for (const entry of entries.filter(entry => entry.isDirectory() && /oaif/i.test(entry.name))) {
+   const root = join(ancestor, entry.name);
+   const identity = checkoutIdentity(root);
+   if (identity) matches.push({ root, name: entry.name, specifier: `${entry.name} (sibling discovery under ${ancestor})`, ...identity });
   }
-  const directories = entries.filter(entry => entry.isDirectory());
-  const match = directories.find(entry => entry.name === 'OAIF')
-   || directories.find(entry => /oaif/i.test(entry.name));
-  if (match) return { root: join(ancestor, match.name), name: match.name, specifier: `${match.name} (sibling discovery under ${ancestor})`, tried };
   ancestor = dirname(ancestor);
  }
- return { root: null, name: null, specifier: null, tried };
+ if (matches.length === 1) return { ...matches[0], tried };
+ return { root: null, name: null, specifier: null, tried, ambiguous: matches.length > 1 };
 }
 
-/** Report whether the resolved checkout is a readable directory, with a reason either way. */
+/** Resolve a clean OAIF checkout and report its exact committed revision. */
 export async function inspectOaifRoot({ env = process.env, repositoryRoot = REPOSITORY_ROOT } = {}) {
  const root = resolveOaifRoot({ env, repositoryRoot });
  let directory;
- try {
-  directory = await stat(root.root);
- } catch {
-  directory = null;
- }
- if (directory?.isDirectory()) return { ...root, available: true, reason: null };
- if (directory) {
+ try { directory = await stat(root.root); } catch { directory = null; }
+ if (directory && !directory.isDirectory()) {
   return absent(root, 'OAIF checkout path ' + root.root + ' is not a directory; set ' + ROOT_ENVIRONMENT_VARIABLE + ' to a sibling OAIF checkout');
  }
- if (root.source === 'environment') {
-  return absent(root, 'OAIF checkout not found at ' + root.root + ' (resolved from ' + root.source + ' "' + root.specifier + '"); set ' + ROOT_ENVIRONMENT_VARIABLE + ' to a sibling OAIF checkout to consume OAIF draft contracts');
+ if (directory?.isDirectory()) {
+  const identity = checkoutIdentity(root.root);
+  if (identity) return { ...root, ...identity, available: true, reason: null };
+  if (root.source === 'environment') return absent(root, 'OAIF checkout identity or clean revision could not be verified at ' + root.root + '; set ' + ROOT_ENVIRONMENT_VARIABLE + ' to a clean zarc-labs/OAIF checkout');
  }
- // The documented default is absent: try git-remote-derived sibling discovery
- // so relocated checkouts and programme worktrees resolve without configuration.
+ if (root.source === 'environment') {
+  return absent(root, 'OAIF checkout not found at ' + root.root + ' (resolved from ' + root.source + ' "' + root.specifier + '"); set ' + ROOT_ENVIRONMENT_VARIABLE + ' to a sibling OAIF checkout');
+ }
  const discovery = await discoverOaifSibling({ repositoryRoot });
  if (discovery.root) {
-  const discovered = { root: discovery.root, source: 'sibling', specifier: discovery.specifier };
-  try {
-   const found = await stat(discovered.root);
-   if (found.isDirectory()) return { ...discovered, available: true, reason: null };
-  } catch { /* fall through to the actionable reason */ }
+  return { root: discovery.root, source: 'sibling', specifier: discovery.specifier, origin: discovery.origin, revision: discovery.revision, available: true, reason: null };
  }
+ if (discovery.ambiguous) return absent(root, 'Multiple verified OAIF checkouts found; select one explicitly with ' + ROOT_ENVIRONMENT_VARIABLE);
  const repository = gitRemoteOrigin(repositoryRoot);
  const beside = repository ? `the ${repository} checkout` : 'the Studio checkout';
- return absent(root, 'OAIF checkout not found at ' + root.root + ' (resolved from ' + root.source + ' "' + root.specifier + '"); sibling discovery found no OAIF checkout under ' + (discovery.tried.join(', ') || 'no readable ancestor') + '; expected layout: an OAIF checkout as a sibling directory beside ' + beside + ' (for example C:\\workspace\\OAIF next to C:\\workspace\\ZARC-Studio), or set ' + ROOT_ENVIRONMENT_VARIABLE + ' to a sibling OAIF checkout to consume OAIF draft contracts');
+ return absent(root, 'OAIF checkout not found at ' + root.root + '; sibling discovery found no OAIF checkout with verified clean identity under ' + (discovery.tried.join(', ') || 'no readable ancestor') + '; expected layout: an OAIF checkout as a sibling directory beside ' + beside + ', or set ' + ROOT_ENVIRONMENT_VARIABLE + ' to a clean zarc-labs/OAIF checkout');
 }
 
 /**
