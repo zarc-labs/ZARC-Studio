@@ -1,0 +1,55 @@
+{
+  "track": "C08",
+  "title": "Virtual hardware and deployment",
+  "branch": "prog-c/c08-virtual-hardware",
+  "base_commit": "592af34",
+  "ownership": [
+    "runtime/bridge.mjs",
+    "runtime/bridge.py",
+    "runtime/fixtures/**",
+    "runtime/README.md",
+    "runtime/evidence/** (read-only; do not fabricate records)",
+    "lab/virtual-hardware.mjs",
+    "tools/hardware_compatibility.py",
+    "tools/paired_native.py",
+    "docs/governance/prog-c/C08-*",
+    "tests/*.test.mjs new files on C08 topics: runtime bridge admission, virtual hardware, deployment, virtual ECU, hardware compatibility, native grant, paired native"
+  ],
+  "pre_existing_audited": [
+    "runtime/bridge.mjs",
+    "runtime/bridge.py",
+    "runtime/README.md",
+    "runtime/grant-campaign.md",
+    "lab/virtual-hardware.mjs",
+    "lab/simulation-reference.mjs (consumer, not edited)",
+    "lab/simulation-adapters.mjs (consumer, not edited)",
+    "diagnostics/virtual-ecu.mjs",
+    "tools/hardware_compatibility.py",
+    "tools/paired_native.py",
+    "tests/runtime-bridge.test.mjs",
+    "tests/runtime-protocol.test.mjs",
+    "tests/native-grant.test.mjs",
+    "tests/test_runtime_bridge.py",
+    "tests/test_hardware_compatibility.py",
+    "tests/test_paired_native.py",
+    "tests/simulation-engine.test.mjs",
+    "tests/measurement.test.mjs"
+  ],
+  "not_claimed": [
+    "tests/runtime-bridge.test.mjs (pre-existing; audit only)",
+    "tests/runtime-protocol.test.mjs (pre-existing; audit only)",
+    "tests/native-grant.test.mjs (pre-existing; audit only)",
+    "tests/test_runtime_bridge.py (pre-existing; audit only)",
+    "tests/test_hardware_compatibility.py (pre-existing; audit only)",
+    "tests/test_paired_native.py (pre-existing; audit only)",
+    "runtime/evidence/** contents (read-only, never fabricated)",
+    "lab/simulation-reference.mjs, lab/simulation-adapters.mjs, lab/simulation-engine.mjs",
+    "core/contracts.mjs (shared primitive)",
+    "desktop/ipc.mjs (Agent 01 routing)",
+    "tests/ci-main-consolidation.test.mjs, tests/source-trace.test.mjs, tests/architecture.test.mjs (PR #631)",
+    "any ZARC upstream file (Programme B owns ZARC-side changes)"
+  ],
+  "integration_items": [
+    "TBD: recorded in docs/governance/prog-c/C08-track-report.md and the PR body before push."
+  ]
+}
