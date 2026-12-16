@@ -17,7 +17,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | tooling | 80 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 311 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 313 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -197,7 +197,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `studio/collaboration-launch.mjs` imports: none
 - `studio/demo-cockpit-views.mjs` imports: lab/w3-ux-cockpit.mjs, lab/w3-ux-perspectives.mjs
 - `studio/demo-shell.mjs` imports: none
-- `studio/development.mjs` imports: core/semantic-rename.mjs, ui/runtime-client.mjs
+- `studio/development.mjs` imports: core/semantic-rename.mjs, lab/w3-devws-workspace.mjs, ui/runtime-client.mjs
 - `studio/digital-twin.mjs` imports: lab/digital-twin.mjs, lab/electronic-assembly.mjs, lab/gltf.mjs, lab/twin-imports.mjs, lab/twin-registry.mjs, requirements/artifact-signature.mjs, studio/virtual-window.mjs
 - `studio/ecu-replacement.mjs` imports: lab/domain.mjs
 - `studio/engineering.mjs` imports: lab/architecture-model.mjs, lab/dbc-profile.mjs, lab/network-observations.mjs, lab/safety-project.mjs
@@ -431,6 +431,8 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/de-comm-ethernet.test.mjs` imports: lab/comm-transports.mjs
 - `tests/de-comm-playback.test.mjs` imports: lab/comm-pcap.mjs, lab/comm-playback.mjs, lab/simulation-engine.mjs
 - `tests/de-comm-sd.test.mjs` imports: lab/comm-someip.mjs
+- `tests/de-devws-diff-panel.test.mjs` imports: core/errors.mjs, lab/w3-devws-workspace.mjs
+- `tests/de-devws-languages.test.mjs` imports: core/errors.mjs, lab/w3-devws-workspace.mjs
 - `tests/debug-coordination.test.mjs` imports: diagnostics/lifecycle.mjs
 - `tests/demo-b-live.test.mjs` imports: tools/demo-b-live.mjs
 - `tests/demo-b.test.mjs` imports: lab/adas-demo-b.mjs, lab/adas-sha256.mjs
