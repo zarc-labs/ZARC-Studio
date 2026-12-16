@@ -2045,8 +2045,8 @@
         "source": [
           {
             "path": "lab/simulation-adapters.mjs",
-            "selector": "export const {FIDELITIES,CAPABILITIES,RUNTIMES,admitSimulationAdapter,admitAdapterCatalog}=createSimulationAdapters();",
-            "blob": "aa6a58fa475a9e4f3b2f8b4069efb92d5fb34449"
+            "selector": "resolveAdapterWithFallback,admitRetryPolicy,planRetrySequence,executeWithRetry}=createSimulationAdapters();",
+            "blob": "68e597ae149903d57207dd0ee8893ddcad90efcd"
           }
         ],
         "tests": [
@@ -2262,7 +2262,7 @@
           {
             "path": "lab/network-observations.mjs",
             "selector": "import {MeasurementSession, importMeasurementJSON, exportMeasurementJSON, exportMeasurementCSV, QUALITY} from './measurement.mjs';",
-            "blob": "34f215e71843292a56407c99853f4c9295008561"
+            "blob": "60c1f9cac1d5400956cef137974ef418ee6dd404"
           },
           {
             "path": "lab/domain.mjs",
@@ -2406,7 +2406,7 @@
           {
             "path": "lab/interaction-budget.mjs",
             "selector": "export const {createBudget}=createInteractionBudget();",
-            "blob": "f3e85c04ea6f5623a4fbf52cebec1246ba383e9e"
+            "blob": "124d4fa1f15df716f9996ed5e931b14cf7da6db3"
           }
         ],
         "tests": [
@@ -2450,7 +2450,7 @@
           {
             "path": "lab/interaction-budget.mjs",
             "selector": "export const {createBudget}=createInteractionBudget();",
-            "blob": "f3e85c04ea6f5623a4fbf52cebec1246ba383e9e"
+            "blob": "124d4fa1f15df716f9996ed5e931b14cf7da6db3"
           }
         ],
         "tests": [
