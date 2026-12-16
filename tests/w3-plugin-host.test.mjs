@@ -280,3 +280,66 @@ test('descriptor-only kinds and disabled plugins refuse to bind',()=>{
     {id:'z',fidelity:'HIL',runtime:'synthetic-fixture',capabilities:['read-only-observation']}]}));
   assert.throws(()=>bindPluginSurface(bad,'fictional.bound-simulation-model','1.0.0'),/Runtime not admitted/);
 });
+
+/* ---------- mission S45-01/02/11: visualization, panel and dashboard surfaces ---------- */
+test('visualization bindings dispatch through the real view consumer and refuse non-operational modes',()=>{
+  const host=createPluginHost({grants:['read-project'],trust});
+  host.admit(boundManifest('visualization',{shadeMode:'wireframe',projection:'orthographic',view:'top'}));
+  const surface=bindPluginSurface(host,'fictional.bound-visualization','1.0.0');
+  assert.equal(surface.bound,true);
+  assert.match(surface.consumer,/w3-viz-engineering-views/);
+  const result=surface.invoke({distance:12});
+  assert.equal(result.shadeMode,'wireframe');
+  assert.equal(result.view,'top');
+  assert.equal(result.pose.view,'top');
+  assert.equal(result.pose.projection,'orthographic');
+  assert.ok(Array.isArray(result.pose.position)&&result.pose.position.length===3);
+  // The photorealistic stack is not operational on main: the consumer refuses it.
+  const photo=createPluginHost({grants:['read-project'],trust});
+  photo.admit(boundManifest('visualization',{shadeMode:'photorealistic',projection:'perspective',view:'front'}));
+  assert.throws(()=>bindPluginSurface(photo,'fictional.bound-visualization','1.0.0'),/shade mode refused/);
+  // Vocabulary outside the admitted views refuses at bind time.
+  const bogus=createPluginHost({grants:['read-project'],trust});
+  bogus.admit(boundManifest('visualization',{shadeMode:'solid',projection:'stereoscopic',view:'front'}));
+  assert.throws(()=>bindPluginSurface(bogus,'fictional.bound-visualization','1.0.0'),/admitted vocabulary/);
+});
+
+test('engineering-panel bindings build a data-only menu model with no executable behaviour',()=>{
+  const host=createPluginHost({grants:['read-project'],trust});
+  host.admit(boundManifest('engineering-panel',{panels:[
+    {id:'panel-a',label:'Declared panel A',items:[{id:'item-1',label:'First'},{id:'item-2',label:'Second'}]},
+    {id:'panel-b',label:'Declared panel B',items:[{id:'item-3',label:'Third'}]}]}));
+  const surface=bindPluginSurface(host,'fictional.bound-engineering-panel','1.0.0');
+  assert.match(surface.consumer,/w3-ux-cockpit/);
+  const result=surface.invoke();
+  assert.equal(result.panels.length,2);
+  assert.equal(result.panels[0].itemCount,2);
+  assert.equal(result.panels[1].id,'panel-b');
+  assert.match(result.notice,/no executable behaviour/);
+  // Bounds refuse: 9 panels and a 13-item panel are outside the declared budgets.
+  const many=createPluginHost({grants:['read-project'],trust});
+  many.admit(boundManifest('engineering-panel',{panels:Array.from({length:9},(_,i)=>({id:'panel-'+i,label:'P'+i,items:[{id:'i',label:'I'}]}))}));
+  assert.throws(()=>bindPluginSurface(many,'fictional.bound-engineering-panel','1.0.0'),/1-8 panels/);
+  const items=createPluginHost({grants:['read-project'],trust});
+  items.admit(boundManifest('engineering-panel',{panels:[{id:'panel-a',label:'A',items:Array.from({length:13},(_,i)=>({id:'item-'+i,label:'I'+i}))}]}));
+  assert.throws(()=>bindPluginSurface(items,'fictional.bound-engineering-panel','1.0.0'),/Invalid declared engineering panel/);
+});
+
+test('dashboard bindings dispatch through the real perspective consumer',()=>{
+  const host=createPluginHost({grants:['read-project'],trust});
+  host.admit(boundManifest('dashboard',{perspectives:['vehicle-design','simulation']}));
+  const surface=bindPluginSurface(host,'fictional.bound-dashboard','1.0.0');
+  assert.match(surface.consumer,/w3-ux-perspectives/);
+  const result=surface.invoke();
+  assert.equal(result.dashboards.length,2);
+  assert.equal(result.dashboards[0].id,'vehicle-design');
+  assert.equal(result.dashboards[1].layout.version,1);
+  assert.ok(Array.isArray(result.dashboards[1].layout.tabs));
+  // Unknown perspectives and duplicates refuse through the real consumer.
+  const unknown=createPluginHost({grants:['read-project'],trust});
+  unknown.admit(boundManifest('dashboard',{perspectives:['not-a-workspace-perspective']}));
+  assert.throws(()=>bindPluginSurface(unknown,'fictional.bound-dashboard','1.0.0'),/Unknown workspace perspective/);
+  const dup=createPluginHost({grants:['read-project'],trust});
+  dup.admit(boundManifest('dashboard',{perspectives:['simulation','simulation']}));
+  assert.throws(()=>bindPluginSurface(dup,'fictional.bound-dashboard','1.0.0'),/unique workspace perspectives/);
+});

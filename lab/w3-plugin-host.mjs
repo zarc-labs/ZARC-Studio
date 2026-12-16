@@ -1,7 +1,7 @@
 /* Declarative plugin and extension host (mission S45).
    Honest scope: a plugin is validated, permission-bounded, compatibility-checked,
    trust-gated DATA. No plugin code is loaded, executed or sandboxed, because no
-   executable plugin loading is admitted. Bound kinds (mission S45-05/06/07/08/12)
+   executable plugin loading is admitted. Bound kinds (mission S45-01/02/05/06/07/08/11/12)
    route admitted descriptors through the real in-repository consumer modules via
    bindPluginSurface; kinds without a backing runtime surface remain explicitly
    descriptor-only. Untrusted or over-permissioned manifests are refused at
@@ -12,6 +12,9 @@ import {parseDbcProfile} from './dbc-profile.mjs';
 import {inspectLegacyFormat} from './legacy-format-metadata.mjs';
 import {fromGltf,fromKicadNetlist,fromKicadBoard,fromVehicleParameters,fromTwinComponents} from './twin-imports.mjs';
 import {exportNetworkXml,exportSignalsYaml,exportMeasurementsCsv,exportTraceJson} from './comm-exporters.mjs';
+import {shadeModeStatus,PROJECTION_MODES,STANDARD_VIEWS,standardViewPose} from './w3-viz-engineering-views.mjs';
+import {createMenuBarModel} from './w3-ux-cockpit.mjs';
+import {perspectiveDescriptor,perspectiveLayout} from './w3-ux-perspectives.mjs';
 
 export const PLUGIN_HOST_V1=Object.freeze({
   apiVersion:1,
@@ -56,15 +59,15 @@ export const PLUGIN_HOST_V1=Object.freeze({
   runtimeSurfaces:Object.freeze({
     sensor:'admissible as signal-definitions via lab/extension-sdk-v1.mjs',
     'vehicle-component':'admissible as ecuTypes metadata via declarative package validation',
-    visualization:'descriptor-only',
-    'engineering-panel':'descriptor-only',
+    visualization:'bound via bindPluginSurface -> lab/w3-viz-engineering-views.mjs view descriptors',
+    'engineering-panel':'bound via bindPluginSurface -> lab/w3-ux-cockpit.mjs menu-bar model',
     'simulation-model':'bound via bindPluginSurface -> lab/simulation-adapters.mjs admitSimulationAdapter',
     'communication-adapter':'bound via bindPluginSurface -> lab/dbc-profile.mjs parseDbcProfile / lab/legacy-format-metadata.mjs inspectLegacyFormat',
     importer:'bound via bindPluginSurface -> lab/twin-imports.mjs importer entry points',
     exporter:'bound via bindPluginSurface -> lab/comm-exporters.mjs exporter functions',
     'test-provider':'descriptor-only',
     'runtime-integration':'descriptor-only',
-    dashboard:'descriptor-only',
+    dashboard:'bound via bindPluginSurface -> lab/w3-ux-perspectives.mjs perspective descriptors',
     'automation-workflow':'bound via bindPluginSurface -> bounded step interpreter (admitted action vocabulary only)'
   }),
   notice:'Declarative-only plugin host. Manifests are validated data; no plugin code executes. Bound kinds dispatch admitted descriptors through the named in-repository consumer; descriptor-only kinds have no runtime consumption surface yet. Signatures are only verified when admitSigned is used with a trust-registered signing key (PLUGIN_SIGNATURE_V1).'
@@ -390,17 +393,18 @@ export function samplePluginManifestTexts(){
   })));
 }
 
-/* Runtime consumption surfaces for bound plugin kinds (mission S45-05/06/07/08/12).
+/* Runtime consumption surfaces for bound plugin kinds (mission S45-01/02/05/06/07/08/11/12).
    A binding is produced only for an enabled, admitted plugin; the declared
    capability spec is validated at bind time against the real in-repository
    consumer, and invoke() dispatches to that consumer function. Plugin code
    never executes: the binding routes admitted DATA through reviewed modules.
-   Kinds without a backing consumer (visualization, engineering-panel, dashboard,
-   runtime-integration, test-provider) stay descriptor-only and refuse to bind. */
+   Kinds without a backing consumer (runtime-integration, test-provider) stay
+   descriptor-only and refuse to bind. */
 export const PLUGIN_CONSUMPTION_V1=Object.freeze({
   apiVersion:1,executable:false,
-  boundKinds:Object.freeze(['simulation-model','communication-adapter','importer','exporter','automation-workflow']),
-  descriptorOnlyKinds:Object.freeze(['visualization','engineering-panel','dashboard','runtime-integration','test-provider']),
+  boundKinds:Object.freeze(['visualization','engineering-panel','simulation-model','communication-adapter','importer','exporter','dashboard','automation-workflow']),
+  descriptorOnlyKinds:Object.freeze(['runtime-integration','test-provider']),
+  maxPanels:8,maxPanelItems:12,maxPerspectives:8,
   importerFormats:Object.freeze(['gltf','kicad-netlist','kicad-board','vehicle-parameters','twin-components']),
   exporterFormats:Object.freeze(['network-xml','signals-yaml','measurements-csv','trace-json']),
   legacyProfileFormats:Object.freeze(['dbc','LDF','A2L','ASC','MDF','BLF']),
@@ -463,6 +467,52 @@ export function bindPluginSurface(host,id,version){
   const base=Object.freeze({id:described.id,version:described.version,kind:described.kind,
     capability:capability.id,executable:false,bound:true});
   switch(described.kind){
+    case 'visualization':{
+      // Mission S45-01: the declared view descriptor is validated through the
+      // real visualization consumer; a non-operational shade mode (photorealistic
+      // on main) is refused with the consumer's own honest reason.
+      if(!exact(spec,['shadeMode','projection','view']))
+        fail('Visualization spec must declare shadeMode, projection and view');
+      const shade=shadeModeStatus(spec.shadeMode); // unknown modes throw inside the consumer
+      if(!shade.operational)fail('Visualization shade mode refused: '+shade.reason);
+      if(!PROJECTION_MODES.includes(spec.projection))fail('Projection mode outside the admitted vocabulary');
+      if(!STANDARD_VIEWS.includes(spec.view))fail('Standard view outside the admitted vocabulary');
+      const {shadeMode,projection,view}=spec;
+      return freeze({...base,consumer:'lab/w3-viz-engineering-views.mjs#shadeModeStatus/standardViewPose',
+        invoke:options=>({shadeMode,projection,view,shadeStatus:shadeModeStatus(shadeMode),
+          pose:standardViewPose(view,options??{})})});
+    }
+    case 'engineering-panel':{
+      // Mission S45-02: declared panels become a bounded, data-only menu-bar
+      // model. Items carry no executable behaviour: the model never receives
+      // run functions, so no plugin-declared action can ever execute.
+      if(!exact(spec,['panels'])||!Array.isArray(spec.panels)||!spec.panels.length||spec.panels.length>PLUGIN_CONSUMPTION_V1.maxPanels)
+        fail('Engineering-panel spec must declare 1-8 panels');
+      const menus=spec.panels.map(panel=>{
+        if(!exact(panel,['id','label','items'])||!ident(panel.id)||typeof panel.label!=='string'||!panel.label.length||panel.label.length>120||
+          !Array.isArray(panel.items)||!panel.items.length||panel.items.length>PLUGIN_CONSUMPTION_V1.maxPanelItems)
+          fail('Invalid declared engineering panel');
+        return {id:panel.id,label:panel.label,items:panel.items.map(item=>{
+          if(!exact(item,['id','label'])||!ident(item.id)||typeof item.label!=='string'||!item.label.length||item.label.length>120)
+            fail('Invalid declared panel item');
+          return {id:item.id,label:item.label};
+        })};
+      });
+      const bar=createMenuBarModel({menus});
+      return freeze({...base,consumer:'lab/w3-ux-cockpit.mjs#createMenuBarModel',
+        invoke:()=>({panels:bar.menus(),notice:'Panel menu data model; items carry no executable behaviour.'})});
+    }
+    case 'dashboard':{
+      // Mission S45-11: declared dashboard perspectives are validated through
+      // the real perspective consumer; unknown ids and non-admitted pages refuse.
+      if(!exact(spec,['perspectives'])||!Array.isArray(spec.perspectives)||!spec.perspectives.length||
+        spec.perspectives.length>PLUGIN_CONSUMPTION_V1.maxPerspectives||
+        new Set(spec.perspectives).size!==spec.perspectives.length)
+        fail('Dashboard spec must declare 1-8 unique workspace perspectives');
+      const descriptors=spec.perspectives.map(perspectiveDescriptor);
+      return freeze({...base,consumer:'lab/w3-ux-perspectives.mjs#perspectiveDescriptor',
+        invoke:()=>({dashboards:descriptors.map(d=>({...d,layout:perspectiveLayout(d.id)}))})});
+    }
     case 'simulation-model':{
       if(!exact(spec,['adapters'])||!Array.isArray(spec.adapters)||!spec.adapters.length||spec.adapters.length>16)
         fail('Simulation-model spec must declare 1-16 adapters');
