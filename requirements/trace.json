@@ -619,7 +619,7 @@
         "scope": "Local declarative install/uninstall and namespaced packages; no executable or remote discovery.",
         "design": {
           "path": "docs/extensions.md",
-          "blob": "636f3affa7e3a03c26f9af1e59264db962b9fe5a"
+          "blob": "f03c0bd4531f3c997e111bfb9cc5945a3817f269"
         },
         "source": [
           {

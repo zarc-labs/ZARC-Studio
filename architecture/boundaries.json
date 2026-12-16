@@ -79,6 +79,8 @@
         "lab/vendor.mjs",
         "lab/viewport-cameras.mjs",
         "lab/virtual-hardware.mjs",
+        "lab/w3-ai-scenario.mjs",
+        "lab/w3-plugin-host.mjs",
         "requirements/artifact-signature.mjs",
         "requirements/draft-model.mjs",
         "requirements/reqif.mjs",

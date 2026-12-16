@@ -700,24 +700,6 @@
       "rationale": "Reuse local synthetic scenario admission, comparison and portable package verification under a size bound; the result stays candidate evidence with no signature or qualification."
     },
     {
-      "id": "scenario-authoring-models",
-      "decision": "reuse",
-      "layer": "domain",
-      "paths": [
-        "lab/scenario-document.mjs",
-        "lab/scenario-xml.mjs",
-        "lab/scenario-opendrive.mjs",
-        "lab/scenario-openscenario.mjs",
-        "lab/scenario-batch.mjs",
-        "lab/scenario-simulation.mjs"
-      ],
-      "tests": [
-        "tests/w2-scenario-document.test.mjs",
-        "tests/w2-scenario-simulation.test.mjs"
-      ],
-      "rationale": "Reuse the authoritative bounded scenario document, the minimal original ASAM-subset importers (partial imports, compatibility surfaced, never compliance), and the deterministic seeded kinematic traffic simulation with bounded batch execution and sweeps; educational fixture statistics only, no physical or acceptance data."
-    },
-    {
       "id": "scratch-recovery",
       "decision": "adapter",
       "layer": "studio",
@@ -1031,6 +1013,48 @@
         "tests/extension-lifecycle.test.mjs"
       ],
       "rationale": "Reuse the declarative package lifecycle store, version coexistence and conversion adapters; admission boundaries unchanged."
+    },
+    {
+      "id": "w3-scenario-generation",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-ai-scenario.mjs"
+      ],
+      "tests": [
+        "tests/w3-ai-scenario.test.mjs"
+      ],
+      "rationale": "Reuse the deterministic rule-based scenario drafter; every draft is labelled review-required, not executed and never presented as model inference."
+    },
+    {
+      "id": "w3-plugin-host",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-plugin-host.mjs"
+      ],
+      "tests": [
+        "tests/w3-plugin-host.test.mjs"
+      ],
+      "rationale": "Reuse the declarative plugin host with fail-closed manifest validation, compatibility and permission boundaries, trust gating, per-plugin discovery isolation and honest descriptor-only surfaces; no executable plugin loading."
+    },
+    {
+      "id": "scenario-authoring-models",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/scenario-document.mjs",
+        "lab/scenario-xml.mjs",
+        "lab/scenario-opendrive.mjs",
+        "lab/scenario-openscenario.mjs",
+        "lab/scenario-batch.mjs",
+        "lab/scenario-simulation.mjs"
+      ],
+      "tests": [
+        "tests/w2-scenario-document.test.mjs",
+        "tests/w2-scenario-simulation.test.mjs"
+      ],
+      "rationale": "Reuse the authoritative bounded scenario document, the minimal original ASAM-subset importers (partial imports, compatibility surfaced, never compliance), and the deterministic seeded kinematic traffic simulation with bounded batch execution and sweeps; educational fixture statistics only, no physical or acceptance data."
     },
     {
       "id": "runtime-session-services",
