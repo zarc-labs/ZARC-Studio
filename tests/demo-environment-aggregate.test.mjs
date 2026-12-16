@@ -14,7 +14,14 @@ import {fileURLToPath} from 'node:url';
 
 const ROOT=fileURLToPath(new URL('../',import.meta.url));
 const EVIDENCE_PATH='evidence/demo-environment-all-20261216.json';
-const COMMITTED_AGGREGATE_SHA256='df8122ee0a37fc6c726e1330df06ec6ed3802a1a2b8b43eff422dc81c6ec2c18';
+// R3b refresh (2026-12-16): Demo C OAIF consumption refreshed from
+// SKIPPED-EXPLICIT (no checkout at assessment time) to CONSUMED against the
+// verified sibling checkout C:/workspace/OAIF @ f91799e (11/11 artifacts,
+// 83 rows). Demo A project bytes drifted with the merged main base. The
+// historical aggregate digest is preserved via Git history and the README —
+// reviewed successor, never used to silence a failure.
+const COMMITTED_AGGREGATE_SHA256='c96273f1e01e10ce6f2746cae0681dd97d7198a5d6f85eb5b039c817c3fd7005';
+const HISTORICAL_AGGREGATE_SHA256='df8122ee0a37fc6c726e1330df06ec6ed3802a1a2b8b43eff422dc81c6ec2c18';
 const COMMITTED_DEMO_B_SHA256='fef11ac8604325b4a31d0c4f70eef340b376cee9f945fe0296aa321fb64b4e51';
 // Historical Demo B digest before the ws1Integration correction; preserved via
 // Git history (the corrected record supersedes it — reviewed successor).
@@ -104,6 +111,7 @@ test('the Demo B orchestrator-consumption dependency is recorded, never faked',(
 test('the evidence README pins the current digests and preserves the historical Demo B pin',()=>{
  const readme=readFileSync(new URL('../evidence/README.md',import.meta.url),'utf8');
  assert.ok(readme.includes(COMMITTED_AGGREGATE_SHA256),'the README records the aggregate digest');
+ assert.ok(readme.includes(HISTORICAL_AGGREGATE_SHA256),'the README preserves the historical aggregate digest (R3b OAIF-consumption refresh)');
  assert.ok(readme.includes(COMMITTED_DEMO_B_SHA256),'the README records the corrected Demo B digest');
  assert.ok(readme.includes(HISTORICAL_DEMO_B_SHA256),'the historical Demo B digest stays recorded (Git history preserves the prior blob)');
  assert.equal(sha256('evidence/demo-b-live-20261216.json'),COMMITTED_DEMO_B_SHA256,'Demo B evidence matches its corrected pin');
