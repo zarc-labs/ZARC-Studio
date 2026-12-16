@@ -264,3 +264,115 @@ export function createRuntimeSessionManager({transport,ledger=createMemoryLedger
   ledger,
  });
 }
+
+// ---------------------------------------------------------------------------
+// Application instance supervisor (mission §24, S24-02). Start/stop/execution
+// semantics over the virtual runtime for the declarative application
+// instances of lab/w3-swa-model.mjs createApplicationInstances. Component
+// execution is an INJECTED runner — the supervisor owns ordering, the
+// requires-DAG admission and rollback, never real processes. Every artifact
+// is labelled virtual-runtime: no OS process, container or host authority.
+// ---------------------------------------------------------------------------
+export const APPLICATION_STATES=Object.freeze(['INSTANTIATED','STARTED','STOPPED','FAILED']);
+export const APPLICATION_TRANSITIONS=Object.freeze({
+ INSTANTIATED:Object.freeze(['STARTED','FAILED']),
+ STARTED:Object.freeze(['STOPPED']),
+ STOPPED:Object.freeze([]),
+ FAILED:Object.freeze([]),
+});
+export const APPLICATION_INSTANCE_LIMIT=32; // mirrors SWA_LIMITS.applications
+export const APPLICATION_EVENT_LIMIT=1024;
+
+export function createApplicationSupervisor({instances,runner}={}){
+ require(plain(instances)&&Array.isArray(instances.instances),'application instances record required');
+ require(instances.instances.length<=APPLICATION_INSTANCE_LIMIT,'application instance bound violated');
+ require(Array.isArray(instances.startOrder),'application start order required');
+ require(plain(runner)&&typeof runner.start==='function'&&typeof runner.stop==='function','runner.start and runner.stop are required');
+ const byInstance=new Map();
+ for(const instance of instances.instances){
+  require(plain(instance)&&token(instance.instanceId)&&instance.instanceId.length>0&&ident(instance.applicationId),'instance identity required');
+  require(!byInstance.has(instance.instanceId),'duplicate instance identity: '+instance.instanceId);
+  require(Array.isArray(instance.components)&&Array.isArray(instance.requires),'instance component and requires lists required');
+  byInstance.set(instance.instanceId,Object.freeze({instanceId:instance.instanceId,applicationId:instance.applicationId,components:Object.freeze([...instance.components]),requires:Object.freeze([...instance.requires])}));
+ }
+ const instanceOfApplication=new Map([...byInstance.values()].map(i=>[i.applicationId,i.instanceId]));
+ for(const applicationId of instances.startOrder)require(instanceOfApplication.has(applicationId),'start order references an unknown application');
+ const state=new Map([...byInstance.keys()].map(id=>[id,'INSTANTIATED']));
+ const events=[];
+ const startedComponents=new Map([...byInstance.keys()].map(id=>[id,[]]));
+ const emit=(event)=>{
+  const entry={ordinal:events.length,...JSON.parse(JSON.stringify(event))};
+  events.push(entry);
+  if(events.length>APPLICATION_EVENT_LIMIT)events.splice(0,events.length-APPLICATION_EVENT_LIMIT);
+  return entry;
+ };
+ const transition=(instanceId,next,from)=>{
+  require(APPLICATION_TRANSITIONS[from].includes(next),'refused instance transition '+from+' → '+next);
+  state.set(instanceId,next);
+ };
+ return Object.freeze({
+  schema:'zarc-studio.sw-application-supervisor/1',
+  scope:'virtual-runtime application semantics over an injected runner; no real processes',
+  status(instanceId){
+   require(state.has(instanceId),'unknown instance: '+String(instanceId));
+   return Object.freeze({instanceId,state:state.get(instanceId),components:[...startedComponents.get(instanceId)]});
+  },
+  // Start: requires-DAG dependencies must already be STARTED, then every
+  // component is started in declared order. Any component failure rolls the
+  // already-started components back in reverse order and marks FAILED.
+  async start(instanceId){
+   require(state.has(instanceId),'unknown instance: '+String(instanceId));
+   const current=state.get(instanceId);
+   require(current==='INSTANTIATED','instance '+instanceId+' is '+current+'; only INSTANTIATED instances may start');
+   const instance=byInstance.get(instanceId);
+   for(const dependency of instance.requires){
+    const dependencyInstance=instanceOfApplication.get(dependency);
+    require(dependencyInstance!==undefined,'dependency is not an admitted application: '+dependency);
+    require(state.get(dependencyInstance)==='STARTED','dependency not started: '+dependency);
+   }
+   const started=[];
+   try{
+    for(const componentId of instance.components){
+     await runner.start({instanceId,applicationId:instance.applicationId,componentId});
+     started.push(componentId);
+    }
+    startedComponents.set(instanceId,[...instance.components]);
+    transition(instanceId,'STARTED',current);
+    emit({kind:'instance-started',instanceId,components:[...instance.components]});
+    return Object.freeze({state:'STARTED',instanceId,components:[...instance.components]});
+   }catch(error){
+    for(const componentId of [...started].reverse()){
+     try{await runner.stop({instanceId,applicationId:instance.applicationId,componentId});}catch{ /* rollback stays best-effort */ }
+    }
+    transition(instanceId,'FAILED',current);
+    emit({kind:'instance-failed',instanceId,error:String((error&&error.message)??error).slice(0,512),rolledBack:started.length});
+    return Object.freeze({state:'FAILED',instanceId,error:String((error&&error.message)??error).slice(0,512),rolledBack:started});
+   }
+  },
+  // Stop: components stop in reverse declared order; dependents stop before
+  // their dependencies are the caller's concern (start order is reversed).
+  async stop(instanceId){
+   require(state.has(instanceId),'unknown instance: '+String(instanceId));
+   const current=state.get(instanceId);
+   require(current==='STARTED','instance '+instanceId+' is '+current+'; only STARTED instances may stop');
+   const instance=byInstance.get(instanceId);
+   const stopped=[];
+   for(const componentId of [...instance.components].reverse()){
+    await runner.stop({instanceId,applicationId:instance.applicationId,componentId});
+    stopped.push(componentId);
+   }
+   startedComponents.set(instanceId,[]);
+   transition(instanceId,'STOPPED',current);
+   emit({kind:'instance-stopped',instanceId,components:stopped});
+   return Object.freeze({state:'STOPPED',instanceId,components:stopped});
+  },
+  inspect(){
+   return Object.freeze({
+    schema:'zarc-studio.sw-application-supervisor/1',
+    instances:[...byInstance.values()].map(instance=>({instanceId:instance.instanceId,applicationId:instance.applicationId,state:state.get(instance.instanceId)})),
+    startOrder:[...instances.startOrder],
+    events:events.slice(),
+   });
+  },
+ });
+}
