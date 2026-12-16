@@ -1,0 +1,246 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zarc-labs.example/schemas/scenario.schema.json",
+  "title": "ZARC Studio scenario document (zarc-studio.scenario/1)",
+  "description": "Documentation schema for the W2 scenario model. The authoritative validator is lab/scenario-document.mjs (validateScenarioDocument); this schema describes the same bounded shape for tooling and editors. All limits are deliberate bounds of the deterministic fixture, not open-ended format claims.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "version", "id", "durationMs", "actors", "termination", "passFailCriteria"],
+  "properties": {
+    "schema": { "const": "zarc-studio.scenario/1" },
+    "version": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,63}$" },
+    "name": { "type": "string", "maxLength": 120 },
+    "description": { "type": "string", "maxLength": 500 },
+    "seed": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+    "stepMs": { "const": 100 },
+    "durationMs": { "type": "integer", "minimum": 100, "maximum": 60000, "multipleOf": 100 },
+    "parameters": {
+      "type": "object",
+      "maxProperties": 16,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["default", "min", "max"],
+        "properties": {
+          "default": { "type": "number" },
+          "min": { "type": "number" },
+          "max": { "type": "number" },
+          "sweep": { "type": "array", "items": { "type": "number" }, "minItems": 1, "maxItems": 32, "uniqueItems": true }
+        }
+      }
+    },
+    "randomization": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "speedVarianceRatio": { "type": "number", "minimum": 0, "maximum": 0.5 } }
+    },
+    "world": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["roads"],
+      "properties": {
+        "roads": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "lengthM", "lanes", "geometry"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$" },
+              "lengthM": { "type": "number", "minimum": 1, "maximum": 5000 },
+              "lanes": {
+                "type": "array", "minItems": 1, "maxItems": 8,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["id", "index", "direction", "speedLimitMps", "widthM"],
+                  "properties": {
+                    "id": { "type": "string" },
+                    "index": { "type": "integer", "minimum": 0, "maximum": 7 },
+                    "direction": { "enum": ["positive", "negative", "none"] },
+                    "speedLimitMps": { "type": ["number", "null"], "minimum": 0, "maximum": 83.4 },
+                    "widthM": { "type": "number", "minimum": 2, "maximum": 6 }
+                  }
+                }
+              },
+              "geometry": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["points"],
+                "properties": {
+                  "points": {
+                    "type": "array", "minItems": 2, "maxItems": 256,
+                    "items": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 }
+                  }
+                }
+              },
+              "signals": {
+                "type": "array", "maxItems": 8,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["id", "type", "s"],
+                  "properties": {
+                    "id": { "type": "string" },
+                    "type": { "enum": ["traffic-light", "sign", "unspecified"] },
+                    "s": { "type": "number", "minimum": 0 },
+                    "laneId": { "type": ["string", "null"] },
+                    "schedule": {
+                      "type": ["array", "null"], "minItems": 1, "maxItems": 16,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["fromMs", "state"],
+                        "properties": { "fromMs": { "type": "integer", "minimum": 0 }, "state": { "enum": ["green", "yellow", "red"] } }
+                      }
+                    }
+                  }
+                }
+              },
+              "compatibility": { "type": ["object", "null"] }
+            }
+          }
+        },
+        "compatibility": { "type": "object" }
+      }
+    },
+    "actors": {
+      "type": "array", "minItems": 1, "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "controller", "spawn"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$" },
+          "kind": { "enum": ["vehicle", "pedestrian", "cyclist"] },
+          "controller": {
+            "type": "object",
+            "required": ["type"],
+            "properties": {
+              "type": { "enum": ["trajectory", "car-following", "crossing", "pattern", "standstill"] },
+              "waypoints": {
+                "type": "array", "minItems": 1, "maxItems": 64,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": { "tMs": { "type": ["integer", "null"], "minimum": 0 }, "x": { "type": "number" }, "y": { "type": "number" } },
+                  "required": ["x", "y"]
+                }
+              },
+              "speedMps": { "type": "number", "minimum": 0, "maximum": 33 },
+              "loop": { "type": "boolean" },
+              "leadActorId": { "type": "string" },
+              "desiredSpeedMps": { "type": "number", "minimum": 0, "maximum": 33 },
+              "minGapM": { "type": "number", "minimum": 0.5, "maximum": 50 },
+              "maxAccelMps2": { "type": "number", "minimum": 0.1, "maximum": 8 },
+              "maxDecelMps2": { "type": "number", "minimum": 0.5, "maximum": 10 },
+              "target": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+              "yieldToSignals": { "type": "boolean" },
+              "from": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+              "to": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+              "pauseMs": { "type": "integer", "minimum": 0, "maximum": 10000 }
+            }
+          },
+          "spawn": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["x", "y"],
+            "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "heading": { "type": "number" }, "speed": { "type": "number" } }
+          },
+          "dimensions": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": { "lengthM": { "type": "number", "minimum": 0.2, "maximum": 20 }, "widthM": { "type": "number", "minimum": 0.2, "maximum": 6 } }
+          },
+          "roadId": { "type": ["string", "null"] },
+          "laneId": { "type": ["string", "null"] },
+          "updateEveryMs": { "type": "integer", "minimum": 100, "maximum": 5000, "multipleOf": 100 }
+        }
+      }
+    },
+    "trafficRules": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "speedLimits": { "type": "boolean" },
+        "signalCompliance": { "type": "boolean" },
+        "minHeadwayM": { "type": "number", "minimum": 0.5, "maximum": 50 }
+      }
+    },
+    "triggers": {
+      "type": "array", "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind"],
+        "properties": {
+          "id": { "type": "string" },
+          "kind": { "enum": ["time", "actor-speed", "actor-arrived", "signal-state", "parameter"] },
+          "once": { "type": "boolean" }
+        }
+      }
+    },
+    "events": {
+      "type": "array", "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id"],
+        "properties": {
+          "id": { "type": "string" },
+          "atMs": { "type": ["integer", "null"], "minimum": 0 },
+          "triggerId": { "type": ["string", "null"] },
+          "if": { "type": ["object", "null"] },
+          "actions": { "type": "array", "maxItems": 8 },
+          "repeatEveryMs": { "type": ["integer", "null"], "minimum": 100 }
+        }
+      }
+    },
+    "termination": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "atMs": { "type": ["integer", "null"], "minimum": 100 },
+        "allActorsStopped": { "type": "boolean" },
+        "allActorsExited": { "type": "boolean" }
+      }
+    },
+    "expectedOutcomes": {
+      "type": "array", "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "statement"],
+        "properties": { "id": { "type": "string" }, "statement": { "type": "string", "maxLength": 240 }, "criterionId": { "type": ["string", "null"] } }
+      }
+    },
+    "passFailCriteria": {
+      "type": "array", "minItems": 1, "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "metric", "operator", "value"],
+        "properties": {
+          "id": { "type": "string" },
+          "metric": { "enum": ["max-speed", "final-speed", "final-x", "final-y", "distance-travelled", "arrival-time-ms", "min-headway-m", "signal-violations", "speed-limit-violations", "collisions"] },
+          "actorId": { "type": ["string", "null"] },
+          "operator": { "enum": ["<=", ">=", "=="] },
+          "value": { "type": "number" },
+          "unit": { "type": ["string", "null"], "maxLength": 24 },
+          "required": { "type": "boolean" }
+        }
+      }
+    },
+    "composition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["includes"],
+      "properties": { "includes": { "type": "array", "maxItems": 4, "items": { "type": "object" } } }
+    },
+    "compatibility": { "type": ["object", "null"] }
+  }
+}
