@@ -83,15 +83,15 @@ export function describeEngineFeatureSupport(B){
  const has=name=>typeof B[name]==='function';
  return Object.freeze({
   engineVersion:typeof B.Engine?.Version==='string'?B.Engine.Version:'unknown',
-  screenSpaceReflections:Object.freeze({inEngine:has('ScreenSpaceReflectionPostProcess'),wired:false,
+  screenSpaceReflections:Object.freeze({inEngine:has('ScreenSpaceReflectionPostProcess'),wired:'toggle',
    note:'Babylon.js 7.54.3 contains ScreenSpaceReflectionPostProcess; the renderer wires the engine '
-    +'SSR pipeline only through an explicit toggle gated on a verified WebGL2 runtime (W2-CLOSURE '
-    +'S05-24). By default real-time reflections are provided by ReflectionProbe cube capture.'}),
-  motionBlur:Object.freeze({inEngine:has('MotionBlurPostProcess'),wired:false,
+    +'SSR pipeline through an explicit toggle gated on a verified WebGL2 runtime (W2-CLOSURE '
+    +'S05-24), off by default. By default real-time reflections are provided by ReflectionProbe cube capture.'}),
+  motionBlur:Object.freeze({inEngine:has('MotionBlurPostProcess'),wired:'toggle',
    note:'DefaultRenderingPipeline 7.54.3 exposes no motion-blur property (probe: undefined). The engine '
     +'MotionBlurPostProcess is object-based (OBJECT_BASED shader define) and requires multiple render '
     +'targets (WebGL2); the renderer wires it only through an explicit toggle on a verified WebGL2 '
-    +'runtime (W2-CLOSURE S05-21). There is no screen-space velocity buffer in this engine build.'}),
+    +'runtime (W2-CLOSURE S05-21), off by default. There is no screen-space velocity buffer in this engine build.'}),
   temporalAntiAliasing:Object.freeze({inEngine:has('TTAARenderingPipeline'),wired:false,
    note:'No TAA pipeline in the admitted UMD build; anti-aliasing is FXAA plus optional 4x MSAA.'}),
   ambientOcclusion:Object.freeze({inEngine:has('SSAO2RenderingPipeline'),wired:'gated',

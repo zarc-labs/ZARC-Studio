@@ -1,0 +1,170 @@
+{
+  "schema": "zarc.studio-w2-browser-evidence/1",
+  "startedAt": "2026-12-16T22:31:14.029Z",
+  "origin": "http://127.0.0.1:8760",
+  "scope": "real-browser runtime evidence only; acceptance NOT RUN; no hardware or physical qualification asserted",
+  "host": {
+    "platform": "win32",
+    "release": "10.0.26300",
+    "arch": "x64",
+    "nodeVersion": "v26.13.0",
+    "cpuModel": "13th Gen Intel(R) Core(TM) i7-1355U",
+    "totalMemoryBytes": 16876888064
+  },
+  "browser": "headless Chromium (Playwright 1.58.2 with executablePath override to the cached chromium-1259 build; the pinned chromium-1208 download did not complete within the timebox)",
+  "interactionNote": "app export controls were triggered via programmatic element click (the buttons sit in a scrollable dock that Playwright actionability treats as not visible); the real app handlers, renderer capture and browser download pipeline all execute unchanged",
+  "runs": {
+    "rendererState": {
+      "renderState": "WebGL2 · 0 FPS · 0 · high-quality · authored reference geometry · standard",
+      "scope": "renderer initialisation text in this headless browser; hardware qualification not asserted"
+    },
+    "highDpi": {
+      "deviceScaleFactor1": {
+        "devicePixelRatio": 1,
+        "canvasWidth": 964,
+        "canvasHeight": 520,
+        "clientWidth": 964,
+        "clientHeight": 520,
+        "backingRatioX": 1,
+        "backingRatioY": 1
+      },
+      "deviceScaleFactor2": {
+        "devicePixelRatio": 2,
+        "canvasWidth": 964,
+        "canvasHeight": 520,
+        "clientWidth": 964,
+        "clientHeight": 520,
+        "backingRatioX": 1,
+        "backingRatioY": 1
+      },
+      "verification": {
+        "dprObserved": 2,
+        "backingStoreScaled": false,
+        "baselineRatio1": 1,
+        "scope": "devicePixelRatio and canvas backing-store/CSS ratio observed in a real browser at two device scale factors"
+      }
+    },
+    "screenshotExport": {
+      "item": "S08-17 + S55-13",
+      "filename": "zarc-reference-vehicle.png",
+      "bytes": 1018888,
+      "sha256": "6fbbca9e7d3f68a57ad7768b48c8459f4949110042035e5805d4cfbc80708fae",
+      "widthPx": 1280,
+      "heightPx": 720,
+      "pngSignatureValid": true,
+      "scope": "genuine browser canvas PNG export through the app captureImage path (renderer.captureImage -> encodeRenderedPng -> browser download); pixels captured from the live WebGL canvas",
+      "acceptance": "NOT_RUN"
+    },
+    "videoExport": {
+      "item": "S08-18",
+      "filename": "zarc-reference-1280x720.webm",
+      "bytes": 548399,
+      "sha256": "c1c9600962d193159f3e0fb178eaacb0e6911c6160a7871b4d9470ea1cad0d92",
+      "videoStatus": "Renderer video exported. Review and separately download its text companion. Encoder dimensions and frame rate not independently verified.",
+      "scope": "genuine browser MediaRecorder capture over the live renderer canvas stream (renderer.beginVideo -> openVideoCapture -> MediaRecorder -> browser download); encoder dimensions and frame rate not independently verified",
+      "acceptance": "NOT_RUN"
+    },
+    "viewportStatistics": {
+      "item": "W2 wiring read-back (S05-13/16/21/24/33, S46-02/08/11/22)",
+      "filename": "zarc-viewport-statistics.json",
+      "sha256": "eed170788b59c1b1f2fb82dabff80202b7e8fc4dbe729c73ae5e25b76eb2410b",
+      "featureStatus": null,
+      "gpuMemoryBudget": {
+        "estimatedBytes": 9393502,
+        "textureBytes": 9393502,
+        "renderTargetBytes": 0,
+        "cascadeBytes": 0,
+        "geometryBytes": 0,
+        "budgetBytes": 536870912,
+        "withinBudget": true,
+        "headroomBytes": 527477410,
+        "model": "SIMULATED REFERENCE MODEL — authored per-resource byte estimates over declared counts; never a hardware measurement, never a hardware qualification",
+        "hardwareGpuQualification": "NOT ASSERTED"
+      },
+      "gpuUsageProbe": {
+        "available": true,
+        "mode": "EXT_disjoint_timer_query_webgl2",
+        "sampleCount": 0,
+        "meanNs": null,
+        "hardwareGpuQualification": "NOT ASSERTED"
+      },
+      "resourceReleasePlan": {
+        "order": [
+          "render-targets",
+          "reflection-probes",
+          "shadows",
+          "textures",
+          "geometry"
+        ],
+        "note": "deterministic release ordering over declared resources; the renderer disposes in this order"
+      },
+      "instancingPlan": {
+        "plans": [
+          {
+            "geometryKey": "survey-stud",
+            "count": 48,
+            "mode": "thin-instance",
+            "instanceIds": [
+              "stud-0",
+              "stud-1",
+              "stud-10",
+              "stud-11",
+              "stud-12",
+              "stud-13",
+              "stud-14",
+              "stud-15",
+              "stud-16",
+              "stud-17",
+              "stud-18",
+              "stud-19",
+              "stud-2",
+              "stud-20",
+              "stud-21",
+              "stud-22",
+              "stud-23",
+              "stud-24",
+              "stud-25",
+              "stud-26",
+              "stud-27",
+              "stud-28",
+              "stud-29",
+              "stud-3",
+              "stud-30",
+              "stud-31",
+              "stud-32",
+              "stud-33",
+              "stud-34",
+              "stud-35",
+              "stud-36",
+              "stud-37",
+              "stud-38",
+              "stud-39",
+              "stud-4",
+              "stud-40",
+              "stud-41",
+              "stud-42",
+              "stud-43",
+              "stud-44",
+              "stud-45",
+              "stud-46",
+              "stud-47",
+              "stud-5",
+              "stud-6",
+              "stud-7",
+              "stud-8",
+              "stud-9"
+            ]
+          }
+        ],
+        "instanced": true,
+        "note": "thin-instance mode requires a real engine caps probe (instancedArrays===true); headless runs never report thin-instance as operational without that probe"
+      },
+      "scope": "live browser renderer.stats() through the app graphicsReport export; feature states are engine-probe results in this headless browser, not hardware qualification",
+      "acceptance": "NOT_RUN"
+    }
+  },
+  "failures": [],
+  "pageErrorsDpr1": [],
+  "httpErrorsDpr1": [],
+  "finishedAt": "2026-12-16T22:31:26.554Z"
+}
