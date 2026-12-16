@@ -981,6 +981,47 @@
         "tests/extension-lifecycle.test.mjs"
       ],
       "rationale": "Reuse the declarative package lifecycle store, version coexistence and conversion adapters; admission boundaries unchanged."
+    },
+    {
+      "id": "runtime-session-services",
+      "decision": "adapter",
+      "layer": "services",
+      "paths": [
+        "services/runtime-session-manager.mjs",
+        "services/runtime-loopback-transport.mjs",
+        "services/runtime-bridge-transport.mjs",
+        "services/runtime-typed-communication.mjs"
+      ],
+      "tests": [
+        "tests/runtime-session-manager.test.mjs",
+        "tests/runtime-typed-communication.test.mjs"
+      ],
+      "rationale": "Adapt the existing runtime bridge mechanisms (fixed profiles, bwrap namespacing, sha256-chained retained evidence) behind a trusted-host session lifecycle; the loopback transport is a documented FIXTURE for development tests only and is never evidence of real runtime integration. Interactive capabilities stay refused exactly as runtime/bridge.py defines."
+    },
+    {
+      "id": "oaif-draft-integration-services",
+      "decision": "adapter",
+      "layer": "services",
+      "paths": [
+        "services/oaif-deep-consumer.mjs",
+        "services/oaif-compatibility.mjs"
+      ],
+      "tests": [
+        "tests/oaif-deep-consumer.test.mjs"
+      ],
+      "rationale": "Read-only REVIEW_ONLY consumption of OAIF draft artifacts (contract approval PENDING) and Studio-side revision comparison; no normative admission, no conformance claim beyond the OAIF repository own review scripts."
+    },
+    {
+      "id": "demo-c-campaign-service",
+      "decision": "adapter",
+      "layer": "services",
+      "paths": [
+        "services/demo-c-campaign.mjs"
+      ],
+      "tests": [
+        "tests/demo-c-campaign.test.mjs"
+      ],
+      "rationale": "Mission §53 reference demonstration C campaign harness reusing the existing sdv-bindings machinery and the runtime session transports; fixture evidence is tagged FIXTURE and native upstream execution stays Linux/CI-only."
     }
   ]
 }
