@@ -1,0 +1,35 @@
+name: Scoped exact candidate verification PR 617
+on:
+  push:
+    branches: [ops/verify-pr617-architecture-8da22e5]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 8da22e5833bb30dcb24e086bd8b2c57e4890a7e5
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Verify pinned candidate without publication
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "8da22e5833bb30dcb24e086bd8b2c57e4890a7e5"
+          node --version
+          python --version
+          npm ci --ignore-scripts --no-audit --no-fund
+          node --test tests/ecu-replacement.test.mjs tests/evidence.test.mjs tests/lab.test.mjs tests/architecture.test.mjs
+          python tools/register.py
+          python tools/tasks.py
+          python tools/architecture.py
+          npm test
+          git diff --exit-code
