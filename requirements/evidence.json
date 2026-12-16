@@ -83,11 +83,11 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/domain.mjs": "bf12da615767e4d1f1178c7c2a6d178e41d991aef2584c87217c57d2842875b7",
+          "lab/domain.mjs": "e5b9f532b7078b21a5132183ea9bc2d49b84ccca88de1e10ee5b27ddff09b18a",
           "schemas/extension.schema.json": "dfc93d03aebfeeb98870e393207fc04303ada3d2e7468e081edf47b3a6591162",
           "tests/evidence.test.mjs": "d8ef98e5737f7e1d453a4b199c50003d3cb2773ae5583ad621961062622b4bb8"
         },
-        "tree": "4c2b98ba1b41cce4c474d1d37e0eced494e2778c268cf4cf4f593de1e53ef4a2"
+        "tree": "303646cc8bf0d38035937806c2de55a775188c1bc3717f61cb0f5dd4623b16f8"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 11",
       "input": "Mutate a valid manifest eleven ways: remove dependencies or capabilities, declare a dependency, a non-admitted or empty capability, a permission, an upper-case or dotless id, a non-semver version and an unknown field. Additionally verify the published signal limit matches the runtime admission boundary at 128/129 signals and that rejection leaves project state unchanged.",
@@ -103,11 +103,11 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/domain.mjs": "bf12da615767e4d1f1178c7c2a6d178e41d991aef2584c87217c57d2842875b7",
+          "lab/domain.mjs": "e5b9f532b7078b21a5132183ea9bc2d49b84ccca88de1e10ee5b27ddff09b18a",
           "lab/vendor.mjs": "5a18dfafd8436314d0c467423bbadc8ca1d68e7270911cb98d3792b4c50d5211",
           "tests/evidence.test.mjs": "d8ef98e5737f7e1d453a4b199c50003d3cb2773ae5583ad621961062622b4bb8"
         },
-        "tree": "de6d6d2675bddadef6cc1061ec11f4f6aa123e242e98c94418f98cc58ad74d25"
+        "tree": "8d67c1dfb4f9dbb6eabc088e46ee286e4eaa6e31983198c3ee10281372bd7a3e"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 11",
       "input": "Scan every lab module for eval, new Function, dynamic import and network APIs, and attempt to install packages with permissions or non-admitted capabilities",
@@ -123,10 +123,10 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/domain.mjs": "bf12da615767e4d1f1178c7c2a6d178e41d991aef2584c87217c57d2842875b7",
+          "lab/domain.mjs": "e5b9f532b7078b21a5132183ea9bc2d49b84ccca88de1e10ee5b27ddff09b18a",
           "tests/evidence.test.mjs": "d8ef98e5737f7e1d453a4b199c50003d3cb2773ae5583ad621961062622b4bb8"
         },
-        "tree": "92351fcbf5d219f4216891d67cd5d868ebce4133a67c6e4b0e2b81c4657a05a9"
+        "tree": "c5a9f515173ecb02ffde8480daa0c373f029dbb4608d31016f4750fcedcd274e"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 11",
       "input": "Serialise a project with an installed package and a reassigned service to JSON and reload it, then submit version 2, a missing parameters block, an empty ECU list and an unknown vehicle kind",
@@ -160,10 +160,10 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/domain.mjs": "bf12da615767e4d1f1178c7c2a6d178e41d991aef2584c87217c57d2842875b7",
+          "lab/domain.mjs": "e5b9f532b7078b21a5132183ea9bc2d49b84ccca88de1e10ee5b27ddff09b18a",
           "tests/evidence.test.mjs": "d8ef98e5737f7e1d453a4b199c50003d3cb2773ae5583ad621961062622b4bb8"
         },
-        "tree": "92351fcbf5d219f4216891d67cd5d868ebce4133a67c6e4b0e2b81c4657a05a9"
+        "tree": "c5a9f515173ecb02ffde8480daa0c373f029dbb4608d31016f4750fcedcd274e"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 11",
       "input": "Preview then remove the ECU hosting steer and brake in the default fixture and inspect placement, availability, samples and the rendering path",
