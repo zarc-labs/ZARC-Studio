@@ -15,9 +15,9 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | cli | 9 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
 | desktop | 12 | core, domain, services, ui, runtime | permitted | Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; isolated native main with explicit one-shot document, local storage-only and revision-scoped presentation docking grants. CommonJS preloads have dedicated tests outside the ES-module graph. Structural checks do not qualify native process isolation. |
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
-| tooling | 81 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
+| tooling | 87 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 312 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 318 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -157,7 +157,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/w3-interop-models.mjs` imports: core/errors.mjs
 - `lab/w3-perf-scene.mjs` imports: none
 - `lab/w3-perf-stream.mjs` imports: none
-- `lab/w3-plugin-host.mjs` imports: lab/comm-exporters.mjs, lab/dbc-profile.mjs, lab/legacy-format-metadata.mjs, lab/simulation-adapters.mjs, lab/twin-imports.mjs
+- `lab/w3-plugin-host.mjs` imports: lab/comm-exporters.mjs, lab/dbc-profile.mjs, lab/legacy-format-metadata.mjs, lab/simulation-adapters.mjs, lab/twin-imports.mjs, lab/w3-ux-cockpit.mjs, lab/w3-ux-perspectives.mjs, lab/w3-viz-engineering-views.mjs
 - `lab/w3-project-lifecycle.mjs` imports: lab/project.mjs
 - `lab/w3-reliability-runtime.mjs` imports: none
 - `lab/w3-security-gate.mjs` imports: lab/security-events.mjs
@@ -293,6 +293,12 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/accessibility-browser.mjs` imports: none
 - `tools/browser-smoke.mjs` imports: studio/workspace-presets.mjs, tools/qa-control-snapshot.mjs, tools/qa-dialog-plan.mjs, tools/qa-visual-artifact.mjs, tools/qa-workspace-coverage.mjs
 - `tools/comm-reference-run.mjs` imports: lab/comm-asc.mjs, lab/comm-can.mjs, lab/comm-compatibility.mjs, lab/comm-doip.mjs, lab/comm-exporters.mjs, lab/comm-faults.mjs, lab/comm-lin.mjs, lab/comm-mqtt.mjs, lab/comm-network.mjs, lab/comm-pcap.mjs, lab/comm-someip.mjs, lab/comm-transports.mjs, lab/comm-uds.mjs, lab/comm-zarc-native.mjs
+- `tools/de-arch-scale-benchmark.mjs` imports: lab/architecture-model.mjs, lab/architecture-topology.mjs, lab/domain.mjs
+- `tools/de-leak-detect.mjs` imports: lab/extension-lifecycle.mjs, lab/w3-perf-stream.mjs, lab/w3-plugin-host.mjs, lab/w3-reliability-runtime.mjs
+- `tools/de-project-load-benchmark.mjs` imports: lab/project.mjs, tools/de-arch-scale-benchmark.mjs
+- `tools/de-scenario-budget-benchmark.mjs` imports: lab/domain.mjs, lab/simulation-sweep.mjs
+- `tools/de-soak-benchmark.mjs` imports: tools/w3-perf-benchmarks.mjs
+- `tools/de-startup-benchmark.mjs` imports: none
 - `tools/demo-b-headless.mjs` imports: lab/adas-demo-b.mjs
 - `tools/demo-b-live.mjs` imports: lab/adas-demo-b.mjs, lab/adas-sha256.mjs, lab/comm-transports.mjs, lab/demo-comms-blf.mjs, lab/demo-comms-canxl.mjs, lab/demo-comms-ipc.mjs, lab/demo-comms-mqtt-tcp.mjs, lab/demo-comms-ptp.mjs, lab/demo-comms-serial.mjs, lab/demo-comms-ws.mjs, lab/sensor-views.mjs
 - `tools/demo-c-campaign.mjs` imports: services/demo-c-campaign.mjs, services/runtime-bridge-transport.mjs, services/runtime-loopback-transport.mjs
@@ -407,7 +413,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/c07-build-toolchain.test.mjs` imports: desktop/build-evidence.mjs
 - `tests/c07-cmake-fixture.test.mjs` imports: none
 - `tests/c07-project-build-guard.test.mjs` imports: none
-- `tests/c12-simulation-completion.test.mjs` imports: lab/domain.mjs, lab/environment-models.mjs, lab/si-motion.mjs, lab/simulation-engine.mjs, lab/simulation-fidelity.mjs, lab/simulation-reference.mjs
+- `tests/c12-simulation-completion.test.mjs` imports: lab/domain.mjs, lab/environment-models.mjs, lab/si-motion.mjs, lab/simulation-adapters.mjs, lab/simulation-engine.mjs, lab/simulation-fidelity.mjs, lab/simulation-reference.mjs
 - `tests/calibration-environment.test.mjs` imports: lab/calibration-datasets.mjs, lab/calibration-external.mjs, lab/calibration-maps.mjs, lab/calibration-parameters.mjs, lab/calibration-simulation.mjs, lab/domain.mjs, lab/legacy-format-metadata.mjs
 - `tests/ci-main-consolidation.test.mjs` imports: none
 - `tests/cinematic-visualization.test.mjs` imports: lab/gltf.mjs, lab/renderer.mjs, lab/vehicle-geometry.mjs
@@ -428,9 +434,15 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/contracts.test.mjs` imports: core/contracts.mjs, core/errors.mjs
 - `tests/core.test.mjs` imports: core/bus.mjs, core/clock.mjs, core/errors.mjs, core/schema.mjs
 - `tests/dbc-arxml-profiles.test.mjs` imports: lab/dbc-profile.mjs, lab/network-observations.mjs
+- `tests/de-leak.test.mjs` imports: tools/de-leak-detect.mjs
+- `tests/de-perf-arch-scale.test.mjs` imports: lab/architecture-model.mjs, tools/de-arch-scale-benchmark.mjs
 - `tests/de-perf-cpu.test.mjs` imports: lab/interaction-budget.mjs, tools/performance-harness.mjs
 - `tests/de-perf-memory.test.mjs` imports: lab/w3-perf-stream.mjs
+- `tests/de-perf-scenario-budget.test.mjs` imports: lab/simulation-sweep.mjs, tools/de-scenario-budget-benchmark.mjs
 - `tests/de-perf-workers.test.mjs` imports: tools/w3-perf-benchmarks.mjs
+- `tests/de-reconnect.test.mjs` imports: lab/network-observations.mjs
+- `tests/de-recovery.test.mjs` imports: lab/package-discovery.mjs, lab/simulation-adapters.mjs
+- `tests/de-renderer-recovery.test.mjs` imports: lab/renderer.mjs
 - `tests/de-scene-binary.test.mjs` imports: lab/de-scene-binary.mjs
 - `tests/de-stream-pipeline.test.mjs` imports: lab/w3-perf-stream.mjs
 - `tests/debug-coordination.test.mjs` imports: diagnostics/lifecycle.mjs
@@ -724,6 +736,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `/lab/twin-registry.mjs` in `collaboration/collaboration.mjs`: Browser-origin import of the asset registry by the collaboration page.
 - `/requirements/draft-model.mjs` in `collaboration/collaboration.mjs`: Browser-origin import of requirement draft comparison by the collaboration page.
 - `/lab/render-features.mjs` in `tools/demo-e-live.mjs`: Browser-origin import of the admitted W1 render features inside the Demo E live capture fixture page.
+- `playwright` in `tools/de-startup-benchmark.mjs`: Browser-workspace startup timer (mission S46-24): optional browser measurement provisioned outside the lockfile by the workflow that runs it; the tool refuses loudly when Playwright or Chromium is absent.
 
 ## Admitted cross-layer edges
 

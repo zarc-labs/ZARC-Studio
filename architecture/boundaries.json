@@ -523,6 +523,13 @@
         "tools/demo-e-live.mjs"
       ],
       "reason": "Browser-origin import of the admitted W1 render features inside the Demo E live capture fixture page."
+    },
+    {
+      "specifier": "playwright",
+      "files": [
+        "tools/de-startup-benchmark.mjs"
+      ],
+      "reason": "Browser-workspace startup timer (mission S46-24): optional browser measurement provisioned outside the lockfile by the workflow that runs it; the tool refuses loudly when Playwright or Chromium is absent."
     }
   ],
   "admitted_edges": [
