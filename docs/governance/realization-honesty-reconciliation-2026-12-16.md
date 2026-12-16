@@ -128,3 +128,17 @@ procedure after it merges: re-run the ZARC native-verification CI
 re-run TR-18 RTM generation and assess Studio trace.json upstream
 allocation (S02-20); re-validate upstream/ledger trace links and refresh
 the runtime pin assessment (S60-13).
+
+Gate update (2026-12-16, end of W8 wave): ZARC PR #1367 MERGED at
+2026-12-16T21:40:05Z into ZARC main `3fa75bee` (checked with
+`gh pr view 1367 --repo zarc-labs/ZARC`; the earlier OPEN observation in
+this note predates the merge by minutes). The blocking dependency for
+S02-20/S02-21/S60-13 is therefore cleared, but no result is claimed here:
+the "Consolidated main verification" run for `3fa75bee` was still
+`in_progress` at wave close, and the TR-18 RTM re-run (ZARC #1366) is
+being watched by the traceability-programme session (merge on green).
+Remaining procedure once that run is green: commit the verify-renode/p01-hpc
+results (S02-21), re-run TR-18 RTM generation and assess Studio trace.json
+upstream allocation (S02-20), and re-validate upstream/ledger trace links
+plus refresh the runtime-pin assessment (S60-13). Nothing in this wave
+promotes a verdict, an acceptance or an upstream claim.
