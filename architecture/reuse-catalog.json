@@ -1050,6 +1050,31 @@
       "rationale": "First-party rendering configuration and feature modules (mission §5): seven-tier configuration catalogue, runtime GPU capability detection and feature-support description, plus procedural sky/DoF/volumetric/reflection/decal/glass/subsurface/paint feature builders. Detection is asserted locally only; unsupported features are reported as unsupported, never operational, and no photorealism or platform claim follows from the modules themselves."
     },
     {
+      "id": "w3-ux-cockpit-models",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-ux-cockpit.mjs",
+        "lab/w3-ux-perspectives.mjs"
+      ],
+      "tests": [
+        "tests/w3-ux-cockpit.test.mjs"
+      ],
+      "rationale": "Reuse bounded DOM-free cockpit models (console log, notification center, terminal dispatch, menu-bar navigation, configuration problem derivation, test explorer) and the 20 mission workspace perspectives bound to admitted workspace pages; perspectives only reconfigure views over the shared project data and never alter project data, authorization or evidence."
+    },
+    {
+      "id": "w3-ux-cockpit-studio",
+      "decision": "adapter",
+      "layer": "studio",
+      "paths": [
+        "studio/w3-ux-cockpit.mjs"
+      ],
+      "tests": [
+        "tests/w3-ux-cockpit.test.mjs"
+      ],
+      "rationale": "Adapt the cockpit models into the Studio shell: menu bar, console, terminal, problem/test explorers, notification center and perspective application wired to real admitted host behaviour (existing controls, layout restore, i18n, project snapshot); no cosmetic engineering function and no wall clock, storage or network access in the models."
+    },
+    {
       "id": "scenario-authoring-models",
       "decision": "reuse",
       "layer": "domain",

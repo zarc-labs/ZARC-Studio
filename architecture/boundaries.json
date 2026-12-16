@@ -89,6 +89,8 @@
         "lab/virtual-hardware.mjs",
         "lab/w3-ee-architectures.mjs",
         "lab/w3-swa-model.mjs",
+        "lab/w3-ux-cockpit.mjs",
+        "lab/w3-ux-perspectives.mjs",
         "requirements/artifact-signature.mjs",
         "requirements/draft-model.mjs",
         "requirements/reqif.mjs",
