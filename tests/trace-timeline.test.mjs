@@ -17,12 +17,15 @@ test('trace timeline builds chronological event sequence from messages and fault
  assert.ok(timeline.events[2].timeMs>=timeline.events[1].timeMs);
 });
 
-test('trace timeline includes both communication and fault events',()=>{
+test('trace timeline separates timestamped communication from untimed faults',()=>{
  const timeline=buildTraceTimeline(fixture());
  const commEvents=timeline.events.filter(e=>e.type==='communication');
- const faultEvents=timeline.events.filter(e=>e.type==='fault');
+ const faultEvents=timeline.untimedFaults;
  assert.ok(commEvents.length>=3);
- assert.ok(faultEvents.length>=1);
+ assert.equal(faultEvents.length,1);
+ assert.equal(timeline.events.filter(e=>e.type==='fault').length,0);
+ assert.equal(faultEvents[0].timeMs,null);
+ assert.equal(faultEvents[0].timestampStatus,'UNAVAILABLE');
  assert.equal(commEvents[0].type,'communication');
  assert.equal(faultEvents[0].type,'fault');
  assert.equal(faultEvents[0].faultId,'f1');
