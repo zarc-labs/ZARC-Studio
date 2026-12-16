@@ -1559,6 +1559,18 @@
         "tests/demo-cockpit-views.test.mjs"
       ],
       "rationale": "WS4 demo-shell cockpit surface (mission §55): composes the admitted W3-UX perspectives and DOM-free cockpit models into declarative demo-shell view descriptors, a deterministic wiring plan and a host-timestamped session, admitted through the desktop static-asset allowlist like the W4 render surfaces. Perspectives only reconfigure admitted views over shared project data; declared PARTIAL coverage notes are preserved, timestamps are host-injected, and no wall clock, storage, network or cosmetic engineering control exists."
+    },
+    {
+      "id": "de-scene-binary",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/de-scene-binary.mjs"
+      ],
+      "tests": [
+        "tests/de-scene-binary.test.mjs"
+      ],
+      "rationale": "Reuse the bounded deterministic binary scene encoder/decoder (ZSBN v1, Float32 geometry with exact-representability refusal, fail-closed decoding) for mission §46 efficient scene serialization; lab/project.mjs keeps the validated JSON document format and this module adds the size-optimized binary companion."
     }
   ]
 }
