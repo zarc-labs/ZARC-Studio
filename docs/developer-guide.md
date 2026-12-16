@@ -1,0 +1,48 @@
+# Developer guide
+
+Scope: educational development candidate. This guide maps existing source and tooling; it makes no qualification or acceptance claim.
+
+## Repository layout
+
+- `lab/` — domain code: project model, simulation provider, recording, measurement, virtual hardware, digital twin, extension SDK (`lab/domain.mjs`, `lab/measurement.mjs`, `lab/virtual-hardware.mjs`, `lab/digital-twin.mjs`, `lab/extension-sdk-v1.mjs`, ...).
+- `core/` — shared logic: contracts, bus, clock, errors, project context (`core/contracts.mjs`, `core/errors.mjs`, ...).
+- `cli/` — local command-line tools sharing the portable project model (`cli/main.mjs`, `cli/collaboration.mjs`, ...).
+- `services/` — storage and collaboration services (`services/storage.mjs`, `services/collaboration*.mjs`).
+- `studio/`, `desktop/`, `ui/` — workspace shell, native host candidate and browser runtime.
+- `tests/` — `node:test` suites, auto-discovered by `tools/run-tests.mjs`.
+- `tools/` — verification, QA and generation scripts (Python and Node ESM).
+- `requirements/`, `docs/`, `evidence/`, `architecture/` — controlled register, documentation and evidence.
+
+Module convention: compact closure-factory modules with destructured exports at the module boundary, `Error` on invalid input, and no executable user content. See the header comment of `lab/domain.mjs` for the pattern.
+
+## Running and testing
+
+```sh
+npm ci --ignore-scripts
+npm test                                  # full suite via tools/run-tests.mjs
+node --test tests/lab.test.mjs            # single file
+node cli/main.mjs --help                  # CLI discovery
+python tools/verify.py                    # repository verification
+node tools/licence.mjs --check            # licence policy
+```
+
+Tests are deterministic and use `node:test` with `assert/strict`. Browser checks run through `tools/browser-smoke.mjs` (`npm run smoke`) and the QA tools under `tools/qa-*.mjs`.
+
+## CLI surface
+
+`node cli/main.mjs` exposes project, architecture, package, config, source, build, trace, service, p01, delivery and batch commands (run `--help` for the exact list). Every command is local and configuration-only; exit codes are 0/1 and diagnostics go to stderr. The collaboration operator CLI is separate: `node cli/collaboration.mjs` (see [WP08](wp08-engineering-collaboration.md)).
+
+## Extension SDK v1
+
+`lab/extension-sdk-v1.mjs` exposes the public declarative extension contract: `parseExtensionManifestV1`, `discoverExtensionsV1`, `installExtensionV1`, `removeExtensionV1`. Manifests are data, never executable code; permissions and dependencies must be empty and capabilities exactly `signal-definitions`. Full contract and limits: [extension SDK v1](extension-sdk-v1.md). Synthetic examples: `examples/alpha.json`, `examples/beta.json`; discovery via `node cli/main.mjs package discover examples/alpha.json examples/beta.json`.
+
+## Architecture and contracts
+
+- [Architecture](architecture.md) and [boundaries](architecture-boundaries.md) describe the layering.
+- [API contracts](api-contracts.md) and [component contracts](component-contracts.md) describe interfaces.
+- [Error propagation](error-propagation.md) and the ADRs under `docs/adr/` record decisions.
+- [Extension and interoperability](interoperability.md) describe external formats.
+
+## Contribution process
+
+Follow [CONTRIBUTING](../CONTRIBUTING.md), [governance](governance.md) and [change control](change-control.md). Requirements status changes go through the controlled register (`requirements/register.json`) and the evidence ladder described in [verification](verification.md); contributions never self-promote a requirement to TESTED or ACCEPTED.
