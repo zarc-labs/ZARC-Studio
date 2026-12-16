@@ -15,7 +15,7 @@ const ARCHITECTURE = createSoftwareArchitecture({
  components: [
   {id: 'sensor-svc', role: 'service', provided: ['sense'], required: [], dependsOn: []},
   {id: 'fusion-comp', role: 'component', provided: [], required: [], dependsOn: ['sensor-svc']},
-  {id: 'plan-svc', role: 'service', provided: ['plan'], required: ['sense'], dependsOn: ['fusion-comp']}
+  {id: 'plan-svc', role: 'service', provided: ['plan'], required: [{interface: 'sense'}], dependsOn: ['fusion-comp']}
  ],
  interfaces: [
   {id: 'sense', methods: [], properties: [], events: [], signals: []},

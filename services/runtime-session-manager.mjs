@@ -290,7 +290,7 @@ export function createApplicationSupervisor({instances,runner}={}){
  require(plain(runner)&&typeof runner.start==='function'&&typeof runner.stop==='function','runner.start and runner.stop are required');
  const byInstance=new Map();
  for(const instance of instances.instances){
-  require(plain(instance)&&ident(instance.instanceId)&&ident(instance.applicationId),'instance identity required');
+  require(plain(instance)&&token(instance.instanceId)&&instance.instanceId.length>0&&ident(instance.applicationId),'instance identity required');
   require(!byInstance.has(instance.instanceId),'duplicate instance identity: '+instance.instanceId);
   require(Array.isArray(instance.components)&&Array.isArray(instance.requires),'instance component and requires lists required');
   byInstance.set(instance.instanceId,Object.freeze({instanceId:instance.instanceId,applicationId:instance.applicationId,components:Object.freeze([...instance.components]),requires:Object.freeze([...instance.requires])}));
@@ -345,8 +345,8 @@ export function createApplicationSupervisor({instances,runner}={}){
      try{await runner.stop({instanceId,applicationId:instance.applicationId,componentId});}catch{ /* rollback stays best-effort */ }
     }
     transition(instanceId,'FAILED',current);
-    emit({kind:'instance-failed',instanceId,error:String(error&&error.message??error).slice(0,512),rolledBack:started.length});
-    return Object.freeze({state:'FAILED',instanceId,error:String(error&&error.message??error).slice(0,512),rolledBack:started});
+    emit({kind:'instance-failed',instanceId,error:String((error&&error.message)??error).slice(0,512),rolledBack:started.length});
+    return Object.freeze({state:'FAILED',instanceId,error:String((error&&error.message)??error).slice(0,512),rolledBack:started});
    }
   },
   // Stop: components stop in reverse declared order; dependents stop before
