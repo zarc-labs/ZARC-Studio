@@ -259,6 +259,32 @@ export function createDataStore(){
  });
 }
 
+/* Producer-side wiring for simulation result management: turn a
+   SimulationEngine snapshot ({version,status,clock,model}, see
+   lab/simulation-engine.mjs) into a bounded 'simulation-result' record.
+   Metrics are derived from the engine clock (ticks, stepMs) plus optional
+   caller-supplied finite scalars; the model name and provenance are the
+   caller's honest declaration. Runs that never reached 'stopped' are
+   admitted as 'incomplete' — nothing here fabricates provider output. */
+export function admitSimulationResult(store,snapshot,{id,recordedAtMs,model,source,derivedFrom=[],metrics={}}={}){
+ need(store&&typeof store.put==='function','A data store is required');
+ need(snapshot&&typeof snapshot==='object'&&!Array.isArray(snapshot)&&snapshot.version===1,'Simulation engine snapshot required');
+ need(['ready','running','paused','stopped'].includes(snapshot.status),'Invalid engine snapshot status');
+ const clock=snapshot.clock;
+ need(clock&&Number.isSafeInteger(clock.ticks)&&clock.ticks>=0&&Number.isSafeInteger(clock.stepMs)&&clock.stepMs>0,'Invalid engine clock');
+ need(text(model,120),'Invalid simulation model name');
+ const extra=metrics&&typeof metrics==='object'&&!Array.isArray(metrics)?metrics:{};
+ const extraKeys=Object.keys(extra);
+ need(extraKeys.length+2<=32,'Simulation metrics limit is 32');
+ const derived={ticks:clock.ticks,stepMs:clock.stepMs};
+ for(const key of extraKeys){
+  need(ident(key),'Invalid simulation metric key');
+  need(finite(extra[key]),'Invalid simulation metric value');
+  derived[key]=extra[key];
+ }
+ return store.put('simulation-result',{id,recordedAtMs,tags:['simulation'],data:{metrics:derived,model,status:snapshot.status==='stopped'?'complete':'incomplete'},provenance:{source,derivedFrom}});
+}
+
 /* Re-import: build a fresh store from export text. Every record, series and
    provenance reference is re-validated before anything is admitted, so a
    tampered or drifted export fails closed instead of loading silently. */
