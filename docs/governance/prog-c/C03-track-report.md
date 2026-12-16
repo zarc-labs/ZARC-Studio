@@ -101,6 +101,18 @@ the checked-in assets have not drifted from `lab/vehicle-geometry.mjs`.
 - **No physical adapter compatibility, hardware qualification or certification**
   is claimed anywhere in this track.
 
+## Known limitations
+
+- `bindObservedIndications` accepts at most `MAX_FLOWS` (16) bindings because it
+  reuses the renderer's flow-packet bound. A project declaring more than 16 ECUs
+  cannot have all of them indicated at once; the call is refused rather than
+  silently truncated, so no wrong value is ever displayed. A dedicated
+  indication bound should be introduced when the twin is next exercised in a
+  browser.
+- `observedIndication` refuses a non-`valid` quality that still carries a
+  non-null value. Callers must pass `value: null` for stale, missing or
+  unverified readings, which is what `twinSignalFeed` produces.
+
 ## Integration items
 
 These require files outside C03 ownership and were **not** performed here.
