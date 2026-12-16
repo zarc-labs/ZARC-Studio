@@ -39,7 +39,6 @@
         "lab/legacy-format-metadata.mjs",
         "lab/measurement-analysis.mjs",
         "lab/measurement.mjs",
-        "lab/measurement-advanced.mjs",
         "lab/native-twin-observations.mjs",
         "lab/network-observations.mjs",
         "lab/oaif-review-inspection.mjs",
@@ -73,11 +72,24 @@
         "requirements/reqif.mjs",
         "requirements/trace-model.mjs",
         "requirements/upstream-applicability.mjs",
+        "lab/measurement-advanced.mjs",
         "lab/calibration-datasets.mjs",
         "lab/calibration-external.mjs",
         "lab/calibration-maps.mjs",
         "lab/calibration-parameters.mjs",
-        "lab/calibration-simulation.mjs"
+        "lab/calibration-simulation.mjs",
+        "lab/environment-conditions.mjs",
+        "lab/environment-generator.mjs",
+        "lab/environment-random.mjs",
+        "lab/environment-serialization.mjs",
+        "lab/environment-surfaces.mjs",
+        "lab/environment-validation.mjs",
+        "lab/scenario-batch.mjs",
+        "lab/scenario-document.mjs",
+        "lab/scenario-opendrive.mjs",
+        "lab/scenario-openscenario.mjs",
+        "lab/scenario-simulation.mjs",
+        "lab/scenario-xml.mjs"
       ],
       "may_import": [
         "core"
@@ -127,6 +139,13 @@
         "services/collaboration-http.mjs",
         "services/collaboration-metadata.mjs",
         "services/collaboration.mjs",
+        "services/demo-c-campaign.mjs",
+        "services/oaif-compatibility.mjs",
+        "services/oaif-deep-consumer.mjs",
+        "services/runtime-bridge-transport.mjs",
+        "services/runtime-loopback-transport.mjs",
+        "services/runtime-session-manager.mjs",
+        "services/runtime-typed-communication.mjs",
         "services/storage.mjs"
       ],
       "may_import": [
