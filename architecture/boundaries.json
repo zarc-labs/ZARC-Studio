@@ -139,6 +139,7 @@
         "lab/sensor-rng.mjs",
         "lab/sensor-scene.mjs",
         "lab/sensor-schema.mjs",
+        "lab/sensor-tracker.mjs",
         "lab/sensor-views.mjs",
         "lab/demo-render-daynight.mjs",
         "lab/demo-render-coverage.mjs",

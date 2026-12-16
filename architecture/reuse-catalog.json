@@ -948,6 +948,18 @@
       "rationale": "Original W4 closure models: the suspension owning model (S11-10) and cabin HVAC model (S11-18) behind the twin functions; deterministic steps on admitted fidelity fixtures, simulated semantics only, no physical validation."
     },
     {
+      "id": "sensor-association-tracker",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/sensor-tracker.mjs"
+      ],
+      "tests": [
+        "tests/de-object-tracking.test.mjs"
+      ],
+      "rationale": "W4 S21-09 closure module: deterministic multi-frame data-association tracker (gating + greedy assignment + track lifecycle) over the simulated sensor detection stream; bookkeeping over simulated detections, no physical perception claim."
+    },
+    {
       "id": "physics-dynamics-models",
       "decision": "reuse",
       "layer": "domain",
