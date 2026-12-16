@@ -7,7 +7,8 @@ import {thinInstanceMatrices} from './render-config.mjs';
 export {thinInstanceMatrices};
 
 // Original analytic sky shader: single-scattering Rayleigh term plus a Henyey-Greenstein
-// Mie phase, horizon density falloff and a bounded sun disc. This is a physically plausible
+// Mie phase, horizon density falloff and a bounded sun disc, plus a bounded second-scatter
+// coupling term (multi-scatter approximation). This is a physically plausible
 // approximation, not a full multiple-scattering atmospheric integration; the inventory
 // records it as such. GLSL is exported so tests can assert the scattering terms exist.
 export const SKY_SHADERS=Object.freeze({
@@ -26,6 +27,7 @@ uniform float sunIntensity;
 uniform float rayleighStrength;
 uniform float mieStrength;
 uniform float turbidity;
+uniform float multiScatterStrength;
 uniform vec3 zenithColor;
 uniform vec3 horizonColor;
 const float PI=3.141592653589793;
@@ -44,6 +46,13 @@ void main(void){
  float miePhase=(1.0-g*g)/(4.0*PI*pow(max(1.0+g*g-2.0*g*sunCos,1.0e-4),1.5));
  vec3 sky=zenithColor*rayleighCoefficient*rayleighCoefficient*rayleighStrength*rayleighPhase*density;
  sky+=vec3(1.0,0.94,0.86)*mieStrength*miePhase*density*(0.35+0.65*pow(sunCos,6.0));
+ // Bounded multiple-scattering approximation: a constant-coefficient second-scatter
+ // coupling term (the product of the two single-scatter phases, density-attenuated
+ // and softly wrapped toward the sun). This is NOT a full multiple-scattering
+ // integration; the inventory records the approximation ceiling.
+ float multiScatter=multiScatterStrength*density*rayleighPhase*miePhase*(0.55+0.45*sunCos);
+ sky+=vec3(0.55,0.68,0.95)*multiScatter*rayleighStrength*0.35;
+ sky+=vec3(1.0,0.93,0.84)*multiScatter*mieStrength*0.22;
  // Horizon whitening and ground-hemisphere darkening.
  sky=mix(horizonColor,sky,clamp(height*3.0+0.18,0.0,1.0));
  sky*=mix(0.32,1.0,clamp(height*4.0+0.45,0.0,1.0));
@@ -62,31 +71,33 @@ export function registerProceduralSkyShaders(B){
 }
 
 export function createProceduralSky(B,scene,options={}){
- const {name='procedural sky',radius=400,sunDirection=[-.45,-1,.7],sunIntensity=1,rayleighStrength=1,mieStrength=.6,turbidity=1,
+ const {name='procedural sky',radius=400,sunDirection=[-.45,-1,.7],sunIntensity=1,rayleighStrength=1,mieStrength=.6,turbidity=1,multiScatterStrength=.35,
   zenithColor=[.16,.42,.9],horizonColor=[.72,.8,.92]}=options;
  if(!Number.isFinite(radius)||radius<10||radius>2000)throw Error('Invalid sky radius');
  if(!Array.isArray(sunDirection)||sunDirection.length!==3||!sunDirection.every(Number.isFinite))throw Error('Invalid sun direction');
  for(const [key,value] of Object.entries({sunIntensity,rayleighStrength,mieStrength,turbidity})){
   if(!Number.isFinite(value)||value<0||value>10)throw Error('Invalid sky parameter '+key);}
+ if(!Number.isFinite(multiScatterStrength)||multiScatterStrength<0||multiScatterStrength>2)throw Error('Invalid sky parameter multiScatterStrength');
  for(const color of [zenithColor,horizonColor]){
   if(!Array.isArray(color)||color.length!==3||!color.every(n=>Number.isFinite(n)&&n>=0&&n<=1))throw Error('Invalid sky colour');}
  registerProceduralSkyShaders(B);
  const mesh=B.MeshBuilder.CreateSphere(name,{diameter:radius*2,segments:24,sideOrientation:B.Mesh.BACKSIDE},scene);
  mesh.isPickable=false;mesh.infiniteDistance=true;mesh.doNotSyncBoundingInfo=true;
  const material=new B.ShaderMaterial(name+' material',scene,{vertex:'zarcSky',fragment:'zarcSky'},
-  {attributes:['position'],uniforms:['worldViewProjection','sunDirection','sunIntensity','rayleighStrength','mieStrength','turbidity','zenithColor','horizonColor']});
+  {attributes:['position'],uniforms:['worldViewProjection','sunDirection','sunIntensity','rayleighStrength','mieStrength','turbidity','multiScatterStrength','zenithColor','horizonColor']});
  const sun=new B.Vector3(...sunDirection).normalize();
  material.setVector3('sunDirection',sun);
  material.setFloat('sunIntensity',sunIntensity);material.setFloat('rayleighStrength',rayleighStrength);
  material.setFloat('mieStrength',mieStrength);material.setFloat('turbidity',turbidity);
+ material.setFloat('multiScatterStrength',multiScatterStrength);
  material.setColor3('zenithColor',new B.Color3(...zenithColor));material.setColor3('horizonColor',new B.Color3(...horizonColor));
  material.backFaceCulling=true;material.fogEnabled=false;
  mesh.material=material;
  return {mesh,material,
   setSun(direction){if(!Array.isArray(direction)||direction.length!==3||!direction.every(Number.isFinite))throw Error('Invalid sun direction');
    material.setVector3('sunDirection',new B.Vector3(...direction).normalize());return this;},
-  setParameter(key,value){if(!['sunIntensity','rayleighStrength','mieStrength','turbidity'].includes(key))throw Error('Unknown sky parameter');
-   if(!Number.isFinite(value)||value<0||value>10)throw Error('Invalid sky parameter value');material.setFloat(key,value);return this;},
+  setParameter(key,value){if(!['sunIntensity','rayleighStrength','mieStrength','turbidity','multiScatterStrength'].includes(key))throw Error('Unknown sky parameter');
+   if(!Number.isFinite(value)||value<0||value>(key==='multiScatterStrength'?2:10))throw Error('Invalid sky parameter value');material.setFloat(key,value);return this;},
   dispose(){mesh.dispose();material.dispose();}};
 }
 

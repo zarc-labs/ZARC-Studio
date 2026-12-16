@@ -15,18 +15,30 @@ import {
 
 const approx = (a, b, eps = 1e-12) => assert.ok(Math.abs(a - b) < eps, `${a} != ${b}`);
 
-test('shade modes are honestly gated: photorealistic is refused with its reason', () => {
+test('shade modes are honestly gated: photorealistic is an admitted candidate approximation', () => {
   assert.deepEqual([...SHADE_MODES], ['wireframe', 'solid', 'photorealistic', 'transparent', 'xray']);
   const photo = shadeModeStatus('photorealistic');
-  assert.equal(photo.operational, false);
-  assert.match(photo.reason, /mission\/w1-render/);
-  assert.match(photo.reason, /unmerged mission\/w1-render branch/);
+  // The configuration-gated photorealistic stack (W1-RENDER) is merged on main and
+  // the renderer carries a photorealistic view mode; the status must state the
+  // approximation ceiling instead of the stale unmerged-branch refusal.
+  assert.equal(photo.operational, true);
+  assert.match(photo.basis, /candidate approximation/);
+  assert.match(photo.basis, /gated render configuration/);
+  assert.match(photo.basis, /No ray tracing, path tracing or GI/);
+  assert.equal(photo.reason, undefined);
   for (const mode of ['wireframe', 'solid', 'transparent', 'xray']) {
     assert.equal(shadeModeStatus(mode).operational, true);
   }
   assert.throws(() => shadeModeStatus('nope'), /Unknown shade mode/);
-  // Applying the refused mode throws the honest reason.
-  assert.throws(() => applyShadeMode(null, {alpha: 1}, 'photorealistic'), /mission\/w1-render/);
+  // Applying photorealistic computes solid PBR material state and records that the
+  // photorealistic stack rides the render configuration, not per-material flags.
+  const photoMaterial = {alpha: 0.5, wireframe: true};
+  const applied = applyShadeMode(null, photoMaterial, 'photorealistic');
+  assert.equal(photoMaterial.wireframe, false);
+  assert.equal(photoMaterial.alpha, 1);
+  assert.equal(applied.stack, 'configuration-gated candidate approximation');
+  // A missing material is still refused honestly for every mode.
+  assert.throws(() => applyShadeMode(null, null, 'photorealistic'), /A material is required/);
 });
 
 test('shade modes compute real material state on a bare material record', () => {

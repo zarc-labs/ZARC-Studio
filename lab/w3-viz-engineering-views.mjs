@@ -10,10 +10,12 @@
 //    flagged as a visual effect and never reported as computed data;
 //  * stress and aerodynamic overlays require externally computed valid field
 //    data — this product ships no stress solver and no CFD solver, and says so;
-//  * 'photorealistic' view mode is refused with its reason: the configuration-
-//    gated photorealistic stack (lab/render-config.mjs / lab/render-features.mjs)
-//    lives on the unmerged mission/w1-render branch, so on main it is not
-//    operational.
+//  * 'photorealistic' view mode is an admitted candidate approximation: the
+//    configuration-gated photorealistic stack (lab/render-config.mjs /
+//    lab/render-features.mjs, merged with W1-RENDER) ships on main and the
+//    live renderer carries a photorealistic view mode; it is a real-time
+//    rasterizer approximation — never ray tracing, path tracing or GI, and
+//    never certified photoreal imagery.
 import {
   finiteNumber, vec3, vecAdd, vecSub, vecScale, vecDot, vecCross, vecLength, vecDistance,
   vecNormalize, vecLerp, clamp, smoothstep, yawPitchRollMatrix, forwardFromYawPitch,
@@ -33,16 +35,18 @@ const fail = (message) => { throw new Error(message); };
 
 export const SHADE_MODES = Object.freeze(['wireframe', 'solid', 'photorealistic', 'transparent', 'xray']);
 
-// Honest per-mode status. operational reflects what main (d2e6203) can actually
-// do; the photorealistic stack is gated on the unmerged mission/w1-render branch.
+// Honest per-mode status. operational reflects what the current tree can actually
+// do; the configuration-gated photorealistic stack (W1-RENDER) is merged on main
+// and the live renderer carries a photorealistic view mode.
 export function shadeModeStatus(mode) {
   if (!SHADE_MODES.includes(mode)) fail(`Unknown shade mode: ${String(mode)}`);
   if (mode === 'photorealistic') {
-    return Object.freeze({mode, operational: false,
-      reason: 'The configuration-gated photorealistic stack (render configurations, procedural sky, '
-        + 'post-processes) lives on the unmerged mission/w1-render branch; main ships standard PBR '
-        + 'shading only, so photorealistic is not operational here. Ray tracing, path tracing, GI, '
-        + 'motion blur and SSR are not operational in any build of this product.'});
+    return Object.freeze({mode, operational: true,
+      basis: 'candidate approximation: the configuration-gated photorealistic stack (render '
+        + 'configurations, procedural sky, post-processes) is merged on main and the renderer '
+        + 'ships a photorealistic view mode; material shading is solid PBR and the photorealistic '
+        + 'stack is applied through the gated render configuration, not per-material flags. '
+        + 'No ray tracing, path tracing or GI is operational in this product.'});
   }
   return Object.freeze({mode, operational: true, basis: 'material state computed and applied below; pinned numerically in tests'});
 }
@@ -61,11 +65,17 @@ export function applyShadeMode(B, material, mode) {
       state.wireframe = true;
       break;
     case 'solid':
+    case 'photorealistic':
+      // Photorealistic material shading is solid PBR; the photorealistic stack
+      // (sky, post-processes, quality configuration) is applied through the
+      // gated render configuration in the renderer, not through per-material
+      // flags. The state record says so explicitly.
       material.wireframe = false;
       material.alpha = 1;
       if (B && material.transparencyMode !== undefined) material.transparencyMode = B.Material?.MaterialModeOpaque ?? 0;
       state.wireframe = false;
       state.alpha = 1;
+      if (mode === 'photorealistic') state.stack = 'configuration-gated candidate approximation';
       break;
     case 'transparent':
       material.wireframe = false;
