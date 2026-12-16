@@ -17,7 +17,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | tooling | 82 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 314 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 316 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -429,6 +429,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/contracts.test.mjs` imports: core/contracts.mjs, core/errors.mjs
 - `tests/core.test.mjs` imports: core/bus.mjs, core/clock.mjs, core/errors.mjs, core/schema.mjs
 - `tests/dbc-arxml-profiles.test.mjs` imports: lab/dbc-profile.mjs, lab/network-observations.mjs
+- `tests/de-comm-can.test.mjs` imports: lab/comm-can.mjs
 - `tests/de-comm-compat.test.mjs` imports: lab/comm-compatibility.mjs
 - `tests/de-comm-ethernet.test.mjs` imports: lab/comm-transports.mjs
 - `tests/de-comm-playback.test.mjs` imports: lab/comm-pcap.mjs, lab/comm-playback.mjs, lab/simulation-engine.mjs
@@ -661,6 +662,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/w3-sim-execution.test.mjs` imports: lab/domain.mjs, lab/simulation-engine.mjs, lab/simulation-reference.mjs, lab/w3-sim-execution.mjs
 - `tests/w3-swa-model.test.mjs` imports: lab/domain.mjs, lab/w3-swa-model.mjs
 - `tests/w3-test-execution.test.mjs` imports: lab/w3-test-execution.mjs
+- `tests/w3-test-harness.test.mjs` imports: tools/w3-test-harness.mjs
 - `tests/w3-test-model.test.mjs` imports: lab/w3-test-model.mjs
 - `tests/w3-test-report.test.mjs` imports: lab/w3-test-execution.mjs, lab/w3-test-report.mjs
 - `tests/w3-test-run.test.mjs` imports: core/contracts.mjs, tools/w3-test-run.mjs
