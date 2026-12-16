@@ -27,6 +27,8 @@ import {admitScenarioRun,compareScenarioRuns,buildScenarioRegressionPackage,veri
 import {createI18n,bindLocale,languages} from './i18n.mjs';
 import {mountVirtualWindow} from './virtual-window.mjs';
 import {workspacePreset} from './workspace-presets.mjs';
+import {mountCockpit} from './w3-ux-cockpit.mjs';
+import {perspectiveLayout as w3uxPerspectiveLayout} from '../lab/w3-ux-perspectives.mjs';
 import {replacementTypes,planEcuReplacement} from './ecu-replacement.mjs';
 import {planServiceAllocation} from './service-allocation.mjs';
 import {createNestedDock,initialNestedDock} from './nested-docking.mjs';
@@ -57,8 +59,9 @@ const pageLabel=id=>t(id);
 
 const text=(tag,value,cls)=>{const n=document.createElement(tag);n.textContent=String(value??'');if(cls)n.className=cls;return n;};
 const button=(label,action)=>{const b=text('button',label);b.type='button';b.onclick=()=>guard(action);return b;};
-const notify=message=>{const n=$('notice'),value=String(message);if(n.textContent!==value)n.textContent=value;};
-const guard=async fn=>{try{await fn();}catch(e){notify(e?.message??String(e));}};
+let cockpitBridge=null;
+const notify=(message,level='info')=>{const n=$('notice'),value=String(message);if(n.textContent!==value)n.textContent=value;if(cockpitBridge)cockpitBridge.notify(value,level);};
+const guard=async fn=>{try{await fn();}catch(e){notify(e?.message??String(e),'error');}};
 const json=value=>JSON.stringify(value,null,2);
 function download(name,data,type='application/json'){const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 let tablePages=new WeakMap(),tableVirtualModes=new WeakSet(),tableVirtualViews=new WeakMap();
@@ -795,7 +798,7 @@ function scenarioControls(){renderEvidenceReferences();renderScenarioProfiles();
 function cancelScenario(reason='Cancelled by operator'){if(!scenarioJob)return;scenarioJob.worker.terminate();scenarioJob=null;scenarioReport=null;$('scenarioStatus').textContent=reason+' · acceptance NOT RUN';$('scenarioResult').textContent='NOT RUN: '+reason;$('scenarioProgress').value=0;scenarioControls();}
 $('scenarioRun').onclick=()=>guard(()=>{if(scenarioJob)return;const segments=scenarioSegments(),total=expandScenario(segments).length,p=project.snapshot(),kind=$('scenario').value,id=crypto.randomUUID(),assertions=checkedScenarioField('scenarioAssertions',validateScenarioAssertions);scenarioReport=null;const worker=new Worker(new URL('./scenario-worker.mjs',import.meta.url),{type:'module'}),job={worker,id,projectId,generation};scenarioJob=job;scenarioControls();$('scenarioProgress').max=total;$('scenarioProgress').value=0;$('scenarioStatus').textContent='Synthetic worker running';$('scenarioResult').textContent='Awaiting actual worker result';
  const fail=message=>{if(scenarioJob!==job)return;cancelScenario('Scenario failed: '+message);$('scenarioResult').textContent='NOT RUN to completion: '+message;};
- worker.onmessage=event=>{if(scenarioJob!==job||projectId!==job.projectId||generation!==job.generation||event.data?.id!==id)return;const m=event.data;if(m.kind==='progress'&&Number.isInteger(m.completed)&&m.completed>=0&&m.completed<=total&&m.total===total){$('scenarioProgress').value=m.completed;return;}if(m.kind==='error'){fail(m.message);return;}if(m.kind!=='result'||m.output?.final?.clock?.elapsedMs!==total*100||!Array.isArray(m.output.frames)){fail('Invalid worker result');return;}let assertionReview;try{assertionReview=evaluateScenarioAssertions(assertions,m.output,total);}catch(e){fail(e.message);return;}worker.terminate();scenarioJob=null;scenarioReport={classification:'Synthetic internal candidate; not formal verification',runId:id,project:p,scenario:kind,segments,assertionReview,output:m.output};$('scenarioResult').textContent=json({classification:scenarioReport.classification,final:m.output.final.model.vehicle,frames:m.output.frames.length,dropped:m.output.dropped,assertionReview});table($('scenarioAssertionRows'),['Test ID','Field','Unit','Minimum','Maximum','Actual','Result'],assertionReview.results.map(r=>[r.testId,r.field,r.unit,r.min,r.max,r.actual??'Unavailable',r.status]));$('scenarioProgress').value=total;$('scenarioStatus').textContent='Completed '+total+' logical steps · assertions '+assertionReview.status+' · acceptance NOT RUN';scenarioControls();};worker.onerror=e=>fail(e.message||'Worker unavailable');worker.postMessage({kind:'synthetic-scenario',id,project:p,segments});});
+ worker.onmessage=event=>{if(scenarioJob!==job||projectId!==job.projectId||generation!==job.generation||event.data?.id!==id)return;const m=event.data;if(m.kind==='progress'&&Number.isInteger(m.completed)&&m.completed>=0&&m.completed<=total&&m.total===total){$('scenarioProgress').value=m.completed;return;}if(m.kind==='error'){fail(m.message);return;}if(m.kind!=='result'||m.output?.final?.clock?.elapsedMs!==total*100||!Array.isArray(m.output.frames)){fail('Invalid worker result');return;}let assertionReview;try{assertionReview=evaluateScenarioAssertions(assertions,m.output,total);}catch(e){fail(e.message);return;}worker.terminate();scenarioJob=null;scenarioReport={classification:'Synthetic internal candidate; not formal verification',runId:id,project:p,scenario:kind,segments,assertionReview,output:m.output};$('scenarioResult').textContent=json({classification:scenarioReport.classification,final:m.output.final.model.vehicle,frames:m.output.frames.length,dropped:m.output.dropped,assertionReview});table($('scenarioAssertionRows'),['Test ID','Field','Unit','Minimum','Maximum','Actual','Result'],assertionReview.results.map(r=>[r.testId,r.field,r.unit,r.min,r.max,r.actual??'Unavailable',r.status]));cockpitBridge?.recordTestRun({source:'scenario',scenario:kind,results:assertionReview.results});$('scenarioProgress').value=total;$('scenarioStatus').textContent='Completed '+total+' logical steps · assertions '+assertionReview.status+' · acceptance NOT RUN';scenarioControls();};worker.onerror=e=>fail(e.message||'Worker unavailable');worker.postMessage({kind:'synthetic-scenario',id,project:p,segments});});
 $('scenarioCancel').onclick=()=>cancelScenario();$('scenarioExport').onclick=()=>{if(scenarioReport)download('zarc-scenario.json',json(scenarioReport));};
 $('scenarioDefinition').oninput=()=>{scenarioDirty=true;$('scenario').value='custom';clearScenarioFieldError('scenarioDefinition');};
 let scenarioPackageReviewEpoch=0;
@@ -1550,7 +1553,7 @@ window.addEventListener('pagehide',event=>{if(!event.persisted){checkpointScratc
 const languageSelect=$('interfaceLanguage');
 languageSelect.replaceChildren(new Option(t('auto'),'auto'),...Object.entries(languages).map(([code,name])=>{const option=new Option(name,code);option.lang=code;return option;}));
 languageSelect.value=i18n.preference;
-function refreshLanguage(){bindLocale(document,i18n);referenceDisplayControls();refreshRolePresetStatus();languageSelect.options[0].text=t('auto');for(const b of $('nav').children)b.textContent=pageLabel(b.dataset.pageId);applyPanelState();renderPages();renderTelemetry();measurementTools.refreshLocale();sourcePosition();$('ecuToggle').textContent=selectedEcu()?.enabled?t('disableEcu'):t('restoreEcu');$('orbitCamera').textContent=$('orbitCamera').getAttribute('aria-pressed')==='true'?t('stopOrbit'):t('orbitPreview');$('replayPlay').textContent=t(replayTimer===null?'playRetained':'pausePlayback');$('detachMonitor').textContent=t(detached&&!detached.win.closed?'closeDetached':'detachMonitor');refreshDetached(true);native.refreshLocale();if(visiblePage('measurement'))guard(drawRecorded);if($('commandDialog').open)commands();}
+function refreshLanguage(){bindLocale(document,i18n);referenceDisplayControls();refreshRolePresetStatus();languageSelect.options[0].text=t('auto');for(const b of $('nav').children)b.textContent=pageLabel(b.dataset.pageId);applyPanelState();renderPages();renderTelemetry();measurementTools.refreshLocale();sourcePosition();$('ecuToggle').textContent=selectedEcu()?.enabled?t('disableEcu'):t('restoreEcu');$('orbitCamera').textContent=$('orbitCamera').getAttribute('aria-pressed')==='true'?t('stopOrbit'):t('orbitPreview');$('replayPlay').textContent=t(replayTimer===null?'playRetained':'pausePlayback');$('detachMonitor').textContent=t(detached&&!detached.win.closed?'closeDetached':'detachMonitor');refreshDetached(true);native.refreshLocale();if(visiblePage('measurement'))guard(drawRecorded);if($('commandDialog').open)commands();cockpitBridge?.refresh();}
 languageSelect.onchange=()=>{const saved=i18n.setPreference(languageSelect.value);$('languageStatus').textContent=saved?'':t('preferenceFailed');};
 i18n.subscribe(refreshLanguage);
 let assistantMetadataUndo=null;
@@ -1606,7 +1609,25 @@ function ensureGraphics(){
   }catch(e){if(appClosed)return;graphicsFailed=true;pendingAssembly=null;performance.mark('studio-renderer-unavailable');graphicsDegraded(e);$('asset').disabled=true;$('assetClear').disabled=true;graphicsControls();throw e;}
  });
 }
-resumeCurrentLayout();shellReady=true;if(visiblePage('vehicle')&&!$('vehicleViewport').hidden)ensureGraphics();startNativeDock();
+resumeCurrentLayout();
+// W3-UX engineering cockpit: menu bar, console, terminal, problem/test explorers,
+// notification center and the 20 workspace perspectives over the same shared data.
+cockpitBridge=mountCockpit({t,i18n,hooks:{
+ pages,
+ navigate:id=>navigate(id),
+ undo:()=>{const b=$('undo');if(!b||b.disabled)throw Error(t('nothingUndo'));b.click();},
+ redo:()=>{const b=$('redo');if(!b||b.disabled)throw Error(t('nothingRedo'));b.click();},
+ getSnapshot:()=>project.snapshot(),
+ applyPerspective:id=>restoreLayout(w3uxPerspectiveLayout(id)),
+ setTheme:value=>{$('theme').value=value;$('theme').dispatchEvent(new Event('change'));},
+ setLanguage:code=>{i18n.setPreference(code);refreshLanguage();},
+ status:()=>({project:project.snapshot().name,page,simulation:engine.status}),
+ tabState:()=>({closable:!$('tabClose').disabled,canMoveLeft:!$('tabEarlier').disabled,canMoveRight:!$('tabLater').disabled}),
+ closeTab:()=>$('tabClose').click(),
+ moveTab:delta=>$(delta<0?'tabEarlier':'tabLater').click(),
+ languages:Object.keys(languages),
+}});
+shellReady=true;if(visiblePage('vehicle')&&!$('vehicleViewport').hidden)ensureGraphics();startNativeDock();
 let nativeDocumentCandidate=null;
 const nativeReview=$('nativeDocumentReview');
 nativeReview.addEventListener('close',()=>{nativeDocumentCandidate=null;$('nativeDocumentRows').replaceChildren();$('nativeDocumentSummary').textContent='';$('nativeDocumentError').textContent='';if(!appClosed)$('workbench').focus({preventScroll:true});});
