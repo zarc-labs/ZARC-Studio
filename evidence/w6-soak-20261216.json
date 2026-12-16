@@ -1,0 +1,40 @@
+{
+  "schema": "zarc.studio-w6-soak/1",
+  "basis": "measured-in-this-environment",
+  "host": {
+    "platform": "win32",
+    "release": "10.0.26300",
+    "arch": "x64",
+    "nodeVersion": "v26.13.0",
+    "cpuModel": "13th Gen Intel(R) Core(TM) i7-1355U",
+    "totalMemoryBytes": 16876888064
+  },
+  "suite": "extended",
+  "suiteParameters": {
+    "items": 2000,
+    "queries": 500,
+    "chunks": 4000,
+    "capacity": 64,
+    "records": 2000
+  },
+  "declaredDurationMs": 120000,
+  "totalElapsedMs": 120701.3337,
+  "iterations": 19,
+  "heapGrowth": {
+    "perIterationBytes": {
+      "min": -17048464,
+      "max": 25104352,
+      "mean": 2878441.6842105263
+    },
+    "firstHalfMeanBytes": 3424113.777777778,
+    "secondHalfMeanBytes": 3864248.888888889,
+    "trend": "STABLE-OR-NOISY",
+    "totalHeapGrowthBytes": 33030256
+  },
+  "caveat": "Process heap snapshots include GC timing noise and harness overhead; a STABLE-OR-NOISY verdict is not proof of leak-freedom, and RISING is not proof of a leak. Bounded structures (retention windows, bounded journals, LRU windows) cap growth by construction.",
+  "limitations": [
+    "Synthetic deterministic workloads only; no renderer, GPU, network or physical device.",
+    "Durations are honest wall-clock bounds on this host; results are not portable benchmarks.",
+    "No endurance or hardware qualification is asserted anywhere."
+  ]
+}
