@@ -981,6 +981,26 @@
         "tests/extension-lifecycle.test.mjs"
       ],
       "rationale": "Reuse the declarative package lifecycle store, version coexistence and conversion adapters; admission boundaries unchanged."
+    },
+    {
+      "id": "environment-generation",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/environment-conditions.mjs",
+        "lab/environment-generator.mjs",
+        "lab/environment-random.mjs",
+        "lab/environment-serialization.mjs",
+        "lab/environment-surfaces.mjs",
+        "lab/environment-validation.mjs"
+      ],
+      "tests": [
+        "tests/w2-environment-generator.test.mjs",
+        "tests/w2-environment-conditions.test.mjs",
+        "tests/w2-environment-serialization.test.mjs",
+        "tests/w2-environment-validation.test.mjs"
+      ],
+      "rationale": "Reuse the W2-ENVIRONMENT procedural environment generator, condition contracts, scene serialization and validation harness; simulated fixtures only, no photorealism or physical qualification."
     }
   ]
 }
