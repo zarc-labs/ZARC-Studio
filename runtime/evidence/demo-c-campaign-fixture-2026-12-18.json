@@ -1,0 +1,458 @@
+{
+  "schema": "zarc-studio.demo-c-campaign/1",
+  "campaign": "Reference demonstration C — SDV development lifecycle (mission §53)",
+  "evidence_class": "FIXTURE",
+  "real_interop": false,
+  "acceptance": "NOT RUN",
+  "native_upstream_execution": "NOT RUN — Linux/CI only; command: python runtime/bridge.py run --source <ZARC checkout> --commit <40-hex pin> --profile native-service --output <directory>",
+  "bundle_sha256": "3af666d6cc0ef8bb7d59b196a499b7c8c41a02b002c10b20e4dd007aa77941e9",
+  "stages": [
+    {
+      "id": "software-architecture",
+      "mission": [
+        "S53-01"
+      ],
+      "title": "Create a software architecture",
+      "status": "PASS",
+      "evidence_class": "STUDIO_MODEL",
+      "detail": "3 virtual ECUs, 3 services with typed interfaces.",
+      "evidence": {
+        "architecture_sha256": "71c5cfac41f5ca07fae3701d0f7ad676758c6aeb150f234f90a877293dc8f6b4"
+      }
+    },
+    {
+      "id": "typed-interfaces",
+      "mission": [
+        "S53-02"
+      ],
+      "title": "Define typed interfaces",
+      "status": "PASS",
+      "evidence_class": "STUDIO_MODEL",
+      "detail": "Every interface member declares a topic/method and a bounded message type; the session contract validates payloads against the declared type.",
+      "evidence": {
+        "interface_count": 3
+      }
+    },
+    {
+      "id": "generated-bindings",
+      "mission": [
+        "S53-03"
+      ],
+      "title": "Generate supported bindings",
+      "status": "PASS",
+      "evidence_class": "STUDIO_MODEL",
+      "detail": "3 declarative bindings generated through the existing sdv-bindings machinery (virtual-sensor + cockpit-widget); descriptors only, no runtime IO.",
+      "evidence": {
+        "bindings": {
+          "schema": "zarc.studio.sdv-bindings/1",
+          "bindings": [
+            {
+              "id": "binding-speed",
+              "kind": "virtual-sensor",
+              "label": "Demo C speed sensor",
+              "signalKey": "[\"demo-c\",1,\"speed\",\"vehicle.speed-service\",\"demo-c.clock\"]",
+              "signal": {
+                "namespace": "demo-c",
+                "schemaVersion": 1,
+                "localId": "speed",
+                "sourceId": "vehicle.speed-service",
+                "clockDomain": "demo-c.clock"
+              },
+              "widget": null
+            },
+            {
+              "id": "binding-speed-gauge",
+              "kind": "cockpit-widget",
+              "label": "Demo C speed gauge",
+              "signalKey": "[\"demo-c\",1,\"speed\",\"vehicle.speed-service\",\"demo-c.clock\"]",
+              "signal": {
+                "namespace": "demo-c",
+                "schemaVersion": 1,
+                "localId": "speed",
+                "sourceId": "vehicle.speed-service",
+                "clockDomain": "demo-c.clock"
+              },
+              "widget": {
+                "type": "gauge",
+                "label": "Speed (km/h)"
+              }
+            },
+            {
+              "id": "binding-body",
+              "kind": "virtual-sensor",
+              "label": "Demo C body status",
+              "signalKey": "[\"demo-c\",1,\"body-status\",\"vehicle.body-service\",\"demo-c.clock\"]",
+              "signal": {
+                "namespace": "demo-c",
+                "schemaVersion": 1,
+                "localId": "body-status",
+                "sourceId": "vehicle.body-service",
+                "clockDomain": "demo-c.clock"
+              },
+              "widget": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "sample-application",
+      "mission": [
+        "S53-04"
+      ],
+      "title": "Implement a sample application",
+      "status": "PASS",
+      "evidence_class": "STUDIO_MODEL",
+      "detail": "3 services registered and activated on the session typed-communication surface with deterministic sample behaviour.",
+      "evidence": {
+        "registrations": [
+          {
+            "status": "REGISTERED",
+            "service": "vehicle.speed-service",
+            "state": "REGISTERED"
+          },
+          {
+            "status": "REGISTERED",
+            "service": "vehicle.body-service",
+            "state": "REGISTERED"
+          },
+          {
+            "status": "REGISTERED",
+            "service": "vehicle.hpc-service",
+            "state": "REGISTERED"
+          }
+        ]
+      }
+    },
+    {
+      "id": "build",
+      "mission": [
+        "S53-05"
+      ],
+      "title": "Build the application",
+      "status": "PASS",
+      "evidence_class": "STUDIO_MODEL",
+      "detail": "Deterministic session bundle assembled and hashed on this host. Native upstream compilation is Linux/CI-only and was NOT RUN here.",
+      "linux_only": {
+        "command": "python runtime/bridge.py run --source <ZARC checkout> --commit <40-hex pin> --profile native-service --output <directory>",
+        "reason": "runtime/bridge.py requires Linux process-group supervision and a local toolchain"
+      },
+      "evidence": {
+        "bundle_sha256": "3af666d6cc0ef8bb7d59b196a499b7c8c41a02b002c10b20e4dd007aa77941e9",
+        "bundle_bytes": 2260
+      }
+    },
+    {
+      "id": "virtual-ecu-configuration",
+      "mission": [
+        "S53-06"
+      ],
+      "title": "Configure a virtual ECU",
+      "status": "PASS",
+      "evidence_class": "STUDIO_MODEL",
+      "detail": "3 services mapped onto virtual ECUs; every mapping names an architecture ECU.",
+      "evidence": {
+        "mappings": [
+          {
+            "service": "vehicle.speed-service",
+            "ecu": "ecu-front",
+            "kind": "virtual"
+          },
+          {
+            "service": "vehicle.body-service",
+            "ecu": "ecu-body",
+            "kind": "virtual"
+          },
+          {
+            "service": "vehicle.hpc-service",
+            "ecu": "ecu-hpc",
+            "kind": "virtual"
+          }
+        ]
+      }
+    },
+    {
+      "id": "deploy",
+      "mission": [
+        "S53-07"
+      ],
+      "title": "Deploy to the supported ZARC runtime",
+      "status": "PASS",
+      "evidence_class": "FIXTURE",
+      "real_interop": false,
+      "detail": "Deployed through the documented loopback FIXTURE transport. Per mission §25 this is a development test, NOT evidence of real runtime integration.",
+      "evidence": {
+        "deployment": {
+          "deployment_id": "loopback-deployment-7cd9df08f977678a",
+          "config_sha256": "b7b0c4d41c58f1819182c22996fca8ca0be284e1b5c25cf1215e26675f1f3301",
+          "transport": "FIXTURE",
+          "profile": "native-service",
+          "provider_id": "native-service",
+          "evidence_class": "FIXTURE"
+        },
+        "protocol": {
+          "state": "compatible",
+          "version": "1.0.0",
+          "supported": [
+            "1.0.0",
+            "1.0.0"
+          ],
+          "reason": "fixture advertisement mirroring the admitted bridge protocol; not read from an upstream checkout",
+          "fixture": true
+        }
+      }
+    },
+    {
+      "id": "service-start-and-communication",
+      "mission": [
+        "S53-08",
+        "S53-09"
+      ],
+      "title": "Start the service and observe communication",
+      "status": "PASS",
+      "evidence_class": "FIXTURE",
+      "real_interop": false,
+      "detail": "3 admitted session frames observed; 3 typed publications delivered; 1 alert events delivered; 1 request/response round trip completed; discovery refusals exercised.",
+      "evidence": {
+        "frames": [
+          {
+            "sequence": 1,
+            "guest_epoch": 1,
+            "service_available": true,
+            "logical_ms": 1000
+          },
+          {
+            "sequence": 2,
+            "guest_epoch": 2,
+            "service_available": false,
+            "logical_ms": 2000
+          },
+          {
+            "sequence": 3,
+            "guest_epoch": 2,
+            "service_available": true,
+            "logical_ms": 3000
+          }
+        ],
+        "publications": 3,
+        "body_received": 3,
+        "response": {
+          "status": "OK",
+          "correlation_id": "2dcae31603dbcadc",
+          "response": {
+            "speed": 90,
+            "unit": "km-per-h"
+          }
+        },
+        "discovery": "AVAILABLE",
+        "discovery_refusal": "UNKNOWN_SERVICE",
+        "alerts": 1
+      }
+    },
+    {
+      "id": "debug",
+      "mission": [
+        "S53-10"
+      ],
+      "title": "Debug the application",
+      "status": "PASS",
+      "evidence_class": "FIXTURE",
+      "real_interop": false,
+      "detail": "Structured error propagation exercised: unavailable-service and unknown-method requests are refused results, and failures surface as session error events. Debugging against a live upstream runtime is Linux-only via the bridge.",
+      "linux_only": {
+        "command": "python runtime/bridge.py run --source <ZARC checkout> --commit <40-hex pin> --profile native-service --output <directory>",
+        "reason": "live-runtime debug sessions require the admitted bridge execution path"
+      },
+      "evidence": {
+        "unavailable": "UNAVAILABLE",
+        "unknown_method": "UNKNOWN_METHOD",
+        "error_events": 0
+      }
+    },
+    {
+      "id": "measure-runtime-behavior",
+      "mission": [
+        "S53-11"
+      ],
+      "title": "Measure runtime behavior",
+      "status": "PASS",
+      "evidence_class": "SIMULATED",
+      "real_interop": false,
+      "detail": "Session and communication counters observed from the session contract. These are simulated/fixture counters on a fixture transport, not measured physical runtime behavior.",
+      "evidence": {
+        "session_metrics": {
+          "events": 12,
+          "log_events": 2,
+          "metric_events": 2,
+          "communication_events": 3,
+          "error_events": 0
+        },
+        "communication_metrics": {
+          "publications": 6,
+          "deliveries": 0,
+          "requests": 1,
+          "responses": 1,
+          "errors": 0,
+          "events": 19
+        },
+        "ledger_digest": "eb896bfdf749c7c6a426793cd117a8336e3c80007e348731f483c37f54b3aa41"
+      }
+    },
+    {
+      "id": "integration-tests",
+      "mission": [
+        "S53-12"
+      ],
+      "title": "Execute integration tests",
+      "status": "PASS",
+      "evidence_class": "FIXTURE",
+      "detail": "6 deterministic integration assertions executed over the captured campaign evidence.",
+      "evidence": {
+        "tests": [
+          {
+            "name": "session-frames-match-admitted-inventory",
+            "pass": true
+          },
+          {
+            "name": "typed-publications-delivered",
+            "pass": true
+          },
+          {
+            "name": "request-response-completed",
+            "pass": true
+          },
+          {
+            "name": "discovery-refusal-explicit",
+            "pass": true
+          },
+          {
+            "name": "generated-binding-resolves",
+            "pass": true
+          },
+          {
+            "name": "binding-unknown-sample-stays-unknown",
+            "pass": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "trace-to-requirements",
+      "mission": [
+        "S53-13"
+      ],
+      "title": "Trace the result to requirements",
+      "status": "PASS",
+      "evidence_class": "STUDIO_MODEL",
+      "detail": "Every campaign stage traces to its mission §53 inventory item; fixture evidence is tagged as such and never presented as real interop.",
+      "evidence": {
+        "trace_rows": 13
+      }
+    }
+  ],
+  "trace": [
+    {
+      "requirement": "S53-01",
+      "stage": "software-architecture",
+      "status": "PASS",
+      "evidence_class": "STUDIO_MODEL",
+      "evidence": null
+    },
+    {
+      "requirement": "S53-02",
+      "stage": "typed-interfaces",
+      "status": "PASS",
+      "evidence_class": "STUDIO_MODEL",
+      "evidence": null
+    },
+    {
+      "requirement": "S53-03",
+      "stage": "generated-bindings",
+      "status": "PASS",
+      "evidence_class": "STUDIO_MODEL",
+      "evidence": null
+    },
+    {
+      "requirement": "S53-04",
+      "stage": "sample-application",
+      "status": "PASS",
+      "evidence_class": "STUDIO_MODEL",
+      "evidence": null
+    },
+    {
+      "requirement": "S53-05",
+      "stage": "build",
+      "status": "PASS",
+      "evidence_class": "STUDIO_MODEL",
+      "evidence": "3af666d6cc0ef8bb7d59b196a499b7c8c41a02b002c10b20e4dd007aa77941e9"
+    },
+    {
+      "requirement": "S53-06",
+      "stage": "virtual-ecu-configuration",
+      "status": "PASS",
+      "evidence_class": "STUDIO_MODEL",
+      "evidence": null
+    },
+    {
+      "requirement": "S53-07",
+      "stage": "deploy",
+      "status": "PASS",
+      "evidence_class": "FIXTURE",
+      "evidence": "loopback-deployment-7cd9df08f977678a"
+    },
+    {
+      "requirement": "S53-08",
+      "stage": "service-start-and-communication",
+      "status": "PASS",
+      "evidence_class": "FIXTURE",
+      "evidence": null
+    },
+    {
+      "requirement": "S53-09",
+      "stage": "service-start-and-communication",
+      "status": "PASS",
+      "evidence_class": "FIXTURE",
+      "evidence": null
+    },
+    {
+      "requirement": "S53-10",
+      "stage": "debug",
+      "status": "PASS",
+      "evidence_class": "FIXTURE",
+      "evidence": null
+    },
+    {
+      "requirement": "S53-11",
+      "stage": "measure-runtime-behavior",
+      "status": "PASS",
+      "evidence_class": "SIMULATED",
+      "evidence": null
+    },
+    {
+      "requirement": "S53-12",
+      "stage": "integration-tests",
+      "status": "PASS",
+      "evidence_class": "FIXTURE",
+      "evidence": null
+    },
+    {
+      "requirement": "S53-13",
+      "stage": "trace-to-requirements",
+      "status": "PASS",
+      "evidence_class": "STUDIO_MODEL",
+      "evidence": null
+    }
+  ],
+  "session": {
+    "state": "STOPPED",
+    "metrics": {
+      "events": 12,
+      "log_events": 2,
+      "metric_events": 2,
+      "communication_events": 3,
+      "error_events": 0
+    },
+    "ledger_digest": "eb896bfdf749c7c6a426793cd117a8336e3c80007e348731f483c37f54b3aa41",
+    "ledger_entries": 30
+  }
+}
