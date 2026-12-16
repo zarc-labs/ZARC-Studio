@@ -1239,7 +1239,6 @@
       "layer": "domain",
       "paths": [
         "lab/w3-sim-execution.mjs",
-        "lab/w3-interop-fmi.mjs",
         "lab/w3-interop-models.mjs"
       ],
       "tests": [
@@ -1247,7 +1246,7 @@
         "tests/w3-interop-fmi.test.mjs",
         "tests/w3-interop-models.test.mjs"
       ],
-      "rationale": "Reuse the admitted SimulationEngine, Clock and fidelity contracts: W3 adds only rate-scheduled deterministic execution, declared variable-step sessions, bounded batch/service surfaces and honest bounded FMU/Modelica descriptor import boundaries. No external conformance or qualification is claimed; the parallel child-process batch stays in the tooling layer."
+      "rationale": "Reuse the admitted SimulationEngine, Clock and fidelity contracts: W3 adds only rate-scheduled deterministic execution, declared variable-step sessions, bounded batch/service surfaces and honest bounded Modelica descriptor import boundaries. No external conformance or qualification is claimed; the parallel child-process batch stays in the tooling layer, and the bounded FMU archive reader (lab/w3-interop-fmi.mjs) is classified tooling as well because FMU container handling uses Node built-ins (zlib/crypto) like the batch precedent."
     },
     {
       "id": "comm-network-models",
