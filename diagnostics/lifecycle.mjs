@@ -59,13 +59,15 @@ export function coordinateMultiEcuDebug(sessions){
  check(Array.isArray(sessions)&&sessions.length>0&&sessions.length<=8,'Invalid multi-ECU debug session population');
  const inspected=sessions.map(s=>inspectLifecycle(s));
  check(inspected.every(i=>i.profile===inspected[0].profile),'All sessions must use the same profile for coordination');
- const coordination={schema:'zarc-studio.multi-ecu-debug-coordination/1',profile:inspected[0].profile,sessionCount:sessions.length,sessions:inspected.map((s,i)=>({index:i,sourceRevision:s.sourceRevision,studioRevision:s.studioRevision,providerSha256:s.providerSha256,frameCount:s.frames.length,latestFrame:s.latest})),writeAuthority:false,acceptance:'NOT RUN'};
+ const coordination={schema:'zarc-studio.multi-ecu-debug-coordination/1',execution:'NOT RUN',classification:'HISTORICAL_OBSERVATION_AGGREGATION_ONLY',profile:inspected[0].profile,sessionCount:sessions.length,sessions:inspected.map((s,i)=>({index:i,sourceRevision:s.sourceRevision,studioRevision:s.studioRevision,providerSha256:s.providerSha256,frameCount:s.frames.length,latestFrame:s.latest})),writeAuthority:false,acceptance:'NOT RUN'};
  return coordination;
 }
 export function recoverDebugState(session,stateSnapshot){
  check(session!==null&&typeof session==='object','Invalid debug session for recovery');
  check(stateSnapshot!==null&&typeof stateSnapshot==='object','Invalid state snapshot for recovery');
  const inspected=inspectLifecycle(session);
- const recovered={schema:'zarc-studio.debug-state-recovery/1',profile:inspected.profile,sourceRevision:inspected.sourceRevision,studioRevision:inspected.studioRevision,providerSha256:inspected.providerSha256,frameCount:inspected.frames.length,snapshotAccepted:true,writeAuthority:false,acceptance:'NOT RUN'};
+ // A lifecycle observation cannot authenticate or restore debugger state.
+ // Until an owned debugger checkpoint contract exists, refuse recovery.
+ const recovered={schema:'zarc-studio.debug-state-recovery/1',profile:inspected.profile,sourceRevision:inspected.sourceRevision,studioRevision:inspected.studioRevision,providerSha256:inspected.providerSha256,frameCount:inspected.frames.length,snapshotAccepted:false,recovery:'NOT RUN',reason:'NO_ADMITTED_DEBUG_CHECKPOINT_CONTRACT',writeAuthority:false,acceptance:'NOT RUN'};
  return recovered;
 }
