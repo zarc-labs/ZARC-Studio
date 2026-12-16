@@ -999,6 +999,22 @@
         "tests/extension-lifecycle.test.mjs"
       ],
       "rationale": "Reuse the declarative package lifecycle store, version coexistence and conversion adapters; admission boundaries unchanged."
+    },
+    {
+      "id": "w3-sim-execution-interop",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-sim-execution.mjs",
+        "lab/w3-interop-fmi.mjs",
+        "lab/w3-interop-models.mjs"
+      ],
+      "tests": [
+        "tests/w3-sim-execution.test.mjs",
+        "tests/w3-interop-fmi.test.mjs",
+        "tests/w3-interop-models.test.mjs"
+      ],
+      "rationale": "Reuse the admitted SimulationEngine, Clock and fidelity contracts: W3 adds only rate-scheduled deterministic execution, declared variable-step sessions, bounded batch/service surfaces and honest bounded FMU/Modelica descriptor import boundaries. No external conformance or qualification is claimed; the parallel child-process batch stays in the tooling layer."
     }
   ]
 }

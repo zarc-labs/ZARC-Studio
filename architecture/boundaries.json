@@ -67,6 +67,9 @@
         "lab/vendor.mjs",
         "lab/viewport-cameras.mjs",
         "lab/virtual-hardware.mjs",
+        "lab/w3-interop-fmi.mjs",
+        "lab/w3-interop-models.mjs",
+        "lab/w3-sim-execution.mjs",
         "requirements/artifact-signature.mjs",
         "requirements/draft-model.mjs",
         "requirements/reqif.mjs",
@@ -207,7 +210,8 @@
       "id": "tooling",
       "description": "Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted.",
       "files": [
-        "tools/*.mjs"
+        "tools/*.mjs",
+        "lab/w3-sim-batch.mjs"
       ],
       "may_import": [
         "core",
