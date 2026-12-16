@@ -294,7 +294,14 @@
       "description": "Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted.",
       "files": [
         "tools/*.mjs",
-        "lab/w3-sim-batch.mjs"
+        "lab/w3-sim-batch.mjs",
+        "lab/demo-comms-ws.mjs",
+        "lab/demo-comms-canxl.mjs",
+        "lab/demo-comms-serial.mjs",
+        "lab/demo-comms-ipc.mjs",
+        "lab/demo-comms-mqtt-tcp.mjs",
+        "lab/demo-comms-ptp.mjs",
+        "lab/demo-comms-blf.mjs"
       ],
       "may_import": [
         "core",
