@@ -15,6 +15,8 @@ test('multi-ECU debug coordination validates session population and profile cons
  assert.equal(coordination.profile,'native-service');
  assert.equal(coordination.sessionCount,2);
  assert.equal(coordination.sessions.length,2);
+ assert.equal(coordination.classification,'HISTORICAL_OBSERVATION_AGGREGATION_ONLY');
+ assert.equal(coordination.execution,'NOT RUN');
  assert.equal(coordination.writeAuthority,false);
  assert.equal(coordination.acceptance,'NOT RUN');
  assert.equal(coordination.sessions[0].sourceRevision,'a'.repeat(40));
@@ -27,14 +29,16 @@ test('multi-ECU coordination rejects empty, oversized, and inconsistent profiles
  assert.throws(()=>coordinateMultiEcuDebug([report('native-service'),report('host-guest-pair')]),/same profile/);
 });
 
-test('debug state recovery accepts valid session and snapshot',()=>{
+test('debug state recovery does not claim unverified native state restoration',()=>{
  const session=report('native-service');
  const snapshot={state:'STOPPED',breakpoints:[1,2,3],variables:{x:10,y:20}};
  const recovered=recoverDebugState(session,snapshot);
  assert.equal(recovered.schema,'zarc-studio.debug-state-recovery/1');
  assert.equal(recovered.profile,'native-service');
  assert.equal(recovered.sourceRevision,'a'.repeat(40));
- assert.equal(recovered.snapshotAccepted,true);
+ assert.equal(recovered.snapshotAccepted,false);
+ assert.equal(recovered.recovery,'NOT RUN');
+ assert.equal(recovered.reason,'NO_ADMITTED_DEBUG_CHECKPOINT_CONTRACT');
  assert.equal(recovered.writeAuthority,false);
  assert.equal(recovered.acceptance,'NOT RUN');
 });
