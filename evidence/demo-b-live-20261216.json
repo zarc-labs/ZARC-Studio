@@ -1,0 +1,2145 @@
+{
+ "schema": "zarc-studio.demo-b-live-report/1",
+ "classification": "SIMULATION_ONLY",
+ "sourceKind": "simulated",
+ "generatedBy": "tools/demo-b-live.mjs (WS2 live demo integration)",
+ "scenario": {
+  "id": "acc-leading-deceleration",
+  "seed": 20261216
+ },
+ "legs": [
+  {
+   "legId": "S52-01",
+   "title": "Create a road scenario",
+   "status": "pass",
+   "detail": {
+    "scenarioId": "acc-leading-deceleration",
+    "description": "Ego at 8 m/s follows a lead vehicle that decelerates to a standstill; ACC must regulate the gap without collision.",
+    "steps": 400
+   }
+  },
+  {
+   "legId": "S52-02",
+   "title": "Configure an ego vehicle",
+   "status": "pass",
+   "detail": {
+    "initialSpeedMps": 8,
+    "firstTrajectorySample": {
+     "timeMs": 100,
+     "x": 0.81,
+     "z": 0,
+     "speed": 8.193
+    }
+   }
+  },
+  {
+   "legId": "S52-03",
+   "title": "Add traffic actors",
+   "status": "pass",
+   "detail": {
+    "actorCount": 1,
+    "actors": [
+     {
+      "id": "lead",
+      "kind": "vehicle",
+      "lane": 0,
+      "startX": 34
+     }
+    ]
+   }
+  },
+  {
+   "legId": "S52-04",
+   "title": "Install virtual sensors",
+   "status": "pass",
+   "detail": {
+    "sensors": [
+     {
+      "id": "front-radar",
+      "kind": "radar"
+     },
+     {
+      "id": "front-lidar",
+      "kind": "lidar"
+     },
+     {
+      "id": "gnss",
+      "kind": "gnss"
+     },
+     {
+      "id": "imu",
+      "kind": "imu"
+     },
+     {
+      "id": "wheel-speed",
+      "kind": "wheel-speed"
+     },
+     {
+      "id": "steering-angle",
+      "kind": "steering-angle"
+     }
+    ]
+   }
+  },
+  {
+   "legId": "S52-05",
+   "title": "Configure a supported sample ADAS controller",
+   "status": "pass",
+   "detail": {
+    "controller": {
+     "id": "acc",
+     "name": "Adaptive cruise control",
+     "algorithm": "constant-headway gap controller with bounded proportional speed correction",
+     "validityRange": "straight level road, 0-15 m/s ego speed, gaps 5-80 m, single leading target",
+     "boundary": {
+      "classification": "SIMULATION_ONLY_SAMPLE",
+      "productionQualified": false,
+      "physicalQualification": "NOT CLAIMED",
+      "physicalVehicleControlAuthority": false,
+      "note": "Illustrative sample controller for virtual validation only. Never a production-qualified ADAS implementation; must never control a physical vehicle."
+     },
+     "productionQualified": false
+    }
+   }
+  },
+  {
+   "legId": "S52-06",
+   "title": "Execute the scenario",
+   "status": "pass",
+   "detail": {
+    "evidenceDigestSha256": "dd7519d56c28c58bb7e2d34296d890747d513323e42a102a43112ae0521cd149",
+    "classification": "SIMULATION_ONLY"
+   }
+  },
+  {
+   "legId": "S52-07",
+   "title": "Observe sensor feeds",
+   "status": "pass",
+   "detail": {
+    "recordedFrames": 400,
+    "dropped": 0,
+    "recordingDigestSha256": "9a045129cade73e19a3f9ae6807f8e604ea2159588daf759f52e929f42e11745"
+   }
+  },
+  {
+   "legId": "S52-08",
+   "title": "Visualize detections",
+   "status": "pass",
+   "detail": {
+    "loggedDetectionEntries": 64,
+    "sampleBoundingBox": {
+     "objectId": "lead",
+     "rangeM": 30.19,
+     "azimuthRad": null,
+     "semanticClass": null
+    },
+    "note": "Bounding boxes built through lab/sensor-views.mjs detectionBoundingBox; renderable by the bounded studio views."
+   }
+  },
+  {
+   "legId": "S52-09",
+   "title": "Measure controller behavior",
+   "status": "pass",
+   "detail": {
+    "measurements": {
+     "gaps": 400,
+     "minGapM": 7.516,
+     "maxBrake": 0.28745198441491165,
+     "aebTriggered": false,
+     "warningCount": 0,
+     "finalSpeedMps": 0
+    }
+   }
+  },
+  {
+   "legId": "S52-10",
+   "title": "Compare expected and actual outcomes",
+   "status": "pass",
+   "detail": {
+    "verdict": "PASS",
+    "criteria": [
+     {
+      "criterion": "no collision with lead vehicle",
+      "expected": "minimum gap >= 2 m",
+      "actual": "7.52 m",
+      "verdict": "pass"
+     },
+     {
+      "criterion": "gap regulated near target (mean |gap-target| <= 5 m in steady phase)",
+      "expected": "<= 5 m",
+      "actual": "1.52 m",
+      "verdict": "pass"
+     },
+     {
+      "criterion": "ACC intervention observed (brake or reduced throttle vs free drive)",
+      "expected": "brake > 0 at least once",
+      "actual": "0.29",
+      "verdict": "pass"
+     },
+     {
+      "criterion": "no emergency braking escalation",
+      "expected": "AEB-level brake never required",
+      "actual": "0.29",
+      "verdict": "pass"
+     }
+    ]
+   }
+  },
+  {
+   "legId": "S52-11",
+   "title": "Produce test evidence",
+   "status": "pass",
+   "detail": {
+    "schema": "zarc-studio.demo-b-evidence/1",
+    "evidenceDigestSha256": "dd7519d56c28c58bb7e2d34296d890747d513323e42a102a43112ae0521cd149",
+    "limitations": [
+     "Fully simulated educational campaign; not measured vehicle performance.",
+     "Sample controllers are illustrative and never production-qualified.",
+     "Sensor models are bounded analytic fixtures with documented approximations.",
+     "Rounded measurements are deterministic evidence, not calibration data."
+    ]
+   }
+  },
+  {
+   "legId": "S52-12",
+   "title": "Replay the recorded scenario",
+   "status": "pass",
+   "detail": {
+    "deterministicReplay": true,
+    "criteriaMatch": true,
+    "sensorReplayFrames": 400,
+    "alignmentGroups": 401
+   }
+  }
+ ],
+ "legsVerdict": "pass",
+ "demoB": {
+  "schema": "zarc-studio.demo-b-evidence/1",
+  "classification": "SIMULATION_ONLY",
+  "sourceKind": "simulated",
+  "boundary": {
+   "classification": "SIMULATION_ONLY_SAMPLE",
+   "productionQualified": false,
+   "physicalQualification": "NOT CLAIMED",
+   "physicalVehicleControlAuthority": false,
+   "note": "Illustrative sample controller for virtual validation only. Never a production-qualified ADAS implementation; must never control a physical vehicle."
+  },
+  "scenario": {
+   "id": "acc-leading-deceleration",
+   "description": "Ego at 8 m/s follows a lead vehicle that decelerates to a standstill; ACC must regulate the gap without collision.",
+   "steps": 400,
+   "seed": 20261216,
+   "controller": {
+    "id": "acc",
+    "name": "Adaptive cruise control",
+    "algorithm": "constant-headway gap controller with bounded proportional speed correction",
+    "validityRange": "straight level road, 0-15 m/s ego speed, gaps 5-80 m, single leading target",
+    "boundary": {
+     "classification": "SIMULATION_ONLY_SAMPLE",
+     "productionQualified": false,
+     "physicalQualification": "NOT CLAIMED",
+     "physicalVehicleControlAuthority": false,
+     "note": "Illustrative sample controller for virtual validation only. Never a production-qualified ADAS implementation; must never control a physical vehicle."
+    },
+    "productionQualified": false
+   },
+   "sensors": [
+    {
+     "id": "front-radar",
+     "kind": "radar"
+    },
+    {
+     "id": "front-lidar",
+     "kind": "lidar"
+    },
+    {
+     "id": "gnss",
+     "kind": "gnss"
+    },
+    {
+     "id": "imu",
+     "kind": "imu"
+    },
+    {
+     "id": "wheel-speed",
+     "kind": "wheel-speed"
+    },
+    {
+     "id": "steering-angle",
+     "kind": "steering-angle"
+    }
+   ]
+  },
+  "measurements": {
+   "gaps": [
+    33.19,
+    33.172,
+    33.141,
+    33.084,
+    33,
+    32.891,
+    32.756,
+    32.594,
+    32.407,
+    32.193,
+    31.953,
+    31.688,
+    31.396,
+    31.078,
+    30.734,
+    30.364,
+    29.968,
+    29.547,
+    29.103,
+    28.644,
+    28.174,
+    27.699,
+    27.223,
+    26.749,
+    26.28,
+    25.819,
+    25.368,
+    24.929,
+    24.502,
+    24.091,
+    23.696,
+    23.317,
+    22.957,
+    22.615,
+    22.293,
+    21.99,
+    21.707,
+    21.444,
+    21.201,
+    20.978,
+    20.774,
+    20.589,
+    20.422,
+    20.274,
+    20.144,
+    20.03,
+    19.933,
+    19.851,
+    19.784,
+    19.73,
+    19.69,
+    19.663,
+    19.646,
+    19.641,
+    19.645,
+    19.658,
+    19.679,
+    19.708,
+    19.743,
+    19.785,
+    19.831,
+    19.872,
+    19.897,
+    19.905,
+    19.895,
+    19.868,
+    19.824,
+    19.761,
+    19.68,
+    19.582,
+    19.466,
+    19.332,
+    19.182,
+    19.016,
+    18.834,
+    18.636,
+    18.424,
+    18.198,
+    17.959,
+    17.707,
+    17.443,
+    17.168,
+    16.882,
+    16.587,
+    16.283,
+    15.971,
+    15.652,
+    15.326,
+    14.993,
+    14.656,
+    14.314,
+    13.968,
+    13.618,
+    13.265,
+    12.91,
+    12.554,
+    12.196,
+    11.837,
+    11.478,
+    11.118,
+    10.759,
+    10.411,
+    10.083,
+    9.777,
+    9.492,
+    9.228,
+    8.985,
+    8.763,
+    8.562,
+    8.38,
+    8.219,
+    8.076,
+    7.951,
+    7.844,
+    7.754,
+    7.679,
+    7.62,
+    7.575,
+    7.543,
+    7.524,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516,
+    7.516
+   ],
+   "regulatedGaps": [
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516,
+    1.516
+   ],
+   "maxBrake": 0.28745198441491165,
+   "aebTriggered": false,
+   "fcwFirstMs": null,
+   "brakeFirstMs": null,
+   "finalSpeedMps": 0,
+   "warningCount": 0,
+   "firstWarningMs": null,
+   "firstCrossingMs": null,
+   "laneVisibleSteps": 0,
+   "steps": 400,
+   "minGap": 7.516
+  },
+  "criteria": {
+   "passed": 4,
+   "failed": 0,
+   "total": 4,
+   "verdict": "PASS",
+   "criteria": [
+    {
+     "criterion": "no collision with lead vehicle",
+     "expected": "minimum gap >= 2 m",
+     "actual": "7.52 m",
+     "verdict": "pass",
+     "note": null
+    },
+    {
+     "criterion": "gap regulated near target (mean |gap-target| <= 5 m in steady phase)",
+     "expected": "<= 5 m",
+     "actual": "1.52 m",
+     "verdict": "pass",
+     "note": null
+    },
+    {
+     "criterion": "ACC intervention observed (brake or reduced throttle vs free drive)",
+     "expected": "brake > 0 at least once",
+     "actual": "0.29",
+     "verdict": "pass",
+     "note": null
+    },
+    {
+     "criterion": "no emergency braking escalation",
+     "expected": "AEB-level brake never required",
+     "actual": "0.29",
+     "verdict": "pass",
+     "note": null
+    }
+   ]
+  },
+  "verdict": "PASS",
+  "evidenceDigestSha256": "dd7519d56c28c58bb7e2d34296d890747d513323e42a102a43112ae0521cd149",
+  "recordingDigestSha256": "9a045129cade73e19a3f9ae6807f8e604ea2159588daf759f52e929f42e11745",
+  "warnings": [],
+  "detections": [
+   {
+    "timeMs": 200,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 30.19,
+      "radialClosingMps": 0.42
+     }
+    ]
+   },
+   {
+    "timeMs": 300,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 30.17,
+      "radialClosingMps": 0.27
+     }
+    ]
+   },
+   {
+    "timeMs": 400,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 30.14,
+      "radialClosingMps": 0.62
+     }
+    ]
+   },
+   {
+    "timeMs": 500,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 30.08,
+      "radialClosingMps": 0.8
+     }
+    ]
+   },
+   {
+    "timeMs": 600,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 30,
+      "radialClosingMps": 0.9
+     }
+    ]
+   },
+   {
+    "timeMs": 700,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 29.89,
+      "radialClosingMps": 0.61
+     }
+    ]
+   },
+   {
+    "timeMs": 800,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 29.76,
+      "radialClosingMps": 1.19
+     }
+    ]
+   },
+   {
+    "timeMs": 900,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 29.59,
+      "radialClosingMps": 1.89
+     }
+    ]
+   },
+   {
+    "timeMs": 1000,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 29.41,
+      "radialClosingMps": 1.81
+     }
+    ]
+   },
+   {
+    "timeMs": 1100,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 29.19,
+      "radialClosingMps": 2.33
+     }
+    ]
+   },
+   {
+    "timeMs": 1200,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 28.95,
+      "radialClosingMps": 2.75
+     }
+    ]
+   },
+   {
+    "timeMs": 1300,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 28.69,
+      "radialClosingMps": 2.86
+     }
+    ]
+   },
+   {
+    "timeMs": 1400,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 28.4,
+      "radialClosingMps": 2.81
+     }
+    ]
+   },
+   {
+    "timeMs": 1500,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 28.08,
+      "radialClosingMps": 2.84
+     }
+    ]
+   },
+   {
+    "timeMs": 1600,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 27.73,
+      "radialClosingMps": 3.64
+     }
+    ]
+   },
+   {
+    "timeMs": 1700,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 27.36,
+      "radialClosingMps": 3.93
+     }
+    ]
+   },
+   {
+    "timeMs": 1800,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 26.97,
+      "radialClosingMps": 3.96
+     }
+    ]
+   },
+   {
+    "timeMs": 1900,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 26.55,
+      "radialClosingMps": 3.63
+     }
+    ]
+   },
+   {
+    "timeMs": 2000,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 26.1,
+      "radialClosingMps": 4.17
+     }
+    ]
+   },
+   {
+    "timeMs": 2100,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 25.64,
+      "radialClosingMps": 4.28
+     }
+    ]
+   },
+   {
+    "timeMs": 2200,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 25.17,
+      "radialClosingMps": 4.7
+     }
+    ]
+   },
+   {
+    "timeMs": 2300,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 24.7,
+      "radialClosingMps": 4.43
+     }
+    ]
+   },
+   {
+    "timeMs": 2400,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 24.22,
+      "radialClosingMps": 4.01
+     }
+    ]
+   },
+   {
+    "timeMs": 2500,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 23.75,
+      "radialClosingMps": 4.6
+     }
+    ]
+   },
+   {
+    "timeMs": 2600,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 23.28,
+      "radialClosingMps": 4.95
+     }
+    ]
+   },
+   {
+    "timeMs": 2700,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 22.82,
+      "radialClosingMps": 4.23
+     }
+    ]
+   },
+   {
+    "timeMs": 2800,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 22.37,
+      "radialClosingMps": 4.53
+     }
+    ]
+   },
+   {
+    "timeMs": 2900,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 21.93,
+      "radialClosingMps": 4.34
+     }
+    ]
+   },
+   {
+    "timeMs": 3000,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 21.5,
+      "radialClosingMps": 4.1
+     }
+    ]
+   },
+   {
+    "timeMs": 3100,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 21.09,
+      "radialClosingMps": 4.27
+     }
+    ]
+   },
+   {
+    "timeMs": 3200,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 20.7,
+      "radialClosingMps": 3.64
+     }
+    ]
+   },
+   {
+    "timeMs": 3300,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 20.32,
+      "radialClosingMps": 4.25
+     }
+    ]
+   },
+   {
+    "timeMs": 3400,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 19.96,
+      "radialClosingMps": 3.6
+     }
+    ]
+   },
+   {
+    "timeMs": 3500,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 19.62,
+      "radialClosingMps": 2.84
+     }
+    ]
+   },
+   {
+    "timeMs": 3600,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 19.29,
+      "radialClosingMps": 2.99
+     }
+    ]
+   },
+   {
+    "timeMs": 3700,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 18.99,
+      "radialClosingMps": 2.95
+     }
+    ]
+   },
+   {
+    "timeMs": 3800,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 18.71,
+      "radialClosingMps": 3.12
+     }
+    ]
+   },
+   {
+    "timeMs": 3900,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 18.44,
+      "radialClosingMps": 2.2
+     }
+    ]
+   },
+   {
+    "timeMs": 4000,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 18.2,
+      "radialClosingMps": 2.65
+     }
+    ]
+   },
+   {
+    "timeMs": 4100,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 17.98,
+      "radialClosingMps": 2.43
+     }
+    ]
+   },
+   {
+    "timeMs": 4200,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 17.77,
+      "radialClosingMps": 2.43
+     }
+    ]
+   },
+   {
+    "timeMs": 4300,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 17.59,
+      "radialClosingMps": 1.87
+     }
+    ]
+   },
+   {
+    "timeMs": 4400,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 17.42,
+      "radialClosingMps": 1.45
+     }
+    ]
+   },
+   {
+    "timeMs": 4500,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 17.27,
+      "radialClosingMps": 1.25
+     }
+    ]
+   },
+   {
+    "timeMs": 4600,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 17.14,
+      "radialClosingMps": 0.91
+     }
+    ]
+   },
+   {
+    "timeMs": 4700,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 17.03,
+      "radialClosingMps": 1.47
+     }
+    ]
+   },
+   {
+    "timeMs": 4800,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 16.93,
+      "radialClosingMps": 0.96
+     }
+    ]
+   },
+   {
+    "timeMs": 4900,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 16.85,
+      "radialClosingMps": 1.46
+     }
+    ]
+   },
+   {
+    "timeMs": 5000,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 16.78,
+      "radialClosingMps": 1
+     }
+    ]
+   },
+   {
+    "timeMs": 5100,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 16.73,
+      "radialClosingMps": 0.13
+     }
+    ]
+   },
+   {
+    "timeMs": 5200,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 16.69,
+      "radialClosingMps": 0.75
+     }
+    ]
+   },
+   {
+    "timeMs": 5300,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 16.66,
+      "radialClosingMps": 0.01
+     }
+    ]
+   },
+   {
+    "timeMs": 5400,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 16.65,
+      "radialClosingMps": 0.54
+     }
+    ]
+   },
+   {
+    "timeMs": 5500,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 16.64,
+      "radialClosingMps": 0.24
+     }
+    ]
+   },
+   {
+    "timeMs": 5600,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 16.64,
+      "radialClosingMps": -0.36
+     }
+    ]
+   },
+   {
+    "timeMs": 5700,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 16.66,
+      "radialClosingMps": -0.03
+     }
+    ]
+   },
+   {
+    "timeMs": 5800,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 16.68,
+      "radialClosingMps": 0.16
+     }
+    ]
+   },
+   {
+    "timeMs": 5900,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 16.71,
+      "radialClosingMps": -0.38
+     }
+    ]
+   },
+   {
+    "timeMs": 6000,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 16.74,
+      "radialClosingMps": -0.19
+     }
+    ]
+   },
+   {
+    "timeMs": 6100,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 16.78,
+      "radialClosingMps": -0.7
+     }
+    ]
+   },
+   {
+    "timeMs": 6200,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 16.83,
+      "radialClosingMps": -0.56
+     }
+    ]
+   },
+   {
+    "timeMs": 6300,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 16.87,
+      "radialClosingMps": -0.44
+     }
+    ]
+   },
+   {
+    "timeMs": 6400,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 16.9,
+      "radialClosingMps": -0.5
+     }
+    ]
+   },
+   {
+    "timeMs": 6500,
+    "detections": [
+     {
+      "objectId": "lead",
+      "rangeM": 16.9,
+      "radialClosingMps": 0.24
+     }
+    ]
+   }
+  ],
+  "limitations": [
+   "Fully simulated educational campaign; not measured vehicle performance.",
+   "Sample controllers are illustrative and never production-qualified.",
+   "Sensor models are bounded analytic fixtures with documented approximations.",
+   "Rounded measurements are deterministic evidence, not calibration data."
+  ],
+  "recordingSummary": {
+   "frames": 400,
+   "dropped": 0,
+   "digestSha256": "9a045129cade73e19a3f9ae6807f8e604ea2159588daf759f52e929f42e11745"
+  },
+  "trajectorySample": [
+   {
+    "timeMs": 100,
+    "x": 0.81,
+    "z": 0,
+    "speed": 8.193
+   },
+   {
+    "timeMs": 1100,
+    "x": 10.047,
+    "z": 0,
+    "speed": 10.527
+   },
+   {
+    "timeMs": 2100,
+    "x": 21.826,
+    "z": 0,
+    "speed": 12.738
+   },
+   {
+    "timeMs": 3100,
+    "x": 34.304,
+    "z": 0,
+    "speed": 11.871
+   },
+   {
+    "timeMs": 4100,
+    "x": 45.226,
+    "z": 0,
+    "speed": 9.944
+   },
+   {
+    "timeMs": 5100,
+    "x": 54.31,
+    "z": 0,
+    "speed": 8.337
+   },
+   {
+    "timeMs": 6100,
+    "x": 62.169,
+    "z": 0,
+    "speed": 7.511
+   },
+   {
+    "timeMs": 7100,
+    "x": 69.534,
+    "z": 0,
+    "speed": 7.247
+   },
+   {
+    "timeMs": 8100,
+    "x": 76.557,
+    "z": 0,
+    "speed": 6.697
+   },
+   {
+    "timeMs": 9100,
+    "x": 82.686,
+    "z": 0,
+    "speed": 5.443
+   },
+   {
+    "timeMs": 10100,
+    "x": 87.241,
+    "z": 0,
+    "speed": 3.589
+   },
+   {
+    "timeMs": 11100,
+    "x": 89.781,
+    "z": 0,
+    "speed": 1.522
+   },
+   {
+    "timeMs": 12100,
+    "x": 90.484,
+    "z": 0,
+    "speed": 0.022
+   },
+   {
+    "timeMs": 13100,
+    "x": 90.484,
+    "z": 0,
+    "speed": 0
+   },
+   {
+    "timeMs": 14100,
+    "x": 90.484,
+    "z": 0,
+    "speed": 0
+   },
+   {
+    "timeMs": 15100,
+    "x": 90.484,
+    "z": 0,
+    "speed": 0
+   },
+   {
+    "timeMs": 16100,
+    "x": 90.484,
+    "z": 0,
+    "speed": 0
+   },
+   {
+    "timeMs": 17100,
+    "x": 90.484,
+    "z": 0,
+    "speed": 0
+   },
+   {
+    "timeMs": 18100,
+    "x": 90.484,
+    "z": 0,
+    "speed": 0
+   },
+   {
+    "timeMs": 19100,
+    "x": 90.484,
+    "z": 0,
+    "speed": 0
+   },
+   {
+    "timeMs": 20100,
+    "x": 90.484,
+    "z": 0,
+    "speed": 0
+   },
+   {
+    "timeMs": 21100,
+    "x": 90.484,
+    "z": 0,
+    "speed": 0
+   },
+   {
+    "timeMs": 22100,
+    "x": 90.484,
+    "z": 0,
+    "speed": 0
+   },
+   {
+    "timeMs": 23100,
+    "x": 90.484,
+    "z": 0,
+    "speed": 0
+   },
+   {
+    "timeMs": 24100,
+    "x": 90.484,
+    "z": 0,
+    "speed": 0
+   },
+   {
+    "timeMs": 25100,
+    "x": 90.484,
+    "z": 0,
+    "speed": 0
+   },
+   {
+    "timeMs": 26100,
+    "x": 90.484,
+    "z": 0,
+    "speed": 0
+   },
+   {
+    "timeMs": 27100,
+    "x": 90.484,
+    "z": 0,
+    "speed": 0
+   },
+   {
+    "timeMs": 28100,
+    "x": 90.484,
+    "z": 0,
+    "speed": 0
+   },
+   {
+    "timeMs": 29100,
+    "x": 90.484,
+    "z": 0,
+    "speed": 0
+   },
+   {
+    "timeMs": 30100,
+    "x": 90.484,
+    "z": 0,
+    "speed": 0
+   },
+   {
+    "timeMs": 31100,
+    "x": 90.484,
+    "z": 0,
+    "speed": 0
+   },
+   {
+    "timeMs": 32100,
+    "x": 90.484,
+    "z": 0,
+    "speed": 0
+   },
+   {
+    "timeMs": 33100,
+    "x": 90.484,
+    "z": 0,
+    "speed": 0
+   },
+   {
+    "timeMs": 34100,
+    "x": 90.484,
+    "z": 0,
+    "speed": 0
+   },
+   {
+    "timeMs": 35100,
+    "x": 90.484,
+    "z": 0,
+    "speed": 0
+   },
+   {
+    "timeMs": 36100,
+    "x": 90.484,
+    "z": 0,
+    "speed": 0
+   },
+   {
+    "timeMs": 37100,
+    "x": 90.484,
+    "z": 0,
+    "speed": 0
+   },
+   {
+    "timeMs": 38100,
+    "x": 90.484,
+    "z": 0,
+    "speed": 0
+   },
+   {
+    "timeMs": 39100,
+    "x": 90.484,
+    "z": 0,
+    "speed": 0
+   }
+  ],
+  "replayVerification": {
+   "schema": "zarc-studio.demo-b-replay/1",
+   "classification": "SIMULATION_ONLY",
+   "sourceKind": "simulated",
+   "deterministicReplay": true,
+   "evidenceDigest": "dd7519d56c28c58bb7e2d34296d890747d513323e42a102a43112ae0521cd149",
+   "rerunDigest": "dd7519d56c28c58bb7e2d34296d890747d513323e42a102a43112ae0521cd149",
+   "criteriaVerdict": "PASS",
+   "criteriaMatch": true,
+   "sensorReplayFrames": 400,
+   "alignmentGroups": 401,
+   "note": "Deterministic re-execution and recorded sensor-stream replay; simulated evidence only."
+  }
+ },
+ "transports": {
+  "sensorPayloadSha256": "7865b76f5f5625e4a365a7ae52ebedd55e3a2e02f12d366e571fdd4bba11d5b3",
+  "sensorPayloadBytes": 1054,
+  "websocket": {
+   "schema": "zarc-studio.demo-comms-ws/1",
+   "transport": "websocket-rfc6455",
+   "label": "loopback-real-sockets",
+   "basis": "simulated",
+   "isolation": "VIRTUAL-ONLY",
+   "phase1NativeClient": {
+    "textEchoVerified": true,
+    "binaryEchoVerified": true,
+    "textPayloadSha256": "7865b76f5f5625e4a365a7ae52ebedd55e3a2e02f12d366e571fdd4bba11d5b3",
+    "binaryPayloadSha256": "7865b76f5f5625e4a365a7ae52ebedd55e3a2e02f12d366e571fdd4bba11d5b3",
+    "closeCode": 1000,
+    "closeHandshakeVerified": true
+   },
+   "phase2RawClient": {
+    "handshakeVerified": true,
+    "pingPongVerified": true,
+    "textEchoVerified": true,
+    "closeHandshakeVerified": true,
+    "pongs": 1,
+    "echoes": 1
+   },
+   "serverEvents": 6,
+   "serverEventDigestSha256": "f4e2ccde89dcacda5f71eb6fc6733b8cc1bec72a79b66607e052284704413fc9",
+   "acceptance": "NOT RUN",
+   "note": "Real loopback TCP sockets on 127.0.0.1; simulated payloads; no network-measurement or physical claims."
+  },
+  "canXl": {
+   "transport": "can-xl-abi-record-loopback",
+   "label": "simulated/loopback",
+   "sensorDerivedPayloadBytes": 1054,
+   "sensorDerivedRoundTripIdentical": true,
+   "recordBytes": 1066,
+   "ladderExchanges": [
+    {
+     "payloadSize": 1,
+     "recordBytes": 13,
+     "recordSha256": "5612ce0c69b3fcc0f8e56a731bb462ccc1949c8d0e10a0c1a08655fd3bb9252e",
+     "roundTripIdentical": true
+    },
+    {
+     "payloadSize": 64,
+     "recordBytes": 76,
+     "recordSha256": "b8692747af4de67302700f7fd9eab8a0f9ab095ec831f547eeee5e6e6de9e0d3",
+     "roundTripIdentical": true
+    },
+    {
+     "payloadSize": 2048,
+     "recordBytes": 2060,
+     "recordSha256": "1ee2041547ccffb11ac18f3dadcf811c6fabdfb072a229adcdd3856396dd0a8c",
+     "roundTripIdentical": true
+    }
+   ],
+   "physicalTiming": "NOT ASSERTED"
+  },
+  "serial": {
+   "schema": "zarc-studio.demo-comms-serial/1",
+   "transport": "serial-over-tcp-fixture",
+   "label": "serial-over-tcp-fixture",
+   "basis": "simulated",
+   "isolation": "VIRTUAL-ONLY",
+   "fixtureGrade": true,
+   "physicalPort": false,
+   "framing": "8N1",
+   "parity": "none",
+   "byteCount": 1054,
+   "bitCount": 10540,
+   "roundTripIdentical": true,
+   "timingModel": {
+    "baud": 115200,
+    "framing": "8N1",
+    "bitCount": 10540,
+    "durationNs": "91493055",
+    "durationMs": 91.493055,
+    "label": "modeled-not-measured",
+    "note": "Deterministic baud timing model; not a measured transfer time and not a physical UART claim."
+   },
+   "fixtureEvents": 1,
+   "acceptance": "NOT RUN",
+   "note": "Fixture-grade serial emulation over a real loopback TCP socket; never a physical port; timing is modeled, not measured."
+  },
+  "ipc": {
+   "schema": "zarc-studio.demo-comms-ipc/1",
+   "transport": "node-net-ipc",
+   "endpointKind": "windows-named-pipe",
+   "label": "real-os-ipc-loopback",
+   "basis": "simulated",
+   "isolation": "VIRTUAL-ONLY",
+   "messageCount": 1,
+   "results": [
+    {
+     "index": 0,
+     "client": "B",
+     "bytes": 1054,
+     "identical": true
+    },
+    {
+     "index": 0,
+     "client": "A",
+     "bytes": 1054,
+     "identical": true
+    }
+   ],
+   "serverEvents": 2,
+   "acceptance": "NOT RUN",
+   "note": "Real OS-level IPC object on the local host (named pipe / unix domain socket); loopback semantics; simulated payloads."
+  },
+  "mqtt": {
+   "schema": "zarc-studio.demo-comms-mqtt-tcp/1",
+   "transport": "mqtt-3.1.1-tcp",
+   "label": "real-tcp-loopback",
+   "basis": "simulated",
+   "isolation": "VIRTUAL-ONLY",
+   "qosLevels": [
+    0,
+    1
+   ],
+   "deliveryVerified": true,
+   "deliveredTopics": [
+    "zarc/demo-b/sensor/radar",
+    "zarc/demo-b/sensor/lidar"
+   ],
+   "publisherQos1PubackVerified": true,
+   "pingResponseVerified": true,
+   "payloadSha256": "7865b76f5f5625e4a365a7ae52ebedd55e3a2e02f12d366e571fdd4bba11d5b3",
+   "payloadBytes": 1054,
+   "brokerEvents": 6,
+   "brokerEventDigestSha256": "ad44ae12325d36e4ecb396619c1de581116c7511904557c2e27ff46bda6ca513",
+   "acceptance": "NOT RUN",
+   "note": "Packet-level MQTT 3.1.1 subset over real loopback TCP; simulated payloads; no conformance or network-measurement claim."
+  },
+  "ptp": {
+   "schema": "zarc-studio.demo-comms-ptp/1",
+   "transport": "ptp-style-two-way-udp",
+   "label": "host-clock-udp-loopback",
+   "basis": "simulated",
+   "isolation": "VIRTUAL-ONLY",
+   "clockSource": "host-clock",
+   "hardwareTimestamps": false,
+   "conformanceClaim": "NONE — bounded PTP-style subset over real UDP datagrams; no gPTP/802.1AS claim",
+   "rounds": 4,
+   "intervalMs": 20,
+   "domain": 0,
+   "exchanges": [
+    {
+     "round": 0,
+     "sequenceId": 1,
+     "intervalMs": 20,
+     "delayRespVerified": true
+    },
+    {
+     "round": 1,
+     "sequenceId": 2,
+     "intervalMs": 20,
+     "delayRespVerified": true
+    },
+    {
+     "round": 2,
+     "sequenceId": 3,
+     "intervalMs": 20,
+     "delayRespVerified": true
+    },
+    {
+     "round": 3,
+     "sequenceId": 4,
+     "intervalMs": 20,
+     "delayRespVerified": true
+    }
+   ],
+   "structureDigestSha256": "cb12b111a2af7d16d737e34331e9b35161f43763ade7e39056f25921516b50c6",
+   "acceptance": "NOT RUN",
+   "note": "Real UDP loopback datagrams with host-clock readings; offset/delay estimates are labelled host-clock values excluded from committed evidence."
+  },
+  "blf": {
+   "schema": "zarc-studio.demo-comms-blf/1",
+   "transport": "blf-style-bounded-container",
+   "label": "bounded-binary-container",
+   "basis": "simulated",
+   "isolation": "VIRTUAL-ONLY",
+   "conformanceClaim": "NONE — bounded BLF-style subset (CAN frames + comments + time attributes, uncompressed); not full BLF",
+   "containerBytes": 342,
+   "containerSha256": "5a46382828911b0d4704fa1da6c0225b2febc52b51caf032ed60ff3c84395685",
+   "frameCount": 8,
+   "commentCount": 1,
+   "timeAttributeCount": 4,
+   "byteIdenticalRoundTrip": true,
+   "acceptance": "NOT RUN",
+   "note": "Deterministic bounded binary container round-trip; synthetic clock basis for time attributes; no wall-clock content."
+  },
+  "allVerified": true
+ },
+ "protocolFeasibility": {
+  "schema": "zarc-studio.demo-b-live-feasibility/1",
+  "baseline": {
+   "schema": "zarc-studio.transport-feasibility/1",
+   "interpretation": "transport feasibility summary",
+   "total": 19,
+   "implemented": [
+    "CAN",
+    "CAN FD",
+    "LIN",
+    "SOME/IP",
+    "DoIP",
+    "UDS",
+    "MQTT",
+    "TCP",
+    "UDP",
+    "ZARC-native"
+   ],
+   "partial": [
+    "Automotive Ethernet",
+    "Service Discovery"
+   ],
+   "feasibilityPending": [
+    "CAN XL",
+    "DDS",
+    "gRPC",
+    "WebSocket"
+   ],
+   "scopePending": [
+    "Serial",
+    "IPC",
+    "Shared Memory"
+   ]
+  },
+  "ws2Adjudications": [
+   {
+    "protocol": "CAN XL",
+    "status": "IMPLEMENTED_REAL_TRANSPORT",
+    "evidence": "lab/demo-comms-canxl.mjs — ZARC communication_canxl.py ABI codec (struct =IBBHI, XLF, <=2048 B) over the admitted loopback transport; labelled simulated/loopback"
+   },
+   {
+    "protocol": "WebSocket",
+    "status": "IMPLEMENTED_REAL_TRANSPORT",
+    "evidence": "lab/demo-comms-ws.mjs — from-scratch RFC 6455 server over node:http upgrade + native globalThis.WebSocket client + raw masked client; real loopback TCP sockets"
+   },
+   {
+    "protocol": "Serial",
+    "status": "IMPLEMENTED_FIXTURE_GRADE",
+    "evidence": "lab/demo-comms-serial.mjs — genuine 8N1 framing + baud timing model over serial-over-TCP fixture; fixture-grade, never a physical port; timing modeled not measured"
+   },
+   {
+    "protocol": "IPC",
+    "status": "IMPLEMENTED_REAL_TRANSPORT",
+    "evidence": "lab/demo-comms-ipc.mjs — OS-level named pipe (Windows) / unix domain socket via node:net; real loopback semantics"
+   },
+   {
+    "protocol": "MQTT",
+    "status": "IMPLEMENTED_REAL_TRANSPORT",
+    "evidence": "lab/demo-comms-mqtt-tcp.mjs — packet-level MQTT 3.1.1 subset (CONNECT/CONNACK/PUBLISH/SUBSCRIBE/SUBACK/PUBACK/PING) over real TCP broker"
+   },
+   {
+    "protocol": "Time sync (PTP-style)",
+    "status": "IMPLEMENTED_REAL_TRANSPORT",
+    "evidence": "lab/demo-comms-ptp.mjs — bounded two-way time sync over real UDP (node:dgram); host-clock labelled; no hardware-timestamp claim"
+   },
+   {
+    "protocol": "BLF",
+    "status": "IMPLEMENTED_REAL_CODEC",
+    "evidence": "lab/demo-comms-blf.mjs — from-scratch bounded BLF-style binary container (CAN frames + comments + time attributes); deterministic round-trip; not full BLF"
+   },
+   {
+    "protocol": "Shared Memory",
+    "status": "OUT_OF_WS2_SCOPE",
+    "evidence": "platform shared-memory path is WS3/ZARC Python scope; WS2 does not adjudicate it"
+   }
+  ],
+  "refusals": [
+   {
+    "protocol": "gRPC",
+    "decision": "REFUSED",
+    "reason": "Requires a protobuf runtime and an HTTP/2 subset; no new npm dependencies are admitted in WS2, so no honest gRPC implementation exists. Recorded as refusal, not skipped."
+   },
+   {
+    "protocol": "DDS",
+    "decision": "REFUSED",
+    "reason": "Requires an RTPS/QoS subset with discovery semantics; no admitted dependency covers it. Recorded as refusal, not skipped."
+   },
+   {
+    "protocol": "FIBEX (full tooling)",
+    "decision": "REFUSED",
+    "reason": "Full FIBEX description tooling is out of scope without new admitted dependencies; only bounded flat ECU-extract fixtures exist in the base. Recorded as refusal, not skipped."
+   }
+  ],
+  "note": "Feasibility adjudications for the WS2 demo-integration programme; simulated evidence only."
+ },
+ "ws1Integration": {
+  "status": "PENDING_WS1",
+  "reason": "lab/demo-environment-core.mjs (WS1 orchestrator core) is not on this branch; the twelve §52 legs therefore execute over the already-merged base stacks (lab/adas-demo-b.mjs campaign, lab/sensor-* framework, lab/comm-* modules) instead of the orchestrator session.",
+  "blueprintLegsRequiringOrchestrator": [
+   "B-02 ego vehicle = the ONE live vehicle from the orchestrator session",
+   "B-06 orchestrator runs runDemoB over live ego/sensors",
+   "B-12 replay through the orchestrator simulation-engine session"
+  ],
+  "recordedNotFaked": true
+ },
+ "limitations": [
+  "Fully simulated campaign; transports carry simulated sensor-derived payloads over loopback sockets only.",
+  "No physical bus, serial port, hardware timestamp or network-measurement claims.",
+  "Ephemeral ports and host-clock PTP estimates are excluded from committed evidence.",
+  "gRPC, DDS and full FIBEX tooling are recorded refusals, not implemented transports."
+ ],
+ "reportDigestSha256": "26ea9777c9fadc78678ee87880628f50817d7ec37a4943e8923d4fe0ba19289d"
+}

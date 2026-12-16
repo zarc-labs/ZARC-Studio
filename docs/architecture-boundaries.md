@@ -15,9 +15,9 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | cli | 9 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
 | desktop | 12 | core, domain, services, ui, runtime | permitted | Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; isolated native main with explicit one-shot document, local storage-only and revision-scoped presentation docking grants. CommonJS preloads have dedicated tests outside the ES-module graph. Structural checks do not qualify native process isolation. |
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
-| tooling | 69 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
+| tooling | 77 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 287 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 295 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -271,11 +271,19 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 
 ### tooling
 
+- `lab/demo-comms-blf.mjs` imports: core/errors.mjs
+- `lab/demo-comms-canxl.mjs` imports: core/errors.mjs, lab/comm-transports.mjs
+- `lab/demo-comms-ipc.mjs` imports: core/errors.mjs
+- `lab/demo-comms-mqtt-tcp.mjs` imports: core/errors.mjs, lab/comm-mqtt.mjs
+- `lab/demo-comms-ptp.mjs` imports: core/errors.mjs
+- `lab/demo-comms-serial.mjs` imports: core/errors.mjs
+- `lab/demo-comms-ws.mjs` imports: core/errors.mjs
 - `lab/w3-sim-batch.mjs` imports: core/errors.mjs
 - `tools/accessibility-browser.mjs` imports: none
 - `tools/browser-smoke.mjs` imports: studio/workspace-presets.mjs, tools/qa-control-snapshot.mjs, tools/qa-dialog-plan.mjs, tools/qa-visual-artifact.mjs, tools/qa-workspace-coverage.mjs
 - `tools/comm-reference-run.mjs` imports: lab/comm-asc.mjs, lab/comm-can.mjs, lab/comm-compatibility.mjs, lab/comm-doip.mjs, lab/comm-exporters.mjs, lab/comm-faults.mjs, lab/comm-lin.mjs, lab/comm-mqtt.mjs, lab/comm-network.mjs, lab/comm-pcap.mjs, lab/comm-someip.mjs, lab/comm-transports.mjs, lab/comm-uds.mjs, lab/comm-zarc-native.mjs
 - `tools/demo-b-headless.mjs` imports: lab/adas-demo-b.mjs
+- `tools/demo-b-live.mjs` imports: lab/adas-demo-b.mjs, lab/adas-sha256.mjs, lab/comm-transports.mjs, lab/demo-comms-blf.mjs, lab/demo-comms-canxl.mjs, lab/demo-comms-ipc.mjs, lab/demo-comms-mqtt-tcp.mjs, lab/demo-comms-ptp.mjs, lab/demo-comms-serial.mjs, lab/demo-comms-ws.mjs, lab/sensor-views.mjs
 - `tools/demo-c-campaign.mjs` imports: services/demo-c-campaign.mjs, services/runtime-bridge-transport.mjs, services/runtime-loopback-transport.mjs
 - `tools/demo-d.mjs` imports: diagnostics/export.mjs, diagnostics/fault-tree.mjs, diagnostics/history.mjs, diagnostics/injection.mjs, diagnostics/session.mjs, lab/measurement-advanced.mjs, lab/measurement.mjs, tools/w2-file-store.mjs
 - `tools/demo-environment.mjs` imports: contracts/contract-package.mjs, lab/demo-environment-core.mjs
@@ -406,8 +414,16 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/core.test.mjs` imports: core/bus.mjs, core/clock.mjs, core/errors.mjs, core/schema.mjs
 - `tests/dbc-arxml-profiles.test.mjs` imports: lab/dbc-profile.mjs, lab/network-observations.mjs
 - `tests/debug-coordination.test.mjs` imports: diagnostics/lifecycle.mjs
+- `tests/demo-b-live.test.mjs` imports: tools/demo-b-live.mjs
 - `tests/demo-b.test.mjs` imports: lab/adas-demo-b.mjs, lab/adas-sha256.mjs
 - `tests/demo-c-campaign.test.mjs` imports: services/demo-c-campaign.mjs, services/runtime-loopback-transport.mjs
+- `tests/demo-comms-blf.test.mjs` imports: lab/demo-comms-blf.mjs
+- `tests/demo-comms-canxl.test.mjs` imports: lab/demo-comms-canxl.mjs
+- `tests/demo-comms-ipc.test.mjs` imports: lab/demo-comms-ipc.mjs
+- `tests/demo-comms-mqtt-tcp.test.mjs` imports: lab/demo-comms-mqtt-tcp.mjs
+- `tests/demo-comms-ptp.test.mjs` imports: lab/demo-comms-ptp.mjs
+- `tests/demo-comms-serial.test.mjs` imports: lab/demo-comms-serial.mjs
+- `tests/demo-comms-ws.test.mjs` imports: lab/demo-comms-ws.mjs
 - `tests/demo-d.test.mjs` imports: tools/demo-d.mjs, tools/w2-file-store.mjs
 - `tests/demo-environment-cli.test.mjs` imports: tools/demo-environment.mjs
 - `tests/demo-environment-core.test.mjs` imports: contracts/contract-package.mjs, lab/demo-environment-core.mjs
