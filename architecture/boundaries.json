@@ -427,6 +427,11 @@
       "from": "cli/delivery-preview.mjs",
       "to": "contracts/contract-package.mjs",
       "reason": "The explicit offline recipient preview reuses the vendored contract validator; the contracts layer remains independent and has no host authority."
+    },
+    {
+      "from": "tools/w3-demo-a.mjs",
+      "to": "contracts/contract-package.mjs",
+      "reason": "Reference demonstration A (mission S51-08) integrates the vendored ZARC interface contract package with full SHA-256 and git-blob integrity verification; the contracts layer stays independent and this edge grants no host authority."
     }
   ]
 }
