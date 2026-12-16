@@ -82,18 +82,18 @@ export function mountSceneEditor({getProject,mutate,notify,getRenderer}){
 
  function renderTree(){
   tree.replaceChildren();
-  const document=scene();
-  const visibleLayers=new Map(document.layers.map(layer=>[layer.id,layer.visible]));
-  const matches=new Set(searchEntities(document,searchQuery));
+  const sceneDoc=scene();
+  const visibleLayers=new Map(sceneDoc.layers.map(layer=>[layer.id,layer.visible]));
+  const matches=new Set(searchEntities(sceneDoc,searchQuery));
   const children=new Map();
-  for(const entity of document.entities)if(entity.parent!==null){if(!children.has(entity.parent))children.set(entity.parent,[]);children.get(entity.parent).push(entity);}
+  for(const entity of sceneDoc.entities)if(entity.parent!==null){if(!children.has(entity.parent))children.set(entity.parent,[]);children.get(entity.parent).push(entity);}
   const walk=(id,depth)=>{
    for(const entity of children.get(id)??[]){
     if(!searchQuery||matches.has(entity.id))tree.append(rowFor(entity,depth,visibleLayers));
     walk(entity.id,depth+1);
    }
   };
-  for(const root of document.entities.filter(e=>e.parent===null)){
+  for(const root of sceneDoc.entities.filter(e=>e.parent===null)){
    if(!searchQuery||matches.has(root.id))tree.append(rowFor(root,0,visibleLayers));
    walk(root.id,1);
   }
@@ -101,11 +101,11 @@ export function mountSceneEditor({getProject,mutate,notify,getRenderer}){
  }
 
  function renderLayers(){
-  const document=scene();
+  const sceneDoc=scene();
   const select=$('sceneLayerSelect'),previous=select.value;
-  select.replaceChildren(...document.layers.map(layer=>{const option=document.createElement('option');option.value=layer.id;option.textContent=layer.name+(layer.visible?'':' (hidden)');return option;}));
+  select.replaceChildren(...sceneDoc.layers.map(layer=>{const option=document.createElement('option');option.value=layer.id;option.textContent=layer.name+(layer.visible?'':' (hidden)');return option;}));
   if([...select.options].some(option=>option.value===previous))select.value=previous;
-  const active=document.layers.find(layer=>layer.id===select.value);
+  const active=sceneDoc.layers.find(layer=>layer.id===select.value);
   $('sceneLayerVisible').checked=active?active.visible:false;
  }
 
