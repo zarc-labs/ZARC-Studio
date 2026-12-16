@@ -5,15 +5,19 @@
    This module parses only what it genuinely supports and records the rest as
    explicitly pending. There is no FMI execution: no doStep, no FMU binary
    loading, no third-party model conformance and no FMU/FMI qualification is
-   claimed anywhere. The container reader accepts stored (uncompressed) ZIP
-   entries only; deflated entries are refused as pending, not silently parsed.
+   claimed anywhere. The container reader (readZipContainer) accepts stored and
+   deflated entries bounded by the published size limits, ZIP64 directories and
+   traditional PKWARE-encrypted entries decrypted only with an explicit
+   password; WinZip AES entries are refused as pending, never silently parsed.
    The XML reader is a bounded declaration-subset scanner: anything outside the
    admitted subset is reported in `unsupported`, never skipped silently. */
-import {CODES, expect} from '../core/errors.mjs';
+import {CODES, expect, fail} from '../core/errors.mjs';
+import {inflateRawSync} from 'node:zlib';
 
 /** Published admission limits for the FMI boundary. */
 export const FMI_LIMITS = Object.freeze({
   archiveBytes: 8 * 1024 * 1024,
+  expandedBytes: 64 * 1024 * 1024,
   manifestBytes: 2 * 1024 * 1024,
   entries: 256,
   variables: 256,
@@ -25,9 +29,10 @@ export const FMI_LIMITS = Object.freeze({
 export const FMI_SUPPORT_LEVELS = Object.freeze({
   container: Object.freeze({
     storedZip: 'subset-implemented',
-    deflatedZip: 'pending',
-    encryptedZip: 'pending',
-    zip64: 'pending'
+    deflatedZip: 'subset-implemented',
+    encryptedZip: 'subset-implemented',
+    winZipAes: 'pending',
+    zip64: 'subset-implemented'
   }),
   manifest: Object.freeze({
     parseSubset: 'subset-implemented',
@@ -71,6 +76,44 @@ function crc32(bytes) {
   let crc = 0xffffffff;
   for (let i = 0; i < bytes.length; i += 1) crc = table[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
   return (crc ^ 0xffffffff) >>> 0;
+}
+/** Single-byte CRC step (used by the traditional ZipCrypto key schedule). */
+function crc32Step(crc, byte) {
+  return (crcTable()[(crc ^ byte) & 0xff] ^ (crc >>> 8)) >>> 0;
+}
+
+/**
+ * Traditional PKWARE ZipCrypto decryption (the documented 1989 stream cipher,
+ * bounded subset: no WinZip AES, no execution). Keys initialise from the
+ * password; each plaintext byte feeds the schedule; the stream byte is
+ * ((key2|2) * ((key2|2)^1)) >> 8. Verified against an independently crafted
+ * fixture in tests/w3-interop-fmi.test.mjs.
+ *
+ * @param {Uint8Array} data — ciphertext (without the 12-byte encryption header).
+ * @param {string} password — explicit decryption password (never defaulted).
+ * @returns {Uint8Array} plaintext bytes.
+ */
+export function zipCryptoDecrypt(data, password) {
+  expect(data instanceof Uint8Array, CODES.INVALID_INPUT, 'ZipCrypto input must be a byte array');
+  expect(typeof password === 'string' && password.length > 0 && password.length <= 255, CODES.INVALID_INPUT, 'ZipCrypto password must be bounded non-empty text');
+  const keys = [0x12345678, 0x23456789, 0x34567890];
+  const update = c => {
+    keys[0] = crc32Step(keys[0], c);
+    keys[1] = (keys[1] + (keys[0] & 0xff)) >>> 0;
+    keys[1] = (Math.imul(keys[1], 134775813) + 1) >>> 0;
+    keys[2] = crc32Step(keys[2], (keys[1] >>> 24) & 0xff);
+  };
+  const enc = new TextEncoder().encode(password);
+  for (const byte of enc) update(byte);
+  const out = new Uint8Array(data.length);
+  for (let i = 0; i < data.length; i += 1) {
+    const k = (keys[2] | 2) >>> 0;
+    const stream = (Math.imul(k, k ^ 1) >>> 8) & 0xff;
+    const plain = data[i] ^ stream;
+    update(plain);
+    out[i] = plain;
+  }
+  return out;
 }
 
 const safeName = name => name.length > 0 && !name.startsWith('/') && !name.includes('\\') && !name.split('/').includes('..');
@@ -121,6 +164,147 @@ export function readStoredZip(bytes) {
     expect(crc32(data) === crc, CODES.INVALID_INPUT, 'ZIP entry CRC mismatch: ' + name);
     expect(!entries.has(name), CODES.INVALID_INPUT, 'Duplicate ZIP entry: ' + name);
     entries.set(name, data);
+    offset += 46 + nameLen + extraLen + commentLen;
+  }
+  return entries;
+}
+
+/** Scan a central-directory extra-field chain for a given header ID. */
+function extraFieldHas(bytes, offset, length, id) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let end = offset + length;
+  while (offset + 4 <= end) {
+    const headerId = view.getUint16(offset, true);
+    const size = view.getUint16(offset + 2, true);
+    if (headerId === id) return true;
+    offset += 4 + size;
+  }
+  return false;
+}
+
+/** Read a ZIP64 extended-information field chain; only fields named in `need` are parsed (per APPNOTE ordering). */
+function zip64ExtraOverrides(bytes, offset, length, need) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let end = offset + length;
+  while (offset + 4 <= end) {
+    const headerId = view.getUint16(offset, true);
+    const size = view.getUint16(offset + 2, true);
+    if (headerId === 0x0001 && size >= 8) {
+      let at = offset + 4;
+      const fieldEnd = offset + 4 + size;
+      const overrides = {};
+      if (need.uncompressed && at + 8 <= fieldEnd) { overrides.uncompressed = Number(view.getBigUint64(at, true)); at += 8; }
+      if (need.compressed && at + 8 <= fieldEnd) { overrides.compressed = Number(view.getBigUint64(at, true)); at += 8; }
+      if (need.localOffset && at + 8 <= fieldEnd) { overrides.localOffset = Number(view.getBigUint64(at, true)); at += 8; }
+      return overrides;
+    }
+    offset += 4 + size;
+  }
+  return null;
+}
+
+/**
+ * Read a bounded ZIP container: stored and deflated entries (node:zlib
+ * inflate, output bounded by the declared and published sizes), ZIP64
+ * directories/entries and traditional PKWARE-encrypted entries decrypted only
+ * with an explicit password. WinZip AES (AE-1/AE-2) entries are refused as
+ * pending. Nothing is executed; this is container inspection only.
+ *
+ * @param {Uint8Array} bytes — the whole archive.
+ * @param {object} [options] — {password: string|null} explicit decryption password.
+ * @returns {Map<string, Uint8Array>} entry name to plaintext bytes.
+ */
+export function readZipContainer(bytes, {password = null} = {}) {
+  expect(bytes instanceof Uint8Array && bytes.length > 22 && bytes.length <= FMI_LIMITS.archiveBytes, CODES.INVALID_INPUT, 'Archive must be a bounded byte array');
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let eocd = -1;
+  const floor = Math.max(0, bytes.length - 22 - 65537);
+  for (let i = bytes.length - 22; i >= floor; i -= 1) {
+    if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  expect(eocd >= 0, CODES.INVALID_INPUT, 'ZIP end-of-central-directory not found');
+  let count = view.getUint16(eocd + 10, true);
+  let dirOffset = view.getUint32(eocd + 16, true);
+  const needsZip64 = count === 0xffff || dirOffset === 0xffffffff || view.getUint32(eocd + 12, true) === 0xffffffff;
+  if (needsZip64) {
+    expect(eocd >= 20 && view.getUint32(eocd - 20, true) === 0x07064b50, CODES.INVALID_INPUT, 'ZIP64 sentinel values without a ZIP64 end-of-central-directory locator');
+    const z64 = Number(view.getBigUint64(eocd - 20 + 8, true));
+    expect(z64 + 56 <= bytes.length && view.getUint32(z64, true) === 0x06064b50, CODES.INVALID_INPUT, 'Corrupt ZIP64 end-of-central-directory record');
+    count = Number(view.getBigUint64(z64 + 32, true));
+    dirOffset = Number(view.getBigUint64(z64 + 48, true));
+    expect(Number(view.getBigUint64(z64 + 40, true)) <= FMI_LIMITS.archiveBytes, CODES.LIMIT_EXCEEDED, 'ZIP64 central-directory size exceeds published bound');
+  }
+  expect(count > 0 && count <= FMI_LIMITS.entries, CODES.LIMIT_EXCEEDED, 'ZIP entry count outside published bound');
+  const entries = new Map();
+  let totalCompressed = 0;
+  let totalExpanded = 0;
+  let offset = dirOffset;
+  for (let n = 0; n < count; n += 1) {
+    expect(offset + 46 <= bytes.length && view.getUint32(offset, true) === 0x02014b50, CODES.INVALID_INPUT, 'Corrupt ZIP central directory');
+    const flags = view.getUint16(offset + 8, true);
+    const method = view.getUint16(offset + 10, true);
+    const crc = view.getUint32(offset + 16, true);
+    let compSize = view.getUint32(offset + 20, true);
+    let uncompSize = view.getUint32(offset + 24, true);
+    const nameLen = view.getUint16(offset + 28, true);
+    const extraLen = view.getUint16(offset + 30, true);
+    const commentLen = view.getUint16(offset + 32, true);
+    let localOffset = view.getUint32(offset + 42, true);
+    const name = new TextDecoder('utf-8', {fatal: true}).decode(bytes.subarray(offset + 46, offset + 46 + nameLen));
+    expect(safeName(name), CODES.INVALID_INPUT, 'ZIP entry path traversal refused: ' + name);
+    expect(!entries.has(name), CODES.INVALID_INPUT, 'Duplicate ZIP entry: ' + name);
+    if (compSize === 0xffffffff || uncompSize === 0xffffffff || localOffset === 0xffffffff) {
+      const z64 = zip64ExtraOverrides(bytes, offset + 46 + nameLen, extraLen, {uncompressed: uncompSize === 0xffffffff, compressed: compSize === 0xffffffff, localOffset: localOffset === 0xffffffff});
+      expect(z64 !== null, CODES.UNSUPPORTED_VERSION, 'ZIP64 sentinel value without a ZIP64 extra field for ' + name);
+      expect(z64.uncompressed !== undefined || uncompSize !== 0xffffffff, CODES.UNSUPPORTED_VERSION, 'ZIP64 extra field lacks the uncompressed size for ' + name);
+      expect(z64.compressed !== undefined || compSize !== 0xffffffff, CODES.UNSUPPORTED_VERSION, 'ZIP64 extra field lacks the compressed size for ' + name);
+      expect(z64.localOffset !== undefined || localOffset !== 0xffffffff, CODES.UNSUPPORTED_VERSION, 'ZIP64 extra field lacks the local header offset for ' + name);
+      if (compSize === 0xffffffff) compSize = z64.compressed;
+      if (uncompSize === 0xffffffff) uncompSize = z64.uncompressed;
+      if (localOffset === 0xffffffff) localOffset = z64.localOffset;
+    }
+    expect(method === 0 || method === 8, CODES.UNSUPPORTED_VERSION, 'ZIP compression method ' + method + ' is pending; only stored (0) and deflated (8) entries are supported');
+    const encrypted = (flags & 0x1) !== 0;
+    if (encrypted) {
+      expect(!extraFieldHas(bytes, offset + 46 + nameLen, extraLen, 0x9901), CODES.UNSUPPORTED_VERSION, 'WinZip AES encrypted entry is pending; only traditional PKWARE encryption is supported: ' + name);
+      expect(typeof password === 'string' && password.length > 0, CODES.INVALID_INPUT, 'Encrypted ZIP entry requires an explicit password: ' + name);
+    }
+    totalCompressed += compSize;
+    totalExpanded += uncompSize;
+    expect(totalCompressed <= FMI_LIMITS.archiveBytes, CODES.LIMIT_EXCEEDED, 'ZIP total compressed size exceeds published bound');
+    expect(totalExpanded <= FMI_LIMITS.expandedBytes, CODES.LIMIT_EXCEEDED, 'ZIP total expanded size exceeds published bound');
+    expect(localOffset + 30 <= bytes.length && view.getUint32(localOffset, true) === 0x04034b50, CODES.INVALID_INPUT, 'Corrupt ZIP local header');
+    const localNameLen = view.getUint16(localOffset + 26, true);
+    const localExtraLen = view.getUint16(localOffset + 28, true);
+    // The central-directory compressed size includes the 12-byte encryption
+    // header, so the ciphertext itself is compSize - 12 bytes.
+    const payloadSize = encrypted ? compSize - 12 : compSize;
+    expect(payloadSize >= 0, CODES.INVALID_INPUT, 'Encrypted ZIP entry compressed size smaller than its 12-byte header: ' + name);
+    const start = localOffset + 30 + localNameLen + localExtraLen + (encrypted ? 12 : 0);
+    expect(start + payloadSize <= bytes.length, CODES.INVALID_INPUT, 'ZIP entry data extends past end of archive');
+    const data = bytes.subarray(start, start + payloadSize);
+    let out;
+    if (encrypted) {
+      // Traditional encryption stores a 12-byte header before the payload; its
+      // last byte is the high byte of the CRC (skipped when a data descriptor
+      // flag is set, where it carries the time high byte instead).
+      if ((flags & 0x8) === 0) expect(bytes[start - 1] === ((crc >>> 24) & 0xff), CODES.INVALID_INPUT, 'ZIP encrypted-entry check byte does not match CRC: ' + name);
+      out = zipCryptoDecrypt(data, password);
+    } else if (method === 8) {
+      expect(uncompSize > 0 || compSize === 0, CODES.INVALID_INPUT, 'Deflated entry declares no expanded size: ' + name);
+      let inflated;
+      try {
+        inflated = inflateRawSync(Buffer.from(data), {maxOutputLength: Math.max(uncompSize, 1)});
+      } catch (error) {
+        fail(CODES.INVALID_INPUT, 'Corrupt or oversized deflated ZIP entry: ' + name + ' (' + error.message + ')');
+      }
+      expect(inflated.length === uncompSize, CODES.INVALID_INPUT, 'ZIP entry decompressed size does not match the central directory: ' + name);
+      out = new Uint8Array(inflated.buffer, inflated.byteOffset, inflated.length);
+    } else {
+      out = data;
+    }
+    expect(crc32(out) === crc, CODES.INVALID_INPUT, 'ZIP entry CRC mismatch: ' + name);
+    entries.set(name, out);
     offset += 46 + nameLen + extraLen + commentLen;
   }
   return entries;
@@ -265,14 +449,16 @@ export function parseModelDescription(text) {
 }
 
 /**
- * Import an FMU archive: read the stored-only container, then parse the
- * embedded model_description.xml subset.
+ * Import an FMU archive: read the bounded container (stored/deflated/ZIP64/
+ * traditional-encrypted with explicit password), then parse the embedded
+ * model_description.xml subset. The model itself is never executed.
  *
  * @param {Uint8Array} bytes — the FMU archive bytes.
+ * @param {object} [options] — {password: string|null} for encrypted entries.
  * @returns {object} version-1 import record with support levels attached.
  */
-export function importFmuArchive(bytes) {
-  const entries = readStoredZip(bytes);
+export function importFmuArchive(bytes, {password = null} = {}) {
+  const entries = readZipContainer(bytes, {password});
   expect(entries.has('model_description.xml'), CODES.UNKNOWN_IDENTIFIER, 'FMU has no model_description.xml at its root');
   const data = entries.get('model_description.xml');
   const parsed = parseModelDescription(new TextDecoder('utf-8', {fatal: true}).decode(data));
@@ -286,7 +472,7 @@ export function importFmuArchive(bytes) {
     execution: 'not-performed',
     limitations: Object.freeze([
       'Descriptor inspection only; the FMU model was not executed',
-      'Stored-only container; deflated FMUs are pending',
+      'Container subset: stored/deflated entries, ZIP64 directories and traditional PKWARE encryption with an explicit password; WinZip AES is pending',
       'No third-party conformance or qualification is claimed'
     ])
   };

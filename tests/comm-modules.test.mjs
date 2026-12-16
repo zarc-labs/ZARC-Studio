@@ -38,7 +38,7 @@ import { createZarcNativeConnector, createZarcBridge,
 
 // Format modules.
 import { parseAscTrace, writeAscTrace, canFramesToAsc } from '../lab/comm-asc.mjs';
-import { parsePcap, writePcap, canFramesToPcap, PCAP_LINK_TYPES } from '../lab/comm-pcap.mjs';
+import { parsePcap, writePcap, canFramesToPcap, filterPcap, pcapStatistics, PCAP_LINK_TYPES } from '../lab/comm-pcap.mjs';
 import { parseA2l, generateA2lSkeleton, validateA2lStructure } from '../lab/comm-a2l.mjs';
 import { encodeVarint, decodeVarint, encodeMessage, decodeMessage,
  WIRE_TYPES, encodeFieldTag, decodeFieldTag } from '../lab/comm-protobuf.mjs';
@@ -381,6 +381,63 @@ test('pcap: CAN frames to PCAP conversion',()=>{
  const result=canFramesToPcap({frames});
  assert.equal(result.packetCount,1);
  assert.equal(result.linkType,PCAP_LINK_TYPES.CAN);
+});
+
+test('pcap: packet-level filters (canId, timeRange, dataPrefix)',()=>{
+ const frames=[
+  {timestamp:0.0,id:0x100,data:[1,2,3,4]},
+  {timestamp:0.5,id:0x200,data:[5,6,7,8]},
+  {timestamp:1.0,id:0x100,data:[9,10,11,12]}
+ ];
+ const parsed=parsePcap({bytes:canFramesToPcap({frames}).bytes});
+ const byId=filterPcap({pcapResult:parsed,filter:{canId:0x100}});
+ assert.equal(byId.matchedCount,2);
+ assert.deepEqual(byId.packets.map(p=>p.index),[0,2]);
+
+ const byRange=filterPcap({pcapResult:parsed,filter:{canIdRange:[0x150,0x300]}});
+ assert.equal(byRange.matchedCount,1);
+
+ const byTime=filterPcap({pcapResult:parsed,filter:{timeRange:[0.4,0.6]}});
+ assert.equal(byTime.matchedCount,1);
+
+ // dataPrefix matches raw captured bytes; SocketCAN id 0x200 is little-endian 00 02 ...
+ const byPrefix=filterPcap({pcapResult:parsed,filter:{dataPrefix:[0x00,0x02]}});
+ assert.equal(byPrefix.matchedCount,1);
+ assert.equal(byPrefix.packets[0].index,1);
+
+ const combined=filterPcap({pcapResult:parsed,filter:{canId:0x100,timeRange:[0.9,1.1]}});
+ assert.equal(combined.matchedCount,1);
+ assert.equal(combined.basis,'simulated');
+});
+
+test('pcap: filter validation refuses invalid and cross-link predicates',()=>{
+ const frames=[{timestamp:0,id:0x100,data:[1]}];
+ const canParsed=parsePcap({bytes:canFramesToPcap({frames}).bytes});
+ const ethParsed=parsePcap({bytes:writePcap({packets:[{timestamp:0,data:[1,2,3,4]}],linkType:PCAP_LINK_TYPES.ETHERNET}).bytes});
+ assert.throws(()=>filterPcap({pcapResult:ethParsed,filter:{canId:0x100}}),/SocketCAN/);
+ assert.throws(()=>filterPcap({pcapResult:canParsed,filter:{canIdRange:[0x200,0x100]}}),/start exceeds end/);
+ assert.throws(()=>filterPcap({pcapResult:canParsed,filter:{dataPrefix:[256]}}),/dataPrefix byte/);
+ assert.throws(()=>filterPcap({pcapResult:canParsed,filter:{timeRange:[1,0]}}),/start exceeds end/);
+});
+
+test('pcap: statistics over SocketCAN parse results',()=>{
+ const frames=[
+  {timestamp:0.0,id:0x100,data:[1,2]},
+  {timestamp:2.0,id:0x100,data:[3,4,5]},
+  {timestamp:3.0,id:0x321,data:[6,7,8,9]}
+ ];
+ const parsed=parsePcap({bytes:canFramesToPcap({frames}).bytes});
+ const {statistics}=pcapStatistics({pcapResult:parsed});
+ assert.equal(statistics.packetCount,3);
+ assert.equal(statistics.canIdCount,2);
+ assert.deepEqual(statistics.canFramesPerId.map(e=>e.canId),[0x100,0x321]);
+ assert.deepEqual(statistics.canDlcRange,{min:2,max:4});
+ assert.equal(statistics.durationSeconds,3);
+ assert.ok(statistics.totalCapturedBytes>=48); // 3 x 16-byte SocketCAN frames
+ const empty=pcapStatistics({pcapResult:parsePcap({bytes:writePcap({packets:[],linkType:PCAP_LINK_TYPES.ETHERNET}).bytes})});
+ assert.equal(empty.statistics.packetCount,0);
+ assert.equal(empty.statistics.firstTimestamp,null);
+ assert.equal(empty.statistics.canIdCount,undefined); // non-CAN link types report no CAN distribution
 });
 
 // ============================================================================

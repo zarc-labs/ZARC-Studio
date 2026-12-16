@@ -158,3 +158,74 @@ export function trajectoryPolyline(states) {
   const points = states.filter(s => s && finite(s.x, -1e6, 1e6) && finite(s.z ?? 0, -1e6, 1e6)).map(s => ({x: s.x, z: s.z ?? 0, timeMs: s.timeMs ?? null}));
   return {version: 1, sourceKind: 'simulated', boundary: SENSOR_BOUNDARY, points, count: points.length};
 }
+
+const FUSED_CONFIDENCE_RANK = Object.freeze({low: 1, medium: 2, high: 3});
+const FUSED_SOURCE_KINDS = Object.freeze(['radar', 'lidar', 'camera']);
+
+/**
+ * Dedicated fused-view visualization surface (mission §21 / W4 S21-15) over the
+ * gated radar-LiDAR association outputs of the sensor-fusion controller
+ * (lab/adas-controllers.mjs). Each fused object is mapped to the ego-frame
+ * Cartesian plane with its per-source contributions and confidence rank, the
+ * whole frame is rasterized through the occupancy-grid builder, and optional
+ * tracker snapshots are attached as track markers. Deterministic, simulation
+ * only; confidence is fixed-weight association bookkeeping, not Bayes output.
+ * @param {{rangeM:number, azimuthRad:number, radialClosingMps?:number|null, confidence:string, sources:string[]}[]} objects
+ * @returns {{version:number, sourceKind:string, boundary:object, objects:object[], grid:object, tracks:object[], counts:object, limitations:string[]}}
+ */
+export function buildFusedView(objects, {grid = {}, tracks = []} = {}) {
+  check(Array.isArray(objects), 'Fused objects must be an array');
+  check(objects.length <= 64, 'Fused object limit exceeded');
+  const fused = objects.map((o, index) => {
+    check(o && typeof o === 'object' && finite(o.rangeM, 0, 1000) && finite(o.azimuthRad, -Math.PI, Math.PI), 'Invalid fused object at index ' + index);
+    check(o.confidence && Object.hasOwn(FUSED_CONFIDENCE_RANK, o.confidence), 'Invalid fused confidence at index ' + index);
+    check(Array.isArray(o.sources) && o.sources.length > 0 && o.sources.every(s => FUSED_SOURCE_KINDS.includes(s)), 'Invalid fused sources at index ' + index);
+    return {
+      index,
+      rangeM: o.rangeM,
+      azimuthRad: o.azimuthRad,
+      x: o.rangeM * Math.cos(o.azimuthRad),
+      z: o.rangeM * Math.sin(o.azimuthRad),
+      radialClosingMps: finite(o.radialClosingMps ?? NaN, -200, 200) ? o.radialClosingMps : null,
+      confidence: o.confidence,
+      confidenceRank: FUSED_CONFIDENCE_RANK[o.confidence],
+      sources: [...o.sources],
+      multiSource: o.sources.length > 1
+    };
+  });
+  check(Array.isArray(tracks) && tracks.length <= 64, 'Invalid track list');
+  const trackMarkers = tracks.map((t, index) => {
+    check(t && finite(t.x, -1e6, 1e6) && finite(t.z, -1e6, 1e6), 'Invalid track at index ' + index);
+    check(typeof t.trackId === 'string' && t.trackId.length <= 64, 'Invalid track id at index ' + index);
+    return {
+      trackId: t.trackId,
+      confirmed: t.confirmed === true,
+      x: t.x,
+      z: t.z,
+      rangeM: finite(t.rangeM ?? NaN, 0, 1000) ? t.rangeM : Math.hypot(t.x, t.z),
+      velocityXmps: finite(t.velocityXmps ?? NaN, -500, 500) ? t.velocityXmps : 0,
+      velocityZmps: finite(t.velocityZmps ?? NaN, -500, 500) ? t.velocityZmps : 0,
+      objectIds: Array.isArray(t.objectIds) ? t.objectIds.filter(id => typeof id === 'string' && id.length <= 64) : []
+    };
+  });
+  return {
+    version: 1,
+    sourceKind: 'simulated',
+    boundary: SENSOR_BOUNDARY,
+    model: 'fused radar-LiDAR association view over gated sensor-fusion objects',
+    objects: fused,
+    grid: buildOccupancyGrid(fused, grid),
+    tracks: trackMarkers,
+    counts: {
+      objects: fused.length,
+      multiSource: fused.filter(o => o.multiSource).length,
+      byConfidence: {low: fused.filter(o => o.confidence === 'low').length, medium: fused.filter(o => o.confidence === 'medium').length, high: fused.filter(o => o.confidence === 'high').length},
+      tracks: trackMarkers.length
+    },
+    limitations: [
+      'Confidence is fixed-weight gated association bookkeeping (radar-LiDAR), not a Bayes/JPDAP posterior',
+      'Grid rasterization is a counter view of fused returns, not a physical map',
+      'Track markers come from the simulated association tracker; no perception-quality claim'
+    ]
+  };
+}

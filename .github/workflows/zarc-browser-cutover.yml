@@ -36,8 +36,9 @@ jobs:
             test ! -e "$RUNNER_TEMP/cutover-zarc/$p"
           done
           echo "ZARC_SOURCE=$RUNNER_TEMP/cutover-zarc" >> "$GITHUB_ENV"
-          echo "PYTHONPATH=$RUNNER_TEMP/cutover-zarc/src:$RUNNER_TEMP/cutover-zarc" >> "$GITHUB_ENV"
       - name: Build and verify ZARC publication without legacy editor files
+        env:
+          PYTHONPATH: ${{ runner.temp }}/cutover-zarc/src:${{ runner.temp }}/cutover-zarc
         run: |
           set -euo pipefail
           cd "$ZARC_SOURCE"

@@ -14,7 +14,7 @@
 // separate for scoring only.
 import {CODES, expect} from '../core/errors.mjs';
 import {ADAS_BOUNDARY, validateAdasAction, adasControllerDescriptor} from './adas-contract.mjs';
-import {buildOccupancyGrid} from './sensor-views.mjs';
+import {buildOccupancyGrid, buildFusedView} from './sensor-views.mjs';
 
 const check = (condition, message) => expect(condition, CODES.INVALID_INPUT, message);
 const finite = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
@@ -470,7 +470,7 @@ function createSensorFusion(params = {}) {
       }
       radarDetections.forEach((d, index) => { if (!usedRadar.has(index)) objects.push({rangeM: d.rangeM, azimuthRad: d.azimuthRad, radialClosingMps: d.radialClosingMps, confidence: 'medium', sources: ['radar']}); });
       objects.sort((a, b) => a.rangeM - b.rangeM);
-      return result('sensor-fusion', observations.timeMs, {action: validateAdasAction({}), objects, model: 'range/azimuth gated association with fixed weights; not a Bayes filter'});
+      return result('sensor-fusion', observations.timeMs, {action: validateAdasAction({}), objects, fusedView: buildFusedView(objects), model: 'range/azimuth gated association with fixed weights; not a Bayes filter'});
     }
   });
 }

@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "generated": "2026-12-16T21:02:04.830Z",
+  "generator": "tools/de-repo-register.mjs",
+  "root": "C:/workspace",
+  "mode": "read-only survey; no repository modified",
+  "repositories": [
+    {
+      "name": ".github",
+      "path": "C:/workspace/.github",
+      "kind": "repository",
+      "origin": "https://github.com/zarc-labs/.github.git",
+      "head": "c733ee5e554f312d636ad26bdfda897f883db0fd",
+      "branch": "main",
+      "dirtyFiles": 0
+    },
+    {
+      "name": "OAIF",
+      "path": "C:/workspace/OAIF",
+      "kind": "repository",
+      "origin": "https://github.com/zarc-labs/OAIF.git",
+      "head": "f91799e17e83ff5e3c2ffb88a20ac3c97937c6d2",
+      "branch": "main",
+      "dirtyFiles": 1
+    },
+    {
+      "name": "tr18-wt",
+      "path": "C:/workspace/tr18-wt",
+      "kind": "worktree",
+      "origin": "https://github.com/zarc-labs/ZARC.git",
+      "head": "0f3d6115ac71d2f4a1f97c42410bf48992bc310c",
+      "branch": "feature/tr-18-master-rtm-engine",
+      "dirtyFiles": 0
+    },
+    {
+      "name": "ZARC",
+      "path": "C:/workspace/ZARC",
+      "kind": "repository",
+      "origin": "https://github.com/zarc-labs/ZARC.git",
+      "head": "057cd9924db1937137b57ab36bf8e46653d74887",
+      "branch": "main",
+      "dirtyFiles": 0
+    },
+    {
+      "name": "ZARC-fix-verify-renode",
+      "path": "C:/workspace/ZARC-fix-verify-renode",
+      "kind": "worktree",
+      "origin": "https://github.com/zarc-labs/ZARC.git",
+      "head": "5e09f0bd9302f6cb47a3f054838b8b1b80f12caa",
+      "branch": "fix/verify-renode-root-cause",
+      "dirtyFiles": 0
+    },
+    {
+      "name": "ZARC-Studio",
+      "path": "C:/workspace/ZARC-Studio",
+      "kind": "repository",
+      "origin": "https://github.com/zarc-labs/ZARC-Studio.git",
+      "head": "b158a284f8b22be2a0cf4eb87741f7a0da11e263",
+      "branch": "main",
+      "dirtyFiles": 0
+    }
+  ]
+}

@@ -225,3 +225,61 @@ export function createTypedCommunication({sessionId='runtime-session',ledger=nul
   },
  });
 }
+
+// ---------------------------------------------------------------------------
+// In-process loopback discovery broker (mission §24, S24-18). Resolves the
+// declarative discovery entries of lab/w3-swa-model.mjs discoveryBindings
+// against the LIVE typed-communication registry: an entry whose service is
+// registered and available leaves pending-runtime as RESOLVED with its
+// declared endpoints; anything else stays PENDING_RUNTIME with an explicit
+// reason. The broker is loopback-only: no socket, no network, no host
+// authority — declared addresses are records, never dialled.
+// ---------------------------------------------------------------------------
+export const DISCOVERY_STATES=Object.freeze(['PENDING_RUNTIME','RESOLVED']);
+export const DISCOVERY_MECHANISMS=Object.freeze(['static-config','declared-manifest']);
+
+export function createLoopbackDiscoveryBroker({typed,bindings=[],ledger=null}={}){
+ require(plain(typed)&&typeof typed.discover==='function'&&typeof typed.registerService==='function','typed communication surface required');
+ require(Array.isArray(bindings)&&bindings.length<=LIMITS.services,'discovery binding bound violated');
+ const record=event=>{ledger?.append({session:'discovery-broker',kind:'discovery',...event});};
+ const resolutions=new Map();
+ const resolveEntry=(binding)=>{
+  require(plain(binding)&&ident(binding.serviceId),'discovery binding requires a service identity');
+  require(DISCOVERY_MECHANISMS.includes(binding.mechanism),'unknown discovery mechanism: '+String(binding.mechanism));
+  const endpoints=Array.isArray(binding.endpoints)?binding.endpoints:[];
+  require(endpoints.length<=LIMITS.topics_per_service,'endpoint bound violated');
+  for(const endpoint of endpoints){
+   require(plain(endpoint)&&ident(endpoint.id)&&typeof endpoint.address==='string'&&endpoint.address.length<=LIMITS.payload_bytes,'endpoint entries must be bounded records');
+  }
+  const found=typed.discover({service:binding.serviceId});
+  let resolution;
+  if(found.status==='AVAILABLE'){
+   resolution=Object.freeze({serviceId:binding.serviceId,mechanism:binding.mechanism,status:'RESOLVED',
+    endpoints:Object.freeze(endpoints.map(endpoint=>Object.freeze({id:endpoint.id,kind:typeof endpoint.kind==='string'?endpoint.kind:null,address:endpoint.address}))),
+    registration:found.registrations[0]});
+  }else{
+   resolution=Object.freeze({serviceId:binding.serviceId,mechanism:binding.mechanism,status:'PENDING_RUNTIME',reason:found.status});
+  }
+  resolutions.set(binding.serviceId,resolution);
+  record({status:'DISCOVERY_'+resolution.status,service:binding.serviceId,mechanism:binding.mechanism,reason:resolution.reason??null});
+  return resolution;
+ };
+ return Object.freeze({
+  schema:'zarc-studio.sw-discovery-broker/1',
+  scope:'in-process loopback resolution of declared discovery entries; no sockets, no network',
+  resolve(binding){return resolveEntry(binding);},
+  resolveAll(){return bindings.map(resolveEntry);},
+  status(serviceId){
+   require(ident(serviceId),'service identity required');
+   const resolution=resolutions.get(serviceId);
+   return resolution??{serviceId,status:'PENDING_RUNTIME',reason:'NOT_QUERIED'};
+  },
+  inspect(){
+   return Object.freeze({
+    schema:'zarc-studio.sw-discovery-broker/1',
+    resolutions:[...resolutions.values()],
+    metrics:{resolved:[...resolutions.values()].filter(r=>r.status==='RESOLVED').length,pending:[...resolutions.values()].filter(r=>r.status==='PENDING_RUNTIME').length},
+   });
+  },
+ });
+}

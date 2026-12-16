@@ -1,0 +1,63 @@
+# Changelog
+
+All deterministic, versioned artifacts of this repository are documented here.
+**No product has been released.** Nothing below is a release, a qualification
+or an owner acceptance; entries record what was actually built and committed,
+with the evidence that produced it. The package version is `0.3.0-draft`
+(`package.json`) and the only tag is the pre-1.0.0 placeholder `pre-1.0.0`.
+
+## 0.3.0-draft (unreleased, in progress)
+
+Development base as of 2026-12-16 (main `18abc88` and closure-wave commits).
+
+### Delivery and governance (closure wave W8, 2026-12-16)
+- Governance registers: ecosystem repository register, cross-repository source
+  census (Python/HTML/CSS included) and GitHub issue register across
+  zarc-labs/ZARC, zarc-labs/ZARC-Studio and zarc-labs/OAIF
+  (`tools/de-repo-register.mjs`, `tools/de-source-census.mjs`,
+  `tools/de-issue-register.mjs`; snapshots in
+  `docs/governance/audit-snapshots/`).
+- Upstream requirements baseline re-pinned to ZARC `057cd992` via
+  `tools/baseline.py --record` (380 requirements / 46 clauses; baseline file
+  digests unchanged; approval remains PENDING).
+- Signed configuration store (HMAC-SHA-256 over canonical JSON, key rotation)
+  and bounded secrets vault (AES-256-GCM, credential rotation, expiry,
+  name-bound AAD) in `lab/security-store.mjs` with tests
+  `tests/de-secure-config.test.mjs`, `tests/de-secrets.test.mjs`.
+- Versioned SDK package: `tools/de-sdk-package.mjs` builds `sdk/` (public
+  modules core/, contracts/, domain lab modules, CLI entry; per-module export
+  surface and per-file digests in `sdk/sdk-manifest.json`); surface guaranteed
+  by `tests/de-sdk-surface.test.mjs`.
+- Delivery examples: standalone environment declaration
+  (`examples/environment-standalone.json`), canonical DBC configuration
+  (`examples/vehicle-network.dbc`) and the software-architecture example set
+  (`examples/software-architecture/`) — all bound to the real consuming
+  modules by `tests/de-delivery-examples.test.mjs`.
+- Troubleshooting guide per failure domain (`docs/operations.md`); this
+  CHANGELOG derived from version and revision artifacts.
+
+### Packaging and platform (mission S49-S50 lineage)
+- Deterministic source distribution packaging, SBOM and platform-support
+  declaration (`tools/w3-delivery-package.mjs`, `npm run package`,
+  `npm run sbom`); stored-ZIP, fixed timestamps, reproducible for the same
+  revision. Not a signed release.
+
+### Demo integration and render waves (merged 2026-12-16)
+- Demo integration merges (#671-#674 lineage): mission/demo-ws1..ws4
+  consolidated into main with resolved architecture files; demo evidence runs
+  under `evidence/demo-*.json`.
+
+### Engineering closure lineage (selected)
+- Independent virtual architecture, simulation and telemetry domain
+  (`41afa94`, 2026-12-10).
+- Clean source-of-truth foundation at `0.1.0-draft` (`a37c20c`, 2026-12-10).
+- Nested JavaScript suite discovery and Foundation trace reconciliation
+  (#466, #471).
+
+## History before 0.3.0-draft
+
+The repository began as a clean source-of-truth foundation (`0.1.0-draft`,
+2026-12-10) and evolved through the mission closure waves; no intermediate
+version was ever tagged or published. Requirement status, evidence and
+acceptance live in `requirements/` and `docs/maturity-ladder.json`, generated
+by the repository tooling — this file never claims requirement closure.
