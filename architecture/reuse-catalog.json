@@ -1231,12 +1231,18 @@
         "lab/comm-a2l.mjs",
         "lab/comm-protobuf.mjs",
         "lab/comm-exporters.mjs",
-        "lab/comm-compatibility.mjs"
+        "lab/comm-compatibility.mjs",
+        "lab/comm-playback.mjs"
       ],
       "tests": [
-        "tests/comm-modules.test.mjs"
+        "tests/comm-modules.test.mjs",
+        "tests/de-comm-ethernet.test.mjs",
+        "tests/de-comm-sd.test.mjs",
+        "tests/de-comm-playback.test.mjs",
+        "tests/de-comm-compat.test.mjs",
+        "tests/demo-comms-ptp.test.mjs"
       ],
-      "rationale": "Reuse the deterministic in-process communication network simulations (CAN/CAN FD, LIN, SOME/IP, DoIP subset, virtual UDS, MQTT, transports, fault injection, ZARC-native contract exchange) and the bounded automotive data-format codecs (ASC, PCAP, A2L, Protobuf, exporters, compatibility); all artifacts carry simulated basis labels, partial implementations are labelled bounded subsets, and no standards-conformance or physical-interface claim is made."
+      "rationale": "Reuse the deterministic in-process communication network simulations (CAN/CAN FD, LIN, SOME/IP, DoIP subset, virtual UDS, MQTT, transports, fault injection, ZARC-native contract exchange) and the bounded automotive data-format codecs (ASC, PCAP, A2L, Protobuf, exporters, compatibility) plus the logical-time trace playback engine; all artifacts carry simulated basis labels, partial implementations are labelled bounded subsets, and no standards-conformance or physical-interface claim is made."
     },
     {
       "id": "calibration-environment",

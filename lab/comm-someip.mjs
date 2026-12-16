@@ -95,11 +95,75 @@ export function decodeSdEntries(bytes){
  return out;
 }
 
+// ---------------------------------------------------------------------------
+// Generic service discovery beyond SOME/IP-SD (mission §27, S27-07): a bounded
+// DNS-SD-style instance registry (service type / instance name / host / port /
+// bounded TXT records) over deterministic in-process queues. No sockets, no
+// multicast, no mDNS wire conformance claim: this is the discovery *shape*
+// (register -> browse -> resolve -> retire) modelled for the virtual fabric.
+// ---------------------------------------------------------------------------
+export const SD_REGISTRY_LIMITS=Object.freeze({TYPES:64,INSTANCES_PER_TYPE:64,TXT_BYTES:1300,NAME:128});
+
+export function createGenericSdRegistry({nodes}){
+ check(Array.isArray(nodes)&&nodes.length>=1&&nodes.length<=32&&nodes.every(n=>txt(n))&&new Set(nodes).size===nodes.length,'Invalid node population');
+ const types=new Map(); // serviceType -> Map(instanceName -> record)
+ const log=[];let sequence=0;
+ const checkType=t=>check(txt(t,SD_REGISTRY_LIMITS.NAME)&&/^[a-z][a-z0-9-]{0,62}(_tcp|_udp|)_$/.test(t),'Invalid service type (bounded DNS-SD-style label)');
+ function registerInstance({nodeId,serviceType,instanceName,host='127.0.0.1',port=0,txtRecords=[]}){
+  check(nodes.includes(nodeId),'Unknown registering node');
+  checkType(serviceType);
+  check(txt(instanceName,SD_REGISTRY_LIMITS.NAME),'Invalid instance name');
+  check(txt(host,255)&&Number.isSafeInteger(port)&&port>=0&&port<=65535,'Invalid host or port');
+  check(Array.isArray(txtRecords)&&txtRecords.length<=16&&txtRecords.every(r=>txt(r,255)),'Invalid TXT records');
+  if(!types.has(serviceType))types.set(serviceType,new Map());
+  const bucket=types.get(serviceType);
+  check(!bucket.has(instanceName),'Instance already registered under this type');
+  check(bucket.size<SD_REGISTRY_LIMITS.INSTANCES_PER_TYPE,'Instance capacity exceeded for this type');
+  const record=Object.freeze({schema:'zarc-studio.generic-sd-instance/1',interpretation:'simulated DNS-SD-style registration; no mDNS wire claim',
+   serviceType,instanceName,nodeId,host,port,txtRecords:copy(txtRecords),ttlNs:0,active:true});
+  bucket.set(instanceName,record);
+  log.push(Object.freeze({schema:'zarc-studio.generic-sd-event/1',interpretation:'simulated service registration',sequence:sequence++,nodeId,kind:'register',serviceType,instanceName}));
+  return record;
+ }
+ function browse({serviceType}){
+  checkType(serviceType);
+  const bucket=types.get(serviceType);
+  const instances=bucket?[...bucket.values()].filter(r=>r.active).sort((a,b)=>a.instanceName<b.instanceName?-1:a.instanceName>b.instanceName?1:0):[];
+  log.push(Object.freeze({schema:'zarc-studio.generic-sd-event/1',interpretation:'simulated service browse',sequence:sequence++,kind:'browse',serviceType,count:instances.length}));
+  return Object.freeze({schema:'zarc-studio.generic-sd-browse/1',interpretation:'simulated deterministic browse result; sorted by instance name',
+   serviceType,count:instances.length,instances:copy(instances)});
+ }
+ function resolveInstance({serviceType,instanceName}){
+  checkType(serviceType);
+  check(txt(instanceName,SD_REGISTRY_LIMITS.NAME),'Invalid instance name');
+  const record=types.get(serviceType)?.get(instanceName);
+  check(record&&record.active,'Instance not registered or retired');
+  log.push(Object.freeze({schema:'zarc-studio.generic-sd-event/1',interpretation:'simulated instance resolve',sequence:sequence++,kind:'resolve',serviceType,instanceName}));
+  return record;
+ }
+ function retireInstance({nodeId,serviceType,instanceName}){
+  check(nodes.includes(nodeId),'Unknown retiring node');
+  checkType(serviceType);
+  const record=types.get(serviceType)?.get(instanceName);
+  check(record,'Instance not registered');
+  check(record.nodeId===nodeId,'Only the registering node retires its instance');
+  types.get(serviceType).set(instanceName,{...record,active:false});
+  log.push(Object.freeze({schema:'zarc-studio.generic-sd-event/1',interpretation:'simulated instance retirement',sequence:sequence++,nodeId,kind:'retire',serviceType,instanceName}));
+  return Object.freeze({schema:'zarc-studio.generic-sd-retire/1',interpretation:'simulated instance retirement; browse no longer lists it',serviceType,instanceName,active:false});
+ }
+ return Object.freeze({
+  nodes:[...nodes],registerInstance,browse,resolveInstance,retireInstance,
+  log:()=>copy(log),
+  describe:()=>Object.freeze({schema:'zarc-studio.generic-sd-registry/1',interpretation:'simulated in-process generic SD registry; no external traffic',
+   types:copy([...types.keys()].sort().map(serviceType=>({serviceType,instances:copy([...types.get(serviceType).values()].sort((a,b)=>a.instanceName<b.instanceName?-1:1).map(({instanceName,nodeId,host,port,active})=>({instanceName,nodeId,host,port,active})))})))}),
+ });
+}
+
 // In-process SOME/IP fabric: service registration, discovery, subscription and
 // RPC/event exchange over deterministic loopback queues. Every exchange is
 // recorded with simulated basis labels.
 export function createSomeIpFabric({nodes}){
- check(Array.isArray(nodes)&&nodes.length>=1&&nodes.length<=32&&nodes.every(txt)&&new Set(nodes).size===nodes.length,'Invalid node population');
+ check(Array.isArray(nodes)&&nodes.length>=1&&nodes.length<=32&&nodes.every(n=>txt(n))&&new Set(nodes).size===nodes.length,'Invalid node population');
  const services=new Map(); // serviceId -> {node, instanceId, interfaceVersion, methods:Set, eventgroups:Set, subscribers:Set}
  const log=[];let sequence=0;
  function offerService({nodeId,serviceId,instanceId=0x0001,interfaceVersion=0,methods=[],eventgroups=[],ttlNs=0}){

@@ -121,6 +121,7 @@
         "lab/comm-mqtt.mjs",
         "lab/comm-network.mjs",
         "lab/comm-pcap.mjs",
+        "lab/comm-playback.mjs",
         "lab/comm-protobuf.mjs",
         "lab/comm-someip.mjs",
         "lab/comm-transports.mjs",
