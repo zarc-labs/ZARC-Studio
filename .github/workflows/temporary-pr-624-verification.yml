@@ -1,0 +1,35 @@
+name: Scoped exact candidate verification PR 624
+on:
+  push:
+    branches: [ops/verify-pr624-feature-842ef8b]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 842ef8b8bf33b2187e0501ad75059608ee9fb267
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Verify pinned candidate without publication
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "842ef8b8bf33b2187e0501ad75059608ee9fb267"
+          node --version
+          python --version
+          npm ci --ignore-scripts --no-audit --no-fund
+          python tools/register.py
+          python tools/features.py
+          python tools/tasks.py
+          python tools/architecture.py
+          npm test
+          git diff --exit-code
