@@ -94,6 +94,7 @@
       "layer": "domain",
       "paths": [
         "lab/dbc-profile.mjs",
+        "lab/de-mdf-reader.mjs",
         "lab/legacy-format-metadata.mjs",
         "lab/standards-inventory.mjs",
         "lab/vendor.mjs",
@@ -106,9 +107,11 @@
         "tests/agent06-standards-inventory.test.mjs",
         "tests/vendor.test.mjs",
         "tests/gltf.test.mjs",
-        "tests/w3-assets-pipeline.test.mjs"
+        "tests/w3-assets-pipeline.test.mjs",
+        "tests/de-arxml-write.test.mjs",
+        "tests/de-mdf.test.mjs"
       ],
-      "rationale": "Reuse bounded parsers and inventories only for their documented profiles. The W3-ASSETS pipeline adds bounded OBJ/STL/PLY import-export, deterministic mesh processing, collision proxies, registries and thumbnails, all fail-closed and reproducible."
+      "rationale": "Reuse bounded parsers and inventories only for their documented profiles. The W3-ASSETS pipeline adds bounded OBJ/STL/PLY import-export, deterministic mesh processing, collision proxies, registries and thumbnails, all fail-closed and reproducible. Closure W7 adds the bounded ARXML writer (declared CAN subset round-trip) and the from-scratch bounded MDF 4.x reader (uncompressed ##DT, byte-aligned numeric channels, ground-truthed against an asammdf-written reference); both are fail-closed bounded subsets with no standards-conformance claim."
     },
     {
       "id": "requirements",
@@ -1234,9 +1237,14 @@
         "lab/comm-compatibility.mjs"
       ],
       "tests": [
-        "tests/comm-modules.test.mjs"
+        "tests/comm-modules.test.mjs",
+        "tests/de-format-csv.test.mjs",
+        "tests/de-format-json.test.mjs",
+        "tests/de-format-xml.test.mjs",
+        "tests/de-format-yaml.test.mjs",
+        "tests/de-format-cheader.test.mjs"
       ],
-      "rationale": "Reuse the deterministic in-process communication network simulations (CAN/CAN FD, LIN, SOME/IP, DoIP subset, virtual UDS, MQTT, transports, fault injection, ZARC-native contract exchange) and the bounded automotive data-format codecs (ASC, PCAP, A2L, Protobuf, exporters, compatibility); all artifacts carry simulated basis labels, partial implementations are labelled bounded subsets, and no standards-conformance or physical-interface claim is made."
+      "rationale": "Reuse the deterministic in-process communication network simulations (CAN/CAN FD, LIN, SOME/IP, DoIP subset, virtual UDS, MQTT, transports, fault injection, ZARC-native contract exchange) and the bounded automotive data-format codecs (ASC, PCAP, A2L, Protobuf, exporters, compatibility); closure W7 adds bounded CSV/JSON/XML/YAML/C-header ingestion to the compatibility surface, each a fail-closed declared subset; all artifacts carry simulated basis labels, partial implementations are labelled bounded subsets, and no standards-conformance or physical-interface claim is made."
     },
     {
       "id": "calibration-environment",

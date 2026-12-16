@@ -29,6 +29,7 @@
         "lab/architecture-model.mjs",
         "lab/architecture-topology.mjs",
         "lab/dbc-profile.mjs",
+        "lab/de-mdf-reader.mjs",
         "lab/demo-environment-core.mjs",
         "lab/digital-twin.mjs",
         "lab/domain.mjs",
