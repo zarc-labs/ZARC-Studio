@@ -1,0 +1,133 @@
+{
+  "track": "E03",
+  "title": "Studio-OAIF integration",
+  "repository": "zarc-labs/ZARC-Studio",
+  "branch": "prog-e/e03-studio-oaif-integration",
+  "base_commit": "e09625b",
+  "declared_before_implementation": true,
+  "ownership": [
+    {
+      "path": "docs/governance/prog-e/E03-ownership.json",
+      "kind": "governance-declaration",
+      "status": "new",
+      "note": "This declaration. Committed before any implementation file."
+    },
+    {
+      "path": "studio/oaif-consumer.mjs",
+      "kind": "production",
+      "status": "new",
+      "note": "Pure read-only consumption layer over OAIF DRAFT contracts for the six plan 7.3 areas. Declares no Node built-in and no filesystem authority: the studio layer in architecture/boundaries.json has may_import_node=false, so document bytes arrive through an injected reader."
+    },
+    {
+      "path": "tools/oaif-consumer-source.mjs",
+      "kind": "production",
+      "status": "new",
+      "note": "Tooling-layer read-only sibling-checkout resolver and bounded file reader. Reads OAIF_STUDIO_ROOT (default ../../OAIF) and returns an explicit skip reason when the checkout or an artifact is absent."
+    },
+    {
+      "path": "tools/oaif-consume.mjs",
+      "kind": "production",
+      "status": "new",
+      "note": "Command-line report over the resolver and the consumer, so the read-only consumption result is reproducible outside a test run."
+    },
+    {
+      "path": "tests/e03-oaif-consumer.test.mjs",
+      "kind": "test",
+      "status": "new",
+      "note": "Auto-discovered by tools/run-tests.mjs. Covers the consumption plan, strict projection validation, bounded output, skip-with-reason behaviour and the no-normative-claim invariants."
+    },
+    {
+      "path": "tests/e03-oaif-consumer-source.test.mjs",
+      "kind": "test",
+      "status": "new",
+      "note": "Auto-discovered. Covers root resolution from OAIF_STUDIO_ROOT, absent-checkout skip with explicit reason, read-only containment and the real sibling checkout when present."
+    },
+    {
+      "path": "docs/governance/prog-e/E03-studio-oaif.md",
+      "kind": "governance-report",
+      "status": "new",
+      "note": "Track area document: plan 7.3 targets, OAIF draft artifact mapping, PENDING prerequisites."
+    },
+    {
+      "path": "docs/governance/prog-e/E03-track-report.md",
+      "kind": "governance-report",
+      "status": "new",
+      "note": "Audit, verbatim gate totals, honest NOT RUN gaps, integration items."
+    }
+  ],
+  "modified": [
+    {
+      "path": "docs/architecture-boundaries.md",
+      "status": "regenerated",
+      "note": "Rewritten exactly once by python tools/architecture.py --generate after the new test and production files were added, because the generated publication otherwise goes stale. No hand edit."
+    }
+  ],
+  "read_only_inputs": [
+    {
+      "path": "C:/workspace/OAIF",
+      "note": "Sibling OAIF checkout at 8b700b6. Read-only reference: no branch, commit or file is created there. Located through env OAIF_STUDIO_ROOT, default ../../OAIF relative to the Studio repository root."
+    },
+    {"path": "OAIF registry/draft-interfaces.json", "note": "oaif.draft-interface-registry/1, status REVIEW_ONLY, 13 DRAFT entries."},
+    {"path": "OAIF schemas/draft-observation-v1.json", "note": "Draft read-only observation profile."},
+    {"path": "OAIF schemas/draft-observation-envelope-v1.json", "note": "Draft typed observation envelope profile."},
+    {"path": "OAIF test-vectors/draft-observation-v1.json", "note": "Observation review vectors."},
+    {"path": "OAIF test-vectors/draft-observation-envelope-v1.json", "note": "Envelope review vectors."},
+    {"path": "OAIF test-vectors/draft-governed-service-v1.json", "note": "Governed service review vectors."},
+    {"path": "OAIF test-vectors/draft-diagnostic-correlation-v1.json", "note": "Diagnostic correlation vectors carrying build and configuration identity digests."},
+    {"path": "OAIF test-vectors/draft-resource-measurement-v1.json", "note": "Resource measurement vectors carrying host and supplied-sample execution metadata."},
+    {"path": "OAIF metamodel/compatibility-review-01/matrix.json", "note": "oaif.compatibility-matrix-review/1, REVIEW_ONLY, every disposition NOT_QUALIFIED."},
+    {"path": "OAIF candidates/0.1.0-candidate.1/manifest.json", "note": "MIT experimental review candidate 0.1.0-candidate.1, status REVIEW_CANDIDATE, normative_admission false."}
+  ],
+  "not_claimed": [
+    {
+      "path": "lab/oaif-review-inspection.mjs",
+      "reason": "Declared by open C-track PR #638. Read-only reference; the new consumer does not import or edit it."
+    },
+    {
+      "path": "studio/oaif-review-panel.mjs",
+      "reason": "Pre-existing Studio read-only review inspection surface. Left untouched; E03 adds a separate consumption layer beside it."
+    },
+    {
+      "path": "architecture/boundaries.json",
+      "reason": "Not modified. New files are covered by the existing studio/*.mjs, tools/*.mjs and tests/*.mjs layer globs, so no manifest declaration is required and none was added."
+    },
+    {
+      "path": "tools/run-tests.mjs",
+      "reason": "Discovery is glob-based; no registry edit is needed for new tests."
+    },
+    {
+      "path": "package.json",
+      "reason": "No new dependency and no bare specifier is introduced."
+    },
+    {
+      "path": "docs/governance/prog-c/**",
+      "reason": "Owned by open C-track PRs #632-#646."
+    },
+    {
+      "path": "lab/**, services/**, cli/**, desktop/**, runtime/**, public-site/**, examples/**",
+      "reason": "Forbidden new-file locations for Studio tracks; no file is created in any of them."
+    }
+  ],
+  "integration_items": [
+    {
+      "item": "Approved OAIF contracts do not exist yet. Programme D is still producing them, so this track consumes DRAFT contracts plus the MIT experimental candidate 0.1.0-candidate.1 and records contract approval as PENDING. No normative claim is made anywhere in the delivered code or documents.",
+      "owner": "owner review + Programme D"
+    },
+    {
+      "item": "The studio layer forbids Node built-ins, so sibling-checkout discovery and file reads live in the tooling layer (tools/oaif-consumer-source.mjs) and the studio consumer receives an injected reader. An owner who wants a studio-layer host binding must declare it in architecture/boundaries.json; that declaration is not claimed here.",
+      "owner": "owner review"
+    },
+    {
+      "item": "OAIF has no dedicated configuration contract or virtual-execution contract in DRAFT. Configuration semantics are carried only by the diagnostic-correlation build/configuration identity digests, and virtual execution metadata only by the resource-measurement host-process/host-domain/supplied-samples scopes. Both mappings are disclosed in the track documents rather than presented as complete coverage.",
+      "owner": "Programme D OAIF contract owners"
+    },
+    {
+      "item": "The pre-existing read-only review inspection (lab/oaif-review-inspection.mjs, open PR #638) and this consumption layer validate overlapping OAIF records with independent code. Unifying them needs PR #638 merged first.",
+      "owner": "integrator, after PR #638"
+    },
+    {
+      "item": "No requirements-register entry is added for E03; tools/register.py is unchanged and still reports the pre-existing requirement counts. Registering a Studio-OAIF consumption requirement is an owner decision.",
+      "owner": "owner review"
+    }
+  ]
+}
