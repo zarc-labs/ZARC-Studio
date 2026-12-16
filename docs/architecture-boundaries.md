@@ -15,9 +15,9 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | cli | 9 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
 | desktop | 12 | core, domain, services, ui, runtime | permitted | Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; isolated native main with explicit one-shot document, local storage-only and revision-scoped presentation docking grants. CommonJS preloads have dedicated tests outside the ES-module graph. Structural checks do not qualify native process isolation. |
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
-| tooling | 80 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
+| tooling | 81 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 307 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 312 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -93,7 +93,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/legacy-format-metadata.mjs` imports: none
 - `lab/measurement-advanced.mjs` imports: lab/measurement.mjs
 - `lab/measurement-analysis.mjs` imports: lab/measurement.mjs
-- `lab/measurement.mjs` imports: core/contracts.mjs, lab/simulation-reference.mjs, lab/vendor.mjs
+- `lab/measurement.mjs` imports: core/contracts.mjs, lab/calibration-maps.mjs, lab/simulation-reference.mjs, lab/vendor.mjs
 - `lab/native-twin-observations.mjs` imports: lab/measurement.mjs
 - `lab/network-observations.mjs` imports: lab/dbc-profile.mjs, lab/measurement.mjs
 - `lab/oaif-review-inspection.mjs` imports: none
@@ -292,6 +292,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/accessibility-browser.mjs` imports: none
 - `tools/browser-smoke.mjs` imports: studio/workspace-presets.mjs, tools/qa-control-snapshot.mjs, tools/qa-dialog-plan.mjs, tools/qa-visual-artifact.mjs, tools/qa-workspace-coverage.mjs
 - `tools/comm-reference-run.mjs` imports: lab/comm-asc.mjs, lab/comm-can.mjs, lab/comm-compatibility.mjs, lab/comm-doip.mjs, lab/comm-exporters.mjs, lab/comm-faults.mjs, lab/comm-lin.mjs, lab/comm-mqtt.mjs, lab/comm-network.mjs, lab/comm-pcap.mjs, lab/comm-someip.mjs, lab/comm-transports.mjs, lab/comm-uds.mjs, lab/comm-zarc-native.mjs
+- `tools/de-test-manifest.mjs` imports: tools/run-tests.mjs
 - `tools/demo-b-headless.mjs` imports: lab/adas-demo-b.mjs
 - `tools/demo-b-live.mjs` imports: lab/adas-demo-b.mjs, lab/adas-sha256.mjs, lab/comm-transports.mjs, lab/demo-comms-blf.mjs, lab/demo-comms-canxl.mjs, lab/demo-comms-ipc.mjs, lab/demo-comms-mqtt-tcp.mjs, lab/demo-comms-ptp.mjs, lab/demo-comms-serial.mjs, lab/demo-comms-ws.mjs, lab/sensor-views.mjs
 - `tools/demo-c-campaign.mjs` imports: services/demo-c-campaign.mjs, services/runtime-bridge-transport.mjs, services/runtime-loopback-transport.mjs
@@ -426,6 +427,10 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/contracts.test.mjs` imports: core/contracts.mjs, core/errors.mjs
 - `tests/core.test.mjs` imports: core/bus.mjs, core/clock.mjs, core/errors.mjs, core/schema.mjs
 - `tests/dbc-arxml-profiles.test.mjs` imports: lab/dbc-profile.mjs, lab/network-observations.mjs
+- `tests/de-measurement-live.test.mjs` imports: diagnostics/injection.mjs, lab/measurement.mjs
+- `tests/de-measurement-scaling.test.mjs` imports: lab/measurement.mjs
+- `tests/de-measurement-views.test.mjs` imports: lab/instruments.mjs, lab/measurement.mjs
+- `tests/de-test-manifest.test.mjs` imports: lab/w3-ux-cockpit.mjs, tools/de-test-manifest.mjs, tools/run-tests.mjs
 - `tests/debug-coordination.test.mjs` imports: diagnostics/lifecycle.mjs
 - `tests/demo-b-live.test.mjs` imports: tools/demo-b-live.mjs
 - `tests/demo-b.test.mjs` imports: lab/adas-demo-b.mjs, lab/adas-sha256.mjs
@@ -638,6 +643,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/w3-devws-virtual-ecu.test.mjs` imports: core/errors.mjs, lab/w3-devws-virtual-ecu.mjs
 - `tests/w3-devws-workspace.test.mjs` imports: core/errors.mjs, lab/w3-devws-workspace.mjs
 - `tests/w3-ee-architectures.test.mjs` imports: lab/domain.mjs, lab/w3-ee-architectures.mjs
+- `tests/w3-ee-switch-policies.test.mjs` imports: lab/domain.mjs, lab/w3-ee-architectures.mjs
 - `tests/w3-interop-fmi.test.mjs` imports: lab/w3-interop-fmi.mjs
 - `tests/w3-interop-models.test.mjs` imports: lab/w3-interop-models.mjs
 - `tests/w3-perf-benchmarks.test.mjs` imports: tools/w3-perf-benchmarks.mjs

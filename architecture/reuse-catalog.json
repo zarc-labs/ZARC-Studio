@@ -84,7 +84,10 @@
         "tests/measurement.test.mjs",
         "tests/measurement-analysis.test.mjs",
         "tests/network-observations.test.mjs",
-        "tests/measurement-advanced.test.mjs"
+        "tests/measurement-advanced.test.mjs",
+        "tests/de-measurement-views.test.mjs",
+        "tests/de-measurement-live.test.mjs",
+        "tests/de-measurement-scaling.test.mjs"
       ],
       "rationale": "Reuse admitted sample and offline analysis models; no physical write authority. Advanced analysis adds histograms, scatter, thresholds, markers, synchronization, comparison, overlay and aggregation over retained recordings only."
     },
@@ -1058,7 +1061,8 @@
         "lab/w3-ux-perspectives.mjs"
       ],
       "tests": [
-        "tests/w3-ux-cockpit.test.mjs"
+        "tests/w3-ux-cockpit.test.mjs",
+        "tests/de-test-manifest.test.mjs"
       ],
       "rationale": "Reuse bounded DOM-free cockpit models (console log, notification center, terminal dispatch, menu-bar navigation, configuration problem derivation, test explorer) and the 20 mission workspace perspectives bound to admitted workspace pages; perspectives only reconfigure views over the shared project data and never alter project data, authorization or evidence."
     },
@@ -1427,7 +1431,8 @@
         "lab/w3-ee-architectures.mjs"
       ],
       "tests": [
-        "tests/w3-ee-architectures.test.mjs"
+        "tests/w3-ee-architectures.test.mjs",
+        "tests/w3-ee-switch-policies.test.mjs"
       ],
       "rationale": "Reuse the computed E/E architecture rules (attachment, gateway bridging, switch fan-out, bus-load arithmetic, power feeds, style rules) over the validated domain snapshot; declarative virtual design only, no standard conformance claimed."
     },
@@ -1549,3 +1554,4 @@
     }
   ]
 }
+
