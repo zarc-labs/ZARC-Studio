@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createSpatialIndex, extractFrustum, cullAabbs, selectLod, instanceBatches, estimateOcclusion, solveCellVisibility, estimateGpuMemoryBudget, SCENE_LIMITS } from '../lab/w3-perf-scene.mjs';
+import { createSpatialIndex, extractFrustum, cullAabbs, selectLod, instanceBatches, estimateOcclusion, solveCellVisibility, estimateGpuMemoryBudget, projectedHeightPx, screenSpaceLodPlan, SCENE_LIMITS } from '../lab/w3-perf-scene.mjs';
 
 const BOX = (x, y, z, s = 1) => ({ min: [x, y, z], max: [x + s, y + s, z + s] });
 const FRONT = { eye: [0, 0, 0], forward: [0, 0, 1], up: [0, 1, 0], fovYRad: Math.PI / 2, aspect: 1, near: 1, far: 100 };
@@ -126,4 +126,33 @@ test('GPU memory budget estimator accounts declared resources and refuses over-b
  assert.throws(() => estimateGpuMemoryBudget({ meshes: [{ id: 'm', vertices: 1, triangles: 1 }, { id: 'm', vertices: 1, triangles: 1 }], textures: [], maxBytes: 1000 }), /duplicate mesh/);
  assert.throws(() => estimateGpuMemoryBudget({ meshes: [], textures: [{ id: 't', width: 0, height: 4 }], maxBytes: 1000 }), /invalid texture size/);
  assert.throws(() => estimateGpuMemoryBudget({ meshes: [], textures: [], maxBytes: 0 }), /invalid memory budget/);
+});
+
+test('screen-space LOD planning selects bands from the pinhole projection', () => {
+ // 2 m tall object at 10 m, 1080p viewport, 60 deg vertical fov.
+ const projected = projectedHeightPx({ worldHeight: 2, distance: 10, viewportHeightPx: 1080, fovYRad: Math.PI / 3 });
+ const expected = 1080 * 2 / (2 * 10 * Math.tan(Math.PI / 6));
+ assert.ok(Math.abs(projected - expected) < 1e-9);
+ const bands = [{ lod: 'high', minScreenHeightPx: 200 }, { lod: 'low', minScreenHeightPx: 50 }];
+ const plan = screenSpaceLodPlan({
+  camera: { viewportHeightPx: 1080, fovYRad: Math.PI / 3 },
+  entries: [
+   { id: 'near', worldHeight: 2, distance: 5 },
+   { id: 'far', worldHeight: 2, distance: 10 },
+   { id: 'tiny', worldHeight: 0.1, distance: 10 },
+  ],
+  bands,
+ });
+ assert.deepEqual(plan.map(entry => entry.id), ['far', 'near', 'tiny'], 'plan is sorted by id');
+ assert.equal(plan.find(entry => entry.id === 'near').lod, 'high');
+ assert.equal(plan.find(entry => entry.id === 'far').lod, 'low');
+ // Below every threshold the coarsest declared band wins.
+ assert.equal(plan.find(entry => entry.id === 'tiny').lod, 'low');
+ // Deterministic: the same declared inputs always produce the same plan.
+ const again = screenSpaceLodPlan({ camera: { viewportHeightPx: 1080, fovYRad: Math.PI / 3 }, entries: [{ id: 'far', worldHeight: 2, distance: 10 }], bands });
+ assert.deepEqual(again, plan.filter(entry => entry.id === 'far'));
+ assert.throws(() => projectedHeightPx({ worldHeight: 1, distance: 0, viewportHeightPx: 1080, fovYRad: 1 }), /invalid distance/);
+ assert.throws(() => projectedHeightPx({ worldHeight: 1, distance: 1, viewportHeightPx: 0, fovYRad: 1 }), /invalid viewport height/);
+ assert.throws(() => screenSpaceLodPlan({ camera: { viewportHeightPx: 1080, fovYRad: 1 }, entries: [{ id: 'a', worldHeight: 1, distance: 1 }, { id: 'a', worldHeight: 1, distance: 2 }], bands }), /duplicate entry id/);
+ assert.throws(() => screenSpaceLodPlan({ camera: { viewportHeightPx: 1080, fovYRad: 1 }, entries: [{ id: 'a', worldHeight: 1, distance: 1 }], bands: [] }), /invalid LOD bands/);
 });

@@ -163,6 +163,41 @@ export function selectLod({ projectedHeightPx, bands }) {
  return coarsest.lod;
 }
 
+/* Screen-space projection: the declared projected height in pixels of a
+   world-space object at a declared distance, from the pinhole relation
+   h_px = viewportHeightPx * worldHeight / (2 * distance * tan(fovYRad/2)).
+   Pure math over declared camera and object descriptors — never a measured
+   host render result. */
+export function projectedHeightPx({ worldHeight, distance, viewportHeightPx, fovYRad }) {
+ if (typeof worldHeight !== 'number' || !Number.isFinite(worldHeight) || worldHeight < 0) fail('invalid world height');
+ if (typeof distance !== 'number' || !Number.isFinite(distance) || !(distance > 0)) fail('invalid distance');
+ if (!Number.isSafeInteger(viewportHeightPx) || viewportHeightPx < 1 || viewportHeightPx > 8192) fail('invalid viewport height');
+ if (typeof fovYRad !== 'number' || !Number.isFinite(fovYRad) || !(fovYRad > 0) || fovYRad >= Math.PI) fail('invalid vertical field of view');
+ return viewportHeightPx * worldHeight / (2 * distance * Math.tan(fovYRad / 2));
+}
+
+/* Per-object screen-space LOD plan: for each declared entry, compute its
+   projected screen height and feed the existing band selector (selectLod).
+   This is the screen-space selection layer over cumulative LOD levels — a
+   deterministic planning result over declared descriptors, not a measured
+   frame-budget decision. */
+export function screenSpaceLodPlan({ camera, entries, bands }) {
+ if (!plain(camera)) fail('invalid camera');
+ const viewportHeightPx = camera.viewportHeightPx, fovYRad = camera.fovYRad;
+ if (!Array.isArray(entries) || !entries.length || entries.length > SCENE_LIMITS.maxItems) fail('invalid entry budget');
+ const seen = new Set();
+ const plan = [];
+ for (const entry of entries) {
+  if (!plain(entry)) fail('invalid entry');
+  const name = item(entry.id);
+  if (seen.has(name)) fail('duplicate entry id ' + name);
+  seen.add(name);
+  const projected = projectedHeightPx({ worldHeight: entry.worldHeight, distance: entry.distance, viewportHeightPx, fovYRad });
+  plan.push({ id: name, projectedHeightPx: projected, lod: selectLod({ projectedHeightPx: projected, bands }) });
+ }
+ return Object.freeze(plan.sort((a, b) => a.id < b.id ? -1 : 1));
+}
+
 /* Instancing batches: entries sharing a geometry key collapse into one batch.
    A planning primitive over declared descriptors; the renderer decides how to
    draw, this only computes the grouping. */
