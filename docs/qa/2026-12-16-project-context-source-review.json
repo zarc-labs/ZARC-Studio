@@ -1,0 +1,31 @@
+{
+  "schema": "zarc-labs.scoped-engineering-review/1",
+  "date": "2026-12-16",
+  "task_key": "ZL-ST-F-5454436c",
+  "source_revision": "80efa1be5e29789cf6e6b8142e75add2786c882c",
+  "source": {
+    "path": "core/project-context.mjs",
+    "blob": "e8c2b3c2d2da379a97d7035687a00a44c311cec4"
+  },
+  "caller": {
+    "path": "core/saved-project-build.mjs",
+    "blob": "eb50c2c86a73987800c707aa8ec252a69b1b305f"
+  },
+  "test": {
+    "path": "tests/project-context.test.mjs",
+    "blob": "752b4aa85ca1fe49e6e6f6c6c366758fa4b28c80"
+  },
+  "findings": [
+    "Identity is detached and frozen, compares all seven selected scalar fields, and separates invalid build context, unavailable stored context, stale and matched revision.",
+    "The inspected build composition checks stored identity before saving and verifies the returned context after saving and starting. The identity helper does not grant runtime authorization.",
+    "Existing tests cover every identity field, slot and name length bounds, immutability and unavailable contexts."
+  ],
+  "verification": {
+    "command": "node --test tests/project-context.test.mjs",
+    "environment": "Node v22.16.0, isolated exact source and test Git blobs",
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0
+  },
+  "limitations": "No full Studio or native build execution; no requirement verdict or production acceptance changed."
+}
