@@ -1,0 +1,3297 @@
+{
+  "schema": 1,
+  "generated_by": "tools/maturity.py",
+  "inputs": {
+    "requirements/register.json": "3cdcbf5b3368d177ecb80e682281b75ba0c247b18bf840dee8fe32ac915ecbe5",
+    "requirements/trace.json": "b52898d522a9d41d220cfdd7ced4e16039030d7c1da4544b94874f041909c0c8",
+    "requirements/features.json": "61e605c3151ade1277886b146cf73b9bf879b011961a6f783712e239f50741e1",
+    "requirements/tasks.json": "26ba851b890ff31f7ead3732e3167c7d6cebcc28ea9bbf41eb9833989d2ec9d2"
+  },
+  "ladder": [
+    {
+      "level": 0,
+      "meaning": "Missing"
+    },
+    {
+      "level": 1,
+      "meaning": "Defined"
+    },
+    {
+      "level": 2,
+      "meaning": "Designed"
+    },
+    {
+      "level": 3,
+      "meaning": "Implemented"
+    },
+    {
+      "level": 4,
+      "meaning": "Integrated"
+    },
+    {
+      "level": 5,
+      "meaning": "Automatically verified"
+    },
+    {
+      "level": 6,
+      "meaning": "End-to-end virtually validated"
+    },
+    {
+      "level": 7,
+      "meaning": "Physically or independently qualified"
+    }
+  ],
+  "rules": [
+    "L1 Defined: the requirement is declared in requirements/register.json with a statement, acceptance criteria and a verification method.",
+    "L2 Designed: a blob-pinned design link is recorded in requirements/trace.json (source_trace.design).",
+    "L3 Implemented: blob-pinned source links are recorded in requirements/trace.json (source_trace.source).",
+    "L4 Integrated: L3 plus at least one product feature in requirements/features.json (state IMPLEMENTED or TESTED) realising the requirement; feature tests exercise the code but never substitute for requirement evidence.",
+    "L5 Automatically verified: the authoritative trace record carries INTERNAL TEST evidence, a recorded automated test execution. INTERNAL REVIEW is manual review and never reaches L5.",
+    "L6 End-to-end virtually validated and L7 Physically or independently qualified: require evidence of those kinds. No such evidence exists in this repository, so no requirement reaches L6 or L7; physical qualification remains out of scope per mission §62 and owner approval stays null.",
+    "Task-register statuses, feature states alone, documentation, mocks, screenshots and successful compilation never raise a maturity level."
+  ],
+  "requirements": [
+    {
+      "id": "STU-GOV-001",
+      "domain": "Governance",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "INTERNAL REVIEW",
+      "register_status": "TESTED",
+      "features": [
+        "STU-FEAT-007"
+      ],
+      "tasks": [
+        "AI-023",
+        "ARC-002",
+        "CI-030",
+        "CTL-004",
+        "CTL-015",
+        "EXEC-003",
+        "EXEC-014",
+        "EXEC-019",
+        "REL-005",
+        "REL-006",
+        "REL-007",
+        "REL-030",
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006",
+        "REQ-007",
+        "REQ-008",
+        "REQ-009",
+        "REQ-010",
+        "REQ-011",
+        "REQ-012",
+        "REQ-013",
+        "REQ-014",
+        "REQ-021",
+        "REQ-022",
+        "REQ-023",
+        "REQ-024",
+        "REQ-025",
+        "REQ-026",
+        "RST-004",
+        "RST-005",
+        "RST-006",
+        "RST-024",
+        "RST-025",
+        "RST-032"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "LINKED",
+        "result": "LINKED",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "internal review recorded; not automated verification (L5 requires INTERNAL TEST)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-GOV-002",
+      "domain": "Governance",
+      "level": 5,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method",
+        "L5: INTERNAL TEST evidence recorded in trace.json"
+      ],
+      "evidence": "INTERNAL TEST",
+      "register_status": "TESTED",
+      "features": [
+        "STU-FEAT-007"
+      ],
+      "tasks": [
+        "ACC-021",
+        "AST-028",
+        "CI-010",
+        "CLI-005",
+        "CLI-006",
+        "CTL-002",
+        "CTL-005",
+        "CTL-016",
+        "CTL-017",
+        "CTL-020",
+        "EVD-002",
+        "EXEC-002",
+        "EXEC-004",
+        "EXEC-005",
+        "PRO-025",
+        "REL-002",
+        "REL-003",
+        "REQ-015",
+        "REQ-016",
+        "REQ-017",
+        "REQ-018",
+        "REQ-019",
+        "REQ-022",
+        "REQ-027",
+        "REQ-030",
+        "RST-002",
+        "RST-003",
+        "RST-007",
+        "RST-008",
+        "RST-009",
+        "RST-010",
+        "RST-012",
+        "RST-013",
+        "RST-014",
+        "RST-015",
+        "RST-016",
+        "RST-017",
+        "RST-018",
+        "RST-019"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "LINKED",
+        "verification_evidence": "LINKED",
+        "result": "LINKED",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-GOV-003",
+      "domain": "Governance",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-008"
+      ],
+      "tasks": [
+        "CTL-009",
+        "EXEC-019",
+        "REL-004",
+        "REL-023",
+        "RST-021",
+        "RST-032",
+        "STD-001",
+        "STD-002",
+        "STD-003",
+        "STD-004",
+        "STD-005",
+        "STD-006",
+        "STD-007",
+        "STD-010",
+        "STD-011",
+        "STD-012",
+        "STD-013",
+        "STD-017",
+        "STD-018",
+        "STD-019",
+        "STD-020",
+        "STD-021",
+        "STD-022",
+        "STD-023",
+        "STD-024",
+        "STD-025",
+        "STD-026",
+        "STD-027",
+        "STD-028",
+        "STD-029",
+        "STD-030",
+        "STD-031",
+        "STD-032",
+        "STD-033",
+        "STD-034",
+        "STD-035",
+        "STD-040"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-GOV-004",
+      "domain": "Governance",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-007"
+      ],
+      "tasks": [
+        "ACC-027",
+        "AST-030",
+        "CLI-019",
+        "CLI-020",
+        "DOC-001",
+        "DOC-002",
+        "DOC-003",
+        "DOC-007",
+        "DOC-014",
+        "DOC-032",
+        "EXEC-002",
+        "QA-029",
+        "REL-001",
+        "REL-010",
+        "REL-011",
+        "REL-016",
+        "REQ-028",
+        "REQ-029",
+        "RST-011",
+        "RST-030"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-GOV-005",
+      "domain": "Governance",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-029"
+      ],
+      "tasks": [
+        "ACC-011",
+        "ACC-023",
+        "ACC-024",
+        "ACC-031",
+        "ACC-032",
+        "BLD-027",
+        "BLD-028",
+        "BLD-029",
+        "BLD-030",
+        "BLD-031",
+        "CI-017",
+        "CI-018",
+        "CI-025",
+        "CI-026",
+        "CI-027",
+        "CI-028",
+        "CI-031",
+        "CI-032",
+        "CI-034",
+        "CLI-014",
+        "CLI-015",
+        "CLI-016",
+        "COL-008",
+        "CTL-024",
+        "CTL-025",
+        "DOC-015",
+        "DOC-016",
+        "EVD-004",
+        "EVD-006",
+        "EVD-007",
+        "EVD-016",
+        "EVD-021",
+        "EVD-022",
+        "EVD-036",
+        "EVD-037",
+        "EVD-038",
+        "PKG-011",
+        "PKG-014",
+        "PKG-015",
+        "PKG-024",
+        "PRO-026",
+        "REL-008",
+        "REL-012",
+        "REL-018",
+        "REL-019",
+        "REL-020",
+        "REL-028",
+        "REL-029",
+        "REL-031",
+        "REL-032",
+        "SDV-025",
+        "SEC-010",
+        "SEC-017",
+        "SEC-019"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-UX-001",
+      "domain": "Experience",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-001",
+        "STU-FEAT-014"
+      ],
+      "tasks": [
+        "UI-001",
+        "UI-002",
+        "UI-012"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-UX-002",
+      "domain": "Experience",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-030"
+      ],
+      "tasks": [
+        "DEV-001",
+        "DEV-012",
+        "QA-004",
+        "UI-003",
+        "UI-017",
+        "UI-018",
+        "UI-019",
+        "UI-025",
+        "UI-026",
+        "UI-027",
+        "UI-045"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-UX-003",
+      "domain": "Experience",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-030"
+      ],
+      "tasks": [
+        "UI-014",
+        "UI-021",
+        "UI-022",
+        "UI-023",
+        "UI-024",
+        "UI-025"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-UX-004",
+      "domain": "Experience",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-012"
+      ],
+      "tasks": [
+        "DAT-008",
+        "DEV-016",
+        "DEV-017",
+        "DEV-023",
+        "RST-001",
+        "RST-031",
+        "UI-004",
+        "UI-005",
+        "UI-006",
+        "UI-007",
+        "UI-008",
+        "UI-009",
+        "UI-010",
+        "UI-011",
+        "UI-012",
+        "UI-013",
+        "UI-015",
+        "UI-016",
+        "UI-018",
+        "UI-033",
+        "UI-036",
+        "UI-039",
+        "UI-043",
+        "UI-044"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-UX-005",
+      "domain": "Experience",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-001",
+        "STU-FEAT-010",
+        "STU-FEAT-016"
+      ],
+      "tasks": [
+        "MCL-002",
+        "NET-023",
+        "NET-028"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-3D-001",
+      "domain": "Digital twin",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-003"
+      ],
+      "tasks": [
+        "AST-002"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-3D-002",
+      "domain": "Digital twin",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-003"
+      ],
+      "tasks": [],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-3D-003",
+      "domain": "Digital twin",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-004"
+      ],
+      "tasks": [],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-3D-004",
+      "domain": "Digital twin",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-003"
+      ],
+      "tasks": [
+        "AST-021"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-3D-005",
+      "domain": "Digital twin",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-003"
+      ],
+      "tasks": [
+        "ARC-028"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-3D-006",
+      "domain": "Digital twin",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-030"
+      ],
+      "tasks": [],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-3D-007",
+      "domain": "Digital twin",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-030"
+      ],
+      "tasks": [],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-ARC-001",
+      "domain": "Architecture",
+      "level": 4,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method",
+        "L2: blob-pinned design link recorded in trace.json",
+        "L3: blob-pinned source links recorded in trace.json",
+        "L4: integrated through features STU-FEAT-001"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-001"
+      ],
+      "tasks": [
+        "ACC-004",
+        "ACC-005",
+        "ARC-001",
+        "ARC-004",
+        "ARC-005",
+        "ARC-006",
+        "ARC-008",
+        "ARC-009",
+        "ARC-014",
+        "ARC-016",
+        "ARC-030",
+        "AST-001",
+        "AST-007",
+        "AST-008",
+        "CI-011",
+        "CLI-025",
+        "PRO-001"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "LINKED",
+        "source_code": "LINKED",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-ARC-002",
+      "domain": "Architecture",
+      "level": 4,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method",
+        "L2: blob-pinned design link recorded in trace.json",
+        "L3: blob-pinned source links recorded in trace.json",
+        "L4: integrated through features STU-FEAT-005"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-005"
+      ],
+      "tasks": [
+        "AST-026",
+        "RST-012",
+        "RST-019"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "LINKED",
+        "source_code": "LINKED",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-ARC-003",
+      "domain": "Architecture",
+      "level": 4,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method",
+        "L2: blob-pinned design link recorded in trace.json",
+        "L3: blob-pinned source links recorded in trace.json",
+        "L4: integrated through features STU-FEAT-005"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-005"
+      ],
+      "tasks": [
+        "AST-018",
+        "AST-019",
+        "AST-024",
+        "CLI-007"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "LINKED",
+        "source_code": "LINKED",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-ARC-004",
+      "domain": "Architecture",
+      "level": 4,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method",
+        "L2: blob-pinned design link recorded in trace.json",
+        "L3: blob-pinned source links recorded in trace.json",
+        "L4: integrated through features STU-FEAT-001, STU-FEAT-015"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-001",
+        "STU-FEAT-015"
+      ],
+      "tasks": [
+        "AST-003",
+        "AST-004",
+        "AST-005",
+        "AST-006",
+        "AST-021",
+        "PRO-017"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "LINKED",
+        "source_code": "LINKED",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-ARC-005",
+      "domain": "Architecture",
+      "level": 4,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method",
+        "L2: blob-pinned design link recorded in trace.json",
+        "L3: blob-pinned source links recorded in trace.json",
+        "L4: integrated through features STU-FEAT-005, STU-FEAT-015"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-005",
+        "STU-FEAT-015"
+      ],
+      "tasks": [
+        "AST-027",
+        "RST-020",
+        "UI-020"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "LINKED",
+        "source_code": "LINKED",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-ARC-006",
+      "domain": "Architecture",
+      "level": 4,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method",
+        "L2: blob-pinned design link recorded in trace.json",
+        "L3: blob-pinned source links recorded in trace.json",
+        "L4: integrated through features STU-FEAT-001, STU-FEAT-015"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-001",
+        "STU-FEAT-015"
+      ],
+      "tasks": [
+        "AST-010",
+        "AST-011",
+        "AST-012",
+        "AST-013",
+        "AST-014",
+        "AST-015",
+        "AST-017",
+        "AST-025",
+        "AST-029",
+        "AST-033"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "LINKED",
+        "source_code": "LINKED",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-ARC-007",
+      "domain": "Architecture",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-027"
+      ],
+      "tasks": [
+        "PRO-005"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-SIG-001",
+      "domain": "Signals",
+      "level": 4,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method",
+        "L2: blob-pinned design link recorded in trace.json",
+        "L3: blob-pinned source links recorded in trace.json",
+        "L4: integrated through features STU-FEAT-002"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-002"
+      ],
+      "tasks": [
+        "ACC-007",
+        "DAT-001",
+        "DAT-002",
+        "DAT-003",
+        "DAT-018",
+        "DEV-035",
+        "NET-021",
+        "SDV-007"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "LINKED",
+        "source_code": "LINKED",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-SIG-002",
+      "domain": "Signals",
+      "level": 4,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method",
+        "L2: blob-pinned design link recorded in trace.json",
+        "L3: blob-pinned source links recorded in trace.json",
+        "L4: integrated through features STU-FEAT-002, STU-FEAT-016"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-002",
+        "STU-FEAT-016"
+      ],
+      "tasks": [
+        "DBG-034",
+        "NET-027"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "LINKED",
+        "source_code": "LINKED",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-SIG-003",
+      "domain": "Signals",
+      "level": 4,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method",
+        "L2: blob-pinned design link recorded in trace.json",
+        "L3: blob-pinned source links recorded in trace.json",
+        "L4: integrated through features STU-FEAT-002, STU-FEAT-016"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-002",
+        "STU-FEAT-016"
+      ],
+      "tasks": [
+        "DAT-013",
+        "DAT-014",
+        "NET-026",
+        "SDV-020",
+        "UI-030"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "LINKED",
+        "source_code": "LINKED",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-SIG-004",
+      "domain": "Signals",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-037"
+      ],
+      "tasks": [
+        "ACC-014",
+        "CLI-012",
+        "DAT-011",
+        "DBG-031",
+        "MCL-001",
+        "MCL-002",
+        "MCL-003",
+        "MCL-008",
+        "MCL-013",
+        "NET-023",
+        "NET-024",
+        "PRO-021",
+        "PRO-023"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-SIG-005",
+      "domain": "Signals",
+      "level": 5,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method",
+        "L5: INTERNAL TEST evidence recorded in trace.json"
+      ],
+      "evidence": "INTERNAL TEST",
+      "register_status": "TESTED",
+      "features": [
+        "STU-FEAT-019"
+      ],
+      "tasks": [
+        "NET-022"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "LINKED",
+        "verification_evidence": "LINKED",
+        "result": "LINKED",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-SIG-006",
+      "domain": "Signals",
+      "level": 4,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method",
+        "L2: blob-pinned design link recorded in trace.json",
+        "L3: blob-pinned source links recorded in trace.json",
+        "L4: integrated through features STU-FEAT-016"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-016"
+      ],
+      "tasks": [
+        "DAT-006",
+        "MCL-021",
+        "NET-025",
+        "PER-020",
+        "PER-021",
+        "PER-022",
+        "PER-023"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "LINKED",
+        "source_code": "LINKED",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-SIG-007",
+      "domain": "Signals",
+      "level": 4,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method",
+        "L2: blob-pinned design link recorded in trace.json",
+        "L3: blob-pinned source links recorded in trace.json",
+        "L4: integrated through features STU-FEAT-016, STU-FEAT-017"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-016",
+        "STU-FEAT-017"
+      ],
+      "tasks": [
+        "ACC-015",
+        "DAT-004",
+        "DAT-010",
+        "DBG-024",
+        "DBG-025",
+        "DBG-032",
+        "MCL-009",
+        "MCL-012",
+        "NET-027",
+        "NET-028",
+        "SIM-035"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "LINKED",
+        "source_code": "LINKED",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-SIG-008",
+      "domain": "Signals",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-018"
+      ],
+      "tasks": [
+        "ACC-003",
+        "AST-031",
+        "AST-032",
+        "CTL-010",
+        "DAT-017",
+        "DIA-012",
+        "DIA-013",
+        "MCL-030",
+        "MCL-031",
+        "MCL-032",
+        "MCL-035",
+        "MCL-039",
+        "NET-033",
+        "NET-034",
+        "NET-035",
+        "NET-036",
+        "NET-037",
+        "NET-038",
+        "QA-025",
+        "QA-026",
+        "RST-026",
+        "RST-027",
+        "RST-028",
+        "RST-029",
+        "SDV-008",
+        "STD-036",
+        "STD-037",
+        "STD-038"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-SIG-009",
+      "domain": "Signals",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-016"
+      ],
+      "tasks": [
+        "MCL-015"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-EXT-001",
+      "domain": "Extensions",
+      "level": 4,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method",
+        "L2: blob-pinned design link recorded in trace.json",
+        "L3: blob-pinned source links recorded in trace.json",
+        "L4: integrated through features STU-FEAT-002"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-002"
+      ],
+      "tasks": [
+        "ARC-011",
+        "ARC-012",
+        "DIA-001",
+        "EXT-001",
+        "EXT-003",
+        "EXT-012",
+        "EXT-013",
+        "EXT-014",
+        "HW-001",
+        "NET-001",
+        "QA-028",
+        "TST-001"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "LINKED",
+        "source_code": "LINKED",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-EXT-002",
+      "domain": "Extensions",
+      "level": 5,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method",
+        "L2: blob-pinned design link recorded in trace.json",
+        "L3: blob-pinned source links recorded in trace.json",
+        "L4: integrated through features STU-FEAT-002, STU-FEAT-012",
+        "L5: INTERNAL TEST evidence recorded in trace.json"
+      ],
+      "evidence": "INTERNAL TEST",
+      "register_status": "TESTED",
+      "features": [
+        "STU-FEAT-002",
+        "STU-FEAT-012"
+      ],
+      "tasks": [
+        "EXT-002",
+        "EXT-009"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "LINKED",
+        "source_code": "LINKED",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "LINKED",
+        "verification_evidence": "LINKED",
+        "result": "LINKED",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-EXT-003",
+      "domain": "Extensions",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-022"
+      ],
+      "tasks": [
+        "ARC-024",
+        "CI-016",
+        "CLI-024",
+        "EXT-008",
+        "SDV-004"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-EXT-004",
+      "domain": "Extensions",
+      "level": 5,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method",
+        "L2: blob-pinned design link recorded in trace.json",
+        "L3: blob-pinned source links recorded in trace.json",
+        "L4: integrated through features STU-FEAT-021",
+        "L5: INTERNAL TEST evidence recorded in trace.json"
+      ],
+      "evidence": "INTERNAL TEST",
+      "register_status": "TESTED",
+      "features": [
+        "STU-FEAT-021"
+      ],
+      "tasks": [
+        "EXT-010",
+        "EXT-011"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "LINKED",
+        "source_code": "LINKED",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "LINKED",
+        "verification_evidence": "LINKED",
+        "result": "LINKED",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-EXT-005",
+      "domain": "Extensions",
+      "level": 4,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method",
+        "L2: blob-pinned design link recorded in trace.json",
+        "L3: blob-pinned source links recorded in trace.json",
+        "L4: integrated through features STU-FEAT-022"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-022"
+      ],
+      "tasks": [
+        "EXT-004",
+        "EXT-005",
+        "EXT-006",
+        "EXT-007",
+        "EXT-028",
+        "EXT-029"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "LINKED",
+        "source_code": "LINKED",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-EXT-006",
+      "domain": "Extensions",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-022"
+      ],
+      "tasks": [
+        "EXT-015",
+        "EXT-016",
+        "EXT-017",
+        "EXT-018",
+        "EXT-019",
+        "EXT-020",
+        "EXT-021",
+        "EXT-022",
+        "LIC-006",
+        "LIC-007"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-EXT-007",
+      "domain": "Extensions",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-023"
+      ],
+      "tasks": [
+        "EXT-027"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-EXT-008",
+      "domain": "Extensions",
+      "level": 4,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method",
+        "L2: blob-pinned design link recorded in trace.json",
+        "L3: blob-pinned source links recorded in trace.json",
+        "L4: integrated through features STU-FEAT-024"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-024"
+      ],
+      "tasks": [
+        "EXT-023",
+        "EXT-024",
+        "EXT-025",
+        "EXT-026",
+        "EXT-030",
+        "REL-017"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "LINKED",
+        "source_code": "LINKED",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-SIM-001",
+      "domain": "Simulation",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-017"
+      ],
+      "tasks": [
+        "PRO-016",
+        "SIM-001",
+        "SIM-004",
+        "SIM-005",
+        "SIM-006",
+        "SIM-038"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-SIM-002",
+      "domain": "Simulation",
+      "level": 4,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method",
+        "L2: blob-pinned design link recorded in trace.json",
+        "L3: blob-pinned source links recorded in trace.json",
+        "L4: integrated through features STU-FEAT-006, STU-FEAT-017"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-006",
+        "STU-FEAT-017"
+      ],
+      "tasks": [
+        "SIM-002"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "LINKED",
+        "source_code": "LINKED",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-SIM-003",
+      "domain": "Simulation",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-038"
+      ],
+      "tasks": [
+        "SIM-038"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-SIM-004",
+      "domain": "Simulation",
+      "level": 4,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method",
+        "L2: blob-pinned design link recorded in trace.json",
+        "L3: blob-pinned source links recorded in trace.json",
+        "L4: integrated through features STU-FEAT-006, STU-FEAT-017"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-006",
+        "STU-FEAT-017"
+      ],
+      "tasks": [
+        "ACC-012",
+        "ACC-018",
+        "ARC-028",
+        "CLI-010",
+        "SIM-003",
+        "SIM-017",
+        "SIM-018",
+        "SIM-019",
+        "SIM-020",
+        "SIM-021",
+        "SIM-022",
+        "SIM-024",
+        "SIM-039"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "LINKED",
+        "source_code": "LINKED",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-SIM-005",
+      "domain": "Simulation",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-038"
+      ],
+      "tasks": [
+        "SIM-016",
+        "SIM-026",
+        "SIM-027"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-SIM-006",
+      "domain": "Simulation",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-039"
+      ],
+      "tasks": [
+        "SIM-010"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-SIM-007",
+      "domain": "Simulation",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-038"
+      ],
+      "tasks": [
+        "SIM-025",
+        "TST-020"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-SDV-001",
+      "domain": "Software services",
+      "level": 4,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method",
+        "L2: blob-pinned design link recorded in trace.json",
+        "L3: blob-pinned source links recorded in trace.json",
+        "L4: integrated through features STU-FEAT-012"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-012"
+      ],
+      "tasks": [
+        "ACC-006",
+        "ACC-009",
+        "AST-009",
+        "AST-010",
+        "AST-016",
+        "PRO-019",
+        "SDV-002",
+        "SDV-003",
+        "SDV-005",
+        "SDV-006",
+        "SDV-012",
+        "SDV-019"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "LINKED",
+        "source_code": "LINKED",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-SDV-002",
+      "domain": "Software services",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-014"
+      ],
+      "tasks": [
+        "ACC-008",
+        "PRO-027",
+        "SDV-010",
+        "SDV-016",
+        "SDV-017",
+        "SDV-018",
+        "SDV-022",
+        "SDV-023",
+        "SDV-026"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-SDV-003",
+      "domain": "Software services",
+      "level": 5,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method",
+        "L5: INTERNAL TEST evidence recorded in trace.json"
+      ],
+      "evidence": "INTERNAL TEST",
+      "register_status": "TESTED",
+      "features": [
+        "STU-FEAT-020"
+      ],
+      "tasks": [
+        "AST-009"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "LINKED",
+        "verification_evidence": "LINKED",
+        "result": "LINKED",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-SDV-004",
+      "domain": "Software services",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-031"
+      ],
+      "tasks": [
+        "PRO-012",
+        "SIM-007",
+        "SIM-008"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-TEST-001",
+      "domain": "Verification",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-026"
+      ],
+      "tasks": [
+        "ACC-019",
+        "CI-006",
+        "CI-007",
+        "CI-008",
+        "CLI-011",
+        "RST-014",
+        "TST-002",
+        "TST-003",
+        "TST-010",
+        "TST-011",
+        "TST-012",
+        "TST-029",
+        "TST-034"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-TEST-002",
+      "domain": "Verification",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "INTERNAL REVIEW",
+      "register_status": "TESTED",
+      "features": [
+        "STU-FEAT-010"
+      ],
+      "tasks": [
+        "ACC-020",
+        "ACC-022",
+        "ACC-028",
+        "ACC-030",
+        "AI-022",
+        "AST-028",
+        "CI-001",
+        "CI-002",
+        "CI-003",
+        "CI-004",
+        "CI-005",
+        "COL-007",
+        "CTL-014",
+        "EVD-001",
+        "EVD-002",
+        "EVD-003",
+        "EVD-005",
+        "EVD-008",
+        "EVD-009",
+        "EVD-011",
+        "EVD-012",
+        "EVD-013",
+        "EVD-014",
+        "EVD-015",
+        "EVD-018",
+        "EVD-019",
+        "EVD-029",
+        "EXEC-007",
+        "EXEC-008",
+        "EXEC-011",
+        "EXEC-012",
+        "PRO-031",
+        "PRO-032",
+        "QA-012",
+        "QA-034",
+        "REL-025",
+        "REQ-020",
+        "RST-010",
+        "RST-011",
+        "RST-015",
+        "RST-016",
+        "SAF-020",
+        "SAF-023",
+        "TIM-019",
+        "TST-036",
+        "TST-037"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "LINKED",
+        "result": "LINKED",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "internal review recorded; not automated verification (L5 requires INTERNAL TEST)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-TEST-003",
+      "domain": "Verification",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-025"
+      ],
+      "tasks": [
+        "PRO-024",
+        "PRO-030",
+        "TST-018",
+        "TST-019",
+        "TST-020"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-TEST-004",
+      "domain": "Verification",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-026"
+      ],
+      "tasks": [
+        "CI-009",
+        "TST-009",
+        "TST-031",
+        "TST-041",
+        "UI-041"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-DATA-001",
+      "domain": "Projects",
+      "level": 5,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method",
+        "L2: blob-pinned design link recorded in trace.json",
+        "L3: blob-pinned source links recorded in trace.json",
+        "L4: integrated through features STU-FEAT-011, STU-FEAT-013",
+        "L5: INTERNAL TEST evidence recorded in trace.json"
+      ],
+      "evidence": "INTERNAL TEST",
+      "register_status": "TESTED",
+      "features": [
+        "STU-FEAT-011",
+        "STU-FEAT-013"
+      ],
+      "tasks": [
+        "ACC-002",
+        "ACC-025",
+        "ARC-007",
+        "ARC-010",
+        "ARC-017",
+        "ARC-018",
+        "CI-015",
+        "CLI-003",
+        "CLI-004",
+        "CLI-018",
+        "CLI-022",
+        "PKG-017",
+        "PKG-018",
+        "PRJ-001",
+        "PRJ-002",
+        "PRJ-003",
+        "PRJ-004",
+        "PRJ-005",
+        "PRJ-006",
+        "PRJ-007",
+        "PRJ-008",
+        "PRJ-009",
+        "PRJ-010",
+        "PRJ-011",
+        "PRJ-014",
+        "PRJ-015",
+        "PRJ-016",
+        "PRJ-017",
+        "PRJ-018",
+        "PRJ-019",
+        "PRJ-021",
+        "QA-011"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "LINKED",
+        "source_code": "LINKED",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "LINKED",
+        "verification_evidence": "LINKED",
+        "result": "LINKED",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-DATA-002",
+      "domain": "Projects",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-011",
+        "STU-FEAT-013"
+      ],
+      "tasks": [
+        "AI-003",
+        "AI-017",
+        "ARC-022",
+        "COL-015",
+        "COL-017",
+        "LIC-011",
+        "PKG-009"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-DATA-003",
+      "domain": "Projects",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-014"
+      ],
+      "tasks": [
+        "ARC-026",
+        "COL-021",
+        "DAT-016",
+        "PER-027",
+        "PER-028",
+        "PER-029",
+        "PER-030",
+        "PRJ-012",
+        "PRJ-013",
+        "PRJ-015",
+        "UI-036",
+        "UI-037"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-DATA-004",
+      "domain": "Projects",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-033"
+      ],
+      "tasks": [
+        "COL-001",
+        "COL-002",
+        "COL-003",
+        "COL-013",
+        "COL-014",
+        "COL-016",
+        "COL-018",
+        "COL-022",
+        "DEV-024",
+        "DEV-025",
+        "DEV-027",
+        "LIC-009",
+        "LIC-012",
+        "PRJ-020",
+        "PRJ-022",
+        "RST-022"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-SAFE-001",
+      "domain": "Trust",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-034"
+      ],
+      "tasks": [
+        "ACC-017",
+        "ACC-029",
+        "AST-022",
+        "AST-023",
+        "DIA-020",
+        "DIA-021",
+        "HW-023",
+        "HW-024",
+        "MCL-038",
+        "NET-041",
+        "NET-042",
+        "PRO-010",
+        "PRO-011",
+        "PRO-014",
+        "PRO-022",
+        "PRO-028",
+        "SDV-024",
+        "SDV-028",
+        "SIM-025",
+        "TST-019"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-SAFE-002",
+      "domain": "Trust",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-010"
+      ],
+      "tasks": [
+        "AI-024",
+        "AI-025",
+        "CI-033",
+        "CTL-018",
+        "CTL-023",
+        "DBG-035",
+        "DIA-023",
+        "EXEC-011",
+        "EXEC-012",
+        "HW-026",
+        "PRO-029",
+        "PRO-033",
+        "PRO-035",
+        "QA-030",
+        "QA-033",
+        "REL-021",
+        "REL-026",
+        "SAF-024",
+        "SAF-027",
+        "SAF-028",
+        "SAF-029",
+        "SEC-027",
+        "SEC-028",
+        "SEC-029",
+        "STD-039",
+        "TIM-020"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-SAFE-003",
+      "domain": "Trust",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-013"
+      ],
+      "tasks": [
+        "ARC-019",
+        "ARC-020",
+        "AST-023",
+        "CI-029",
+        "COL-006",
+        "COL-019",
+        "CTL-022",
+        "EXT-009",
+        "PER-022",
+        "PKG-026",
+        "PRJ-017",
+        "QA-005",
+        "SEC-001",
+        "SEC-003",
+        "SEC-004",
+        "SEC-020",
+        "SEC-021",
+        "SEC-022"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-SAFE-004",
+      "domain": "Trust",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-028"
+      ],
+      "tasks": [
+        "AI-018",
+        "ARC-015",
+        "BLD-022",
+        "CI-014",
+        "COL-020",
+        "DIA-022",
+        "EVD-027",
+        "SDV-027",
+        "SEC-013",
+        "SEC-023",
+        "SEC-024",
+        "UI-031"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-SAFE-005",
+      "domain": "Trust",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-035"
+      ],
+      "tasks": [
+        "AI-001",
+        "AI-002",
+        "AI-003",
+        "AI-017",
+        "AI-019",
+        "AI-020",
+        "AI-021",
+        "AI-022",
+        "AI-027",
+        "AI-028"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-PERF-001",
+      "domain": "Performance",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-036"
+      ],
+      "tasks": [
+        "ACC-016",
+        "ARC-027",
+        "CI-020",
+        "CTL-021",
+        "DAT-020",
+        "LIC-010",
+        "PER-001",
+        "PER-002",
+        "PER-003",
+        "PER-004",
+        "PER-005",
+        "PER-006",
+        "PER-007",
+        "PER-009",
+        "PER-033",
+        "PER-034",
+        "TIM-003",
+        "UI-042"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-PERF-002",
+      "domain": "Performance",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-036"
+      ],
+      "tasks": [
+        "ARC-013",
+        "ARC-021",
+        "ARC-027",
+        "AST-019",
+        "AST-020",
+        "BLD-016",
+        "BLD-017",
+        "BLD-018",
+        "BLD-020",
+        "BLD-032",
+        "CLI-021",
+        "MCL-001",
+        "PER-006",
+        "PER-007",
+        "PER-008",
+        "PER-010",
+        "PER-011",
+        "PER-013",
+        "PER-014",
+        "PER-016",
+        "PER-018",
+        "PER-025",
+        "PER-026",
+        "TIM-008",
+        "TIM-009",
+        "TST-025",
+        "TST-026",
+        "UI-029"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-PERF-003",
+      "domain": "Performance",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-009"
+      ],
+      "tasks": [
+        "ACC-001",
+        "ACC-010",
+        "ACC-026",
+        "AI-026",
+        "ARC-003",
+        "ARC-023",
+        "BLD-001",
+        "BLD-019",
+        "BLD-031",
+        "CI-012",
+        "CI-013",
+        "CI-021",
+        "CI-022",
+        "CI-023",
+        "CTL-008",
+        "CTL-011",
+        "CTL-012",
+        "DAT-019",
+        "DEV-034",
+        "LIC-001",
+        "LIC-002",
+        "LIC-003",
+        "LIC-004",
+        "LIC-005",
+        "LIC-008",
+        "LIC-013",
+        "LIC-014",
+        "LIC-015",
+        "LIC-016",
+        "PER-035",
+        "PKG-001",
+        "PKG-002",
+        "PKG-003",
+        "PKG-004",
+        "PKG-005",
+        "PKG-006",
+        "PKG-007",
+        "PKG-010",
+        "PKG-012",
+        "PKG-013",
+        "PKG-016",
+        "PKG-019",
+        "PKG-021",
+        "PKG-022",
+        "PKG-023",
+        "PKG-025",
+        "PRO-006",
+        "PRO-007",
+        "PRO-008",
+        "PRO-018",
+        "REL-013",
+        "REL-014",
+        "REL-015",
+        "REL-022",
+        "REL-027",
+        "REL-034",
+        "SDV-032",
+        "SEC-011",
+        "SEC-030"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "LINKED",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-DOC-001",
+      "domain": "Delivery",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-032"
+      ],
+      "tasks": [
+        "ARC-029",
+        "CI-019",
+        "CTL-006",
+        "DOC-023",
+        "DOC-024",
+        "DOC-025",
+        "DOC-026",
+        "DOC-027",
+        "DOC-028",
+        "DOC-029",
+        "DOC-030",
+        "DOC-033",
+        "PRO-013",
+        "PRO-036",
+        "REL-009",
+        "REL-033",
+        "UI-034",
+        "UI-035"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "MISSING",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-DOC-002",
+      "domain": "Delivery",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "NOT RUN",
+      "register_status": "DRAFT",
+      "features": [
+        "STU-FEAT-032"
+      ],
+      "tasks": [
+        "DOC-031",
+        "PRJ-021",
+        "PRO-002",
+        "PRO-003",
+        "PRO-004",
+        "PRO-015",
+        "PRO-034"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "MISSING",
+        "test_execution": "MISSING",
+        "verification_evidence": "MISSING",
+        "result": "MISSING",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "verification evidence NOT RUN",
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    },
+    {
+      "id": "STU-DOC-003",
+      "domain": "Delivery",
+      "level": 1,
+      "basis": [
+        "L1: register record with statement, acceptance and verification method"
+      ],
+      "evidence": "INTERNAL REVIEW",
+      "register_status": "TESTED",
+      "features": [
+        "STU-FEAT-032"
+      ],
+      "tasks": [
+        "CTL-003",
+        "EXEC-013",
+        "REL-024"
+      ],
+      "chain": {
+        "requirement": "LINKED",
+        "architecture": "MISSING",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "MISSING",
+        "test_execution": "MISSING",
+        "verification_evidence": "LINKED",
+        "result": "LINKED",
+        "release_decision": "MISSING"
+      },
+      "blockers": [
+        "no recorded design link (caps at L1)",
+        "no recorded source link (caps below L3)",
+        "internal review recorded; not automated verification (L5 requires INTERNAL TEST)",
+        "chain gap: no build artifact, release decision or owner approval recorded"
+      ]
+    }
+  ],
+  "summary": {
+    "total": 71,
+    "level_counts": {
+      "L0": 0,
+      "L1": 48,
+      "L2": 0,
+      "L3": 0,
+      "L4": 17,
+      "L5": 6,
+      "L6": 0,
+      "L7": 0
+    },
+    "evidence_counts": {
+      "INTERNAL REVIEW": 3,
+      "INTERNAL TEST": 6,
+      "NOT RUN": 62
+    },
+    "chain": {
+      "Requirement": {
+        "LINKED": 71,
+        "MISSING": 0
+      },
+      "Architecture": {
+        "LINKED": 0,
+        "MISSING": 71
+      },
+      "Design": {
+        "LINKED": 20,
+        "MISSING": 51
+      },
+      "Source Code": {
+        "LINKED": 20,
+        "MISSING": 51
+      },
+      "Build Artifact": {
+        "LINKED": 0,
+        "MISSING": 71
+      },
+      "Test Case": {
+        "LINKED": 68,
+        "MISSING": 3
+      },
+      "Test Execution": {
+        "LINKED": 6,
+        "MISSING": 65
+      },
+      "Verification Evidence": {
+        "LINKED": 9,
+        "MISSING": 62
+      },
+      "Result": {
+        "LINKED": 9,
+        "MISSING": 62
+      },
+      "Release Decision": {
+        "LINKED": 0,
+        "MISSING": 71
+      }
+    }
+  }
+}

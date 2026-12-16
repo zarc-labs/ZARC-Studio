@@ -15337,11 +15337,11 @@
       "priority": "P1/P2",
       "priority_default": false,
       "description": "Implement virtual sensors.",
-      "status": "IN_PROGRESS",
+      "status": "NOT_STARTED",
       "dependencies": [
         "SIM-001"
       ],
-      "commit": "27728ede50bc8b9a1f3d94dbd748cf8052c55761",
+      "commit": null,
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -15840,11 +15840,11 @@
       "priority": "P1/P2",
       "priority_default": false,
       "description": "Implement reproducible randomized scenarios.",
-      "status": "IMPLEMENTED",
+      "status": "NOT_STARTED",
       "dependencies": [
         "SIM-001"
       ],
-      "commit": "27728ede50bc8b9a1f3d94dbd748cf8052c55761",
+      "commit": null,
       "tests": [],
       "evidence": [],
       "blocker": null,

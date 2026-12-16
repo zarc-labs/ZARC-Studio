@@ -2,6 +2,12 @@
 // Print the read-only Studio consumption report over a sibling OAIF checkout.
 // Usage: node tools/oaif-consume.mjs
 //
+// Checkout resolution order: OAIF_STUDIO_ROOT, then the documented default
+// ../../OAIF, then git-remote-derived sibling discovery over the checkout's
+// ancestors (so programme worktrees and relocated checkouts resolve without
+// configuration); if nothing is found the report carries an actionable reason
+// naming the expected sibling layout.
+//
 // The report is a review input, not an acceptance record: OAIF contracts are
 // DRAFT, contract approval is PENDING and acceptance, semantic equivalence and
 // physical qualification are all reported as NOT RUN. An absent checkout exits

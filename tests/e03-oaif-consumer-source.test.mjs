@@ -115,7 +115,7 @@ test('an absent checkout skips every area with the checkout reason instead of fa
 test('the real sibling checkout is consumed or skipped with an explicit reason', async () => {
  const { source, report } = await consumeSiblingOaif();
  assert.equal(typeof source.root, 'string');
- assert.ok(['default', 'environment'].includes(source.source));
+ assert.ok(['default', 'environment', 'sibling'].includes(source.source));
  assert.equal(report.totals.artifacts, PLAN_ARTIFACTS);
  assert.equal(report.totals.artifacts_consumed + report.totals.artifacts_skipped + report.totals.artifacts_refused, PLAN_ARTIFACTS);
  for (const area of report.areas) {
