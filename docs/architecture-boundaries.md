@@ -15,7 +15,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | cli | 9 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
 | desktop | 12 | core, domain, services, ui, runtime | permitted | Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; isolated native main with explicit one-shot document, local storage-only and revision-scoped presentation docking grants. CommonJS preloads have dedicated tests outside the ES-module graph. Structural checks do not qualify native process isolation. |
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
-| tooling | 81 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
+| tooling | 82 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
 | test | 314 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
@@ -348,6 +348,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/w3-demo-e.mjs` imports: lab/domain.mjs, lab/electronic-assembly.mjs, lab/environment-models.mjs, lab/gltf.mjs, lab/measurement.mjs, lab/project.mjs, lab/renderer.mjs, lab/si-motion.mjs, lab/simulation-reference.mjs, lab/vehicle-geometry.mjs, lab/viewport-cameras.mjs, studio/analysis.mjs
 - `tools/w3-lsp-client.mjs` imports: none
 - `tools/w3-perf-benchmarks.mjs` imports: lab/w3-perf-scene.mjs, lab/w3-perf-stream.mjs, lab/w3-reliability-runtime.mjs, tools/performance-harness.mjs
+- `tools/w3-test-harness.mjs` imports: diagnostics/injection.mjs, lab/comm-can.mjs, lab/comm-compatibility.mjs, lab/comm-exporters.mjs, lab/comm-faults.mjs, lab/comm-lin.mjs, lab/comm-playback.mjs, lab/comm-uds.mjs, lab/renderer.mjs, lab/simulation-engine.mjs, lab/w3-devws-workspace.mjs, lab/w3-interop-fmi.mjs, lab/w3-test-execution.mjs, lab/w3-test-model.mjs, services/runtime-loopback-transport.mjs, services/runtime-session-manager.mjs, tools/performance-harness.mjs, tools/w3-perf-benchmarks.mjs, tools/w3-test-run.mjs
 - `tools/w3-test-run.mjs` imports: core/contracts.mjs, lab/w3-test-execution.mjs, lab/w3-test-model.mjs, lab/w3-test-report.mjs
 - `tools/wp08-collaboration-browser.mjs` imports: cli/collaboration.mjs, lab/project.mjs, requirements/draft-model.mjs, services/storage.mjs
 - `tools/wp09-asset-worker-browser.mjs` imports: lab/gltf.mjs
@@ -757,6 +758,9 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/demo-diagnostics-view.mjs` imports `diagnostics/fault-tree.mjs`: The diagnostics workspace view binds its fault-tree panel to the admitted fault-tree layout and node-state contract; it consumes state through admitted edges only and adds no transport or host surface.
 - `lab/demo-diagnostics-view.mjs` imports `diagnostics/dtc.mjs`: The diagnostics workspace view binds its DTC panel to the admitted DTC memory snapshot and code-validation contract.
 - `lab/demo-diagnostics-view.mjs` imports `diagnostics/injection.mjs`: The diagnostics workspace view binds its injection, recovery and defined-state panels to the admitted injection/recovery reports, keeping every panel hard-labelled VIRTUAL_ONLY.
+- `tools/w3-test-harness.mjs` imports `diagnostics/injection.mjs`: The S41-11 virtual-fault harness consumes the shipped diagnostics injection engine (createVirtualDiagnosticEnvironment) as a read-only consumer rather than reimplementing a fault injector; the environment stays VIRTUAL_ONLY and observation-only.
+- `tools/w3-test-harness.mjs` imports `services/runtime-session-manager.mjs`: The S41-09 system harness drives the shipped runtime session manager (discover/configure/deploy/start) as a read-only consumer over the documented FIXTURE loopback transport; it never claims real runtime interop (real_interop:false).
+- `tools/w3-test-harness.mjs` imports `services/runtime-loopback-transport.mjs`: The S41-09 system harness uses the documented in-memory loopback FIXTURE transport for its runtime session leg; it is never evidence of real ZARC interop and is labelled as such.
 
 ## Rules enforced here
 

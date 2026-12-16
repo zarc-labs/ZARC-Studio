@@ -23,7 +23,7 @@ export function createCanBus({channel,protocol='can',arbitrationRateBps=500_000,
  bitsPerNanosecond(arbitrationRateBps);
  if(protocol==='can-fd')bitsPerNanosecond(dataRateBps);
  check([11,29].includes(idBits),'Invalid identifier width');
- check(Array.isArray(nodes)&&nodes.length>=1&&nodes.length<=64&&nodes.every(txt)&&new Set(nodes).size===nodes.length,'Invalid node population');
+ check(Array.isArray(nodes)&&nodes.length>=1&&nodes.length<=64&&nodes.every(node=>txt(node))&&new Set(nodes).size===nodes.length,'Invalid node population');
  const nodeState=new Map(nodes.map(n=>[n,{nodeId:n,tec:0,rec:0,state:'error-active',busOffAtNs:null,recoveredAtNs:null}]));
  let freeNs=0,sequence=0;
  const frames=[],errors=[];
@@ -44,12 +44,12 @@ export function createCanBus({channel,protocol='can',arbitrationRateBps=500_000,
   const state=nodeState.get(nodeId);
   check(state.state!=='bus-off','Transmit refused: node '+nodeId+' is bus-off');
   check(ns(atNs),'Invalid transmit instant');
-  const payload=Array.isArray(bytes)&&bytes.every(b=>Number.isSafeInteger(b)&&b>=0&&b<=255);
-  check(payload,'Invalid payload bytes');
-  const declared=dlcBytes??payload.length;
+  const payloadOk=Array.isArray(bytes)&&bytes.every(b=>Number.isSafeInteger(b)&&b>=0&&b<=255);
+  check(payloadOk,'Invalid payload bytes');
+  const declared=dlcBytes??bytes.length;
   check(ns(declared),'Invalid declared DLC');
-  if(protocol==='can'){check(declared<=8&&payload.length===declared,'Classical CAN payload limit');}
-  else{check(declared<=64,'CAN FD payload limit');if(fdDlcBytes!==null)canonicalFdLength(fdDlcBytes);check(payload.length===(fdDlcBytes??declared),'CAN FD payload length mismatch');}
+  if(protocol==='can'){check(declared<=8&&bytes.length===declared,'Classical CAN payload limit');}
+  else{check(declared<=64,'CAN FD payload limit');if(fdDlcBytes!==null)canonicalFdLength(fdDlcBytes);check(bytes.length===(fdDlcBytes??declared),'CAN FD payload length mismatch');}
   const numericId=Number(messageId);
   check(Number.isSafeInteger(numericId)&&numericId>=0&&numericId<=(idBits===11?0x7ff:0x1fffffff),'Identifier outside the declared width');
   const layout=layoutFor(numericId,declared,brs,fdDlcBytes);
@@ -60,7 +60,7 @@ export function createCanBus({channel,protocol='can',arbitrationRateBps=500_000,
   const deferredNs=startNs-atNs;
   const frame=Object.freeze({schema:'zarc-studio.virtual-can-frame/1',interpretation:'simulated CAN frame; declared timing model, not wire evidence',
    measurementBasis:BASIS,isolation:ISOLATION,sequence:sequence++,channel,nodeId,messageId,identifier:numericId,dlcBytes:declared,
-   payload:copy(payload),brs:protocol==='can-fd'?brs:false,startNs,endNs,durationNs,deferredNs,
+   payload:copy(bytes),brs:protocol==='can-fd'?brs:false,startNs,endNs,durationNs,deferredNs,
    receivers:nodes.filter(n=>n!==nodeId)});
   frames.push(frame);
   // Documented counter approximation: a successful transmission decrements

@@ -665,6 +665,21 @@
       "from": "lab/demo-diagnostics-view.mjs",
       "to": "diagnostics/injection.mjs",
       "reason": "The diagnostics workspace view binds its injection, recovery and defined-state panels to the admitted injection/recovery reports, keeping every panel hard-labelled VIRTUAL_ONLY."
+    },
+    {
+      "from": "tools/w3-test-harness.mjs",
+      "to": "diagnostics/injection.mjs",
+      "reason": "The S41-11 virtual-fault harness consumes the shipped diagnostics injection engine (createVirtualDiagnosticEnvironment) as a read-only consumer rather than reimplementing a fault injector; the environment stays VIRTUAL_ONLY and observation-only."
+    },
+    {
+      "from": "tools/w3-test-harness.mjs",
+      "to": "services/runtime-session-manager.mjs",
+      "reason": "The S41-09 system harness drives the shipped runtime session manager (discover/configure/deploy/start) as a read-only consumer over the documented FIXTURE loopback transport; it never claims real runtime interop (real_interop:false)."
+    },
+    {
+      "from": "tools/w3-test-harness.mjs",
+      "to": "services/runtime-loopback-transport.mjs",
+      "reason": "The S41-09 system harness uses the documented in-memory loopback FIXTURE transport for its runtime session leg; it is never evidence of real ZARC interop and is labelled as such."
     }
   ]
 }
