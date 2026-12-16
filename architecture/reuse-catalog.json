@@ -698,24 +698,6 @@
       "rationale": "Reuse local synthetic scenario admission, comparison and portable package verification under a size bound; the result stays candidate evidence with no signature or qualification."
     },
     {
-      "id": "scenario-authoring-models",
-      "decision": "reuse",
-      "layer": "domain",
-      "paths": [
-        "lab/scenario-document.mjs",
-        "lab/scenario-xml.mjs",
-        "lab/scenario-opendrive.mjs",
-        "lab/scenario-openscenario.mjs",
-        "lab/scenario-batch.mjs",
-        "lab/scenario-simulation.mjs"
-      ],
-      "tests": [
-        "tests/w2-scenario-document.test.mjs",
-        "tests/w2-scenario-simulation.test.mjs"
-      ],
-      "rationale": "Reuse the authoritative bounded scenario document, the minimal original ASAM-subset importers (partial imports, compatibility surfaced, never compliance), and the deterministic seeded kinematic traffic simulation with bounded batch execution and sweeps; educational fixture statistics only, no physical or acceptance data."
-    },
-    {
       "id": "scratch-recovery",
       "decision": "adapter",
       "layer": "studio",
@@ -1029,6 +1011,40 @@
         "tests/extension-lifecycle.test.mjs"
       ],
       "rationale": "Reuse the declarative package lifecycle store, version coexistence and conversion adapters; admission boundaries unchanged."
+    },
+    {
+      "id": "w3-sim-execution-interop",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-sim-execution.mjs",
+        "lab/w3-interop-fmi.mjs",
+        "lab/w3-interop-models.mjs"
+      ],
+      "tests": [
+        "tests/w3-sim-execution.test.mjs",
+        "tests/w3-interop-fmi.test.mjs",
+        "tests/w3-interop-models.test.mjs"
+      ],
+      "rationale": "Reuse the admitted SimulationEngine, Clock and fidelity contracts: W3 adds only rate-scheduled deterministic execution, declared variable-step sessions, bounded batch/service surfaces and honest bounded FMU/Modelica descriptor import boundaries. No external conformance or qualification is claimed; the parallel child-process batch stays in the tooling layer."
+    },
+    {
+      "id": "scenario-authoring-models",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/scenario-document.mjs",
+        "lab/scenario-xml.mjs",
+        "lab/scenario-opendrive.mjs",
+        "lab/scenario-openscenario.mjs",
+        "lab/scenario-batch.mjs",
+        "lab/scenario-simulation.mjs"
+      ],
+      "tests": [
+        "tests/w2-scenario-document.test.mjs",
+        "tests/w2-scenario-simulation.test.mjs"
+      ],
+      "rationale": "Reuse the authoritative bounded scenario document, the minimal original ASAM-subset importers (partial imports, compatibility surfaced, never compliance), and the deterministic seeded kinematic traffic simulation with bounded batch execution and sweeps; educational fixture statistics only, no physical or acceptance data."
     },
     {
       "id": "runtime-session-services",
