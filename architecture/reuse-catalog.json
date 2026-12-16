@@ -981,6 +981,21 @@
         "tests/extension-lifecycle.test.mjs"
       ],
       "rationale": "Reuse the declarative package lifecycle store, version coexistence and conversion adapters; admission boundaries unchanged."
+    },
+    {
+      "id": "render-configurations",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/render-config.mjs",
+        "lab/render-features.mjs"
+      ],
+      "tests": [
+        "tests/w1-render-configurations.test.mjs",
+        "tests/w1-render-features-nullengine.test.mjs",
+        "tests/w1-renderer-integration-nullengine.test.mjs"
+      ],
+      "rationale": "First-party rendering configuration and feature modules (mission §5): seven-tier configuration catalogue, runtime GPU capability detection and feature-support description, plus procedural sky/DoF/volumetric/reflection/decal/glass/subsurface/paint feature builders. Detection is asserted locally only; unsupported features are reported as unsupported, never operational, and no photorealism or platform claim follows from the modules themselves."
     }
   ]
 }
