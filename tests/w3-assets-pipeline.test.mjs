@@ -9,7 +9,7 @@ import {
  convexHull,buildCollisionProxy,convertCoordinates,convertUnits,buildAssetMetadata,
  createAssetRegistry,registerAsset,registerMaterial,registerTexture,assignMaterial,
  setDependencies,deduplicateAssets,trackDependencies,validateAssetRegistry,
- renderThumbnailPNG,readAnimationTracks,
+ renderThumbnailPNG,readAnimationTracks,createBlobStore,BLOB_LIMITS,
 } from '../lab/w3-assets-pipeline.mjs';
 import {parseAsset} from '../lab/gltf.mjs';
 
@@ -521,4 +521,76 @@ test('PCD refusals fail closed: binary_compressed, missing z, POINTS mismatch, t
  const truncated=pcdHeader({encoding:'ascii',points:2})+'\n1 2 3 0 0';
  assert.throws(()=>parsePcd(new TextEncoder().encode(truncated)),/Truncated ASCII PCD body/);
  assert.throws(()=>parsePcd(new TextEncoder().encode('VERSION 0.6\nFIELDS x y z\nDATA ascii\n')),/Only PCD version 0\.7/);
+});
+
+// ------------------------------------------------------------ blob store
+test('the blob store content-addresses identical blobs and groups duplicate identities',()=>{
+ const store=createBlobStore();
+ const first=new Uint8Array([1,2,3,4,5]);
+ const copy=new Uint8Array([1,2,3,4,5]);
+ const other=new Uint8Array([9,9,9]);
+ const a=store.put('asset-a',first);
+ const b=store.put('asset-b',copy);
+ const c=store.put('asset-c',other);
+ assert.equal(a.digest,b.digest);
+ assert.notEqual(a.digest,c.digest);
+ assert.equal(b.contentNew,false,'the copy did not store a second blob');
+ assert.equal(store.stats().blobs,2);
+ assert.equal(store.stats().deduplicatedBytes,first.byteLength);
+ const groups=store.duplicates();
+ assert.equal(groups.length,1);
+ assert.deepEqual([...groups[0].assetIds],['asset-a','asset-b']);
+ // Identity re-pointing to different content is reported, not silent.
+ const moved=store.put('asset-a',other);
+ assert.equal(moved.identityChanged,true);
+ assert.equal(store.get('asset-a').bytes.length,3);
+ assert.deepEqual([...store.get('asset-c').bytes],[9,9,9]);
+});
+
+test('blob removal physically releases the blob only when unreferenced',()=>{
+ const store=createBlobStore();
+ const shared=new Uint8Array([7,7,7]);
+ store.put('one',shared);
+ store.put('two',shared);
+ assert.equal(store.blobCount(),1);
+ assert.equal(store.remove('one').released,false,'two still references the blob');
+ assert.equal(store.blobCount(),1);
+ assert.equal(store.remove('two').released,true);
+ assert.equal(store.blobCount(),0);
+ assert.throws(()=>store.remove('two'),/Unknown blob asset/);
+});
+
+test('blob diff reports prefix, suffix and changed bytes deterministically',()=>{
+ const store=createBlobStore();
+ store.put('base',new Uint8Array([1,2,3,4,5,6,7,8]));
+ store.put('same',new Uint8Array([1,2,3,4,5,6,7,8]));
+ store.put('edit',new Uint8Array([1,2,3,9,9,6,7,8]));
+ store.put('long',new Uint8Array([1,2,3,4,5,6,7,8,9]));
+ const same=store.diff('base','same');
+ assert.equal(same.equal,true);
+ assert.equal(same.changedBytes,0);
+ const edit=store.diff('base','edit');
+ assert.equal(edit.equal,false);
+ assert.equal(edit.prefixBytes,3);
+ assert.equal(edit.suffixBytes,3);
+ assert.equal(edit.changedBytes,2);
+ const long=store.diff('base','long');
+ assert.equal(long.changedBytes,1);
+ assert.throws(()=>store.diff('base','ghost'),/Unknown blob asset/);
+});
+
+test('blob store refusals fail closed on bad inputs and budgets',()=>{
+ const store=createBlobStore({maxBlobs:2,maxBlobBytes:4});
+ assert.throws(()=>store.put('asset-x','not bytes'),/raw bytes/);
+ assert.throws(()=>store.put('asset-x',new Uint8Array(0)),/outside the admitted budget/);
+ assert.throws(()=>store.put('asset-x',new Uint8Array(5)),/outside the admitted budget/);
+ assert.throws(()=>store.put('bad id!',new Uint8Array([1])),/identifier/);
+ store.put('a1',new Uint8Array([1]));
+ store.put('a2',new Uint8Array([2]));
+ assert.throws(()=>store.put('a3',new Uint8Array([3])),/budget exhausted/);
+ // Overwriting an existing identity is still admitted at budget.
+ store.put('a1',new Uint8Array([1,2]));
+ assert.equal(store.count(),2);
+ assert.throws(()=>createBlobStore({maxBlobs:0}),/Invalid blob budget/);
+ assert.throws(()=>createBlobStore({maxBlobBytes:BLOB_LIMITS.maxBlobBytes+1}),/Invalid blob byte budget/);
 });

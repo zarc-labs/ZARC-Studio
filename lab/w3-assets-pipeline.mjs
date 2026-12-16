@@ -4,6 +4,7 @@
 // a given input always yields the same output bytes. Imported geometry stays
 // user-supplied: this module performs no scanning and never claims a licence
 // it cannot verify — licence and origin strings are caller-declared metadata.
+import {sha256Hex} from './adas-sha256.mjs';
 //
 // Formats admitted here: Wavefront OBJ (text), STL (binary + ASCII), PLY
 // (ASCII + binary little-endian, meshes and point clouds), ASPRS LAS 1.4/1.5
@@ -1246,4 +1247,74 @@ export function readAnimationTracks(input){
   })};
  });
  return {animations:result,nodeCount:nodes.length,format:'gltf-2.0',note:'Inspection only: tracks are read and validated, never applied or exported by this module'};
+}
+
+// ---------------------------------------------------------------- blob store
+/* Content-addressed asset store (mission §40 asset deduplication, physical
+   layer): blobs are addressed by a deterministic content digest and stored
+   once regardless of how many asset identities reference them. Digests follow
+   the repository bytesHexDigest convention (SHA-256 over the lowercase hex
+   encoding of the blob bytes, lab/adas-sha256.mjs) — deterministic and pure,
+   and honest about what it is: a content identity digest, not a signature.
+   Removing the last referencing identity physically releases the blob; blob
+   diffing reports prefix/suffix/changed-byte overlap, never rewrites. */
+export const BLOB_LIMITS=Object.freeze({maxBlobs:256,maxBlobBytes:8388608});
+const blobDigest=bytes=>{let hex='';for(const b of bytes)hex+=b.toString(16).padStart(2,'0');return sha256Hex(hex)};
+export function createBlobStore({maxBlobs=pipelineLimits.registryAssets,maxBlobBytes=pipelineLimits.exportBytes}={}){
+ need(Number.isSafeInteger(maxBlobs)&&maxBlobs>=1&&maxBlobs<=BLOB_LIMITS.maxBlobs,'Invalid blob budget');
+ need(Number.isSafeInteger(maxBlobBytes)&&maxBlobBytes>=1&&maxBlobBytes<=BLOB_LIMITS.maxBlobBytes,'Invalid blob byte budget');
+ const assets=new Map(); // assetId -> {digest, bytes}
+ const blobs=new Map();  // digest -> Uint8Array
+ function put(assetId,input){
+  need(ident(assetId),'Blob asset id must be an identifier');
+  need(input instanceof Uint8Array,'Blob content must be raw bytes');
+  need(input.byteLength>0&&input.byteLength<=maxBlobBytes,'Blob size is outside the admitted budget');
+  const digest=blobDigest(input);
+  const previous=assets.get(assetId);
+  need(previous||assets.size<maxBlobs,'Blob asset budget exhausted');
+  const fresh=!blobs.has(digest);
+  blobs.set(digest,input.slice());
+  assets.set(assetId,{digest,bytes:input.byteLength});
+  return {assetId,digest,bytes:input.byteLength,contentNew:fresh,identityChanged:previous?previous.digest!==digest:false};
+ }
+ function get(assetId){
+  need(assets.has(assetId),'Unknown blob asset: '+JSON.stringify(assetId));
+  const entry=assets.get(assetId);
+  return {assetId,digest:entry.digest,bytes:blobs.get(entry.digest).slice()};
+ }
+ function remove(assetId){
+  need(assets.has(assetId),'Unknown blob asset: '+JSON.stringify(assetId));
+  const digest=assets.get(assetId).digest;
+  assets.delete(assetId);
+  const referenced=[...assets.values()].some(entry=>entry.digest===digest);
+  if(!referenced)blobs.delete(digest);
+  return {assetId,released:!referenced};
+ }
+ function diff(assetIdA,assetIdB){
+  need(assets.has(assetIdA)&&assets.has(assetIdB),'Unknown blob asset in diff');
+  const a=blobs.get(assets.get(assetIdA).digest),b=blobs.get(assets.get(assetIdB).digest);
+  const shared=Math.min(a.byteLength,b.byteLength);
+  let prefix=0;while(prefix<shared&&a[prefix]===b[prefix])prefix++;
+  let suffix=0;while(suffix<shared-prefix&&a[a.byteLength-1-suffix]===b[b.byteLength-1-suffix])suffix++;
+  const equal=prefix===shared&&suffix===shared-prefix&&a.byteLength===b.byteLength;
+  return {assetIdA,assetIdB,equal,prefixBytes:prefix,suffixBytes:suffix,changedBytes:equal?0:shared-prefix-suffix+Math.abs(a.byteLength-b.byteLength)};
+ }
+ function duplicates(){
+  const byDigest=new Map();
+  for(const [assetId,entry] of assets){
+   if(!byDigest.has(entry.digest))byDigest.set(entry.digest,[]);
+   byDigest.get(entry.digest).push(assetId);
+  }
+  return [...byDigest.entries()].filter(([,ids])=>ids.length>1)
+   .map(([digest,ids])=>Object.freeze({digest,assetIds:Object.freeze(ids.sort())}))
+   .sort((a,b)=>a.digest<b.digest?-1:1);
+ }
+ function stats(){
+  let storedBytes=0;
+  for(const bytes of blobs.values())storedBytes+=bytes.byteLength;
+  let referencedBytes=0;
+  for(const entry of assets.values())referencedBytes+=entry.bytes;
+  return {assets:assets.size,blobs:blobs.size,storedBytes,referencedBytes,deduplicatedBytes:referencedBytes-storedBytes,maxBlobs,maxBlobBytes};
+ }
+ return Object.freeze({put,get,remove,diff,duplicates,stats,count:()=>assets.size,blobCount:()=>blobs.size});
 }
