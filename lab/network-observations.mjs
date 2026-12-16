@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 // Protocol-neutral, offline observation adapter. No sockets or physical bus API.
 import {MeasurementSession, importMeasurementJSON, exportMeasurementJSON, exportMeasurementCSV, QUALITY} from './measurement.mjs';
+import {parseDbcProfile} from './dbc-profile.mjs';
 
 const check=(ok,message)=>{if(!ok)throw new TypeError(message);};
 const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
@@ -223,4 +224,58 @@ export function compareSyntheticServiceInterfaces(expected,actual){
   }
  }
  return {schema:'zarc-studio.synthetic-service-comparison/1',interpretation:'strict declared fixture contract only; no runtime or wire compatibility claim',compatible:differences.length===0,differences};
+}
+
+// Decode caller-supplied bytes with an admitted little-endian DBC profile.
+// Only the parser's @1 (intel) signals are representable; Motorola, multiplexed
+// and attributed records never reach this decoder. Declared metadata over
+// caller bytes only: no wire timing, protocol conformance or physical semantics.
+export function decodeDbcMessage(profileText,messageId,bytes){
+ const profile=parseDbcProfile(profileText);
+ check(Number.isSafeInteger(messageId)&&messageId>=0&&messageId<=0x1fffffff,'Invalid DBC message identifier');
+ check(Array.isArray(bytes)&&bytes.length>=1&&bytes.length<=8&&bytes.every(b=>integer(b)&&b<=255),'Invalid DBC message bytes');
+ const message=profile.messages.find(m=>m.id===messageId);
+ check(message!==undefined,'Unknown DBC message identifier');
+ check(bytes.length===message.dlc,'DBC byte length does not match the declared message DLC');
+ const signals=message.signals.map(s=>{
+  let raw=0;
+  for(let i=0;i<s.length;i++){
+   const position=s.start+i;
+   raw+=((bytes[position>>3]>>(position&7))&1)*2**i;
+  }
+  if(s.signed&&raw>=2**(s.length-1))raw-=2**s.length;
+  const value=raw*s.factor+s.offset;
+  check(finite(value),'Nonfinite decoded DBC value');
+  return {name:s.name,raw,value,signed:s.signed,min:s.min,max:s.max,unit:s.unit};
+ });
+ return copy({schema:'zarc-studio.dbc-message-decoding/1',interpretation:'declared little-endian DBC metadata over caller-supplied fixture bytes; no physical signal semantics, wire timing or protocol conformance claimed',messageId,dlc:message.dlc,signals});
+}
+
+// Deterministic structural view of a declared synthetic topology. Ordering is
+// derived only from declared identifiers; no routing, reachability, physical
+// connectivity or endpoint discovery is computed or implied.
+export function buildSyntheticTopologyView(topology){
+ const t=validateSyntheticTopology(topology);
+ const adjacency=new Map(t.nodes.map(n=>[n,[]]));
+ for(const l of t.links)for(const n of l.members)adjacency.get(n).push(l.id);
+ const gateways=new Map(t.gateways.map(g=>[g.node,[...g.links].sort()]));
+ const connected=new Set(t.links.flatMap(l=>l.members));
+ return copy({schema:'zarc-studio.synthetic-topology-view/1',interpretation:'declared synthetic topology structure only; deterministic identifier ordering; no routing, reachability or physical connectivity inference',
+  nodeCount:t.nodes.length,linkCount:t.links.length,
+  nodes:[...t.nodes].sort(),
+  links:t.links.map(l=>({id:l.id,memberCount:l.members.length,members:[...l.members].sort()})).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0),
+  adjacency:[...t.nodes].sort().map(n=>({node:n,links:adjacency.get(n).sort()})),
+  gatewayNodes:[...gateways.keys()].sort(),
+  gatewayLinks:[...gateways.entries()].map(([node,links])=>({node,links})).sort((a,b)=>a.node<b.node?-1:a.node>b.node?1:0),
+  isolatedNodes:t.nodes.filter(n=>!connected.has(n)).sort()});
+}
+
+// Read-only software boundary declaration for a future physical adapter. The
+// declaration is a frozen, offline descriptor: it admits no endpoint, transport,
+// transmit or write operation, and physical compatibility is never claimed.
+const ADAPTER_CAPABILITIES=Object.freeze(['observe','record','decode-metadata','inspect-history','export-metadata']);
+export function declareReadOnlyAdapterBoundary(declaration){
+ check(fields(declaration,['schema','adapterId','interface','capabilities','declaredFor'])&&declaration.schema==='zarc-studio.physical-adapter-boundary/1'&&domain(declaration.adapterId)&&declaration.interface==='read-only-observation'&&text(declaration.declaredFor,128),'Invalid physical adapter boundary declaration');
+ check(Array.isArray(declaration.capabilities)&&declaration.capabilities.length>=1&&declaration.capabilities.length<=16&&new Set(declaration.capabilities).size===declaration.capabilities.length&&declaration.capabilities.every(c=>ADAPTER_CAPABILITIES.includes(c)),'Invalid or duplicate adapter capability; write, transmit or transport capabilities are not admissible');
+ return Object.freeze({schema:'zarc-studio.physical-adapter-boundary/1',adapterId:declaration.adapterId,interface:'read-only-observation',capabilities:Object.freeze(copy(declaration.capabilities)),declaredFor:declaration.declaredFor,physicalCompatibility:'NOT CLAIMED',adapterCertification:'NOT CLAIMED',liveAccess:false,transmitAuthority:false,writeAuthority:false,endpoints:Object.freeze([]),acceptance:'NOT RUN',interpretation:'frozen offline boundary descriptor for future virtual verification; no physical adapter is represented, compatible or certified'});
 }

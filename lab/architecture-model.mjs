@@ -1,4 +1,4 @@
-import {Project, validate, availability, template} from './domain.mjs';
+import {Project, validate, availability, template, architectures} from './domain.mjs';
 
 const key=(...v)=>JSON.stringify(v);
 const order=(a,b)=>a<b?-1:a>b?1:0;
@@ -38,9 +38,17 @@ export function inspectArchitecture(snapshot){
   ecus:nodes,services:services.map(s=>({...clone(s),requires:[...s.requires].sort(order),available:available[s.id]})),
   links,networkComponents,dependencies,layout:{width:columns*240,height:Math.max(1,Math.ceil(nodes.length/columns))*100,
    nodes:nodes.map((e,i)=>({id:e.id,x:(i%columns)*240+120,y:Math.floor(i/columns)*100+50}))},
-  warnings:dependencies.filter(d=>d.network==='no-declared-path'||d.network==='endpoint-disabled').map(d=>({
+  warnings:[...dependencies.filter(d=>d.network==='no-declared-path'||d.network==='endpoint-disabled').map(d=>({
    code:d.network==='no-declared-path'?'NO_DECLARED_NETWORK_PATH':'DISABLED_ENDPOINT',fromService:d.fromService,toService:d.toService
-  }))};
+  })),...duplicateDeclarations(links).map(d=>({code:'DUPLICATE_DECLARED_LINK',from:d.from,to:d.to,kind:d.kind}))]};
+}
+// Legacy configurations may carry repeated link declarations; the comparison
+// preserves their multiplicity, so the validator surfaces each repeated edge
+// once instead of passing it silently.
+function duplicateDeclarations(links){
+ const seen=new Set(),repeated=[];
+ for(const l of links){const k=key(l.kind,l.from,l.to);if(seen.has(k))repeated.push(l);else seen.add(k);}
+ return repeated;
 }
 // Read-only component projection of the validated architecture inspection.
 // Network and electrical edges are undirected declarations; software edges
@@ -92,7 +100,7 @@ export function editConnection(project,{action,from,to,kind='network'}){
  return inspectArchitecture(project.snapshot());
 }
 export function buildVariantMatrix(kind){
- return ['distributed','domain','zonal','centralized','hybrid'].map(architecture=>{
+ return architectures.map(architecture=>{
   const a=inspectArchitecture(template(kind,architecture));
   return {architecture,ecus:a.ecus.length,services:a.services.length,networkLinks:a.links.filter(l=>l.kind==='network').length,
    declaredCpu:a.ecus.reduce((n,e)=>n+e.declaredCpu,0),allocatedCpu:a.ecus.reduce((n,e)=>n+e.allocatedCpu,0),
@@ -153,14 +161,14 @@ export function architectureTradeoff(snapshot,assumptions={}){
   limitations:['ECU BOM is a configured inventory, not a procurement BOM.','CPU values are declared budget units, not throughput or utilization.','Anchor distances are straight-line reference positions, not routed cable or verified CAD. Each declared link counts separately.','Wire cost uses the same unspecified illustrative cost units as declared ECU cost; no currency or market price is inferred.','Energy is a constant assumed load for enabled ECUs only; no vehicle energy, thermal behavior or physical measurement is claimed.']};
 }
 export function compareArchitectureTradeoffs(current,assumptions={}){
- return [architectureTradeoff(current,assumptions),...['distributed','domain','zonal','centralized','hybrid'].map(kind=>architectureTradeoff(template(current.kind,kind),assumptions))];
+ return [architectureTradeoff(current,assumptions),...architectures.map(kind=>architectureTradeoff(template(current.kind,kind),assumptions))];
 }
 
 // Read-only semantic comparison of the active architecture and five admitted
 // templates. These are configuration differences, never measured behavior.
 export function referenceArchitectureReview(current){
  const baseline=inspectArchitecture(current);
- return ['distributed','domain','zonal','centralized','hybrid'].map(architecture=>{
+ return architectures.map(architecture=>{
   const reference=inspectArchitecture(template(current.kind,architecture));
   const change=compareArchitectureReports(baseline,reference);
   return {architecture,ecus:reference.ecus.length,networkLinks:reference.links.filter(l=>l.kind==='network').length,powerLinks:reference.links.filter(l=>l.kind==='power').length,

@@ -64,3 +64,52 @@ export async function verifyBuildArtifacts(root, native, read, budget) {
   }
   return {state:'MATCHED',count};
 }
+
+// Final-phase progress checkpoint reconciliation. The caller binds the retained
+// checkpoint digest; this function reconciles observable content against the
+// native build evidence and the summary, and never invents progress states.
+export function validateBuildProgress(progress, summary, native) {
+  const fail = () => { throw Error('Retained build progress checkpoint differs'); };
+  if (!progress || typeof progress !== 'object' || Array.isArray(progress) ||
+      !summary || !Array.isArray(native?.nodes) ||
+      native.nodes.length < 1 || native.nodes.length > 128) fail();
+  const firmware = [ 'EMULATED_PASS_SCOPED', 'GENERATED_NOT_BUILT' ];
+  if (firmware.indexOf(summary.firmware) < 0 || !Number.isSafeInteger(summary.nodeCount)) fail();
+  if (progress.phase !== 'VERIFYING' || !Array.isArray(progress.completed) ||
+      progress.completed.length !== native.nodes.length ||
+      progress.completed.length !== summary.nodeCount) fail();
+  const byId = new Map();
+  for (const node of native.nodes) {
+    if (typeof node?.id !== 'string' || !node.id || byId.has(node.id) ||
+        node.firmware !== summary.firmware || outcomes.indexOf(node.observed?.start) < 0) fail();
+    byId.set(node.id, node);
+  }
+  const seen = new Set();
+  for (const entry of progress.completed) {
+    const node = byId.get(entry?.id);
+    if (!node || seen.has(entry.id) || entry.firmware !== node.firmware ||
+        entry.start !== node.observed?.start) fail();
+    seen.add(entry.id);
+  }
+  if (seen.size !== native.nodes.length) fail();
+  return {phase: progress.phase, count: seen.size};
+}
+
+// Bounded, purely textual build-log inspection for evidence review. Severity
+// counts are observations of retained text only; nothing here evaluates or
+// claims build success, and acceptance always stays NOT RUN.
+export function inspectBuildLog(text, budget = {}) {
+  if (typeof text !== 'string') throw Error('Build log text required');
+  const cap = Number.isSafeInteger(budget.maxChars) && budget.maxChars > 0
+    ? Math.min(budget.maxChars, 64 * 1024 * 1024) : 8 * 1024 * 1024;
+  const truncated = text.length > cap;
+  const scoped = truncated ? text.slice(0, cap) : text;
+  let lines = 0, errors = 0, warnings = 0, notes = 0;
+  for (const line of scoped.length ? scoped.split('\n') : []) {
+    lines++;
+    if (/\berror\b:/i.test(line)) errors++;
+    else if (/\bwarning\b:/i.test(line)) warnings++;
+    else if (/\bnote\b:/i.test(line)) notes++;
+  }
+  return {lineCount: lines, errors, warnings, notes, truncated, acceptance: 'NOT RUN'};
+}

@@ -1,0 +1,49 @@
+{
+  "schema": "zarc-studio.prog-e-ownership/1",
+  "track": "E05",
+  "programme": "E",
+  "title": "Five-architecture vehicle qualification",
+  "repository": "ZARC-Studio",
+  "branch": "prog-e/e05-architecture-qualification",
+  "base": "origin/main e09625b (includes merged PR #631)",
+  "date": "2026-12-16",
+  "scopeStatement": "Virtual demonstration scope only. No physical vehicle claims; qualification states are recorded honestly as PASS / NOT RUN / PENDING.",
+  "ownedNewFiles": [
+    "tools/e05-architecture-campaign.mjs",
+    "tests/e05-architecture-campaign.test.mjs",
+    "docs/governance/prog-e/E05-ownership.json",
+    "docs/governance/prog-e/E05-architecture-qualification.md",
+    "docs/governance/prog-e/E05-track-report.md"
+  ],
+  "regeneratedExistingFiles": [
+    {
+      "path": "docs/architecture-boundaries.md",
+      "action": "regenerated exactly once via `python tools/architecture.py --generate` after adding the e05 tool and test files; disclosed in E05-track-report.md"
+    }
+  ],
+  "readOnlyInputs": [
+    "lab/architecture-model.mjs (open C04 PR #632 touches it — read-only reference)",
+    "lab/domain.mjs",
+    "architecture/boundaries.json",
+    "tools/architecture.py",
+    "tools/register.py",
+    "tools/verify.py",
+    "tools/source_quality.py",
+    "tools/licence.mjs",
+    "tools/run-tests.mjs"
+  ],
+  "notOwned": [
+    "lab/** — no new files (open C-track PR #632 owns lab/architecture-model.mjs work)",
+    "services/**, cli/**, desktop/**, runtime/**, public-site/**, examples/** — new files FORBIDDEN by Programme E Studio rules",
+    "any file declared by open C-track PRs #632–#646",
+    "requirements/**, .github/workflows/**, LICENSE, REUSE.toml"
+  ],
+  "gates": [
+    "npm test (full verbatim run; load-flake attribution rule)",
+    "python tools/architecture.py (validate + publication)",
+    "python tools/verify.py",
+    "python tools/register.py --check",
+    "python tools/source_quality.py",
+    "node tools/licence.mjs --check"
+  ]
+}

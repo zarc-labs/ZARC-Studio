@@ -45,6 +45,7 @@ export function changeDraft(d,action){
  switch(action.type){
   case "add": if(n.state!=="DRAFT")throw Error("Editing requires draft");n.records.push(clone(action.record));break;
   case "edit": {if(n.state!=="DRAFT")throw Error("Editing requires draft");const i=n.records.findIndex(r=>r.id===action.id);if(i<0||action.record.id!==action.id)throw Error("Immutable or unknown requirement ID");n.records[i]=clone(action.record);break}
+ case "remove": {if(n.state!=="DRAFT")throw Error("Editing requires draft");const i=n.records.findIndex(r=>r.id===action.id);if(i<0)throw Error("Unknown requirement");if(n.records.some(r=>r.id!==action.id&&(r.parent===action.id||r.links.some(l=>l.kind==="depends"&&l.target===action.id))))throw Error("Referenced requirement; withdraw dependent records first");n.records.splice(i,1);break}
   case "comment": n.comments.push(clone(action.comment));break;
   case "submit": if(n.state!=="DRAFT"||!n.records.length)throw Error("Nonempty draft required");n.state="IN_REVIEW";break;
   case "freeze": if(n.state!=="IN_REVIEW")throw Error("Submit for local review first");n.state="FROZEN";n.review={reviewer:action.reviewer,reason:action.reason,scope:"LOCAL REVIEW ONLY"};break;

@@ -7,8 +7,10 @@ export function virtualRange(count,scrollTop,viewportHeight,rowHeight,overscan=5
  const start=Math.max(0,first-overscan),end=Math.min(count,last+overscan);
  return {start,end,first,last,totalHeight:count*rowHeight,offset:start*rowHeight};
 }
-export function mountVirtualWindow({count,read,renderRow,label,kind='table',columns=[],onChoose=null,initialIndex=0}){
+export function mountVirtualWindow({count,read,renderRow,label,kind='table',columns=[],onChoose=null,initialIndex=0,translate=null}){
  if(!Number.isSafeInteger(count)||count<1||typeof read!=='function'||typeof renderRow!=='function'||!['table','listbox'].includes(kind))throw Error('Invalid virtual window source');
+ const tr=(key,fallback,params={})=>translate?translate(key,params):fallback;
+ const lang=document.documentElement.lang||'en';
  const el=(tag,cls)=>{const n=document.createElement(tag);if(cls)n.className=cls;return n;};
  const root=el('div','wp09-virtual-root'),status=el('p','hint'),viewport=el('div','wp09-virtual-scroll'),space=el('div','wp09-virtual-space'),window=el('div','wp09-virtual-window');
  const prefix='wp09-window-'+(++windowSerial),rowHeight=Math.max(44,Math.ceil((parseFloat(getComputedStyle(document.documentElement).fontSize)||14)*3.2));
@@ -18,7 +20,7 @@ export function mountVirtualWindow({count,read,renderRow,label,kind='table',colu
   const header=el('div','wp09-virtual-header');header.style.gridTemplateColumns='repeat('+columns.length+',minmax(0,1fr))';header.setAttribute('aria-hidden','true');
   for(const name of columns){const cell=el('span');cell.textContent=name;header.append(cell);}root.append(header);
  }
- const help=el('p','hint');help.id=prefix+'-help';help.textContent=kind==='listbox'?'Use arrow keys, Home or End to browse; Enter or Space opens the focused component. Use the paginated view for full wrapping text.':'Continuous visual preview. Scroll to browse; use the paginated native table for full headers and wrapping text.';help.lang=status.lang='en';viewport.setAttribute('aria-describedby',help.id);root.append(help,viewport,status);
+ const help=el('p','hint');help.id=prefix+'-help';help.textContent=kind==='listbox'?tr('virtualWindowBrowseHelp','Use arrow keys, Home or End to browse; Enter or Space opens the focused component. Use the paginated view for full wrapping text.'):tr('virtualWindowPreviewHelp','Continuous visual preview. Scroll to browse; use the paginated native table for full headers and wrapping text.');help.lang=status.lang=lang;viewport.setAttribute('aria-describedby',help.id);root.append(help,viewport,status);
  let selected=Math.max(0,Math.min(count-1,initialIndex)),chosen=null,previous=null;
  function paint(){
   const range=virtualRange(count,viewport.scrollTop,viewport.clientHeight||320,rowHeight);
@@ -34,7 +36,7 @@ export function mountVirtualWindow({count,read,renderRow,label,kind='table',colu
    fragment.append(row);
   }
   window.replaceChildren(fragment);if(kind==='listbox')viewport.setAttribute('aria-activedescendant',prefix+'-'+selected);
-  status.textContent='Visible '+(range.first+1)+'–'+range.last+' of '+count+' · use paginated view for full wrapping text.';
+  status.lang=lang;status.textContent=tr('virtualWindowStatus','Visible '+(range.first+1)+'–'+range.last+' of '+count+' · use paginated view for full wrapping text.',{first:range.first+1,last:range.last,count});
  }
  viewport.addEventListener('scroll',paint,{passive:true});
  viewport.addEventListener('keydown',e=>{
