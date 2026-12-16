@@ -999,6 +999,30 @@
         "tests/extension-lifecycle.test.mjs"
       ],
       "rationale": "Reuse the declarative package lifecycle store, version coexistence and conversion adapters; admission boundaries unchanged."
+    },
+    {
+      "id": "w3-ee-architectures",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-ee-architectures.mjs"
+      ],
+      "tests": [
+        "tests/w3-ee-architectures.test.mjs"
+      ],
+      "rationale": "Reuse the computed E/E architecture rules (attachment, gateway bridging, switch fan-out, bus-load arithmetic, power feeds, style rules) over the validated domain snapshot; declarative virtual design only, no standard conformance claimed."
+    },
+    {
+      "id": "w3-swa-model",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-swa-model.mjs"
+      ],
+      "tests": [
+        "tests/w3-swa-model.test.mjs"
+      ],
+      "rationale": "Reuse the bounded declarative software-architecture document with computed port satisfaction, DAG, state-machine, scheduling-heuristic and deployment cross-check rules; no executable code, runtime discovery or schedulability proof."
     }
   ]
 }
