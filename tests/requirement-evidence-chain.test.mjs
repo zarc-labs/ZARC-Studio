@@ -9,7 +9,7 @@ import {requirementEvidenceChain} from '../studio/analysis.mjs';
 
 const sha=v=>v.repeat(64);
 const identity={projectId:'PRJ-DEMO',projectSha256:sha('a')};
-const reference=over=>({kind:'LOCAL_SYNTHETIC_RUN',sha256:sha('b'),bytes:128,configurationSha256:sha('a'),...over});
+const reference=over=>({kind:'LOCAL_SYNTHETIC_RUN',sha256:sha('b'),bytes:128,configurationSha256:sha('a'),requirementId:'STU-DEMO-001',verificationId:'V-STU-DEMO-001',...over});
 const row=over=>({id:'STU-DEMO-001',verificationId:'V-STU-DEMO-001',method:'test',tracePresent:true,evidencePresent:true,evidenceRecord:{state:'TESTED',verification_id:'V-STU-DEMO-001'},tests:['tests/demo.test.mjs'],directTestSelectors:['tests/demo.test.mjs::case'],gaps:[],...over});
 
 test('a bound retained reference completes the chain without asserting execution',()=>{
@@ -26,6 +26,16 @@ test('a bound retained reference completes the chain without asserting execution
  assert.equal(report.acceptance,'NOT RUN');
  assert.equal(report.classification,'DECLARED REGISTER AND RETAINED METADATA ONLY');
  assert.equal(report.counts.recordedChain,1);
+});
+test('same-project evidence cannot be assigned to an unrelated requirement',()=>{
+ const unrelated=row({id:'STU-DEMO-002',verificationId:'V-STU-DEMO-002',evidenceRecord:{state:'TESTED',verification_id:'V-STU-DEMO-002'}});
+ const generic=reference({requirementId:undefined,verificationId:undefined});
+ const first=requirementEvidenceChain([row(),unrelated],[reference()],identity);
+ assert.equal(first.rows[0].status,'RECORDED_CHAIN');
+ assert.equal(first.rows[1].status,'NO_IDENTITY_BOUND_REFERENCE');
+ assert.deepEqual(first.rows[1].retainedReferences,[]);
+ assert.equal(requirementEvidenceChain([row()],[generic],identity).counts.recordedChain,0);
+ assert.throws(()=>requirementEvidenceChain([row({evidenceRecord:{state:'TESTED',verification_id:'OTHER'}})],[reference()],identity),/Mismatched evidence verification identity/);
 });
 test('foreign, missing-trace and missing-evidence states stay explicit',()=>{
  const foreign=requirementEvidenceChain([row()], [reference({configurationSha256:sha('c')})], identity);
