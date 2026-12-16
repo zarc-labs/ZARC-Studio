@@ -999,6 +999,34 @@
         "tests/extension-lifecycle.test.mjs"
       ],
       "rationale": "Reuse the declarative package lifecycle store, version coexistence and conversion adapters; admission boundaries unchanged."
+    },
+    {
+      "id": "engineering-visualization-views",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-viz-engineering-views.mjs"
+      ],
+      "tests": [
+        "tests/w3-viz-engineering-views.test.mjs",
+        "tests/w3-viz-nullengine.test.mjs"
+      ],
+      "rationale": "Reuse the W3-VIZ-CAM engineering-visualization kernel: view modes with honest gating, projection and standard-view math, exploded assemblies, cutaway half-spaces, isolation plans, provenance-declared data overlays (thermal, electrical, network, signal flow, services, faults, stress, flow), sensor coverage, trajectories, collision geometry and measurement. Every computation is pinned numerically; stress and flow refuse invented fields and state that no solver ships here."
+    },
+    {
+      "id": "camera-cinematic-systems",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-camera-math.mjs",
+        "lab/w3-camera-cinematic-systems.mjs"
+      ],
+      "tests": [
+        "tests/w3-camera-math.test.mjs",
+        "tests/w3-camera-cinematic-systems.test.mjs",
+        "tests/w3-camera-nullengine.test.mjs"
+      ],
+      "rationale": "Reuse the shared deterministic 3D math kernel and the W3-VIZ-CAM camera/cinematic systems: eleven camera rigs (orbit through sensor-mounted, reusing the viewport-cameras interior eye points), keyframe animation, arc-length Catmull-Rom cinematic paths, sequence state machines, bookmarks, checksummed camera-state persistence, synchronized viewport groups, split layouts and deterministic capture sessions. All time sources are injected synthetic clocks; capture claims stop at frame manifests — no pixel or encoder claims headlessly."
     }
   ]
 }
