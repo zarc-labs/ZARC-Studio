@@ -1,0 +1,203 @@
+// W1-RENDER: Babylon.js 7.54.3 feature helpers for the photorealistic stack.
+// Every helper validates its inputs and throws an honest error when the installed engine
+// lacks the capability, so callers can never present an unsupported feature as operational.
+// These factories are testable headlessly with Babylon's NullEngine.
+import {thinInstanceMatrices} from './render-config.mjs';
+
+export {thinInstanceMatrices};
+
+// Original analytic sky shader: single-scattering Rayleigh term plus a Henyey-Greenstein
+// Mie phase, horizon density falloff and a bounded sun disc. This is a physically plausible
+// approximation, not a full multiple-scattering atmospheric integration; the inventory
+// records it as such. GLSL is exported so tests can assert the scattering terms exist.
+export const SKY_SHADERS=Object.freeze({
+ vertex:`precision highp float;
+attribute vec3 position;
+uniform mat4 worldViewProjection;
+varying vec3 vDirection;
+void main(void){
+ vDirection=position;
+ gl_Position=worldViewProjection*vec4(position,1.0);
+}`,
+ fragment:`precision highp float;
+varying vec3 vDirection;
+uniform vec3 sunDirection;
+uniform float sunIntensity;
+uniform float rayleighStrength;
+uniform float mieStrength;
+uniform float turbidity;
+uniform vec3 zenithColor;
+uniform vec3 horizonColor;
+const float PI=3.141592653589793;
+void main(void){
+ vec3 direction=normalize(vDirection);
+ vec3 sun=normalize(sunDirection);
+ float height=clamp(direction.y,-1.0,1.0);
+ float sunCos=clamp(dot(direction,sun),0.0,1.0);
+ // Optical-depth approximation: atmosphere denser toward the horizon.
+ float density=mix(1.0,0.12,clamp(height,0.0,1.0));
+ // Rayleigh phase (3/(16pi))(1+cos^2) with a blue-weighted scatter coefficient.
+ vec3 rayleighCoefficient=vec3(5.8,13.5,33.1)/33.1;
+ float rayleighPhase=3.0/(16.0*PI)*(1.0+sunCos*sunCos);
+ // Henyey-Greenstein Mie phase with turbidity-driven anisotropy.
+ float g=clamp(0.78-turbidity*0.06,0.0,0.95);
+ float miePhase=(1.0-g*g)/(4.0*PI*pow(max(1.0+g*g-2.0*g*sunCos,1.0e-4),1.5));
+ vec3 sky=zenithColor*rayleighCoefficient*rayleighCoefficient*rayleighStrength*rayleighPhase*density;
+ sky+=vec3(1.0,0.94,0.86)*mieStrength*miePhase*density*(0.35+0.65*pow(sunCos,6.0));
+ // Horizon whitening and ground-hemisphere darkening.
+ sky=mix(horizonColor,sky,clamp(height*3.0+0.18,0.0,1.0));
+ sky*=mix(0.32,1.0,clamp(height*4.0+0.45,0.0,1.0));
+ // Bounded sun disc plus tight forward glow.
+ float disc=smoothstep(0.99965,0.99985,sunCos);
+ sky+=vec3(1.0,0.97,0.90)*disc*sunIntensity;
+ sky+=vec3(1.0,0.92,0.80)*pow(sunCos,900.0)*0.35*sunIntensity;
+ gl_FragColor=vec4(sky,1.0);
+}`});
+
+export function registerProceduralSkyShaders(B){
+ if(!B||!B.Effect||!B.Effect.ShadersStore)throw Error('Babylon shader store unavailable');
+ B.Effect.ShadersStore.zarcSkyVertexShader=SKY_SHADERS.vertex;
+ B.Effect.ShadersStore.zarcSkyFragmentShader=SKY_SHADERS.fragment;
+ return Object.freeze(['zarcSky']);
+}
+
+export function createProceduralSky(B,scene,options={}){
+ const {name='procedural sky',radius=400,sunDirection=[-.45,-1,.7],sunIntensity=1,rayleighStrength=1,mieStrength=.6,turbidity=1,
+  zenithColor=[.16,.42,.9],horizonColor=[.72,.8,.92]}=options;
+ if(!Number.isFinite(radius)||radius<10||radius>2000)throw Error('Invalid sky radius');
+ if(!Array.isArray(sunDirection)||sunDirection.length!==3||!sunDirection.every(Number.isFinite))throw Error('Invalid sun direction');
+ for(const [key,value] of Object.entries({sunIntensity,rayleighStrength,mieStrength,turbidity})){
+  if(!Number.isFinite(value)||value<0||value>10)throw Error('Invalid sky parameter '+key);}
+ for(const color of [zenithColor,horizonColor]){
+  if(!Array.isArray(color)||color.length!==3||!color.every(n=>Number.isFinite(n)&&n>=0&&n<=1))throw Error('Invalid sky colour');}
+ registerProceduralSkyShaders(B);
+ const mesh=B.MeshBuilder.CreateSphere(name,{diameter:radius*2,segments:24,sideOrientation:B.Mesh.BACKSIDE},scene);
+ mesh.isPickable=false;mesh.infiniteDistance=true;mesh.doNotSyncBoundingInfo=true;
+ const material=new B.ShaderMaterial(name+' material',scene,{vertex:'zarcSky',fragment:'zarcSky'},
+  {attributes:['position'],uniforms:['worldViewProjection','sunDirection','sunIntensity','rayleighStrength','mieStrength','turbidity','zenithColor','horizonColor']});
+ const sun=new B.Vector3(...sunDirection).normalize();
+ material.setVector3('sunDirection',sun);
+ material.setFloat('sunIntensity',sunIntensity);material.setFloat('rayleighStrength',rayleighStrength);
+ material.setFloat('mieStrength',mieStrength);material.setFloat('turbidity',turbidity);
+ material.setColor3('zenithColor',new B.Color3(...zenithColor));material.setColor3('horizonColor',new B.Color3(...horizonColor));
+ material.backFaceCulling=true;material.fogEnabled=false;
+ mesh.material=material;
+ return {mesh,material,
+  setSun(direction){if(!Array.isArray(direction)||direction.length!==3||!direction.every(Number.isFinite))throw Error('Invalid sun direction');
+   material.setVector3('sunDirection',new B.Vector3(...direction).normalize());return this;},
+  setParameter(key,value){if(!['sunIntensity','rayleighStrength','mieStrength','turbidity'].includes(key))throw Error('Unknown sky parameter');
+   if(!Number.isFinite(value)||value<0||value>10)throw Error('Invalid sky parameter value');material.setFloat(key,value);return this;},
+  dispose(){mesh.dispose();material.dispose();}};
+}
+
+// DefaultRenderingPipeline 7.54.3 exposes depthOfField (verified against the installed package);
+// it exposes no motion blur. Focus distance is expressed in millimetres like Babylon expects.
+export function configureDepthOfField(pipeline,{enabled=true,focusDistanceMm=6000,focalLengthMm=50,fStop=2.8,blurLevel=1}={}){
+ if(!pipeline||typeof pipeline!=='object')throw Error('Rendering pipeline is required');
+ if(!pipeline.depthOfField||typeof pipeline.depthOfField!=='object')throw Error('Pipeline lacks depth-of-field support in this engine build');
+ if(!Number.isFinite(focusDistanceMm)||focusDistanceMm<=0||focusDistanceMm>100000)throw Error('Invalid focus distance');
+ if(!Number.isFinite(focalLengthMm)||focalLengthMm<=0||focalLengthMm>2000)throw Error('Invalid focal length');
+ if(!Number.isFinite(fStop)||fStop<=0||fStop>64)throw Error('Invalid aperture');
+ if(!Number.isInteger(blurLevel)||blurLevel<0||blurLevel>2)throw RangeError('Invalid depth-of-field blur level');
+ pipeline.depthOfFieldEnabled=Boolean(enabled);
+ if(enabled){
+  pipeline.depthOfField.focusDistance=focusDistanceMm;
+  pipeline.depthOfField.focalLength=focalLengthMm;
+  pipeline.depthOfField.fStop=fStop;
+  pipeline.depthOfFieldBlurLevel=blurLevel;
+ }
+ return Object.freeze({enabled:Boolean(enabled),focusDistanceMm,focalLengthMm,fStop,blurLevel});
+}
+
+export function createVolumetricScattering(B,scene,camera,emitter,options={}){
+ const {name='volumetric scattering',ratio=1,samples=80,exposure=.28,decay=.96,weight=.32,intensity=.8}=options;
+ if(typeof B.VolumetricLightScatteringPostProcess!=='function')throw Error('Engine lacks volumetric light scattering in this build');
+ if(!camera||!emitter)throw Error('Camera and emitter mesh are required');
+ if(!Number.isFinite(ratio)||ratio<=0||ratio>4)throw Error('Invalid scattering ratio');
+ if(!Number.isInteger(samples)||samples<16||samples>256)throw RangeError('Invalid scattering sample budget');
+ for(const [key,value] of Object.entries({exposure,decay,weight,intensity})){
+  if(!Number.isFinite(value)||value<0||value>10)throw Error('Invalid scattering parameter '+key);}
+ const postProcess=new B.VolumetricLightScatteringPostProcess(name,ratio,camera,emitter,samples,B.Texture.BILINEAR_SAMPLINGMODE,scene.getEngine(),false);
+ postProcess.exposure=exposure;postProcess.decay=decay;postProcess.weight=weight;
+ return {postProcess,
+  setIntensity(value){if(!Number.isFinite(value)||value<0||value>10)throw Error('Invalid scattering intensity');postProcess.weight=value;},
+  dispose(){try{postProcess.dispose(camera);}catch{}}};
+}
+
+export function attachReflectionProbe(B,scene,options={}){
+ const {name='studio reflection probe',size=128,meshes=[],refreshRate=1}=options;
+ if(typeof B.ReflectionProbe!=='function')throw Error('Engine lacks reflection probes in this build');
+ if(![32,64,128,256,512].includes(size))throw RangeError('Invalid probe cube size');
+ if(!Number.isInteger(refreshRate)||refreshRate<0||refreshRate>2)throw RangeError('Invalid probe refresh rate');
+ const probe=new B.ReflectionProbe(name,size,scene);
+ for(const mesh of meshes)if(mesh)probe.renderList.push(mesh);
+ probe.refreshRate=refreshRate;
+ return {probe,
+  addMesh(mesh){if(!mesh)throw Error('Probe mesh is required');probe.renderList.push(mesh);},
+  removeMesh(mesh){const at=probe.renderList.indexOf(mesh);if(at>=0)probe.renderList.splice(at,1);},
+  dispose(){try{probe.dispose();}catch{}}};
+}
+
+// Real Babylon decals projected onto the source surface, replacing a painted ground blob.
+// The caller supplies the occlusion texture (a DynamicTexture in the browser renderer).
+export function createContactDecals(B,scene,{ground,positions,texture,name='contact decal',size=[1.15,.65]}={}){
+ if(!ground||typeof ground!=='object')throw Error('Decal source surface is required');
+ if(!Array.isArray(positions)||!positions.length||positions.length>64)throw Error('Invalid decal position list');
+ if(!texture)throw Error('Decal occlusion texture is required');
+ if(!Array.isArray(size)||size.length!==2||!size.every(n=>Number.isFinite(n)&&n>0))throw Error('Invalid decal size');
+ const material=new B.StandardMaterial(name+' material',scene);
+ material.diffuseColor=B.Color3.Black();material.specularColor=B.Color3.Black();
+ material.disableLighting=true;material.opacityTexture=texture;material.backFaceCulling=false;material.zOffset=-2;
+ const meshes=positions.map((position,i)=>{
+  if(!Array.isArray(position)||position.length!==3||!position.every(Number.isFinite))throw Error('Invalid decal position');
+  const decal=B.CreateDecal(name+' '+i,ground,{position:new B.Vector3(...position),normal:new B.Vector3(0,1,0),size:new B.Vector3(size[0],size[1],1)});
+  decal.material=material;decal.isPickable=false;decal.receiveShadows=false;
+  return decal;});
+ return {meshes,material,
+  setEnabled(enabled){for(const decal of meshes)decal.setEnabled(Boolean(enabled));},
+  dispose(){for(const decal of meshes)decal.dispose();material.dispose();}};
+}
+
+// PBR sub-surface refraction for glass against the current environment cube.
+export function configureGlassRefraction(material,{enabled,indexOfRefraction=1.52,refractionTexture=null,refractionIntensity=.85}={}){
+ if(!material||!material.subSurface)throw Error('Material lacks sub-surface configuration');
+ if(!Number.isFinite(indexOfRefraction)||indexOfRefraction<1||indexOfRefraction>3)throw Error('Invalid index of refraction');
+ if(!Number.isFinite(refractionIntensity)||refractionIntensity<0||refractionIntensity>2)throw Error('Invalid refraction intensity');
+ material.subSurface.isRefractionEnabled=Boolean(enabled);
+ if(enabled){
+  material.subSurface.volumeIndexOfRefraction=indexOfRefraction;
+  material.subSurface.refractionIntensity=refractionIntensity;
+  if(refractionTexture)material.subSurface.refractionTexture=refractionTexture;
+ }
+ return Object.freeze({enabled:Boolean(enabled),indexOfRefraction,refractionIntensity,textureBound:Boolean(enabled&&refractionTexture)});
+}
+
+// PBR sub-surface translucency approximation for interior/soft materials.
+export function configureSubsurface(material,{enabled,intensity=.45,tint=null}={}){
+ if(!material||!material.subSurface)throw Error('Material lacks sub-surface configuration');
+ if(!Number.isFinite(intensity)||intensity<0||intensity>4)throw Error('Invalid translucency intensity');
+ material.subSurface.isTranslucencyEnabled=Boolean(enabled);
+ if(enabled){
+  material.subSurface.translucencyIntensity=intensity;
+  if(tint)material.subSurface.translucencyColor=tint;
+ }
+ return Object.freeze({enabled:Boolean(enabled),intensity,tint:tint??null});
+}
+
+// Enhanced automotive paint: clear coat plus a sheen lobe as a multi-lobe approximation.
+// True flip-flop multi-lobe paint is not implemented; the inventory records this as partial.
+export function configureAutomotivePaint(B,material,{enhanced=false,clearCoatIntensity=.75,clearCoatRoughness=.08,sheenIntensity=.3,sheenColor='#9fc4e8'}={}){
+ if(!B||!B.Color3||typeof B.Color3.FromHexString!=='function')throw Error('Babylon colour namespace unavailable');
+ if(!material||!material.clearCoat)throw Error('Material lacks clear-coat configuration');
+ if(!Number.isFinite(clearCoatIntensity)||clearCoatIntensity<0||clearCoatIntensity>1)throw Error('Invalid clear-coat intensity');
+ if(!Number.isFinite(clearCoatRoughness)||clearCoatRoughness<0||clearCoatRoughness>1)throw Error('Invalid clear-coat roughness');
+ if(!Number.isFinite(sheenIntensity)||sheenIntensity<0||sheenIntensity>2)throw Error('Invalid sheen intensity');
+ material.clearCoat.isEnabled=true;
+ material.clearCoat.intensity=clearCoatIntensity;
+ material.clearCoat.roughness=clearCoatRoughness;
+ if(material.sheen){
+  material.sheen.isEnabled=Boolean(enhanced);
+  if(enhanced){material.sheen.intensity=sheenIntensity;material.sheen.color=B.Color3.FromHexString(sheenColor);}
+ }
+ return Object.freeze({enhanced:Boolean(enhanced),clearCoatIntensity,clearCoatRoughness,sheenIntensity});
+}

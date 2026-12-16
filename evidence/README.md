@@ -210,6 +210,14 @@ Execution: Windows 26H2, Node v26.13.0, branch `mission/demo-ws1`, based on `82b
 - Every surface is labelled SIMULATED / VIRTUAL-ONLY; the runtime session is FIXTURE-class with `real_interop:false`; acceptance is NOT RUN everywhere; generated executable-app artifacts carry `execution:'NOT RUN'`. No pixel, photorealism, physical-qualification or acceptance claims are made; headless NullEngine tests are scene-graph parity only.
 - The legacy W3 harness `tools/w3-demo-a.mjs` still passes 20/20 unchanged.
 
+## Closure wave W8 automated verification entry — 2026-12-16
+
+Execution: Windows, Node v24.22.1, branch `mission/closure-w8` (base `18abc88` + W8 closure commits through `469661a`).
+
+- The full suite was executed with `npm test` (`tools/run-tests.mjs`, all `tests/*.test.mjs`): 2128 tests, 2095 passed, 0 failed, 33 skipped (OpenSSL/browser/environment-conditional skips); exit 0. Verbatim output: `evidence/node-tests-w8-2026-12-16.txt`.
+- A first-pass run of the same tree failed one test (`tests/architecture.test.mjs` publication agreement) because the run began before the boundaries publication was regenerated for the new `tests/de-secure-comms.test.mjs`; the publication was regenerated and committed, and the committed evidence file is the clean re-run on the settled tree. Both runs are disclosed; only the clean run is committed.
+- Per-requirement gates on the same tree: `python tools/register.py --check`, `python tools/verify.py --check` (71 unique requirements; 9 tested; 0 accepted), `python tools/features.py` (39 IMPLEMENTED; 71-requirement matrix), `python tools/baseline.py` (380 requirements; approval PENDING), `python tools/maturity.py --self-test` (20 negative cases) and `--generate` (L1 14, L4 51, L5 6), `python tools/architecture.py --generate --check` (14 layers, 641 files, 1099 edges), `python tools/reuse-catalog.py` — all exit 0.
+- Limits: one internal execution on one workstation, not CI and not an independent review. Requirement verdicts are unchanged (9 of 71 with internal evidence, 62 NOT RUN, none accepted); this run promotes no verdict, confers no acceptance, and the required-verification exceptions stay explicitly open.
 ## Demo-orchestrator integration entry — 2026-12-16
 
 Execution: Windows 26H2, Node v26.13.0, branch `mission/demo-orchestrator`, based on `39c7e4c` (= `mission/demo-integration`). ONE orchestrator drives ALL FIVE demos (mission §51–§55) in a single process per the blueprint purpose ("five end-to-end demonstrations running as ONE integrated demo environment against ONE live virtual car").
