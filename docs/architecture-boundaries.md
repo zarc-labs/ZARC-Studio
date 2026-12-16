@@ -10,14 +10,14 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | domain | 59 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
 | view | 6 | core, domain | refused | Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state. |
 | studio | 26 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
-| services | 8 | core, domain | permitted | Trusted local storage and opt-in collaboration candidate services. No renderer imports or implicit filesystem authority; workspace and project-session services remain planned. |
+| services | 15 | core, domain | permitted | Trusted local storage and opt-in collaboration candidate services. No renderer imports or implicit filesystem authority; workspace and project-session services remain planned. |
 | ui | 4 | core, domain | refused | Reusable browser runtime transport and explicit local draft storage. Never decides native authorization. |
 | cli | 9 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
 | desktop | 12 | core, domain, services, ui, runtime | permitted | Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; isolated native main with explicit one-shot document, local storage-only and revision-scoped presentation docking grants. CommonJS preloads have dedicated tests outside the ES-module graph. Structural checks do not qualify native process isolation. |
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
-| tooling | 50 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
+| tooling | 52 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 4 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 226 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 231 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -151,6 +151,13 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `services/collaboration-http.mjs` imports: services/collaboration-credentials.mjs
 - `services/collaboration-metadata.mjs` imports: lab/twin-registry.mjs, services/collaboration-artifacts.mjs
 - `services/collaboration.mjs` imports: services/collaboration-artifacts.mjs, services/collaboration-metadata.mjs
+- `services/demo-c-campaign.mjs` imports: lab/sdv-bindings.mjs, services/runtime-session-manager.mjs, services/runtime-typed-communication.mjs
+- `services/oaif-compatibility.mjs` imports: none
+- `services/oaif-deep-consumer.mjs` imports: none
+- `services/runtime-bridge-transport.mjs` imports: runtime/bridge.mjs
+- `services/runtime-loopback-transport.mjs` imports: none
+- `services/runtime-session-manager.mjs` imports: none
+- `services/runtime-typed-communication.mjs` imports: services/runtime-session-manager.mjs
 - `services/storage.mjs` imports: lab/project.mjs, services/collaboration-metadata.mjs
 
 ### ui
@@ -195,6 +202,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 
 - `tools/accessibility-browser.mjs` imports: none
 - `tools/browser-smoke.mjs` imports: studio/workspace-presets.mjs, tools/qa-control-snapshot.mjs, tools/qa-dialog-plan.mjs, tools/qa-visual-artifact.mjs, tools/qa-workspace-coverage.mjs
+- `tools/demo-c-campaign.mjs` imports: services/demo-c-campaign.mjs, services/runtime-bridge-transport.mjs, services/runtime-loopback-transport.mjs
 - `tools/e05-architecture-campaign.mjs` imports: lab/architecture-model.mjs, lab/domain.mjs
 - `tools/environment-campaign.mjs` imports: lab/environment-conditions.mjs, lab/environment-generator.mjs, lab/environment-serialization.mjs, lab/environment-validation.mjs
 - `tools/graphics-dependency.mjs` imports: none
@@ -208,6 +216,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/measurement-inspect.mjs` imports: lab/measurement.mjs
 - `tools/measurement-review.mjs` imports: lab/measurement-analysis.mjs, tools/measurement-archive.mjs
 - `tools/native-release.mjs` imports: requirements/artifact-signature.mjs
+- `tools/oaif-conformance-hook.mjs` imports: none
 - `tools/oaif-consume.mjs` imports: tools/oaif-consumer-source.mjs
 - `tools/oaif-consumer-source.mjs` imports: studio/oaif-consumer.mjs
 - `tools/performance-harness.mjs` imports: none
@@ -300,6 +309,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/core.test.mjs` imports: core/bus.mjs, core/clock.mjs, core/errors.mjs, core/schema.mjs
 - `tests/dbc-arxml-profiles.test.mjs` imports: lab/dbc-profile.mjs, lab/network-observations.mjs
 - `tests/debug-coordination.test.mjs` imports: diagnostics/lifecycle.mjs
+- `tests/demo-c-campaign.test.mjs` imports: services/demo-c-campaign.mjs, services/runtime-loopback-transport.mjs
 - `tests/derived-expression.test.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs
 - `tests/desktop-host-cause.test.mjs` imports: core/contracts.mjs, core/errors.mjs, desktop/ipc.mjs, desktop/main.mjs
 - `tests/desktop-workspace-layout.test.mjs` imports: desktop/workspace-layout.mjs
@@ -365,6 +375,8 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/network-observations.test.mjs` imports: lab/network-observations.mjs
 - `tests/network-topology-view.test.mjs` imports: lab/network-observations.mjs
 - `tests/next-studio.test.mjs` imports: desktop/main.mjs, studio/analysis.mjs, studio/engineering.mjs, studio/workspace-presets.mjs, tools/qa-workspace-coverage.mjs
+- `tests/oaif-conformance-hook.test.mjs` imports: tools/oaif-conformance-hook.mjs
+- `tests/oaif-deep-consumer.test.mjs` imports: services/oaif-compatibility.mjs, services/oaif-deep-consumer.mjs
 - `tests/oaif-review-inspection.test.mjs` imports: lab/oaif-review-inspection.mjs
 - `tests/oaif-review-panel.test.mjs` imports: lab/oaif-review-inspection.mjs, studio/oaif-review-panel.mjs
 - `tests/oaif-root-discovery.test.mjs` imports: tools/oaif-consumer-source.mjs
@@ -412,6 +424,8 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/runtime-native-measurement.test.mjs` imports: core/contracts.mjs, desktop/ipc.mjs, lab/measurement.mjs
 - `tests/runtime-observation.test.mjs` imports: core/contracts.mjs, studio/runtime-observation.mjs
 - `tests/runtime-protocol.test.mjs` imports: core/contracts.mjs, runtime/bridge.mjs
+- `tests/runtime-session-manager.test.mjs` imports: services/runtime-loopback-transport.mjs, services/runtime-session-manager.mjs
+- `tests/runtime-typed-communication.test.mjs` imports: services/runtime-session-manager.mjs, services/runtime-typed-communication.mjs
 - `tests/runtime-workspace.test.mjs` imports: core/contracts.mjs, core/saved-project-build.mjs, desktop/ipc.mjs, desktop/main.mjs, lab/project.mjs, services/storage.mjs, ui/runtime-client.mjs
 - `tests/safety-evidence-binding.test.mjs` imports: lab/safety-project.mjs
 - `tests/safety-project.test.mjs` imports: lab/safety-project.mjs
@@ -517,6 +531,10 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/wp08-collaboration-browser.mjs` imports `cli/collaboration.mjs`: The harness reuses the reviewed collaboration entry point to provision and start a session instead of reimplementing it.
 - `tools/wp09-native-provider-benchmark.mjs` imports `runtime/bridge.mjs`: The native provider benchmark supervises the runtime bridge it measures under an explicit operator authorization.
 - `cli/delivery-preview.mjs` imports `contracts/contract-package.mjs`: The explicit offline recipient preview reuses the vendored contract validator; the contracts layer remains independent and has no host authority.
+- `services/runtime-bridge-transport.mjs` imports `runtime/bridge.mjs`: The W2 runtime-session bridge transport wraps the existing runtime bridge mechanisms (discoverRuntime/RuntimeSession, fixed profiles, sha256-chained evidence) instead of inventing a second execution path; Linux/CI-only real-upstream execution stays exactly as the bridge defines it.
+- `tools/demo-c-campaign.mjs` imports `services/demo-c-campaign.mjs`: The mission §53 Demo C campaign CLI runs the reference campaign service headless and writes its honest evidence report.
+- `tools/demo-c-campaign.mjs` imports `services/runtime-loopback-transport.mjs`: The Demo C campaign CLI offers the documented FIXTURE loopback transport for development runs, tagged FIXTURE and never presented as real interop.
+- `tools/demo-c-campaign.mjs` imports `services/runtime-bridge-transport.mjs`: The Demo C campaign CLI can select the real-upstream bridge transport on Linux/CI, which wraps runtime/bridge.mjs through the session transport contract.
 
 ## Rules enforced here
 
