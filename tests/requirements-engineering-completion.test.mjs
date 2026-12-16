@@ -66,6 +66,16 @@ test('DOM-free ReqIF reader refuses malformed, foreign and extended profiles',()
  assert.throws(()=>importReqIF(xml,FakeParser),/Malformed XML/);
 });
 
+test('DOM-free ReqIF validates numeric character references and a broad hierarchy',()=>{
+ const records=Array.from({length:300},(_,i)=>rec('PRQ-'+String(i).padStart(3,'0')));
+ const d={...newDraft(),records};
+ const xml=exportReqIF(d);
+ assert.deepEqual(importReqIF(xml).records,records);
+ for(const invalid of ['&#1;','&#xD800;','&#x110000;','&#xFFFE;','&#X41;']){
+  assert.throws(()=>importReqIF(xml.replace('Statement for PRQ-000',invalid)),/Invalid numeric character reference|Invalid entity reference/);
+ }
+});
+
 test('ReqIF hierarchy depth limit is enforced on export beyond the profile',()=>{
  // A 102-deep chain pushes the exporter recursion past its depth-100 guard.
  const records=[];
