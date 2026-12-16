@@ -1472,6 +1472,32 @@
         "tests/w4-render-surfaces.test.mjs"
       ],
       "rationale": "W4-RENDER studio wiring surface (mission §5): exposes the rendering kernels as declarative scene-surface descriptors and a deterministic config-to-Babylon-object wiring plan consumed by the app shell, with honest per-surface capability status (operational/gated/unavailable plus reasons). No UI controls and no fabricated wiring; surfaces the engine or probes refuse are reported as such."
+    },
+    {
+      "id": "demo-render-kernels",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/demo-render-daynight.mjs",
+        "lab/demo-render-coverage.mjs"
+      ],
+      "tests": [
+        "tests/demo-render-daynight.test.mjs",
+        "tests/demo-render-coverage.test.mjs"
+      ],
+      "rationale": "WS4 Demo E kernels (mission §55): the day/night bridge stepping the admitted environment-conditions solarProfile fixture over one deterministic synthetic day onto the W1 procedural sky, the directional-light declaration and the IBL intensity channel across all seven DAY_PHASES, with engine-probe gating against the installed Babylon.js 7.54.3; and the sensor-coverage overlay deriving frustum/sweep/cone geometry exclusively through the admitted sensor-views builders from validated §20 sensor configurations behind a fail-closed provenance gate. No photorealism, GI or ray-tracing claim; coverage output carries the SIMULATION_ONLY sensor boundary and never invents a footprint."
+    },
+    {
+      "id": "demo-cockpit-views",
+      "decision": "reuse",
+      "layer": "studio",
+      "paths": [
+        "studio/demo-cockpit-views.mjs"
+      ],
+      "tests": [
+        "tests/demo-cockpit-views.test.mjs"
+      ],
+      "rationale": "WS4 demo-shell cockpit surface (mission §55): composes the admitted W3-UX perspectives and DOM-free cockpit models into declarative demo-shell view descriptors, a deterministic wiring plan and a host-timestamped session, admitted through the desktop static-asset allowlist like the W4 render surfaces. Perspectives only reconfigure admitted views over shared project data; declared PARTIAL coverage notes are preserved, timestamps are host-injected, and no wall clock, storage, network or cosmetic engineering control exists."
     }
   ]
 }

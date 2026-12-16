@@ -7,17 +7,17 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | Layer | Files | May import | Node built-ins | Description |
 | --- | --- | --- | --- | --- |
 | core | 16 | nothing | refused | Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry, and the protocol-version-1 contracts shared by every consumer. Environment-neutral, so no Node built-in may appear here. |
-| domain | 130 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
+| domain | 132 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
 | view | 6 | core, domain | refused | Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state. |
-| studio | 29 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
+| studio | 30 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
 | services | 15 | core, domain | permitted | Trusted local storage and opt-in collaboration candidate services. No renderer imports or implicit filesystem authority; workspace and project-session services remain planned. |
 | ui | 4 | core, domain | refused | Reusable browser runtime transport and explicit local draft storage. Never decides native authorization. |
 | cli | 9 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
 | desktop | 12 | core, domain, services, ui, runtime | permitted | Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; isolated native main with explicit one-shot document, local storage-only and revision-scoped presentation docking grants. CommonJS preloads have dedicated tests outside the ES-module graph. Structural checks do not qualify native process isolation. |
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
-| tooling | 67 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
+| tooling | 68 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 289 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 293 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -74,6 +74,8 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/comm-uds.mjs` imports: none
 - `lab/comm-zarc-native.mjs` imports: none
 - `lab/dbc-profile.mjs` imports: none
+- `lab/demo-render-coverage.mjs` imports: lab/sensor-schema.mjs, lab/sensor-views.mjs
+- `lab/demo-render-daynight.mjs` imports: lab/environment-conditions.mjs
 - `lab/digital-twin.mjs` imports: lab/dbc-profile.mjs
 - `lab/domain.mjs` imports: lab/scene-model.mjs
 - `lab/environment-conditions.mjs` imports: lab/environment-random.mjs, lab/environment-surfaces.mjs
@@ -190,6 +192,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `studio/app.mjs` imports: core/assistant-context.mjs, core/source-workbench.mjs, diagnostics/view.mjs, lab/architecture-model.mjs, lab/asset-worker-client.mjs, lab/digital-twin.mjs, lab/domain.mjs, lab/gltf.mjs, lab/measurement-analysis.mjs, lab/measurement.mjs, lab/project.mjs, lab/renderer.mjs, lab/simulation-reference.mjs, lab/vehicle-geometry.mjs, lab/w3-ux-perspectives.mjs, requirements/draft-model.mjs, requirements/trace-model.mjs, studio/analysis.mjs, studio/assistant-workspace.mjs, studio/development.mjs, studio/digital-twin.mjs, studio/ecu-replacement.mjs, studio/engineering.mjs, studio/i18n.mjs, studio/layout-recovery.mjs, studio/measurement-tools.mjs, studio/nested-docking.mjs, studio/project-services.mjs, studio/requirements.mjs, studio/runtime.mjs, studio/scenario-regression.mjs, studio/scene-editor.mjs, studio/scratch-recovery.mjs, studio/service-allocation.mjs, studio/virtual-window.mjs, studio/w3-ux-cockpit.mjs, studio/workspace-presets.mjs
 - `studio/assistant-workspace.mjs` imports: core/assistant-context.mjs, core/assistant-engineering.mjs, core/assistant-policy.mjs
 - `studio/collaboration-launch.mjs` imports: none
+- `studio/demo-cockpit-views.mjs` imports: lab/w3-ux-cockpit.mjs, lab/w3-ux-perspectives.mjs
 - `studio/development.mjs` imports: core/semantic-rename.mjs, ui/runtime-client.mjs
 - `studio/digital-twin.mjs` imports: lab/digital-twin.mjs, lab/electronic-assembly.mjs, lab/gltf.mjs, lab/twin-imports.mjs, lab/twin-registry.mjs, requirements/artifact-signature.mjs, studio/virtual-window.mjs
 - `studio/ecu-replacement.mjs` imports: lab/domain.mjs
@@ -281,6 +284,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/demo-b-headless.mjs` imports: lab/adas-demo-b.mjs
 - `tools/demo-c-campaign.mjs` imports: services/demo-c-campaign.mjs, services/runtime-bridge-transport.mjs, services/runtime-loopback-transport.mjs
 - `tools/demo-d.mjs` imports: diagnostics/export.mjs, diagnostics/fault-tree.mjs, diagnostics/history.mjs, diagnostics/injection.mjs, diagnostics/session.mjs, lab/measurement-advanced.mjs, lab/measurement.mjs, tools/w2-file-store.mjs
+- `tools/demo-e-live.mjs` imports: lab/demo-render-coverage.mjs, lab/demo-render-daynight.mjs, lab/render-features.mjs, lab/sensor-models.mjs, tools/w3-demo-e.mjs
 - `tools/e05-architecture-campaign.mjs` imports: lab/architecture-model.mjs, lab/domain.mjs
 - `tools/environment-campaign.mjs` imports: lab/environment-conditions.mjs, lab/environment-generator.mjs, lab/environment-serialization.mjs, lab/environment-validation.mjs
 - `tools/graphics-dependency.mjs` imports: none
@@ -409,7 +413,11 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/debug-coordination.test.mjs` imports: diagnostics/lifecycle.mjs
 - `tests/demo-b.test.mjs` imports: lab/adas-demo-b.mjs, lab/adas-sha256.mjs
 - `tests/demo-c-campaign.test.mjs` imports: services/demo-c-campaign.mjs, services/runtime-loopback-transport.mjs
+- `tests/demo-cockpit-views.test.mjs` imports: studio/demo-cockpit-views.mjs
 - `tests/demo-d.test.mjs` imports: tools/demo-d.mjs, tools/w2-file-store.mjs
+- `tests/demo-e-live.test.mjs` imports: tools/demo-e-live.mjs, tools/w3-demo-e.mjs
+- `tests/demo-render-coverage.test.mjs` imports: lab/demo-render-coverage.mjs, lab/sensor-models.mjs, lab/sensor-schema.mjs
+- `tests/demo-render-daynight.test.mjs` imports: lab/demo-render-daynight.mjs, lab/environment-conditions.mjs, lab/render-features.mjs
 - `tests/derived-expression.test.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs
 - `tests/desktop-host-cause.test.mjs` imports: core/contracts.mjs, core/errors.mjs, desktop/ipc.mjs, desktop/main.mjs
 - `tests/desktop-workspace-layout.test.mjs` imports: desktop/workspace-layout.mjs
@@ -670,6 +678,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `/lab/renderer.mjs` in `tools/visualization-qualification.mjs`: Browser-origin dynamic import inside a visualization qualification test.
 - `/lab/domain.mjs` in `tools/visualization-qualification.mjs`: Browser-origin dynamic import inside a visualization qualification test.
 - `playwright` in `tools/wp08-collaboration-browser.mjs`, `tools/wp09-asset-worker-browser.mjs`, `tools/wp09-virtual-browser.mjs`, `tools/wp09-windowed-browser.mjs`: Browser automation for the WP08 and WP09 qualification harnesses, provisioned without a lockfile entry by the workflow that runs them.
+- `playwright` in `tools/demo-e-live.mjs`: Demo E live media-export leg: optional browser capture provisioned outside the lockfile by the verifying workflow (no new npm dependency); the leg stays on the INJECTED-STUB surface when Playwright or Chromium is absent.
 - `/lab/asset-worker-client.mjs` in `tools/wp09-asset-worker-browser.mjs`: Browser-origin import of the asset worker client served at the page origin.
 - `/studio/virtual-window.mjs` in `tools/wp09-virtual-browser.mjs`: Browser-origin import of the virtual window composition served at the page origin.
 - `/lab/project.mjs` in `collaboration/collaboration.mjs`: Browser-origin import of the project document by the collaboration page.
@@ -677,6 +686,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `/core/source-workbench.mjs` in `collaboration/collaboration.mjs`: Browser-origin import of line change diffing by the collaboration page.
 - `/lab/twin-registry.mjs` in `collaboration/collaboration.mjs`: Browser-origin import of the asset registry by the collaboration page.
 - `/requirements/draft-model.mjs` in `collaboration/collaboration.mjs`: Browser-origin import of requirement draft comparison by the collaboration page.
+- `/lab/render-features.mjs` in `tools/demo-e-live.mjs`: Browser-origin import of the admitted W1 render features inside the Demo E live capture fixture page.
 
 ## Admitted cross-layer edges
 
