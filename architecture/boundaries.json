@@ -26,16 +26,18 @@
       "description": "Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM.",
       "files": [
         "lab/accessibility-model.mjs",
-        "lab/adas-contract.mjs",
-        "lab/adas-controllers.mjs",
-        "lab/adas-demo-b.mjs",
-        "lab/adas-sha256.mjs",
         "lab/architecture-model.mjs",
         "lab/architecture-topology.mjs",
         "lab/dbc-profile.mjs",
         "lab/digital-twin.mjs",
         "lab/domain.mjs",
+        "lab/environment-conditions.mjs",
+        "lab/environment-generator.mjs",
         "lab/environment-models.mjs",
+        "lab/environment-random.mjs",
+        "lab/environment-serialization.mjs",
+        "lab/environment-surfaces.mjs",
+        "lab/environment-validation.mjs",
         "lab/extension-lifecycle.mjs",
         "lab/extension-sdk-v1.mjs",
         "lab/gltf.mjs",
@@ -54,14 +56,14 @@
         "lab/release-record.mjs",
         "lab/retention-policy.mjs",
         "lab/safety-project.mjs",
+        "lab/scenario-batch.mjs",
+        "lab/scenario-document.mjs",
+        "lab/scenario-opendrive.mjs",
+        "lab/scenario-openscenario.mjs",
+        "lab/scenario-simulation.mjs",
+        "lab/scenario-xml.mjs",
         "lab/sdv-bindings.mjs",
         "lab/security-events.mjs",
-        "lab/sensor-models.mjs",
-        "lab/sensor-recording.mjs",
-        "lab/sensor-rng.mjs",
-        "lab/sensor-scene.mjs",
-        "lab/sensor-schema.mjs",
-        "lab/sensor-views.mjs",
         "lab/si-motion.mjs",
         "lab/signal-views.mjs",
         "lab/simulation-adapters.mjs",
@@ -82,19 +84,23 @@
         "requirements/reqif.mjs",
         "requirements/trace-model.mjs",
         "requirements/upstream-applicability.mjs",
+        "lab/adas-contract.mjs",
+        "lab/adas-controllers.mjs",
+        "lab/adas-demo-b.mjs",
+        "lab/adas-sha256.mjs",
+        "lab/sensor-models.mjs",
+        "lab/sensor-recording.mjs",
+        "lab/sensor-rng.mjs",
+        "lab/sensor-scene.mjs",
+        "lab/sensor-schema.mjs",
+        "lab/sensor-views.mjs",
         "lab/scene-model.mjs",
-        "lab/environment-conditions.mjs",
-        "lab/environment-generator.mjs",
-        "lab/environment-random.mjs",
-        "lab/environment-serialization.mjs",
-        "lab/environment-surfaces.mjs",
-        "lab/environment-validation.mjs",
-        "lab/scenario-batch.mjs",
-        "lab/scenario-document.mjs",
-        "lab/scenario-opendrive.mjs",
-        "lab/scenario-openscenario.mjs",
-        "lab/scenario-simulation.mjs",
-        "lab/scenario-xml.mjs"
+        "lab/measurement-advanced.mjs",
+        "lab/calibration-datasets.mjs",
+        "lab/calibration-external.mjs",
+        "lab/calibration-maps.mjs",
+        "lab/calibration-parameters.mjs",
+        "lab/calibration-simulation.mjs"
       ],
       "may_import": [
         "core"
@@ -457,6 +463,41 @@
       "from": "cli/delivery-preview.mjs",
       "to": "contracts/contract-package.mjs",
       "reason": "The explicit offline recipient preview reuses the vendored contract validator; the contracts layer remains independent and has no host authority."
+    },
+    {
+      "from": "tools/demo-d.mjs",
+      "to": "diagnostics/injection.mjs",
+      "reason": "The Demo D harness (mission §54) composes the virtual diagnostic environment modules into one headless end-to-end scenario."
+    },
+    {
+      "from": "tools/demo-d.mjs",
+      "to": "diagnostics/session.mjs",
+      "reason": "The Demo D harness (mission §54) composes the virtual diagnostic environment modules into one headless end-to-end scenario."
+    },
+    {
+      "from": "tools/demo-d.mjs",
+      "to": "diagnostics/fault-tree.mjs",
+      "reason": "The Demo D harness (mission §54) composes the virtual diagnostic environment modules into one headless end-to-end scenario."
+    },
+    {
+      "from": "tools/demo-d.mjs",
+      "to": "diagnostics/history.mjs",
+      "reason": "The Demo D harness (mission §54) composes the virtual diagnostic environment modules into one headless end-to-end scenario."
+    },
+    {
+      "from": "tools/demo-d.mjs",
+      "to": "diagnostics/export.mjs",
+      "reason": "The Demo D harness (mission §54) composes the virtual diagnostic environment modules into one headless end-to-end scenario."
+    },
+    {
+      "from": "tools/demo-d.mjs",
+      "to": "diagnostics/dtc.mjs",
+      "reason": "The Demo D harness (mission §54) composes the virtual diagnostic environment modules into one headless end-to-end scenario."
+    },
+    {
+      "from": "tools/w2-file-store.mjs",
+      "to": "diagnostics/history.mjs",
+      "reason": "The tooling file store persists and reloads append-only diagnostic history entries and revalidates them on load."
     },
     {
       "from": "services/runtime-bridge-transport.mjs",
