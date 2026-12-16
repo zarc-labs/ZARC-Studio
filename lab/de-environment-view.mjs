@@ -14,6 +14,7 @@ import {
 } from './environment-generator.mjs';
 import {ROAD_SURFACES} from './environment-surfaces.mjs';
 import {simulationConditionContract,deriveFriction,seasonalAppearance} from './environment-conditions.mjs';
+import {validateEnvironment} from './environment-models.mjs';
 
 export const DE_ENVIRONMENT_VIEW='zarc-studio.de-environment-view/1';
 /* Rendered-feature cap for one environment world. The renderer reports any
@@ -303,4 +304,36 @@ export function sensorEnvironmentConfig(contract){
   ambientC:validated.temperatureC,
   interpretation:'Simulated condition contract projected onto the sensor-suite environment input; not a calibrated atmosphere'
  });
+}
+
+/* Environment declaration for the vehicle physics provider from a §13
+   condition contract (physics-vehicle admits environment-models declarations).
+   The contract's temperature becomes the weather facet ambientC consumed by
+   the powertrain thermal model, its surface state selects the road surface
+   band (friction caps) and its precipitation/visibility ride along. Pure
+   data; the declaration validates against environment-models, and any
+   mismatch is refused there rather than clamped. Uncalibrated fixtures. */
+const CONTRACT_SURFACE_TO_KEY=Object.freeze({dry:'dry-asphalt',wet:'wet-asphalt','snow-covered':'snow',ice:'ice'});
+export function contractSurfaceKey(surfaceState){
+ oneOfSurface(surfaceState);
+ return CONTRACT_SURFACE_TO_KEY[surfaceState];
+}
+function oneOfSurface(surfaceState){
+ if(!Object.hasOwn(CONTRACT_SURFACE_TO_KEY,surfaceState))fail('Unknown surface state');
+}
+export function environmentDeclarationFromContract(contract,{surface='dry-asphalt',gradePercent=0,curvatureRadiusM=null}={}){
+ const validated=conditionContractFrom(contract);
+ if(!validated)fail('Environment declaration requires a condition contract');
+ // The declaration carries exactly the admitted environment-models keys; the
+ // contract surface state is projected by the caller choosing `surface`
+ // (contractSurfaceKey maps the §13 vocabulary onto the physics bands). An
+ // out-of-domain declaration is refused by the validator, never clamped.
+ return Object.freeze(validateEnvironment({
+  fidelity:'friction-aware',
+  road:Object.freeze({surface,gradePercent,curvatureRadiusM}),
+  traffic:null,
+  weather:Object.freeze({precipitationIntensityMmPerH:validated.precipitationMmPerH,visibilityM:validated.visibilityM,ambientC:validated.temperatureC}),
+  friction:null,
+  sensor:null
+ }));
 }

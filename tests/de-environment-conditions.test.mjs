@@ -7,8 +7,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 
-import {createConditionState,createConditionsScheduler,simulationConditionContract,physicsFrictionInput,sensorAtmosphereInput,solarProfile} from '../lab/environment-conditions.mjs';
-import {buildEnvironmentView,sensorEnvironmentConfig,environmentFriction,conditionContractFrom} from '../lab/de-environment-view.mjs';
+import {createConditionState,createConditionsScheduler,simulationConditionContract,physicsFrictionInput,sensorAtmosphereInput,physicsWindInput,solarProfile} from '../lab/environment-conditions.mjs';
+import {buildEnvironmentView,sensorEnvironmentConfig,environmentFriction,conditionContractFrom,environmentDeclarationFromContract,contractSurfaceKey} from '../lab/de-environment-view.mjs';
 import {generateEnvironment} from '../lab/environment-generator.mjs';
 import {magicFormulaForce} from '../lab/physics-tires.mjs';
 import {validateSensorConfig} from '../lab/sensor-schema.mjs';
@@ -219,4 +219,23 @@ test('the keyframe scheduler drives dynamic transitions through the view',()=>{
  assert.equal(conditionContractFrom(scheduler.conditionsAt(6)).weather,'rain');
  assert.equal(conditionContractFrom(simulationConditionContract(scheduler.conditionsAt(6))).weather,'rain');
  assert.equal(conditionContractFrom(null),null);
+});
+test('the §13 physics adapters project wind and temperature honestly (S13-08/S13-10)',()=>{
+ const state=createConditionState({windMps:12,windDirectionDeg:225,temperatureC:-2,weather:'rain'});
+ const contract=simulationConditionContract(state);
+ const wind=physicsWindInput(contract);
+ assert.equal(wind.speedMps,12);
+ assert.equal(wind.directionDeg,225);
+ assert.match(wind.convention,/blows toward/);
+ assert.match(wind.interpretation,/never a measured wind/);
+ // The adapter accepts a state, a contract, and refuses null.
+ assert.equal(physicsWindInput(state).speedMps,12);
+ assert.throws(()=>physicsWindInput(null));
+ // Temperature rides the declaration bridge as the physics ambient input.
+ const declaration=environmentDeclarationFromContract(contract,{surface:contractSurfaceKey(contract.surfaceState)});
+ assert.equal(contract.surfaceState,'ice'); // freezing rain at -2 degC
+ assert.equal(declaration.weather.ambientC,-2);
+ assert.equal(contractSurfaceKey('snow-covered'),'snow');
+ assert.throws(()=>contractSurfaceKey('mud'));
+ assert.throws(()=>environmentDeclarationFromContract(state,{surface:'mud'})); // refused by the physics validator, never clamped
 });
