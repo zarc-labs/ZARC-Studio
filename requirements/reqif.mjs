@@ -12,6 +12,90 @@ const attribute=(name,value)=>' '+name+'="'+escapeXml(String(value))+'"';
 const identified=(tag,id,content)=>'<'+tag+attribute('IDENTIFIER',id)+attribute('LAST-CHANGE',stamp)+'>'+content+'</'+tag+'>';
 const element=(tag,content)=>'<'+tag+'>'+content+'</'+tag+'>';
 const ref=(tag,id)=>element(tag,escapeXml(id));
+/* Strict fallback reader for environments without DOMParser (e.g. Node tooling).
+   It accepts only the narrow XML subset the canonical exporter can produce:
+   one default namespace, no comments, processing instructions, DTDs, entity
+   declarations or prefixed names. The nesting guard only bounds recursion on
+   hostile input; it sits far above any document the canonical exporter emits.
+   Acceptance of any import is still governed by the canonical re-export
+   equality check in importReqIF. */
+const parseCanonicalXml=text=>{
+ const fail=m=>{throw Error(m)};
+ const ENT={amp:"&",lt:"<",gt:">",quot:'"',apos:"'"};
+ const ENTITY=/^&(?:amp|lt|gt|quot|apos|#\d{1,7}|#[xX][0-9a-fA-F]{1,6});/;
+ const decode=m=>{
+  const body=m[0].slice(1,-1);
+  if(body[0]!=="#")return ENT[body];
+  const cp=body[1]==="x"?parseInt(body.slice(2),16):parseInt(body.slice(1),10);
+  if(cp<1||cp>0x10ffff|| (cp>=0xd800&&cp<=0xdfff))fail("Invalid numeric character reference");
+  return String.fromCodePoint(cp);
+ };
+ const CONTROL=/[\x00-\x08\x0b\x0c\x0e-\x1f]/;
+ const NAME=/^[A-Za-z_][A-Za-z0-9_.-]*/;
+ let i=0,depth=0;
+ const expect=s=>{if(!text.startsWith(s,i))fail("Malformed XML");i+=s.length};
+ expect('<?xml version="1.0" encoding="UTF-8"?>');
+ expect('\n');
+ const parseName=()=>{const m=NAME.exec(text.slice(i));if(!m)fail("Malformed XML");i+=m[0].length;if(m[0].includes(":"))fail("Prefixed names unsupported");return m[0]};
+ const parseValue=()=>{ // current character is the opening double quote
+  i++;let v="";
+  for(;;){
+   if(i>=text.length)fail("Unterminated attribute value");
+   const c=text[i];
+   if(c==='"'){i++;return v}
+   if(c==="<")fail("Malformed XML");
+   if(CONTROL.test(c))fail("Invalid XML character");
+   if(c==="&"){const m=ENTITY.exec(text.slice(i));if(!m)fail("Invalid entity reference");v+=decode(m);i+=m[0].length;continue}
+   v+=c;i++;
+  }
+ };
+ const parseElement=()=>{
+  if(++depth>512)fail("Document nesting depth limit");
+  expect("<");
+  if(text[i]==="?"||text[i]==="!"||text[i]==="%")fail("Comments, processing instructions and DTDs unsupported");
+  const localName=parseName();
+  const attributes=new Map();
+  let selfClose=false;
+  for(;;){
+   while(text[i]===" "||text[i]==="\t"||text[i]==="\n"||text[i]==="\r")i++;
+   if(text[i]==="/"&&text[i+1]===">"){i+=2;selfClose=true;break}
+   if(text[i]===">"){i++;break}
+   const name=parseName();
+   if(attributes.has(name))fail("Duplicate attribute");
+   if(text[i]!=="=")fail("Malformed XML");
+   i++;
+   while(text[i]===" "||text[i]==="\t")i++;
+   if(text[i]!=='"')fail("Malformed XML");
+   attributes.set(name,parseValue());
+  }
+  const node={localName,namespaceURI:null,attributes,children:[],text:"",hasAttribute:n=>attributes.has(n),getAttribute:n=>attributes.has(n)?attributes.get(n):null};
+  if(selfClose)return node;
+  const parts=[];
+  for(;;){
+   if(i>=text.length)fail("Unterminated element");
+   if(text[i]==="<"){
+    if(text.startsWith("</",i)){
+     i+=2;const close=parseName();
+     if(close!==localName)fail("Mismatched closing tag");
+     if(text[i]!==">")fail("Malformed XML");
+     i++;depth--;node.text=parts.join("");return node;
+    }
+    if(text.startsWith("<!--",i))fail("Comments unsupported");
+    node.children.push(parseElement());continue;
+   }
+   const c=text[i];
+   if(CONTROL.test(c))fail("Invalid XML character");
+   if(c==="&"){const m=ENTITY.exec(text.slice(i));if(!m)fail("Invalid entity reference");parts.push(decode(m));i+=m[0].length;continue}
+   parts.push(c);i++;
+  }
+ };
+ const root=parseElement();
+ if(i<text.length&&!/^\s+$/.test(text.slice(i)))fail("Malformed XML");
+ const ns=root.attributes.get("xmlns")??null;
+ const finish=node=>{let s=node.text;for(const c of node.children)s+=finish(c);node.textContent=s;node.namespaceURI=ns;return s};
+ finish(root);
+ return {documentElement:root,getElementsByTagName:()=>[]};
+};
 export function exportReqIF(d){
  validateDraft(d);
  if(d.records.length>2000)throw Error('ReqIF profile record limit 2000');
@@ -39,8 +123,8 @@ export function exportReqIF(d){
 }
 export function importReqIF(text,Parser=globalThis.DOMParser){
  if(typeof text!=='string'||text.length>5000000||/<!\s*(DOCTYPE|ENTITY)/i.test(text))throw Error('Invalid or unsupported XML');
- if(!Parser)throw Error('XML parser unavailable');
- const doc=new Parser().parseFromString(text,'application/xml');
+ let doc;
+ if(!Parser)doc=parseCanonicalXml(text);else doc=new Parser().parseFromString(text,'application/xml');
  if(doc.getElementsByTagName('parsererror').length)throw Error('Malformed XML');
  const root=doc.documentElement;
  const direct=(node,name)=>Array.from(node.children).filter(x=>x.namespaceURI===NS&&x.localName===name);
