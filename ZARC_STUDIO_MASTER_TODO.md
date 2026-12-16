@@ -9,7 +9,7 @@ Requirement verdicts stay owned by `requirements/register.json` and the ladder i
 a requirement: a task that claims TESTED must name requirements that are already
 TESTED, and ACCEPTED needs a named owner approval. The agent never signs acceptance.
 
-Progress: 1207 tasks; 121 implemented or better; 82 tested or better; 18 blocked; 451 not started.
+Progress: 1207 tasks; 120 implemented or better; 82 tested or better; 18 blocked; 453 not started.
 Blocked and not-applicable tasks are never counted as implemented features.
 
 Planning: 763 tasks name a controlled requirement, 444 argue a disposition for a dimension no requirement covers, 1207 carry a planned acceptance check and 1207 planned evidence artefacts. Planning is prospective:
@@ -589,7 +589,7 @@ not renumbered here; they still gate every task they describe.
 - [ ] MCL-039 — Verify export-format interoperability with independent readers. — `IN_PROGRESS`
 
 ## PHASE 16 — SIMULATION AND VIRTUAL ECU STUDIO
-39 tasks, 6 implemented or better, 0 blocked, 23 requirement-linked, 16 dispositions
+39 tasks, 5 implemented or better, 0 blocked, 23 requirement-linked, 16 dispositions
 
 - [ ] SIM-001 — Define simulation provider interfaces. — `IN_PROGRESS`
 - [ ] SIM-002 — Implement native host simulation. — `IN_PROGRESS`
@@ -597,7 +597,7 @@ not renumbered here; they still gate every task they describe.
 - [ ] SIM-004 — Implement Renode integration. — `IN_PROGRESS`
 - [ ] SIM-005 — Implement QEMU integration. — `IN_PROGRESS`
 - [ ] SIM-006 — Implement virtual vehicle networks. — `IN_PROGRESS`
-- [ ] SIM-007 — Implement virtual sensors. — `IN_PROGRESS`
+- [ ] SIM-007 — Implement virtual sensors.
 - [ ] SIM-008 — Implement virtual actuators. — `IN_PROGRESS`
 - [ ] SIM-009 — Implement virtual gateways. — `IN_PROGRESS`
 - [ ] SIM-010 — Implement environmental model interfaces. — `IN_PROGRESS`
@@ -614,7 +614,7 @@ not renumbered here; they still gate every task they describe.
 - [ ] SIM-021 — Implement simulation replay. — `IN_PROGRESS`
 - [ ] SIM-022 — Implement scenario management. — `IN_PROGRESS`
 - [ ] SIM-023 — Implement parameter sweeps. — `IN_PROGRESS`
-- [x] SIM-024 — Implement reproducible randomized scenarios. — `IMPLEMENTED`
+- [ ] SIM-024 — Implement reproducible randomized scenarios.
 - [x] SIM-025 — Implement bounded fault simulation for isolated models. — `IMPLEMENTED`
 - [ ] SIM-026 — Implement simulation-time synchronization. — `IN_PROGRESS`
 - [ ] SIM-027 — Implement FMI/FMU interoperability.

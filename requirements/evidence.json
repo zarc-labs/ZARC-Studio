@@ -142,17 +142,17 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "docs/feature-status.md": "09b702f521541ce6f092b29501ab9c72e5eb5b0ed8de4ab66d3c0ef05d0a8905"
+          "docs/feature-status.md": "139fcd615fe48d61f96758025da76e819529d13a189addf4020ff9041896a2e1"
         },
-        "tree": "8b0d7e41ac81529630b93cec4f7f2975ab332a9ede1603defb1835223441397e"
+        "tree": "57a5c5cb434072389095d9921086c33fc506b550d90173b8e73e3fb9715e3efe"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
-      "input": "Review of the feature catalog against test evidence after the 2026-12-16 feature-completion increment, which extended docs/feature-status.md with prototype rows for the new contract modules",
+      "input": "Review of the feature catalog against test evidence after the W1-RECONCILE honesty reconciliation of 2026-12-16, which corrected the internal-evidence count in docs/feature-status.md from a stale 26-of-71 snapshot figure to the 9 requirements (6 INTERNAL TEST, 3 INTERNAL REVIEW; 62 NOT RUN) recorded in requirements/trace.json",
       "expected": "Every catalog entry carries a label distinguishing planned, prototype, verified and released states and maps to a test or an explicit non-claim",
-      "actual": "All 20 catalog rows carry one of Planned, Prototype, Verified, Released or Retired; no row claims Verified or Released; the new rows name internal unit tests or explicit non-claims, and the physical-adapter row now states that SIL/MIL/HIL exist only as read-only declarative descriptors",
-      "limitations": "The review was performed by the same agent that wrote the catalog; there is no independent reviewer and no usability study of the labels. Prior record preserved in Git history at 9b12f58258661a17ac6923e56a5c4dba8068c063.",
+      "actual": "All catalog rows carry one of Planned, Prototype, Verified, Released or Retired; no row claims Verified or Released; the register row now cites the trace.json evidence breakdown verbatim and the physical-adapter row states that SIL/MIL/HIL exist only as read-only declarative descriptors",
+      "limitations": "The review was performed by the same agent that wrote the catalog and the corrected figure; there is no independent reviewer and no usability study of the labels. The corrected figure was recomputed directly from requirements/trace.json, not transcribed. The prior record (file digest 09b702f521541ce6f092b29501ab9c72e5eb5b0ed8de4ab66d3c0ef05d0a8905) is preserved in Git history before the W1-RECONCILE correction commit.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-16T00:43:40Z"
+      "timestamp": "2026-12-16T15:44:46Z"
     },
     {
       "verification_id": "V-STU-SDV-003",
