@@ -1154,6 +1154,19 @@
       "rationale": "Reuse the W2-ENVIRONMENT procedural environment generator, condition contracts, scene serialization and validation harness; simulated fixtures only, no photorealism or physical qualification."
     },
     {
+      "id": "de-environment-view",
+      "decision": "adapter",
+      "layer": "domain",
+      "paths": [
+        "lab/de-environment-view.mjs"
+      ],
+      "tests": [
+        "tests/de-environment-render.test.mjs",
+        "tests/de-environment-conditions.test.mjs"
+      ],
+      "rationale": "W1-ENV-WORLD consumption adapter: turns admitted environment documents and condition contracts into renderer view data, physics-kernel collider input, lane/pedestrian queries, tyre-friction input and sensor-suite environment config; pure simulated fixtures, no photorealism or physical qualification."
+    },
+    {
       "id": "w3-scenario-generation",
       "decision": "reuse",
       "layer": "domain",

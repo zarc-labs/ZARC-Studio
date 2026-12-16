@@ -30,6 +30,7 @@
         "lab/architecture-topology.mjs",
         "lab/dbc-profile.mjs",
         "lab/demo-environment-core.mjs",
+        "lab/de-environment-view.mjs",
         "lab/digital-twin.mjs",
         "lab/domain.mjs",
         "lab/environment-conditions.mjs",
