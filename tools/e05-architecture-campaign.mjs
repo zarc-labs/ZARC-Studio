@@ -111,8 +111,9 @@ function runArchitecture(architecture,output,kind){
  // Declared lifecycle scaffolding for the PENDING service and recovery dimensions.
  const project=new Project(snapshot);
  const removed=project.remove(report.ecus[0].id);
- const restored=project.restore(report.ecus[0].id);
- const lifecycle={removedEcu:removed.ecu,impactedServices:removed.services.length,restoredEcu:restored?report.ecus[0].id:null,
+ project.restore(removed.ecu);
+ const lifecycle={removedEcu:removed.ecu,impactedServices:removed.services.length,
+  restoredEcu:project.snapshot().ecus.find(e=>e.id===removed.ecu)?.enabled?removed.ecu:null,
   servicesAvailableAfterRestore:Object.values(availability(project.snapshot())).filter(Boolean).length};
 
  // Deterministic virtual recording (measurement/recording) and its repetition (reproducibility).
