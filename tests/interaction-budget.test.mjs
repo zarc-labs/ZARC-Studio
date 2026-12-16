@@ -68,3 +68,37 @@ test('a valid sample stream keeps admission within limits and reports counts hon
  assert.equal(summary.refused,0);
  assert.equal(summary.qualified,false);
 });
+
+test('nearest-rank p95 includes the exact qualified interaction limit',()=>{
+ const budget=createBudget({interactionLimitMs:20,telemetryBudgetMs:10,simulationBudgetMs:10});
+ for(let i=0;i<18;i++)budget.recordSample(5);
+ budget.recordSample(20);
+ budget.recordSample(100);
+ assert.deepEqual(budget.evaluate(),{status:'WITHIN',p95:20,interactionLimitMs:20});
+ assert.equal(budget.admitBatch('simulation',10).admitted,true);
+});
+
+test('rolling sample window evicts the oldest samples before evaluating the p95',()=>{
+ const budget=createBudget({interactionLimitMs:20,telemetryBudgetMs:10,simulationBudgetMs:10});
+ for(let i=0;i<52;i++)budget.recordSample(40);
+ for(let i=0;i<972;i++)budget.recordSample(5);
+ assert.equal(budget.summary().samples,1024);
+ assert.equal(budget.evaluate().p95,40);
+ assert.equal(budget.admitBatch('telemetry',1).admitted,false);
+ budget.recordSample(5);
+ assert.equal(budget.summary().samples,1024);
+ assert.equal(budget.evaluate().p95,5);
+ assert.equal(budget.admitBatch('telemetry',1).admitted,true);
+ assert.equal(budget.summary().qualified,false);
+});
+
+test('invalid observations and workloads do not mutate samples or admission counts',()=>{
+ const budget=createBudget({interactionLimitMs:20,telemetryBudgetMs:10,simulationBudgetMs:10});
+ budget.recordSample(10);
+ const before=budget.summary();
+ for(const value of [-1,0.5,NaN,Infinity,1001,'10']){
+  assert.throws(()=>budget.recordSample(value),/Invalid interaction sample/);
+  assert.throws(()=>budget.admitBatch('telemetry',value),/Invalid workload duration/);
+ }
+ assert.deepEqual(budget.summary(),before);
+});
