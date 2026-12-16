@@ -10,7 +10,10 @@ import {createReferenceMeasurement,importMeasurementJSON,importMeasurementCSV,ex
 import {findSource,bindCompilerDiagnostics,previewReplacement,sourceLanguage,sourceSymbols,sourceCompletions,formatSourceWhitespace} from '../core/source-workbench.mjs';
 import {createMeasurementCursor,validateCalibration,editCalibration,calibrationTable,measurementCadence,measurementSpectrum,deriveMeasurement,compareCalibration,deriveMeasurementExpression} from '../lab/measurement-analysis.mjs';
 import {measurementStatistics,compareRuns} from '../lab/measurement.mjs';
+import {renderMeasurementViews} from '../lab/instruments.mjs';
 import {parseDatasetText,buildReviewModel} from '../diagnostics/view.mjs';
+import {createDiagnosticSession} from '../diagnostics/session.mjs';
+import {createVirtualDiagnosticEnvironment} from '../diagnostics/injection.mjs';
 import {buildTrace,filterRows,exportCsv} from '../requirements/trace-model.mjs';
 import {mountNativeRuntime} from './runtime.mjs';
 import {mountSceneEditor} from './scene-editor.mjs';
@@ -61,6 +64,7 @@ const pageLabel=id=>t(id);
 const text=(tag,value,cls)=>{const n=document.createElement(tag);n.textContent=String(value??'');if(cls)n.className=cls;return n;};
 const button=(label,action)=>{const b=text('button',label);b.type='button';b.onclick=()=>guard(action);return b;};
 let cockpitBridge=null;
+let corpusDocumentPromise=null;
 const notify=(message,level='info')=>{const n=$('notice'),value=String(message);if(n.textContent!==value)n.textContent=value;if(cockpitBridge)cockpitBridge.notify(value,level);};
 const guard=async fn=>{try{await fn();}catch(e){notify(e?.message??String(e),'error');}};
 // Scene editor (W1-SCENE): every edit routes through mutate(), so scene
@@ -398,9 +402,9 @@ function renderSessionStateWarning(){
  if(scope.textContent!==statement)scope.textContent=statement;
 }
 function restoreArtifacts(a){clearWorkflowReview();clearPortableSession();clearArtifactInventoryView();clearIntegratedReport();restoreSimulationControls(a?.simulationInputs);tablePages=new WeakMap();tableVirtualModes=new WeakSet();tableVirtualViews=new WeakMap();clearInspectedGeometry();$('mediaDescription').value='';clearMediaCompanion();twin.restore(a?.twin);stopVideo();renderer?.cancelAsset();if(['local-hdri','bundled-studio'].includes(renderer?.stats().environmentMode)||hdriBusy){try{renderer.setEnvironment('ldr');$('environmentMode').value='ldr';}catch{}}$('hdriSource').value='';$('hdriLicense').value='';$('hdriAttribution').value='';assetProvenance=null;$('assetSource').value='';$('assetLicense').value='';$('assetAttribution').value='';renderAssetProvenance();additionalEcus=a?.additionalEcus??[];lastTrigger=a?.lastTrigger??null;triggerDirty=a?.triggerDirty??false;scenarioDirty=a?.scenarioDirty??false;scenarioProfiles=structuredClone(a?.scenarioProfiles??[]);scenarioProfilesDirty=a?.scenarioProfilesDirty===true;evidenceEpoch++;evidenceReferences=structuredClone(a?.evidenceReferences??[]);evidenceReferencesDirty=a?.evidenceReferencesDirty===true;inspectedScenarioPackage=null;renderEvidenceReferences();renderScenarioProfiles();$('scenarioDefinition').value=a?.scenarioDefinition??defaultScenario;$('scenarioAssertions').value=a?.scenarioAssertions??'[]';clearScenarioFieldError('scenarioAssertions');clearScenarioFieldError('scenarioDefinition');scenarioAssertionsDirty=a?.scenarioAssertionsDirty??false;$('scenario').value='acceleration';$('triggerEnabled').checked=false;triggerCatalogGeneration=null;viewpoints=a?.viewpoints??[];refreshViewpoints();$('anchorResult').textContent='No distance calculated.';if(renderer){renderer.setSection('off',0);renderer.setGroup('');renderer.setOrbit(false);setWalkthrough(false);$('sectionAxis').value='off';$('geometryGroup').value='';$('orbitCamera').setAttribute('aria-pressed','false');$('orbitCamera').textContent=t('orbitPreview');}sourceDirty=a?.sourceDirty??false;sourceDocs=a?.sourceDocs?structuredClone(a.sourceDocs):[{name:a?.sourceName??'main.c',text:a?.sourceText??'',dirty:a?.sourceDirty??false}];sourceActive=a?.sourceActive??0;notesDirty=a?.notesDirty??false;captureDirty=a?.captureDirty??false;calibrationDirty=a?.calibrationDirty??false;$('sourceName').value=a?.sourceName??'main.c';$('sourceText').value=a?.sourceText??'';$('notes').value=a?.notes??'';$('sourceResults').textContent='';$('compilerLog').value='';$('compilerResult').textContent='';clearCompilerNavigation();invalidateSourceTools();sourcePosition();renderSourceDocs();draft.restore(a?.draft);lastCapture=a?.lastCapture??null;comparison=a?.comparison??null;calibration=a?.calibration??null;calibrationOriginal=a?.calibrationOriginal??null;advancedResult=null;$('advancedResult').textContent='No analysis.';$('advancedExport').disabled=true;
- measurementTools.restore(null,null);recording=null;resetMeasurementCatalog();recordedSeries.clear();cursorQuery=null;clearSamplePages();opts('overlaySignal',[]);$('overlaySummary').replaceChildren();$('histogramRows').replaceChildren();clearEventReplay();clearCampaign();seriesCache=null;analysisKey=null;statsCache=null;analysisResult=null;windowRange=null;opts('recordedSignal',[]);$('recordedRows').replaceChildren();opts('derivedSignal',[]);replayIndex=0;replayControls();$('cursorResult').replaceChildren();$('signalStats').replaceChildren();$('recordingInfo').textContent='No recording loaded in this project.';for(const id of ['measurementExport','measurementJson','analysisExport','applyWindow','resetWindow','cursorA','cursorB'])$(id).disabled=true;chart($('recordedPlot'),[]);resetComparison();if(a?.recording){installRecording(a.recording);measurementTools.restore(a.recording,a.measurementTools);if(visiblePage('measurement'))drawRecorded();}
+ measurementTools.restore(null,null);recording=null;resetMeasurementCatalog();recordedSeries.clear();cursorQuery=null;clearSamplePages();opts('overlaySignal',[]);$('overlaySummary').replaceChildren();$('histogramRows').replaceChildren();clearEventReplay();clearCampaign();seriesCache=null;analysisKey=null;statsCache=null;analysisResult=null;windowRange=null;opts('recordedSignal',[]);$('recordedRows').replaceChildren();opts('derivedSignal',[]);replayIndex=0;replayControls();$('cursorResult').replaceChildren();$('signalStats').replaceChildren();$('recordingInfo').textContent='No recording loaded in this project.';clearMeasurementViews();for(const id of ['measurementExport','measurementJson','analysisExport','applyWindow','resetWindow','cursorA','cursorB'])$(id).disabled=true;chart($('recordedPlot'),[]);resetComparison();if(a?.recording){installRecording(a.recording);measurementTools.restore(a.recording,a.measurementTools);if(visiblePage('measurement'))drawRecorded();}
  opts('calibrationParam',(calibration?.parameters??[]).map(p=>[p.id,p.id+' ('+p.unit+')']));$('calibrationExport').disabled=!calibration;$('calibrationRows').replaceChildren();$('calibrationStatus').textContent='No calibration dataset.';renderCalibration();
- engineering.restore(a?.engineering);development.invalidate();diagnosticModel=a?.diagnosticModel??null;diagnosticInventory=Array.isArray(a?.diagnosticInventory)?structuredClone(a.diagnosticInventory):diagnosticModel?[{id:crypto.randomUUID(),review:diagnosticModel}]:[];renderDiagnostics();stopReplay();renderer?.clearAsset();$('assetInfo').textContent='Reference geometry. No measured vehicle model.';}
+ engineering.restore(a?.engineering);development.invalidate();diagnosticModel=a?.diagnosticModel??null;diagnosticInventory=Array.isArray(a?.diagnosticInventory)?structuredClone(a.diagnosticInventory):diagnosticModel?[{id:crypto.randomUUID(),review:diagnosticModel}]:[];diagSession=null;diagEnvironment=null;$('diagSessionResult').textContent='No request issued.';renderDiagnosticSession();renderDiagnostics();stopReplay();renderer?.clearAsset();$('assetInfo').textContent='Reference geometry. No measured vehicle model.';}
 function ensureTransition({stored=false}={}){if(scenarioJob)throw Error('Cancel or finish the running synthetic scenario before switching projects.');if(capturing||video)throw Error(t('stopRecordingSwitch'));if(draft.busy())throw Error('Finish the local requirements storage request first.');if(assetBusy)throw Error(t('waitAsset'));if(development.active())throw Error('Finish or explicitly close the native development operation before switching.');if(!stored&&projectServices.busy())throw Error('Finish the current storage or build request before switching.');if(['running','paused'].includes(engine.status)&&!confirm(t('confirmSwitch')))return false;return true;}
 function activateWorkspace(next,ids,{stored=false,retainCurrent=true,replaceAll=false,removeId=null,recoveredScratch=null,recoveredArtifacts=null}={}){if(!ensureTransition({stored}))return false;const selectedIndex=next.selected(),config=next.active();if(!config)throw Error('A workspace must contain an active project.');const candidate=new Project(config),nextEngine=createReferenceSimulation(candidate,{vehicleModel:'si-motion/1'});
  if(retainCurrent)projectArtifacts.set(projectId,currentArtifacts());else projectArtifacts.delete(projectId);
@@ -558,7 +562,7 @@ for(const [id,delta] of [['softwareDependencyPrevious',-1],['softwareDependencyN
 function renderProject(){assistant?.refreshScope();const p=project.snapshot(),av=availability(p),e=p.ecus.find(x=>x.id===selected);if(!e)selected=p.ecus[0]?.id??null;const current=p.ecus.find(x=>x.id===selected);
  renderWorkspace();renderBreadcrumb();$('projectTitle').textContent=p.name;$('hudProject').textContent=p.name;$('hudSelection').textContent=current?.name??'No component selected';$('projectMeta').textContent=p.kind+' · '+p.architecture+' · synthetic configuration';$('dirtyState').textContent=dirty?'Configuration not exported':'Configuration retained or exported';renderSessionStateWarning();
  $('renameProject').value=p.name;$('projectJson').textContent=serializeProject(p);$('summary').replaceChildren(...Object.entries(project.compare()).map(([k,v])=>text('p',k+': '+v)));
- const q=$('componentSearch').value.toLowerCase();$('componentList').replaceChildren(...p.ecus.filter(x=>(x.name+' '+x.id).toLowerCase().includes(q)).map(x=>{const b=button(x.name+' · '+(x.enabled?'Enabled':'Disabled'),()=>pick(x.id));b.dataset.ecuId=x.id;b.setAttribute('aria-pressed',String(x.id===selected));return b;}));
+ const q=$('componentSearch').value.toLowerCase();$('componentList').replaceChildren(...p.ecus.filter(x=>componentMatches(p,x,q)).map(x=>{const b=button(x.name+' · '+(x.enabled?'Enabled':'Disabled'),()=>pick(x.id));b.dataset.ecuId=x.id;b.setAttribute('aria-pressed',String(x.id===selected));return b;}));
  $('selectedInfo').replaceChildren(...(current?[text('strong',current.name),text('p',current.id,'hint'),text('p',current.enabled?'Configured enabled':'Configured disabled'),...p.services.filter(s=>s.ecu===selected).map(s=>text('p',s.name+' · '+s.version+' · '+(av[s.id]?'available':'unavailable'),'hint'))]:[text('p','No component selected.')]));
  $('ecuForm').hidden=!current;$('ecuToggle').disabled=!current;$('isolateSelected').disabled=!current||!renderer;$('inspectSelectedHardware').disabled=!current;$('ecuToggle').textContent=current?.enabled?t('disableEcu'):t('restoreEcu');const impactText=current?.enabled?describeEcuImpact(project.preview(current.id)):'';if($('selectedImpact').textContent!==impactText)$('selectedImpact').textContent=impactText;
  opts('ecuReplacementType',replacementTypes(p).map(v=>[v.id,v.name+' · '+v.source]));$('ecuReplacementType').disabled=!current;$('ecuReplace').disabled=!current;
@@ -572,7 +576,15 @@ function renderProject(){assistant?.refreshScope();const p=project.snapshot(),av
  table($('hardwareTable'),['ECU','Declared CPU','Allocated CPU','Configured state'],p.ecus.map(x=>[button(x.name,()=>pick(x.id)),x.cpu,p.services.filter(s=>s.ecu===x.id).reduce((n,s)=>n+s.cpu,0),x.enabled?'Enabled':'Disabled']));
  renderResources(p);renderVendorPackages(p);renderer?.sync(p,selected);renderTwinOverlay(p);refreshGeometryGroups();refreshDetached(true);if(twin.assemblyActive())$('twinModeLegend').textContent=pendingAssembly?.imported?'USER-SUPPLIED GEOMETRY · normalized display, not verified physical CAD or runtime evidence':'SCHEMATIC REFERENCE ASSEMBLY · not actual CAD or runtime evidence';
  sceneEditor?.refresh();}
-$('componentSearch').oninput=()=>{const q=$('componentSearch').value.toLowerCase();$('componentList').replaceChildren(...project.snapshot().ecus.filter(x=>(x.name+' '+x.id).toLowerCase().includes(q)).map(x=>{const b=button(x.name+' · '+(x.enabled?'Enabled':'Disabled'),()=>pick(x.id));b.dataset.ecuId=x.id;b.setAttribute('aria-pressed',String(x.id===selected));return b;}));};
+// Component search covers the declared inspector property values (identity,
+// CPU, placement, enabled state and hosted service properties), not just the
+// component name/id (mission §38).
+function componentMatches(p,x,q){
+ if(!q)return true;
+ const services=p.services.filter(s=>s.ecu===x.id).map(s=>s.name+' '+s.version+' '+s.signal+' '+s.unit).join(' ');
+ return (x.name+' '+x.id+' '+x.cpu+' '+x.xyz.join(' ')+' '+(x.enabled?'enabled':'disabled')+' '+services).toLowerCase().includes(q);
+}
+$('componentSearch').oninput=()=>{const q=$('componentSearch').value.toLowerCase();$('componentList').replaceChildren(...project.snapshot().ecus.filter(x=>componentMatches(project.snapshot(),x,q)).map(x=>{const b=button(x.name+' · '+(x.enabled?'Enabled':'Disabled'),()=>pick(x.id));b.dataset.ecuId=x.id;b.setAttribute('aria-pressed',String(x.id===selected));return b;}));};
 $('newProject').onclick=()=>$('newDialog').showModal();$('newCancel').onclick=()=>$('newDialog').close();$('newForm').onsubmit=e=>{e.preventDefault();guard(()=>{if(switchProject(createProject({name:$('newName').value,kind:$('newKind').value,architecture:$('newArchitecture').value})))$('newDialog').close();});};
 async function readFile(file,limit){if(!file||file.size>limit)throw Error('No file or file exceeds import limit.');return file.text();}
 function onFile(id,limit,handler){$(id).onchange=()=>{const file=$(id).files[0];$(id).value='';if(!file)return;const epoch=++fileEpoch;guard(async()=>{const data=await readFile(file,limit);if(epoch!==fileEpoch)return;await handler(data,file);});};}
@@ -897,7 +909,7 @@ $('scenarioDefinitionExport').onclick=()=>guard(()=>{const segments=scenarioSegm
 let comparison=null,comparisonResult=null,calibration=null,calibrationOriginal=null,advancedResult=null,analysisResult=null,windowRange=null,analysisKey=null,seriesCache=null,statsCache=null,cursorQuery=null;
 const recordedSeries=createRetainedSeriesCache(signalSeries,2);
 function resetComparison(){clearComparisonReview();$('comparisonAligned').checked=false;$('compareRuns').disabled=!recording||!comparison;$('comparisonStatus').textContent=comparison?'Comparison loaded; confirm origins before comparing.':'No comparison loaded.';}
-function installRecording(next){measurementTools.install(next);clearSamplePages();stopReplay();advancedResult=null;$('advancedResult').textContent='No analysis.';$('advancedExport').disabled=true;recording=next;resetMeasurementCatalog();recordedSeries.clear();cursorQuery=null;engineering.recordingChanged();opts('overlaySignal',[['','Off'],...next.catalog.map(d=>[signalKey(d),d.localId+' / '+d.clockDomain+' ('+d.unit+')'])]);$('overlaySignal').value='';installEventReplay(next);opts('derivedSignal',next.catalog.map(d=>[signalKey(d),d.localId+' / '+d.sourceId+' ('+d.unit+')']));analysisKey=null;seriesCache=null;statsCache=null;windowRange=null;analysisResult=null;resetComparison();opts('recordedSignal',next.catalog.map(d=>[signalKey(d),d.localId+' / '+d.sourceId+' ('+d.unit+')']));for(const id of ['measurementExport','measurementJson'])$(id).disabled=false;drawRecorded();}
+function installRecording(next){measurementTools.install(next);clearSamplePages();stopReplay();advancedResult=null;$('advancedResult').textContent='No analysis.';$('advancedExport').disabled=true;recording=next;resetMeasurementCatalog();recordedSeries.clear();cursorQuery=null;engineering.recordingChanged();opts('overlaySignal',[['','Off'],...next.catalog.map(d=>[signalKey(d),d.localId+' / '+d.clockDomain+' ('+d.unit+')'])]);$('overlaySignal').value='';installEventReplay(next);opts('derivedSignal',next.catalog.map(d=>[signalKey(d),d.localId+' / '+d.sourceId+' ('+d.unit+')']));analysisKey=null;seriesCache=null;statsCache=null;windowRange=null;analysisResult=null;resetComparison();opts('recordedSignal',next.catalog.map(d=>[signalKey(d),d.localId+' / '+d.sourceId+' ('+d.unit+')']));for(const id of ['measurementExport','measurementJson'])$(id).disabled=false;setupMeasurementViews(next);drawRecorded();}
 function filteredMeasurementCatalog(){
  const clock=$('measurementCatalogClock').value,query=$('measurementCatalogQuery').value.trim().toLowerCase();
  return (recording?.catalog??[]).filter(d=>(!clock||d.clockDomain===clock)&&(!query||[d.localId,d.sourceId,d.clockDomain,d.unit,d.type].some(v=>String(v??'').toLowerCase().includes(query))));
@@ -982,6 +994,32 @@ function drawRecorded(){const key=$('recordedSignal').value;if(!recording||!key)
  analysisResult={classification:'Retained observation analysis; not qualification',window:windowRange.slice(),cursorA:ca,cursorB:cb,statisticsFullRecording:statsCache,statisticsSelectedWindow:windowStats};
  for(const id of ['applyWindow','resetWindow','analysisExport'])$(id).disabled=false;
 }
+// Mission §30 measurement view surfaces: bounded read-only views over the
+// retained recording (multi-axis, oscilloscope, digital, numeric, gauge).
+function redrawMeasurementViews(){
+ const host=$('measurementViews'),status=$('measurementViewStatus');
+ if(!recording){host.replaceChildren();status.textContent='No recording loaded.';return;}
+ const view=$('measurementView').value,primary=$('recordedSignal').value;
+ const keys=[...$('measurementViewSignals').selectedOptions].map(o=>o.value);
+ if(!keys.length&&primary)keys.push(primary);
+ const definition=recording.catalog.find(d=>signalKey(d)===(primary||keys[0]))??recording.catalog[0];
+ const clockDomain=definition?.clockDomain??'simulation';
+ let nowMs=0;
+ for(let i=recording.events.length-1;i>=0;i--){const e=recording.events[i];if(e.timestamp?.clockDomain===clockDomain&&Number.isFinite(e.timestamp.timeMs)){nowMs=e.timestamp.timeMs;break;}}
+ const result=renderMeasurementViews(host,recording,{view,clockDomain,keys:keys.slice(0,8),key:primary||keys[0]||null,windowMs:10000,nowMs,connected:true});
+ status.textContent=result.status;
+}
+function setupMeasurementViews(next){
+ const select=$('measurementViewSignals');
+ select.replaceChildren(...next.catalog.map(d=>{const o=document.createElement('option');o.value=signalKey(d);o.textContent=d.localId+' / '+d.sourceId+' ('+d.unit+')';return o;}));
+ select.disabled=false;$('measurementViewApply').disabled=false;
+ redrawMeasurementViews();
+}
+function clearMeasurementViews(){
+ $('measurementViews').replaceChildren();
+ const select=$('measurementViewSignals');select.replaceChildren();select.disabled=true;
+ $('measurementViewApply').disabled=true;$('measurementViewStatus').textContent='No recording loaded.';
+}
 function renderOverlay(s,a,b){if(!$('overlayPlot').offsetWidth)return;const key=$('overlaySignal').value;const clear=()=>{$('overlaySampleTable').replaceChildren();$('overlayPrev').disabled=$('overlayNext').disabled=true;$('overlaySampleStatus').textContent='No comparison samples.';overlaySampleKey='';};if(!key){$('overlaySummary').textContent='No comparison selected.';chart($('overlayPlot'),[]);clear();return;}const o=recordedSeries.get(recording,key);if(o.definition.clockDomain!==s.definition.clockDomain){$('overlaySummary').textContent='Different source clock domains — comparison refused.';chart($('overlayPlot'),[]);clear();return;}const prepared=o.plotWindow(windowRange),retained=prepared.retained,points=prepared.points;chart($('overlayPlot'),points,[a,b],windowRange,prepared);const pageKey=JSON.stringify([key,windowRange]);if(pageKey!==overlaySampleKey){overlaySampleKey=pageKey;overlaySamplePage=0;}overlaySamplePage=showSamplePage('overlaySampleTable','overlaySampleStatus','overlayPrev','overlayNext',retained,overlaySamplePage,o.definition);const p=prepared.plot();$('overlaySummary').textContent=o.definition.localId+' · '+o.definition.unit+' · '+o.definition.clockDomain+' · '+p.validCount+' valid samples; independent vertical scale.';}
 $('overlaySignal').onchange=()=>guard(drawRecorded);for(const d of $('overlayPlot').closest('details')?[ $('overlayPlot').closest('details') ]:[])d.addEventListener('toggle',()=>{if(d.open)guard(drawRecorded);});
 function resetWindow(){analysisKey=null;drawRecorded();}
@@ -989,7 +1027,9 @@ $('applyWindow').onclick=()=>guard(()=>{if(!seriesCache)return;const a=Number($(
 $('resetWindow').onclick=()=>guard(resetWindow);
 for(const id of ['cursorA','cursorB'])$(id).onchange=()=>guard(drawRecorded);
 onFile('measurementOpen',16000000,(data,file)=>installRecording(file.name.toLowerCase().endsWith('.csv')?importMeasurementCSV(data):importMeasurementJSON(data)));
-$('recordedSignal').onchange=()=>guard(drawRecorded);
+$('recordedSignal').onchange=()=>guard(()=>{drawRecorded();redrawMeasurementViews();});
+$('measurementView').onchange=()=>guard(redrawMeasurementViews);
+$('measurementViewApply').onclick=()=>guard(redrawMeasurementViews);
 $('measurementExport').onclick=()=>guard(()=>{if(recording)download('zarc-measurement.csv',exportMeasurementCSV(recording),'text/csv');});
 $('measurementJson').onclick=()=>guard(()=>{if(recording)download('zarc-measurement.json',exportMeasurementJSON(recording));});
 $('inspectCapture').onclick=()=>guard(()=>{const r=capturing?capture.export():lastCapture;if(r){installRecording(r);navigate('measurement');}});
@@ -1040,6 +1080,44 @@ function advanced(fn){return ()=>guard(()=>{advancedResult=null;$('advancedExpor
  $('calibrationDifference').onclick=()=>guard(()=>{$('calibrationDiffResult').textContent=json(compareCalibration(calibrationOriginal,calibration));});
  $('calibrationParam').onchange=()=>guard(renderCalibration);$('calibrationExport').onclick=()=>{if(calibration){download('zarc-calibration.json',json(calibration));calibrationDirty=false;}};
 let diagnosticModel=null,diagnosticInventory=[],diagnosticTrace=null;
+// Mission §32: the virtual UDS-style session state machine (diagnostics/
+// session.mjs) visualised as a studio surface. The target is the virtual
+// diagnostic environment over the project's declared ECUs; nothing physical,
+// no transport and no external ECU programming is involved.
+let diagSession=null,diagEnvironment=null;
+function ensureDiagnosticSession(){
+ if(diagSession)return diagSession;
+ const ecus=project.snapshot().ecus.map(e=>({id:e.id,label:e.name}));
+ if(!ecus.length)throw Error('The active project declares no ECUs; open a project with a virtual ECU inventory first.');
+ const channels=ecus.map((e,index)=>({id:'ch-'+index,ecuId:e.id,unit:['m/s','kWh','%'][index%3],nominal:[10,1,80][index%3],tolerance:2,dtcCode:['100001','200002','300003'][index%3]}));
+ diagEnvironment=createVirtualDiagnosticEnvironment({environmentId:'studio-diag-'+projectId,ecus,channels});
+ diagSession=createDiagnosticSession({sessionId:'studio-session',target:diagEnvironment,informationClass:'SIMULATED'});
+ return diagSession;
+}
+function renderDiagnosticSession(){
+ const status=$('diagSessionStatus');
+ if(!diagSession){status.textContent='No virtual session started.';return;}
+ status.textContent='Session '+diagSession.state+' · kind '+diagSession.kind+' · '+diagSession.requestLog.length+' logged requests · SIMULATED, acceptance NOT RUN';
+ const log=$('diagSessionLog');log.replaceChildren();
+ const entries=diagSession.requestLog.slice(-25);
+ if(entries.length)table(log,['Sequence','Service','Declared clock (ms)'],entries.map(e=>[String(e.request.sequence),e.request.service,String(e.request.timeMs)]));
+ else log.append(text('p','No requests logged yet.','hint'));
+}
+function diagnosticRequest(service,params){
+ const session=ensureDiagnosticSession();
+ const timeMs=Number($('diagSessionClock').value);
+ if(!Number.isSafeInteger(timeMs)||timeMs<0)throw Error('The declared session clock must be a non-negative integer number of milliseconds.');
+ const response=session.request(service,params,timeMs);
+ $('diagSessionResult').textContent=json(response);
+ renderDiagnosticSession();
+}
+$('diagSessionStart').onclick=()=>guard(()=>diagnosticRequest('session-control',{action:'start'}));
+$('diagSessionStop').onclick=()=>guard(()=>diagnosticRequest('session-control',{action:'stop'}));
+$('diagSessionKindSet').onclick=()=>guard(()=>diagnosticRequest('session-control',{action:'set-kind',kind:$('diagSessionKind').value}));
+$('diagReadFaults').onclick=()=>guard(()=>diagnosticRequest('read-fault-memory',null));
+$('diagClearFaults').onclick=()=>guard(()=>diagnosticRequest('clear-fault-memory',null));
+$('diagReadHealth').onclick=()=>guard(()=>diagnosticRequest('read-ecu-health',null));
+$('diagInspectState').onclick=()=>guard(()=>diagnosticRequest('inspect-service-state',null));
 function clearIntegratedReport(message='No integrated report prepared.'){
  integratedReportEpoch++;integratedReport=null;$('integratedReportExport').disabled=true;$('integratedReportDetails').textContent='';$('integratedReportStatus').textContent=message;
 }
@@ -1631,6 +1709,16 @@ cockpitBridge=mountCockpit({t,i18n,hooks:{
  closeTab:()=>$('tabClose').click(),
  moveTab:delta=>$(delta<0?'tabEarlier':'tabLater').click(),
  languages:Object.keys(languages),
+ loadCorpus:()=>{
+  // Build-time unit-test corpus manifest (mission §36); fetched only on demand
+  // and cached. A missing manifest is an honest failure, never an empty corpus.
+  if(corpusDocumentPromise)return corpusDocumentPromise;
+  corpusDocumentPromise=fetch('/evidence/test-manifest.json',{cache:'no-store'}).then(response=>{
+   if(!response.ok)throw Error('Corpus manifest unavailable (HTTP '+response.status+'). Run: node tools/de-test-manifest.mjs');
+   return response.json();
+  }).catch(error=>{corpusDocumentPromise=null;throw error;});
+  return corpusDocumentPromise;
+ },
 }});
 shellReady=true;if(visiblePage('vehicle')&&!$('vehicleViewport').hidden)ensureGraphics();startNativeDock();
 let nativeDocumentCandidate=null;
