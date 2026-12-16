@@ -5,6 +5,30 @@ import {performance} from 'node:perf_hooks';
 const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const boundedInt = (value,min,max) => Number.isSafeInteger(value)&&value>=min&&value<=max;
 
+/* STU-PERF (mission S46-03): real per-task CPU accounting on this host. Runs a
+   trusted synchronous workload, observes the process CPU delta around it and
+   compares the measurement against a declared budget. The result is labelled
+   measured-in-this-environment; it is never a hardware or ECU claim. */
+export function measureTaskCpu({name,workload,budgetCpuMs=null,repetitions=1}={}){
+  if(typeof name!=='string'||!name.length||name.length>100)throw Error('Invalid task name');
+  if(typeof workload!=='function')throw Error('Invalid workload');
+  if(!boundedInt(repetitions,1,10))throw Error('Invalid repetition count');
+  if(!(budgetCpuMs===null||typeof budgetCpuMs==='number'&&Number.isFinite(budgetCpuMs)&&budgetCpuMs>0))throw Error('Invalid CPU budget');
+  const runs=[];
+  for(let repetition=0;repetition<repetitions;repetition++){
+    const cpuBefore=process.cpuUsage(),start=performance.now();
+    workload();
+    const cpuAfter=process.cpuUsage(),elapsedMs=performance.now()-start;
+    const delta=process.cpuUsage(cpuBefore);
+    runs.push({repetition:repetition+1,elapsedMs,cpuUserUs:delta.user,cpuSystemUs:delta.system,cpuTotalMs:(delta.user+delta.system)/1000});
+  }
+  const cpuTotalMs=runs.reduce((total,run)=>total+run.cpuTotalMs,0)/runs.length;
+  return {name,basis:'measured-in-this-environment',nodeVersion:process.version,repetitions,runs,
+    meanCpuTotalMs:cpuTotalMs,
+    budget:{declaredCpuMs:budgetCpuMs,status:budgetCpuMs===null?'NOT SET':cpuTotalMs<=budgetCpuMs?'WITHIN':'EXCEEDED'},
+    caveat:'Process-wide CPU counters include harness overhead; not a per-thread or hardware qualification claim.'};
+}
+
 export function summarizeIntervals(samples){
   if(!Array.isArray(samples)||samples.length<1||samples.length>1024||samples.some(x=>!Number.isFinite(x)||x<0))throw Error('Invalid performance samples');
   const sorted=[...samples].sort((a,b)=>a-b);

@@ -173,3 +173,110 @@ test('verification fingerprint detects changes and is honestly non-cryptographic
   assert.equal(invalid.valid,false);
   assert.ok(invalid.reasons.length>0);
 });
+
+/* ---------- mission S45-21: real cryptographic signature verification ---------- */
+import {PLUGIN_SIGNATURE_V1,signPluginManifest,verifyPluginManifestSignature,
+  PLUGIN_CONSUMPTION_V1,bindPluginSurface} from '../lab/w3-plugin-host.mjs';
+
+const ecKeyPair=()=>globalThis.crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);
+const pubJwk=key=>globalThis.crypto.subtle.exportKey('jwk',key.publicKey);
+const boundManifest=(kind,spec,permissions=['read-project'])=>JSON.stringify({apiVersion:1,
+  id:'fictional.bound-'+kind,version:'1.0.0',kind,title:'Bound sample',publisher:'fictional.example-labs',
+  permissions,compatibility:{minHostApi:1,maxHostApi:1},
+  capabilities:[{id:PLUGIN_HOST_V1.kindCapabilities[kind][0],summary:'Declared bound surface',spec}],
+  entry:{mode:'declarative-only',description:'Bounded consumption surface sample'},limits:{maxRecords:8}});
+
+test('ECDSA P-256 signatures verify real manifests and refuse tampering',async()=>{
+  assert.equal(PLUGIN_SIGNATURE_V1.algorithm,'ECDSA-P256-SHA256');
+  assert.equal(PLUGIN_SIGNATURE_V1.cryptographic,true);
+  const text=samplePluginManifestTexts()[0].text;
+  const own=await ecKeyPair();
+  const sig=await signPluginManifest(text,own.privateKey);
+  const ok=await verifyPluginManifestSignature({text,signature:sig,publicKeyJwk:await pubJwk(own)});
+  assert.equal(ok.valid,true);
+  assert.equal(ok.signatureVerified,true);
+  const stranger=await ecKeyPair();
+  const bad=await verifyPluginManifestSignature({text,signature:sig,publicKeyJwk:await pubJwk(stranger)});
+  assert.equal(bad.valid,false); // a different key must not verify
+  const tampered=await verifyPluginManifestSignature({text:text+' ',signature:sig,publicKeyJwk:await pubJwk(own)});
+  assert.equal(tampered.valid,false);
+  assert.ok(tampered.reasons.length>0);
+  const ownPublic=await pubJwk(own);
+  const malformed=await verifyPluginManifestSignature({text,signature:'not base64!!',publicKeyJwk:ownPublic});
+  assert.equal(malformed.valid,false);
+  assert.ok(malformed.reasons.length>0);
+  await assert.rejects(()=>verifyPluginManifestSignature({text,signature:sig,publicKeyJwk:{kty:'RSA'}}),/EC P-256/);
+});
+
+test('admitSigned admits only with a trust-registered signing key and a valid signature',async()=>{
+  const own=await ecKeyPair();
+  const ownPublic=await pubJwk(own);
+  const text=samplePluginManifestTexts()[0].text;
+  const sig=await signPluginManifest(text,own.privateKey);
+  const withKey=[{publisher:'fictional.example-labs',authorized:true,license:'Apache-2.0',signingKey:ownPublic}];
+  const host=createPluginHost({grants:['read-project'],trust:withKey});
+  const admitted=await host.admitSigned({source:'signed:sample',text},sig);
+  assert.equal(admitted.signatureVerified,true);
+  assert.equal(admitted.state,'enabled');
+  // No signing key registered: loud refusal, not silent acceptance.
+  const plain=createPluginHost({grants:['read-project'],trust});
+  await assert.rejects(()=>plain.admitSigned({source:'signed:sample',text},sig),/no registered signing key/);
+  // Bad signature: refused.
+  const badHost=createPluginHost({grants:['read-project'],trust:withKey});
+  const badSig=await signPluginManifest(text+'x',own.privateKey);
+  await assert.rejects(()=>badHost.admitSigned({source:'signed:sample',text},badSig),/signature refused/);
+  // Invalid trust signing key shape is refused at trust validation.
+  assert.throws(()=>decidePluginTrust(JSON.parse(text),[{publisher:'fictional.example-labs',authorized:true,license:'Apache-2.0',signingKey:{kty:'RSA'}}]),/EC P-256/);
+});
+
+/* ---------- mission S45-05/06/07/08/12: runtime consumption surfaces ---------- */
+test('bound kinds dispatch admitted descriptors through the real consumer modules',()=>{
+  assert.equal(PLUGIN_CONSUMPTION_V1.executable,false);
+  const host=createPluginHost({grants:['read-project','export-report','write-draft-notes'],trust});
+  host.admit(boundManifest('simulation-model',{adapters:[
+    {id:'sil-1',fidelity:'SIL',runtime:'reference-provider',capabilities:['signal-injection']},
+    {id:'mil-1',fidelity:'MIL',runtime:'reference-provider',capabilities:['model-execution']},
+    {id:'hil-1',fidelity:'HIL',runtime:'synthetic-fixture',capabilities:['read-only-observation']}]}));
+  const sim=bindPluginSurface(host,'fictional.bound-simulation-model','1.0.0');
+  assert.equal(sim.bound,true);
+  const adapters=sim.invoke().adapters;
+  assert.equal(adapters.length,3);
+  assert.equal(adapters[2].access,'read-only');
+  host.admit(boundManifest('communication-adapter',{profiles:[
+    {name:'main',format:'dbc',text:'VERSION ""\n\nNS_:\n\nBS_:\n\nBU_: ECU\n\nBO_ 100 Msg: 8 ECU\n SG_ Sig : 0|8@1+ (1,0) [0|255] "kph" ECU\n'},
+    {name:'trace',format:'ASC',text:'date Mon Dec 1 00:00:00 2025\nbase hex timestamps absolute\n'}]}));
+  const comm=bindPluginSurface(host,'fictional.bound-communication-adapter','1.0.0');
+  assert.equal(comm.invoke('main').profile.messages.length,1);
+  assert.equal(comm.invoke('trace').inspection.format,'ASC');
+  assert.throws(()=>comm.invoke('missing'),/Unknown declared profile/);
+  host.admit(boundManifest('importer',{format:'vehicle-parameters',maxBytes:262144}));
+  const importer=bindPluginSurface(host,'fictional.bound-importer','1.0.0');
+  assert.match(importer.consumer,/twin-imports/);
+  host.admit(boundManifest('exporter',{formats:['network-xml','trace-json']}));
+  const exporter=bindPluginSurface(host,'fictional.bound-exporter','1.0.0');
+  assert.equal(typeof exporter.invoke('network-xml'),'function');
+  assert.throws(()=>exporter.invoke('signals-yaml'),/not declared by the plugin/);
+  host.admit(boundManifest('automation-workflow',{steps:[{action:'set-parameter',key:'mass',value:1500}]},['read-project','write-draft-notes']));
+  const workflow=bindPluginSurface(host,'fictional.bound-automation-workflow','1.0.0');
+  const run=workflow.invoke([{action:'set-parameter',key:'mass',value:1500},{action:'record-note',note:'bounded note'}]);
+  assert.equal(run.stepsExecuted,2);
+  assert.equal(run.parameters.mass,1500);
+  assert.throws(()=>workflow.invoke([{action:'set-parameter',key:'mass',value:1e9}]),/admitted range/);
+  assert.throws(()=>workflow.invoke([{action:'format-disk'}]),/workflow action|step shape/);
+});
+
+test('descriptor-only kinds and disabled plugins refuse to bind',()=>{
+  const host=createPluginHost({grants:['read-project'],trust});
+  host.admit(samplePluginManifestTexts()[0].text); // sensor: descriptor-only surface
+  host.admit(boundManifest('exporter',{formats:['network-xml']}));
+  assert.throws(()=>bindPluginSurface(host,'fictional.sample-sensor','1.0.0'),/descriptor-only/);
+  host.disable('fictional.bound-exporter','1.0.0');
+  assert.throws(()=>bindPluginSurface(host,'fictional.bound-exporter','1.0.0'),/enabled plugin/);
+  // An invalid declared spec refuses at bind time through the real consumer.
+  const bad=createPluginHost({grants:['read-project'],trust});
+  bad.admit(boundManifest('simulation-model',{adapters:[
+    {id:'x',fidelity:'SIL',runtime:'reference-provider',capabilities:['signal-injection']},
+    {id:'y',fidelity:'MIL',runtime:'not-admitted',capabilities:['model-execution']},
+    {id:'z',fidelity:'HIL',runtime:'synthetic-fixture',capabilities:['read-only-observation']}]}));
+  assert.throws(()=>bindPluginSurface(bad,'fictional.bound-simulation-model','1.0.0'),/Runtime not admitted/);
+});
