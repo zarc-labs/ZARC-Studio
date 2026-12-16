@@ -1,10 +1,14 @@
 import {template,validate} from './domain.mjs';
+import {createScene} from './scene-model.mjs';
 
 /* Portable project documents keep the admitted version-1 configuration only.
    Captures, reports, assets, undo history and simulation state are session data
-   and never travel with a project. Import and export share one UTF-8 byte cap. */
+   and never travel with a project. Import and export share one UTF-8 byte cap.
+   The scene editor document (W1-SCENE) is part of the admitted configuration:
+   hierarchy, transforms, layers, metadata and collision declarations persist
+   with the project and survive save/reopen. */
 export const MAX_PROJECT_BYTES=2000000;
-const PROJECT_CONFIGURATION=Object.freeze(['version','name','kind','architecture','parameters','ecus','services','links','packages']);
+const PROJECT_CONFIGURATION=Object.freeze(['version','name','kind','architecture','parameters','ecus','services','links','packages','scene']);
 /* Persistence scope declaration. Single source of truth for what a portable
    project or workspace document carries and which session state it deliberately
    does not. The Studio UI, docs/project-storage.md and the scope tests read this
@@ -18,6 +22,9 @@ function configuration(source){
  if(!source||typeof source!=='object'||Array.isArray(source))throw new Error('Project document must be a JSON object');
  const copy=clone(source),document={};
  for(const key of PROJECT_CONFIGURATION_FIELDS)document[key]=copy[key];
+ // A document written before the scene editor schema carries no scene; admit
+ // the empty default so every persisted project owns one authoritative scene.
+ document.scene=copy.scene??createScene();
  return document;
 }
 function checked(source){

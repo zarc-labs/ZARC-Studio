@@ -46,6 +46,7 @@
         "lab/release-record.mjs",
         "lab/retention-policy.mjs",
         "lab/safety-project.mjs",
+        "lab/scene-model.mjs",
         "lab/sdv-bindings.mjs",
         "lab/security-events.mjs",
         "lab/si-motion.mjs",

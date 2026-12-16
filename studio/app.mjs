@@ -13,6 +13,7 @@ import {measurementStatistics,compareRuns} from '../lab/measurement.mjs';
 import {parseDatasetText,buildReviewModel} from '../diagnostics/view.mjs';
 import {buildTrace,filterRows,exportCsv} from '../requirements/trace-model.mjs';
 import {mountNativeRuntime} from './runtime.mjs';
+import {mountSceneEditor} from './scene-editor.mjs';
 import {mountProjectServices} from './project-services.mjs';
 import {mountDraft} from './requirements.mjs';
 import {mountDevelopment} from './development.mjs';
@@ -59,6 +60,10 @@ const text=(tag,value,cls)=>{const n=document.createElement(tag);n.textContent=S
 const button=(label,action)=>{const b=text('button',label);b.type='button';b.onclick=()=>guard(action);return b;};
 const notify=message=>{const n=$('notice'),value=String(message);if(n.textContent!==value)n.textContent=value;};
 const guard=async fn=>{try{await fn();}catch(e){notify(e?.message??String(e));}};
+// Scene editor (W1-SCENE): every edit routes through mutate(), so scene
+// changes are transactional, undoable, workspace-persisted and digest-bound.
+let sceneEditor=null;
+sceneEditor=mountSceneEditor({getProject:()=>project,mutate,notify,getRenderer:()=>renderer});
 const json=value=>JSON.stringify(value,null,2);
 function download(name,data,type='application/json'){const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 let tablePages=new WeakMap(),tableVirtualModes=new WeakSet(),tableVirtualViews=new WeakMap();
@@ -563,7 +568,7 @@ function renderProject(){assistant?.refreshScope();const p=project.snapshot(),av
  const architectureInspection=inspectArchitecture(p);$('architectureReport').textContent=json(architectureInspection);renderComponentDependencyView(architectureInspection);refreshArchitectureSnapshot(p);renderTradeoff(p);renderReferenceArchitectureReview(p);table($('variantRows'),['Template','ECUs','Links','Declared CPU','Allocated CPU','Illustrative cost'],buildVariantMatrix(p.kind).map(v=>[button(v.architecture,()=>{const name=p.name+' '+v.architecture+' variant';if(name.length>100)throw Error('Use a shorter active project name before creating a variant.');switchProject(createProject({name,kind:p.kind,architecture:v.architecture}));}),v.ecus,v.networkLinks,v.declaredCpu,v.allocatedCpu,v.illustrativeCost]));
  table($('hardwareTable'),['ECU','Declared CPU','Allocated CPU','Configured state'],p.ecus.map(x=>[button(x.name,()=>pick(x.id)),x.cpu,p.services.filter(s=>s.ecu===x.id).reduce((n,s)=>n+s.cpu,0),x.enabled?'Enabled':'Disabled']));
  renderResources(p);renderVendorPackages(p);renderer?.sync(p,selected);renderTwinOverlay(p);refreshGeometryGroups();refreshDetached(true);if(twin.assemblyActive())$('twinModeLegend').textContent=pendingAssembly?.imported?'USER-SUPPLIED GEOMETRY · normalized display, not verified physical CAD or runtime evidence':'SCHEMATIC REFERENCE ASSEMBLY · not actual CAD or runtime evidence';
-}
+ sceneEditor?.refresh();}
 $('componentSearch').oninput=()=>{const q=$('componentSearch').value.toLowerCase();$('componentList').replaceChildren(...project.snapshot().ecus.filter(x=>(x.name+' '+x.id).toLowerCase().includes(q)).map(x=>{const b=button(x.name+' · '+(x.enabled?'Enabled':'Disabled'),()=>pick(x.id));b.dataset.ecuId=x.id;b.setAttribute('aria-pressed',String(x.id===selected));return b;}));};
 $('newProject').onclick=()=>$('newDialog').showModal();$('newCancel').onclick=()=>$('newDialog').close();$('newForm').onsubmit=e=>{e.preventDefault();guard(()=>{if(switchProject(createProject({name:$('newName').value,kind:$('newKind').value,architecture:$('newArchitecture').value})))$('newDialog').close();});};
 async function readFile(file,limit){if(!file||file.size>limit)throw Error('No file or file exceeds import limit.');return file.text();}
@@ -1602,7 +1607,7 @@ function ensureGraphics(){
   try{
    await loadBabylon();if(appClosed)return;
    const {makeRenderer}=await import('../lab/renderer.mjs');if(appClosed)return;
-   const candidate=await makeRenderer($('vehicleCanvas'),pick,s=>{$('renderState').textContent=s.backend+' · '+(s.idle?'Idle · no GPU frames':s.fps+' FPS')+' · '+s.qualityTier+' · '+(s.asset??('authored reference geometry · '+(s.detail??'initializing')));$('aoStatus').textContent=s.ambientOcclusion??'off';$('environmentStatus').textContent=s.environmentMode??'none';if(renderer&&s.detail!==renderedDetail){renderedDetail=s.detail;refreshGeometryGroups();}},{authoredGeometry:true,onEngineeringPick:id=>guard(()=>twin.pickGeometry(id))});if(appClosed){candidate.dispose();return;}renderer=candidate;renderer.sync(project.snapshot(),selected);renderer.setView($('vehicleView').value);renderTwinOverlay(project.snapshot());renderer.quality($('quality').value);renderer.motion(observation.model.vehicle);if(pendingAssembly)renderer.setEngineeringAssembly(pendingAssembly);graphicsControls();applyDisplay();performance.mark('studio-renderer-ready');
+   const candidate=await makeRenderer($('vehicleCanvas'),pick,s=>{$('renderState').textContent=s.backend+' · '+(s.idle?'Idle · no GPU frames':s.fps+' FPS')+' · '+s.qualityTier+' · '+(s.asset??('authored reference geometry · '+(s.detail??'initializing')));$('aoStatus').textContent=s.ambientOcclusion??'off';$('environmentStatus').textContent=s.environmentMode??'none';if(renderer&&s.detail!==renderedDetail){renderedDetail=s.detail;refreshGeometryGroups();}},{authoredGeometry:true,onEngineeringPick:id=>guard(()=>twin.pickGeometry(id)),onScenePick:id=>guard(()=>sceneEditor.pickFromViewport(id)),onSceneTransform:(id,transform)=>guard(()=>sceneEditor.commitTransform(id,transform))});if(appClosed){candidate.dispose();return;}renderer=candidate;renderer.sync(project.snapshot(),selected);renderer.setView($('vehicleView').value);renderTwinOverlay(project.snapshot());renderer.quality($('quality').value);renderer.motion(observation.model.vehicle);if(pendingAssembly)renderer.setEngineeringAssembly(pendingAssembly);graphicsControls();applyDisplay();performance.mark('studio-renderer-ready');
   }catch(e){if(appClosed)return;graphicsFailed=true;pendingAssembly=null;performance.mark('studio-renderer-unavailable');graphicsDegraded(e);$('asset').disabled=true;$('assetClear').disabled=true;graphicsControls();throw e;}
  });
 }

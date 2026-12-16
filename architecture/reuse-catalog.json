@@ -981,6 +981,30 @@
         "tests/extension-lifecycle.test.mjs"
       ],
       "rationale": "Reuse the declarative package lifecycle store, version coexistence and conversion adapters; admission boundaries unchanged."
+    },
+    {
+      "id": "scene-model",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/scene-model.mjs"
+      ],
+      "tests": [
+        "tests/scene-editor.test.mjs"
+      ],
+      "rationale": "First-party scene domain model for the mission scene editor: bounded schema, hierarchy, transforms and declared extents. New module classified by boundaries.json; no external component is reused and no rendering or physics claim follows from the model."
+    },
+    {
+      "id": "scene-editor",
+      "decision": "reuse",
+      "layer": "studio",
+      "paths": [
+        "studio/scene-editor.mjs"
+      ],
+      "tests": [
+        "tests/scene-editor.test.mjs"
+      ],
+      "rationale": "First-party editor command surface over the scene domain model (create, duplicate, clipboard, group/ungroup, align, transform, layers). New module; editor state is presentation state and never project data or evidence."
     }
   ]
 }

@@ -168,5 +168,16 @@
         }
       ]
     }
-  ]
+  ],
+  "scene": {
+    "version": 1,
+    "layers": [
+      {
+        "id": "layer-default",
+        "name": "Default",
+        "visible": true
+      }
+    ],
+    "entities": []
+  }
 }
