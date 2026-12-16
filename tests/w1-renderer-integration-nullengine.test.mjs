@@ -144,6 +144,8 @@ test('feature status never claims ray tracing, motion blur, SSR, GI or path trac
  assert.equal(features.gpuInstancing.operational,false,'NullEngine caps reject instanced arrays; merge fallback');
  assert.equal(features.gpuInstancing.fallback,'CPU merge batching');
  assert.equal(features.automotivePaint.mode,'standard');
+ assert.equal(features.parallaxMapping.operational,true,'authored bump roles carry engine-native parallax mapping');
+ assert.match(features.parallaxMapping.note,/occlusion parallax not enabled/);
 }));
 
 test('configuration API validates ids and refuses calls after disposal',async()=>{

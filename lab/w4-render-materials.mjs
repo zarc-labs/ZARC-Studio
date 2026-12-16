@@ -130,3 +130,86 @@ export function configureAnisotropy(B,material,{enabled=false,intensity=.5}={}){
  return Object.freeze({enabled,intensity,
   note:'engine anisotropic lobe; tangent direction authoring stays with the caller (texture-driven)'});
 }
+
+// ---------------------------------------------------------------------------
+// R1 closure (mission S05-34): authored interior/exterior material families. Each family is a
+// bounded, procedurally authored PBR configuration (albedo suggestion, metallic/roughness, and
+// the engine lobes that plausibly characterise the surface class). No scanned material assets
+// and no measured BRDF data are claimed; these are plausible engineering presets, not
+// qualification-grade material libraries.
+export const MATERIAL_FAMILIES=Object.freeze({
+ leather:Object.freeze({albedoColor:[.23,.14,.09],metallic:0,roughness:.62,sheen:{enabled:true,intensity:.25},
+  note:'smooth-hide approximation: mid roughness with a faint sheen lobe'}),
+ fabric:Object.freeze({albedoColor:[.35,.36,.4],metallic:0,roughness:.92,sheen:{enabled:true,intensity:.6},
+  note:'woven-textile approximation: high roughness plus a broad sheen lobe'}),
+ plastic:Object.freeze({albedoColor:[.5,.5,.52],metallic:0,roughness:.35,clearCoat:{enabled:true,intensity:.3,roughness:.12},
+  note:'painted-plastic approximation: semi-gloss base with a thin clear coat'}),
+ rubber:Object.freeze({albedoColor:[.08,.08,.08],metallic:0,roughness:.95,
+  note:'matte elastomer approximation: near-diffuse high roughness, no coat'}),
+ 'carbon-fibre':Object.freeze({albedoColor:[.06,.06,.07],metallic:0,roughness:.28,
+  anisotropy:{enabled:true,intensity:.8},clearCoat:{enabled:true,intensity:.9,roughness:.05},
+  note:'woven-carbon approximation: anisotropic lobe (tangent direction must come from the weave texture) under a glossy clear coat'}),
+ metal:Object.freeze({albedoColor:[.72,.72,.74],metallic:1,roughness:.3,
+  note:'brushed-metal approximation: full metallic workflow with mid-low roughness'}),
+ glass:Object.freeze({albedoColor:[.9,.94,.97],metallic:0,roughness:.05,transparency:{mode:'alphaBlend',alpha:.25},
+  note:'alpha-blended glass approximation; refraction of the environment is the sub-surface kernel, not a measured IOR scattering model'})});
+export const MATERIAL_FAMILY_IDS=Object.freeze(Object.keys(MATERIAL_FAMILIES));
+
+// Create a PBR material for one of the admitted families. Caller overrides for albedo/metallic/
+// roughness/alpha are validated by the same bounds as createMetallicRoughnessMaterial.
+export function createMaterialFamily(B,scene,{family,name,albedoColor=null,metallic=null,roughness=null,alpha=null}={}){
+ if(!Object.hasOwn(MATERIAL_FAMILIES,family))throw Error('Unknown material family: '+String(family)+' (admitted: '+MATERIAL_FAMILY_IDS.join(', ')+')');
+ const preset=MATERIAL_FAMILIES[family];
+ const transparency=preset.transparency??{mode:'opaque',alpha:1};
+ const result=createMetallicRoughnessMaterial(B,scene,{
+  name:name??'family '+family,
+  albedoColor:albedoColor??preset.albedoColor,
+  metallic:metallic??preset.metallic,
+  roughness:roughness??preset.roughness,
+  alpha:alpha??transparency.alpha,
+  transparency:transparency.mode});
+ const material=result.material;
+ if(preset.sheen){material.sheen.isEnabled=preset.sheen.enabled;material.sheen.intensity=preset.sheen.intensity;}
+ if(preset.clearCoat){material.clearCoat.isEnabled=preset.clearCoat.enabled;material.clearCoat.intensity=preset.clearCoat.intensity;material.clearCoat.roughness=preset.clearCoat.roughness;}
+ if(preset.anisotropy){material.anisotropy.isEnabled=preset.anisotropy.enabled;material.anisotropy.intensity=preset.anisotropy.intensity;}
+ return Object.freeze({...result,
+  family,
+  familyNote:preset.note,
+  authoring:'procedurally authored family preset; no scanned material assets, no measured material data',
+  state:Object.freeze({...result.state,
+   sheen:preset.sheen?Object.freeze({...preset.sheen}):null,
+   clearCoat:preset.clearCoat?Object.freeze({...preset.clearCoat}):null,
+   anisotropy:preset.anisotropy?Object.freeze({...preset.anisotropy}):null})});
+}
+
+// ---------------------------------------------------------------------------
+// R1 closure (mission S05-33): a bounded automotive paint lobe COMPOSITION kernel — clear coat,
+// sheen and anisotropic reflection configured together on one PBR material with validated bounds
+// and read-back. This is a composite approximation of the engine's individual lobes; it is not a
+// measured multi-lobe flip-flop BRDF and the returned record says so.
+export function configureAutomotivePaintStack(B,material,{
+ clearCoat={enabled:true,intensity:.7,roughness:.08},
+ sheen={enabled:false,intensity:.3},
+ anisotropy={enabled:false,intensity:.5}}={}){
+ requirePBR(material);
+ const coat=finite('clear-coat intensity',clearCoat.intensity??0,0,1);
+ const coatRoughness=finite('clear-coat roughness',clearCoat.roughness??.08,0,1);
+ if(typeof clearCoat.enabled!=='boolean')throw Error('Invalid clear-coat flag');
+ const sheenIntensity=finite('sheen intensity',sheen.intensity??0,0,1);
+ if(typeof sheen.enabled!=='boolean')throw Error('Invalid sheen flag');
+ const anisoIntensity=finite('anisotropic intensity',anisotropy.intensity??0,0,2);
+ if(typeof anisotropy.enabled!=='boolean')throw Error('Invalid anisotropic flag');
+ material.clearCoat.isEnabled=clearCoat.enabled;
+ if(clearCoat.enabled){material.clearCoat.intensity=coat;material.clearCoat.roughness=coatRoughness;}
+ material.sheen.isEnabled=sheen.enabled;
+ if(sheen.enabled)material.sheen.intensity=sheenIntensity;
+ if(material.anisotropy){material.anisotropy.isEnabled=anisotropy.enabled;if(anisotropy.enabled)material.anisotropy.intensity=anisoIntensity;}
+ return Object.freeze({
+  clearCoat:Object.freeze({enabled:clearCoat.enabled,intensity:clearCoat.enabled?coat:0,roughness:coatRoughness}),
+  sheen:Object.freeze({enabled:sheen.enabled,intensity:sheen.enabled?sheenIntensity:0}),
+  anisotropy:material.anisotropy?Object.freeze({enabled:anisotropy.enabled,intensity:anisotropy.enabled?anisoIntensity:0}):null,
+  applied:Object.freeze({clearCoatIntensity:material.clearCoat.intensity,clearCoatRoughness:material.clearCoat.roughness,
+   sheenIntensity:material.sheen.intensity,anisotropyIntensity:material.anisotropy?.intensity??null}),
+  note:'composite approximation from the engine clear-coat, sheen and anisotropic lobes; not a '
+   +'measured multi-lobe flip-flop automotive BRDF, no flake microfacet integration'});
+}
