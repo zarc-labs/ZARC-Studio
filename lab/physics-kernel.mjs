@@ -11,16 +11,20 @@
    - Dynamic bodies are spheres only. Static colliders are planes, axis-aligned
      boxes and one bilinear heightfield. No dynamic boxes, convex hulls,
      meshes or soft bodies.
-   - Discrete collision detection with a configurable sub-step count. No true
-     continuous collision detection (S15-12 is mitigated, not solved); callers
-     needing tunnelling safety must sub-step so that relative motion per step
-     stays below the smallest collider feature.
+   - Collision detection is discrete with a configurable sub-step count, plus
+     a swept-volume continuous pass (S15-12): before every position integration
+     a moving sphere whose per-step travel exceeds half its radius is swept
+     against planes, AABB boxes (exact Minkowski ray casts), dynamic spheres
+     (exact relative-motion quadratic) and the bilinear heightfield (a bounded
+     sampled-and-bisected approximation, published). A swept hit stops the
+     normal velocity component at the contact (restitution 0) and is recorded
+     as a ccd event; rotational tunnelling and swept capsules are not covered.
    - Sequential-impulse solver with a fixed iteration count and a fixed
      contact order (body insertion order). Convergence is not guaranteed for
      large stacked stacks; the kernel is an educational fixture.
    - Semi-implicit (symplectic) Euler integration. Energy is not conserved by
      the integrator itself; restitution and friction are impulse-level models.
-   - No sleeping, no joints solver stacks, no CCD, no friction anisotropy.
+   - No sleeping, no joints solver stacks, no friction anisotropy.
    - Deterministic: pure arithmetic, no clock, no randomness, no iteration
      over unordered structures. Identical setups produce identical states. */
 
@@ -257,6 +261,99 @@ export function createWorld({ gravity = [0, -GRAVITY_DEFAULT, 0] } = {}) {
     },
     /** Ground height/normal at (x, z); null when no heightfield is set. */
     ground(x, z) { return heightfield ? heightfieldSample(heightfield, x, z) : null; },
+    /**
+     * Swept-sphere continuous cast (S15-12): earliest time-of-impact fraction
+     * t in [0, maxT] for a sphere of radiusM travelling from `position` by
+     * `displacement`. Exact analytic tests against planes (signed-distance
+     * linear solve), AABB boxes (Minkowski-expanded slab ray cast) and dynamic
+     * spheres (relative-motion quadratic). The bilinear heightfield is tested
+     * by bounded sampling along the sweep with bisection refinement — a
+     * published approximation, not an exact bilinear-surface solve. Dynamic
+     * bodies other than the source are swept with their own step displacement.
+     */
+    sweptSphereCast({ position, displacement, radiusM, excludeBodyId = null, others = null, maxT = 1 } = {}) {
+      const p0 = vec(position, 'cast position'), d = vec(displacement, 'cast displacement');
+      if (!finite(radiusM, ...KERNEL_LIMITS.sphereRadiusM)) fail('Cast radius outside published limits');
+      if (!finite(maxT, 0, 4)) fail('Cast time bound outside published limits');
+      let best = null;
+      const consider = (t, normal, colliderId, bodyId) => {
+        if (Number.isFinite(t) && t >= 0 && t <= maxT && (!best || t < best.t - 1e-12)) best = { hit: true, t, normal, colliderId, bodyId, point: add(p0, scale(d, t)) };
+      };
+      for (const s of statics) {
+        if (s.kind === 'plane') {
+          const denom = dot(s.normal, d);
+          if (denom < -1e-12) {
+            const t = (s.offset + radiusM - dot(s.normal, p0)) / denom;
+            consider(t, scale(s.normal, -1), s.id, null);
+          }
+        } else {
+          // Minkowski sum: expanded AABB slab ray cast against the sphere centre path.
+          let tmin = -Infinity, tmax = Infinity, entryAxis = -1, entrySign = 1;
+          for (let i = 0; i < 3; i++) {
+            const lo = s.min[i] - radiusM, hi = s.max[i] + radiusM;
+            if (Math.abs(d[i]) < 1e-12) {
+              if (p0[i] < lo || p0[i] > hi) { tmin = Infinity; break; }
+              continue;
+            }
+            let t0 = (lo - p0[i]) / d[i], t1 = (hi - p0[i]) / d[i], sign = 1;
+            if (t0 > t1) { [t0, t1] = [t1, t0]; sign = -1; }
+            if (t0 > tmin) { tmin = t0; entryAxis = i; entrySign = sign; }
+            tmax = Math.min(tmax, t1);
+          }
+          if (tmin <= tmax && entryAxis >= 0 && tmin > 0) {
+            consider(tmin, [entryAxis === 0 ? entrySign : 0, entryAxis === 1 ? entrySign : 0, entryAxis === 2 ? entrySign : 0], s.id, null);
+          }
+        }
+      }
+      // Dynamic sphere pairs: exact relative-motion quadratic. Callers may
+      // pass the other bodies' step displacements (`others`); by default the
+      // other spheres are treated as static for the cast (published).
+      const otherDisp = new Map((Array.isArray(others) ? others : []).map(o => [o.id, vec(o.displacement, 'other displacement')]));
+      for (const b of bodies) {
+        if (b.id === excludeBodyId) continue;
+        const e = otherDisp.get(b.id) ?? [0, 0, 0];
+        const w = sub(p0, b.position), u = sub(d, e);
+        const R = radiusM + b.shape.radiusM;
+        const a = dot(u, u), bq = 2 * dot(w, u), c = dot(w, w) - R * R;
+        if (c < 0) continue; // already overlapping: the discrete contact path owns it
+        if (a < 1e-18) continue;
+        const disc = bq * bq - 4 * a * c;
+        if (disc < 0) continue;
+        const t = (-bq - Math.sqrt(disc)) / (2 * a);
+        if (t < 0) continue;
+        const hit = add(p0, scale(d, t));
+        // Solver convention (matching the discrete pair path): the normal points
+        // from the swept body INTO the other collider.
+        consider(t, norm(sub(b.position, hit)), null, b.id);
+      }
+      if (heightfield) {
+        // Bounded sampled sweep with bisection refinement (published approximation).
+        const samples = KERNEL_LIMITS.maxRaycastSteps;
+        let prevT = 0, prevF = null;
+        for (let i = 0; i <= samples; i++) {
+          const t = (i / samples) * maxT;
+          const p = add(p0, scale(d, t));
+          const g = heightfieldSample(heightfield, p[0], p[2]);
+          const f = p[1] - g.height - radiusM;
+          if (f <= 0) {
+            let lo = prevT, hi = t;
+            for (let it = 0; it < 32; it++) {
+              const mid = (lo + hi) / 2;
+              const pm = add(p0, scale(d, mid));
+              const gm = heightfieldSample(heightfield, pm[0], pm[2]);
+              if (pm[1] - gm.height - radiusM <= 0) hi = mid; else lo = mid;
+            }
+            const hit = add(p0, scale(d, hi));
+            const gh = heightfieldSample(heightfield, hit[0], hit[2]);
+            consider(hi, scale(gh.normal, -1), heightfield.id, null);
+            break;
+          }
+          prevT = t; prevF = f;
+        }
+        void prevF;
+      }
+      return best ?? { hit: false, t: null, normal: null, colliderId: null, bodyId: null, point: null };
+    },
     raycast({ origin, direction, maxDistanceM = 100 } = {}) {
       const o = vec(origin, 'ray origin'), d = norm(vec(direction, 'ray direction'));
       if (!finite(maxDistanceM, 0.01, 10000)) fail('Raycast distance outside published limits');
@@ -492,6 +589,28 @@ export function createWorld({ gravity = [0, -GRAVITY_DEFAULT, 0] } = {}) {
         if (b) b.position = add(b.position, scale(corr, b.invMass / invMassSum));
       }
       events.contacts = contacts.length;
+      // 4b. Swept-volume CCD pass (S15-12): fast movers (travel > radius/2) are
+      // swept before integration; a hit parks the body at the contact point and
+      // cancels the inward normal velocity component (restitution 0, published).
+      const ccdEvents = [];
+      for (const b of bodies) {
+        const disp = scale(b.velocity, dt);
+        const travel = len(disp);
+        if (travel <= b.shape.radiusM * 0.5) continue;
+        const cast = world.sweptSphereCast({
+          position: b.position, displacement: disp, radiusM: b.shape.radiusM, excludeBodyId: b.id,
+          others: bodies.filter(o => o.id !== b.id).map(o => ({id: o.id, displacement: scale(o.velocity, dt)}))
+        });
+        if (cast.hit) {
+          b.position = add(b.position, scale(disp, cast.t));
+          // Normals point body-into-collider (solver convention): motion INTO
+          // the collider has a positive projection and is cancelled.
+          const vn = dot(b.velocity, cast.normal);
+          if (vn > 0) b.velocity = sub(b.velocity, scale(cast.normal, vn));
+          ccdEvents.push({bodyId: b.id, colliderId: cast.colliderId, otherBodyId: cast.bodyId, tFraction: cast.t});
+        }
+      }
+      events.ccd = ccdEvents;
       for (const b of bodies) {
         b.position = add(b.position, scale(b.velocity, dt));
         b.quaternion = qIntegrate(b.quaternion, b.angularVelocity, dt);
