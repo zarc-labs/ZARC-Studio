@@ -191,6 +191,7 @@ export function safetyEvidenceBinding(p,references,identity){
  const n=validateSafetyProject(p);
  const digest=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
  if(!identity||typeof identity.projectId!=='string'||!identity.projectId.trim()||identity.projectId.length>128||!digest(identity.projectSha256))fail('invalid project identity');
+ if(identity.projectSha256!==n.vehicleProjectSha256)fail('project identity differs from safety project vehicle configuration');
  if(!Array.isArray(references)||references.length>64)fail('invalid retained evidence references');
  const known=new Map();
  for(const reference of references){
