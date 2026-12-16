@@ -1,0 +1,1896 @@
+{
+  "schema": 1,
+  "generated": "2026-12-16T21:02:49.842Z",
+  "generator": "tools/de-issue-register.mjs",
+  "tool": "GitHub CLI (gh) issue list; read-only",
+  "repositories": [
+    {
+      "repo": "zarc-labs/ZARC",
+      "open": {
+        "state": "open",
+        "issues": [
+          {
+            "assignees": [],
+            "createdAt": "2026-12-14T20:54:11Z",
+            "labels": [],
+            "number": 1275,
+            "state": "OPEN",
+            "title": "[P0] Investigate Ubuntu 26.04 host guest resource-budget verification regression",
+            "updatedAt": "2026-12-16T01:17:54Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-14T20:08:14Z",
+            "labels": [],
+            "number": 1269,
+            "state": "OPEN",
+            "title": "[P0][Production] Coordinate controlled zero-legacy structural migration across OAIF, ZARC and ZARC-Studio",
+            "updatedAt": "2026-12-14T20:08:14Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-14T18:26:48Z",
+            "labels": [],
+            "number": 1262,
+            "state": "OPEN",
+            "title": "Classify and resolve baseline Python static screening findings",
+            "updatedAt": "2026-12-14T18:26:48Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-14T18:07:34Z",
+            "labels": [],
+            "number": 1254,
+            "state": "OPEN",
+            "title": "Make the documented full Python test environment reproducible",
+            "updatedAt": "2026-12-14T20:57:56Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-13T20:25:44Z",
+            "labels": [],
+            "number": 1231,
+            "state": "OPEN",
+            "title": "[P0][S1][WP31–36] Establish independent OAIF specification authority and migrate consumers",
+            "updatedAt": "2026-12-15T19:20:58Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-13T20:09:13Z",
+            "labels": [],
+            "number": 1230,
+            "state": "OPEN",
+            "title": "[P1][WP50-53] Offline adoption, documentation, governance and external review",
+            "updatedAt": "2026-12-14T17:18:54Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-13T20:09:08Z",
+            "labels": [],
+            "number": 1229,
+            "state": "OPEN",
+            "title": "[P0][WP43-48] Verification, reproducible builds and coordinated release engineering",
+            "updatedAt": "2026-12-15T18:46:18Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-13T20:09:05Z",
+            "labels": [],
+            "number": 1228,
+            "state": "OPEN",
+            "title": "[P0][WP37-41] Runtime reliability, performance and defensive assurance",
+            "updatedAt": "2026-12-14T17:28:44Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-13T20:09:03Z",
+            "labels": [],
+            "number": 1227,
+            "state": "OPEN",
+            "title": "[P0][WP31-36] Public interface, compatibility and independent conformance",
+            "updatedAt": "2026-12-14T17:28:46Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-13T20:09:02Z",
+            "labels": [],
+            "number": 1226,
+            "state": "OPEN",
+            "title": "[P0][WP24-30] Paired code quality and architectural consistency closure",
+            "updatedAt": "2026-12-13T20:30:13Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-13T20:09:00Z",
+            "labels": [],
+            "number": 1225,
+            "state": "OPEN",
+            "title": "[P2][WP20/22/23] Assurance, external prototype and final product qualification",
+            "updatedAt": "2026-12-15T15:58:20Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-13T20:08:57Z",
+            "labels": [],
+            "number": 1224,
+            "state": "OPEN",
+            "title": "[P1][WP13/14/17] Native diagnostics, deployment and scenario qualification",
+            "updatedAt": "2026-12-14T10:38:46Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-13T20:08:55Z",
+            "labels": [],
+            "number": 1223,
+            "state": "OPEN",
+            "title": "[P1][WP10/11/12] Native SDK, memory and accelerator residuals",
+            "updatedAt": "2026-12-14T17:16:26Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-13T20:08:49Z",
+            "labels": [],
+            "number": 1222,
+            "state": "OPEN",
+            "title": "[P0][WP01/03/15] Exact-revision evidence and synchronized provider qualification",
+            "updatedAt": "2026-12-16T01:21:19Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-13T20:08:46Z",
+            "labels": [],
+            "number": 1221,
+            "state": "OPEN",
+            "title": "[P0][CI] Mandatory pre-main integration and single main verification workflow",
+            "updatedAt": "2026-12-14T18:32:49Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-13T20:03:03Z",
+            "labels": [],
+            "number": 1219,
+            "state": "OPEN",
+            "title": "[MASTER][S0–S5] ZARC / Studio roadmap, OAIF transition and verification closure",
+            "updatedAt": "2026-12-15T16:39:27Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-13T19:57:37Z",
+            "labels": [],
+            "number": 1217,
+            "state": "OPEN",
+            "title": "RFC: Establish OAIF (Open Automotive Interface Framework) as the global interface standard and technical namespace",
+            "updatedAt": "2026-12-15T19:20:56Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-13T19:44:59Z",
+            "labels": [
+              {
+                "id": "LA_kwDOV94UqM8AAAADFYu7Jg",
+                "name": "enhancement",
+                "description": "New feature or request",
+                "color": "a2eeef"
+              }
+            ],
+            "number": 1216,
+            "state": "OPEN",
+            "title": "[P0][Quality] Final exact-revision audit and closure of all code-quality work",
+            "updatedAt": "2026-12-13T20:29:21Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-13T19:44:57Z",
+            "labels": [
+              {
+                "id": "LA_kwDOV94UqM8AAAADFYu7Jg",
+                "name": "enhancement",
+                "description": "New feature or request",
+                "color": "a2eeef"
+              }
+            ],
+            "number": 1215,
+            "state": "OPEN",
+            "title": "[P2][Quality] Audit documentation, terminology, configuration and source hygiene",
+            "updatedAt": "2026-12-14T15:08:31Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-13T19:44:56Z",
+            "labels": [
+              {
+                "id": "LA_kwDOV94UqM8AAAADFYu7Jg",
+                "name": "enhancement",
+                "description": "New feature or request",
+                "color": "a2eeef"
+              }
+            ],
+            "number": 1214,
+            "state": "OPEN",
+            "title": "[P1][Quality] Reconcile test naming, discovery, coverage and build/CI consistency",
+            "updatedAt": "2026-12-14T17:22:17Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-13T19:44:54Z",
+            "labels": [
+              {
+                "id": "LA_kwDOV94UqM8AAAADFYu7Jg",
+                "name": "enhancement",
+                "description": "New feature or request",
+                "color": "a2eeef"
+              }
+            ],
+            "number": 1213,
+            "state": "OPEN",
+            "title": "[P0][Quality] Complete native C/C++ coding and build-context assurance review",
+            "updatedAt": "2026-12-13T20:29:25Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-13T19:44:53Z",
+            "labels": [
+              {
+                "id": "LA_kwDOV94UqM8AAAADFYu7Jg",
+                "name": "enhancement",
+                "description": "New feature or request",
+                "color": "a2eeef"
+              }
+            ],
+            "number": 1212,
+            "state": "OPEN",
+            "title": "[P0][Quality] Audit runtime data types, units, timing and resource lifecycle",
+            "updatedAt": "2026-12-13T20:29:28Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-13T19:44:52Z",
+            "labels": [
+              {
+                "id": "LA_kwDOV94UqM8AAAADFYu6zw",
+                "name": "bug",
+                "description": "Something isn't working",
+                "color": "d73a4a"
+              }
+            ],
+            "number": 1211,
+            "state": "OPEN",
+            "title": "[P0][Quality] Reconcile Studio interface package and provider protocol provenance",
+            "updatedAt": "2026-12-14T09:14:47Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-13T19:44:50Z",
+            "labels": [
+              {
+                "id": "LA_kwDOV94UqM8AAAADFYu7Jg",
+                "name": "enhancement",
+                "description": "New feature or request",
+                "color": "a2eeef"
+              }
+            ],
+            "number": 1210,
+            "state": "OPEN",
+            "title": "[P0][Quality] Complete full-tree source and identifier naming audit",
+            "updatedAt": "2026-12-14T17:16:22Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-13T19:44:49Z",
+            "labels": [
+              {
+                "id": "LA_kwDOV94UqM8AAAADFYu6zw",
+                "name": "bug",
+                "description": "Something isn't working",
+                "color": "d73a4a"
+              }
+            ],
+            "number": 1209,
+            "state": "OPEN",
+            "title": "[P0][Quality] Verify and close schema naming checker false positives",
+            "updatedAt": "2026-12-13T20:43:53Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-13T19:42:31Z",
+            "labels": [],
+            "number": 1208,
+            "state": "OPEN",
+            "title": "Cross-repository code duplication elimination, single-source ownership and permanent CI quality gates",
+            "updatedAt": "2026-12-14T18:27:26Z"
+          }
+        ]
+      },
+      "closed": {
+        "state": "closed",
+        "issues": [
+          {
+            "assignees": [],
+            "createdAt": "2026-12-14T20:10:25Z",
+            "labels": [],
+            "number": 1270,
+            "state": "CLOSED",
+            "title": "Resolve terminology review blocking promotion from pre-main",
+            "updatedAt": "2026-12-14T22:10:27Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-14T18:33:22Z",
+            "labels": [],
+            "number": 1267,
+            "state": "CLOSED",
+            "title": "Regenerate the assessment drift ledger for the physical record consolidation",
+            "updatedAt": "2026-12-14T22:10:27Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-14T18:30:43Z",
+            "labels": [],
+            "number": 1264,
+            "state": "CLOSED",
+            "title": "Use a CSP-compatible wait in the P01 vehicle browser test",
+            "updatedAt": "2026-12-14T22:10:26Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-14T18:25:13Z",
+            "labels": [],
+            "number": 1260,
+            "state": "CLOSED",
+            "title": "Resolve source coding-hygiene findings in virtual-lab Python files",
+            "updatedAt": "2026-12-14T22:10:26Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-14T18:12:30Z",
+            "labels": [],
+            "number": 1258,
+            "state": "CLOSED",
+            "title": "Remove the physical evidence validator import cycle",
+            "updatedAt": "2026-12-14T22:10:25Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-14T18:12:29Z",
+            "labels": [],
+            "number": 1257,
+            "state": "CLOSED",
+            "title": "Resolve deferred module import cycles in pipeline and vehicle fixtures",
+            "updatedAt": "2026-12-14T22:21:49Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-14T18:07:35Z",
+            "labels": [],
+            "number": 1255,
+            "state": "CLOSED",
+            "title": "Package dependency census omits relative import edges",
+            "updatedAt": "2026-12-14T22:10:25Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-14T18:07:33Z",
+            "labels": [],
+            "number": 1253,
+            "state": "CLOSED",
+            "title": "Consolidate controlled trace input loading for Studio and register generation",
+            "updatedAt": "2026-12-14T22:10:24Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-11T16:48:24Z",
+            "labels": [],
+            "number": 911,
+            "state": "CLOSED",
+            "title": "Investigate host guest resource-budget startup regression on Studio CI runner",
+            "updatedAt": "2026-12-13T18:28:15Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T23:26:55Z",
+            "labels": [],
+            "number": 906,
+            "state": "CLOSED",
+            "title": "Qualify vendor-neutral environmental sensor acquisition and physical calibration evidence",
+            "updatedAt": "2026-12-13T18:28:17Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T23:07:48Z",
+            "labels": [],
+            "number": 897,
+            "state": "CLOSED",
+            "title": "Validate the selected read-only diagnostic catalog with an independent virtual tester",
+            "updatedAt": "2026-12-13T18:28:19Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T23:07:47Z",
+            "labels": [],
+            "number": 896,
+            "state": "CLOSED",
+            "title": "Exercise a staged ECU migration against a vendor-neutral virtual restbus",
+            "updatedAt": "2026-12-13T18:28:21Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T23:00:31Z",
+            "labels": [],
+            "number": 894,
+            "state": "CLOSED",
+            "title": "Qualify external measurement-data interchange and synchronized replay across independent tools",
+            "updatedAt": "2026-12-13T18:28:23Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T22:34:35Z",
+            "labels": [],
+            "number": 890,
+            "state": "CLOSED",
+            "title": "Establish Rockchip boot firmware provenance and redistribution disposition",
+            "updatedAt": "2026-12-13T18:28:25Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T22:34:34Z",
+            "labels": [],
+            "number": 889,
+            "state": "CLOSED",
+            "title": "Evaluate optional RK3588 NPU inference against ZARC advisory limits",
+            "updatedAt": "2026-12-13T18:28:27Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T22:34:33Z",
+            "labels": [],
+            "number": 888,
+            "state": "CLOSED",
+            "title": "Measure optional RK3588 graphics and video acceleration with software fallbacks",
+            "updatedAt": "2026-12-13T18:28:29Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T22:34:29Z",
+            "labels": [],
+            "number": 887,
+            "state": "CLOSED",
+            "title": "Qualify a CPU-only Radxa ROCK ARM64 Linux HOST/H1 baseline",
+            "updatedAt": "2026-12-13T18:28:31Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T22:21:04Z",
+            "labels": [],
+            "number": 883,
+            "state": "CLOSED",
+            "title": "Qualify an independent physical LIN controller/responder fixture for ZONE",
+            "updatedAt": "2026-12-13T18:28:37Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T22:21:04Z",
+            "labels": [],
+            "number": 882,
+            "state": "CLOSED",
+            "title": "Qualify PEAK and Kvaser bench software licensing and packaging",
+            "updatedAt": "2026-12-13T18:28:33Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T22:03:43Z",
+            "labels": [],
+            "number": 878,
+            "state": "CLOSED",
+            "title": "Qualify selectable runtime profiling and independent timing evidence chain",
+            "updatedAt": "2026-12-13T18:28:39Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T22:03:42Z",
+            "labels": [],
+            "number": 877,
+            "state": "CLOSED",
+            "title": "Qualify vendor-neutral debug toolchain and optional SEGGER licence boundary",
+            "updatedAt": "2026-12-13T18:28:41Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T18:01:31Z",
+            "labels": [],
+            "number": 866,
+            "state": "CLOSED",
+            "title": "Qualify free local electronics laboratory access for bounded ZARC bench verification",
+            "updatedAt": "2026-12-13T18:28:43Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T18:01:29Z",
+            "labels": [],
+            "number": 865,
+            "state": "CLOSED",
+            "title": "Establish consolidated milestone-based funding and delivery budget",
+            "updatedAt": "2026-12-13T18:28:45Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T18:01:27Z",
+            "labels": [],
+            "number": 864,
+            "state": "CLOSED",
+            "title": "Publish verifiable AI-assisted development provenance and assurance disclosure",
+            "updatedAt": "2026-12-13T18:28:47Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T18:01:25Z",
+            "labels": [],
+            "number": 863,
+            "state": "CLOSED",
+            "title": "Validate external stakeholder needs and prospective adoption evidence",
+            "updatedAt": "2026-12-13T18:28:49Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T18:01:23Z",
+            "labels": [],
+            "number": 862,
+            "state": "CLOSED",
+            "title": "Demonstrate ZARC differentiation and matched workflow economics against existing engineering stacks",
+            "updatedAt": "2026-12-13T18:28:51Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T17:47:01Z",
+            "labels": [],
+            "number": 855,
+            "state": "CLOSED",
+            "title": "Qualify optional Qualcomm/Arduino heterogeneous compute evaluation and individual ambassador terms",
+            "updatedAt": "2026-12-13T18:28:53Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T17:36:14Z",
+            "labels": [],
+            "number": 851,
+            "state": "CLOSED",
+            "title": "Assess NLnet Restack and CodeSupply eligibility, human-authored development and grant cash-flow constraints",
+            "updatedAt": "2026-12-13T18:28:55Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T17:34:15Z",
+            "labels": [],
+            "number": 849,
+            "state": "CLOSED",
+            "title": "Assemble PCB readiness and physical demonstration evidence with a verifiable engineering track record",
+            "updatedAt": "2026-12-13T18:28:59Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T16:39:29Z",
+            "labels": [],
+            "number": 847,
+            "state": "CLOSED",
+            "title": "Qualify Mozilla 2027–2028 Independent Fellowship and scope public-interest evidence verification pilot",
+            "updatedAt": "2026-12-13T18:29:01Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T15:53:23Z",
+            "labels": [],
+            "number": 845,
+            "state": "CLOSED",
+            "title": "[P2] Qualify zero-cost open-source credential management and team access governance",
+            "updatedAt": "2026-12-13T18:29:03Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T15:51:28Z",
+            "labels": [],
+            "number": 844,
+            "state": "CLOSED",
+            "title": "[P1] Qualify European research funding pathways for an independent open-source initiative",
+            "updatedAt": "2026-12-13T18:29:05Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T15:50:35Z",
+            "labels": [],
+            "number": 843,
+            "state": "CLOSED",
+            "title": "Evaluate long-term retrieval of ZARC engineering evidence",
+            "updatedAt": "2026-12-12T22:05:44Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T15:50:33Z",
+            "labels": [],
+            "number": 842,
+            "state": "CLOSED",
+            "title": "Select a standards profile for ZARC engineering-tool interchange",
+            "updatedAt": "2026-12-13T01:00:23Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T15:50:31Z",
+            "labels": [],
+            "number": 841,
+            "state": "CLOSED",
+            "title": "Assess ZARC engineering artifact semantics against the DEIX viewpoint model",
+            "updatedAt": "2026-12-13T18:29:07Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T15:50:30Z",
+            "labels": [],
+            "number": 840,
+            "state": "CLOSED",
+            "title": "Define community hosting entry criteria and a zero-cost operating plan",
+            "updatedAt": "2026-12-13T18:29:09Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T15:50:28Z",
+            "labels": [],
+            "number": 839,
+            "state": "CLOSED",
+            "title": "Define artifact hosting requirements and delivery quota safeguards",
+            "updatedAt": "2026-12-13T18:29:11Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T15:50:26Z",
+            "labels": [],
+            "number": 838,
+            "state": "CLOSED",
+            "title": "Verify zero-cost development tool sponsorship eligibility and terms",
+            "updatedAt": "2026-12-13T18:29:13Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T15:50:24Z",
+            "labels": [],
+            "number": 837,
+            "state": "CLOSED",
+            "title": "Verify free-only browser automation controls for ZARC work",
+            "updatedAt": "2026-12-13T18:29:15Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T15:50:22Z",
+            "labels": [],
+            "number": 836,
+            "state": "CLOSED",
+            "title": "Define a bounded voluntary independent-review engagement",
+            "updatedAt": "2026-12-13T18:29:17Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T15:50:20Z",
+            "labels": [],
+            "number": 835,
+            "state": "CLOSED",
+            "title": "Resolve Prototype Fund eligibility for the ZARC prototype work plan",
+            "updatedAt": "2026-12-13T18:29:22Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T15:50:18Z",
+            "labels": [],
+            "number": 834,
+            "state": "CLOSED",
+            "title": "Define safe agreement terms for donated or loaned CAN equipment",
+            "updatedAt": "2026-12-13T18:29:24Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T15:50:15Z",
+            "labels": [],
+            "number": 833,
+            "state": "CLOSED",
+            "title": "Select a physical CAN/CAN FD evidence and equipment configuration",
+            "updatedAt": "2026-12-13T01:04:02Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T15:50:13Z",
+            "labels": [],
+            "number": 832,
+            "state": "CLOSED",
+            "title": "Reconcile physical reference-kit BOM and externally funded sourcing",
+            "updatedAt": "2026-12-13T18:29:26Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T15:50:12Z",
+            "labels": [],
+            "number": 831,
+            "state": "CLOSED",
+            "title": "[P0] Establish funded physical verification campaign and hardware admission evidence",
+            "updatedAt": "2026-12-13T18:29:28Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T15:50:11Z",
+            "labels": [],
+            "number": 830,
+            "state": "CLOSED",
+            "title": "Establish fabrication readiness for the ZARC prototype PCB",
+            "updatedAt": "2026-12-13T18:29:30Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T15:50:09Z",
+            "labels": [],
+            "number": 829,
+            "state": "CLOSED",
+            "title": "Prepare the AWS credits application and a 12-month zero-spend control plan",
+            "updatedAt": "2026-12-13T18:29:32Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T15:50:08Z",
+            "labels": [],
+            "number": 828,
+            "state": "CLOSED",
+            "title": "[P0] Establish independent H1 supplier-recipient acceptance campaign",
+            "updatedAt": "2026-12-13T18:29:35Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T15:50:06Z",
+            "labels": [],
+            "number": 827,
+            "state": "CLOSED",
+            "title": "Enforce permanent outreach exclusions before ZARC sends email",
+            "updatedAt": "2026-12-13T18:29:37Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T15:50:05Z",
+            "labels": [],
+            "number": 826,
+            "state": "CLOSED",
+            "title": "[P1] Perform complete source and documentation consistency audit",
+            "updatedAt": "2026-12-13T18:29:39Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T15:50:01Z",
+            "labels": [],
+            "number": 825,
+            "state": "CLOSED",
+            "title": "[P0] Reconcile historical branches and PRs before repository cleanup",
+            "updatedAt": "2026-12-13T18:29:41Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T15:49:56Z",
+            "labels": [],
+            "number": 824,
+            "state": "CLOSED",
+            "title": "[P0] Verify exact-main 27-gate CI coverage and stabilize all required checks",
+            "updatedAt": "2026-12-13T18:29:47Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T15:49:48Z",
+            "labels": [],
+            "number": 823,
+            "state": "CLOSED",
+            "title": "[P0] Reconcile all 426 technical assessment records and missing verification links",
+            "updatedAt": "2026-12-13T18:29:49Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T15:49:43Z",
+            "labels": [],
+            "number": 822,
+            "state": "CLOSED",
+            "title": "[P0] Complete independent architecture review and disposition outstanding risks/change requests",
+            "updatedAt": "2026-12-13T18:29:50Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T15:49:37Z",
+            "labels": [],
+            "number": 821,
+            "state": "CLOSED",
+            "title": "[P0] Complete formal approval and freeze of active ZARC 5.0.0 requirements",
+            "updatedAt": "2026-12-13T18:29:52Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T15:48:44Z",
+            "labels": [],
+            "number": 820,
+            "state": "CLOSED",
+            "title": "Resolve fiscal-hosting authority and project expenditure controls",
+            "updatedAt": "2026-12-13T18:29:54Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T15:48:43Z",
+            "labels": [],
+            "number": 819,
+            "state": "CLOSED",
+            "title": "Track a disposition for the pending FUTO grant application",
+            "updatedAt": "2026-12-13T18:29:56Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T15:48:40Z",
+            "labels": [],
+            "number": 818,
+            "state": "CLOSED",
+            "title": "Qualify zero-cost fabrication support for the reviewed prototype PCB",
+            "updatedAt": "2026-12-13T18:29:58Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T09:24:51Z",
+            "labels": [],
+            "number": 813,
+            "state": "CLOSED",
+            "title": "Establish zero-cost Snyk Secure Developer Program readiness and OpenChain security assurance evidence",
+            "updatedAt": "2026-12-13T18:30:00Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-10T09:18:06Z",
+            "labels": [],
+            "number": 812,
+            "state": "CLOSED",
+            "title": "[EPIC] Establish and verify ZARC OpenChain conformance — ISO/IEC 5230:2020 and ISO/IEC 18974:2023",
+            "updatedAt": "2026-12-13T18:30:02Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-09T23:17:27Z",
+            "labels": [],
+            "number": 802,
+            "state": "CLOSED",
+            "title": "ZARC 5.0.0: exact-revision engineering gap reconciliation and closure blockers",
+            "updatedAt": "2026-12-13T18:30:04Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-06T11:24:18Z",
+            "labels": [],
+            "number": 410,
+            "state": "CLOSED",
+            "title": "ZARC master development backlog — all 35 issues, 20 IDC and 50 technology workstreams",
+            "updatedAt": "2026-12-08T18:43:20Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-06T00:42:21Z",
+            "labels": [],
+            "number": 408,
+            "state": "CLOSED",
+            "title": "Protocol and virtual ECU portfolio — 50 coordinated implementation workstreams",
+            "updatedAt": "2026-12-08T18:43:23Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-05T23:20:32Z",
+            "labels": [],
+            "number": 406,
+            "state": "CLOSED",
+            "title": "Coordinate all active ZARC agents — implementation freeze and single pre-integration CI campaign",
+            "updatedAt": "2026-12-08T18:43:25Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-05T14:12:25Z",
+            "labels": [
+              {
+                "id": "LA_kwDOV94UqM8AAAADFYu7Jg",
+                "name": "enhancement",
+                "description": "New feature or request",
+                "color": "a2eeef"
+              },
+              {
+                "id": "LA_kwDOV94UqM8AAAADGBm4sg",
+                "name": "github_actions",
+                "description": "Pull requests that update GitHub Actions code",
+                "color": "000000"
+              }
+            ],
+            "number": 392,
+            "state": "CLOSED",
+            "title": "P2 — The only required CI check installs unpinned action and packages at run time",
+            "updatedAt": "2026-12-06T14:31:10Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-05T14:12:24Z",
+            "labels": [
+              {
+                "id": "LA_kwDOV94UqM8AAAADFYu7Jg",
+                "name": "enhancement",
+                "description": "New feature or request",
+                "color": "a2eeef"
+              },
+              {
+                "id": "LA_kwDOV94UqM8AAAADGBm4sg",
+                "name": "github_actions",
+                "description": "Pull requests that update GitHub Actions code",
+                "color": "000000"
+              }
+            ],
+            "number": 391,
+            "state": "CLOSED",
+            "title": "P1 — Post-merge verification has no aggregate result, owner or disposition",
+            "updatedAt": "2026-12-05T22:37:03Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-05T14:12:22Z",
+            "labels": [
+              {
+                "id": "LA_kwDOV94UqM8AAAADFYu6zw",
+                "name": "bug",
+                "description": "Something isn't working",
+                "color": "d73a4a"
+              }
+            ],
+            "number": 390,
+            "state": "CLOSED",
+            "title": "P1 — Requirement PDF check is prefix-only and can pass on altered records",
+            "updatedAt": "2026-12-05T22:26:32Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-05T14:12:20Z",
+            "labels": [
+              {
+                "id": "LA_kwDOV94UqM8AAAADFYu6zw",
+                "name": "bug",
+                "description": "Something isn't working",
+                "color": "d73a4a"
+              },
+              {
+                "id": "LA_kwDOV94UqM8AAAADGBm4sg",
+                "name": "github_actions",
+                "description": "Pull requests that update GitHub Actions code",
+                "color": "000000"
+              }
+            ],
+            "number": 389,
+            "state": "CLOSED",
+            "title": "P0 — Native vehicle check failed after merge: live multi-ECU SSE stream aborts nondeterministically and hides the cause",
+            "updatedAt": "2026-12-05T22:33:33Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-05T13:44:56Z",
+            "labels": [
+              {
+                "id": "LA_kwDOV94UqM8AAAADFYu7Jg",
+                "name": "enhancement",
+                "description": "New feature or request",
+                "color": "a2eeef"
+              },
+              {
+                "id": "LA_kwDOV94UqM8AAAADGBm4sg",
+                "name": "github_actions",
+                "description": "Pull requests that update GitHub Actions code",
+                "color": "000000"
+              }
+            ],
+            "number": 385,
+            "state": "CLOSED",
+            "title": "P1 — Enforce revision-bound repository consistency and review coverage in CI",
+            "updatedAt": "2026-12-08T18:41:51Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-05T13:44:54Z",
+            "labels": [
+              {
+                "id": "LA_kwDOV94UqM8AAAADFYu6_Q",
+                "name": "documentation",
+                "description": "Improvements or additions to documentation",
+                "color": "0075ca"
+              },
+              {
+                "id": "LA_kwDOV94UqM8AAAADFYu7Jg",
+                "name": "enhancement",
+                "description": "New feature or request",
+                "color": "a2eeef"
+              }
+            ],
+            "number": 384,
+            "state": "CLOSED",
+            "title": "P1 — Verify requirements PDF and rendered diagrams against authoritative sources",
+            "updatedAt": "2026-12-08T18:43:35Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-05T13:44:51Z",
+            "labels": [
+              {
+                "id": "LA_kwDOV94UqM8AAAADFYu6zw",
+                "name": "bug",
+                "description": "Something isn't working",
+                "color": "d73a4a"
+              },
+              {
+                "id": "LA_kwDOV94UqM8AAAADFYu6_Q",
+                "name": "documentation",
+                "description": "Improvements or additions to documentation",
+                "color": "0075ca"
+              }
+            ],
+            "number": 383,
+            "state": "CLOSED",
+            "title": "P1 — Make documented development commands and installed packages reproducible",
+            "updatedAt": "2026-12-05T22:26:34Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-05T13:44:49Z",
+            "labels": [
+              {
+                "id": "LA_kwDOV94UqM8AAAADFYu7Jg",
+                "name": "enhancement",
+                "description": "New feature or request",
+                "color": "a2eeef"
+              }
+            ],
+            "number": 382,
+            "state": "CLOSED",
+            "title": "P1 — Standardize source identifiers, schema names and public API vocabulary",
+            "updatedAt": "2026-12-08T18:41:47Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-05T13:44:47Z",
+            "labels": [
+              {
+                "id": "LA_kwDOV94UqM8AAAADFYu6zw",
+                "name": "bug",
+                "description": "Something isn't working",
+                "color": "d73a4a"
+              },
+              {
+                "id": "LA_kwDOV94UqM8AAAADFYu6_Q",
+                "name": "documentation",
+                "description": "Improvements or additions to documentation",
+                "color": "0075ca"
+              }
+            ],
+            "number": 381,
+            "state": "CLOSED",
+            "title": "P0 — Generate accurate website maturity, approval and inventory information",
+            "updatedAt": "2026-12-08T18:41:44Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-05T13:44:45Z",
+            "labels": [
+              {
+                "id": "LA_kwDOV94UqM8AAAADFYu6zw",
+                "name": "bug",
+                "description": "Something isn't working",
+                "color": "d73a4a"
+              },
+              {
+                "id": "LA_kwDOV94UqM8AAAADFYu6_Q",
+                "name": "documentation",
+                "description": "Improvements or additions to documentation",
+                "color": "0075ca"
+              }
+            ],
+            "number": 380,
+            "state": "CLOSED",
+            "title": "P0 — Reconcile architecture capability and interface relationships",
+            "updatedAt": "2026-12-05T14:01:54Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-05T13:43:47Z",
+            "labels": [
+              {
+                "id": "LA_kwDOV94UqM8AAAADFYu7Jg",
+                "name": "enhancement",
+                "description": "New feature or request",
+                "color": "a2eeef"
+              }
+            ],
+            "number": 379,
+            "state": "CLOSED",
+            "title": "Repository consistency audit — remediation tracker",
+            "updatedAt": "2026-12-08T18:43:28Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-05T13:41:37Z",
+            "labels": [],
+            "number": 378,
+            "state": "CLOSED",
+            "title": "BLOCKER - No coverage measurement or systematic requirement-to-test trace",
+            "updatedAt": "2026-12-08T18:41:41Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-05T13:41:36Z",
+            "labels": [],
+            "number": 377,
+            "state": "CLOSED",
+            "title": "BLOCKER - Integrated status documents contradict the current repository state",
+            "updatedAt": "2026-12-08T18:43:30Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-05T13:41:35Z",
+            "labels": [],
+            "number": 376,
+            "state": "CLOSED",
+            "title": "BLOCKER - Protected-main rules allow unreviewed merges and require only one check",
+            "updatedAt": "2026-12-08T18:43:33Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-05T13:41:33Z",
+            "labels": [],
+            "number": 375,
+            "state": "CLOSED",
+            "title": "BLOCKER - Exact-main verification is not bound to the merge commit",
+            "updatedAt": "2026-12-05T22:37:01Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-05T13:41:31Z",
+            "labels": [],
+            "number": 374,
+            "state": "CLOSED",
+            "title": "Cross-cutting - Safety and cybersecurity evidence readiness",
+            "updatedAt": "2026-12-08T18:43:37Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-05T13:41:30Z",
+            "labels": [],
+            "number": 373,
+            "state": "CLOSED",
+            "title": "SPL.2 - Product release review",
+            "updatedAt": "2026-12-08T18:43:40Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-05T13:41:29Z",
+            "labels": [],
+            "number": 372,
+            "state": "CLOSED",
+            "title": "ACQ.4 - Supplier and upstream dependency monitoring review",
+            "updatedAt": "2026-12-08T18:43:42Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-05T13:41:27Z",
+            "labels": [],
+            "number": 371,
+            "state": "CLOSED",
+            "title": "VAL.1 - Validation review",
+            "updatedAt": "2026-12-08T18:43:45Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-05T13:41:26Z",
+            "labels": [],
+            "number": 370,
+            "state": "CLOSED",
+            "title": "MAN.6 - Measurement review",
+            "updatedAt": "2026-12-08T18:43:47Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-05T13:41:24Z",
+            "labels": [],
+            "number": 369,
+            "state": "CLOSED",
+            "title": "MAN.5 - Risk management review",
+            "updatedAt": "2026-12-08T18:43:50Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-05T13:41:22Z",
+            "labels": [],
+            "number": 368,
+            "state": "CLOSED",
+            "title": "MAN.3 - Project management review",
+            "updatedAt": "2026-12-08T18:43:53Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-05T13:41:20Z",
+            "labels": [],
+            "number": 367,
+            "state": "CLOSED",
+            "title": "SUP.10 - Change request management review",
+            "updatedAt": "2026-12-08T18:43:55Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-05T13:41:19Z",
+            "labels": [],
+            "number": 366,
+            "state": "CLOSED",
+            "title": "SUP.9 - Problem resolution management review",
+            "updatedAt": "2026-12-06T14:36:28Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-05T13:41:17Z",
+            "labels": [],
+            "number": 365,
+            "state": "CLOSED",
+            "title": "SUP.8 - Configuration management review",
+            "updatedAt": "2026-12-08T18:43:57Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-05T13:41:15Z",
+            "labels": [],
+            "number": 364,
+            "state": "CLOSED",
+            "title": "SUP.1 - Quality assurance review",
+            "updatedAt": "2026-12-08T18:44:00Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-05T13:41:14Z",
+            "labels": [],
+            "number": 363,
+            "state": "CLOSED",
+            "title": "SWE.6 - Software qualification test review",
+            "updatedAt": "2026-12-08T18:44:03Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-05T13:41:12Z",
+            "labels": [],
+            "number": 362,
+            "state": "CLOSED",
+            "title": "SWE.5 - Software integration and integration test review",
+            "updatedAt": "2026-12-08T18:44:06Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-05T13:41:11Z",
+            "labels": [],
+            "number": 361,
+            "state": "CLOSED",
+            "title": "SWE.4 - Software unit verification review",
+            "updatedAt": "2026-12-08T18:44:09Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-05T13:41:09Z",
+            "labels": [],
+            "number": 360,
+            "state": "CLOSED",
+            "title": "SWE.3 - Software detailed design and unit construction review",
+            "updatedAt": "2026-12-08T18:44:12Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-05T13:41:07Z",
+            "labels": [],
+            "number": 359,
+            "state": "CLOSED",
+            "title": "SWE.2 - Software architectural design review",
+            "updatedAt": "2026-12-08T18:44:14Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-05T13:41:05Z",
+            "labels": [],
+            "number": 358,
+            "state": "CLOSED",
+            "title": "SWE.1 - Software requirements analysis review",
+            "updatedAt": "2026-12-08T18:44:17Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-05T13:41:02Z",
+            "labels": [],
+            "number": 357,
+            "state": "CLOSED",
+            "title": "SYS.5 - System qualification test review",
+            "updatedAt": "2026-12-08T18:44:19Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-05T13:41:01Z",
+            "labels": [],
+            "number": 356,
+            "state": "CLOSED",
+            "title": "SYS.4 - System integration and integration test review",
+            "updatedAt": "2026-12-08T18:44:22Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-05T13:41:00Z",
+            "labels": [],
+            "number": 355,
+            "state": "CLOSED",
+            "title": "SYS.3 - System architectural design review",
+            "updatedAt": "2026-12-08T18:44:24Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-05T13:40:58Z",
+            "labels": [],
+            "number": 354,
+            "state": "CLOSED",
+            "title": "SYS.2 - System requirements analysis review",
+            "updatedAt": "2026-12-08T18:44:26Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-05T13:40:56Z",
+            "labels": [],
+            "number": 353,
+            "state": "CLOSED",
+            "title": "SYS.1 - Stakeholder needs and requirements elicitation review",
+            "updatedAt": "2026-12-08T18:44:29Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-05T11:36:07Z",
+            "labels": [],
+            "number": 345,
+            "state": "CLOSED",
+            "title": "Apply terminology standard to the active requirements and every tracked file",
+            "updatedAt": "2026-12-13T09:17:08Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-04T21:34:23Z",
+            "labels": [],
+            "number": 319,
+            "state": "CLOSED",
+            "title": "H1 independent engineering handoff — scoped preparation and acceptance plan",
+            "updatedAt": "2026-12-08T18:44:31Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-04T21:34:21Z",
+            "labels": [],
+            "number": 318,
+            "state": "CLOSED",
+            "title": "ZARC 5.0.0 architecture approval — independent review and closure checklist",
+            "updatedAt": "2026-12-08T18:44:35Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-04T11:08:37Z",
+            "labels": [],
+            "number": 303,
+            "state": "CLOSED",
+            "title": "SUP.10: Review and freeze requirements 5.0.0 (267 → 380)",
+            "updatedAt": "2026-12-04T16:59:55Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-02T01:33:33Z",
+            "labels": [],
+            "number": 107,
+            "state": "CLOSED",
+            "title": "Virtual lab P1/P2: signal interoperability, streaming, 3D assets, browser tests and multiphysics providers",
+            "updatedAt": "2026-12-04T17:00:20Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-11-30T23:30:28Z",
+            "labels": [],
+            "number": 22,
+            "state": "CLOSED",
+            "title": "SUP.8: enforce main and immutable historical evidence ref protection",
+            "updatedAt": "2026-12-01T13:51:31Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-11-30T18:31:52Z",
+            "labels": [],
+            "number": 17,
+            "state": "CLOSED",
+            "title": "M03 — Simulator engineering readiness decisions and incremental SWE.3 entry",
+            "updatedAt": "2026-12-04T17:00:17Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-11-30T15:10:54Z",
+            "labels": [],
+            "number": 14,
+            "state": "CLOSED",
+            "title": "SUP.9: harden historical evidence replay and manifest identity",
+            "updatedAt": "2026-11-30T23:30:45Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-11-30T15:06:17Z",
+            "labels": [],
+            "number": 12,
+            "state": "CLOSED",
+            "title": "ASPICE P0-4: disposition architecture deviations D01–D15 and review findings",
+            "updatedAt": "2026-12-04T17:00:14Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-11-30T15:06:15Z",
+            "labels": [],
+            "number": 11,
+            "state": "CLOSED",
+            "title": "ASPICE P0-3: resolve companion architecture admission A01–A07",
+            "updatedAt": "2026-12-04T17:00:11Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-11-30T15:06:13Z",
+            "labels": [],
+            "number": 10,
+            "state": "CLOSED",
+            "title": "ASPICE P0-2: complete requirement-to-source-to-verification trace",
+            "updatedAt": "2026-12-04T17:00:08Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-11-30T15:06:11Z",
+            "labels": [],
+            "number": 9,
+            "state": "CLOSED",
+            "title": "ASPICE P0-1: agree assessment scope, responsibilities and quality review",
+            "updatedAt": "2026-12-04T17:00:04Z"
+          }
+        ]
+      },
+      "openCount": 26,
+      "closedCount": 113,
+      "complete": true
+    },
+    {
+      "repo": "zarc-labs/ZARC-Studio",
+      "open": {
+        "state": "open",
+        "issues": [
+          {
+            "assignees": [],
+            "createdAt": "2026-12-13T20:09:12Z",
+            "labels": [],
+            "number": 478,
+            "state": "OPEN",
+            "title": "[P1][WP49/50/51/52] Usability, offline workflow and public documentation",
+            "updatedAt": "2026-12-14T17:18:56Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-13T20:09:10Z",
+            "labels": [],
+            "number": 477,
+            "state": "OPEN",
+            "title": "[P1][WP43-48] Desktop build, installation and release qualification",
+            "updatedAt": "2026-12-15T18:38:44Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-13T20:09:07Z",
+            "labels": [],
+            "number": 476,
+            "state": "OPEN",
+            "title": "[P0][WP37-42] Desktop reliability, performance and project recovery",
+            "updatedAt": "2026-12-15T15:37:18Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-13T20:08:59Z",
+            "labels": [],
+            "number": 475,
+            "state": "OPEN",
+            "title": "[P2][WP19/21] Unified CLI demonstration and extension/product coverage",
+            "updatedAt": "2026-12-14T17:14:00Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-13T20:08:53Z",
+            "labels": [],
+            "number": 474,
+            "state": "OPEN",
+            "title": "[P1][WP09/16/18] Integrated engineering IDE and desktop product",
+            "updatedAt": "2026-12-15T14:52:48Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-13T20:08:52Z",
+            "labels": [],
+            "number": 473,
+            "state": "OPEN",
+            "title": "[P1][WP02/06/07/08] Native simulation integration, measurement and execution qualification",
+            "updatedAt": "2026-12-15T19:51:05Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-13T20:08:50Z",
+            "labels": [],
+            "number": 472,
+            "state": "OPEN",
+            "title": "[P0][WP04/05] Native workspace and architecture-to-build integration",
+            "updatedAt": "2026-12-14T17:31:18Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-13T20:08:48Z",
+            "labels": [],
+            "number": 471,
+            "state": "OPEN",
+            "title": "[P0][CI] Adopt pre-main integration and consolidated main-only CI",
+            "updatedAt": "2026-12-15T18:45:57Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-13T19:45:35Z",
+            "labels": [
+              {
+                "id": "LA_kwDOWOpMbM8AAAADIDi8og",
+                "name": "enhancement",
+                "description": "New feature or request",
+                "color": "a2eeef"
+              }
+            ],
+            "number": 469,
+            "state": "OPEN",
+            "title": "[P0][Quality] Complete exact-revision Studio source review and quality closure",
+            "updatedAt": "2026-12-15T22:26:51Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-13T19:45:33Z",
+            "labels": [
+              {
+                "id": "LA_kwDOWOpMbM8AAAADIDi8og",
+                "name": "enhancement",
+                "description": "New feature or request",
+                "color": "a2eeef"
+              }
+            ],
+            "number": 468,
+            "state": "OPEN",
+            "title": "[P2][Quality] Audit Studio UI terminology, documentation and configuration hygiene",
+            "updatedAt": "2026-12-13T20:31:05Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-13T19:45:32Z",
+            "labels": [
+              {
+                "id": "LA_kwDOWOpMbM8AAAADIDi8og",
+                "name": "enhancement",
+                "description": "New feature or request",
+                "color": "a2eeef"
+              }
+            ],
+            "number": 467,
+            "state": "OPEN",
+            "title": "[P1][Quality] Audit Studio module architecture, build tooling and CI consistency",
+            "updatedAt": "2026-12-13T20:31:07Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-13T19:45:30Z",
+            "labels": [
+              {
+                "id": "LA_kwDOWOpMbM8AAAADIDi8og",
+                "name": "enhancement",
+                "description": "New feature or request",
+                "color": "a2eeef"
+              }
+            ],
+            "number": 466,
+            "state": "OPEN",
+            "title": "[P1][Quality] Normalize Python and JavaScript test discovery and naming",
+            "updatedAt": "2026-12-14T18:24:25Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-13T19:45:28Z",
+            "labels": [
+              {
+                "id": "LA_kwDOWOpMbM8AAAADIDi8og",
+                "name": "enhancement",
+                "description": "New feature or request",
+                "color": "a2eeef"
+              }
+            ],
+            "number": 465,
+            "state": "OPEN",
+            "title": "[P0][Quality] Audit Studio runtime data consistency, state and resource lifecycle",
+            "updatedAt": "2026-12-14T17:16:49Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-13T19:45:27Z",
+            "labels": [
+              {
+                "id": "LA_kwDOWOpMbM8AAAADIDi8fw",
+                "name": "bug",
+                "description": "Something isn't working",
+                "color": "d73a4a"
+              }
+            ],
+            "number": 464,
+            "state": "OPEN",
+            "title": "[P0][Quality] Reconcile Studio vendored interfaces and protocol compatibility",
+            "updatedAt": "2026-12-15T14:34:27Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-13T19:45:25Z",
+            "labels": [
+              {
+                "id": "LA_kwDOWOpMbM8AAAADIDi8og",
+                "name": "enhancement",
+                "description": "New feature or request",
+                "color": "a2eeef"
+              }
+            ],
+            "number": 463,
+            "state": "OPEN",
+            "title": "[P0][Quality] Complete Studio full-tree naming and coding convention audit",
+            "updatedAt": "2026-12-13T20:31:14Z"
+          }
+        ]
+      },
+      "closed": {
+        "state": "closed",
+        "issues": [
+          {
+            "assignees": [],
+            "createdAt": "2026-12-14T20:59:17Z",
+            "labels": [],
+            "number": 517,
+            "state": "CLOSED",
+            "title": "Use the shared ZARC protocol revision in the synchronized runtime campaign",
+            "updatedAt": "2026-12-14T22:20:24Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-14T20:59:07Z",
+            "labels": [],
+            "number": 516,
+            "state": "CLOSED",
+            "title": "Use the shared ZARC protocol revision in the ARM QEMU grant workflow",
+            "updatedAt": "2026-12-14T22:20:20Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-14T18:38:46Z",
+            "labels": [],
+            "number": 513,
+            "state": "CLOSED",
+            "title": "Reconcile Studio recipient delivery coverage with executable consumers",
+            "updatedAt": "2026-12-15T19:19:40Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-14T18:21:36Z",
+            "labels": [],
+            "number": 512,
+            "state": "CLOSED",
+            "title": "Use a protocol-advertising ZARC pin for Studio native host verification",
+            "updatedAt": "2026-12-14T20:41:31Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-14T18:21:35Z",
+            "labels": [],
+            "number": 511,
+            "state": "CLOSED",
+            "title": "Accessibility popup return test races with its expected window close",
+            "updatedAt": "2026-12-14T20:22:22Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-14T18:14:15Z",
+            "labels": [],
+            "number": 510,
+            "state": "CLOSED",
+            "title": "Requirements Studio overflows at 320 CSS pixels with 200% text",
+            "updatedAt": "2026-12-14T20:22:21Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-14T18:09:49Z",
+            "labels": [],
+            "number": 509,
+            "state": "CLOSED",
+            "title": "Browser ReqIF roundtrip still expects selection to replace the draft",
+            "updatedAt": "2026-12-14T20:22:20Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-14T18:04:23Z",
+            "labels": [],
+            "number": 507,
+            "state": "CLOSED",
+            "title": "Digital twin navigation regression test searches the asset registry",
+            "updatedAt": "2026-12-14T20:22:20Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-13T19:45:24Z",
+            "labels": [
+              {
+                "id": "LA_kwDOWOpMbM8AAAADIDi8fw",
+                "name": "bug",
+                "description": "Something isn't working",
+                "color": "d73a4a"
+              }
+            ],
+            "number": 462,
+            "state": "CLOSED",
+            "title": "[P0][Quality] Verify Studio source-quality gate and import-safe verifier",
+            "updatedAt": "2026-12-14T15:00:16Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-13T00:41:16Z",
+            "labels": [],
+            "number": 317,
+            "state": "CLOSED",
+            "title": "Revalidate STU-SAFE-002 release-text evidence after trust document revision",
+            "updatedAt": "2026-12-13T18:30:06Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-12T02:35:32Z",
+            "labels": [],
+            "number": 138,
+            "state": "CLOSED",
+            "title": "Bind Studio requirement evidence to the exact criterion revision",
+            "updatedAt": "2026-12-12T22:05:42Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-11T18:52:16Z",
+            "labels": [],
+            "number": 72,
+            "state": "CLOSED",
+            "title": "QA release gate: exact-main virtual lab acceptance, explicit provider skips and missing browser control coverage",
+            "updatedAt": "2026-12-12T22:51:08Z"
+          }
+        ]
+      },
+      "openCount": 15,
+      "closedCount": 12,
+      "complete": true
+    },
+    {
+      "repo": "zarc-labs/OAIF",
+      "open": {
+        "state": "open",
+        "issues": [
+          {
+            "assignees": [],
+            "createdAt": "2026-12-15T08:57:45Z",
+            "labels": [],
+            "number": 60,
+            "state": "OPEN",
+            "title": "[P0] Prepare shared OAIF release consumption and cross-repository cutover",
+            "updatedAt": "2026-12-15T08:57:45Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-15T08:57:43Z",
+            "labels": [],
+            "number": 59,
+            "state": "OPEN",
+            "title": "[P1] Qualify portable simulation, observation and engineering interoperability profiles",
+            "updatedAt": "2026-12-15T08:57:43Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-15T08:57:42Z",
+            "labels": [],
+            "number": 58,
+            "state": "OPEN",
+            "title": "[P0] Build standalone conformance, compatibility and binding framework",
+            "updatedAt": "2026-12-15T14:52:50Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-15T08:57:40Z",
+            "labels": [],
+            "number": 57,
+            "state": "OPEN",
+            "title": "[P0] Implement common numeric, time, identity and service lifecycle semantics",
+            "updatedAt": "2026-12-15T08:57:40Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-15T08:57:39Z",
+            "labels": [],
+            "number": 56,
+            "state": "OPEN",
+            "title": "[P0] Complete interface classification and producer/consumer census",
+            "updatedAt": "2026-12-15T08:57:39Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-14T20:08:13Z",
+            "labels": [],
+            "number": 25,
+            "state": "OPEN",
+            "title": "[P0][Production] Qualify first official OAIF production release and reproducible release artifacts",
+            "updatedAt": "2026-12-15T08:57:22Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-14T20:08:11Z",
+            "labels": [],
+            "number": 24,
+            "state": "OPEN",
+            "title": "[P0][Production] Complete standalone full-tree engineering audit and zero-legacy structural closure",
+            "updatedAt": "2026-12-15T08:57:19Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-14T18:32:48Z",
+            "labels": [],
+            "number": 23,
+            "state": "OPEN",
+            "title": "Enforce standalone verification on protected integration and main branches",
+            "updatedAt": "2026-12-15T08:57:16Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-14T18:04:22Z",
+            "labels": [],
+            "number": 16,
+            "state": "OPEN",
+            "title": "Record normative specification admission and legal release decisions",
+            "updatedAt": "2026-12-15T19:20:54Z"
+          }
+        ]
+      },
+      "closed": {
+        "state": "closed",
+        "issues": [
+          {
+            "assignees": [],
+            "createdAt": "2026-12-14T20:57:17Z",
+            "labels": [],
+            "number": 26,
+            "state": "CLOSED",
+            "title": "Verify public-contract SHA-256 pins against historical Git bytes",
+            "updatedAt": "2026-12-14T21:00:43Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-14T18:18:19Z",
+            "labels": [],
+            "number": 20,
+            "state": "CLOSED",
+            "title": "Bind standalone verification dependencies to approved wheel hashes",
+            "updatedAt": "2026-12-14T18:26:04Z"
+          },
+          {
+            "assignees": [],
+            "createdAt": "2026-12-14T18:04:24Z",
+            "labels": [],
+            "number": 17,
+            "state": "CLOSED",
+            "title": "Verify census provenance against pinned source Git trees",
+            "updatedAt": "2026-12-14T18:10:29Z"
+          }
+        ]
+      },
+      "openCount": 9,
+      "closedCount": 3,
+      "complete": true
+    }
+  ],
+  "honestNote": "Repositories whose gh call failed carry the verbatim gh error; no issue data is invented."
+}

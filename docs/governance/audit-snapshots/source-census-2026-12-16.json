@@ -1,0 +1,301 @@
+{
+  "schema": 1,
+  "generated": "2026-12-16T21:02:43.062Z",
+  "generator": "tools/de-source-census.mjs",
+  "root": "C:/workspace",
+  "exclusions": [
+    "node_modules",
+    ".git",
+    "build",
+    "dist",
+    "__pycache__",
+    ".ci-gates",
+    "evidence"
+  ],
+  "repositories": [
+    {
+      "repository": ".github",
+      "files": 2,
+      "lines": 35,
+      "unclassifiedFiles": 1,
+      "languages": {
+        "markdown": {
+          "files": 2,
+          "lines": 35
+        }
+      },
+      "head": "c733ee5e554f312d636ad26bdfda897f883db0fd"
+    },
+    {
+      "repository": "OAIF",
+      "files": 524,
+      "lines": 146243,
+      "unclassifiedFiles": 24,
+      "languages": {
+        "yaml": {
+          "files": 1,
+          "lines": 120
+        },
+        "json": {
+          "files": 156,
+          "lines": 111494
+        },
+        "javascript": {
+          "files": 76,
+          "lines": 6749
+        },
+        "python": {
+          "files": 187,
+          "lines": 20326
+        },
+        "markdown": {
+          "files": 103,
+          "lines": 7531
+        },
+        "csv": {
+          "files": 1,
+          "lines": 23
+        }
+      },
+      "head": "f91799e17e83ff5e3c2ffb88a20ac3c97937c6d2"
+    },
+    {
+      "repository": "ZARC",
+      "files": 1961,
+      "lines": 334273,
+      "unclassifiedFiles": 596,
+      "languages": {
+        "markdown": {
+          "files": 524,
+          "lines": 28749
+        },
+        "yaml": {
+          "files": 80,
+          "lines": 4024
+        },
+        "shell": {
+          "files": 22,
+          "lines": 1390
+        },
+        "python": {
+          "files": 1080,
+          "lines": 139104
+        },
+        "json": {
+          "files": 199,
+          "lines": 136217
+        },
+        "csv": {
+          "files": 41,
+          "lines": 21039
+        },
+        "xml": {
+          "files": 2,
+          "lines": 23
+        },
+        "dbc": {
+          "files": 1,
+          "lines": 6
+        },
+        "javascript": {
+          "files": 10,
+          "lines": 1498
+        },
+        "css": {
+          "files": 2,
+          "lines": 2223
+        }
+      },
+      "head": "057cd9924db1937137b57ab36bf8e46653d74887"
+    },
+    {
+      "repository": "ZARC-Studio",
+      "files": 881,
+      "lines": 189407,
+      "unclassifiedFiles": 16,
+      "languages": {
+        "markdown": {
+          "files": 218,
+          "lines": 22090
+        },
+        "yaml": {
+          "files": 23,
+          "lines": 1494
+        },
+        "json": {
+          "files": 145,
+          "lines": 93191
+        },
+        "javascript": {
+          "files": 428,
+          "lines": 60599
+        },
+        "css": {
+          "files": 3,
+          "lines": 186
+        },
+        "html": {
+          "files": 3,
+          "lines": 180
+        },
+        "python": {
+          "files": 58,
+          "lines": 11511
+        },
+        "xml": {
+          "files": 1,
+          "lines": 4
+        },
+        "shell": {
+          "files": 2,
+          "lines": 152
+        }
+      },
+      "head": "b158a284f8b22be2a0cf4eb87741f7a0da11e263"
+    },
+    {
+      "repository": "ZARC-fix-verify-renode",
+      "files": 1961,
+      "lines": 334296,
+      "unclassifiedFiles": 596,
+      "languages": {
+        "markdown": {
+          "files": 524,
+          "lines": 28749
+        },
+        "yaml": {
+          "files": 80,
+          "lines": 4024
+        },
+        "shell": {
+          "files": 22,
+          "lines": 1405
+        },
+        "python": {
+          "files": 1080,
+          "lines": 139112
+        },
+        "json": {
+          "files": 199,
+          "lines": 136217
+        },
+        "csv": {
+          "files": 41,
+          "lines": 21039
+        },
+        "xml": {
+          "files": 2,
+          "lines": 23
+        },
+        "dbc": {
+          "files": 1,
+          "lines": 6
+        },
+        "javascript": {
+          "files": 10,
+          "lines": 1498
+        },
+        "css": {
+          "files": 2,
+          "lines": 2223
+        }
+      },
+      "head": "5e09f0bd9302f6cb47a3f054838b8b1b80f12caa"
+    },
+    {
+      "repository": "tr18-wt",
+      "files": 1974,
+      "lines": 342157,
+      "unclassifiedFiles": 596,
+      "languages": {
+        "markdown": {
+          "files": 526,
+          "lines": 28905
+        },
+        "yaml": {
+          "files": 80,
+          "lines": 4041
+        },
+        "shell": {
+          "files": 22,
+          "lines": 1390
+        },
+        "python": {
+          "files": 1081,
+          "lines": 139413
+        },
+        "json": {
+          "files": 202,
+          "lines": 136560
+        },
+        "csv": {
+          "files": 48,
+          "lines": 28098
+        },
+        "xml": {
+          "files": 2,
+          "lines": 23
+        },
+        "dbc": {
+          "files": 1,
+          "lines": 6
+        },
+        "javascript": {
+          "files": 10,
+          "lines": 1498
+        },
+        "css": {
+          "files": 2,
+          "lines": 2223
+        }
+      },
+      "head": "0f3d6115ac71d2f4a1f97c42410bf48992bc310c"
+    }
+  ],
+  "totals": {
+    "css": {
+      "files": 9,
+      "lines": 6855
+    },
+    "csv": {
+      "files": 131,
+      "lines": 70199
+    },
+    "dbc": {
+      "files": 3,
+      "lines": 18
+    },
+    "html": {
+      "files": 3,
+      "lines": 180
+    },
+    "javascript": {
+      "files": 534,
+      "lines": 71842
+    },
+    "json": {
+      "files": 901,
+      "lines": 613679
+    },
+    "markdown": {
+      "files": 1897,
+      "lines": 116059
+    },
+    "python": {
+      "files": 3486,
+      "lines": 449466
+    },
+    "shell": {
+      "files": 68,
+      "lines": 4337
+    },
+    "xml": {
+      "files": 7,
+      "lines": 73
+    },
+    "yaml": {
+      "files": 264,
+      "lines": 13703
+    }
+  }
+}

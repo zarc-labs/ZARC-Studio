@@ -70,6 +70,7 @@
         "lab/scenario-xml.mjs",
         "lab/sdv-bindings.mjs",
         "lab/security-events.mjs",
+        "lab/security-store.mjs",
         "lab/si-motion.mjs",
         "lab/signal-views.mjs",
         "lab/simulation-adapters.mjs",

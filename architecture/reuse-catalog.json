@@ -1062,6 +1062,19 @@
       "rationale": "Reuse the in-memory security event log with mandatory redaction."
     },
     {
+      "id": "security-store",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/security-store.mjs"
+      ],
+      "tests": [
+        "tests/de-secure-config.test.mjs",
+        "tests/de-secrets.test.mjs"
+      ],
+      "rationale": "Reuse the platform WebCrypto signed configuration store and bounded secrets vault; domain layer keeps zero node built-ins."
+    },
+    {
       "id": "extension-lifecycle",
       "decision": "reuse",
       "layer": "domain",
