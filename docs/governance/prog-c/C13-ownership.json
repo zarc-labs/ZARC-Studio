@@ -20,7 +20,7 @@
     "tools/safety-validation-plan.mjs",
     "docs/governance/prog-c/C13-*",
     "tests/requirement-evidence-chain.test.mjs",
-    "tests/safety-goal-traceability.test.mjs",
+    "tests/safety-evidence-binding.test.mjs",
     "tests/tool-confidence.test.mjs"
   ],
   "pre_existing_audited": [

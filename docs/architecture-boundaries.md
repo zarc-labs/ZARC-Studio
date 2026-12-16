@@ -17,7 +17,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | tooling | 45 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 4 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 187 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 190 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -337,8 +337,8 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/project-autosave.test.mjs` imports: cli/project-autosave.mjs, lab/project.mjs, services/storage.mjs
 - `tests/project-context.test.mjs` imports: core/project-context.mjs
 - `tests/project-git-status.test.mjs` imports: cli/project-git-status.mjs
-- `tests/project-paths.test.mjs` imports: cli/project-paths.mjs, core/portable-project-paths.mjs
 - `tests/project-migration.test.mjs` imports: lab/project.mjs, tools/project-migration.mjs
+- `tests/project-paths.test.mjs` imports: cli/project-paths.mjs, core/portable-project-paths.mjs
 - `tests/project-sharing-package.test.mjs` imports: lab/project.mjs, tools/project-sharing-package.mjs
 - `tests/project-watch.test.mjs` imports: cli/project-watch.mjs, lab/project.mjs, services/storage.mjs
 - `tests/project.test.mjs` imports: lab/domain.mjs, lab/project.mjs
@@ -350,6 +350,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/reference-performance.test.mjs` imports: tools/reference-performance.mjs
 - `tests/register-provenance.test.mjs` imports: none
 - `tests/release-record.test.mjs` imports: lab/release-record.mjs
+- `tests/requirement-evidence-chain.test.mjs` imports: requirements/trace-model.mjs, studio/analysis.mjs
 - `tests/requirements-draft.test.mjs` imports: requirements/draft-model.mjs
 - `tests/requirements-exchange.test.mjs` imports: requirements/artifact-signature.mjs, requirements/draft-model.mjs, requirements/reqif.mjs
 - `tests/requirements-explorer.test.mjs` imports: requirements/trace-model.mjs
@@ -362,6 +363,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/runtime-observation.test.mjs` imports: core/contracts.mjs, studio/runtime-observation.mjs
 - `tests/runtime-protocol.test.mjs` imports: core/contracts.mjs, runtime/bridge.mjs
 - `tests/runtime-workspace.test.mjs` imports: core/contracts.mjs, core/saved-project-build.mjs, desktop/ipc.mjs, desktop/main.mjs, lab/project.mjs, services/storage.mjs, ui/runtime-client.mjs
+- `tests/safety-evidence-binding.test.mjs` imports: lab/safety-project.mjs
 - `tests/safety-project.test.mjs` imports: lab/safety-project.mjs
 - `tests/safety-review-record.test.mjs` imports: lab/safety-project.mjs, tools/safety-review-record.mjs
 - `tests/safety-validation-plan.test.mjs` imports: lab/safety-project.mjs, tools/safety-validation-plan.mjs
@@ -386,6 +388,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/storage.test.mjs` imports: lab/project.mjs, services/storage.mjs
 - `tests/tasks.test.mjs` imports: none
 - `tests/test-discovery.test.mjs` imports: tools/run-tests.mjs
+- `tests/tool-confidence.test.mjs` imports: none
 - `tests/topology-workspace.test.mjs` imports: lab/domain.mjs, lab/topology-workspace.mjs
 - `tests/twin-imports-registry.test.mjs` imports: lab/digital-twin.mjs, lab/electronic-assembly.mjs, lab/gltf.mjs, lab/twin-imports.mjs, lab/twin-registry.mjs, requirements/artifact-signature.mjs
 - `tests/twin-shared-registry.test.mjs` imports: lab/twin-registry.mjs, services/collaboration-metadata.mjs, services/collaboration.mjs
