@@ -167,7 +167,8 @@
         "lab/renderer.mjs",
         "lab/electronic-assembly.mjs",
         "lab/asset-worker.mjs",
-        "lab/asset-worker-client.mjs"
+        "lab/asset-worker-client.mjs",
+        "lab/demo-diagnostics-view.mjs"
       ],
       "may_import": [
         "core",
@@ -208,7 +209,8 @@
         "services/runtime-loopback-transport.mjs",
         "services/runtime-session-manager.mjs",
         "services/runtime-typed-communication.mjs",
-        "services/storage.mjs"
+        "services/storage.mjs",
+        "lab/demo-runtime-interop.mjs"
       ],
       "may_import": [
         "core",
@@ -602,6 +604,46 @@
       "from": "tools/demo-environment.mjs",
       "to": "contracts/contract-package.mjs",
       "reason": "The WS1 demo-environment CLI loads the vendored ZARC contract package for the S51-08 integrity record, mirroring the admitted edge of tools/w3-demo-a.mjs; the contracts layer remains independent and holds no host authority."
+    },
+    {
+      "from": "tools/demo-c-live.mjs",
+      "to": "services/demo-c-campaign.mjs",
+      "reason": "The Demo C live runner reuses the reviewed campaign to trace all thirteen §53 legs over the admitted loopback fixture transport rather than reimplementing the protocol."
+    },
+    {
+      "from": "tools/demo-c-live.mjs",
+      "to": "services/runtime-loopback-transport.mjs",
+      "reason": "The Demo C live runner drives the deterministic loopback FIXTURE transport; every leg is tagged real_interop:false and never claims real ZARC interop."
+    },
+    {
+      "from": "tools/demo-c-live.mjs",
+      "to": "services/runtime-session-manager.mjs",
+      "reason": "The Demo C live runner builds the in-memory hash-chained evidence ledger and re-verifies its chain end to end as committed evidence."
+    },
+    {
+      "from": "tools/demo-c-live.mjs",
+      "to": "lab/demo-runtime-interop.mjs",
+      "reason": "The Demo C live runner records the honest ZARC peer interop status (genuine exchange or fail-closed NOT-RUN with reason) instead of faking real interop."
+    },
+    {
+      "from": "tools/demo-d-live.mjs",
+      "to": "diagnostics/export.mjs",
+      "reason": "The Demo D live runner re-validates the generated result bundle through the admitted export module, enforcing the class-equality rule rather than relabelling classes."
+    },
+    {
+      "from": "lab/demo-diagnostics-view.mjs",
+      "to": "diagnostics/fault-tree.mjs",
+      "reason": "The diagnostics workspace view binds its fault-tree panel to the admitted fault-tree layout and node-state contract; it consumes state through admitted edges only and adds no transport or host surface."
+    },
+    {
+      "from": "lab/demo-diagnostics-view.mjs",
+      "to": "diagnostics/dtc.mjs",
+      "reason": "The diagnostics workspace view binds its DTC panel to the admitted DTC memory snapshot and code-validation contract."
+    },
+    {
+      "from": "lab/demo-diagnostics-view.mjs",
+      "to": "diagnostics/injection.mjs",
+      "reason": "The diagnostics workspace view binds its injection, recovery and defined-state panels to the admitted injection/recovery reports, keeping every panel hard-labelled VIRTUAL_ONLY."
     }
   ]
 }

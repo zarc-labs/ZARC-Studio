@@ -1466,6 +1466,30 @@
         "tests/demo-shell.test.mjs"
       ],
       "rationale": "WS1 demo shell composition over the admitted Babylon 7.54.3 UMD surface: deterministic view-model build and scene mount shared by the served page and headless NullEngine parity tests; every surface carries SIMULATED / VIRTUAL-ONLY / acceptance NOT RUN labels and no pixel or qualification claims."
+    },
+    {
+      "id": "demo-runtime-interop",
+      "decision": "reuse",
+      "layer": "services",
+      "paths": [
+        "lab/demo-runtime-interop.mjs"
+      ],
+      "tests": [
+        "tests/demo-runtime-interop.test.mjs"
+      ],
+      "rationale": "Reuse the ZARC Python peer interop probe as a trusted local service: it drives the shared-memory mailbox (service_bridge.py) and the independent MDF reader check (studio_mdf_peer.py) as subprocesses with PYTHONPATH=src set explicitly, and fails closed to a recorded NOT-RUN with an exact reason whenever a peer is unavailable or unusable. It never fakes real interop and adds no host authority beyond spawning the read-only ZARC estate."
+    },
+    {
+      "id": "demo-diagnostics-view",
+      "decision": "reuse",
+      "layer": "view",
+      "paths": [
+        "lab/demo-diagnostics-view.mjs"
+      ],
+      "tests": [
+        "tests/demo-d-live.test.mjs"
+      ],
+      "rationale": "Reuse the pure presentation-layer diagnostics workspace view: its fault-tree, DTC, injection, recovery and defined-state panels bind to real diagnostic state consumed through admitted edges only (diagnostics/fault-tree.mjs, diagnostics/dtc.mjs, diagnostics/injection.mjs). It owns no engineering state, uses no Node built-ins, and refuses rather than inventing cosmetic controls; the diagnostics layer stays import-isolated."
     }
   ]
 }

@@ -1,0 +1,521 @@
+{
+  "schema": "zarc-studio.demo-d-live/1",
+  "demo": "Reference demonstration D — diagnostics and recovery (mission §54)",
+  "informationClass": "SIMULATED",
+  "isolationLabel": "VIRTUAL_ONLY",
+  "acceptance": "NOT RUN",
+  "legs": [
+    {
+      "mission": "S54-01",
+      "leg": "S54-01",
+      "title": "A controlled simulation fault is introduced",
+      "sourceStep": "fault-injected",
+      "status": "PASS",
+      "informationClass": "SIMULATED",
+      "evidence": {
+        "faultId": "demo-fault-1",
+        "kind": "logic-fault",
+        "severity": 1,
+        "isolationLabel": "VIRTUAL_ONLY"
+      }
+    },
+    {
+      "mission": "S54-02",
+      "leg": "S54-02",
+      "title": "The system detects the condition",
+      "sourceStep": "condition-detected",
+      "status": "PASS",
+      "informationClass": "SIMULATED",
+      "evidence": {
+        "code": "P01A0",
+        "reason": "signal-implausible",
+        "freezeFrameCaptured": true,
+        "detectionLatencySteps": 1
+      }
+    },
+    {
+      "mission": "S54-03",
+      "leg": "S54-03",
+      "title": "The fault becomes visible in the diagnostic workspace",
+      "sourceStep": "fault-visible-in-workspace",
+      "status": "PASS",
+      "informationClass": "SIMULATED",
+      "evidence": {
+        "dtcReadResponse": 0,
+        "healthState": "DEGRADED",
+        "faultTreeStates": {
+          "symptom-dtc": "observed",
+          "symptom-high-temp": "unexamined",
+          "branch-plausibility": "suspected",
+          "root-sensor-drift": "suspected"
+        },
+        "workspaceLayout": {
+          "schema": "zarc-studio.demo-d-workspace/1",
+          "panels": [
+            "faultTree",
+            "dtc",
+            "injection",
+            "recovery",
+            "definedState"
+          ],
+          "faultTreeNodes": 4,
+          "dtcEntries": 1,
+          "observedFaultTreeNodes": 1,
+          "bindings": 5
+        }
+      }
+    },
+    {
+      "mission": "S54-04",
+      "leg": "S54-04",
+      "title": "Relevant measurements are recorded",
+      "sourceStep": "measurements-recorded",
+      "status": "PASS",
+      "informationClass": "SIMULATED",
+      "evidence": {
+        "triggerState": "completed",
+        "triggerSequence": 10,
+        "crossingCount": 1,
+        "retainedEvents": 31,
+        "mean": 95.08064516129033
+      }
+    },
+    {
+      "mission": "S54-05",
+      "leg": "S54-05",
+      "title": "Expected recovery behavior is evaluated",
+      "sourceStep": "recovery-evaluated",
+      "status": "PASS",
+      "informationClass": "SIMULATED",
+      "evidence": {
+        "verified": true,
+        "measured": {
+          "recoverySteps": 3,
+          "note": "Step and clock measurements are taken inside the deterministic virtual simulation; not physical timings"
+        },
+        "detectionLatency": [
+          {
+            "steps": 1,
+            "ms": 100
+          }
+        ],
+        "dtcCleared": true
+      }
+    },
+    {
+      "mission": "S54-06",
+      "leg": "S54-06",
+      "title": "Test results are generated",
+      "sourceStep": "diagnostic-results-bundle",
+      "status": "PASS",
+      "informationClass": "SIMULATED",
+      "evidence": {
+        "bundle_schema": "zarc-studio.diagnostic-results/1",
+        "bundle_sha256": "4418860ca4c20c6927edb886e0cbb46c9c7ef71a6c9f9e06390582defa984c15",
+        "sections": 7,
+        "relabelled_upgrade": "refused by the admitted export module"
+      }
+    },
+    {
+      "mission": "S54-07",
+      "leg": "S54-07",
+      "title": "The virtual environment returns to its defined state",
+      "sourceStep": "environment-returned-to-defined-state",
+      "status": "PASS",
+      "informationClass": "SIMULATED",
+      "evidence": {
+        "definedState": [
+          {
+            "channelId": "coolant-temperature",
+            "nominal": 90,
+            "tolerance": 5
+          }
+        ],
+        "activeFaults": 0
+      }
+    }
+  ],
+  "workspace": {
+    "schema": "zarc-studio.demo-d-workspace/1",
+    "origin": "SYNTHETIC",
+    "informationClass": "SIMULATED",
+    "isolationLabel": "VIRTUAL_ONLY",
+    "acceptance": "NOT RUN",
+    "environmentId": "demo-d-environment",
+    "panels": {
+      "faultTree": {
+        "panel": "fault-tree",
+        "title": "Fault tree (root cause → branches → symptoms)",
+        "treeId": "demo-d-tree",
+        "levels": 3,
+        "nodes": [
+          {
+            "id": "root-sensor-drift",
+            "kind": "root-cause",
+            "label": "Coolant sensor drift (virtual)",
+            "state": "suspected",
+            "depth": 1
+          },
+          {
+            "id": "branch-plausibility",
+            "kind": "branch",
+            "label": "Signal plausibility branch",
+            "state": "suspected",
+            "depth": 2
+          },
+          {
+            "id": "symptom-dtc",
+            "kind": "symptom",
+            "label": "DTC P01A0 present",
+            "state": "observed",
+            "depth": 3
+          },
+          {
+            "id": "symptom-high-temp",
+            "kind": "symptom",
+            "label": "Temperature above plausibility tolerance",
+            "state": "unexamined",
+            "depth": 3
+          }
+        ],
+        "edges": [
+          {
+            "from": "root-sensor-drift",
+            "to": null
+          },
+          {
+            "from": "branch-plausibility",
+            "to": null
+          },
+          {
+            "from": "branch-plausibility",
+            "to": null
+          }
+        ],
+        "observedCount": 1,
+        "limitation": "Layout projection emits 3 source-only edge(s) without serialized targets on this base; targets are not invented.",
+        "note": "States are deterministic bottom-up propagation results inside the virtual environment; synthetic-labelled."
+      },
+      "dtc": {
+        "panel": "dtc",
+        "title": "DTC memory (occurrence counters + first-occurrence freeze frames)",
+        "entries": [
+          {
+            "code": "P01A0",
+            "label": "Virtual signal-implausible on coolant-temperature",
+            "statusMask": 3,
+            "statusInterpretation": {
+              "mask": 3,
+              "bits": {
+                "testFailed": true,
+                "testFailedThisOperationCycle": true,
+                "pendingDTC": false,
+                "confirmedDTC": false,
+                "testNotCompletedThisCycle": false,
+                "testFailedSinceClear": false,
+                "warningIndicatorRequested": false,
+                "testNotCompletedSinceClear": false
+              },
+              "summary": "TEST_FAILED",
+              "interpretation": "Virtual UDS-style status interpretation; no ISO 14229 conformance claimed"
+            },
+            "occurrences": {
+              "testFailedCounter": 1,
+              "operationCycleCounter": 0,
+              "testFailedSinceClearCounter": 0
+            },
+            "firstSeenTimeMs": 1200,
+            "lastSeenTimeMs": 1200,
+            "freezeFrame": null,
+            "history": 1
+          }
+        ],
+        "informationClass": "SIMULATED",
+        "acceptance": "NOT RUN",
+        "note": "Virtual DTC memory; occurrence counters and status bits are simulated, not measured."
+      },
+      "injection": {
+        "panel": "injection",
+        "title": "Controlled fault injection (VIRTUAL_ONLY)",
+        "faultId": "demo-fault-1",
+        "kind": "logic-fault",
+        "severity": 1,
+        "isolationLabel": "VIRTUAL_ONLY",
+        "status": "PASS",
+        "note": "A controlled virtual fault; no physical hardware, no external ECU."
+      },
+      "recovery": {
+        "panel": "recovery",
+        "title": "Recovery verification (simulated steps — never physical delay)",
+        "verified": true,
+        "measured": {
+          "recoverySteps": 3,
+          "note": "Step and clock measurements are taken inside the deterministic virtual simulation; not physical timings"
+        },
+        "faults": [
+          {
+            "faultId": "demo-fault-1",
+            "kind": "logic-fault",
+            "detectionLatencySteps": 1,
+            "detectionLatencyMs": 100,
+            "recoveryLatencySteps": 3
+          }
+        ],
+        "perChannel": [
+          {
+            "channelId": "coolant-temperature",
+            "expectedNominal": 90,
+            "tolerance": 5,
+            "observedValue": 90,
+            "quality": "valid",
+            "withinDefinedState": true
+          }
+        ],
+        "health": [
+          {
+            "ecuId": "virtual-ecu-0",
+            "label": "Virtual demo ECU",
+            "state": "HEALTHY",
+            "activeFaults": []
+          }
+        ],
+        "isolationLabel": "VIRTUAL_ONLY",
+        "note": "\"Latency\" values are simulated steps inside the deterministic virtual environment; never network delay."
+      },
+      "definedState": {
+        "panel": "defined-state",
+        "title": "Return to defined state",
+        "definedState": [
+          {
+            "channelId": "coolant-temperature",
+            "nominal": 90,
+            "tolerance": 5
+          }
+        ],
+        "activeFaults": 0,
+        "note": "The virtual environment returns to its defined state after fault clear and recovery verification."
+      }
+    },
+    "bindings": [
+      {
+        "panel": "faultTree",
+        "source": "diagnostics/fault-tree.mjs faultTreeLayout",
+        "bound": true
+      },
+      {
+        "panel": "dtc",
+        "source": "diagnostics/dtc.mjs memory snapshot",
+        "bound": true
+      },
+      {
+        "panel": "injection",
+        "source": "diagnostics/injection.mjs injection record",
+        "bound": true
+      },
+      {
+        "panel": "recovery",
+        "source": "diagnostics/injection.mjs recovery verification + ECU health",
+        "bound": true
+      },
+      {
+        "panel": "definedState",
+        "source": "diagnostics/injection.mjs defined-state contract",
+        "bound": true
+      }
+    ]
+  },
+  "artifacts": {
+    "recording_sha256": "dded7e9f80eb1a786d375090cb4e2fb115e67aa35537272b41754cccba7cf606",
+    "retainedEvents": 31,
+    "triggerWindow": {
+      "state": "completed",
+      "triggerSequence": 10
+    },
+    "thresholdCrossings": {
+      "count": 1,
+      "firstCrossingValue": 97.5
+    },
+    "statistics": {
+      "mean": 95.08064516129033,
+      "min": 90,
+      "max": 97.5
+    },
+    "faultTreeLayout": {
+      "schema": "zarc-studio.fault-tree-layout/1",
+      "informationClass": "SYNTHETIC",
+      "treeId": "demo-d-tree",
+      "nodes": [
+        {
+          "id": "root-sensor-drift",
+          "kind": "root-cause",
+          "label": "Coolant sensor drift (virtual)",
+          "depth": 1,
+          "state": "suspected"
+        },
+        {
+          "id": "branch-plausibility",
+          "kind": "branch",
+          "label": "Signal plausibility branch",
+          "depth": 2,
+          "state": "suspected"
+        },
+        {
+          "id": "symptom-dtc",
+          "kind": "symptom",
+          "label": "DTC P01A0 present",
+          "depth": 3,
+          "state": "observed"
+        },
+        {
+          "id": "symptom-high-temp",
+          "kind": "symptom",
+          "label": "Temperature above plausibility tolerance",
+          "depth": 3,
+          "state": "unexamined"
+        }
+      ],
+      "levels": [
+        [
+          "root-sensor-drift"
+        ],
+        [
+          "branch-plausibility"
+        ],
+        [
+          "symptom-dtc",
+          "symptom-high-temp"
+        ]
+      ],
+      "edges": [
+        {
+          "from": "root-sensor-drift"
+        },
+        {
+          "from": "branch-plausibility"
+        },
+        {
+          "from": "branch-plausibility"
+        }
+      ],
+      "interpretation": "Layout projection of the evaluated fault tree; a view may render this data model",
+      "acceptance": "NOT RUN"
+    },
+    "diagnosticResults_sha256": "4418860ca4c20c6927edb886e0cbb46c9c7ef71a6c9f9e06390582defa984c15",
+    "faultMemory": {
+      "schema": "zarc-studio.dtc-memory/1",
+      "informationClass": "SIMULATED",
+      "entries": [
+        {
+          "code": "P01A0",
+          "label": "Virtual signal-implausible on coolant-temperature",
+          "statusMask": 3,
+          "occurrences": {
+            "testFailedCounter": 1,
+            "operationCycleCounter": 0,
+            "testFailedSinceClearCounter": 0
+          },
+          "firstSeenTimeMs": 1200,
+          "lastSeenTimeMs": 1200,
+          "freezeFrame": null,
+          "freezeFrameTimeMs": null,
+          "history": [
+            {
+              "timeMs": 1200,
+              "statusMask": 71,
+              "testFailedCounter": 1,
+              "freezeFrameCaptured": true
+            }
+          ],
+          "statusInterpretation": {
+            "mask": 3,
+            "bits": {
+              "testFailed": true,
+              "testFailedThisOperationCycle": true,
+              "pendingDTC": false,
+              "confirmedDTC": false,
+              "testNotCompletedThisCycle": false,
+              "testFailedSinceClear": false,
+              "warningIndicatorRequested": false,
+              "testNotCompletedSinceClear": false
+            },
+            "summary": "TEST_FAILED",
+            "interpretation": "Virtual UDS-style status interpretation; no ISO 14229 conformance claimed"
+          }
+        }
+      ],
+      "interpretation": "Virtual DTC memory; occurrence counters and status bits are simulated, not measured",
+      "acceptance": "NOT RUN"
+    },
+    "health": {
+      "schema": "zarc-studio.ecu-health-report/1",
+      "informationClass": "SIMULATED",
+      "environmentId": "demo-d-environment",
+      "ecus": [
+        {
+          "ecuId": "virtual-ecu-0",
+          "label": "Virtual demo ECU",
+          "state": "HEALTHY",
+          "activeFaults": []
+        }
+      ],
+      "activeFaultCount": 0,
+      "interpretation": "Virtual ECU health derived deterministically from active virtual faults; not measured hardware health",
+      "isolationLabel": "VIRTUAL_ONLY",
+      "acceptance": "NOT RUN"
+    },
+    "recoveryVerification": {
+      "schema": "zarc-studio.recovery-verification/1",
+      "informationClass": "SIMULATED",
+      "environmentId": "demo-d-environment",
+      "timeMs": 3600,
+      "verified": true,
+      "perChannel": [
+        {
+          "channelId": "coolant-temperature",
+          "expectedNominal": 90,
+          "tolerance": 5,
+          "observedValue": 90,
+          "quality": "valid",
+          "withinDefinedState": true
+        }
+      ],
+      "measured": {
+        "recoverySteps": 3,
+        "note": "Step and clock measurements are taken inside the deterministic virtual simulation; not physical timings"
+      },
+      "faults": [
+        {
+          "faultId": "demo-fault-1",
+          "kind": "logic-fault",
+          "detectionLatencySteps": 1,
+          "detectionLatencyMs": 100,
+          "recoveryLatencySteps": 3
+        }
+      ],
+      "isolationLabel": "VIRTUAL_ONLY",
+      "acceptance": "NOT RUN"
+    },
+    "log": [
+      {
+        "sequence": 0,
+        "level": "info",
+        "message": "Demo D virtual session started",
+        "timeMs": 0,
+        "informationClass": "SIMULATED"
+      },
+      {
+        "sequence": 1,
+        "level": "info",
+        "message": "Demo D completed with 7/7 passing steps",
+        "timeMs": 3600,
+        "informationClass": "SIMULATED"
+      }
+    ],
+    "history": {
+      "persisted": false,
+      "note": "History kept in memory only"
+    }
+  },
+  "overall": "PASS",
+  "interpretation": "Every artifact is produced inside the deterministic virtual environment; no physical measurement, network delay or acceptance claim. Latency values are simulated steps."
+}
