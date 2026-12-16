@@ -219,3 +219,15 @@ test('lab modules load no executable or remote code path',()=>{
   assert.doesNotMatch(text,/\bfetch\s*\(|XMLHttpRequest|WebSocket|EventSource/,file);
  }
 });
+test('published extension signal limit matches the lab admission boundary',()=>{
+ const schema=JSON.parse(readFileSync(new URL('../schemas/extension.schema.json',import.meta.url)));
+ const limit=schema.properties.signals.maxItems;
+ assert.equal(limit,128);
+ const signals=Array.from({length:limit+1},(_,i)=>({id:'signal'+i,unit:'m/s',schemaVersion:1,type:'number'}));
+ const p=new Project();
+ p.install({...vendor,signals:signals.slice(0,limit)});
+ assert.equal(p.snapshot().packages[0].signals.length,limit);
+ const before=p.snapshot();
+ assert.throws(()=>p.install({...vendor,id:'fictional.boundary',signals}),/Invalid declarative package/);
+ assert.deepEqual(p.snapshot(),before);
+});

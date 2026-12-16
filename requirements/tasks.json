@@ -3498,18 +3498,11 @@
       "priority": "P0",
       "priority_default": false,
       "description": "Define the Studio architecture and system boundaries.",
-      "status": "TESTED",
+      "status": "IMPLEMENTED",
       "dependencies": [],
-      "commit": "13749270b4fa548264868d625033111cce1aa141",
-      "tests": [
-        "python tools/architecture.py",
-        "python tools/architecture.py --self-test",
-        "node --test tests/ecu-replacement.test.mjs tests/evidence.test.mjs tests/lab.test.mjs tests/architecture.test.mjs",
-        "npm test"
-      ],
-      "evidence": [
-        "evidence/tasks/arc-001.txt"
-      ],
+      "commit": null,
+      "tests": [],
+      "evidence": [],
       "blocker": null,
       "requirements": [
         "STU-ARC-001"
@@ -3943,7 +3936,9 @@
         "STU-SAFE-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-028"
+      ],
       "acceptance": [
         "ARC-015: Define logging and observability. A reviewer can repeat it and the recorded run is linked.",
         "ARC-015: a second run with the same inputs reproduces the recorded result."
@@ -4298,7 +4293,9 @@
         "STU-PERF-002"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-036"
+      ],
       "acceptance": [
         "ARC-027: Define scalability and performance budgets. A reviewer can repeat it and the recorded run is linked.",
         "ARC-027: a second run with the same inputs reproduces the recorded result."
@@ -5285,7 +5282,9 @@
         "STU-SAFE-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-028"
+      ],
       "acceptance": [
         "UI-031: Implement integrated output console. A reviewer can repeat it and the recorded run is linked.",
         "UI-031: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -6279,11 +6278,11 @@
       "priority": "P0/P1",
       "priority_default": false,
       "description": "Implement artifact browsing.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "PRJ-001"
       ],
-      "commit": null,
+      "commit": "fefc8e30b690259fe456e33c17adbb0ac5df7890",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -6353,7 +6352,9 @@
         "STU-DATA-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-033"
+      ],
       "acceptance": [
         "PRJ-020: Implement Git-aware project status. A reviewer can repeat it and the recorded run is linked.",
         "PRJ-020: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -6398,11 +6399,11 @@
       "priority": "P0/P1",
       "priority_default": false,
       "description": "Implement project-sharing packages.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "PRJ-001"
       ],
-      "commit": null,
+      "commit": "fefc8e30b690259fe456e33c17adbb0ac5df7890",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -6410,7 +6411,9 @@
         "STU-DATA-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-033"
+      ],
       "acceptance": [
         "PRJ-022: Implement project-sharing packages. A reviewer can repeat it and the recorded run is linked.",
         "PRJ-022: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -7074,7 +7077,9 @@
         "STU-DATA-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-033"
+      ],
       "acceptance": [
         "RST-022: Implement review comments. A reviewer can repeat it and the recorded run is linked.",
         "RST-022: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -8027,7 +8032,9 @@
         "STU-SAFE-001"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-034"
+      ],
       "acceptance": [
         "AST-022: Implement safety boundaries. A reviewer can repeat it and the recorded run is linked.",
         "AST-022: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -8056,7 +8063,9 @@
         "STU-SAFE-001"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-034"
+      ],
       "acceptance": [
         "AST-023: Implement security trust boundaries. A reviewer can repeat it and the recorded run is linked.",
         "AST-023: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -9085,7 +9094,9 @@
         "STU-DATA-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-033"
+      ],
       "acceptance": [
         "DEV-024: Implement Git integration. A reviewer can repeat it and the recorded run is linked.",
         "DEV-024: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -9113,7 +9124,9 @@
         "STU-DATA-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-033"
+      ],
       "acceptance": [
         "DEV-025: Implement source diffs. A reviewer can repeat it and the recorded run is linked.",
         "DEV-025: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -9170,7 +9183,9 @@
         "STU-DATA-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-033"
+      ],
       "acceptance": [
         "DEV-027: Implement source history. A reviewer can repeat it and the recorded run is linked.",
         "DEV-027: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -10039,7 +10054,9 @@
         "STU-SAFE-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-028"
+      ],
       "acceptance": [
         "BLD-022: Implement build log navigation. A reviewer can repeat it and the recorded run is linked.",
         "BLD-022: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -10183,7 +10200,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "BLD-027: Implement artifact hashing. A reviewer can repeat it and the recorded run is linked.",
         "BLD-027: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -10211,7 +10230,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "BLD-028: Implement artifact signing. A reviewer can repeat it and the recorded run is linked.",
         "BLD-028: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -10239,7 +10260,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "BLD-029: Implement SBOM generation. A reviewer can repeat it and the recorded run is linked.",
         "BLD-029: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -10267,7 +10290,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "BLD-030: Implement build provenance. A reviewer can repeat it and the recorded run is linked.",
         "BLD-030: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -10297,7 +10322,8 @@
       ],
       "approval": null,
       "features": [
-        "STU-FEAT-009"
+        "STU-FEAT-009",
+        "STU-FEAT-029"
       ],
       "acceptance": [
         "BLD-031: Implement reproducible build verification. A reviewer can repeat it and the recorded run is linked.",
@@ -10993,7 +11019,9 @@
         "STU-SAFE-001"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-034"
+      ],
       "acceptance": [
         "HW-023: Implement physical target authorization. A reviewer can repeat it and the recorded run is linked.",
         "HW-023: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -11021,7 +11049,9 @@
         "STU-SAFE-001"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-034"
+      ],
       "acceptance": [
         "HW-024: Implement safe-state and emergency-stop integration where applicable. A reviewer can repeat it and the recorded run is linked.",
         "HW-024: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -11976,7 +12006,9 @@
         "STU-SIG-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-037"
+      ],
       "acceptance": [
         "DBG-031: Implement trace filtering and search. A reviewer can repeat it and the recorded run is linked.",
         "DBG-031: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -12763,7 +12795,9 @@
         "STU-SIG-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-037"
+      ],
       "acceptance": [
         "NET-023: Implement message monitoring. A reviewer can repeat it and the recorded run is linked.",
         "NET-023: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -12791,7 +12825,9 @@
         "STU-SIG-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-037"
+      ],
       "acceptance": [
         "NET-024: Implement signal monitoring. A reviewer can repeat it and the recorded run is linked.",
         "NET-024: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -13277,7 +13313,9 @@
         "STU-SAFE-001"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-034"
+      ],
       "acceptance": [
         "NET-041: Implement connection authorization and read-only defaults. A reviewer can repeat it and the recorded run is linked.",
         "NET-041: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -13305,7 +13343,9 @@
         "STU-SAFE-001"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-034"
+      ],
       "acceptance": [
         "NET-042: Verify real-bus operations only on approved test targets. A reviewer can repeat it and the recorded run is linked.",
         "NET-042: a second run with the same inputs reproduces the recorded result."
@@ -13883,7 +13923,9 @@
         "STU-SAFE-001"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-034"
+      ],
       "acceptance": [
         "DIA-020: Implement permission checks for state-changing operations. A reviewer can repeat it and the recorded run is linked.",
         "DIA-020: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -13911,7 +13953,9 @@
         "STU-SAFE-001"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-034"
+      ],
       "acceptance": [
         "DIA-021: Implement read-only defaults and protected-target policies. A reviewer can repeat it and the recorded run is linked.",
         "DIA-021: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -13939,7 +13983,9 @@
         "STU-SAFE-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-028"
+      ],
       "acceptance": [
         "DIA-022: Implement diagnostic audit trails. A reviewer can repeat it and the recorded run is linked.",
         "DIA-022: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -13998,7 +14044,9 @@
         "STU-PERF-002"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-037"
+      ],
       "acceptance": [
         "MCL-001: Implement streaming measurement architecture. A reviewer can repeat it and the recorded run is linked.",
         "MCL-001: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -14027,7 +14075,9 @@
         "STU-UX-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-037"
+      ],
       "acceptance": [
         "MCL-002: Implement real-time signal visualization. A reviewer can repeat it and the recorded run is linked.",
         "MCL-002: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -14055,7 +14105,9 @@
         "STU-SIG-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-037"
+      ],
       "acceptance": [
         "MCL-003: Implement oscilloscope-style plots. A reviewer can repeat it and the recorded run is linked.",
         "MCL-003: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -14199,7 +14251,9 @@
         "STU-SIG-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-037"
+      ],
       "acceptance": [
         "MCL-008: Implement signal filtering. A reviewer can repeat it and the recorded run is linked.",
         "MCL-008: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -14341,7 +14395,9 @@
         "STU-SIG-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-037"
+      ],
       "acceptance": [
         "MCL-013: Implement synchronized measurement cursors. A reviewer can repeat it and the recorded run is linked.",
         "MCL-013: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -15061,7 +15117,9 @@
         "STU-SAFE-001"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-034"
+      ],
       "acceptance": [
         "MCL-038: Implement live-target authorization and safe parameter boundaries. A reviewer can repeat it and the recorded run is linked.",
         "MCL-038: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -15291,7 +15349,9 @@
         "STU-SDV-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-031"
+      ],
       "acceptance": [
         "SIM-007: Implement virtual sensors. A reviewer can repeat it and the recorded run is linked.",
         "SIM-007: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -15319,7 +15379,9 @@
         "STU-SDV-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-031"
+      ],
       "acceptance": [
         "SIM-008: Implement virtual actuators. A reviewer can repeat it and the recorded run is linked.",
         "SIM-008: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -15376,7 +15438,9 @@
         "STU-SIM-006"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-039"
+      ],
       "acceptance": [
         "SIM-010: Implement environmental model interfaces. A reviewer can repeat it and the recorded run is linked.",
         "SIM-010: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -15819,7 +15883,9 @@
         "STU-SAFE-001"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-034"
+      ],
       "acceptance": [
         "SIM-025: Implement bounded fault simulation for isolated models. A reviewer can repeat it and the recorded run is linked.",
         "SIM-025: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -16741,7 +16807,9 @@
         "STU-TEST-003"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-025"
+      ],
       "acceptance": [
         "TST-018: Implement simulation-based testing. A reviewer can repeat it and the recorded run is linked.",
         "TST-018: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -16770,7 +16838,10 @@
         "STU-SAFE-001"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-025",
+        "STU-FEAT-034"
+      ],
       "acceptance": [
         "TST-019: Implement physical hardware testing. A reviewer can repeat it and the recorded run is linked.",
         "TST-019: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -16799,7 +16870,9 @@
         "STU-TEST-003"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-025"
+      ],
       "acceptance": [
         "TST-020: Implement isolated fault simulation testing. A reviewer can repeat it and the recorded run is linked.",
         "TST-020: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -18515,11 +18588,11 @@
       "priority": "P0/P2",
       "priority_default": false,
       "description": "Implement safety validation planning.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "SAF-001"
       ],
-      "commit": null,
+      "commit": "fefc8e30b690259fe456e33c17adbb0ac5df7890",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -18544,11 +18617,11 @@
       "priority": "P0/P2",
       "priority_default": false,
       "description": "Implement safety verification tracking.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "SAF-001"
       ],
-      "commit": null,
+      "commit": "fefc8e30b690259fe456e33c17adbb0ac5df7890",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -18692,11 +18765,11 @@
       "priority": "P0/P2",
       "priority_default": false,
       "description": "Implement independent review records.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "SAF-001"
       ],
-      "commit": null,
+      "commit": "fefc8e30b690259fe456e33c17adbb0ac5df7890",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -18722,11 +18795,11 @@
       "priority": "P0/P2",
       "priority_default": false,
       "description": "Implement tool confidence documentation.",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "SAF-001"
       ],
-      "commit": null,
+      "commit": "fefc8e30b690259fe456e33c17adbb0ac5df7890",
       "tests": [],
       "evidence": [],
       "blocker": null,
@@ -19180,7 +19253,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "SEC-010: Implement SBOM browsing. A reviewer can repeat it and the recorded run is linked.",
         "SEC-010: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -19267,7 +19342,9 @@
         "STU-SAFE-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-028"
+      ],
       "acceptance": [
         "SEC-013: Implement secrets detection. A reviewer can repeat it and the recorded run is linked.",
         "SEC-013: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -19382,7 +19459,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "SEC-017: Implement software signature verification. A reviewer can repeat it and the recorded run is linked.",
         "SEC-017: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -19439,7 +19518,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "SEC-019: Implement secure update verification. A reviewer can repeat it and the recorded run is linked.",
         "SEC-019: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -19557,7 +19638,9 @@
         "STU-SAFE-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-028"
+      ],
       "acceptance": [
         "SEC-023: Implement security audit logs. A reviewer can repeat it and the recorded run is linked.",
         "SEC-023: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -19585,7 +19668,9 @@
         "STU-SAFE-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-028"
+      ],
       "acceptance": [
         "SEC-024: Implement sensitive-data redaction. A reviewer can repeat it and the recorded run is linked.",
         "SEC-024: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -20528,7 +20613,9 @@
         "STU-SAFE-001"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-034"
+      ],
       "acceptance": [
         "SDV-024: Implement authorized OTA deployment interfaces. A reviewer can repeat it and the recorded run is linked.",
         "SDV-024: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -20556,7 +20643,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "SDV-025: Implement signed update verification. A reviewer can repeat it and the recorded run is linked.",
         "SDV-025: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -20614,7 +20703,9 @@
         "STU-SAFE-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-028"
+      ],
       "acceptance": [
         "SDV-027: Implement update audit records. A reviewer can repeat it and the recorded run is linked.",
         "SDV-027: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -20642,7 +20733,9 @@
         "STU-SAFE-001"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-034"
+      ],
       "acceptance": [
         "SDV-028: Implement fleet-compatible management interfaces with proper authorization. A reviewer can repeat it and the recorded run is linked.",
         "SDV-028: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -20876,7 +20969,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "EVD-004: Implement artifact hashing. A reviewer can repeat it and the recorded run is linked.",
         "EVD-004: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -20934,7 +21029,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "EVD-006: Implement signature support. A reviewer can repeat it and the recorded run is linked.",
         "EVD-006: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -20963,7 +21060,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "EVD-007: Implement signature verification. A reviewer can repeat it and the recorded run is linked.",
         "EVD-007: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -21234,7 +21333,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "EVD-016: Implement historical evidence preservation. A reviewer can repeat it and the recorded run is linked.",
         "EVD-016: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -21380,7 +21481,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "EVD-021: Implement audit manifests. A reviewer can repeat it and the recorded run is linked.",
         "EVD-021: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -21409,7 +21512,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "EVD-022: Implement signed evidence packages. A reviewer can repeat it and the recorded run is linked.",
         "EVD-022: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -21553,7 +21658,9 @@
         "STU-SAFE-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-028"
+      ],
       "acceptance": [
         "EVD-027: Implement confidential evidence handling. A reviewer can repeat it and the recorded run is linked.",
         "EVD-027: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -21814,7 +21921,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "EVD-036: Verify historical hashes remain unchanged. A reviewer can repeat it and the recorded run is linked.",
         "EVD-036: a second run with the same inputs reproduces the recorded result."
@@ -21843,7 +21952,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "EVD-037: Implement independently executable evidence verification tools. A reviewer can repeat it and the recorded run is linked.",
         "EVD-037: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -21871,7 +21982,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "EVD-038: Verify exported evidence without requiring ZARC Studio or a proprietary cloud. A reviewer can repeat it and the recorded run is linked.",
         "EVD-038: a second run with the same inputs reproduces the recorded result."
@@ -22190,7 +22303,9 @@
         "STU-SIG-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-037"
+      ],
       "acceptance": [
         "DAT-011: Implement signal correlation. A reviewer can repeat it and the recorded run is linked.",
         "DAT-011: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -22482,7 +22597,9 @@
         "STU-DATA-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-033"
+      ],
       "acceptance": [
         "COL-001: Implement local-first collaboration. A reviewer can repeat it and the recorded run is linked.",
         "COL-001: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -22510,7 +22627,9 @@
         "STU-DATA-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-033"
+      ],
       "acceptance": [
         "COL-002: Implement Git-based collaboration. A reviewer can repeat it and the recorded run is linked.",
         "COL-002: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -22538,7 +22657,9 @@
         "STU-DATA-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-033"
+      ],
       "acceptance": [
         "COL-003: Implement optional team workspaces. A reviewer can repeat it and the recorded run is linked.",
         "COL-003: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -22684,7 +22805,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "COL-008: Implement approval workflows. A reviewer can repeat it and the recorded run is linked.",
         "COL-008: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -22828,7 +22951,9 @@
         "STU-DATA-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-033"
+      ],
       "acceptance": [
         "COL-013: Implement controlled project sharing. A reviewer can repeat it and the recorded run is linked.",
         "COL-013: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -22856,7 +22981,9 @@
         "STU-DATA-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-033"
+      ],
       "acceptance": [
         "COL-014: Implement controlled artifact exchange. A reviewer can repeat it and the recorded run is linked.",
         "COL-014: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -22914,7 +23041,9 @@
         "STU-DATA-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-033"
+      ],
       "acceptance": [
         "COL-016: Implement synchronization conflict handling. A reviewer can repeat it and the recorded run is linked.",
         "COL-016: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -22972,7 +23101,9 @@
         "STU-DATA-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-033"
+      ],
       "acceptance": [
         "COL-018: Implement optional self-hosted team services. A reviewer can repeat it and the recorded run is linked.",
         "COL-018: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -23030,7 +23161,9 @@
         "STU-SAFE-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-028"
+      ],
       "acceptance": [
         "COL-020: Implement enterprise audit exports. A reviewer can repeat it and the recorded run is linked.",
         "COL-020: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -23088,7 +23221,9 @@
         "STU-DATA-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-033"
+      ],
       "acceptance": [
         "COL-022: Ensure individual engineering workflows do not require a cloud subscription. A reviewer can repeat it and the recorded run is linked.",
         "COL-022: a second run with the same inputs reproduces the recorded result."
@@ -23116,7 +23251,9 @@
         "STU-SAFE-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-035"
+      ],
       "acceptance": [
         "AI-001: Define provider-independent AI interfaces. A reviewer can repeat it and the recorded run is linked.",
         "AI-001: a second run with the same inputs reproduces the recorded result."
@@ -23144,7 +23281,9 @@
         "STU-SAFE-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-035"
+      ],
       "acceptance": [
         "AI-002: Implement optional local AI integration. A reviewer can repeat it and the recorded run is linked.",
         "AI-002: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -23173,7 +23312,9 @@
         "STU-DATA-002"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-035"
+      ],
       "acceptance": [
         "AI-003: Implement optional remote AI integration. A reviewer can repeat it and the recorded run is linked.",
         "AI-003: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -23579,7 +23720,9 @@
         "STU-DATA-002"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-035"
+      ],
       "acceptance": [
         "AI-017: Implement user-controlled context sharing. A reviewer can repeat it and the recorded run is linked.",
         "AI-017: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -23607,7 +23750,9 @@
         "STU-SAFE-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-028"
+      ],
       "acceptance": [
         "AI-018: Implement secret and sensitive-data protection. A reviewer can repeat it and the recorded run is linked.",
         "AI-018: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -23635,7 +23780,9 @@
         "STU-SAFE-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-035"
+      ],
       "acceptance": [
         "AI-019: Implement AI-generated content identification. A reviewer can repeat it and the recorded run is linked.",
         "AI-019: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -23663,7 +23810,9 @@
         "STU-SAFE-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-035"
+      ],
       "acceptance": [
         "AI-020: Implement human review of generated changes. A reviewer can repeat it and the recorded run is linked.",
         "AI-020: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -23691,7 +23840,9 @@
         "STU-SAFE-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-035"
+      ],
       "acceptance": [
         "AI-021: Implement AI change provenance. A reviewer can repeat it and the recorded run is linked.",
         "AI-021: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -23720,7 +23871,9 @@
         "STU-TEST-002"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-035"
+      ],
       "acceptance": [
         "AI-022: Implement approval requirements for critical changes. A reviewer can repeat it and the recorded run is linked.",
         "AI-022: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -23868,7 +24021,9 @@
         "STU-SAFE-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-035"
+      ],
       "acceptance": [
         "AI-027: Implement AI-disabled operation for all essential workflows. A reviewer can repeat it and the recorded run is linked.",
         "AI-027: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -23896,7 +24051,9 @@
         "STU-SAFE-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-035"
+      ],
       "acceptance": [
         "AI-028: Implement AI behavior and security regression testing. A reviewer can repeat it and the recorded run is linked.",
         "AI-028: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -24555,7 +24712,9 @@
         "STU-EXT-008"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-024"
+      ],
       "acceptance": [
         "EXT-023: Implement extension development tools. A reviewer can repeat it and the recorded run is linked.",
         "EXT-023: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -24583,7 +24742,9 @@
         "STU-EXT-008"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-024"
+      ],
       "acceptance": [
         "EXT-024: Implement extension validation tools. A reviewer can repeat it and the recorded run is linked.",
         "EXT-024: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -24611,7 +24772,9 @@
         "STU-EXT-008"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-024"
+      ],
       "acceptance": [
         "EXT-025: Implement example extensions. A reviewer can repeat it and the recorded run is linked.",
         "EXT-025: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -24639,7 +24802,9 @@
         "STU-EXT-008"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-024"
+      ],
       "acceptance": [
         "EXT-026: Publish SDK documentation. A reviewer can repeat it and the recorded run is linked.",
         "EXT-026: a second run with the same inputs reproduces the recorded result."
@@ -24667,7 +24832,9 @@
         "STU-EXT-007"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-023"
+      ],
       "acceptance": [
         "EXT-027: Implement an optional curated extension registry. A reviewer can repeat it and the recorded run is linked.",
         "EXT-027: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -24751,7 +24918,9 @@
         "STU-EXT-008"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-024"
+      ],
       "acceptance": [
         "EXT-030: Verify extension compatibility across releases. A reviewer can repeat it and the recorded run is linked.",
         "EXT-030: a second run with the same inputs reproduces the recorded result."
@@ -25113,7 +25282,9 @@
         "STU-SIG-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-037"
+      ],
       "acceptance": [
         "CLI-012: Implement measurement processing commands. A reviewer can repeat it and the recorded run is linked.",
         "CLI-012: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -25171,7 +25342,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "CLI-014: Implement evidence export commands. A reviewer can repeat it and the recorded run is linked.",
         "CLI-014: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -25200,7 +25373,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "CLI-015: Implement evidence verification commands. A reviewer can repeat it and the recorded run is linked.",
         "CLI-015: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -25229,7 +25404,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "CLI-016: Implement artifact signing and verification commands. A reviewer can repeat it and the recorded run is linked.",
         "CLI-016: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -27128,7 +27305,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "DOC-015: Implement release readiness reports. A reviewer can repeat it and the recorded run is linked.",
         "DOC-015: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -27156,7 +27335,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "DOC-016: Implement SBOM reports. A reviewer can repeat it and the recorded run is linked.",
         "DOC-016: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -27968,7 +28149,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "PKG-011: Implement signed installation packages. A reviewer can repeat it and the recorded run is linked.",
         "PKG-011: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -28056,7 +28239,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "PKG-014: Implement verified application updates. A reviewer can repeat it and the recorded run is linked.",
         "PKG-014: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -28084,7 +28269,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "PKG-015: Implement safe application rollback. A reviewer can repeat it and the recorded run is linked.",
         "PKG-015: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -28351,7 +28538,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "PKG-024: Test rollback. A reviewer can repeat it and the recorded run is linked.",
         "PKG-024: a second run with the same inputs reproduces the recorded result."
@@ -28580,7 +28769,9 @@
         "STU-PERF-002"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-036"
+      ],
       "acceptance": [
         "PER-006: Measure memory consumption. A reviewer can repeat it and the recorded run is linked.",
         "PER-006: a second run with the same inputs reproduces the recorded result."
@@ -28609,7 +28800,9 @@
         "STU-PERF-002"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-036"
+      ],
       "acceptance": [
         "PER-007: Measure CPU consumption. A reviewer can repeat it and the recorded run is linked.",
         "PER-007: a second run with the same inputs reproduces the recorded result."
@@ -29673,7 +29866,9 @@
         "STU-DATA-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-033"
+      ],
       "acceptance": [
         "LIC-009: Minimize mandatory infrastructure costs. A reviewer can repeat it and the recorded run is linked.",
         "LIC-009: a second run with the same inputs reproduces the recorded result."
@@ -29759,7 +29954,9 @@
         "STU-DATA-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-033"
+      ],
       "acceptance": [
         "LIC-012: Avoid mandatory subscription dependencies. A reviewer can repeat it and the recorded run is linked.",
         "LIC-012: a second run with the same inputs reproduces the recorded result."
@@ -30293,7 +30490,9 @@
         "STU-SAFE-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-028"
+      ],
       "acceptance": [
         "CI-014: Implement secrets protection. A reviewer can repeat it and the recorded run is linked.",
         "CI-014: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -30381,7 +30580,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "CI-017: Implement evidence integrity gates. A reviewer can repeat it and the recorded run is linked.",
         "CI-017: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -30409,7 +30610,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "CI-018: Implement historical artifact preservation gates. A reviewer can repeat it and the recorded run is linked.",
         "CI-018: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -30612,7 +30815,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "CI-025: Implement release artifact generation. A reviewer can repeat it and the recorded run is linked.",
         "CI-025: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -30640,7 +30845,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "CI-026: Implement release artifact signing. A reviewer can repeat it and the recorded run is linked.",
         "CI-026: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -30668,7 +30875,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "CI-027: Implement release SBOM generation. A reviewer can repeat it and the recorded run is linked.",
         "CI-027: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -30696,7 +30905,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "CI-028: Implement release provenance generation. A reviewer can repeat it and the recorded run is linked.",
         "CI-028: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -30784,7 +30995,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "CI-031: Implement release-readiness validation. A reviewer can repeat it and the recorded run is linked.",
         "CI-031: an input it must refuse is refused with a stated reason, and the run is recorded."
@@ -30813,7 +31026,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "CI-032: Execute the applicable authoritative exact-main verification process. A reviewer can repeat it and the recorded run is linked.",
         "CI-032: a second run with the same inputs reproduces the recorded result."
@@ -30872,7 +31087,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "CI-034: Verify all release artifacts against the exact released commit. A reviewer can repeat it and the recorded run is linked.",
         "CI-034: a second run with the same inputs reproduces the recorded result."
@@ -31014,7 +31231,9 @@
         "STU-ARC-007"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-027"
+      ],
       "acceptance": [
         "PRO-005: Prepare the prototype bill of materials. A reviewer can repeat it and the recorded run is linked.",
         "PRO-005: a second run with the same inputs reproduces the recorded result."
@@ -31161,7 +31380,9 @@
         "STU-SAFE-001"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-034"
+      ],
       "acceptance": [
         "PRO-010: Identify required debugging interfaces. A reviewer can repeat it and the recorded run is linked.",
         "PRO-010: a second run with the same inputs reproduces the recorded result."
@@ -31189,7 +31410,9 @@
         "STU-SAFE-001"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-034"
+      ],
       "acceptance": [
         "PRO-011: Identify required measurement equipment. A reviewer can repeat it and the recorded run is linked.",
         "PRO-011: a second run with the same inputs reproduces the recorded result."
@@ -31217,7 +31440,9 @@
         "STU-SDV-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-031"
+      ],
       "acceptance": [
         "PRO-012: Identify suitable sensors and actuators. A reviewer can repeat it and the recorded run is linked.",
         "PRO-012: a second run with the same inputs reproduces the recorded result."
@@ -31273,7 +31498,9 @@
         "STU-SAFE-001"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-034"
+      ],
       "acceptance": [
         "PRO-014: Prepare electrical safety and test-bench procedures. A reviewer can repeat it and the recorded run is linked.",
         "PRO-014: a second run with the same inputs reproduces the recorded result."
@@ -31477,7 +31704,9 @@
         "STU-SIG-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-037"
+      ],
       "acceptance": [
         "PRO-021: Demonstrate network monitoring. A reviewer can repeat it and the recorded run is linked.",
         "PRO-021: a second run with the same inputs reproduces the recorded result."
@@ -31505,7 +31734,9 @@
         "STU-SAFE-001"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-034"
+      ],
       "acceptance": [
         "PRO-022: Demonstrate diagnostic workflows. A reviewer can repeat it and the recorded run is linked.",
         "PRO-022: a second run with the same inputs reproduces the recorded result."
@@ -31533,7 +31764,9 @@
         "STU-SIG-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-037"
+      ],
       "acceptance": [
         "PRO-023: Demonstrate measurement and calibration. A reviewer can repeat it and the recorded run is linked.",
         "PRO-023: a second run with the same inputs reproduces the recorded result."
@@ -31561,7 +31794,9 @@
         "STU-TEST-003"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-025"
+      ],
       "acceptance": [
         "PRO-024: Demonstrate software-in-the-loop testing. A reviewer can repeat it and the recorded run is linked.",
         "PRO-024: a second run with the same inputs reproduces the recorded result."
@@ -31619,7 +31854,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "PRO-026: Demonstrate evidence exchange. A reviewer can repeat it and the recorded run is linked.",
         "PRO-026: a second run with the same inputs reproduces the recorded result."
@@ -31677,7 +31914,9 @@
         "STU-SAFE-001"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-034"
+      ],
       "acceptance": [
         "PRO-028: Integrate actual physical hardware when available. A reviewer can repeat it and the recorded run is linked.",
         "PRO-028: a second run with the same inputs reproduces the recorded result."
@@ -31735,7 +31974,9 @@
         "STU-TEST-003"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-025"
+      ],
       "acceptance": [
         "PRO-030: Execute applicable hardware-in-the-loop testing. A reviewer can repeat it and the recorded run is linked.",
         "PRO-030: a second run with the same inputs reproduces the recorded result."
@@ -33238,7 +33479,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "ACC-011: Generate build provenance. A reviewer can repeat it and the recorded run is linked.",
         "ACC-011: a second run with the same inputs reproduces the recorded result."
@@ -33328,7 +33571,9 @@
         "STU-SIG-004"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-037"
+      ],
       "acceptance": [
         "ACC-014: Observe network communication. A reviewer can repeat it and the recorded run is linked.",
         "ACC-014: a second run with the same inputs reproduces the recorded result."
@@ -33415,7 +33660,9 @@
         "STU-SAFE-001"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-034"
+      ],
       "acceptance": [
         "ACC-017: Execute authorized diagnostic verification. A reviewer can repeat it and the recorded run is linked.",
         "ACC-017: a second run with the same inputs reproduces the recorded result."
@@ -33596,7 +33843,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "ACC-023: Generate a signed evidence package. A reviewer can repeat it and the recorded run is linked.",
         "ACC-023: a second run with the same inputs reproduces the recorded result."
@@ -33625,7 +33874,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "ACC-024: Verify the package independently. A reviewer can repeat it and the recorded run is linked.",
         "ACC-024: a second run with the same inputs reproduces the recorded result."
@@ -33777,7 +34028,9 @@
         "STU-SAFE-001"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-034"
+      ],
       "acceptance": [
         "ACC-029: Repeat applicable steps on physical hardware. A reviewer can repeat it and the recorded run is linked.",
         "ACC-029: a second run with the same inputs reproduces the recorded result."
@@ -33835,7 +34088,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "ACC-031: Verify all applicable release gates. A reviewer can repeat it and the recorded run is linked.",
         "ACC-031: a second run with the same inputs reproduces the recorded result."
@@ -33864,7 +34119,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "ACC-032: Generate a final acceptance report. A reviewer can repeat it and the recorded run is linked.",
         "ACC-032: a second run with the same inputs reproduces the recorded result."
@@ -34103,7 +34360,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "REL-008: Verify all applicable exact-main gates. A reviewer can repeat it and the recorded run is linked.",
         "REL-008: a second run with the same inputs reproduces the recorded result."
@@ -34220,7 +34479,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "REL-012: Verify release candidate version. A reviewer can repeat it and the recorded run is linked.",
         "REL-012: a second run with the same inputs reproduces the recorded result."
@@ -34368,7 +34629,9 @@
         "STU-EXT-008"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-024"
+      ],
       "acceptance": [
         "REL-017: Generate extension SDK distributions. A reviewer can repeat it and the recorded run is linked.",
         "REL-017: a second run with the same inputs reproduces the recorded result."
@@ -34396,7 +34659,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "REL-018: Generate release SBOM. A reviewer can repeat it and the recorded run is linked.",
         "REL-018: a second run with the same inputs reproduces the recorded result."
@@ -34425,7 +34690,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "REL-019: Generate signed artifact manifests. A reviewer can repeat it and the recorded run is linked.",
         "REL-019: a second run with the same inputs reproduces the recorded result."
@@ -34453,7 +34720,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "REL-020: Generate release notes. A reviewer can repeat it and the recorded run is linked.",
         "REL-020: a second run with the same inputs reproduces the recorded result."
@@ -34691,7 +34960,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "REL-028: Generate final product readiness report. A reviewer can repeat it and the recorded run is linked.",
         "REL-028: a second run with the same inputs reproduces the recorded result."
@@ -34719,7 +34990,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "REL-029: Obtain required release approval. A reviewer can repeat it and the recorded run is linked.",
         "REL-029: a second run with the same inputs reproduces the recorded result."
@@ -34779,7 +35052,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "REL-031: Publish the authorized release. A reviewer can repeat it and the recorded run is linked.",
         "REL-031: a second run with the same inputs reproduces the recorded result."
@@ -34808,7 +35083,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "REL-032: Verify published artifacts and checksums. A reviewer can repeat it and the recorded run is linked.",
         "REL-032: a second run with the same inputs reproduces the recorded result."
@@ -35638,7 +35915,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "CTL-024: Release gate register. A reviewer can repeat it and the recorded run is linked.",
         "CTL-024: a second run with the same inputs reproduces the recorded result."
@@ -35666,7 +35945,9 @@
         "STU-GOV-005"
       ],
       "approval": null,
-      "features": [],
+      "features": [
+        "STU-FEAT-029"
+      ],
       "acceptance": [
         "CTL-025: Release readiness assessment. A reviewer can repeat it and the recorded run is linked.",
         "CTL-025: a second run with the same inputs reproduces the recorded result."

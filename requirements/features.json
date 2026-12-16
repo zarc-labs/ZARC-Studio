@@ -55,17 +55,20 @@
       "state": "IMPLEMENTED",
       "requirements": [
         "STU-3D-002",
-        "STU-3D-005"
+        "STU-3D-005",
+        "STU-3D-001",
+        "STU-3D-004"
       ],
       "baseline": [],
       "tests": [
-        "tests/lab.test.mjs"
+        "tests/lab.test.mjs",
+        "tests/vehicle-geometry.test.mjs"
       ],
       "docs": [
         "docs/simulation.md",
         "docs/verification.md"
       ],
-      "note": "Existing Babylon engine and authored reference geometry reused in the new application. Current viewport execution remains unverified."
+      "note": "Existing Babylon engine and authored reference geometry reused in the new application. Interactive orbit, zoom and component picking, and the EV/ICE/Hybrid/Commercial templates are exercised by tests/vehicle-geometry.test.mjs and tests/lab.test.mjs; GPU and pick qualification remains browser-level."
     },
     {
       "id": "STU-FEAT-004",
@@ -224,55 +227,65 @@
       "id": "STU-FEAT-012",
       "name": "Shared native contracts",
       "summary": "Publishes protocol-version-1 command, resource, operation, provider, panel, selection and diagnostic shapes with closed-field validators and bounded JSON admission for every consumer.",
-      "state": "PROPOSED",
+      "state": "TESTED",
       "requirements": [
         "STU-UX-004",
         "STU-SDV-001",
         "STU-EXT-002"
       ],
       "baseline": [],
-      "tests": [],
+      "tests": [
+        "tests/contracts.test.mjs"
+      ],
       "docs": [
         "docs/architecture.md",
         "docs/interoperability.md"
       ],
-      "note": "core/contracts.mjs and tests/contracts.test.mjs are written but not executed, so the capability stays a proposal; the field set, not a consumer, decides what is admitted."
+      "note": "core/contracts.mjs and tests/contracts.test.mjs are executed by the node suite; the field set, not a consumer, decides what is admitted. Browser and native consumer validation remains in progress."
     },
     {
       "id": "STU-FEAT-013",
       "name": "Opaque-grant native protocol",
-      "summary": "Defines the eleven admitted native methods, their exact payload shapes and the request/response envelope, where file access travels as a host-issued opaque grant rather than a path.",
-      "state": "PROPOSED",
+      "summary": "Defines the twelve admitted native methods, their exact payload shapes and the request/response envelope, where file access travels as a host-issued opaque grant rather than a path.",
+      "state": "TESTED",
       "requirements": [
         "STU-DATA-001",
         "STU-DATA-002",
         "STU-SAFE-003"
       ],
       "baseline": [],
-      "tests": [],
+      "tests": [
+        "tests/contracts.test.mjs",
+        "tests/runtime-protocol.test.mjs",
+        "tests/runtime-host-routing.test.mjs"
+      ],
       "docs": [
         "docs/interoperability.md",
         "docs/trust.md"
       ],
-      "note": "No Electron dependency, no path or shell argument and no renderer-issued grant is admitted; cancellation is reported as a request, never as an achieved pass."
+      "note": "No Electron dependency, no path or shell argument and no renderer-issued grant is admitted; cancellation is reported as a request, never as an achieved pass. The twelve admitted methods are frozen in core/contracts.mjs, so the table and the validators cannot drift."
     },
     {
       "id": "STU-FEAT-014",
       "name": "Admitted desktop and service layers",
       "summary": "Admits desktop host, workspace/storage services, professional shell and CLI layers in the checked manifest, so new foundations cannot arrive as unclassified files.",
-      "state": "PROPOSED",
+      "state": "TESTED",
       "requirements": [
         "STU-UX-001",
         "STU-DATA-003",
         "STU-SDV-002"
       ],
       "baseline": [],
-      "tests": [],
+      "tests": [
+        "tests/desktop-workspace-layout.test.mjs",
+        "tests/native-development.test.mjs",
+        "tests/cli.test.mjs"
+      ],
       "docs": [
         "docs/architecture.md",
         "docs/operations.md"
       ],
-      "note": "The layers are admitted ahead of their files; no desktop, service or CLI file exists yet, and the Electron bare specifier stays unadmitted until a real desktop module needs it."
+      "note": "The desktop, service and CLI layers exist in the checked manifest and their backing tests pass; the Electron bare specifier stays unadmitted until a real desktop module needs it."
     },
     {
       "id": "STU-FEAT-015",
@@ -306,20 +319,22 @@
         "STU-SIG-003",
         "STU-SIG-006",
         "STU-SIG-007",
-        "STU-UX-005"
+        "STU-UX-005",
+        "STU-SIG-009"
       ],
       "baseline": [
         "ZARC-ADOPT-046"
       ],
       "tests": [
         "tests/measurement.test.mjs",
-        "tests/runtime-native-measurement.test.mjs"
+        "tests/runtime-native-measurement.test.mjs",
+        "tests/derived-expression.test.mjs"
       ],
       "docs": [
         "docs/paired-native-verification.md",
         "docs/measurement-inspection.md"
       ],
-      "note": "Candidate observation acquisition only; no complete topology reconciliation, physical telemetry qualification or paired execution verdict asserted here."
+      "note": "Candidate observation acquisition only; no complete topology reconciliation, physical telemetry qualification or paired execution verdict asserted here. Derived virtual signals use bounded typed expression trees with unit propagation and refuse eval-style operations (tests/derived-expression.test.mjs)."
     },
     {
       "id": "STU-FEAT-017",
@@ -329,7 +344,8 @@
       "requirements": [
         "STU-SIM-002",
         "STU-SIM-004",
-        "STU-SIG-007"
+        "STU-SIG-007",
+        "STU-SIM-001"
       ],
       "baseline": [
         "ZARC-ADOPT-047"
@@ -337,13 +353,15 @@
       "tests": [
         "tests/lab.test.mjs",
         "tests/measurement.test.mjs",
-        "tools/replay-browser-smoke.mjs"
+        "tools/replay-browser-smoke.mjs",
+        "tests/simulation-engine.test.mjs",
+        "tests/si-motion.test.mjs"
       ],
       "docs": [
         "docs/simulation.md",
         "docs/verification.md"
       ],
-      "note": "Reference simulation and retained recording only; complete controlled seed, benign fault replay, and physical correlation remain open."
+      "note": "Reference simulation and retained recording only; complete controlled seed, benign fault replay, and physical correlation remain open. The replaceable provider contract with engine-owned time and fidelity metadata is exercised by tests/simulation-engine.test.mjs and tests/si-motion.test.mjs."
     },
     {
       "id": "STU-FEAT-018",
@@ -425,6 +443,342 @@
       ],
       "task_scope_reason": "The declarative execution boundary contributes to extension isolation. Extension signature verification is a separate task not established by this feature.",
       "note": "Static and internal fixture scope; does not establish a qualified third-party sandbox."
+    },
+    {
+      "id": "STU-FEAT-022",
+      "name": "Extension lifecycle and version coexistence",
+      "summary": "Admitted version store with validated install, disable, uninstall, update and rollback transitions, side-by-side version coexistence and declarative conversion adapters.",
+      "state": "TESTED",
+      "requirements": [
+        "STU-EXT-003",
+        "STU-EXT-005",
+        "STU-EXT-006"
+      ],
+      "baseline": [],
+      "tests": [
+        "tests/extension-lifecycle.test.mjs"
+      ],
+      "docs": [
+        "docs/extensions.md",
+        "docs/extension-sdk-v1.md"
+      ],
+      "note": "Declarative store and pure field-mapping adapters only; package admission boundaries are unchanged and no qualified third-party runtime is established."
+    },
+    {
+      "id": "STU-FEAT-023",
+      "name": "Offline local package discovery",
+      "summary": "Bounded filesystem scan of a declared local directory that admits SDK-profile manifests and reports licensing metadata with explicit refusal reasons.",
+      "state": "TESTED",
+      "requirements": [
+        "STU-EXT-007"
+      ],
+      "baseline": [],
+      "tests": [
+        "tests/package-discovery.test.mjs"
+      ],
+      "docs": [
+        "docs/extensions.md"
+      ],
+      "note": "Local/private discovery only; no network access, no automatic install and no remote registry."
+    },
+    {
+      "id": "STU-FEAT-024",
+      "name": "Extension SDK contracts and migration guidance",
+      "summary": "SDK v1 contracts, worked examples, compatibility tests and published migration guidance for declarative extension authors.",
+      "state": "TESTED",
+      "requirements": [
+        "STU-EXT-008"
+      ],
+      "baseline": [],
+      "tests": [
+        "tests/extension-sdk-v1.test.mjs"
+      ],
+      "docs": [
+        "docs/extension-sdk-v1.md",
+        "examples/alpha.json"
+      ],
+      "note": "The SDK admits declarative data only; guidance documents the v1 profile and does not promise future-version compatibility."
+    },
+    {
+      "id": "STU-FEAT-025",
+      "name": "Simulation fidelity adapter declarations",
+      "summary": "Admitted SIL, MIL and HIL adapter descriptors with per-fidelity capability vocabularies and read-only physical observation defaults.",
+      "state": "TESTED",
+      "requirements": [
+        "STU-TEST-003"
+      ],
+      "baseline": [],
+      "tests": [
+        "tests/simulation-adapters.test.mjs"
+      ],
+      "docs": [
+        "docs/simulation.md"
+      ],
+      "note": "Descriptor-level contracts only; HIL is read-only observation tied to existing fixtures, physical qualification is NOT RUN and no executable hardware drivers exist."
+    },
+    {
+      "id": "STU-FEAT-026",
+      "name": "Scenario validation and regression evidence",
+      "summary": "Scenarios with assertions and traceable test IDs, execution records, regression comparison and exportable evidence packages.",
+      "state": "TESTED",
+      "requirements": [
+        "STU-TEST-001",
+        "STU-TEST-004"
+      ],
+      "baseline": [],
+      "tests": [
+        "tests/scenario-assertions.test.mjs",
+        "tests/scenario-regression.test.mjs"
+      ],
+      "docs": [
+        "docs/stu-test-001-scenario-assertions.md",
+        "docs/stu-test-004-regression-package-verification.md"
+      ],
+      "note": "Per-signal deltas and manifest evidence packages are verified; explicit tolerance assumptions for comparison are not yet modeled."
+    },
+    {
+      "id": "STU-FEAT-027",
+      "name": "Architecture trade-off comparison",
+      "summary": "BOM, compute, wiring, energy and cost comparison recalculated from explicit named assumptions, with unknown assumptions distinguished from zero.",
+      "state": "TESTED",
+      "requirements": [
+        "STU-ARC-007"
+      ],
+      "baseline": [],
+      "tests": [
+        "tests/architecture-tradeoff.test.mjs"
+      ],
+      "docs": [
+        "docs/architecture-tradeoff-stu-arc-007.md"
+      ],
+      "note": "Illustrative comparison values from declared assumptions only; not a physical production cost estimate."
+    },
+    {
+      "id": "STU-FEAT-028",
+      "name": "Security event recording",
+      "summary": "In-memory security and configuration event log that refuses secrets in identity fields, redacts detail values and bounds export size.",
+      "state": "TESTED",
+      "requirements": [
+        "STU-SAFE-004"
+      ],
+      "baseline": [],
+      "tests": [
+        "tests/security-events.test.mjs"
+      ],
+      "docs": [
+        "docs/trust.md",
+        "docs/operations.md"
+      ],
+      "note": "Pure recording model; no storage, transfer or execution authority, and exported records never contain fixture secrets."
+    },
+    {
+      "id": "STU-FEAT-029",
+      "name": "Release record manifest",
+      "summary": "Validated release record carrying approval state, scope, file hashes, dependency inventory and mandatory limitations.",
+      "state": "TESTED",
+      "requirements": [
+        "STU-GOV-005"
+      ],
+      "baseline": [],
+      "tests": [
+        "tests/release-record.test.mjs"
+      ],
+      "docs": [
+        "docs/governance.md",
+        "docs/operations.md"
+      ],
+      "note": "Approval remains PENDING until a named owner signs; records refuse fabricated approval references and are never signed by this tooling."
+    },
+    {
+      "id": "STU-FEAT-030",
+      "name": "Accessibility and viewport contracts",
+      "summary": "Testable contracts for accessible labels, focus order, non-color status encoding, reduced motion, camera presets and viewport fallback resolution.",
+      "state": "TESTED",
+      "requirements": [
+        "STU-UX-002",
+        "STU-UX-003",
+        "STU-3D-006",
+        "STU-3D-007"
+      ],
+      "baseline": [],
+      "tests": [
+        "tests/ux-accessibility.test.mjs",
+        "tests/viewport-cameras.test.mjs"
+      ],
+      "docs": [
+        "docs/premium-3d.md",
+        "docs/feature-status.md"
+      ],
+      "note": "Contract-level models; browser-level re-verification of each display setting remains and the XR runtime is unimplemented by design."
+    },
+    {
+      "id": "STU-FEAT-031",
+      "name": "SDV signal bindings",
+      "summary": "Virtual sensors, actuators and cockpit widgets bound declaratively to admitted signal definitions, with unknown-state resolution for invalid samples.",
+      "state": "TESTED",
+      "requirements": [
+        "STU-SDV-004"
+      ],
+      "baseline": [],
+      "tests": [
+        "tests/sdv-bindings.test.mjs"
+      ],
+      "docs": [
+        "docs/simulation.md",
+        "docs/feature-status.md"
+      ],
+      "note": "Bindings are declarative descriptors; unknown, stale or out-of-range samples resolve to unknown state rather than inferred values."
+    },
+    {
+      "id": "STU-FEAT-032",
+      "name": "Audience documentation and status labels",
+      "summary": "Getting-started, user, developer, vendor, operations and verification guides, a standalone virtual demo guide and the feature status label legend.",
+      "state": "IMPLEMENTED",
+      "requirements": [
+        "STU-DOC-001",
+        "STU-DOC-002",
+        "STU-DOC-003"
+      ],
+      "baseline": [],
+      "tests": [],
+      "docs": [
+        "docs/getting-started.md",
+        "docs/user-guide.md",
+        "docs/developer-guide.md",
+        "docs/vendor-guide.md",
+        "docs/standalone-demo.md",
+        "docs/feature-status.md",
+        "docs/operations.md",
+        "docs/verification.md"
+      ],
+      "note": "Documents describe only verified commands and existing functionality; labels distinguish planned, prototype, verified and released without certification claims."
+    },
+    {
+      "id": "STU-FEAT-033",
+      "name": "Authorized local collaboration",
+      "summary": "Loopback local exchange with operator-local credentials, explicit authorization and denial of anonymous, forged and revoked participants.",
+      "state": "TESTED",
+      "requirements": [
+        "STU-DATA-004"
+      ],
+      "baseline": [],
+      "tests": [
+        "tests/collaboration.test.mjs",
+        "tests/collaboration-credentials.test.mjs"
+      ],
+      "docs": [
+        "docs/operations.md"
+      ],
+      "note": "Local-first collaboration needs no cloud account; this is not a hosted sync service and makes no availability claim."
+    },
+    {
+      "id": "STU-FEAT-034",
+      "name": "Read-only physical integration boundary",
+      "summary": "Structural boundary that pins physical observation adapters to offline read-only access and keeps them out of ordinary simulation control paths.",
+      "state": "TESTED",
+      "requirements": [
+        "STU-SAFE-001"
+      ],
+      "baseline": [],
+      "tests": [
+        "tests/network-observations.test.mjs",
+        "tests/simulation-engine.test.mjs"
+      ],
+      "docs": [
+        "docs/trust.md"
+      ],
+      "note": "Verified structurally: no physical write path exists in ordinary simulation and hardware adapters remain planned metadata only."
+    },
+    {
+      "id": "STU-FEAT-035",
+      "name": "Advisory assistant policy",
+      "summary": "Optional advisory assistant that is disabled by default and requires explicit authorization for any external data processing.",
+      "state": "TESTED",
+      "requirements": [
+        "STU-SAFE-005"
+      ],
+      "baseline": [],
+      "tests": [
+        "tests/assistant-policy.test.mjs",
+        "tests/assistant-model-admission.test.mjs"
+      ],
+      "docs": [
+        "docs/trust.md"
+      ],
+      "note": "Advisory only: no execution authority, local-only corpus and refusal of sensitive documents; external-data authorization records mode, region and data-rights references."
+    },
+    {
+      "id": "STU-FEAT-036",
+      "name": "Published performance budgets and measurements",
+      "summary": "Reference performance reports published as CI artifacts plus declared interaction, telemetry and simulation budgets that gate work admission.",
+      "state": "TESTED",
+      "requirements": [
+        "STU-PERF-001",
+        "STU-PERF-002"
+      ],
+      "baseline": [],
+      "tests": [
+        "tests/reference-performance.test.mjs",
+        "tests/performance-harness.test.mjs",
+        "tests/interaction-budget.test.mjs"
+      ],
+      "docs": [
+        "docs/verification.md"
+      ],
+      "note": "Actual measurements are published with host identity and limitations; the 60 FPS target is measured only on qualified hosts and the interaction budget gates admission against declared limits without measuring the host."
+    },
+    {
+      "id": "STU-FEAT-037",
+      "name": "Synchronized signal views",
+      "summary": "Shared domain-local time window with exact retained samples per track, bounded catalog search and deterministic event marker ordering.",
+      "state": "TESTED",
+      "requirements": [
+        "STU-SIG-004"
+      ],
+      "baseline": [],
+      "tests": [
+        "tests/signal-views.test.mjs"
+      ],
+      "docs": [
+        "docs/signals.md"
+      ],
+      "note": "Data contract only; browser live-plot rendering remains UI-level and single-signal filtering already exists in the measurement projection."
+    },
+    {
+      "id": "STU-FEAT-038",
+      "name": "Simulation fidelity contracts",
+      "summary": "Declarative tire, suspension, powertrain, energy and thermal descriptors, co-simulation with coordinator-owned clock and confined fault-injection validation.",
+      "state": "TESTED",
+      "requirements": [
+        "STU-SIM-003",
+        "STU-SIM-005",
+        "STU-SIM-007"
+      ],
+      "baseline": [],
+      "tests": [
+        "tests/simulation-fidelity.test.mjs"
+      ],
+      "docs": [
+        "docs/simulation.md"
+      ],
+      "note": "Declarative educational descriptors with published parameter limits and closed-form bounded evaluation; not physical qualification, and fault injection refuses host, network and real targets outside granted isolated fixtures."
+    },
+    {
+      "id": "STU-FEAT-039",
+      "name": "Virtual environment models",
+      "summary": "Fidelity-gated road, traffic, weather, friction and sensor descriptors with deterministic friction derivation inside published surface bands.",
+      "state": "TESTED",
+      "requirements": [
+        "STU-SIM-006"
+      ],
+      "baseline": [],
+      "tests": [
+        "tests/environment-models.test.mjs"
+      ],
+      "docs": [
+        "docs/simulation.md"
+      ],
+      "note": "Reference fixtures only; kinematic, friction-aware and sensor-aware tiers are declarative and make no real-environment fidelity claim."
     }
   ]
 }

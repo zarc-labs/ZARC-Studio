@@ -1,0 +1,77 @@
+{
+  "schema": "studio.historical-evidence-reconciliation/1",
+  "scope": "HISTORICAL_ONLY_NOT_CURRENT_ACCEPTANCE",
+  "source_pr": 617,
+  "source_pr_head": "8da22e5833bb30dcb24e086bd8b2c57e4890a7e5",
+  "integrated_base": "7a26b5e4e49f17486c45b4f44155e363a761f4d9",
+  "source_evidence_blob": "f6b18ff42e5b9a78d8c633379eb6e5ffda9b3aca",
+  "record": {
+    "verification_id": "V-STU-ARC-001",
+    "kind": "internal-test",
+    "state": "TESTED",
+    "source": {
+      "files": {
+        "lab/domain.mjs": "33e68c2942247c24110536245b79796b3ae5c90c1b2cb753dc5d1477baddc983",
+        "studio/ecu-replacement.mjs": "2c7f6d6f19efe060100536f4449df9912a9f2fa7e64397cf898fb7df716b9f0d",
+        "studio/app.mjs": "ae9818ffbe2e2cd3758feac32e03be6119bacc2edec1d32e3b36bde4d7198ad2",
+        "index.html": "25a431a793599b3d1a91b8f8570c6cfb9aeef0ac5ca728b3a20a1a85961754d4",
+        "lab/project.mjs": "f88110881e271ae7f19022123418ab4da94b8a1959d344b74c67331c1382aa78",
+        "tests/ecu-replacement.test.mjs": "d7b2c60cb300be5fffda6a9aeee3ac35625a626c7b2f8e5b441127a31668d917",
+        "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a",
+        "tests/lab.test.mjs": "9f45029d48372d1db6e0f448a954a515794d549f05a69eee1abf5e876eae01b3"
+      },
+      "tree": "bc40d9370b0b8a0ab6f0d2c876d8601222fabb7ee33f646b722f4a9145bbb4cb"
+    },
+    "environment": "GitHub Actions ubuntu-24.04; Node v22.23.5; Python 3.12.16; checkout b28997b89c4063c3c0c2e3f9214541b7bcbcecf6; scoped re-execution at 13749270b4fa548264868d625033111cce1aa141",
+    "input": "Declared package ECU types, virtual graph modifications, replacement and refusal fixtures; node --test tests/ecu-replacement.test.mjs tests/evidence.test.mjs tests/lab.test.mjs tests/architecture.test.mjs (twice); https://github.com/zarc-labs/ZARC-Studio/actions/runs/49666035230/job/152977230098; successor scoped run https://github.com/zarc-labs/ZARC-Studio/actions/runs/49667053974/job/152980825269",
+    "expected": "A declared virtual ECU can be added, removed (disabled), replaced and repositioned without editing core code; validate the graph, preserve identities and links on replacement, and refuse invalid capacity without mutation.",
+    "actual": "47 scoped tests passed in each of two runs; architecture publication check reported 14 layers, 331 classified files and 533 edges twice. The full Node suite reported 1056 passed, 0 failed, 29 skipped of 1085. Replacement tests exercised logical identity, position, allocation, links, disabled state, undo/redo and insufficient CPU rejection. Exact run: https://github.com/zarc-labs/ZARC-Studio/actions/runs/49666035230/job/152977230098. On successor 13749270b4fa548264868d625033111cce1aa141, both repeated scoped executions passed 48/48; architecture check reported 14 layers, 335 classified files, 539 edges twice. The full workflow failed at the existing stale EXT-002 evidence gate before running the full suite. https://github.com/zarc-labs/ZARC-Studio/actions/runs/49667053974/job/152980825269. Source pins now describe that successor's executed scoped checks, not the earlier full run.",
+    "limitations": "Internal offline model and source-level verification only. No physical effects, independent acceptance, current native host qualification or new end-to-end browser execution claimed. Source hashes are those printed by the run; subsequent independent additions are not retrospectively covered by the run.",
+    "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
+    "timestamp": "2026-12-15T22:48:29Z"
+  },
+  "anchor_comparison": [
+    {
+      "path": "lab/domain.mjs",
+      "prior": "56ac866fd04573325f72ffadd0a3fb071bce1eb0",
+      "current": "56ac866fd04573325f72ffadd0a3fb071bce1eb0"
+    },
+    {
+      "path": "studio/ecu-replacement.mjs",
+      "prior": "4ec39cb268be9fcd063af0ba8eea4d68c304c4fb",
+      "current": "4ec39cb268be9fcd063af0ba8eea4d68c304c4fb"
+    },
+    {
+      "path": "studio/app.mjs",
+      "prior": "c864fb697b7710a9dfb71b600e82cbf37b78e330",
+      "current": "c864fb697b7710a9dfb71b600e82cbf37b78e330"
+    },
+    {
+      "path": "index.html",
+      "prior": "efab8137d9602092500a8a12b766b8edad8b4141",
+      "current": "efab8137d9602092500a8a12b766b8edad8b4141"
+    },
+    {
+      "path": "lab/project.mjs",
+      "prior": "244757d402edf716f41279d753f8c68eddce1187",
+      "current": "244757d402edf716f41279d753f8c68eddce1187"
+    },
+    {
+      "path": "tests/ecu-replacement.test.mjs",
+      "prior": "527761fd7e98ad8011d69245e317cb5c71492ca0",
+      "current": "527761fd7e98ad8011d69245e317cb5c71492ca0"
+    },
+    {
+      "path": "tests/evidence.test.mjs",
+      "prior": "bc6d3701cc39145b19032dc1949276557dcdf19d",
+      "current": "23328c18124e8dd2fc8d1c99bf8f751aad31c4aa"
+    },
+    {
+      "path": "tests/lab.test.mjs",
+      "prior": "f67402662d09d82ee9ae3ca136c6e2bafe3f3054",
+      "current": "f67402662d09d82ee9ae3ca136c6e2bafe3f3054"
+    }
+  ],
+  "disposition": "Retain original reported execution and task artifact without promoting current requirement or task verdict. Current evidence.test.mjs differs from PR source; the historical record cannot be adopted unchanged as active evidence. Re-execute relevant tests at integrated revision and update active register after actual results. Other current register and publication changes preserved.",
+  "verification_this_session": "NOT RUN"
+}

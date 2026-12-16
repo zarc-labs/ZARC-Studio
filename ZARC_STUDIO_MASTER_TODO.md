@@ -9,7 +9,7 @@ Requirement verdicts stay owned by `requirements/register.json` and the ladder i
 a requirement: a task that claims TESTED must name requirements that are already
 TESTED, and ACCEPTED needs a named owner approval. The agent never signs acceptance.
 
-Progress: 1207 tasks; 121 implemented or better; 83 tested or better; 18 blocked; 457 not started.
+Progress: 1207 tasks; 121 implemented or better; 82 tested or better; 18 blocked; 451 not started.
 Blocked and not-applicable tasks are never counted as implemented features.
 
 Planning: 763 tasks name a controlled requirement, 444 argue a disposition for a dimension no requirement covers, 1207 carry a planned acceptance check and 1207 planned evidence artefacts. Planning is prospective:
@@ -148,7 +148,7 @@ not renumbered here; they still gate every task they describe.
 ## PHASE 4 — PLATFORM ARCHITECTURE
 30 tasks, 9 implemented or better, 0 blocked, 29 requirement-linked, 1 dispositions
 
-- [x] ARC-001 — Define the Studio architecture and system boundaries. — `TESTED`
+- [x] ARC-001 — Define the Studio architecture and system boundaries. — `IMPLEMENTED`
 - [x] ARC-002 — Identify reusable existing components. — `TESTED`
 - [x] ARC-003 — Evaluate the existing technology stack. — `IMPLEMENTED`
 - [ ] ARC-004 — Select or retain the desktop application framework. — `IN_PROGRESS`
@@ -170,11 +170,11 @@ not renumbered here; they still gate every task they describe.
 - [ ] ARC-020 — Define security trust boundaries. — `IN_PROGRESS`
 - [ ] ARC-021 — Define resource management. — `IN_PROGRESS`
 - [ ] ARC-022 — Define offline-first behavior. — `IN_PROGRESS`
-- [ ] ARC-023 — Define cross-platform abstraction. (ready: prerequisites verified)
-- [ ] ARC-024 — Define public API compatibility rules. (ready: prerequisites verified)
+- [ ] ARC-023 — Define cross-platform abstraction.
+- [ ] ARC-024 — Define public API compatibility rules.
 - [ ] ARC-025 — Define hardware-independent execution. — `IN_PROGRESS`
 - [ ] ARC-026 — Define application recovery mechanisms. — `IN_PROGRESS`
-- [ ] ARC-027 — Define scalability and performance budgets. (ready: prerequisites verified)
+- [ ] ARC-027 — Define scalability and performance budgets.
 - [x] ARC-028 — Define deterministic execution requirements. — `IMPLEMENTED`
 - [ ] ARC-029 — Document architecture decisions. — `IN_PROGRESS`
 - [ ] ARC-030 — Implement and test the architectural foundation. — `IN_PROGRESS`
@@ -248,11 +248,11 @@ not renumbered here; they still gate every task they describe.
 - [ ] PRJ-015 — Implement project import conflict handling. — `IN_PROGRESS`
 - [ ] PRJ-016 — Implement portable relative paths. — `IN_PROGRESS`
 - [ ] PRJ-017 — Implement workspace locking and concurrency protection. — `IN_PROGRESS`
-- [ ] PRJ-018 — Implement artifact browsing. (ready: prerequisites verified)
+- [ ] PRJ-018 — Implement artifact browsing. — `IN_PROGRESS`
 - [x] PRJ-019 — Implement configurable project metadata. — `IMPLEMENTED`
 - [ ] PRJ-020 — Implement Git-aware project status. — `IN_PROGRESS`
 - [x] PRJ-021 — Implement reproducible example projects. — `IMPLEMENTED`
-- [ ] PRJ-022 — Implement project-sharing packages. (ready: prerequisites verified)
+- [ ] PRJ-022 — Implement project-sharing packages. — `IN_PROGRESS`
 
 ## PHASE 7 — REQUIREMENTS STUDIO
 32 tasks, 3 implemented or better, 0 blocked, 31 requirement-linked, 1 dispositions
@@ -720,14 +720,14 @@ not renumbered here; they still gate every task they describe.
 - [ ] SAF-014 — Implement fault tree analysis. (ready: prerequisites verified)
 - [ ] SAF-015 — Implement dependent failure analysis. (ready: prerequisites verified)
 - [ ] SAF-016 — Implement safety metric calculation support. (ready: prerequisites verified)
-- [ ] SAF-017 — Implement safety validation planning. (ready: prerequisites verified)
-- [ ] SAF-018 — Implement safety verification tracking. (ready: prerequisites verified)
+- [ ] SAF-017 — Implement safety validation planning. — `IN_PROGRESS`
+- [ ] SAF-018 — Implement safety verification tracking. — `IN_PROGRESS`
 - [ ] SAF-019 — Implement safety case management. (ready: prerequisites verified)
 - [ ] SAF-020 — Implement safety evidence linking. — `IN_PROGRESS`
 - [ ] SAF-021 — Implement safety change impact analysis. — `IN_PROGRESS`
 - [ ] SAF-022 — Implement safety review workflows. (ready: prerequisites verified)
-- [ ] SAF-023 — Implement independent review records. (ready: prerequisites verified)
-- [ ] SAF-024 — Implement tool confidence documentation. (ready: prerequisites verified)
+- [ ] SAF-023 — Implement independent review records. — `IN_PROGRESS`
+- [ ] SAF-024 — Implement tool confidence documentation. — `IN_PROGRESS`
 - [ ] SAF-025 — Implement applicable SOTIF workflow support. (ready: prerequisites verified)
 - [x] SAF-026 — Implement safety report generation. — `TESTED`
 - [ ] SAF-027 — Implement safety approval authorization. (ready: prerequisites verified)
