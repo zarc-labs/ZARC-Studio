@@ -52,3 +52,6 @@ through one controller, reproducible responses, invalidation of prior consent,
 and refusal of unregistered or duplicate adapters. It does not qualify an
 external model or claim automotive acceptance. Record actual run evidence before
 advancing the controlled AI-001 task.
+
+## Rule-based scenario drafting (no model)
+`lab/w3-ai-scenario.mjs` generates bounded scenario drafts with deterministic rule-based logic (closed profile vocabulary, seeded PRNG, explicit envelopes). It is not a language model and performs no model inference; every draft carries a generation marker declaring `aiModel: false`, `reviewRequired: true` and `executed: false`. Drafts require human engineering review before entering any authoritative scenario baseline. See `tests/w3-ai-scenario.test.mjs`.
