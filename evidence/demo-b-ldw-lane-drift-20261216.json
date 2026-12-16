@@ -1,0 +1,516 @@
+{
+ "schema": "zarc-studio.demo-b-evidence/1",
+ "classification": "SIMULATION_ONLY",
+ "sourceKind": "simulated",
+ "boundary": {
+  "classification": "SIMULATION_ONLY_SAMPLE",
+  "productionQualified": false,
+  "physicalQualification": "NOT CLAIMED",
+  "physicalVehicleControlAuthority": false,
+  "note": "Illustrative sample controller for virtual validation only. Never a production-qualified ADAS implementation; must never control a physical vehicle."
+ },
+ "scenario": {
+  "id": "ldw-lane-drift",
+  "description": "Open-loop driver steering drifts the ego toward the right lane marking; LDW must warn before the marking is crossed.",
+  "steps": 150,
+  "seed": 20261216,
+  "controller": {
+   "id": "ldw",
+   "name": "Lane departure warning",
+   "algorithm": "lane-marking pixel centroid lateral offset with persistence threshold",
+   "validityRange": "marked straight lanes, offsets within camera FOV, warning-only (no steering authority)",
+   "boundary": {
+    "classification": "SIMULATION_ONLY_SAMPLE",
+    "productionQualified": false,
+    "physicalQualification": "NOT CLAIMED",
+    "physicalVehicleControlAuthority": false,
+    "note": "Illustrative sample controller for virtual validation only. Never a production-qualified ADAS implementation; must never control a physical vehicle."
+   },
+   "productionQualified": false
+  },
+  "sensors": [
+   {
+    "id": "front-segmentation",
+    "kind": "segmentation-camera"
+   },
+   {
+    "id": "wheel-speed",
+    "kind": "wheel-speed"
+   },
+   {
+    "id": "steering-angle",
+    "kind": "steering-angle"
+   },
+   {
+    "id": "imu",
+    "kind": "imu"
+   }
+  ]
+ },
+ "measurements": {
+  "gaps": [],
+  "regulatedGaps": [],
+  "maxBrake": 0,
+  "aebTriggered": false,
+  "fcwFirstMs": null,
+  "brakeFirstMs": null,
+  "finalSpeedMps": 4.398893530473836,
+  "warningCount": 18,
+  "firstWarningMs": 5900,
+  "firstCrossingMs": 7900,
+  "laneVisibleSteps": 99,
+  "steps": 150,
+  "minGap": null
+ },
+ "criteria": {
+  "passed": 3,
+  "failed": 0,
+  "total": 3,
+  "verdict": "PASS",
+  "criteria": [
+   {
+    "criterion": "lane departure warning issued",
+    "expected": "at least one warning",
+    "actual": "18 warnings",
+    "verdict": "pass",
+    "note": null
+   },
+   {
+    "criterion": "warning precedes marking crossing (ground truth |lateral offset| >= 1.75 m)",
+    "expected": "first warning before first crossing",
+    "actual": "warning 5900 ms, crossing 7900 ms",
+    "verdict": "pass",
+    "note": null
+   },
+   {
+    "criterion": "lane perception available",
+    "expected": "lane-marking observations in most steps",
+    "actual": "99/150 steps",
+    "verdict": "pass",
+    "note": null
+   }
+  ]
+ },
+ "verdict": "PASS",
+ "evidenceDigestSha256": "bf80b08d808c0d5f93b4d7b2da0f14ea042f5e2f6eea68d8e6cc349b25134499",
+ "recordingDigestSha256": "8c0d07df68501a88b088db4fb2f579b5fe64253ef2b50b6c85cb0b2b95276728",
+ "warnings": [
+  {
+   "timeMs": 5900,
+   "code": "lane-departure",
+   "message": "Illustrative lane departure warning: sustained lateral offset 1.87 m"
+  },
+  {
+   "timeMs": 6000,
+   "code": "lane-departure",
+   "message": "Illustrative lane departure warning: sustained lateral offset 1.89 m"
+  },
+  {
+   "timeMs": 6100,
+   "code": "lane-departure",
+   "message": "Illustrative lane departure warning: sustained lateral offset 1.84 m"
+  },
+  {
+   "timeMs": 6200,
+   "code": "lane-departure",
+   "message": "Illustrative lane departure warning: sustained lateral offset 1.44 m"
+  },
+  {
+   "timeMs": 6300,
+   "code": "lane-departure",
+   "message": "Illustrative lane departure warning: sustained lateral offset 1.30 m"
+  },
+  {
+   "timeMs": 6400,
+   "code": "lane-departure",
+   "message": "Illustrative lane departure warning: sustained lateral offset 1.31 m"
+  },
+  {
+   "timeMs": 6500,
+   "code": "lane-departure",
+   "message": "Illustrative lane departure warning: sustained lateral offset 1.91 m"
+  },
+  {
+   "timeMs": 6600,
+   "code": "lane-departure",
+   "message": "Illustrative lane departure warning: sustained lateral offset 2.43 m"
+  },
+  {
+   "timeMs": 6700,
+   "code": "lane-departure",
+   "message": "Illustrative lane departure warning: sustained lateral offset 2.70 m"
+  },
+  {
+   "timeMs": 6800,
+   "code": "lane-departure",
+   "message": "Illustrative lane departure warning: sustained lateral offset 2.79 m"
+  },
+  {
+   "timeMs": 6900,
+   "code": "lane-departure",
+   "message": "Illustrative lane departure warning: sustained lateral offset 2.86 m"
+  },
+  {
+   "timeMs": 7000,
+   "code": "lane-departure",
+   "message": "Illustrative lane departure warning: sustained lateral offset 2.92 m"
+  },
+  {
+   "timeMs": 7100,
+   "code": "lane-departure",
+   "message": "Illustrative lane departure warning: sustained lateral offset 3.10 m"
+  },
+  {
+   "timeMs": 7200,
+   "code": "lane-departure",
+   "message": "Illustrative lane departure warning: sustained lateral offset 3.84 m"
+  },
+  {
+   "timeMs": 7300,
+   "code": "lane-departure",
+   "message": "Illustrative lane departure warning: sustained lateral offset 3.69 m"
+  },
+  {
+   "timeMs": 7400,
+   "code": "lane-departure",
+   "message": "Illustrative lane departure warning: sustained lateral offset 3.68 m"
+  },
+  {
+   "timeMs": 7500,
+   "code": "lane-departure",
+   "message": "Illustrative lane departure warning: sustained lateral offset 2.58 m"
+  },
+  {
+   "timeMs": 7600,
+   "code": "lane-departure",
+   "message": "Illustrative lane departure warning: sustained lateral offset 1.81 m"
+  }
+ ],
+ "detections": [],
+ "limitations": [
+  "Fully simulated educational campaign; not measured vehicle performance.",
+  "Sample controllers are illustrative and never production-qualified.",
+  "Sensor models are bounded analytic fixtures with documented approximations.",
+  "Rounded measurements are deterministic evidence, not calibration data."
+ ],
+ "recordingSummary": {
+  "frames": 150,
+  "dropped": 0,
+  "digestSha256": "8c0d07df68501a88b088db4fb2f579b5fe64253ef2b50b6c85cb0b2b95276728"
+ },
+ "trajectorySample": [
+  {
+   "timeMs": 100,
+   "x": 0.61,
+   "z": 0,
+   "speed": 6.193
+  },
+  {
+   "timeMs": 400,
+   "x": 2.462,
+   "z": 0,
+   "speed": 6.156
+  },
+  {
+   "timeMs": 700,
+   "x": 4.304,
+   "z": 0,
+   "speed": 6.12
+  },
+  {
+   "timeMs": 1000,
+   "x": 6.134,
+   "z": 0,
+   "speed": 6.084
+  },
+  {
+   "timeMs": 1300,
+   "x": 7.954,
+   "z": 0,
+   "speed": 6.047
+  },
+  {
+   "timeMs": 1600,
+   "x": 9.763,
+   "z": 0,
+   "speed": 6.011
+  },
+  {
+   "timeMs": 1900,
+   "x": 11.56,
+   "z": 0,
+   "speed": 5.975
+  },
+  {
+   "timeMs": 2200,
+   "x": 13.347,
+   "z": 0,
+   "speed": 5.938
+  },
+  {
+   "timeMs": 2500,
+   "x": 15.123,
+   "z": 0,
+   "speed": 5.902
+  },
+  {
+   "timeMs": 2800,
+   "x": 16.889,
+   "z": 0,
+   "speed": 5.866
+  },
+  {
+   "timeMs": 3100,
+   "x": 18.643,
+   "z": 0,
+   "speed": 5.829
+  },
+  {
+   "timeMs": 3400,
+   "x": 20.386,
+   "z": 0.001,
+   "speed": 5.793
+  },
+  {
+   "timeMs": 3700,
+   "x": 22.119,
+   "z": 0.005,
+   "speed": 5.757
+  },
+  {
+   "timeMs": 4000,
+   "x": 23.84,
+   "z": 0.015,
+   "speed": 5.721
+  },
+  {
+   "timeMs": 4300,
+   "x": 25.551,
+   "z": 0.033,
+   "speed": 5.684
+  },
+  {
+   "timeMs": 4600,
+   "x": 27.251,
+   "z": 0.063,
+   "speed": 5.648
+  },
+  {
+   "timeMs": 4900,
+   "x": 28.939,
+   "z": 0.106,
+   "speed": 5.612
+  },
+  {
+   "timeMs": 5200,
+   "x": 30.616,
+   "z": 0.166,
+   "speed": 5.576
+  },
+  {
+   "timeMs": 5500,
+   "x": 32.282,
+   "z": 0.243,
+   "speed": 5.54
+  },
+  {
+   "timeMs": 5800,
+   "x": 33.935,
+   "z": 0.341,
+   "speed": 5.503
+  },
+  {
+   "timeMs": 6100,
+   "x": 35.576,
+   "z": 0.462,
+   "speed": 5.467
+  },
+  {
+   "timeMs": 6400,
+   "x": 37.204,
+   "z": 0.607,
+   "speed": 5.431
+  },
+  {
+   "timeMs": 6700,
+   "x": 38.819,
+   "z": 0.779,
+   "speed": 5.395
+  },
+  {
+   "timeMs": 7000,
+   "x": 40.42,
+   "z": 0.979,
+   "speed": 5.359
+  },
+  {
+   "timeMs": 7300,
+   "x": 42.005,
+   "z": 1.208,
+   "speed": 5.323
+  },
+  {
+   "timeMs": 7600,
+   "x": 43.575,
+   "z": 1.468,
+   "speed": 5.286
+  },
+  {
+   "timeMs": 7900,
+   "x": 45.129,
+   "z": 1.756,
+   "speed": 5.25
+  },
+  {
+   "timeMs": 8200,
+   "x": 46.667,
+   "z": 2.073,
+   "speed": 5.214
+  },
+  {
+   "timeMs": 8500,
+   "x": 48.187,
+   "z": 2.417,
+   "speed": 5.178
+  },
+  {
+   "timeMs": 8800,
+   "x": 49.69,
+   "z": 2.788,
+   "speed": 5.142
+  },
+  {
+   "timeMs": 9100,
+   "x": 51.175,
+   "z": 3.185,
+   "speed": 5.106
+  },
+  {
+   "timeMs": 9400,
+   "x": 52.642,
+   "z": 3.607,
+   "speed": 5.07
+  },
+  {
+   "timeMs": 9700,
+   "x": 54.09,
+   "z": 4.053,
+   "speed": 5.034
+  },
+  {
+   "timeMs": 10000,
+   "x": 55.52,
+   "z": 4.524,
+   "speed": 4.998
+  },
+  {
+   "timeMs": 10300,
+   "x": 56.93,
+   "z": 5.017,
+   "speed": 4.962
+  },
+  {
+   "timeMs": 10600,
+   "x": 58.32,
+   "z": 5.533,
+   "speed": 4.926
+  },
+  {
+   "timeMs": 10900,
+   "x": 59.691,
+   "z": 6.07,
+   "speed": 4.89
+  },
+  {
+   "timeMs": 11200,
+   "x": 61.042,
+   "z": 6.628,
+   "speed": 4.854
+  },
+  {
+   "timeMs": 11500,
+   "x": 62.373,
+   "z": 7.207,
+   "speed": 4.818
+  },
+  {
+   "timeMs": 11800,
+   "x": 63.683,
+   "z": 7.804,
+   "speed": 4.782
+  },
+  {
+   "timeMs": 12100,
+   "x": 64.972,
+   "z": 8.42,
+   "speed": 4.746
+  },
+  {
+   "timeMs": 12400,
+   "x": 66.241,
+   "z": 9.054,
+   "speed": 4.71
+  },
+  {
+   "timeMs": 12700,
+   "x": 67.489,
+   "z": 9.706,
+   "speed": 4.674
+  },
+  {
+   "timeMs": 13000,
+   "x": 68.716,
+   "z": 10.374,
+   "speed": 4.638
+  },
+  {
+   "timeMs": 13300,
+   "x": 69.921,
+   "z": 11.057,
+   "speed": 4.602
+  },
+  {
+   "timeMs": 13600,
+   "x": 71.106,
+   "z": 11.756,
+   "speed": 4.566
+  },
+  {
+   "timeMs": 13900,
+   "x": 72.269,
+   "z": 12.47,
+   "speed": 4.53
+  },
+  {
+   "timeMs": 14200,
+   "x": 73.411,
+   "z": 13.197,
+   "speed": 4.495
+  },
+  {
+   "timeMs": 14500,
+   "x": 74.531,
+   "z": 13.937,
+   "speed": 4.459
+  },
+  {
+   "timeMs": 14800,
+   "x": 75.63,
+   "z": 14.69,
+   "speed": 4.423
+  }
+ ],
+ "replayVerification": {
+  "schema": "zarc-studio.demo-b-replay/1",
+  "classification": "SIMULATION_ONLY",
+  "sourceKind": "simulated",
+  "deterministicReplay": true,
+  "evidenceDigest": "bf80b08d808c0d5f93b4d7b2da0f14ea042f5e2f6eea68d8e6cc349b25134499",
+  "rerunDigest": "bf80b08d808c0d5f93b4d7b2da0f14ea042f5e2f6eea68d8e6cc349b25134499",
+  "criteriaVerdict": "PASS",
+  "criteriaMatch": true,
+  "sensorReplayFrames": 150,
+  "alignmentGroups": 150,
+  "note": "Deterministic re-execution and recorded sensor-stream replay; simulated evidence only."
+ }
+}
