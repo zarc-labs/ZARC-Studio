@@ -4,34 +4,6 @@
   "scope": "Production ES modules classified by architecture/boundaries.json; tests and tooling excluded. Test paths are review leads, not per-module acceptance evidence. Python, HTML and CSS are outside this catalog.",
   "components": [
     {
-      "id": "comm-network-models",
-      "decision": "reuse",
-      "layer": "domain",
-      "paths": [
-        "lab/comm-bus.mjs",
-        "lab/comm-can.mjs",
-        "lab/comm-lin.mjs",
-        "lab/comm-someip.mjs",
-        "lab/comm-doip.mjs",
-        "lab/comm-uds.mjs",
-        "lab/comm-mqtt.mjs",
-        "lab/comm-transports.mjs",
-        "lab/comm-faults.mjs",
-        "lab/comm-network.mjs",
-        "lab/comm-zarc-native.mjs",
-        "lab/comm-asc.mjs",
-        "lab/comm-pcap.mjs",
-        "lab/comm-a2l.mjs",
-        "lab/comm-protobuf.mjs",
-        "lab/comm-exporters.mjs",
-        "lab/comm-compatibility.mjs"
-      ],
-      "tests": [
-        "tests/comm-modules.test.mjs"
-      ],
-      "rationale": "Reuse the deterministic in-process communication network simulations (CAN/CAN FD, LIN, SOME/IP, DoIP subset, virtual UDS, MQTT, transports, fault injection, ZARC-native contract exchange) and the bounded automotive data-format codecs (ASC, PCAP, A2L, Protobuf, exporters, compatibility); all artifacts carry simulated basis labels, partial implementations are labelled bounded subsets, and no standards-conformance or physical-interface claim is made."
-    },
-    {
       "id": "core-contracts",
       "decision": "reuse",
       "layer": "core",
@@ -115,22 +87,6 @@
         "tests/measurement-advanced.test.mjs"
       ],
       "rationale": "Reuse admitted sample and offline analysis models; no physical write authority. Advanced analysis adds histograms, scatter, thresholds, markers, synchronization, comparison, overlay and aggregation over retained recordings only."
-    },
-    {
-      "id": "calibration-environment",
-      "decision": "reuse",
-      "layer": "domain",
-      "paths": [
-        "lab/calibration-maps.mjs",
-        "lab/calibration-parameters.mjs",
-        "lab/calibration-datasets.mjs",
-        "lab/calibration-simulation.mjs",
-        "lab/calibration-external.mjs"
-      ],
-      "tests": [
-        "tests/calibration-environment.test.mjs"
-      ],
-      "rationale": "Virtual calibration environment: interpolation with declared extrapolation policies, role-gated datasets, simulated closed-loop probes and honest external-interface boundaries. No physical calibration authority."
     },
     {
       "id": "formats",
@@ -742,6 +698,24 @@
       "rationale": "Reuse local synthetic scenario admission, comparison and portable package verification under a size bound; the result stays candidate evidence with no signature or qualification."
     },
     {
+      "id": "scenario-authoring-models",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/scenario-document.mjs",
+        "lab/scenario-xml.mjs",
+        "lab/scenario-opendrive.mjs",
+        "lab/scenario-openscenario.mjs",
+        "lab/scenario-batch.mjs",
+        "lab/scenario-simulation.mjs"
+      ],
+      "tests": [
+        "tests/w2-scenario-document.test.mjs",
+        "tests/w2-scenario-simulation.test.mjs"
+      ],
+      "rationale": "Reuse the authoritative bounded scenario document, the minimal original ASAM-subset importers (partial imports, compatibility surfaced, never compliance), and the deterministic seeded kinematic traffic simulation with bounded batch execution and sweeps; educational fixture statistics only, no physical or acceptance data."
+    },
+    {
       "id": "scratch-recovery",
       "decision": "adapter",
       "layer": "studio",
@@ -1057,48 +1031,6 @@
       "rationale": "Reuse the declarative package lifecycle store, version coexistence and conversion adapters; admission boundaries unchanged."
     },
     {
-      "id": "w3-project-lifecycle",
-      "decision": "reuse",
-      "layer": "domain",
-      "paths": [
-        "lab/w3-project-lifecycle.mjs"
-      ],
-      "tests": [
-        "tests/w3-project-lifecycle.test.mjs"
-      ],
-      "rationale": "Reuse the W3 project-lifecycle layer: curated templates, duplication, bounded recent-project registry, external asset reference manifests, dependency resolution, version compatibility and canonical archive integrity checking on top of the admitted version-1 project document."
-    },
-    {
-      "id": "w3-data-platform",
-      "decision": "reuse",
-      "layer": "domain",
-      "paths": [
-        "lab/w3-data-platform.mjs"
-      ],
-      "tests": [
-        "tests/w3-data-platform.test.mjs"
-      ],
-      "rationale": "Reuse the W3 engineering data platform: bounded schema-tagged record store, time-series channels, search, index summary, canonical export with fail-closed re-import, retention review delegated to the admitted policy, and provenance chains. Storage authority stays in services/storage.mjs."
-    },
-    {
-      "id": "scenario-authoring-models",
-      "decision": "reuse",
-      "layer": "domain",
-      "paths": [
-        "lab/scenario-document.mjs",
-        "lab/scenario-xml.mjs",
-        "lab/scenario-opendrive.mjs",
-        "lab/scenario-openscenario.mjs",
-        "lab/scenario-batch.mjs",
-        "lab/scenario-simulation.mjs"
-      ],
-      "tests": [
-        "tests/w2-scenario-document.test.mjs",
-        "tests/w2-scenario-simulation.test.mjs"
-      ],
-      "rationale": "Reuse the authoritative bounded scenario document, the minimal original ASAM-subset importers (partial imports, compatibility surfaced, never compliance), and the deterministic seeded kinematic traffic simulation with bounded batch execution and sweeps; educational fixture statistics only, no physical or acceptance data."
-    },
-    {
       "id": "runtime-session-services",
       "decision": "adapter",
       "layer": "services",
@@ -1160,6 +1092,74 @@
       "rationale": "Reuse the W2-ENVIRONMENT procedural environment generator, condition contracts, scene serialization and validation harness; simulated fixtures only, no photorealism or physical qualification."
     },
     {
+      "id": "comm-network-models",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/comm-bus.mjs",
+        "lab/comm-can.mjs",
+        "lab/comm-lin.mjs",
+        "lab/comm-someip.mjs",
+        "lab/comm-doip.mjs",
+        "lab/comm-uds.mjs",
+        "lab/comm-mqtt.mjs",
+        "lab/comm-transports.mjs",
+        "lab/comm-faults.mjs",
+        "lab/comm-network.mjs",
+        "lab/comm-zarc-native.mjs",
+        "lab/comm-asc.mjs",
+        "lab/comm-pcap.mjs",
+        "lab/comm-a2l.mjs",
+        "lab/comm-protobuf.mjs",
+        "lab/comm-exporters.mjs",
+        "lab/comm-compatibility.mjs"
+      ],
+      "tests": [
+        "tests/comm-modules.test.mjs"
+      ],
+      "rationale": "Reuse the deterministic in-process communication network simulations (CAN/CAN FD, LIN, SOME/IP, DoIP subset, virtual UDS, MQTT, transports, fault injection, ZARC-native contract exchange) and the bounded automotive data-format codecs (ASC, PCAP, A2L, Protobuf, exporters, compatibility); all artifacts carry simulated basis labels, partial implementations are labelled bounded subsets, and no standards-conformance or physical-interface claim is made."
+    },
+    {
+      "id": "calibration-environment",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/calibration-maps.mjs",
+        "lab/calibration-parameters.mjs",
+        "lab/calibration-datasets.mjs",
+        "lab/calibration-simulation.mjs",
+        "lab/calibration-external.mjs"
+      ],
+      "tests": [
+        "tests/calibration-environment.test.mjs"
+      ],
+      "rationale": "Virtual calibration environment: interpolation with declared extrapolation policies, role-gated datasets, simulated closed-loop probes and honest external-interface boundaries. No physical calibration authority."
+    },
+    {
+      "id": "w3-project-lifecycle",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-project-lifecycle.mjs"
+      ],
+      "tests": [
+        "tests/w3-project-lifecycle.test.mjs"
+      ],
+      "rationale": "Reuse the W3 project-lifecycle layer: curated templates, duplication, bounded recent-project registry, external asset reference manifests, dependency resolution, version compatibility and canonical archive integrity checking on top of the admitted version-1 project document."
+    },
+    {
+      "id": "w3-data-platform",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-data-platform.mjs"
+      ],
+      "tests": [
+        "tests/w3-data-platform.test.mjs"
+      ],
+      "rationale": "Reuse the W3 engineering data platform: bounded schema-tagged record store, time-series channels, search, index summary, canonical export with fail-closed re-import, retention review delegated to the admitted policy, and provenance chains. Storage authority stays in services/storage.mjs."
+    },
+    {
       "id": "sensor-framework",
       "decision": "reuse",
       "layer": "domain",
@@ -1216,6 +1216,45 @@
         "tests/scene-editor.test.mjs"
       ],
       "rationale": "First-party editor command surface over the scene domain model (create, duplicate, clipboard, group/ungroup, align, transform, layers). New module; editor state is presentation state and never project data or evidence."
+    },
+    {
+      "id": "w3-perf-scene-stream",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-perf-scene.mjs",
+        "lab/w3-perf-stream.mjs"
+      ],
+      "tests": [
+        "tests/w3-perf-scene.test.mjs",
+        "tests/w3-perf-stream.test.mjs",
+        "tests/w3-perf-benchmarks.test.mjs"
+      ],
+      "rationale": "Reuse deterministic scene-performance primitives (spatial index, frustum culling, LOD, instancing batches, occlusion estimates) and bounded streaming/scheduling models; measurement happens only through tools/w3-perf-benchmarks.mjs and is labelled measured-in-this-environment, never hardware qualification."
+    },
+    {
+      "id": "w3-reliability-runtime",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-reliability-runtime.mjs"
+      ],
+      "tests": [
+        "tests/w3-reliability-runtime.test.mjs"
+      ],
+      "rationale": "Reuse the in-memory crash-consistent journal with checksummed replay and truncation diagnostics, bounded snapshot retention, degradation aggregation, cancellation tokens and fail-closed envelope validation; no storage or host authority."
+    },
+    {
+      "id": "w3-security-gate",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-security-gate.mjs"
+      ],
+      "tests": [
+        "tests/w3-security-gate.test.mjs"
+      ],
+      "rationale": "Reuse the decision-only authorization gate: role table, explicit scoped grants for consequential operations, redacting audit via the security event log, import validation and physical-system isolation; it never executes and never infers approval."
     }
   ]
 }
