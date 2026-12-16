@@ -27,7 +27,11 @@ seed="$scratch/seed"
 restored="$scratch/restored"
 mkdir "$cache" "$seed" "$restored"
 stage=source-identity
-if [[ "$(git rev-parse --show-toplevel)" != "$root" ]]; then
+# Git for Windows reports drive-letter paths while pwd -P reports /c/... paths,
+# so normalize through realpath before comparing; on POSIX this is the identity.
+toplevel=$(git rev-parse --show-toplevel)
+normalized_toplevel=$(realpath "$toplevel" 2>/dev/null || printf '%s' "$toplevel")
+if [[ "$normalized_toplevel" != "$root" ]]; then
   echo "Run the offline install verification from the repository root" >&2
   exit 2
 fi
