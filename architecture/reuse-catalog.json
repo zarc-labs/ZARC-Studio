@@ -855,6 +855,120 @@
         "tests/project-artifacts.test.mjs"
       ],
       "rationale": "Reuse the validated collaboration metadata ledger to expose only bounded offline artifact inventory for an explicitly selected local file; no artifact content disclosure, live authorization or runtime authority."
+    },
+    {
+      "id": "ux-viewport-contracts",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/accessibility-model.mjs",
+        "lab/viewport-cameras.mjs"
+      ],
+      "tests": [
+        "tests/ux-accessibility.test.mjs",
+        "tests/viewport-cameras.test.mjs"
+      ],
+      "rationale": "Reuse declarative accessibility and camera-preset contracts; browser-level re-verification remains outstanding."
+    },
+    {
+      "id": "simulation-fidelity-contracts",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/simulation-fidelity.mjs",
+        "lab/simulation-adapters.mjs",
+        "lab/environment-models.mjs"
+      ],
+      "tests": [
+        "tests/simulation-fidelity.test.mjs",
+        "tests/simulation-adapters.test.mjs",
+        "tests/environment-models.test.mjs"
+      ],
+      "rationale": "Reuse declarative fidelity, adapter and environment descriptors; no physical qualification is claimed."
+    },
+    {
+      "id": "signal-views",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/signal-views.mjs"
+      ],
+      "tests": [
+        "tests/signal-views.test.mjs"
+      ],
+      "rationale": "Reuse the shared-window signal view, search and event-marker contract."
+    },
+    {
+      "id": "sdv-bindings",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/sdv-bindings.mjs"
+      ],
+      "tests": [
+        "tests/sdv-bindings.test.mjs"
+      ],
+      "rationale": "Reuse declarative bindings of virtual devices and widgets to admitted signal definitions."
+    },
+    {
+      "id": "package-discovery",
+      "decision": "reuse",
+      "layer": "services",
+      "paths": [
+        "lab/package-discovery.mjs"
+      ],
+      "tests": [
+        "tests/package-discovery.test.mjs"
+      ],
+      "rationale": "Reuse bounded offline local manifest discovery; Node filesystem access stays in the services layer."
+    },
+    {
+      "id": "interaction-budget",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/interaction-budget.mjs"
+      ],
+      "tests": [
+        "tests/interaction-budget.test.mjs"
+      ],
+      "rationale": "Reuse declared interaction latency budgets that gate telemetry and simulation batch admission."
+    },
+    {
+      "id": "release-record",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/release-record.mjs"
+      ],
+      "tests": [
+        "tests/release-record.test.mjs"
+      ],
+      "rationale": "Reuse validated release record manifests; approval remains pending and unsigned."
+    },
+    {
+      "id": "security-events",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/security-events.mjs"
+      ],
+      "tests": [
+        "tests/security-events.test.mjs"
+      ],
+      "rationale": "Reuse the in-memory security event log with mandatory redaction."
+    },
+    {
+      "id": "extension-lifecycle",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/extension-lifecycle.mjs"
+      ],
+      "tests": [
+        "tests/extension-lifecycle.test.mjs"
+      ],
+      "rationale": "Reuse the declarative package lifecycle store, version coexistence and conversion adapters; admission boundaries unchanged."
     }
   ]
 }
