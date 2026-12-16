@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ZARC W2 scenario import fixture: bounded OpenSCENARIO 1.0 subset sample.
+     One ego vehicle with an init spawn and a timed trajectory, one pedestrian
+     pattern standstill trigger, plus an out-of-subset ManeuverGroup that must
+     be recorded as ignored, not silently accepted. -->
+<OpenSCENARIO xmlns="http://www.asam.net/std" revMajor="1" revMinor="0">
+  <CatalogLocations>
+    <CatalogReference directoryPath="catalogs"/>
+  </CatalogLocations>
+  <Entities>
+    <ScenarioObject name="Ego"/>
+    <ScenarioObject name="Pedestrian"/>
+  </Entities>
+  <Storyboard name="CrossingStory">
+    <Init>
+      <Actions>
+        <Private actionId="initEgo">
+          <entityRef>[Ego]</entityRef>
+          <worldPosition x="0.0" y="0.0" z="0.0"/>
+          <property name="Speed" value="5.0"/>
+        </Private>
+        <Private actionId="initPed">
+          <entityRef>[Pedestrian]</entityRef>
+          <worldPosition x="20.0" y="0.0" z="0.0"/>
+        </Private>
+      </Actions>
+    </Init>
+    <Stories>
+      <Story name="EgoCrosses">
+        <Start>
+          <ConditionGroup>
+            <Condition name="EgoStandstill">
+              <ByObjectCondition objectType="VEHICLE" objectRef="[Ego]" rule="standstill" property="Speed"/>
+            </Condition>
+          </ConditionGroup>
+        </Start>
+        <Event>
+          <Priority>overwrite</Priority>
+          <Then>
+            <Private actionId="egoTraj">
+              <entityRef>[Ego]</entityRef>
+              <trajectory>
+                <Waypoint timegap="2.0" position_x="10.0" position_y="0.0"/>
+                <Waypoint timegap="2.0" position_x="20.0" position_y="0.0"/>
+                <Waypoint timegap="2.0" position_x="30.0" position_y="0.0"/>
+              </trajectory>
+            </Private>
+          </Then>
+        </Event>
+      </Story>
+      <Story name="PedestrianWaits">
+        <Start>
+          <ConditionGroup>
+            <Condition name="PedStanding">
+              <ByEntityCondition>
+                <entityRef>[Pedestrian]</entityRef>
+                <Standstill property="speed" value="0.0"/>
+              </ByEntityCondition>
+            </Condition>
+          </ConditionGroup>
+        </Start>
+      </Story>
+    </Stories>
+    <ManeuverGroup name="OutOfSubset">
+      <Maneuver name="NotParsed">
+        <ShortOrLongAction name="followTrajectory"/>
+      </Maneuver>
+    </ManeuverGroup>
+  </Storyboard>
+</OpenSCENARIO>
