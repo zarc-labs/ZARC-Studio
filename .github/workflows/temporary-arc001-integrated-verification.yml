@@ -1,0 +1,41 @@
+name: Reverify ARC-001 on integrated Studio main
+on:
+  push:
+    branches: [ops/verify-arc001-integrated-7a26b5e]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 7a26b5e4e49f17486c45b4f44155e363a761f4d9
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Record exact sources and repeat virtual ECU criteria
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "7a26b5e4e49f17486c45b4f44155e363a761f4d9"
+          node --version
+          python --version
+          sha256sum lab/domain.mjs studio/ecu-replacement.mjs studio/app.mjs index.html lab/project.mjs tests/ecu-replacement.test.mjs tests/evidence.test.mjs tests/lab.test.mjs tests/architecture.test.mjs architecture/boundaries.json docs/architecture-boundaries.md tools/architecture.py
+          npm ci --ignore-scripts --no-audit --no-fund
+          for pass in 1 2; do
+            echo "Repeat $pass"
+            python tools/architecture.py
+            python tools/architecture.py --self-test
+            node --test tests/ecu-replacement.test.mjs tests/evidence.test.mjs tests/lab.test.mjs tests/architecture.test.mjs
+          done
+          python tools/register.py
+          python tools/tasks.py
+          python tools/features.py
+          npm test
+          git diff --exit-code
