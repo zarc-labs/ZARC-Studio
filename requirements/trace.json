@@ -138,7 +138,7 @@
           {
             "path": "tests/evidence.test.mjs",
             "selector": "declared ECU types can be added, repositioned and rehosted without editing core",
-            "blob": "a205b34a8989b3a5a4f0f56021adb4a99c4b897c"
+            "blob": "4eddd51b9f6c8827dd7416a384d53d4c9c648845"
           }
         ],
         "workflow": {
@@ -182,7 +182,7 @@
           {
             "path": "tests/evidence.test.mjs",
             "selector": "a removed source yields unavailable with no fabricated value",
-            "blob": "a205b34a8989b3a5a4f0f56021adb4a99c4b897c"
+            "blob": "4eddd51b9f6c8827dd7416a384d53d4c9c648845"
           }
         ],
         "workflow": {
@@ -221,7 +221,7 @@
           {
             "path": "tests/evidence.test.mjs",
             "selector": "incompatible reassignment is rejected and a compatible host is accepted",
-            "blob": "a205b34a8989b3a5a4f0f56021adb4a99c4b897c"
+            "blob": "4eddd51b9f6c8827dd7416a384d53d4c9c648845"
           },
           {
             "path": "tests/lab.test.mjs",
@@ -260,7 +260,7 @@
           {
             "path": "tests/evidence.test.mjs",
             "selector": "the five architectures differ in graph semantics and all four kinds validate",
-            "blob": "a205b34a8989b3a5a4f0f56021adb4a99c4b897c"
+            "blob": "4eddd51b9f6c8827dd7416a384d53d4c9c648845"
           },
           {
             "path": "tests/lab.test.mjs",
@@ -353,7 +353,7 @@
           {
             "path": "tests/evidence.test.mjs",
             "selector": "declared links and service dependencies are inspectable per component",
-            "blob": "a205b34a8989b3a5a4f0f56021adb4a99c4b897c"
+            "blob": "4eddd51b9f6c8827dd7416a384d53d4c9c648845"
           }
         ],
         "workflow": {
@@ -398,7 +398,7 @@
           {
             "path": "tests/evidence.test.mjs",
             "selector": "two vendor packages may use the same local signal name with independent identity",
-            "blob": "a205b34a8989b3a5a4f0f56021adb4a99c4b897c"
+            "blob": "4eddd51b9f6c8827dd7416a384d53d4c9c648845"
           },
           {
             "path": "tests/vendor.test.mjs",
@@ -442,7 +442,7 @@
           {
             "path": "tests/evidence.test.mjs",
             "selector": "samples missing timestamp, clock domain, source kind or quality are rejected",
-            "blob": "a205b34a8989b3a5a4f0f56021adb4a99c4b897c"
+            "blob": "4eddd51b9f6c8827dd7416a384d53d4c9c648845"
           }
         ],
         "workflow": {
@@ -481,7 +481,7 @@
           {
             "path": "tests/evidence.test.mjs",
             "selector": "a removed source yields unavailable with no fabricated value",
-            "blob": "a205b34a8989b3a5a4f0f56021adb4a99c4b897c"
+            "blob": "4eddd51b9f6c8827dd7416a384d53d4c9c648845"
           }
         ],
         "workflow": {
@@ -532,7 +532,7 @@
           {
             "path": "tests/evidence.test.mjs",
             "selector": "the recorder bounds a stressed queue and reports every drop",
-            "blob": "a205b34a8989b3a5a4f0f56021adb4a99c4b897c"
+            "blob": "4eddd51b9f6c8827dd7416a384d53d4c9c648845"
           },
           {
             "path": "tests/lab.test.mjs",
@@ -581,7 +581,7 @@
           {
             "path": "tests/evidence.test.mjs",
             "selector": "recording round trip preserves order, identity, clock and provenance",
-            "blob": "a205b34a8989b3a5a4f0f56021adb4a99c4b897c"
+            "blob": "4eddd51b9f6c8827dd7416a384d53d4c9c648845"
           },
           {
             "path": "tests/lab.test.mjs",
@@ -647,7 +647,7 @@
           {
             "path": "tests/evidence.test.mjs",
             "selector": "two vendor packages may use the same local signal name with independent identity",
-            "blob": "a205b34a8989b3a5a4f0f56021adb4a99c4b897c"
+            "blob": "4eddd51b9f6c8827dd7416a384d53d4c9c648845"
           }
         ],
         "workflow": {
@@ -896,7 +896,7 @@
           {
             "path": "tests/evidence.test.mjs",
             "selector": "reference dynamics match hand-computed analytic values",
-            "blob": "a205b34a8989b3a5a4f0f56021adb4a99c4b897c"
+            "blob": "4eddd51b9f6c8827dd7416a384d53d4c9c648845"
           }
         ],
         "workflow": {
@@ -1003,7 +1003,7 @@
           {
             "path": "tests/evidence.test.mjs",
             "selector": "service fixtures expose identity, interface, deployment, dependency and resource metadata",
-            "blob": "a205b34a8989b3a5a4f0f56021adb4a99c4b897c"
+            "blob": "4eddd51b9f6c8827dd7416a384d53d4c9c648845"
           }
         ],
         "workflow": {
