@@ -1,0 +1,82 @@
+{
+  "schema": "zarc-studio.scenario/1",
+  "version": 1,
+  "id": "w2-urban-intersection",
+  "name": "W2 reference: urban intersection crossing with signal compliance",
+  "description": "Deterministic kinematic reference scenario: an ego vehicle passes a signalised intersection while a pedestrian crossing yields to the red phase. Simulated fixture, not physical behaviour.",
+  "seed": 11,
+  "durationMs": 12000,
+  "parameters": {
+    "crossingDone": { "default": 0, "min": 0, "max": 1 }
+  },
+  "world": {
+    "roads": [
+      {
+        "id": "main",
+        "lengthM": 60,
+        "lanes": [
+          { "id": "lane-0", "index": 0, "direction": "positive", "speedLimitMps": 13.9, "widthM": 3.5 },
+          { "id": "lane-1", "index": 1, "direction": "negative", "speedLimitMps": 13.9, "widthM": 3.5 }
+        ],
+        "geometry": { "points": [[0, 0, 0], [30, 30, 0], [60, 60, 0]] },
+        "signals": [
+          {
+            "id": "light1",
+            "type": "traffic-light",
+            "s": 30,
+            "schedule": [
+              { "fromMs": 0, "state": "red" },
+              { "fromMs": 5000, "state": "green" }
+            ]
+          }
+        ],
+        "compatibility": { "source": "authored-reference" }
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": "ego",
+      "kind": "vehicle",
+      "controller": {
+        "type": "trajectory",
+        "waypoints": [
+          { "tMs": 0, "x": 0, "y": 0 },
+          { "tMs": 9000, "x": 30, "y": 0 },
+          { "tMs": 12000, "x": 60, "y": 0 }
+        ],
+        "speedMps": 5
+      },
+      "spawn": { "x": 0, "y": 0, "heading": 0 },
+      "roadId": "main",
+      "laneId": "lane-0"
+    },
+    {
+      "id": "ped",
+      "kind": "pedestrian",
+      "controller": { "type": "crossing", "target": [30, 4], "speedMps": 1.5, "yieldToSignals": true },
+      "spawn": { "x": 30, "y": -4, "heading": 1.5708 }
+    }
+  ],
+  "trafficRules": { "speedLimits": true, "signalCompliance": true, "minHeadwayM": 1.0 },
+  "triggers": [
+    { "id": "t-red", "kind": "signal-state", "signalId": "main:light1", "state": "red", "once": true },
+    { "id": "t-arrive", "kind": "actor-arrived", "actorId": "ped", "x": 30, "y": 4, "radiusM": 0.5, "once": true }
+  ],
+  "events": [
+    { "id": "e-red", "triggerId": "t-red", "actions": [] },
+    { "id": "e-arrive", "triggerId": "t-arrive", "actions": [{ "kind": "set-parameter", "name": "crossingDone", "value": 1 }] },
+    { "id": "e-mid", "atMs": 6000, "actions": [] }
+  ],
+  "termination": { "atMs": 12000 },
+  "expectedOutcomes": [
+    { "id": "o1", "statement": "The pedestrian completes the crossing without entering the carriageway during the red phase.", "criterionId": "c-sig" },
+    { "id": "o2", "statement": "The ego vehicle clears the intersection within the scenario duration.", "criterionId": "c-ego" }
+  ],
+  "passFailCriteria": [
+    { "id": "c-sig", "metric": "signal-violations", "operator": "<=", "value": 0, "unit": "count" },
+    { "id": "c-arr", "metric": "arrival-time-ms", "actorId": "ped", "operator": "<=", "value": 10000, "unit": "ms" },
+    { "id": "c-coll", "metric": "collisions", "operator": "<=", "value": 0, "unit": "count" },
+    { "id": "c-ego", "metric": "final-x", "actorId": "ego", "operator": ">=", "value": 25, "unit": "m" }
+  ]
+}
