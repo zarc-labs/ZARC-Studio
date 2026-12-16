@@ -1358,6 +1358,30 @@
         "tests/w3-devws-workspace.test.mjs"
       ],
       "rationale": "Reuse the W3-DEVWS bounded development-workspace models, reproducible engineering-code generation and synthetic virtual-ECU scenario model; all outputs are deterministic models or generated text and never claim compilation, execution, measurement or physical qualification."
+    },
+    {
+      "id": "w3-ee-architectures",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-ee-architectures.mjs"
+      ],
+      "tests": [
+        "tests/w3-ee-architectures.test.mjs"
+      ],
+      "rationale": "Reuse the computed E/E architecture rules (attachment, gateway bridging, switch fan-out, bus-load arithmetic, power feeds, style rules) over the validated domain snapshot; declarative virtual design only, no standard conformance claimed."
+    },
+    {
+      "id": "w3-swa-model",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-swa-model.mjs"
+      ],
+      "tests": [
+        "tests/w3-swa-model.test.mjs"
+      ],
+      "rationale": "Reuse the bounded declarative software-architecture document with computed port satisfaction, DAG, state-machine, scheduling-heuristic and deployment cross-check rules; no executable code, runtime discovery or schedulability proof."
     }
   ]
 }

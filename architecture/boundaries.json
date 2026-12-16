@@ -79,6 +79,8 @@
         "lab/vendor.mjs",
         "lab/viewport-cameras.mjs",
         "lab/virtual-hardware.mjs",
+        "lab/w3-ee-architectures.mjs",
+        "lab/w3-swa-model.mjs",
         "requirements/artifact-signature.mjs",
         "requirements/draft-model.mjs",
         "requirements/reqif.mjs",
