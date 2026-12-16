@@ -918,6 +918,24 @@
       "rationale": "Reuse declarative fidelity, adapter and environment descriptors; no physical qualification is claimed."
     },
     {
+      "id": "physics-dynamics-models",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/physics-kernel.mjs",
+        "lab/physics-tires.mjs",
+        "lab/physics-powertrain.mjs",
+        "lab/physics-vehicle.mjs"
+      ],
+      "tests": [
+        "tests/physics-kernel.test.mjs",
+        "tests/physics-tires.test.mjs",
+        "tests/physics-powertrain.test.mjs",
+        "tests/physics-vehicle.test.mjs"
+      ],
+      "rationale": "Reuse the bounded deterministic physics kernel, tire, powertrain and vehicle-dynamics models; every result is simulated or estimated, never physical validation."
+    },
+    {
       "id": "signal-views",
       "decision": "reuse",
       "layer": "domain",
