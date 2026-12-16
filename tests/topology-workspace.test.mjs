@@ -32,7 +32,7 @@ test('stale import cannot replace later edits or newer projects',()=>{
 test('successful import round trips and starts a fresh comparison and history',()=>{
  const w=createTopologyWorkspace(),p=template('Hybrid','domain'),token=w.beginImport();
  assert.ok(w.installImport(token,JSON.stringify(p),()=>true));
- assert.deepEqual(JSON.parse(w.exportProject()),p);
+ assert.deepEqual(JSON.parse(w.exportProject()),{...p,environment:null});
  assert.equal(w.undo(),false);
  assert.deepEqual(w.comparison().ecus,{added:[],removed:[],changed:[]});
 });

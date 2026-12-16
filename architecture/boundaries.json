@@ -32,6 +32,7 @@
         "lab/de-mdf-reader.mjs",
         "lab/de-usda-reader.mjs",
         "lab/demo-environment-core.mjs",
+        "lab/de-environment-view.mjs",
         "lab/digital-twin.mjs",
         "lab/domain.mjs",
         "lab/environment-conditions.mjs",
