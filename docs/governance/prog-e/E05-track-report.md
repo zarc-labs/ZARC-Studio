@@ -75,10 +75,10 @@ endings.
 
 ## 3. Gates — verbatim totals
 
-Executed on 2026-12-16 from the worktree root after the final code commit
-(`cb16f3c`; the documentation commit that follows adds only Markdown and does
-not affect any gate below except `source_quality` tracked-path count, re-run
-verbatim in §3.7).
+Executed on 2026-12-16 from the worktree root. The fast gates (§3.2–§3.5) were
+run once during implementation and re-run verbatim against the final tree
+(commit `fd3fba3`, documentation-only delta on top of code commit `cb16f3c`);
+the full `npm test` (§3.1) ran once against the final code tree.
 
 ### 3.1 `npm test` (full suite, `node tools/run-tests.mjs`)
 
@@ -126,11 +126,16 @@ $ python tools/register.py --check
 
 ### 3.4 Source quality gate
 
+Final-tree re-run (commit `fd3fba3`):
+
 ```
 $ python tools/source_quality.py   (exit 0)
-tracked_paths: 841, path_findings: [], python_files: 55, python_findings: [],
+tracked_paths: 843, path_findings: [], python_files: 55, python_findings: [],
 naming_candidates: 9 (pre-existing files only; none owned by this track)
 ```
+
+The earlier implementation-tree run was identical except `tracked_paths: 841`
+(before the two governance documents were added).
 
 ### 3.5 Licence gate
 
