@@ -33,6 +33,11 @@ export function createTopologyWorkspace(initial=template()){
   },
   connect:(from,to,kind)=>edited(()=>active.connect(from,to,kind)),
   disconnect:(from,to,kind)=>edited(()=>active.disconnect(from,to,kind)),
+  // ECU placement and service allocation stay ordinary validated workspace
+  // edits: the shared Project rejects unknown identities, disabled hosts,
+  // capability mismatches and CPU-budget violations atomically.
+  reposition:(id,xyz)=>edited(()=>active.reposition(id,xyz)),
+  assign:(serviceId,hostId)=>edited(()=>active.assign(serviceId,hostId)),
   undo:()=>edited(()=>active.undo()),
   redo:()=>edited(()=>active.redo()),
   exportProject:()=>serializeProject(active.snapshot())

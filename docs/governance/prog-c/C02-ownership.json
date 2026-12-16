@@ -1,0 +1,59 @@
+{
+ "track": "C02",
+ "title": "Project management and persistence",
+ "branch": "prog-c/c02-project-persistence",
+ "base_commit": "592af34",
+ "ownership": [
+  "cli/project-artifacts.mjs",
+  "cli/project-autosave.mjs",
+  "cli/project-watch.mjs",
+  "cli/project-git-status.mjs",
+  "cli/project-paths.mjs",
+  "core/portable-project-paths.mjs",
+  "core/project-context.mjs",
+  "core/saved-project-build.mjs",
+  "lab/project.mjs",
+  "lab/release-record.mjs",
+  "lab/retention-policy.mjs",
+  "studio/project-services.mjs",
+  "tools/project-migration.mjs",
+  "tools/project-sharing-package.mjs",
+  "tests/project-restart-recovery.test.mjs",
+  "docs/governance/prog-c/C02-ownership.json",
+  "docs/governance/prog-c/C02-track-report.md"
+ ],
+ "pre_existing_audited": [
+  "tests/project.test.mjs",
+  "tests/project-autosave.test.mjs",
+  "tests/project-watch.test.mjs",
+  "tests/project-git-status.test.mjs",
+  "tests/project-paths.test.mjs",
+  "tests/project-migration.test.mjs",
+  "tests/project-sharing-package.test.mjs",
+  "tests/project-artifacts.test.mjs",
+  "tests/project-context.test.mjs",
+  "tests/saved-project-build.test.mjs",
+  "tests/storage.test.mjs",
+  "tests/release-record.test.mjs",
+  "tests/retention-policy.test.mjs",
+  "services/storage.mjs",
+  "cli/workspace.mjs"
+ ],
+ "not_claimed": [
+  "services/storage.mjs",
+  "services/workspace.mjs",
+  "services/project-session.mjs",
+  "cli/workspace.mjs",
+  "lab/domain.mjs",
+  "core/schema.mjs",
+  "tests/architecture.test.mjs",
+  "tests/ci-main-consolidation.test.mjs",
+  "tests/source-trace.test.mjs"
+ ],
+ "integration_items": [
+  "requirements/tasks.json: PRJ-014 (project migration) is NOT_STARTED although tools/project-migration.mjs and tests/project-migration.test.mjs exist; integrator/owner may re-status with the C02 run evidence.",
+  "requirements/tasks.json: PRJ-010/PRJ-011/PRJ-012/PRJ-013/PRJ-016/PRJ-017/PRJ-018/PRJ-020/PRJ-022 remain IN_PROGRESS; C02 adds a cross-restart acceptance test (tests/project-restart-recovery.test.mjs) touching PRJ-011/012/013 acceptance wording.",
+  "services/workspace.mjs and services/project-session.mjs are _planned boundaries; C02 did not create them. Session storage for the Studio UI remains an integration item for their owner track.",
+  "Project 'clone' has no dedicated API in lab/project.mjs; it is supported today by workspace duplication (createProjectWorkspace.add) plus export/import round trip and is covered by tests/project.test.mjs."
+ ]
+}

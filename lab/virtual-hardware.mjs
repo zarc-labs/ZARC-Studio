@@ -192,3 +192,41 @@ export function peripheralTick(previous,input,config,project,dtMs){
   }
   return {tick,signals,held,edges,faults:[...faults.values()],connections};
 }
+
+/** Declarative virtual target selection (plan §5.8): board, processor profile,
+ * memory and operating-system configuration are planning metadata only. The
+ * vocabulary mirrors the fixed profiles and boards admitted by runtime/bridge.mjs
+ * so selection reuses the upstream ZARC providers (B06/B07 seam) instead of
+ * competing with them. Studio never emulates, flashes or executes firmware here.
+ * Memory bounds are logical planning limits, not hardware or emulator truths. */
+export const VIRTUAL_TARGET_LIMITS=Object.freeze({ramKib:Object.freeze([64,262144]),flashKib:Object.freeze([64,262144]),ecus:4});
+export const VIRTUAL_BOARD_TARGETS=Object.freeze({
+  'qemu-cortex-m3':Object.freeze({bridgeProfile:'qemu-zephyr-native',emulatorBoard:'qemu_cortex_m3',processorProfile:Object.freeze({isa:'arm32',core:'cortex-m3',acceleration:'none'}),roles:null,trustedInputs:Object.freeze(['workspace','sdk','binary','binarySha256','board'])}),
+  'qemu-riscv32':Object.freeze({bridgeProfile:'qemu-zephyr-native',emulatorBoard:'qemu_riscv32',processorProfile:Object.freeze({isa:'riscv32',core:'generic-rv32',acceleration:'none'}),roles:null,trustedInputs:Object.freeze(['workspace','sdk','binary','binarySha256','board'])}),
+  'renode-four-role':Object.freeze({bridgeProfile:'renode-native',emulatorBoard:null,processorProfile:Object.freeze({isa:'multi-role',core:'provider-session-fixture',acceleration:'none'}),roles:Object.freeze(['sensor','gateway','body','observer']),trustedInputs:Object.freeze(['workspace','sdk','binarySha256','variant'])})
+});
+export function normalizeVirtualTarget(target={}) {
+  check(shape(target,['board','memory','operatingSystem','ecus'],['board']),'Invalid virtual target selection');
+  check(typeof target.board==='string'&&Object.hasOwn(VIRTUAL_BOARD_TARGETS,target.board),'Unknown virtual board target');
+  const board=VIRTUAL_BOARD_TARGETS[target.board];
+  const memory=Object.hasOwn(target,'memory')?target.memory:{};
+  check(shape(memory,['ramKib','flashKib'],[]),'Invalid virtual memory configuration');
+  for(const name of ['ramKib','flashKib'])if(Object.hasOwn(memory,name))check(Number.isInteger(memory[name])&&finite(memory[name],...VIRTUAL_TARGET_LIMITS[name]),'Invalid virtual '+name);
+  const ramKib=Object.hasOwn(memory,'ramKib')?memory.ramKib:null,flashKib=Object.hasOwn(memory,'flashKib')?memory.flashKib:null;
+  const operatingSystem=Object.hasOwn(target,'operatingSystem')?target.operatingSystem:{kind:'zephyr'};
+  check(shape(operatingSystem,['kind'],['kind'])&&operatingSystem.kind==='zephyr','Only the upstream pinned Zephyr operating-system profile is admitted');
+  const ecus=Object.hasOwn(target,'ecus')?target.ecus:{};
+  check(shape(ecus,board.roles??[],[]),'Virtual ECU roles do not match the selected board');
+  const ids=Object.values(ecus);
+  check(ids.every(id=>idOK(id))&&ids.length<=VIRTUAL_TARGET_LIMITS.ecus&&new Set(ids).size===ids.length,'Invalid or duplicate virtual ECU population');
+  return Object.freeze({board:target.board,bridgeProfile:board.bridgeProfile,emulatorBoard:board.emulatorBoard,processorProfile:board.processorProfile,memory:Object.freeze({ramKib,flashKib}),operatingSystem:Object.freeze({kind:operatingSystem.kind}),ecus:Object.freeze({...ecus})});
+}
+/** Deployment plan bound to one fixed runtime-bridge profile. Every execution
+ * field stays NOT RUN: admission and launch belong to the trusted host bridge,
+ * and trustedInputs names the host-owned admission arguments runtime/bridge.mjs
+ * requires for the selected profile. */
+export function virtualFirmwareDeploymentPlan(target) {
+  const normalized=normalizeVirtualTarget(target);
+  const board=VIRTUAL_BOARD_TARGETS[normalized.board];
+  return Object.freeze({schema:'zarc-studio.virtual-firmware-deployment-plan/1',...normalized,trustedInputs:board.trustedInputs,execution:'NOT RUN',emulator:'NOT RUN',physicalHardware:'NOT RUN',acceptance:'NOT RUN',reuse:'Delegated to the upstream ZARC provider behind runtime/bridge.py; Studio selects and validates configuration only and never emulates, flashes or executes firmware.',scope:'Declarative deployment planning metadata; no board, emulator, physical adapter or product claim follows.'});
+}

@@ -10,7 +10,66 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from runtime.bridge import Runner
-from tools.native_development import language_symbols, semantic_position, source_inventory
+from tools.native_development import (apply_formatting_edits, language_symbols,
+                                      semantic_position, source_inventory)
+
+
+class FormattingProjectionTests(unittest.TestCase):
+    """Pure in-memory clangd TextEdit projection; no clangd or files needed."""
+
+    @staticmethod
+    def edit(start_line, start_char, end_line, end_char, new_text):
+        return {"range": {"start": {"line": start_line, "character": start_char},
+                          "end": {"line": end_line, "character": end_char}},
+                "newText": new_text}
+
+    def test_empty_edits_return_the_source_unchanged(self):
+        text = "int main(void) { return 0; }\n"
+        self.assertEqual(apply_formatting_edits(text, []), text)
+
+    def test_single_line_and_unsorted_edits_apply_back_to_front(self):
+        text = "int a=1;\t\nint  b;\n"
+        result = apply_formatting_edits(text, [
+            self.edit(1, 4, 1, 5, ""),
+            self.edit(0, 8, 0, 9, ""),
+        ])
+        self.assertEqual(result, "int a=1;\nint b;\n")
+        self.assertEqual(text, "int a=1;\t\nint  b;\n")
+
+    def test_multiline_range_and_embedded_newlines(self):
+        text = "if (x) {\ndo_thing();\n}\n"
+        result = apply_formatting_edits(text, [
+            self.edit(0, 0, 2, 1, "if (x) {\n    do_thing();\n}"),
+        ])
+        self.assertEqual(result, "if (x) {\n    do_thing();\n}\n")
+
+    def test_adjacent_edits_do_not_corrupt_each_other(self):
+        result = apply_formatting_edits("abcdef", [
+            self.edit(0, 0, 0, 2, "AB"),
+            self.edit(0, 2, 0, 4, "CD"),
+        ])
+        self.assertEqual(result, "ABCDef")
+
+    def test_overlap_reversed_range_and_bad_shapes_refuse(self):
+        text = "int old;\n"
+        for edits in ([self.edit(0, 0, 0, 5, "a"), self.edit(0, 3, 0, 8, "b")],
+                      [self.edit(0, 5, 0, 0, "x")],
+                      [{"range": self.edit(0, 0, 0, 1, "x")["range"], "newText": 5}],
+                      [{"range": self.edit(0, 0, 0, 1, "x")["range"]}],
+                      [self.edit(0, 0, 9, 1, "x")],
+                      ["not-a-dict"]):
+            with self.assertRaises(ValueError):
+                apply_formatting_edits(text, edits)
+        with self.assertRaises(ValueError):
+            apply_formatting_edits(text, [self.edit(0, 0, 0, 1, "x")] * 513)
+        self.assertEqual(text, "int old;\n")
+
+    def test_utf16_cursor_positions_are_validated(self):
+        text = "x\U0001F697 old;\n"
+        self.assertEqual(apply_formatting_edits(text, [self.edit(0, 4, 0, 7, "old_name")]),
+                         "x\U0001F697 old_name;\n")
+        with self.assertRaises(ValueError):
+            apply_formatting_edits(text, [self.edit(0, 2, 0, 5, "x")])
 
 
 class SemanticTests(unittest.TestCase):
@@ -86,6 +145,28 @@ class SemanticTests(unittest.TestCase):
                     self.assertGreaterEqual(result["totalEdits"], 2, result)
                     self.assertFalse(result["applied"])
                     self.assertEqual(source.read_text(encoding="utf-8"), text)
+
+    @unittest.skipUnless(shutil.which("clangd"), "clangd not installed")
+    def test_real_clangd_formatting_never_writes_the_pinned_source(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            source = root / "src/runtime/core/src/core.c"
+            source.parent.mkdir(parents=True)
+            text = "int   main(void) {return 0;}\n"
+            source.write_text(text, encoding="utf-8")
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            subprocess.run(["git", "-C", str(root), "add", "src"], check=True)
+            runner = Runner(60)
+            inventory = source_inventory(runner, root)
+            output = root / "formatting"
+            output.mkdir()
+            result = language_symbols(runner, root, output, source, text, action="formatting",
+                                      position={"line": 0, "character": 0}, inventory=inventory)
+            self.assertEqual(result["languageServer"], "clangd")
+            self.assertFalse(result["applied"])
+            self.assertIsInstance(result["formatted"], str)
+            # The pinned source on disk is never rewritten by a formatting request.
+            self.assertEqual(source.read_text(encoding="utf-8"), text)
 
 
 if __name__ == "__main__":

@@ -224,10 +224,19 @@ export function sourceSymbols(text,language) {
   const tokens=sourceTokens(text,language);
   const names=[];
   const declarations=new Set(['class','struct','enum','interface','trait','fn','def','function','namespace','type','typedef','let','const','var']);
+  // C/C++ function declarations: `<type or storage keyword> name(` is the
+  // conventional lexical shape. Still approximate (macros, pointers and
+  // multi-line signatures are not resolved); a language server owns truth.
+  const callable=new Set(['auto','bool','char','const','double','extern','float','inline','int','long','register','short','signed','static','unsigned','void','volatile']);
+  const callLanguages=new Set(['c','cpp']);
   for(let i=0;i<tokens.length-1;i++){
     const a=tokens[i],b=tokens[i+1];
     if(a.kind==='keyword'&&declarations.has(a.value)&&b.kind==='identifier')
       names.push(Object.freeze({name:b.value,kind:a.value,start:b.start,end:b.end}));
+    const c=tokens[i+2];
+    if(callLanguages.has(language)&&a.kind==='keyword'&&callable.has(a.value)&&b.kind==='identifier'&&
+       c.kind==='punctuation'&&c.value==='(')
+      names.push(Object.freeze({name:b.value,kind:'function',start:b.start,end:b.end}));
   }
   return Object.freeze(names);
 }

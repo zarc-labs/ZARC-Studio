@@ -74,7 +74,7 @@ def stop_state(record):
 
 
 def command_for(action, request, line_count, breakpoints):
-    """No renderer-supplied MI command, expression, process or target path."""
+    """Only bounded owned-source operations; no arbitrary MI commands or paths."""
     if action == "break":
         line = request.get("line")
         require(type(line) is int and 1 <= line <= line_count, "Breakpoint outside pinned core source")
@@ -87,6 +87,12 @@ def command_for(action, request, line_count, breakpoints):
         frame = request.get("frame")
         require(type(frame) is int and 0 <= frame <= 15, "Invalid stack frame index")
         return "-stack-select-frame %d" % frame, False
+    if action == "watch":
+        expression = request.get("expression")
+        require(type(expression) is str and len(expression) <= 256, "Invalid watch expression")
+        require(re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*|\[[0-9]+\])*', expression)
+                is not None, "Watch expression contains invalid characters")
+        return '-break-watch %s' % expression, False
     table = {"next": ("-exec-next", True), "step": ("-exec-step", True),
              "stack": ("-stack-list-frames 0 15", False),
              "continue": ("-exec-continue", True),
@@ -152,10 +158,13 @@ def serve(source, commit):
                      "error": error, "acceptance": "NOT RUN"}
             print(json.dumps(value, allow_nan=False), flush=True)
 
-        def breakpoint(record):
-            found = re.search(r'bkpt=\{number="([0-9]+)"', record)
-            require(found is not None, "GDB did not report an owned breakpoint")
-            ids.add(int(found.group(1)))
+        def breakpoint(record, watch=False):
+            key = "wpt" if watch else "bkpt"
+            found = re.search(r'(?:^|,)' + key + r'=\{number="([0-9]+)"', record)
+            require(found is not None, "GDB did not report an owned breakpoint or watchpoint")
+            number = int(found.group(1))
+            require(number > 0 and number not in ids, "Invalid or duplicate debugger identifier")
+            ids.add(number)
 
         try:
             mi.request("-gdb-set pagination off")
@@ -176,7 +185,7 @@ def serve(source, commit):
                         and request["id"] == expected and type(request.get("action")) is str,
                         "Invalid debugger request identity")
                 action = request["action"]
-                extra = {"line"} if action == "break" else {"number"} if action == "delete" else {"frame"} if action == "frame" else set()
+                extra = {"line"} if action == "break" else {"number"} if action == "delete" else {"frame"} if action == "frame" else {"expression"} if action == "watch" else set()
                 require(set(request) == {"id", "action"} | extra, "Unexpected debugger request fields")
                 if action == "stop":
                     state = "CLOSED"
@@ -187,6 +196,8 @@ def serve(source, commit):
                     result, stopped, lines = mi.request(command, running)
                     if action == "break":
                         breakpoint(result)
+                    elif action == "watch":
+                        breakpoint(result, watch=True)
                     elif action == "delete":
                         ids.remove(request["number"])
                     if running:

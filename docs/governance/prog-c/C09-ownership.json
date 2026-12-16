@@ -1,0 +1,33 @@
+{
+  "track": "C09",
+  "title": "Debug and trace",
+  "branch": "prog-c/c09-debug-trace",
+  "base_commit": "592af34",
+  "ownership": [
+    "diagnostics/lifecycle.mjs",
+    "diagnostics/review.mjs",
+    "diagnostics/view.mjs",
+    "diagnostics/virtual-ecu.mjs",
+    "tools/native_debug_session.py",
+    "tests/diagnostic-*.test.mjs",
+    "tests/debug-*.test.mjs",
+    "tests/trace-*.test.mjs"
+  ],
+  "pre_existing_audited": [
+    "tests/diagnostic-lifecycle.test.mjs",
+    "tests/diagnostic-review.test.mjs",
+    "tests/diagnostic-view.test.mjs",
+    "tests/diagnostic-virtual.test.mjs",
+    "tests/native-development.test.mjs",
+    "tests/runtime-observation.test.mjs",
+    "runtime/bridge.py"
+  ],
+  "not_claimed": [
+    "desktop/development.mjs",
+    "core/contracts.mjs",
+    "studio/runtime-observation.mjs",
+    "lab/project.mjs",
+    "architecture/boundaries.json"
+  ],
+  "integration_items": []
+}
