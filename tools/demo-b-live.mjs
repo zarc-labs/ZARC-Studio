@@ -219,11 +219,16 @@ export async function runDemoBLiveReport({scenarioId = LIVE_SCENARIO_DEFAULT, se
     protocolFeasibility: buildFeasibilityRecord(),
     ws1Integration: {
       status: 'PENDING_WS1',
-      reason: 'lab/demo-environment-core.mjs (WS1 orchestrator core) is not on this branch; the twelve §52 legs therefore execute over the already-merged base stacks (lab/adas-demo-b.mjs campaign, lab/sensor-* framework, lab/comm-* modules) instead of the orchestrator session.',
+      reason: 'The WS1 orchestrator core (lab/demo-environment-core.mjs) IS present on this branch, but it exposes no read-only session API: createDemoEnvironment() returns only its frozen report and the live-session internals (engine, vehicle provider, sensor suite) are module-private. The twelve §52 legs therefore still execute over the already-merged base stacks (lab/adas-demo-b.mjs campaign, lab/sensor-* framework, lab/comm-* modules) instead of the orchestrator session. Recorded, not faked.',
       blueprintLegsRequiringOrchestrator: [
         'B-02 ego vehicle = the ONE live vehicle from the orchestrator session',
         'B-06 orchestrator runs runDemoB over live ego/sensors',
         'B-12 replay through the orchestrator simulation-engine session'
+      ],
+      remainingDependencies: [
+        'WS1 core: expose a read-only session API (live provider identity, seed, project snapshot, sensor-suite configuration) from createDemoEnvironment — today only the frozen report is returned.',
+        'WS2 campaign: lab/adas-demo-b.mjs runDemoB constructs DemoBProvider/SimulationEngine/createSensorSuite internally with no injection point; consuming an external session requires an admitted injection seam.',
+        'Scenario semantics: the §52 campaign ego is a SIMotionProvider at scenario.ego.initialSpeedMps with scripted traffic actors, while the WS1 live session is the full-dynamic EV provider without an actor model; running B-02/B-06/B-12 on the ONE live vehicle requires an actor/traffic model in the core session — a new capability, not a wiring change.'
       ],
       recordedNotFaked: true
     },
