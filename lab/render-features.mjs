@@ -212,3 +212,115 @@ export function configureAutomotivePaint(B,material,{enhanced=false,clearCoatInt
  }
  return Object.freeze({enhanced:Boolean(enhanced),clearCoatIntensity,clearCoatRoughness,sheenIntensity});
 }
+
+// ---------------------------------------------------------------------------
+// R1 closure (mission S05-16): bounded volumetric fog. Two honest surfaces:
+//  1. native engine fog (scene.fogMode exponential/linear) — the engine's own
+//     distance-fog feature, fully read-back testable on NullEngine;
+//  2. a height-fog + noise screen-space post-process over the render output.
+// This is a bounded approximation: screen-space height banding plus value-noise
+// modulation. It is NOT a raymarched volumetric fog integration and never claims
+// participating-media scattering; light scattering (S05-15) is a separate feature.
+export const FOG_SHADERS=Object.freeze({
+ fragment:`precision highp float;
+varying vec2 vUV;
+uniform sampler2D textureSampler;
+uniform vec3 fogColor;
+uniform float fogDensity;
+uniform float heightFallOff;
+uniform float noiseScale;
+uniform float noiseAmount;
+uniform float time;
+// Bounded value noise (hash lattice + smooth interpolation), two octaves.
+float zarcHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}
+float zarcNoise(vec2 p){
+ vec2 cell=floor(p);vec2 frac=fract(p);frac=frac*frac*(3.0-2.0*frac);
+ return mix(mix(zarcHash(cell),zarcHash(cell+vec2(1.0,0.0)),frac.x),
+            mix(zarcHash(cell+vec2(0.0,1.0)),zarcHash(cell+vec2(1.0,1.0)),frac.x),frac.y);}
+void main(void){
+ vec4 sceneColor=texture2D(textureSampler,vUV);
+ // Screen-space height coordinate: fog denser toward the bottom of the frame.
+ float height=clamp(vUV.y,0.0,1.0);
+ float band=exp(-height*heightFallOff*4.0);
+ // Noise modulation (bounded drift); noiseAmount=0 yields a clean band fog.
+ float n=zarcNoise(vUV*noiseScale+vec2(time*0.015,time*0.007));
+ n=mix(1.0,n,clamp(noiseAmount,0.0,1.0));
+ float fog=clamp(fogDensity*band*n,0.0,1.0);
+ // Approximation ceiling: height-band fog + noise, not raymarched volumetrics.
+ gl_FragColor=vec4(mix(sceneColor.rgb,fogColor,fog),sceneColor.a);
+}`});
+
+export function registerHeightFogShaders(B){
+ if(!B||!B.Effect||!B.Effect.ShadersStore)throw Error('Babylon shader store unavailable');
+ B.Effect.ShadersStore.zarcHeightFogFragmentShader=FOG_SHADERS.fragment;
+ return Object.freeze(['zarcHeightFog']);
+}
+
+const fogColor3=(value)=>{
+ if(!Array.isArray(value)||value.length!==3||!value.every(n=>Number.isFinite(n)&&n>=0&&n<=1))throw Error('Invalid fog colour');
+ return Object.freeze([...value]);};
+
+// Validate a height-fog post-process configuration. Every coefficient is bounded;
+// the returned record states the approximation ceiling.
+export function validateHeightFogConfiguration(config={}){
+ if(!config||typeof config!=='object'||Array.isArray(config))throw Error('Invalid fog configuration');
+ const color=fogColor3(config.color??[.62,.7,.82]);
+ for(const [key,value,min,max] of [
+  ['fog density',config.density??.35,0,1],
+  ['height fall-off',config.heightFallOff??1.2,0,10],
+  ['noise scale',config.noiseScale??6,1,128],
+  ['noise amount',config.noiseAmount??0.45,0,1]]){
+  if(!Number.isFinite(value)||value<min||value>max)throw Error('Invalid '+key);}
+ return Object.freeze({color,density:config.density??.35,heightFallOff:config.heightFallOff??1.2,
+  noiseScale:config.noiseScale??6,noiseAmount:config.noiseAmount??0.45,
+  note:'bounded height-band fog + value-noise approximation; not a raymarched volumetric integration'});
+}
+
+// Build the height-fog + noise post-process on a real camera. Headless-constructible on
+// NullEngine (a plain PostProcess with a registered shader); pixel behaviour is only
+// meaningful on a real WebGL runtime and is never claimed headlessly.
+export function createHeightFogPostProcess(B,camera,options={}){
+ if(!camera||typeof camera!=='object')throw Error('Camera is required');
+ const validated=validateHeightFogConfiguration(options);
+ let density=validated.density;
+ registerHeightFogShaders(B);
+ const postProcess=new B.PostProcess('zarc height fog','zarcHeightFog',['fogColor','fogDensity','heightFallOff','noiseScale','noiseAmount','time'],[1],null,camera);
+ // Babylon 7 binds post-process uniforms through onApplyObservable (onApply is not a settable
+ // property in 7.54.3); the closure reads the mutable density on every apply.
+ postProcess.onApplyObservable.add(effect=>{
+  effect.setColor3('fogColor',new B.Color3(...validated.color));
+  effect.setFloat('fogDensity',density);
+  effect.setFloat('heightFallOff',validated.heightFallOff);
+  effect.setFloat('noiseScale',validated.noiseScale);
+  effect.setFloat('noiseAmount',validated.noiseAmount);
+  effect.setFloat('time',performanceNowSeconds());
+ });
+ return {postProcess,configuration:validated,
+  setDensity(value){if(!Number.isFinite(value)||value<0||value>1)throw Error('Invalid fog density');density=value;},
+  density(){return density;},
+  dispose(){try{postProcess.dispose(camera);}catch{}}};
+}
+
+// Native engine fog (Babylon scene.fogMode): exponential or linear distance fog.
+// Pure engine state with full read-back; testable on NullEngine.
+export function applyNativeSceneFog(B,scene,config={}){
+ if(!scene||typeof scene!=='object')throw Error('Scene is required');
+ const mode=config.mode??'exponential';
+ if(!['exponential','linear','off'].includes(mode))throw Error('Unknown fog mode: '+String(mode));
+ if(mode==='off'){scene.fogMode=B.Scene.FOGMODE_NONE;return Object.freeze({mode:'off',enabled:false});}
+ const color=fogColor3(config.color??[.62,.7,.82]);
+ if(mode==='exponential'){
+  if(!Number.isFinite(config.density??.04)||config.density<0||config.density>.5)throw Error('Invalid fog density');
+  scene.fogMode=B.Scene.FOGMODE_EXP2;scene.fogColor=new B.Color3(...color);scene.fogDensity=config.density??.04;
+  return Object.freeze({mode,enabled:true,color,color3:[...color],density:config.density??.04});
+ }
+ if(!Number.isFinite(config.start??6)||config.start<0||config.start>200)throw Error('Invalid fog start');
+ if(!Number.isFinite(config.end??40)||config.end<=config.start||config.end>500)throw Error('Invalid fog end');
+ scene.fogMode=B.Scene.FOGMODE_LINEAR;scene.fogColor=new B.Color3(...color);
+ scene.fogStart=config.start??6;scene.fogEnd=config.end??40;
+ return Object.freeze({mode,enabled:true,color:[...color],start:config.start??6,end:config.end??40});
+}
+
+function performanceNowSeconds(){
+ try{return typeof performance!=='undefined'&&Number.isFinite(performance.now())?performance.now()/1000:0;}catch{return 0;}
+}
