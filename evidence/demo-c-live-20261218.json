@@ -1,0 +1,504 @@
+{
+  "schema": "zarc-studio.demo-c-live/1",
+  "demo": "Reference demonstration C — SDV development lifecycle (mission §53)",
+  "evidence_class": "FIXTURE",
+  "real_interop": false,
+  "acceptance": "NOT RUN",
+  "native_upstream_execution": "NOT RUN — Linux/CI only; command: python runtime/bridge.py run --source <ZARC checkout> --commit <40-hex pin> --profile native-service --output <directory>",
+  "bundle_sha256": "3af666d6cc0ef8bb7d59b196a499b7c8c41a02b002c10b20e4dd007aa77941e9",
+  "legs": [
+    {
+      "leg": "S53-01",
+      "title": "Create a software architecture",
+      "status": "PASS",
+      "evidence_class": "STUDIO_MODEL",
+      "real_interop": false,
+      "detail": "3 virtual ECUs, 3 services with typed interfaces.",
+      "evidence": {
+        "architecture_sha256": "71c5cfac41f5ca07fae3701d0f7ad676758c6aeb150f234f90a877293dc8f6b4"
+      }
+    },
+    {
+      "leg": "S53-02",
+      "title": "Define typed interfaces",
+      "status": "PASS",
+      "evidence_class": "STUDIO_MODEL",
+      "real_interop": false,
+      "detail": "Every interface member declares a topic/method and a bounded message type; the session contract validates payloads against the declared type.",
+      "evidence": {
+        "interface_count": 3
+      }
+    },
+    {
+      "leg": "S53-03",
+      "title": "Generate supported bindings",
+      "status": "PASS",
+      "evidence_class": "STUDIO_MODEL",
+      "real_interop": false,
+      "detail": "3 declarative bindings generated through the existing sdv-bindings machinery (virtual-sensor + cockpit-widget); descriptors only, no runtime IO.",
+      "evidence": {
+        "bindings": {
+          "schema": "zarc.studio.sdv-bindings/1",
+          "bindings": [
+            {
+              "id": "binding-speed",
+              "kind": "virtual-sensor",
+              "label": "Demo C speed sensor",
+              "signalKey": "[\"demo-c\",1,\"speed\",\"vehicle.speed-service\",\"demo-c.clock\"]",
+              "signal": {
+                "namespace": "demo-c",
+                "schemaVersion": 1,
+                "localId": "speed",
+                "sourceId": "vehicle.speed-service",
+                "clockDomain": "demo-c.clock"
+              },
+              "widget": null
+            },
+            {
+              "id": "binding-speed-gauge",
+              "kind": "cockpit-widget",
+              "label": "Demo C speed gauge",
+              "signalKey": "[\"demo-c\",1,\"speed\",\"vehicle.speed-service\",\"demo-c.clock\"]",
+              "signal": {
+                "namespace": "demo-c",
+                "schemaVersion": 1,
+                "localId": "speed",
+                "sourceId": "vehicle.speed-service",
+                "clockDomain": "demo-c.clock"
+              },
+              "widget": {
+                "type": "gauge",
+                "label": "Speed (km/h)"
+              }
+            },
+            {
+              "id": "binding-body",
+              "kind": "virtual-sensor",
+              "label": "Demo C body status",
+              "signalKey": "[\"demo-c\",1,\"body-status\",\"vehicle.body-service\",\"demo-c.clock\"]",
+              "signal": {
+                "namespace": "demo-c",
+                "schemaVersion": 1,
+                "localId": "body-status",
+                "sourceId": "vehicle.body-service",
+                "clockDomain": "demo-c.clock"
+              },
+              "widget": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "leg": "S53-04",
+      "title": "Implement a sample application",
+      "status": "PASS",
+      "evidence_class": "STUDIO_MODEL",
+      "real_interop": false,
+      "detail": "3 services registered and activated on the session typed-communication surface with deterministic sample behaviour.",
+      "evidence": {
+        "registrations": [
+          {
+            "status": "REGISTERED",
+            "service": "vehicle.speed-service",
+            "state": "REGISTERED"
+          },
+          {
+            "status": "REGISTERED",
+            "service": "vehicle.body-service",
+            "state": "REGISTERED"
+          },
+          {
+            "status": "REGISTERED",
+            "service": "vehicle.hpc-service",
+            "state": "REGISTERED"
+          }
+        ]
+      }
+    },
+    {
+      "leg": "S53-05",
+      "title": "Build the application",
+      "status": "PASS",
+      "evidence_class": "STUDIO_MODEL",
+      "real_interop": false,
+      "detail": "Deterministic session bundle assembled and hashed on this host. Native upstream compilation is Linux/CI-only and was NOT RUN here.",
+      "evidence": {
+        "bundle_sha256": "3af666d6cc0ef8bb7d59b196a499b7c8c41a02b002c10b20e4dd007aa77941e9",
+        "bundle_bytes": 2260
+      }
+    },
+    {
+      "leg": "S53-06",
+      "title": "Configure a virtual ECU",
+      "status": "PASS",
+      "evidence_class": "STUDIO_MODEL",
+      "real_interop": false,
+      "detail": "3 services mapped onto virtual ECUs; every mapping names an architecture ECU.",
+      "evidence": {
+        "mappings": [
+          {
+            "service": "vehicle.speed-service",
+            "ecu": "ecu-front",
+            "kind": "virtual"
+          },
+          {
+            "service": "vehicle.body-service",
+            "ecu": "ecu-body",
+            "kind": "virtual"
+          },
+          {
+            "service": "vehicle.hpc-service",
+            "ecu": "ecu-hpc",
+            "kind": "virtual"
+          }
+        ]
+      }
+    },
+    {
+      "leg": "S53-07",
+      "title": "Deploy to the supported ZARC runtime",
+      "status": "PASS",
+      "evidence_class": "FIXTURE",
+      "real_interop": false,
+      "detail": "Deployed through the documented loopback FIXTURE transport. Per mission §25 this is a development test, NOT evidence of real runtime integration.",
+      "evidence": {
+        "deployment": {
+          "deployment_id": "loopback-deployment-7cd9df08f977678a",
+          "config_sha256": "b7b0c4d41c58f1819182c22996fca8ca0be284e1b5c25cf1215e26675f1f3301",
+          "transport": "FIXTURE",
+          "profile": "native-service",
+          "provider_id": "native-service",
+          "evidence_class": "FIXTURE"
+        },
+        "protocol": {
+          "state": "compatible",
+          "version": "1.0.0",
+          "supported": [
+            "1.0.0",
+            "1.0.0"
+          ],
+          "reason": "fixture advertisement mirroring the admitted bridge protocol; not read from an upstream checkout",
+          "fixture": true
+        }
+      }
+    },
+    {
+      "leg": "S53-08",
+      "title": "Start the service and observe communication",
+      "status": "PASS",
+      "evidence_class": "FIXTURE",
+      "real_interop": false,
+      "detail": "3 admitted session frames observed; 3 typed publications delivered; 1 alert events delivered; 1 request/response round trip completed; discovery refusals exercised.",
+      "evidence": {
+        "frames": [
+          {
+            "sequence": 1,
+            "guest_epoch": 1,
+            "service_available": true,
+            "logical_ms": 1000
+          },
+          {
+            "sequence": 2,
+            "guest_epoch": 2,
+            "service_available": false,
+            "logical_ms": 2000
+          },
+          {
+            "sequence": 3,
+            "guest_epoch": 2,
+            "service_available": true,
+            "logical_ms": 3000
+          }
+        ],
+        "publications": 3,
+        "body_received": 3,
+        "response": {
+          "status": "OK",
+          "correlation_id": "2dcae31603dbcadc",
+          "response": {
+            "speed": 90,
+            "unit": "km-per-h"
+          }
+        },
+        "discovery": "AVAILABLE",
+        "discovery_refusal": "UNKNOWN_SERVICE",
+        "alerts": 1
+      }
+    },
+    {
+      "leg": "S53-09",
+      "title": "Start the service and observe communication",
+      "status": "PASS",
+      "evidence_class": "FIXTURE",
+      "real_interop": false,
+      "detail": "3 admitted session frames observed; 3 typed publications delivered; 1 alert events delivered; 1 request/response round trip completed; discovery refusals exercised.",
+      "evidence": {
+        "frames": [
+          {
+            "sequence": 1,
+            "guest_epoch": 1,
+            "service_available": true,
+            "logical_ms": 1000
+          },
+          {
+            "sequence": 2,
+            "guest_epoch": 2,
+            "service_available": false,
+            "logical_ms": 2000
+          },
+          {
+            "sequence": 3,
+            "guest_epoch": 2,
+            "service_available": true,
+            "logical_ms": 3000
+          }
+        ],
+        "publications": 3,
+        "body_received": 3,
+        "response": {
+          "status": "OK",
+          "correlation_id": "2dcae31603dbcadc",
+          "response": {
+            "speed": 90,
+            "unit": "km-per-h"
+          }
+        },
+        "discovery": "AVAILABLE",
+        "discovery_refusal": "UNKNOWN_SERVICE",
+        "alerts": 1
+      }
+    },
+    {
+      "leg": "S53-10",
+      "title": "Debug the application",
+      "status": "PASS",
+      "evidence_class": "FIXTURE",
+      "real_interop": false,
+      "detail": "Structured error propagation exercised: unavailable-service and unknown-method requests are refused results, and failures surface as session error events. Debugging against a live upstream runtime is Linux-only via the bridge.",
+      "evidence": {
+        "unavailable": "UNAVAILABLE",
+        "unknown_method": "UNKNOWN_METHOD",
+        "error_events": 0
+      }
+    },
+    {
+      "leg": "S53-11",
+      "title": "Measure runtime behavior",
+      "status": "PASS",
+      "evidence_class": "SIMULATED",
+      "real_interop": false,
+      "detail": "Session and communication counters observed from the session contract. These are simulated/fixture counters on a fixture transport, not measured physical runtime behavior.",
+      "evidence": {
+        "session_metrics": {
+          "events": 12,
+          "log_events": 2,
+          "metric_events": 2,
+          "communication_events": 3,
+          "error_events": 0
+        },
+        "communication_metrics": {
+          "publications": 6,
+          "deliveries": 0,
+          "requests": 1,
+          "responses": 1,
+          "errors": 0,
+          "events": 19
+        },
+        "ledger_digest": "eb896bfdf749c7c6a426793cd117a8336e3c80007e348731f483c37f54b3aa41"
+      }
+    },
+    {
+      "leg": "S53-12",
+      "title": "Execute integration tests",
+      "status": "PASS",
+      "evidence_class": "FIXTURE",
+      "real_interop": false,
+      "detail": "6 deterministic integration assertions executed over the captured campaign evidence.",
+      "evidence": {
+        "tests": [
+          {
+            "name": "session-frames-match-admitted-inventory",
+            "pass": true
+          },
+          {
+            "name": "typed-publications-delivered",
+            "pass": true
+          },
+          {
+            "name": "request-response-completed",
+            "pass": true
+          },
+          {
+            "name": "discovery-refusal-explicit",
+            "pass": true
+          },
+          {
+            "name": "generated-binding-resolves",
+            "pass": true
+          },
+          {
+            "name": "binding-unknown-sample-stays-unknown",
+            "pass": true
+          }
+        ]
+      }
+    },
+    {
+      "leg": "S53-13",
+      "title": "Trace the result to requirements",
+      "status": "PASS",
+      "evidence_class": "STUDIO_MODEL",
+      "real_interop": false,
+      "detail": "Every campaign stage traces to its mission §53 inventory item; fixture evidence is tagged as such and never presented as real interop.",
+      "evidence": {
+        "trace_rows": 13
+      }
+    }
+  ],
+  "ledger": {
+    "digest": "38a60ee00787aa8a4676497571788c6b2c38e587eca8856787b94ead59e64366",
+    "entries": 31,
+    "chain": {
+      "valid": true,
+      "entries": 31,
+      "broken_at": null
+    }
+  },
+  "bridge": {
+    "status": "NOT-RUN",
+    "platform": "win32",
+    "linux": false,
+    "zarc_source_set": false,
+    "zarc_commit_valid": false,
+    "command": "python runtime/bridge.py run --source <ZARC checkout> --commit <40-hex pin> --profile native-service --output <directory>",
+    "reason": "runtime/bridge.py requires Linux process-group supervision and a local toolchain; host platform is win32; ZARC_SOURCE (absolute clean checkout) is not set; ZARC_COMMIT (40-hex pin) is not set or malformed — native build (C-05) and real-runtime deploy/start (C-07/C-08) recorded NOT RUN; nothing is faked.",
+    "evidence_class": "REAL-UPSTREAM",
+    "real_interop": false
+  },
+  "zarc_peer_interop": {
+    "schema": "zarc-studio.demo-runtime-interop/1",
+    "surface": "WS3 runtime/diagnostics interop — ZARC Python peers (mission §53 runtime deployment surface)",
+    "host": {
+      "platform": "win32",
+      "python_version": "3.14.10"
+    },
+    "peers": {
+      "shared_memory_mailbox": {
+        "schema": "zarc-studio.demo-runtime-mailbox/1",
+        "peer": "engineering.simulation.service_bridge.serve_mailbox",
+        "invocation": {
+          "python": "python driver (temporary directory outside the ZARC checkout)",
+          "pythonpath": "src (set explicitly)",
+          "cwd": "ZARC checkout root"
+        },
+        "honesty": {
+          "acceptance": "NOT RUN",
+          "physical_qualification": "NOT RUN"
+        },
+        "status": "NOT-RUN",
+        "real_interop": false,
+        "evidence_class": "NOT-RUN",
+        "reason": "ValueError: unexpected mailbox size | RuntimeError: mailbox peer did not become ready",
+        "exchanges": null,
+        "reason_digest": "fd20f4f90dc3b07b3e1af3c472d68e62304dbd67bd5e401494c2e0c0255a3f57",
+        "raw_stderr_retained": false
+      },
+      "mdf_4_10_reader": {
+        "schema": "zarc-studio.demo-runtime-mdf/1",
+        "honesty": {
+          "acceptance": "NOT RUN",
+          "conformance": "NOT ASSERTED",
+          "qualificationAsserted": false
+        },
+        "status": "PARTIAL",
+        "studio_projection_preflight": {
+          "status": "PASS",
+          "detail": "Dependency-free projection preflight over the admitted Studio MDF fixture; no MDF file was written or read (mf4Written:false, writerDependency NOT RUN).",
+          "schema": "zarc-studio.mdf-exchange-check/1",
+          "recording_sha256": "e735c057d29e556d1cfe80559ae451921a5c064a9b2c614b1b33e805430b92a5",
+          "channelCount": 40,
+          "groups": 10,
+          "mf4_not_written": true,
+          "writerDependency": "NOT RUN"
+        },
+        "zarc_independent_reader": {
+          "status": "NOT-RUN",
+          "reason": "Optional independent MDF reader/writer packages fail closed: asammdf==8.8.35 is not installed; mdfreader==4.8.1 is not installed. The ZARC studio_mdf_peer check requires the pinned provisioned packages; nothing is faked.",
+          "probe": {
+            "asammdf": {
+              "installed": null,
+              "pinned": "8.8.35",
+              "pinned_ok": false
+            },
+            "mdfreader": {
+              "installed": null,
+              "pinned": "4.8.1",
+              "pinned_ok": false
+            }
+          }
+        }
+      }
+    },
+    "honesty": {
+      "acceptance": "NOT RUN",
+      "basis": "virtual/simulated where executed; no physical or measured claims",
+      "physical_qualification": "NOT RUN"
+    }
+  },
+  "oaif_comm_surface": {
+    "export": {
+      "schema": "zarc-studio.demo-c-comm-surface-export/1",
+      "demo": "C — SDV development lifecycle (mission §53)",
+      "basis": "session-transport campaign evidence; every transport keeps its declared evidence class",
+      "services": [
+        {
+          "service": "vehicle.speed-service",
+          "status": "REGISTERED"
+        },
+        {
+          "service": "vehicle.body-service",
+          "status": "REGISTERED"
+        },
+        {
+          "service": "vehicle.hpc-service",
+          "status": "REGISTERED"
+        }
+      ],
+      "transports": [
+        {
+          "name": "loopback",
+          "evidence_class": "FIXTURE",
+          "real_interop": false,
+          "origin": "FIXTURE-LOOPBACK",
+          "note": "development test only (mission §25)"
+        },
+        {
+          "name": "bridge",
+          "evidence_class": "REAL-UPSTREAM",
+          "real_interop": false,
+          "platform": "linux-only",
+          "note": "real interop path; executes only on Linux/CI through runtime/bridge.py"
+        }
+      ],
+      "honesty": {
+        "normative_admission": false,
+        "contract_approval": "PENDING",
+        "acceptance": "NOT RUN",
+        "conformance": "NOT RUN"
+      }
+    },
+    "consumption": {
+      "status": "SKIPPED-EXPLICIT",
+      "reason": "OAIF checkout not found at C:\\workspace\\OAIF; sibling discovery found no OAIF checkout with verified clean identity under C:\\workspace\\studio-wt, C:\\workspace; expected layout: an OAIF checkout as a sibling directory beside the ZARC-Studio checkout, or set OAIF_STUDIO_ROOT to a clean zarc-labs/OAIF checkout",
+      "source": {
+        "available": false,
+        "root": "C:\\workspace\\OAIF",
+        "source": "default"
+      },
+      "note": "An absent OAIF checkout is an explicit skip record, never a silent zero-consumption success."
+    }
+  },
+  "overall": "PASS",
+  "interpretation": "Fixture-transport legs are development tests (mission §25); the bridge, ZARC peer and OAIF sections record their honest host status. No acceptance, physical or measured claims."
+}

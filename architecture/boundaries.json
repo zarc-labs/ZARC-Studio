@@ -29,6 +29,7 @@
         "lab/architecture-model.mjs",
         "lab/architecture-topology.mjs",
         "lab/dbc-profile.mjs",
+        "lab/demo-environment-core.mjs",
         "lab/digital-twin.mjs",
         "lab/domain.mjs",
         "lab/environment-conditions.mjs",
@@ -91,6 +92,10 @@
         "lab/w3-swa-model.mjs",
         "lab/w3-ux-cockpit.mjs",
         "lab/w3-ux-perspectives.mjs",
+        "lab/w4-render-effects.mjs",
+        "lab/w4-render-lighting.mjs",
+        "lab/w4-render-materials.mjs",
+        "lab/w4-render-pipeline.mjs",
         "requirements/artifact-signature.mjs",
         "requirements/draft-model.mjs",
         "requirements/reqif.mjs",
@@ -133,6 +138,8 @@
         "lab/sensor-scene.mjs",
         "lab/sensor-schema.mjs",
         "lab/sensor-views.mjs",
+        "lab/demo-render-daynight.mjs",
+        "lab/demo-render-coverage.mjs",
         "lab/scene-model.mjs",
         "lab/measurement-advanced.mjs",
         "lab/calibration-datasets.mjs",
@@ -166,7 +173,8 @@
         "lab/renderer.mjs",
         "lab/electronic-assembly.mjs",
         "lab/asset-worker.mjs",
-        "lab/asset-worker-client.mjs"
+        "lab/asset-worker-client.mjs",
+        "lab/demo-diagnostics-view.mjs"
       ],
       "may_import": [
         "core",
@@ -207,7 +215,8 @@
         "services/runtime-loopback-transport.mjs",
         "services/runtime-session-manager.mjs",
         "services/runtime-typed-communication.mjs",
-        "services/storage.mjs"
+        "services/storage.mjs",
+        "lab/demo-runtime-interop.mjs"
       ],
       "may_import": [
         "core",
@@ -294,7 +303,14 @@
       "description": "Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted.",
       "files": [
         "tools/*.mjs",
-        "lab/w3-sim-batch.mjs"
+        "lab/w3-sim-batch.mjs",
+        "lab/demo-comms-ws.mjs",
+        "lab/demo-comms-canxl.mjs",
+        "lab/demo-comms-serial.mjs",
+        "lab/demo-comms-ipc.mjs",
+        "lab/demo-comms-mqtt-tcp.mjs",
+        "lab/demo-comms-ptp.mjs",
+        "lab/demo-comms-blf.mjs"
       ],
       "may_import": [
         "core",
@@ -445,6 +461,13 @@
       "reason": "Browser automation for the WP08 and WP09 qualification harnesses, provisioned without a lockfile entry by the workflow that runs them."
     },
     {
+      "specifier": "playwright",
+      "files": [
+        "tools/demo-e-live.mjs"
+      ],
+      "reason": "Demo E live media-export leg: optional browser capture provisioned outside the lockfile by the verifying workflow (no new npm dependency); the leg stays on the INJECTED-STUB surface when Playwright or Chromium is absent."
+    },
+    {
       "specifier": "/lab/asset-worker-client.mjs",
       "files": [
         "tools/wp09-asset-worker-browser.mjs"
@@ -492,6 +515,13 @@
         "collaboration/collaboration.mjs"
       ],
       "reason": "Browser-origin import of requirement draft comparison by the collaboration page."
+    },
+    {
+      "specifier": "/lab/render-features.mjs",
+      "files": [
+        "tools/demo-e-live.mjs"
+      ],
+      "reason": "Browser-origin import of the admitted W1 render features inside the Demo E live capture fixture page."
     }
   ],
   "admitted_edges": [
@@ -574,6 +604,66 @@
       "from": "tools/demo-c-campaign.mjs",
       "to": "services/runtime-bridge-transport.mjs",
       "reason": "The Demo C campaign CLI can select the real-upstream bridge transport on Linux/CI, which wraps runtime/bridge.mjs through the session transport contract."
+    },
+    {
+      "from": "lab/demo-environment-core.mjs",
+      "to": "diagnostics/injection.mjs",
+      "reason": "The WS1 demo-environment orchestrator wires the existing virtual diagnostic environment into the deterministic build order (diagnostics stage) instead of reimplementing it; the environment remains VIRTUAL_ONLY observation-only."
+    },
+    {
+      "from": "lab/demo-environment-core.mjs",
+      "to": "services/runtime-session-manager.mjs",
+      "reason": "The WS1 demo-environment orchestrator deploys the generated executable-app skeleton through the existing runtime session manager (S51-10) rather than reimplementing session lifecycle; the session stays FIXTURE-class with real_interop:false."
+    },
+    {
+      "from": "lab/demo-environment-core.mjs",
+      "to": "services/runtime-loopback-transport.mjs",
+      "reason": "The WS1 demo-environment orchestrator uses the documented loopback FIXTURE transport for its runtime session leg; it is never evidence of real ZARC interop (mission §25) and is labelled as such in the report."
+    },
+    {
+      "from": "tools/demo-environment.mjs",
+      "to": "contracts/contract-package.mjs",
+      "reason": "The WS1 demo-environment CLI loads the vendored ZARC contract package for the S51-08 integrity record, mirroring the admitted edge of tools/w3-demo-a.mjs; the contracts layer remains independent and holds no host authority."
+    },
+    {
+      "from": "tools/demo-c-live.mjs",
+      "to": "services/demo-c-campaign.mjs",
+      "reason": "The Demo C live runner reuses the reviewed campaign to trace all thirteen §53 legs over the admitted loopback fixture transport rather than reimplementing the protocol."
+    },
+    {
+      "from": "tools/demo-c-live.mjs",
+      "to": "services/runtime-loopback-transport.mjs",
+      "reason": "The Demo C live runner drives the deterministic loopback FIXTURE transport; every leg is tagged real_interop:false and never claims real ZARC interop."
+    },
+    {
+      "from": "tools/demo-c-live.mjs",
+      "to": "services/runtime-session-manager.mjs",
+      "reason": "The Demo C live runner builds the in-memory hash-chained evidence ledger and re-verifies its chain end to end as committed evidence."
+    },
+    {
+      "from": "tools/demo-c-live.mjs",
+      "to": "lab/demo-runtime-interop.mjs",
+      "reason": "The Demo C live runner records the honest ZARC peer interop status (genuine exchange or fail-closed NOT-RUN with reason) instead of faking real interop."
+    },
+    {
+      "from": "tools/demo-d-live.mjs",
+      "to": "diagnostics/export.mjs",
+      "reason": "The Demo D live runner re-validates the generated result bundle through the admitted export module, enforcing the class-equality rule rather than relabelling classes."
+    },
+    {
+      "from": "lab/demo-diagnostics-view.mjs",
+      "to": "diagnostics/fault-tree.mjs",
+      "reason": "The diagnostics workspace view binds its fault-tree panel to the admitted fault-tree layout and node-state contract; it consumes state through admitted edges only and adds no transport or host surface."
+    },
+    {
+      "from": "lab/demo-diagnostics-view.mjs",
+      "to": "diagnostics/dtc.mjs",
+      "reason": "The diagnostics workspace view binds its DTC panel to the admitted DTC memory snapshot and code-validation contract."
+    },
+    {
+      "from": "lab/demo-diagnostics-view.mjs",
+      "to": "diagnostics/injection.mjs",
+      "reason": "The diagnostics workspace view binds its injection, recovery and defined-state panels to the admitted injection/recovery reports, keeping every panel hard-labelled VIRTUAL_ONLY."
     }
   ]
 }

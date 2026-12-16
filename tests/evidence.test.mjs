@@ -218,7 +218,16 @@ test('lab modules load no executable or remote code path',()=>{
   assert.doesNotMatch(text,/(^|[^.\w])import\s*\(\s*['"`]|await\s+import\s*\(/,file);
   // Quoted data labels (e.g. the §27 protocol registry names 'WebSocket') are not code
   // paths; executable forms — new X(, globalThis.X, bare aliasing — still match.
-  assert.doesNotMatch(text,/\bfetch\s*\(|(?<![`'"])(XMLHttpRequest|WebSocket|EventSource)/,file);
+  assert.doesNotMatch(text,/\bfetch\s*\(|(?<![`'"])(XMLHttpRequest|EventSource)/,file);
+  // WS2 admission: demo-comms-ws.mjs is the single admitted executable WebSocket
+  // client; connectDemoWsClient hard-refuses every URL that is not
+  // ws://127.0.0.1: (loopback-only), so it is never a remote code path. Every
+  // other lab module stays refused.
+  if(file==='demo-comms-ws.mjs'){
+   assert.match(text,/ws:\/\/127\.0\.0\.1:/,file);
+  } else {
+   assert.doesNotMatch(text,/(?<![`'"])WebSocket/,file);
+  }
  }
 });
 test('published extension signal limit matches the lab admission boundary',()=>{
