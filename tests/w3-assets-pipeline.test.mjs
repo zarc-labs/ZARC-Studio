@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {
- pipelineLimits,parseObj,parseStl,parsePly,encodeObj,encodeStlBinary,encodePlyAscii,
+ pipelineLimits,parseObj,parseStl,parsePly,parseLas,parsePcd,encodeObj,encodeStlBinary,encodePlyAscii,
  encodeGlb,encodeGltf,inspectMesh,weldVertices,optimizeMesh,decimateMesh,buildLod,
  convexHull,buildCollisionProxy,convertCoordinates,convertUnits,buildAssetMetadata,
  createAssetRegistry,registerAsset,registerMaterial,registerTexture,assignMaterial,
@@ -358,4 +358,167 @@ test('the whole export chain is byte-reproducible',()=>{
  const stlA=encodeStlBinary([decimateMesh(mesh,{targetRatio:0.5}).mesh]);
  const stlB=encodeStlBinary([decimateMesh(mesh,{targetRatio:0.5}).mesh]);
  assert.equal(digest(stlA),digest(stlB));
+});
+
+// ------------------------------------------------------------ LAS 1.4/1.5
+const LAS_SCALE=[0.01,0.01,0.005];
+const LAS_OFFSET=[500000,4000000,120];
+function lasBuffer({minor=4,pdrf=6,recordLength=null,points=[],vlrs=[]}={}){
+ const headerSize=minor===5?393:375;
+ const recordLengthEffective=recordLength??[30,36,38][pdrf-6];
+ const vlrBytes=vlrs.reduce((acc,v)=>acc+54+v.dataLength,0);
+ const pointDataOffset=headerSize+vlrBytes;
+ const buf=new Uint8Array(pointDataOffset+points.length*recordLengthEffective);
+ const dv=new DataView(buf.buffer);
+ buf.set([0x4c,0x41,0x53,0x46],0);
+ dv.setUint8(24,1);dv.setUint8(25,minor);
+ dv.setUint16(94,headerSize,true);
+ dv.setUint32(96,pointDataOffset,true);
+ dv.setUint32(100,vlrs.length,true);
+ dv.setUint8(104,pdrf);
+ dv.setUint16(105,recordLengthEffective,true);
+ dv.setFloat64(131,LAS_SCALE[0],true);dv.setFloat64(139,LAS_SCALE[1],true);dv.setFloat64(147,LAS_SCALE[2],true);
+ dv.setFloat64(155,LAS_OFFSET[0],true);dv.setFloat64(163,LAS_OFFSET[1],true);dv.setFloat64(171,LAS_OFFSET[2],true);
+ dv.setBigUint64(247,BigInt(points.length),true);
+ let cursor=headerSize;
+ for(const v of vlrs){
+  buf.set(new TextEncoder().encode(v.userId),cursor+2);
+  dv.setUint16(cursor+18,v.recordId??0,true);
+  dv.setUint16(cursor+20,v.dataLength,true);
+  if(v.dataBytes)buf.set(v.dataBytes,cursor+54);
+  cursor+=54+v.dataLength;
+ }
+ points.forEach((p,i)=>{
+  const base=pointDataOffset+i*recordLengthEffective;
+  dv.setInt32(base,Math.round((p.x-LAS_OFFSET[0])/LAS_SCALE[0]),true);
+  dv.setInt32(base+4,Math.round((p.y-LAS_OFFSET[1])/LAS_SCALE[1]),true);
+  dv.setInt32(base+8,Math.round((p.z-LAS_OFFSET[2])/LAS_SCALE[2]),true);
+  dv.setUint16(base+12,p.intensity??0,true);
+  if(pdrf>=7){dv.setUint16(base+30,p.red??0,true);dv.setUint16(base+32,p.green??0,true);dv.setUint16(base+34,p.blue??0,true);}
+ });
+ return buf;
+}
+
+test('LAS 1.4 PDRF 6 points decode with scale and offset applied',()=>{
+ const buf=lasBuffer({points:[
+  {x:500000.12,y:4000000.34,z:120.56,intensity:1234},
+  {x:500001.0,y:4000002.0,z:121.0,intensity:7},
+  {x:499999.99,y:4000000.0,z:119.5,intensity:0},
+ ]});
+ const parsed=parseLas(buf);
+ assert.equal(parsed.format,'las-1.4');
+ assert.equal(parsed.pdrf,6);
+ assert.equal(parsed.vertexCount,3);
+ assert.equal(parsed.colors,null);
+ const expected=[{x:500000.12,y:4000000.34,z:120.56},{x:500001,y:4000002,z:121},{x:499999.99,y:4000000,z:119.5}];
+ parsed.points.forEach((p,i)=>{
+  assert.ok(Math.abs(p.x-expected[i].x)<0.005,'x decoded within half a scale step');
+  assert.ok(Math.abs(p.y-expected[i].y)<0.005,'y decoded within half a scale step');
+  assert.ok(Math.abs(p.z-expected[i].z)<0.0025,'z decoded within half a scale step');
+ });
+ assert.equal(parsed.points[0].intensity,1234);
+ assert.deepEqual(parsed.declaredProperties,['x','y','z','intensity']);
+});
+
+test('LAS 1.5 PDRF 7 points carry normalized RGB',()=>{
+ const buf=lasBuffer({minor:5,pdrf:7,points:[
+  {x:500000,y:4000000,z:120,red:65535,green:32768,blue:0},
+  {x:500000,y:4000001,z:120,red:0,green:0,blue:65535},
+ ]});
+ const parsed=parseLas(buf);
+ assert.equal(parsed.format,'las-1.5');
+ assert.equal(parsed.pdrf,7);
+ assert.equal(parsed.vertexCount,2);
+ assert.equal(parsed.points[0].red,1);
+ assert.ok(Math.abs(parsed.points[0].green-32768/65535)<1e-9);
+ assert.equal(parsed.points[0].blue,0);
+ assert.equal(parsed.points[1].blue,1);
+ assert.deepEqual(parsed.declaredProperties,['x','y','z','intensity','red','green','blue']);
+});
+
+test('LAS refusals fail closed: signature, legacy version, PDRF, record length, header size, truncation',()=>{
+ const good=lasBuffer({points:[{x:500000,y:4000000,z:120,intensity:1}]});
+ const badSignature=Uint8Array.from(good);badSignature[0]=0x4b;
+ assert.throws(()=>parseLas(badSignature),/LASF signature/);
+ assert.throws(()=>parseLas(lasBuffer({minor:2,points:[{x:500000,y:4000000,z:120}]})),/Only LAS 1\.4 and 1\.5/);
+ assert.throws(()=>parseLas(lasBuffer({pdrf:1,recordLength:29,points:[{x:500000,y:4000000,z:120}]})),/point data record format 1 is refused/);
+ assert.throws(()=>parseLas(lasBuffer({pdrf:6,recordLength:20,points:[{x:500000,y:4000000,z:120}]})),/shorter than the PDRF 6 minimum/);
+ const wrongHeader=Uint8Array.from(good);new DataView(wrongHeader.buffer).setUint16(94,376,true);
+ assert.throws(()=>parseLas(wrongHeader),/only the published 375\/393-byte layouts/);
+ const truncated=good.subarray(0,good.byteLength-5);
+ assert.throws(()=>parseLas(truncated),/point data range is inconsistent/);
+});
+
+test('LAS refuses LASzip compression via the laszip VLR user id',()=>{
+ const buf=lasBuffer({points:[{x:500000,y:4000000,z:120}],vlrs:[{userId:'laszip',recordId:0,dataLength:4,dataBytes:new Uint8Array([1,2,3,4])}]});
+ assert.throws(()=>parseLas(buf),/LASzip-compressed/);
+ // A non-laszip VLR is skipped and the points still decode.
+ const ok=lasBuffer({points:[{x:500000,y:4000000,z:120,intensity:9}],vlrs:[{userId:'ZARC',recordId:7,dataLength:8,dataBytes:new Uint8Array(8)}]});
+ const parsed=parseLas(ok);
+ assert.equal(parsed.vertexCount,1);
+ assert.equal(parsed.points[0].intensity,9);
+});
+
+// ------------------------------------------------------------ PCD 0.7
+const PCD_RGB=0xff7f00; // packed 0xRRGGBB: red 255, green 127, blue 0
+function pcdHeader({encoding='ascii',fields=['x','y','z','rgb','intensity'],points=3}={}){
+ const typeOf=f=>f==='rgb'?'U':(f==='intensity'?'I':'F');
+ return [
+  '# PCD 0.7 fixture',
+  'VERSION 0.7',
+  'FIELDS '+fields.join(' '),
+  'SIZE '+fields.map(()=>'4').join(' '),
+  'TYPE '+fields.map(typeOf).join(' '),
+  'COUNT '+fields.map(()=>'1').join(' '),
+  'WIDTH '+points,
+  'HEIGHT 1',
+  'VIEWPOINT 0 0 0 1 0 0 0',
+  'POINTS '+points,
+  'DATA '+encoding,
+ ].join('\n');
+}
+
+test('PCD 0.7 ASCII points decode with packed rgb split into channels',()=>{
+ const rows=[
+  '0.5 1.5 2.5 '+PCD_RGB+' 100',
+  '-1 2 3 '+PCD_RGB+' -5',
+  '0 0 0 0 0',
+ ];
+ const text=pcdHeader({encoding:'ascii'})+'\n'+rows.join('\n')+'\n';
+ const parsed=parsePcd(new TextEncoder().encode(text));
+ assert.equal(parsed.format,'pcd-0.7');
+ assert.equal(parsed.vertexCount,3);
+ assert.deepEqual(parsed.points[0],{x:0.5,y:1.5,z:2.5,red:1,green:127/255,blue:0});
+ assert.deepEqual(parsed.points[1],{x:-1,y:2,z:3,red:1,green:127/255,blue:0});
+ assert.deepEqual(parsed.points[2],{x:0,y:0,z:0,red:0,green:0,blue:0});
+ assert.equal(parsed.colors.length,3);
+ assert.deepEqual(parsed.declaredProperties,['x','y','z','rgb','intensity']);
+});
+
+test('PCD 0.7 binary points decode little-endian from the byte offset after the header',()=>{
+ const headerText=pcdHeader({encoding:'binary',points:2});
+ const stride=20;
+ const data=new Uint8Array(stride*2);
+ const dv=new DataView(data.buffer);
+ // point 0: x 1.25 y -2.5 z 3.75 rgb 0xff7f0000 intensity 42
+ dv.setFloat32(0,1.25,true);dv.setFloat32(4,-2.5,true);dv.setFloat32(8,3.75,true);
+ dv.setUint32(12,PCD_RGB,true);dv.setInt32(16,42,true);
+ // point 1: all zero fields
+ const headerBytes=new TextEncoder().encode(headerText+'\n');
+ const buf=new Uint8Array(headerBytes.length+data.length);
+ buf.set(headerBytes,0);buf.set(data,headerBytes.length);
+ const parsed=parsePcd(buf);
+ assert.equal(parsed.vertexCount,2);
+ assert.deepEqual(parsed.points[0],{x:1.25,y:-2.5,z:3.75,red:1,green:127/255,blue:0});
+ assert.deepEqual(parsed.points[1],{x:0,y:0,z:0,red:0,green:0,blue:0});
+});
+
+test('PCD refusals fail closed: binary_compressed, missing z, POINTS mismatch, truncated body, wrong version',()=>{
+ assert.throws(()=>parsePcd(new TextEncoder().encode(pcdHeader({encoding:'binary_compressed'})+'\n')),/binary_compressed/);
+ assert.throws(()=>parsePcd(new TextEncoder().encode(pcdHeader({fields:['x','y','rgb'],points:1})+'\n1 2 '+PCD_RGB)),/lacks the required z field/);
+ const mismatch=pcdHeader({encoding:'ascii',points:2}).replace('POINTS 2','POINTS 3');
+ assert.throws(()=>parsePcd(new TextEncoder().encode(mismatch+'\n1 2 3 0 0')),/POINTS does not match/);
+ const truncated=pcdHeader({encoding:'ascii',points:2})+'\n1 2 3 0 0';
+ assert.throws(()=>parsePcd(new TextEncoder().encode(truncated)),/Truncated ASCII PCD body/);
+ assert.throws(()=>parsePcd(new TextEncoder().encode('VERSION 0.6\nFIELDS x y z\nDATA ascii\n')),/Only PCD version 0\.7/);
 });

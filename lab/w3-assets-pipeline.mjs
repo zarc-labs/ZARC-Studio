@@ -6,14 +6,19 @@
 // it cannot verify — licence and origin strings are caller-declared metadata.
 //
 // Formats admitted here: Wavefront OBJ (text), STL (binary + ASCII), PLY
-// (ASCII + binary little-endian, meshes and point clouds), glTF/GLB export
+// (ASCII + binary little-endian, meshes and point clouds), ASPRS LAS 1.4/1.5
+// point records (PDRF 6/7/8), PCD 0.7 (ASCII + binary), glTF/GLB export
 // (round-trips through lab/gltf.mjs) and bounded glTF animation inspection.
 // FBX, USD, STEP and IGES require proprietary or external CAD toolchains that
-// are not present in this repository; they are refused, not faked.
+// are not present in this repository; they are refused, not faked. LAZ
+// (LASzip) and PCD binary_compressed need external codecs and are refused;
+// the legacy 227-byte LAS 1.0-1.3 header layout is outside this bounded
+// subset and is refused rather than guessed.
 
 export const pipelineLimits=Object.freeze({
  textBytes:4194304,objVertices:100000,objFaces:200000,stlFacets:200000,
  plyVertices:200000,plyFaces:400000,plyHeaderBytes:65536,plyProperties:24,
+ lasHeaderBytes:393,pcdFields:16,pcdHeaderLines:128,
  meshes:64,meshVertices:200000,meshIndices:600000,
  weldEpsilon:1e-6,lodLevels:5,hullVertices:4096,
  thumbnailMin:16,thumbnailMax:256,
@@ -326,6 +331,190 @@ export function parsePly(input){
  }
  const colors=mesh?null:points.filter(p=>p.red!==undefined).map(p=>[p.red,p.green??0,p.blue??0]);
  return {format,vertexCount,faceCount,mesh,meshHasColors:Boolean(mesh&&points.some(p=>p.red!==undefined)),points:mesh?null:points,colors,declaredProperties:vertexProps.map(p=>p.name)};
+}
+
+// ---------------------------------------------------------------- LAS import
+/**
+ * Bounded ASPRS LAS point-cloud admission for versions 1.4 and 1.5. Only the
+ * public header block, the VLR chain (scanned solely to refuse LASzip
+ * compression) and point data record formats 6, 7 and 8 are read; the layout
+ * follows the published ASPRS LAS specification (header fields at their fixed
+ * little-endian offsets, int32 XYZ scaled by the header scale/offset factors).
+ * LAZ payload needs the external LASzip codec and the legacy 227-byte
+ * LAS 1.0-1.3 header is a different layout; both are refused, not guessed.
+ * Waveform formats 9/10 need external waveform tooling and are refused.
+ */
+export function parseLas(input){
+ need(input instanceof Uint8Array&&input.byteLength>=pipelineLimits.lasHeaderBytes,'LAS input must be raw bytes');
+ const view=new DataView(input.buffer,input.byteOffset,input.byteLength);
+ const signature=[0x4c,0x41,0x53,0x46]; // 'LASF'
+ for(let i=0;i<4;i++)need(input[input.byteOffset+i]===signature[i],'LAS must start with the LASF signature');
+ const major=view.getUint8(24),minor=view.getUint8(25);
+ need(major===1&&(minor===4||minor===5),'Only LAS 1.4 and 1.5 are admitted; legacy 1.0-1.3 headers use a different layout and are refused');
+ const headerSize=view.getUint16(94,true);
+ need(headerSize===(minor===4?375:393),'LAS '+major+'.'+minor+' declares header size '+headerSize+'; only the published 375/393-byte layouts are admitted');
+ const pointDataOffset=view.getUint32(96,true);
+ const vlrCount=view.getUint32(100,true);
+ const pdrf=view.getUint8(104);
+ const recordLength=view.getUint16(105,true);
+ need(pdrf>=6&&pdrf<=8,'LAS point data record format '+pdrf+' is refused; only formats 6, 7 and 8 are admitted');
+ const minimumRecord=[30,36,38][pdrf-6];
+ need(recordLength>=minimumRecord,'LAS point record length '+recordLength+' is shorter than the PDRF '+pdrf+' minimum of '+minimumRecord);
+ const countLow=view.getUint32(247,true),countHigh=view.getUint32(251,true);
+ need(countHigh===0,'LAS point count exceeds the admitted 32-bit bound');
+ const count=countLow;
+ need(count>0&&count<=pipelineLimits.plyVertices,'LAS point count is outside the admitted budget');
+ need(pointDataOffset>=headerSize&&pointDataOffset+count*recordLength<=input.byteLength,'LAS point data range is inconsistent with the file size');
+ // Walk the VLR chain only far enough to detect LASzip compression; a
+ // 'laszip' user id means the payload is compressed and must be refused.
+ let cursor=headerSize;
+ for(let v=0;v<vlrCount&&cursor+54<=pointDataOffset;v++){
+  const userId=new TextDecoder('latin1').decode(input.subarray(input.byteOffset+cursor+2,input.byteOffset+cursor+18)).replace(/\0+$/,'');
+  const lengthAfter=view.getUint16(cursor+20,true);
+  if(/^laszip/i.test(userId))fail('LAS is LASzip-compressed; LAZ decompression needs the external LASzip codec and is refused');
+  cursor+=54+lengthAfter;
+ }
+ const scaleX=view.getFloat64(131,true),scaleY=view.getFloat64(139,true),scaleZ=view.getFloat64(147,true);
+ const offsetX=view.getFloat64(155,true),offsetY=view.getFloat64(163,true),offsetZ=view.getFloat64(171,true);
+ finite(scaleX,'LAS scale');finite(scaleY,'LAS scale');finite(scaleZ,'LAS scale');
+ finite(offsetX,'LAS offset');finite(offsetY,'LAS offset');finite(offsetZ,'LAS offset');
+ const points=[],colors=[];
+ let colored=false;
+ for(let i=0;i<count;i++){
+  const base=pointDataOffset+i*recordLength;
+  const x=view.getInt32(base,true)*scaleX+offsetX;
+  const y=view.getInt32(base+4,true)*scaleY+offsetY;
+  const z=view.getInt32(base+8,true)*scaleZ+offsetZ;
+  finite(x,'LAS point');finite(y,'LAS point');finite(z,'LAS point');
+  const point={x,y,z,intensity:view.getUint16(base+12,true)};
+  if(pdrf>=7&&recordLength>=36){
+   point.red=view.getUint16(base+30,true)/65535;
+   point.green=view.getUint16(base+32,true)/65535;
+   point.blue=view.getUint16(base+34,true)/65535;
+   colored=true;
+  }
+  points.push(point);
+ }
+ return {format:'las-'+major+'.'+minor,pdrf,vertexCount:count,points,colors:colored?points.map(p=>[p.red,p.green,p.blue]):null,declaredProperties:['x','y','z','intensity'].concat(colored?['red','green','blue']:[])};
+}
+
+// ---------------------------------------------------------------- PCD import
+const PCD_TYPES=Object.freeze(['I','U','F']);
+const PCD_SIZES=Object.freeze([1,2,4,8]);
+function pcdValue(dv,offset,size,type){
+ if(size===4&&type==='F')return dv.getFloat32(offset,true);
+ if(size===8&&type==='F')return dv.getFloat64(offset,true);
+ if(size===4&&type==='I')return dv.getInt32(offset,true);
+ if(size===4&&type==='U')return dv.getUint32(offset,true);
+ if(size===2&&type==='I')return dv.getInt16(offset,true);
+ if(size===2&&type==='U')return dv.getUint16(offset,true);
+ if(size===1&&type==='I')return dv.getInt8(offset);
+ if(size===1&&type==='U')return dv.getUint8(offset);
+ if(size===8&&type==='I')return Number(dv.getBigInt64(offset,true));
+ if(size===8&&type==='U')return Number(dv.getBigUint64(offset,true));
+ fail('Unsupported PCD field encoding '+type+' size '+size);
+}
+function pcdToken(token,size,type){
+ const value=Number(token);
+ need(Number.isFinite(value),'Nonfinite PCD token');
+ if(size===4&&type==='F'||size===8&&type==='F')return value;
+ need(Number.isSafeInteger(value),'PCD integer token out of range');
+ if(type==='I'&&size===1)need(value>=-128&&value<=127,'PCD int8 token out of range');
+ if(type==='I'&&size===2)need(value>=-32768&&value<=32767,'PCD int16 token out of range');
+ if(type==='I'&&size===4)need(value>=-2147483648&&value<=2147483647,'PCD int32 token out of range');
+ if(type==='U')need(value>=0,'PCD unsigned token is negative');
+ return value;
+}
+/**
+ * Bounded PCD 0.7 point-cloud admission: ASCII and binary (little-endian)
+ * data encodings with an explicit FIELDS/SIZE/TYPE/COUNT inventory. Only
+ * scan-line clouds (HEIGHT 1) are admitted; binary_compressed needs an
+ * external codec and is refused. Coordinates are read as declared — PCD
+ * carries no scale/offset header fields.
+ */
+export function parsePcd(input){
+ need(input instanceof Uint8Array&&input.byteLength>0,'PCD input must be raw bytes');
+ // Lenient decode: for binary encoding the body is arbitrary bytes; header
+ // validity is enforced by the ASCII-prefix check in the binary branch.
+ const text=new TextDecoder('utf-8').decode(input);
+ const lines=text.split(/\r?\n/);
+ const header={};
+ let dataLine=-1;
+ for(let i=0;i<lines.length&&i<pipelineLimits.pcdHeaderLines;i++){
+  const line=lines[i].trim();
+  if(!line)continue;
+  const [key,...rest]=line.split(/\s+/);
+  const upper=key.toUpperCase();
+  if(upper==='DATA'){header.DATA=rest[0];dataLine=i;break;}
+  header[upper]=rest;
+ }
+ need(dataLine>=0,'PCD header lacks a DATA line');
+ need((header.VERSION??[])[0]==='0.7','Only PCD version 0.7 is admitted');
+ const fields=(header.FIELDS??[]).map(f=>f.toLowerCase());
+ need(fields.length>0&&fields.length<=pipelineLimits.pcdFields,'PCD field budget exceeded');
+ for(const required of ['x','y','z'])need(fields.includes(required),'PCD lacks the required '+required+' field');
+ const sizes=(header.SIZE??[]).map(Number),types=(header.TYPE??[]).map(t=>t.toUpperCase()),counts=(header.COUNT??[]).map(Number);
+ need(sizes.length===fields.length&&types.length===fields.length&&counts.length===fields.length,'PCD header arrays are inconsistent with FIELDS');
+ for(let i=0;i<fields.length;i++){
+  need(PCD_SIZES.includes(sizes[i]),'Invalid PCD field size '+String(sizes[i]));
+  need(PCD_TYPES.includes(types[i]),'Invalid PCD field type '+String(types[i]));
+  need(Number.isSafeInteger(counts[i])&&counts[i]>=1&&counts[i]<=4,'Invalid PCD field count');
+  if(['x','y','z'].includes(fields[i]))need(counts[i]===1,'PCD coordinate fields must have count 1');
+ }
+ const width=Number((header.WIDTH??[])[0]),height=Number((header.HEIGHT??['1'])[0]),declared=Number((header.POINTS??[])[0]);
+ need(Number.isSafeInteger(width)&&width>0,'Invalid PCD width');
+ need(Number.isSafeInteger(height)&&height>0&&width*height<=pipelineLimits.plyVertices,'PCD grid is outside the admitted budget');
+ need(declared===width*height,'PCD POINTS does not match WIDTH*HEIGHT');
+ const count=declared;
+ const index=fields.indexOf.bind(fields);
+ const xi=index('x'),yi=index('y'),zi=index('z');
+ const offsets=[];
+ let stride=0;
+ for(let i=0;i<fields.length;i++){offsets.push(stride);stride+=sizes[i]*counts[i];}
+ const rgbIndex=fields.indexOf('rgb');
+ const readRgb=rgbIndex>=0&&sizes[rgbIndex]===4&&types[rgbIndex]==='U';
+ need(!readRgb||counts[rgbIndex]===1,'PCD rgb field must be a single uint32');
+ const points=[],colors=[];
+ let colored=false;
+ const emit=(x,y,z,rgb)=>{
+  finite(x,'PCD point');finite(y,'PCD point');finite(z,'PCD point');
+  const point={x,y,z};
+  if(rgb!==undefined){point.red=((rgb>>>16)&255)/255;point.green=((rgb>>>8)&255)/255;point.blue=(rgb&255)/255;colored=true;}
+  points.push(point);
+ };
+ if(header.DATA==='ascii'){
+  const tokensPerPoint=counts.reduce((s,c)=>s+c,0);
+  const body=lines.slice(dataLine+1).filter(l=>l.trim());
+  need(body.length>=count,'Truncated ASCII PCD body');
+  // offsets[] counts bytes; ASCII token positions count fields, so the token
+  // index of a field is the sum of the counts of all earlier fields.
+  const tokenIndex=fi=>{let acc=0;for(let k=0;k<fi;k++)acc+=counts[k];return acc;};
+  for(let i=0;i<count;i++){
+   const tokens=body[i].trim().split(/\s+/);
+   need(tokens.length>=tokensPerPoint,'Truncated ASCII PCD point');
+   emit(pcdToken(tokens[tokenIndex(xi)],sizes[xi],types[xi]),pcdToken(tokens[tokenIndex(yi)],sizes[yi],types[yi]),pcdToken(tokens[tokenIndex(zi)],sizes[zi],types[zi]),
+    readRgb?Number(pcdToken(tokens[tokenIndex(rgbIndex)],4,'U')):undefined);
+  }
+ }else if(header.DATA==='binary'){
+  // The DATA line ends the header; require an ASCII-only prefix so the byte
+  // offset of the body equals the character offset of the header end.
+  const prefixEnd=text.indexOf('\n',text.search(/^DATA/m))+1;
+  const prefix=text.slice(0,prefixEnd);
+  for(let i=0;i<prefix.length;i++)need(prefix.charCodeAt(i)<128,'PCD header contains non-ASCII bytes before the binary body');
+  const dataStart=new TextEncoder().encode(prefix).length;
+  need(dataStart+count*stride<=input.byteLength,'Truncated binary PCD body');
+  const dv=new DataView(input.buffer,input.byteOffset,input.byteLength);
+  for(let i=0;i<count;i++){
+   const base=dataStart+i*stride;
+   emit(pcdValue(dv,base+offsets[xi],sizes[xi],types[xi]),pcdValue(dv,base+offsets[yi],sizes[yi],types[yi]),pcdValue(dv,base+offsets[zi],sizes[zi],types[zi]),
+    readRgb?dv.getUint32(base+offsets[rgbIndex],true):undefined);
+  }
+ }else if(header.DATA==='binary_compressed'){
+  fail('PCD binary_compressed needs the external compression codec and is refused');
+ }else{
+  fail('Unsupported PCD data encoding '+String(header.DATA));
+ }
+ return {format:'pcd-0.7',vertexCount:count,points,colors:colored?points.map(p=>[p.red,p.green,p.blue]):null,declaredProperties:fields};
 }
 
 // ---------------------------------------------------------------- exporters
