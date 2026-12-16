@@ -1,0 +1,51 @@
+{
+  "schema": "zarc.studio-gpu-budget-sample/1",
+  "label": "SIMULATED REFERENCE MODEL",
+  "basis": "simulated-reference-model",
+  "capturedAt": "2026-12-21",
+  "neverClaim": "hardware GPU memory measurement, hardware qualification or invented benchmarks",
+  "budgetModel": {
+    "rgba8BytesPerTexel": 4,
+    "rgba16FloatBytesPerTexel": 8,
+    "rgbaFloatBytesPerTexel": 16,
+    "depthBytesPerTexel": 4,
+    "shadowMapOverheadBytes": 65536,
+    "geometryBytesPerVertex": 48,
+    "model": "SIMULATED REFERENCE MODEL — authored per-resource byte estimates over declared counts; never a hardware measurement, never a hardware qualification"
+  },
+  "sampleInputs": {
+    "textures": 2,
+    "renderTargets": 1,
+    "cascadeMaps": 3,
+    "geometryVertices": 250000
+  },
+  "budget": {
+    "estimatedBytes": 70473132,
+    "textureBytes": 27962028,
+    "renderTargetBytes": 8294400,
+    "cascadeBytes": 22216704,
+    "geometryBytes": 12000000,
+    "budgetBytes": 268435456,
+    "withinBudget": true,
+    "headroomBytes": 197962324,
+    "model": "SIMULATED REFERENCE MODEL — authored per-resource byte estimates over declared counts; never a hardware measurement, never a hardware qualification",
+    "hardwareGpuQualification": "NOT ASSERTED"
+  },
+  "resourceReleasePlan": {
+    "order": [],
+    "note": "deterministic release ordering over declared resources; the renderer disposes in this order"
+  },
+  "releaseOrder": [
+    "post-processes",
+    "render-targets",
+    "cascade-rigs",
+    "reflection-probes",
+    "shadows",
+    "textures",
+    "geometry"
+  ],
+  "limitations": [
+    "Estimator arithmetic is deterministic and test-pinned; every byte figure is a modelled estimate.",
+    "No GPU is queried; hardwareGpuQualification is NOT ASSERTED."
+  ]
+}
