@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ZARC W2 scenario import fixture: bounded OpenDRIVE subset sample.
+     Two straight/curved roads, lane records, a speed element and one signal.
+     Synthetic fixture, not a surveyed road. -->
+<OpenDRIVE xmlns="http://www.asam.net/std" version="1.0">
+  <road id="1" length="100.0">
+    <planView>
+      <geometry s="0.0" x="0.0" y="0.0" hdg="0.0" length="50.0" type="line"/>
+      <geometry s="50.0" x="50.0" y="0.0" hdg="0.0" length="50.0" type="arc" curvature="0.01"/>
+    </planView>
+    <lanes>
+      <laneRecord id="-1" type="driving">
+        <width s="0.0" a="3.5" b="0.0" c="0.0" d="0.0"/>
+      </laneRecord>
+      <laneRecord id="1" type="driving">
+        <width s="0.0" a="3.5" b="0.0" c="0.0" d="0.0"/>
+      </laneRecord>
+    </lanes>
+    <speed>
+      <elem code="2" value="50.0" unit="km/h"/>
+    </speed>
+    <signals>
+      <signal id="sig1" name="Intersection signal" s="50.0" t="0.0" z="0.0"/>
+    </signals>
+  </road>
+  <road id="2" length="40.0">
+    <planView>
+      <geometry s="0.0" x="50.0" y="0.0" hdg="1.5707963" length="40.0" type="line"/>
+    </planView>
+    <lanes>
+      <laneRecord id="-1" type="driving">
+        <width s="0.0" a="3.0" b="0.0" c="0.0" d="0.0"/>
+      </laneRecord>
+      <laneRecord id="1" type="driving">
+        <width s="0.0" a="3.0" b="0.0" c="0.0" d="0.0"/>
+      </laneRecord>
+    </lanes>
+  </road>
+</OpenDRIVE>
