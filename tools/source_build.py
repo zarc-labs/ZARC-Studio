@@ -95,7 +95,7 @@ def reproduce_fixture(compiler, variant):
 
 CMAKE_LISTS = ("cmake_minimum_required(VERSION 3.16)\n"
                "project(zarc_fixture C)\n"
-               "add_library(fixture OBJECT fixture.c)\n")
+               "add_library(fixture OBJECT fixture.c)\n").encode("utf-8")
 MAX_PARALLEL_JOBS = 16
 
 
