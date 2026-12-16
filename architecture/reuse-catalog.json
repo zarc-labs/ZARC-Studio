@@ -1442,6 +1442,30 @@
         "tests/w3-swa-model.test.mjs"
       ],
       "rationale": "Reuse the bounded declarative software-architecture document with computed port satisfaction, DAG, state-machine, scheduling-heuristic and deployment cross-check rules; no executable code, runtime discovery or schedulability proof."
+    },
+    {
+      "id": "demo-environment-core",
+      "decision": "adapter",
+      "layer": "domain",
+      "paths": [
+        "lab/demo-environment-core.mjs"
+      ],
+      "tests": [
+        "tests/demo-environment-core.test.mjs"
+      ],
+      "rationale": "WS1 orchestrator kernel: adapts the existing wired stacks (project, twin, physics, sensor, ADAS, comm, measurement, diagnostics, runtime session manager) into one deterministic synthetic-clock build order for the Demo A environment; wires what exists instead of reimplementing, reports honest simulated statuses with recorded refusals, and holds no transport, device or host authority."
+    },
+    {
+      "id": "demo-shell",
+      "decision": "reuse",
+      "layer": "studio",
+      "paths": [
+        "studio/demo-shell.mjs"
+      ],
+      "tests": [
+        "tests/demo-shell.test.mjs"
+      ],
+      "rationale": "WS1 demo shell composition over the admitted Babylon 7.54.3 UMD surface: deterministic view-model build and scene mount shared by the served page and headless NullEngine parity tests; every surface carries SIMULATED / VIRTUAL-ONLY / acceptance NOT RUN labels and no pixel or qualification claims."
     }
   ]
 }
