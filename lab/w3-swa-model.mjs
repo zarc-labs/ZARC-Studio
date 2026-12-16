@@ -273,3 +273,55 @@ export function createSoftwareArchitecture(document,domainSnapshot=null){
    'OAIF contract use is pending; no approved OAIF contract conformance is claimed.'
   ])};
 }
+
+// ---------------------------------------------------------------------------
+// Application instance semantics (mission §24, S24-02). Instantiation of the
+// declarative application groupings over the virtual runtime: each application
+// becomes one instance record with a deterministic component order, and the
+// acyclic requires DAG yields a start order with dependencies first. This is
+// still pure declarative data: the runtime semantics live in the injected
+// supervisor (services/runtime-session-manager.mjs), never here.
+// ---------------------------------------------------------------------------
+export function createApplicationInstances(architecture){
+ if(!plain(architecture)||architecture.schema!=='zarc-studio.sw-architecture/1')fail('Invalid software architecture record');
+ const applications=architecture.applications;
+ const componentIds=new Set(architecture.components.map(c=>c.id));
+ const instances=applications.map(a=>({
+  instanceId:'app-instance:'+a.id,applicationId:a.id,
+  components:[...a.components].sort(order),requires:[...a.requires].sort(order)
+ }));
+ for(const i of instances)for(const c of i.components)if(!componentIds.has(c))fail('Instance references an unknown component: '+i.instanceId);
+ // Deterministic topological start order over the requires DAG; the DAG was
+ // already asserted acyclic at document creation, so this always terminates.
+ const placed=new Set();const startOrder=[];
+ let progress=true;
+ while(startOrder.length<applications.length&&progress){
+  progress=false;
+  for(const a of [...applications].sort((x,y)=>order(x.id,y.id))){
+   if(placed.has(a.id))continue;
+   if(a.requires.every(r=>placed.has(r))){placed.add(a.id);startOrder.push(a.id);progress=true;}
+  }
+ }
+ if(startOrder.length!==applications.length)fail('Application requires DAG could not be topologically ordered');
+ return {schema:'zarc-studio.sw-application-instances/1',scope:'virtual-runtime-instantiation',
+  instances:instances.sort((a,b)=>order(a.instanceId,b.instanceId)),startOrder,
+  limitations:Object.freeze([
+   'Instances are declarative records over the acyclic requires DAG; execution lives behind an injected runtime runner.',
+   'Component order is declared order; no scheduling, timing or process semantics is claimed here.'
+  ])};
+}
+
+// ---------------------------------------------------------------------------
+// Discovery bindings (mission §24, S24-18): the declarative discovery rows and
+// their endpoints packaged for the in-process loopback resolution broker
+// (services/runtime-typed-communication.mjs). Status stays pending-runtime
+// until a live registration resolves it; nothing is resolved here.
+// ---------------------------------------------------------------------------
+export function discoveryBindings(architecture){
+ if(!plain(architecture)||architecture.schema!=='zarc-studio.sw-architecture/1')fail('Invalid software architecture record');
+ return architecture.serviceDiscovery.map(d=>({
+  serviceId:d.serviceId,mechanism:d.mechanism,status:d.status,
+  endpoints:architecture.endpoints.filter(e=>e.serviceId===d.serviceId)
+   .map(e=>({id:e.id,kind:e.kind,address:e.address})).sort((a,b)=>order(a.id,b.id))
+ })).sort((a,b)=>order(a.serviceId,a.mechanism));
+}
