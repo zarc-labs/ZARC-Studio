@@ -79,14 +79,14 @@
         "lab/vendor.mjs",
         "lab/viewport-cameras.mjs",
         "lab/virtual-hardware.mjs",
-        "lab/w3-test-execution.mjs",
-        "lab/w3-test-model.mjs",
-        "lab/w3-test-report.mjs",
         "requirements/artifact-signature.mjs",
         "requirements/draft-model.mjs",
         "requirements/reqif.mjs",
         "requirements/trace-model.mjs",
         "requirements/upstream-applicability.mjs",
+        "lab/w3-test-execution.mjs",
+        "lab/w3-test-model.mjs",
+        "lab/w3-test-report.mjs",
         "lab/w3-interop-fmi.mjs",
         "lab/w3-interop-models.mjs",
         "lab/w3-sim-execution.mjs",
@@ -130,7 +130,10 @@
         "lab/w3-perf-stream.mjs",
         "lab/w3-reliability-runtime.mjs",
         "lab/w3-security-gate.mjs",
-        "lab/w3-assets-pipeline.mjs"
+        "lab/w3-assets-pipeline.mjs",
+        "lab/w3-camera-cinematic-systems.mjs",
+        "lab/w3-camera-math.mjs",
+        "lab/w3-viz-engineering-views.mjs"
       ],
       "may_import": [
         "core"

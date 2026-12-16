@@ -7,7 +7,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | Layer | Files | May import | Node built-ins | Description |
 | --- | --- | --- | --- | --- |
 | core | 16 | nothing | refused | Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry, and the protocol-version-1 contracts shared by every consumer. Environment-neutral, so no Node built-in may appear here. |
-| domain | 106 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
+| domain | 109 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
 | view | 6 | core, domain | refused | Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state. |
 | studio | 27 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
 | services | 15 | core, domain | permitted | Trusted local storage and opt-in collaboration candidate services. No renderer imports or implicit filesystem authority; workspace and project-session services remain planned. |
@@ -17,7 +17,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | tooling | 60 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 259 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 264 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -133,6 +133,8 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/viewport-cameras.mjs` imports: none
 - `lab/virtual-hardware.mjs` imports: core/errors.mjs
 - `lab/w3-assets-pipeline.mjs` imports: none
+- `lab/w3-camera-cinematic-systems.mjs` imports: lab/viewport-cameras.mjs, lab/w3-camera-math.mjs
+- `lab/w3-camera-math.mjs` imports: none
 - `lab/w3-data-platform.mjs` imports: lab/retention-policy.mjs
 - `lab/w3-interop-fmi.mjs` imports: core/errors.mjs
 - `lab/w3-interop-models.mjs` imports: core/errors.mjs
@@ -145,6 +147,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/w3-test-execution.mjs` imports: core/errors.mjs, lab/w3-test-model.mjs
 - `lab/w3-test-model.mjs` imports: core/errors.mjs
 - `lab/w3-test-report.mjs` imports: core/errors.mjs, lab/w3-test-model.mjs
+- `lab/w3-viz-engineering-views.mjs` imports: lab/w3-camera-math.mjs
 - `requirements/artifact-signature.mjs` imports: none
 - `requirements/draft-model.mjs` imports: none
 - `requirements/reqif.mjs` imports: requirements/draft-model.mjs
@@ -546,6 +549,9 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/w2-scenario-document.test.mjs` imports: lab/scenario-document.mjs
 - `tests/w2-scenario-simulation.test.mjs` imports: lab/scenario-document.mjs, lab/scenario-simulation.mjs
 - `tests/w3-assets-pipeline.test.mjs` imports: lab/gltf.mjs, lab/w3-assets-pipeline.mjs
+- `tests/w3-camera-cinematic-systems.test.mjs` imports: lab/w3-camera-cinematic-systems.mjs
+- `tests/w3-camera-math.test.mjs` imports: lab/w3-camera-math.mjs
+- `tests/w3-camera-nullengine.test.mjs` imports: lab/w3-camera-cinematic-systems.mjs
 - `tests/w3-data-platform.test.mjs` imports: lab/w3-data-platform.mjs
 - `tests/w3-interop-fmi.test.mjs` imports: lab/w3-interop-fmi.mjs
 - `tests/w3-interop-models.test.mjs` imports: lab/w3-interop-models.mjs
@@ -561,6 +567,8 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/w3-test-model.test.mjs` imports: lab/w3-test-model.mjs
 - `tests/w3-test-report.test.mjs` imports: lab/w3-test-execution.mjs, lab/w3-test-report.mjs
 - `tests/w3-test-run.test.mjs` imports: core/contracts.mjs, tools/w3-test-run.mjs
+- `tests/w3-viz-engineering-views.test.mjs` imports: lab/w3-viz-engineering-views.mjs
+- `tests/w3-viz-nullengine.test.mjs` imports: lab/w3-viz-engineering-views.mjs
 - `tests/workspace-persistence-scope.test.mjs` imports: lab/project.mjs, services/storage.mjs
 - `tests/workspace-presets.test.mjs` imports: studio/workspace-presets.mjs
 - `tests/workspace-selection.test.mjs` imports: core/workspace-selection.mjs

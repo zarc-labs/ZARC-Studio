@@ -700,6 +700,24 @@
       "rationale": "Reuse local synthetic scenario admission, comparison and portable package verification under a size bound; the result stays candidate evidence with no signature or qualification."
     },
     {
+      "id": "scenario-authoring-models",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/scenario-document.mjs",
+        "lab/scenario-xml.mjs",
+        "lab/scenario-opendrive.mjs",
+        "lab/scenario-openscenario.mjs",
+        "lab/scenario-batch.mjs",
+        "lab/scenario-simulation.mjs"
+      ],
+      "tests": [
+        "tests/w2-scenario-document.test.mjs",
+        "tests/w2-scenario-simulation.test.mjs"
+      ],
+      "rationale": "Reuse the authoritative bounded scenario document, the minimal original ASAM-subset importers (partial imports, compatibility surfaced, never compliance), and the deterministic seeded kinematic traffic simulation with bounded batch execution and sweeps; educational fixture statistics only, no physical or acceptance data."
+    },
+    {
       "id": "scratch-recovery",
       "decision": "adapter",
       "layer": "studio",
@@ -931,23 +949,6 @@
       "rationale": "Reuse the bounded deterministic physics kernel, tire, powertrain and vehicle-dynamics models; every result is simulated or estimated, never physical validation."
     },
     {
-      "id": "test-engineering-models",
-      "decision": "reuse",
-      "layer": "domain",
-      "paths": [
-        "lab/w3-test-model.mjs",
-        "lab/w3-test-execution.mjs",
-        "lab/w3-test-report.mjs"
-      ],
-      "tests": [
-        "tests/w3-test-model.test.mjs",
-        "tests/w3-test-execution.test.mjs",
-        "tests/w3-test-report.test.mjs",
-        "tests/w3-test-run.test.mjs"
-      ],
-      "rationale": "Reuse the bounded deterministic test-engineering model, execution accounting and report generation; cases are generated from published contracts, outcomes record their measured/simulated/declared basis, coverage is never invented, and no physical qualification is claimed."
-    },
-    {
       "id": "signal-views",
       "decision": "reuse",
       "layer": "domain",
@@ -1032,40 +1033,6 @@
       "rationale": "Reuse the declarative package lifecycle store, version coexistence and conversion adapters; admission boundaries unchanged."
     },
     {
-      "id": "w3-sim-execution-interop",
-      "decision": "reuse",
-      "layer": "domain",
-      "paths": [
-        "lab/w3-sim-execution.mjs",
-        "lab/w3-interop-fmi.mjs",
-        "lab/w3-interop-models.mjs"
-      ],
-      "tests": [
-        "tests/w3-sim-execution.test.mjs",
-        "tests/w3-interop-fmi.test.mjs",
-        "tests/w3-interop-models.test.mjs"
-      ],
-      "rationale": "Reuse the admitted SimulationEngine, Clock and fidelity contracts: W3 adds only rate-scheduled deterministic execution, declared variable-step sessions, bounded batch/service surfaces and honest bounded FMU/Modelica descriptor import boundaries. No external conformance or qualification is claimed; the parallel child-process batch stays in the tooling layer."
-    },
-    {
-      "id": "scenario-authoring-models",
-      "decision": "reuse",
-      "layer": "domain",
-      "paths": [
-        "lab/scenario-document.mjs",
-        "lab/scenario-xml.mjs",
-        "lab/scenario-opendrive.mjs",
-        "lab/scenario-openscenario.mjs",
-        "lab/scenario-batch.mjs",
-        "lab/scenario-simulation.mjs"
-      ],
-      "tests": [
-        "tests/w2-scenario-document.test.mjs",
-        "tests/w2-scenario-simulation.test.mjs"
-      ],
-      "rationale": "Reuse the authoritative bounded scenario document, the minimal original ASAM-subset importers (partial imports, compatibility surfaced, never compliance), and the deterministic seeded kinematic traffic simulation with bounded batch execution and sweeps; educational fixture statistics only, no physical or acceptance data."
-    },
-    {
       "id": "runtime-session-services",
       "decision": "adapter",
       "layer": "services",
@@ -1125,6 +1092,39 @@
         "tests/w2-environment-validation.test.mjs"
       ],
       "rationale": "Reuse the W2-ENVIRONMENT procedural environment generator, condition contracts, scene serialization and validation harness; simulated fixtures only, no photorealism or physical qualification."
+    },
+    {
+      "id": "test-engineering-models",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-test-model.mjs",
+        "lab/w3-test-execution.mjs",
+        "lab/w3-test-report.mjs"
+      ],
+      "tests": [
+        "tests/w3-test-model.test.mjs",
+        "tests/w3-test-execution.test.mjs",
+        "tests/w3-test-report.test.mjs",
+        "tests/w3-test-run.test.mjs"
+      ],
+      "rationale": "Reuse the bounded deterministic test-engineering model, execution accounting and report generation; cases are generated from published contracts, outcomes record their measured/simulated/declared basis, coverage is never invented, and no physical qualification is claimed."
+    },
+    {
+      "id": "w3-sim-execution-interop",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-sim-execution.mjs",
+        "lab/w3-interop-fmi.mjs",
+        "lab/w3-interop-models.mjs"
+      ],
+      "tests": [
+        "tests/w3-sim-execution.test.mjs",
+        "tests/w3-interop-fmi.test.mjs",
+        "tests/w3-interop-models.test.mjs"
+      ],
+      "rationale": "Reuse the admitted SimulationEngine, Clock and fidelity contracts: W3 adds only rate-scheduled deterministic execution, declared variable-step sessions, bounded batch/service surfaces and honest bounded FMU/Modelica descriptor import boundaries. No external conformance or qualification is claimed; the parallel child-process batch stays in the tooling layer."
     },
     {
       "id": "comm-network-models",
@@ -1290,6 +1290,34 @@
         "tests/w3-security-gate.test.mjs"
       ],
       "rationale": "Reuse the decision-only authorization gate: role table, explicit scoped grants for consequential operations, redacting audit via the security event log, import validation and physical-system isolation; it never executes and never infers approval."
+    },
+    {
+      "id": "engineering-visualization-views",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-viz-engineering-views.mjs"
+      ],
+      "tests": [
+        "tests/w3-viz-engineering-views.test.mjs",
+        "tests/w3-viz-nullengine.test.mjs"
+      ],
+      "rationale": "Reuse the W3-VIZ-CAM engineering-visualization kernel: view modes with honest gating, projection and standard-view math, exploded assemblies, cutaway half-spaces, isolation plans, provenance-declared data overlays (thermal, electrical, network, signal flow, services, faults, stress, flow), sensor coverage, trajectories, collision geometry and measurement. Every computation is pinned numerically; stress and flow refuse invented fields and state that no solver ships here."
+    },
+    {
+      "id": "camera-cinematic-systems",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-camera-math.mjs",
+        "lab/w3-camera-cinematic-systems.mjs"
+      ],
+      "tests": [
+        "tests/w3-camera-math.test.mjs",
+        "tests/w3-camera-cinematic-systems.test.mjs",
+        "tests/w3-camera-nullengine.test.mjs"
+      ],
+      "rationale": "Reuse the shared deterministic 3D math kernel and the W3-VIZ-CAM camera/cinematic systems: eleven camera rigs (orbit through sensor-mounted, reusing the viewport-cameras interior eye points), keyframe animation, arc-length Catmull-Rom cinematic paths, sequence state machines, bookmarks, checksummed camera-state persistence, synchronized viewport groups, split layouts and deterministic capture sessions. All time sources are injected synthetic clocks; capture claims stop at frame manifests — no pixel or encoder claims headlessly."
     }
   ]
 }
