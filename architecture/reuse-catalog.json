@@ -999,6 +999,22 @@
         "tests/extension-lifecycle.test.mjs"
       ],
       "rationale": "Reuse the declarative package lifecycle store, version coexistence and conversion adapters; admission boundaries unchanged."
+    },
+    {
+      "id": "w3-devws-engineering-modules",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-devws-codegen.mjs",
+        "lab/w3-devws-virtual-ecu.mjs",
+        "lab/w3-devws-workspace.mjs"
+      ],
+      "tests": [
+        "tests/w3-devws-codegen.test.mjs",
+        "tests/w3-devws-virtual-ecu.test.mjs",
+        "tests/w3-devws-workspace.test.mjs"
+      ],
+      "rationale": "Reuse the W3-DEVWS bounded development-workspace models, reproducible engineering-code generation and synthetic virtual-ECU scenario model; all outputs are deterministic models or generated text and never claim compilation, execution, measurement or physical qualification."
     }
   ]
 }
