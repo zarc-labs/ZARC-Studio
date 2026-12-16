@@ -933,6 +933,45 @@
       "rationale": "Reuse declarative fidelity, adapter and environment descriptors; no physical qualification is claimed."
     },
     {
+      "id": "vehicle-twin-function-models",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/physics-suspension.mjs",
+        "lab/physics-climate.mjs"
+      ],
+      "tests": [
+        "tests/de-suspension.test.mjs",
+        "tests/de-climate.test.mjs",
+        "tests/w2-twin-functions.test.mjs"
+      ],
+      "rationale": "Original W4 closure models: the suspension owning model (S11-10) and cabin HVAC model (S11-18) behind the twin functions; deterministic steps on admitted fidelity fixtures, simulated semantics only, no physical validation."
+    },
+    {
+      "id": "sensor-association-tracker",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/sensor-tracker.mjs"
+      ],
+      "tests": [
+        "tests/de-object-tracking.test.mjs"
+      ],
+      "rationale": "W4 S21-09 closure module: deterministic multi-frame data-association tracker (gating + greedy assignment + track lifecycle) over the simulated sensor detection stream; bookkeeping over simulated detections, no physical perception claim."
+    },
+    {
+      "id": "sim-loopback-network-transport",
+      "decision": "reuse",
+      "layer": "services",
+      "paths": [
+        "services/sim-loopback-transport.mjs"
+      ],
+      "tests": [
+        "tests/de-sim-remote.test.mjs"
+      ],
+      "rationale": "W4 S18-21 closure module: bounded loopback HTTP transport (Node built-ins only) carrying the transport-neutral simulation service JSON protocol; loopback-only binding, bounded bodies and timeouts, structured refusals; simulation-only records, no distributed-deployment claim."
+    },
+    {
       "id": "physics-dynamics-models",
       "decision": "reuse",
       "layer": "domain",
@@ -1226,7 +1265,6 @@
       "layer": "domain",
       "paths": [
         "lab/w3-sim-execution.mjs",
-        "lab/w3-interop-fmi.mjs",
         "lab/w3-interop-models.mjs"
       ],
       "tests": [
@@ -1234,7 +1272,7 @@
         "tests/w3-interop-fmi.test.mjs",
         "tests/w3-interop-models.test.mjs"
       ],
-      "rationale": "Reuse the admitted SimulationEngine, Clock and fidelity contracts: W3 adds only rate-scheduled deterministic execution, declared variable-step sessions, bounded batch/service surfaces and honest bounded FMU/Modelica descriptor import boundaries. No external conformance or qualification is claimed; the parallel child-process batch stays in the tooling layer."
+      "rationale": "Reuse the admitted SimulationEngine, Clock and fidelity contracts: W3 adds only rate-scheduled deterministic execution, declared variable-step sessions, bounded batch/service surfaces and honest bounded Modelica descriptor import boundaries. No external conformance or qualification is claimed; the parallel child-process batch stays in the tooling layer, and the bounded FMU archive reader (lab/w3-interop-fmi.mjs) is classified tooling as well because FMU container handling uses Node built-ins (zlib/crypto) like the batch precedent."
     },
     {
       "id": "comm-network-models",

@@ -161,6 +161,105 @@ export function canFramesToPcap({frames}){
  return writePcap({packets,linkType:PCAP_LINK_TYPES.CAN});
 }
 
+/** Bounded packet-level filter over a parse result (S03-15).
+ * Supported predicates (all optional, combined with AND):
+ *  - canId: exact SocketCAN id (link type CAN only)
+ *  - canIdRange: [minId,maxId] inclusive SocketCAN id range (link type CAN only)
+ *  - timeRange: [start,end] inclusive timestamp window (seconds)
+ *  - dataPrefix: byte array the captured payload must start with
+ *  - minLength/maxLength: captured-length bounds
+ * Virtual scope only: real NIC capture requires privileges/hardware and stays out. */
+export function filterPcap({pcapResult,filter={}}){
+ check(pcapResult&&pcapResult.schema==='zarc-studio.pcap-parse/1','Invalid PCAP parse result');
+ check(filter&&typeof filter==='object','Invalid filter');
+ const isCan=pcapResult.linkType===PCAP_LINK_TYPES.CAN;
+ if(filter.canId!==undefined){
+  check(isCan,'canId filter requires SocketCAN link type');
+  check(Number.isSafeInteger(filter.canId)&&filter.canId>=0,'Invalid canId');
+ }
+ if(filter.canIdRange!==undefined){
+  check(isCan,'canIdRange filter requires SocketCAN link type');
+  check(Array.isArray(filter.canIdRange)&&filter.canIdRange.length===2,'Invalid canIdRange');
+  check(Number.isSafeInteger(filter.canIdRange[0])&&Number.isSafeInteger(filter.canIdRange[1]),'Invalid canIdRange bounds');
+  check(filter.canIdRange[0]<=filter.canIdRange[1],'canIdRange start exceeds end');
+ }
+ if(filter.timeRange!==undefined){
+  check(Array.isArray(filter.timeRange)&&filter.timeRange.length===2,'Invalid timeRange');
+  check(Number.isFinite(filter.timeRange[0])&&Number.isFinite(filter.timeRange[1]),'Invalid timeRange bounds');
+  check(filter.timeRange[0]<=filter.timeRange[1],'timeRange start exceeds end');
+ }
+ if(filter.dataPrefix!==undefined){
+  check(Array.isArray(filter.dataPrefix),'dataPrefix must be an array');
+  check(filter.dataPrefix.every(b=>Number.isSafeInteger(b)&&b>=0&&b<=255),'Invalid dataPrefix byte');
+ }
+ if(filter.minLength!==undefined)check(Number.isSafeInteger(filter.minLength)&&filter.minLength>=0,'Invalid minLength');
+ if(filter.maxLength!==undefined)check(Number.isSafeInteger(filter.maxLength)&&filter.maxLength>=0,'Invalid maxLength');
+
+ const matches=(p)=>{
+  if(filter.canId!==undefined){
+   const id=new DataView(new Uint8Array(p.data).buffer).getUint32(0,true)&0x1fffffff;
+   if(id!==filter.canId)return false;
+  }
+  if(filter.canIdRange!==undefined){
+   const id=new DataView(new Uint8Array(p.data).buffer).getUint32(0,true)&0x1fffffff;
+   if(id<filter.canIdRange[0]||id>filter.canIdRange[1])return false;
+  }
+  if(filter.timeRange!==undefined&&(p.timestamp<filter.timeRange[0]||p.timestamp>filter.timeRange[1]))return false;
+  if(filter.dataPrefix!==undefined&&filter.dataPrefix.length>0){
+   for(let i=0;i<filter.dataPrefix.length;i++){
+    if(p.data[i]!==filter.dataPrefix[i])return false;
+   }
+  }
+  if(filter.minLength!==undefined&&p.capturedLength<filter.minLength)return false;
+  if(filter.maxLength!==undefined&&p.capturedLength>filter.maxLength)return false;
+  return true;
+ };
+ const selected=pcapResult.packets.filter(matches);
+ return Object.freeze({schema:'zarc-studio.pcap-filter/1',interpretation:'bounded PCAP filter (simulated)',
+  filter:copy(filter),linkType:pcapResult.linkType,
+  inputCount:pcapResult.packetCount,matchedCount:selected.length,
+  packets:copy(selected),
+  basis:BASIS,isolation:ISOLATION});
+}
+
+/** Bounded packet-level statistics over a parse result (S03-15).
+ * Reports counts, byte totals, timestamp span, and (for SocketCAN) per-id
+ * distributions. All values derive from the parsed packets only. */
+export function pcapStatistics({pcapResult}){
+ check(pcapResult&&pcapResult.schema==='zarc-studio.pcap-parse/1','Invalid PCAP parse result');
+ const packets=pcapResult.packets;
+ const timestamps=packets.map(p=>p.timestamp);
+ const totalBytes=packets.reduce((s,p)=>s+p.capturedLength,0);
+ const stats={
+  packetCount:packets.length,
+  totalCapturedBytes:totalBytes,
+  totalOriginalBytes:packets.reduce((s,p)=>s+p.originalLength,0),
+  firstTimestamp:packets.length?Math.min(...timestamps):null,
+  lastTimestamp:packets.length?Math.max(...timestamps):null,
+  durationSeconds:packets.length?Math.max(...timestamps)-Math.min(...timestamps):0,
+  meanCapturedBytes:packets.length?totalBytes/packets.length:0,
+  linkType:pcapResult.linkType
+ };
+ if(pcapResult.linkType===PCAP_LINK_TYPES.CAN){
+  const perId=new Map();
+  let minDlc=null,maxDlc=null;
+  for(const p of packets){
+   if(p.data.length<16)continue; // Malformed SocketCAN frame: counted in totals only.
+   const id=new DataView(new Uint8Array(p.data).buffer).getUint32(0,true)&0x1fffffff;
+   const dlc=new Uint8Array(p.data)[4];
+   perId.set(id,(perId.get(id)||0)+1);
+   minDlc=minDlc===null?dlc:Math.min(minDlc,dlc);
+   maxDlc=maxDlc===null?dlc:Math.max(maxDlc,dlc);
+  }
+  stats.canIdCount=perId.size;
+  stats.canFramesPerId=copy([...perId.entries()].map(([canId,count])=>({canId,count})).sort((a,b)=>a.canId-b.canId));
+  stats.canDlcRange=minDlc===null?null:{min:minDlc,max:maxDlc};
+ }
+ return Object.freeze({schema:'zarc-studio.pcap-stats/1',interpretation:'bounded PCAP statistics (simulated)',
+  statistics:copy(stats),
+  basis:BASIS,isolation:ISOLATION});
+}
+
 /** Extract CAN frames from PCAP SocketCAN packets. */
 export function pcapToCanFrames({pcapResult}){
  check(pcapResult&&pcapResult.schema==='zarc-studio.pcap-parse/1','Invalid PCAP parse result');
