@@ -22,12 +22,12 @@ const ref=(tag,id)=>element(tag,escapeXml(id));
 const parseCanonicalXml=text=>{
  const fail=m=>{throw Error(m)};
  const ENT={amp:"&",lt:"<",gt:">",quot:'"',apos:"'"};
- const ENTITY=/^&(?:amp|lt|gt|quot|apos|#\d{1,7}|#[xX][0-9a-fA-F]{1,6});/;
+ const ENTITY=/^&(?:amp|lt|gt|quot|apos|#\d{1,7}|#[x][0-9a-fA-F]{1,6});/;
  const decode=m=>{
   const body=m[0].slice(1,-1);
   if(body[0]!=="#")return ENT[body];
   const cp=body[1]==="x"?parseInt(body.slice(2),16):parseInt(body.slice(1),10);
-  if(cp<1||cp>0x10ffff|| (cp>=0xd800&&cp<=0xdfff))fail("Invalid numeric character reference");
+  if(!Number.isInteger(cp)||cp<1||cp>0x10ffff|| (cp>=0xd800&&cp<=0xdfff)|| (cp<0x20&&cp!==9&&cp!==10&&cp!==13)||cp===0xfffe||cp===0xffff)fail("Invalid numeric character reference");
   return String.fromCodePoint(cp);
  };
  const CONTROL=/[\x00-\x08\x0b\x0c\x0e-\x1f]/;
@@ -69,7 +69,7 @@ const parseCanonicalXml=text=>{
    attributes.set(name,parseValue());
   }
   const node={localName,namespaceURI:null,attributes,children:[],text:"",hasAttribute:n=>attributes.has(n),getAttribute:n=>attributes.has(n)?attributes.get(n):null};
-  if(selfClose)return node;
+  if(selfClose){depth--;return node;}
   const parts=[];
   for(;;){
    if(i>=text.length)fail("Unterminated element");
