@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: MIT */
 // Virtual CAN / CAN FD bus simulator. In-process only: no sockets, no physical
 // bus access, no hardware claims. Fidelity is documented, approximate and
-// deterministic: identifier-priority arbitration, declared bit timing, an
-// approximate error-frame model and an error-counter/bus-off state machine.
+// deterministic: identifier bounds, declared bit timing, an approximate
+// error-frame model and an error-counter/bus-off state machine.
 // Nothing here is ISO 11898 conformance.
 import {bitsPerNanosecond, canFrameBitLayout, canFrameDurationNs, canonicalFdLength, BASIS, ISOLATION} from './comm-bus.mjs';
 import {parseDbcProfile} from './dbc-profile.mjs';
@@ -36,9 +36,11 @@ export function createCanBus({channel,protocol='can',arbitrationRateBps=500_000,
  function durationFor(layout,brs){
   return canFrameDurationNs(layout,{arbitrationRateBps,dataRateBps:protocol==='can-fd'&&brs?dataRateBps:arbitrationRateBps});
  }
- // Arbitration approximation: transmissions declared at the same instant are
- // ordered by identifier (lower wins, as on a real bus); later identifiers are
- // deferred until the bus is free. Deferral is recorded, never silent.
+ // Serialization approximation: transmissions occupy the bus in declaration
+ // order; a transmission declared before the bus is free is deferred until the
+ // bus frees and the deferral is recorded on the frame, never silent. This is
+ // not identifier-priority arbitration: no reordering of already-declared
+ // frames is performed.
  function transmit({nodeId,messageId,bytes=[],atNs=0,dlcBytes=null,brs=false,fdDlcBytes=null}){
   check(nodeState.has(nodeId),'Unknown transmitting node');
   const state=nodeState.get(nodeId);
@@ -126,12 +128,12 @@ export function createCanBus({channel,protocol='can',arbitrationRateBps=500_000,
 export function simulateCanTraffic({bus,plan,definitions=[],atOffsetNs=0}){
  check(bus&&typeof bus.transmit==='function','Invalid CAN bus');
  check(Array.isArray(plan)&&plan.length<=4096,'Invalid plan');
- const defs=new Map(definitions.map(d=>{
+ const defs=new Map();
+ for(const d of definitions){
   check(txt(d.messageId)&&ns(d.dlcBytes),'Invalid message definition');
   check(!defs.has(d.messageId),'Duplicate message definition');
   defs.set(d.messageId,{dlcBytes:d.dlcBytes,brs:d.brs??false,fdDlcBytes:d.fdDlcBytes??null,payload:d.payload??null});
-  return [d.messageId,defs.get(d.messageId)];
- }));
+ }
  const emitted=[];
  for(const p of plan){
   const def=defs.get(p.messageId);
