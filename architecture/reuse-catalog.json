@@ -999,6 +999,30 @@
         "tests/extension-lifecycle.test.mjs"
       ],
       "rationale": "Reuse the declarative package lifecycle store, version coexistence and conversion adapters; admission boundaries unchanged."
+    },
+    {
+      "id": "w3-project-lifecycle",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-project-lifecycle.mjs"
+      ],
+      "tests": [
+        "tests/w3-project-lifecycle.test.mjs"
+      ],
+      "rationale": "Reuse the W3 project-lifecycle layer: curated templates, duplication, bounded recent-project registry, external asset reference manifests, dependency resolution, version compatibility and canonical archive integrity checking on top of the admitted version-1 project document."
+    },
+    {
+      "id": "w3-data-platform",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-data-platform.mjs"
+      ],
+      "tests": [
+        "tests/w3-data-platform.test.mjs"
+      ],
+      "rationale": "Reuse the W3 engineering data platform: bounded schema-tagged record store, time-series channels, search, index summary, canonical export with fail-closed re-import, retention review delegated to the admitted policy, and provenance chains. Storage authority stays in services/storage.mjs."
     }
   ]
 }
