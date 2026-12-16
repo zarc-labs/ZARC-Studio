@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createSpatialIndex, extractFrustum, cullAabbs, selectLod, instanceBatches, estimateOcclusion, SCENE_LIMITS } from '../lab/w3-perf-scene.mjs';
+import { createSpatialIndex, extractFrustum, cullAabbs, selectLod, instanceBatches, estimateOcclusion, solveCellVisibility, estimateGpuMemoryBudget, SCENE_LIMITS } from '../lab/w3-perf-scene.mjs';
 
 const BOX = (x, y, z, s = 1) => ({ min: [x, y, z], max: [x + s, y + s, z + s] });
 const FRONT = { eye: [0, 0, 0], forward: [0, 0, 1], up: [0, 1, 0], fovYRad: Math.PI / 2, aspect: 1, near: 1, far: 100 };
@@ -84,4 +84,46 @@ test('segment occlusion reports declared-occluder blocking, labelled as an estim
  const clear = estimateOcclusion({ eye: [0, 0, 0], target: [0, 0, 10], occluders: [{ id: 'wall', ...BOX(5, 5, 4, 1) }] });
  assert.equal(clear.occluded, false);
  assert.throws(() => estimateOcclusion({ eye: [1, 1, 1], target: [1, 1, 1], occluders: [] }), /coincide/);
+});
+
+test('cell visibility flood-fills from the eye cell around declared occluders', () => {
+ // 4x1x1 corridor with a wall at x=2: only x=0 and x=1 stay visible.
+ const result = solveCellVisibility({ dimensions: [4, 1, 1], eyeCell: [0, 0, 0], occluderCells: [[2, 0, 0]] });
+ assert.deepEqual(result.visible, ['0,0,0', '1,0,0']);
+ assert.equal(result.visibleCells, 2);
+ assert.equal(result.occludedCells, 1);
+ assert.equal(result.occluderCells, 1);
+ assert.match(result.basis, /not a hardware occlusion query/);
+ // A full ring seals the eye cell in.
+ const sealed = solveCellVisibility({ dimensions: [3, 3, 3], eyeCell: [1, 1, 1], occluderCells: [
+  [0, 1, 1], [2, 1, 1], [1, 0, 1], [1, 2, 1], [1, 1, 0], [1, 1, 2],
+ ] });
+ assert.deepEqual(sealed.visible, ['1,1,1']);
+ assert.equal(sealed.occludedCells, 27 - 6 - 1);
+ // 3D propagation around a pillar.
+ const around = solveCellVisibility({ dimensions: [3, 1, 3], eyeCell: [0, 0, 0], occluderCells: [[1, 0, 1]] });
+ assert.equal(around.visibleCells, 8, 'all but the pillar cell are reachable');
+ assert.throws(() => solveCellVisibility({ dimensions: [2, 2, 2], eyeCell: [3, 0, 0], occluderCells: [] }), /outside the grid/);
+ assert.throws(() => solveCellVisibility({ dimensions: [2, 2, 2], eyeCell: [0, 0, 0], occluderCells: [[0, 0, 0]] }), /cannot be an occluder/);
+ assert.throws(() => solveCellVisibility({ dimensions: [0, 2, 2], eyeCell: [0, 0, 0], occluderCells: [] }), /invalid grid dimensions/);
+ assert.throws(() => solveCellVisibility({ dimensions: [2, 2, 2], eyeCell: [0, 0, 0], occluderCells: [[1, 0, 1], [1, 0, 1]] }), /duplicate occluder/);
+ assert.throws(() => solveCellVisibility({ dimensions: [SCENE_LIMITS.maxCellsPerAxis, SCENE_LIMITS.maxCellsPerAxis, 2], eyeCell: [0, 0, 0], occluderCells: [] }), /cell budget/);
+});
+
+test('GPU memory budget estimator accounts declared resources and refuses over-budget scenes', () => {
+ const budget = estimateGpuMemoryBudget({
+  meshes: [{ id: 'm', vertices: 100, triangles: 50, withNormals: true, withUvs: true }],
+  textures: [{ id: 't', width: 256, height: 256 }],
+  maxBytes: 10_000_000,
+ });
+ // mesh: 100*(12+12+8) + 50*12 = 3800; texture: ceil(256*256*4*4/3) = 349526 (hmm compute)
+ assert.equal(budget.meshBytes, 100 * 32 + 50 * 12);
+ assert.equal(budget.textureBytes, Math.ceil(256 * 256 * 4 * 4 / 3));
+ assert.equal(budget.totalBytes, budget.meshBytes + budget.textureBytes);
+ assert.equal(budget.maxBytes, 10_000_000);
+ assert.match(budget.basis, /not a measured GPU allocation/);
+ assert.throws(() => estimateGpuMemoryBudget({ meshes: [{ id: 'm', vertices: 1_000_000, triangles: 1 }], textures: [], maxBytes: 1000 }), /exceed the budget/);
+ assert.throws(() => estimateGpuMemoryBudget({ meshes: [{ id: 'm', vertices: 1, triangles: 1 }, { id: 'm', vertices: 1, triangles: 1 }], textures: [], maxBytes: 1000 }), /duplicate mesh/);
+ assert.throws(() => estimateGpuMemoryBudget({ meshes: [], textures: [{ id: 't', width: 0, height: 4 }], maxBytes: 1000 }), /invalid texture size/);
+ assert.throws(() => estimateGpuMemoryBudget({ meshes: [], textures: [], maxBytes: 0 }), /invalid memory budget/);
 });
