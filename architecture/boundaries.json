@@ -551,6 +551,11 @@
       "reason": "The tooling file store persists and reloads append-only diagnostic history entries and revalidates them on load."
     },
     {
+      "from": "tools/w3-demo-a.mjs",
+      "to": "contracts/contract-package.mjs",
+      "reason": "Reference demonstration A (mission S51-08) integrates the vendored ZARC interface contract package with full SHA-256 and git-blob integrity verification; the contracts layer stays independent and this edge grants no host authority."
+    },
+    {
       "from": "services/runtime-bridge-transport.mjs",
       "to": "runtime/bridge.mjs",
       "reason": "The W2 runtime-session bridge transport wraps the existing runtime bridge mechanisms (discoverRuntime/RuntimeSession, fixed profiles, sha256-chained evidence) instead of inventing a second execution path; Linux/CI-only real-upstream execution stays exactly as the bridge defines it."

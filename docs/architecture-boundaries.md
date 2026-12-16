@@ -15,9 +15,9 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | cli | 9 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
 | desktop | 12 | core, domain, services, ui, runtime | permitted | Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; isolated native main with explicit one-shot document, local storage-only and revision-scoped presentation docking grants. CommonJS preloads have dedicated tests outside the ES-module graph. Structural checks do not qualify native process isolation. |
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
-| tooling | 65 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
+| tooling | 67 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 282 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 284 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -318,6 +318,8 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/w3-delivery-package.mjs` imports: none
 - `tools/w3-delivery-platform-support.mjs` imports: none
 - `tools/w3-delivery-sbom.mjs` imports: none
+- `tools/w3-demo-a.mjs` imports: contracts/contract-package.mjs, lab/architecture-model.mjs, lab/dbc-profile.mjs, lab/digital-twin.mjs, lab/domain.mjs, lab/measurement-analysis.mjs, lab/measurement.mjs, lab/network-observations.mjs, lab/physics-powertrain.mjs, lab/physics-vehicle.mjs, lab/project.mjs, lab/simulation-engine.mjs, lab/vehicle-geometry.mjs, lab/virtual-hardware.mjs
+- `tools/w3-demo-e.mjs` imports: lab/domain.mjs, lab/electronic-assembly.mjs, lab/environment-models.mjs, lab/gltf.mjs, lab/measurement.mjs, lab/project.mjs, lab/renderer.mjs, lab/si-motion.mjs, lab/simulation-reference.mjs, lab/vehicle-geometry.mjs, lab/viewport-cameras.mjs, studio/analysis.mjs
 - `tools/w3-perf-benchmarks.mjs` imports: lab/w3-perf-scene.mjs, lab/w3-perf-stream.mjs, lab/w3-reliability-runtime.mjs, tools/performance-harness.mjs
 - `tools/w3-test-run.mjs` imports: core/contracts.mjs, lab/w3-test-execution.mjs, lab/w3-test-model.mjs, lab/w3-test-report.mjs
 - `tools/wp08-collaboration-browser.mjs` imports: cli/collaboration.mjs, lab/project.mjs, requirements/draft-model.mjs, services/storage.mjs
@@ -587,6 +589,8 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/w3-delivery-package.test.mjs` imports: tools/w3-delivery-package.mjs
 - `tests/w3-delivery-platform-support.test.mjs` imports: tools/w3-delivery-platform-support.mjs
 - `tests/w3-delivery-sbom.test.mjs` imports: tools/w3-delivery-sbom.mjs
+- `tests/w3-demo-a.test.mjs` imports: tools/w3-demo-a.mjs
+- `tests/w3-demo-e.test.mjs` imports: tools/w3-demo-e.mjs
 - `tests/w3-devws-codegen.test.mjs` imports: core/errors.mjs, lab/w3-devws-codegen.mjs
 - `tests/w3-devws-virtual-ecu.test.mjs` imports: core/errors.mjs, lab/w3-devws-virtual-ecu.mjs
 - `tests/w3-devws-workspace.test.mjs` imports: core/errors.mjs, lab/w3-devws-workspace.mjs
@@ -677,6 +681,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/demo-d.mjs` imports `diagnostics/export.mjs`: The Demo D harness (mission §54) composes the virtual diagnostic environment modules into one headless end-to-end scenario.
 - `tools/demo-d.mjs` imports `diagnostics/dtc.mjs`: The Demo D harness (mission §54) composes the virtual diagnostic environment modules into one headless end-to-end scenario.
 - `tools/w2-file-store.mjs` imports `diagnostics/history.mjs`: The tooling file store persists and reloads append-only diagnostic history entries and revalidates them on load.
+- `tools/w3-demo-a.mjs` imports `contracts/contract-package.mjs`: Reference demonstration A (mission S51-08) integrates the vendored ZARC interface contract package with full SHA-256 and git-blob integrity verification; the contracts layer stays independent and this edge grants no host authority.
 - `services/runtime-bridge-transport.mjs` imports `runtime/bridge.mjs`: The W2 runtime-session bridge transport wraps the existing runtime bridge mechanisms (discoverRuntime/RuntimeSession, fixed profiles, sha256-chained evidence) instead of inventing a second execution path; Linux/CI-only real-upstream execution stays exactly as the bridge defines it.
 - `tools/demo-c-campaign.mjs` imports `services/demo-c-campaign.mjs`: The mission §53 Demo C campaign CLI runs the reference campaign service headless and writes its honest evidence report.
 - `tools/demo-c-campaign.mjs` imports `services/runtime-loopback-transport.mjs`: The Demo C campaign CLI offers the documented FIXTURE loopback transport for development runs, tagged FIXTURE and never presented as real interop.
