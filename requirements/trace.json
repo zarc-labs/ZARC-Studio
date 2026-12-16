@@ -183,12 +183,12 @@
           {
             "path": "lab/renderer.mjs",
             "selector": "export const bundledStudioEnvironment=Object.freeze({",
-            "blob": "aea98b8dadbc4eda4a32186f2ba1499d1230ca42"
+            "blob": "2379f3236103f4cf802084d07fd0733020e2890e"
           },
           {
             "path": "lab/domain.mjs",
             "selector": "provider and recording. The domain is self-contained — every export is",
-            "blob": "56b3c0f9ac1575e0919c82fec1e397baf79271d2"
+            "blob": "84dad3a0cf4ca024973fd4b17de01c6b51c67962"
           },
           {
             "path": "lab/vehicle-geometry.mjs",
@@ -232,12 +232,12 @@
           {
             "path": "lab/renderer.mjs",
             "selector": "export const bundledStudioEnvironment=Object.freeze({",
-            "blob": "aea98b8dadbc4eda4a32186f2ba1499d1230ca42"
+            "blob": "2379f3236103f4cf802084d07fd0733020e2890e"
           },
           {
             "path": "lab/domain.mjs",
             "selector": "provider and recording. The domain is self-contained — every export is",
-            "blob": "56b3c0f9ac1575e0919c82fec1e397baf79271d2"
+            "blob": "84dad3a0cf4ca024973fd4b17de01c6b51c67962"
           },
           {
             "path": "lab/vehicle-geometry.mjs",
@@ -315,12 +315,12 @@
           {
             "path": "lab/renderer.mjs",
             "selector": "export const bundledStudioEnvironment=Object.freeze({",
-            "blob": "aea98b8dadbc4eda4a32186f2ba1499d1230ca42"
+            "blob": "2379f3236103f4cf802084d07fd0733020e2890e"
           },
           {
             "path": "lab/domain.mjs",
             "selector": "provider and recording. The domain is self-contained — every export is",
-            "blob": "56b3c0f9ac1575e0919c82fec1e397baf79271d2"
+            "blob": "84dad3a0cf4ca024973fd4b17de01c6b51c67962"
           },
           {
             "path": "lab/vehicle-geometry.mjs",
@@ -364,12 +364,12 @@
           {
             "path": "lab/renderer.mjs",
             "selector": "export const bundledStudioEnvironment=Object.freeze({",
-            "blob": "aea98b8dadbc4eda4a32186f2ba1499d1230ca42"
+            "blob": "2379f3236103f4cf802084d07fd0733020e2890e"
           },
           {
             "path": "lab/domain.mjs",
             "selector": "provider and recording. The domain is self-contained — every export is",
-            "blob": "56b3c0f9ac1575e0919c82fec1e397baf79271d2"
+            "blob": "84dad3a0cf4ca024973fd4b17de01c6b51c67962"
           },
           {
             "path": "lab/vehicle-geometry.mjs",
@@ -760,7 +760,7 @@
           {
             "path": "lab/domain.mjs",
             "selector": "provider and recording. The domain is self-contained — every export is",
-            "blob": "56b3c0f9ac1575e0919c82fec1e397baf79271d2"
+            "blob": "84dad3a0cf4ca024973fd4b17de01c6b51c67962"
           },
           {
             "path": "lab/architecture-model.mjs",
@@ -1494,12 +1494,12 @@
           {
             "path": "lab/renderer.mjs",
             "selector": "export const bundledStudioEnvironment=Object.freeze({",
-            "blob": "aea98b8dadbc4eda4a32186f2ba1499d1230ca42"
+            "blob": "2379f3236103f4cf802084d07fd0733020e2890e"
           },
           {
             "path": "lab/domain.mjs",
             "selector": "provider and recording. The domain is self-contained — every export is",
-            "blob": "56b3c0f9ac1575e0919c82fec1e397baf79271d2"
+            "blob": "84dad3a0cf4ca024973fd4b17de01c6b51c67962"
           },
           {
             "path": "lab/measurement.mjs",
@@ -1841,7 +1841,7 @@
           {
             "path": "lab/project.mjs",
             "selector": "and never travel with a project. Import and export share one UTF-8 byte cap.",
-            "blob": "349f71ff4300a2808adadac01878691ab2306388"
+            "blob": "eefb16a9cea5e2b9c4bde2eda53392a569db3a4c"
           }
         ],
         "tests": [
@@ -1885,7 +1885,7 @@
           {
             "path": "lab/domain.mjs",
             "selector": "provider and recording. The domain is self-contained — every export is",
-            "blob": "56b3c0f9ac1575e0919c82fec1e397baf79271d2"
+            "blob": "84dad3a0cf4ca024973fd4b17de01c6b51c67962"
           },
           {
             "path": "lab/vendor.mjs",
@@ -1895,7 +1895,7 @@
           {
             "path": "lab/renderer.mjs",
             "selector": "export const bundledStudioEnvironment=Object.freeze({",
-            "blob": "aea98b8dadbc4eda4a32186f2ba1499d1230ca42"
+            "blob": "2379f3236103f4cf802084d07fd0733020e2890e"
           }
         ],
         "tests": [
@@ -1968,7 +1968,7 @@
           {
             "path": "lab/domain.mjs",
             "selector": "provider and recording. The domain is self-contained — every export is",
-            "blob": "56b3c0f9ac1575e0919c82fec1e397baf79271d2"
+            "blob": "84dad3a0cf4ca024973fd4b17de01c6b51c67962"
           }
         ],
         "tests": [
@@ -2007,7 +2007,7 @@
           {
             "path": "lab/domain.mjs",
             "selector": "provider and recording. The domain is self-contained — every export is",
-            "blob": "56b3c0f9ac1575e0919c82fec1e397baf79271d2"
+            "blob": "84dad3a0cf4ca024973fd4b17de01c6b51c67962"
           },
           {
             "path": "lab/vendor.mjs",
@@ -2080,7 +2080,7 @@
           {
             "path": "lab/domain.mjs",
             "selector": "provider and recording. The domain is self-contained — every export is",
-            "blob": "56b3c0f9ac1575e0919c82fec1e397baf79271d2"
+            "blob": "84dad3a0cf4ca024973fd4b17de01c6b51c67962"
           }
         ],
         "tests": [
@@ -2168,19 +2168,19 @@
           {
             "path": "lab/domain.mjs",
             "selector": "provider and recording. The domain is self-contained — every export is",
-            "blob": "56b3c0f9ac1575e0919c82fec1e397baf79271d2"
+            "blob": "84dad3a0cf4ca024973fd4b17de01c6b51c67962"
           },
           {
             "path": "lab/project.mjs",
             "selector": "and never travel with a project. Import and export share one UTF-8 byte cap.",
-            "blob": "349f71ff4300a2808adadac01878691ab2306388"
+            "blob": "eefb16a9cea5e2b9c4bde2eda53392a569db3a4c"
           }
         ],
         "tests": [
           {
             "path": "tests/project.test.mjs",
             "selector": "every admitted kind and architecture combination creates a named project",
-            "blob": "2bd5f9408e619c7b91399e1e6c2ecd2bebddb901"
+            "blob": "18bfea89a5e5141e9c71d6deabc2b2d6cd4cb37a"
           },
           {
             "path": "tests/next-studio.test.mjs",
@@ -2212,7 +2212,7 @@
           {
             "path": "lab/project.mjs",
             "selector": "and never travel with a project. Import and export share one UTF-8 byte cap.",
-            "blob": "349f71ff4300a2808adadac01878691ab2306388"
+            "blob": "eefb16a9cea5e2b9c4bde2eda53392a569db3a4c"
           }
         ],
         "tests": [
@@ -2267,7 +2267,7 @@
           {
             "path": "lab/domain.mjs",
             "selector": "provider and recording. The domain is self-contained — every export is",
-            "blob": "56b3c0f9ac1575e0919c82fec1e397baf79271d2"
+            "blob": "84dad3a0cf4ca024973fd4b17de01c6b51c67962"
           },
           {
             "path": "lab/simulation-engine.mjs",
@@ -2321,7 +2321,7 @@
           {
             "path": "lab/domain.mjs",
             "selector": "provider and recording. The domain is self-contained — every export is",
-            "blob": "56b3c0f9ac1575e0919c82fec1e397baf79271d2"
+            "blob": "84dad3a0cf4ca024973fd4b17de01c6b51c67962"
           },
           {
             "path": "lab/vendor.mjs",
