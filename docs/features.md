@@ -1,6 +1,6 @@
 # Studio product features
 
-Published by `tools/features.py` from `requirements/features.json`, the Studio requirement register and the recorded upstream baseline. A feature is a proposed Studio capability; it does not raise a requirement verdict and it never claims upstream approval.
+Published by `tools/features.py` from `requirements/features.json`, the Studio requirement register and the recorded upstream baseline. A feature is a proposed Studio capability; it does not raise a requirement verdict and it never claims upstream approval. A feature may only be marked TESTED when every Studio requirement it realises carries validated INTERNAL TEST evidence in `requirements/trace.json`; feature-level tests never substitute for requirement evidence.
 
 ## Features
 
@@ -12,14 +12,14 @@ Published by `tools/features.py` from `requirements/features.json`, the Studio r
 | STU-FEAT-004 | Bounded local glTF and GLB import | IMPLEMENTED | 1 | none | 1 |
 | STU-FEAT-005 | Reversible architecture transactions | IMPLEMENTED | 3 | none | 3 |
 | STU-FEAT-006 | Fixed-step reference dynamics | IMPLEMENTED | 2 | none | 1 |
-| STU-FEAT-007 | Register and baseline gates | TESTED | 3 | none | 3 |
+| STU-FEAT-007 | Register and baseline gates | IMPLEMENTED | 3 | none | 3 |
 | STU-FEAT-008 | Upstream baseline reconciliation | IMPLEMENTED | 1 | none | 1 |
-| STU-FEAT-009 | Dependency licence admission | TESTED | 1 | none | 1 |
-| STU-FEAT-010 | Evidence separation and honest claims | TESTED | 3 | none | 1 |
+| STU-FEAT-009 | Dependency licence admission | IMPLEMENTED | 1 | none | 1 |
+| STU-FEAT-010 | Evidence separation and honest claims | IMPLEMENTED | 3 | none | 1 |
 | STU-FEAT-011 | Portable project lifecycle | IMPLEMENTED | 2 | none | 2 |
-| STU-FEAT-012 | Shared native contracts | TESTED | 3 | none | 1 |
-| STU-FEAT-013 | Opaque-grant native protocol | TESTED | 3 | none | 3 |
-| STU-FEAT-014 | Admitted desktop and service layers | TESTED | 3 | none | 3 |
+| STU-FEAT-012 | Shared native contracts | IMPLEMENTED | 3 | none | 1 |
+| STU-FEAT-013 | Opaque-grant native protocol | IMPLEMENTED | 3 | none | 3 |
+| STU-FEAT-014 | Admitted desktop and service layers | IMPLEMENTED | 3 | none | 3 |
 | STU-FEAT-015 | Declared topology inspection and comparison | IMPLEMENTED | 3 | ZARC-VER-024 | 2 |
 | STU-FEAT-016 | Bounded native measurement and observation | IMPLEMENTED | 6 | ZARC-ADOPT-046 | 3 |
 | STU-FEAT-017 | Deterministic reference execution and offline replay | IMPLEMENTED | 4 | ZARC-ADOPT-047 | 5 |
@@ -27,24 +27,24 @@ Published by `tools/features.py` from `requirements/features.json`, the Studio r
 | STU-FEAT-019 | Raw and decoded vendor signal admission | IMPLEMENTED | 1 | none | 1 |
 | STU-FEAT-020 | Virtual service placement and unavailable functions | IMPLEMENTED | 1 | none | 2 |
 | STU-FEAT-021 | Declarative extension execution boundary | IMPLEMENTED | 1 | none | 1 |
-| STU-FEAT-022 | Extension lifecycle and version coexistence | TESTED | 3 | none | 1 |
-| STU-FEAT-023 | Offline local package discovery | TESTED | 1 | none | 1 |
-| STU-FEAT-024 | Extension SDK contracts and migration guidance | TESTED | 1 | none | 1 |
-| STU-FEAT-025 | Simulation fidelity adapter declarations | TESTED | 1 | none | 1 |
-| STU-FEAT-026 | Scenario validation and regression evidence | TESTED | 2 | none | 2 |
-| STU-FEAT-027 | Architecture trade-off comparison | TESTED | 1 | none | 1 |
-| STU-FEAT-028 | Security event recording | TESTED | 1 | none | 1 |
-| STU-FEAT-029 | Release record manifest | TESTED | 1 | none | 1 |
-| STU-FEAT-030 | Accessibility and viewport contracts | TESTED | 4 | none | 2 |
-| STU-FEAT-031 | SDV signal bindings | TESTED | 1 | none | 1 |
+| STU-FEAT-022 | Extension lifecycle and version coexistence | IMPLEMENTED | 3 | none | 1 |
+| STU-FEAT-023 | Offline local package discovery | IMPLEMENTED | 1 | none | 1 |
+| STU-FEAT-024 | Extension SDK contracts and migration guidance | IMPLEMENTED | 1 | none | 1 |
+| STU-FEAT-025 | Simulation fidelity adapter declarations | IMPLEMENTED | 1 | none | 1 |
+| STU-FEAT-026 | Scenario validation and regression evidence | IMPLEMENTED | 2 | none | 2 |
+| STU-FEAT-027 | Architecture trade-off comparison | IMPLEMENTED | 1 | none | 1 |
+| STU-FEAT-028 | Security event recording | IMPLEMENTED | 1 | none | 1 |
+| STU-FEAT-029 | Release record manifest | IMPLEMENTED | 1 | none | 1 |
+| STU-FEAT-030 | Accessibility and viewport contracts | IMPLEMENTED | 4 | none | 2 |
+| STU-FEAT-031 | SDV signal bindings | IMPLEMENTED | 1 | none | 1 |
 | STU-FEAT-032 | Audience documentation and status labels | IMPLEMENTED | 3 | none | 0 |
-| STU-FEAT-033 | Authorized local collaboration | TESTED | 1 | none | 2 |
-| STU-FEAT-034 | Read-only physical integration boundary | TESTED | 1 | none | 2 |
-| STU-FEAT-035 | Advisory assistant policy | TESTED | 1 | none | 2 |
-| STU-FEAT-036 | Published performance budgets and measurements | TESTED | 2 | none | 3 |
-| STU-FEAT-037 | Synchronized signal views | TESTED | 1 | none | 1 |
-| STU-FEAT-038 | Simulation fidelity contracts | TESTED | 3 | none | 1 |
-| STU-FEAT-039 | Virtual environment models | TESTED | 1 | none | 1 |
+| STU-FEAT-033 | Authorized local collaboration | IMPLEMENTED | 1 | none | 2 |
+| STU-FEAT-034 | Read-only physical integration boundary | IMPLEMENTED | 1 | none | 2 |
+| STU-FEAT-035 | Advisory assistant policy | IMPLEMENTED | 1 | none | 2 |
+| STU-FEAT-036 | Published performance budgets and measurements | IMPLEMENTED | 2 | none | 3 |
+| STU-FEAT-037 | Synchronized signal views | IMPLEMENTED | 1 | none | 1 |
+| STU-FEAT-038 | Simulation fidelity contracts | IMPLEMENTED | 3 | none | 1 |
+| STU-FEAT-039 | Virtual environment models | IMPLEMENTED | 1 | none | 1 |
 
 All 39 features name at least one Studio requirement and one supporting document; 5 claim applicability to a recorded baseline record out of 426 available identifiers.
 
@@ -56,14 +56,14 @@ All 39 features name at least one Studio requirement and one supporting document
 - STU-FEAT-004: Admission is structural; imported assets remain synthetic and untrusted.
 - STU-FEAT-005: Validated transaction model reused by the new application. New UI parity not yet independently verified.
 - STU-FEAT-006: Reference profile only; no tire, thermal or co-simulation model is claimed.
-- STU-FEAT-007: This feature is tooling only; it cannot approve a requirement or an upstream baseline.
+- STU-FEAT-007: This feature is tooling only; it cannot approve a requirement or an upstream baseline. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts.
 - STU-FEAT-008: Records the baseline; does not claim upstream approval, which remains PENDING with no signer.
-- STU-FEAT-009: Studio has no LICENSE file of its own; this gate records what is consumed, not what Studio grants.
-- STU-FEAT-010: The agent records internal evidence only; acceptance needs a named owner.
+- STU-FEAT-009: Studio has no LICENSE file of its own; this gate records what is consumed, not what Studio grants. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts.
+- STU-FEAT-010: The agent records internal evidence only; acceptance needs a named owner. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts.
 - STU-FEAT-011: New multi-project and explicit native storage paths supersede historical browser smoke; new browser journeys not yet executed.
-- STU-FEAT-012: core/contracts.mjs and tests/contracts.test.mjs are executed by the node suite; the field set, not a consumer, decides what is admitted. Browser and native consumer validation remains in progress.
-- STU-FEAT-013: No Electron dependency, no path or shell argument and no renderer-issued grant is admitted; cancellation is reported as a request, never as an achieved pass. The twelve admitted methods are frozen in core/contracts.mjs, so the table and the validators cannot drift.
-- STU-FEAT-014: The desktop, service and CLI layers exist in the checked manifest and their backing tests pass; the Electron bare specifier stays unadmitted until a real desktop module needs it.
+- STU-FEAT-012: core/contracts.mjs and tests/contracts.test.mjs are executed by the node suite; the field set, not a consumer, decides what is admitted. Browser and native consumer validation remains in progress. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts.
+- STU-FEAT-013: No Electron dependency, no path or shell argument and no renderer-issued grant is admitted; cancellation is reported as a request, never as an achieved pass. The twelve admitted methods are frozen in core/contracts.mjs, so the table and the validators cannot drift. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts.
+- STU-FEAT-014: The desktop, service and CLI layers exist in the checked manifest and their backing tests pass; the Electron bare specifier stays unadmitted until a real desktop module needs it. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts.
 - STU-FEAT-015: Declared graph comparison only; no independent comparison to two exact upstream deployment configurations or physical wiring evidence.
 - STU-FEAT-016: Candidate observation acquisition only; no complete topology reconciliation, physical telemetry qualification or paired execution verdict asserted here. Derived virtual signals use bounded typed expression trees with unit propagation and refuse eval-style operations (tests/derived-expression.test.mjs).
 - STU-FEAT-017: Reference simulation and retained recording only; complete controlled seed, benign fault replay, and physical correlation remain open. The replaceable provider contract with engine-owned time and fidelity metadata is exercised by tests/simulation-engine.test.mjs and tests/si-motion.test.mjs.
@@ -73,24 +73,24 @@ All 39 features name at least one Studio requirement and one supporting document
 - STU-FEAT-020: Declared virtual configuration, not measured production service placement.
 - STU-FEAT-021: Static and internal fixture scope; does not establish a qualified third-party sandbox.
   - Task scope: EXT-010. The declarative execution boundary contributes to extension isolation. Extension signature verification is a separate task not established by this feature.
-- STU-FEAT-022: Declarative store and pure field-mapping adapters only; package admission boundaries are unchanged and no qualified third-party runtime is established.
-- STU-FEAT-023: Local/private discovery only; no network access, no automatic install and no remote registry.
-- STU-FEAT-024: The SDK admits declarative data only; guidance documents the v1 profile and does not promise future-version compatibility.
-- STU-FEAT-025: Descriptor-level contracts only; HIL is read-only observation tied to existing fixtures, physical qualification is NOT RUN and no executable hardware drivers exist.
-- STU-FEAT-026: Per-signal deltas and manifest evidence packages are verified; explicit tolerance assumptions for comparison are not yet modeled.
-- STU-FEAT-027: Illustrative comparison values from declared assumptions only; not a physical production cost estimate.
-- STU-FEAT-028: Pure recording model; no storage, transfer or execution authority, and exported records never contain fixture secrets.
-- STU-FEAT-029: Approval remains PENDING until a named owner signs; records refuse fabricated approval references and are never signed by this tooling.
-- STU-FEAT-030: Contract-level models; browser-level re-verification of each display setting remains and the XR runtime is unimplemented by design.
-- STU-FEAT-031: Bindings are declarative descriptors; unknown, stale or out-of-range samples resolve to unknown state rather than inferred values.
+- STU-FEAT-022: Declarative store and pure field-mapping adapters only; package admission boundaries are unchanged and no qualified third-party runtime is established. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts.
+- STU-FEAT-023: Local/private discovery only; no network access, no automatic install and no remote registry. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts.
+- STU-FEAT-024: The SDK admits declarative data only; guidance documents the v1 profile and does not promise future-version compatibility. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts.
+- STU-FEAT-025: Descriptor-level contracts only; HIL is read-only observation tied to existing fixtures, physical qualification is NOT RUN and no executable hardware drivers exist. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts.
+- STU-FEAT-026: Per-signal deltas and manifest evidence packages are verified; explicit tolerance assumptions for comparison are not yet modeled. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts.
+- STU-FEAT-027: Illustrative comparison values from declared assumptions only; not a physical production cost estimate. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts.
+- STU-FEAT-028: Pure recording model; no storage, transfer or execution authority, and exported records never contain fixture secrets. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts.
+- STU-FEAT-029: Approval remains PENDING until a named owner signs; records refuse fabricated approval references and are never signed by this tooling. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts.
+- STU-FEAT-030: Contract-level models; browser-level re-verification of each display setting remains and the XR runtime is unimplemented by design. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts.
+- STU-FEAT-031: Bindings are declarative descriptors; unknown, stale or out-of-range samples resolve to unknown state rather than inferred values. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts.
 - STU-FEAT-032: Documents describe only verified commands and existing functionality; labels distinguish planned, prototype, verified and released without certification claims.
-- STU-FEAT-033: Local-first collaboration needs no cloud account; this is not a hosted sync service and makes no availability claim.
-- STU-FEAT-034: Verified structurally: no physical write path exists in ordinary simulation and hardware adapters remain planned metadata only.
-- STU-FEAT-035: Advisory only: no execution authority, local-only corpus and refusal of sensitive documents; external-data authorization records mode, region and data-rights references.
-- STU-FEAT-036: Actual measurements are published with host identity and limitations; the 60 FPS target is measured only on qualified hosts and the interaction budget gates admission against declared limits without measuring the host.
-- STU-FEAT-037: Data contract only; browser live-plot rendering remains UI-level and single-signal filtering already exists in the measurement projection.
-- STU-FEAT-038: Declarative educational descriptors with published parameter limits and closed-form bounded evaluation; not physical qualification, and fault injection refuses host, network and real targets outside granted isolated fixtures.
-- STU-FEAT-039: Reference fixtures only; kinematic, friction-aware and sensor-aware tiers are declarative and make no real-environment fidelity claim.
+- STU-FEAT-033: Local-first collaboration needs no cloud account; this is not a hosted sync service and makes no availability claim. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts.
+- STU-FEAT-034: Verified structurally: no physical write path exists in ordinary simulation and hardware adapters remain planned metadata only. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts.
+- STU-FEAT-035: Advisory only: no execution authority, local-only corpus and refusal of sensitive documents; external-data authorization records mode, region and data-rights references. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts.
+- STU-FEAT-036: Actual measurements are published with host identity and limitations; the 60 FPS target is measured only on qualified hosts and the interaction budget gates admission against declared limits without measuring the host. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts.
+- STU-FEAT-037: Data contract only; browser live-plot rendering remains UI-level and single-signal filtering already exists in the measurement projection. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts.
+- STU-FEAT-038: Declarative educational descriptors with published parameter limits and closed-form bounded evaluation; not physical qualification, and fault injection refuses host, network and real targets outside granted isolated fixtures. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts.
+- STU-FEAT-039: Reference fixtures only; kinematic, friction-aware and sensor-aware tiers are declarative and make no real-environment fidelity claim. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts.
 
 ## Requirement-to-feature-to-test matrix
 
