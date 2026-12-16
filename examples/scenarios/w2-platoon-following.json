@@ -1,0 +1,76 @@
+{
+  "schema": "zarc-studio.scenario/1",
+  "version": 1,
+  "id": "w2-platoon-following",
+  "name": "W2 reference: car-following platoon on a speed-limited road",
+  "description": "Deterministic car-following reference: a follower tracks a lead vehicle on a 5.5 m/s speed-limited road. The followSpeed parameter drives a conditional boost event, so parameter sweeps can demonstrate rule violations honestly.",
+  "seed": 23,
+  "durationMs": 10000,
+  "parameters": {
+    "followSpeed": { "default": 5, "min": 1, "max": 8, "sweep": [3, 5, 6.5] }
+  },
+  "world": {
+    "roads": [
+      {
+        "id": "highway",
+        "lengthM": 100,
+        "lanes": [
+          { "id": "lane-0", "index": 0, "direction": "positive", "speedLimitMps": 5.5, "widthM": 3.5 }
+        ],
+        "geometry": { "points": [[0, 0, 0], [50, 50, 0], [100, 100, 0]] },
+        "compatibility": { "source": "authored-reference" }
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": "lead",
+      "kind": "vehicle",
+      "controller": {
+        "type": "trajectory",
+        "waypoints": [
+          { "tMs": 0, "x": 0, "y": 0 },
+          { "tMs": 10000, "x": 50, "y": 0 }
+        ],
+        "speedMps": 5
+      },
+      "spawn": { "x": 0, "y": 0, "heading": 0 },
+      "roadId": "highway",
+      "laneId": "lane-0"
+    },
+    {
+      "id": "follower",
+      "kind": "vehicle",
+      "controller": {
+        "type": "car-following",
+        "leadActorId": "lead",
+        "desiredSpeedMps": 5,
+        "minGapM": 2,
+        "maxAccelMps2": 2,
+        "maxDecelMps2": 4.5
+      },
+      "spawn": { "x": -8, "y": 0, "heading": 0, "speed": 4 },
+      "roadId": "highway",
+      "laneId": "lane-0",
+      "updateEveryMs": 200
+    }
+  ],
+  "trafficRules": { "speedLimits": true, "signalCompliance": true, "minHeadwayM": 1.0 },
+  "triggers": [
+    { "id": "t-boost", "kind": "parameter", "name": "followSpeed", "operator": ">=", "value": 6, "once": true }
+  ],
+  "events": [
+    { "id": "e-boost", "triggerId": "t-boost", "actions": [{ "kind": "set-actor-speed", "actorId": "follower", "value": 6.5 }] }
+  ],
+  "termination": { "atMs": 10000 },
+  "expectedOutcomes": [
+    { "id": "o1", "statement": "The follower keeps a safe headway behind the lead at the default speed.", "criterionId": "c-headway" },
+    { "id": "o2", "statement": "No actor exceeds the posted speed limit at the default speed.", "criterionId": "c-limits" }
+  ],
+  "passFailCriteria": [
+    { "id": "c-follow", "metric": "final-speed", "actorId": "follower", "operator": ">=", "value": 3, "unit": "m/s" },
+    { "id": "c-limits", "metric": "speed-limit-violations", "operator": "<=", "value": 0, "unit": "count" },
+    { "id": "c-coll", "metric": "collisions", "operator": "<=", "value": 0, "unit": "count" },
+    { "id": "c-headway", "metric": "min-headway-m", "actorId": "follower", "operator": ">=", "value": 1.5, "unit": "m" }
+  ]
+}
