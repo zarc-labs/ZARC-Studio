@@ -39,6 +39,7 @@
         "lab/legacy-format-metadata.mjs",
         "lab/measurement-analysis.mjs",
         "lab/measurement.mjs",
+        "lab/measurement-advanced.mjs",
         "lab/native-twin-observations.mjs",
         "lab/network-observations.mjs",
         "lab/oaif-review-inspection.mjs",
@@ -67,7 +68,12 @@
         "requirements/draft-model.mjs",
         "requirements/reqif.mjs",
         "requirements/trace-model.mjs",
-        "requirements/upstream-applicability.mjs"
+        "requirements/upstream-applicability.mjs",
+        "lab/calibration-datasets.mjs",
+        "lab/calibration-external.mjs",
+        "lab/calibration-maps.mjs",
+        "lab/calibration-parameters.mjs",
+        "lab/calibration-simulation.mjs"
       ],
       "may_import": [
         "core"
@@ -423,6 +429,41 @@
       "from": "cli/delivery-preview.mjs",
       "to": "contracts/contract-package.mjs",
       "reason": "The explicit offline recipient preview reuses the vendored contract validator; the contracts layer remains independent and has no host authority."
+    },
+    {
+      "from": "tools/demo-d.mjs",
+      "to": "diagnostics/injection.mjs",
+      "reason": "The Demo D harness (mission §54) composes the virtual diagnostic environment modules into one headless end-to-end scenario."
+    },
+    {
+      "from": "tools/demo-d.mjs",
+      "to": "diagnostics/session.mjs",
+      "reason": "The Demo D harness (mission §54) composes the virtual diagnostic environment modules into one headless end-to-end scenario."
+    },
+    {
+      "from": "tools/demo-d.mjs",
+      "to": "diagnostics/fault-tree.mjs",
+      "reason": "The Demo D harness (mission §54) composes the virtual diagnostic environment modules into one headless end-to-end scenario."
+    },
+    {
+      "from": "tools/demo-d.mjs",
+      "to": "diagnostics/history.mjs",
+      "reason": "The Demo D harness (mission §54) composes the virtual diagnostic environment modules into one headless end-to-end scenario."
+    },
+    {
+      "from": "tools/demo-d.mjs",
+      "to": "diagnostics/export.mjs",
+      "reason": "The Demo D harness (mission §54) composes the virtual diagnostic environment modules into one headless end-to-end scenario."
+    },
+    {
+      "from": "tools/demo-d.mjs",
+      "to": "diagnostics/dtc.mjs",
+      "reason": "The Demo D harness (mission §54) composes the virtual diagnostic environment modules into one headless end-to-end scenario."
+    },
+    {
+      "from": "tools/w2-file-store.mjs",
+      "to": "diagnostics/history.mjs",
+      "reason": "The tooling file store persists and reloads append-only diagnostic history entries and revalidates them on load."
     }
   ]
 }

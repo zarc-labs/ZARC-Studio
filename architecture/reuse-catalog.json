@@ -77,14 +77,32 @@
       "paths": [
         "lab/measurement.mjs",
         "lab/measurement-analysis.mjs",
-        "lab/network-observations.mjs"
+        "lab/network-observations.mjs",
+        "lab/measurement-advanced.mjs"
       ],
       "tests": [
         "tests/measurement.test.mjs",
         "tests/measurement-analysis.test.mjs",
-        "tests/network-observations.test.mjs"
+        "tests/network-observations.test.mjs",
+        "tests/measurement-advanced.test.mjs"
       ],
-      "rationale": "Reuse admitted sample and offline analysis models; no physical write authority."
+      "rationale": "Reuse admitted sample and offline analysis models; no physical write authority. Advanced analysis adds histograms, scatter, thresholds, markers, synchronization, comparison, overlay and aggregation over retained recordings only."
+    },
+    {
+      "id": "calibration-environment",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/calibration-maps.mjs",
+        "lab/calibration-parameters.mjs",
+        "lab/calibration-datasets.mjs",
+        "lab/calibration-simulation.mjs",
+        "lab/calibration-external.mjs"
+      ],
+      "tests": [
+        "tests/calibration-environment.test.mjs"
+      ],
+      "rationale": "Virtual calibration environment: interpolation with declared extrapolation policies, role-gated datasets, simulated closed-loop probes and honest external-interface boundaries. No physical calibration authority."
     },
     {
       "id": "formats",
@@ -231,15 +249,24 @@
         "diagnostics/lifecycle.mjs",
         "diagnostics/review.mjs",
         "diagnostics/view.mjs",
-        "diagnostics/virtual-ecu.mjs"
+        "diagnostics/virtual-ecu.mjs",
+        "diagnostics/session.mjs",
+        "diagnostics/dtc.mjs",
+        "diagnostics/fault-tree.mjs",
+        "diagnostics/injection.mjs",
+        "diagnostics/history.mjs",
+        "diagnostics/export.mjs"
       ],
       "tests": [
         "tests/diagnostic-lifecycle.test.mjs",
         "tests/diagnostic-review.test.mjs",
         "tests/diagnostic-view.test.mjs",
-        "tests/diagnostic-virtual.test.mjs"
+        "tests/diagnostic-virtual.test.mjs",
+        "tests/diagnostic-session.test.mjs",
+        "tests/diagnostic-fault-tree.test.mjs",
+        "tests/diagnostic-injection-recovery.test.mjs"
       ],
-      "rationale": "Reuse within offline diagnostics boundary; no physical transport."
+      "rationale": "Reuse within offline diagnostics boundary; no physical transport. Virtual session, DTC, fault-tree, injection, history and export modules stay self-contained."
     },
     {
       "id": "safety-project",
