@@ -21,6 +21,7 @@ test('board vocabulary mirrors the fixed runtime-bridge profiles',()=>{
  assert.deepEqual(VIRTUAL_BOARD_TARGETS['renode-four-role'].roles,['sensor','gateway','body','observer']);
  assert.equal(VIRTUAL_BOARD_TARGETS['qemu-cortex-m3'].roles,null);
  assert.deepEqual(VIRTUAL_TARGET_LIMITS.ramKib,[64,262144]);
+ assert.ok(Object.isFrozen(VIRTUAL_TARGET_LIMITS.ramKib)&&Object.isFrozen(VIRTUAL_TARGET_LIMITS.flashKib));
 });
 
 test('valid selections normalize with explicit defaults and freeze',()=>{
@@ -43,6 +44,7 @@ test('invalid boards and selection shapes are refused',()=>{
  throws(()=>normalizeVirtualTarget());
  throws(()=>normalizeVirtualTarget({}));
  throws(()=>normalizeVirtualTarget({board:'qemu-unknown'}));
+ for(const board of ['constructor','__proto__','toString',null,7])throws(()=>normalizeVirtualTarget({board}));
  throws(()=>normalizeVirtualTarget(['qemu-cortex-m3']));
  throws(()=>normalizeVirtualTarget(null));
  throws(()=>normalizeVirtualTarget({board:'qemu-cortex-m3',extra:1}));
@@ -71,6 +73,7 @@ test('virtual ECU roles must match the selected board',()=>{
  throws(()=>normalizeVirtualTarget({board:'renode-four-role',ecus:{sensor:'bad id'}}));
  throws(()=>normalizeVirtualTarget({board:'renode-four-role',ecus:{sensor:'constructor'}}));
  throws(()=>normalizeVirtualTarget({board:'renode-four-role',ecus:'sensor'}));
+ throws(()=>normalizeVirtualTarget({board:'renode-four-role',ecus:{sensor:'same-ecu',gateway:'same-ecu'}}));
  const all=normalizeVirtualTarget({board:'renode-four-role',ecus:{sensor:'a',gateway:'b',body:'c',observer:'d'}});
  assert.equal(Object.keys(all.ecus).length,VIRTUAL_TARGET_LIMITS.ecus);
 });
