@@ -84,10 +84,7 @@
         "tests/measurement.test.mjs",
         "tests/measurement-analysis.test.mjs",
         "tests/network-observations.test.mjs",
-        "tests/measurement-advanced.test.mjs",
-        "tests/de-measurement-views.test.mjs",
-        "tests/de-measurement-live.test.mjs",
-        "tests/de-measurement-scaling.test.mjs"
+        "tests/measurement-advanced.test.mjs"
       ],
       "rationale": "Reuse admitted sample and offline analysis models; no physical write authority. Advanced analysis adds histograms, scatter, thresholds, markers, synchronization, comparison, overlay and aggregation over retained recordings only."
     },
@@ -1026,6 +1023,19 @@
       "rationale": "Reuse the in-memory security event log with mandatory redaction."
     },
     {
+      "id": "security-store",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/security-store.mjs"
+      ],
+      "tests": [
+        "tests/de-secure-config.test.mjs",
+        "tests/de-secrets.test.mjs"
+      ],
+      "rationale": "Reuse the platform WebCrypto signed configuration store and bounded secrets vault; domain layer keeps zero node built-ins."
+    },
+    {
       "id": "extension-lifecycle",
       "decision": "reuse",
       "layer": "domain",
@@ -1061,8 +1071,7 @@
         "lab/w3-ux-perspectives.mjs"
       ],
       "tests": [
-        "tests/w3-ux-cockpit.test.mjs",
-        "tests/de-test-manifest.test.mjs"
+        "tests/w3-ux-cockpit.test.mjs"
       ],
       "rationale": "Reuse bounded DOM-free cockpit models (console log, notification center, terminal dispatch, menu-bar navigation, configuration problem derivation, test explorer) and the 20 mission workspace perspectives bound to admitted workspace pages; perspectives only reconfigure views over the shared project data and never alter project data, authorization or evidence."
     },
@@ -1156,6 +1165,19 @@
         "tests/w2-environment-validation.test.mjs"
       ],
       "rationale": "Reuse the W2-ENVIRONMENT procedural environment generator, condition contracts, scene serialization and validation harness; simulated fixtures only, no photorealism or physical qualification."
+    },
+    {
+      "id": "de-environment-view",
+      "decision": "adapter",
+      "layer": "domain",
+      "paths": [
+        "lab/de-environment-view.mjs"
+      ],
+      "tests": [
+        "tests/de-environment-render.test.mjs",
+        "tests/de-environment-conditions.test.mjs"
+      ],
+      "rationale": "W1-ENV-WORLD consumption adapter: turns admitted environment documents and condition contracts into renderer view data, physics-kernel collider input, lane/pedestrian queries, tyre-friction input and sensor-suite environment config; pure simulated fixtures, no photorealism or physical qualification."
     },
     {
       "id": "w3-scenario-generation",
@@ -1431,8 +1453,7 @@
         "lab/w3-ee-architectures.mjs"
       ],
       "tests": [
-        "tests/w3-ee-architectures.test.mjs",
-        "tests/w3-ee-switch-policies.test.mjs"
+        "tests/w3-ee-architectures.test.mjs"
       ],
       "rationale": "Reuse the computed E/E architecture rules (attachment, gateway bridging, switch fan-out, bus-load arithmetic, power feeds, style rules) over the validated domain snapshot; declarative virtual design only, no standard conformance claimed."
     },
@@ -1554,4 +1575,3 @@
     }
   ]
 }
-

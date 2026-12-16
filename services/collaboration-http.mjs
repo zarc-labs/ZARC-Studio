@@ -97,6 +97,9 @@ export async function createCollaborationHttpServer({enabled = false, service, p
   const options={requestTimeout:15000,headersTimeout:5000,keepAliveTimeout:2000,maxHeaderSize:8192};
   const handler=async(req,res)=>{
     try {
+      // TLS responses pin the upgrade: HSTS tells conforming clients to only
+      // ever revisit this origin over HTTPS (S48-10 secure-communication surface).
+      if(tls)res.setHeader('Strict-Transport-Security','max-age=31536000');
       if(req.headers.host!==new URL(origin).host) return send(res,403,{error:'Configured host required'});
       if(!tls && (req.socket.remoteAddress!=='127.0.0.1'||req.headers.origin!==undefined||req.headers['sec-fetch-site']!==undefined))
         return send(res,403,{error:'Local non-browser client required'});

@@ -135,7 +135,7 @@ def _has_pin(record, *fields):
         and re.fullmatch(r'[0-9a-f]{40}', record.get('blob', '')) is not None)
 
 
-def assess(requirement, trace_record, features_for_requirement, tasks_for_requirement, evidence_record=None):
+def assess(requirement, trace_record, features_for_requirement, tasks_for_requirement, evidence_record=None, sdk_paths=frozenset()):
     """Compute one requirement's honest maturity record from recorded evidence."""
     if requirement is None:
         return {'level': 0, 'basis': ['L0: no register record'], 'chain': {key: 'MISSING' for key, _ in CHAIN_STAGES},
@@ -150,6 +150,10 @@ def assess(requirement, trace_record, features_for_requirement, tasks_for_requir
     tests = source_trace.get('tests')
     tests = [entry for entry in tests if isinstance(entry, dict)] if isinstance(tests, list) else []
     trace_tests = basis_valid and bool(tests) and all(_has_pin(entry, 'path', 'blob') for entry in tests)
+    # Build-artifact candidate (closure W8, S63-27): every source pin of this
+    # requirement is packaged in the committed SDK distribution. Candidate
+    # only - the SDK manifest is not a signed build and proves no release.
+    packaged = source_linked and bool(sdk_paths) and all(entry['path'] in sdk_paths for entry in sources)
     evidence = (trace_record or {}).get('evidence') or 'NOT RUN'
     register_status = requirement.get('status')
 
@@ -181,7 +185,7 @@ def assess(requirement, trace_record, features_for_requirement, tasks_for_requir
         'architecture': 'MISSING',  # no per-requirement architecture record exists
         'design': 'CANDIDATE_TRACE' if design else 'MISSING',
         'source_code': 'CANDIDATE_TRACE' if source_linked else 'MISSING',
-        'build_artifact': 'MISSING',  # no per-requirement build artifact is recorded
+        'build_artifact': 'CANDIDATE_TRACE' if packaged else 'MISSING',
         'test_case': 'CANDIDATE_TRACE' if trace_tests else ('CANDIDATE_FEATURE' if feature_tested else 'MISSING'),
         'test_execution': 'LINKED' if admitted and evidence == 'INTERNAL TEST' else 'MISSING',
         'verification_evidence': 'LINKED' if admitted else 'MISSING',
@@ -213,6 +217,19 @@ def assess(requirement, trace_record, features_for_requirement, tasks_for_requir
     }
 
 
+def _sdk_packaged_paths():
+    manifest = ROOT / 'sdk' / 'sdk-manifest.json'
+    if not manifest.is_file():
+        return frozenset()
+    try:
+        document = json.loads(manifest.read_text(encoding='utf-8'))
+    except (json.JSONDecodeError, OSError):
+        return frozenset()
+    paths = {entry.get('path') for entry in document.get('publicModules') or []}
+    paths.update(document.get('internalFiles') or [])
+    return frozenset(path for path in paths if isinstance(path, str))
+
+
 def build(register, trace, features, tasks, evidence):
     previous_root = register_checks.ROOT
     try:
@@ -233,6 +250,7 @@ def build(register, trace, features, tasks, evidence):
     for task in tasks.get('tasks') or []:
         for ident in task.get('requirements') or []:
             tasks_by_req.setdefault(ident, []).append(task)
+    sdk_paths = _sdk_packaged_paths()
     assessments = []
     for requirement in register['requirements']:
         ident = requirement['id']
@@ -240,7 +258,7 @@ def build(register, trace, features, tasks, evidence):
             fail(f'{ident} has no trace record')
         record = assess(requirement, trace_by_req[ident][0],
                         features_by_req.get(ident, []), tasks_by_req.get(ident, []),
-                        evidence_by_vid.get(requirement['verification_id']))
+                        evidence_by_vid.get(requirement['verification_id']), sdk_paths)
         record = {'id': ident, 'domain': requirement.get('domain'), **record}
         assessments.append(record)
     level_counts = {f'L{level}': 0 for level, _ in LEVELS}
@@ -267,6 +285,8 @@ def build(register, trace, features, tasks, evidence):
             'requirements/features.json': digest(FEATURES),
             'requirements/tasks.json': digest(TASKS),
             'requirements/evidence.json': digest(EVIDENCE),
+            **({'sdk/sdk-manifest.json': digest(ROOT / 'sdk' / 'sdk-manifest.json')}
+               if (ROOT / 'sdk' / 'sdk-manifest.json').is_file() else {}),
         },
         'ladder': [{'level': level, 'meaning': meaning} for level, meaning in LEVELS],
         'rules': list(RULES),
@@ -344,6 +364,11 @@ def render_md(document):
         'historical trace pins and feature-level links respectively; MISSING indicates no recorded link.',
         '',
         '| Stage | Linked | Trace candidate | Feature candidate | Missing |', '|---|---|---|---|---|',
+        '',
+        'Build Artifact CANDIDATE_TRACE means every source pin of the requirement is packaged in',
+        'the committed SDK distribution (sdk/sdk-manifest.json). It is a candidate derivation,',
+        'not a signed build, and Architecture and Release Decision stay honest gaps until real',
+        'per-requirement architecture records and an owner release decision exist.',
     ]
     for _, label in CHAIN_STAGES:
         counts = summary['chain'][label]
@@ -465,6 +490,9 @@ def self_test():
     case('test case links via recorded trace tests',
          assess(requirement(), record(tests=tests), [], [])['chain']['test_case'] == 'CANDIDATE_TRACE')
     case('missing requirement is L0', assess(None, None, [], [])['level'] == 0)
+    case('build artifact links only when sources are packaged in the SDK',
+         assess(requirement(), record(design=design, source=source), [], [], None, {'lab/domain.mjs'})['chain']['build_artifact'] == 'CANDIDATE_TRACE'
+         and assess(requirement(), record(design=design, source=source), [], [], None, {'lab/other.mjs'})['chain']['build_artifact'] == 'MISSING')
     case('NOT RUN evidence is recorded as a blocker',
          any('NOT RUN' in b for b in bare['blockers']))
     print(f'{len(cases)} self-test cases enforced; maturity ladder rejects inflation')

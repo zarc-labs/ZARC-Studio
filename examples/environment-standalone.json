@@ -1,0 +1,29 @@
+{
+  "comment": "S50-07 standalone example 3D environment declaration for lab/environment-models.mjs validateEnvironment(). Sensor-aware fidelity tier; educational declarative fixture, derived values uncalibrated and not a physical qualification.",
+  "environment": {
+    "fidelity": "sensor-aware",
+    "road": {
+      "surface": "wet-asphalt",
+      "gradePercent": 1.5,
+      "curvatureRadiusM": 350
+    },
+    "traffic": {
+      "leaderSpeedMps": 24,
+      "headwayS": 1.8,
+      "densityVehPerKm": 30
+    },
+    "weather": {
+      "precipitationIntensityMmPerH": 12,
+      "visibilityM": 6000,
+      "ambientC": 14
+    },
+    "friction": {
+      "model": "surface-weather-band/1",
+      "overrideMu": null
+    },
+    "sensor": {
+      "latencyTicks": 2,
+      "updateRateHz": 50
+    }
+  }
+}
