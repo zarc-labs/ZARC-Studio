@@ -17,7 +17,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | tooling | 87 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 318 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 319 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -306,7 +306,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/demo-d-live.mjs` imports: diagnostics/export.mjs, lab/demo-diagnostics-view.mjs, tools/demo-d.mjs
 - `tools/demo-d.mjs` imports: diagnostics/export.mjs, diagnostics/fault-tree.mjs, diagnostics/history.mjs, diagnostics/injection.mjs, diagnostics/session.mjs, lab/measurement-advanced.mjs, lab/measurement.mjs, tools/w2-file-store.mjs
 - `tools/demo-e-live.mjs` imports: lab/demo-render-coverage.mjs, lab/demo-render-daynight.mjs, lab/render-features.mjs, lab/sensor-models.mjs, tools/w3-demo-e.mjs
-- `tools/demo-environment.mjs` imports: contracts/contract-package.mjs, lab/demo-environment-core.mjs
+- `tools/demo-environment.mjs` imports: contracts/contract-package.mjs, lab/demo-environment-core.mjs, tools/demo-b-live.mjs, tools/demo-c-live.mjs, tools/demo-d-live.mjs, tools/demo-e-live.mjs
 - `tools/demo-shell-server.mjs` imports: lab/demo-environment-core.mjs, studio/demo-shell.mjs
 - `tools/e05-architecture-campaign.mjs` imports: lab/architecture-model.mjs, lab/domain.mjs
 - `tools/environment-campaign.mjs` imports: lab/environment-conditions.mjs, lab/environment-generator.mjs, lab/environment-serialization.mjs, lab/environment-validation.mjs
@@ -461,6 +461,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/demo-d-live.test.mjs` imports: lab/demo-diagnostics-view.mjs, tools/demo-d-live.mjs, tools/demo-d.mjs
 - `tests/demo-d.test.mjs` imports: tools/demo-d.mjs, tools/w2-file-store.mjs
 - `tests/demo-e-live.test.mjs` imports: tools/demo-e-live.mjs, tools/w3-demo-e.mjs
+- `tests/demo-environment-aggregate.test.mjs` imports: none
 - `tests/demo-environment-cli.test.mjs` imports: tools/demo-environment.mjs
 - `tests/demo-environment-core.test.mjs` imports: contracts/contract-package.mjs, lab/demo-environment-core.mjs
 - `tests/demo-render-coverage.test.mjs` imports: lab/demo-render-coverage.mjs, lab/sensor-models.mjs, lab/sensor-schema.mjs
