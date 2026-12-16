@@ -1,7 +1,10 @@
-// WS1 demo-environment CLI tests: the headless runner must exit 0 only on an
+// WS1/demo-orchestrator CLI tests: the headless runner must exit 0 only on an
 // overall PASS run, write the deterministic report artifact, regenerate it
-// byte-identically, and record honest refusals for sibling demos and the
-// Linux-only bridge transport instead of faking a run.
+// byte-identically, and record honest refusals for the Linux-only bridge
+// transport instead of faking a run. Since the demo-orchestrator integration
+// ONE CLI process genuinely drives all five demos: --demo=a keeps the /1
+// kernel artifact; --demo=b|c|d|e|all run the sibling runners' exported live
+// runs in-process and emit the /2 aggregate wrapping their full reports.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
@@ -10,12 +13,16 @@ import {readFileSync,mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {resolve,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {parseArguments} from '../tools/demo-environment.mjs';
+import {parseArguments,DEMO_ENVIRONMENT_AGGREGATE_SCHEMA,DEMO_ORDER} from '../tools/demo-environment.mjs';
 
 const ROOT=fileURLToPath(new URL('../',import.meta.url));
 const CLI=join(ROOT,'tools','demo-environment.mjs');
 
-const runCli=(args)=>spawnSync(process.execPath,[CLI,...args],{cwd:ROOT,encoding:'utf8',timeout:120000});
+const runCli=(args)=>spawnSync(process.execPath,[CLI,...args],{cwd:ROOT,encoding:'utf8',timeout:300000});
+// The Demo E section loads the admitted Babylon.js build, which writes its own
+// version banner to stdout; the CLI summary JSON always starts at the first
+// '{' on its own, so parse from there instead of assuming a clean stdout.
+const parseSummary=(stdout)=>JSON.parse(stdout.slice(stdout.indexOf('{')));
 
 test('argument parsing admits exactly the documented flags',()=>{
  assert.deepEqual(parseArguments([]),{demo:'a',out:null,seed:7,transport:'loopback',help:false});
@@ -34,7 +41,7 @@ test('the full Demo A run exits 0 and writes a 20-leg PASS report',()=>{
   const out=join(dir,'report.json');
   const result=runCli(['--demo=a','--out',out]);
   assert.equal(result.status,0,result.stderr);
-  const summary=JSON.parse(result.stdout);
+  const summary=parseSummary(result.stdout);
   assert.equal(summary.schema,'zarc-studio.demo-environment-report/1');
   assert.equal(summary.demo,'a');
   assert.equal(summary.overall,'PASS');
@@ -60,40 +67,111 @@ test('two CLI runs regenerate the report byte-identically (SHA-256 match)',()=>{
   const second=runCli(['--demo=a','--out',join(dir,'r2.json')]);
   assert.equal(first.status,0,first.stderr);
   assert.equal(second.status,0,second.stderr);
-  const a=JSON.parse(first.stdout),b=JSON.parse(second.stdout);
+  const a=parseSummary(first.stdout),b=parseSummary(second.stdout);
   assert.equal(a.reportSha256,b.reportSha256,'the written artifact hash is identical across runs');
   assert.equal(readFileSync(join(dir,'r1.json'),'utf8'),readFileSync(join(dir,'r2.json'),'utf8'));
  }finally{rmSync(dir,{recursive:true,force:true});}
 });
 
-test('sibling demos record an honest refusal and exit non-zero',()=>{
+// RETARGETED (demo-orchestrator integration): the sibling demos are no longer
+// refused here — the ONE orchestrator genuinely drives them in-process. The
+// honest-refusal contract is preserved where it still applies (bridge transport
+// below) and for the Demo B orchestrator-consumption dependency (recorded, not
+// faked). These tests now pin the new behaviour: each per-demo flag runs its
+// demo and exits 0 with the /2 aggregate wrapping the sibling's own report.
+test('per-demo flags genuinely drive the sibling demos with honest tallies',()=>{
+ const expected={b:{schema:'zarc-studio.demo-b-live-report/1',legs:12,passed:12},
+  c:{schema:'zarc-studio.demo-c-live/1',legs:13,passed:13},
+  d:{schema:'zarc-studio.demo-d-live/1',legs:7,passed:7},
+  e:{schema:'zarc-studio.demo-e-live-report/1',legs:14,passed:14}};
  for(const demo of ['b','c','d','e']){
   const result=runCli(['--demo='+demo]);
-  assert.equal(result.status,1,'demo '+demo+' must not pretend to run');
-  const refusal=JSON.parse(result.stdout);
-  assert.equal(refusal.overall,'REFUSED');
-  assert.equal(refusal.refusals[0].id,'demo-'+demo);
-  assert.match(refusal.refusals[0].reason,/owned by workstream WS[234]/);
+  assert.equal(result.status,0,'demo '+demo+' must genuinely run, not be refused');
+  const summary=parseSummary(result.stdout);
+  assert.equal(summary.schema,DEMO_ENVIRONMENT_AGGREGATE_SCHEMA);
+  assert.equal(summary.mode,'single');
+  assert.deepEqual(summary.demos,[demo]);
+  assert.equal(summary.overall,'PASS',demo+' must pass');
+  const section=summary.perDemo[demo];
+  assert.equal(section.schema,expected[demo].schema);
+  assert.equal(section.legs,expected[demo].legs,demo+' leg count');
+  assert.equal(section.passed,expected[demo].passed,demo+' passed legs');
+  assert.match(section.reportContentSha256,/^[\da-f]{64}$/);
+  if(demo==='b'){
+   // The orchestrator-consumption dependency is recorded, never faked away.
+   assert.equal(summary.refusals,1);
+  }
  }
 });
 
 test('the bridge transport is refused with its Linux/CI reason',()=>{
  const result=runCli(['--transport=bridge']);
  assert.equal(result.status,1);
- const refusal=JSON.parse(result.stdout);
+ const refusal=parseSummary(result.stdout);
  assert.equal(refusal.overall,'REFUSED');
  assert.equal(refusal.refusals[0].id,'transport-bridge');
  assert.match(refusal.refusals[0].reason,/Linux/);
 });
 
-test('--demo=all runs A and records the four sibling refusals',()=>{
- const dir=mkdtempSync(join(tmpdir(),'ws1-demo-a-all-'));
+// RETARGETED (demo-orchestrator integration): --demo=all no longer runs only
+// Demo A with sibling refusals — it drives all five demos in ONE process in the
+// blueprint demo order and emits the /2 aggregate. The refusal count drops from
+// 6 (2 kernel + 4 sibling refusals) to 1 (the recorded Demo B
+// orchestrator-consumption dependency); the kernel's own honest refusals stay
+// embedded in the Demo A section.
+test('--demo=all drives all five demos in one process under schema /2',()=>{
+ const dir=mkdtempSync(join(tmpdir(),'demo-orch-all-'));
  try{
-  const result=runCli(['--demo=all','--out',join(dir,'r.json')]);
+  const out=join(dir,'r.json');
+  const result=runCli(['--demo=all','--out',out]);
   assert.equal(result.status,0,result.stderr);
-  const summary=JSON.parse(result.stdout);
+  const summary=parseSummary(result.stdout);
+  assert.equal(summary.schema,DEMO_ENVIRONMENT_AGGREGATE_SCHEMA);
+  assert.equal(summary.mode,'all');
+  assert.deepEqual(summary.demos,[...DEMO_ORDER]);
   assert.equal(summary.overall,'PASS');
-  assert.equal(summary.refusals,6,'kernel refusals (2) plus the four sibling-demo refusals are all reported');
+  for(const demo of DEMO_ORDER)assert.equal(summary.perDemo[demo].overall,'PASS',demo);
+  assert.equal(summary.perDemo.a.legs,20);
+  assert.equal(summary.perDemo.a.passed,17);
+  assert.equal(summary.refusals,1,'the recorded Demo B ws1-consumption dependency');
+  const report=JSON.parse(readFileSync(out,'utf8'));
+  assert.equal(report.schema,DEMO_ENVIRONMENT_AGGREGATE_SCHEMA);
+  assert.equal(report.acceptance,'NOT RUN');
+  assert.equal(report.informationClass,'SIMULATED');
+  assert.equal(report.basis,'simulated');
+  assert.deepEqual(report.demoOrder,[...DEMO_ORDER]);
+  assert.deepEqual(report.kernelBuildOrder,['project','twin','physics','sensor','adas','comm','measurement','diagnostics','runtime']);
+  // Every embedded report keeps its own committed schema.
+  assert.equal(report.reports.a.schema,'zarc-studio.demo-environment-report/1');
+  assert.equal(report.reports.b.schema,'zarc-studio.demo-b-live-report/1');
+  assert.equal(report.reports.c.schema,'zarc-studio.demo-c-live/1');
+  assert.equal(report.reports.d.schema,'zarc-studio.demo-d-live/1');
+  assert.equal(report.reports.e.schema,'zarc-studio.demo-e-live-report/1');
+  // The honest boundaries survive the aggregation.
+  assert.equal(report.reports.c.evidence_class,'FIXTURE');
+  assert.equal(report.reports.c.real_interop,false);
+  assert.equal(report.reports.b.classification,'SIMULATION_ONLY');
+  assert.equal(report.reports.e.informationClass,'SIMULATED');
+  assert.equal(report.reports.a.acceptance,'NOT RUN');
+  const ws1=report.refusals.find(r=>r.id==='ws1-consumption-b');
+  assert.ok(ws1,'the Demo B orchestrator-consumption dependency is recorded');
+  assert.equal(report.reports.b.ws1Integration.status,'PENDING_WS1');
+  assert.equal(report.reports.b.ws1Integration.recordedNotFaked,true);
+  const digest=createHash('sha256').update(readFileSync(out)).digest('hex');
+  assert.equal(digest,summary.reportSha256,'the summary hash matches the written artifact bytes');
+ }finally{rmSync(dir,{recursive:true,force:true});}
+});
+
+test('two --demo=all runs regenerate the aggregate byte-identically',()=>{
+ const dir=mkdtempSync(join(tmpdir(),'demo-orch-det-'));
+ try{
+  const first=runCli(['--demo=all','--out',join(dir,'r1.json')]);
+  const second=runCli(['--demo=all','--out',join(dir,'r2.json')]);
+  assert.equal(first.status,0,first.stderr);
+  assert.equal(second.status,0,second.stderr);
+  const a=parseSummary(first.stdout),b=parseSummary(second.stdout);
+  assert.equal(a.reportSha256,b.reportSha256,'the aggregate artifact hash is identical across runs');
+  assert.equal(readFileSync(join(dir,'r1.json'),'utf8'),readFileSync(join(dir,'r2.json'),'utf8'));
  }finally{rmSync(dir,{recursive:true,force:true});}
 });
 
