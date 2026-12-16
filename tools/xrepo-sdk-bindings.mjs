@@ -141,9 +141,10 @@ export async function verifySdkBindings({ env = process.env, repositoryRoot } = 
  const source = await inspectOaifRoot({ env, repositoryRoot });
  const checks = [];
  const check = (id, status, detail) => checks.push({ id, status, detail });
- const skipAll = (status, detail) => {
-  for (const id of ['checkout-identity-and-pin', 'binding-surface-present', 'envelope-field-agreement', 'draft-vector-consumption', 'registry-agreement', 'd07-operation-coverage', 'unit-scale-agreement', 'delivery-experimental-pin', 'fail-closed-refusals']) {
-   check(id, status, detail);
+ const checkIds = ['checkout-identity-and-pin', 'binding-surface-present', 'envelope-field-agreement', 'draft-vector-consumption', 'registry-agreement', 'd07-operation-coverage', 'unit-scale-agreement', 'delivery-experimental-pin', 'fail-closed-refusals'];
+ const skipAll = (status, detail, except = []) => {
+  for (const id of checkIds) {
+   if (!except.includes(id)) check(id, status, detail);
   }
  };
 
@@ -156,7 +157,7 @@ export async function verifySdkBindings({ env = process.env, repositoryRoot } = 
   check('checkout-identity-and-pin', 'fail',
    'sibling OAIF checkout is at revision ' + source.revision + ', not the pinned ' + PINNED_OAIF_REVISION +
    '; binding verification is fail-closed and refuses to evaluate bindings at an unpinned revision. Update the sibling checkout to the pinned revision or re-pin after review.');
-  skipAll('skipped', 'revision pin not matched; bindings were not evaluated');
+  skipAll('skipped', 'revision pin not matched; bindings were not evaluated', ['checkout-identity-and-pin']);
   return finish({ source, checks });
  }
  check('checkout-identity-and-pin', 'pass',
@@ -171,6 +172,7 @@ export async function verifySdkBindings({ env = process.env, repositoryRoot } = 
   surface.push({ path, status: result.status });
   if (result.status !== 'available') {
    check('binding-surface-present', 'fail', 'OAIF binding artifact ' + path + ' is ' + result.status + ': ' + result.reason);
+   skipAll('skipped', 'binding surface incomplete at the pinned revision', ['checkout-identity-and-pin', 'binding-surface-present']);
    return finish({ source, checks });
   }
  }
@@ -195,11 +197,13 @@ export async function verifySdkBindings({ env = process.env, repositoryRoot } = 
   const artifact = artifactAt(path);
   if (!artifact || artifact.status !== 'consumed' || !Array.isArray(artifact.rows) || artifact.rows.length === 0) {
    check('draft-vector-consumption', 'fail', 'Studio consumer did not consume ' + path + ': ' + (artifact ? artifact.status + ' ' + (artifact.reason ?? '') : 'artifact absent from the consumption report'));
+   skipAll('skipped', 'draft vector consumption failed', ['checkout-identity-and-pin', 'binding-surface-present', 'draft-vector-consumption']);
    return finish({ source, checks });
   }
   const admitted = artifact.rows.filter(row => row.expected === true);
   if (admitted.length === 0 || admitted.some(row => !row.record || typeof row.record !== 'object')) {
    check('draft-vector-consumption', 'fail', 'Studio consumer projected no admitted record rows for ' + path);
+   skipAll('skipped', 'draft vector consumption failed', ['checkout-identity-and-pin', 'binding-surface-present', 'draft-vector-consumption']);
    return finish({ source, checks });
   }
   vectorRows.push({ path, rows: artifact.row_count, admitted: admitted.length, digest: artifact.digest });
