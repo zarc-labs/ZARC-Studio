@@ -199,7 +199,7 @@ export function peripheralTick(previous,input,config,project,dtMs){
  * so selection reuses the upstream ZARC providers (B06/B07 seam) instead of
  * competing with them. Studio never emulates, flashes or executes firmware here.
  * Memory bounds are logical planning limits, not hardware or emulator truths. */
-export const VIRTUAL_TARGET_LIMITS=Object.freeze({ramKib:[64,262144],flashKib:[64,262144],ecus:4});
+export const VIRTUAL_TARGET_LIMITS=Object.freeze({ramKib:Object.freeze([64,262144]),flashKib:Object.freeze([64,262144]),ecus:4});
 export const VIRTUAL_BOARD_TARGETS=Object.freeze({
   'qemu-cortex-m3':Object.freeze({bridgeProfile:'qemu-zephyr-native',emulatorBoard:'qemu_cortex_m3',processorProfile:Object.freeze({isa:'arm32',core:'cortex-m3',acceleration:'none'}),roles:null,trustedInputs:Object.freeze(['workspace','sdk','binary','binarySha256','board'])}),
   'qemu-riscv32':Object.freeze({bridgeProfile:'qemu-zephyr-native',emulatorBoard:'qemu_riscv32',processorProfile:Object.freeze({isa:'riscv32',core:'generic-rv32',acceleration:'none'}),roles:null,trustedInputs:Object.freeze(['workspace','sdk','binary','binarySha256','board'])}),
@@ -207,8 +207,8 @@ export const VIRTUAL_BOARD_TARGETS=Object.freeze({
 });
 export function normalizeVirtualTarget(target={}) {
   check(shape(target,['board','memory','operatingSystem','ecus'],['board']),'Invalid virtual target selection');
+  check(typeof target.board==='string'&&Object.hasOwn(VIRTUAL_BOARD_TARGETS,target.board),'Unknown virtual board target');
   const board=VIRTUAL_BOARD_TARGETS[target.board];
-  check(board!==undefined,'Unknown virtual board target');
   const memory=Object.hasOwn(target,'memory')?target.memory:{};
   check(shape(memory,['ramKib','flashKib'],[]),'Invalid virtual memory configuration');
   for(const name of ['ramKib','flashKib'])if(Object.hasOwn(memory,name))check(Number.isInteger(memory[name])&&finite(memory[name],...VIRTUAL_TARGET_LIMITS[name]),'Invalid virtual '+name);
@@ -217,7 +217,8 @@ export function normalizeVirtualTarget(target={}) {
   check(shape(operatingSystem,['kind'],['kind'])&&operatingSystem.kind==='zephyr','Only the upstream pinned Zephyr operating-system profile is admitted');
   const ecus=Object.hasOwn(target,'ecus')?target.ecus:{};
   check(shape(ecus,board.roles??[],[]),'Virtual ECU roles do not match the selected board');
-  check(Object.entries(ecus).every(([,id])=>idOK(id))&&Object.keys(ecus).length<=VIRTUAL_TARGET_LIMITS.ecus,'Invalid virtual ECU population');
+  const ids=Object.values(ecus);
+  check(ids.every(id=>idOK(id))&&ids.length<=VIRTUAL_TARGET_LIMITS.ecus&&new Set(ids).size===ids.length,'Invalid or duplicate virtual ECU population');
   return Object.freeze({board:target.board,bridgeProfile:board.bridgeProfile,emulatorBoard:board.emulatorBoard,processorProfile:board.processorProfile,memory:Object.freeze({ramKib,flashKib}),operatingSystem:Object.freeze({kind:operatingSystem.kind}),ecus:Object.freeze({...ecus})});
 }
 /** Deployment plan bound to one fixed runtime-bridge profile. Every execution
