@@ -933,6 +933,21 @@
       "rationale": "Reuse declarative fidelity, adapter and environment descriptors; no physical qualification is claimed."
     },
     {
+      "id": "vehicle-twin-function-models",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/physics-suspension.mjs",
+        "lab/physics-climate.mjs"
+      ],
+      "tests": [
+        "tests/de-suspension.test.mjs",
+        "tests/de-climate.test.mjs",
+        "tests/w2-twin-functions.test.mjs"
+      ],
+      "rationale": "Original W4 closure models: the suspension owning model (S11-10) and cabin HVAC model (S11-18) behind the twin functions; deterministic steps on admitted fidelity fixtures, simulated semantics only, no physical validation."
+    },
+    {
       "id": "physics-dynamics-models",
       "decision": "reuse",
       "layer": "domain",
