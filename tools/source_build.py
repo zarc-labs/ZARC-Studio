@@ -5,6 +5,7 @@ The optional debugger only runs the fixed local synthetic program. The optional
 CMake path configures and builds the same fixed fixture with a bounded parallel job count.
 """
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 from pathlib import Path
@@ -37,7 +38,7 @@ def tool_version(executable):
         return None
     try:
         result = subprocess.run([executable, "--version"], stdin=subprocess.DEVNULL,
-                                capture_output=True, timeout=10, check=False)
+                                capture_output=True, timeout=3, check=False)
         lines = result.stdout[:512].decode("utf-8", "replace").splitlines()
         return lines[0][:256] if lines else None
     except (OSError, subprocess.SubprocessError):
@@ -45,12 +46,14 @@ def tool_version(executable):
 
 
 def inventory():
-    entries = {}
-    for key, command in TOOLS.items():
-        executable = shutil.which(command[0])
-        entries[key] = {"available": bool(executable), "executable": executable,
-                        "version": tool_version(executable)}
-    return entries
+    executables = {key: shutil.which(command[0]) for key, command in TOOLS.items()}
+    # Version probes are independent and slow on some hosts; run them with a
+    # small worker pool and a hard per-tool timeout so discovery stays bounded.
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        versions = dict(zip(executables, pool.map(tool_version, executables.values())))
+    return {key: {"available": bool(executable), "executable": executable,
+                  "version": versions[key]}
+            for key, executable in executables.items()}
 
 
 def build_fixture(compiler, variant):
