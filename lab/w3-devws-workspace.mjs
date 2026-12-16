@@ -39,12 +39,12 @@ export const LANGUAGE_SUPPORT = Object.freeze({
   rust: Object.freeze({id: 'rust', highlighting: true, completion: true, symbols: true, references: true, diagnostics: 'delegated-to-native-host', build: 'delegated-to-native-host'}),
   javascript: Object.freeze({id: 'javascript', highlighting: true, completion: true, symbols: true, references: true, diagnostics: 'delegated-to-native-host', build: 'delegated-to-native-host'}),
   typescript: Object.freeze({id: 'typescript', highlighting: true, completion: true, symbols: true, references: true, diagnostics: 'delegated-to-native-host', build: 'delegated-to-native-host'}),
-  json: Object.freeze({id: 'json', highlighting: true, completion: true, symbols: false, references: true, diagnostics: 'delegated-to-native-host', build: 'not-applicable'}),
-  yaml: Object.freeze({id: 'yaml', highlighting: true, completion: false, symbols: false, references: true, diagnostics: 'delegated-to-native-host', build: 'not-applicable'}),
-  xml: Object.freeze({id: 'xml', highlighting: true, completion: false, symbols: false, references: true, diagnostics: 'delegated-to-native-host', build: 'not-applicable'}),
-  cmake: Object.freeze({id: 'cmake', highlighting: true, completion: false, symbols: false, references: true, diagnostics: 'delegated-to-native-host', build: 'delegated-to-native-host'}),
-  kconfig: Object.freeze({id: 'kconfig', highlighting: true, completion: false, symbols: false, references: true, diagnostics: 'delegated-to-native-host', build: 'not-applicable'}),
-  devicetree: Object.freeze({id: 'devicetree', highlighting: true, completion: false, symbols: false, references: true, diagnostics: 'delegated-to-native-host', build: 'not-applicable'}),
+  json: Object.freeze({id: 'json', highlighting: true, completion: true, symbols: true, references: true, diagnostics: 'delegated-to-native-host', build: 'not-applicable'}),
+  yaml: Object.freeze({id: 'yaml', highlighting: true, completion: true, symbols: true, references: true, diagnostics: 'delegated-to-native-host', build: 'not-applicable'}),
+  xml: Object.freeze({id: 'xml', highlighting: true, completion: true, symbols: true, references: true, diagnostics: 'delegated-to-native-host', build: 'not-applicable'}),
+  cmake: Object.freeze({id: 'cmake', highlighting: true, completion: true, symbols: true, references: true, diagnostics: 'delegated-to-native-host', build: 'delegated-to-native-host'}),
+  kconfig: Object.freeze({id: 'kconfig', highlighting: true, completion: true, symbols: true, references: true, diagnostics: 'delegated-to-native-host', build: 'not-applicable'}),
+  devicetree: Object.freeze({id: 'devicetree', highlighting: true, completion: true, symbols: true, references: true, diagnostics: 'delegated-to-native-host', build: 'not-applicable'}),
   text: Object.freeze({id: 'text', highlighting: false, completion: false, symbols: false, references: false, diagnostics: 'not-applicable', build: 'not-applicable'}),
 });
 const KEYWORDS = Object.freeze({
@@ -56,7 +56,7 @@ const KEYWORDS = Object.freeze({
   typescript: 'abstract any as asserts async await break case catch class const continue declare default delete do else enum export extends false finally for function get if implements import in infer instanceof interface is keyof let module namespace never new null of readonly return satisfies set static super switch this throw true try type typeof undefined unknown var while yield'.split(' '),
   json: 'true false null'.split(' '),
   yaml: 'true false null yes no on off'.split(' '),
-  xml: [], cmake: 'add_library add_executable add_subdirectory target_link_libraries cmake_minimum_required project set if endif foreach endforeach option'.split(' '),
+  xml: [], cmake: 'add_library add_executable add_custom_target add_subdirectory target_link_libraries cmake_minimum_required project set if endif foreach endforeach option'.split(' '),
   kconfig: 'config menuconfig endmenu choice endchoice default help tristate bool depends on select range'.split(' '),
   devicetree: [], text: [],
 });
@@ -175,6 +175,44 @@ function positionOf(starts, offset) {
   return Object.freeze({line: lo, character: offset - starts[lo]});
 }
 
+/* §33-30 Config-language completion passes: bounded lexical candidate mining
+ * (document keys, tag/node names). Lexical only — no schema or semantic
+ * inference is claimed. */
+function configCompletionCandidates(source, language) {
+  const candidates = [];
+  const add = (label, kind) => { if (typeof label === 'string' && label.length > 0 && label.length <= 128) candidates.push({label, kind}); };
+  if (language === 'json') {
+    const tokens = tokenize(source, 'json');
+    for (let i = 0; i < tokens.length; i++) {
+      const t = tokens[i];
+      if (t.kind !== 'string') continue;
+      const next = tokens[i + 1];
+      if (!next || source.slice(next.start, next.end) !== ':') continue;
+      add(source.slice(t.start + 1, t.end - 1), 'key');
+    }
+  } else if (language === 'yaml') {
+    let offset = 0;
+    for (const line of source.split('\n')) {
+      const m = /^[ \t]*([A-Za-z_][A-Za-z0-9_-]*):/.exec(line);
+      if (m) add(m[1], 'key');
+      offset += line.length + 1;
+    }
+  } else if (language === 'xml') {
+    for (const m of source.matchAll(/<\/?([A-Za-z_][A-Za-z0-9_.-]*)/g)) add(m[1], 'element');
+  } else if (language === 'devicetree') {
+    const stripped = stripComments(source);
+    for (const m of stripped.matchAll(/(?:^|[\n;{}])\s*([A-Za-z_][A-Za-z0-9_.@\/-]*)\s*\{/g)) add(m[1], 'node');
+  }
+  const seen = new Set();
+  return candidates.filter(c => !seen.has(c.label) && seen.add(c.label));
+}
+function stripComments(source) {
+  return source
+    .replace(/<!--[\s\S]*?-->/g, m => m.replace(/[^\n]/g, ' '))
+    .replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' '))
+    .replace(/\/\/[^\n]*/g, m => ' '.repeat(m.length));
+}
+
 /* §33-05 Code completion: keywords plus document identifiers over the typed
  * prefix. Bounded, deterministic, sorted; no semantic inference is claimed. */
 export function complete(source, language, offset) {
@@ -187,6 +225,12 @@ export function complete(source, language, offset) {
   const seen = new Set();
   const candidates = [];
   for (const word of KEYWORDS[language]) if (word.startsWith(prefix) && !seen.has(word)) { seen.add(word); candidates.push({label: word, kind: 'keyword'}); }
+  // Config-language candidates are claimed before generic identifiers so that
+  // keys/elements/nodes keep their structural kind instead of 'identifier'.
+  for (const c of configCompletionCandidates(source, language)) {
+    if (!c.label.startsWith(prefix) || seen.has(c.label)) continue;
+    seen.add(c.label); candidates.push(c);
+  }
   for (const t of tokens) if (t.kind === 'identifier') {
     const word = source.slice(t.start, t.end);
     if (word.startsWith(prefix) && word !== prefix && !seen.has(word)) { seen.add(word); candidates.push({label: word, kind: 'identifier'}); }
@@ -203,17 +247,62 @@ const SYMBOL_RULES = Object.freeze({
   rust: {fn: 'function', struct: 'type', enum: 'type', trait: 'trait', mod: 'module'},
   javascript: {function: 'function', class: 'class'},
   typescript: {function: 'function', class: 'class', interface: 'type', enum: 'type', namespace: 'namespace'},
+  cmake: {add_library: 'function', add_executable: 'function', add_custom_target: 'function', project: 'function', set: 'variable', option: 'variable'},
+  kconfig: {config: 'config', menuconfig: 'config', choice: 'choice'},
 });
+/* §33-30 Config-language symbol extractors: keys, elements and nodes mined
+ * lexically from the document. Bounded and deterministic; no schema parsing. */
+const CONFIG_SYMBOL_LANGUAGES = Object.freeze(['json', 'yaml', 'xml', 'devicetree']);
+function configSymbols(source, language) {
+  const starts = sourceLineIndex(source);
+  const found = [];
+  const add = (name, kind, offset) => {
+    if (found.length >= WORKSPACE_LIMITS.symbols) return;
+    found.push(Object.freeze({name, kind, ...positionOf(starts, offset)}));
+  };
+  if (language === 'json') {
+    const tokens = tokenize(source, 'json');
+    for (let i = 0; i < tokens.length; i++) {
+      const t = tokens[i];
+      if (t.kind !== 'string') continue;
+      const next = tokens[i + 1];
+      if (!next || source.slice(next.start, next.end) !== ':') continue;
+      add(source.slice(t.start + 1, t.end - 1), 'key', t.start);
+    }
+  } else if (language === 'yaml') {
+    let offset = 0;
+    for (const line of source.split('\n')) {
+      const m = /^[ \t]*([A-Za-z_][A-Za-z0-9_-]*):/.exec(line);
+      if (m) add(m[1], 'key', offset + m.index + m[0].indexOf(m[1]));
+      offset += line.length + 1;
+    }
+  } else if (language === 'xml') {
+    for (const m of stripComments(source).matchAll(/<([A-Za-z_][A-Za-z0-9_.-]*)/g)) add(m[1], 'element', m.index + 1);
+  } else if (language === 'devicetree') {
+    for (const m of stripComments(source).matchAll(/(?:^|[\n;{}])\s*([A-Za-z_][A-Za-z0-9_.@\/-]*)\s*\{/g)) {
+      add(m[1], 'node', m.index + m[0].lastIndexOf(m[1]));
+    }
+  }
+  return Object.freeze(found);
+}
 export function symbols(source, language) {
+  check(Object.hasOwn(LANGUAGE_SUPPORT, language) && language !== 'text', `No symbol rules for ${language}`);
+  if (CONFIG_SYMBOL_LANGUAGES.includes(language)) return configSymbols(source, language);
   check(Object.hasOwn(SYMBOL_RULES, language), `No symbol rules for ${language}`);
   const tokens = tokenize(source, language);
   const starts = sourceLineIndex(source);
   const found = [];
-  for (let i = 0; i < tokens.length - 1 && found.length < WORKSPACE_LIMITS.symbols; i++) {
-    const t = tokens[i], next = tokens[i + 1];
-    if (t.kind !== 'keyword' || next.kind !== 'identifier') continue;
+  for (let i = 0; i < tokens.length && found.length < WORKSPACE_LIMITS.symbols; i++) {
+    const t = tokens[i];
+    if (t.kind !== 'keyword') continue;
     const kind = SYMBOL_RULES[language][source.slice(t.start, t.end)];
     if (!kind) continue;
+    // Command-style grammars (cmake) place the declared name behind '('; allow
+    // exactly one punctuation token between the keyword and the identifier.
+    let j = i + 1;
+    if (language === 'cmake' && j < tokens.length && tokens[j].kind === 'punctuation') j++;
+    const next = tokens[j];
+    if (!next || next.kind !== 'identifier') continue;
     if (language === 'python' && kind === 'function' && i > 0 && tokens[i - 1].kind === 'keyword' && source.slice(tokens[i - 1].start, tokens[i - 1].end) === 'async') { /* async def is a function */ }
     const pos = positionOf(starts, next.start);
     found.push(Object.freeze({name: source.slice(next.start, next.end), kind, line: pos.line, character: pos.character}));
@@ -365,6 +454,31 @@ export function diffLines(oldText, newText, context = WORKSPACE_LIMITS.diffConte
   });
   flush(changes.length);
   return Object.freeze({hunks: Object.freeze(hunks), identical: hunks.length === 0});
+}
+
+/* §33-20 Diff-visualization panel model: ordered render rows over the LCS
+ * diff engine, ready for a viewer. Bounded, deterministic; no VCS or host
+ * source action is performed. */
+export function buildDiffPanel(oldText, newText, context = WORKSPACE_LIMITS.diffContext) {
+  const diff = diffLines(oldText, newText, context);
+  const hunks = [];
+  const counts = {added: 0, removed: 0, context: 0};
+  for (const hunk of diff.hunks) {
+    const rows = [];
+    let oldStart = null, newStart = null;
+    for (const c of hunk.changes) {
+      if (c.oldLine !== undefined && oldStart === null) oldStart = c.oldLine;
+      if (c.newLine !== undefined && newStart === null) newStart = c.newLine;
+      if (c.kind === 'add') counts.added += 1; else if (c.kind === 'del') counts.removed += 1; else counts.context += 1;
+      rows.push(Object.freeze({kind: c.kind, prefix: c.kind === 'add' ? '+' : c.kind === 'del' ? '-' : ' ',
+        text: c.text, oldLine: c.oldLine ?? null, newLine: c.newLine ?? null}));
+      if (hunks.reduce((n, h) => n + h.rows.length, 0) + rows.length > WORKSPACE_LIMITS.diffLines) limit('Diff panel row limit exceeded');
+    }
+    hunks.push(Object.freeze({oldStart, newStart, rows: Object.freeze(rows)}));
+  }
+  return Object.freeze({schema: 'zarc-studio.diff-panel/1',
+    interpretation: 'workspace diff visualization model over the bounded LCS diff engine; local text only',
+    identical: diff.identical, hunks: Object.freeze(hunks), counts: Object.freeze(counts)});
 }
 
 /* §33-21 Dependency management: validated manifests and real cycle detection. */
