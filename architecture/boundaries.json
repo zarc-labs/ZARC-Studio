@@ -79,14 +79,14 @@
         "lab/vendor.mjs",
         "lab/viewport-cameras.mjs",
         "lab/virtual-hardware.mjs",
-        "lab/w3-interop-fmi.mjs",
-        "lab/w3-interop-models.mjs",
-        "lab/w3-sim-execution.mjs",
         "requirements/artifact-signature.mjs",
         "requirements/draft-model.mjs",
         "requirements/reqif.mjs",
         "requirements/trace-model.mjs",
         "requirements/upstream-applicability.mjs",
+        "lab/w3-interop-fmi.mjs",
+        "lab/w3-interop-models.mjs",
+        "lab/w3-sim-execution.mjs",
         "lab/comm-a2l.mjs",
         "lab/comm-asc.mjs",
         "lab/comm-bus.mjs",
@@ -126,7 +126,8 @@
         "lab/w3-perf-scene.mjs",
         "lab/w3-perf-stream.mjs",
         "lab/w3-reliability-runtime.mjs",
-        "lab/w3-security-gate.mjs"
+        "lab/w3-security-gate.mjs",
+        "lab/w3-assets-pipeline.mjs"
       ],
       "may_import": [
         "core"

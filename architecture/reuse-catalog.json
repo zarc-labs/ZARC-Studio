@@ -97,16 +97,18 @@
         "lab/legacy-format-metadata.mjs",
         "lab/standards-inventory.mjs",
         "lab/vendor.mjs",
-        "lab/gltf.mjs"
+        "lab/gltf.mjs",
+        "lab/w3-assets-pipeline.mjs"
       ],
       "tests": [
         "tests/agent06-interoperability.test.mjs",
         "tests/agent06-legacy-formats.test.mjs",
         "tests/agent06-standards-inventory.test.mjs",
         "tests/vendor.test.mjs",
-        "tests/gltf.test.mjs"
+        "tests/gltf.test.mjs",
+        "tests/w3-assets-pipeline.test.mjs"
       ],
-      "rationale": "Reuse bounded parsers and inventories only for their documented profiles."
+      "rationale": "Reuse bounded parsers and inventories only for their documented profiles. The W3-ASSETS pipeline adds bounded OBJ/STL/PLY import-export, deterministic mesh processing, collision proxies, registries and thumbnails, all fail-closed and reproducible."
     },
     {
       "id": "requirements",
