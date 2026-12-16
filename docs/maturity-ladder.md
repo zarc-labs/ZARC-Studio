@@ -41,10 +41,10 @@ Physical qualification remains out of scope per mission §62 and owner approval 
 | Level | Count |
 |---|---|
 | L0 | 0 |
-| L1 | 7 |
+| L1 | 14 |
 | L2 | 0 |
 | L3 | 0 |
-| L4 | 58 |
+| L4 | 51 |
 | L5 | 6 |
 | L6 | 0 |
 | L7 | 0 |
@@ -64,11 +64,11 @@ Physical qualification remains out of scope per mission §62 and owner approval 
 | STU-GOV-003 | DRAFT | NOT RUN | L1 | Defined | L1: register record with statement, acceptance and verification method |
 | STU-GOV-004 | DRAFT | NOT RUN | L1 | Defined | L1: register record with statement, acceptance and verification method |
 | STU-GOV-005 | DRAFT | NOT RUN | L4 | Integration candidate | L1: register record with statement, acceptance and verification method; L2: candidate design pin recorded in trace.json (Git identity not checked); L3: candidate source pins recorded in trace.json (Git identity not checked); L4: integration candidate through features STU-FEAT-029 |
-| STU-UX-001 | DRAFT | NOT RUN | L4 | Integration candidate | L1: register record with statement, acceptance and verification method; L2: candidate design pin recorded in trace.json (Git identity not checked); L3: candidate source pins recorded in trace.json (Git identity not checked); L4: integration candidate through features STU-FEAT-001, STU-FEAT-014 |
+| STU-UX-001 | DRAFT | NOT RUN | L1 | Defined | L1: register record with statement, acceptance and verification method |
 | STU-UX-002 | DRAFT | NOT RUN | L4 | Integration candidate | L1: register record with statement, acceptance and verification method; L2: candidate design pin recorded in trace.json (Git identity not checked); L3: candidate source pins recorded in trace.json (Git identity not checked); L4: integration candidate through features STU-FEAT-030 |
 | STU-UX-003 | DRAFT | NOT RUN | L4 | Integration candidate | L1: register record with statement, acceptance and verification method; L2: candidate design pin recorded in trace.json (Git identity not checked); L3: candidate source pins recorded in trace.json (Git identity not checked); L4: integration candidate through features STU-FEAT-030 |
-| STU-UX-004 | DRAFT | NOT RUN | L4 | Integration candidate | L1: register record with statement, acceptance and verification method; L2: candidate design pin recorded in trace.json (Git identity not checked); L3: candidate source pins recorded in trace.json (Git identity not checked); L4: integration candidate through features STU-FEAT-012 |
-| STU-UX-005 | DRAFT | NOT RUN | L4 | Integration candidate | L1: register record with statement, acceptance and verification method; L2: candidate design pin recorded in trace.json (Git identity not checked); L3: candidate source pins recorded in trace.json (Git identity not checked); L4: integration candidate through features STU-FEAT-001, STU-FEAT-010, STU-FEAT-016 |
+| STU-UX-004 | DRAFT | NOT RUN | L1 | Defined | L1: register record with statement, acceptance and verification method |
+| STU-UX-005 | DRAFT | NOT RUN | L1 | Defined | L1: register record with statement, acceptance and verification method |
 | STU-3D-001 | DRAFT | NOT RUN | L4 | Integration candidate | L1: register record with statement, acceptance and verification method; L2: candidate design pin recorded in trace.json (Git identity not checked); L3: candidate source pins recorded in trace.json (Git identity not checked); L4: integration candidate through features STU-FEAT-003 |
 | STU-3D-002 | DRAFT | NOT RUN | L4 | Integration candidate | L1: register record with statement, acceptance and verification method; L2: candidate design pin recorded in trace.json (Git identity not checked); L3: candidate source pins recorded in trace.json (Git identity not checked); L4: integration candidate through features STU-FEAT-003 |
 | STU-3D-003 | DRAFT | NOT RUN | L4 | Integration candidate | L1: register record with statement, acceptance and verification method; L2: candidate design pin recorded in trace.json (Git identity not checked); L3: candidate source pins recorded in trace.json (Git identity not checked); L4: integration candidate through features STU-FEAT-004 |
@@ -118,15 +118,15 @@ Physical qualification remains out of scope per mission §62 and owner approval 
 | STU-DATA-001 | TESTED | INTERNAL TEST | L5 | Automatically verified | L1: register record with statement, acceptance and verification method; L2: candidate design pin recorded in trace.json (Git identity not checked); L3: candidate source pins recorded in trace.json (Git identity not checked); L4: integration candidate through features STU-FEAT-011, STU-FEAT-013; L5: INTERNAL TEST record admitted by the register evidence validator |
 | STU-DATA-002 | DRAFT | NOT RUN | L4 | Integration candidate | L1: register record with statement, acceptance and verification method; L2: candidate design pin recorded in trace.json (Git identity not checked); L3: candidate source pins recorded in trace.json (Git identity not checked); L4: integration candidate through features STU-FEAT-011, STU-FEAT-013 |
 | STU-DATA-003 | DRAFT | NOT RUN | L4 | Integration candidate | L1: register record with statement, acceptance and verification method; L2: candidate design pin recorded in trace.json (Git identity not checked); L3: candidate source pins recorded in trace.json (Git identity not checked); L4: integration candidate through features STU-FEAT-014 |
-| STU-DATA-004 | DRAFT | NOT RUN | L4 | Integration candidate | L1: register record with statement, acceptance and verification method; L2: candidate design pin recorded in trace.json (Git identity not checked); L3: candidate source pins recorded in trace.json (Git identity not checked); L4: integration candidate through features STU-FEAT-033 |
+| STU-DATA-004 | DRAFT | NOT RUN | L1 | Defined | L1: register record with statement, acceptance and verification method |
 | STU-SAFE-001 | DRAFT | NOT RUN | L4 | Integration candidate | L1: register record with statement, acceptance and verification method; L2: candidate design pin recorded in trace.json (Git identity not checked); L3: candidate source pins recorded in trace.json (Git identity not checked); L4: integration candidate through features STU-FEAT-034 |
 | STU-SAFE-002 | DRAFT | NOT RUN | L4 | Integration candidate | L1: register record with statement, acceptance and verification method; L2: candidate design pin recorded in trace.json (Git identity not checked); L3: candidate source pins recorded in trace.json (Git identity not checked); L4: integration candidate through features STU-FEAT-010 |
-| STU-SAFE-003 | DRAFT | NOT RUN | L4 | Integration candidate | L1: register record with statement, acceptance and verification method; L2: candidate design pin recorded in trace.json (Git identity not checked); L3: candidate source pins recorded in trace.json (Git identity not checked); L4: integration candidate through features STU-FEAT-013 |
+| STU-SAFE-003 | DRAFT | NOT RUN | L1 | Defined | L1: register record with statement, acceptance and verification method |
 | STU-SAFE-004 | DRAFT | NOT RUN | L4 | Integration candidate | L1: register record with statement, acceptance and verification method; L2: candidate design pin recorded in trace.json (Git identity not checked); L3: candidate source pins recorded in trace.json (Git identity not checked); L4: integration candidate through features STU-FEAT-028 |
-| STU-SAFE-005 | DRAFT | NOT RUN | L4 | Integration candidate | L1: register record with statement, acceptance and verification method; L2: candidate design pin recorded in trace.json (Git identity not checked); L3: candidate source pins recorded in trace.json (Git identity not checked); L4: integration candidate through features STU-FEAT-035 |
+| STU-SAFE-005 | DRAFT | NOT RUN | L1 | Defined | L1: register record with statement, acceptance and verification method |
 | STU-PERF-001 | DRAFT | NOT RUN | L4 | Integration candidate | L1: register record with statement, acceptance and verification method; L2: candidate design pin recorded in trace.json (Git identity not checked); L3: candidate source pins recorded in trace.json (Git identity not checked); L4: integration candidate through features STU-FEAT-036 |
 | STU-PERF-002 | DRAFT | NOT RUN | L4 | Integration candidate | L1: register record with statement, acceptance and verification method; L2: candidate design pin recorded in trace.json (Git identity not checked); L3: candidate source pins recorded in trace.json (Git identity not checked); L4: integration candidate through features STU-FEAT-036 |
-| STU-PERF-003 | DRAFT | NOT RUN | L4 | Integration candidate | L1: register record with statement, acceptance and verification method; L2: candidate design pin recorded in trace.json (Git identity not checked); L3: candidate source pins recorded in trace.json (Git identity not checked); L4: integration candidate through features STU-FEAT-009 |
+| STU-PERF-003 | DRAFT | NOT RUN | L1 | Defined | L1: register record with statement, acceptance and verification method |
 | STU-DOC-001 | DRAFT | NOT RUN | L1 | Defined | L1: register record with statement, acceptance and verification method |
 | STU-DOC-002 | DRAFT | NOT RUN | L1 | Defined | L1: register record with statement, acceptance and verification method |
 | STU-DOC-003 | TESTED | INTERNAL REVIEW | L1 | Defined | L1: register record with statement, acceptance and verification method |
@@ -147,10 +147,10 @@ not a signed build, and Architecture and Release Decision stay honest gaps until
 per-requirement architecture records and an owner release decision exist.
 | Requirement | 71 | 0 | 0 | 0 |
 | Architecture | 0 | 0 | 0 | 71 |
-| Design | 0 | 63 | 0 | 8 |
-| Source Code | 0 | 63 | 0 | 8 |
-| Build Artifact | 0 | 43 | 0 | 28 |
-| Test Case | 0 | 63 | 5 | 3 |
+| Design | 0 | 56 | 0 | 15 |
+| Source Code | 0 | 56 | 0 | 15 |
+| Build Artifact | 0 | 48 | 0 | 23 |
+| Test Case | 0 | 56 | 12 | 3 |
 | Test Execution | 6 | 0 | 0 | 65 |
 | Verification Evidence | 9 | 0 | 0 | 62 |
 | Result | 9 | 0 | 0 | 62 |
@@ -163,11 +163,11 @@ Recorded blockers and limitations per requirement:
 - STU-GOV-003: verification evidence NOT RUN; no recorded design candidate; no recorded source candidate; chain gap: no build artifact, release decision or owner approval recorded
 - STU-GOV-004: verification evidence NOT RUN; no recorded design candidate; no recorded source candidate; chain gap: no build artifact, release decision or owner approval recorded
 - STU-GOV-005: verification evidence NOT RUN; chain gap: no build artifact, release decision or owner approval recorded
-- STU-UX-001: verification evidence NOT RUN; chain gap: no build artifact, release decision or owner approval recorded
+- STU-UX-001: verification evidence NOT RUN; no recorded design candidate; no recorded source candidate; chain gap: no build artifact, release decision or owner approval recorded
 - STU-UX-002: verification evidence NOT RUN; chain gap: no build artifact, release decision or owner approval recorded
 - STU-UX-003: verification evidence NOT RUN; chain gap: no build artifact, release decision or owner approval recorded
-- STU-UX-004: verification evidence NOT RUN; chain gap: no build artifact, release decision or owner approval recorded
-- STU-UX-005: verification evidence NOT RUN; chain gap: no build artifact, release decision or owner approval recorded
+- STU-UX-004: verification evidence NOT RUN; no recorded design candidate; no recorded source candidate; chain gap: no build artifact, release decision or owner approval recorded
+- STU-UX-005: verification evidence NOT RUN; no recorded design candidate; no recorded source candidate; chain gap: no build artifact, release decision or owner approval recorded
 - STU-3D-001: verification evidence NOT RUN; chain gap: no build artifact, release decision or owner approval recorded
 - STU-3D-002: verification evidence NOT RUN; chain gap: no build artifact, release decision or owner approval recorded
 - STU-3D-003: verification evidence NOT RUN; chain gap: no build artifact, release decision or owner approval recorded
@@ -217,15 +217,15 @@ Recorded blockers and limitations per requirement:
 - STU-DATA-001: chain gap: no build artifact, release decision or owner approval recorded
 - STU-DATA-002: verification evidence NOT RUN; chain gap: no build artifact, release decision or owner approval recorded
 - STU-DATA-003: verification evidence NOT RUN; chain gap: no build artifact, release decision or owner approval recorded
-- STU-DATA-004: verification evidence NOT RUN; chain gap: no build artifact, release decision or owner approval recorded
+- STU-DATA-004: verification evidence NOT RUN; no recorded design candidate; no recorded source candidate; chain gap: no build artifact, release decision or owner approval recorded
 - STU-SAFE-001: verification evidence NOT RUN; chain gap: no build artifact, release decision or owner approval recorded
 - STU-SAFE-002: verification evidence NOT RUN; chain gap: no build artifact, release decision or owner approval recorded
-- STU-SAFE-003: verification evidence NOT RUN; chain gap: no build artifact, release decision or owner approval recorded
+- STU-SAFE-003: verification evidence NOT RUN; no recorded design candidate; no recorded source candidate; chain gap: no build artifact, release decision or owner approval recorded
 - STU-SAFE-004: verification evidence NOT RUN; chain gap: no build artifact, release decision or owner approval recorded
-- STU-SAFE-005: verification evidence NOT RUN; chain gap: no build artifact, release decision or owner approval recorded
+- STU-SAFE-005: verification evidence NOT RUN; no recorded design candidate; no recorded source candidate; chain gap: no build artifact, release decision or owner approval recorded
 - STU-PERF-001: verification evidence NOT RUN; chain gap: no build artifact, release decision or owner approval recorded
 - STU-PERF-002: verification evidence NOT RUN; chain gap: no build artifact, release decision or owner approval recorded
-- STU-PERF-003: verification evidence NOT RUN; chain gap: no build artifact, release decision or owner approval recorded
+- STU-PERF-003: verification evidence NOT RUN; no recorded design candidate; no recorded source candidate; chain gap: no build artifact, release decision or owner approval recorded
 - STU-DOC-001: verification evidence NOT RUN; no recorded design candidate; no recorded source candidate; chain gap: no build artifact, release decision or owner approval recorded
 - STU-DOC-002: verification evidence NOT RUN; no recorded design candidate; no recorded source candidate; chain gap: no build artifact, release decision or owner approval recorded
 - STU-DOC-003: no recorded design candidate; no recorded source candidate; internal review recorded; not automated verification (L5 requires INTERNAL TEST); chain gap: no build artifact, release decision or owner approval recorded

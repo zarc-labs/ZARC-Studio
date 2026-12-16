@@ -3,7 +3,7 @@
   "generated_by": "tools/maturity.py",
   "inputs": {
     "requirements/register.json": "3cdcbf5b3368d177ecb80e682281b75ba0c247b18bf840dee8fe32ac915ecbe5",
-    "requirements/trace.json": "79a7c10d5c7c176633c55fd04a980525c0083d98cb4daa600de77077dd0ea185",
+    "requirements/trace.json": "24e0cbd03d0ff6eb0d97a04da48257b9bd500f59bf08c9b211e4de384f6f4204",
     "requirements/features.json": "61e605c3151ade1277886b146cf73b9bf879b011961a6f783712e239f50741e1",
     "requirements/tasks.json": "26ba851b890ff31f7ead3732e3167c7d6cebcc28ea9bbf41eb9833989d2ec9d2",
     "requirements/evidence.json": "ac5771bcd6ebd7aad7b519cebf89dc90f62cd86e68225200a251a9ea9811e722",
@@ -410,12 +410,9 @@
     {
       "id": "STU-UX-001",
       "domain": "Experience",
-      "level": 4,
+      "level": 1,
       "basis": [
-        "L1: register record with statement, acceptance and verification method",
-        "L2: candidate design pin recorded in trace.json (Git identity not checked)",
-        "L3: candidate source pins recorded in trace.json (Git identity not checked)",
-        "L4: integration candidate through features STU-FEAT-001, STU-FEAT-014"
+        "L1: register record with statement, acceptance and verification method"
       ],
       "evidence": "NOT RUN",
       "register_status": "DRAFT",
@@ -431,10 +428,10 @@
       "chain": {
         "requirement": "LINKED",
         "architecture": "MISSING",
-        "design": "CANDIDATE_TRACE",
-        "source_code": "CANDIDATE_TRACE",
+        "design": "MISSING",
+        "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "CANDIDATE_TRACE",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -442,6 +439,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -533,12 +532,9 @@
     {
       "id": "STU-UX-004",
       "domain": "Experience",
-      "level": 4,
+      "level": 1,
       "basis": [
-        "L1: register record with statement, acceptance and verification method",
-        "L2: candidate design pin recorded in trace.json (Git identity not checked)",
-        "L3: candidate source pins recorded in trace.json (Git identity not checked)",
-        "L4: integration candidate through features STU-FEAT-012"
+        "L1: register record with statement, acceptance and verification method"
       ],
       "evidence": "NOT RUN",
       "register_status": "DRAFT",
@@ -574,10 +570,10 @@
       "chain": {
         "requirement": "LINKED",
         "architecture": "MISSING",
-        "design": "CANDIDATE_TRACE",
-        "source_code": "CANDIDATE_TRACE",
-        "build_artifact": "CANDIDATE_TRACE",
-        "test_case": "CANDIDATE_TRACE",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -585,18 +581,17 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
     {
       "id": "STU-UX-005",
       "domain": "Experience",
-      "level": 4,
+      "level": 1,
       "basis": [
-        "L1: register record with statement, acceptance and verification method",
-        "L2: candidate design pin recorded in trace.json (Git identity not checked)",
-        "L3: candidate source pins recorded in trace.json (Git identity not checked)",
-        "L4: integration candidate through features STU-FEAT-001, STU-FEAT-010, STU-FEAT-016"
+        "L1: register record with statement, acceptance and verification method"
       ],
       "evidence": "NOT RUN",
       "register_status": "DRAFT",
@@ -613,10 +608,10 @@
       "chain": {
         "requirement": "LINKED",
         "architecture": "MISSING",
-        "design": "CANDIDATE_TRACE",
-        "source_code": "CANDIDATE_TRACE",
+        "design": "MISSING",
+        "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "CANDIDATE_TRACE",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -624,6 +619,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -2194,7 +2191,7 @@
         "architecture": "MISSING",
         "design": "CANDIDATE_TRACE",
         "source_code": "CANDIDATE_TRACE",
-        "build_artifact": "MISSING",
+        "build_artifact": "CANDIDATE_TRACE",
         "test_case": "CANDIDATE_TRACE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
@@ -2313,7 +2310,7 @@
         "architecture": "MISSING",
         "design": "CANDIDATE_TRACE",
         "source_code": "CANDIDATE_TRACE",
-        "build_artifact": "MISSING",
+        "build_artifact": "CANDIDATE_TRACE",
         "test_case": "CANDIDATE_TRACE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
@@ -2471,7 +2468,7 @@
         "architecture": "MISSING",
         "design": "CANDIDATE_TRACE",
         "source_code": "CANDIDATE_TRACE",
-        "build_artifact": "MISSING",
+        "build_artifact": "CANDIDATE_TRACE",
         "test_case": "CANDIDATE_TRACE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
@@ -2580,7 +2577,7 @@
         "architecture": "MISSING",
         "design": "CANDIDATE_TRACE",
         "source_code": "CANDIDATE_TRACE",
-        "build_artifact": "MISSING",
+        "build_artifact": "CANDIDATE_TRACE",
         "test_case": "CANDIDATE_TRACE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
@@ -2626,7 +2623,7 @@
         "architecture": "MISSING",
         "design": "CANDIDATE_TRACE",
         "source_code": "CANDIDATE_TRACE",
-        "build_artifact": "MISSING",
+        "build_artifact": "CANDIDATE_TRACE",
         "test_case": "CANDIDATE_TRACE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
@@ -2641,12 +2638,9 @@
     {
       "id": "STU-DATA-004",
       "domain": "Projects",
-      "level": 4,
+      "level": 1,
       "basis": [
-        "L1: register record with statement, acceptance and verification method",
-        "L2: candidate design pin recorded in trace.json (Git identity not checked)",
-        "L3: candidate source pins recorded in trace.json (Git identity not checked)",
-        "L4: integration candidate through features STU-FEAT-033"
+        "L1: register record with statement, acceptance and verification method"
       ],
       "evidence": "NOT RUN",
       "register_status": "DRAFT",
@@ -2674,10 +2668,10 @@
       "chain": {
         "requirement": "LINKED",
         "architecture": "MISSING",
-        "design": "CANDIDATE_TRACE",
-        "source_code": "CANDIDATE_TRACE",
+        "design": "MISSING",
+        "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "CANDIDATE_TRACE",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -2685,6 +2679,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -2805,12 +2801,9 @@
     {
       "id": "STU-SAFE-003",
       "domain": "Trust",
-      "level": 4,
+      "level": 1,
       "basis": [
-        "L1: register record with statement, acceptance and verification method",
-        "L2: candidate design pin recorded in trace.json (Git identity not checked)",
-        "L3: candidate source pins recorded in trace.json (Git identity not checked)",
-        "L4: integration candidate through features STU-FEAT-013"
+        "L1: register record with statement, acceptance and verification method"
       ],
       "evidence": "NOT RUN",
       "register_status": "DRAFT",
@@ -2840,10 +2833,10 @@
       "chain": {
         "requirement": "LINKED",
         "architecture": "MISSING",
-        "design": "CANDIDATE_TRACE",
-        "source_code": "CANDIDATE_TRACE",
+        "design": "MISSING",
+        "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "CANDIDATE_TRACE",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -2851,6 +2844,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -2903,12 +2898,9 @@
     {
       "id": "STU-SAFE-005",
       "domain": "Trust",
-      "level": 4,
+      "level": 1,
       "basis": [
-        "L1: register record with statement, acceptance and verification method",
-        "L2: candidate design pin recorded in trace.json (Git identity not checked)",
-        "L3: candidate source pins recorded in trace.json (Git identity not checked)",
-        "L4: integration candidate through features STU-FEAT-035"
+        "L1: register record with statement, acceptance and verification method"
       ],
       "evidence": "NOT RUN",
       "register_status": "DRAFT",
@@ -2930,10 +2922,10 @@
       "chain": {
         "requirement": "LINKED",
         "architecture": "MISSING",
-        "design": "CANDIDATE_TRACE",
-        "source_code": "CANDIDATE_TRACE",
-        "build_artifact": "CANDIDATE_TRACE",
-        "test_case": "CANDIDATE_TRACE",
+        "design": "MISSING",
+        "source_code": "MISSING",
+        "build_artifact": "MISSING",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -2941,6 +2933,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -2984,7 +2978,7 @@
         "architecture": "MISSING",
         "design": "CANDIDATE_TRACE",
         "source_code": "CANDIDATE_TRACE",
-        "build_artifact": "MISSING",
+        "build_artifact": "CANDIDATE_TRACE",
         "test_case": "CANDIDATE_TRACE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
@@ -3046,7 +3040,7 @@
         "architecture": "MISSING",
         "design": "CANDIDATE_TRACE",
         "source_code": "CANDIDATE_TRACE",
-        "build_artifact": "MISSING",
+        "build_artifact": "CANDIDATE_TRACE",
         "test_case": "CANDIDATE_TRACE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
@@ -3061,12 +3055,9 @@
     {
       "id": "STU-PERF-003",
       "domain": "Performance",
-      "level": 4,
+      "level": 1,
       "basis": [
-        "L1: register record with statement, acceptance and verification method",
-        "L2: candidate design pin recorded in trace.json (Git identity not checked)",
-        "L3: candidate source pins recorded in trace.json (Git identity not checked)",
-        "L4: integration candidate through features STU-FEAT-009"
+        "L1: register record with statement, acceptance and verification method"
       ],
       "evidence": "NOT RUN",
       "register_status": "DRAFT",
@@ -3137,10 +3128,10 @@
       "chain": {
         "requirement": "LINKED",
         "architecture": "MISSING",
-        "design": "CANDIDATE_TRACE",
-        "source_code": "CANDIDATE_TRACE",
+        "design": "MISSING",
+        "source_code": "MISSING",
         "build_artifact": "MISSING",
-        "test_case": "CANDIDATE_TRACE",
+        "test_case": "CANDIDATE_FEATURE",
         "test_execution": "MISSING",
         "verification_evidence": "MISSING",
         "result": "MISSING",
@@ -3148,6 +3139,8 @@
       },
       "blockers": [
         "verification evidence NOT RUN",
+        "no recorded design candidate",
+        "no recorded source candidate",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -3283,10 +3276,10 @@
     "total": 71,
     "level_counts": {
       "L0": 0,
-      "L1": 7,
+      "L1": 14,
       "L2": 0,
       "L3": 0,
-      "L4": 58,
+      "L4": 51,
       "L5": 6,
       "L6": 0,
       "L7": 0
@@ -3311,26 +3304,26 @@
       },
       "Design": {
         "LINKED": 0,
-        "CANDIDATE_TRACE": 63,
+        "CANDIDATE_TRACE": 56,
         "CANDIDATE_FEATURE": 0,
-        "MISSING": 8
+        "MISSING": 15
       },
       "Source Code": {
         "LINKED": 0,
-        "CANDIDATE_TRACE": 63,
+        "CANDIDATE_TRACE": 56,
         "CANDIDATE_FEATURE": 0,
-        "MISSING": 8
+        "MISSING": 15
       },
       "Build Artifact": {
         "LINKED": 0,
-        "CANDIDATE_TRACE": 43,
+        "CANDIDATE_TRACE": 48,
         "CANDIDATE_FEATURE": 0,
-        "MISSING": 28
+        "MISSING": 23
       },
       "Test Case": {
         "LINKED": 0,
-        "CANDIDATE_TRACE": 63,
-        "CANDIDATE_FEATURE": 5,
+        "CANDIDATE_TRACE": 56,
+        "CANDIDATE_FEATURE": 12,
         "MISSING": 3
       },
       "Test Execution": {

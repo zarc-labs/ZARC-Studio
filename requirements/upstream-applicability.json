@@ -1,9 +1,9 @@
 {
   "schema": "studio.upstream-applicability/1",
   "basis": {
-    "upstream_snapshot_blob": "a10f1338b8194e9c49cf14cbe4db2e448240f6a5",
+    "upstream_snapshot_blob": "280c9788fbec72dcac0b1953698bdffb99de5f29",
     "studio_register_blob": "748e3af9a41ffd685b510675873fa0397498e9ff",
-    "upstream_commit": "9800eea6666e158f48b291eda43d99078f0bb36e"
+    "upstream_commit": "057cd9924db1937137b57ab36bf8e46653d74887"
   },
   "status": "CANDIDATE_REVIEW",
   "records": [
