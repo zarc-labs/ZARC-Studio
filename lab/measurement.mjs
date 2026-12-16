@@ -2,6 +2,7 @@
 import {createExecutionIdentity,createExecutionEvent,createExecutionCursor} from '../core/contracts.mjs';
 import {importVendorCapture} from './vendor.mjs';
 import {REFERENCE_DESCRIPTOR,REFERENCE_METADATA} from './simulation-reference.mjs';
+import {validateMapParameter} from './calibration-maps.mjs';
 
 // Read-only measurement payloads over the shared execution event envelope.
 // Source declarations are not authentication or physical qualification.
@@ -624,4 +625,135 @@ export async function importP01Campaign(bytes,{expectedSha256,expectedSourceRevi
  const sha=Array.from(new Uint8Array(await subtle.digest('SHA-256',retained)),n=>n.toString(16).padStart(2,'0')).join('');
  check(sha===expectedSha256,'P01 campaign digest mismatch');
  return admitP01Campaign(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(retained)),expectedSourceRevision,sha);
+}
+
+/* Mission §30 live acquisition: deterministic observation steps from an
+   admitted virtual/simulation source are appended into a retained
+   MeasurementSession. The source owns its clock; the acquisition never
+   reconstructs time from receipt, never re-qualifies a sample and never
+   invents a unit. The declared feed is a bounded deterministic virtual
+   environment — not a real-time hardware feed, not physical measurement and
+   not runtime authority. */
+export const LIVE_ACQUISITION_FEED=Object.freeze(['deterministic-step']);
+export const LIVE_ACQUISITION_NAMESPACE='zarc.virtual-environment';
+export function createLiveAcquisition({identity,provenance:origin,environment,clockDomain='simulation',capacity=1200,channels=null}={}){
+ const id=createExecutionIdentity(identity);
+ const source=provenance(origin);
+ check(environment&&plain(environment)&&typeof environment.step==='function'&&typeof environment.definedState==='function','Live acquisition requires a deterministic step source');
+ const defined=environment.definedState();
+ check(Array.isArray(defined)&&defined.length>0&&defined.length<=MAX_SIGNALS,'Invalid virtual channel inventory');
+ check(plain(channels),'A declared channel inventory (source identity and unit per channel) is required; nothing is inferred');
+ const declared=new Map();
+ for(const channel of defined){
+  check(plain(channel)&&domain(channel.channelId),'Invalid virtual channel identity');
+  check(!declared.has(channel.channelId),'Duplicate virtual channel declaration');
+  check(Object.hasOwn(channels,channel.channelId),'A declared channel inventory entry is required for '+channel.channelId);
+  const entry=channels[channel.channelId];
+  check(plain(entry),'Invalid declared channel entry');
+  const entryKeys=Object.keys(entry).sort();
+  check(entryKeys.length===2&&entryKeys[0]==='ecuId'&&entryKeys[1]==='unit','Unsupported declared channel field');
+  check(domain(entry.ecuId),'Invalid declared channel source identity');
+  check(txt(entry.unit,100),'Invalid declared channel unit');
+  declared.set(channel.channelId,{definition:{namespace:LIVE_ACQUISITION_NAMESPACE,schemaVersion:1,localId:channel.channelId,sourceId:entry.ecuId,clockDomain,type:'number',unit:entry.unit,min:null,max:null,staleAfterMs:null}});
+ }
+ check(Object.keys(channels).length===declared.size,'Undeclared channel supplied');
+ const catalog=createSignalCatalog([...declared.values()].map(entry=>entry.definition));
+ const keyByChannel=new Map([...declared].map(([channelId,entry])=>[channelId,signalKey(entry.definition)]));
+ const session=new MeasurementSession({identity:id,provenance:source,catalog,capacity});
+ let sequence=0,steps=0,lastTimeMs=null;
+ function step({timeMs}={}){
+  check(counter(timeMs),'Explicit caller-declared clock time required');
+  check(lastTimeMs===null||timeMs>lastTimeMs,'Live acquisition clock must advance');
+  const result=environment.step({timeMs});
+  check(plain(result)&&Array.isArray(result.observations),'Invalid step observation inventory');
+  const seen=new Set(),pending=[];
+  for(const observation of result.observations){
+   check(plain(observation)&&keyByChannel.has(observation.channelId),'Step observation references an unknown channel');
+   check(!seen.has(observation.channelId),'Duplicate step observation for one channel');
+   seen.add(observation.channelId);
+   check(observation.timeMs===timeMs,'Step observation clock does not match the declared step time');
+   const quality=QUALITY.includes(observation.quality)?observation.quality:'unknown';
+   const valid=quality==='valid';
+   check(valid?finite(observation.value):observation.value===null,'Step observation value and quality disagree');
+   pending.push({version:1,identity:id,sequence:sequence++,timestamp:{clockDomain,timeMs},type:'signal',payload:{schema:'zarc-studio.measurement/1',signalKey:keyByChannel.get(observation.channelId),quality,value:valid?observation.value:null}});
+  }
+  check(seen.size===catalog.length,'Step did not observe every declared channel');
+  for(const event of pending)session.append(event);
+  steps++;lastTimeMs=timeMs;
+  return Object.freeze({schema:'zarc-studio.live-acquisition-step/1',feed:LIVE_ACQUISITION_FEED[0],informationClass:'SIMULATED',timeMs,step:steps,appended:pending.length,activeFaults:Array.isArray(result.activeFaults)?result.activeFaults.length:null,isolationLabel:typeof result.isolationLabel==='string'?result.isolationLabel:null,acceptance:'NOT RUN'});
+ }
+ return Object.freeze({
+  step,
+  export:()=>session.export(),
+  monitor:clock=>session.monitor(clock),
+  catalog:()=>copy(catalog),
+  feed:LIVE_ACQUISITION_FEED[0],
+  summary(){
+   const record=session.export();
+   return Object.freeze({schema:'zarc-studio.live-acquisition/1',feed:LIVE_ACQUISITION_FEED[0],informationClass:'SIMULATED',steps,lastTimeMs,retained:record.events.length,capacity:record.capacity,dropped:record.dropped,droppedSignals:record.droppedSignals,clockDomain,acceptance:'NOT RUN',note:'Deterministic simulated observation steps retained in a measurement session; not a real-time hardware feed and not physical measurement.'});
+  },
+  limitations:Object.freeze([
+   'The feed is a deterministic virtual step source; no real-time, hardware or physical timing is claimed.',
+   'Channel source identities and units are caller-declared; the acquisition never infers them from a value.',
+   'A sample keeps the quality the source declared; nothing here re-qualifies or interpolates it.'
+  ])
+ });
+}
+
+/* Mission §30 independent scaling pipeline: a declared, bounded unit scaling
+   applied as a separate derivation step over signal-catalog units and
+   calibration-map axis units. A retained recording always keeps its declared
+   units; every scaled value carries the source unit, the declared factor, the
+   offset and the target unit and is labelled as a declared derivation, never
+   as a measurement. */
+export const SCALING_SCHEMA='zarc-studio.measurement-scaling/1';
+export const MAX_SCALING_RULES=MAX_SIGNALS;
+const SCALING_FIELDS=Object.freeze(['factor','offset','signalKey','sourceUnit','targetUnit']);
+export function createScalingPipeline({rules=[]}={}){
+ check(Array.isArray(rules)&&rules.length<=MAX_SCALING_RULES,'Invalid scaling rule inventory');
+ const byKey=new Map();
+ for(const rule of rules){
+  check(plain(rule),'Invalid scaling rule');
+  const keys=Object.keys(rule).sort();
+  check(keys.length===SCALING_FIELDS.length&&SCALING_FIELDS.every(k=>keys.includes(k)),'Unsupported scaling rule field');
+  check(txt(rule.signalKey,512),'Invalid scaling signal key');
+  check(typeof rule.factor==='number'&&Number.isFinite(rule.factor)&&rule.factor!==0&&Math.abs(rule.factor)<=1e6,'Invalid scaling factor');
+  check(typeof rule.offset==='number'&&Number.isFinite(rule.offset)&&Math.abs(rule.offset)<=1e9,'Invalid scaling offset');
+  check(txt(rule.sourceUnit,100)&&txt(rule.targetUnit,100),'Invalid scaling units');
+  check(!byKey.has(rule.signalKey),'Duplicate scaling rule for one signal');
+  byKey.set(rule.signalKey,Object.freeze({signalKey:rule.signalKey,factor:rule.factor,offset:rule.offset,sourceUnit:rule.sourceUnit,targetUnit:rule.targetUnit}));
+ }
+ const frozen=Object.freeze([...byKey.values()]);
+ function rule(signalKey){
+  check(txt(signalKey,512),'Invalid scaling signal key');
+  return byKey.get(signalKey)??null;
+ }
+ function scale(definition,value,quality='valid'){
+  const key=signalKey(definition);
+  const active=rule(key);
+  if(!active)return null;
+  check(active.sourceUnit===definition.unit,'Scaling rule source unit does not match the signal catalog unit');
+  check(QUALITY.includes(quality),'Invalid sample quality');
+  check(quality==='valid'?finite(value):value===null,'Scaled value and quality disagree');
+  return Object.freeze({schema:SCALING_SCHEMA,signalKey:key,sourceUnit:active.sourceUnit,targetUnit:active.targetUnit,factor:active.factor,offset:active.offset,quality,value:quality==='valid'?active.factor*value+active.offset:null,derivation:'declared-scaling-not-measured'});
+ }
+ function scaleSeries(record,key){
+  const active=rule(key);
+  check(active,'No declared scaling rule for this signal');
+  const series=signalSeries(record,key);
+  check(['number','integer'].includes(series.definition.type),'Scaling requires a numeric signal');
+  check(active.sourceUnit===series.definition.unit,'Scaling rule source unit does not match the signal catalog unit');
+  return Object.freeze({schema:SCALING_SCHEMA+'-series',signalKey:key,definition:series.definition,identity:series.identity,provenance:series.provenance,sourceUnit:active.sourceUnit,targetUnit:active.targetUnit,factor:active.factor,offset:active.offset,derivation:'declared-scaling-not-measured',points:series.points.map(p=>Object.freeze({sequence:p.sequence,timeMs:p.timestamp.timeMs,quality:p.quality,value:p.quality==='valid'?p.value:null,scaledValue:p.quality==='valid'?active.factor*p.value+active.offset:null}))});
+ }
+ function scaleCalibrationAxis(parameter,signalKey){
+  const map=validateMapParameter(parameter);
+  const active=rule(signalKey);
+  check(active,'Calibration axis scaling requires a declared scaling rule');
+  check(active.factor>0,'Calibration axis scaling requires a positive factor');
+  return validateMapParameter({...map,axes:map.axes.map(axis=>{
+   check(axis.unit===active.sourceUnit,'Calibration axis unit does not match the scaling source unit');
+   return {unit:active.targetUnit,points:axis.points.map(p=>p*active.factor+active.offset)};
+  })});
+ }
+ return Object.freeze({rules:()=>frozen.map(r=>({...r})),rule,scale,scaleSeries,scaleCalibrationAxis,limit:MAX_SCALING_RULES});
 }
