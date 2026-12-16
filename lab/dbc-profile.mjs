@@ -310,3 +310,138 @@ export function parseArxmlProfile(text){
     interpretation:"strict declared AUTOSAR r4.0 default-namespace CAN subset; ignored elements are counted, never interpreted; no schema conformance or physical semantics claimed",
     limitations:["one element per line; comments, DOCTYPE, prefixed namespaces and self-closing tags are unsupported","MSB-first packing and transfer properties beyond PENDING/TRIGGERED are unsupported","N-PDU and SECURED-I-PDU references are recorded but not extracted","ignored elements are not validated"]};
 }
+
+// ---------------------------------------------------------------------------
+// Bounded ARXML writer (closure wave W7; mission §29, item S29-03).
+// Emits exactly the declared AUTOSAR r4.0 default-namespace CAN subset that
+// parseArxmlProfile admits above, so parse(export(parse(document))) is stable.
+// This is a bounded writer for the supported CAN subset only — never full
+// ARXML: no schema conformance, no elements outside the tracked subset are
+// invented, and any profile the parser itself would refuse is refused here.
+// ---------------------------------------------------------------------------
+export function exportArxmlProfile(profile){
+  const fail=why=>{throw new TypeError(`ARXML write: ${why}`);};
+  const NS="http://autosar.org/schema/r4.0";
+  const RE_NAME=/^[A-Za-z_][A-Za-z0-9_.-]{0,63}$/;
+  const RE_PATH=/^\/[A-Za-z0-9_][A-Za-z0-9_.\/-]*$/;
+  if(!profile||typeof profile!=="object"||Array.isArray(profile))fail("expected a parsed ARXML profile object");
+  if(profile.profile!=="zarc-studio.arxml-can-profile/1")fail("expected a zarc-studio.arxml-can-profile/1 profile");
+  if(profile.rootNamespace!==NS)fail("expected the declared AUTOSAR r4.0 default namespace");
+  const{signals,pdus,frames,triggerings}=profile;
+  if(!Array.isArray(signals)||!signals.length||signals.length>512)fail("signals must be a non-empty array within the parser budget");
+  if(!Array.isArray(pdus)||!pdus.length||pdus.length>128)fail("pdus must be a non-empty array within the parser budget");
+  if(!Array.isArray(frames)||!frames.length||frames.length>128)fail("frames must be a non-empty array within the parser budget");
+  if(!Array.isArray(triggerings)||!triggerings.length||triggerings.length>128)fail("triggerings must be a non-empty array within the parser budget");
+  const name=v=>{if(typeof v!=="string"||!RE_NAME.test(v))fail(`invalid SHORT-NAME ${String(v)}`);return v;};
+  const path=v=>{if(typeof v!=="string"||!RE_PATH.test(v))fail(`invalid reference path ${String(v)}`);return v;};
+  const uint=(v,label)=>{if(!Number.isSafeInteger(v)||v<0)fail(`expected a non-negative integer ${label}`);return String(v);};
+  const text=v=>{if(typeof v!=="string"||/[^\x20-\x7e]/.test(v)||v.includes("<")||v.includes("&"))fail("text contains unsupported characters");return v;};
+  const packing=v=>{if(v==null)return null;if(v!=="MOST-SIGNIFICANT-BYTE-LAST")fail("only MOST-SIGNIFICANT-BYTE-LAST packing is written");return v;};
+  const transfer=v=>{if(v==null)return null;if(!["PENDING","TRIGGERED"].includes(v))fail("unsupported transfer property");return v;};
+  const lines=[];
+  const push=line=>{if(lines.length>=4096)fail("line budget exceeded");lines.push(line);};
+  const open=indent=>line=>push(`${" ".repeat(indent)}${line}`);
+  push('<?xml version="1.0" encoding="UTF-8"?>');
+  push(`<AUTOSAR xmlns="${NS}">`);
+  push(" <AR-PACKAGES>");
+  const packageBlock=(indent,shortName,elements)=>{
+    const at=open(indent);
+    at("<AR-PACKAGE>");
+    at(`  <SHORT-NAME>${text(shortName)}</SHORT-NAME>`);
+    at("  <ELEMENTS>");
+    elements(at);
+    at("  </ELEMENTS>");
+    at("</AR-PACKAGE>");
+  };
+  // I-SIGNAL package.
+  packageBlock(1,"Signals",at=>{
+    for(const signal of signals){
+      at("   <I-SIGNAL>");
+      at(`    <SHORT-NAME>${name(signal.name)}</SHORT-NAME>`);
+      if(signal.lengthBits>=1&&signal.lengthBits<=64)at(`    <LENGTH>${uint(signal.lengthBits,"signal length")}</LENGTH>`);
+      else fail(`I-SIGNAL ${signal.name} length outside 1..64 bits`);
+      if(signal.baseTypeRef!=null){
+        at("    <NETWORK-REPRESENTATION-PROPS>");
+        at("     <SW-DATA-DEF-PROPS-VARIANTS>");
+        at("      <SW-DATA-DEF-PROPS-CONDITIONAL>");
+        at(`       <BASE-TYPE-REF DEST="SW-BASE-TYPE">${path(signal.baseTypeRef)}</BASE-TYPE-REF>`);
+        at("      </SW-DATA-DEF-PROPS-CONDITIONAL>");
+        at("     </SW-DATA-DEF-PROPS-VARIANTS>");
+        at("    </NETWORK-REPRESENTATION-PROPS>");
+      }
+      at("   </I-SIGNAL>");
+    }
+  });
+  // I-SIGNAL-I-PDU package.
+  packageBlock(1,"PDUs",at=>{
+    for(const pdu of pdus){
+      at("   <I-SIGNAL-I-PDU>");
+      at(`    <SHORT-NAME>${name(pdu.name)}</SHORT-NAME>`);
+      if(pdu.lengthBytes>=1&&pdu.lengthBytes<=64)at(`    <LENGTH>${uint(pdu.lengthBytes,"pdu length")}</LENGTH>`);
+      else fail(`I-SIGNAL-I-PDU ${pdu.name} length outside 1..64 bytes`);
+      const mappings=Array.isArray(pdu.mappings)?pdu.mappings:[];
+      if(mappings.length>64)fail(`I-SIGNAL-I-PDU ${pdu.name} has too many mappings`);
+      if(mappings.length){
+        at("    <I-SIGNAL-TO-PDU-MAPPINGS>");
+        for(const mapping of mappings){
+          at("     <I-SIGNAL-TO-I-PDU-MAPPING>");
+          if(mapping.name!=null)at(`      <SHORT-NAME>${name(mapping.name)}</SHORT-NAME>`);
+          at(`      <I-SIGNAL-REF DEST="I-SIGNAL">${path(mapping.signalPath)}</I-SIGNAL-REF>`);
+          const order=packing(mapping.packing);
+          if(order!=null)at(`      <PACKING-BYTE-ORDER>${order}</PACKING-BYTE-ORDER>`);
+          at(`      <START-POSITION>${uint(mapping.startPositionBit,"start position")}</START-POSITION>`);
+          const property=transfer(mapping.transferProperty);
+          if(property!=null)at(`      <TRANSFER-PROPERTY>${property}</TRANSFER-PROPERTY>`);
+          at("     </I-SIGNAL-TO-I-PDU-MAPPING>");
+        }
+        at("    </I-SIGNAL-TO-PDU-MAPPINGS>");
+      }
+      at("   </I-SIGNAL-I-PDU>");
+    }
+  });
+  // CAN-FRAME package.
+  packageBlock(1,"Frames",at=>{
+    for(const frame of frames){
+      at("   <CAN-FRAME>");
+      at(`    <SHORT-NAME>${name(frame.name)}</SHORT-NAME>`);
+      if(frame.lengthBytes>=1&&frame.lengthBytes<=64)at(`    <FRAME-LENGTH>${uint(frame.lengthBytes,"frame length")}</FRAME-LENGTH>`);
+      else fail(`CAN-FRAME ${frame.name} length outside 1..64 bytes`);
+      const mappings=Array.isArray(frame.mappings)?frame.mappings:[];
+      if(mappings.length>64)fail(`CAN-FRAME ${frame.name} has too many mappings`);
+      if(mappings.length){
+        at("    <PDU-TO-FRAME-MAPPINGS>");
+        for(const mapping of mappings){
+          at("     <PDU-TO-FRAME-MAPPING>");
+          if(mapping.name!=null)at(`      <SHORT-NAME>${name(mapping.name)}</SHORT-NAME>`);
+          const order=packing(mapping.packing);
+          if(order!=null)at(`      <PACKING-BYTE-ORDER>${order}</PACKING-BYTE-ORDER>`);
+          const dest=mapping.pduDest??"I-SIGNAL-I-PDU";
+          if(!["I-SIGNAL-I-PDU","N-PDU","SECURED-I-PDU"].includes(dest))fail("unsupported PDU-REF DEST");
+          at(`      <PDU-REF DEST="${dest}">${path(mapping.pduPath)}</PDU-REF>`);
+          at(`      <START-POSITION>${uint(mapping.startPositionBit,"start position")}</START-POSITION>`);
+          at("     </PDU-TO-FRAME-MAPPING>");
+        }
+        at("    </PDU-TO-FRAME-MAPPINGS>");
+      }
+      at("   </CAN-FRAME>");
+    }
+  });
+  // CAN-FRAME-TRIGGERING package.
+  packageBlock(1,"FrameTriggerings",at=>{
+    for(const triggering of triggerings){
+      at("   <CAN-FRAME-TRIGGERING>");
+      at(`    <SHORT-NAME>${name(triggering.name)}</SHORT-NAME>`);
+      at(`    <FRAME-REF DEST="CAN-FRAME">${path(triggering.framePath)}</FRAME-REF>`);
+      if(!["STANDARD","EXTENDED"].includes(triggering.addressingMode??""))fail("unsupported CAN addressing mode");
+      at(`    <CAN-ADDRESSING-MODE>${triggering.addressingMode}</CAN-ADDRESSING-MODE>`);
+      if(!Number.isSafeInteger(triggering.identifier)||triggering.identifier<0)fail("invalid CAN identifier");
+      const limit=triggering.addressingMode==="STANDARD"?0x7ff:0x1fffffff;
+      if(triggering.identifier>limit)fail("CAN identifier outside the declared range");
+      at(`    <IDENTIFIER>0x${triggering.identifier.toString(16).toUpperCase()}</IDENTIFIER>`);
+      at("   </CAN-FRAME-TRIGGERING>");
+    }
+  });
+  push(" </AR-PACKAGES>");
+  push("</AUTOSAR>");
+  return lines.join("\n")+"\n";
+}
