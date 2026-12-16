@@ -1,5 +1,60 @@
 // Read-only projection of an admitted P01 measurement, not an authentication mechanism.
 import {exportMeasurementJSON,signalKey} from './measurement.mjs';
+
+// Bounded, dependency-free clone. JSON round-tripping is unacceptable here: a
+// twin redraws this projection on every displayed frame.
+const clone=x=>{
+ if(Array.isArray(x))return x.map(clone);
+ if(x!==null&&typeof x==='object')return Object.fromEntries(Object.entries(x).map(([k,v])=>[k,clone(v)]));
+ return x;
+};
+// One retained recording projected onto a single clock domain for display.
+// Every value comes from an admitted observation event; nothing is interpolated,
+// carried forward from another timestamp, or synthesized from wall-clock time.
+export function twinSignalFeed(record,{clockDomain=null}={}){
+ const r=JSON.parse(exportMeasurementJSON(record));
+ if(typeof clockDomain!=='string'||!clockDomain)throw Error('Explicit observation clock domain required');
+ const events=r.events.filter(e=>e.type==='signal'&&e.timestamp.clockDomain===clockDomain);
+ if(!events.length)throw Error('No admitted signal observations in the requested clock domain');
+ const definitions=new Map(r.catalog.filter(d=>d.clockDomain===clockDomain).map(d=>[signalKey(d),d]));
+ const observed=new Map();
+ for(const e of events){
+  const definition=definitions.get(e.payload.signalKey);
+  if(!definition)continue;
+  let series=observed.get(e.payload.signalKey);
+  if(!series){series={key:e.payload.signalKey,sourceId:definition.sourceId,localId:definition.localId,unit:definition.unit,type:definition.type,min:definition.min,max:definition.max,staleAfterMs:definition.staleAfterMs,observations:[]};observed.set(e.payload.signalKey,series);}
+  series.observations.push({sequence:e.sequence,timeMs:e.timestamp.timeMs,quality:e.payload.quality,value:e.payload.quality==='valid'?e.payload.value:null});
+ }
+ // Oldest-first order makes every later projection deterministic and monotone.
+ for(const series of observed.values())series.observations.sort((a,b)=>a.sequence-b.sequence);
+ const sources=[...new Set([...observed.values()].map(s=>s.sourceId))].sort();
+ const times=[...new Set(events.map(e=>e.timestamp.timeMs))].sort((a,b)=>a-b);
+ const at=timeMs=>{
+  if(!Number.isSafeInteger(timeMs)||timeMs<0)throw Error('Invalid observation time');
+  // A timestamp with no retained observation reports unavailability; the most
+  // recent earlier sample is never presented as a current value.
+  return [...observed.values()].map(series=>{
+   let latest=null;
+   for(const observation of series.observations){
+    if(observation.timeMs>timeMs)break;
+    if(latest===null||observation.timeMs>=latest.timeMs)latest=observation;
+   }
+   const stale=latest!==null&&series.staleAfterMs!==null&&timeMs-latest.timeMs>series.staleAfterMs;
+   const display=latest!==null&&latest.quality==='valid'&&!stale?latest.quality:'unavailable';
+   return {key:series.key,sourceId:series.sourceId,localId:series.localId,unit:series.unit,type:series.type,min:series.min,max:series.max,timeMs:latest?.timeMs??null,sequence:latest?.sequence??null,quality:display,retained:latest!==null,value:display==='valid'?latest.value:null};
+  });
+ };
+ return Object.freeze({
+  classification:'Read-only projection of an admitted measurement recording; display values only, never physical telemetry',
+  clockDomain,
+  identity:()=>clone(r.identity),
+  provenance:()=>clone(r.provenance),
+  sources:()=>sources.slice(),
+  signals:()=>clone([...observed.values()]),
+  times:()=>times.slice(),
+  at,
+ });
+}
 export function nativeRoleObservation(record,timeMs){
  const r=JSON.parse(exportMeasurementJSON(record));
  if(r.identity.providerId!=='p01-native'||r.identity.mode!=='emulated'||!Number.isSafeInteger(timeMs)||timeMs<0)throw Error('Unsupported native hierarchy observation');

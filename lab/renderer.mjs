@@ -99,6 +99,47 @@ export function videoDimensions(width){
  return {width,height:width*9/16,bitrate:width===3840?12000000:width===2560?8000000:4000000};
 }
 
+// Map one observed signal reading onto a bounded display indication.
+// Only an admitted, valid, non-stale observation produces a number; every other
+// quality state stays null so the twin never draws an invented value. An
+// observed reading outside the declared range is reported and clamped, never
+// silently rescaled into the declared range.
+export function observedIndication(reading){
+ if(!reading||typeof reading!=='object'||Array.isArray(reading))throw Error('Invalid observed reading');
+ if(reading.quality!=='valid'){
+  if(reading.value!==null&&reading.value!==undefined)throw Error('Invalid value for non-valid observation quality');
+  return {value:null,normalized:null,quality:reading.quality,outOfRange:false,clamped:false};
+ }
+ if(!Number.isFinite(reading.value))throw Error('Invalid observed value');
+ const {min=null,max=null}=reading;
+ if(min!==null&&!Number.isFinite(min)||max!==null&&!Number.isFinite(max))throw Error('Invalid declared observation range');
+ if(min!==null&&max!==null&&max<min)throw Error('Declared observation range is inverted');
+ let clamped=false,outOfRange=false;
+ let value=reading.value;
+ if(min!==null&&value<min){outOfRange=true;value=min;clamped=true;}
+ if(max!==null&&value>max){outOfRange=true;value=max;clamped=true;}
+ const normalized=min!==null&&max!==null&&max>min?clamp((value-min)/(max-min),0,1):null;
+ return {value,normalized,quality:'valid',outOfRange,clamped};
+}
+
+// Bind observed readings to twin ECU identities for display. Unmatched or
+// duplicated identities are refused instead of guessed, so an indication can
+// never be attached to the wrong controller.
+export function bindObservedIndications(readings,identities){
+ if(!Array.isArray(readings)||!readings.length||readings.length>MAX_FLOWS)throw Error('Invalid observed indication batch');
+ if(!Array.isArray(identities)||!identities.length)throw Error('Twin identities are required');
+ const known=new Set(identities),used=new Set(),bound=[];
+ for(const entry of readings){
+  if(!entry||typeof entry!=='object'||Array.isArray(entry))throw Error('Invalid observed indication entry');
+  const {id,reading:sample}=entry;
+  if(typeof id!=='string'||!known.has(id))throw Error('Unknown twin identity: '+String(id));
+  if(used.has(id))throw Error('Duplicate twin identity in observed indications');
+  used.add(id);
+  bound.push({id,indication:observedIndication(sample)});
+ }
+ return Object.freeze(bound);
+}
+
 // Bounded Radiance RGBE equirectangular HDRI decoder, no external codec or URL.
 export function decodeRadianceHdr(bytes){
  if(!(bytes instanceof Uint8Array)||bytes.length<32||bytes.length>8388608)throw Error('HDRI size outside admitted bounds');
@@ -435,6 +476,15 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   wheelPivots.push(pivot);wheelSpin.push(axle);
  }
  let markers=new Map(),arcCount=0,arcBatches=[],packets=[],snapshot=null,selected=null,additionalSelection=new Set(),view='xray',asset=null,assetRoot=null,explode=0,explodeTarget=0;
+ // Observed readings bound to ECU identities, supplied by the caller from an
+ // admitted measurement projection. Empty by default, so the twin never shows an
+ // observation it was not given. `unobserved` counts twin identities that were
+ // offered a binding but reported no valid reading.
+ const observedIndications=new Map();
+ let observedUnobserved=0;
+ const observedIndicationState=()=>({count:observedIndications.size,unobserved:observedUnobserved,
+  entries:[...observedIndications.entries()].map(([id,indication])=>({id,value:indication.value,normalized:indication.normalized,quality:indication.quality,outOfRange:indication.outOfRange,clamped:indication.clamped})),
+  classification:'OBSERVED_VALUES_ONLY'});
  let authoredKind=null,authoredDetail=null,desiredDetail='standard',componentId='',componentIsolated=false,authoredParts=[],authoredMaterials=new Map(),authoredTextures=[],topologyKey=null,groupFilter='',orbit=false,projection='perspective',userReduced=false;
  function setProjection(value){wake();if(!['perspective','orthographic'].includes(value))throw Error('Invalid projection');projection=value;camera.mode=value==='orthographic'?B.Camera.ORTHOGRAPHIC_CAMERA:B.Camera.PERSPECTIVE_CAMERA;updateOrtho();}
  function updateOrtho(){if(projection!=='orthographic')return;const ratio=Math.max(.1,engine.getRenderWidth()/Math.max(1,engine.getRenderHeight())),height=camera.radius*.42;camera.orthoTop=height;camera.orthoBottom=-height;camera.orthoLeft=-height*ratio;camera.orthoRight=height*ratio;}
@@ -509,7 +559,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   if(assetRoot)assetRoot.setEnabled(Boolean(asset)&&view!=='network'&&view!=='isolated');
   explodeTarget=view==='exploded'?1:0;
   const hideMarkers=view==='solid',ecuMap=new Map(snapshot.ecus.map(e=>[e.id,e])),servicesByEcu=new Map(),serviceMap=new Map(),serviceMemo=new Map();for(const s of snapshot.services){serviceMap.set(s.id,s);let group=servicesByEcu.get(s.ecu);if(!group){group=[];servicesByEcu.set(s.ecu,group);}group.push(s);}const serviceAvailable=key=>{if(serviceMemo.has(key))return serviceMemo.get(key);const s=serviceMap.get(key),v=!!s&&ecuMap.get(s.ecu)?.enabled===true&&s.requires.every(serviceAvailable);serviceMemo.set(key,v);return v;};
-  for(const [id,marker] of markers){marker.setEnabled(!hideMarkers&&(view!=='isolated'||id===selected||additionalSelection.has(id)));if(authoredGeometry){const ecu=ecuMap.get(id);let material=ecu.enabled?accent:offline;if(ecu.enabled&&view==='allocation'){const amount=(servicesByEcu.get(id)??[]).reduce((sum,s)=>sum+s.cpu,0),ratio=ecu.cpu>0?amount/ecu.cpu:null;material=ratio===null?(amount>0?allocationOver:offline):ratio>1?allocationOver:ratio>=.8?allocationHigh:ratio>=.5?allocationMid:allocationLow;}if(ecu.enabled&&view==='services'){const services=servicesByEcu.get(id)??[];material=services.length===0?offline:services.every(s=>serviceAvailable(s.id))?allocationLow:services.some(s=>serviceAvailable(s.id))?allocationHigh:allocationOver;}marker.material=id===selected||additionalSelection.has(id)?selectedMat:material;}}
+  for(const [id,marker] of markers){marker.setEnabled(!hideMarkers&&(view!=='isolated'||id===selected||additionalSelection.has(id)));if(authoredGeometry){const ecu=ecuMap.get(id);let material=ecu.enabled?accent:offline;if(ecu.enabled&&view==='allocation'){const amount=(servicesByEcu.get(id)??[]).reduce((sum,s)=>sum+s.cpu,0),ratio=ecu.cpu>0?amount/ecu.cpu:null;material=ratio===null?(amount>0?allocationOver:offline):ratio>1?allocationOver:ratio>=.8?allocationHigh:ratio>=.5?allocationMid:allocationLow;}if(ecu.enabled&&view==='services'){const services=servicesByEcu.get(id)??[];material=services.length===0?offline:services.every(s=>serviceAvailable(s.id))?allocationLow:services.some(s=>serviceAvailable(s.id))?allocationHigh:allocationOver;}if(observedIndications.has(id)){const {normalized}=observedIndications.get(id);material=normalized===null?allocationMid:normalized>=.8?allocationOver:normalized>=.5?allocationHigh:normalized>=.2?allocationMid:allocationLow;}marker.material=id===selected||additionalSelection.has(id)?selectedMat:material;}}
   const showArcs=view==='xray'||view==='network'||view==='power';
   for(const batch of arcBatches)batch.mesh.setEnabled(showArcs&&(view!=='power'||batch.kind==='power'));
   for(const [index,packet] of packets.entries())packet.mesh.setEnabled(showArcs&&view!=='power'&&flows&&!reduced&&!userReduced&&index<flowLimit);
@@ -639,7 +689,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   explode+=(explodeTarget-explode)*(reduced||userReduced?1:Math.min(1,dt*6));if(orbit&&!reduced&&!userReduced)camera.alpha+=dt*.15;updateOrtho();
   for(const p of parts){if(Math.abs(p.explode.y)>0&&p.mesh.isEnabled())p.mesh.position.y=p.base.y+p.explode.y*explode}
   for(const p of authoredParts)if(p.mesh.isEnabled()){p.mesh.position.set(p.base.x+p.offset.x*explode,p.base.y+p.offset.y*explode,p.base.z+p.offset.z*explode);if(p.wheel&&motionState)p.mesh.rotation.z=wheelRotationForTravel(motionState.position,p.wheel.radius,-1);}
-  for(const [id,marker] of markers){marker.position.y=marker.metadata.y+explode*.95;if(!reduced&&!userReduced)marker.rotation.y+=dt*.6;const pulse=(id===selected||additionalSelection.has(id))&&!reduced&&!userReduced?1+Math.sin(now/260)*.08:1;marker.scaling.set(pulse,1,pulse)}
+  for(const [id,marker] of markers){marker.position.y=marker.metadata.y+explode*.95+(observedIndications.get(id)?.normalized??0)*.28;if(!reduced&&!userReduced)marker.rotation.y+=dt*.6;const pulse=(id===selected||additionalSelection.has(id))&&!reduced&&!userReduced?1+Math.sin(now/260)*.08:1;marker.scaling.set(pulse,1,pulse);}
   if(motionState){
    const targetPitch=clamp(-motionState.acceleration*.012,-.05,.05),targetRoll=clamp(-motionState.steering*motionState.speed*.0014,-.07,.07);
    pitch+=(targetPitch-pitch)*(reduced||userReduced?1:Math.min(1,dt*4));roll+=(targetRoll-roll)*(reduced||userReduced?1:Math.min(1,dt*4));
@@ -690,6 +740,23 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    if(!values||Object.keys(values).length!==5||markers.size!==5||!['front','rear','body','power','hpc'].every(id=>markers.has(id)&&(values[id]===0||values[id]===1)))throw Error('Invalid native indication');
    for(const [id,marker] of markers){const material=values[id]===1?accent:offline;if(marker.material!==material)marker.material=material}wake();
   },
+  // Observed-reading indications: the marker brightness follows the admitted
+  // observation value, not an animation clock. An unavailable reading removes
+  // the indication entirely instead of holding the previous value.
+  indicateObserved(bindings){
+   if(disposed)throw Error('Renderer disposed');
+   const bound=bindObservedIndications(bindings,[...markers.keys()]);
+   observedIndications.clear();observedUnobserved=0;
+   for(const entry of bound){
+    const {id,indication}=entry;
+    if(indication.value===null){observedUnobserved++;continue;}
+    observedIndications.set(id,indication);
+   }
+   apply();wake();report();
+   return observedIndicationState();
+  },
+  observedIndicationState,
+  clearObservedIndications(){observedIndications.clear();observedUnobserved=0;if(!disposed){apply();report();}return observedIndicationState();},
   cancelAsset(){assetJob?.abort();},
   clearAsset(){assetJob?.abort();disposeAsset();apply();report()},
   setFlows(enabled){flows=Boolean(enabled);apply()},
@@ -788,9 +855,9 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   },
   quality:setQuality,
   motion(state){if(state!==motionState)wake(700);motionState=state},
-  stats(){const info=engine.getGlInfo?.()??{};return {backend,idle,renderLoopRunning:loopController.running,mode:qualityMode,scaling,degraded,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,environmentMode,ambientOcclusion:aoState,walkthrough,videoResolution:videoSize?{width:videoSize.width,height:videoSize.height}:null,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),webGPUProbe:{...webGPUProbe},triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,proceduralNormalTextures:asset?0:authoredTextures.length,assetProcessing:asset?.assetProcessing??null,assetProcessingTimings:asset?.processingTimings?{...asset.processingTimings}:null,links:arcCount,linkDrawMeshes:arcBatches.length,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,renderedFrames:totalFrames,fps:lastFps,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,recentFrameSamplesMs:frameWindow.samples(),renderWidth:engine.getRenderWidth(),renderHeight:engine.getRenderHeight(),hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier,graphics:{vendor:String(info.vendor??'unknown').slice(0,256),renderer:String(info.renderer??'unknown').slice(0,256),version:String(info.version??'unknown').slice(0,256)},hardwareGpuQualification:'NOT ASSERTED'}},
+  stats(){const info=engine.getGlInfo?.()??{};return {backend,idle,renderLoopRunning:loopController.running,mode:qualityMode,scaling,degraded,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,environmentMode,ambientOcclusion:aoState,walkthrough,videoResolution:videoSize?{width:videoSize.width,height:videoSize.height}:null,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),webGPUProbe:{...webGPUProbe},triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,proceduralNormalTextures:asset?0:authoredTextures.length,assetProcessing:asset?.assetProcessing??null,assetProcessingTimings:asset?.processingTimings?{...asset.processingTimings}:null,links:arcCount,linkDrawMeshes:arcBatches.length,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,renderedFrames:totalFrames,fps:lastFps,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,recentFrameSamplesMs:frameWindow.samples(),renderWidth:engine.getRenderWidth(),renderHeight:engine.getRenderHeight(),hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier,graphics:{vendor:String(info.vendor??'unknown').slice(0,256),renderer:String(info.renderer??'unknown').slice(0,256),version:String(info.version??'unknown').slice(0,256)},hardwareGpuQualification:'NOT ASSERTED',observedIndications:observedIndicationState()}},
   dispose(){
-   disposed=true;videoCapture?.close();videoCapture=null;beginEnvironmentChange();opacityTargets.clear();try{disposeNamedRenderPipeline(scene.postProcessRenderPipelineManager,'studio-ao',ao);}catch{}ao=null;loopController.dispose();viewportObserver?.disconnect();if(restored)engine.onContextRestoredObservable?.remove(restored);for(const cancel of [...pendingCaptures])cancel();
+   disposed=true;videoCapture?.close();videoCapture=null;beginEnvironmentChange();opacityTargets.clear();observedIndications.clear();observedUnobserved=0;try{disposeNamedRenderPipeline(scene.postProcessRenderPipelineManager,'studio-ao',ao);}catch{}ao=null;loopController.dispose();viewportObserver?.disconnect();if(restored)engine.onContextRestoredObservable?.remove(restored);for(const cancel of [...pendingCaptures])cancel();
    globalThis.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',visibility);for(const name of ['pointerdown','pointermove','pointerup','wheel','keydown'])canvas.removeEventListener(name,cameraWake);
    assetJob?.abort();engineeringAssembly?.dispose();disposeAsset();clearAuthored();
    for(const p of parts)p.mesh.dispose();
