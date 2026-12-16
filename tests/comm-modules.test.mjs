@@ -6,46 +6,46 @@ import assert from 'node:assert/strict';
 // Core bus primitives.
 import { createSyntheticClock, createMessageSchedule, measureBusLoad,
  measureLatency, measureJitter, filterTraffic, modelTimeSynchronization,
- BASIS as BUS_BASIS, ISOLATION as BUS_ISOLATION } from '../lab/comm/bus.mjs';
+ BASIS as BUS_BASIS, ISOLATION as BUS_ISOLATION } from '../lab/comm-bus.mjs';
 
 // SOME/IP codec.
 import { encodeSomeIpMessage, decodeSomeIpMessage, encodeSdEntries,
- decodeSdEntries, createSomeIpFabric } from '../lab/comm/someip.mjs';
+ decodeSdEntries, createSomeIpFabric } from '../lab/comm-someip.mjs';
 
 // DoIP state machine.
 import { encodeDoIpHeader, decodeDoIpHeader, createDoIpSession,
- DOIP_PAYLOAD_TYPES, ROUTING_ACTIVATION_CODES } from '../lab/comm/doip.mjs';
+ DOIP_PAYLOAD_TYPES, ROUTING_ACTIVATION_CODES } from '../lab/comm-doip.mjs';
 
 // UDS simulator.
 import { encodeUdsRequest, decodeUdsRequest, encodePositiveResponse,
- encodeNegativeResponse, createVirtualEcu, UDS_SERVICES, NRC } from '../lab/comm/uds.mjs';
+ encodeNegativeResponse, createVirtualEcu, UDS_SERVICES, NRC } from '../lab/comm-uds.mjs';
 
 // MQTT broker.
 import { createVirtualBroker, createVirtualClient, topicMatches,
- QOS, MSG_TYPES } from '../lab/comm/mqtt.mjs';
+ QOS, MSG_TYPES } from '../lab/comm-mqtt.mjs';
 
 // Transports.
 import { createLoopbackTransport, TRANSPORT_MODES, PROTOCOL_FEASIBILITY,
- feasibilitySummary } from '../lab/comm/transports.mjs';
+ feasibilitySummary } from '../lab/comm-transports.mjs';
 
 // Faults.
 import { createFaultInjector, FAULT_TYPES, SEVERITY,
- verifyIsolationAuthorization, createFaultCampaign } from '../lab/comm/faults.mjs';
+ verifyIsolationAuthorization, createFaultCampaign } from '../lab/comm-faults.mjs';
 
 // ZARC-native connector.
 import { createZarcNativeConnector, createZarcBridge,
- ZARC_RECORD_TYPES } from '../lab/comm/zarc-native.mjs';
+ ZARC_RECORD_TYPES } from '../lab/comm-zarc-native.mjs';
 
 // Format modules.
-import { parseAscTrace, writeAscTrace, canFramesToAsc } from '../lab/comm/formats/asc.mjs';
-import { parsePcap, writePcap, canFramesToPcap, PCAP_LINK_TYPES } from '../lab/comm/formats/pcap.mjs';
-import { parseA2l, generateA2lSkeleton, validateA2lStructure } from '../lab/comm/formats/a2l.mjs';
+import { parseAscTrace, writeAscTrace, canFramesToAsc } from '../lab/comm-asc.mjs';
+import { parsePcap, writePcap, canFramesToPcap, PCAP_LINK_TYPES } from '../lab/comm-pcap.mjs';
+import { parseA2l, generateA2lSkeleton, validateA2lStructure } from '../lab/comm-a2l.mjs';
 import { encodeVarint, decodeVarint, encodeMessage, decodeMessage,
- WIRE_TYPES, encodeFieldTag, decodeFieldTag } from '../lab/comm/formats/protobuf.mjs';
+ WIRE_TYPES, encodeFieldTag, decodeFieldTag } from '../lab/comm-protobuf.mjs';
 import { exportNetworkXml, exportSignalsYaml, exportMeasurementsCHeader,
- exportMeasurementsCsv, exportTraceJson } from '../lab/comm/formats/exporters.mjs';
+ exportMeasurementsCsv, exportTraceJson } from '../lab/comm-exporters.mjs';
 import { formatCompatibilitySummary, validateFormatSupport,
- roundTripValidation, FORMAT_REGISTRY } from '../lab/comm/formats/compatibility.mjs';
+ roundTripValidation, FORMAT_REGISTRY } from '../lab/comm-compatibility.mjs';
 
 // ============================================================================
 // Bus primitives

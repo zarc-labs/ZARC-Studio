@@ -4,6 +4,34 @@
   "scope": "Production ES modules classified by architecture/boundaries.json; tests and tooling excluded. Test paths are review leads, not per-module acceptance evidence. Python, HTML and CSS are outside this catalog.",
   "components": [
     {
+      "id": "comm-network-models",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/comm-bus.mjs",
+        "lab/comm-can.mjs",
+        "lab/comm-lin.mjs",
+        "lab/comm-someip.mjs",
+        "lab/comm-doip.mjs",
+        "lab/comm-uds.mjs",
+        "lab/comm-mqtt.mjs",
+        "lab/comm-transports.mjs",
+        "lab/comm-faults.mjs",
+        "lab/comm-network.mjs",
+        "lab/comm-zarc-native.mjs",
+        "lab/comm-asc.mjs",
+        "lab/comm-pcap.mjs",
+        "lab/comm-a2l.mjs",
+        "lab/comm-protobuf.mjs",
+        "lab/comm-exporters.mjs",
+        "lab/comm-compatibility.mjs"
+      ],
+      "tests": [
+        "tests/comm-modules.test.mjs"
+      ],
+      "rationale": "Reuse the deterministic in-process communication network simulations (CAN/CAN FD, LIN, SOME/IP, DoIP subset, virtual UDS, MQTT, transports, fault injection, ZARC-native contract exchange) and the bounded automotive data-format codecs (ASC, PCAP, A2L, Protobuf, exporters, compatibility); all artifacts carry simulated basis labels, partial implementations are labelled bounded subsets, and no standards-conformance or physical-interface claim is made."
+    },
+    {
       "id": "core-contracts",
       "decision": "reuse",
       "layer": "core",

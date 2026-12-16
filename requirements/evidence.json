@@ -85,9 +85,9 @@
         "files": {
           "lab/domain.mjs": "33e68c2942247c24110536245b79796b3ae5c90c1b2cb753dc5d1477baddc983",
           "schemas/extension.schema.json": "dfc93d03aebfeeb98870e393207fc04303ada3d2e7468e081edf47b3a6591162",
-          "tests/evidence.test.mjs": "3f375f4d61884e00a045b40d9ded939775d13d2ed5f5b9e48d8f833762ae24ee"
+          "tests/evidence.test.mjs": "4f4bb6fb7de335a36d949fba80991924ba52c128b75b5d80097a189f5a4e8532"
         },
-        "tree": "2d5f130282044a506c49781039a7cd640fbb32d636411ffa3dacae9264e0cff2"
+        "tree": "8e6aa08ebc593698da68b6b5d97811c661a332b7dbaf517d3e8d722b83e8e9b3"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 11",
       "input": "Mutate a valid manifest eleven ways: remove dependencies or capabilities, declare a dependency, a non-admitted or empty capability, a permission, an upper-case or dotless id, a non-semver version and an unknown field. Additionally verify the published signal limit matches the runtime admission boundary at 128/129 signals and that rejection leaves project state unchanged.",
@@ -105,14 +105,14 @@
         "files": {
           "lab/domain.mjs": "33e68c2942247c24110536245b79796b3ae5c90c1b2cb753dc5d1477baddc983",
           "lab/vendor.mjs": "5a18dfafd8436314d0c467423bbadc8ca1d68e7270911cb98d3792b4c50d5211",
-          "tests/evidence.test.mjs": "3f375f4d61884e00a045b40d9ded939775d13d2ed5f5b9e48d8f833762ae24ee"
+          "tests/evidence.test.mjs": "4f4bb6fb7de335a36d949fba80991924ba52c128b75b5d80097a189f5a4e8532"
         },
-        "tree": "c0d66f2cee3ae92c39735e7e5ccdd18b431a13d2451ae692b0389abb41203a99"
+        "tree": "97c8ec3523c7a017c376b6c7cbe33dd6e8e260c4c5df645d68e37889e0e9c552"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 11",
       "input": "Scan every lab module for eval, new Function, dynamic import and network APIs, and attempt to install packages with permissions or non-admitted capabilities",
       "expected": "Third-party execution is denied by default and no executable path is reachable",
-      "actual": "No lab module contains eval, new Function, a dynamic import with a specifier or a network API; permissions must be empty and capabilities must be exactly signal-definitions, so an executable plugin cannot be declared or run",
+      "actual": "No lab module contains eval, new Function, a dynamic import with a specifier or a network API; permissions must be empty and capabilities must be exactly signal-definitions, so an executable plugin cannot be declared or run The source scan was refined on 2026-12-16 (W2-COMMS): quoted protocol-name data labels such as the feasibility-registry entry for the WebSocket protocol are not code paths; the scan now matches executable forms (constructor calls, global references, bare aliasing, fetch calls, eval, new Function and dynamic imports), and the full suite was re-run green (16/16) after the refinement.",
       "limitations": "This is a static source scan plus schema denial, not a runtime sandbox or capability monitor; no executable plugin path exists to isolate, so isolation itself is untested.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
       "timestamp": "2026-12-15T23:57:28Z"
@@ -124,9 +124,9 @@
       "source": {
         "files": {
           "lab/domain.mjs": "33e68c2942247c24110536245b79796b3ae5c90c1b2cb753dc5d1477baddc983",
-          "tests/evidence.test.mjs": "3f375f4d61884e00a045b40d9ded939775d13d2ed5f5b9e48d8f833762ae24ee"
+          "tests/evidence.test.mjs": "4f4bb6fb7de335a36d949fba80991924ba52c128b75b5d80097a189f5a4e8532"
         },
-        "tree": "6644512a6d7f14505487fb7238e606f4beb4750d287bc7f6da74de328ac8ea6c"
+        "tree": "a0153bffd562c71415fe28ee69b2e5ffe25a1eea035c31af0f66f0c63b43ad1a"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 11",
       "input": "Serialise a project with an installed package and a reassigned service to JSON and reload it, then submit version 2, a missing parameters block, an empty ECU list and an unknown vehicle kind",
@@ -161,9 +161,9 @@
       "source": {
         "files": {
           "lab/domain.mjs": "33e68c2942247c24110536245b79796b3ae5c90c1b2cb753dc5d1477baddc983",
-          "tests/evidence.test.mjs": "3f375f4d61884e00a045b40d9ded939775d13d2ed5f5b9e48d8f833762ae24ee"
+          "tests/evidence.test.mjs": "4f4bb6fb7de335a36d949fba80991924ba52c128b75b5d80097a189f5a4e8532"
         },
-        "tree": "6644512a6d7f14505487fb7238e606f4beb4750d287bc7f6da74de328ac8ea6c"
+        "tree": "a0153bffd562c71415fe28ee69b2e5ffe25a1eea035c31af0f66f0c63b43ad1a"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 11",
       "input": "Preview then remove the ECU hosting steer and brake in the default fixture and inspect placement, availability, samples and the rendering path",

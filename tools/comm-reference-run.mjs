@@ -4,20 +4,20 @@
 // campaign across CAN, LIN, SOME/IP, DoIP, UDS, MQTT protocols with fault
 // injection and format export. All operations are in-process with simulated
 // basis labels and virtual-only isolation.
-import {createCanBus,simulateCanTraffic} from '../lab/comm/can.mjs';
-import {createLinScheduleTable,runLinSchedule} from '../lab/comm/lin.mjs';
-import {createSomeIpFabric} from '../lab/comm/someip.mjs';
-import {createDoIpSession} from '../lab/comm/doip.mjs';
-import {createVirtualEcu} from '../lab/comm/uds.mjs';
-import {createVirtualBroker,createVirtualClient} from '../lab/comm/mqtt.mjs';
-import {createNetworkTopology,createNetworkOrchestrator,validateNetworkDesign} from '../lab/comm/network.mjs';
-import {createFaultInjector,FAULT_TYPES,SEVERITY,verifyIsolationAuthorization} from '../lab/comm/faults.mjs';
-import {createZarcNativeConnector,createZarcBridge} from '../lab/comm/zarc-native.mjs';
-import {exportNetworkXml,exportSignalsYaml,exportTraceJson} from '../lab/comm/formats/exporters.mjs';
-import {parseAscTrace,writeAscTrace,canFramesToAsc} from '../lab/comm/formats/asc.mjs';
-import {writePcap,canFramesToPcap} from '../lab/comm/formats/pcap.mjs';
-import {formatCompatibilitySummary} from '../lab/comm/formats/compatibility.mjs';
-import {feasibilitySummary} from '../lab/comm/transports.mjs';
+import {createCanBus,simulateCanTraffic} from '../lab/comm-can.mjs';
+import {createLinScheduleTable,runLinSchedule} from '../lab/comm-lin.mjs';
+import {createSomeIpFabric} from '../lab/comm-someip.mjs';
+import {createDoIpSession} from '../lab/comm-doip.mjs';
+import {createVirtualEcu} from '../lab/comm-uds.mjs';
+import {createVirtualBroker,createVirtualClient} from '../lab/comm-mqtt.mjs';
+import {createNetworkTopology,createNetworkOrchestrator,validateNetworkDesign} from '../lab/comm-network.mjs';
+import {createFaultInjector,FAULT_TYPES,SEVERITY,verifyIsolationAuthorization} from '../lab/comm-faults.mjs';
+import {createZarcNativeConnector,createZarcBridge} from '../lab/comm-zarc-native.mjs';
+import {exportNetworkXml,exportSignalsYaml,exportTraceJson} from '../lab/comm-exporters.mjs';
+import {parseAscTrace,writeAscTrace,canFramesToAsc} from '../lab/comm-asc.mjs';
+import {writePcap,canFramesToPcap} from '../lab/comm-pcap.mjs';
+import {formatCompatibilitySummary} from '../lab/comm-compatibility.mjs';
+import {feasibilitySummary} from '../lab/comm-transports.mjs';
 
 const BASIS='simulated';
 const ISOLATION='VIRTUAL-ONLY';
