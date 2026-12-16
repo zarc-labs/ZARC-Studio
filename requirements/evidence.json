@@ -1,6 +1,6 @@
 {
   "schema": "studio.evidence/1",
-  "note": "One record per executed verification; source pins bind the actual reviewed inputs. Thirteen criteria were re-recorded from scoped execution on 12 December 2026. The eleven records whose pinned sources changed after that batch were re-derived the same day by re-executing each criterion against the current tree: the full test suite passed, the register self-test rejected all ten negative cases, and the upstream separation, vendor refusal, manifest mutation, snapshot round trip, ECU removal, catalog legend and documentation claim checks were confirmed individually. Two unaffected records retain their original provenance. Prior records preserved in Git history at e8808f58b609571485ce950d4d10b738f009b242. No owner acceptance is claimed. Two records that pinned the pre-provenance validator (V-STU-GOV-002 and V-STU-TEST-002) were subsequently re-recorded from five actually executed isolated synthetic unit tests against the exact replacement validator on 12 December 2026; no current full-suite pass is claimed by this increment. Their prior records remain at dbb81f3c15604e97b1cecbd5badca63b71408a53. On 2026-12-13 the fifteen internal test records pinning changed tests/lab.test.mjs were re-executed against exact source bytes in an isolated ECMAScript harness, with the imported renderer and glTF dependencies pinned. Historical records retained at adabfe6852738d55d449f8fe56a1a416387ffe0c. The separate SAFE-002 documentation review is not refreshed here. On 2026-12-13 the stale V-STU-SAFE-002 record was withdrawn from active evidence, not repinned. Historical record preserved in Git at 184c3ea80a84d20923a3d6cddf1e1cd0f7b0061d (evidence blob 3c0ec6b85a212c455c83e3dc5837736c3051245b). The current trust document denies certification and a scoped review of the public-facing text found no contrary claim, but the complete criterion review and exact-revision integrated validation were not established. STU-SAFE-002 is DRAFT / NOT RUN pending that review; all other records are unchanged.",
+  "note": "One record per executed verification; source pins bind the actual reviewed inputs. Thirteen criteria were re-recorded from scoped execution on 12 December 2026. The eleven records whose pinned sources changed after that batch were re-derived the same day by re-executing each criterion against the current tree: the full test suite passed, the register self-test rejected all ten negative cases, and the upstream separation, vendor refusal, manifest mutation, snapshot round trip, ECU removal, catalog legend and documentation claim checks were confirmed individually. Two unaffected records retain their original provenance. Prior records preserved in Git history at e8808f58b609571485ce950d4d10b738f009b242. No owner acceptance is claimed. Two records that pinned the pre-provenance validator (V-STU-GOV-002 and V-STU-TEST-002) were subsequently re-recorded from five actually executed isolated synthetic unit tests against the exact replacement validator on 12 December 2026; no current full-suite pass is claimed by this increment. Their prior records remain at dbb81f3c15604e97b1cecbd5badca63b71408a53. On 2026-12-13 the fifteen internal test records pinning changed tests/lab.test.mjs were re-executed against exact source bytes in an isolated ECMAScript harness, with the imported renderer and glTF dependencies pinned. Historical records retained at adabfe6852738d55d449f8fe56a1a416387ffe0c. The separate SAFE-002 documentation review is not refreshed here. On 2026-12-13 the stale V-STU-SAFE-002 record was withdrawn from active evidence, not repinned. Historical record preserved in Git at 184c3ea80a84d20923a3d6cddf1e1cd0f7b0061d (evidence blob 3c0ec6b85a212c455c83e3dc5837736c3051245b). The current trust document denies certification and a scoped review of the public-facing text found no contrary claim, but the complete criterion review and exact-revision integrated validation were not established. STU-SAFE-002 is DRAFT / NOT RUN pending that review; all other records are unchanged. On 2026-12-16, four records (V-STU-EXT-002, V-STU-EXT-004, V-STU-DATA-001, V-STU-SDV-003) were re-recorded after PR #621 aligned the published extension signal limit with the existing runtime admission boundary and refreshed stale evidence; prior evidence state preserved at commit 6b7e343dee52a278549810241466e249181be9f5.",
   "records": [
     {
       "verification_id": "V-STU-GOV-001",
@@ -83,19 +83,19 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/domain.mjs": "5491dc8a3232bbe9ef9c3bd50aa9cefdc5f8fe6251554a3d20f4d4a1c806667f",
-          "schemas/extension.schema.json": "040a9440f274b6a77430252da00cf615ea50b766333db271f956100ee0c310b7",
-          "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a"
+          "lab/domain.mjs": "33e68c2942247c24110536245b79796b3ae5c90c1b2cb753dc5d1477baddc983",
+          "schemas/extension.schema.json": "dfc93d03aebfeeb98870e393207fc04303ada3d2e7468e081edf47b3a6591162",
+          "tests/evidence.test.mjs": "3f375f4d61884e00a045b40d9ded939775d13d2ed5f5b9e48d8f833762ae24ee"
         },
-        "tree": "a6451fd9c82657d548d47a50759a52936d067637a462a2fbaa4773b143ebd9a2"
+        "tree": "2d5f130282044a506c49781039a7cd640fbb32d636411ffa3dacae9264e0cff2"
       },
-      "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
-      "input": "Mutate a valid manifest eleven ways: remove dependencies or capabilities, declare a dependency, a non-admitted or empty capability, a permission, an upper-case or dotless id, a non-semver version and an unknown field",
-      "expected": "Malformed, conflicting and incompatible manifests are rejected and the published schema describes the same contract",
-      "actual": "All eleven mutations are rejected; the schema and the runtime validator now agree on reverse-DNS ids, semver, empty permissions and dependencies, the single signal-definitions capability, and the optional protocol, license and ecuTypes metadata that the earlier schema would have refused",
-      "limitations": "The schema is checked by inspection and by the runtime validator, not by a JSON Schema engine against the fixtures; API range compatibility is limited to apiVersion 1.",
+      "environment": "Node v26.13.0, Python 3.14.10, Windows 11",
+      "input": "Mutate a valid manifest eleven ways: remove dependencies or capabilities, declare a dependency, a non-admitted or empty capability, a permission, an upper-case or dotless id, a non-semver version and an unknown field. Additionally verify the published signal limit matches the runtime admission boundary at 128/129 signals and that rejection leaves project state unchanged.",
+      "expected": "Malformed, conflicting and incompatible manifests are rejected; the published schema signal limit matches the runtime limit; rejected installs do not mutate previously valid project state.",
+      "actual": "All eleven mutations are rejected. The published schema now limits signals to 128, matching lab/domain.mjs. A new regression test installs exactly 128 signals, rejects 129 signals with \"Invalid declarative package\" and confirms the project snapshot is unchanged after rejection. The schema and runtime validator agree on reverse-DNS ids, semver, empty permissions and dependencies, the single signal-definitions capability, and the optional protocol, license and ecuTypes metadata.",
+      "limitations": "The schema is checked by inspection and by the runtime validator, not by a JSON Schema engine against the fixtures; API range compatibility is limited to apiVersion 1. Remaining schema/runtime differences not reconciled in this increment: the published schema signal-id pattern (^[[a-zA-Z0-9_-]+$]) is less restrictive than the runtime pattern (^[a-zA-Z0-9][a-zA-Z0-9._/-]{0,95}$), the schema caps signal unit length at 32 while the runtime allows up to 100, and the schema forbids unknown signal properties while the runtime does not enforce additionalProperties on signal items. These differences require a controlled migration review before the runtime is tightened or the schema is relaxed.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-12T15:26:54Z"
+      "timestamp": "2026-12-15T23:57:28Z"
     },
     {
       "verification_id": "V-STU-EXT-004",
@@ -103,19 +103,19 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/domain.mjs": "5491dc8a3232bbe9ef9c3bd50aa9cefdc5f8fe6251554a3d20f4d4a1c806667f",
+          "lab/domain.mjs": "33e68c2942247c24110536245b79796b3ae5c90c1b2cb753dc5d1477baddc983",
           "lab/vendor.mjs": "5a18dfafd8436314d0c467423bbadc8ca1d68e7270911cb98d3792b4c50d5211",
-          "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a"
+          "tests/evidence.test.mjs": "3f375f4d61884e00a045b40d9ded939775d13d2ed5f5b9e48d8f833762ae24ee"
         },
-        "tree": "9aafc46d9eb88b2518dcc4c68cc573ebed9a1c9f9476925c7b3e5fb4c98c2c57"
+        "tree": "c0d66f2cee3ae92c39735e7e5ccdd18b431a13d2451ae692b0389abb41203a99"
       },
-      "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
+      "environment": "Node v26.13.0, Python 3.14.10, Windows 11",
       "input": "Scan every lab module for eval, new Function, dynamic import and network APIs, and attempt to install packages with permissions or non-admitted capabilities",
       "expected": "Third-party execution is denied by default and no executable path is reachable",
       "actual": "No lab module contains eval, new Function, a dynamic import with a specifier or a network API; permissions must be empty and capabilities must be exactly signal-definitions, so an executable plugin cannot be declared or run",
       "limitations": "This is a static source scan plus schema denial, not a runtime sandbox or capability monitor; no executable plugin path exists to isolate, so isolation itself is untested.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-12T15:26:54Z"
+      "timestamp": "2026-12-15T23:57:28Z"
     },
     {
       "verification_id": "V-STU-DATA-001",
@@ -123,18 +123,18 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/domain.mjs": "5491dc8a3232bbe9ef9c3bd50aa9cefdc5f8fe6251554a3d20f4d4a1c806667f",
-          "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a"
+          "lab/domain.mjs": "33e68c2942247c24110536245b79796b3ae5c90c1b2cb753dc5d1477baddc983",
+          "tests/evidence.test.mjs": "3f375f4d61884e00a045b40d9ded939775d13d2ed5f5b9e48d8f833762ae24ee"
         },
-        "tree": "518b20e0500476c48f10d0f5bdfad2b15000509025fb3eae60f4b4c0ee1a791a"
+        "tree": "6644512a6d7f14505487fb7238e606f4beb4750d287bc7f6da74de328ac8ea6c"
       },
-      "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
+      "environment": "Node v26.13.0, Python 3.14.10, Windows 11",
       "input": "Serialise a project with an installed package and a reassigned service to JSON and reload it, then submit version 2, a missing parameters block, an empty ECU list and an unknown vehicle kind",
       "expected": "A save/load round trip preserves the project and unsupported documents are rejected",
       "actual": "The reloaded snapshot deep-equals the saved one; version 2, missing parameters, an empty ECU list and kind Truck are all rejected; the lab UI writes the same document as zarc-project.json, which the browser smoke asserts",
       "limitations": "There is no migration path: unsupported versions are rejected rather than upgraded. Saving is a browser download and the on-disk format has no version beyond 1.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-12T15:26:54Z"
+      "timestamp": "2026-12-15T23:57:28Z"
     },
     {
       "verification_id": "V-STU-DOC-003",
@@ -160,18 +160,18 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/domain.mjs": "5491dc8a3232bbe9ef9c3bd50aa9cefdc5f8fe6251554a3d20f4d4a1c806667f",
-          "tests/evidence.test.mjs": "253b3ca4c0fa841982b34157d566d8f75b6364fbcea50e7ccbff8be6f5e1540a"
+          "lab/domain.mjs": "33e68c2942247c24110536245b79796b3ae5c90c1b2cb753dc5d1477baddc983",
+          "tests/evidence.test.mjs": "3f375f4d61884e00a045b40d9ded939775d13d2ed5f5b9e48d8f833762ae24ee"
         },
-        "tree": "518b20e0500476c48f10d0f5bdfad2b15000509025fb3eae60f4b4c0ee1a791a"
+        "tree": "6644512a6d7f14505487fb7238e606f4beb4750d287bc7f6da74de328ac8ea6c"
       },
-      "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
+      "environment": "Node v26.13.0, Python 3.14.10, Windows 11",
       "input": "Preview then remove the ECU hosting steer and brake in the default fixture and inspect placement, availability, samples and the rendering path",
       "expected": "Removal exposes the affected placement and the unavailable functions, and undo restores the state",
       "actual": "preview('ecu-2') reports exactly the services brake and steer; after removal steer and brake are unavailable while drive stays available; the services still name ecu-2 as their host and the steering sample reports unavailable; the lab inspector and the browser smoke both report the removed state; undo restores the prior snapshot",
       "limitations": "Visualization is the inspector list and the availability markers in the lab page; there is no topology diagram of service placement.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-12T15:26:54Z"
+      "timestamp": "2026-12-15T23:57:28Z"
     }
   ]
 }

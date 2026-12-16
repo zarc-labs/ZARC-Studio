@@ -38,7 +38,7 @@
     },
     "signals": {
       "type": "array",
-      "maxItems": 1000,
+      "maxItems": 128,
       "items": {
         "type": "object",
         "additionalProperties": false,
