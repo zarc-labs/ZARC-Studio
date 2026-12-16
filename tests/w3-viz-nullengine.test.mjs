@@ -66,8 +66,11 @@ test('shade modes drive real Babylon material state headlessly',()=>{
   assert.ok(material.emissiveColor instanceof B.Color3);
   approx(material.emissiveColor.b,0.9,1e-9);
   assert.equal(xray.mode,'xray');
-  // The refused mode refuses on the real engine too.
-  assert.throws(()=>applyShadeMode(B,material,'photorealistic'),/mission\/w1-render/);
+  // The refused mode refuses on the real engine too. Successor re-pin (W2-CLOSURE S07-03):
+  // the stale 'mission/w1-render' dependency reason was replaced by the honest
+  // approximation-only ceiling; the refusal intent (photorealistic refused, never faked)
+  // is unchanged. Mirrors tests/w3-viz-engineering-views.test.mjs.
+  assert.throws(()=>applyShadeMode(B,material,'photorealistic'),/approximation-only stack/);
   assert.equal(shadeModeStatus('photorealistic').operational,false);
   mesh.dispose();material.dispose();
 });
