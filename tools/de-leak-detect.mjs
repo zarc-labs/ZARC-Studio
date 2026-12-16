@@ -21,7 +21,7 @@ export const LEAK_LIMITS = Object.freeze({ minSessions: 1, maxSessions: 200, ses
 // One bounded session: create the structures, exercise them to their declared
 // capacities, release the references. Returns nothing; the harness observes heap.
 function runSession(index) {
- const journal = createJournal({ limit: 256 });
+ const journal = createJournal({ limit: LEAK_LIMITS.sessionRecords });
  for (let i = 0; i < LEAK_LIMITS.sessionRecords; i++) journal.append({ step: i, value: (i * 31 + index) % 97 });
  replayJournal(journal.snapshot());
  const window = createStreamWindow({ capacity: 64, load: key => 'chunk:' + key });
