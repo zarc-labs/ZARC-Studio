@@ -999,6 +999,45 @@
         "tests/extension-lifecycle.test.mjs"
       ],
       "rationale": "Reuse the declarative package lifecycle store, version coexistence and conversion adapters; admission boundaries unchanged."
+    },
+    {
+      "id": "w3-perf-scene-stream",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-perf-scene.mjs",
+        "lab/w3-perf-stream.mjs"
+      ],
+      "tests": [
+        "tests/w3-perf-scene.test.mjs",
+        "tests/w3-perf-stream.test.mjs",
+        "tests/w3-perf-benchmarks.test.mjs"
+      ],
+      "rationale": "Reuse deterministic scene-performance primitives (spatial index, frustum culling, LOD, instancing batches, occlusion estimates) and bounded streaming/scheduling models; measurement happens only through tools/w3-perf-benchmarks.mjs and is labelled measured-in-this-environment, never hardware qualification."
+    },
+    {
+      "id": "w3-reliability-runtime",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-reliability-runtime.mjs"
+      ],
+      "tests": [
+        "tests/w3-reliability-runtime.test.mjs"
+      ],
+      "rationale": "Reuse the in-memory crash-consistent journal with checksummed replay and truncation diagnostics, bounded snapshot retention, degradation aggregation, cancellation tokens and fail-closed envelope validation; no storage or host authority."
+    },
+    {
+      "id": "w3-security-gate",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-security-gate.mjs"
+      ],
+      "tests": [
+        "tests/w3-security-gate.test.mjs"
+      ],
+      "rationale": "Reuse the decision-only authorization gate: role table, explicit scoped grants for consequential operations, redacting audit via the security event log, import validation and physical-system isolation; it never executes and never infers approval."
     }
   ]
 }
