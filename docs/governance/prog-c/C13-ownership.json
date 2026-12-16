@@ -1,0 +1,63 @@
+{
+  "track": "C13",
+  "title": "Testing, validation and evidence",
+  "branch": "prog-c/c13-testing-evidence",
+  "base_commit": "592af34",
+  "ownership": [
+    "studio/analysis.mjs",
+    "lab/safety-project.mjs",
+    "tools/qa-browser-controls.mjs",
+    "tools/qa-control-snapshot.mjs",
+    "tools/qa-control-snapshot-fixture.mjs",
+    "tools/qa-dialog-plan.mjs",
+    "tools/qa-release-gate.mjs",
+    "tools/qa-visual-artifact.mjs",
+    "tools/qa-workspace-coverage.mjs",
+    "tools/linked_unit_campaign.py",
+    "tools/tool_confidence.py",
+    "tools/safety-project.mjs",
+    "tools/safety-review-record.mjs",
+    "tools/safety-validation-plan.mjs",
+    "docs/governance/prog-c/C13-*",
+    "tests/requirement-evidence-chain.test.mjs",
+    "tests/safety-evidence-binding.test.mjs",
+    "tests/tool-confidence.test.mjs"
+  ],
+  "pre_existing_audited": [
+    "tests/qa-dialog-plan.test.mjs",
+    "tests/qa-inventory-graph.test.mjs",
+    "tests/qa-release-gate.test.mjs",
+    "tests/qa-visual-artifact.test.mjs",
+    "tests/qa-workspace-coverage.test.mjs",
+    "tests/safety-project.test.mjs",
+    "tests/safety-review-record.test.mjs",
+    "tests/safety-validation-plan.test.mjs",
+    "tests/scenario-assertions.test.mjs",
+    "tests/scenario-regression.test.mjs",
+    "tests/evidence.test.mjs",
+    "tests/build-evidence.test.mjs",
+    "tests/test_safety_applicability.py",
+    "tests/next-studio.test.mjs",
+    "tests/measurement-presentation-range.test.mjs",
+    "tests/measurement-plot-projection.test.mjs",
+    "tests/wp06-accessibility.test.mjs",
+    "tests/wp06-live-presentation.test.mjs",
+    "tests/wp06-media-companion.test.mjs",
+    "tests/wp06-scenario-input.test.mjs",
+    "tests/wp09-overlay-performance.test.mjs"
+  ],
+  "not_claimed": [
+    "requirements/** registers and requirements/*.mjs models (trace-model.mjs, draft-model.mjs)",
+    "docs/qa/** registers and docs/verification*/**",
+    "docs/architecture-boundaries.md except the single permitted tools/architecture.py --generate regeneration",
+    "studio/app.mjs, studio/requirements.mjs, studio/scenario-regression.mjs and other studio/* files",
+    "ui/**, services/**, runtime/**, desktop/**",
+    "tests/architecture.test.mjs, tests/ci-main-consolidation.test.mjs, tests/source-trace.test.mjs (open PR #631)",
+    "tools/browser-smoke.mjs, tools/replay-browser-smoke.mjs and all shared harnesses",
+    "tools/safety_applicability.py and tools/upstream_obligations.py (imported by owned tools, not editable)"
+  ],
+  "integration_items": [
+    "studio/app.mjs is outside C13 ownership: wiring the new requirementEvidenceChain (studio/analysis.mjs) and safetyGoalTraceability (lab/safety-project.mjs) results into the requirements/verification workspace UI remains an integrator task.",
+    "No register update is claimed: requirements/trace.json and requirements/evidence.json are untouched by this track; the new functions consume caller-supplied trace rows and retained evidence references only."
+  ]
+}

@@ -74,5 +74,46 @@ class ProjectionTests(unittest.TestCase):
                 mdf.inspect_bundle(d)
 
 
+class CheckModeTests(unittest.TestCase):
+    """The dependency-free projection preflight must never claim a written MDF."""
+
+    def setUp(self):
+        self.raw, self.record = mdf.validated_record(FIXTURE)
+        self.groups = mdf.project(self.record)
+
+    def test_check_reports_exact_projection_without_writing_mdf(self):
+        result = mdf.check_projection(FIXTURE)
+        self.assertEqual(result["schema"], "zarc-studio.mdf-exchange-check/1")
+        self.assertFalse(result["mf4Written"])
+        self.assertEqual(result["writerDependency"], "NOT RUN")
+        self.assertFalse(result["qualificationAsserted"])
+        self.assertEqual(result["recordingSha256"], mdf.digest(self.raw))
+        self.assertEqual(result["identity"], self.record["identity"])
+        self.assertEqual(result["provenance"], self.record["provenance"])
+        self.assertEqual(result["retention"], {"capacity": self.record["capacity"],
+                                               "retained": len(self.record["events"]),
+                                               "dropped": self.record["dropped"],
+                                               "droppedSignals": self.record["droppedSignals"]})
+        self.assertEqual([g["prefix"] for g in result["groups"]], [g["prefix"] for g in self.groups])
+        self.assertEqual(result["channelCount"], sum(len(g["channels"]) for g in self.groups))
+        for summary, group in zip(result["groups"], self.groups):
+            self.assertEqual(summary["count"], len(group["time"]))
+            self.assertEqual([c["name"] for c in summary["channels"]], [c["name"] for c in group["channels"]])
+            for cell, channel in zip(summary["channels"], group["channels"]):
+                self.assertEqual(cell["sampleCount"], len(channel["values"]))
+                self.assertEqual(cell["dtype"], channel["dtype"])
+
+    def test_check_refuses_invalid_recording_and_non_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            bad = Path(directory) / "bad.json"
+            bad.write_text('{"schema": "zarc-studio.measurement-recording/1"}', encoding="utf-8")
+            with self.assertRaises(ValueError):
+                mdf.check_projection(bad)
+            wrong = Path(directory) / "recording.txt"
+            wrong.write_text("not a recording", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                mdf.check_projection(wrong)
+
+
 if __name__ == "__main__":
     unittest.main()

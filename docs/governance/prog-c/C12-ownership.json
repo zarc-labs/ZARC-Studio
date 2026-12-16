@@ -1,0 +1,42 @@
+{
+  "track": "C12",
+  "title": "Simulation and co-simulation",
+  "branch": "prog-c/c12-simulation",
+  "base_commit": "592af34",
+  "ownership": [
+    "lab/simulation-engine.mjs",
+    "lab/simulation-adapters.mjs",
+    "lab/simulation-fidelity.mjs",
+    "lab/simulation-reference.mjs",
+    "lab/simulation-sweep.mjs",
+    "lab/si-motion.mjs",
+    "lab/environment-models.mjs",
+    "lab/simulation/README.md",
+    "studio/scenario-regression.mjs",
+    "studio/scenario-worker.mjs",
+    "studio/runtime.mjs",
+    "studio/runtime-observation.mjs",
+    "tools/simulation-headless.mjs"
+  ],
+  "pre_existing_audited": [
+    "tests/simulation-engine.test.mjs",
+    "tests/simulation-adapters.test.mjs",
+    "tests/simulation-fidelity.test.mjs",
+    "tests/simulation-sweep.test.mjs",
+    "tests/si-motion.test.mjs",
+    "tests/environment-models.test.mjs",
+    "tests/scenario-regression.test.mjs",
+    "tests/simulation-checkpoint-boundary.test.mjs"
+  ],
+  "not_claimed": [
+    "ui/runtime-client.mjs",
+    "core/clock.mjs",
+    "core/errors.mjs",
+    "core/contracts.mjs",
+    "lab/domain.mjs",
+    "lab/virtual-hardware.mjs",
+    "requirements/* registers",
+    "docs/architecture-boundaries.md (regeneration only)"
+  ],
+  "integration_items": []
+}

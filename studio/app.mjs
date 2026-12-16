@@ -69,7 +69,7 @@ function table(root,headers,rows){
  if(eligible&&tableVirtualModes.has(root)){
   const initial=oldVirtual?.firstIndex??(tablePages.get(root)??0)*200,wasFocused=oldVirtual?.viewport===previous;
   const mode=button('Return to paginated table',()=>{tablePages.set(root,Math.floor(view.firstIndex/200));tableVirtualModes.delete(root);table(root,headers,rows);root.firstElementChild?.focus({preventScroll:true});});
-  const view=mountVirtualWindow({count:rows.length,read:(start,length)=>rows.slice(start,start+length),renderRow:row=>{const n=text('div','','wp09-virtual-grid');n.style.gridTemplateColumns='repeat('+headers.length+',minmax(0,1fr))';for(const val of row){const cell=text('span',val??i18n.t('unavailable'));cell.title=cell.textContent;n.append(cell);}return n;},label:headers.join(', ')+' continuous preview',columns:headers,initialIndex:initial});
+  const view=mountVirtualWindow({count:rows.length,read:(start,length)=>rows.slice(start,start+length),renderRow:row=>{const n=text('div','','wp09-virtual-grid');n.style.gridTemplateColumns='repeat('+headers.length+',minmax(0,1fr))';for(const val of row){const cell=text('span',val??i18n.t('unavailable'));cell.title=cell.textContent;n.append(cell);}return n;},label:headers.join(', ')+' continuous preview',columns:headers,initialIndex:initial,translate:t});
   tableVirtualViews.set(root,view);root.replaceChildren(mode,view.root);view.refresh();if(wasFocused)view.viewport.focus({preventScroll:true});return;
  }
  tableVirtualViews.delete(root);

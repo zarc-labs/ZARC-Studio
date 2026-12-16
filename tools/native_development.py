@@ -20,7 +20,7 @@ from runtime.bridge import Runner, checkout, file_hash, require, stop_group, bui
 SOURCE = "src/runtime/core/src/core.c"
 HEADER = "src/runtime/core/include/zarc/core.h"
 LIMIT = 2 * 1024 * 1024
-SEMANTIC_ACTIONS = ("completion", "definition", "hover", "references", "diagnostics", "rename-preview")
+SEMANTIC_ACTIONS = ("completion", "definition", "hover", "references", "diagnostics", "rename-preview", "formatting")
 SOURCE_PATTERN = re.compile(r"src/runtime/core/(?:src/[A-Za-z0-9_]+\.c|include/zarc/[A-Za-z0-9_]+\.h)")
 
 
@@ -51,6 +51,56 @@ def semantic_position(text, position):
     require(line < len(lines) and character <= len(lines[line].rstrip("\r").encode("utf-16-le")) // 2,
             "Semantic position outside source")
     return position
+
+
+def apply_formatting_edits(text, edits):
+    """Project clangd TextEdits into a bounded in-memory string.
+
+    Pure function: no file is written and the pinned source never changes.
+    Ranges are UTF-16 code-unit positions validated against the original
+    text; edits must be ordered, non-overlapping and inside the document.
+    Splicing happens on the UTF-16 unit buffer back-to-front, so adjacent
+    edits cannot corrupt each other and surrogate pairs stay whole.
+    """
+    require(type(edits) is list and len(edits) <= 512, "Formatting edit inventory exceeded")
+    original_lines = text.split("\n")
+    units_per_line = [line.rstrip("\r").encode("utf-16-le") for line in original_lines]
+    line_start = []
+    total = 0
+    for line in original_lines:
+        line_start.append(total)
+        # +1 accounts for the '\n' separator consumed by split("\n").
+        total += len(line.encode("utf-16-le")) // 2 + 1
+
+    def whole_unit(line, character):
+        # LSP positions are UTF-16 code units; never split a surrogate pair.
+        units = units_per_line[line]
+        if character > 0 and 2 * character < len(units):
+            previous = int.from_bytes(units[2 * character - 2:2 * character], "little")
+            require(not (0xD800 <= previous <= 0xDBFF), "Formatting edit splits a surrogate pair")
+
+    items = []
+    for edit in edits:
+        require(type(edit) is dict and set(edit) == {"range", "newText"}
+                and type(edit["newText"]) is str, "Invalid formatting edit")
+        start = semantic_position(text, edit["range"]["start"])
+        end = semantic_position(text, edit["range"]["end"])
+        require((start["line"], start["character"]) <= (end["line"], end["character"]),
+                "Reversed formatting range")
+        whole_unit(start["line"], start["character"])
+        whole_unit(end["line"], end["character"])
+        items.append((start["line"], start["character"], end["line"], end["character"], edit["newText"]))
+    items.sort()
+    for previous, current in zip(items, items[1:]):
+        require(previous[2:4] <= current[:2], "Overlapping formatting edits")
+    buffer = bytearray(text.encode("utf-16-le"))
+    for sl, sc, el, ec, new in sorted(items, key=lambda e: (e[0], e[1]), reverse=True):
+        start = 2 * (line_start[sl] + sc)
+        end = 2 * (line_start[el] + ec)
+        buffer[start:end] = new.encode("utf-16-le")
+    result = bytes(buffer).decode("utf-16-le")
+    require(len(result) <= LIMIT, "Formatted source exceeds bound")
+    return result
 
 
 def language_symbols(runner, root, output, source, text, *, action="symbols",
@@ -142,7 +192,11 @@ def language_symbols(runner, root, output, source, text, *, action="symbols",
             projected = {"symbols": result, "totalSymbols": len(symbols)}
         else:
             require(action in SEMANTIC_ACTIONS and inventory is not None, "Unsupported semantic action")
-            params = {"textDocument": document, "position": semantic_position(text, position)}
+            semantic_position(text, position)
+            params = {"textDocument": document}
+            # Formatting takes no cursor position per the LSP specification.
+            if action != "formatting":
+                params["position"] = position
             if action == "references":
                 params["context"] = {"includeDeclaration": True}
             if action == "rename-preview":
@@ -226,6 +280,10 @@ def language_symbols(runner, root, output, source, text, *, action="symbols",
                                       "newText": new_name})
                 require(edits, "No rename edits returned")
                 projected = {"renamePreview": edits, "totalEdits": len(edits), "applied": False}
+            elif action == "formatting":
+                edits = actual if type(actual) is list else []
+                projected = {"formatted": apply_formatting_edits(text, edits),
+                             "totalEdits": len(edits), "applied": False}
             else:
                 require(actual is None or type(actual) is dict, "Invalid clangd hover result")
                 content = None if actual is None else actual.get("contents")

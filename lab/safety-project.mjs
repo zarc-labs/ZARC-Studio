@@ -182,3 +182,43 @@ export function safetyChangeImpact(before,after){
  checkSize(JSON.stringify(report));
  return report;
 }
+
+// Resolve each safety goal's declared evidence references against caller-supplied
+// project-retained evidence metadata under one project identity. Matching is by
+// retained reference id or sha256 only; a match reports that a declaration points
+// at retained metadata, never that evidence exists, was executed or is accepted.
+export function safetyEvidenceBinding(p,references,identity){
+ const n=validateSafetyProject(p);
+ const digest=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
+ if(!identity||typeof identity.projectId!=='string'||!identity.projectId.trim()||identity.projectId.length>128||!digest(identity.projectSha256))fail('invalid project identity');
+ if(identity.projectSha256!==n.vehicleProjectSha256)fail('project identity differs from safety project vehicle configuration');
+ if(!Array.isArray(references)||references.length>64)fail('invalid retained evidence references');
+ const known=new Map();
+ for(const reference of references){
+  if(!reference||typeof reference!=='object'||Array.isArray(reference)||!digest(reference.sha256)||!digest(reference.configurationSha256))fail('invalid retained evidence reference');
+  if(known.has(reference.sha256))fail('duplicate retained evidence reference');
+  const entry={identityBound:reference.configurationSha256===identity.projectSha256};
+  known.set(reference.sha256,entry);
+  if(typeof reference.id==='string'&&reference.id&&reference.id.length<=256){if(known.has(reference.id))fail('duplicate retained evidence reference identity');known.set(reference.id,entry);}
+ }
+ const sortedGoals=[...n.goals].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
+ const goals=sortedGoals.map(g=>{
+  const evidenceLinks=g.evidenceRefs.map(ref=>{
+   const match=known.get(ref);
+   return {ref,state:match===undefined?'UNRESOLVED':match.identityBound?'RESOLVED_IDENTITY_BOUND':'RESOLVED_FOREIGN_IDENTITY'};
+  });
+  const gaps=[];
+  if(!evidenceLinks.length)gaps.push('EVIDENCE_LINK_MISSING');
+  if(evidenceLinks.some(link=>link.state==='UNRESOLVED'))gaps.push('EVIDENCE_REFERENCE_UNRESOLVED');
+  if(evidenceLinks.some(link=>link.state==='RESOLVED_FOREIGN_IDENTITY'))gaps.push('EVIDENCE_REFERENCE_FOREIGN_IDENTITY');
+  return {id:g.id,statement:g.statement,hazardIds:[...g.hazardIds].sort(),requirementIds:[...g.requirementIds].sort(),evidenceLinks,gaps};
+ });
+ const states=goals.flatMap(g=>g.evidenceLinks.map(l=>l.state));
+ const report={schema:'zarc-studio.safety-evidence-binding/1',projectId:n.projectId,projectRevision:n.revision,vehicleProjectSha256:n.vehicleProjectSha256,
+  identity:{projectId:identity.projectId,projectSha256:identity.projectSha256,retainedReferences:references.length},
+  goals,counts:{goals:goals.length,goalsWithoutEvidence:goals.filter(g=>!g.evidenceLinks.length).length,resolvedIdentityBound:states.filter(s=>s==='RESOLVED_IDENTITY_BOUND').length,resolvedForeignIdentity:states.filter(s=>s==='RESOLVED_FOREIGN_IDENTITY').length,unresolved:states.filter(s=>s==='UNRESOLVED').length},
+  review:'INDEPENDENT REVIEW REQUIRED',acceptance:'NOT RUN',classification:'USER-DECLARED LINKS ONLY',
+  limitations:'Resolution of declared goal evidence references against caller-supplied retained metadata under one project identity. No artifact bytes, authenticity, execution, requirement trace resolution or safety conclusion is verified.'};
+ checkSize(JSON.stringify(report));
+ return report;
+}

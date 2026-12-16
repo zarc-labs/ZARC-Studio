@@ -1,0 +1,56 @@
+{
+  "track": "C07",
+  "title": "Build and toolchain management",
+  "branch": "prog-c/c07-build-toolchain",
+  "base_commit": "592af34",
+  "ownership": [
+    "tools/project_build.py",
+    "tools/source_build.py",
+    "desktop/build-evidence.mjs",
+    "tests/c07-build-toolchain.test.mjs",
+    "tests/c07-cmake-fixture.test.mjs",
+    "tests/c07-project-build-guard.test.mjs",
+    "docs/governance/prog-c/C07-ownership.json",
+    "docs/governance/prog-c/C07-track-report.md"
+  ],
+  "pre_existing_audited": [
+    "tests/build-evidence.test.mjs",
+    "tests/saved-project-build.test.mjs",
+    "tests/project-artifacts.test.mjs",
+    "tests/source-workbench.test.mjs",
+    "tests/runtime-workspace.test.mjs",
+    "desktop/development.mjs",
+    "runtime/bridge.py"
+  ],
+  "not_claimed": [
+    "architecture/boundaries.json",
+    "architecture/reuse-catalog.json",
+    "architecture/platform-stack.json",
+    "requirements/*.json",
+    "requirements/studio-directive.md",
+    "ZARC_STUDIO_MASTER_TODO.md",
+    "manifest.json",
+    "docs/feature-status.md",
+    "docs/features.md",
+    "docs/requirements.md",
+    "docs/licences.md",
+    "docs/qa/**",
+    "docs/governance/** (except docs/governance/prog-c/C07-*)",
+    "docs/adr/**",
+    "contracts/**",
+    ".github/**",
+    "package.json",
+    "core/source-workbench.mjs",
+    "core/saved-project-build.mjs",
+    "desktop/development.mjs",
+    "tests/ci-main-consolidation.test.mjs",
+    "tests/source-trace.test.mjs",
+    "tests/architecture.test.mjs",
+    "shared tools/harnesses listed in COMMON.md"
+  ],
+  "integration_items": [
+    "docs/architecture-boundaries.md regenerated via python tools/architecture.py --generate (allowed exception); resolves baseline failure 1 on this branch",
+    "Register update (integrator applies): record C07 verification evidence linking tests/c07-build-toolchain.test.mjs, tests/c07-cmake-fixture.test.mjs and tests/c07-project-build-guard.test.mjs to BLD-001/BLD-004/BLD-017/BLD-020/BLD-022/BLD-027/BLD-031 topics in requirements/evidence.json without state promotion",
+    "CMake host execution observed with cmake 4.4.4 and gcc 16.2.0 (MinGW-w64 UCRT); ninja 1.13.2 and mingw32-make present; make/clang/renode/west/zephyr-sdk NOT installed — target-emulation and Zephyr paths remain NOT RUN"
+  ]
+}

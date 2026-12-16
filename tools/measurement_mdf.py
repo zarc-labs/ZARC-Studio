@@ -220,6 +220,38 @@ def inspect_bundle(directory):
     return meta, groups, raw
 
 
+def check_projection(source):
+    """Dependency-free projection preflight; writes and reads no MDF file.
+
+    Reuses the strict Studio validator and the exact export projection so a
+    bundle can be sanity-checked where the pinned asammdf/mdfreader packages
+    are not provisioned. It never claims a written or verified MDF file.
+    """
+    canonical, record = validated_record(source)
+    groups = project(record)
+    return {
+        "schema": "zarc-studio.mdf-exchange-check/1",
+        "source": str(source),
+        "recordingSha256": digest(canonical),
+        "identity": record["identity"],
+        "provenance": record["provenance"],
+        "retention": {"capacity": record["capacity"], "retained": len(record["events"]),
+                      "dropped": record["dropped"], "droppedSignals": record["droppedSignals"]},
+        "groups": [{
+            "prefix": g["prefix"], "clockDomain": g["clockDomain"], "originMs": g["originMs"],
+            "meaning": g["meaning"], "count": len(g["time"]),
+            "channels": [{"name": c["name"], "dtype": c["dtype"], "unit": c["unit"],
+                          "sampleCount": len(c["values"])} for c in g["channels"]],
+        } for g in groups],
+        "channelCount": sum(len(g["channels"]) for g in groups),
+        "mf4Written": False,
+        "writerDependency": "NOT RUN",
+        "qualificationAsserted": False,
+        "interpretation": "Projection preflight only; no MDF file was written or read. "
+                          "export/verify require the pinned asammdf and mdfreader packages.",
+    }
+
+
 def verify_bundle(directory):
     """Independent consumer of a locally generated, trusted bundle only."""
     require(version("mdfreader") == READER, "Unsupported mdfreader version; explicitly provision pinned independent reader")
@@ -271,9 +303,13 @@ def main():
     export.add_argument("destination", type=Path)
     verify = sub.add_parser("verify")
     verify.add_argument("directory", type=Path)
+    check = sub.add_parser("check")
+    check.add_argument("source", type=Path)
     args = parser.parse_args()
     try:
-        result = export_bundle(args.source, args.destination) if args.command == "export" else verify_bundle(args.directory)
+        result = (export_bundle(args.source, args.destination) if args.command == "export"
+                  else verify_bundle(args.directory) if args.command == "verify"
+                  else check_projection(args.source))
     except (OSError, ValueError, ImportError, KeyError, subprocess.SubprocessError) as error:
         parser.exit(1, "MDF exchange rejected: " + str(error) + "\n")
     print(json.dumps(result, indent=2, ensure_ascii=True))
