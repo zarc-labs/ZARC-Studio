@@ -79,3 +79,52 @@ re-run (S02-21) and the post-merge RTM re-run (S02-20) cannot honestly be
 executed. The OAIF zero requirement-level links and the stale runtime pin
 remain recorded above. `tools/maturity.py --self-test` and `--generate` were
 re-run and their publications regenerated on this tree.
+
+## Closure wave W8 continuation note (2026-12-16, second pass)
+
+The W8 trace derivation was tightened to the repository's real trace
+contract before this wave closed it. `tools/de-trace-source-links.mjs` now
+pins only unique anchors: a source selector must occur exactly once in its
+pinned file (the contract `tests/source-trace.test.mjs` enforces), source
+candidates are restricted to tracked `lab/` modules the named tests import,
+test selectors are unique test titles, and every record carries a workflow
+pin (`.github/workflows/verify.yml`, job `verify`) alongside design and
+source blobs. This is a strengthening: free-form "imported by" selectors
+were replaced by resolvable anchors, and requirements that cannot be
+anchored are skipped, not approximated. Consequence: Design/Source Code
+CANDIDATE_TRACE is 56 of 71 (not the 63 in the first-pass note above) with
+15 honest MISSING, Test Case 56 CANDIDATE_TRACE + 12 CANDIDATE_FEATURE + 3
+MISSING, Build Artifact CANDIDATE_TRACE 48 of 71; Test Execution stays 6/71.
+`requirements/trace.json`, `docs/maturity-ladder.json` and
+`docs/maturity-ladder.md` were regenerated via `tools/de-trace-source-links.mjs
+--apply` and `python tools/maturity.py --generate`; the maturity self-test
+now enforces 20 negative cases. `tests/maturity-ladder.test.mjs` was aligned
+with the committed build-artifact wave: it still refuses LINKED build
+artifacts (which would require a signed build artifact that does not exist),
+still refuses any architecture or release-decision linkage, and keeps every
+prior anti-fabrication assertion — an alignment with a strictly narrower
+allowed state set, not a weakening.
+
+S48-10 secure-communication surface: `services/collaboration-http.mjs` now
+sends `Strict-Transport-Security: max-age=31536000` on every TLS response,
+and `tests/de-secure-comms.test.mjs` enforces the documented guarantees
+against the live transport: TLS 1.2 handshakes refused (TLS 1.3 minimum),
+HSTS on API and static responses, oversized bodies refused before any
+service call, revoked credentials denied over the live transport, and the
+plain local server refusing browser-style requests (Origin /
+Sec-Fetch-Site) by construction.
+
+S61-11: the full automated suite was executed on this tree via `npm test`
+(tools/run-tests.mjs) and the verbatim output is committed as
+`evidence/node-tests-w8-2026-12-16.txt`; the entry is recorded in
+`evidence/README.md`. This is one internal execution, not CI and not an
+independent review; requirement verdicts are unchanged (9 of 71 with
+internal evidence, none accepted).
+
+S02-20/S02-21/S60-13 remain blocked on ZARC PR #1367, re-checked OPEN on
+2026-12-16 (`gh pr view 1367 --repo zarc-labs/ZARC`). The exact remaining
+procedure after it merges: re-run the ZARC native-verification CI
+(verify-renode/p01-hpc) on the fixed main and commit results (S02-21);
+re-run TR-18 RTM generation and assess Studio trace.json upstream
+allocation (S02-20); re-validate upstream/ledger trace links and refresh
+the runtime pin assessment (S60-13).
