@@ -1,5 +1,5 @@
 name: Foundation checks
-on: [workflow_call, workflow_dispatch]
+on: [pull_request, workflow_call, workflow_dispatch]
 permissions:
   contents: read
 env:
