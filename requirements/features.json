@@ -131,7 +131,7 @@
       "id": "STU-FEAT-007",
       "name": "Register and baseline gates",
       "summary": "Validators that enforce the requirement ladder, the faithful task import and the recorded upstream baseline.",
-      "state": "TESTED",
+      "state": "IMPLEMENTED",
       "requirements": [
         "STU-GOV-001",
         "STU-GOV-002",
@@ -146,7 +146,7 @@
       "docs": [
         "docs/governance.md"
       ],
-      "note": "This feature is tooling only; it cannot approve a requirement or an upstream baseline."
+      "note": "This feature is tooling only; it cannot approve a requirement or an upstream baseline. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts."
     },
     {
       "id": "STU-FEAT-008",
@@ -170,7 +170,7 @@
       "id": "STU-FEAT-009",
       "name": "Dependency licence admission",
       "summary": "Admits one dependency against an explicit licence record and fails the gate on any other package.",
-      "state": "TESTED",
+      "state": "IMPLEMENTED",
       "requirements": [
         "STU-PERF-003"
       ],
@@ -181,13 +181,13 @@
       "docs": [
         "docs/licences.md"
       ],
-      "note": "Studio has no LICENSE file of its own; this gate records what is consumed, not what Studio grants."
+      "note": "Studio has no LICENSE file of its own; this gate records what is consumed, not what Studio grants. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts."
     },
     {
       "id": "STU-FEAT-010",
       "name": "Evidence separation and honest claims",
       "summary": "Keeps candidate, simulated and independent evidence distinct, and blocks certification-style claims without approved evidence.",
-      "state": "TESTED",
+      "state": "IMPLEMENTED",
       "requirements": [
         "STU-TEST-002",
         "STU-SAFE-002",
@@ -201,7 +201,7 @@
         "docs/verification.md",
         "docs/trust.md"
       ],
-      "note": "The agent records internal evidence only; acceptance needs a named owner."
+      "note": "The agent records internal evidence only; acceptance needs a named owner. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts."
     },
     {
       "id": "STU-FEAT-011",
@@ -227,7 +227,7 @@
       "id": "STU-FEAT-012",
       "name": "Shared native contracts",
       "summary": "Publishes protocol-version-1 command, resource, operation, provider, panel, selection and diagnostic shapes with closed-field validators and bounded JSON admission for every consumer.",
-      "state": "TESTED",
+      "state": "IMPLEMENTED",
       "requirements": [
         "STU-UX-004",
         "STU-SDV-001",
@@ -241,13 +241,13 @@
         "docs/architecture.md",
         "docs/interoperability.md"
       ],
-      "note": "core/contracts.mjs and tests/contracts.test.mjs are executed by the node suite; the field set, not a consumer, decides what is admitted. Browser and native consumer validation remains in progress."
+      "note": "core/contracts.mjs and tests/contracts.test.mjs are executed by the node suite; the field set, not a consumer, decides what is admitted. Browser and native consumer validation remains in progress. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts."
     },
     {
       "id": "STU-FEAT-013",
       "name": "Opaque-grant native protocol",
       "summary": "Defines the twelve admitted native methods, their exact payload shapes and the request/response envelope, where file access travels as a host-issued opaque grant rather than a path.",
-      "state": "TESTED",
+      "state": "IMPLEMENTED",
       "requirements": [
         "STU-DATA-001",
         "STU-DATA-002",
@@ -263,13 +263,13 @@
         "docs/interoperability.md",
         "docs/trust.md"
       ],
-      "note": "No Electron dependency, no path or shell argument and no renderer-issued grant is admitted; cancellation is reported as a request, never as an achieved pass. The twelve admitted methods are frozen in core/contracts.mjs, so the table and the validators cannot drift."
+      "note": "No Electron dependency, no path or shell argument and no renderer-issued grant is admitted; cancellation is reported as a request, never as an achieved pass. The twelve admitted methods are frozen in core/contracts.mjs, so the table and the validators cannot drift. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts."
     },
     {
       "id": "STU-FEAT-014",
       "name": "Admitted desktop and service layers",
       "summary": "Admits desktop host, workspace/storage services, professional shell and CLI layers in the checked manifest, so new foundations cannot arrive as unclassified files.",
-      "state": "TESTED",
+      "state": "IMPLEMENTED",
       "requirements": [
         "STU-UX-001",
         "STU-DATA-003",
@@ -285,7 +285,7 @@
         "docs/architecture.md",
         "docs/operations.md"
       ],
-      "note": "The desktop, service and CLI layers exist in the checked manifest and their backing tests pass; the Electron bare specifier stays unadmitted until a real desktop module needs it."
+      "note": "The desktop, service and CLI layers exist in the checked manifest and their backing tests pass; the Electron bare specifier stays unadmitted until a real desktop module needs it. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts."
     },
     {
       "id": "STU-FEAT-015",
@@ -448,7 +448,7 @@
       "id": "STU-FEAT-022",
       "name": "Extension lifecycle and version coexistence",
       "summary": "Admitted version store with validated install, disable, uninstall, update and rollback transitions, side-by-side version coexistence and declarative conversion adapters.",
-      "state": "TESTED",
+      "state": "IMPLEMENTED",
       "requirements": [
         "STU-EXT-003",
         "STU-EXT-005",
@@ -462,13 +462,13 @@
         "docs/extensions.md",
         "docs/extension-sdk-v1.md"
       ],
-      "note": "Declarative store and pure field-mapping adapters only; package admission boundaries are unchanged and no qualified third-party runtime is established."
+      "note": "Declarative store and pure field-mapping adapters only; package admission boundaries are unchanged and no qualified third-party runtime is established. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts."
     },
     {
       "id": "STU-FEAT-023",
       "name": "Offline local package discovery",
       "summary": "Bounded filesystem scan of a declared local directory that admits SDK-profile manifests and reports licensing metadata with explicit refusal reasons.",
-      "state": "TESTED",
+      "state": "IMPLEMENTED",
       "requirements": [
         "STU-EXT-007"
       ],
@@ -479,13 +479,13 @@
       "docs": [
         "docs/extensions.md"
       ],
-      "note": "Local/private discovery only; no network access, no automatic install and no remote registry."
+      "note": "Local/private discovery only; no network access, no automatic install and no remote registry. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts."
     },
     {
       "id": "STU-FEAT-024",
       "name": "Extension SDK contracts and migration guidance",
       "summary": "SDK v1 contracts, worked examples, compatibility tests and published migration guidance for declarative extension authors.",
-      "state": "TESTED",
+      "state": "IMPLEMENTED",
       "requirements": [
         "STU-EXT-008"
       ],
@@ -497,13 +497,13 @@
         "docs/extension-sdk-v1.md",
         "examples/alpha.json"
       ],
-      "note": "The SDK admits declarative data only; guidance documents the v1 profile and does not promise future-version compatibility."
+      "note": "The SDK admits declarative data only; guidance documents the v1 profile and does not promise future-version compatibility. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts."
     },
     {
       "id": "STU-FEAT-025",
       "name": "Simulation fidelity adapter declarations",
       "summary": "Admitted SIL, MIL and HIL adapter descriptors with per-fidelity capability vocabularies and read-only physical observation defaults.",
-      "state": "TESTED",
+      "state": "IMPLEMENTED",
       "requirements": [
         "STU-TEST-003"
       ],
@@ -514,13 +514,13 @@
       "docs": [
         "docs/simulation.md"
       ],
-      "note": "Descriptor-level contracts only; HIL is read-only observation tied to existing fixtures, physical qualification is NOT RUN and no executable hardware drivers exist."
+      "note": "Descriptor-level contracts only; HIL is read-only observation tied to existing fixtures, physical qualification is NOT RUN and no executable hardware drivers exist. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts."
     },
     {
       "id": "STU-FEAT-026",
       "name": "Scenario validation and regression evidence",
       "summary": "Scenarios with assertions and traceable test IDs, execution records, regression comparison and exportable evidence packages.",
-      "state": "TESTED",
+      "state": "IMPLEMENTED",
       "requirements": [
         "STU-TEST-001",
         "STU-TEST-004"
@@ -534,13 +534,13 @@
         "docs/stu-test-001-scenario-assertions.md",
         "docs/stu-test-004-regression-package-verification.md"
       ],
-      "note": "Per-signal deltas and manifest evidence packages are verified; explicit tolerance assumptions for comparison are not yet modeled."
+      "note": "Per-signal deltas and manifest evidence packages are verified; explicit tolerance assumptions for comparison are not yet modeled. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts."
     },
     {
       "id": "STU-FEAT-027",
       "name": "Architecture trade-off comparison",
       "summary": "BOM, compute, wiring, energy and cost comparison recalculated from explicit named assumptions, with unknown assumptions distinguished from zero.",
-      "state": "TESTED",
+      "state": "IMPLEMENTED",
       "requirements": [
         "STU-ARC-007"
       ],
@@ -551,13 +551,13 @@
       "docs": [
         "docs/architecture-tradeoff-stu-arc-007.md"
       ],
-      "note": "Illustrative comparison values from declared assumptions only; not a physical production cost estimate."
+      "note": "Illustrative comparison values from declared assumptions only; not a physical production cost estimate. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts."
     },
     {
       "id": "STU-FEAT-028",
       "name": "Security event recording",
       "summary": "In-memory security and configuration event log that refuses secrets in identity fields, redacts detail values and bounds export size.",
-      "state": "TESTED",
+      "state": "IMPLEMENTED",
       "requirements": [
         "STU-SAFE-004"
       ],
@@ -569,13 +569,13 @@
         "docs/trust.md",
         "docs/operations.md"
       ],
-      "note": "Pure recording model; no storage, transfer or execution authority, and exported records never contain fixture secrets."
+      "note": "Pure recording model; no storage, transfer or execution authority, and exported records never contain fixture secrets. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts."
     },
     {
       "id": "STU-FEAT-029",
       "name": "Release record manifest",
       "summary": "Validated release record carrying approval state, scope, file hashes, dependency inventory and mandatory limitations.",
-      "state": "TESTED",
+      "state": "IMPLEMENTED",
       "requirements": [
         "STU-GOV-005"
       ],
@@ -587,13 +587,13 @@
         "docs/governance.md",
         "docs/operations.md"
       ],
-      "note": "Approval remains PENDING until a named owner signs; records refuse fabricated approval references and are never signed by this tooling."
+      "note": "Approval remains PENDING until a named owner signs; records refuse fabricated approval references and are never signed by this tooling. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts."
     },
     {
       "id": "STU-FEAT-030",
       "name": "Accessibility and viewport contracts",
       "summary": "Testable contracts for accessible labels, focus order, non-color status encoding, reduced motion, camera presets and viewport fallback resolution.",
-      "state": "TESTED",
+      "state": "IMPLEMENTED",
       "requirements": [
         "STU-UX-002",
         "STU-UX-003",
@@ -609,13 +609,13 @@
         "docs/premium-3d.md",
         "docs/feature-status.md"
       ],
-      "note": "Contract-level models; browser-level re-verification of each display setting remains and the XR runtime is unimplemented by design."
+      "note": "Contract-level models; browser-level re-verification of each display setting remains and the XR runtime is unimplemented by design. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts."
     },
     {
       "id": "STU-FEAT-031",
       "name": "SDV signal bindings",
       "summary": "Virtual sensors, actuators and cockpit widgets bound declaratively to admitted signal definitions, with unknown-state resolution for invalid samples.",
-      "state": "TESTED",
+      "state": "IMPLEMENTED",
       "requirements": [
         "STU-SDV-004"
       ],
@@ -627,7 +627,7 @@
         "docs/simulation.md",
         "docs/feature-status.md"
       ],
-      "note": "Bindings are declarative descriptors; unknown, stale or out-of-range samples resolve to unknown state rather than inferred values."
+      "note": "Bindings are declarative descriptors; unknown, stale or out-of-range samples resolve to unknown state rather than inferred values. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts."
     },
     {
       "id": "STU-FEAT-032",
@@ -657,7 +657,7 @@
       "id": "STU-FEAT-033",
       "name": "Authorized local collaboration",
       "summary": "Loopback local exchange with operator-local credentials, explicit authorization and denial of anonymous, forged and revoked participants.",
-      "state": "TESTED",
+      "state": "IMPLEMENTED",
       "requirements": [
         "STU-DATA-004"
       ],
@@ -669,13 +669,13 @@
       "docs": [
         "docs/operations.md"
       ],
-      "note": "Local-first collaboration needs no cloud account; this is not a hosted sync service and makes no availability claim."
+      "note": "Local-first collaboration needs no cloud account; this is not a hosted sync service and makes no availability claim. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts."
     },
     {
       "id": "STU-FEAT-034",
       "name": "Read-only physical integration boundary",
       "summary": "Structural boundary that pins physical observation adapters to offline read-only access and keeps them out of ordinary simulation control paths.",
-      "state": "TESTED",
+      "state": "IMPLEMENTED",
       "requirements": [
         "STU-SAFE-001"
       ],
@@ -687,13 +687,13 @@
       "docs": [
         "docs/trust.md"
       ],
-      "note": "Verified structurally: no physical write path exists in ordinary simulation and hardware adapters remain planned metadata only."
+      "note": "Verified structurally: no physical write path exists in ordinary simulation and hardware adapters remain planned metadata only. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts."
     },
     {
       "id": "STU-FEAT-035",
       "name": "Advisory assistant policy",
       "summary": "Optional advisory assistant that is disabled by default and requires explicit authorization for any external data processing.",
-      "state": "TESTED",
+      "state": "IMPLEMENTED",
       "requirements": [
         "STU-SAFE-005"
       ],
@@ -705,13 +705,13 @@
       "docs": [
         "docs/trust.md"
       ],
-      "note": "Advisory only: no execution authority, local-only corpus and refusal of sensitive documents; external-data authorization records mode, region and data-rights references."
+      "note": "Advisory only: no execution authority, local-only corpus and refusal of sensitive documents; external-data authorization records mode, region and data-rights references. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts."
     },
     {
       "id": "STU-FEAT-036",
       "name": "Published performance budgets and measurements",
       "summary": "Reference performance reports published as CI artifacts plus declared interaction, telemetry and simulation budgets that gate work admission.",
-      "state": "TESTED",
+      "state": "IMPLEMENTED",
       "requirements": [
         "STU-PERF-001",
         "STU-PERF-002"
@@ -725,13 +725,13 @@
       "docs": [
         "docs/verification.md"
       ],
-      "note": "Actual measurements are published with host identity and limitations; the 60 FPS target is measured only on qualified hosts and the interaction budget gates admission against declared limits without measuring the host."
+      "note": "Actual measurements are published with host identity and limitations; the 60 FPS target is measured only on qualified hosts and the interaction budget gates admission against declared limits without measuring the host. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts."
     },
     {
       "id": "STU-FEAT-037",
       "name": "Synchronized signal views",
       "summary": "Shared domain-local time window with exact retained samples per track, bounded catalog search and deterministic event marker ordering.",
-      "state": "TESTED",
+      "state": "IMPLEMENTED",
       "requirements": [
         "STU-SIG-004"
       ],
@@ -742,13 +742,13 @@
       "docs": [
         "docs/signals.md"
       ],
-      "note": "Data contract only; browser live-plot rendering remains UI-level and single-signal filtering already exists in the measurement projection."
+      "note": "Data contract only; browser live-plot rendering remains UI-level and single-signal filtering already exists in the measurement projection. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts."
     },
     {
       "id": "STU-FEAT-038",
       "name": "Simulation fidelity contracts",
       "summary": "Declarative tire, suspension, powertrain, energy and thermal descriptors, co-simulation with coordinator-owned clock and confined fault-injection validation.",
-      "state": "TESTED",
+      "state": "IMPLEMENTED",
       "requirements": [
         "STU-SIM-003",
         "STU-SIM-005",
@@ -761,13 +761,13 @@
       "docs": [
         "docs/simulation.md"
       ],
-      "note": "Declarative educational descriptors with published parameter limits and closed-form bounded evaluation; not physical qualification, and fault injection refuses host, network and real targets outside granted isolated fixtures."
+      "note": "Declarative educational descriptors with published parameter limits and closed-form bounded evaluation; not physical qualification, and fault injection refuses host, network and real targets outside granted isolated fixtures. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts."
     },
     {
       "id": "STU-FEAT-039",
       "name": "Virtual environment models",
       "summary": "Fidelity-gated road, traffic, weather, friction and sensor descriptors with deterministic friction derivation inside published surface bands.",
-      "state": "TESTED",
+      "state": "IMPLEMENTED",
       "requirements": [
         "STU-SIM-006"
       ],
@@ -778,7 +778,7 @@
       "docs": [
         "docs/simulation.md"
       ],
-      "note": "Reference fixtures only; kinematic, friction-aware and sensor-aware tiers are declarative and make no real-environment fidelity claim."
+      "note": "Reference fixtures only; kinematic, friction-aware and sensor-aware tiers are declarative and make no real-environment fidelity claim. Reconciled 2026-12-16 (W1-RECONCILE): demoted from TESTED because the requirements this feature realises carry no recorded verification evidence in requirements/trace.json (all NOT RUN); the listed tests are retained as feature-level test evidence, not requirement verdicts."
     }
   ]
 }
