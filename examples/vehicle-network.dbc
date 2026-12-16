@@ -1,0 +1,12 @@
+VERSION "zarc-studio-example-1.0"
+NS_ :
+BS_:
+BU_: ECM DASH BRAKE
+BO_ 100 EngineData: 8 ECM
+ SG_ EngineSpeed : 0|16@1+ (0.25,0) [0|8031.75] "rpm" DASH,BRAKE
+ SG_ EngineCoolantTemp : 16|8@1- (1,-40) [-40|215] "degC" DASH
+BO_ 210 WheelSpeeds: 4 DASH
+ SG_ WheelSpeedFL : 0|12@1+ (0.1,-200) [-200|2000] "kmph" ECM,BRAKE
+ SG_ WheelSpeedRR : 16|12@1+ (0.1,-200) [-200|2000] "kmph" ECM,BRAKE
+BO_ 300 BrakeCommand: 3 BRAKE
+ SG_ BrakePedalPosition : 0|10@1+ (0.1,0) [0|102.3] "%" DASH,ECM
