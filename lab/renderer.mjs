@@ -7,6 +7,7 @@ import {createVehicleGeometry} from './vehicle-geometry.mjs';
 import {validateScene} from './scene-model.mjs';
 import {RENDER_CONFIGURATIONS,CONFIGURATION_QUALITY_MODES,describeEngineFeatureSupport,detectGraphicsCapabilities,selectRenderConfiguration,cascadeSplits,thinInstanceMatrices} from './render-config.mjs';
 import {createProceduralSky,configureDepthOfField,createVolumetricScattering,attachReflectionProbe,createContactDecals,configureGlassRefraction,configureSubsurface,configureAutomotivePaint} from './render-features.mjs';
+import {buildEnvironmentView,signalPhaseAt} from './de-environment-view.mjs';
 // Pinned local photographic asset; licence is specific to these admitted bytes.
 export const bundledStudioEnvironment=Object.freeze({
  "id": "studio-small-03",
@@ -379,7 +380,7 @@ export function applyMirroredSurface(B,mesh,geometry){
  mesh.sideOrientation=B.Material.ClockWiseSideOrientation;
 }
 
-export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false,onEngineeringPick=null,onScenePick=null,onSceneTransform=null,engineFactory=null}={}){
+export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false,onEngineeringPick=null,onScenePick=null,onSceneTransform=null,engineFactory=null,environmentWorld=null}={}){
  const B=globalThis.BABYLON;if(!B)throw Error('Local Babylon.js not installed');
  // engineFactory exists so headless NullEngine tests can construct the real renderer graph;
  // the browser default is unchanged.
@@ -1067,6 +1068,130 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
  const restored=engine.onContextRestoredObservable?.add(()=>wake(1500));
  applyQuality(adaptive.settings());
  applyConfiguration();
+ // ---- W1-ENV-WORLD: generated environment worlds. The environment document
+ // and condition contract are consumed through lab/de-environment-view.mjs;
+ // the meshes, tints, lighting, fog and signal states below are that view's
+ // declarative fixtures applied to the real scene. The world is scaled onto a
+ // bounded studio stage and the scale is reported honestly — no claim that the
+ // stage is the full-extent world.
+ const ENV_WORLD_STAGE_M=48;
+ const TERRAIN_TINTS={grass:'#4f7d3f',dirt:'#7a5f43',gravel:'#8b8578',rock:'#6f6a63',snow:'#e6ecf1',sand:'#c9b787',pavement:'#9aa0a6'};
+ const ROAD_TINTS={'dry-asphalt':'#31353b','wet-asphalt':'#2b2f34',snow:'#dde4ea',ice:'#cfe0ea',gravel:'#7d7668',dirt:'#6d573f'};
+ const BUILDING_TINTS={residential:'#a8896b',commercial:'#7d8a99',industrial:'#6b7280',laboratory:'#8a93a3',garage:'#5d646d',warehouse:'#75705f',civic:'#93a1b0',portal:'#4a4f57'};
+ const VEGETATION_TINTS={'fresh-green':'#6fae5a','deep-green':'#3f7d33',amber:'#b98a3a',dormant:'#8a8f7d'};
+ const SIGNAL_TINTS={green:'#39d353',amber:'#e8b339',red:'#e5484d'};
+ let envWorldView=null,envWorldRoot=null,envWorldMaterials=[],envWorldReport=null,envWorldScale=1;
+ function disposeEnvironmentWorld(){
+  if(envWorldRoot){for(const mesh of envWorldRoot.getChildMeshes(false))mesh.dispose();envWorldRoot.dispose();}
+  envWorldRoot=null;
+  for(const material of envWorldMaterials)material.dispose();
+  envWorldMaterials=[];envWorldView=null;envWorldScale=1;
+  scene.fogMode=B.Scene.FOGMODE_NONE;
+ }
+ function applyEnvironmentWorldLighting(){
+  if(!envWorldView)return;
+  const l=envWorldView.lighting;
+  hemi.intensity=.10+.42*l.lightingIntensity;
+  key.intensity=.4+2.2*l.lightingIntensity;
+  const d=l.sunDirectionM;
+  key.direction=new B.Vector3(-d[0],-Math.max(d[1],.2),-d[2]).normalize();
+  const daylight=.25+.75*l.lightingIntensity;
+  scene.clearColor=new B.Color4(.026*daylight,.043*daylight,.066*daylight,1);
+  if(l.fog.enabled){
+   scene.fogMode=B.Scene.FOGMODE_EXP2;
+   scene.fogDensity=Math.max(l.fog.extinctionPerM/envWorldScale,1e-5);
+   scene.fogColor=B.Color3.FromHexString(l.fog.colorHex);
+  }else scene.fogMode=B.Scene.FOGMODE_NONE;
+ }
+ function applyEnvironmentWorld(document,conditions){
+  // Validate and derive the full view before touching the live scene, so a
+  // rejected environment never strips the previous one.
+  const view=buildEnvironmentView(document,conditions);
+  disposeEnvironmentWorld();
+  envWorldView=view;
+  try{
+   envWorldScale=ENV_WORLD_STAGE_M/view.world.halfExtentM;
+   envWorldRoot=new B.TransformNode('environment world',scene);
+   envWorldRoot.scaling.setAll(envWorldScale);
+   const material=(name,hex,roughness=.8)=>{const m=new B.PBRMaterial(name,scene);m.albedoColor=B.Color3.FromHexString(hex);m.metallic=0;m.roughness=roughness;envWorldMaterials.push(m);return m;};
+   const applyMesh=(meshData,name,mat)=>{
+    const mesh=new B.Mesh(name,scene);
+    const vertexData=new B.VertexData();
+    vertexData.positions=meshData.positions;vertexData.normals=meshData.normals;vertexData.indices=meshData.indices;
+    vertexData.applyToMesh(mesh);
+    mesh.material=mat;mesh.parent=envWorldRoot;mesh.isPickable=false;
+    return mesh;
+   };
+   applyMesh(view.terrain.mesh,'environment terrain',material('environment terrain',TERRAIN_TINTS[view.terrain.material]??'#4f7d3f',.94));
+   const roadTint=view.lighting.roadTint;
+   const roadMat=material('environment roads',roadTint?roadTint.tintHex:'#31353b',roadTint?roadTint.roughness:.6);
+   for(const road of view.roads)applyMesh(road.mesh,'environment road '+road.id,roadMat);
+   const buildingMats=new Map();
+   for(const building of view.buildings){
+    let mat=buildingMats.get(building.use);
+    if(!mat){mat=material('environment building '+building.use,BUILDING_TINTS[building.use]??'#7d8a99',.7);buildingMats.set(building.use,mat);}
+    const mesh=B.MeshBuilder.CreateBox('environment building '+building.id,{width:2*building.halfExtentsM.xM,height:building.heightM,depth:2*building.halfExtentsM.zM},scene);
+    mesh.position.set(building.centerM.xM,building.baseElevationM+building.heightM/2,building.centerM.zM);
+    mesh.material=mat;mesh.parent=envWorldRoot;mesh.isPickable=false;
+   }
+   const vegetationTint=VEGETATION_TINTS[view.appearance.vegetationTint]??'#3f7d33';
+   for(const feature of view.features){
+    const hex=feature.category==='vegetation'?vegetationTint:feature.category==='obstacle'?'#8a5560':'#9aa0a6';
+    const mat=material('environment feature '+feature.id,hex,.75);
+    const {widthM,heightM,depthM}=feature.dimensionsM;
+    const mesh=feature.primitive==='cylinder'
+     ?B.MeshBuilder.CreateCylinder('environment feature '+feature.id,{diameter:widthM,height:heightM,tessellation:10},scene)
+     :B.MeshBuilder.CreateBox('environment feature '+feature.id,{width:widthM,height:heightM,depth:depthM},scene);
+    mesh.position.set(feature.position.xM,feature.baseElevationM+heightM/2,feature.position.zM);
+    mesh.material=mat;mesh.parent=envWorldRoot;mesh.isPickable=false;
+   }
+   const signMat=material('environment signs','#d8d8d8',.5);
+   for(const sign of view.signs){
+    const mesh=B.MeshBuilder.CreateBox('environment sign '+sign.id,{width:.6,height:.9,depth:.08},scene);
+    mesh.position.set(sign.position.xM,sign.baseElevationM+2.2,sign.position.zM);
+    mesh.material=signMat;mesh.parent=envWorldRoot;mesh.isPickable=false;
+   }
+   const signalHour=typeof conditions?.timeH==='number'?conditions.timeH:(view.lighting.timeH??12);
+   for(const signal of view.signals){
+    const pole=B.MeshBuilder.CreateCylinder('environment signal pole '+signal.id,{diameter:.18,height:5,tessellation:8},scene);
+    pole.position.set(signal.position.xM,signal.baseElevationM+2.5,signal.position.zM);
+    pole.material=material('environment signal pole '+signal.id,'#3a3f45',.6);pole.parent=envWorldRoot;pole.isPickable=false;
+    const state=signalPhaseAt(signal,signalHour);
+    const head=B.MeshBuilder.CreateBox('environment signal head '+signal.id,{width:.5,height:.5,depth:.3},scene);
+    head.position.set(signal.position.xM,signal.baseElevationM+5.2,signal.position.zM);
+    const headMat=material('environment signal head '+signal.id,SIGNAL_TINTS[state],.4);
+    headMat.emissiveColor=B.Color3.FromHexString(SIGNAL_TINTS[state]).scale(.6);
+    head.material=headMat;head.parent=envWorldRoot;head.isPickable=false;
+   }
+   const pedestrianMat=material('environment pedestrian areas','#6f7883',.85);
+   for(const area of view.pedestrianAreas){
+    const mesh=B.MeshBuilder.CreateBox('environment pedestrian area '+area.id,{width:area.rect.widthM,height:.05,depth:area.rect.depthM},scene);
+    mesh.position.set(area.rect.xM+area.rect.widthM/2,area.baseElevationM+.03,area.rect.zM+area.rect.depthM/2);
+    mesh.material=pedestrianMat;mesh.parent=envWorldRoot;mesh.isPickable=false;
+   }
+   applyEnvironmentWorldLighting();
+   envWorldReport=Object.freeze({
+    kind:view.kind,name:view.name,digest:view.digest,scale:envWorldScale,
+    season:view.appearance.season,
+    conditions:Object.freeze({weather:view.lighting.weather,dayPhase:view.lighting.dayPhase,
+     lightingIntensity:view.lighting.lightingIntensity,headlightsOn:view.lighting.headlightsOn,
+     visibilityM:view.lighting.visibilityM,surfaceState:view.lighting.surfaceState,
+     temperatureC:view.lighting.temperatureC,windMps:view.lighting.windMps,
+     fogEnabled:view.lighting.fog.enabled}),
+    meshes:envWorldRoot.getChildMeshes(false).length,
+    triangles:view.terrain.mesh.triangleCount+view.roads.reduce((n,road)=>n+road.mesh.triangleCount,0),
+    features:{rendered:view.features.length,dropped:view.featuresDropped},
+    signals:{count:view.signals.length,coloredAtHour:signalHour},
+    interpretation:'Studio-stage preview of a simulated generated environment; scaled to a bounded stage, declarative fixtures, not photorealism and not a real-world map'
+   });
+   wake();report();
+   return {...envWorldReport};
+  }catch(error){
+   disposeEnvironmentWorld();envWorldReport=null;
+   throw Error('Environment world construction failed; previous environment retained: '+error.message);
+  }
+ }
+ if(environmentWorld)applyEnvironmentWorld(environmentWorld.document,environmentWorld.conditions);
  return {
   backend,
   sync,
@@ -1140,6 +1265,15 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    }finally{clearTimeout(timeout);if(environmentRequest===controller)environmentRequest=null;}
   },
   environmentProvenance(){return environmentProvenance?{...environmentProvenance}:null;},
+  // W1-ENV-WORLD: generated environment world consumption. The document and
+  // condition contract flow through lab/de-environment-view.mjs into real
+  // scene meshes, condition-driven lighting/fog and declarative tints.
+  setEnvironmentWorld(document,conditions){
+   if(disposed)throw Error('Renderer disposed');
+   wake();
+   return applyEnvironmentWorld(document,conditions);
+  },
+  environmentWorldReport(){return envWorldReport?{...envWorldReport,conditions:{...envWorldReport.conditions},features:{...envWorldReport.features},signals:{...envWorldReport.signals}}:null;},
   setAmbientOcclusion(enabled){aoRequested=Boolean(enabled);updateAO();wake();report();return aoState;},
   beginVideo(width){if(videoSize||pendingCaptures.size)throw Error('Capture already active');const size=videoDimensions(width);videoSize=size;try{engine.setHardwareScalingLevel(1);scaling=1;engine.setSize(size.width,size.height,true);if(engine.getRenderWidth()!==size.width||engine.getRenderHeight()!==size.height)throw Error('Requested render resolution unavailable');updateOrtho();wake();scene.render();return {...size};}catch(e){videoSize=null;applyQuality(adaptive.settings());engine.resize();throw e;}},
   openVideoCapture(){if(!videoSize||videoCapture)throw Error('Video capture is not available');videoCapture=createRenderedVideoCapture(canvas,videoSize);return videoCapture;},
@@ -1161,6 +1295,9 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    // Extend the neutral studio floor beyond the camera's framing without rescaling the engineering grid.
    ground.scaling.x=ground.scaling.z=value==='engineering'?1:8;
    key.intensity=preset.key;fill.intensity=preset.fill;rim.intensity=preset.rim;hemi.intensity=preset.ambient;scene.environmentIntensity=preset.environment;
+   // An active generated environment world keeps its condition-driven lighting;
+   // the studio preset applies to the vehicle stage only.
+   if(envWorldView)applyEnvironmentWorldLighting();
    apply();
   },
   setExposure(value){wake();if(!Number.isFinite(value)||value<.5||value>2)throw Error('Invalid exposure');if(pipeline)pipeline.imageProcessing.exposure=value;else scene.imageProcessingConfiguration.exposure=value;},
@@ -1203,11 +1340,12 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   },
   quality:setQuality,
   motion(state){if(state!==motionState)wake(700);motionState=state},
-  stats(){const info=engine.getGlInfo?.()??{};return {backend,idle,renderLoopRunning:loopController.running,mode:qualityMode,scaling,degraded,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,environmentMode,ambientOcclusion:aoState,walkthrough,videoResolution:videoSize?{width:videoSize.width,height:videoSize.height}:null,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),webGPUProbe:{...webGPUProbe},triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,proceduralNormalTextures:asset?0:authoredTextures.length,assetProcessing:asset?.assetProcessing??null,assetProcessingTimings:asset?.processingTimings?{...asset.processingTimings}:null,links:arcCount,linkDrawMeshes:arcBatches.length,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,renderedFrames:totalFrames,fps:lastFps,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,recentFrameSamplesMs:frameWindow.samples(),renderWidth:engine.getRenderWidth(),renderHeight:engine.getRenderHeight(),hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier,graphics:{vendor:String(info.vendor??'unknown').slice(0,256),renderer:String(info.renderer??'unknown').slice(0,256),version:String(info.version??'unknown').slice(0,256)},hardwareGpuQualification:'NOT ASSERTED',observedIndications:observedIndicationState(),configuration:{...configuration,features:featureStatus()},engineFeatureSupport,capabilityClassification:capabilities.classification}},
+  stats(){const info=engine.getGlInfo?.()??{};return {backend,idle,renderLoopRunning:loopController.running,mode:qualityMode,scaling,degraded,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,environmentMode,environmentWorld:envWorldReport?{...envWorldReport}:null,ambientOcclusion:aoState,walkthrough,videoResolution:videoSize?{width:videoSize.width,height:videoSize.height}:null,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),webGPUProbe:{...webGPUProbe},triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,proceduralNormalTextures:asset?0:authoredTextures.length,assetProcessing:asset?.assetProcessing??null,assetProcessingTimings:asset?.processingTimings?{...asset.processingTimings}:null,links:arcCount,linkDrawMeshes:arcBatches.length,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,renderedFrames:totalFrames,fps:lastFps,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,recentFrameSamplesMs:frameWindow.samples(),renderWidth:engine.getRenderWidth(),renderHeight:engine.getRenderHeight(),hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier,graphics:{vendor:String(info.vendor??'unknown').slice(0,256),renderer:String(info.renderer??'unknown').slice(0,256),version:String(info.version??'unknown').slice(0,256)},hardwareGpuQualification:'NOT ASSERTED',observedIndications:observedIndicationState(),configuration:{...configuration,features:featureStatus()},engineFeatureSupport,capabilityClassification:capabilities.classification}},
   dispose(){
    disposed=true;videoCapture?.close();videoCapture=null;beginEnvironmentChange();opacityTargets.clear();observedIndications.clear();observedUnobserved=0;try{disposeNamedRenderPipeline(scene.postProcessRenderPipelineManager,'studio-ao',ao);}catch{}ao=null;loopController.dispose();viewportObserver?.disconnect();if(restored)engine.onContextRestoredObservable?.remove(restored);for(const cancel of [...pendingCaptures])cancel();
    globalThis.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',visibility);for(const name of ['pointerdown','pointermove','pointerup','wheel','keydown'])canvas.removeEventListener(name,cameraWake);
    assetJob?.abort();engineeringAssembly?.dispose();disposeAsset();clearAuthored();
+   disposeEnvironmentWorld();envWorldReport=null;
    if(gizmoManager){try{gizmoManager.dispose();}catch{}gizmoManager=null;}
    if(sceneEditor)for(const entry of sceneEditor.nodes.values())disposeSceneEntry(entry);
    sceneEditor=null;sceneRoot.dispose();

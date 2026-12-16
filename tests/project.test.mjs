@@ -6,7 +6,7 @@ import {createWorkspaceProjectBinding,MAX_PROJECT_BYTES,createProject,createSess
 const fixture=()=>readFileSync(new URL('../examples/lab-project.json',import.meta.url),'utf8');
 const vendor=()=>JSON.parse(readFileSync(new URL('../examples/lab-vendor.json',import.meta.url),'utf8'));
 const base=()=>JSON.parse(serializeProject(createProject({name:'Defect base',kind:'EV',architecture:'distributed'})));
-const configKeys=['version','name','kind','architecture','parameters','ecus','services','links','packages','scene'];
+const configKeys=['version','name','kind','architecture','parameters','ecus','services','links','packages','scene','environment'];
 test('every admitted kind and architecture combination creates a named project',()=>{
  for(const kind of Object.keys(types))for(const architecture of architectures){
   const project=createProject({name:'  '+kind+' '+architecture+'  ',kind,architecture});
