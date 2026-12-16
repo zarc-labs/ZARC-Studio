@@ -20,14 +20,15 @@ async function fixtureRoot(){
 }
 
 test('root resolution mirrors the documented OAIF_STUDIO_ROOT contract',()=>{
- const supplied=resolveOaifRoot({env:{[ROOT_ENVIRONMENT_VARIABLE]:'../../OAIF'},repositoryRoot:'C:/repo'});
+ const fixtureParent=join(tmpdir(),'oaif-hook-root-fixture');
+ const repositoryRoot=join(fixtureParent,'workspace','studio');
+ const supplied=resolveOaifRoot({env:{[ROOT_ENVIRONMENT_VARIABLE]:'../../OAIF'},repositoryRoot});
  assert.equal(supplied.source,'environment');
- // Windows path resolution yields platform separators; compare normalized.
- assert.equal(supplied.root.replaceAll('\\','/'),'C:/OAIF');
- const fallback=resolveOaifRoot({env:{},repositoryRoot:'C:/repo'});
+ assert.equal(supplied.root,join(fixtureParent,'OAIF'));
+ const fallback=resolveOaifRoot({env:{},repositoryRoot});
  assert.equal(fallback.source,'default');
  assert.equal(fallback.specifier,DEFAULT_ROOT_SPECIFIER);
- assert.equal(fallback.root,resolveOaifRoot({env:{OAIF_STUDIO_ROOT:'  '},repositoryRoot:'C:/repo'}).root);
+ assert.equal(fallback.root,resolveOaifRoot({env:{OAIF_STUDIO_ROOT:'  '},repositoryRoot}).root);
 });
 
 test('conformance checks are enumerated from the checkout itself',async()=>{
