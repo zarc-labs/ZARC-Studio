@@ -981,6 +981,40 @@
         "tests/extension-lifecycle.test.mjs"
       ],
       "rationale": "Reuse the declarative package lifecycle store, version coexistence and conversion adapters; admission boundaries unchanged."
+    },
+    {
+      "id": "sensor-framework",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/sensor-models.mjs",
+        "lab/sensor-recording.mjs",
+        "lab/sensor-rng.mjs",
+        "lab/sensor-scene.mjs",
+        "lab/sensor-schema.mjs",
+        "lab/sensor-views.mjs"
+      ],
+      "tests": [
+        "tests/sensor-boundary.test.mjs",
+        "tests/sensor-framework.test.mjs"
+      ],
+      "rationale": "First-party virtual sensor framework (mission §20): bounded schema, seeded deterministic RNG, scene ray casting, recording/replay and image projections. Virtual basis only; never a production-qualified perception claim and no hardware measurement."
+    },
+    {
+      "id": "adas-controllers",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/adas-contract.mjs",
+        "lab/adas-controllers.mjs",
+        "lab/adas-demo-b.mjs",
+        "lab/adas-sha256.mjs"
+      ],
+      "tests": [
+        "tests/adas-controllers.test.mjs",
+        "tests/demo-b.test.mjs"
+      ],
+      "rationale": "First-party illustrative ADAS controllers (mission §21) and the headless Demo B campaign over the virtual sensor framework: bounded action contracts, deterministic replay with digest verification, no real-world ADAS qualification, no physical-system claim and no safety certification."
     }
   ]
 }

@@ -1,0 +1,1454 @@
+{
+ "schema": "zarc-studio.demo-b-evidence/1",
+ "classification": "SIMULATION_ONLY",
+ "sourceKind": "simulated",
+ "boundary": {
+  "classification": "SIMULATION_ONLY_SAMPLE",
+  "productionQualified": false,
+  "physicalQualification": "NOT CLAIMED",
+  "physicalVehicleControlAuthority": false,
+  "note": "Illustrative sample controller for virtual validation only. Never a production-qualified ADAS implementation; must never control a physical vehicle."
+ },
+ "scenario": {
+  "id": "aeb-stationary-obstacle",
+  "description": "Ego at 8 m/s approaches a stationary obstacle; AEB must warn (FCW observer) and brake to avoid collision.",
+  "steps": 250,
+  "seed": 20261216,
+  "controller": {
+   "id": "aeb",
+   "name": "Automatic emergency braking",
+   "algorithm": "emergency TTC threshold triggering bounded full brake",
+   "validityRange": "straight road, stationary or slower lead, simulation actuation only",
+   "boundary": {
+    "classification": "SIMULATION_ONLY_SAMPLE",
+    "productionQualified": false,
+    "physicalQualification": "NOT CLAIMED",
+    "physicalVehicleControlAuthority": false,
+    "note": "Illustrative sample controller for virtual validation only. Never a production-qualified ADAS implementation; must never control a physical vehicle."
+   },
+   "productionQualified": false
+  },
+  "sensors": [
+   {
+    "id": "front-radar",
+    "kind": "radar"
+   },
+   {
+    "id": "imu",
+    "kind": "imu"
+   },
+   {
+    "id": "wheel-speed",
+    "kind": "wheel-speed"
+   }
+  ]
+ },
+ "measurements": {
+  "gaps": [
+   39.19,
+   38.372,
+   37.554,
+   36.738,
+   35.923,
+   35.11,
+   34.297,
+   33.486,
+   32.676,
+   31.867,
+   31.06,
+   30.254,
+   29.449,
+   28.645,
+   27.842,
+   27.041,
+   26.241,
+   25.442,
+   24.645,
+   23.848,
+   23.053,
+   22.259,
+   21.467,
+   20.675,
+   19.885,
+   19.096,
+   18.309,
+   17.522,
+   16.737,
+   15.953,
+   15.17,
+   14.389,
+   13.609,
+   12.864,
+   12.192,
+   11.59,
+   11.06,
+   10.601,
+   10.213,
+   9.861,
+   9.51,
+   9.161,
+   8.813,
+   8.466,
+   8.12,
+   7.775,
+   7.432,
+   7.125,
+   6.888,
+   6.724,
+   6.595,
+   6.467,
+   6.341,
+   6.216,
+   6.092,
+   5.969,
+   5.847,
+   5.727,
+   5.608,
+   5.49,
+   5.373,
+   5.257,
+   5.142,
+   5.029,
+   4.917,
+   4.841,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829,
+   4.829
+  ],
+  "regulatedGaps": [
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171,
+   1.171
+  ],
+  "maxBrake": 1,
+  "aebTriggered": true,
+  "fcwFirstMs": 2500,
+  "brakeFirstMs": 3300,
+  "finalSpeedMps": 0,
+  "warningCount": 11,
+  "firstWarningMs": 3300,
+  "firstCrossingMs": null,
+  "laneVisibleSteps": 0,
+  "steps": 250,
+  "minGap": 4.829
+ },
+ "criteria": {
+  "passed": 4,
+  "failed": 0,
+  "total": 4,
+  "verdict": "PASS",
+  "criteria": [
+   {
+    "criterion": "collision avoided",
+    "expected": "minimum gap >= 2 m",
+    "actual": "4.83 m",
+    "verdict": "pass",
+    "note": null
+   },
+   {
+    "criterion": "AEB triggered",
+    "expected": "full brake observed",
+    "actual": "yes (max brake 1.00)",
+    "verdict": "pass",
+    "note": null
+   },
+   {
+    "criterion": "FCW warning precedes AEB braking",
+    "expected": "FCW warning at or before first full brake",
+    "actual": "FCW 2500 ms, brake 3300 ms",
+    "verdict": "pass",
+    "note": null
+   },
+   {
+    "criterion": "ego comes to rest",
+    "expected": "final speed <= 0.5 m/s",
+    "actual": "0.00 m/s",
+    "verdict": "pass",
+    "note": null
+   }
+  ]
+ },
+ "verdict": "PASS",
+ "evidenceDigestSha256": "12b33f914b0606d4e880c271aece76c441bddc0e54cd8c6f8d304b551c2a4738",
+ "recordingDigestSha256": "926d0d4bcae8fde5319a43cfdde2926a918574fe24344995aa9123db6a3942c3",
+ "warnings": [
+  {
+   "timeMs": 3300,
+   "code": "automatic-emergency-braking",
+   "message": "Illustrative AEB intervention: full simulated brake at TTC 1.4 s"
+  },
+  {
+   "timeMs": 3400,
+   "code": "automatic-emergency-braking",
+   "message": "Illustrative AEB intervention: full simulated brake at TTC 1.3 s"
+  },
+  {
+   "timeMs": 3500,
+   "code": "automatic-emergency-braking",
+   "message": "Illustrative AEB intervention: full simulated brake at TTC 1.5 s"
+  },
+  {
+   "timeMs": 3600,
+   "code": "automatic-emergency-braking",
+   "message": "Illustrative AEB intervention: full simulated brake at TTC 1.5 s"
+  },
+  {
+   "timeMs": 3700,
+   "code": "automatic-emergency-braking",
+   "message": "Illustrative AEB intervention: full simulated brake at TTC 1.5 s"
+  },
+  {
+   "timeMs": 3800,
+   "code": "automatic-emergency-braking",
+   "message": "Illustrative AEB intervention: full simulated brake at TTC 1.5 s"
+  },
+  {
+   "timeMs": 4700,
+   "code": "automatic-emergency-braking",
+   "message": "Illustrative AEB intervention: full simulated brake at TTC 1.2 s"
+  },
+  {
+   "timeMs": 4800,
+   "code": "automatic-emergency-braking",
+   "message": "Illustrative AEB intervention: full simulated brake at TTC 1.3 s"
+  },
+  {
+   "timeMs": 4900,
+   "code": "automatic-emergency-braking",
+   "message": "Illustrative AEB intervention: full simulated brake at TTC 1.2 s"
+  },
+  {
+   "timeMs": 6500,
+   "code": "automatic-emergency-braking",
+   "message": "Illustrative AEB intervention: full simulated brake at TTC 1.5 s"
+  },
+  {
+   "timeMs": 6600,
+   "code": "automatic-emergency-braking",
+   "message": "Illustrative AEB intervention: full simulated brake at TTC 1.4 s"
+  }
+ ],
+ "detections": [
+  {
+   "timeMs": 200,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 36.19,
+     "radialClosingMps": 8.42
+    }
+   ]
+  },
+  {
+   "timeMs": 300,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 35.37,
+     "radialClosingMps": 8.27
+    }
+   ]
+  },
+  {
+   "timeMs": 400,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 34.55,
+     "radialClosingMps": 8.35
+    }
+   ]
+  },
+  {
+   "timeMs": 500,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 33.74,
+     "radialClosingMps": 8.26
+    }
+   ]
+  },
+  {
+   "timeMs": 600,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 32.92,
+     "radialClosingMps": 8.08
+    }
+   ]
+  },
+  {
+   "timeMs": 700,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 32.11,
+     "radialClosingMps": 7.52
+    }
+   ]
+  },
+  {
+   "timeMs": 800,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 31.3,
+     "radialClosingMps": 7.83
+    }
+   ]
+  },
+  {
+   "timeMs": 900,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 30.49,
+     "radialClosingMps": 8.25
+    }
+   ]
+  },
+  {
+   "timeMs": 1000,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 29.68,
+     "radialClosingMps": 7.9
+    }
+   ]
+  },
+  {
+   "timeMs": 1100,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 28.87,
+     "radialClosingMps": 8.14
+    }
+   ]
+  },
+  {
+   "timeMs": 1200,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 28.06,
+     "radialClosingMps": 8.29
+    }
+   ]
+  },
+  {
+   "timeMs": 1300,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 27.25,
+     "radialClosingMps": 8.13
+    }
+   ]
+  },
+  {
+   "timeMs": 1400,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 26.45,
+     "radialClosingMps": 7.81
+    }
+   ]
+  },
+  {
+   "timeMs": 1500,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 25.64,
+     "radialClosingMps": 7.56
+    }
+   ]
+  },
+  {
+   "timeMs": 1600,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 24.84,
+     "radialClosingMps": 8.09
+    }
+   ]
+  },
+  {
+   "timeMs": 1700,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 24.04,
+     "radialClosingMps": 8.11
+    }
+   ]
+  },
+  {
+   "timeMs": 1800,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 23.24,
+     "radialClosingMps": 7.87
+    }
+   ]
+  },
+  {
+   "timeMs": 1900,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 22.44,
+     "radialClosingMps": 7.28
+    }
+   ]
+  },
+  {
+   "timeMs": 2000,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 21.64,
+     "radialClosingMps": 7.61
+    }
+   ]
+  },
+  {
+   "timeMs": 2100,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 20.85,
+     "radialClosingMps": 7.58
+    }
+   ]
+  },
+  {
+   "timeMs": 2200,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 20.05,
+     "radialClosingMps": 7.91
+    }
+   ]
+  },
+  {
+   "timeMs": 2300,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 19.26,
+     "radialClosingMps": 7.59
+    }
+   ]
+  },
+  {
+   "timeMs": 2400,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 18.47,
+     "radialClosingMps": 7.17
+    }
+   ]
+  },
+  {
+   "timeMs": 2500,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 17.68,
+     "radialClosingMps": 7.79
+    }
+   ]
+  },
+  {
+   "timeMs": 2600,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 16.89,
+     "radialClosingMps": 8.2
+    }
+   ]
+  },
+  {
+   "timeMs": 2700,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 16.1,
+     "radialClosingMps": 7.54
+    }
+   ]
+  },
+  {
+   "timeMs": 2800,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 15.31,
+     "radialClosingMps": 7.95
+    }
+   ]
+  },
+  {
+   "timeMs": 2900,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 14.52,
+     "radialClosingMps": 7.86
+    }
+   ]
+  },
+  {
+   "timeMs": 3000,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 13.74,
+     "radialClosingMps": 7.76
+    }
+   ]
+  },
+  {
+   "timeMs": 3100,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 12.95,
+     "radialClosingMps": 8.07
+    }
+   ]
+  },
+  {
+   "timeMs": 3200,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 12.17,
+     "radialClosingMps": 7.59
+    }
+   ]
+  },
+  {
+   "timeMs": 3300,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 11.39,
+     "radialClosingMps": 8.36
+    }
+   ]
+  },
+  {
+   "timeMs": 3400,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 10.61,
+     "radialClosingMps": 7.89
+    }
+   ]
+  },
+  {
+   "timeMs": 3500,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 9.86,
+     "radialClosingMps": 6.6
+    }
+   ]
+  },
+  {
+   "timeMs": 3600,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 9.19,
+     "radialClosingMps": 6.23
+    }
+   ]
+  },
+  {
+   "timeMs": 3700,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 8.59,
+     "radialClosingMps": 5.68
+    }
+   ]
+  },
+  {
+   "timeMs": 3800,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 8.06,
+     "radialClosingMps": 5.34
+    }
+   ]
+  },
+  {
+   "timeMs": 3900,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 7.6,
+     "radialClosingMps": 3.9
+    }
+   ]
+  },
+  {
+   "timeMs": 4000,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 7.21,
+     "radialClosingMps": 3.84
+    }
+   ]
+  },
+  {
+   "timeMs": 4100,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 6.86,
+     "radialClosingMps": 3.81
+    }
+   ]
+  },
+  {
+   "timeMs": 4200,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 6.51,
+     "radialClosingMps": 3.99
+    }
+   ]
+  },
+  {
+   "timeMs": 4300,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 6.16,
+     "radialClosingMps": 3.61
+    }
+   ]
+  },
+  {
+   "timeMs": 4400,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 5.81,
+     "radialClosingMps": 3.36
+    }
+   ]
+  },
+  {
+   "timeMs": 4500,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 5.47,
+     "radialClosingMps": 3.32
+    }
+   ]
+  },
+  {
+   "timeMs": 4600,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 5.12,
+     "radialClosingMps": 3.14
+    }
+   ]
+  },
+  {
+   "timeMs": 4700,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 4.78,
+     "radialClosingMps": 3.86
+    }
+   ]
+  },
+  {
+   "timeMs": 4800,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 4.43,
+     "radialClosingMps": 3.49
+    }
+   ]
+  },
+  {
+   "timeMs": 4900,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 4.12,
+     "radialClosingMps": 3.44
+    }
+   ]
+  },
+  {
+   "timeMs": 5000,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 3.89,
+     "radialClosingMps": 2.4
+    }
+   ]
+  },
+  {
+   "timeMs": 5100,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 3.72,
+     "radialClosingMps": 0.96
+    }
+   ]
+  },
+  {
+   "timeMs": 5200,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 3.59,
+     "radialClosingMps": 1.7
+    }
+   ]
+  },
+  {
+   "timeMs": 5300,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 3.47,
+     "radialClosingMps": 1.06
+    }
+   ]
+  },
+  {
+   "timeMs": 5400,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 3.34,
+     "radialClosingMps": 1.69
+    }
+   ]
+  },
+  {
+   "timeMs": 5500,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 3.22,
+     "radialClosingMps": 1.48
+    }
+   ]
+  },
+  {
+   "timeMs": 5600,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 3.09,
+     "radialClosingMps": 0.96
+    }
+   ]
+  },
+  {
+   "timeMs": 5700,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 2.97,
+     "radialClosingMps": 1.37
+    }
+   ]
+  },
+  {
+   "timeMs": 5800,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 2.85,
+     "radialClosingMps": 1.62
+    }
+   ]
+  },
+  {
+   "timeMs": 5900,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 2.73,
+     "radialClosingMps": 1.15
+    }
+   ]
+  },
+  {
+   "timeMs": 6000,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 2.61,
+     "radialClosingMps": 1.38
+    }
+   ]
+  },
+  {
+   "timeMs": 6100,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 2.49,
+     "radialClosingMps": 0.92
+    }
+   ]
+  },
+  {
+   "timeMs": 6200,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 2.37,
+     "radialClosingMps": 1.09
+    }
+   ]
+  },
+  {
+   "timeMs": 6300,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 2.26,
+     "radialClosingMps": 1.04
+    }
+   ]
+  },
+  {
+   "timeMs": 6400,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 2.14,
+     "radialClosingMps": 0.81
+    }
+   ]
+  },
+  {
+   "timeMs": 6500,
+   "detections": [
+    {
+     "objectId": "obstacle",
+     "rangeM": 2.03,
+     "radialClosingMps": 1.36
+    }
+   ]
+  }
+ ],
+ "limitations": [
+  "Fully simulated educational campaign; not measured vehicle performance.",
+  "Sample controllers are illustrative and never production-qualified.",
+  "Sensor models are bounded analytic fixtures with documented approximations.",
+  "Rounded measurements are deterministic evidence, not calibration data."
+ ],
+ "recordingSummary": {
+  "frames": 250,
+  "dropped": 0,
+  "digestSha256": "926d0d4bcae8fde5319a43cfdde2926a918574fe24344995aa9123db6a3942c3"
+ },
+ "trajectorySample": [
+  {
+   "timeMs": 100,
+   "x": 0.81,
+   "z": 0,
+   "speed": 8.193
+  },
+  {
+   "timeMs": 700,
+   "x": 5.703,
+   "z": 0,
+   "speed": 8.118
+  },
+  {
+   "timeMs": 1300,
+   "x": 10.551,
+   "z": 0,
+   "speed": 8.044
+  },
+  {
+   "timeMs": 1900,
+   "x": 15.355,
+   "z": 0,
+   "speed": 7.969
+  },
+  {
+   "timeMs": 2500,
+   "x": 20.115,
+   "z": 0,
+   "speed": 7.895
+  },
+  {
+   "timeMs": 3100,
+   "x": 24.83,
+   "z": 0,
+   "speed": 7.821
+  },
+  {
+   "timeMs": 3700,
+   "x": 28.94,
+   "z": 0,
+   "speed": 4.948
+  },
+  {
+   "timeMs": 4300,
+   "x": 31.187,
+   "z": 0,
+   "speed": 3.476
+  },
+  {
+   "timeMs": 4900,
+   "x": 33.112,
+   "z": 0,
+   "speed": 2.005
+  },
+  {
+   "timeMs": 5500,
+   "x": 33.908,
+   "z": 0,
+   "speed": 1.234
+  },
+  {
+   "timeMs": 6100,
+   "x": 34.627,
+   "z": 0,
+   "speed": 1.163
+  },
+  {
+   "timeMs": 6700,
+   "x": 35.171,
+   "z": 0,
+   "speed": 0
+  },
+  {
+   "timeMs": 7300,
+   "x": 35.171,
+   "z": 0,
+   "speed": 0
+  },
+  {
+   "timeMs": 7900,
+   "x": 35.171,
+   "z": 0,
+   "speed": 0
+  },
+  {
+   "timeMs": 8500,
+   "x": 35.171,
+   "z": 0,
+   "speed": 0
+  },
+  {
+   "timeMs": 9100,
+   "x": 35.171,
+   "z": 0,
+   "speed": 0
+  },
+  {
+   "timeMs": 9700,
+   "x": 35.171,
+   "z": 0,
+   "speed": 0
+  },
+  {
+   "timeMs": 10300,
+   "x": 35.171,
+   "z": 0,
+   "speed": 0
+  },
+  {
+   "timeMs": 10900,
+   "x": 35.171,
+   "z": 0,
+   "speed": 0
+  },
+  {
+   "timeMs": 11500,
+   "x": 35.171,
+   "z": 0,
+   "speed": 0
+  },
+  {
+   "timeMs": 12100,
+   "x": 35.171,
+   "z": 0,
+   "speed": 0
+  },
+  {
+   "timeMs": 12700,
+   "x": 35.171,
+   "z": 0,
+   "speed": 0
+  },
+  {
+   "timeMs": 13300,
+   "x": 35.171,
+   "z": 0,
+   "speed": 0
+  },
+  {
+   "timeMs": 13900,
+   "x": 35.171,
+   "z": 0,
+   "speed": 0
+  },
+  {
+   "timeMs": 14500,
+   "x": 35.171,
+   "z": 0,
+   "speed": 0
+  },
+  {
+   "timeMs": 15100,
+   "x": 35.171,
+   "z": 0,
+   "speed": 0
+  },
+  {
+   "timeMs": 15700,
+   "x": 35.171,
+   "z": 0,
+   "speed": 0
+  },
+  {
+   "timeMs": 16300,
+   "x": 35.171,
+   "z": 0,
+   "speed": 0
+  },
+  {
+   "timeMs": 16900,
+   "x": 35.171,
+   "z": 0,
+   "speed": 0
+  },
+  {
+   "timeMs": 17500,
+   "x": 35.171,
+   "z": 0,
+   "speed": 0
+  },
+  {
+   "timeMs": 18100,
+   "x": 35.171,
+   "z": 0,
+   "speed": 0
+  },
+  {
+   "timeMs": 18700,
+   "x": 35.171,
+   "z": 0,
+   "speed": 0
+  },
+  {
+   "timeMs": 19300,
+   "x": 35.171,
+   "z": 0,
+   "speed": 0
+  },
+  {
+   "timeMs": 19900,
+   "x": 35.171,
+   "z": 0,
+   "speed": 0
+  },
+  {
+   "timeMs": 20500,
+   "x": 35.171,
+   "z": 0,
+   "speed": 0
+  },
+  {
+   "timeMs": 21100,
+   "x": 35.171,
+   "z": 0,
+   "speed": 0
+  },
+  {
+   "timeMs": 21700,
+   "x": 35.171,
+   "z": 0,
+   "speed": 0
+  },
+  {
+   "timeMs": 22300,
+   "x": 35.171,
+   "z": 0,
+   "speed": 0
+  },
+  {
+   "timeMs": 22900,
+   "x": 35.171,
+   "z": 0,
+   "speed": 0
+  },
+  {
+   "timeMs": 23500,
+   "x": 35.171,
+   "z": 0,
+   "speed": 0
+  },
+  {
+   "timeMs": 24100,
+   "x": 35.171,
+   "z": 0,
+   "speed": 0
+  },
+  {
+   "timeMs": 24700,
+   "x": 35.171,
+   "z": 0,
+   "speed": 0
+  }
+ ],
+ "replayVerification": {
+  "schema": "zarc-studio.demo-b-replay/1",
+  "classification": "SIMULATION_ONLY",
+  "sourceKind": "simulated",
+  "deterministicReplay": true,
+  "evidenceDigest": "12b33f914b0606d4e880c271aece76c441bddc0e54cd8c6f8d304b551c2a4738",
+  "rerunDigest": "12b33f914b0606d4e880c271aece76c441bddc0e54cd8c6f8d304b551c2a4738",
+  "criteriaVerdict": "PASS",
+  "criteriaMatch": true,
+  "sensorReplayFrames": 250,
+  "alignmentGroups": 250,
+  "note": "Deterministic re-execution and recorded sensor-stream replay; simulated evidence only."
+ }
+}
