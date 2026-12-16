@@ -79,13 +79,13 @@
         "lab/vendor.mjs",
         "lab/viewport-cameras.mjs",
         "lab/virtual-hardware.mjs",
-        "lab/w3-ai-scenario.mjs",
-        "lab/w3-plugin-host.mjs",
         "requirements/artifact-signature.mjs",
         "requirements/draft-model.mjs",
         "requirements/reqif.mjs",
         "requirements/trace-model.mjs",
         "requirements/upstream-applicability.mjs",
+        "lab/w3-ai-scenario.mjs",
+        "lab/w3-plugin-host.mjs",
         "lab/w3-test-execution.mjs",
         "lab/w3-test-model.mjs",
         "lab/w3-test-report.mjs",
@@ -135,7 +135,10 @@
         "lab/w3-assets-pipeline.mjs",
         "lab/w3-camera-cinematic-systems.mjs",
         "lab/w3-camera-math.mjs",
-        "lab/w3-viz-engineering-views.mjs"
+        "lab/w3-viz-engineering-views.mjs",
+        "lab/w3-devws-codegen.mjs",
+        "lab/w3-devws-virtual-ecu.mjs",
+        "lab/w3-devws-workspace.mjs"
       ],
       "may_import": [
         "core"
