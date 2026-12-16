@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Trusted operator CLI: discover installed tools or compile a fixed synthetic fixture.
 No user project, build script, shell command, device, process attachment or network is accepted.
-The optional debugger only runs the fixed local synthetic program.
+The optional debugger only runs the fixed local synthetic program. The optional
+CMake path configures and builds the same fixed fixture with a bounded parallel job count.
 """
 import argparse
 import hashlib
@@ -30,10 +31,26 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def tool_version(executable):
+    """Best-effort first line of `--version`; discovery never fails on a version probe."""
+    if not executable:
+        return None
+    try:
+        result = subprocess.run([executable, "--version"], stdin=subprocess.DEVNULL,
+                                capture_output=True, timeout=10, check=False)
+        lines = result.stdout[:512].decode("utf-8", "replace").splitlines()
+        return lines[0][:256] if lines else None
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
 def inventory():
-    return {key: {"available": bool(shutil.which(command[0])),
-                  "executable": shutil.which(command[0])}
-            for key, command in TOOLS.items()}
+    entries = {}
+    for key, command in TOOLS.items():
+        executable = shutil.which(command[0])
+        entries[key] = {"available": bool(executable), "executable": executable,
+                        "version": tool_version(executable)}
+    return entries
 
 
 def build_fixture(compiler, variant):
@@ -71,6 +88,87 @@ def reproduce_fixture(compiler, variant):
     first = build_fixture(compiler, variant)
     second = build_fixture(compiler, variant)
     return {"schema": 1, "profile": "fixed-synthetic-host-rebuild",
+            "first": first, "second": second,
+            "identicalObject": first["artifactSha256"] == second["artifactSha256"],
+            "acceptance": "NOT RUN"}
+
+
+CMAKE_LISTS = ("cmake_minimum_required(VERSION 3.16)\n"
+               "project(zarc_fixture C)\n"
+               "add_library(fixture OBJECT fixture.c)\n")
+MAX_PARALLEL_JOBS = 16
+
+
+def cmake_generator():
+    """Select an installed generator only; never install anything."""
+    if shutil.which("ninja"):
+        return "Ninja"
+    if shutil.which("mingw32-make"):
+        return "MinGW Makefiles"
+    if shutil.which("make"):
+        return "Unix Makefiles"
+    raise RuntimeError("No installed CMake generator (ninja/mingw32-make/make); NOT RUN")
+
+
+def cmake_fixture(compiler, variant, jobs):
+    """Configure and build the fixed synthetic fixture through CMake in a temp directory."""
+    if compiler not in ("gcc", "clang") or variant not in ("debug", "release"):
+        raise ValueError("Unsupported fixture profile")
+    if not isinstance(jobs, int) or not 1 <= jobs <= MAX_PARALLEL_JOBS:
+        raise ValueError("Parallel job count must be an integer in 1..%d" % MAX_PARALLEL_JOBS)
+    cmake = shutil.which("cmake")
+    if not cmake:
+        raise RuntimeError("CMake not installed")
+    executable = shutil.which(TOOLS[compiler][0])
+    if not executable:
+        raise RuntimeError("Compiler not installed: " + compiler)
+    generator = cmake_generator()
+    build_type = "Debug" if variant == "debug" else "Release"
+    with tempfile.TemporaryDirectory(prefix="zarc-cmake-build-") as directory:
+        root = Path(directory)
+        (root / "CMakeLists.txt").write_bytes(CMAKE_LISTS)
+        (root / "fixture.c").write_bytes(FIXTURE)
+        configure = subprocess.run([cmake, "-S", str(root), "-B", str(root / "build"),
+                                    "-G", generator, "-DCMAKE_C_COMPILER=" + executable,
+                                    "-DCMAKE_BUILD_TYPE=" + build_type],
+                                   cwd=root, stdin=subprocess.DEVNULL,
+                                   capture_output=True, timeout=120, check=False)
+        if configure.returncode:
+            raise RuntimeError("CMake configure failed: " +
+                               configure.stderr[:4096].decode("utf-8", "replace"))
+        compiled = subprocess.run([cmake, "--build", str(root / "build"),
+                                   "--parallel", str(jobs)],
+                                  cwd=root, stdin=subprocess.DEVNULL,
+                                  capture_output=True, timeout=120, check=False)
+        if compiled.returncode:
+            raise RuntimeError("CMake build failed: " +
+                               compiled.stderr[:4096].decode("utf-8", "replace"))
+        build = root / "build"
+        objects = [p for p in build.rglob("*") if p.is_file() and p.suffix in (".o", ".obj")]
+        if len(objects) != 1:
+            raise RuntimeError("Expected exactly one fixture object, found %d" % len(objects))
+        artifact = objects[0].read_bytes()
+        if not artifact or len(artifact) > 1024 * 1024:
+            raise RuntimeError("Invalid fixture artifact")
+        version = subprocess.run([executable, "--version"], cwd=root,
+                                 stdin=subprocess.DEVNULL, capture_output=True,
+                                 timeout=10, check=True).stdout[:4096]
+        log = (configure.stdout + configure.stderr + compiled.stdout + compiled.stderr)[:8192]
+        return {"schema": 1, "profile": "fixed-synthetic-cmake-object",
+                "compiler": compiler,
+                "compilerVersion": version.decode("utf-8", "replace").splitlines()[0],
+                "cmakeVersion": tool_version(cmake), "generator": generator,
+                "jobs": jobs, "variant": variant, "buildType": build_type,
+                "sourceSha256": digest(FIXTURE), "cmakeListsSha256": digest(CMAKE_LISTS),
+                "artifactSha256": digest(artifact), "artifactBytes": len(artifact),
+                "buildLogSha256": digest(log), "buildLogBytes": len(log),
+                "acceptance": "NOT RUN", "physicalHardware": False}
+
+
+def verify_cmake_fixture(compiler, variant, jobs):
+    first = cmake_fixture(compiler, variant, jobs)
+    second = cmake_fixture(compiler, variant, jobs)
+    return {"schema": 1, "profile": "fixed-synthetic-cmake-rebuild",
             "first": first, "second": second,
             "identicalObject": first["artifactSha256"] == second["artifactSha256"],
             "acceptance": "NOT RUN"}
@@ -136,6 +234,16 @@ def main():
     repeat.add_argument("--compiler", choices=("gcc", "clang"), required=True)
     repeat.add_argument("--variant", choices=("debug", "release"), required=True)
     repeat.add_argument("--authorize-local-compiler", action="store_true", required=True)
+    cmake_build = sub.add_parser("cmake-fixture")
+    cmake_build.add_argument("--compiler", choices=("gcc", "clang"), required=True)
+    cmake_build.add_argument("--variant", choices=("debug", "release"), required=True)
+    cmake_build.add_argument("--jobs", type=int, default=2)
+    cmake_build.add_argument("--authorize-local-compiler", action="store_true", required=True)
+    cmake_repeat = sub.add_parser("verify-cmake-fixture")
+    cmake_repeat.add_argument("--compiler", choices=("gcc", "clang"), required=True)
+    cmake_repeat.add_argument("--variant", choices=("debug", "release"), required=True)
+    cmake_repeat.add_argument("--jobs", type=int, default=2)
+    cmake_repeat.add_argument("--authorize-local-compiler", action="store_true", required=True)
     debug = sub.add_parser("debug-fixture")
     debug.add_argument("--compiler", choices=("gcc", "clang"), required=True)
     debug.add_argument("--authorize-local-debug", action="store_true", required=True)
@@ -145,6 +253,10 @@ def main():
             result = inventory()
         elif args.action == "verify-fixture":
             result = reproduce_fixture(args.compiler, args.variant)
+        elif args.action == "cmake-fixture":
+            result = cmake_fixture(args.compiler, args.variant, args.jobs)
+        elif args.action == "verify-cmake-fixture":
+            result = verify_cmake_fixture(args.compiler, args.variant, args.jobs)
         elif args.action == "debug-fixture":
             result = debug_fixture(args.compiler)
         else:
