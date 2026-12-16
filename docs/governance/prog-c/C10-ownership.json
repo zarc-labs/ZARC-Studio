@@ -44,5 +44,8 @@
     "OAIF source authenticity or product acceptance (inspection is read-only, acceptance NOT RUN)",
     "physical freeze frames (only synthetic recorded samples are represented)"
   ],
-  "integration_items": []
+  "integration_items": [
+    "Register owners may record C10 evidence for NET-022/NET-033 (DBC decode bridge) and NET-036 (ARXML subset reader) in requirements/features.json and requirements/evidence.json; C10 edited no register",
+    "OAIF upstream content changes remain cross-repo integration items; docs/oaif-review-pin.json untouched"
+  ]
 }
