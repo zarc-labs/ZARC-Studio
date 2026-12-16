@@ -29,6 +29,7 @@
         "lab/architecture-model.mjs",
         "lab/architecture-topology.mjs",
         "lab/dbc-profile.mjs",
+        "lab/demo-environment-core.mjs",
         "lab/digital-twin.mjs",
         "lab/domain.mjs",
         "lab/environment-conditions.mjs",
@@ -574,6 +575,26 @@
       "from": "tools/demo-c-campaign.mjs",
       "to": "services/runtime-bridge-transport.mjs",
       "reason": "The Demo C campaign CLI can select the real-upstream bridge transport on Linux/CI, which wraps runtime/bridge.mjs through the session transport contract."
+    },
+    {
+      "from": "lab/demo-environment-core.mjs",
+      "to": "diagnostics/injection.mjs",
+      "reason": "The WS1 demo-environment orchestrator wires the existing virtual diagnostic environment into the deterministic build order (diagnostics stage) instead of reimplementing it; the environment remains VIRTUAL_ONLY observation-only."
+    },
+    {
+      "from": "lab/demo-environment-core.mjs",
+      "to": "services/runtime-session-manager.mjs",
+      "reason": "The WS1 demo-environment orchestrator deploys the generated executable-app skeleton through the existing runtime session manager (S51-10) rather than reimplementing session lifecycle; the session stays FIXTURE-class with real_interop:false."
+    },
+    {
+      "from": "lab/demo-environment-core.mjs",
+      "to": "services/runtime-loopback-transport.mjs",
+      "reason": "The WS1 demo-environment orchestrator uses the documented loopback FIXTURE transport for its runtime session leg; it is never evidence of real ZARC interop (mission §25) and is labelled as such in the report."
+    },
+    {
+      "from": "tools/demo-environment.mjs",
+      "to": "contracts/contract-package.mjs",
+      "reason": "The WS1 demo-environment CLI loads the vendored ZARC contract package for the S51-08 integrity record, mirroring the admitted edge of tools/w3-demo-a.mjs; the contracts layer remains independent and holds no host authority."
     }
   ]
 }
