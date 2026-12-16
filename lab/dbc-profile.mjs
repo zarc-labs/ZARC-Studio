@@ -89,3 +89,224 @@ export function validateSemanticMapping(input){
   }
   return {schema:input.schema,catalogueRevision:input.catalogueRevision,catalogueSha256:input.catalogueSha256,mappings:input.mappings.map(m=>({...m})),unmappedSource:[...source.keys()].filter(k=>!seenSource.has(k)),unmappedTarget:[...target.keys()].filter(k=>!seenTarget.has(k))};
 }
+
+// Selected AUTOSAR ARXML interoperability: a strict, bounded subset reader for
+// default-namespace r4.0 CAN metadata (I-SIGNAL, I-SIGNAL-I-PDU, CAN-FRAME and
+// CAN-FRAME-TRIGGERING). One element per line; comments, DOCTYPE/ENTITY,
+// prefixed namespaces, self-closing tags and MSB-first packing are unsupported.
+// Every element that is not extracted is counted in ignoredElementCount and is
+// never interpreted. No schema conformance, physical semantics or bus behaviour
+// is claimed; references must resolve inside the admitted subset.
+export function parseArxmlProfile(text){
+  const fail=(n,why)=>{throw new TypeError(`ARXML line ${n}: ${why}`);};
+  if(typeof text!=="string"||text.length>262144||/[^\x09\x0a\x0d\x20-\x7e]/.test(text))fail(0,"expected bounded ASCII text");
+  const lines=text.replace(/\r\n/g,"\n").split("\n");
+  if(lines.length>4096||lines.some(x=>x.length>1024||x.includes("\r")))fail(0,"line budget or invalid newline");
+  const ELEMENT="[A-Za-z][A-Za-z0-9-]*";
+  const reOpen=new RegExp(`^<(${ELEMENT})([^>]*)>$`);
+  const reClose=new RegExp(`^<\\/(${ELEMENT})>$`);
+  const rePair=new RegExp(`^<(${ELEMENT})([^>]*)>([\\s\\S]*)<\\/\\1>$`);
+  const reUint=/^(?:0|[1-9][0-9]*)$/;
+  const reIdent=/^(?:0|[1-9][0-9]*|0[xX][0-9a-fA-F]+)$/;
+  const reName=/^[A-Za-z_][A-Za-z0-9_.-]{0,63}$/;
+  const rePath=/^\/[A-Za-z0-9_][A-Za-z0-9_.\/-]*$/;
+  const NS="http://autosar.org/schema/r4.0";
+  const decode=v=>{
+    if(/&(?!amp;|lt;|gt;|quot;|apos;)/.test(v))fail(0,"unsupported entity reference");
+    return v.replace(/&(amp|lt|gt|quot;|apos);/g,(_,e)=>({amp:"&",lt:"<",gt:">",quot:'"',apos:"'"}[e]));
+  };
+  const attrs=(s,n)=>{
+    const out=[],re=/([A-Za-z_:][A-Za-z0-9_.:-]*)="([^"<]*)"/g;
+    let pos=0,m;
+    while((m=re.exec(s))!==null){
+      if(s.slice(pos,m.index).trim()!=="")fail(n,"malformed attribute list");
+      out.push([m[1],decode(m[2])]);pos=re.lastIndex;
+    }
+    if(s.slice(pos).trim()!=="")fail(n,"malformed attribute list");
+    return out;
+  };
+  const KINDS={"I-SIGNAL":512,"I-SIGNAL-I-PDU":128,"CAN-FRAME":128,"CAN-FRAME-TRIGGERING":128};
+  const CONTAINERS={"I-SIGNAL":new Set(["NETWORK-REPRESENTATION-PROPS","SW-DATA-DEF-PROPS-VARIANTS","SW-DATA-DEF-PROPS-CONDITIONAL"]),"I-SIGNAL-I-PDU":new Set(["I-SIGNAL-TO-PDU-MAPPINGS"]),"CAN-FRAME":new Set(["PDU-TO-FRAME-MAPPINGS"]),"CAN-FRAME-TRIGGERING":new Set()};
+  const MAPPING={"I-SIGNAL-I-PDU":"I-SIGNAL-TO-I-PDU-MAPPING","CAN-FRAME":"PDU-TO-FRAME-MAPPING"};
+  const FIELDS={"I-SIGNAL":new Set(["SHORT-NAME","LENGTH","BASE-TYPE-REF"]),"I-SIGNAL-I-PDU":new Set(["SHORT-NAME","LENGTH"]),"CAN-FRAME":new Set(["SHORT-NAME","FRAME-LENGTH"]),"CAN-FRAME-TRIGGERING":new Set(["SHORT-NAME","FRAME-REF","CAN-ADDRESSING-MODE","IDENTIFIER"])};
+  const MAP_FIELDS={"I-SIGNAL-TO-I-PDU-MAPPING":new Set(["SHORT-NAME","I-SIGNAL-REF","PACKING-BYTE-ORDER","START-POSITION","TRANSFER-PROPERTY"]),"PDU-TO-FRAME-MAPPING":new Set(["SHORT-NAME","PACKING-BYTE-ORDER","PDU-REF","START-POSITION"])};
+  const REF_DEST={"BASE-TYPE-REF":["SW-BASE-TYPE"],"FRAME-REF":["CAN-FRAME"],"I-SIGNAL-REF":["I-SIGNAL"],"PDU-REF":["I-SIGNAL-I-PDU","N-PDU","SECURED-I-PDU"]};
+  const signals=new Map(),pdus=new Map(),frames=new Map(),triggerings=new Map();
+  const stores={"I-SIGNAL":signals,"I-SIGNAL-I-PDU":pdus,"CAN-FRAME":frames,"CAN-FRAME-TRIGGERING":triggerings};
+  const parseUint=(value,n)=>{if(!reUint.test(value))fail(n,"expected non-negative integer");return Number(value);};
+  const parsePath=(value,n)=>{if(!rePath.test(value))fail(n,"expected absolute reference path");return value;};
+  const requireDest=(name,list,n)=>{
+    if(list.length!==1||list[0][0]!=="DEST"||!REF_DEST[name].includes(list[0][1]))fail(n,name+" has a missing or unsupported DEST attribute");
+    return list[0][1];
+  };
+  let ignored=0,rootSeen=false,rootClosed=false,declared=false;
+  const stack=[];
+  let cap=null;
+  const setField=(target,name,value,n)=>{
+    if(Object.hasOwn(target,name))fail(n,"duplicate "+name);
+    target[name]=value;
+  };
+  const finalize=()=>{
+    const n=0,kind=cap.kind,f=cap.fields;
+    const name=f["SHORT-NAME"];
+    if(typeof name!=="string"||!reName.test(name))fail(n,"missing or invalid tracked SHORT-NAME");
+    if(stores[kind].size>=KINDS[kind])fail(n,"tracked element capacity exceeded");
+    if(stores[kind].has(name))fail(n,"duplicate tracked element name");
+    const rec={name};
+    if(kind==="I-SIGNAL"){
+      rec.lengthBits=parseUint(f.LENGTH??"",n);
+      if(rec.lengthBits<1||rec.lengthBits>64)fail(n,"I-SIGNAL length outside 1..64 bits");
+      rec.baseTypeRef=f["BASE-TYPE-REF"]??null;
+    }else if(kind==="I-SIGNAL-I-PDU"){
+      rec.lengthBytes=parseUint(f.LENGTH??"",n);
+      if(rec.lengthBytes<1||rec.lengthBytes>64)fail(n,"I-PDU length outside 1..64 bytes");
+      if(cap.mappings.length>64)fail(n,"too many signal mappings");
+      rec.mappings=cap.mappings.map(m=>{
+        if(m["PACKING-BYTE-ORDER"]==="MOST-SIGNIFICANT-BYTE-FIRST")fail(n,"MSB-first packing is unsupported; only MOST-SIGNIFICANT-BYTE-LAST is admitted");
+        if(!["PENDING","TRIGGERED"].includes(m["TRANSFER-PROPERTY"]??""))fail(n,"unsupported transfer property");
+        return {name:typeof m["SHORT-NAME"]==="string"?m["SHORT-NAME"]:null,signalName:null,signalPath:parsePath(m["I-SIGNAL-REF"]??"",n),packing:m["PACKING-BYTE-ORDER"],startPositionBit:parseUint(m["START-POSITION"]??"",n),transferProperty:m["TRANSFER-PROPERTY"]};
+      });
+    }else if(kind==="CAN-FRAME"){
+      rec.lengthBytes=parseUint(f["FRAME-LENGTH"]??"",n);
+      if(rec.lengthBytes<1||rec.lengthBytes>64)fail(n,"frame length outside 1..64 bytes");
+      if(cap.mappings.length>64)fail(n,"too many PDU mappings");
+      rec.mappings=cap.mappings.map(m=>{
+        if(m["PACKING-BYTE-ORDER"]==="MOST-SIGNIFICANT-BYTE-FIRST")fail(n,"MSB-first packing is unsupported; only MOST-SIGNIFICANT-BYTE-LAST is admitted");
+        return {name:typeof m["SHORT-NAME"]==="string"?m["SHORT-NAME"]:null,packing:m["PACKING-BYTE-ORDER"],startPositionBit:parseUint(m["START-POSITION"]??"",n),pduDest:m["PDU-REF-DEST"],pduPath:parsePath(m["PDU-REF"]??"",n),pduName:null,extracted:false};
+      });
+    }else{
+      rec.framePath=parsePath(f["FRAME-REF"]??"",n);
+      if(!["STANDARD","EXTENDED"].includes(f["CAN-ADDRESSING-MODE"]??""))fail(n,"unsupported CAN addressing mode");
+      rec.addressingMode=f["CAN-ADDRESSING-MODE"];
+      if(!reIdent.test(f.IDENTIFIER??""))fail(n,"expected decimal or 0x-prefixed identifier");
+      rec.identifier=Number(f.IDENTIFIER);
+    }
+    stores[kind].set(rec.name,rec);
+    cap=null;
+  };
+  for(let i=0;i<lines.length;i++){
+    const n=i+1,line=lines[i].trim();
+    if(!line)continue;
+    if(rootClosed)fail(n,"content after the root element");
+    if(line.startsWith("<?")){
+      if(declared||stack.length)fail(n,"XML declaration must appear once, before the root element");
+      if(!/^<\?xml\b[^?]*\?>$/.test(line))fail(n,"malformed XML declaration");
+      declared=true;continue;
+    }
+    if(line.includes("<!")||line.includes("-->"))fail(n,"comments and markup declarations are unsupported");
+    if(line.endsWith("/>"))fail(n,"self-closing tags are unsupported");
+    const closing=reClose.exec(line);
+    if(closing){
+      const name=closing[1];
+      if(stack.at(-1)!==name)fail(n,"unbalanced closing tag");
+      stack.pop();
+      if(name==="AUTOSAR"){rootClosed=true;continue;}
+      if(!cap)continue;
+      const entry=cap.context.pop();
+      if(entry.role==="tracked")finalize();
+      else if(entry.role==="mapping")cap.mappings.push(entry.fields);
+      continue;
+    }
+    if(!rootSeen){
+      const open=reOpen.exec(line);
+      if(!open||open[1]!=="AUTOSAR")fail(n,"expected the AUTOSAR root element");
+      const list=attrs(open[2],n);
+      const ns=list.filter(a=>a[0]==="xmlns");
+      if(ns.length!==1||ns[0][1]!==NS)fail(n,"only the default AUTOSAR r4.0 namespace is supported");
+      if(list.some(a=>a[0]!=="xmlns"&&!/^xmlns:[A-Za-z0-9_-]+$/.test(a[0])&&a[0]!=="xsi:schemaLocation"))fail(n,"unsupported root attribute");
+      rootSeen=true;stack.push("AUTOSAR");continue;
+    }
+    const pair=rePair.exec(line);
+    if(pair){
+      const [,name,attrText,body]=pair;
+      if(body.includes("<"))fail(n,"element text contains markup");
+      const value=decode(body.trim());
+      const list=attrs(attrText,n);
+      if(!cap){
+        if(Object.hasOwn(KINDS,name))fail(n,"tracked elements must open on their own line");
+        ignored++;continue;
+      }
+      const top=cap.context.at(-1);
+      if(top.role==="mapping"){
+        if(!MAP_FIELDS[top.name].has(name)){ignored++;continue;}
+        if(name.endsWith("-REF")){
+          const dest=requireDest(name,list,n);
+          setField(top.fields,name,parsePath(value,n),n);
+          setField(top.fields,name+"-DEST",dest,n);
+        }
+        else setField(top.fields,name,value,n);
+        continue;
+      }
+      if(top.role==="ignored"||!FIELDS[cap.kind].has(name)){ignored++;continue;}
+      if(name.endsWith("-REF")){requireDest(name,list,n);setField(cap.fields,name,parsePath(value,n),n);continue;}
+      setField(cap.fields,name,value,n);
+      continue;
+    }
+    const open=reOpen.exec(line);
+    if(open){
+      const name=open[1];
+      attrs(open[2],n);
+      if(Object.hasOwn(KINDS,name)){
+        if(cap)fail(n,"tracked element nested inside another tracked element");
+        cap={kind:name,fields:{},mappings:[],context:[{role:"tracked",name}]};
+        stack.push(name);continue;
+      }
+      if(!cap){ignored++;stack.push(name);continue;}
+      const top=cap.context.at(-1);
+      if(name===MAPPING[cap.kind]&&top.role==="container"&&!cap.context.some(e=>e.role==="mapping")){
+        cap.context.push({role:"mapping",name,fields:{}});stack.push(name);continue;
+      }
+      if(CONTAINERS[cap.kind].has(name)&&(top.role==="tracked"||top.role==="container")){
+        cap.context.push({role:"container",name});stack.push(name);continue;
+      }
+      cap.context.push({role:"ignored",name});ignored++;stack.push(name);continue;
+    }
+    fail(n,"unsupported ARXML line");
+  }
+  if(!rootSeen||!rootClosed||stack.length||cap)fail(lines.length,"unbalanced or incomplete ARXML document");
+  if(!signals.size||!pdus.size||!frames.size||!triggerings.size)fail(lines.length,"incomplete ARXML profile");
+  // Reference resolution and bit-layout bounds over the admitted subset only.
+  const lastSegment=path=>path.slice(path.lastIndexOf("/")+1);
+  for(const p of pdus.values()){
+    const occupied=new Set();
+    for(const mp of p.mappings){
+      const signal=signals.get(lastSegment(mp.signalPath));
+      if(!signal)fail(0,"unresolved I-SIGNAL reference: "+mp.signalPath);
+      mp.signalName=signal.name;
+      if(mp.startPositionBit+signal.lengthBits>p.lengthBytes*8)fail(0,"signal mapping exceeds the I-PDU length: "+p.name);
+      for(let b=mp.startPositionBit;b<mp.startPositionBit+signal.lengthBits;b++){
+        if(occupied.has(b))fail(0,"overlapping signal mappings in "+p.name);
+        occupied.add(b);
+      }
+    }
+  }
+  for(const f of frames.values()){
+    const occupied=new Set();
+    for(const mp of f.mappings){
+      if(mp.pduDest!=="I-SIGNAL-I-PDU")continue;
+      const p=pdus.get(lastSegment(mp.pduPath));
+      if(!p)fail(0,"unresolved PDU reference: "+mp.pduPath);
+      mp.pduName=p.name;mp.extracted=true;
+      if(mp.startPositionBit+p.lengthBytes*8>f.lengthBytes*8)fail(0,"PDU mapping exceeds the frame length: "+f.name);
+      for(let b=mp.startPositionBit;b<mp.startPositionBit+p.lengthBytes*8;b++){
+        if(occupied.has(b))fail(0,"overlapping PDU mappings in "+f.name);
+        occupied.add(b);
+      }
+    }
+  }
+  const seenIds=new Set();
+  for(const t of triggerings.values()){
+    if(!frames.has(lastSegment(t.framePath)))fail(0,"unresolved frame reference: "+t.framePath);
+    t.frameName=lastSegment(t.framePath);
+    const limit=t.addressingMode==="STANDARD"?0x7ff:0x1fffffff;
+    if(t.identifier>limit)fail(0,"identifier outside the "+t.addressingMode+" CAN range");
+    const id=t.addressingMode+":"+t.identifier;
+    if(seenIds.has(id))fail(0,"duplicate CAN identifier");
+    seenIds.add(id);
+  }
+  return {profile:"zarc-studio.arxml-can-profile/1",rootNamespace:NS,
+    signals:[...signals.values()],pdus:[...pdus.values()],frames:[...frames.values()],triggerings:[...triggerings.values()],
+    ignoredElementCount:ignored,
+    interpretation:"strict declared AUTOSAR r4.0 default-namespace CAN subset; ignored elements are counted, never interpreted; no schema conformance or physical semantics claimed",
+    limitations:["one element per line; comments, DOCTYPE, prefixed namespaces and self-closing tags are unsupported","MSB-first packing and transfer properties beyond PENDING/TRIGGERED are unsupported","N-PDU and SECURED-I-PDU references are recorded but not extracted","ignored elements are not validated"]};
+}

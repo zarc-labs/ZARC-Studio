@@ -17,7 +17,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | tooling | 45 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 4 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 189 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 198 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -59,7 +59,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/measurement-analysis.mjs` imports: lab/measurement.mjs
 - `lab/measurement.mjs` imports: core/contracts.mjs, lab/simulation-reference.mjs, lab/vendor.mjs
 - `lab/native-twin-observations.mjs` imports: lab/measurement.mjs
-- `lab/network-observations.mjs` imports: lab/measurement.mjs
+- `lab/network-observations.mjs` imports: lab/dbc-profile.mjs, lab/measurement.mjs
 - `lab/oaif-review-inspection.mjs` imports: none
 - `lab/project.mjs` imports: lab/domain.mjs
 - `lab/release-record.mjs` imports: none
@@ -250,6 +250,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/baseline.test.mjs` imports: none
 - `tests/benchmark.test.mjs` imports: none
 - `tests/build-evidence.test.mjs` imports: desktop/build-evidence.mjs
+- `tests/c04-ee-architecture.test.mjs` imports: lab/architecture-model.mjs, lab/domain.mjs, lab/topology-workspace.mjs
 - `tests/ci-main-consolidation.test.mjs` imports: none
 - `tests/cinematic-visualization.test.mjs` imports: lab/gltf.mjs, lab/renderer.mjs, lab/vehicle-geometry.mjs
 - `tests/cli.test.mjs` imports: lab/project.mjs
@@ -267,6 +268,8 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/collaboration.test.mjs` imports: services/collaboration-http.mjs, services/collaboration.mjs
 - `tests/contracts.test.mjs` imports: core/contracts.mjs, core/errors.mjs
 - `tests/core.test.mjs` imports: core/bus.mjs, core/clock.mjs, core/errors.mjs, core/schema.mjs
+- `tests/dbc-arxml-profiles.test.mjs` imports: lab/dbc-profile.mjs, lab/network-observations.mjs
+- `tests/debug-coordination.test.mjs` imports: diagnostics/lifecycle.mjs
 - `tests/derived-expression.test.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs
 - `tests/desktop-host-cause.test.mjs` imports: core/contracts.mjs, core/errors.mjs, desktop/ipc.mjs, desktop/main.mjs
 - `tests/desktop-workspace-layout.test.mjs` imports: desktop/workspace-layout.mjs
@@ -283,6 +286,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/environment-models.test.mjs` imports: lab/environment-models.mjs
 - `tests/evidence.test.mjs` imports: lab/domain.mjs, lab/vendor.mjs
 - `tests/extension-lifecycle.test.mjs` imports: lab/extension-lifecycle.mjs
+- `tests/extension-schema-parity.test.mjs` imports: lab/extension-sdk-v1.mjs, lab/project.mjs
 - `tests/extension-sdk-v1.test.mjs` imports: cli/main.mjs, lab/extension-sdk-v1.mjs, lab/project.mjs
 - `tests/features.test.mjs` imports: none
 - `tests/gltf.test.mjs` imports: lab/gltf.mjs
@@ -323,6 +327,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/native-workspace-client.test.mjs` imports: ui/native-workspace-client.mjs
 - `tests/nested-docking.test.mjs` imports: core/desktop-layout.mjs, studio/nested-docking.mjs
 - `tests/network-observations.test.mjs` imports: lab/network-observations.mjs
+- `tests/network-topology-view.test.mjs` imports: lab/network-observations.mjs
 - `tests/next-studio.test.mjs` imports: desktop/main.mjs, studio/analysis.mjs, studio/engineering.mjs, studio/workspace-presets.mjs, tools/qa-workspace-coverage.mjs
 - `tests/oaif-review-inspection.test.mjs` imports: lab/oaif-review-inspection.mjs
 - `tests/oaif-review-panel.test.mjs` imports: lab/oaif-review-inspection.mjs, studio/oaif-review-panel.mjs
@@ -332,6 +337,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/package-entrypoint-declaration.test.mjs` imports: none
 - `tests/performance-harness.test.mjs` imports: tools/performance-harness.mjs
 - `tests/photographic-studio-environment.test.mjs` imports: lab/renderer.mjs
+- `tests/physical-adapter-boundary.test.mjs` imports: lab/network-observations.mjs
 - `tests/pre-region-focus.test.mjs` imports: none
 - `tests/project-artifacts.test.mjs` imports: cli/project-artifacts.mjs, services/collaboration-metadata.mjs
 - `tests/project-autosave.test.mjs` imports: cli/project-autosave.mjs, lab/project.mjs, services/storage.mjs
@@ -339,6 +345,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/project-git-status.test.mjs` imports: cli/project-git-status.mjs
 - `tests/project-migration.test.mjs` imports: lab/project.mjs, tools/project-migration.mjs
 - `tests/project-paths.test.mjs` imports: cli/project-paths.mjs, core/portable-project-paths.mjs
+- `tests/project-restart-recovery.test.mjs` imports: cli/project-autosave.mjs, core/portable-project-paths.mjs, lab/project.mjs, services/storage.mjs, tools/project-sharing-package.mjs
 - `tests/project-sharing-package.test.mjs` imports: lab/project.mjs, tools/project-sharing-package.mjs
 - `tests/project-watch.test.mjs` imports: cli/project-watch.mjs, lab/project.mjs, services/storage.mjs
 - `tests/project.test.mjs` imports: lab/domain.mjs, lab/project.mjs
@@ -351,6 +358,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/register-provenance.test.mjs` imports: none
 - `tests/release-record.test.mjs` imports: lab/release-record.mjs
 - `tests/requirements-draft.test.mjs` imports: requirements/draft-model.mjs
+- `tests/requirements-engineering-completion.test.mjs` imports: requirements/artifact-signature.mjs, requirements/draft-model.mjs, requirements/reqif.mjs
 - `tests/requirements-exchange.test.mjs` imports: requirements/artifact-signature.mjs, requirements/draft-model.mjs, requirements/reqif.mjs
 - `tests/requirements-explorer.test.mjs` imports: requirements/trace-model.mjs
 - `tests/requirements.test.mjs` imports: none
@@ -388,6 +396,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/tasks.test.mjs` imports: none
 - `tests/test-discovery.test.mjs` imports: tools/run-tests.mjs
 - `tests/topology-workspace.test.mjs` imports: lab/domain.mjs, lab/topology-workspace.mjs
+- `tests/trace-timeline.test.mjs` imports: diagnostics/view.mjs
 - `tests/twin-imports-registry.test.mjs` imports: lab/digital-twin.mjs, lab/electronic-assembly.mjs, lab/gltf.mjs, lab/twin-imports.mjs, lab/twin-registry.mjs, requirements/artifact-signature.mjs
 - `tests/twin-shared-registry.test.mjs` imports: lab/twin-registry.mjs, services/collaboration-metadata.mjs, services/collaboration.mjs
 - `tests/upstream-applicability.test.mjs` imports: requirements/upstream-applicability.mjs

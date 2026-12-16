@@ -1,0 +1,45 @@
+{
+  "track": "C04",
+  "title": "Vehicle and E/E architecture",
+  "branch": "prog-c/c04-ee-architecture",
+  "base_commit": "592af34",
+  "ownership": [
+    "lab/architecture-model.mjs",
+    "lab/architecture-topology.mjs",
+    "lab/topology-workspace.mjs",
+    "lab/electronic-assembly.mjs",
+    "lab/sdv-bindings.mjs",
+    "lab/architecture-viewport.mjs",
+    "studio/engineering.mjs",
+    "studio/service-allocation.mjs",
+    "tests/architecture-topology.test.mjs",
+    "tests/architecture-tradeoff.test.mjs",
+    "tests/agent05-architecture.test.mjs",
+    "tests/service-allocation.test.mjs",
+    "tests/sdv-bindings.test.mjs",
+    "tests/topology-workspace.test.mjs",
+    "tests/c04-ee-architecture.test.mjs",
+    "docs/governance/prog-c/C04-ownership.json",
+    "docs/governance/prog-c/C04-track-report.md"
+  ],
+  "pre_existing_audited": [
+    "lab/domain.mjs (read-only shared primitives; five-architecture template source)",
+    "lab/project.mjs (read-only project parse/serialize/session ledger)",
+    "examples/reference-vehicles/manifest.json (C03-owned geometry assets)",
+    "examples/lab-project.json (portable fixture with repositioned ECU)",
+    "tests/evidence.test.mjs (shared domain-level reposition coverage)",
+    "tests/project.test.mjs (shared Project reposition coverage)"
+  ],
+  "not_claimed": [
+    "examples/reference-vehicles/** template data (C03 ownership)",
+    "lab/domain.mjs and every other forbidden shared primitive",
+    "requirements/** registers (integration items only)",
+    "docs/architecture-boundaries.md except the single sanctioned regeneration",
+    "tests/architecture.test.mjs, tests/ci-main-consolidation.test.mjs, tests/source-trace.test.mjs (PR #631)",
+    "studio/app.mjs and all ui/** browser surfaces"
+  ],
+  "integration_items": [
+    "Register linkage: the five-template acceptance criterion (register.json line 208: 'Load five fixtures and compare graph semantics') is exercised by tests/architecture-topology.test.mjs, tests/agent05-architecture.test.mjs, tests/architecture-tradeoff.test.mjs and tests/c04-ee-architecture.test.mjs; the integrator may record this evidence linkage centrally via tools/register.py.",
+    "If the topology workspace gains consumer UI wiring for reposition/assign, studio/app.mjs (not C04-owned) must opt in; the API is purely additive so no consumer change is required."
+  ]
+}

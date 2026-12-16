@@ -24,6 +24,18 @@ export function compareDatasets(left,right){
  }
  return {schema:'zarc-studio.synthetic-comparison/1',origin:'SYNTHETIC',left:a.datasetId,right:b.datasetId,changes,acceptance:'NOT RUN'};
 }
+export function buildTraceTimeline(input){
+ const data=validateDataset(input);
+ const events=[];
+ for(const message of data.messages){
+  events.push({type:'communication',sequence:message.sequence,timeMs:message.timeMs,ecu:message.ecu,label:message.label});
+ }
+ // Fault records contain no occurrence time. Do not equate unrelated ECU
+ // communication timestamps with a fault transition.
+ const untimedFaults=data.faults.map(fault=>({type:'fault',timeMs:null,ecu:fault.ecu,faultId:fault.id,state:fault.state,code:fault.code,timestampStatus:'UNAVAILABLE'}));
+ events.sort((a,b)=>a.timeMs-b.timeMs||a.sequence-b.sequence);
+ return {schema:'zarc-studio.trace-timeline/1',origin:'SYNTHETIC',datasetId:data.datasetId,events,untimedFaults,acceptance:'NOT RUN'};
+}
 export function renderReview(root,model){
  const doc=root.ownerDocument;
  const element=(tag,value)=>{const node=doc.createElement(tag);if(value!==undefined)node.textContent=String(value);return node;};

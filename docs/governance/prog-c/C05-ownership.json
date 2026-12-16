@@ -1,0 +1,49 @@
+{
+ "track": "C05",
+ "title": "Requirements engineering",
+ "branch": "prog-c/c05-requirements-engineering",
+ "base_commit": "592af34",
+ "ownership": [
+  "requirements/trace-model.mjs",
+  "requirements/draft-model.mjs",
+  "requirements/draft-store.mjs",
+  "requirements/artifact-signature.mjs",
+  "requirements/reqif.mjs",
+  "requirements/upstream-applicability.mjs",
+  "lab/standards-inventory.mjs",
+  "studio/requirements.mjs",
+  "tests/requirements-*.test.mjs (new C05 topic tests only)",
+  "tests/upstream-applicability*.test.mjs / standards-inventory topic tests (C05 additions only)",
+  "docs/architecture-boundaries.md (regeneration only via tools/architecture.py --generate)",
+  "docs/governance/prog-c/C05-*"
+ ],
+ "pre_existing_audited": [
+  "requirements/trace-model.mjs",
+  "requirements/draft-model.mjs",
+  "requirements/draft-store.mjs",
+  "requirements/artifact-signature.mjs",
+  "requirements/reqif.mjs",
+  "requirements/upstream-applicability.mjs",
+  "lab/standards-inventory.mjs",
+  "studio/requirements.mjs",
+  "tests/requirements.test.mjs",
+  "tests/requirements-draft.test.mjs",
+  "tests/requirements-exchange.test.mjs",
+  "tests/requirements-explorer.test.mjs",
+  "tests/upstream-applicability.test.mjs",
+  "tests/agent06-standards-inventory.test.mjs",
+  "tests/test_requirements_quality.py",
+  "tests/test_upstream_applicability.py"
+ ],
+ "not_claimed": [
+  "every requirements/*.json register (register, features, trace, evidence, authority, tasks, benchmark, standards-applicability, upstream-applicability, upstream-baseline)",
+  "requirements/studio-directive.md",
+  "studio/app.mjs and other shared studio files",
+  "tools/requirements_quality.py and all shared tools",
+  "tests/ci-main-consolidation.test.mjs, tests/source-trace.test.mjs, tests/architecture.test.mjs (PR #631)",
+  "docs/feature-status.md and all governance except docs/governance/prog-c/C05-*"
+ ],
+ "integration_items": [
+  "studio/requirements.mjs UI wiring for any new draft-model actions (e.g. withdraw/remove) requires new DOM elements in index.html, which is forbidden for this track; the model-level action is delivered with tests and the UI button is left to the integrator/owner."
+ ]
+}

@@ -1,0 +1,51 @@
+{
+  "track": "C10",
+  "title": "Vehicle networking and diagnostics",
+  "branch": "prog-c/c10-network-diagnostics",
+  "base_commit": "592af34",
+  "ownership": [
+    "lab/network-observations.mjs",
+    "lab/dbc-profile.mjs",
+    "lab/signal-views.mjs",
+    "lab/oaif-review-inspection.mjs",
+    "studio/oaif-review-panel.mjs",
+    "diagnostics/odx_metadata.py",
+    "tools/inspect-oaif-review.mjs",
+    "tests/network-topology-view.test.mjs",
+    "tests/physical-adapter-boundary.test.mjs",
+    "tests/dbc-arxml-profiles.test.mjs",
+    "docs/governance/prog-c/C10-ownership.json",
+    "docs/governance/prog-c/C10-track-report.md"
+  ],
+  "pre_existing_audited": [
+    "diagnostics/review.mjs",
+    "diagnostics/view.mjs",
+    "diagnostics/lifecycle.mjs",
+    "diagnostics/virtual-ecu.mjs",
+    "tests/diagnostic-odx.test.mjs",
+    "tests/test_diagnostic_odx.py",
+    "tests/network-observations.test.mjs",
+    "tests/signal-views.test.mjs",
+    "tests/oaif-review-inspection.test.mjs",
+    "tests/oaif-review-panel.test.mjs",
+    "tests/diagnostic-review.test.mjs",
+    "tests/diagnostic-view.test.mjs",
+    "tests/diagnostic-virtual.test.mjs",
+    "tests/agent06-interoperability.test.mjs",
+    "docs/oaif-review-pin.json",
+    "tools/standards-xml.py"
+  ],
+  "not_claimed": [
+    "physical adapter compatibility or adapter certification (boundaries stay read-only declarations)",
+    "bus transmission, traffic acquisition or wire-level protocol behaviour",
+    "Motorola byte order, multiplexed messages, DBC attributes, value tables or DBC extensions",
+    "full AUTOSAR ARXML schema conformance (strict bounded subset only)",
+    "full ASAM ODX/PDX conformance (DTC metadata subset only, conformance NOT ASSERTED)",
+    "OAIF source authenticity or product acceptance (inspection is read-only, acceptance NOT RUN)",
+    "physical freeze frames (only synthetic recorded samples are represented)"
+  ],
+  "integration_items": [
+    "Register owners may record C10 evidence for NET-022/NET-033 (DBC decode bridge) and NET-036 (ARXML subset reader) in requirements/features.json and requirements/evidence.json; C10 edited no register",
+    "OAIF upstream content changes remain cross-repo integration items; docs/oaif-review-pin.json untouched"
+  ]
+}
