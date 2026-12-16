@@ -218,6 +218,7 @@
         "services/runtime-loopback-transport.mjs",
         "services/runtime-session-manager.mjs",
         "services/runtime-typed-communication.mjs",
+        "services/sim-loopback-transport.mjs",
         "services/storage.mjs",
         "lab/demo-runtime-interop.mjs"
       ],

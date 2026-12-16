@@ -960,6 +960,18 @@
       "rationale": "W4 S21-09 closure module: deterministic multi-frame data-association tracker (gating + greedy assignment + track lifecycle) over the simulated sensor detection stream; bookkeeping over simulated detections, no physical perception claim."
     },
     {
+      "id": "sim-loopback-network-transport",
+      "decision": "reuse",
+      "layer": "services",
+      "paths": [
+        "services/sim-loopback-transport.mjs"
+      ],
+      "tests": [
+        "tests/de-sim-remote.test.mjs"
+      ],
+      "rationale": "W4 S18-21 closure module: bounded loopback HTTP transport (Node built-ins only) carrying the transport-neutral simulation service JSON protocol; loopback-only binding, bounded bodies and timeouts, structured refusals; simulation-only records, no distributed-deployment claim."
+    },
+    {
       "id": "physics-dynamics-models",
       "decision": "reuse",
       "layer": "domain",
