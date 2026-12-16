@@ -7,7 +7,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | Layer | Files | May import | Node built-ins | Description |
 | --- | --- | --- | --- | --- |
 | core | 16 | nothing | refused | Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry, and the protocol-version-1 contracts shared by every consumer. Environment-neutral, so no Node built-in may appear here. |
-| domain | 134 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
+| domain | 135 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
 | view | 7 | core, domain | refused | Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state. |
 | studio | 31 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
 | services | 16 | core, domain | permitted | Trusted local storage and opt-in collaboration candidate services. No renderer imports or implicit filesystem authority; workspace and project-session services remain planned. |
@@ -17,7 +17,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | tooling | 85 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 313 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 316 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -74,6 +74,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/comm-uds.mjs` imports: none
 - `lab/comm-zarc-native.mjs` imports: none
 - `lab/dbc-profile.mjs` imports: none
+- `lab/de-environment-view.mjs` imports: lab/environment-conditions.mjs, lab/environment-generator.mjs, lab/environment-surfaces.mjs
 - `lab/demo-environment-core.mjs` imports: core/clock.mjs, diagnostics/injection.mjs, lab/adas-controllers.mjs, lab/adas-sha256.mjs, lab/architecture-model.mjs, lab/comm-network.mjs, lab/dbc-profile.mjs, lab/digital-twin.mjs, lab/domain.mjs, lab/measurement-analysis.mjs, lab/measurement.mjs, lab/network-observations.mjs, lab/physics-powertrain.mjs, lab/physics-vehicle.mjs, lab/project.mjs, lab/sensor-models.mjs, lab/sensor-recording.mjs, lab/sensor-scene.mjs, lab/simulation-engine.mjs, lab/twin-components.mjs, lab/twin-functions.mjs, lab/twin-persistence.mjs, lab/twin-vehicle-classes.mjs, lab/vehicle-geometry.mjs, lab/virtual-hardware.mjs, lab/w3-devws-codegen.mjs, services/runtime-loopback-transport.mjs, services/runtime-session-manager.mjs
 - `lab/demo-render-coverage.mjs` imports: lab/sensor-schema.mjs, lab/sensor-views.mjs
 - `lab/demo-render-daynight.mjs` imports: lab/environment-conditions.mjs
@@ -101,7 +102,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/physics-powertrain.mjs` imports: lab/simulation-fidelity.mjs
 - `lab/physics-tires.mjs` imports: none
 - `lab/physics-vehicle.mjs` imports: lab/domain.mjs, lab/environment-models.mjs, lab/physics-kernel.mjs, lab/physics-powertrain.mjs, lab/physics-tires.mjs, lab/simulation-fidelity.mjs
-- `lab/project.mjs` imports: lab/domain.mjs, lab/scene-model.mjs
+- `lab/project.mjs` imports: lab/domain.mjs, lab/environment-generator.mjs, lab/scene-model.mjs
 - `lab/release-record.mjs` imports: none
 - `lab/render-config.mjs` imports: none
 - `lab/render-features.mjs` imports: lab/render-config.mjs
@@ -187,7 +188,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/demo-diagnostics-view.mjs` imports: diagnostics/dtc.mjs, diagnostics/fault-tree.mjs, diagnostics/injection.mjs
 - `lab/electronic-assembly.mjs` imports: lab/twin-imports.mjs
 - `lab/instruments.mjs` imports: lab/measurement.mjs
-- `lab/renderer.mjs` imports: lab/asset-worker-client.mjs, lab/electronic-assembly.mjs, lab/gltf.mjs, lab/render-config.mjs, lab/render-features.mjs, lab/scene-model.mjs, lab/vehicle-geometry.mjs
+- `lab/renderer.mjs` imports: lab/asset-worker-client.mjs, lab/de-environment-view.mjs, lab/electronic-assembly.mjs, lab/gltf.mjs, lab/render-config.mjs, lab/render-features.mjs, lab/scene-model.mjs, lab/vehicle-geometry.mjs
 
 ### studio
 
@@ -433,6 +434,8 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/core.test.mjs` imports: core/bus.mjs, core/clock.mjs, core/errors.mjs, core/schema.mjs
 - `tests/dbc-arxml-profiles.test.mjs` imports: lab/dbc-profile.mjs, lab/network-observations.mjs
 - `tests/de-delivery-examples.test.mjs` imports: lab/architecture-model.mjs, lab/dbc-profile.mjs, lab/environment-models.mjs
+- `tests/de-environment-conditions.test.mjs` imports: lab/de-environment-view.mjs, lab/environment-conditions.mjs, lab/environment-generator.mjs, lab/physics-tires.mjs, lab/sensor-models.mjs, lab/sensor-scene.mjs, lab/sensor-schema.mjs
+- `tests/de-environment-render.test.mjs` imports: lab/de-environment-view.mjs, lab/environment-conditions.mjs, lab/environment-generator.mjs, lab/physics-kernel.mjs, lab/physics-tires.mjs, lab/project.mjs, lab/renderer.mjs
 - `tests/de-sdk-surface.test.mjs` imports: none
 - `tests/de-secrets.test.mjs` imports: lab/security-events.mjs, lab/security-store.mjs
 - `tests/de-secure-comms.test.mjs` imports: lab/project.mjs, services/collaboration-http.mjs, services/collaboration-metadata.mjs, services/collaboration.mjs, services/storage.mjs
@@ -462,6 +465,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/demo-shell.test.mjs` imports: lab/demo-environment-core.mjs, studio/demo-shell.mjs, tools/demo-shell-server.mjs
 - `tests/derived-expression.test.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs
 - `tests/desktop-host-cause.test.mjs` imports: core/contracts.mjs, core/errors.mjs, desktop/ipc.mjs, desktop/main.mjs
+- `tests/desktop-static-allowlist.test.mjs` imports: none
 - `tests/desktop-workspace-layout.test.mjs` imports: desktop/workspace-layout.mjs
 - `tests/diagnostic-fault-tree.test.mjs` imports: diagnostics/fault-tree.mjs
 - `tests/diagnostic-injection-recovery.test.mjs` imports: diagnostics/export.mjs, diagnostics/history.mjs, diagnostics/injection.mjs, tools/w2-file-store.mjs

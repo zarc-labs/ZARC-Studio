@@ -69,9 +69,9 @@ declaration instead of restating it. `tests/workspace-persistence-scope.test.mjs
 fails if the three drift apart.
 
 **What survives a restart.** A workspace document carries `schema`, `active` and
-`projects`, and each project carries only the nine admitted configuration fields
+`projects`, and each project carries only the eleven admitted configuration fields
 `version`, `name`, `kind`, `architecture`, `parameters`, `ecus`, `services`,
-`links` and `packages`. Workspace restore rejects any document with an additional
+`links`, `packages`, `scene` and `environment`. Workspace restore rejects any document with an additional
 top-level member, so nothing outside that envelope can be written to
 `workspace.json`, to the native workspace store, or to the optional browser
 recovery copy. Engineering data written by the native host is the same

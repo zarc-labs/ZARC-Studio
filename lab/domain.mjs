@@ -7,7 +7,10 @@
    references. The simulation is longitudinal + kinematic yaw only; it is
    not a physical qualification. The scene editor document (lab/scene-model.mjs)
    rides inside the project and is validated with it, so every scene edit is
-   covered by the project transaction/undo stack and by project persistence. */
+   covered by the project transaction/undo stack and by project persistence.
+   The generated/custom environment document (W1-ENV-WORLD, mission §12) also
+   rides with the project as admitted configuration; the template declares it
+   environment-free (null) until one is generated or imported. */
 import {createScene,validateScene} from './scene-model.mjs';
 function createLabDomain(){
  const cp=x=>JSON.parse(JSON.stringify(x));
@@ -26,7 +29,7 @@ function createLabDomain(){
   const groups={distributed:[0,1,2,3,4,5],domain:[0,1,0,1,2,0],zonal:[0,1,2,2,0,0],centralized:[0,0,0,0,0,0],hybrid:[0,1,2,1,0,0]}[architecture];
   const count=Math.max(...groups)+1;
   const ecus=Array.from({length:count},(_,i)=>ecu("ecu-"+i,architecture+" controller "+(i+1),count===1?0:-1.6+i*3.2/(count-1),i%2?.6:-.6,20));
-  return {version:1,name:kind+" virtual reference",kind,architecture,parameters:cp(types[kind]),ecus,services:defs.map(([id,name,signal,unit,cpu],i)=>({id,name,signal,unit,cpu,ecu:ecus[groups[i]].id,version:"1.0.0",requires:i===0?[]:["motion"]})),links:ecus.slice(1).map(x=>({from:ecus[0].id,to:x.id,kind:"network"})),packages:[],scene:createScene()};
+  return {version:1,name:kind+" virtual reference",kind,architecture,parameters:cp(types[kind]),ecus,services:defs.map(([id,name,signal,unit,cpu],i)=>({id,name,signal,unit,cpu,ecu:ecus[groups[i]].id,version:"1.0.0",requires:i===0?[]:["motion"]})),links:ecus.slice(1).map(x=>({from:ecus[0].id,to:x.id,kind:"network"})),packages:[],scene:createScene(),environment:null};
  }
  function validate(p){
   if(!p||p.version!==1||!label(p.name)||!Object.hasOwn(types,p.kind)||!architectures.includes(p.architecture)||!p.parameters||!finite(p.parameters.mass,100,50000)||!finite(p.parameters.drag,0,2)||!finite(p.parameters.traction,0,15))fail("Invalid project");
