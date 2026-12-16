@@ -326,6 +326,7 @@
         "studio/requirements.mjs",
         "studio/runtime.mjs",
         "studio/scenario-worker.mjs",
+        "studio/scenario-editor.mjs",
         "studio/digital-twin.mjs",
         "studio/assistant-workspace.mjs"
       ],
@@ -1023,6 +1024,44 @@
         "tests/w3-swa-model.test.mjs"
       ],
       "rationale": "Reuse the bounded declarative software-architecture document with computed port satisfaction, DAG, state-machine, scheduling-heuristic and deployment cross-check rules; no executable code, runtime discovery or schedulability proof."
+    },
+    {
+      "id": "scenario-authoring-models",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/scenario-document.mjs",
+        "lab/scenario-xml.mjs",
+        "lab/scenario-opendrive.mjs",
+        "lab/scenario-openscenario.mjs",
+        "lab/scenario-batch.mjs",
+        "lab/scenario-simulation.mjs"
+      ],
+      "tests": [
+        "tests/w2-scenario-document.test.mjs",
+        "tests/w2-scenario-simulation.test.mjs"
+      ],
+      "rationale": "Reuse the authoritative bounded scenario document, the minimal original ASAM-subset importers (partial imports, compatibility surfaced, never compliance), and the deterministic seeded kinematic traffic simulation with bounded batch execution and sweeps; educational fixture statistics only, no physical or acceptance data."
+    },
+    {
+      "id": "environment-generation",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/environment-conditions.mjs",
+        "lab/environment-generator.mjs",
+        "lab/environment-random.mjs",
+        "lab/environment-serialization.mjs",
+        "lab/environment-surfaces.mjs",
+        "lab/environment-validation.mjs"
+      ],
+      "tests": [
+        "tests/w2-environment-generator.test.mjs",
+        "tests/w2-environment-conditions.test.mjs",
+        "tests/w2-environment-serialization.test.mjs",
+        "tests/w2-environment-validation.test.mjs"
+      ],
+      "rationale": "Reuse the W2-ENVIRONMENT procedural environment generator, condition contracts, scene serialization and validation harness; simulated fixtures only, no photorealism or physical qualification."
     }
   ]
 }
