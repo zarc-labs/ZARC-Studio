@@ -30,14 +30,11 @@ export function buildTraceTimeline(input){
  for(const message of data.messages){
   events.push({type:'communication',sequence:message.sequence,timeMs:message.timeMs,ecu:message.ecu,label:message.label});
  }
- for(const fault of data.faults){
-  const faultMessages=data.messages.filter(m=>m.ecu===fault.ecu);
-  for(const msg of faultMessages){
-   events.push({type:'fault',sequence:msg.sequence,timeMs:msg.timeMs,ecu:fault.ecu,faultId:fault.id,state:fault.state,code:fault.code});
-  }
- }
+ // Fault records contain no occurrence time. Do not equate unrelated ECU
+ // communication timestamps with a fault transition.
+ const untimedFaults=data.faults.map(fault=>({type:'fault',timeMs:null,ecu:fault.ecu,faultId:fault.id,state:fault.state,code:fault.code,timestampStatus:'UNAVAILABLE'}));
  events.sort((a,b)=>a.timeMs-b.timeMs||a.sequence-b.sequence);
- return {schema:'zarc-studio.trace-timeline/1',origin:'SYNTHETIC',datasetId:data.datasetId,events,acceptance:'NOT RUN'};
+ return {schema:'zarc-studio.trace-timeline/1',origin:'SYNTHETIC',datasetId:data.datasetId,events,untimedFaults,acceptance:'NOT RUN'};
 }
 export function renderReview(root,model){
  const doc=root.ownerDocument;
