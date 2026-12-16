@@ -700,24 +700,6 @@
       "rationale": "Reuse local synthetic scenario admission, comparison and portable package verification under a size bound; the result stays candidate evidence with no signature or qualification."
     },
     {
-      "id": "scenario-authoring-models",
-      "decision": "reuse",
-      "layer": "domain",
-      "paths": [
-        "lab/scenario-document.mjs",
-        "lab/scenario-xml.mjs",
-        "lab/scenario-opendrive.mjs",
-        "lab/scenario-openscenario.mjs",
-        "lab/scenario-batch.mjs",
-        "lab/scenario-simulation.mjs"
-      ],
-      "tests": [
-        "tests/w2-scenario-document.test.mjs",
-        "tests/w2-scenario-simulation.test.mjs"
-      ],
-      "rationale": "Reuse the authoritative bounded scenario document, the minimal original ASAM-subset importers (partial imports, compatibility surfaced, never compliance), and the deterministic seeded kinematic traffic simulation with bounded batch execution and sweeps; educational fixture statistics only, no physical or acceptance data."
-    },
-    {
       "id": "scratch-recovery",
       "decision": "adapter",
       "layer": "studio",
@@ -1031,6 +1013,39 @@
         "tests/extension-lifecycle.test.mjs"
       ],
       "rationale": "Reuse the declarative package lifecycle store, version coexistence and conversion adapters; admission boundaries unchanged."
+    },
+    {
+      "id": "render-configurations",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/render-config.mjs",
+        "lab/render-features.mjs"
+      ],
+      "tests": [
+        "tests/w1-render-configurations.test.mjs",
+        "tests/w1-render-features-nullengine.test.mjs",
+        "tests/w1-renderer-integration-nullengine.test.mjs"
+      ],
+      "rationale": "First-party rendering configuration and feature modules (mission §5): seven-tier configuration catalogue, runtime GPU capability detection and feature-support description, plus procedural sky/DoF/volumetric/reflection/decal/glass/subsurface/paint feature builders. Detection is asserted locally only; unsupported features are reported as unsupported, never operational, and no photorealism or platform claim follows from the modules themselves."
+    },
+    {
+      "id": "scenario-authoring-models",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/scenario-document.mjs",
+        "lab/scenario-xml.mjs",
+        "lab/scenario-opendrive.mjs",
+        "lab/scenario-openscenario.mjs",
+        "lab/scenario-batch.mjs",
+        "lab/scenario-simulation.mjs"
+      ],
+      "tests": [
+        "tests/w2-scenario-document.test.mjs",
+        "tests/w2-scenario-simulation.test.mjs"
+      ],
+      "rationale": "Reuse the authoritative bounded scenario document, the minimal original ASAM-subset importers (partial imports, compatibility surfaced, never compliance), and the deterministic seeded kinematic traffic simulation with bounded batch execution and sweeps; educational fixture statistics only, no physical or acceptance data."
     },
     {
       "id": "runtime-session-services",

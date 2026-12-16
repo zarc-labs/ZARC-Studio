@@ -54,6 +54,8 @@
         "lab/physics-vehicle.mjs",
         "lab/project.mjs",
         "lab/release-record.mjs",
+        "lab/render-config.mjs",
+        "lab/render-features.mjs",
         "lab/retention-policy.mjs",
         "lab/safety-project.mjs",
         "lab/scenario-batch.mjs",
