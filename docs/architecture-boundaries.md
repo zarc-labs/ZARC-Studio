@@ -7,7 +7,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | Layer | Files | May import | Node built-ins | Description |
 | --- | --- | --- | --- | --- |
 | core | 16 | nothing | refused | Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry, and the protocol-version-1 contracts shared by every consumer. Environment-neutral, so no Node built-in may appear here. |
-| domain | 49 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
+| domain | 53 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
 | view | 6 | core, domain | refused | Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state. |
 | studio | 25 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
 | services | 8 | core, domain | permitted | Trusted local storage and opt-in collaboration candidate services. No renderer imports or implicit filesystem authority; workspace and project-session services remain planned. |
@@ -17,7 +17,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | tooling | 50 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 222 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 226 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -67,6 +67,10 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/native-twin-observations.mjs` imports: lab/measurement.mjs
 - `lab/network-observations.mjs` imports: lab/dbc-profile.mjs, lab/measurement.mjs
 - `lab/oaif-review-inspection.mjs` imports: none
+- `lab/physics-kernel.mjs` imports: none
+- `lab/physics-powertrain.mjs` imports: lab/simulation-fidelity.mjs
+- `lab/physics-tires.mjs` imports: none
+- `lab/physics-vehicle.mjs` imports: lab/domain.mjs, lab/environment-models.mjs, lab/physics-kernel.mjs, lab/physics-powertrain.mjs, lab/physics-tires.mjs, lab/simulation-fidelity.mjs
 - `lab/project.mjs` imports: lab/domain.mjs
 - `lab/release-record.mjs` imports: none
 - `lab/retention-policy.mjs` imports: none
@@ -376,6 +380,10 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/performance-harness.test.mjs` imports: tools/performance-harness.mjs
 - `tests/photographic-studio-environment.test.mjs` imports: lab/renderer.mjs
 - `tests/physical-adapter-boundary.test.mjs` imports: lab/network-observations.mjs
+- `tests/physics-kernel.test.mjs` imports: lab/physics-kernel.mjs
+- `tests/physics-powertrain.test.mjs` imports: lab/physics-powertrain.mjs
+- `tests/physics-tires.test.mjs` imports: lab/physics-tires.mjs
+- `tests/physics-vehicle.test.mjs` imports: lab/domain.mjs, lab/environment-models.mjs, lab/physics-tires.mjs, lab/physics-vehicle.mjs
 - `tests/pre-region-focus.test.mjs` imports: none
 - `tests/project-artifacts.test.mjs` imports: cli/project-artifacts.mjs, services/collaboration-metadata.mjs
 - `tests/project-autosave.test.mjs` imports: cli/project-autosave.mjs, lab/project.mjs, services/storage.mjs
