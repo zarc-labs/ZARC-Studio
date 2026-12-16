@@ -735,6 +735,18 @@
       "rationale": "Reuse the frozen presentation presets that choose pages, tabs and panel sizes per named audience; they never alter project data, authorization or evidence."
     },
     {
+      "id": "studio-oaif-consumption",
+      "decision": "adapter",
+      "layer": "studio",
+      "paths": [
+        "studio/oaif-consumer.mjs"
+      ],
+      "tests": [
+        "tests/e03-oaif-consumer.test.mjs"
+      ],
+      "rationale": "Adapt the read-only OAIF DRAFT contract surface to Studio consumption across the six plan 7.3 areas; every artifact stays DRAFT or an experimental review candidate, contract approval is PENDING, and no admission, acceptance, equivalence or physical qualification claim follows."
+    },
+    {
       "id": "native-workspace-client",
       "decision": "adapter",
       "layer": "ui",

@@ -60,6 +60,11 @@
       "path": "docs/architecture-boundaries.md",
       "status": "regenerated",
       "note": "Rewritten exactly once by python tools/architecture.py --generate after the new test and production files were added, because the generated publication otherwise goes stale. No hand edit."
+    },
+    {
+      "path": "architecture/reuse-catalog.json",
+      "status": "minimal-additive-edit",
+      "note": "One component entry added for studio/oaif-consumer.mjs. The ARC-002 gate in tests/architecture.test.mjs refuses any production module that the catalog does not classify, so the new studio module cannot exist without it. No existing entry, decision, rationale or path was changed; python tools/reuse-catalog.py and --self-test both pass afterwards."
     }
   ],
   "read_only_inputs": [
@@ -90,6 +95,10 @@
     {
       "path": "architecture/boundaries.json",
       "reason": "Not modified. New files are covered by the existing studio/*.mjs, tools/*.mjs and tests/*.mjs layer globs, so no manifest declaration is required and none was added."
+    },
+    {
+      "path": "architecture/platform-stack.json",
+      "reason": "Not modified and not needed: E03 introduces no platform or runtime candidate."
     },
     {
       "path": "tools/run-tests.mjs",
@@ -128,6 +137,10 @@
     {
       "item": "No requirements-register entry is added for E03; tools/register.py is unchanged and still reports the pre-existing requirement counts. Registering a Studio-OAIF consumption requirement is an owner decision.",
       "owner": "owner review"
+    },
+    {
+      "item": "architecture/reuse-catalog.json is a shared architecture file that Programme C briefs place under owner control. E03 had to add one component entry because the ARC-002 gate refuses an unclassified production module. The integrator and owner should confirm the entry, its reuse decision and its rationale against the catalogue conventions.",
+      "owner": "integrator + owner review"
     }
   ]
 }
