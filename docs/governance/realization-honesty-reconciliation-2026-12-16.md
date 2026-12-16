@@ -47,3 +47,35 @@ From AUD-XREF (read-only audit, 2026-12-16): the task ledger is generated from t
 ## Follow-up review corrections
 
 The feature gate now requires validated bound INTERNAL TEST evidence (manual review and arbitrary labels do not qualify). Maturity L2-L4 are explicitly candidate classifications; historical blob pins and feature-level test links are counted separately from admitted evidence. L5 requires the existing register evidence validator, including matching trace/register records and source digests. The generated chain now distinguishes CANDIDATE_TRACE, CANDIDATE_FEATURE, LINKED and MISSING. Duplicate trace identities and absent evidence records are refused. OAIF checkout selection verifies the local Git origin, exact clean revision and refuses ambiguous discovery; it remains a read-only draft review, not normative admission.
+
+## Closure wave W8 review note (2026-12-16)
+
+Re-assessment of the remaining bulk claims (S60-11/S60-20) with the register
+tooling on the current tree: `python tools/features.py` reports 39 features
+(IMPLEMENTED 39) with a consistent 71-requirement matrix;
+`PYTHONPATH=src python tools/register.py --check` and
+`PYTHONPATH=src python tools/verify.py --check` pass with 71 unique
+requirements, 9 TESTED, 0 accepted. Candidate trace links were extended
+honestly via `tools/de-trace-source-links.mjs` (43 requirements gained
+CANDIDATE design/source/test-case pins derived from features.json and the
+symbols their named tests import; 8 requirements were skipped because no
+realizing feature names an existing test file — recorded, not filled). The
+maturity ladder was regenerated (`python tools/maturity.py --self-test` 19
+negative cases; `--generate`): Design/Source Code/Test Case CANDIDATE_TRACE
+rose from 20 to 63 of 71; Test Execution stays 6/71 because only the register
+evidence validator admits it, and no evidence was invented to raise it.
+
+Remaining procedure for full closure of S60-11/S60-20 (recorded, not done):
+each of the 616 bulk-stamped ledger IN_PROGRESS claims must be individually
+re-adjudicated against source realization or demoted; the task ledger still
+derives from the older `requirements/studio-directive.md` (12 of 38 mission
+streams unrepresented). This is a per-claim review campaign, too large to
+complete inside one closure wave; no claim was silently closed here.
+
+S60-13 upstream/ledger trace-link validation stays blocked: ZARC PR #1367
+(verify-renode root-cause fix) is still OPEN as of 2026-12-16 (checked with
+`gh pr view 1367 --repo zarc-labs/ZARC`), so the ZARC native-verification CI
+re-run (S02-21) and the post-merge RTM re-run (S02-20) cannot honestly be
+executed. The OAIF zero requirement-level links and the stale runtime pin
+remain recorded above. `tools/maturity.py --self-test` and `--generate` were
+re-run and their publications regenerated on this tree.
