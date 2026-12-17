@@ -43,7 +43,14 @@ export function buildExampleDataset(example){
  tryStep('charging','plug-in');tryStep('charging','start-charging');
  tryStep('battery-state','set-soc',{socPct:72});
  tryStep('drive-modes','select',{mode:'eco'});
- tryStep('suspension','set-height'); // expected refusal: UNCONNECTED
+ // S11-10/S11-18 are connected functions: they actuate against their owning
+ // models (lab/physics-suspension.mjs, lab/physics-climate.mjs).
+ tryStep('suspension','set-mode',{mode:'sport'});
+ tryStep('suspension','set-ride-height',{offsetM:0.02});
+ tryStep('climate','enable');
+ tryStep('climate','set-setpoint',{setpointC:22});
+ tryStep('climate','set-blower',{blowerPct:55});
+ tryStep('suspension','set-height'); // refused: unknown event — honest refusal, recorded
  const dataset=createTwinDataset({datasetId:example.datasetId,revision:example.revision,origin:'authored',parametersModel:parameters,componentModel:components,functionSnapshot:runtime.snapshot()});
  dataset.description=example.description;
  dataset.classification='REPOSITORY_AUTHORED_SYNTHETIC';

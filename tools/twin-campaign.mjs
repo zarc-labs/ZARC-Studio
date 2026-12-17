@@ -61,7 +61,17 @@ function functionScenario(parameters,components){
  step('battery-state','set-soc',{socPct:58});
  step('drive-modes','select',{mode:'sport'});
  step('vehicle-state','come-to-rest');
- // Expected refusals, recorded honestly.
+ // Connected chassis/cabin functions actuate against their owning models
+ // (S11-10 suspension-quarter-car/1, S11-18 cabin-hvac/1).
+ step('suspension','set-mode',{mode:'sport'});
+ step('suspension','set-ride-height',{offsetM:0.02});
+ step('climate','enable');
+ step('climate','set-setpoint',{setpointC:22});
+ step('climate','set-blower',{blowerPct:55});
+ step('climate','disable');
+ // Expected refusals, recorded honestly (unknown events stay refused by the
+ // connected handlers; the UNCONNECTED refusal path remains for any future
+ // unconnected declaration).
  step('suspension','set-height');
  step('climate','set-temperature',{celsius:21});
  step('gear-selection','select',{gear:states.find(g=>['R'].includes(g))??'R'},{speedMps:5});
@@ -87,16 +97,28 @@ export function runCampaign({examplesDir=new URL('examples/reference-vehicles/pa
   for(const f of functionCatalog())if(f.connection!=='UNCONNECTED'&&(f.owningModel===null||typeof f.owningModel!=='string'))throw Error(f.id+' lacks an owning model');
   return 'UNCONNECTED: '+unconnected.map(f=>f.id).join(', ');
  });
- check('UNCONNECTED actuation is refused, not faked',()=>{
+ check('suspension and climate actuate against their owning models with published-limit validation',()=>{
   const parameters=classBaseline('electric-vehicle');
   const components=instantiateComponents(parameters);
   const runtime=createFunctionRuntime(parameters,components);
-  for(const id of ['suspension','climate']){
-   let message=null;
-   try{runtime.actuate(id,'any');}catch(error){message=error.message;}
-   if(message===null||!message.includes('UNCONNECTED'))throw Error(id+' refusal missing or dishonest: '+message);
-  }
-  return 'suspension and climate refuse actuation with an honest reason';
+  // S11-10/S11-18 are connected (CONTRACT): actuation is validated against the
+  // owning models' published limits instead of being refused as UNCONNECTED.
+  runtime.actuate('suspension','set-mode',{mode:'sport'});
+  runtime.actuate('suspension','set-ride-height',{offsetM:0.02});
+  let suspensionMessage=null;
+  try{runtime.actuate('suspension','set-ride-height',{offsetM:9});}catch(error){suspensionMessage=error.message;}
+  if(suspensionMessage===null||!suspensionMessage.includes('ride-height command'))throw Error('suspension envelope refusal missing or dishonest: '+suspensionMessage);
+  runtime.actuate('climate','enable');
+  runtime.actuate('climate','set-setpoint',{setpointC:22.5});
+  runtime.actuate('climate','set-blower',{blowerPct:60});
+  let climateMessage=null;
+  try{runtime.actuate('climate','set-blower',{blowerPct:140});}catch(error){climateMessage=error.message;}
+  if(climateMessage===null||!climateMessage.includes('blowerPct'))throw Error('climate envelope refusal missing or dishonest: '+climateMessage);
+  runtime.actuate('climate','disable');
+  let interlockMessage=null;
+  try{runtime.actuate('climate','set-setpoint',{setpointC:22});}catch(error){interlockMessage=error.message;}
+  if(interlockMessage===null||!interlockMessage.includes('enabled'))throw Error('climate interlock refusal missing or dishonest: '+interlockMessage);
+  return 'suspension/climate validate published envelopes; unknown events and interlocks refuse honestly';
  });
 
  negativeProbe('unit mismatch is an error',doc=>{doc.parameters.dimensions.lengthM.unit='cm';},'unit mismatch');
