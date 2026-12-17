@@ -138,7 +138,10 @@ test('simulated calibration closes the loop between edit and response',()=>{
 test('external interface boundaries are recorded honestly and physical ops are gated',()=>{
  const description=describeExternalCalibrationInterfaces();
  const byName=Object.fromEntries(description.interfaces.map(i=>[i.interface,i]));
- assert.equal(byName['A2L'].support,'METADATA_ONLY');
+ // A2L carries bounded content parsing (lab/comm-a2l.mjs, inventory S29-05); the record
+ // must stay consistent with FORMAT_REGISTRY instead of claiming metadata-only parsing.
+ assert.equal(byName['A2L'].support,'BOUNDED');
+ assert.match(byName['A2L'].detail,/lab\/comm-a2l\.mjs/);
  assert.equal(byName['XCP'].support,'NOT_SUPPORTED');
  assert.equal(byName['physical-calibration-operations'].support,'GATED_DEFERRED');
  const inspection=inspectLegacyFormat('ASAP2_VERSION 1 61\n','A2L');
