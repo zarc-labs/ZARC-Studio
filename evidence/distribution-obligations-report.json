@@ -13,7 +13,7 @@
    "obligation": "Project licence text (Apache-2.0)",
    "basis": "Apache-2.0 section 4 requires a copy of the licence with redistributed copies.",
    "status": "SATISFIED",
-   "detail": "root LICENSE present with the Apache-2.0 text (sha256 b1a8ca358cce56cba41ed10a771c05e48dce34b8c03c80280a9d0bb9b145b74c)"
+   "detail": "root LICENSE present with the Apache-2.0 text (sha256 3ec5c4673d4e3d0589adce31b9c63c11b3eef435443956b49c8b3ffa3a860b2a)"
   },
   {
    "obligation": "Redistribution notice file (NOTICE.md)",
