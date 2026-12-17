@@ -139,3 +139,32 @@ test('deterministic guard refusals keep their existing fixed bodies and statuses
   assert.deepEqual(await response.json(),{error:'Local operator token required'});
  }finally{await f.host.close()}
 });
+
+test('a corrupt workspace store degrades the build binding loudly, not silently',async()=>{
+ const lines=[];
+ const job={version:1,id:'fixture-build',state:'COMPLETED',
+  context:{version:1,workspaceSha256:'b'.repeat(64),projectSha256:'c'.repeat(64),projectIndex:0,name:'Alpha',architecture:'zonal',kind:'EV',sourceRevision:commit},
+  topologySha256:'d'.repeat(64),acceptance:'NOT RUN'};
+ const development={sourceRevision:commit,projectBuild:true,projectBuildMode:'HOST_COMPOSITION',hasPending:()=>false,close:async()=>{},observeProjectBuild:async()=>job};
+ const workspaceStore={async read(){throw enoent('workspace store corrupt')},async save(){throw enoent('workspace store corrupt')},async close(){}};
+ const host=await createWorkspaceServer({router:routerStub({}),scope,token,workspaceStore,development,log:line=>lines.push(line)});
+ try{
+  const response=await fetch(host.origin+'/api/v1/project-build',{headers:{Authorization:'Bearer '+token,Origin:host.origin}});
+  const value=await response.json();
+  assert.equal(response.status,200);
+  // The binding honestly reports STORED_CONTEXT_UNAVAILABLE and the operator
+  // log carries the degraded-state line; the read error is never swallowed.
+  assert.equal(value.build.storedProjectBinding,'STORED_CONTEXT_UNAVAILABLE');
+  assert.match(lines.join('\n'),/degraded: stored project context unreadable/);
+  assert.match(lines.join('\n'),/workspace store corrupt/);
+ }finally{await host.close()}
+});
+
+test('close refuses after a bounded drain deadline instead of hanging forever',async()=>{
+ await assert.rejects(createWorkspaceServer({router:routerStub({}),scope,token,closeDrainTimeoutMs:-1}),/Invalid shutdown drain timeout/);
+ const host=await createWorkspaceServer({router:routerStub({hasPending:()=>true}),scope,token,closeDrainTimeoutMs:150});
+ let refused=null;
+ try{await host.close();}catch(error){refused=error;}
+ assert.ok(refused instanceof Error,'close rejects when the router never drains');
+ assert.match(refused.message,/shutdown drain deadline/);
+});

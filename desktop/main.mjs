@@ -15,6 +15,9 @@ import {configuredAssistant} from '../services/assistant-broker.mjs';
 import {MAX_WORKSPACE_BYTES} from '../lab/project.mjs';
 
 const MAX_BODY=65536,MAX_STATIC=32*1024*1024;
+// Bounded shutdown drain: pending runtime operations get this long to finish
+// before the close is refused instead of hanging the shutdown forever.
+const CLOSE_DRAIN_TIMEOUT_MS=30000;
 const TOKEN=/^[a-f0-9]{64}$/;
 const assets=new Map([
  ['/','index.html'],['/index.html','index.html'],
@@ -60,8 +63,9 @@ function workspaceResult(record){
  if(!['VALID','MISSING','CORRUPT'].includes(state)||!workspaceRevision(sha256))throw Error('Invalid store result');
  return {version:1,state,sha256,workspace,changed:record.changed??null,durability:record.durability??null};
 }
-export async function createWorkspaceServer({router,scope,token,port=0,workspaceStore=null,development=null,assistantBroker=null,sourceRevision=development?.sourceRevision??null,log=null}){
+export async function createWorkspaceServer({router,scope,token,port=0,workspaceStore=null,development=null,assistantBroker=null,sourceRevision=development?.sourceRevision??null,log=null,closeDrainTimeoutMs=CLOSE_DRAIN_TIMEOUT_MS}){
  if(!TOKEN.test(token)||!Number.isInteger(port)||port<0||port>65535)throw Error('Invalid local workspace configuration');
+ if(!Number.isSafeInteger(closeDrainTimeoutMs)||closeDrainTimeoutMs<0||closeDrainTimeoutMs>3600000)throw Error('Invalid shutdown drain timeout');
  validateBoundedJson(scope);
  const hostLog=log??(line=>console.error(line));
  // One helper for every refusal that swallows a caught error: classify the real
@@ -79,7 +83,11 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
  async function bindBuild(job){
   if(job===null)return null;
   let current=null;
-  if(workspaceStore)try{current=storedProjectContext(await workspaceStore.read(),sourceRevision).context}catch{}
+  // An unreadable or corrupt workspace store must not silently masquerade as
+  // "no stored context": log the degraded state for the operator. The binding
+  // classification then honestly reports STORED_CONTEXT_UNAVAILABLE.
+  if(workspaceStore)try{current=storedProjectContext(await workspaceStore.read(),sourceRevision).context}
+  catch(error){try{hostLog('Studio host degraded: stored project context unreadable for build binding: '+describe(error).slice(0,512));}catch{/* logging must not break the bind */}}
   return {...job,storedProjectBinding:classifyBuildProjectBinding(job.context,current)};
  }
  const server=createServer({requestTimeout:15000,headersTimeout:5000,keepAliveTimeout:2000,maxHeaderSize:8192},async(req,res)=>{
@@ -197,7 +205,13 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
    const info=await stat(absolute);if(!info.isFile()||info.size>MAX_STATIC)return reject(res,404,'Resource unavailable');
    const bytes=await readFile(absolute);if(bytes.length>MAX_STATIC)return reject(res,404,'Resource unavailable');
    return send(res,200,bytes,mime(path));
-  }catch{if(!res.headersSent)reject(res,404,'Local resource unavailable');else res.end()}
+  }catch(error){
+   // Last-resort handler: keep the cause like every other refusal path — the
+   // stable cause category goes to the response, the detail to the operator log.
+   if(!res.headersSent)return refuse(res,404,'Local resource unavailable',error);
+   try{hostLog('Studio host stream failure after headers sent: '+describe(error).slice(0,512));}catch{/* logging must not throw into the socket */}
+   res.end();
+  }
  });
  server.maxConnections=16;
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',()=>{server.removeListener('error',reject);resolve()})});
@@ -209,8 +223,16 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
    closing=(async()=>{
     await development?.close();
     await new Promise(resolve=>server.close(resolve));
-    // Do not report shutdown complete while provider cleanup is pending.
-    try{while(router.hasPending())await new Promise(resolve=>setTimeout(resolve,100));}finally{await workspaceStore?.close()}
+    // Do not report shutdown complete while provider cleanup is pending: wait
+    // a bounded time for the router to drain, then refuse the close instead of
+    // hanging forever on a stuck pending operation.
+    const deadline=Date.now()+closeDrainTimeoutMs;
+    try{
+     while(router.hasPending()){
+      if(Date.now()>=deadline)throw Error('Runtime provider cleanup still pending after the '+closeDrainTimeoutMs+'ms shutdown drain deadline');
+      await new Promise(resolve=>setTimeout(resolve,100));
+     }
+    }finally{await workspaceStore?.close()}
    })();
   }
   return closing;

@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 375,
- "testCount": 2478,
+ "testCount": 2480,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -1664,8 +1664,8 @@
   },
   {
    "file": "tests/desktop-host-cause.test.mjs",
-   "bytes": 10127,
-   "sha256": "188b9c0e38eeb71f1de0d830130f982b60b76b6db2e5130975810d8b9d01f470",
+   "bytes": 12152,
+   "sha256": "8eafde796c56fb69ed242b69eddc8e3f2e60c7ad1676bdc1dda098c82ed64b6f",
    "titles": [
     "host cause classification derives from the underlying error, not the call site",
     "runtime discovery failure reaches provider refusal and log: ",
@@ -1673,7 +1673,9 @@
     "http host refusal carries cause category in response and log: ",
     "refusal response carries no underlying detail; the log keeps it",
     "workspace storage refusal reports the store cause through http",
-    "deterministic guard refusals keep their existing fixed bodies and statuses"
+    "deterministic guard refusals keep their existing fixed bodies and statuses",
+    "a corrupt workspace store degrades the build binding loudly, not silently",
+    "close refuses after a bounded drain deadline instead of hanging forever"
    ]
   },
   {
