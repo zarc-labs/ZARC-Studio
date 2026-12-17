@@ -1098,7 +1098,7 @@
           {
             "path": "lab/instruments.mjs",
             "selector": "export function mountInstrumentation(root,session){",
-            "blob": "774e227a1c33c110a9871999b668e9514902140a"
+            "blob": "bc27265baab8fecd4bc3ef6faa13b10dc3f2bb7b"
           },
           {
             "path": "lab/simulation-reference.mjs",
@@ -1509,7 +1509,7 @@
           {
             "path": "lab/instruments.mjs",
             "selector": "export function mountInstrumentation(root,session){",
-            "blob": "774e227a1c33c110a9871999b668e9514902140a"
+            "blob": "bc27265baab8fecd4bc3ef6faa13b10dc3f2bb7b"
           },
           {
             "path": "lab/simulation-reference.mjs",

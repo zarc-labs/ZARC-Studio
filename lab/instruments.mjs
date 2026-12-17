@@ -177,7 +177,9 @@ export function numericView(record,{keys,clockDomain,nowMs,connected=true}={}){
  const tiles=selected.map(key=>{
   const {definition,points}=samplesFor(record,key,{clockDomain});
   const last=points.at(-1)??null;
-  const stale=definition.staleAfterMs!==null&&last!==null&&nowMs-last.timestamp.timeMs>definition.staleAfterMs;
+  // Stale honours the same quality gate as lab/measurement.mjs monitor()/inspect():
+ // only a 'valid' latest sample can go stale; a non-valid sample keeps its own quality.
+ const stale=last!==null&&last.quality==='valid'&&definition.staleAfterMs!==null&&nowMs-last.timestamp.timeMs>definition.staleAfterMs;
   const quality=!connected?'disconnected':!last?'missing':stale?'stale':last.quality;
   const value=quality==='valid'?last.value:null;
   return {signalKey:key,localId:definition.localId,sourceId:definition.sourceId,unit:definition.unit,type:definition.type,
@@ -200,7 +202,9 @@ export function gaugeView(record,{key,clockDomain,nowMs,connected=true}={}){
  const {definition,points}=samplesFor(record,key,{clockDomain});
  check(NUMERIC.includes(definition.type),'Gauge view requires a numeric signal');
  const last=points.at(-1)??null;
- const stale=definition.staleAfterMs!==null&&last!==null&&nowMs-last.timestamp.timeMs>definition.staleAfterMs;
+ // Stale honours the same quality gate as lab/measurement.mjs monitor()/inspect():
+ // only a 'valid' latest sample can go stale; a non-valid sample keeps its own quality.
+ const stale=last!==null&&last.quality==='valid'&&definition.staleAfterMs!==null&&nowMs-last.timestamp.timeMs>definition.staleAfterMs;
  const quality=!connected?'disconnected':!last?'missing':stale?'stale':last.quality;
  const value=quality==='valid'&&finite(last.value)?last.value:null;
  const declared=definition.min!==null&&definition.max!==null&&definition.max>definition.min;
