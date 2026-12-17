@@ -2,7 +2,7 @@
   "schema": 1,
   "product": "zarc-studio-sdk",
   "version": "0.3.0-draft",
-  "revision": "79d85af1e9fc26a3334bab0ec4563f3af9bd8fa7",
+  "revision": "57caaa93d60b773f87bca681d26a83f82d0d965f",
   "generated": "2026-12-17",
   "runtime": "node >=20",
   "publicModules": [
