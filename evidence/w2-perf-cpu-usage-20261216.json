@@ -1,0 +1,90 @@
+{
+  "label": "host-measured-in-this-environment",
+  "basis": "measured-in-this-environment",
+  "capturedAt": "2026-12-16",
+  "sourceRevision": "6b3cbf2c16316cf0d241bc00c498b9de34a27548",
+  "host": {
+    "platform": "win32",
+    "release": "10.0.26300",
+    "arch": "x64",
+    "nodeVersion": "v26.13.0",
+    "cpuModel": "13th Gen Intel(R) Core(TM) i7-1355U",
+    "totalMemoryBytes": 16876888064
+  },
+  "nodeVersion": "v26.13.0",
+  "neverClaim": "hardware qualification, renderer FPS on target GPU, physical timing or acceptance",
+  "item": "S46-21",
+  "caveat": "process.cpuUsage covers all threads and measurement overhead; not hardware utilisation",
+  "suiteCpu": {
+    "cpuUserUs": 265000,
+    "cpuSystemUs": 78000,
+    "elapsedMs": 190.2725
+  },
+  "referenceCampaign": [
+    {
+      "architecture": "distributed",
+      "cpuUserUsPerRepetition": [
+        63000,
+        78000,
+        94000
+      ],
+      "cpuSystemUsPerRepetition": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "architecture": "domain",
+      "cpuUserUsPerRepetition": [
+        79000,
+        78000,
+        62000
+      ],
+      "cpuSystemUsPerRepetition": [
+        0,
+        16000,
+        16000
+      ]
+    },
+    {
+      "architecture": "zonal",
+      "cpuUserUsPerRepetition": [
+        15000,
+        78000,
+        63000
+      ],
+      "cpuSystemUsPerRepetition": [
+        15000,
+        16000,
+        0
+      ]
+    },
+    {
+      "architecture": "centralized",
+      "cpuUserUsPerRepetition": [
+        63000,
+        62000,
+        78000
+      ],
+      "cpuSystemUsPerRepetition": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "architecture": "hybrid",
+      "cpuUserUsPerRepetition": [
+        78000,
+        79000,
+        78000
+      ],
+      "cpuSystemUsPerRepetition": [
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

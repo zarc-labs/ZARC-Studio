@@ -1,0 +1,90 @@
+{
+  "schema": "zarc.studio-w3-perf-benchmarks/1",
+  "basis": "measured-in-this-environment",
+  "host": {
+    "platform": "win32",
+    "release": "10.0.26300",
+    "arch": "x64",
+    "nodeVersion": "v26.13.0",
+    "cpuModel": "13th Gen Intel(R) Core(TM) i7-1355U",
+    "totalMemoryBytes": 16876888064
+  },
+  "elapsedMs": 190.2725,
+  "cpuUserUs": 265000,
+  "cpuSystemUs": 78000,
+  "heapGrowthBytes": 1184376,
+  "workloads": [
+    {
+      "workload": "synthetic-scene-index-and-frustum/1",
+      "basis": "measured-in-this-environment",
+      "items": 500,
+      "queries": 100,
+      "buildMs": 5.825699999999998,
+      "queryIntervalMs": {
+        "count": 100,
+        "minMs": 0.9625999999999806,
+        "meanMs": 1.6004589999999999,
+        "p50Ms": 1.350200000000001,
+        "p95Ms": 2.5075999999999965,
+        "p99Ms": 4.889099999999999,
+        "maxMs": 7.3271000000000015
+      },
+      "meanVisiblePerFrame": 408,
+      "instancedBatches": 16,
+      "budget": {
+        "declaredP95QueryMs": null,
+        "status": "NOT SET",
+        "basis": "simulated-budget-unset"
+      },
+      "caveat": "Host wall-clock over synthetic geometry; not renderer FPS and not hardware qualification."
+    },
+    {
+      "workload": "bounded-stream-window-and-coordinator/1",
+      "basis": "measured-in-this-environment",
+      "chunks": 1000,
+      "capacity": 64,
+      "loaderInvocations": 250,
+      "evictions": 186,
+      "touchIntervalMs": {
+        "count": 1000,
+        "minMs": 0.0006999999999948159,
+        "meanMs": 0.002551700000000238,
+        "p50Ms": 0.0021000000000128694,
+        "p95Ms": 0.002999999999985903,
+        "p99Ms": 0.008499999999997954,
+        "maxMs": 0.17320000000000846
+      },
+      "coordinatorPumps": 32,
+      "coordinatorMs": 3.620900000000006,
+      "budget": {
+        "declaredMeanLoadMs": null,
+        "status": "NOT SET",
+        "basis": "simulated-budget-unset"
+      },
+      "caveat": "In-memory model workload; no texture upload, IO or GPU behaviour is measured."
+    },
+    {
+      "workload": "journal-append-replay-and-torn-write/1",
+      "basis": "measured-in-this-environment",
+      "records": 1000,
+      "appendMs": 3.768499999999989,
+      "replayMs": 2.86790000000002,
+      "recoveredRecords": 999,
+      "truncationDiagnostic": "CHECKSUM_MISMATCH",
+      "heapUsedBytes": 7008960,
+      "budget": {
+        "status": "NOT SET",
+        "basis": "simulated-budget-unset",
+        "declaredMs": null
+      },
+      "caveat": "In-memory journal; checksum is a consistency guard, not a cryptographic claim."
+    }
+  ],
+  "targets": "Declared budgets are compared against measurement; unset budgets stay NOT SET. No hardware or physical qualification is asserted anywhere.",
+  "limitations": [
+    "Wall-clock and process counters include harness overhead and all threads.",
+    "Synthetic workloads only; no renderer, GPU, network or physical device is exercised.",
+    "Memory figures are process snapshots, not per-workload allocation peaks.",
+    "Results describe this run on this host; they are not portable benchmarks."
+  ]
+}

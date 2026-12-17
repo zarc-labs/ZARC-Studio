@@ -1,0 +1,136 @@
+{
+  "label": "host-measured-in-this-environment",
+  "basis": "measured-in-this-environment",
+  "capturedAt": "2026-12-16",
+  "sourceRevision": "6b3cbf2c16316cf0d241bc00c498b9de34a27548",
+  "host": {
+    "platform": "win32",
+    "release": "10.0.26300",
+    "arch": "x64",
+    "nodeVersion": "v26.13.0",
+    "cpuModel": "13th Gen Intel(R) Core(TM) i7-1355U",
+    "totalMemoryBytes": 16876888064
+  },
+  "nodeVersion": "v26.13.0",
+  "neverClaim": "hardware qualification, renderer FPS on target GPU, physical timing or acceptance",
+  "item": "S46-23",
+  "caveat": "process memory snapshots and lifetime max RSS; not workload allocation peaks and not GPU memory",
+  "suiteHeapGrowthBytes": 1184376,
+  "referenceCampaign": [
+    {
+      "architecture": "distributed",
+      "rssAndHeapPerRepetition": [
+        {
+          "rssBeforeBytes": 67002368,
+          "rssAfterBytes": 67403776,
+          "heapBeforeBytes": 8445536,
+          "heapAfterBytes": 8362360
+        },
+        {
+          "rssBeforeBytes": 66965504,
+          "rssAfterBytes": 67194880,
+          "heapBeforeBytes": 8448872,
+          "heapAfterBytes": 8353816
+        },
+        {
+          "rssBeforeBytes": 67194880,
+          "rssAfterBytes": 71688192,
+          "heapBeforeBytes": 8379896,
+          "heapAfterBytes": 7423712
+        }
+      ]
+    },
+    {
+      "architecture": "domain",
+      "rssAndHeapPerRepetition": [
+        {
+          "rssBeforeBytes": 76357632,
+          "rssAfterBytes": 72192000,
+          "heapBeforeBytes": 10021848,
+          "heapAfterBytes": 8438696
+        },
+        {
+          "rssBeforeBytes": 72196096,
+          "rssAfterBytes": 72318976,
+          "heapBeforeBytes": 8464592,
+          "heapAfterBytes": 10847832
+        },
+        {
+          "rssBeforeBytes": 72318976,
+          "rssAfterBytes": 72347648,
+          "heapBeforeBytes": 10873752,
+          "heapAfterBytes": 9163024
+        }
+      ]
+    },
+    {
+      "architecture": "zonal",
+      "rssAndHeapPerRepetition": [
+        {
+          "rssBeforeBytes": 72400896,
+          "rssAfterBytes": 72491008,
+          "heapBeforeBytes": 7526840,
+          "heapAfterBytes": 9894544
+        },
+        {
+          "rssBeforeBytes": 72491008,
+          "rssAfterBytes": 72515584,
+          "heapBeforeBytes": 9920680,
+          "heapAfterBytes": 8154416
+        },
+        {
+          "rssBeforeBytes": 72515584,
+          "rssAfterBytes": 72716288,
+          "heapBeforeBytes": 8179024,
+          "heapAfterBytes": 10575792
+        }
+      ]
+    },
+    {
+      "architecture": "centralized",
+      "rssAndHeapPerRepetition": [
+        {
+          "rssBeforeBytes": 72798208,
+          "rssAfterBytes": 72970240,
+          "heapBeforeBytes": 8789672,
+          "heapAfterBytes": 11027608
+        },
+        {
+          "rssBeforeBytes": 72970240,
+          "rssAfterBytes": 73048064,
+          "heapBeforeBytes": 11053648,
+          "heapAfterBytes": 9255152
+        },
+        {
+          "rssBeforeBytes": 73048064,
+          "rssAfterBytes": 73113600,
+          "heapBeforeBytes": 9281680,
+          "heapAfterBytes": 11548152
+        }
+      ]
+    },
+    {
+      "architecture": "hybrid",
+      "rssAndHeapPerRepetition": [
+        {
+          "rssBeforeBytes": 81735680,
+          "rssAfterBytes": 81756160,
+          "heapBeforeBytes": 13803672,
+          "heapAfterBytes": 16031616
+        },
+        {
+          "rssBeforeBytes": 81756160,
+          "rssAfterBytes": 81899520,
+          "heapBeforeBytes": 16057456,
+          "heapAfterBytes": 10037680
+        },
+        {
+          "rssBeforeBytes": 81899520,
+          "rssAfterBytes": 82010112,
+          "heapBeforeBytes": 10063544,
+          "heapAfterBytes": 12317568
+        }
+      ]
+    }
+  ]
+}

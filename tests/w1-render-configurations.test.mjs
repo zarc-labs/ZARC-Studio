@@ -64,17 +64,22 @@ test('engine feature support is verified against the installed 7.54.3 build and 
  const facts=describeEngineFeatureSupport(BABYLON);
  assert.equal(facts.engineVersion,'7.54.3');
  assert.ok(facts.screenSpaceReflections.inEngine===true,'SSR post process exists in 7.54.3');
- assert.equal(facts.screenSpaceReflections.wired,false,'SSR is not wired; reflections use probes');
+ assert.equal(facts.screenSpaceReflections.wired,'toggle','SSR is toggle-wired (W2-CLOSURE S05-24), gated on a verified WebGL2 runtime; default reflections use probes');
  assert.ok(facts.motionBlur.inEngine===true,'MotionBlurPostProcess exists in 7.54.3');
- assert.equal(facts.motionBlur.wired,false,'pipeline exposes no motion-blur property; not wired');
+ assert.equal(facts.motionBlur.wired,'toggle','motion blur is toggle-wired (W2-CLOSURE S05-21) on a verified WebGL2 runtime; the pipeline itself exposes no motion-blur property');
  assert.equal(facts.temporalAntiAliasing.inEngine,false,'no TAA pipeline in the admitted UMD build');
  assert.equal(facts.rayTracing.inEngine,false,'no ray-tracing pipeline in Babylon 7.54.3 UMD');
  assert.equal(facts.rayTracing.wired,false);
  assert.equal(facts.depthOfField.wired,'pipeline');
  assert.equal(facts.volumetricLightScattering.wired,'post-process');
  assert.equal(facts.reflectionProbe.wired,'probe');
- assert.equal(facts.cascadedShadowMaps.inEngine,false,'cascades are not a Babylon core feature');
- assert.equal(facts.cascadedShadowMaps.wired,'partial','static dual rig only; PARTIAL');
+ // W2-CLOSURE (S05-13) re-pin: the 7.54.3 package DOES export CascadedShadowGenerator
+ // (probe: typeof B.CascadedShadowGenerator === 'function'); runtime support is decided by
+ // the engine's IsSupported static, which is false on NullEngine/WebGL1. The old
+ // "cascades are not a Babylon core feature" pin was factually wrong; wired stays 'partial'
+ // because camera-following splits are verified only in a real WebGL2 runtime.
+ assert.equal(facts.cascadedShadowMaps.inEngine,true,'the package exports CascadedShadowGenerator; IsSupported decides at runtime');
+ assert.equal(facts.cascadedShadowMaps.wired,'partial','engine rig preferred with static fallback; PARTIAL headlessly');
 });
 
 test('capability detection keeps unprobed features unprobed and never assumes operational',()=>{

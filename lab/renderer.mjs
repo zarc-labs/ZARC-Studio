@@ -5,10 +5,13 @@ import {describeAsset,textureBindingKey} from './gltf.mjs';
 import {processLocalAsset} from './asset-worker-client.mjs';
 import {createVehicleGeometry} from './vehicle-geometry.mjs';
 import {validateScene} from './scene-model.mjs';
-import {RENDER_CONFIGURATIONS,CONFIGURATION_QUALITY_MODES,describeEngineFeatureSupport,detectGraphicsCapabilities,selectRenderConfiguration,cascadeSplits,thinInstanceMatrices} from './render-config.mjs';
+import {RENDER_CONFIGURATIONS,CONFIGURATION_QUALITY_MODES,describeEngineFeatureSupport,detectGraphicsCapabilities,selectRenderConfiguration,thinInstanceMatrices} from './render-config.mjs';
 import {createProceduralSky,configureDepthOfField,createVolumetricScattering,attachReflectionProbe,createContactDecals,configureGlassRefraction,configureSubsurface,configureAutomotivePaint,applyNativeSceneFog,createHeightFogPostProcess} from './render-features.mjs';
 import {createMotionBlurRig,createScreenSpaceReflectionRig} from './w4-render-pipeline.mjs';
 import {configureParallax} from './w4-render-materials.mjs';
+import {planCascadeConfiguration,createCascadedShadowRig} from './w4-render-lighting.mjs';
+import {configureMultiLobePaint} from './w2-render-paint.mjs';
+import {instanceBatches,planInstancingBatches,createGpuUsageProbe,estimateGpuMemoryBudget,planResourceRelease} from './w2-perf-resources.mjs';
 import {buildEnvironmentView,signalPhaseAt} from './de-environment-view.mjs';
 // Pinned local photographic asset; licence is specific to these admitted bytes.
 export const bundledStudioEnvironment=Object.freeze({
@@ -492,6 +495,12 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
  const rim=new B.DirectionalLight('rim',new B.Vector3(.7,-.35,-.9),scene);rim.intensity=.7;rim.diffuse=new B.Color3(.45,.75,1);
  const fill=new B.DirectionalLight('fill',new B.Vector3(-.2,-.4,-1),scene);fill.intensity=.4;fill.diffuse=new B.Color3(.75,.82,1);
  let pipeline=null,shadows=null,ao=null,aoRequested=false,aoState='off';
+ // W2-CLOSURE state carried by the merge: generalized instancing plan, multi-lobe paint
+ // configuration and the live GPU usage probe. Motion blur, SSR, fog and parallax stay on the
+ // R1 reviewed rig stack (motionBlurRig/ssrRig/heightFog/nativeFogState); the parallel w2
+ // post-process duplicates were dropped so every feature reports one honest source.
+ let multiLobePaintState=null,instancingPlan=null;
+ const gpuUsageProbe=createGpuUsageProbe({gl:engine._gl??null,engine});
  try{
   shadows=new B.ShadowGenerator(1024,key);shadows.useBlurExponentialShadowMap=true;shadows.blurKernel=24;shadows.darkness=.4;
  }catch(e){shadows=null}
@@ -641,14 +650,33 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    studMesh=B.MeshBuilder.CreateCylinder('survey stud',{diameter:.06,height:.03,tessellation:8},scene);
    studMesh.material=ringMat;studMesh.isPickable=false;studMesh.receiveShadows=false;
    const positions=Array.from({length:48},(_,i)=>{const angle=i/48*Math.PI*2;return [Math.cos(angle)*4.7,.015,Math.sin(angle)*4.7];});
+   // W2-CLOSURE (S46-11): the draw plan is computed through the generalized instancing pipeline
+   // (geometry-keyed batches -> thin-instance plan gated on the real caps probe), not a hardcoded
+   // thin-instance call. Merge-mode batches keep the CPU-merge fallback.
+   const batches=instanceBatches(positions.map((_,i)=>({id:'stud-'+i,geometryKey:'survey-stud'})));
+   instancingPlan=planInstancingBatches({batches,caps:engine.getCaps()});
+   const plan=instancingPlan.plans[0];
+   if(plan.mode!=='thin-instance'){studStatus='unsupported: instancing plan reports mode '+plan.mode+' ('+plan.reason+')';studMesh.dispose();studMesh=null;return;}
    studMesh.thinInstanceSetBuffer('matrix',thinInstanceMatrices(positions));
-   studStatus='enabled: '+studMesh.thinInstanceCount+' thin instances';
+   studStatus='enabled: '+studMesh.thinInstanceCount+' thin instances via generalized instancing plan';
   }catch(e){studStatus='unavailable: '+e.message;}
  }
  function ensureCascadeRig(){
   if(cascadeRig||!shadows||cascadeStatus==='unavailable')return;
   try{
-   const splits=cascadeSplits({near:.5,far:14,count:2,strategy:'logarithmic'});
+   // W2-CLOSURE (S05-13): prefer the engine-provided CascadedShadowGenerator (camera-following
+   // splits, engine-managed blending), gated on the engine's own IsSupported probe. Under
+   // NullEngine/WebGL1 the probe reports false and the rig refuses; the static dual-cascade
+   // fallback keeps the previous honest behaviour with its recorded limitation.
+   const plan=planCascadeConfiguration({near:.5,far:14,cascades:2,strategy:'logarithmic',mapSize:1024});
+   const engineRig=createCascadedShadowRig(B,scene,{light:key,plan,capabilities:{webGL:{version:engine.webGLVersion}}});
+   if(engineRig.generator){
+    cascadeRig={splits:plan.splits,engineRig,engineManaged:true,nearSplit:plan.splits[0].far};
+    cascadeStatus='enabled: engine CascadedShadowGenerator rig (camera-following splits; engine-managed blending)';
+    for(const caster of shadowCasters)routeCaster(caster);
+    return;
+   }
+   const splits=plan.splits;
    const farLight=new B.DirectionalLight('key far cascade',key.direction.clone(),scene);
    farLight.intensity=key.intensity;farLight.diffuse=key.diffuse.clone();farLight.position=key.position.clone();
    const farShadows=new B.ShadowGenerator(1024,farLight);
@@ -657,19 +685,24 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    // mesh distance from the vehicle root: camera-following splits are not implemented.
    key.orthoLeft=-3.2;key.orthoRight=3.2;key.orthoTop=3.2;key.orthoBottom=-3.2;
    farLight.orthoLeft=-8;farLight.orthoRight=8;farLight.orthoTop=8;farLight.orthoBottom=-8;
-   cascadeRig={splits,farLight,farShadows,nearSplit:splits[0].far};
-   cascadeStatus='enabled: static dual-cascade rig; camera-following splits not implemented';
+   cascadeRig={splits,farLight,farShadows,nearSplit:splits[0].far,engineManaged:false,engineRigReason:engineRig.reason};
+   cascadeStatus='enabled: static dual-cascade rig; camera-following splits not implemented (engine cascade probe: '+engineRig.reason+')';
    for(const caster of shadowCasters)routeCaster(caster);
   }catch(e){cascadeStatus='unavailable: '+e.message;cascadeRig=null;}
  }
  function disposeCascadeRig(){
   if(!cascadeRig)return;
-  for(const caster of shadowCasters)try{cascadeRig.farShadows.removeShadowCaster(caster);shadows?.addShadowCaster(caster);}catch(e){}
-  try{cascadeRig.farShadows.dispose();}catch(e){}
-  cascadeRig.farLight.dispose();cascadeRig=null;cascadeStatus='off';
+  for(const caster of shadowCasters)try{
+   if(cascadeRig.engineManaged){cascadeRig.engineRig.generator.removeShadowCaster(caster);shadows?.addShadowCaster(caster);}
+   else{cascadeRig.farShadows.removeShadowCaster(caster);shadows?.addShadowCaster(caster);}
+  }catch(e){}
+  if(cascadeRig.engineManaged){try{cascadeRig.engineRig.dispose();}catch(e){}}
+  else{try{cascadeRig.farShadows.dispose();}catch(e){}cascadeRig.farLight.dispose();}
+  cascadeRig=null;cascadeStatus='off';
  }
  function routeCaster(mesh){
   if(!cascadeRig||!shadows)return;
+  if(cascadeRig.engineManaged){try{shadows.removeShadowCaster(mesh);cascadeRig.engineRig.generator.addShadowCaster(mesh);}catch(e){}return;}
   const distance=mesh.position?.length()??0;
   try{
    if(distance>cascadeRig.nearSplit){shadows.removeShadowCaster(mesh);cascadeRig.farShadows.addShadowCaster(mesh);}
@@ -691,6 +724,9 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   ensureStuds();
   const enhanced=definition.paint==='enhanced';
   configureAutomotivePaint(B,paint,{enhanced,clearCoatIntensity:.75,clearCoatRoughness:.08});
+  // W2-CLOSURE (S05-33): bounded flip-flop multi-lobe paint configuration (engine-side
+  // single-anisotropic-lobe approximation informed by the dual-lobe kernel).
+  multiLobePaintState=enhanced?configureMultiLobePaint(B,paint,{enabled:true,baseRoughness:.28,flipRoughness:.12,anisotropyIntensity:.6}):null;
   for(const [role,entry] of authoredMaterials)if(role==='paint')configureAutomotivePaint(B,entry.material,{enhanced,clearCoatIntensity:.7,clearCoatRoughness:.09});
   for(const [role,entry] of authoredMaterials)if(role==='interior')configureSubsurface(entry.material,{enabled:definition.subsurfaceTranslucency,intensity:.4});
   configureGlassRefraction(glass,{enabled:definition.refraction,refractionTexture:scene.environmentTexture});
@@ -712,7 +748,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    volumetricFog:Object.freeze({operational:heightFog!==null,evidence:heightFog?'height-fog-noise-post-process':'none',note:'bounded height-band fog + value-noise approximation; not a raymarched volumetric integration'}),
    sceneFog:Object.freeze({operational:nativeFogState!==null&&nativeFogState.enabled===true,evidence:nativeFogState?nativeFogState.mode:'none',note:'native engine exponential/linear distance fog'}),
    realTimeReflections:Object.freeze({operational:probeRig!==null,evidence:probeRig?'reflection-probe':'none'}),
-   cascadedShadowMaps:Object.freeze({operational:cascadeRig!==null,partial:cascadeRig!==null,reason:cascadeRig?cascadeStatus:'single blurred map only'}),
+   cascadedShadowMaps:Object.freeze({operational:cascadeRig!==null,partial:cascadeRig!==null,engineManaged:Boolean(cascadeRig?.engineManaged),reason:cascadeRig?cascadeStatus:'single blurred map only'}),
    depthOfField:Object.freeze({operational:Boolean(dofState),evidence:pipeline?'default-rendering-pipeline':'none'}),
    volumetricLightScattering:Object.freeze({operational:vls!==null,evidence:vls?'volumetric-light-scattering-post-process':'none'}),
    sky:Object.freeze({operational:sky!==null&&sky.mesh.isEnabled(),evidence:sky?'procedural-scattering-shader':'none',note:'analytic single-scattering approximation, not full atmospheric integration'}),
@@ -723,7 +759,29 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    subsurfaceScattering:Object.freeze({operational:[...authoredMaterials].some(([role,entry])=>role==='interior'&&entry.material.subSurface?.isTranslucencyEnabled===true),evidence:'pbr-sub-surface-translucency'}),
    refraction:Object.freeze({operational:glass.subSurface?.isRefractionEnabled===true&&Boolean(glass.subSurface?.refractionTexture),evidence:'pbr-sub-surface-refraction-against-environment'}),
    ambientOcclusion:Object.freeze({operational:aoState==='enabled',state:aoState}),
-   automotivePaint:Object.freeze({mode:definition.paint,note:'clear coat plus sheen lobe approximation; no multi-lobe flip-flop paint'})});
+   automotivePaint:Object.freeze({mode:definition.paint,note:'clear coat plus sheen lobe approximation',
+    multiLobe:multiLobePaintState?Object.freeze({configured:true,rendered:false,note:multiLobePaintState.note}):null})});
+ }
+ // W2-CLOSURE (S46-02): simulated reference model over the renderer's declared live resources.
+ // Never a hardware measurement; hardwareGpuQualification stays NOT ASSERTED.
+ function gpuBudgetReport(){
+  try{
+   const textures=scene.textures.filter(t=>typeof t.getSize==='function').map(t=>{
+    const size=t.getSize();return {width:Math.max(1,Math.round(size.width)),height:Math.max(1,Math.round(size.height)),format:'rgba8'};});
+   const cascadeMaps=cascadeRig?.engineManaged?cascadeRig.engineRig.plan.splits.map(()=>({size:1024})):cascadeRig?[{size:1024}]:[];
+   return estimateGpuMemoryBudget({textures,cascadeMaps,budgetBytes:512*1024*1024});
+  }catch(e){return null;}
+ }
+ // W2-CLOSURE (S46-02): deterministic resource-release ordering over the resources actually
+ // present on this runtime.
+ function releasePlan(){
+  const present=new Set(['textures','geometry']);
+  if(motionBlurRig||ssrRig||heightFog||ao)present.add('post-processes');
+  if(pipeline)present.add('render-targets');
+  if(cascadeRig)present.add('cascade-rigs');
+  if(shadows||cascadeRig)present.add('shadows');
+  if(probeRig)present.add('reflection-probes');
+  try{return planResourceRelease({present:[...present]});}catch(e){return null;}
  }
  let lighting='engineering';
  const root=new B.TransformNode('vehicle',scene),shell=new B.TransformNode('shell',scene);shell.parent=root;
@@ -1472,7 +1530,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   },
   quality:setQuality,
   motion(state){if(state!==motionState)wake(700);motionState=state},
-  stats(){const info=engine.getGlInfo?.()??{};return {backend,idle,renderLoopRunning:loopController.running,mode:qualityMode,scaling,degraded,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,environmentMode,environmentWorld:envWorldReport?{...envWorldReport}:null,ambientOcclusion:aoState,walkthrough,videoResolution:videoSize?{width:videoSize.width,height:videoSize.height}:null,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),webGPUProbe:{...webGPUProbe},triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,proceduralNormalTextures:asset?0:authoredTextures.length,assetProcessing:asset?.assetProcessing??null,assetProcessingTimings:asset?.processingTimings?{...asset.processingTimings}:null,links:arcCount,linkDrawMeshes:arcBatches.length,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,renderedFrames:totalFrames,fps:lastFps,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,recentFrameSamplesMs:frameWindow.samples(),renderWidth:engine.getRenderWidth(),renderHeight:engine.getRenderHeight(),hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier,graphics:{vendor:String(info.vendor??'unknown').slice(0,256),renderer:String(info.renderer??'unknown').slice(0,256),version:String(info.version??'unknown').slice(0,256)},hardwareGpuQualification:'NOT ASSERTED',observedIndications:observedIndicationState(),configuration:{...configuration,features:featureStatus()},engineFeatureSupport,capabilityClassification:capabilities.classification}},
+  stats(){const info=engine.getGlInfo?.()??{};return {backend,idle,renderLoopRunning:loopController.running,mode:qualityMode,scaling,degraded,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,environmentMode,environmentWorld:envWorldReport?{...envWorldReport}:null,ambientOcclusion:aoState,walkthrough,videoResolution:videoSize?{width:videoSize.width,height:videoSize.height}:null,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),webGPUProbe:{...webGPUProbe},triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,proceduralNormalTextures:asset?0:authoredTextures.length,assetProcessing:asset?.assetProcessing??null,assetProcessingTimings:asset?.processingTimings?{...asset.processingTimings}:null,links:arcCount,linkDrawMeshes:arcBatches.length,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,renderedFrames:totalFrames,fps:lastFps,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,recentFrameSamplesMs:frameWindow.samples(),renderWidth:engine.getRenderWidth(),renderHeight:engine.getRenderHeight(),hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier,graphics:{vendor:String(info.vendor??'unknown').slice(0,256),renderer:String(info.renderer??'unknown').slice(0,256),version:String(info.version??'unknown').slice(0,256)},hardwareGpuQualification:'NOT ASSERTED',gpuMemoryBudget:gpuBudgetReport(),gpuUsageProbe:gpuUsageProbe.summary(),resourceReleasePlan:releasePlan(),instancingPlan:instancingPlan,observedIndications:observedIndicationState(),configuration:{...configuration,features:featureStatus()},engineFeatureSupport,capabilityClassification:capabilities.classification}},
   dispose(){
    disposed=true;videoCapture?.close();videoCapture=null;beginEnvironmentChange();opacityTargets.clear();observedIndications.clear();observedUnobserved=0;try{disposeNamedRenderPipeline(scene.postProcessRenderPipelineManager,'studio-ao',ao);}catch{}ao=null;loopController.dispose();viewportObserver?.disconnect();if(restored)engine.onContextRestoredObservable?.remove(restored);for(const cancel of [...pendingCaptures])cancel();
    globalThis.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',visibility);for(const name of ['pointerdown','pointermove','pointerup','wheel','keydown'])canvas.removeEventListener(name,cameraWake);

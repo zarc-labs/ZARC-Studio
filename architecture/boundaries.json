@@ -103,6 +103,10 @@
         "lab/w4-render-lighting.mjs",
         "lab/w4-render-materials.mjs",
         "lab/w4-render-pipeline.mjs",
+        "lab/w2-render-fog.mjs",
+        "lab/w2-render-paint.mjs",
+        "lab/w2-render-material-families.mjs",
+        "lab/w2-perf-resources.mjs",
         "requirements/artifact-signature.mjs",
         "requirements/draft-model.mjs",
         "requirements/reqif.mjs",
@@ -543,9 +547,10 @@
     {
       "specifier": "playwright",
       "files": [
-        "tools/de-startup-benchmark.mjs"
+        "tools/de-startup-benchmark.mjs",
+        "tests/w2-ux-completion.test.mjs"
       ],
-      "reason": "Browser-workspace startup timer (mission S46-24): optional browser measurement provisioned outside the lockfile by the workflow that runs it; the tool refuses loudly when Playwright or Chromium is absent."
+      "reason": "Browser-workspace startup timer (mission S46-24) and the W2 closure interaction-quality browser journey: optional browser measurements provisioned outside the lockfile by the workflows that run them; each refuses or skips loudly when Playwright or Chromium is absent."
     }
   ],
   "admitted_edges": [

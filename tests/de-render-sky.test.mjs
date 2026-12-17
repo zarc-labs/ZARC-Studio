@@ -36,6 +36,10 @@ const scene=new B.Scene(engine);
 
 test('sky shader carries the bounded multiple-scatter approximation term',()=>{
  const frag=SKY_SHADERS.fragment;
+ // Single-scattering terms stay pinned alongside the new coupling term.
+ assert.match(frag,/rayleighPhase=3\.0\/\(16\.0\*PI\)/,'Rayleigh phase term');
+ assert.match(frag,/miePhase=/,'Henyey-Greenstein Mie phase term');
+ assert.match(frag,/smoothstep\(0\.99965,0\.99985,sunCos\)/,'bounded sun disc');
  // The second-scatter coupling term is present and declared as a uniform.
  assert.match(frag,/uniform float multiScatterStrength;/);
  assert.match(frag,/float multiScatter=multiScatterStrength\*density\*rayleighPhase\*miePhase/);

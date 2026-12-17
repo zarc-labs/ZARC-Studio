@@ -1,0 +1,90 @@
+{
+  "label": "host-measured-in-this-environment",
+  "basis": "measured-in-this-environment",
+  "capturedAt": "2026-12-16",
+  "sourceRevision": "6b3cbf2c16316cf0d241bc00c498b9de34a27548",
+  "host": {
+    "platform": "win32",
+    "release": "10.0.26300",
+    "arch": "x64",
+    "nodeVersion": "v26.13.0",
+    "cpuModel": "13th Gen Intel(R) Core(TM) i7-1355U",
+    "totalMemoryBytes": 16876888064
+  },
+  "nodeVersion": "v26.13.0",
+  "neverClaim": "hardware qualification, renderer FPS on target GPU, physical timing or acceptance",
+  "item": "S46-19",
+  "caveat": "Process-host wall/CPU/memory observation on a synthetic host workload. Not renderer FPS, not ECU or physical time, not GPU hardware qualification.",
+  "metric": "steps per second of the bounded reference simulation (synthetic host throughput; renderer FPS is asserted nowhere)",
+  "referenceCampaign": [
+    {
+      "architecture": "distributed",
+      "result": "MEASURED",
+      "stepsPerSecondPerRepetition": [
+        1766.874688553827,
+        1611.1572640535705,
+        1460.3236898728837
+      ]
+    },
+    {
+      "architecture": "domain",
+      "result": "MEASURED",
+      "stepsPerSecondPerRepetition": [
+        1570.4134113305324,
+        1726.6055070622203,
+        1701.7904697074662
+      ]
+    },
+    {
+      "architecture": "zonal",
+      "result": "MEASURED",
+      "stepsPerSecondPerRepetition": [
+        1909.507257619381,
+        1564.392471850103,
+        1627.7076535322556
+      ]
+    },
+    {
+      "architecture": "centralized",
+      "result": "MEASURED",
+      "stepsPerSecondPerRepetition": [
+        1606.6132216737165,
+        1788.3713944406807,
+        1839.0646057648871
+      ]
+    },
+    {
+      "architecture": "hybrid",
+      "result": "MEASURED",
+      "stepsPerSecondPerRepetition": [
+        1462.0350614283182,
+        1599.0545589919925,
+        1672.085704842911
+      ]
+    }
+  ],
+  "sceneWorkload": {
+    "workload": "synthetic-scene-index-and-frustum/1",
+    "basis": "measured-in-this-environment",
+    "items": 500,
+    "queries": 100,
+    "buildMs": 5.825699999999998,
+    "queryIntervalMs": {
+      "count": 100,
+      "minMs": 0.9625999999999806,
+      "meanMs": 1.6004589999999999,
+      "p50Ms": 1.350200000000001,
+      "p95Ms": 2.5075999999999965,
+      "p99Ms": 4.889099999999999,
+      "maxMs": 7.3271000000000015
+    },
+    "meanVisiblePerFrame": 408,
+    "instancedBatches": 16,
+    "budget": {
+      "declaredP95QueryMs": null,
+      "status": "NOT SET",
+      "basis": "simulated-budget-unset"
+    },
+    "caveat": "Host wall-clock over synthetic geometry; not renderer FPS and not hardware qualification."
+  }
+}
