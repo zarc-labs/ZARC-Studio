@@ -1,0 +1,44 @@
+{
+  "schema": "zarc-studio.observation-handoff/1",
+  "purpose": "Studio-side observation identities and digests handed off for the ZARC native diagnostics, deployment and scenario qualification issue; a handoff record, never a qualification claim.",
+  "studio": {
+    "repository": "zarc-labs/ZARC-Studio",
+    "commit": "a81e43155d9da47bc1fc0729598423596e1adaed",
+    "working_tree_dirty": false
+  },
+  "zarc": {
+    "repository": "zarc-labs/ZARC",
+    "commit": "353d903663424fcceaa754cdfd54f242d41afa13",
+    "pin_source": "runtime/native-host-revision.txt"
+  },
+  "handoff_target": {
+    "repository": "zarc-labs/ZARC",
+    "issue": 1224,
+    "issue_title": "[P1][WP13/14/17] Native diagnostics, deployment and scenario qualification",
+    "issue_title_source": "docs/governance/audit-snapshots/issue-register-2026-12-16.json"
+  },
+  "observations": [
+    {
+      "path": "runtime/bridge.py",
+      "sha256": "49072fec52ca6a1b28e1c52089794ebfd7a0aa62489d10cca9a1fca417f15f13"
+    },
+    {
+      "path": "runtime/bridge.mjs",
+      "sha256": "8104c69e938d95d80eceac7bed12d01f81a7ab3b08efa9851d3758fffe9103df"
+    },
+    {
+      "path": "runtime/native-host-revision.txt",
+      "sha256": "2bb80d59110db3aba54567ed5868da75df64b3cc45d02ab6adfd26d0024310de"
+    },
+    {
+      "path": "runtime/evidence/native-service-source-subset.json",
+      "sha256": "9367a33cbc5708b3ace044f5626f818c4fd968661fc456a13be269636e0566dc"
+    }
+  ],
+  "honesty": {
+    "acceptance": "NOT RUN",
+    "qualificationAsserted": false,
+    "physical_deploy": false,
+    "statement": "Exact-revision identities and sha256 digests only. No execution, qualification, physical-deploy or acceptance claim is made by this record."
+  }
+}

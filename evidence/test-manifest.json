@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 446,
- "testCount": 2864,
+ "suiteCount": 447,
+ "testCount": 2871,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -3093,6 +3093,20 @@
     "an explicit environment override is never replaced by discovery",
     "with nothing to find the reason names the expected sibling layout",
     "automatic discovery refuses named impostors and ambiguous verified checkouts"
+   ]
+  },
+  {
+   "file": "tests/observation-handoff.test.mjs",
+   "bytes": 5940,
+   "sha256": "9a087d3b4d8a34d4d21e946dccfd79083af5bad32a29ed397e42ba3b63314c9e",
+   "titles": [
+    "the real repository input records exact revisions and digests",
+    "the record is deterministic: the same repository state reproduces the same bytes",
+    "the CLI fails closed on a non-repository root and records nothing",
+    "the CLI fails closed on a malformed pinned native-host revision",
+    "the CLI refuses to run without an explicit output path",
+    "the CLI writes the record for the real repository input",
+    "the CLI resolves its own repository root by default (no --repo-root needed)"
    ]
   },
   {
