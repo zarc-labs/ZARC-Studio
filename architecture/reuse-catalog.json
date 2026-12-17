@@ -1075,6 +1075,18 @@
       "rationale": "Adapt the cockpit models into the Studio shell: menu bar, console, terminal, problem/test explorers, notification center and perspective application wired to real admitted host behaviour (existing controls, layout restore, i18n, project snapshot); no cosmetic engineering function and no wall clock, storage or network access in the models."
     },
     {
+      "id": "w2-ux-completion-studio",
+      "decision": "adapter",
+      "layer": "studio",
+      "paths": [
+        "studio/w2-ux-completion.mjs"
+      ],
+      "tests": [
+        "tests/w2-ux-completion.test.mjs"
+      ],
+      "rationale": "Complete the interaction-quality and cockpit inventory items by adapting admitted lab behaviour into the Studio shell: the declared project network rendered as a deterministic topology view, the bounded virtual ECU model fed through a validated same-origin messaging interface with honest external quality tags, a persistent bounded session asset library with declared unverified provenance, deterministic timeline re-execution as a live scrubber, property-value search, bounded multi-selection applied to the twin overlay, a runtime tooltip layer and user-configurable display units with exact conversion factors. Every surface binds to real admitted behaviour; nothing cosmetic, and simulated evidence stays distinct from measured or physical claims."
+    },
+    {
       "id": "scenario-authoring-models",
       "decision": "reuse",
       "layer": "domain",
