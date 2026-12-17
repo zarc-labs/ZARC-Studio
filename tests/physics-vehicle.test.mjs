@@ -13,6 +13,8 @@ import {
 } from '../lab/physics-vehicle.mjs';
 import {TIRE_MODEL} from '../lab/physics-tires.mjs';
 import {ENVIRONMENT_FIXTURES} from '../lab/environment-models.mjs';
+import {createConditionState,simulationConditionContract,physicsWindInput} from '../lab/environment-conditions.mjs';
+import {environmentDeclarationFromContract,contractSurfaceKey} from '../lab/de-environment-view.mjs';
 import {Project} from '../lab/domain.mjs';
 
 const close = (a, b, tol = 1e-9) => assert.ok(Math.abs(a - b) <= tol, `${a} != ${b} (tol ${tol})`);
@@ -227,6 +229,47 @@ test('the ice-lane environment fixture caps friction and adds grade acceleration
   }
   assert.ok(si.speed > 0 && si.speed < sd.speed, `ice ${si.speed} must sit below dry ${sd.speed}`);
   close(si.gradeAccelMps2, G * -0.03, 1e-12); // published -3 % grade
+});
+
+test('§13 wind is consumed by the aerodynamic model (tailwind helps, headwind resists)', () => {
+  const p = proj();
+  p.parameters = {mass: 1500, drag: 0.6, traction: 2}; // drag enabled for the aero comparison
+  const coast = wind => {
+    const v = createDynamicVehicleProvider(PLANAR_MODEL, wind ? {wind} : {});
+    v.vx = 20; v.speed = 20; // preset the travel state; heading stays 0 (east)
+    let s = null;
+    for (let i = 0; i < 8; i++) s = v.step(p, {throttle: 0, brake: 0, steering: 0});
+    return s.speed;
+  };
+  const still = coast(null);
+  const tail = coast({speedMps: 10, directionDeg: 90});  // blowing toward east: tailwind
+  const head = coast({speedMps: 10, directionDeg: 270}); // blowing toward west: headwind
+  assert.ok(tail > still && still > head, `tail ${tail} > still ${still} > head ${head}`);
+  // still-air behaviour is unchanged when no wind is declared
+  close(coast({speedMps: 0, directionDeg: 0}), still, 1e-12);
+  assert.throws(() => createDynamicVehicleProvider(PLANAR_MODEL, {wind: {speedMps: 80, directionDeg: 0}}), /limits/);
+  assert.throws(() => createDynamicVehicleProvider(PLANAR_MODEL, {wind: {speedMps: 5}}), /limits/);
+  assert.throws(() => createDynamicVehicleProvider(PLANAR_MODEL, {wind: []}), /limits/);
+});
+
+test('a §13 contract projects temperature, surface state and wind onto the physics environment', () => {
+  const conditions = createConditionState({weather: 'rain', temperatureC: -3, precipitationMmPerH: 6});
+  const contract = simulationConditionContract(conditions);
+  assert.equal(contract.surfaceState, 'ice'); // freezing rain derives ice
+  const declaration = environmentDeclarationFromContract(contract, {surface: contractSurfaceKey(contract.surfaceState)});
+  assert.equal(declaration.weather.ambientC, -3);
+  assert.equal(declaration.weather.precipitationIntensityMmPerH, 6);
+  const v = createDynamicVehicleProvider(PLANAR_MODEL, {environment: declaration});
+  close(v.envAmbientC, -3, 1e-12); // temperature reaches the powertrain thermal input
+  assert.ok(v.envMu !== null && v.envMu <= 0.15, `ice band caps mu, got ${v.envMu}`);
+  const windInput = physicsWindInput(createConditionState({windMps: 8, windDirectionDeg: 90}));
+  const vw = createDynamicVehicleProvider(PLANAR_MODEL, {wind: windInput});
+  close(vw.envWind.speedMps, 8, 1e-12);
+  assert.equal(vw.envWind.directionDeg, 90);
+  assert.match(windInput.interpretation, /never a measured wind/);
+  assert.match(windInput.convention, /blows toward/);
+  assert.throws(() => environmentDeclarationFromContract(null), /requires a condition contract/);
+  assert.throws(() => contractSurfaceKey('slushy'), /Unknown surface state/);
 });
 
 test('sloped terrain grade follows the published G*slope arithmetic', () => {

@@ -5,6 +5,7 @@ import {
   VECU_LIMITS, MODEL_KIND, BEHAVIOURS, DTC_TABLE, normalizeVirtualEcuConfig, initialVirtualEcuState,
   lifecycleAction, deployApplication, virtualEcuTick, readMeasurements, readDiagnostics,
   inspectVirtualEcu, readVirtualEcuLog, readResourceMonitoring, MIXED_INTEGRATION_NOTE,
+  WATCH_FIELDS, debugStep, readWatchpoints, readCallStack, toggleBreakpoint,
 } from '../lab/w3-devws-virtual-ecu.mjs';
 import {isStudioError} from '../core/errors.mjs';
 
@@ -198,6 +199,80 @@ test('breakpoints pause the ECU deterministically and inspection exposes simulat
   assert.equal(inspected.lastInput, 1); // paused before consuming tick-2 stimulus
   assert.equal(inspected.acceptance, 'NOT RUN');
   throws(() => inspectVirtualEcu(state, 'ghost'));
+});
+
+test('debugStep single-steps deterministically and reports breakpoint pauses', () => {
+  const c = config({breakpoints: [{ecuId: 'sensor-ecu', tick: 2}]});
+  let state = deployApplication(initialVirtualEcuState(c), c, 'app-sensor');
+  state = deployApplication(state, c, 'app-body');
+  state = lifecycleAction(state, c, 'start');
+  const first = debugStep(state, c, {sensor: {'sensor-ecu.raw': 1}});
+  assert.equal(first.tick, 1);
+  assert.deepEqual([...first.pausedEcuIds], []);
+  assert.equal(first.state.ecus['sensor-ecu'].output, 1);
+  const second = debugStep(first.state, c, {sensor: {'sensor-ecu.raw': 2}});
+  assert.equal(second.tick, 2);
+  assert.deepEqual([...second.pausedEcuIds], ['sensor-ecu']);
+  // the paused ECU did not consume the step stimulus
+  assert.equal(second.state.ecus['sensor-ecu'].lastInput, 1);
+  // stepping is repeatable from an identical state
+  let mirror = deployApplication(initialVirtualEcuState(c), c, 'app-sensor');
+  mirror = deployApplication(mirror, c, 'app-body');
+  mirror = lifecycleAction(mirror, c, 'start');
+  const mirrorStep = debugStep(debugStep(mirror, c, {sensor: {'sensor-ecu.raw': 1}}).state, c, {sensor: {'sensor-ecu.raw': 2}});
+  assert.equal(mirrorStep.state.ecus['sensor-ecu'].output, second.state.ecus['sensor-ecu'].output);
+  assert.equal(mirrorStep.tick, second.tick);
+  assert.equal(first.quality, 'simulated');
+  throws(() => debugStep(state, c, {sensor: {'ghost-ecu.raw': 1}}));
+});
+
+test('watchpoints snapshot declared internals with honest simulated tagging', () => {
+  const c = config();
+  let state = deployApplication(initialVirtualEcuState(c), c, 'app-sensor');
+  state = lifecycleAction(state, c, 'start');
+  state = virtualEcuTick(state, c, {sensor: {'sensor-ecu.raw': 5}});
+  const watched = readWatchpoints(state, c, [
+    {ecuId: 'sensor-ecu', field: 'output', label: 'filtered-signal'},
+    {ecuId: 'sensor-ecu', field: 'lastInput'},
+  ]);
+  assert.equal(watched.length, 2);
+  assert.equal(watched[0].label, 'filtered-signal');
+  assert.equal(watched[0].value, 5);
+  assert.equal(watched[1].label, 'sensor-ecu.lastInput');
+  assert.equal(watched[0].quality, 'simulated');
+  assert.equal(watched[0].acceptance, 'NOT RUN');
+  assert.ok(WATCH_FIELDS.includes('accumulator'));
+  throws(() => readWatchpoints(state, c, [{ecuId: 'sensor-ecu', field: 'firmwareRegisters'}]));
+  throws(() => readWatchpoints(state, c, [{ecuId: 'ghost', field: 'output'}]));
+  throws(() => readWatchpoints(state, c, []));
+});
+
+test('the debug call stack is declared dataflow provenance, never firmware', () => {
+  const c = config();
+  let state = deployApplication(initialVirtualEcuState(c), c, 'app-sensor');
+  state = deployApplication(state, c, 'app-body');
+  state = lifecycleAction(state, c, 'start');
+  const stack = readCallStack(state, c, 'body-ecu');
+  assert.equal(stack.ecuId, 'body-ecu');
+  assert.equal(stack.frames.length, 2);
+  assert.equal(stack.frames[0].ecuId, 'body-ecu');
+  assert.equal(stack.frames[0].fedBy[0].connectionId, 'sensor-to-body');
+  assert.equal(stack.frames[0].fedBy[0].fromEcu, 'sensor-ecu');
+  assert.equal(stack.frames[1].ecuId, 'sensor-ecu');
+  assert.deepEqual([...stack.frames[1].fedBy], []);
+  assert.match(stack.interpretation, /not a firmware call stack/);
+  assert.equal(stack.quality, 'simulated');
+  throws(() => readCallStack(state, c, 'ghost'));
+});
+
+test('toggleBreakpoint adds and removes deterministic breakpoints', () => {
+  const c = config();
+  const armed = toggleBreakpoint(c, 'body-ecu', 5);
+  assert.deepEqual(armed.breakpoints.map(bp => ({...bp})), [{ecuId: 'body-ecu', tick: 5}]);
+  const disarmed = toggleBreakpoint(armed, 'body-ecu', 5);
+  assert.deepEqual([...disarmed.breakpoints], []);
+  throws(() => toggleBreakpoint(c, 'ghost-ecu', 1));
+  throws(() => toggleBreakpoint(c, 'body-ecu', 0));
 });
 
 test('starting an ECU without a deployed application raises the undeployed DTC', () => {

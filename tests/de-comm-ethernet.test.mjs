@@ -7,7 +7,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {
   encodeVlanTag,decodeVlanTag,createVlanAwareSwitch,scheduleQos,QOS_SCHEDULERS,
-  createTsnStreamGate,feasibilitySummary,PROTOCOL_FEASIBILITY,VLAN_LIMITS,
+  createTsnStreamGate,createVirtualSwitch,feasibilitySummary,PROTOCOL_FEASIBILITY,VLAN_LIMITS,
 } from '../lab/comm-transports.mjs';
 const require_feasibility=()=>({PROTOCOL_FEASIBILITY});
 
@@ -92,4 +92,18 @@ test('feasibility registry reflects the bounded Ethernet and SD completion',()=>
   assert.match(sd.notes,/DNS-SD/);
   const summary=feasibilitySummary();
   assert.ok(summary.partial.includes('Automotive Ethernet'));
+});
+
+// Ported from mission/residual-r2: pins the port-0 falsy fix — srcPort 0 is a
+// real learned port, never collapsed to null by a ||-style falsy check.
+test('the virtual learning switch forwards and floods deterministically incl. port 0',()=>{
+  const sw=createVirtualSwitch({portCount:4});
+  sw.learnMac({mac:MAC_A,port:0});
+  sw.learnMac({mac:MAC_B,port:2});
+  const known=sw.forward({srcMac:MAC_A,dstMac:MAC_B,payload});
+  assert.equal(known.srcPort,0);
+  assert.equal(known.dstPort,2);
+  assert.equal(known.flooded,false);
+  const unknown=sw.forward({srcMac:MAC_A,dstMac:MAC_C,payload});
+  assert.equal(unknown.flooded,true);
 });

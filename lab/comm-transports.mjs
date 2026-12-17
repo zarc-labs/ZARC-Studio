@@ -313,9 +313,9 @@ export function createVirtualSwitch({portCount=4}){
    flooded=true;
   }
   log.push(Object.freeze({schema:'zarc-studio.switch-event/1',interpretation:'simulated frame forward',
-   sequence:sequence++,srcMac,dstMac,srcPort:srcPort||null,dstPort:dstPort||null,flooded}));
+   sequence:sequence++,srcMac,dstMac,srcPort:srcPort??null,dstPort:dstPort??null,flooded}));
   return Object.freeze({schema:'zarc-studio.switch-forward/1',interpretation:'simulated Ethernet forward',
-   srcPort:srcPort||null,dstPort:dstPort||null,flooded,payloadLength:payloadBytes.length});
+   srcPort:srcPort??null,dstPort:dstPort??null,flooded,payloadLength:payloadBytes.length});
  }
 
  return Object.freeze({

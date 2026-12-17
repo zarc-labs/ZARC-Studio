@@ -346,6 +346,20 @@ export function sensorAtmosphereInput(contract){
   interpretation:validated.interpretation
  });
 }
+/* Aerodynamic wind input for the vehicle physics provider (physics-vehicle
+   accepts {speedMps,directionDeg}). The bearing is the compass direction the
+   wind blows TOWARD in the studio world frame (0 deg = north/+y, 90 deg =
+   east/+x); the §13 contract carries the same convention. Simulated input,
+   never a measured wind. */
+export function physicsWindInput(contract){
+ const validated=simulationConditionContract(contract);
+ return Object.freeze({
+  speedMps:validated.windMps,
+  directionDeg:validated.windDirectionDeg,
+  convention:'compass bearing the wind blows toward; 0 deg = north (+y), 90 deg = east (+x)',
+  interpretation:'Simulated condition wind projected onto the vehicle aerodynamic input; uncalibrated, never a measured wind'
+ });
+}
 
 /* Seasonal appearance descriptors: declarative tint/coverage hints for the
    renderer and scenario layers; no rendering is performed here. */

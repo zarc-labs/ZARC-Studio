@@ -15,9 +15,9 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | cli | 9 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
 | desktop | 12 | core, domain, services, ui, runtime | permitted | Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; isolated native main with explicit one-shot document, local storage-only and revision-scoped presentation docking grants. CommonJS preloads have dedicated tests outside the ES-module graph. Structural checks do not qualify native process isolation. |
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
-| tooling | 99 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
+| tooling | 100 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 376 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 377 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -75,7 +75,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/comm-uds.mjs` imports: none
 - `lab/comm-zarc-native.mjs` imports: none
 - `lab/dbc-profile.mjs` imports: none
-- `lab/de-environment-view.mjs` imports: lab/environment-conditions.mjs, lab/environment-generator.mjs, lab/environment-surfaces.mjs
+- `lab/de-environment-view.mjs` imports: lab/environment-conditions.mjs, lab/environment-generator.mjs, lab/environment-models.mjs, lab/environment-surfaces.mjs
 - `lab/de-mdf-reader.mjs` imports: none
 - `lab/de-scene-binary.mjs` imports: none
 - `lab/de-usda-reader.mjs` imports: none
@@ -345,6 +345,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/oaif-conformance-hook.mjs` imports: none
 - `tools/oaif-consume.mjs` imports: tools/oaif-consumer-source.mjs
 - `tools/oaif-consumer-source.mjs` imports: studio/oaif-consumer.mjs
+- `tools/oaif-model-map.mjs` imports: lab/sdv-bindings.mjs
 - `tools/performance-harness.mjs` imports: none
 - `tools/project-migration.mjs` imports: core/schema.mjs, lab/project.mjs
 - `tools/project-sharing-package.mjs` imports: lab/project.mjs
@@ -611,6 +612,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/next-studio.test.mjs` imports: desktop/main.mjs, studio/analysis.mjs, studio/engineering.mjs, studio/workspace-presets.mjs, tools/qa-workspace-coverage.mjs
 - `tests/oaif-conformance-hook.test.mjs` imports: tools/oaif-conformance-hook.mjs
 - `tests/oaif-deep-consumer.test.mjs` imports: services/oaif-compatibility.mjs, services/oaif-deep-consumer.mjs
+- `tests/oaif-model-map.test.mjs` imports: services/demo-c-campaign.mjs, services/oaif-deep-consumer.mjs, tools/oaif-model-map.mjs
 - `tests/oaif-review-inspection.test.mjs` imports: lab/oaif-review-inspection.mjs
 - `tests/oaif-review-panel.test.mjs` imports: lab/oaif-review-inspection.mjs, studio/oaif-review-panel.mjs
 - `tests/oaif-root-discovery.test.mjs` imports: tools/oaif-consumer-source.mjs
@@ -624,7 +626,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/physics-kernel.test.mjs` imports: lab/physics-kernel.mjs
 - `tests/physics-powertrain.test.mjs` imports: lab/physics-powertrain.mjs
 - `tests/physics-tires.test.mjs` imports: lab/physics-tires.mjs
-- `tests/physics-vehicle.test.mjs` imports: lab/domain.mjs, lab/environment-models.mjs, lab/physics-tires.mjs, lab/physics-vehicle.mjs
+- `tests/physics-vehicle.test.mjs` imports: lab/de-environment-view.mjs, lab/domain.mjs, lab/environment-conditions.mjs, lab/environment-models.mjs, lab/physics-tires.mjs, lab/physics-vehicle.mjs
 - `tests/pre-region-focus.test.mjs` imports: none
 - `tests/project-artifacts.test.mjs` imports: cli/project-artifacts.mjs, services/collaboration-metadata.mjs
 - `tests/project-autosave.test.mjs` imports: cli/project-autosave.mjs, lab/project.mjs, services/storage.mjs
@@ -755,7 +757,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/w3-test-model.test.mjs` imports: lab/w3-test-model.mjs
 - `tests/w3-test-report.test.mjs` imports: lab/w3-test-execution.mjs, lab/w3-test-report.mjs
 - `tests/w3-test-run.test.mjs` imports: core/contracts.mjs, tools/w3-test-run.mjs
-- `tests/w3-ux-cockpit.test.mjs` imports: lab/w3-ux-cockpit.mjs, lab/w3-ux-perspectives.mjs, studio/analysis.mjs
+- `tests/w3-ux-cockpit.test.mjs` imports: lab/adas-controllers.mjs, lab/w3-ux-cockpit.mjs, lab/w3-ux-perspectives.mjs, studio/analysis.mjs
 - `tests/w3-viz-engineering-views.test.mjs` imports: lab/w3-viz-engineering-views.mjs
 - `tests/w3-viz-nullengine.test.mjs` imports: lab/w3-viz-engineering-views.mjs
 - `tests/w4-render-effects.test.mjs` imports: lab/w4-render-effects.mjs

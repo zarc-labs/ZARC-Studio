@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 375,
- "testCount": 2480,
+ "suiteCount": 376,
+ "testCount": 2493,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -770,14 +770,15 @@
   },
   {
    "file": "tests/de-comm-ethernet.test.mjs",
-   "bytes": 4836,
-   "sha256": "a78f7110ae7dc7613e2b3d6ea0ebef87be34fbf0e80ce067a898381af81b04dc",
+   "bytes": 5507,
+   "sha256": "40ee67c7c2ae0f800bcfb10a9575c5b6339ff912fc2d691856412dd34e1bf83c",
    "titles": [
     "802.1Q tag round-trips PCP and VID",
     "VLAN switch delivers within a VLAN and refuses cross-VLAN forwarding",
     "strict-priority QoS serves class 7 first and WDRR is deterministic",
     "TSN stream gating replays gate lists deterministically and reports deferrals",
-    "feasibility registry reflects the bounded Ethernet and SD completion"
+    "feasibility registry reflects the bounded Ethernet and SD completion",
+    "the virtual learning switch forwards and floods deterministically incl. port 0"
    ]
   },
   {
@@ -848,8 +849,8 @@
   },
   {
    "file": "tests/de-environment-conditions.test.mjs",
-   "bytes": 13968,
-   "sha256": "d644f275ffaa8b1c2e26c77c8914c6b8a2c9b1b7a102c9a472cd89652373f43f",
+   "bytes": 15214,
+   "sha256": "d74ccb36722586fbfd09efb3ca1ea1f7140ed5b38b68119f5afcc1908c991177",
    "titles": [
     "day/night solar profile drives the view lighting (S13-01, S13-14)",
     "sunrise and sunset hours reach the view (S13-02)",
@@ -862,7 +863,8 @@
     "headlight policy resolves into the sensor ranges (S13-15)",
     "the sensor suite consumes the condition atmosphere (S13-11)",
     "temperature reaches the live thermal/IR sensor path (S13-10)",
-    "the keyframe scheduler drives dynamic transitions through the view"
+    "the keyframe scheduler drives dynamic transitions through the view",
+    "the §13 physics adapters project wind and temperature honestly (S13-08/S13-10)"
    ]
   },
   {
@@ -1437,8 +1439,8 @@
   },
   {
    "file": "tests/demo-cockpit-views.test.mjs",
-   "bytes": 3590,
-   "sha256": "b91ee9ff7b4faee5c0b0247be7f3b9c78cd49f8dda352fee655b5e8152ab7903",
+   "bytes": 3703,
+   "sha256": "dde9636ee227cc9207a863a88ab5ce292054740bf8f76bc3907617762d156373",
    "titles": [
     "every demo view is an admitted perspective with a reviewed layout shape",
     "the wiring plan is deterministic and claims nothing until applied",
@@ -2614,6 +2616,17 @@
    ]
   },
   {
+   "file": "tests/oaif-model-map.test.mjs",
+   "bytes": 5371,
+   "sha256": "d4c8cf19f2803459bcad0715cab23fc5e6530909461bccf6d800766424a0fdf6",
+   "titles": [
+    "the Demo C engineering model maps onto sdv bindings with honest labels",
+    "unprojectible members are reported as unmapped, never silently dropped",
+    "the OAIF reference mirrors the deep-consumer service-contract-vectors area",
+    "the mapping tool refuses malformed, duplicate and oversized inputs"
+   ]
+  },
+  {
    "file": "tests/oaif-review-inspection.test.mjs",
    "bytes": 3768,
    "sha256": "6627280925206493d958e1659500878a6372491110f3ecba91d3bead089104d9",
@@ -2788,8 +2801,8 @@
   },
   {
    "file": "tests/physics-vehicle.test.mjs",
-   "bytes": 13013,
-   "sha256": "f838dd7a23c394f513bbd61d7228ce13b8b6c57f9ac10413f210cc185f5b5530",
+   "bytes": 15896,
+   "sha256": "4c5df327fa9e37dd9973203008f76fa8be687964435871a8048aa54ab9a2263f",
    "titles": [
     "resolvePhysicsParams merges bounded overrides over published defaults",
     "parseTerrainDeclaration admits the published schema only",
@@ -2807,6 +2820,8 @@
     "full tier regenerative braking charges above the published minimum speed",
     "static charging raises the state of charge and out-of-range power is refused",
     "the ice-lane environment fixture caps friction and adds grade acceleration",
+    "§13 wind is consumed by the aerodynamic model (tailwind helps, headwind resists)",
+    "a §13 contract projects temperature, surface state and wind onto the physics environment",
     "sloped terrain grade follows the published G*slope arithmetic",
     "metadata blocks are frozen, honest and complete"
    ]
@@ -4363,8 +4378,8 @@
   },
   {
    "file": "tests/w3-devws-virtual-ecu.test.mjs",
-   "bytes": 12678,
-   "sha256": "efd248a45c37ba7beef000d0a1b9356ac24a7435d48a30039ff93b2936e88c03",
+   "bytes": 16570,
+   "sha256": "5d3a27fa97d3d3999fe53fb2b21f8768ec37f77c7815da4dd2cda21a676538d5",
    "titles": [
     "config validates the closed behavioural vocabulary and bounded populations",
     "initial state is stopped, undeployed and honest about execution",
@@ -4378,6 +4393,10 @@
     "CPU budget overrun is accounted and reported honestly",
     "measurements accumulate bounded deterministic statistics",
     "breakpoints pause the ECU deterministically and inspection exposes simulated internals",
+    "debugStep single-steps deterministically and reports breakpoint pauses",
+    "watchpoints snapshot declared internals with honest simulated tagging",
+    "the debug call stack is declared dataflow provenance, never firmware",
+    "toggleBreakpoint adds and removes deterministic breakpoints",
     "starting an ECU without a deployed application raises the undeployed DTC",
     "stimuli validate against declared ports and stay bounded"
    ]
@@ -4747,8 +4766,8 @@
   },
   {
    "file": "tests/w3-ux-cockpit.test.mjs",
-   "bytes": 11822,
-   "sha256": "08f8f8b593e2ac52abaa8ceb36f993cc60f93583ca9e2a24960ce47098497dc2",
+   "bytes": 13100,
+   "sha256": "be4878d8d1bd57ab0602fa9be58c5619cfd647ea6c5508ce8214e387eb0b6045",
    "titles": [
     "exactly the 20 mission perspectives exist with admitted page bindings",
     "every perspective layout passes the admitted Studio layout validator unchanged",
@@ -4760,7 +4779,8 @@
     "menu bar keyboard navigation wraps menus and items and activates enabled items only",
     "problem derivation reports real configuration defects with stable ordering",
     "a clean configuration reports no problems",
-    "test explorer records verified runs, aggregates and bounds history"
+    "test explorer records verified runs, aggregates and bounds history",
+    "ADAS and sensor-engineering coverage notes name controllers that actually ship"
    ]
   },
   {

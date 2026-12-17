@@ -316,6 +316,77 @@ export function inspectVirtualEcu(state, ecuId) {
     cpuTicks: s.cpuTicks, overrun: s.overrun, resetCount: s.resetCount, tick: state.tick, quality: 'simulated', acceptance: 'NOT RUN'});
 }
 
+/* §35-07 Software debugging over simulated internals. The debug surface is
+ * deterministic and synthetic: single-stepping runs exactly one fixed tick,
+ * watchpoints snapshot declared internals, and the "call stack" is the
+ * dataflow provenance over the declared connection graph — never a firmware
+ * stack and never firmware execution. */
+export const WATCH_FIELDS = Object.freeze(['lastInput', 'output', 'outputQuality', 'accumulator', 'cpuTicks', 'overrun', 'lifecycle']);
+
+/** Single-step: advance exactly one tick and report which ECUs entered the
+ * paused state during that step (breakpoint hits pause the ECU before it
+ * consumes the step's stimulus). */
+export function debugStep(state, config, stimuli = {}) {
+  check(state && plain(state.ecus) && safeInt(state.tick, 0, 2 ** 31), 'Invalid virtual ECU state');
+  const before = state.ecus;
+  const next = virtualEcuTick(state, config, stimuli);
+  const pausedEcuIds = Object.freeze(Object.keys(next.ecus).filter(id => next.ecus[id].lifecycle === 'PAUSED' && before[id].lifecycle !== 'PAUSED'));
+  return Object.freeze({state: next, tick: next.tick, pausedEcuIds, modelKind: MODEL_KIND, quality: 'simulated',
+    interpretation: 'Deterministic single step over simulated internals; breakpoint hits pause before stimulus consumption', acceptance: 'NOT RUN'});
+}
+
+/** Watchpoint snapshot: bounded list of declared internals read at the current
+ * tick, each tagged simulated. */
+export function readWatchpoints(state, config, watchpoints) {
+  check(state && plain(state.ecus), 'Invalid virtual ECU state');
+  check(Array.isArray(watchpoints) && watchpoints.length > 0 && watchpoints.length <= VECU_LIMITS.ecus * 4, 'Watchpoint list must hold 1..32 entries');
+  return Object.freeze(watchpoints.map((w, index) => {
+    check(shape(w, ['ecuId', 'field', 'label'], ['ecuId', 'field']) && Object.hasOwn(state.ecus, w.ecuId) && WATCH_FIELDS.includes(w.field), 'Invalid watchpoint');
+    if (w.label !== undefined) check(typeof w.label === 'string' && w.label.length > 0 && w.label.length <= 64, 'Invalid watchpoint label');
+    const ecuState = state.ecus[w.ecuId];
+    return Object.freeze({index, label: w.label ?? `${w.ecuId}.${w.field}`, ecuId: w.ecuId, field: w.field,
+      value: ecuState[w.field], tick: state.tick, quality: 'simulated', acceptance: 'NOT RUN'});
+  }));
+}
+
+/** Dataflow provenance "call stack": walk upstream through the declared
+ * connections into the target ECU's input. The frames are graph producers, not
+ * firmware frames; branching producers are all listed, never hidden. */
+export function readCallStack(state, config, ecuId) {
+  check(state && plain(state.ecus) && Object.hasOwn(state.ecus, ecuId), 'Unknown ECU');
+  const normalized = normalizeVirtualEcuConfig(config);
+  const frames = [];
+  const seen = new Set([ecuId]);
+  let current = ecuId;
+  while (true) {
+    const ecuState = state.ecus[current];
+    const producers = normalized.connections.filter(c => c.to.ecu === current);
+    frames.push(Object.freeze({depth: frames.length, ecuId: current, lifecycle: ecuState.lifecycle,
+      deployed: ecuState.deployed, applicationId: ecuState.applicationId,
+      fedBy: Object.freeze(producers.map(c => Object.freeze({connectionId: c.id, fromEcu: c.from.ecu, fromPort: c.from.port, latencyTicks: c.latencyTicks})))}));
+    if (!producers.length) break;
+    const nextId = producers[0].from.ecu;
+    if (seen.has(nextId)) break;
+    seen.add(nextId);
+    current = nextId;
+  }
+  return Object.freeze({ecuId, frames: Object.freeze(frames), tick: state.tick, quality: 'simulated',
+    interpretation: 'Dataflow provenance over the declared connection graph; not a firmware call stack and never firmware execution', acceptance: 'NOT RUN'});
+}
+
+/** Breakpoint management over the declared configuration: add or remove a
+ * deterministic (ecuId, tick) breakpoint and return the revalidated config. */
+export function toggleBreakpoint(config, ecuId, tick) {
+  const normalized = normalizeVirtualEcuConfig(config);
+  check(typeof ecuId === 'string' && normalized.ecus.some(e => e.id === ecuId), 'Unknown ECU');
+  check(safeInt(tick, 1, 2 ** 31), 'Invalid breakpoint tick');
+  const existing = normalized.breakpoints.findIndex(bp => bp.ecuId === ecuId && bp.tick === tick);
+  const breakpoints = existing >= 0
+    ? normalized.breakpoints.filter((_, index) => index !== existing)
+    : [...normalized.breakpoints, {ecuId, tick}];
+  return normalizeVirtualEcuConfig({...config, breakpoints});
+}
+
 /* §35-08 Logging surface: bounded ring of the most recent events per ECU. */
 export function readVirtualEcuLog(state, ecuId) {
   check(state && plain(state.ecus) && Object.hasOwn(state.ecus, ecuId), 'Unknown ECU');

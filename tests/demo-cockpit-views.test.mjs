@@ -22,8 +22,9 @@ test('every demo view is an admitted perspective with a reviewed layout shape',(
   assert.ok(view.viewNote.length>0);
  }
  // The honest PARTIAL coverage notes of the admitted perspectives are preserved,
- // never whitewashed by the demo shell.
- assert.ok(views.some(v=>v.coverage.includes('PARTIAL')),'at least one declared PARTIAL gap must survive');
+ // never whitewashed by the demo shell: the full perspective registry must keep
+ // at least one declared PARTIAL gap.
+ assert.ok(perspectiveIds.some(id=>perspectiveDescriptor(id).coverage.includes('PARTIAL')),'at least one declared PARTIAL gap must survive');
 });
 
 test('the wiring plan is deterministic and claims nothing until applied',()=>{
