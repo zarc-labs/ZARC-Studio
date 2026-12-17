@@ -2,8 +2,10 @@
    test explorer, notification center, the 20 workspace perspectives and the workspace
    tab context menu. Every control is bound to real admitted behaviour of the host
    application (existing buttons, layout restore, i18n, project snapshot); nothing here
-   fakes engineering function and no wall clock, storage or network is touched. */
-import {createConsoleLog,createNotificationCenter,createTerminal,createMenuBarModel,deriveProjectProblems,summarizeProblems,createTestExplorer} from '../lab/w3-ux-cockpit.mjs';
+   fakes engineering function and no wall clock, storage or network is touched by the
+   cockpit itself. The repository test corpus arrives through a host-provided load hook
+   (the host fetches the build-time manifest); the cockpit only admits and renders it. */
+import {createConsoleLog,createNotificationCenter,createTerminal,createMenuBarModel,deriveProjectProblems,summarizeProblems,createTestExplorer,admitTestManifest,searchCorpus} from '../lab/w3-ux-cockpit.mjs';
 import {perspectiveIds,perspectiveLayout} from '../lab/w3-ux-perspectives.mjs';
 
 const THEME_VALUES=Object.freeze(['dark','light','contrast','system']);
@@ -199,7 +201,38 @@ export function mountCockpit({t,i18n,hooks}){
  };
  const testsTools=el('div','view-tools');
  testsTools.append(button(t('testsClear'),()=>{testExplorer.clear();log({level:'info',source:'tests',message:'Test history cleared.'});renderTests();}));
- testsShell.dialog.append(testsTools,testsStatus,testsList);
+
+ // ----- repository test corpus (build-time manifest, mission §36) -----
+ // The corpus is a declared manifest emitted by tools/de-test-manifest.mjs and
+ // fetched by the host; the cockpit admits it strictly and never claims a run.
+ let corpus=null;
+ const corpusSection=el('div','corpus-section');
+ const corpusStatus=el('p','hint');corpusStatus.setAttribute('role','status');corpusStatus.textContent=t('testsCorpusEmpty');
+ const corpusSearch=el('input');corpusSearch.type='search';corpusSearch.maxLength=128;corpusSearch.disabled=true;corpusSearch.placeholder=t('testsCorpusSearch');corpusSearch.setAttribute('aria-label',t('testsCorpusSearch'));
+ const corpusList=el('div');corpusList.tabIndex=0;corpusList.setAttribute('role','list');corpusList.setAttribute('aria-label',t('testsCorpus'));
+ const renderCorpus=()=>{
+  if(!corpus){corpusSearch.disabled=true;corpusStatus.textContent=t('testsCorpusEmpty');corpusList.replaceChildren();return;}
+  corpusSearch.disabled=false;
+  const found=searchCorpus(corpus,{query:corpusSearch.value,limit:20});
+  corpusStatus.textContent=t('testsCorpusSummary',{suites:String(corpus.suiteCount),tests:String(corpus.testCount),matched:String(found.matched)});
+  corpusList.replaceChildren(...found.suites.map(suite=>{
+   const row=el('p','test-row');row.dataset.status='declared';row.setAttribute('role','listitem');
+   row.textContent=suite.file+' · '+suite.titles.length+' declared'+(suite.titles.length?' · '+suite.titles[0]:'');
+   return row;
+  }));
+ };
+ corpusSearch.oninput=renderCorpus;
+ const corpusTools=el('div','view-tools');
+ corpusTools.append(button(t('testsCorpusLoad'),()=>{
+  if(typeof hooks.loadCorpus!=='function')throw new Error(t('testsCorpusEmpty'));
+  void Promise.resolve(hooks.loadCorpus()).then(document=>{
+   corpus=admitTestManifest(document);
+   log({level:'info',source:'tests',message:'Repository test corpus admitted: '+corpus.suiteCount+' suites, '+corpus.testCount+' declared tests (NOT RUN).'});
+   renderCorpus();
+  }).catch(e=>{notify(e?.message??String(e),'error');});
+ }),corpusSearch);
+ corpusSection.append(corpusTools,corpusStatus,corpusList);
+ testsShell.dialog.append(testsTools,corpusSection,testsStatus,testsList);
 
  // ----- notification center dialog -----
  const notificationsShell=dialogShell('cockpitNotificationsDialog',t('cockpitNotifications'),t('close'));
@@ -382,7 +415,8 @@ export function mountCockpit({t,i18n,hooks}){
   testsShell.heading.textContent=t('cockpitTests');
   notificationsShell.heading.textContent=t('cockpitNotifications');
   consoleShell.close.textContent=t('close');terminalShell.close.textContent=t('close');problemsShell.close.textContent=t('close');testsShell.close.textContent=t('close');notificationsShell.close.textContent=t('close');
-  renderConsole();renderProblems();renderTests();renderNotifications();refreshBadges();
+  corpusSearch.placeholder=t('testsCorpusSearch');
+  renderConsole();renderProblems();renderTests();renderCorpus();renderNotifications();refreshBadges();
  }
 
  // Real window-level failure capture for the console; no synthetic events invented.
