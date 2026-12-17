@@ -154,6 +154,9 @@ def check_evidence(reqs, evidence):
     records = evidence.get('records')
     if not isinstance(records, list):
         fail('Evidence file has no record list')
+    for index, record in enumerate(records):
+        if not isinstance(record, dict) or not isinstance(record.get('verification_id'), str) or not record['verification_id'].strip():
+            fail(f'Evidence record #{index} is malformed: verification_id is missing or not a non-empty string')
     by_vid = {x['verification_id']: x for x in records}
     if len(by_vid) != len(records):
         fail('Duplicate evidence records')
@@ -363,7 +366,13 @@ def self_test():
     provenance_self_test()
 
 
+KNOWN_FLAGS = ('--generate', '--check', '--self-test', '--provenance-self-test')
+
+
 def main(argv):
+    unknown = [flag for flag in argv if flag.startswith('-') and flag not in KNOWN_FLAGS]
+    if unknown:
+        fail('Unknown flag(s): ' + ', '.join(unknown) + '; admitted flags: ' + ', '.join(KNOWN_FLAGS))
     if '--provenance-self-test' in argv:
         provenance_self_test()
         return 0
@@ -375,6 +384,7 @@ def main(argv):
         PUBLICATION.write_text(render(check_register(register)), encoding='utf-8', newline='\n')
         print(f'wrote {PUBLICATION.relative_to(ROOT)}')
         return 0
+    # --check is the default path: validate everything including the publication.
     reqs, tested, accepted = validate()
     print(f'{len(reqs)} unique requirements; {tested} tested; {accepted} accepted; publication consistent')
     return 0
