@@ -63,26 +63,31 @@ test('motion blur and SSR toggles refuse honestly on a non-WebGL2 runtime',()=>w
  assert.equal(before.motionBlur.operational,false);
  assert.match(before.motionBlur.reason,/no motion blur/);
  assert.equal(before.screenSpaceReflections.operational,false);
- assert.match(before.screenSpaceReflections.reason,/unwired/);
- const mb=renderer.setMotionBlur(true);
- assert.equal(mb.operational,false,'NullEngine reports webGLVersion 1: object-based motion blur needs MRT/WebGL2');
- assert.match(mb.state,/requires a verified WebGL2 runtime/);
- const ssr=renderer.setScreenSpaceReflections(true);
- assert.equal(ssr.operational,false);
- assert.match(ssr.state,/unwired/);
- // Toggling off returns to the off state without throwing.
- assert.equal(renderer.setMotionBlur(false).operational,false);
- assert.equal(renderer.setScreenSpaceReflections(false).operational,false);
+ assert.match(before.screenSpaceReflections.reason,/wired via setScreenSpaceReflections with validated gating and a WebGL2 MRT probe NullEngine fails/);
+ // R1 rig stack: requesting a rig the runtime cannot support throws carrying the honest status
+ // (the w2 parallel toggle-return duplicate was dropped; there is one honest source per feature).
+ assert.throws(()=>renderer.setMotionBlur({}),/Motion blur unavailable: unavailable/);
+ assert.throws(()=>renderer.setScreenSpaceReflections({}),/Screen-space reflections unavailable: unavailable/);
+ assert.equal(renderer.configuration().features.motionBlur.operational,false);
+ assert.equal(renderer.configuration().features.screenSpaceReflections.operational,false);
+ // Toggling off with no built rig is a clean no-op returning null.
+ assert.equal(renderer.setMotionBlur(null),null);
+ assert.equal(renderer.setScreenSpaceReflections(null),null);
+ assert.equal(renderer.configuration().features.motionBlur.operational,false);
+ assert.equal(renderer.configuration().features.screenSpaceReflections.operational,false);
 }));
 
 test('volumetric fog and parallax report real state under software-minimum',()=>withRenderer(renderer=>{
  const features=renderer.configuration().features;
- // software-minimum: no scattering stack, so the fog rig is not built.
+ // software-minimum: no scattering stack, and height fog exists only as an explicit
+ // setHeightFog toggle, so no fog rig is present at rest.
  assert.equal(features.volumetricFog.operational,false);
- assert.equal(features.volumetricFog.state,'off');
- // standard paint tier: parallax is configured but disabled.
+ assert.equal(features.volumetricFog.evidence,'none');
+ assert.match(features.volumetricFog.note,/height-band fog/);
+ // standard paint tier: parallax is reported against authored normal textures; nothing enables
+ // useParallax under software-minimum.
  assert.equal(features.parallaxMapping.operational,false);
- assert.equal(features.parallaxMapping.state.enabled,false);
+ assert.equal(features.parallaxMapping.evidence,'pbr-parallax-mapping-against-authored-normal-texture');
  assert.equal(features.cascadedShadowMaps.operational,false);
  assert.equal(features.cascadedShadowMaps.engineManaged,false);
  assert.equal(features.automotivePaint.multiLobe,null,'standard paint carries no multi-lobe configuration');

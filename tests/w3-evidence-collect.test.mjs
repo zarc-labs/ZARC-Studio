@@ -41,6 +41,6 @@ test('collectEvidence runs real tests and admits one record per outcome', () => 
  assert.ok(records.every(record => record.tags.includes('test-evidence')));
  const summary = store.get('run-summary');
  assert.equal(summary.data.measured, true);
- assert.match(summary.data.statement, /pass=5/);
+ assert.match(summary.data.statement, /pass=8/);
  assert.equal(store.checkIntegrity().status, 'INTACT');
 });

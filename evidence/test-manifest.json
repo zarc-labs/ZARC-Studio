@@ -1213,8 +1213,8 @@
   },
   {
    "file": "tests/de-render-wiring.test.mjs",
-   "bytes": 6108,
-   "sha256": "5252c6224505bccb9045e3e46eaf229323663881eeb873f57f3277f15768dca6",
+   "bytes": 6823,
+   "sha256": "72ec03cdcddd63d6fdc55dc88322c1a4f4234213ac08a6d765b5b2f9412b278d",
    "titles": [
     "stats carry the simulated GPU budget model, release plan and usage probe",
     "motion blur and SSR toggles refuse honestly on a non-WebGL2 runtime",
@@ -4451,7 +4451,7 @@
   {
    "file": "tests/w3-evidence-collect.test.mjs",
    "bytes": 1908,
-   "sha256": "74096c58f5f13d3d29ca0e73195dab96a180d0eadb1f7e32455454b32a57262b",
+   "sha256": "df8d5e3c64125ef9b4a8a256f654f361608e1924723669db0929ace5393bbe9b",
    "titles": [
     "TAP parsing extracts real outcomes and summary counters",
     "slugs are deterministic and identifier-safe",
