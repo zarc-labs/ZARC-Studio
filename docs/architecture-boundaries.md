@@ -9,7 +9,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | core | 16 | nothing | refused | Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry, and the protocol-version-1 contracts shared by every consumer. Environment-neutral, so no Node built-in may appear here. |
 | domain | 138 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
 | view | 7 | core, domain | refused | Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state. |
-| studio | 31 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
+| studio | 32 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
 | services | 16 | core, domain | permitted | Trusted local storage and opt-in collaboration candidate services. No renderer imports or implicit filesystem authority; workspace and project-session services remain planned. |
 | ui | 4 | core, domain | refused | Reusable browser runtime transport and explicit local draft storage. Never decides native authorization. |
 | cli | 9 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
@@ -17,7 +17,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | tooling | 80 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 318 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 319 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -196,7 +196,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 ### studio
 
 - `studio/analysis.mjs` imports: studio/nested-docking.mjs
-- `studio/app.mjs` imports: core/assistant-context.mjs, core/source-workbench.mjs, diagnostics/view.mjs, lab/architecture-model.mjs, lab/asset-worker-client.mjs, lab/digital-twin.mjs, lab/domain.mjs, lab/gltf.mjs, lab/measurement-analysis.mjs, lab/measurement.mjs, lab/project.mjs, lab/renderer.mjs, lab/simulation-reference.mjs, lab/vehicle-geometry.mjs, lab/w3-ux-perspectives.mjs, requirements/draft-model.mjs, requirements/trace-model.mjs, studio/analysis.mjs, studio/assistant-workspace.mjs, studio/development.mjs, studio/digital-twin.mjs, studio/ecu-replacement.mjs, studio/engineering.mjs, studio/i18n.mjs, studio/layout-recovery.mjs, studio/measurement-tools.mjs, studio/nested-docking.mjs, studio/project-services.mjs, studio/requirements.mjs, studio/runtime.mjs, studio/scenario-regression.mjs, studio/scene-editor.mjs, studio/scratch-recovery.mjs, studio/service-allocation.mjs, studio/virtual-window.mjs, studio/w3-ux-cockpit.mjs, studio/workspace-presets.mjs
+- `studio/app.mjs` imports: core/assistant-context.mjs, core/source-workbench.mjs, diagnostics/view.mjs, lab/architecture-model.mjs, lab/asset-worker-client.mjs, lab/digital-twin.mjs, lab/domain.mjs, lab/gltf.mjs, lab/measurement-analysis.mjs, lab/measurement.mjs, lab/project.mjs, lab/renderer.mjs, lab/simulation-reference.mjs, lab/vehicle-geometry.mjs, lab/w3-ux-perspectives.mjs, requirements/draft-model.mjs, requirements/trace-model.mjs, studio/analysis.mjs, studio/assistant-workspace.mjs, studio/development.mjs, studio/digital-twin.mjs, studio/ecu-replacement.mjs, studio/engineering.mjs, studio/i18n.mjs, studio/layout-recovery.mjs, studio/measurement-tools.mjs, studio/nested-docking.mjs, studio/project-services.mjs, studio/requirements.mjs, studio/runtime.mjs, studio/scenario-regression.mjs, studio/scene-editor.mjs, studio/scratch-recovery.mjs, studio/service-allocation.mjs, studio/virtual-window.mjs, studio/w2-ux-completion.mjs, studio/w3-ux-cockpit.mjs, studio/workspace-presets.mjs
 - `studio/assistant-workspace.mjs` imports: core/assistant-context.mjs, core/assistant-engineering.mjs, core/assistant-policy.mjs
 - `studio/collaboration-launch.mjs` imports: none
 - `studio/demo-cockpit-views.mjs` imports: lab/w3-ux-cockpit.mjs, lab/w3-ux-perspectives.mjs
@@ -223,6 +223,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `studio/scratch-recovery.mjs` imports: none
 - `studio/service-allocation.mjs` imports: lab/architecture-model.mjs, lab/domain.mjs
 - `studio/virtual-window.mjs` imports: none
+- `studio/w2-ux-completion.mjs` imports: lab/w3-devws-virtual-ecu.mjs
 - `studio/w3-ux-cockpit.mjs` imports: lab/w3-ux-cockpit.mjs, lab/w3-ux-perspectives.mjs
 - `studio/w4-render-surfaces.mjs` imports: lab/render-config.mjs, lab/w4-render-effects.mjs, lab/w4-render-lighting.mjs, lab/w4-render-materials.mjs, lab/w4-render-pipeline.mjs
 - `studio/workspace-presets.mjs` imports: none
@@ -639,6 +640,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/w2-twin-functions.test.mjs` imports: lab/twin-components.mjs, lab/twin-functions.mjs, lab/twin-vehicle-classes.mjs
 - `tests/w2-twin-integration.test.mjs` imports: lab/twin-components.mjs, lab/twin-functions.mjs, lab/twin-persistence.mjs, lab/twin-vehicle-classes.mjs
 - `tests/w2-twin-vehicle-parameters.test.mjs` imports: lab/twin-vehicle-classes.mjs, lab/twin-vehicle-parameters.mjs
+- `tests/w2-ux-completion.test.mjs` imports: desktop/main.mjs, lab/domain.mjs, lab/simulation-reference.mjs, studio/w2-ux-completion.mjs
 - `tests/w3-ai-scenario.test.mjs` imports: lab/w3-ai-scenario.mjs
 - `tests/w3-assets-pipeline.test.mjs` imports: lab/gltf.mjs, lab/w3-assets-pipeline.mjs
 - `tests/w3-camera-cinematic-systems.test.mjs` imports: lab/w3-camera-cinematic-systems.mjs
@@ -733,6 +735,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `/lab/twin-registry.mjs` in `collaboration/collaboration.mjs`: Browser-origin import of the asset registry by the collaboration page.
 - `/requirements/draft-model.mjs` in `collaboration/collaboration.mjs`: Browser-origin import of requirement draft comparison by the collaboration page.
 - `/lab/render-features.mjs` in `tools/demo-e-live.mjs`: Browser-origin import of the admitted W1 render features inside the Demo E live capture fixture page.
+- `playwright` in `tests/w2-ux-completion.test.mjs`: W2 closure interaction-quality browser journey in the existing browser verification environment; optional and skipped when the Chromium binary is unavailable.
 
 ## Admitted cross-layer edges
 

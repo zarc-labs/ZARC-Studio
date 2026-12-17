@@ -527,6 +527,13 @@
         "tools/demo-e-live.mjs"
       ],
       "reason": "Browser-origin import of the admitted W1 render features inside the Demo E live capture fixture page."
+    },
+    {
+      "specifier": "playwright",
+      "files": [
+        "tests/w2-ux-completion.test.mjs"
+      ],
+      "reason": "W2 closure interaction-quality browser journey in the existing browser verification environment; optional and skipped when the Chromium binary is unavailable."
     }
   ],
   "admitted_edges": [
