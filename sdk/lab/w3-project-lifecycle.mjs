@@ -259,3 +259,36 @@ export function checkProjectIntegrity(archiveText){
  need(canonical===archiveText,'Project archive drifted from its canonical form');
  return Object.freeze({status:'INTACT',projectName:manifest.project.name,assetCount:manifest.assets.length});
 }
+/* Atomic save-as: bind a new project identity in one operation. The duplicate
+   is validated before anything mutates, the workspace addition and the store
+   write form one transaction, and any refusal after the workspace mutation
+   restores the previous workspace text so a failed save-as never leaves a
+   half-bound state. The store is injected: this layer holds no filesystem and
+   reports only what the store itself claims. */
+export const SAVE_AS_SCHEMA='zarc-studio.save-as/1';
+export async function saveProjectAs({project,newName,workspace,store,expectedSha256=null}={}){
+ need(workspace&&typeof workspace.add==='function'&&typeof workspace.exportText==='function'&&typeof workspace.restore==='function'&&typeof workspace.list==='function','Save-as requires a project workspace');
+ need(store&&typeof store.save==='function','Save-as requires a document store');
+ const before=workspace.exportText();
+ // Validate the copy first: nothing is mutated when the name is refused.
+ const copy=duplicateProject(project,newName);
+ const text=serializeProject(copy);
+ workspace.add(text);
+ const list=workspace.list();
+ const index=list.findIndex(entry=>entry.name===copy.name);
+ need(index>=0,'Save-as did not bind the duplicated project into the workspace');
+ const workspaceText=workspace.exportText();
+ let result;
+ try{
+  result=await store.save(workspaceText,expectedSha256);
+  need(result&&result.state==='VALID','Save-as store did not report a valid document');
+  need(typeof result.sha256==='string'&&sha(result.sha256),'Save-as store did not report a document checksum');
+ }catch(error){
+  // Roll the workspace back to the exact text it held before the operation.
+  workspace.restore(before);
+  throw error;
+ }
+ return Object.freeze({schema:SAVE_AS_SCHEMA,status:result.changed===false?'UNCHANGED':'SAVED',
+  name:copy.name,index,sha256:result.sha256,changed:result.changed!==false,
+  projectCount:list.length,acceptance:'NOT RUN'});
+}

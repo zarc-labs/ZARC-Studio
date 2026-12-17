@@ -22,6 +22,9 @@
 // and logged. All states, guards and interlocks are simplified simulation
 // models; nothing here is a certification or safety claim.
 
+import {SUSPENSION_LIMITS} from './physics-suspension.mjs';
+import {CLIMATE_LIMITS} from './physics-climate.mjs';
+
 export const FUNCTION_SCHEMA='studio.twin-functions/1';
 export const MAX_FUNCTION_BYTES=2000000;
 export const CONNECTION_KINDS=Object.freeze(['CONTRACT','VIRTUAL','UNCONNECTED']);
@@ -42,6 +45,8 @@ const VIRTUAL_DRIVE_MODE='virtual-service: vehicle-function/drive-mode (declared
 const VIRTUAL_VEHICLE_STATE='virtual-service: vehicle-function/vehicle-state (declared here; no physical runtime exists)';
 const VIRTUAL_INFOTAINMENT='virtual-service: vehicle-function/infotainment (declared here; no physical runtime exists)';
 const VIRTUAL_BATTERY_STATE='virtual-service: vehicle-function/battery-state (declared here; the runtime energy model that would produce SoC is W1-PHYSICS scope and not present)';
+const CONTRACT_SUSPENSION='simulation-contract: lab/physics-suspension.mjs suspension-quarter-car/1 quarter-car suspension model';
+const CONTRACT_CLIMATE='simulation-contract: lab/physics-climate.mjs cabin-hvac/1 cabin HVAC thermal model';
 
 // Each definition: {id, name, missionRef, category, owningModel, connection,
 // states, initial, transitions, effects, applicability(params)->{available,reason}}
@@ -110,10 +115,12 @@ export const FUNCTION_CATALOG=Object.freeze([
   effects:[{targets:'transmission',patch:ctx=>({selectedGear:ctx.values.selectedGear??null})}],
   applicability:all},
  {id:'suspension',name:'Suspension movement',missionRef:'S11-10',category:'chassis',
-  owningModel:null,connection:'UNCONNECTED',
-  states:[],initial:null,transitions:[],effects:[],
+  owningModel:CONTRACT_SUSPENSION,connection:'CONTRACT',
+  states:['comfort','standard','sport'],initial:'standard',
+  transitions:[{from:'*',event:'set-mode',to:'payload'}],
+  effects:[{targets:'suspension/',patch:ctx=>({dampingMode:ctx.values.mode??'standard',rideHeightOffsetM:ctx.values.rideHeightOffsetM??0})}],
   applicability:all,
-  note:'No suspension dynamics model, service or signal contract exists in the repository yet. Declared UNCONNECTED on purpose: actuation is refused rather than faked. Target owner when built: the W1-PHYSICS suspension model.'},
+  note:'Actuation is validated against the published limits of the owning suspension-quarter-car/1 model (lab/physics-suspension.mjs); the model itself steps deterministically per corner on the admitted quarter-car suspension fixture.'},
  {id:'headlights',name:'Headlights',missionRef:'S11-11',category:'lighting',
   owningModel:VIRTUAL_LIGHTING,connection:'VIRTUAL',
   states:['off','on'],initial:'off',
@@ -157,10 +164,12 @@ export const FUNCTION_CATALOG=Object.freeze([
   effects:[{targets:'infotainment/',patch:ctx=>({powered:ctx.state==='on',volumePct:ctx.values.volumePct??null})}],
   applicability:p=>p.parameter('parameters/body/windowCount').value>0?all():notApplicable('no infotainment head unit instantiated for this body')},
  {id:'climate',name:'Climate controls',missionRef:'S11-18',category:'cabin',
-  owningModel:null,connection:'UNCONNECTED',
-  states:[],initial:null,transitions:[],effects:[],
+  owningModel:CONTRACT_CLIMATE,connection:'CONTRACT',
+  states:['off','auto'],initial:'off',
+  transitions:[{from:'off',event:'enable',to:'auto'},{from:'auto',event:'disable',to:'off'}],
+  effects:[{targets:'thermal-management/',patch:ctx=>({powered:ctx.state!=='off',setpointC:ctx.values.setpointC??null,blowerPct:ctx.values.blowerPct??null})}],
   applicability:all,
-  note:'No HVAC/climate simulation model or service exists in the repository yet. Declared UNCONNECTED on purpose: actuation is refused rather than faked. Target owner when built: a thermal/climate model in the W1 powertrain-energy scope.'},
+  note:'Actuation is validated against the published limits of the owning cabin-hvac/1 model (lab/physics-climate.mjs); cabin temperature integrates deterministically on the admitted thermal fixture.'},
  {id:'charging',name:'Charging connection',missionRef:'S11-19',category:'energy',
   owningModel:VIRTUAL_CHARGING,connection:'VIRTUAL',
   states:['unplugged','negotiating','charging','complete','fault'],initial:'unplugged',
@@ -380,6 +389,46 @@ export function createFunctionRuntime(paramsModel,componentModel,options={}){
    entry.state=mode;
    record(entry,event,from,mode,'mode='+mode);
    return {function:id,state:entry.state,values:clone(entry.values),note:'mode-to-powertrain-map application is deferred to the W1-PHYSICS contract'};
+  }
+  if(id==='suspension'){
+   need(event==='set-mode'||event==='set-ride-height','suspension events: set-mode | set-ride-height');
+   const from=entry.state;
+   if(event==='set-mode'){
+    const mode=payload?.mode;
+    need(entry.states.includes(mode),'mode must be one of '+entry.states.join('/'));
+    entry.state=mode;entry.values.mode=mode;
+    record(entry,event,from,mode,'mode='+mode);
+   }else{
+    const [lo,hi]=SUSPENSION_LIMITS.rideHeightCommandM;
+    need(payload&&finite(payload.offsetM,lo,hi),'offsetM must be finite and within the published ride-height command range '+lo+'..'+hi+' m');
+    entry.values.rideHeightOffsetM=payload.offsetM;
+    record(entry,event,entry.state,entry.state,'offsetM='+payload.offsetM);
+   }
+   const missing=applyEffects(entry,{state:entry.state,values:entry.values});
+   return {function:id,state:entry.state,values:clone(entry.values),missingEffectTargets:missing};
+  }
+  if(id==='climate'){
+   need(['enable','disable','set-setpoint','set-blower'].includes(event),'climate events: enable | disable | set-setpoint | set-blower');
+   const from=entry.state;
+   if(event==='enable'||event==='disable'){
+    const transition=definitionTransitions(id).find(t=>t.from===entry.state&&t.event===event);
+    need(transition,'event '+event+' is not allowed from state '+JSON.stringify(entry.state));
+    entry.state=transition.to;
+    record(entry,event,from,transition.to,null);
+   }else if(event==='set-setpoint'){
+    need(entry.state!=='off','climate must be enabled to set a setpoint');
+    const [lo,hi]=CLIMATE_LIMITS.setpointC;
+    need(payload&&finite(payload.setpointC,lo,hi),'setpointC must be finite and within the published range '+lo+'..'+hi+' C');
+    entry.values.setpointC=payload.setpointC;
+    record(entry,event,entry.state,entry.state,'setpointC='+payload.setpointC);
+   }else{
+    need(entry.state!=='off','climate must be enabled to set the blower');
+    need(payload&&finite(payload.blowerPct,CLIMATE_LIMITS.blowerPct[0],CLIMATE_LIMITS.blowerPct[1]),'blowerPct must be finite and in 0..100');
+    entry.values.blowerPct=payload.blowerPct;
+    record(entry,event,entry.state,entry.state,'blowerPct='+payload.blowerPct);
+   }
+   const missing=applyEffects(entry,{state:entry.state,values:entry.values});
+   return {function:id,state:entry.state,values:clone(entry.values),missingEffectTargets:missing};
   }
   // Generic state-machine functions.
   const transition=entry.state===null?null:definitionTransitions(id).find(t=>t.from===entry.state&&t.event===event);

@@ -2,8 +2,8 @@
   "schema": 1,
   "product": "zarc-studio-sdk",
   "version": "0.3.0-draft",
-  "revision": "9b96916453bd476d151eb0b4da3be8885828d57a",
-  "generated": "2026-12-16",
+  "revision": "02731517b98f50fcbcf3a9cc478c6cf217d00054",
+  "generated": "2026-12-17",
   "runtime": "node >=20",
   "publicModules": [
     {
@@ -555,9 +555,20 @@
         "ISOLATION",
         "PCAP_LINK_TYPES",
         "canFramesToPcap",
+        "filterPcap",
         "parsePcap",
+        "pcapStatistics",
         "pcapToCanFrames",
         "writePcap"
+      ]
+    },
+    {
+      "path": "lab/comm-playback.mjs",
+      "exports": [
+        "BASIS",
+        "ISOLATION",
+        "PLAYBACK_LIMITS",
+        "createPlaybackEngine"
       ]
     },
     {
@@ -581,6 +592,8 @@
       "exports": [
         "MESSAGE_TYPES",
         "SD_ENTRY_TYPES",
+        "SD_REGISTRY_LIMITS",
+        "createGenericSdRegistry",
         "createSomeIpFabric",
         "decodeSdEntries",
         "decodeSomeIpMessage",
@@ -595,10 +608,18 @@
         "FEASIBILITY",
         "ISOLATION",
         "PROTOCOL_FEASIBILITY",
+        "QOS_SCHEDULERS",
         "TRANSPORT_MODES",
+        "TSN_LIMITS",
+        "VLAN_LIMITS",
         "createLoopbackTransport",
+        "createTsnStreamGate",
         "createVirtualSwitch",
-        "feasibilitySummary"
+        "createVlanAwareSwitch",
+        "decodeVlanTag",
+        "encodeVlanTag",
+        "feasibilitySummary",
+        "scheduleQos"
       ]
     },
     {
@@ -630,10 +651,57 @@
     {
       "path": "lab/dbc-profile.mjs",
       "exports": [
+        "exportArxmlProfile",
         "exportDbcProfile",
         "parseArxmlProfile",
         "parseDbcProfile",
         "validateSemanticMapping"
+      ]
+    },
+    {
+      "path": "lab/de-environment-view.mjs",
+      "exports": [
+        "DE_ENVIRONMENT_VIEW",
+        "MAX_VIEW_FEATURES",
+        "buildEnvironmentView",
+        "conditionContractFrom",
+        "contractSurfaceKey",
+        "environmentDeclarationFromContract",
+        "environmentFriction",
+        "environmentPhysicsInput",
+        "laneAssociation",
+        "pedestrianAreaAt",
+        "sensorEnvironmentConfig",
+        "signalPhaseAt"
+      ]
+    },
+    {
+      "path": "lab/de-mdf-reader.mjs",
+      "exports": [
+        "BASIS",
+        "ISOLATION",
+        "MDF_LIMITS",
+        "parseMdf4"
+      ]
+    },
+    {
+      "path": "lab/de-scene-binary.mjs",
+      "exports": [
+        "SCENE_BINARY_LIMITS",
+        "SCENE_BINARY_MAGIC",
+        "SCENE_BINARY_SCHEMA",
+        "SCENE_BINARY_VERSION",
+        "decodeSceneBinary",
+        "encodeSceneBinary"
+      ]
+    },
+    {
+      "path": "lab/de-usda-reader.mjs",
+      "exports": [
+        "BASIS",
+        "ISOLATION",
+        "USDA_LIMITS",
+        "parseUsdaText"
       ]
     },
     {
@@ -643,7 +711,9 @@
         "DEMO_A_LEGS",
         "DEMO_A_SCENARIO",
         "DEMO_ENVIRONMENT_REPORT_SCHEMA",
-        "createDemoEnvironment"
+        "DEMO_ENVIRONMENT_SESSION_SCHEMA",
+        "createDemoEnvironment",
+        "createDemoEnvironmentSession"
       ]
     },
     {
@@ -721,6 +791,7 @@
         "deriveVisibilityM",
         "effectiveSensorRanges",
         "physicsFrictionInput",
+        "physicsWindInput",
         "seasonalAppearance",
         "sensorAtmosphereInput",
         "simulationConditionContract",
@@ -846,7 +917,8 @@
     {
       "path": "lab/interaction-budget.mjs",
       "exports": [
-        "createBudget"
+        "createBudget",
+        "createCpuGovernor"
       ]
     },
     {
@@ -896,13 +968,19 @@
     {
       "path": "lab/measurement.mjs",
       "exports": [
+        "LIVE_ACQUISITION_FEED",
+        "LIVE_ACQUISITION_NAMESPACE",
         "MAX_EVENTS",
         "MAX_P01_CAMPAIGN_BYTES",
+        "MAX_SCALING_RULES",
         "MeasurementSession",
         "QUALITY",
+        "SCALING_SCHEMA",
         "compareRuns",
         "correlate",
+        "createLiveAcquisition",
         "createReferenceMeasurement",
+        "createScalingPipeline",
         "createSignalCatalog",
         "createTriggeredCapture",
         "eventTimeline",
@@ -937,9 +1015,11 @@
     {
       "path": "lab/network-observations.mjs",
       "exports": [
+        "RECONNECTION_LIMITS",
         "buildSyntheticTopologyView",
         "compareSyntheticServiceInterfaces",
         "createCommunicationChannels",
+        "createReconnectionController",
         "createSyntheticMessageDatabase",
         "createVirtualCommunication",
         "declareReadOnlyAdapterBoundary",
@@ -956,6 +1036,15 @@
       "exports": [
         "inspectPinnedReview",
         "inspectReviewRecord"
+      ]
+    },
+    {
+      "path": "lab/physics-climate.mjs",
+      "exports": [
+        "AC_REFERENCE_DELTA_K",
+        "CLIMATE_LIMITS",
+        "CLIMATE_MODEL",
+        "createClimateModel"
       ]
     },
     {
@@ -984,6 +1073,16 @@
         "POWERTRAIN_LIMITS",
         "POWERTRAIN_TYPES",
         "createPowertrainModel"
+      ]
+    },
+    {
+      "path": "lab/physics-suspension.mjs",
+      "exports": [
+        "CORNERS",
+        "DAMPING_MODES",
+        "SUSPENSION_LIMITS",
+        "SUSPENSION_MODEL",
+        "createSuspensionModel"
       ]
     },
     {
@@ -1078,17 +1177,22 @@
     {
       "path": "lab/render-features.mjs",
       "exports": [
+        "FOG_SHADERS",
         "SKY_SHADERS",
+        "applyNativeSceneFog",
         "attachReflectionProbe",
         "configureAutomotivePaint",
         "configureDepthOfField",
         "configureGlassRefraction",
         "configureSubsurface",
         "createContactDecals",
+        "createHeightFogPostProcess",
         "createProceduralSky",
         "createVolumetricScattering",
+        "registerHeightFogShaders",
         "registerProceduralSkyShaders",
-        "thinInstanceMatrices"
+        "thinInstanceMatrices",
+        "validateHeightFogConfiguration"
       ]
     },
     {
@@ -1294,8 +1398,17 @@
       ]
     },
     {
+      "path": "lab/sensor-tracker.mjs",
+      "exports": [
+        "TRACKER_LIMITS",
+        "TRACKER_SCHEMA",
+        "createTracker"
+      ]
+    },
+    {
       "path": "lab/sensor-views.mjs",
       "exports": [
+        "buildFusedView",
         "buildOccupancyGrid",
         "cameraFrustumCorners",
         "coverageVolume",
@@ -1331,7 +1444,11 @@
         "FIDELITIES",
         "RUNTIMES",
         "admitAdapterCatalog",
-        "admitSimulationAdapter"
+        "admitRetryPolicy",
+        "admitSimulationAdapter",
+        "executeWithRetry",
+        "planRetrySequence",
+        "resolveAdapterWithFallback"
       ]
     },
     {
@@ -1540,6 +1657,53 @@
       ]
     },
     {
+      "path": "lab/w2-perf-resources.mjs",
+      "exports": [
+        "GPU_BUDGET_MODEL",
+        "RESOURCE_RELEASE_ORDER",
+        "createGpuUsageProbe",
+        "estimateGpuMemoryBudget",
+        "estimateOcclusion",
+        "instanceBatches",
+        "planInstancingBatches",
+        "planResourceRelease",
+        "planTextureStreaming",
+        "solveCellVisibility"
+      ]
+    },
+    {
+      "path": "lab/w2-render-fog.mjs",
+      "exports": [
+        "FOG_SHADERS",
+        "applySceneFogApproximation",
+        "createHeightFogRig",
+        "planVolumetricFog",
+        "registerHeightFogShaders"
+      ]
+    },
+    {
+      "path": "lab/w2-render-material-families.mjs",
+      "exports": [
+        "MATERIAL_FAMILY_IDS",
+        "MATERIAL_FAMILY_PROFILES",
+        "MATERIAL_TRANSPARENCY_MODES",
+        "createMaterialFamily",
+        "describeMaterialFamilies"
+      ]
+    },
+    {
+      "path": "lab/w2-render-paint.mjs",
+      "exports": [
+        "configureMultiLobePaint",
+        "evaluateFlipFlopPaint",
+        "evaluateGGXLobe",
+        "flipFlopBlendWeight",
+        "ggxDistribution",
+        "schlickFresnel",
+        "smithVisibility"
+      ]
+    },
+    {
       "path": "lab/w3-ai-scenario.mjs",
       "exports": [
         "SCENARIO_GENERATOR_V1",
@@ -1552,6 +1716,7 @@
     {
       "path": "lab/w3-assets-pipeline.mjs",
       "exports": [
+        "BLOB_LIMITS",
         "assignMaterial",
         "buildAssetMetadata",
         "buildCollisionProxy",
@@ -1560,6 +1725,7 @@
         "convertUnits",
         "convexHull",
         "createAssetRegistry",
+        "createBlobStore",
         "decimateMesh",
         "deduplicateAssets",
         "encodeGlb",
@@ -1569,7 +1735,9 @@
         "encodeStlBinary",
         "inspectMesh",
         "optimizeMesh",
+        "parseLas",
         "parseObj",
+        "parsePcd",
         "parsePly",
         "parseStl",
         "pipelineLimits",
@@ -1651,6 +1819,9 @@
         "MAX_SAMPLES_PER_SERIES",
         "MAX_SERIES",
         "RECORD_KINDS",
+        "admitSimulationResult",
+        "admitTestEvidence",
+        "createAssetCatalog",
         "createDataStore",
         "restoreDataStore"
       ]
@@ -1688,16 +1859,21 @@
         "MIXED_INTEGRATION_NOTE",
         "MODEL_KIND",
         "VECU_LIMITS",
+        "WATCH_FIELDS",
+        "debugStep",
         "deployApplication",
         "initialVirtualEcuState",
         "inspectVirtualEcu",
         "lifecycleAction",
         "normalizeFaultStimuli",
         "normalizeVirtualEcuConfig",
+        "readCallStack",
         "readDiagnostics",
         "readMeasurements",
         "readResourceMonitoring",
         "readVirtualEcuLog",
+        "readWatchpoints",
+        "toggleBreakpoint",
         "virtualEcuTick"
       ]
     },
@@ -1708,6 +1884,7 @@
         "LANGUAGE_SUPPORT",
         "TERMINAL_COMMANDS",
         "WORKSPACE_LIMITS",
+        "buildDiffPanel",
         "complete",
         "createTerminalSession",
         "detectDependencyCycles",
@@ -1735,19 +1912,11 @@
       "exports": [
         "EE_ELEMENT_KINDS",
         "EE_LOAD_THRESHOLDS",
+        "EE_SWITCH_POLICY_KINDS",
+        "EE_SWITCH_POLICY_LIMITS",
         "EE_VIEWS",
+        "EE_VLAN_MODES",
         "createEeArchitecture"
-      ]
-    },
-    {
-      "path": "lab/w3-interop-fmi.mjs",
-      "exports": [
-        "FMI_LIMITS",
-        "FMI_SUPPORT_LEVELS",
-        "exportCoSimulationDescriptor",
-        "importFmuArchive",
-        "parseModelDescription",
-        "readStoredZip"
       ]
     },
     {
@@ -1756,7 +1925,10 @@
         "INTEROP_SUPPORT_LEVELS",
         "MODELICA_LIMITS",
         "MODEL_INTEROP_REGISTRY",
+        "linearAffineProvider",
         "parseModelicaDeclaration",
+        "parseModelicaLinearAffine",
+        "runLinearAffine",
         "validateInteropRegistry"
       ]
     },
@@ -1766,10 +1938,14 @@
         "SCENE_LIMITS",
         "createSpatialIndex",
         "cullAabbs",
+        "estimateGpuMemoryBudget",
         "estimateOcclusion",
         "extractFrustum",
         "instanceBatches",
-        "selectLod"
+        "projectedHeightPx",
+        "screenSpaceLodPlan",
+        "selectLod",
+        "solveCellVisibility"
       ]
     },
     {
@@ -1788,15 +1964,20 @@
     {
       "path": "lab/w3-plugin-host.mjs",
       "exports": [
+        "PLUGIN_CONSUMPTION_V1",
         "PLUGIN_HOST_V1",
+        "PLUGIN_SIGNATURE_V1",
         "SAMPLE_PLUGIN_MANIFESTS",
+        "bindPluginSurface",
         "checkPluginCompatibility",
         "checkPluginPermissions",
         "createPluginHost",
         "decidePluginTrust",
         "parsePluginManifestV1",
         "samplePluginManifestTexts",
-        "verifyPluginManifest"
+        "signPluginManifest",
+        "verifyPluginManifest",
+        "verifyPluginManifestSignature"
       ]
     },
     {
@@ -1811,6 +1992,7 @@
         "PROJECT_MANIFEST_SCHEMA",
         "PROJECT_TEMPLATES",
         "RECENT_PROJECTS_SCHEMA",
+        "SAVE_AS_SCHEMA",
         "SUPPORTED_PROJECT_VERSIONS",
         "checkProjectCompatibility",
         "checkProjectIntegrity",
@@ -1824,6 +2006,7 @@
         "parseProjectArchive",
         "parseProjectManifest",
         "resolveDependencies",
+        "saveProjectAs",
         "serializeProjectManifest"
       ]
     },
@@ -1859,6 +2042,7 @@
       "exports": [
         "EXECUTION_LIMITS",
         "createSimulationService",
+        "runAdaptiveStepSession",
         "runSequentialBatch",
         "runTimedExecution",
         "runVariableStepSession"
@@ -1873,7 +2057,9 @@
         "SWA_LIMITS",
         "SWA_PRIMITIVES",
         "SWA_SCHEDULING_THRESHOLDS",
-        "createSoftwareArchitecture"
+        "createApplicationInstances",
+        "createSoftwareArchitecture",
+        "discoveryBindings"
       ]
     },
     {
@@ -1915,9 +2101,13 @@
     {
       "path": "lab/w3-ux-cockpit.mjs",
       "exports": [
+        "CORPUS_SCHEMA",
+        "MAX_CORPUS_SUITES",
+        "MAX_CORPUS_TITLES",
         "MAX_TERMINAL_HISTORY",
         "MAX_TERMINAL_LINE",
         "TEST_STATUSES",
+        "admitTestManifest",
         "createConsoleLog",
         "createMenuBarModel",
         "createNotificationCenter",
@@ -1925,6 +2115,7 @@
         "createTestExplorer",
         "deriveProjectProblems",
         "parseTerminalLine",
+        "searchCorpus",
         "summarizeProblems"
       ]
     },
@@ -2025,11 +2216,15 @@
     {
       "path": "lab/w4-render-materials.mjs",
       "exports": [
+        "MATERIAL_FAMILIES",
+        "MATERIAL_FAMILY_IDS",
         "MATERIAL_TRANSPARENCY_MODES",
         "configureAnisotropy",
+        "configureAutomotivePaintStack",
         "configureIBL",
         "configureParallax",
         "configureTransparency",
+        "createMaterialFamily",
         "createMetallicRoughnessMaterial",
         "describeMaterialSupport",
         "resolveTransparencyMode"
@@ -2043,9 +2238,13 @@
         "POST_PROCESS_EFFECT_IDS",
         "TONE_MAPPING_OPERATORS",
         "configureDepthOfField",
+        "createMotionBlurRig",
         "createPipelineRig",
+        "createScreenSpaceReflectionRig",
         "describePipelineSupport",
-        "validatePipelineConfiguration"
+        "validateMotionBlurConfiguration",
+        "validatePipelineConfiguration",
+        "validateScreenSpaceReflectionConfiguration"
       ]
     },
     {
@@ -2100,6 +2299,7 @@
     "diagnostics/dtc.mjs",
     "diagnostics/injection.mjs",
     "diagnostics/session.mjs",
+    "runtime/bridge.mjs",
     "services/runtime-loopback-transport.mjs",
     "services/runtime-session-manager.mjs"
   ],
@@ -2206,11 +2406,11 @@
     },
     {
       "path": "lab/adas-controllers.mjs",
-      "sha256": "6699b494e555646ec44d9bc70b47c58dbcb948b0f8ba9a7f25dba7e637e0938d"
+      "sha256": "1ec2f0bd5622cc4320ff7f04cd98fc8c4968f4710c712183c9094340d9e94988"
     },
     {
       "path": "lab/adas-demo-b.mjs",
-      "sha256": "37cc1ca392c4a045e9a97e0d22e7d781557a233cf623cb15db92d24365e66dba"
+      "sha256": "205179a779284c6d0a51cd10ee5338f701f7bd8f79ba78ebbc17cbf79754ba64"
     },
     {
       "path": "lab/adas-sha256.mjs",
@@ -2250,7 +2450,7 @@
     },
     {
       "path": "lab/comm-asc.mjs",
-      "sha256": "6dc5ce33cba6c4fd913d6afedf62f86300ff39fb5b4177ec6cdfa702f03b8317"
+      "sha256": "bb3703862f393f603881715d4f7f45b56f8128453a4f7b1f7af67f10fca222f9"
     },
     {
       "path": "lab/comm-bus.mjs",
@@ -2258,7 +2458,7 @@
     },
     {
       "path": "lab/comm-can.mjs",
-      "sha256": "8eac464f7c3b71dea7f2acdfafa10cc641d9e58279cb122725dcc9006ba0e085"
+      "sha256": "6078be480d111f6a05658506afc340669644afccfeda7050ecdf142faf5ffc1f"
     },
     {
       "path": "lab/comm-compatibility.mjs",
@@ -2290,7 +2490,11 @@
     },
     {
       "path": "lab/comm-pcap.mjs",
-      "sha256": "3c4314c6020cb7f0c6941087c946e9efeb9712ec0f02a310122f8bc94c914e6f"
+      "sha256": "67705b7470ce62b10b56db77f9c368c0038525ccfca4cd0ec6f662f8b34784b8"
+    },
+    {
+      "path": "lab/comm-playback.mjs",
+      "sha256": "261b3c09c00ff008f7f67717c36a3115759465253dc1d180441fec286dfa0952"
     },
     {
       "path": "lab/comm-protobuf.mjs",
@@ -2298,11 +2502,11 @@
     },
     {
       "path": "lab/comm-someip.mjs",
-      "sha256": "6b79205199c63e6ecde6310712f86d23f23bd3fbe5ec577b78d687c39854e2cb"
+      "sha256": "2f4344166d37d4f832228d0f6fd0aabbae8e404596247872841cfefeaac79043"
     },
     {
       "path": "lab/comm-transports.mjs",
-      "sha256": "03ef0f9924db2f01d8b9cc228b6ec091adc6d1eb3da0fdba39711bd6707e300a"
+      "sha256": "4e10e0834a399d1704aa5bf6dfda2f2448c06e0cdd2536b0b8f6995a6998aeb0"
     },
     {
       "path": "lab/comm-uds.mjs",
@@ -2314,11 +2518,27 @@
     },
     {
       "path": "lab/dbc-profile.mjs",
-      "sha256": "0ccaef03a71f832e1f547107a03ebf507f4e2a847c39e6d1a46d1e3944a99487"
+      "sha256": "0bab5576a485d6f931700e1ca11090961920a0ab59fdf9b1f2583f080d086690"
+    },
+    {
+      "path": "lab/de-environment-view.mjs",
+      "sha256": "70645ccbdc7f9eb0df7ce1c4861acf44cd9ee2b808bd0caf41baf88af271d5a3"
+    },
+    {
+      "path": "lab/de-mdf-reader.mjs",
+      "sha256": "5fe4ba61022c169b3bc8eb9e0fa8667de0cbd75e21f9f682245215376ac0cc87"
+    },
+    {
+      "path": "lab/de-scene-binary.mjs",
+      "sha256": "5448a14405f791f879b4cb968ce143d3fdb4368de4e408ec23a314a3ca7cf882"
+    },
+    {
+      "path": "lab/de-usda-reader.mjs",
+      "sha256": "b721ffff48695290d82928a3b24ff582e013ddba618a4cbbbb48d51345c84cfc"
     },
     {
       "path": "lab/demo-environment-core.mjs",
-      "sha256": "1c625580bb783c3617e54b8bbbd6339a3583c6966caefd2bd1edb1778493c950"
+      "sha256": "69c9bec2c35353827713cd6bc0e253685d005ad5bbc0fc4f3fdff965a3324c36"
     },
     {
       "path": "lab/demo-render-coverage.mjs",
@@ -2334,11 +2554,11 @@
     },
     {
       "path": "lab/domain.mjs",
-      "sha256": "bf12da615767e4d1f1178c7c2a6d178e41d991aef2584c87217c57d2842875b7"
+      "sha256": "e5b9f532b7078b21a5132183ea9bc2d49b84ccca88de1e10ee5b27ddff09b18a"
     },
     {
       "path": "lab/environment-conditions.mjs",
-      "sha256": "d7e6bef852656149aff1fc1caba7db12739da3abde06c8030b5feade75bc89e5"
+      "sha256": "90c97905cfd2046d245ee9a113c43ef8d81f7613bdda6fc0340afdffbb986604"
     },
     {
       "path": "lab/environment-generator.mjs",
@@ -2378,7 +2598,7 @@
     },
     {
       "path": "lab/interaction-budget.mjs",
-      "sha256": "1c6783b61daed6f5c9ae70fad765d038b5f9c65eb762b543f02759a387e73785"
+      "sha256": "c3dc97a0b522302d483678747a958843aeb87fe2f9ff3374e684f5aea29bfb43"
     },
     {
       "path": "lab/legacy-format-metadata.mjs",
@@ -2394,7 +2614,7 @@
     },
     {
       "path": "lab/measurement.mjs",
-      "sha256": "224381a85c87fcdfffc3e38ab699f777f50a09a6cda6eec18be1c7311361fa49"
+      "sha256": "f57efe4302b426dffe7156081d32f483bd26fd2c0141f3aa5a1fe7d0ac20f367"
     },
     {
       "path": "lab/native-twin-observations.mjs",
@@ -2402,19 +2622,27 @@
     },
     {
       "path": "lab/network-observations.mjs",
-      "sha256": "86aa9b8d13de020ac5db842dc4b1c08ee21e78a89bd2ce4521bff62fc6a8bee8"
+      "sha256": "f2db9cbd30f3d4d8bd81b17dd74a65f5bc242aa8d0b08020f83ac388f9906314"
     },
     {
       "path": "lab/oaif-review-inspection.mjs",
       "sha256": "53fae0b53a8057b8c5ce1eb5986713b1c50dbc4db0b702a6d6e86c099f429c01"
     },
     {
+      "path": "lab/physics-climate.mjs",
+      "sha256": "2e70f120a5840741fa37a897366515a4b853df1a5a0f3264ca3ad1ccd870d58a"
+    },
+    {
       "path": "lab/physics-kernel.mjs",
-      "sha256": "cb8e6df083fbd49d1ac10ed07febffe82cb70f678ebc4c75c6cfcb879278d62f"
+      "sha256": "f970957ba9bd532858092622f84bd1c02a23a06901ae3f0a33b145bb3cfb4211"
     },
     {
       "path": "lab/physics-powertrain.mjs",
       "sha256": "b9f8ad17c14aa9fc4158d5783e58d9c07c9d1bbad3a1d20bb07d827fc15a339f"
+    },
+    {
+      "path": "lab/physics-suspension.mjs",
+      "sha256": "a219ebca62474e8e3c65d3b6e1579b88eb80011166b2300506be9941f111d892"
     },
     {
       "path": "lab/physics-tires.mjs",
@@ -2422,11 +2650,11 @@
     },
     {
       "path": "lab/physics-vehicle.mjs",
-      "sha256": "22a445a7ca25243e4ca71ab5282cceb87c6cb3fd109e536a8b05f273c63e3ec9"
+      "sha256": "628a861f3e2b677890631e48c1d65a484e0e71c6ef8a848cf3701f5c74b016aa"
     },
     {
       "path": "lab/project.mjs",
-      "sha256": "b0a48cb1d236ee570eaa708f0489311eccab035f0fe992e4698c7b82c4283552"
+      "sha256": "364bfe99a0643c24b24f0c27ae47e9d4bdaf81a7cb052dae20fe33c2b0fcf3d0"
     },
     {
       "path": "lab/release-record.mjs",
@@ -2434,11 +2662,11 @@
     },
     {
       "path": "lab/render-config.mjs",
-      "sha256": "3cb2b439a308d27bf588bb300c7987936ae68aa53685e04c72d9dc368393c219"
+      "sha256": "65782dc4afcce24706a786a504640fb743f011f67732c9d2097595c165adc5ed"
     },
     {
       "path": "lab/render-features.mjs",
-      "sha256": "5cf03c46137b8c761987b9af17790b2699293c1ab6a425e43711964ed0d81b34"
+      "sha256": "326b5e04c76b2590a2ed127c16865926c59d6051582231bd2e03a7440b2bd057"
     },
     {
       "path": "lab/retention-policy.mjs",
@@ -2509,8 +2737,12 @@
       "sha256": "a4ce7e2e5e9d5d28b04ea6f5ebf82ca04c219d6de1706811fccf181eaeff0694"
     },
     {
+      "path": "lab/sensor-tracker.mjs",
+      "sha256": "0e6c6db9558f29d1c4a6964ed6871add8a8f9d5fa26a86bf54053a7f0e882044"
+    },
+    {
       "path": "lab/sensor-views.mjs",
-      "sha256": "cd44cdd36f486c448737e7709c42c4f460bb666e0cad053082f7cd18a77fb8f3"
+      "sha256": "c014937edee40ada3a8738b030940f625847dcda9744c4884e93a1905c9697cb"
     },
     {
       "path": "lab/si-motion.mjs",
@@ -2522,7 +2754,7 @@
     },
     {
       "path": "lab/simulation-adapters.mjs",
-      "sha256": "1d3eff64a6f25ec36f1ed8935147a2f813dd3fc0c1271eaddcb5e38494ac41c7"
+      "sha256": "816b186e471f8429b9379791c8a3a6357c9d3e68b2fab155085b7f853196e0fc"
     },
     {
       "path": "lab/simulation-engine.mjs",
@@ -2558,7 +2790,7 @@
     },
     {
       "path": "lab/twin-functions.mjs",
-      "sha256": "cf13a98da631e735021b0cd0313a5dd32385efe91be43fbbbd3eae78837a3c01"
+      "sha256": "b378f3afb977190840c0c3263e67f806264a544666c4e5c70297f18dfc7a33c4"
     },
     {
       "path": "lab/twin-imports.mjs",
@@ -2597,12 +2829,28 @@
       "sha256": "93c9df5615e6be279bb5f8032ecdbd83dcb608a761b5c2408d537a31b2ab0423"
     },
     {
+      "path": "lab/w2-perf-resources.mjs",
+      "sha256": "f31c3e618cfd76dc2ad9762c023d5beaf436d51ae3996b1ec40a566e9b6dbc01"
+    },
+    {
+      "path": "lab/w2-render-fog.mjs",
+      "sha256": "82214220261d2521bcfe7b21dad002067fa252eaf32716a1bee36bce63fe2c89"
+    },
+    {
+      "path": "lab/w2-render-material-families.mjs",
+      "sha256": "f4449810ec8a4646d5d72df5b4c158da2d6e5bc941c5d1efa40dce251361761e"
+    },
+    {
+      "path": "lab/w2-render-paint.mjs",
+      "sha256": "56a86980fb4e53c6e1e846321581386d92abfc6d86ffa5a64967330d6b1e1bee"
+    },
+    {
       "path": "lab/w3-ai-scenario.mjs",
       "sha256": "9cf81783bc54a05e62be5bcaaf8f498afa13ed9cb45ad5db6fd5cde91c1d3704"
     },
     {
       "path": "lab/w3-assets-pipeline.mjs",
-      "sha256": "f1ee4ff4ac09421656d382c717994e2cbc1f2ade431aaadb6246486057068efc"
+      "sha256": "75434f06eaae9c0aa43adf7a848fc255b9345e56148013def5f1b80cc135748c"
     },
     {
       "path": "lab/w3-camera-cinematic-systems.mjs",
@@ -2614,7 +2862,7 @@
     },
     {
       "path": "lab/w3-data-platform.mjs",
-      "sha256": "2a51690d5d24a1bda991bce93bbf51a9c3da148cd67589dc0c0ee3fea57ba87d"
+      "sha256": "b7f2cd8978c772e3d143fae12597c5dbe46bf55b597da0457335adffdc3438fe"
     },
     {
       "path": "lab/w3-devws-codegen.mjs",
@@ -2622,27 +2870,23 @@
     },
     {
       "path": "lab/w3-devws-virtual-ecu.mjs",
-      "sha256": "58a0ec4649d10d4fb02588256f1407cd8a89bc00fbc5af7548cd7366419c8ef4"
+      "sha256": "bc599e5e443d1604c52348c0af2772b9329f04ea4ab2567f9353d63f07914931"
     },
     {
       "path": "lab/w3-devws-workspace.mjs",
-      "sha256": "4bc08f451d2f4b44a30a56c7d4e656c14bef5cf529dfe4dad3e60407650a0e3f"
+      "sha256": "eb77649aa3279268804fa98608e6bc500e443dfb141e22651e0df5bdf3af56d2"
     },
     {
       "path": "lab/w3-ee-architectures.mjs",
-      "sha256": "d4a27ad913aacc8374c89dcf12199652719a5fc2fed46b4b8383f061760f8244"
-    },
-    {
-      "path": "lab/w3-interop-fmi.mjs",
-      "sha256": "e2ba81d74d8f611a1d6d8b4cb53ac89b5adfb2323ebbc44a7647a9c18fa56e70"
+      "sha256": "c32825342f4b3999f99991eb93fc0e20f1202e721b79273ee909e57df7cc8e39"
     },
     {
       "path": "lab/w3-interop-models.mjs",
-      "sha256": "b036acaff110ce6ef230a99aca8fa422477610c77602770a022c1b6d1b7931f8"
+      "sha256": "6ed37b1362820a50180eaaa18d19243bc584406113c76fac51ce370992ab4790"
     },
     {
       "path": "lab/w3-perf-scene.mjs",
-      "sha256": "9eaab987b963c0a5ef8b224c3f0fc587b52f3def3f306db241d6d2d0f188ff2f"
+      "sha256": "8607be0858d17223d9f7120d0b4277337cd2292fe13282feab49e4b83d5479df"
     },
     {
       "path": "lab/w3-perf-stream.mjs",
@@ -2650,11 +2894,11 @@
     },
     {
       "path": "lab/w3-plugin-host.mjs",
-      "sha256": "05c3435171a1db76caf4bd8d9c88262c31bf72265501ae2196acef3ddbf0c4b0"
+      "sha256": "7abcd57a5d2603f08ef59bc6c9d310c341813856f6b77a86bbbf9808a34658d4"
     },
     {
       "path": "lab/w3-project-lifecycle.mjs",
-      "sha256": "0820dbe66a0c469819cbef3fc64296dfdef7926eb31b50c9ee2b0e185cdd2e4d"
+      "sha256": "a665644dc83e7eefe0c2025b99f8108ea92cb73435ec0457ae8528c2ad3c4551"
     },
     {
       "path": "lab/w3-reliability-runtime.mjs",
@@ -2666,11 +2910,11 @@
     },
     {
       "path": "lab/w3-sim-execution.mjs",
-      "sha256": "81b65a3b077b28fc590e6a190524558463a1b754872eda59442f0a6ebc4f86ad"
+      "sha256": "25df8934ead5c1210d6be8129f4e02082e15a965005721e36d8cb8fdcf85713e"
     },
     {
       "path": "lab/w3-swa-model.mjs",
-      "sha256": "47f8b9d8fbff0b651b42d5490e76867d8c7d0d72ba2491a14d0bd328068fb659"
+      "sha256": "e9d7c9383aaaf334f5ed40cf28fe4bc3ac234cc620b9d9405ea368359631daf9"
     },
     {
       "path": "lab/w3-test-execution.mjs",
@@ -2686,15 +2930,15 @@
     },
     {
       "path": "lab/w3-ux-cockpit.mjs",
-      "sha256": "02ee530f247ea893b176b917635d85983edb070cc1470ce347d4b052c26f8384"
+      "sha256": "d56c13a6d13020eb8567e0d9eb193cd289cdab4b0bfcf9b69a79976d90350dae"
     },
     {
       "path": "lab/w3-ux-perspectives.mjs",
-      "sha256": "ed33574da0b20bc8cbd2935d92dc6c8904cdd7aa02a59e002e5573e426fdaa8b"
+      "sha256": "521d8341cf66bb2032aacab66c19e63cd296f13b5317ec047eb8fd262c215806"
     },
     {
       "path": "lab/w3-viz-engineering-views.mjs",
-      "sha256": "bc887a52be09833cd3ac08fe09f43200e03dd639a012adac5e6737361e453da1"
+      "sha256": "38c865d46bfae39336ce0fa74250d6ac6b46904a75398d1c8a923e5e15a6e93f"
     },
     {
       "path": "lab/w4-render-effects.mjs",
@@ -2706,11 +2950,11 @@
     },
     {
       "path": "lab/w4-render-materials.mjs",
-      "sha256": "2fa581ed587ce4bf22a93f0b950266f2cdd2503d36e8c9493ec33d2a317f1c9f"
+      "sha256": "d30a671a7d1b227e57839c35e1cf4daece48e0260dd7fa7922cd4327bbd15971"
     },
     {
       "path": "lab/w4-render-pipeline.mjs",
-      "sha256": "0daafa5098d2b51ee4fef124eed03d485f98bf3372f864be3d1432e94b09d97a"
+      "sha256": "503176a9488f7b2128a64f0eb7a67445017814f2fc3b5ca8599a970aa12b0f5e"
     },
     {
       "path": "requirements/artifact-signature.mjs",
@@ -2733,19 +2977,26 @@
       "sha256": "16928bb0fe5f1f3d850b170916da212e129be7fa74da5468378204d872a6702d"
     },
     {
+      "path": "runtime/bridge.mjs",
+      "sha256": "f1764b78c2293b41ef51d087bb737a57f2856a851d906e22462dde35b9fe7474"
+    },
+    {
       "path": "services/runtime-loopback-transport.mjs",
       "sha256": "e619a411c3016c0cc0d7cdf9d53b1095d2964fbbebd82ee6401d9bbe75b073ff"
     },
     {
       "path": "services/runtime-session-manager.mjs",
-      "sha256": "7a4db6ac751461936b9e9699a5fdfafc941a5180ab110e3e3a6ab20f3811e634"
+      "sha256": "9d27873f003f22562ebadac7bbe2594d3eafec11c8b76229616e3ad46ef0a684"
     }
   ],
   "bareSpecifiers": [
+    "node:child_process",
     "node:crypto",
     "node:fs",
     "node:fs/promises",
-    "node:url"
+    "node:path",
+    "node:url",
+    "node:util"
   ],
   "guarantees": [
     "Every public module listed here exports at least the symbols recorded in this manifest.",
