@@ -1,0 +1,79 @@
+{
+  "name": "mission-63-dashboard-domains",
+  "version": "1.0",
+  "purpose": "Controlled domain-to-inventory mapping for the mission.md §63 mandatory completion dashboard (tools/completion-dashboard.py). The mapping file, not the tool, owns which inventory streams count toward each §63 engineering domain.",
+  "basis": {
+    "mission_section": "§63 Mandatory completion dashboard (mission.md lines 1845-1882); stream table §56 (mission.md lines 1627-1666)",
+    "proposal": "U4 governance assessment artifact closures/u4/artifacts/dashboard-counts-2026-12-18.json (2026-12-18)",
+    "owner_direction": "Full programme closure directed: implement the mapping as proposed, document the caveats visibly in the generated output, and do not hide unmapped items. Owner confirmation of the Integrated/Verified proxy semantics below is still pending and is flagged in every generated artifact."
+  },
+  "domains": [
+    {"name": "Rendering", "streams": ["03"]},
+    {"name": "Photorealistic visualization", "streams": ["04"]},
+    {"name": "Scene editing", "streams": ["05", "06"]},
+    {"name": "Digital vehicle twin", "streams": ["07"]},
+    {"name": "Environment", "streams": ["08"]},
+    {"name": "Physics", "streams": ["09"]},
+    {"name": "Vehicle dynamics", "streams": ["10"]},
+    {"name": "Powertrain", "streams": ["11"]},
+    {"name": "Sensors", "streams": ["12"]},
+    {"name": "ADAS workflows", "streams": ["13"]},
+    {"name": "Scenario management", "streams": ["14"]},
+    {"name": "E/E architecture", "streams": ["16"]},
+    {"name": "Software architecture", "streams": ["17", "01"]},
+    {"name": "Runtime integration", "streams": ["18", "15"]},
+    {"name": "Interface integration", "streams": ["19"]},
+    {"name": "Communication", "streams": ["20"]},
+    {"name": "Measurement", "streams": ["21"]},
+    {"name": "Calibration", "streams": ["22"]},
+    {"name": "Diagnostics", "streams": ["23"]},
+    {"name": "Development environment", "streams": ["24", "02"]},
+    {"name": "Virtual ECUs", "streams": ["25"]},
+    {"name": "Project management", "streams": ["26"]},
+    {"name": "Import/export", "streams": ["28"]},
+    {"name": "AI and plugins", "streams": ["30"]},
+    {"name": "Testing", "streams": ["33"]},
+    {"name": "Traceability", "streams": ["34"]},
+    {"name": "Performance", "streams": ["31"]},
+    {"name": "Packaging", "streams": ["35"]}
+  ],
+  "composite_streams": {
+    "rule": "DECLARED DOUBLE-COUNT RULE (deduplication is per-domain): an inventory item whose stream is a composite id (e.g. '03/04') belongs to every constituent stream, and therefore counts once in EVERY dashboard domain that any of its constituent streams maps to. Within a single domain an item is counted exactly once. The same item may legitimately appear in two domain rows (e.g. stream '03/04' items count in both Rendering and Photorealistic visualization); this is disclosed in the generated dashboard caveats and in evidence/completion-dashboard.json (per-domain item id lists are materialized so any count can be audited).",
+    "assignments": {
+      "01/02": ["01", "02"],
+      "03/04": ["03", "04"],
+      "05/12": ["05", "12"]
+    }
+  },
+  "excluded_sections": {
+    "sections": [62, 63, 64, 65],
+    "rationale": "Mission sections 62-65 are process/reporting rules (physical-qualification boundary, the dashboard itself, final deliverables, final execution instruction), not engineering-domain features. §62 items are reported separately in the dashboard's physical-qualification section; §63 items are the dashboard rows; §64-65 are deliverable/instruction lists. Exclusion is applied by inventory item `section` field and is disclosed with exact counts in the generated output."
+  },
+  "unmapped_streams": {
+    "note": "These §56 workstream streams have NO §63 dashboard row. Their items are NOT silently dropped: the generator reports them in a dedicated 'streams without a §63 dashboard row' caveat table with full counts. Whether they count somewhere (new rows or an owner decision) is an open owner decision.",
+    "streams": {
+      "27": "UI/UX and accessibility",
+      "29": "Engineering data platform",
+      "32": "Security and dependency assurance",
+      "36": "Documentation and examples",
+      "37": "End-to-end demonstrations",
+      "38": "Final independent engineering review"
+    }
+  },
+  "column_semantics": {
+    "status": "PROPOSED — owner confirmation pending. The inventory has no Integrated/Verified counterpart status; these two columns are computed by the explicit, documented predicates below and are labelled as proxies in every generated artifact. No column here claims certification, qualification, or owner acceptance.",
+    "required": "Number of distinct inventory items whose expanded stream set intersects the domain's stream list (deduplicated within the domain).",
+    "implemented": "Items with inventory status IMPLEMENTED.",
+    "integrated": "PROXY: items with status IMPLEMENTED whose joined evidence text cites at least one in-repo path (regex: (?:requirements|tools|tests|docs|evidence|lab|core|services|runtime|desktop|cli|contracts|schemas|architecture|examples|diagnostics|collaboration|public-site)/[A-Za-z0-9_./-]+). Approximates 'merged to main and wired into the repository application, evidence-cited'; full U4 semantics (merged AND running-app wiring) require owner confirmation.",
+    "integrated_evidence_path_regex": "(?:requirements|tools|tests|docs|evidence|lab|core|services|runtime|desktop|cli|contracts|schemas|architecture|examples|diagnostics|collaboration|public-site)/[A-Za-z0-9_./-]+",
+    "verified": "PROXY: items with status IMPLEMENTED whose joined evidence text cites executed-test evidence under tests/ or evidence/ (regex: (?:tests|evidence)/[A-Za-z0-9_./-]+). Approximates 'executed-test evidence recorded'; does NOT claim certification, qualification or owner acceptance.",
+    "verified_evidence_path_regex": "(?:tests|evidence)/[A-Za-z0-9_./-]+",
+    "remaining": "Required − Implemented. Deferred items are shown separately in the supplementary status table and are never counted as complete.",
+    "completion_percent": "Implemented / Required × 100, rounded to one decimal."
+  },
+  "physical_qualification": {
+    "rule": "mission.md §63: 'Report software completion and physical qualification separately.' The generator emits a separate physical-qualification section from inventory items S62-01..S62-08 and never derives any physical claim from software columns.",
+    "items": ["S62-01", "S62-02", "S62-03", "S62-04", "S62-05", "S62-06", "S62-07", "S62-08"],
+    "closure_record": "U4 closure (2026-12-18, closures/u4/findings.md) recorded all eight categories DEFERRED with the exact remaining procedure; none may be marked complete from software evidence alone (mission.md §62 line 1837: virtual evidence never substitutes physical qualification)."
+  }
+}
