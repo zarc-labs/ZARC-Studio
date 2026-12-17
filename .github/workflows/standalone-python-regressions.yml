@@ -6,7 +6,7 @@ permissions:
 jobs:
   regressions:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -73,6 +73,25 @@ jobs:
       - name: Verify proprietary toolchain adapter refusals (BLD-012)
         run: python -B -m unittest discover -s tests -p test_toolchain_adapters.py -v
 
+      # UI-040's registered end-to-end test for nested docking was in the task
+      # register but no job executed it, and its evidence record was absent.
+      # It is a script with a __main__ entry point that drives a real Chromium
+      # over an in-memory DOM fixture, not a unittest suite, so it is invoked by
+      # path and must never be routed through discovery (discovery would import
+      # a hyphenated module name and collect nothing). The Python Playwright
+      # package is pinned to the release line the browser jobs already standardise
+      # on; the JS side installs 1.58.2, and the Python package has no 1.58.2
+      # release, so 1.58.0 is the matching line. The browser is installed by the
+      # same package so driver and build revision cannot disagree, and a missing
+      # toolchain fails the step rather than skipping the fixture.
+      - name: Install the Chromium fixture toolchain
+        run: |
+          set -eu
+          python -m pip install --only-binary=:all: 'playwright==1.58.0'
+          python -m playwright install --with-deps chromium
+      - name: Verify nested docking end to end in real Chromium (UI-040)
+        run: python -B tests/nested-docking-browser-test.py
+
       - name: Record fixture verification scope and exact revision
         if: always()
         run: |
@@ -83,6 +102,8 @@ jobs:
             echo "Node: $(node --version)"
             echo "Packaging tool: $(dpkg-deb --version | head -n 1)"
             echo "Job status: ${{ job.status }}"
-            echo "Scope: offline diagnostic metadata, unsigned native packaging fixtures, candidate hardware inventory, the check-mode/register/safety/tool-confidence gates and the eight BLD build-suite regressions."
+            echo "Scope: offline diagnostic metadata, unsigned native packaging fixtures, candidate hardware inventory, the check-mode/register/safety/tool-confidence gates, the eight BLD build-suite regressions and the UI-040 nested-docking Chromium fixture."
+            echo "Chromium fixture toolchain: $(python -c 'import importlib.metadata as m; print(m.version("playwright"))' 2>/dev/null || echo 'not installed')."
+            echo "Assistant (WP07) Chromium fixture: NOT WIRED — browser acceptance is not established for it; see docs/wp07-engineering-ai-security-review.md."
             echo "Product installation, signing and independent qualification: NOT RUN."
           } >> "$GITHUB_STEP_SUMMARY"
