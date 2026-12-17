@@ -12,13 +12,13 @@ jobs:
       # CI execution revision, not a change to the historical requirements baseline.
       ZARC_COMMIT: 1498b75786f6834c1991d1c1da3c4d3c37f52b72
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: '22'
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: '3.12'
       - name: Provision pinned source and browser
@@ -53,7 +53,7 @@ jobs:
           grep -Eq '^ok [0-9]+ - actual native-core timestamped measurement through workspace browser$' "$RUNNER_TEMP/workspace-native.tap"
           grep -Fx '# skipped 0' "$RUNNER_TEMP/workspace-native.tap"
       - name: Retain TAP and native artifacts
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: always()
         with:
           name: workspace-native-browser-evidence

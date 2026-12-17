@@ -11,13 +11,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: '22'
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: '3.12'
       - name: Checkout pinned public ZARC source outside Studio tree
@@ -38,7 +38,7 @@ jobs:
           cmake -S "$ZARC_SOURCE/simulation/providers/runtime-qemu" -B "$RUNNER_TEMP/guest-standalone" -DCMAKE_BUILD_TYPE=Release
           cmake --build "$RUNNER_TEMP/guest-standalone" --parallel 2
           ctest --test-dir "$RUNNER_TEMP/guest-standalone" --output-on-failure --no-tests=error
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: always()
         with:
           name: studio-native-host-evidence
@@ -48,10 +48,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: '22'
       - name: Provision open-source target tools
@@ -75,7 +75,7 @@ jobs:
           grep -Eq '^ok [0-9]+ - actual QEMU ARM and RV32 target vector execution$' "$ZARC_RUNTIME_EVIDENCE/qemu-vectors.tap"
           grep -Fx '# pass 1' "$ZARC_RUNTIME_EVIDENCE/qemu-vectors.tap"
           grep -Fx '# skipped 0' "$ZARC_RUNTIME_EVIDENCE/qemu-vectors.tap"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: always()
         with:
           name: studio-qemu-target-evidence
@@ -85,13 +85,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: '22'
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: '3.12'
       - name: Checkout source and install pinned upstream build prerequisites
@@ -167,7 +167,7 @@ jobs:
           grep -Eq '^ok [0-9]+ - actual firmware through workspace browser renode-native$' "$RUNNER_TEMP/runtime-evidence/firmware-workspace.tap"
           grep -Eq '^ok [0-9]+ - actual firmware through workspace browser qemu-zephyr-native$' "$RUNNER_TEMP/runtime-evidence/firmware-workspace.tap"
           grep -Fx '# skipped 0' "$RUNNER_TEMP/runtime-evidence/firmware-workspace.tap"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: always()
         with:
           name: studio-native-firmware-evidence

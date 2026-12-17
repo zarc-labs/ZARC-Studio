@@ -11,13 +11,13 @@ jobs:
       ZARC_COMMIT: dc72d0c32bedb972975c16be4702c3d9dc3fc605
       ZARC_BASE: 84f405c1ca2e8b6b9e4a416296f83c0d38682282
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: '22'
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: '3.12'
       - name: Provision publication and native host tools
@@ -62,7 +62,7 @@ jobs:
           python3 -B tools/paired_native.py --source "$native_source" --commit "$native_commit" --output "$RUNNER_TEMP/cutover-native"
       - name: Retain native candidate evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: zarc-browser-cutover-native
           path: ${{ runner.temp }}/cutover-native/
