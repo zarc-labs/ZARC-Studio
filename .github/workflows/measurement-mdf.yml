@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 name: Optional MDF exchange evaluation
 on: [workflow_call, workflow_dispatch]
 permissions:
