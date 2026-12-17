@@ -6,3 +6,4 @@ build/
 .ci-gates/
 dist/
 signing-keys/
+.pytest_cache/
