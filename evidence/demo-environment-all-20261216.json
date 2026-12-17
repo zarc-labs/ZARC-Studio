@@ -45,7 +45,7 @@
           "S51-10-bridge"
         ]
       },
-      "reportContentSha256": "f7b7afb53c49bb6a5570e337bc796f5330c979745154830ffbb9297460451168"
+      "reportContentSha256": "c7a1b4fd8b5203e8a336e72d5f1bf7e477025a15ab7933e56ba32320e9781c9a"
     },
     "b": {
       "schema": "zarc-studio.demo-b-live-report/1",
@@ -95,9 +95,9 @@
         "real_interop": false,
         "bridge": "NOT-RUN",
         "zarcMailbox": "NOT-RUN",
-        "oaif": "SKIPPED-EXPLICIT"
+        "oaif": "CONSUMED"
       },
-      "reportContentSha256": "96593bb4077e4a96514978e3e69f97e3acadbd00de9f8dded29cce648c1980bf"
+      "reportContentSha256": "4c2aa274fb7bebbb16e0066ad38417561462e772c3f0d5a860a1e7965d8baa43"
     },
     "d": {
       "schema": "zarc-studio.demo-d-live/1",
@@ -731,7 +731,7 @@
           "text": "Save, close and reopen the project.",
           "status": "PASS",
           "evidence": {
-            "projectBytes": 3164,
+            "projectBytes": 3187,
             "projectReopened": true,
             "projectByteIdenticalRoundTrip": true,
             "architectureSnapshotReopened": "WS1 Demo A Electric Reference Vehicle",
@@ -1329,7 +1329,7 @@
         }
       ],
       "artifacts": {
-        "projectSha256": "7d220f0663bd064c89844598e5ead1a5554f7e08214a692ac9f023a4b031ba58",
+        "projectSha256": "cb9f9ee7972debfa1da1e408b9e0ecb0a406192aa85f0fe0fbb1487d1a7e987d",
         "glbContentSha256": "fdfa3c7afa2399a9aab1e0743f7dab0de826e57b774276796528daea06d26f35",
         "recordingSha256": "6948259b9f2f18e3c548972adb04c8dc1959a1eeb8c62f3e6804c410a5aea979",
         "twinDatasetSha256": "7903b75f5686cda33e8db7951dd6f6f1a54cc744bc88c2dadadfec25afae12ab",
@@ -3994,14 +3994,26 @@
           }
         },
         "consumption": {
-          "status": "SKIPPED-EXPLICIT",
-          "reason": "OAIF checkout not found at C:\\workspace\\OAIF; sibling discovery found no OAIF checkout with verified clean identity under C:\\workspace\\studio-wt, C:\\workspace; expected layout: an OAIF checkout as a sibling directory beside the ZARC-Studio checkout, or set OAIF_STUDIO_ROOT to a clean zarc-labs/OAIF checkout",
+          "status": "CONSUMED",
           "source": {
-            "available": false,
+            "available": true,
             "root": "C:\\workspace\\OAIF",
+            "revision": "f91799e17e83ff5e3c2ffb88a20ac3c97937c6d2",
             "source": "default"
           },
-          "note": "An absent OAIF checkout is an explicit skip record, never a silent zero-consumption success."
+          "totals": {
+            "areas": 6,
+            "areas_consumed": 6,
+            "areas_skipped": 0,
+            "artifacts": 11,
+            "artifacts_consumed": 11,
+            "artifacts_skipped": 0,
+            "artifacts_refused": 0,
+            "rows": 83
+          },
+          "scope": "READ_ONLY_CONSUMPTION",
+          "normative_admission": false,
+          "acceptance": "NOT RUN"
         }
       },
       "overall": "PASS",

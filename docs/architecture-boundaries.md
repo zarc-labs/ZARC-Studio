@@ -15,9 +15,9 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | cli | 9 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
 | desktop | 12 | core, domain, services, ui, runtime | permitted | Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; isolated native main with explicit one-shot document, local storage-only and revision-scoped presentation docking grants. CommonJS preloads have dedicated tests outside the ES-module graph. Structural checks do not qualify native process isolation. |
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
-| tooling | 97 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
+| tooling | 98 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 358 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 359 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -349,6 +349,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/qa-release-gate.mjs` imports: none
 - `tools/qa-visual-artifact.mjs` imports: none
 - `tools/qa-workspace-coverage.mjs` imports: none
+- `tools/r3b-demo-browser-verification.mjs` imports: none
 - `tools/reference-performance.mjs` imports: lab/domain.mjs, lab/simulation-reference.mjs, tools/performance-harness.mjs
 - `tools/replay-browser-smoke.mjs` imports: lab/measurement.mjs
 - `tools/run-tests.mjs` imports: none
@@ -621,6 +622,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/qa-release-gate.test.mjs` imports: tools/qa-release-gate.mjs
 - `tests/qa-visual-artifact.test.mjs` imports: tools/qa-visual-artifact.mjs
 - `tests/qa-workspace-coverage.test.mjs` imports: tools/qa-workspace-coverage.mjs
+- `tests/r3b-browser-verification.test.mjs` imports: none
 - `tests/reference-performance.test.mjs` imports: tools/reference-performance.mjs
 - `tests/register-provenance.test.mjs` imports: none
 - `tests/release-record.test.mjs` imports: lab/release-record.mjs
@@ -786,6 +788,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `/lab/domain.mjs` in `tools/visualization-qualification.mjs`: Browser-origin dynamic import inside a visualization qualification test.
 - `playwright` in `tools/wp08-collaboration-browser.mjs`, `tools/wp09-asset-worker-browser.mjs`, `tools/wp09-virtual-browser.mjs`, `tools/wp09-windowed-browser.mjs`: Browser automation for the WP08 and WP09 qualification harnesses, provisioned without a lockfile entry by the workflow that runs them.
 - `playwright` in `tools/demo-e-live.mjs`: Demo E live media-export leg: optional browser capture provisioned outside the lockfile by the verifying workflow (no new npm dependency); the leg stays on the INJECTED-STUB surface when Playwright or Chromium is absent.
+- `playwright` in `tools/r3b-demo-browser-verification.mjs`: R3b mission-leg browser verification harness (S51-12, S55-02/07/08/12/13): optional browser runner provisioned outside the lockfile by the verifying environment (no new npm dependency); the committed evidence directory pins the run it produced.
 - `/lab/asset-worker-client.mjs` in `tools/wp09-asset-worker-browser.mjs`: Browser-origin import of the asset worker client served at the page origin.
 - `/studio/virtual-window.mjs` in `tools/wp09-virtual-browser.mjs`: Browser-origin import of the virtual window composition served at the page origin.
 - `/lab/project.mjs` in `collaboration/collaboration.mjs`: Browser-origin import of the project document by the collaboration page.

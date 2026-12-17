@@ -489,14 +489,26 @@
       }
     },
     "consumption": {
-      "status": "SKIPPED-EXPLICIT",
-      "reason": "OAIF checkout not found at C:\\workspace\\OAIF; sibling discovery found no OAIF checkout with verified clean identity under C:\\workspace\\studio-wt, C:\\workspace; expected layout: an OAIF checkout as a sibling directory beside the ZARC-Studio checkout, or set OAIF_STUDIO_ROOT to a clean zarc-labs/OAIF checkout",
+      "status": "CONSUMED",
       "source": {
-        "available": false,
+        "available": true,
         "root": "C:\\workspace\\OAIF",
+        "revision": "f91799e17e83ff5e3c2ffb88a20ac3c97937c6d2",
         "source": "default"
       },
-      "note": "An absent OAIF checkout is an explicit skip record, never a silent zero-consumption success."
+      "totals": {
+        "areas": 6,
+        "areas_consumed": 6,
+        "areas_skipped": 0,
+        "artifacts": 11,
+        "artifacts_consumed": 11,
+        "artifacts_skipped": 0,
+        "artifacts_refused": 0,
+        "rows": 83
+      },
+      "scope": "READ_ONLY_CONSUMPTION",
+      "normative_admission": false,
+      "acceptance": "NOT RUN"
     }
   },
   "overall": "PASS",

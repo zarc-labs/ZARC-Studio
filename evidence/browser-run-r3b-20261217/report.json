@@ -1,0 +1,169 @@
+{
+  "schema": "zarc-studio.r3b-browser-verification/1",
+  "revision": "ded0a8c2ad2621c6df9e30dc0f602df2d170025a",
+  "generatedAt": "2026-12-16T23:03:04.559Z",
+  "origin": "http://127.0.0.1:8760",
+  "informationClass": "SIMULATED",
+  "classification": "headless browser verification of the real product surface; software WebGL (SwiftShader) in headless Chromium; no pixel-quality, photorealism or physical claims",
+  "acceptance": "NOT RUN",
+  "legs": [
+    {
+      "leg": "S51-12",
+      "title": "Drive the vehicle through a 3D environment",
+      "status": "PASS",
+      "evidenceClass": "HEADLESS_BROWSER",
+      "detail": "The reference simulated vehicle was driven 10 simulation steps over the admitted Babylon renderer in headless Chromium; the rendered viewport changed between the pre-drive and post-drive canvas captures and the simulation clock/status updated. Software WebGL; scene-graph and dynamics level only — no pixel-quality or photorealism claim.",
+      "evidence": {
+        "renderState": "WebGL2 · 0 FPS · 0 · high-quality · authored reference geometry · standard",
+        "clock": "Logical time 1.0 s",
+        "simulationStatus": "paused · Uncalibrated SI point-mass and grip-limited kinematic bicycle",
+        "canvasPreSha256": "400a1f65109e1ba7a7a11199fa79138c7baebef68a0d50f6f4de3bc9d21e6614",
+        "canvasPostSha256": "da2cc5328bfbe686478062c4f10354d2ccf2f6d5ca0f1d21fe1840c64c43007c",
+        "renderChanged": true,
+        "canvasBox": {
+          "x": 362,
+          "y": 449.09375,
+          "width": 964,
+          "height": 520
+        }
+      }
+    },
+    {
+      "leg": "S55-07",
+      "title": "Animated vehicle components",
+      "status": "PASS",
+      "evidenceClass": "HEADLESS_BROWSER",
+      "detail": "Component motion is driven by the simulated travel: after 10 steps the rendered canvas differs from the pre-drive capture (wheel rotation derives from simulated travel distance; the headless contract suite additionally verifies strict monotonicity). On-screen animation observed at dynamics/render level; no pixel-quality claim.",
+      "evidence": {
+        "renderChanged": true,
+        "preSha256": "400a1f65109e1ba7a7a11199fa79138c7baebef68a0d50f6f4de3bc9d21e6614",
+        "postSha256": "da2cc5328bfbe686478062c4f10354d2ccf2f6d5ca0f1d21fe1840c64c43007c",
+        "steps": 10
+      }
+    },
+    {
+      "leg": "S55-02",
+      "title": "Interactive vehicle interior",
+      "status": "PASS",
+      "evidenceClass": "HEADLESS_BROWSER",
+      "detail": "The interior eye-point camera was selected in the live browser surface: walkthrough mode engaged automatically (walk controls visible, projection locked to perspective), three forward walk steps applied with visible feedback, and the cockpit preset rendered. Interactive control exercised in a real browser; software WebGL rendering only.",
+      "evidence": {
+        "walkthroughChecked": true,
+        "walkControlsVisible": true,
+        "projectionDisabled": true,
+        "walkSteps": 3,
+        "notice": "Walkthrough step applied: Forward",
+        "interiorShot": "03-interior-eye-point.png",
+        "walkedShot": "04-interior-after-walk-steps.png",
+        "cockpitShot": "05-cockpit-preset.png"
+      }
+    },
+    {
+      "leg": "S55-08",
+      "title": "Exploded component views",
+      "status": "PASS",
+      "evidenceClass": "HEADLESS_BROWSER",
+      "detail": "The exploded view mode was selected in the live browser viewport and the honest legend (\"Illustrative exploded view, not assembly instructions.\") rendered; the scene reflects the exploded presentation offsets. Data-level offset determinism is covered by the headless contract suite.",
+      "evidence": {
+        "legend": "Illustrative exploded view, not assembly instructions.",
+        "explodedShot": "06-exploded-view.png"
+      }
+    },
+    {
+      "leg": "S55-13",
+      "title": "Screenshot and video export",
+      "status": "PASS",
+      "evidenceClass": "HEADLESS_BROWSER",
+      "detail": "Genuine browser-rendered exports: the 1280×720 renderer capture produced a real PNG (magic verified, digest recorded) and MediaRecorder produced a real WebM from the live canvas stream; both saved as evidence artifacts. Encoder dimensions and frame rate are not independently verified, as the product surface itself states.",
+      "evidence": {
+        "pngSha256": "6b48c5e1622ef6c7d0b7da18ddfbb4d55edbcb69123b89a93ac7c58c5c02fd2f",
+        "pngBytes": 1005237,
+        "videoStatus": "Renderer video exported. Review and separately download its text companion. Encoder dimensions and frame rate not independently verified.",
+        "videoNotice": "Renderer image exported. Review and separately download its text companion.",
+        "videoSha256": "f824460317bd1be085b1292735dfb5a37a27c14a942cf8b09a838a2b8829e00a",
+        "videoBytes": 61873
+      }
+    },
+    {
+      "leg": "S55-12",
+      "title": "Synchronized measurement plots",
+      "status": "PASS",
+      "evidenceClass": "HEADLESS_BROWSER",
+      "detail": "The recorded simulation samples were inspected in the live measurement workspace: the historical recording loaded, the dual-cursor Δt readout computed across the shared simulation clock domain, and the recorded plot canvas rendered distinguishable chart content (pixel-distinct color count recorded). Chart rendering verified in a real browser; the bounded downsampling and clock-domain contract are covered headlessly.",
+      "evidence": {
+        "recordingInfo": "Historical · synthetic · simulation · m/s · 11 of 11 retained samples (accessible pages of up to 200).",
+        "cursorResult": "A · 0 ms0 m/sB · 1000 ms1.5222567880987765 m/sΔt (B − A)1000 msΔ value1.5223 m/s",
+        "plotPixels": {
+          "width": 964,
+          "height": 238,
+          "distinctColors": 65
+        },
+        "measurementShot": "07-measurement-plots.png"
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "name": "01-vehicle-entry.png",
+      "kind": "png-screenshot",
+      "sha256": "056a9b6e10cf4dab101ed3ca6b15dc0f62cf44df6088fd8b7b14e4059a661b1c",
+      "bytes": 327278
+    },
+    {
+      "name": "02-vehicle-after-10-steps.png",
+      "kind": "png-screenshot",
+      "sha256": "9fcfd69804dc83f8a8b54e6324f7019d0ef4dac60254efc4098d2cfcbad40164",
+      "bytes": 368845
+    },
+    {
+      "name": "03-interior-eye-point.png",
+      "kind": "png-screenshot",
+      "sha256": "e8915b03e2158994d42eeec9b34f0a64438f781152207c6015bf93a5adc06aa1",
+      "bytes": 191327
+    },
+    {
+      "name": "04-interior-after-walk-steps.png",
+      "kind": "png-screenshot",
+      "sha256": "779d99879d0927a59a9b158951288d5bcea427b79cc08775605ab767c35173e3",
+      "bytes": 163409
+    },
+    {
+      "name": "05-cockpit-preset.png",
+      "kind": "png-screenshot",
+      "sha256": "b45009c800b5d73c2037270ca632c999b7d353298886483f5a81c95e8b0b8b59",
+      "bytes": 189836
+    },
+    {
+      "name": "06-exploded-view.png",
+      "kind": "png-screenshot",
+      "sha256": "59ec3a52588c2cf4a577b715d2bd11b51de75fa699de3c7f67096226ec5daf39",
+      "bytes": 200656
+    },
+    {
+      "name": "07-exported-render.png",
+      "kind": "png-render-export",
+      "sha256": "6b48c5e1622ef6c7d0b7da18ddfbb4d55edbcb69123b89a93ac7c58c5c02fd2f",
+      "bytes": 1005237
+    },
+    {
+      "name": "08-exported-render-video.webm",
+      "kind": "webm-video-export",
+      "sha256": "f824460317bd1be085b1292735dfb5a37a27c14a942cf8b09a838a2b8829e00a",
+      "bytes": 61873
+    },
+    {
+      "name": "07-measurement-plots.png",
+      "kind": "png-screenshot",
+      "sha256": "72f3fe607b59e9cfbf4b94b546676e73ea73bded8097876e2a7e8f55cf55f26e",
+      "bytes": 115963
+    }
+  ],
+  "pageErrors": [],
+  "consoleErrors": [
+    "Applying inline style violates the following Content Security Policy directive 'style-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-4shX1UtLBEeYUYv3crK3kQPJsAJEmh+yaiSN1XL86/A='), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+    "Applying inline style violates the following Content Security Policy directive 'style-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-4shX1UtLBEeYUYv3crK3kQPJsAJEmh+yaiSN1XL86/A='), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+    "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ],
+  "renderer": "WebGL2 · 0 FPS · 0 · high-quality · authored reference geometry · standard",
+  "overall": "PASS"
+}
