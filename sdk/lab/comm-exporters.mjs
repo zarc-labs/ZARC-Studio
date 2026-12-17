@@ -163,7 +163,7 @@ export function exportDbcSignalsXml({messages}){
   basis:BASIS,isolation:ISOLATION});
 }
 
-/** Export measurement data as CSV (bounded subset). */
+/** Export measurement data as CSV (bounded subset, RFC 4180 quoting). */
 export function exportMeasurementsCsv({measurements,timeColumn='timestamp'}){
  check(Array.isArray(measurements),'Measurements must be an array');
  if(measurements.length===0){
@@ -171,16 +171,21 @@ export function exportMeasurementsCsv({measurements,timeColumn='timestamp'}){
    format:'csv',content:'',basis:BASIS,isolation:ISOLATION});
  }
 
- const columns=Object.keys(measurements[0]);
+ // Columns are the union of row keys in first-seen order, so heterogeneous
+ // rows never silently lose fields.
+ const columns=[];
+ for(const row of measurements)for(const key of Object.keys(row!==null&&typeof row==='object'?row:{}))if(!columns.includes(key))columns.push(key);
+ // RFC 4180 cell encoding: a field containing a comma, double quote, CR or LF
+ // is quoted and embedded quotes are doubled; other values are emitted verbatim.
+ const csvCell=value=>{
+  if(typeof value!=='string')return value===null||value===undefined?'':String(value);
+  return /[",\r\n]/.test(value)?'"'+value.replaceAll('"','""')+'"':value;
+ };
  const lines=[];
- lines.push(columns.join(','));
+ lines.push(columns.map(csvCell).join(','));
 
  for(const row of measurements){
-  lines.push(columns.map(col=>{
-   const value=row[col];
-   if(typeof value==='string'&&value.includes(',')) return '"'+value+'"';
-   return value;
-  }).join(','));
+  lines.push(columns.map(col=>csvCell(row?.[col])).join(','));
  }
 
  return Object.freeze({schema:'zarc-studio.csv-export/1',interpretation:'CSV export (simulated)',

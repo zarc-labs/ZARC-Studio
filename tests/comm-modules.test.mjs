@@ -45,7 +45,7 @@ import { encodeVarint, decodeVarint, encodeMessage, decodeMessage,
 import { exportNetworkXml, exportSignalsYaml, exportMeasurementsCHeader,
  exportMeasurementsCsv, exportTraceJson } from '../lab/comm-exporters.mjs';
 import { formatCompatibilitySummary, validateFormatSupport,
- roundTripValidation, FORMAT_REGISTRY } from '../lab/comm-compatibility.mjs';
+ roundTripValidation, FORMAT_REGISTRY, parseCsvText } from '../lab/comm-compatibility.mjs';
 
 // ============================================================================
 // Bus primitives
@@ -543,6 +543,27 @@ test('exporters: CSV export',()=>{
  const result=exportMeasurementsCsv({measurements});
  assert.ok(result.content.includes('timestamp'));
  assert.ok(result.content.includes('1000'));
+ assert.equal(result.content,'timestamp,EngineSpeed,VehicleSpeed\n0,1000,50\n0.1,1100,55');
+});
+
+test('exporters: CSV export follows RFC 4180 quoting and unions heterogeneous columns',()=>{
+ const measurements=[
+  {name:'a,b',note:'say "hi"',flag:true},
+  {name:'line1\nline2',extra:5}
+ ];
+ const result=exportMeasurementsCsv({measurements});
+ // Comma, double-quote and LF fields are quoted; embedded quotes are doubled;
+ // the column set is the union of row keys so no field is silently lost.
+ assert.equal(result.content,
+  'name,note,flag,extra\n"a,b","say ""hi""",true,\n"line1\nline2",,,5');
+ // The companion bounded parser ingests the exported document unchanged.
+ const parsed=parseCsvText(result.content);
+ assert.deepEqual([...parsed.columns],['name','note','flag','extra']);
+ assert.equal(parsed.records[0][0],'a,b');
+ assert.equal(parsed.records[0][1],'say "hi"');
+ assert.equal(parsed.records[1][0],'line1\nline2');
+ assert.equal(parsed.records[1][3],'5');
+ assert.equal(parsed.rowCount,2);
 });
 
 test('exporters: JSON trace export',()=>{

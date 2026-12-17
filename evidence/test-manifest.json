@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 375,
- "testCount": 2475,
+ "testCount": 2476,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -558,8 +558,8 @@
   },
   {
    "file": "tests/comm-modules.test.mjs",
-   "bytes": 21911,
-   "sha256": "b3ce8c496e50078253bc25260b20c791bd0483a35f6bf0081eb20541d961b396",
+   "bytes": 22952,
+   "sha256": "f2769d780087542a54bf20df39b0d93c9ab66c972a9bb2d85d6cc884e8e68d4b",
    "titles": [
     "bus: synthetic clock is deterministic",
     "bus: message schedule creation",
@@ -605,6 +605,7 @@
     "exporters: YAML export",
     "exporters: C header export",
     "exporters: CSV export",
+    "exporters: CSV export follows RFC 4180 quoting and unions heterogeneous columns",
     "exporters: JSON trace export",
     "compatibility: summary includes all formats",
     "compatibility: validate format support",

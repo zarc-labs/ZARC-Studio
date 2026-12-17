@@ -2253,7 +2253,7 @@
     },
     {
       "path": "lab/comm-exporters.mjs",
-      "sha256": "6a39dda3c3d2f24b96d536d794ce805250ec0c56f81c1c086af6959b62b551f0"
+      "sha256": "ccd94644fb17c19e3561c5c623c39417aa30e745f9cc310b63641747c77c1a8d"
     },
     {
       "path": "lab/comm-faults.mjs",
