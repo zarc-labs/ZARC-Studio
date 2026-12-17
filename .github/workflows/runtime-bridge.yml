@@ -32,6 +32,13 @@ jobs:
           printf 'ZARC_COMMIT=%s\nZARC_SOURCE=%s\nZARC_RUNTIME_EVIDENCE=%s\n' "$ZARC_COMMIT" "$RUNNER_TEMP/zarc-source" "$RUNNER_TEMP/runtime-evidence" >> "$GITHUB_ENV"
       - name: Execute actual upstream native runtime through Studio
         run: node --test --test-name-pattern='runtime supervisor|revision discovery|actual upstream|recorded Renode capture import|actual configurable core request' tests/runtime-bridge.test.mjs
+      - name: Provision the pinned optional MDF reader packages (issue #696)
+        run: python -m pip install --disable-pip-version-check asammdf==8.8.35 mdfreader==4.8.1
+      - name: Execute ZARC peer interop report — mailbox + pinned MDF reader (issue #696)
+        run: |
+          set -eu
+          mkdir -p "$ZARC_RUNTIME_EVIDENCE"
+          node tools/zarc-peer-interop-report.mjs --out "$ZARC_RUNTIME_EVIDENCE/zarc-peer-interop-report.json" --require-real
       - name: Independently reproduce upstream guest regression if integration failed
         if: failure()
         run: |
