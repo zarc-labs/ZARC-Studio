@@ -5,6 +5,7 @@
    loopback-only host rule and byte-identical replays. Simulation only. */
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
 import {createSimulationService} from '../lab/w3-sim-execution.mjs';
 import {startLoopbackSimService, callLoopbackSimService, SIM_TRANSPORT_SCHEMA, SIM_TRANSPORT_LIMITS} from '../services/sim-loopback-transport.mjs';
 
@@ -89,6 +90,23 @@ test('non-loopback hosts and endpoints are refused', async () => {
   await assert.rejects(() => startLoopbackSimService({service, host: '0.0.0.0'}), /loopback/i);
   await assert.rejects(() => callLoopbackSimService('http://example.com:8080/sim', {action: 'open'}), /loopback/i);
   await assert.rejects(() => callLoopbackSimService('http://127.0.0.1:1/sim', {action: 'open'}, {timeoutMs: 0}), /timeout outside/i);
+});
+
+test('a fired request timeout rejects the call, exactly as the documented contract states', async () => {
+  // A loopback endpoint that accepts the request and never responds. The
+  // bounded client timeout must surface as a thrown AbortError (fetch
+  // rejects on AbortSignal.timeout) — the documented contract says a timeout
+  // is NOT a refusal record; structured refusals only travel in service
+  // bodies.
+  const server = createServer(() => { /* never respond */ });
+  await new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });
+  try {
+    const { port } = server.address();
+    await assert.rejects(() => callLoopbackSimService('http://127.0.0.1:' + port + '/sim', { action: 'open', payload: {} }, { timeoutMs: 50 }), /abort|timeout/i);
+  } finally {
+    server.close();
+    await new Promise(resolve => server.once('close', resolve));
+  }
 });
 
 test('identical request sequences over the transport are byte-identical', async () => {

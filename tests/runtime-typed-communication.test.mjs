@@ -86,6 +86,18 @@ test('deadline refusal surfaces as an explicit result',async()=>{
  assert.match(result.error,/deadline exceeded/);
 });
 
+test('the deadline timer is cleared once the request settles',async()=>{
+ const {communication}=surface();
+ communication.registerService({id:'vehicle.slow-service',contract:'test.service/1',revision:'1.0.0',
+  publications:[],requests:[{method:'slow',handler:()=>new Promise(resolve=>setTimeout(()=>resolve({done:true}),5))}],events:[]});
+ communication.activate('vehicle.slow-service');
+ const timeouts=()=>process.getActiveResourcesInfo().filter(kind=>kind==='TIMEOUT').length;
+ const before=timeouts();
+ const result=await communication.request({from:'vehicle.body-service',to:'vehicle.slow-service',method:'slow',payload:0,type:'integer',deadline_ms:60000});
+ assert.equal(result.status,'OK');
+ assert.ok(timeouts()<=before,'the long deadline timer must not outlive the settled request');
+});
+
 test('the closed session refuses further operations and records evidence',()=>{
  const {communication,ledger}=surface();
  communication.subscribe({service:'vehicle.body-service',topic:'zarc.test.speed',handler:()=>{}});

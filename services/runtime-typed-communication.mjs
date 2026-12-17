@@ -191,10 +191,11 @@ export function createTypedCommunication({sessionId='runtime-session',ledger=nul
    const message={...envelope('publication'),topic:'request:'+method,payload:value,type,from,to,method};
    metrics.requests++;
    record({status:'REQUEST',from,to,method});
+   let deadlineTimer=null;
    try{
     const response=await Promise.race([
      Promise.resolve(binding.handler(value,message)),
-     new Promise((_,reject)=>setTimeout(()=>reject(new Error('deadline exceeded')),deadline_ms)),
+     new Promise((_,reject)=>{deadlineTimer=setTimeout(()=>reject(new Error('deadline exceeded')),deadline_ms);}),
     ]);
     const bounded=boundedPayload(response);
     metrics.responses++;
@@ -205,6 +206,10 @@ export function createTypedCommunication({sessionId='runtime-session',ledger=nul
     const expired=String(error.message).includes('deadline exceeded');
     record({status:expired?'DEADLINE_EXCEEDED':'REQUEST_FAILED',from,to,method});
     return {status:expired?'DEADLINE_EXCEEDED':'REQUEST_FAILED',correlation_id:message.correlation_id,error:String(error.message).slice(0,512)};
+   }finally{
+    // The deadline timer never outlives the request: clearing it keeps the
+    // event loop free of the (up to 60 s) pending timeout on the resolved path.
+    if(deadlineTimer!==null)clearTimeout(deadlineTimer);
    }
   },
   close(){
