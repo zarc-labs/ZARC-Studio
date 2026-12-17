@@ -28,7 +28,9 @@
     "ZARC-VER-001"
   ],
   "initial_register": {
+    "repository": "zarc-labs/ZARC",
     "path": "docs/design/stakeholder-evidence/worldwide-register-revision-1.json",
+    "path_scope": "Upstream zarc-labs/ZARC path (blob 7cb345330e17559a332c0b60444e29419a9e2b25, tracked in that repository). This document is a verbatim content mirror of zarc-labs/ZARC docs/governance/worldwide-stakeholder-validation-2026-12-12.json (blob 390a99316c61ca897388770c6481edee282e05a8); docs/design/ does not exist in zarc-labs/ZARC-Studio, so this path resolves against zarc-labs/ZARC and no Studio-held evidence rests on it.",
     "revision": 1,
     "coverage_rows": 110,
     "regions": [

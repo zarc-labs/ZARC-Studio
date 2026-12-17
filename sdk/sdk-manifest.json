@@ -2,7 +2,7 @@
   "schema": 1,
   "product": "zarc-studio-sdk",
   "version": "0.3.0-draft",
-  "revision": "08a3b2c3cb18d8700080a6fb9d510469e38deb0a",
+  "revision": "79d85af1e9fc26a3334bab0ec4563f3af9bd8fa7",
   "generated": "2026-12-17",
   "runtime": "node >=20",
   "publicModules": [
@@ -3539,7 +3539,7 @@
     },
     {
       "path": "lab/w3-debug-disassembly.mjs",
-      "sha256": "58fb121705badeb381d3432929429da401956e34b6b5a9f8f828aa7e95165dd3"
+      "sha256": "4e421252653bdee4b611d2397e714977783c472fde892fe5c2cb1273a09ff964"
     },
     {
       "path": "lab/w3-debug-memory.mjs",
