@@ -38,20 +38,42 @@ export function* suiteBatches(files,limit=28000){
  if(batch.length)yield batch;
 }
 
-export function runTests(directory,{cwd=process.cwd()}={}){
- const files=discoverTests(resolve(directory));
- if(!files.length)throw Error('No JavaScript test suites discovered');
+// Shared spawn loop. `stdio:'inherit'` streams child output into the caller's
+// log (the real `npm test` behaviour); `stdio:'pipe'` captures it so deliberate
+// child failures never leak ✖/`ℹ fail N` lines into an outer passing run's log.
+function executeBatches(files,{cwd,stdio}){
  // A caller may itself be a test; start a fresh test-runner context.
  const env={...process.env};
  delete env.NODE_TEST_CONTEXT;
  let status=0;
+ const captured=[];
  for(const batch of suiteBatches(files)){
-  const result=spawnSync(process.execPath,['--test',...batch],{stdio:'inherit',env,cwd});
+  const result=spawnSync(process.execPath,['--test',...batch],{stdio,env,cwd});
   if(result.error)throw result.error;
-  if(result.signal)return 1;
+  if(stdio!=='inherit'){
+   if(result.stdout)captured.push(String(result.stdout));
+   if(result.stderr)captured.push(String(result.stderr));
+  }
+  if(result.signal)return {status:1,output:captured.join('')};
   status ||= result.status??1;
  }
- return status;
+ return {status,output:captured.join('')};
+}
+
+export function runTests(directory,{cwd=process.cwd()}={}){
+ const files=discoverTests(resolve(directory));
+ if(!files.length)throw Error('No JavaScript test suites discovered');
+ return executeBatches(files,{cwd,stdio:'inherit'}).status;
+}
+
+// Same discovery and failure semantics as runTests, but the child runner's
+// output is captured instead of inherited. Used by self-referential discovery
+// tests so their intentional nested-fixture failures do not print ✖ lines or
+// nested `ℹ fail` summaries inside the outer suite's log (issue #466).
+export function runTestsCaptured(directory,{cwd=process.cwd()}={}){
+ const files=discoverTests(resolve(directory));
+ if(!files.length)throw Error('No JavaScript test suites discovered');
+ return executeBatches(files,{cwd,stdio:'pipe'});
 }
 
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){

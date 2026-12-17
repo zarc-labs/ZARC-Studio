@@ -4493,8 +4493,8 @@
   },
   {
    "file": "tests/test-discovery.test.mjs",
-   "bytes": 2560,
-   "sha256": "c6074ea642ce1d7a023313c2fdc9567ba64a0acebcd18a06ed542e5aafa43f00",
+   "bytes": 2960,
+   "sha256": "ee1f6826ede07d6c580b91fef786ca2cc123e03250e40bf87d1757c023ddb2b3",
    "titles": [
     "discover named suites at all depths and ignore non-test fixtures",
     "runner fails closed for an empty suite tree",
