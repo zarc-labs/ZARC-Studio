@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
-      ZARC_COMMIT: 84f405c1ca2e8b6b9e4a416296f83c0d38682282
+      ZARC_COMMIT: a5455760d7acac5d92ac1242a1e85c735e55a27f
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:

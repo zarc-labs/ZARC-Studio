@@ -46,7 +46,7 @@ Published by `tools/features.py` from `requirements/features.json`, the Studio r
 | STU-FEAT-038 | Simulation fidelity contracts | IMPLEMENTED | 3 | none | 1 |
 | STU-FEAT-039 | Virtual environment models | IMPLEMENTED | 1 | none | 1 |
 
-All 39 features name at least one Studio requirement and one supporting document; 5 claim applicability to a recorded baseline record out of 426 available identifiers.
+All 39 features name at least one Studio requirement and one supporting document; 5 claim applicability to a recorded baseline record out of 428 available identifiers.
 
 ## Notes
 
