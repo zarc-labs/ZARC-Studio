@@ -66,9 +66,21 @@ test('shade modes drive real Babylon material state headlessly',()=>{
   assert.ok(material.emissiveColor instanceof B.Color3);
   approx(material.emissiveColor.b,0.9,1e-9);
   assert.equal(xray.mode,'xray');
-  // The refused mode refuses on the real engine too.
-  assert.throws(()=>applyShadeMode(B,material,'photorealistic'),/mission\/w1-render/);
-  assert.equal(shadeModeStatus('photorealistic').operational,false);
+  // Photorealistic is an admitted candidate approximation on the real engine, not
+  // a refusal. Successor re-pin (R1 S07-03, mirroring the reviewed pins in
+  // tests/w3-viz-engineering-views.test.mjs): the stale 'mission/w1-render'
+  // unmerged-branch refusal was replaced once the configuration-gated
+  // photorealistic stack (W1-RENDER) merged on main. The honest ceiling is
+  // unchanged: solid PBR shading, never ray tracing, path tracing or GI.
+  const photo=applyShadeMode(B,material,'photorealistic');
+  assert.equal(material.wireframe,false);
+  assert.equal(material.alpha,1);
+  assert.equal(photo.mode,'photorealistic');
+  assert.equal(photo.stack,'configuration-gated candidate approximation');
+  const photoStatus=shadeModeStatus('photorealistic');
+  assert.equal(photoStatus.operational,true);
+  assert.match(photoStatus.basis,/candidate approximation/);
+  assert.match(photoStatus.basis,/No ray tracing, path tracing or GI/);
   mesh.dispose();material.dispose();
 });
 
