@@ -4,18 +4,18 @@
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {openProjectStore,readPortableProjectFile,openWorkspaceStore,readPortableWorkspaceFile} from '../services/storage.mjs';
+import {t} from './cli-i18n.mjs';
 
-const HELP = 'ZARC Studio local project store\nUsage:\n  node cli/workspace.mjs read DIRECTORY\n  node cli/workspace.mjs save DIRECTORY PROJECT_FILE EXPECTED_SHA256_OR_none\n  node cli/workspace.mjs restore DIRECTORY EXPECTED_SHA256_OR_none\n  node cli/workspace.mjs workspace-read DIRECTORY\n  node cli/workspace.mjs workspace-save DIRECTORY WORKSPACE_FILE EXPECTED_SHA256_OR_none\n  node cli/workspace.mjs workspace-restore DIRECTORY EXPECTED_SHA256_OR_none\nOnly the explicitly selected directory and portable input file are used. Workspace operations use separate files and a separate cooperative lock.\n';
 function expected(value){return value==='none'?null:value}
 export async function runWorkspace(args,{out=process.stdout,err=process.stderr}={}){
  let store,result,failed;
  try{
-  if(!args.length||(args.length===1&&['--help','-h','help'].includes(args[0]))){out.write(HELP);return 0}
+  if(!args.length||(args.length===1&&['--help','-h','help'].includes(args[0]))){out.write(t('cliWorkspaceHelp'));return 0}
   const [action,directory,fileOrDigest,digest]=args;
   const expectedLengths={read:2,save:4,restore:3,'workspace-read':2,'workspace-save':4,'workspace-restore':3};
-  if(!Object.hasOwn(expectedLengths,action))throw Error('Unknown workspace action: '+action+'; use --help');
-  if(args.length!==expectedLengths[action])throw Error('Usage: workspace '+action+' requires '+(expectedLengths[action]-1)+' argument(s); use --help');
-  if(!directory||directory.startsWith('-'))throw Error('Workspace directory must be a non-option path; use --help');
+  if(!Object.hasOwn(expectedLengths,action))throw Error(t('cliWsUnknownAction',{action}));
+  if(args.length!==expectedLengths[action])throw Error(t('cliWsUsage',{action,count:expectedLengths[action]-1}));
+  if(!directory||directory.startsWith('-'))throw Error(t('cliWsDirectory'));
   const multi=action.startsWith('workspace-'),operation=multi?action.slice(10):action;
   const readInput=multi?readPortableWorkspaceFile:readPortableProjectFile;
   const input=operation==='save'?await readInput(resolve(fileOrDigest)):null;

@@ -141,11 +141,9 @@ function renderQuickContext(){
  const root=$('quickContextList');
  root.dataset.helpPage=page;
  const items=quickHelp[page].map(key=>text('li',t(key)));
- // The existing assistant workspace remains English; mark its guidance accordingly.
+ // The assistant workspace routes its guidance through the shared catalog.
  if(page==='assistant'){
-  for(const sentence of ['The optional assistant is disabled by default.','Preview selected context before approving a run.','Review proposed changes separately before applying them to local scratch or configuration.']){
-   const item=text('li',sentence);item.lang='en';items.push(item);
-  }
+  for(const key of ['assistantQuickDisabled','assistantQuickPreview','assistantQuickReview'])items.push(text('li',t(key)));
  }
  root.replaceChildren(...items);
 }
@@ -1675,6 +1673,7 @@ let assistantMetadataUndo=null;
  function assistantSourceId(){return 'source:selection:'+assistantSourceEpoch;}
 
  try{assistant=mountAssistant($('assistantWorkspace'),{
+  t,formatDate:value=>i18n.date(value,{dateStyle:'medium',timeStyle:'medium'}),
   scope:()=>workspaceId+':'+projectId+':'+generation,
   notes:{read:()=>$('notes').value,write:value=>{$('notes').value=value;notesDirty=true;}},
   source:{read:id=>assistantSourceId()===id?$('sourceText').value:null,write:(id,value)=>{if(assistantSourceId()!==id)throw Error('Select the same scratch source document.');$('sourceText').value=value;sourceDirty=true;commitSource();invalidateSourceTools();sourcePosition();renderSourceDocs();}},

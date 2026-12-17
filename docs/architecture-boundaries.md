@@ -12,12 +12,12 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | studio | 32 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
 | services | 21 | core, domain | permitted | Trusted local storage and opt-in collaboration candidate services. No renderer imports or implicit filesystem authority; workspace and project-session services remain planned. |
 | ui | 4 | core, domain | refused | Reusable browser runtime transport and explicit local draft storage. Never decides native authorization. |
-| cli | 9 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
+| cli | 10 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
 | desktop | 12 | core, domain, services, ui, runtime | permitted | Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; isolated native main with explicit one-shot document, local storage-only and revision-scoped presentation docking grants. CommonJS preloads have dedicated tests outside the ES-module graph. Structural checks do not qualify native process isolation. |
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | tooling | 121 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 449 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 450 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -249,7 +249,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 
 - `studio/analysis.mjs` imports: studio/nested-docking.mjs
 - `studio/app.mjs` imports: core/assistant-context.mjs, core/source-workbench.mjs, diagnostics/injection.mjs, diagnostics/session.mjs, diagnostics/view.mjs, lab/architecture-model.mjs, lab/asset-worker-client.mjs, lab/digital-twin.mjs, lab/domain.mjs, lab/gltf.mjs, lab/instruments.mjs, lab/measurement-analysis.mjs, lab/measurement.mjs, lab/project.mjs, lab/renderer.mjs, lab/simulation-reference.mjs, lab/vehicle-geometry.mjs, lab/w3-ux-perspectives.mjs, requirements/draft-model.mjs, requirements/trace-model.mjs, studio/analysis.mjs, studio/assistant-workspace.mjs, studio/development.mjs, studio/digital-twin.mjs, studio/ecu-replacement.mjs, studio/engineering.mjs, studio/i18n.mjs, studio/layout-recovery.mjs, studio/measurement-tools.mjs, studio/nested-docking.mjs, studio/project-services.mjs, studio/requirements.mjs, studio/runtime.mjs, studio/scenario-regression.mjs, studio/scene-editor.mjs, studio/scratch-recovery.mjs, studio/service-allocation.mjs, studio/virtual-window.mjs, studio/w2-ux-completion.mjs, studio/w3-ux-cockpit.mjs, studio/workspace-presets.mjs
-- `studio/assistant-workspace.mjs` imports: core/assistant-context.mjs, core/assistant-engineering.mjs, core/assistant-policy.mjs
+- `studio/assistant-workspace.mjs` imports: core/assistant-context.mjs, core/assistant-engineering.mjs, core/assistant-policy.mjs, studio/i18n.mjs
 - `studio/collaboration-launch.mjs` imports: none
 - `studio/demo-cockpit-views.mjs` imports: lab/w3-ux-cockpit.mjs, lab/w3-ux-perspectives.mjs
 - `studio/demo-shell.mjs` imports: none
@@ -307,21 +307,22 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 ### ui
 
 - `requirements/draft-store.mjs` imports: requirements/draft-model.mjs
-- `ui/native-workspace-client.mjs` imports: core/workspace-selection.mjs
+- `ui/native-workspace-client.mjs` imports: core/workspace-selection.mjs, studio/i18n.mjs
 - `ui/response-text.mjs` imports: none
 - `ui/runtime-client.mjs` imports: core/contracts.mjs, core/project-context.mjs, core/saved-project-build.mjs, core/workspace-selection.mjs, lab/project.mjs, ui/response-text.mjs
 
 ### cli
 
-- `cli/collaboration.mjs` imports: services/collaboration-credentials.mjs, services/collaboration-http.mjs, services/collaboration-metadata.mjs, services/collaboration.mjs, services/storage.mjs
-- `cli/delivery-preview.mjs` imports: contracts/contract-package.mjs, core/contracts.mjs
-- `cli/main.mjs` imports: cli/delivery-preview.mjs, core/source-workbench.mjs, lab/architecture-model.mjs, lab/domain.mjs, lab/extension-sdk-v1.mjs, lab/measurement.mjs, lab/project.mjs
-- `cli/project-artifacts.mjs` imports: services/collaboration-metadata.mjs
-- `cli/project-autosave.mjs` imports: services/storage.mjs
-- `cli/project-git-status.mjs` imports: none
+- `cli/cli-i18n.mjs` imports: studio/i18n.mjs
+- `cli/collaboration.mjs` imports: cli/cli-i18n.mjs, services/collaboration-credentials.mjs, services/collaboration-http.mjs, services/collaboration-metadata.mjs, services/collaboration.mjs, services/storage.mjs
+- `cli/delivery-preview.mjs` imports: cli/cli-i18n.mjs, contracts/contract-package.mjs, core/contracts.mjs
+- `cli/main.mjs` imports: cli/cli-i18n.mjs, cli/delivery-preview.mjs, core/source-workbench.mjs, lab/architecture-model.mjs, lab/domain.mjs, lab/extension-sdk-v1.mjs, lab/measurement.mjs, lab/project.mjs
+- `cli/project-artifacts.mjs` imports: cli/cli-i18n.mjs, services/collaboration-metadata.mjs
+- `cli/project-autosave.mjs` imports: cli/cli-i18n.mjs, services/storage.mjs
+- `cli/project-git-status.mjs` imports: cli/cli-i18n.mjs
 - `cli/project-paths.mjs` imports: core/portable-project-paths.mjs
-- `cli/project-watch.mjs` imports: services/storage.mjs
-- `cli/workspace.mjs` imports: services/storage.mjs
+- `cli/project-watch.mjs` imports: cli/cli-i18n.mjs, services/storage.mjs
+- `cli/workspace.mjs` imports: cli/cli-i18n.mjs, services/storage.mjs
 
 ### desktop
 
@@ -671,6 +672,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/hw-target-adapters.test.mjs` imports: core/errors.mjs, lab/hw-board-registry.mjs, lab/hw-target-adapters.mjs
 - `tests/hw-target-recovery.test.mjs` imports: core/errors.mjs, lab/hw-target-recovery.mjs
 - `tests/i18n-browser.test.mjs` imports: desktop/main.mjs, studio/i18n-catalogs.mjs
+- `tests/i18n-lint.test.mjs` imports: none
 - `tests/i18n.test.mjs` imports: studio/i18n-catalogs.mjs, studio/i18n.mjs
 - `tests/interaction-budget.test.mjs` imports: lab/interaction-budget.mjs
 - `tests/internal-assessment.test.mjs` imports: tools/internal-assessment.mjs
@@ -970,6 +972,8 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 
 ## Admitted cross-layer edges
 
+- `cli/cli-i18n.mjs` imports `studio/i18n.mjs`: The CLI catalog loader reuses the pure browser i18n module (Intl lookup plus catalog only, no storage and no navigator) instead of reimplementing translation; the named pair keeps the studio layer closed to the rest of the cli.
+- `ui/native-workspace-client.mjs` imports `studio/i18n.mjs`: The native workspace client renders localized control labels through the shared pure i18n catalog lookup; the named pair admits only that presentation module, not the studio application surface.
 - `tools/wp08-collaboration-browser.mjs` imports `services/storage.mjs`: The collaboration browser harness seeds a real project store, so it opens the storage service it is qualifying.
 - `tools/wp08-collaboration-browser.mjs` imports `cli/collaboration.mjs`: The harness reuses the reviewed collaboration entry point to provision and start a session instead of reimplementing it.
 - `tools/wp09-native-provider-benchmark.mjs` imports `runtime/bridge.mjs`: The native provider benchmark supervises the runtime bridge it measures under an explicit operator authorization.
