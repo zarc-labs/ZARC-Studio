@@ -35,6 +35,21 @@ jobs:
           python -B tools/hardware_compatibility.py > "$RUNNER_TEMP/hardware-second.json"
           cmp "$RUNNER_TEMP/hardware-first.json" "$RUNNER_TEMP/hardware-second.json"
 
+      # These five suites import modules from tools/, so they run through
+      # unittest discover from the repository root (the pattern the hardware
+      # compatibility inventory step above already uses) rather than as direct
+      # script invocations, which cannot resolve the tools package.
+      - name: Verify read-only hardware compatibility check mode
+        run: python -B -m unittest discover -s tests -p test_hardware_compatibility_check.py -v
+      - name: Verify paired native check-mode readiness gate
+        run: python -B -m unittest discover -s tests -p test_paired_native_check.py -v
+      - name: Verify Studio register provenance acceptance and refusal cases
+        run: python -B -m unittest discover -s tests -p test_register_provenance.py -v
+      - name: Verify safety applicability register gates
+        run: python -B -m unittest discover -s tests -p test_safety_applicability.py -v
+      - name: Verify tool confidence declaration gates
+        run: python -B -m unittest discover -s tests -p test_tool_confidence.py -v
+
       - name: Record fixture verification scope and exact revision
         if: always()
         run: |
@@ -45,6 +60,6 @@ jobs:
             echo "Node: $(node --version)"
             echo "Packaging tool: $(dpkg-deb --version | head -n 1)"
             echo "Job status: ${{ job.status }}"
-            echo "Scope: offline diagnostic metadata, unsigned native packaging fixtures and candidate hardware inventory."
+            echo "Scope: offline diagnostic metadata, unsigned native packaging fixtures, candidate hardware inventory and the check-mode/register/safety/tool-confidence gates."
             echo "Product installation, signing and independent qualification: NOT RUN."
           } >> "$GITHUB_STEP_SUMMARY"
