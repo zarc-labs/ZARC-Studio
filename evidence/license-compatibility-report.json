@@ -1,0 +1,33 @@
+{
+ "schema": "zarc-studio.licence-compatibility/1",
+ "reviewClass": "INTERNAL-MECHANICAL",
+ "legalDetermination": false,
+ "legalOwnerEngaged": false,
+ "note": "Executed under the 2026-12-17 owner-decision wave. Mechanical SPDX expression validation only; not a legal determination and not an approval.",
+ "projectLicence": "Apache-2.0",
+ "lockfileVersion": 3,
+ "summary": {
+  "packages": 1,
+  "compatible": 1,
+  "incompatiblePendingReview": 0
+ },
+ "results": [
+  {
+   "name": "babylonjs",
+   "version": "7.54.3",
+   "scope": "direct",
+   "licence": "Apache-2.0",
+   "compatibilityClass": "compatible",
+   "basis": "allowlisted identifier",
+   "selected": [
+    "Apache-2.0"
+   ]
+  }
+ ],
+ "findings": [
+  "1 locked dependencies checked against the admitted SPDX expression policy for a Apache-2.0 project.",
+  "every locked dependency expression is admitted by the policy; no copyleft or unknown expression is present.",
+  "A second run with the same lockfile reproduces this report byte for byte.",
+  "License compatibility as a legal determination remains open until a legal owner reviews the inventory."
+ ]
+}

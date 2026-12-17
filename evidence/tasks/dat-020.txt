@@ -1,0 +1,20 @@
+DAT-020 -- Performance on representative large automotive datasets
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+
+Implementation:
+  lab/large-dataset-generator.mjs — generateSignalDataset, datasetSignalStatistics, estimatedDatasetBytes
+  tools/large-dataset-benchmark.mjs — runLargeDatasetBenchmark (CLI with --signals/--samples/--seed/--rate-hz/--out)
+  tests/large-dataset.test.mjs — 7 tests (determinism, bounds/ranges, refusals, multi-MB scale, statistics, LCG, benchmark legs)
+
+Commands executed:
+  node --test tests/large-dataset.test.mjs → 7 pass, 0 fail
+  node tools/large-dataset-benchmark.mjs --signals 48 --samples 40000 --seed 1 --rate-hz 100 →
+    generateMs: 204.98, statisticsMs: 12.23, analysisMs: 4.89, estimatedTextBytes: 17286704 (~17 MB)
+    deterministic: true, heapUsedBytes: 26363608
+
+Limitations:
+  Synthetic representative dataset per owner decision 10; no customer or OEM data.
+  Not reference-hardware qualification (PER-001 stays open).
+  Results describe this run on this host only (win32, Node v26.13.0, Intel i7-1355U, 16 GB).
+  No declared budget evaluated; budgets stay NOT SET until owner adopts them.

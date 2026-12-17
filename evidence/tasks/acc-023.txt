@@ -1,0 +1,7 @@
+ACC-023 -- Generate a signed evidence package.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Ed25519-signed evidence package tooling implemented in tools/evidence-package-sign.mjs (schema zarc-studio.evidence-package/1, label CANDIDATE; canonical manifest bytes; signPackage verifies the public half matches the private key, computes keySha256 over the DER SPKI, enforces at most 64 artifacts each at most 2 MB with repo-relative non-traversal paths; Ed25519 signature via node:crypto; CLI keygen writes 0600 private keys and refuses overwrite; signing-keys/ added to .gitignore so keys are never committed per owner decision 2026-12-17 decision 4).
+Commands run:
+- node --test tests/evidence-package.test.mjs -- all signing-side tests passed (keypair generation, manifest digest, signature round-trip, tamper detection against the verify tool, path and size refusals)
+Limitations: candidate label only; keys are generated per environment and never committed; no public trust chain, certificate or revocation infrastructure exists; signing does not imply external endorsement.

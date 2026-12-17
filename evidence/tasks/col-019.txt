@@ -1,0 +1,7 @@
+COL-019 -- Implement applicable SSO integration.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Loopback virtual OIDC-style identity provider implemented in services/sso-identity-provider.mjs (createSyntheticIdentityProvider; Ed25519 in-memory keypair, loopback-only issuer https://sso.loopback.local and 127.0.0.1 redirects, authorization-code flow with single-use codes and 60s TTL, EdDSA id_token issuance and fail-closed validation with explicit refusal codes, role mapping into the existing collaboration credential registry via toCollaborationCredential, createSsoAuthenticator bearer authenticator, re-export of createConfiguredAuthenticator). Role vocabulary kept at parity with collaboration credentials (viewer/contributor/reviewer/administrator); no privilege escalation path. Classified in architecture/boundaries.json services layer.
+Commands run:
+- node --test tests/sso-identity-provider.test.mjs -- all tests passed (including fail-closed token validation: expired token, bad signature, issuer/audience mismatch, nonce mismatch, role-not-admitted, role-not-mapped)
+Limitations: synthetic loopback IdP only per owner decision 2026-12-17 decision 2; no production identity provider is claimed, connected or certified; keys exist in memory only and are never persisted.

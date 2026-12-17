@@ -1,0 +1,21 @@
+PER-003 -- Startup performance budgets
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+
+Implementation:
+  tools/startup-budgets.mjs — deriveStartupBudget (pure logic), runStartupBudgetCampaign
+  tests/startup-budgets.test.mjs — 4 tests (percentile math, harness semantics, refusal inputs, campaign labels)
+
+Commands executed:
+  node --test tests/startup-budgets.test.mjs → 4 pass, 0 fail
+  node tools/startup-budgets.mjs →
+    project-load-parse: p50=1.94ms, p95=2.03ms, proposedLimitMs=4
+    measurement-catalog-startup: p50=0.74ms, p95=1.57ms, proposedLimitMs=3
+    browser-workspace-startup: REFUSED (Playwright not installed; benchmark refuses loudly)
+    status: PROPOSAL, label: "proposals until owner product acceptance"
+
+Limitations:
+  Browser leg requires Playwright and Chromium; refused when absent (Playwright not installed).
+  Proposed limits are proposals until owner product acceptance (owner decision 9).
+  Host wall-clock includes harness overhead and all threads.
+  No hardware, GPU or ECU qualification is asserted.

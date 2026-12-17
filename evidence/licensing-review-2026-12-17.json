@@ -1,0 +1,36 @@
+{
+ "schema": "zarc-studio.licence-review/1",
+ "reviewClass": "INTERNAL-MECHANICAL",
+ "legalDetermination": false,
+ "legalOwnerEngaged": false,
+ "note": "Executed under the 2026-12-17 owner-decision wave. Honest findings only; nothing here approves a licence or assigns a legal owner.",
+ "lockfileVersion": 3,
+ "summary": {
+  "packages": 1,
+  "direct": 1,
+  "transitive": 0,
+  "requiringReview": 0,
+  "installScriptsRecorded": 1,
+  "publishedDocumentCurrent": true
+ },
+ "entries": [
+  {
+   "name": "babylonjs",
+   "version": "7.54.3",
+   "licence": "Apache-2.0",
+   "verdict": "permitted",
+   "scope": "direct",
+   "selected": [
+    "Apache-2.0"
+   ],
+   "installScript": true
+  }
+ ],
+ "findings": [
+  "1 locked dependencies scanned; 0 require licence review under the admitted policy.",
+  "docs/licences.md matches a fresh inventory run.",
+  "Install scripts recorded for babylonjs; the npm ci --ignore-scripts policy means none runs.",
+  "Native and binary packages are not recorded in the lockfile; the inventory is a scope qualification, not an approval.",
+  "This review is a mechanical licence-expression check executed by repository tooling. It is not a legal determination and no legal owner has reviewed the inventory."
+ ]
+}

@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 378,
- "testCount": 2510,
+ "suiteCount": 446,
+ "testCount": 2860,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -99,6 +99,29 @@
    ]
   },
   {
+   "file": "tests/architecture-control-flow.test.mjs",
+   "bytes": 5159,
+   "sha256": "0086422f548585acb23a65372837041f72c675d69c3d7c84f8bc041f6781bf1f",
+   "titles": [
+    "a topology report projects service nodes, dependency edges and fork/join branches",
+    "a software architecture projects state nodes with real branches and loops",
+    "all three projections are deterministic and well formed",
+    "unsupported sources, malformed shapes and non-diagrams are refused"
+   ]
+  },
+  {
+   "file": "tests/architecture-sequence.test.mjs",
+   "bytes": 6436,
+   "sha256": "38d132cca19b94544651dcd9b1354f683eced752c51f019d0045f3b76f0eb1b8",
+   "titles": [
+    "eventTimeline rows project participants, messages and lifelines deterministically",
+    "the kind filter admits only the requested observed event kind",
+    "compareRuns rows project as two lifelines with co-temporal sample correlation",
+    "all three projections are deterministic and well formed",
+    "unsupported timeline rows, mixed clocks, invalid filters and non-diagrams are refused"
+   ]
+  },
+  {
    "file": "tests/architecture-topology.test.mjs",
    "bytes": 7589,
    "sha256": "2fb9703adbbf78a8ebc0486ccb70cc2cb10a496acfced666f315fd24c8ec3a24",
@@ -148,6 +171,47 @@
     "ARC-002 reuse catalog classifies all production modules deterministically",
     "ARC-003 and ARC-004 review is reproducible and does not qualify a native platform",
     "standards applicability registry covers the directive and refuses unsupported claims"
+   ]
+  },
+  {
+   "file": "tests/artifact-signing.test.mjs",
+   "bytes": 3330,
+   "sha256": "a1125c57bdc07309abfa50653dc5f00d9ccc34d57033ee598168d82f04fdeb72",
+   "titles": [
+    "locally generated Ed25519 key pairs have distinct fingerprints",
+    "signing and verification round-trip on a candidate artifact",
+    "tampered artifact content fails verification",
+    "a wrong key fails verification",
+    "only Ed25519 keys and canonical records are admitted"
+   ]
+  },
+  {
+   "file": "tests/asam-interop.test.mjs",
+   "bytes": 6272,
+   "sha256": "26a74ab9a477936fb219b19daf3b524897f07b6f08784872f32254b63e4fabd2",
+   "titles": [
+    "SIM-030 projects the workspace data model into a synthetic OSI-like structure",
+    "SIM-030 refuses invalid projections and unknown DIDs with stated reasons",
+    "SIM-030 bounded read/write honours datatype and declared range",
+    "SIM-030 write budget is bounded and exhausts loudly",
+    "SIM-030 applicability record makes no conformance claim",
+    "SIM-031 opens bounded bus-measurement channels and acquires triggered samples",
+    "SIM-031 refuses unsupported equipment and invalid triggers with reasons",
+    "SIM-031 acquisition truncates at the declared limit",
+    "SIM-031 applicability record makes no conformance claim",
+    "sample budgets are bounded constants"
+   ]
+  },
+  {
+   "file": "tests/assessment-ledger.test.mjs",
+   "bytes": 3948,
+   "sha256": "b92739687802bdac6ba9e7a7185148fffecfcd7373ce99fb3d7efb11ffe17171",
+   "titles": [
+    "the ledger appends digest-chained entries and verifies the chain",
+    "the ledger has no alteration path",
+    "tampering with a stored entry is refused on load and on verify",
+    "external or independent classifications are refused",
+    "a serialize and load round trip reproduces the ledger"
    ]
   },
   {
@@ -294,6 +358,19 @@
    ]
   },
   {
+   "file": "tests/build-log-navigation.test.mjs",
+   "bytes": 3382,
+   "sha256": "d32aad8804a164d7b5504e32a95f1ea66ac1a5ebebe2f0ec0d1351e508710a13",
+   "titles": [
+    "captureBuildLog indexes events with counts and a capture digest",
+    "captureBuildLog refuses malformed events with stated reasons",
+    "indexBuildLog parses JSONL and refuses malformed lines fail-closed",
+    "filterBySeverity returns admitted event indices",
+    "jumpToError navigates to the first error at or after a position",
+    "windowAround returns a bounded window around an index"
+   ]
+  },
+  {
    "file": "tests/c01-desktop-workspace-i18n.test.mjs",
    "bytes": 3784,
    "sha256": "e472325dabeb8323442cb356bb661b75e32308edecbb76eb69282a2f657a6083",
@@ -408,6 +485,29 @@
     "characteristic curves and tables project declared data only",
     "simulated calibration closes the loop between edit and response",
     "external interface boundaries are recorded honestly and physical ops are gated"
+   ]
+  },
+  {
+   "file": "tests/cdf-profile.test.mjs",
+   "bytes": 3624,
+   "sha256": "7a42b42b93df21624c06fce326e3d0655d15367bc43f5fc81546e7a839faf2ee",
+   "titles": [
+    "MCL-033 parses the admitted CDF text subset",
+    "MCL-033 round-trips export(parse(model)) to the identical model",
+    "MCL-033 refuses unsupported records, overlaps and bad geometry",
+    "MCL-033 export refuses non-canonical models",
+    "MCL-033 coverage boundary is honest about the binary format"
+   ]
+  },
+  {
+   "file": "tests/ci-026-release-sign-gate.test.mjs",
+   "bytes": 5054,
+   "sha256": "e3633b5c762e9ca072aeb9f1bdd5103a7f26b5696b41bd5642d72ea74a40d6b5",
+   "titles": [
+    "the gate signs every artifact and the manifest, then verifies the round trip",
+    "the gate refuses empty releases, missing keys and post-sign tampering",
+    "self-check proves the gate on ephemeral keys and the step definition is emitted",
+    "the gate runs through the repository CI gate recorder"
    ]
   },
   {
@@ -557,6 +657,56 @@
    ]
   },
   {
+   "file": "tests/comm-dds.test.mjs",
+   "bytes": 6674,
+   "sha256": "5ca3dfe0ee1c2bd817f616c9df7ae0d4a4416fb16ee375a0ed3791a9ddf80049",
+   "titles": [
+    "dds: publish/subscribe delivers synchronously and deterministically",
+    "dds: PERSISTENT RELIABLE topics retain history for late subscribers; VOLATILE does not",
+    "dds: bounded history overflow records an explicit drop",
+    "dds: deadline evaluation is deterministic on the logical clock",
+    "dds: unknown topics, participants and duplicate declarations are refused",
+    "dds: QoS policies are validated against the bounded vocabulary",
+    "dds: domain and payload bounds are enforced"
+   ]
+  },
+  {
+   "file": "tests/comm-flexray.test.mjs",
+   "bytes": 5579,
+   "sha256": "7f9b16c5a199dba11f9cbd675f6a5cea019f0a6335eedc9f53f3d680a50c668f",
+   "titles": [
+    "flexray: cluster declaration is bounded and deterministic",
+    "flexray: unassigned static slot is refused and recorded as a violation",
+    "flexray: repeated violations passivate the node and recovery is declared",
+    "flexray: dynamic segment limits are enforced fail-closed",
+    "flexray: configuration refusals state their reasons"
+   ]
+  },
+  {
+   "file": "tests/comm-isotp.test.mjs",
+   "bytes": 5728,
+   "sha256": "5202ea5a6a58480922d107d1a423fd96fe35b4d6b87c936324d62a0d34d8f2e2",
+   "titles": [
+    "isotp: single-frame segmentation for payloads up to 7 bytes",
+    "isotp: segmented transfer uses first/consecutive frames with wrapping sequence",
+    "isotp: over-long messages and bad payloads are refused",
+    "isotp: receiver reassembles with flow control and strict sequence checking",
+    "isotp: handshake driver honours block sizes and bounded WAIT budgets"
+   ]
+  },
+  {
+   "file": "tests/comm-j1939.test.mjs",
+   "bytes": 5896,
+   "sha256": "deefd7b29c25eca472fe24809fcded3f2de591ab410db2e9b52b45a82f5a33d0",
+   "titles": [
+    "j1939: 29-bit identifier decomposition and PGN derivation",
+    "j1939: address claims are bounded and single-use",
+    "j1939: unicast connection-mode transfer runs RTS/CTS/TP.DT/EOMA",
+    "j1939: broadcast announcement transfers without flow control",
+    "j1939: unclaimed endpoints, mode mismatches and oversize data are refused"
+   ]
+  },
+  {
    "file": "tests/comm-modules.test.mjs",
    "bytes": 24560,
    "sha256": "d9b4773cc77fda278d519bb77b599f1f2a2b0e12baada18bee4bd2d4cf04b232",
@@ -673,6 +823,16 @@
    ]
   },
   {
+   "file": "tests/core-dump-analysis.test.mjs",
+   "bytes": 4945,
+   "sha256": "c5129a3dc0fda196fe7b9705b33b333a418695bfff0ca5df83fb0181c7ca3eaf",
+   "titles": [
+    "DBG-028 a bounded synthetic core dump parses into an inventory analysis",
+    "DBG-028 address lookup reports presence and honest absence",
+    "DBG-028 malformed, unadmitted or oversized core dumps are refused with a stated reason"
+   ]
+  },
+  {
    "file": "tests/core.test.mjs",
    "bytes": 15802,
    "sha256": "d7994983f0cf8c3445ef429497c550e3119cea5466ab252506d618ba2bf6bcc8",
@@ -705,6 +865,18 @@
     "migration validates every intermediate and final document before another step can run",
     "an unregistered intermediate version is refused before executing the step",
     "valid migration still returns the exact version trace and valid no-op identity"
+   ]
+  },
+  {
+   "file": "tests/crash-analysis.test.mjs",
+   "bytes": 5103,
+   "sha256": "24ecefd37bafea15daf7a1b4016532761d60dd418fdb21ae16ccca94c36310db",
+   "titles": [
+    "DBG-027 a complete virtual crash context is captured with pinned register set",
+    "DBG-027 documented rules classify pc-null, stack overflow and unaligned stack pointer",
+    "DBG-027 a declared cause that disagrees with the rules is visible, never overridden",
+    "DBG-027 the report projection is bounded, virtual-only and does not overclaim",
+    "DBG-027 incomplete or malformed crash contexts are refused fail-closed"
    ]
   },
   {
@@ -1379,6 +1551,17 @@
    ]
   },
   {
+   "file": "tests/deadlock-experiment.test.mjs",
+   "bytes": 2148,
+   "sha256": "10c7f6b1278c026c978a5db2cc9cf2173384c738b6339631118348b66c0fc00f",
+   "titles": [
+    "PER-026 watchdog catches an injected never-resolving task",
+    "PER-026 watchdog refuses invalid windows",
+    "PER-026 bounded experiments run clean or report demonstrated deadlocks",
+    "PER-026 experiment refuses out-of-bound parameters"
+   ]
+  },
+  {
    "file": "tests/debug-coordination.test.mjs",
    "bytes": 3185,
    "sha256": "b7b0e0dbc582907eec7cde9d922f281448ab80c3b0ddeba4bd0c4fa73afae9d1",
@@ -1707,6 +1890,22 @@
    ]
   },
   {
+   "file": "tests/dia-019-ecu-update-provider.test.mjs",
+   "bytes": 9776,
+   "sha256": "860e3b1117b7fa869e3b27e52b563f87b0889b6d8fd1952eb0454492d1aff1ce",
+   "titles": [
+    "the surface is labelled virtual-synthetic and virtual-only",
+    "a declared synthetic provider runs the full authorized update lifecycle",
+    "unauthorized providers are refused with a stated reason and the refusal is recorded",
+    "only declared synthetic providers are admitted; other classes are refused",
+    "physical-target updates are refused with the stated owner-decision reason",
+    "unsigned and unverified packages are refused at open and at authorization",
+    "out-of-bounds inputs are refused with stated reasons",
+    "role gates admit only the declared roles; every role may refuse with a reason",
+    "lifecycle state guards hold and every refusal lands in the bounded ledger"
+   ]
+  },
+  {
    "file": "tests/diag-session-start.test.mjs",
    "bytes": 5781,
    "sha256": "7a32fbb5b9e23f1b4e6e654d63845def9e234b844593b263769a5b1becb4773b",
@@ -1835,6 +2034,17 @@
    ]
   },
   {
+   "file": "tests/distribution-obligations.test.mjs",
+   "bytes": 2393,
+   "sha256": "6be6b99c9e934229ccb3a08a937c29051f5f316ca60e07c1dc1d0d2908749952",
+   "titles": [
+    "the obligation verification executes against the actual inventory",
+    "an open obligation would be reported OPEN, never silently passed",
+    "a second run with the same repository state reproduces the same bytes",
+    "the committed obligations report matches a fresh run"
+   ]
+  },
+  {
    "file": "tests/distribution-public-site.test.mjs",
    "bytes": 3633,
    "sha256": "0232c4078f741fef590dd8d3d03c32b9cb4b4a26eb9a07f5206f54f304b9fed0",
@@ -1933,6 +2143,19 @@
    ]
   },
   {
+   "file": "tests/evidence-package.test.mjs",
+   "bytes": 4735,
+   "sha256": "7cced5f995006b531dc3a7dc4c6ce48b42cb8c53639a0eaa263f7c619d4c22d3",
+   "titles": [
+    "the package is generated, labelled CANDIDATE and Ed25519-signed",
+    "the verification round trip passes and is labelled INTERNAL",
+    "signing is deterministic: the same inputs and key reproduce the same bytes",
+    "tampered artefacts, manifests and signatures are refused",
+    "a key pair mismatch and malformed packages are refused",
+    "the file round trip verifies a written package"
+   ]
+  },
+  {
    "file": "tests/evidence.test.mjs",
    "bytes": 12736,
    "sha256": "d8ef98e5737f7e1d453a4b199c50003d3cb2773ae5583ad621961062622b4bb8",
@@ -2002,6 +2225,32 @@
     "a TESTED feature without a test is rejected",
     "a proposed feature that claims executed tests is rejected",
     "a hand-edited matrix is rejected as stale"
+   ]
+  },
+  {
+   "file": "tests/fibex-profile.test.mjs",
+   "bytes": 5124,
+   "sha256": "6bf476a4aa17a4e7e3b1577896861ace3cfc495f0f41472c2346a7ec51a0c04a",
+   "titles": [
+    "fibex: the admitted draft subset parses and validates",
+    "fibex: root, namespace and version identification are strict",
+    "fibex: structural refusals state their reasons",
+    "fibex: DTD, entities, comments, self-closing tags and non-ASCII are refused",
+    "fibex: budgets and empty profiles are refused"
+   ]
+  },
+  {
+   "file": "tests/fleet-management-surface.test.mjs",
+   "bytes": 4698,
+   "sha256": "c1168712eb1ab15fe9d265ca193ad2242d4cfa480113bb7836dd21c79ab5bc73",
+   "titles": [
+    "the surface is labelled loopback-synthetic and virtual-only",
+    "the fleet inventory and per-target state track commands",
+    "command authorization refuses viewer and unregistered actors with a reason",
+    "real fleet targets are refused: only virtual targets are admitted",
+    "bounded batch operations are atomic: one unknown target applies nothing",
+    "offline targets refuse commands and only administrators mark offline",
+    "refusals are recorded in the decision ledger"
    ]
   },
   {
@@ -2090,6 +2339,116 @@
    ]
   },
   {
+   "file": "tests/hw-board-registry.test.mjs",
+   "bytes": 5446,
+   "sha256": "b5eb3f523eba3abc5029b6b5da81763b09b8abb9f69fb2f7ef5b31ad961a5938",
+   "titles": [
+    "registry seeds the synthetic board inventory and pins every description",
+    "unknown board refusal",
+    "pin verification accepts the registered pin and refuses mismatches",
+    "physical board descriptions are refused with the owner-decision reason",
+    "vendor qualification claims and overlapping memory maps are refused",
+    "registration returns a new versioned registry and refuses duplicates",
+    "canonical JSON is key-order independent",
+    "SoC class vocabulary is closed"
+   ]
+  },
+  {
+   "file": "tests/hw-device-discovery.test.mjs",
+   "bytes": 4285,
+   "sha256": "c87a527a043b66ab335f6d9a21e76120c3eb5c72f8013e337c68cf86da91fc25",
+   "titles": [
+    "discovery enumerates the declared synthetic inventory deterministically",
+    "undeclared devices are refused with unknown-identifier",
+    "undeclared device classes and physical devices are refused",
+    "attach appends declared devices; duplicates and overruns are refused",
+    "physical discovery is always refused with the stated reason",
+    "inventory shape, population and class vocabulary are validated"
+   ]
+  },
+  {
+   "file": "tests/hw-linux-vehicle-computer.test.mjs",
+   "bytes": 6132,
+   "sha256": "030d49f93e4c49e63ff45416c0f08a1217a6ba35f68f4c107ad3b91fd664c34b",
+   "titles": [
+    "virtual Linux vehicle computer declares a process/container-backed lifecycle",
+    "physical vehicle computers are refused with the owner-decision reason",
+    "non-MMU and unknown boards are refused for Linux-class targets",
+    "lifecycle enforces an explicit transition table",
+    "ticks advance cycles; bounded restarts consume budget; never-restart faults the computer",
+    "stimuli validation refuses unknown processes, kinds and overruns",
+    "process declarations validate kind, restart policy and population"
+   ]
+  },
+  {
+   "file": "tests/hw-physical-authorization.test.mjs",
+   "bytes": 3284,
+   "sha256": "6a82772d7193f1f07d696fa3f78ef4ed72ea9588c046ac7f846c1f0bb5a6ed37",
+   "titles": [
+    "virtual targets are admitted with honest virtual-only wording",
+    "physical targets are refused with the stated owner-decision reason",
+    "unknown operations, kinds and malformed requests are refused",
+    "audit trail is bounded and lastDecision reports null when absent"
+   ]
+  },
+  {
+   "file": "tests/hw-safe-state.test.mjs",
+   "bytes": 5439,
+   "sha256": "8f0b88eaffd960e0f7a84ee4c8f3c515dae443b04e1e6686e21db078d2fe1c4b",
+   "titles": [
+    "safe-state model starts NORMAL with zeroed outputs and honest qualification",
+    "e-stop trigger transitions to SAFE_STATE, zeroes outputs and audits",
+    "recovery requires an admitted virtual authorization decision from the HW-023 gate",
+    "physical safe-state targets are refused on every path",
+    "target mismatches and malformed requests are refused",
+    "audit trail is bounded chronologically"
+   ]
+  },
+  {
+   "file": "tests/hw-serial-console.test.mjs",
+   "bytes": 5027,
+   "sha256": "e95699e41c7faf4b359f5e96fadefa3909b99a57e0adb623eef2ca25799f980a",
+   "titles": [
+    "loopback console echoes writes back for bounded reads",
+    "CR line endings are stripped and partial lines are held",
+    "bounded chunk reads never exceed the requested bound",
+    "overrunning and oversized writes are refused whole and counted",
+    "console bounds validate at construction",
+    "physical console claims are refused",
+    "raw consoles refuse line reads; closed consoles refuse everything",
+    "partials beyond the line bound are refused rather than truncated",
+    "console is honest about its loopback transport"
+   ]
+  },
+  {
+   "file": "tests/hw-target-adapters.test.mjs",
+   "bytes": 6450,
+   "sha256": "5a27722fb5ce2ee97d1401d553d4a68d4c0ecbbb7e589186c2c1f57db6bae95a",
+   "titles": [
+    "HW-005 virtual Cortex-A adapter declares profile and capabilities",
+    "HW-005 physical execution claims are refused with the stated reason",
+    "adapters refuse unknown families, cores and unbound boards",
+    "HW-007 virtual x86-64 adapter is host-adjacent and refuses host tooling grants",
+    "HW-008 automotive MCU adapters cover Cortex-M/R with honest qualification statements",
+    "HW-008 MCU interface declares refused physical operations and a virtual implementation",
+    "family vocabulary is closed and statements are honest"
+   ]
+  },
+  {
+   "file": "tests/hw-target-recovery.test.mjs",
+   "bytes": 4648,
+   "sha256": "53b37671fb8426c98ae3c0f60bead7dc5ca23017ef317dca667c4bffdcc64c7c",
+   "titles": [
+    "recovery session opens disconnected with a bounded retry budget",
+    "bounded retries: failed probes consume the budget then fail the session",
+    "successful reconnect re-verifies identity and connects only on a match",
+    "probes without identity are refused: re-verification is mandatory",
+    "re-arm is bounded and never relaxes identity",
+    "physical target recovery is refused; malformed inputs are rejected",
+    "disconnect returns to DISCONNECTED with a fresh attempt count"
+   ]
+  },
+  {
    "file": "tests/i18n-browser.test.mjs",
    "bytes": 4274,
    "sha256": "160ae7f549c90ca07585d3e2e7057a3bf69d06cf7480b086f4e0a0623bbcea4a",
@@ -2151,6 +2510,29 @@
    ]
   },
   {
+   "file": "tests/internal-assessment.test.mjs",
+   "bytes": 3885,
+   "sha256": "7bdac452b9393f780745682115c40059c6fee3e379c478fb36a6e1963359ee1c",
+   "titles": [
+    "the framework is internal: no external assessor and the owner decision is recorded",
+    "the request, intake and record lifecycle runs with role gates",
+    "negative results are recorded verbatim like any other result",
+    "the recorded artefact is deterministic and carries the INTERNAL label",
+    "the committed internal assessment record matches a fresh run"
+   ]
+  },
+  {
+   "file": "tests/interrupt-visualization.test.mjs",
+   "bytes": 5071,
+   "sha256": "3b50a3472084072405434d4438e0533e0a882fc59854211e92d0e13161849f4a",
+   "titles": [
+    "DBG-021 nested interrupt entry/exit is modelled with latency and depth",
+    "DBG-021 interrupt observations are explicitly distinct from fault-injection kinds",
+    "DBG-021 the interrupt view bounds lanes and keeps latency markers explicit",
+    "DBG-021 invalid interrupt sequences are refused with a stated reason"
+   ]
+  },
+  {
    "file": "tests/lab.test.mjs",
    "bytes": 5660,
    "sha256": "9f45029d48372d1db6e0f448a954a515794d549f05a69eee1abf5e876eae01b3",
@@ -2171,6 +2553,20 @@
    ]
   },
   {
+   "file": "tests/large-dataset.test.mjs",
+   "bytes": 3715,
+   "sha256": "97f2e5a6f3569b4aee38f3f9bd775fa3486fa6bbfef9c4eb4defc48684ee0152",
+   "titles": [
+    "DAT-020 generator is deterministic for the same seed",
+    "DAT-020 generator honours declared scale, bounds and ranges",
+    "DAT-020 generator refuses out-of-bound inputs",
+    "DAT-020 multi-megabyte scale is reachable within the admitted bound",
+    "DAT-020 statistics describe every signal",
+    "DAT-020 LCG helper is bounded and repeatable",
+    "DAT-020 benchmark runs the documented legs and reports honestly"
+   ]
+  },
+  {
    "file": "tests/layout-recovery.test.mjs",
    "bytes": 4512,
    "sha256": "0999a4c85de2d5a80ac0e6fb964b54ccb0dc627afc82a35c4c53df1dd60ba6eb",
@@ -2181,6 +2577,17 @@
     "failed explicit removal stops further automatic layout retention",
     "inspect is read-only and requires the reviewed layout identity",
     "layout retention verifies write and removal read-back before reporting success"
+   ]
+  },
+  {
+   "file": "tests/licence-compatibility.test.mjs",
+   "bytes": 2009,
+   "sha256": "12e0b995f929a4a64b60c35c4a89b2af9b759303aeaa31efcd61d0d6dffe54a7",
+   "titles": [
+    "the compatibility validation runs across the committed dependency set",
+    "copyleft and unknown expressions are reported incompatible-pending-review",
+    "a second run with the same lockfile reproduces the same bytes",
+    "the committed compatibility report matches a fresh run"
    ]
   },
   {
@@ -2204,6 +2611,16 @@
     "malformed and prototype-bearing records are refused",
     "an admitted record is checked but never approved by the checker",
     "planned desktop candidates are plan metadata and never admission records"
+   ]
+  },
+  {
+   "file": "tests/licence-review.test.mjs",
+   "bytes": 1545,
+   "sha256": "a885f860da1ebb92ffec1a237816af4a63131c66f6064f0ce968a9ab7eb89ee1",
+   "titles": [
+    "the licensing review executes the lockfile scan and records honest findings",
+    "a second run with the same inputs reproduces the same bytes",
+    "the committed review artefact matches a fresh run"
    ]
   },
   {
@@ -2675,6 +3092,21 @@
    ]
   },
   {
+   "file": "tests/ota-deployment-surface.test.mjs",
+   "bytes": 6556,
+   "sha256": "cea8252605c1c009dbf4a396bd8cf8dc97ad6abdf15a763c8b6d670f8f9973b1",
+   "titles": [
+    "the surface is labelled loopback-synthetic and virtual-only",
+    "a digest-pinned campaign runs the full staged rollout state machine",
+    "only the administrator role may admit; every refusal states a reason and is recorded",
+    "non-synthetic target classes and unpinned artefacts are refused",
+    "stage shares must rise strictly and end at 100 percent",
+    "rollback requires linkage and an administrator; the refusal is recorded",
+    "refusing a campaign is role-open but needs a stated reason",
+    "unknown campaigns and duplicate ids are refused, and gates are published"
+   ]
+  },
+  {
    "file": "tests/p01-live.test.mjs",
    "bytes": 1663,
    "sha256": "7d72e2f5359ef4402648770dbbb3b687c6614d3f29565b2a7215c184c65f9a0b",
@@ -2840,6 +3272,95 @@
    ]
   },
   {
+   "file": "tests/pkg-013-update-check.test.mjs",
+   "bytes": 3831,
+   "sha256": "7d7309d9dc65e23013b53293fad90db8e7a6608e405294c2f30f8245d3192b9a",
+   "titles": [
+    "update check lifecycle over the pinned candidate manifest",
+    "update check refuses unpinned, malformed and untrusted sources"
+   ]
+  },
+  {
+   "file": "tests/pkg-014-apply-update.test.mjs",
+   "bytes": 5308,
+   "sha256": "836e11a2bcbdd00bf0f3046293246fc7fed2d19f9e1c094cce6287c202892faf",
+   "titles": [
+    "apply verifies signature and digest before applying, then swaps atomically",
+    "apply refuses any signature, digest, pin or layout mismatch without touching state",
+    "apply refuses a second revision whose retained directory was corrupted"
+   ]
+  },
+  {
+   "file": "tests/pkg-015-rollback.test.mjs",
+   "bytes": 3834,
+   "sha256": "1479c6090f3ac253fceb319660a6572c6c5de3d304e2822ba28274a1bccb3cc7",
+   "titles": [
+    "rollback restores a retained previous revision with identity re-verification",
+    "rollback refuses missing, inconsistent or unretained state",
+    "rollback refuses an empty root and staging residue"
+   ]
+  },
+  {
+   "file": "tests/pkg-019-container-distribution.test.mjs",
+   "bytes": 3718,
+   "sha256": "d9f46f3005c5b5b7fc2f211ed6599c80a564b079882839aa1a161741cf9676f3",
+   "titles": [
+    "definition pins the Dockerfile and verifies against exact input bytes",
+    "verification refuses missing inputs, unsafe Dockerfiles and push claims",
+    "build attempt records an honest refusal when Docker is unavailable"
+   ]
+  },
+  {
+   "file": "tests/pkg-020-self-host-deploy.test.mjs",
+   "bytes": 3945,
+   "sha256": "86b5a646e91a7abf228adbcadaefa3d87cafd87bb519572b01c572f89cf68b24",
+   "titles": [
+    "deployment verifies before materialising and validates after",
+    "deployment refuses tampered archives, broken sums and drifted layouts"
+   ]
+  },
+  {
+   "file": "tests/pkg-023-upgrade.test.mjs",
+   "bytes": 3704,
+   "sha256": "0984e22f17f52acd2e087d90b893e38daf3fb70822423c81a078268a8bb8334e",
+   "titles": [
+    "end-to-end upgrade: install, check, upgrade, verify state",
+    "a second run with the same inputs reproduces the recorded upgrade result"
+   ]
+  },
+  {
+   "file": "tests/pkg-024-rollback.test.mjs",
+   "bytes": 2997,
+   "sha256": "212cc0430442c8dec72ef63bc7f13775bc294bf58f503120c1d8fe245f399631",
+   "titles": [
+    "end-to-end rollback restores the retained revision after an upgrade",
+    "a second run with the same inputs reproduces the recorded rollback result"
+   ]
+  },
+  {
+   "file": "tests/pkg-025-uninstall.test.mjs",
+   "bytes": 3141,
+   "sha256": "35714de23f67c0605b67483c6713a087a022d2619de9a81e5efb02623bf5444f",
+   "titles": [
+    "uninstallation removes the managed layout and validates no residue",
+    "uninstallation refuses unmanaged content and absent roots",
+    "a second run with the same inputs reproduces the recorded uninstall result"
+   ]
+  },
+  {
+   "file": "tests/postmortem-checkpoint.test.mjs",
+   "bytes": 7444,
+   "sha256": "9a920f5fb90ffdc9e52c275c2723bcfdb5ee5749457db69d9d7f0e0da0737387",
+   "titles": [
+    "DBG-029 a virtual checkpoint pins SHA-256 artifacts and admits cleanup validation",
+    "DBG-029 cleanup validation stays PENDING with a stated reason until cleanup is validated",
+    "DBG-029 artifact re-verification refuses altered, missing or extra artifacts",
+    "DBG-029 physical targets are refused by the checkpoint contract with a stated reason",
+    "DBG-029 recoverDebugState admits a compatible verified virtual post-mortem checkpoint",
+    "DBG-029 without a checkpoint, for physical targets or on incompatible contracts recovery stays refused"
+   ]
+  },
+  {
    "file": "tests/pre-region-focus.test.mjs",
    "bytes": 2294,
    "sha256": "cc8de221259cd666bb70721645d9d4e6850f09f905accafbfe43d2e970f7ef9d",
@@ -2894,11 +3415,14 @@
   },
   {
    "file": "tests/project-migration.test.mjs",
-   "bytes": 1750,
-   "sha256": "114efcf966d59cc1fe976763b63568ab1b357e0b345cdd9ada4cd17ae6640e1f",
+   "bytes": 5404,
+   "sha256": "fa4a79f20595f7bdea3be8d2d00456af98873f479ef24c46b029b82cca7cd0fc",
    "titles": [
     "versioned migration admission preserves a valid v1 configuration and exact input identity",
-    "migration admission refuses invented versions, unsupported targets and malformed configurations"
+    "migration admission refuses invented versions, unsupported targets and malformed configurations",
+    "the legacy nine-field configuration migrates deterministically through studio admission",
+    "apply writes the canonical candidate, verifies its digest and refuses an existing output",
+    "the command line previews, applies and reports usage errors"
    ]
   },
   {
@@ -3072,6 +3596,16 @@
    ]
   },
   {
+   "file": "tests/rel-019-signed-manifest.test.mjs",
+   "bytes": 5696,
+   "sha256": "ab05dbd868960958fc8f0b1eaacdfa2cacf769a9feb241addb3690e03f6ab411",
+   "titles": [
+    "signed manifest verifies, detects tampering and refuses the wrong key",
+    "identical inputs reproduce the signed manifest byte for byte",
+    "keygen, sign-artifact and verify-artifact CLI round trip, with tamper refusal"
+   ]
+  },
+  {
    "file": "tests/release-record.test.mjs",
    "bytes": 4903,
    "sha256": "7a980a0195f179606f02e7972d91bef7fe74c263235fb960b37754081fa860c8",
@@ -3177,6 +3711,18 @@
     "CR-006 expiry boundary is a candidate only",
     "CR-006 preserves holds, active records and required evidence",
     "CR-006 rejects invalid classes, times and policy bounds"
+   ]
+  },
+  {
+   "file": "tests/rtos-task-awareness.test.mjs",
+   "bytes": 4990,
+   "sha256": "a3f8294306e5ae3dec198594cee123300bf19137beebf7b0805dcd96f7ce2db3",
+   "titles": [
+    "DBG-019 fixed-priority scheduling produces explicit reasoned transitions",
+    "DBG-019 scheduling summary counts context switches and per-task shares honestly",
+    "DBG-019 task observations integrate into an admitted measurement session as lifecycle task events",
+    "DBG-019 the debug view surfaces RTOS observations without inventing scheduler behaviour",
+    "DBG-019 invalid schedules are refused with a stated reason"
    ]
   },
   {
@@ -3362,6 +3908,28 @@
    ]
   },
   {
+   "file": "tests/safety-approval.test.mjs",
+   "bytes": 4893,
+   "sha256": "a000b8064d9354f96c87748750e808d613bbff2bd6469f4c8d31e9a6bece6f2b",
+   "titles": [
+    "SAF-027 virtual role matrix gates approvals with stated reasons",
+    "SAF-027 safety lead approval is signed, verified and labelled INTERNAL",
+    "SAF-027 refusal paths: role gate, wrong key, tampered record, time order"
+   ]
+  },
+  {
+   "file": "tests/safety-case-sotif.test.mjs",
+   "bytes": 7117,
+   "sha256": "82b0aba7f794e01b53fef89dd29cca96433c69a9e139abef3aa044791cdddb08",
+   "titles": [
+    "SAF-019 supported case evaluates from root claim through fresh evidence",
+    "SAF-019 stale evidence is refused, not silently supported",
+    "SAF-019 unsupported arguments and unresolved children are refused",
+    "SAF-025 scenario workflow reports unknown-unsafe gaps and event workflow advances",
+    "SAF-025 SOTIF refuses invalid transitions, regressions and unresolved references"
+   ]
+  },
+  {
    "file": "tests/safety-evidence-binding.test.mjs",
    "bytes": 5331,
    "sha256": "717bee026a5c4b26d7d1307581f431773540c9d8d3a25646a027a389ece0d50e",
@@ -3370,6 +3938,39 @@
     "foreign identity, empty links and duplicate references stay explicit",
     "invalid identity and malformed references are rejected without mutation",
     "binding is deterministic, ordered and does not accept evidence"
+   ]
+  },
+  {
+   "file": "tests/safety-fmea.test.mjs",
+   "bytes": 5780,
+   "sha256": "468b942faaf86c510c782af143ee3990f4a717720b751c851fcc023056040f8e",
+   "titles": [
+    "SAF-012 FMEA scoring rules are deterministic and hand-computed",
+    "SAF-012 ranking and detection priority order follow documented rules",
+    "SAF-012 FMEA refuses invalid scores, duplicates, stale revisions and unknown fields",
+    "SAF-013 FMEDA diagnostic coverage math is hand-computed",
+    "SAF-013 FMEDA supplements must cover every FMEA mode exactly once"
+   ]
+  },
+  {
+   "file": "tests/safety-mechanisms-dependent-failure.test.mjs",
+   "bytes": 5987,
+   "sha256": "b399753136e2971d8ee88b91a5e1fd1c9bcb8c078b095a2367fdab27d4eb8657",
+   "titles": [
+    "SAF-011 mechanism state coverage is hand-computed",
+    "SAF-011 mechanisms refuse unknown kinds, foreign states, bad coverage and stale revisions",
+    "SAF-015 CCF beta-factor model is hand-computed",
+    "SAF-015 dependent failure refuses bad beta, unresolved resources and duplicates"
+   ]
+  },
+  {
+   "file": "tests/safety-metrics.test.mjs",
+   "bytes": 3582,
+   "sha256": "6985479886f140401436a2044409492c8aecbdad48a51054c49de7aeaebf7600",
+   "titles": [
+    "SAF-016 PMHF and spurious-trip aggregates are hand-computed",
+    "SAF-016 verdicts flip honestly and null targets are declared",
+    "SAF-016 metric input refuses identity mismatch, bad rates and forged fields"
    ]
   },
   {
@@ -3390,6 +3991,16 @@
     "HARA report bounds repeated allocation expansion before producing a report",
     "SAF-021 offline declared impact follows old and new item, hazard and goal links",
     "SAF-021 unchanged declarations, changed binding and refused comparisons"
+   ]
+  },
+  {
+   "file": "tests/safety-reference-cases.test.mjs",
+   "bytes": 2764,
+   "sha256": "bb891759943b6723c5031ad832a89da08d3a977172f3e78873f83f534284e9e2",
+   "titles": [
+    "SAF-028 all reference cases pass against the real pipeline",
+    "SAF-028 a second run reproduces the recorded result exactly",
+    "SAF-028 wrong expectations are recorded as honest failures, not hidden"
    ]
   },
   {
@@ -3689,6 +4300,27 @@
    ]
   },
   {
+   "file": "tests/source-folding.test.mjs",
+   "bytes": 4158,
+   "sha256": "909973c1ef8ba8664fd1f2c66145e44eb748d6eb4788896722231bf4cc73d7da",
+   "titles": [
+    "indentation, brace and symbol ranges are computed deterministically",
+    "fold state round-trips canonically and refuses malformed states",
+    "opt-in retention persists fold state and refuses stale or changed copies"
+   ]
+  },
+  {
+   "file": "tests/source-history.test.mjs",
+   "bytes": 3982,
+   "sha256": "2f6128c359175783e206c7d7b8fbf62ba06c4debac032403f7f54167451696f5",
+   "titles": [
+    "revision lineage records ordered entries with parents and messages",
+    "digest-identity diffs report identical, changed and unknown revisions",
+    "staleness refusal blocks saving over a moved lineage",
+    "invalid revisions, digests, parents, messages and overflow are refused"
+   ]
+  },
+  {
    "file": "tests/source-trace.test.mjs",
    "bytes": 7005,
    "sha256": "f04727875893e13bfee06328d350cc21439e649912df1013e1358bd9d4baf0b6",
@@ -3722,6 +4354,30 @@
    ]
   },
   {
+   "file": "tests/sso-identity-provider.test.mjs",
+   "bytes": 8011,
+   "sha256": "6d0914b7f7d9b57655c928a1a94cda097009a4a583bec3459442b515b8c950de",
+   "titles": [
+    "the provider is a loopback synthetic identity provider, not a production IdP",
+    "clients register on loopback redirects only",
+    "the authorization-code flow issues and validates an id_token",
+    "token validation fails closed on every forged, expired or misbound token",
+    "role mapping feeds the existing collaboration credential handling without escalation",
+    "the bearer authenticator is fail-closed for anything but a fully valid token"
+   ]
+  },
+  {
+   "file": "tests/startup-budgets.test.mjs",
+   "bytes": 2604,
+   "sha256": "9fe405bae92877a31369c430a884ed4bd5aee27474a0ef9ae6f900b2cb849358",
+   "titles": [
+    "PER-003 deriveStartupBudget computes p50/p95/max and a proposed limit",
+    "PER-003 percentile matches the shared harness semantics",
+    "PER-003 derivation refuses invalid inputs with stated reasons",
+    "PER-003 campaign records measured families and honest proposal labels"
+   ]
+  },
+  {
    "file": "tests/storage.test.mjs",
    "bytes": 11895,
    "sha256": "7aabfb5823a5d281de48a73529b0b5d8f3daf64d71335a20e1bfc11fd2431b0e",
@@ -3737,6 +4393,66 @@
     "PRJ-006 durable workspace saves independently of single projects and restores previous revisions",
     "workspace admission, size, stale revision, and corrupt recovery preserve durable state",
     "trusted workspace CLI round-trips a portable collection, refuses stale writes and restores"
+   ]
+  },
+  {
+   "file": "tests/stu-3d-002-views.test.mjs",
+   "bytes": 10834,
+   "sha256": "95dadfbc73bf9e5780dde57e30a78f72c524b471d845c07a39d837867e1861f8",
+   "titles": [
+    "STU-3D-002: the view catalog provides transparent, isolated, exploded and architecture overlay views",
+    "STU-3D-002: every view toggles on the renderer and the engineering state is unchanged",
+    "STU-3D-002: isolation is an explicit component state that survives view toggles",
+    "STU-3D-002: exploded and isolated assembly views project exact visibility without mutating parts",
+    "STU-3D-002: authored geometry carries explode offsets and transparent roles for the view modes"
+   ]
+  },
+  {
+   "file": "tests/stu-3d-003-gltf-import.test.mjs",
+   "bytes": 8379,
+   "sha256": "c88fc176d81c4f0f4a5b740fe26f45862e3063b7125f6670216da2b0af56a3b2",
+   "titles": [
+    "STU-3D-003: a valid admitted asset imports with units and component mappings",
+    "STU-3D-003: declared source units are converted to metres, including anchors",
+    "STU-3D-003: missing or invalid component mappings are refused, never guessed",
+    "STU-3D-003: admission limits are enforced on size, triangles, anchors, nodes and buffers"
+   ]
+  },
+  {
+   "file": "tests/stu-3d-006-adaptive-graphics.test.mjs",
+   "bytes": 12997,
+   "sha256": "6a7ee3763f48ee9834a24a6bea54227aed4a4f939beb2f4b27fd24cb338d6527",
+   "titles": [
+    "STU-3D-006: adaptive quality selects an honest tier from advisory host hints",
+    "STU-3D-006: sustained frame rates degrade and recover the tier within budget",
+    "STU-3D-006: geometry detail follows the quality tier",
+    "STU-3D-006: non-3D fallback resolution keeps equivalent component controls",
+    "STU-3D-006: the software-host renderer degrades every requested configuration honestly",
+    "STU-3D-006: renderer failure recovery ends in a loud fallback state, never a silent drop"
+   ]
+  },
+  {
+   "file": "tests/stu-3d-007-cameras.test.mjs",
+   "bytes": 12555,
+   "sha256": "18f7554d1ac8de64cd1f78ac457a80bb5d238f98e0b493eceead04f18f2cea7f",
+   "titles": [
+    "STU-3D-007: cockpit, chase and engineering cameras are declared and validate",
+    "STU-3D-007: camera transitions are deterministic, bounded and land exactly on the destination",
+    "STU-3D-007: the live renderer lands exactly on the preset contract",
+    "STU-3D-007: the interior cockpit eye position follows the vehicle kind",
+    "STU-3D-007: XR is optional, explicitly declared and never claimed as qualified",
+    "STU-3D-007: cockpit widgets bind declaratively and never invent values"
+   ]
+  },
+  {
+   "file": "tests/systemview-interop.test.mjs",
+   "bytes": 5335,
+   "sha256": "ca22618b2353da7d4a1ba52d775d0a132388bb01d1187e9b6c2bea30eb12e555",
+   "titles": [
+    "DBG-026 a documented synthetic SystemView-style stream ingests with honest counts",
+    "DBG-026 the interoperability boundary is stated and never claims SEGGER conformance",
+    "DBG-026 ingested streams project into thread timelines and interrupt surfaces",
+    "DBG-026 malformed, unbalanced or unadmitted streams are refused with a stated reason"
    ]
   },
   {
@@ -3764,6 +4480,17 @@
    ]
   },
   {
+   "file": "tests/tco-model.test.mjs",
+   "bytes": 2918,
+   "sha256": "a3a310fcdc56b4dd26d26b8e38c85eef8433b29f8b0cdd49dd33962cdb6e6d5f",
+   "titles": [
+    "the annuity factor matches the published formula",
+    "the option NPV is upfront plus one-off licence plus the discounted annual stream",
+    "the comparison ranks deterministically and refuses mixed currency",
+    "out-of-domain inputs are refused, never clamped"
+   ]
+  },
+  {
    "file": "tests/test-discovery.test.mjs",
    "bytes": 2560,
    "sha256": "c6074ea642ce1d7a023313c2fdc9567ba64a0acebcd18a06ed542e5aafa43f00",
@@ -3773,6 +4500,34 @@
     "runner propagates real nested suite failures",
     "runner supports repository-relative fixture paths from another caller directory",
     "long suite lists preserve order and stay within the command budget"
+   ]
+  },
+  {
+   "file": "tests/thread-visualization.test.mjs",
+   "bytes": 4755,
+   "sha256": "53d4745fcb1dbe7f8c5c5a5f719cbadf2bcb66e469389c90d4abcee38871f49c",
+   "titles": [
+    "DBG-020 an RTOS timeline projects into bounded thread lanes",
+    "DBG-020 open segments stay open and out-of-window segments are excluded, never invented",
+    "DBG-020 truncation is visible when a lane exceeds the per-lane bound",
+    "DBG-020 a SystemView-style stream projects through the documented derivation",
+    "DBG-021-free negatives: invalid thread inputs are refused with a stated reason"
+   ]
+  },
+  {
+   "file": "tests/timing-stack-wcet.test.mjs",
+   "bytes": 6227,
+   "sha256": "df73217767f5e76ee45e8f99a98bc5051ae5cf2dfa0f5dc385316e5a55a0b2d6",
+   "titles": [
+    "TIM-010 projects a bounded task stack model from virtual applications",
+    "TIM-010 high-water estimation is deterministic and budget-aware",
+    "TIM-010 over-budget and out-of-model observations are reported honestly",
+    "TIM-010 boundary record is honest",
+    "TIM-017 WCET follows the documented conservative formula",
+    "TIM-017 unbounded loops are INCONCLUSIVE, never guessed",
+    "TIM-017 budget exceedance and missing budgets are reported",
+    "TIM-017 refuses invalid task inventories",
+    "TIM-017 boundary record states decision 8 honestly"
    ]
   },
   {
@@ -4327,6 +5082,77 @@
     "W3-DAT export is canonical, deterministic and re-imports fail-closed",
     "W3-DAT retention review delegates to the admitted policy and never deletes",
     "W3-DAT store bounds reject oversized inventories"
+   ]
+  },
+  {
+   "file": "tests/w3-debug-adapters.test.mjs",
+   "bytes": 5929,
+   "sha256": "461500400c9a7076d6d2b9dc56b6e36eff1b955361ee375876fd39947d389d2c",
+   "titles": [
+    "the tool report is validated and an unavailable report must state its reason",
+    "an absent tool refuses hardware opens with a stated reason and never fabricates",
+    "virtual-target operation paths work through both adapters",
+    "an executed probe that found the tool admits a structural hardware open",
+    "adapter commands outside the closed set are refused",
+    "host tool detection is executed and reports availability honestly"
+   ]
+  },
+  {
+   "file": "tests/w3-debug-breakpoint-conditions.test.mjs",
+   "bytes": 2289,
+   "sha256": "f191a3cc586c6813311635825f60c45fe9ee693d826b326bfa243c06a4e53321",
+   "titles": [
+    "plain breakpoint lines keep the existing normalized shape",
+    "conditional breakpoints normalize with validated conditions",
+    "malformed break conditions are refused (fail closed)"
+   ]
+  },
+  {
+   "file": "tests/w3-debug-dap.test.mjs",
+   "bytes": 13895,
+   "sha256": "32ede5839be72a8c35dd82e9469a95d95c4b2228ff77fb38e03cb12203f27e40",
+   "titles": [
+    "initialize, configurations and launch establish a virtual ECU target",
+    "launch refuses an unknown target ECU and a missing configuration (fail closed)",
+    "setBreakpoints binds deterministic tick breakpoints with optional conditions",
+    "break conditions validate against the bounded watch-expression grammar",
+    "continue stops at the declared breakpoint tick and emits a stopped event",
+    "continue pauses on a satisfied conditional breakpoint",
+    "continue refuses to fabricate a stop beyond the bounded tick window",
+    "stepIn and stepOut advance the virtual target within bounded ticks",
+    "stackTrace, scopes and variables expose the virtual inspection surface",
+    "unknown commands and unknown threads are refused, never guessed",
+    "the request population is bounded and disconnect terminates the session",
+    "the stdio server frames messages with DAP Content-Length encoding",
+    "the server refuses to start without the virtual-debug authorization",
+    "the server drives a full virtual DAP session end to end over stdio",
+    "the server fails closed on a malformed frame with a stated reason"
+   ]
+  },
+  {
+   "file": "tests/w3-debug-inspection.test.mjs",
+   "bytes": 9034,
+   "sha256": "2643d4715bb6f8c508cc9b41c5accf219a1bc1456f678efd3194be430b3d952c",
+   "titles": [
+    "DBG-014: the virtual register set is bounded, deterministic and simulated",
+    "DBG-014: unnormalized configurations and unknown ECUs are refused",
+    "DBG-015: the admitted virtual memory map is declared and bounded",
+    "DBG-015: bounded reads work inside admitted ranges with derived or supplied backing",
+    "DBG-015: reads outside admitted ranges and oversized reads are refused",
+    "DBG-016: the virtual disassembly projection is bounded, synthetic and honest",
+    "DBG-016: real disassembly refuses with a stated reason when the tool is absent",
+    "DBG-016: when the host toolchain is present, a compiled fixture disassembles honestly"
+   ]
+  },
+  {
+   "file": "tests/w3-debug-target-limits.test.mjs",
+   "bytes": 3044,
+   "sha256": "60dc0e3bcf40850f613c90931866fca82b7f0b099f869cb13defa20ed5c75607",
+   "titles": [
+    "every declared target class validates to a complete limitation record",
+    "unknown classes, duplicates and empty lists are refused (fail closed)",
+    "the surfaced report follows the compatibility/limitation reporting convention",
+    "an incomplete or tampered record can never be surfaced"
    ]
   },
   {

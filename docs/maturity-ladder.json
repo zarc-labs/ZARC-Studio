@@ -5,7 +5,7 @@
     "requirements/register.json": "3cdcbf5b3368d177ecb80e682281b75ba0c247b18bf840dee8fe32ac915ecbe5",
     "requirements/trace.json": "fa9cb23ff2191e4d8951e1a0d41aedfef9c586d631fe85998279741aed787d7f",
     "requirements/features.json": "61e605c3151ade1277886b146cf73b9bf879b011961a6f783712e239f50741e1",
-    "requirements/tasks.json": "eef059bacfb2b83b62453d7fbfc9002b27466da2b08af01941aa03ee09a2566d",
+    "requirements/tasks.json": "5b03b1e0116875ee09d2a6581e7565f511734512e69aee4636e961e9124e6e0b",
     "requirements/evidence.json": "96912138ee5f2960e42977fd11f319f282b1b2ce075755b03c33ecfc59f0d3a0",
     "sdk/sdk-manifest.json": "2c855d7662dcdcd6ddaa5280b56cf5fcd36b02ad941240186852cb9bc3538c17"
   },
@@ -674,7 +674,9 @@
       "features": [
         "STU-FEAT-003"
       ],
-      "tasks": [],
+      "tasks": [
+        "AST-002"
+      ],
       "chain": {
         "requirement": "LINKED",
         "architecture": "MISSING",

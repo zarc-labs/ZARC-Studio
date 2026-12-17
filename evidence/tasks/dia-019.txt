@@ -1,0 +1,42 @@
+DIA-019 -- Implement authorized ECU update provider interfaces.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Implementation: virtual, bounded, fail-closed authorized ECU update provider surface in
+services/ecu-update-provider.mjs (createEcuUpdateService). Declared synthetic provider
+registration and role-gated admission (registerProvider/authorizeProvider; only
+providerClass 'synthetic' is admitted, per owner decision 1); role-gated update-session
+lifecycle over virtual ECUs (openSession DRAFT -> authorizeSession AUTHORIZED ->
+installSession INSTALLING/COMPLETED, with refuseSession REFUSED and rollbackSession
+ROLLED_BACK paths); synthetic package verification binding signature = sha256 of
+providerId|verificationKey|packageSha256 (exported as syntheticPackageSignature so a
+reviewer can reproduce it); bounded in-memory decision ledger (512 entries) in which
+every refusal is recorded with a code and a stated reason, so a refusal is always a
+recorded run. Classified in the architecture/boundaries.json services layer;
+docs/architecture-boundaries.md regenerated (14 layers, 874 classified files, 1484 edges).
+Mandatory refusals demonstrated (all return {ok:false, code, reason} and land in the ledger):
+- unauthorized providers: unknown provider or provider not authorized -> PROVIDER_REFUSED
+  with a stated reason ("is not an admitted synthetic ECU update provider");
+  providerClass other than 'synthetic' -> PROVIDER_REFUSED citing owner decision 1.
+- physical-target updates: targetKind 'physical' -> PHYSICAL_TARGET_REFUSED citing owner
+  decision 12 and STU-SAFE-001 read-only defaults for physical targets (HW-011 stays open);
+  unknown targetKind -> SESSION_REFUSED stating the recognised kinds.
+- unsigned/unverified packages: missing/empty signature or signature not matching the
+  provider verification key -> PACKAGE_UNVERIFIED with a stated reason; checked at both
+  session open and session authorization (fail-closed at the gate).
+- out-of-bounds inputs: over-length identifiers, non-hex digests, unknown request keys,
+  duplicate sessionId, session-limit exhaustion -> SESSION_REFUSED / PROVIDER_REFUSED with
+  stated reasons; role gates refuse viewer/contributor outside their admitted roles.
+Commands run:
+- node --test tests/dia-019-ecu-update-provider.test.mjs -- tests 9, pass 9, fail 0,
+  cancelled 0, skipped 0 (happy path lifecycle + rollback, and every refusal path above).
+- python tools/architecture.py -- "14 layers, 874 classified files, 1484 edges; publication consistent" (exit 0).
+- python tools/tasks.py --generate && python tools/maturity.py --generate && python tools/tasks.py --
+  "1207 tasks; 1191 implemented or better; ... publications consistent; 0 ready" (exit 0).
+- python tools/verify.py -- "71 unique requirements; 9 tested; 0 accepted; publication consistent" (exit 0).
+Limitations: virtual-only per owner decision 2026-12-17 decisions 1 and 12; synthetic
+providers and virtual ECUs only; no real ECU, fleet, cloud service or vehicle deployment
+is claimed, reachable or implied; package verification is a synthetic local integrity
+binding, not a public trust chain or cryptographic qualification; physical targets keep
+read-only defaults and are refused. Mode is labelled VIRTUAL_SYNTHETIC in every result.
+This is an internal interface implementation for the task register, not production
+firmware-update infrastructure.

@@ -1,0 +1,5 @@
+PRO-005 -- Prepare the prototype bill of materials.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+docs/prototype/prototype-bill-of-materials.md: definition artifact per owner decision 11 (docs/governance/owner-decisions-2026-12-17.md). Category-level BOM structure (zonal controller nodes, network gateway, sensing periphery, actuation periphery, power distribution, safety equipment, instrumentation), each category tied to the virtual reference element it would represent (PRO-001 sections 2-3). Quantities are planning placeholders derived from the virtual topology (three zonal nodes, one gateway), not procurement decisions. No prices, quotes, vendor names or part numbers are fabricated or claimed; list-price tiers are public categories only.
+Limitations: documentation-only; no hardware selected, procured or built; no supply-chain data exists in the repository and none is invented; physical qualification remains open.

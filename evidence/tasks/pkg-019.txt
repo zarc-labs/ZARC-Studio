@@ -1,0 +1,15 @@
+PKG-019 -- Implement headless container distribution.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Implementation:
+- containers/zarc-studio-headless/Dockerfile (headless container distribution definition).
+- tools/container-distribution.mjs (tooling): buildDefinition() pins the Dockerfile digest (and optionally the source distribution zip digest) plus the exact source revision; verifyDefinition() re-checks every pinned input byte-for-byte and refuses unsafe/duplicate paths, missing inputs, digest mismatches and any push claim; validateDockerfile() refuses remote-script piping and remote ADD fetches; attemptBuild() runs a local docker build ONLY when the Docker CLI exists and the daemon answers, otherwise records an honest refusal. Nothing is ever pushed; built/pushed stay false until an actual build is attempted and recorded.
+Test executed: node --test tests/pkg-019-container-distribution.test.mjs -> tests 3, pass 3, fail 0:
+- "definition pins the Dockerfile and verifies against exact input bytes"
+- "verification refuses missing inputs, unsafe Dockerfiles and push claims"
+- "build attempt records an honest refusal when Docker is unavailable"
+CLI run end-to-end (temporary root containing the containers/ definition and a fixture source zip):
+- define --revision a88aca2f4eab5842144c736c9ba844581717b382 --zip dist.zip -> definition {"schema":"zarc-studio.container-distribution/1","image":"zarc-studio-headless","revision":"a88aca2f...","build":{"tag":"zarc-studio-headless:a88aca2f4eab"},"built":false,"pushed":false}
+- verify --definition ... -> {"verified":true,"inputs":2,"built":false,"pushed":false,"acceptance":"NOT RUN"}
+- build --definition ... (HONEST REFUSAL, the recorded outcome): {"schema":"zarc-studio.container-build-result/1","built":false,"pushed":false,"refusal":"Docker CLI or daemon unavailable (template: version:1:2: executing \"version\" at <.ServerVersion>: can't evaluate field ServerVersion in type system.versionInfo); no image was built or pushed"}. Observed environment: Docker CLI 29.4.2 present (desktop-linux context) but the daemon probe did not answer, so no image was built. This refusal is recorded honestly; no docker build success is claimed.
+Limitations: definition and verification are implemented and executed; no image was built or pushed in this environment; no registry publication, no platform or product acceptance claim; acceptance NOT RUN.

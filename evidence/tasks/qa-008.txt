@@ -1,0 +1,11 @@
+QA-008 -- Perform licensing review.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Executable licensing review implemented in tools/licence-review.mjs (runLicensingReview builds a deterministic INTERNAL-MECHANICAL review over the committed dependency inventory from tools/licence.mjs plus the docs/licences.md currency check; reviewClass INTERNAL-MECHANICAL, legalDetermination=false, legalOwnerEngaged=false). Artefact written to evidence/licensing-review-2026-12-17.json; re-runs are byte-identical.
+Commands run:
+- node tools/licence.mjs --check -- exit 0, lockfile licence inventory check passed
+- node tools/licence-review.mjs --write -- wrote evidence/licensing-review-2026-12-17.json
+- node tools/licence-review.mjs --check -- exit 0, stored artefact matches fresh computation
+- node --test tests/licence-review.test.mjs -- all tests passed
+Findings (honest): single direct dependency @babylonjs/core under Apache-2.0; transitive inventory Apache-2.0 only; no GPL/AGPL/unknown licences detected by the mechanical scan. No legal owner was assigned and no legal determination was made; the review is mechanical and labelled INTERNAL-MECHANICAL.
+Limitations: mechanical scan only; not a legal review; no external counsel engaged.

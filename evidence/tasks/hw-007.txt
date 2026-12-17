@@ -1,0 +1,8 @@
+HW-007 -- Implement x86/x86-64 support adapters.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Implementation: lab/hw-target-adapters.mjs adds the virtual 'x86-x86-64' adapter family (cores x86-64, x86-64-v2, x86-64-v3; MMU required; hostAdjacent true) bound to the synthetic board 'synthetic-x86-64-vehicle-pc' in lab/hw-board-registry.mjs. Host tooling is modelled separately from target adapters: describeHostTooling(role) describes the closed host-side roles (build, flash-plan, debug, measure) and createTargetAdapter refuses any 'host-tool-execution' capability grant to a target adapter, so host tooling can never be confused with a target capability.
+Commands run (Windows, Git Bash, Node v24.22.1, from repository root):
+- node --test tests/hw-target-adapters.test.mjs -> 7 pass, 0 fail (includes negative cases: host-tooling grant refused, unknown family/core, unbound board).
+- python tools/architecture.py -> module classified, 0 violations for this task's files.
+Limitations: virtual surface only. No physical x86 target is supported or qualified; the host-adjacent label describes the synthetic profile class, not real host execution of target workloads.

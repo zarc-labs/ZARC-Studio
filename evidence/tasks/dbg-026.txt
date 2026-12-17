@@ -1,0 +1,14 @@
+DBG-026 -- Implement optional SystemView interoperability
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+
+Implementation locations:
+- lab/systemview-interop.mjs (new): ingest/parse of a documented, synthetic "SystemView-style" JSONL event stream (schema zarc.systemview-style-stream/1, SYNTHETIC origin only; closed per-kind event records for task-create/ready/run/block/exit and irq-enter/exit; bounded line count, byte size, clock monotonicity, task lifecycle and last-in-first-out interrupt nesting; every defect refused with a stated reason). SYSTEMVIEW_BOUNDARY states the honest boundary explicitly: format ingestion and projection only, SEGGER binary format NOT READ, SEGGER hardware NOT PRESENT, certified format claim NONE; SEGGER SystemView is a trademark of SEGGER Microcontroller GmbH. systemViewThreadTimeline() and systemViewInterruptSurface() project ingested streams into the thread-timeline and interrupt-surface classes; the projection declares that stream source kinds are a default and that no assertion clock exists, so no latency is claimed.
+- tests/systemview-interop.test.mjs (new): 4 tests with synthetic fixtures created in-test, projection checks and refusal negatives.
+
+Commands run and results:
+- node --test tests/systemview-interop.test.mjs -> 4/4 pass
+- python tools/architecture.py -> new lab module classified in the domain layer; no violation attributed to this task
+
+Honest limitations:
+- No SEGGER hardware, tooling or binary format handling; no conformance or certification claim of any kind. The stream format is ZARC-documented and synthetic; recorded streams are caller-declared, not independently authenticated.

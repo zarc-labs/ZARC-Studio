@@ -73,12 +73,48 @@ def stop_state(record):
     return "EXITED" if re.match(r'\*stopped,reason="exited(?:-normally|-signalled)?"', record) else "STOPPED"
 
 
+BREAK_CONDITION = re.compile(r'[A-Za-z0-9_ .+\-*/%()<>=!&|]+')
+BREAK_COMPARISONS = ("==", "!=", "<=", ">=", "<", ">")
+
+
+def validate_break_condition(condition):
+    """DBG-008: a break condition is a bounded, balanced expression fragment
+    over a closed vocabulary and must contain a comparison. Fail closed."""
+    require(type(condition) is str and 1 <= len(condition) <= 256,
+            "Break condition must be a bounded non-empty string")
+    require(BREAK_CONDITION.fullmatch(condition) is not None,
+            "Break condition contains characters outside the admitted vocabulary")
+    depth = 0
+    for ch in condition:
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            require(depth > 0, "Break condition has an unmatched closing parenthesis")
+            depth -= 1
+    require(depth == 0, "Break condition has an unmatched opening parenthesis")
+    require(any(op in condition for op in BREAK_COMPARISONS),
+            "Break condition contains no comparison operator")
+    return condition
+
+
 def command_for(action, request, line_count, breakpoints):
     """Only bounded owned-source operations; no arbitrary MI commands or paths."""
     if action == "break":
         line = request.get("line")
         require(type(line) is int and 1 <= line <= line_count, "Breakpoint outside pinned core source")
-        return '-break-insert "core.c:%d"' % line, False
+        hardware = request.get("hardware", False)
+        require(type(hardware) is bool, "Hardware break flag must be a boolean")
+        condition = request.get("condition")
+        parts = ["-break-insert"]
+        if hardware:
+            parts.append("-h")
+        if condition is not None:
+            # GDB/MI parses long-style "--condition" as the unknown option
+            # "-condition" (verified against GDB 18.1); the admitted form is
+            # the quoted "-c" condition option.
+            parts.append('-c "%s"' % validate_break_condition(condition))
+        parts.append('"core.c:%d"' % line)
+        return " ".join(parts), False
     if action == "delete":
         number = request.get("number")
         require(type(number) is int and number in breakpoints, "Unknown owned breakpoint")
@@ -185,7 +221,7 @@ def serve(source, commit):
                         and request["id"] == expected and type(request.get("action")) is str,
                         "Invalid debugger request identity")
                 action = request["action"]
-                extra = {"line"} if action == "break" else {"number"} if action == "delete" else {"frame"} if action == "frame" else {"expression"} if action == "watch" else set()
+                extra = {"line", "condition", "hardware"} if action == "break" else {"number"} if action == "delete" else {"frame"} if action == "frame" else {"expression"} if action == "watch" else set()
                 require(set(request) == {"id", "action"} | extra, "Unexpected debugger request fields")
                 if action == "stop":
                     state = "CLOSED"

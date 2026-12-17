@@ -1,0 +1,15 @@
+DBG-021 -- Implement interrupt visualization
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+
+Implementation locations:
+- lab/interrupt-visualization.mjs (new): bounded virtual interrupt/exception surface. Declared sources (timer/external/software/exception), enter/exit events with caller-declared assertion clocks, per-entry latency (entry time minus assertion, refused when negative), explicit nesting depth with a last-in-first-out discipline and an admitted bound, per-source latency statistics (unweighted, valid samples only), closed-record revalidation, and interruptView() lane projection with visible truncation and explicit null latency markers. The observation class is deliberately distinct from the diagnostic fault-injection kinds (diagnostics/injection.mjs) and says so in every record.
+- diagnostics/view.mjs: buildInterruptDebugView() surfaces admitted virtual interrupt surfaces in the debug view with the distinct-from-fault-injection distinction preserved.
+- tests/interrupt-visualization.test.mjs (new): 4 tests including nesting, latency statistics, view bounding and refusal negatives (out-of-order exit, exit without entry, unknown source, negative latency, nesting bound).
+
+Commands run and results:
+- node --test tests/interrupt-visualization.test.mjs -> 4/4 pass
+- python tools/architecture.py -> new lab module classified in the domain layer; no violation attributed to this task
+
+Honest limitations:
+- Virtual surface only: no NVIC, no hardware latency measurement, no physical timing claim. Latency exists only where the caller declares an assertion clock.

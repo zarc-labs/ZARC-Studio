@@ -1,0 +1,10 @@
+BLD-012 -- Implement optional proprietary toolchain adapters.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+
+Implementation: new tools/toolchain_adapters.py. Per owner decision 2026-12-17 (#7) the adapter interface surface is adopted with NO proprietary vendor toolchain admitted. `ToolchainAdapter` defines the interface contract (name, vendor, probe(), build(), admits()); open adapters (GccAdapter, ClangAdapter, CmakeAdapter, NinjaAdapter, CargoAdapter, RustcAdapter) probe bounded `--version` of already-installed tools only; `ProprietaryAdapter` refuses probe/build with the stated reason "Proprietary vendor toolchain not admitted: owner decision 2026-12-17 (#7) adopts the adapter interface surface only; vendor-specific qualification remains open." `ToolchainRegistry.register` refuses proprietary adapters, `registry.build` refuses known proprietary vendor names (iar, tasking, keil, armcc, xc32, xc8, xc16, codecomposer, ghs, windriver) and unknown/malformed names, all fail-closed with `AdapterRefused` reasons.
+
+Commands run (2026-12-17) and results:
+- `python tests/test_toolchain_adapters.py` — 8 tests OK: interface contract for all six open adapters (probe returns available/executable/version), catalog listing, stable fingerprints, proprietary registration refused with stated reason, proprietary probe/build refused, known proprietary vendor dispatch refusal, unknown/malformed adapter refusal, empty vendor identifier refusal.
+
+Limitations: interface surface only; no proprietary vendor toolchain is probed, installed, executed or admitted; vendor-specific qualification remains open per the owner decision; nothing here qualifies any toolchain for safety or production use.

@@ -1,0 +1,8 @@
+HW-024 -- Implement safe-state and emergency-stop integration where applicable.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Implementation: lab/hw-safe-state.mjs provides a virtual safe-state model and e-stop command path for virtual targets: createSafeStateModel (NORMAL state, zeroed modelled actuator outputs, honest NOT QUALIFIED / non-functional-safety statement), triggerEmergencyStop (NORMAL -> SAFE_STATE transition, outputs zeroed, bounded chronological audit, repeated trigger refused, physical targets and mismatched targets refused), requestRecovery (SAFE_STATE -> NORMAL only with an admitted virtual authorization decision from the HW-023 gate (lab/hw-physical-authorization.mjs) naming this target and the safe-state operation; refused decisions, other targets, other operations and recovery outside SAFE_STATE are all refused) and readSafeStateAudit.
+Commands run (Windows, Git Bash, Node v24.22.1, from repository root):
+- node --test tests/hw-safe-state.test.mjs -> 6 pass, 0 fail (includes negative cases: physical model refused on construction and every path, refused/foreign authorization rejected, duplicate e-stop refused, malformed requests refused, audit bounds).
+- python tools/architecture.py -> module classified, 0 violations for this task's files.
+Limitations: virtual model only; no physical actuator, safety PLC or certified safety function is involved, and this is not functional-safety evidence. Safe-state integration applies to virtual targets only until real hardware exists (owner decision 12).

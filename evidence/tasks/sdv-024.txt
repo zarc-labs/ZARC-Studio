@@ -1,0 +1,8 @@
+SDV-024 -- Implement authorized OTA deployment interfaces.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Virtual authorized OTA deployment surface implemented in services/ota-deployment-surface.mjs (createOtaDeploymentService; campaign manifests with digest-pinned artifacts, staged-rollout state machine DRAFT->ADMITTED->ROLLOUT->COMPLETED with REFUSED and ROLLED_BACK paths, role-gated admit/advance/refuse/rollback gates, bounded refusal ledger of 512 entries, rollback linkage from any stage). Classified in architecture/boundaries.json services layer; docs/architecture-boundaries.md regenerated.
+Commands run:
+- node --test tests/ota-deployment-surface.test.mjs -- all tests passed (including refusal paths: unadmitted-stage refusal, role refusal, artifact digest mismatch, schema/manifest validation refusals)
+- python tools/architecture.py -- validate clean for this module (see architecture evidence note)
+Limitations: loopback/synthetic only per owner decision 2026-12-17 decision 1; targetClass must be 'synthetic'; no real devices, no real deployment, no network surface. Mode is labelled LOOPBACK_SYNTHETIC in every result. This is an internal interface implementation, not a production OTA service.

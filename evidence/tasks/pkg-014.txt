@@ -1,0 +1,12 @@
+PKG-014 -- Implement verified application updates.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Implementation: tools/update-management.mjs (tooling) applyUpdate() plus the CLI `node tools/update-management.mjs apply --root DIR --record FILE --key PUBLIC.pem --pin SHA256 --payload DIR`. Before anything is applied, the Ed25519 signature is verified against the caller-pinned public key and the payload tree digest is verified against the signed candidate record (prepareCandidate pins the payload directory identity). Application stages into a sibling directory, re-verifies the staged tree digest, then swaps it into place with a same-filesystem directory rename (atomic where the platform allows) and rewrites state.json through a temporary file plus rename. Any signature, digest, pin or layout mismatch is refused without touching state.
+Test executed: node --test tests/pkg-014-apply-update.test.mjs -> tests 3, pass 3, fail 0:
+- "apply verifies signature and digest before applying, then swaps atomically"
+- "apply refuses any signature, digest, pin or layout mismatch without touching state"
+- "apply refuses a second revision whose retained directory was corrupted"
+CLI run end-to-end in a temporary virtual install root (locally generated key, never committed):
+- apply rev a1a1...a1 -> {"status":"APPLIED","revision":"a1a1...a1","previousRevision":null,"payloadSha256":"aa052e5893a8739e558f4995bb633deea111c0447447b750783b3f1f3a102c2c","atomic":"directory-rename-same-filesystem","signatureVerified":true,"platformSigning":"NOT_SIGNED","acceptance":"NOT RUN"}; the applied payload content was read back from revisions/<rev>/app/entry.txt.
+- Refusal demo: apply with a zero pinned key -> "Update operation refused: Candidate signing key is not the pinned trusted key" (exit 1); state untouched.
+Limitations: local/virtual install root only; atomicity is best-effort directory rename on the same filesystem; no platform auto-updater, no production installation claim; acceptance NOT RUN; no physical hardware.

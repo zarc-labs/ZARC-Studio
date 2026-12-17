@@ -1,0 +1,12 @@
+PKG-013 -- Implement update checking.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Implementation: tools/update-management.mjs (tooling) checkUpdate() plus the CLI `node tools/update-management.mjs check --root DIR --record FILE --key PUBLIC.pem --pin SHA256`. Update candidates are digest-pinned signed manifests (schema zarc-studio.artifact-manifest/1) produced by tools/release-candidate-signing.mjs; the check verifies the Ed25519 signature against an explicitly supplied public key whose fingerprint the caller pins, and reports INSTALL_REQUIRED / UPDATE_AVAILABLE / UP_TO_DATE with the installed and candidate revisions. This is a local/virtual install-root lifecycle, not a platform auto-updater.
+Test executed: node --test tests/pkg-013-update-check.test.mjs -> tests 2, pass 2, fail 0:
+- "update check lifecycle over the pinned candidate manifest" (check over the full install/upgrade cycle)
+- "update check refuses unpinned, malformed and untrusted sources" (stated-reason refusals recorded)
+CLI run end-to-end in a temporary virtual install root (temp key generated locally, never committed):
+- check over an empty root with candidate rev a1a1...a1 -> {"status":"INSTALL_REQUIRED","installedRevision":null,"candidateRevision":"a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1","candidateKeySha256":"9e1ccbe7...db21b65c","pinnedKeySha256":"9e1ccbe7...db21b65c","platformSigning":"NOT_SIGNED","acceptance":"NOT RUN"}
+- after apply of that revision, check again -> {"status":"UP_TO_DATE","installedRevision":"a1a1...a1"}
+- Refusal demo: check with a zero pinned key -> "Update operation refused: Candidate signing key is not the pinned trusted key" (exit 1).
+Limitations: virtual/local install root only; no download channel, no platform auto-update, no production installation claim; product acceptance NOT RUN; no physical hardware.

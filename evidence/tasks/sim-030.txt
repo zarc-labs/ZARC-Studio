@@ -1,0 +1,18 @@
+SIM-030 -- ASAM OSI: draft-level virtual OSI surface
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+
+Implementation:
+  lab/asam-osi.mjs — projectOsiWorkspace, createOsiDatasetStore, describeAsamOsiSurface
+  tests/asam-interop.test.mjs — 5 tests (projection, refusals, bounded write, budget exhaustion, applicability record)
+
+Commands executed:
+  node --test tests/asam-interop.test.mjs  → all pass (SIM-030 and SIM-031 tests combined: 10 pass, 0 fail)
+  python tools/architecture.py → 14 layers, 864 classified files, 1463 edges; publication consistent
+  python tools/architecture.py --self-test → 27 negative cases rejected
+
+Limitations:
+  Draft-level workspace/data model projection per owner decision 3 only.
+  No ASAM OSI licence, conformance or certification claim.
+  Synthetic OSI-like structures from public spec structure; no real OSI server interaction.
+  formalConformance and independentCertification remain NOT_ASSESSED.

@@ -1,0 +1,15 @@
+DBG-019 -- Implement RTOS task awareness
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+
+Implementation locations:
+- lab/rtos-observation.mjs (new): bounded virtual RTOS task model. Fixed-priority preemptive scheduling over caller-declared ticks with an explicit tie-break, reasoned state transitions (DORMANT/READY/RUNNING/BLOCKED; initial/scheduled/preempted/yielded/blocked/unblocked), per-task state segments, honest slice/share summary, closed-record revalidation, and measurement integration: each observation becomes an admitted lifecycle observed event (kind "task") for a caller-owned MeasurementSession (lab/measurement.mjs).
+- diagnostics/view.mjs: buildRtosDebugView() surfaces admitted virtual RTOS observations in the debug view (local closed-shape revalidation; the diagnostics layer imports nothing across layers).
+- tests/rtos-task-awareness.test.mjs (new): 5 tests including measurement-session integration, debug-view surfacing and refusal negatives.
+
+Commands run and results:
+- node --test tests/rtos-task-awareness.test.mjs -> 5/5 pass
+- python tools/architecture.py -> new lab module classified in the domain layer; no violation attributed to this task
+
+Honest limitations:
+- Virtual scheduling model only; no real RTOS kernel, no host process introspection, no physical timing claim and no scheduler authority. The environment declares ready/blocked; this module only models the resulting transitions.

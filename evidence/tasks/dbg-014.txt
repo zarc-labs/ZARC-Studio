@@ -1,0 +1,6 @@
+DBG-014 -- Implement register inspection.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Implementation: lab/w3-debug-registers.mjs — readVirtualRegisters projects the simulated ECU internals (tick, cpuTicks, accumulator, output, lastInput, deployment, budgets) onto a declared bounded 20-register 32-bit virtual CPU register set (r0..r15, pc, sp, lr, status), deterministically, with bounded safe-integer values, quality 'simulated' and acceptance NOT RUN. Integrated with the debug session: exposed through the DAP variables surface as the "Virtual CPU registers" scope (lab/w3-debug-dap.mjs, variablesReference 2) and through the adapter command set as 'read-registers' (lab/w3-debug-adapters.mjs).
+Commands executed: node --test tests/w3-debug-inspection.test.mjs -> 8 tests, 0 failures (register set boundedness, determinism, tick-derived advancement, unknown-ECU and unnormalized-config refusals).
+Limitations: a synthetic register projection over simulated internals — never a physical CPU register state; no register writes (read-only by absence); no hardware claims; acceptance NOT RUN.

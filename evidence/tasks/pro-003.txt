@@ -1,0 +1,5 @@
+PRO-003 -- Define prototype acceptance criteria.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+docs/prototype/prototype-acceptance-criteria.md: definition artifact per owner decision 11 (docs/governance/owner-decisions-2026-12-17.md). Framework of seven criteria categories (functional, compute, network, signal mapping, electrical safety, correlation, reproducibility) stating what WOULD be verified when hardware exists, the evidence required, and verdict rules (VERIFIED only with repeatable digest-bound evidence; negative results recorded without alteration).
+Limitations: documentation-only; no criterion is VERIFIED in this wave; SIM-037 correlation stays hardware-excluded; product acceptance stays NOT RUN and requirement authority stays DRAFT.

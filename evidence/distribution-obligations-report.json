@@ -1,0 +1,64 @@
+{
+ "schema": "zarc-studio.distribution-obligations/1",
+ "reviewClass": "INTERNAL-MECHANICAL",
+ "legalReview": false,
+ "note": "Executed under the 2026-12-17 owner-decision wave. Mechanical verification of repository facts; not a legal review of a release.",
+ "summary": {
+  "obligations": 6,
+  "satisfied": 6,
+  "open": 0
+ },
+ "obligations": [
+  {
+   "obligation": "Project licence text (Apache-2.0)",
+   "basis": "Apache-2.0 section 4 requires a copy of the licence with redistributed copies.",
+   "status": "SATISFIED",
+   "detail": "root LICENSE present with the Apache-2.0 text (sha256 b1a8ca358cce56cba41ed10a771c05e48dce34b8c03c80280a9d0bb9b145b74c)"
+  },
+  {
+   "obligation": "Redistribution notice file (NOTICE.md)",
+   "basis": "Apache-2.0 section 4.4 requires reproduction of NOTICE contents in redistributions of the work.",
+   "status": "SATISFIED",
+   "detail": "root NOTICE.md present with the copyright and licence attribution (sha256 54fba73c44474e087c8238c253528200f3d0183ab5fb57db5d1348939b93636a)"
+  },
+  {
+   "obligation": "Dependency attribution inventory",
+   "basis": "Every redistributed dependency byte carries its licence text and attribution; the generated inventory is the repository record of that set.",
+   "status": "SATISFIED",
+   "detail": "docs/licences.md present; 1 dependencies inventoried, 0 require review"
+  },
+  {
+   "obligation": "Direct dependency notice files in the installed tree",
+   "basis": "The licence and notice text of direct dependency bytes must travel with any redistribution of those bytes.",
+   "status": "SATISFIED",
+   "detail": "babylonjs 7.54.3: licence node_modules\\babylonjs\\license.md, notice node_modules\\babylonjs\\NOTICE.md"
+  },
+  {
+   "obligation": "Install scripts do not execute",
+   "basis": "Dependencies install with npm ci --ignore-scripts, so a recorded install script never runs at install time.",
+   "status": "SATISFIED",
+   "detail": "install scripts recorded for babylonjs; the ignore-scripts policy means none runs"
+  },
+  {
+   "obligation": "Bundled runtime notice set",
+   "basis": "No Chromium, Electron or other bundled runtime is installed in this repository, so no bundled-runtime notice set is asserted.",
+   "status": "SATISFIED",
+   "detail": "0 bundled runtimes inventoried and 0 claimed; the notice set for one would be required before any such runtime is admitted"
+  }
+ ],
+ "installed": [
+  {
+   "name": "babylonjs",
+   "version": "7.54.3",
+   "licenceFile": "node_modules\\babylonjs\\license.md",
+   "noticeFile": "node_modules\\babylonjs\\NOTICE.md",
+   "licenceSha256": "9362ea9ea17cb221a20cbbd63f404710834cc273d2a9a7b60314fd68ab702cd6"
+  }
+ ],
+ "findings": [
+  "6 distribution obligations checked; 0 open.",
+  "every checked obligation is satisfied by the repository facts recorded here.",
+  "A second run with the same repository state reproduces this report byte for byte.",
+  "Legal review of distribution obligations before an actual release remains open until commissioned."
+ ]
+}

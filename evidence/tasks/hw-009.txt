@@ -1,0 +1,8 @@
+HW-009 -- Implement Linux vehicle-computer integration.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Implementation: lab/hw-linux-vehicle-computer.mjs models a Linux vehicle computer as a process/container-backed virtual target lifecycle in the bounded caller-driven fixed-step pattern of lab/w3-devws-virtual-ecu.mjs: createVirtualLinuxVehicleComputer declares bounded synthetic processes (kinds service / container-like / scenario-runner, bounded or never restart policies) bound to a registered MMU-backed board (lab/hw-board-registry.mjs); initialLinuxComputerState, linuxComputerLifecycle (explicit transition table STOPPED/RUNNING/FAULTED with clearFault), linuxComputerTick (isolated crash/hang stimuli, bounded restart budgets, bounded log ring) and readLinuxComputerLog complete the surface. No wall clock, no process spawn, no container runtime, no sockets, no host I/O; container-like processes are labelled virtual simulation. Physical vehicle computers are refused with the owner-decision reason; non-MMU boards are refused for Linux-class targets.
+Commands run (Windows, Git Bash, Node v24.22.1, from repository root):
+- node --test tests/hw-linux-vehicle-computer.test.mjs -> 7 pass, 0 fail (includes negative cases: physical target refused, unknown board/process/fault kind refused, lifecycle refusals, restart budget exhaustion faults the computer).
+- python tools/architecture.py -> module classified, 0 violations for this task's files.
+Limitations: virtual simulation only. No Linux distribution, kernel, container runtime or vehicle computer is installed, executed or claimed; all execution fields stay NOT RUN.

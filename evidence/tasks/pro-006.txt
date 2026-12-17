@@ -1,0 +1,5 @@
+PRO-006 -- Identify low-cost hardware alternatives.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+docs/prototype/low-cost-hardware-alternatives.md: definition artifact per owner decision 11 (docs/governance/owner-decisions-2026-12-17.md). Alternative categories per virtual element (education/hero-board tier for zonal nodes, unmanaged switch tier for the gateway, low-cost digital sensing/actuation/power/measurement tiers), each with an honest availability and qualification boundary. Availability is not verified for any category; no stock, lead time, region, vendor, model or price is stated; every alternative starts unqualified, consistent with docs/hardware-compatibility-inventory.md (all candidates NOT QUALIFIED).
+Limitations: documentation-only; no alternative is admitted, selected, procured or tested; no safety certification is claimed for any tier; physical qualification remains open.

@@ -1,0 +1,9 @@
+QA-033 -- Request required independent assessments.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Internal assessment framework implemented in tools/internal-assessment.mjs (request/intake/record lifecycle REQUESTED->INTAKE->RECORDED with role-gated transitions requester/internal-assessor/administrator; the owner decision is recorded inside the artefact: source docs/governance/owner-decisions-2026-12-17.md, decision 5). Artefact written to evidence/internal-assessment-record.json; classification is always INTERNAL and deterministic re-runs are byte-identical.
+Commands run:
+- node tools/internal-assessment.mjs --write -- wrote evidence/internal-assessment-record.json
+- node tools/internal-assessment.mjs --check -- exit 0, stored artefact matches fresh computation
+- node --test tests/internal-assessment.test.mjs -- all tests passed (including role refusal on intake and record transitions)
+Limitations: per owner decision 2026-12-17 decision 5, no external assessor was engaged; the framework is INTERNAL by construction, refuses EXTERNAL/INDEPENDENT classification, and the artefact states plainly that no independent assessment was performed. This is not a substitute for external assessment.

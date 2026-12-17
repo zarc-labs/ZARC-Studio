@@ -1,0 +1,14 @@
+DBG-027 -- Implement crash analysis
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+
+Implementation locations:
+- lab/crash-analysis.mjs (new): target crash analysis on the virtual surface. captureCrashContext() requires a complete context (exact closed register set r0/r1/r2/r3/r12/lr/pc/sp/xpsr, stack window with base > limit, bounded lowercase-hex memory snapshot sections) and refuses anything incomplete with an explicit INCOMPLETE_CRASH_CONTEXT reason. classifyCrashCause() applies documented virtual rules in order (pc-null, sp-below-stack-limit, sp-unaligned); a declared cause that disagrees with the rules is reported as a visible disagreement and never silently overridden; no matching rule yields INCONCLUSIVE rather than a guess. projectCrashReport() emits a bounded report with a preview-limited memory snapshot and the interpretation RULE_BASED_VIRTUAL_CRASH_ANALYSIS_ONLY; analyzeVirtualCrash() chains capture, classification and projection.
+- tests/crash-analysis.test.mjs (new): 5 tests covering all rules, declared-cause disagreement, bounded projection and fail-closed refusals (missing registers, malformed hex, invalid stack window, oversized snapshot).
+
+Commands run and results:
+- node --test tests/crash-analysis.test.mjs -> 5/5 pass
+- python tools/architecture.py -> new lab module classified in the domain layer; no violation attributed to this task
+
+Honest limitations:
+- Virtual only: no target hardware, no ELF/DWARF or platform core decoding, no certified cause claim. A rule match is a documented correlation, not proof.

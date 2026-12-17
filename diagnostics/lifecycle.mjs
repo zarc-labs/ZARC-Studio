@@ -62,12 +62,52 @@ export function coordinateMultiEcuDebug(sessions){
  const coordination={schema:'zarc-studio.multi-ecu-debug-coordination/1',execution:'NOT RUN',classification:'HISTORICAL_OBSERVATION_AGGREGATION_ONLY',profile:inspected[0].profile,sessionCount:sessions.length,sessions:inspected.map((s,i)=>({index:i,sourceRevision:s.sourceRevision,studioRevision:s.studioRevision,providerSha256:s.providerSha256,frameCount:s.frames.length,latestFrame:s.latest})),writeAuthority:false,acceptance:'NOT RUN'};
  return coordination;
 }
-export function recoverDebugState(session,stateSnapshot){
+const CHECKPOINT_STATES=Object.freeze(['stopped-at-breakpoint','terminated','watchdog','manual-halt']);
+const CHECKPOINT_MAX_ARTIFACTS=16;
+function admitCheckpointContract(inspected,checkpoint){
+ // Structural admission of an owned virtual debug-checkpoint contract. The
+ // digests are pinned and checked for shape here; cryptographic re-hashing of
+ // the artifact bytes belongs to lab/debug-checkpoints.mjs verifyCheckpoint-
+ // Artifacts, which this read-only lifecycle view deliberately does not run.
+ if(checkpoint===null||typeof checkpoint!=='object'||Array.isArray(checkpoint))return {ok:false,reason:'INVALID_CHECKPOINT_RECORD'};
+ const keys=['schema','checkpointId','profile','targetClass','state','stopReason','artifacts','cleanupVerification','cleanupReport','acceptance'];
+ if(Object.keys(checkpoint).length!==keys.length||!keys.every(k=>Object.hasOwn(checkpoint,k)))return {ok:false,reason:'INVALID_CHECKPOINT_RECORD'};
+ if(checkpoint.schema!=='zarc-studio.debug-checkpoint/1'||checkpoint.acceptance!=='NOT RUN')return {ok:false,reason:'UNSUPPORTED_CHECKPOINT_SCHEMA'};
+ if(checkpoint.profile!==inspected.profile)return {ok:false,reason:'CHECKPOINT_PROFILE_MISMATCH'};
+ if(checkpoint.targetClass==='physical')return {ok:false,reason:'PHYSICAL_TARGET_REQUIRES_HARDWARE_CHECKPOINT_CONTRACT'};
+ if(checkpoint.targetClass!=='virtual')return {ok:false,reason:'INVALID_CHECKPOINT_TARGET_CLASS'};
+ if(typeof checkpoint.checkpointId!=='string'||!/^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$/.test(checkpoint.checkpointId))return {ok:false,reason:'INVALID_CHECKPOINT_ID'};
+ if(!CHECKPOINT_STATES.includes(checkpoint.state))return {ok:false,reason:'INVALID_CHECKPOINT_STATE'};
+ if(typeof checkpoint.stopReason!=='string'||!checkpoint.stopReason.length||checkpoint.stopReason.length>200||/[\x00-\x1f\x7f]/.test(checkpoint.stopReason))return {ok:false,reason:'INVALID_CHECKPOINT_STOP_REASON'};
+ if(checkpoint.cleanupReport!==null){
+  const cKeys=['cleanupPerformed','residualState','verification'];
+  if(typeof checkpoint.cleanupReport!=='object'||Array.isArray(checkpoint.cleanupReport)||Object.keys(checkpoint.cleanupReport).length!==cKeys.length||!cKeys.every(k=>Object.hasOwn(checkpoint.cleanupReport,k)))return {ok:false,reason:'INVALID_CHECKPOINT_CLEANUP_REPORT'};
+ }
+ if(!Array.isArray(checkpoint.artifacts)||checkpoint.artifacts.length<1||checkpoint.artifacts.length>CHECKPOINT_MAX_ARTIFACTS)return {ok:false,reason:'INVALID_CHECKPOINT_ARTIFACT_POPULATION'};
+ for(const artifact of checkpoint.artifacts){
+  const aKeys=['name','sizeBytes','sha256'];
+  if(Object.keys(artifact).length!==aKeys.length||!aKeys.every(k=>Object.hasOwn(artifact,k)))return {ok:false,reason:'INVALID_CHECKPOINT_ARTIFACT'};
+  if(typeof artifact.name!=='string'||!/^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$/.test(artifact.name))return {ok:false,reason:'INVALID_CHECKPOINT_ARTIFACT'};
+  if(!Number.isSafeInteger(artifact.sizeBytes)||artifact.sizeBytes<0)return {ok:false,reason:'INVALID_CHECKPOINT_ARTIFACT'};
+  if(!DIGEST.test(artifact.sha256))return {ok:false,reason:'INVALID_CHECKPOINT_ARTIFACT_DIGEST'};
+ }
+ if(checkpoint.cleanupVerification!=='VERIFIED')return {ok:false,reason:'CHECKPOINT_CLEANUP_NOT_VERIFIED'};
+ return {ok:true};
+}
+export function recoverDebugState(session,stateSnapshot,checkpoint=null){
  check(session!==null&&typeof session==='object','Invalid debug session for recovery');
  check(stateSnapshot!==null&&typeof stateSnapshot==='object','Invalid state snapshot for recovery');
  const inspected=inspectLifecycle(session);
- // A lifecycle observation cannot authenticate or restore debugger state.
- // Until an owned debugger checkpoint contract exists, refuse recovery.
- const recovered={schema:'zarc-studio.debug-state-recovery/1',profile:inspected.profile,sourceRevision:inspected.sourceRevision,studioRevision:inspected.studioRevision,providerSha256:inspected.providerSha256,frameCount:inspected.frames.length,snapshotAccepted:false,recovery:'NOT RUN',reason:'NO_ADMITTED_DEBUG_CHECKPOINT_CONTRACT',writeAuthority:false,acceptance:'NOT RUN'};
- return recovered;
+ const base={schema:'zarc-studio.debug-state-recovery/1',profile:inspected.profile,sourceRevision:inspected.sourceRevision,studioRevision:inspected.studioRevision,providerSha256:inspected.providerSha256,frameCount:inspected.frames.length,writeAuthority:false,acceptance:'NOT RUN'};
+ // DBG-029: a compatible, cleanup-verified virtual debug-checkpoint contract
+ // is admitted as a post-mortem state. Without one, or for a physical target,
+ // recovery stays refused with a stated reason: a lifecycle observation alone
+ // can never authenticate or restore debugger state.
+ const admitted=admitCheckpointContract(inspected,checkpoint);
+ if(!admitted.ok)return {...base,snapshotAccepted:false,recovery:'NOT RUN',reason:checkpoint===null?'NO_ADMITTED_DEBUG_CHECKPOINT_CONTRACT':admitted.reason};
+ return {...base,snapshotAccepted:true,recovery:'VIRTUAL_POST_MORTEM_STATE_ADMITTED',reason:null,
+  checkpointId:checkpoint.checkpointId,targetClass:'virtual',checkpointState:checkpoint.state,stopReason:checkpoint.stopReason,
+  pinnedArtifacts:checkpoint.artifacts.map(a=>({name:a.name,sizeBytes:a.sizeBytes,sha256:a.sha256})),
+  artifactVerification:'PINNED_DIGESTS_STRUCTURALLY_ADMITTED_REHASH_NOT_PERFORMED_IN_LIFECYCLE_VIEW',
+  cleanupVerification:checkpoint.cleanupVerification};
 }

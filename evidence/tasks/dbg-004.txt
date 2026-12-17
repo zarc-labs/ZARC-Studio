@@ -1,0 +1,6 @@
+DBG-004 -- Implement pyOCD integration.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Implementation: same bounded adapter pattern as DBG-003 in lab/w3-debug-adapters.mjs (createPyOcdAdapter over normalizeDebugToolReport; hardware opens refused with a stated reason when the tool is absent; virtual-target operation paths through the synthetic virtual ECU surface) and host detection in tools/w3-debug-tools.mjs (detectDebugTool('pyocd')). Tests: tests/w3-debug-adapters.test.mjs covers pyOCD report validation, hardware refusal on absence, virtual operation, and honest host detection; a structural hardware open is accepted only when an executed probe reports the tool present, and remains explicitly virtual in scope.
+Commands executed: node --test tests/w3-debug-adapters.test.mjs -> 6 tests, 0 failures. node tools/w3-debug-tools.mjs -> detected pyocd available:false ("pyocd was not found on the host PATH") on this host.
+Limitations: no pyOCD probe transport is started or controlled by this repository surface; pyocd is absent on the development host, so hardware-mode operation is refused by design; no hardware claims; acceptance NOT RUN.

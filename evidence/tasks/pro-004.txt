@@ -1,0 +1,5 @@
+PRO-004 -- Define representative vehicle use cases.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+docs/prototype/representative-vehicle-use-cases.md: definition artifact per owner decision 11 (docs/governance/owner-decisions-2026-12-17.md). Use cases UC-1..UC-n mirror the six declared virtual services of the EV zonal reference (lab/domain.mjs template('EV','zonal'): motion, drive, steer, brake, energy, pose); each use case states the trigger, the expected virtual behaviour and what physical validation would additionally require. Every use case is marked UNVERIFIED.
+Limitations: documentation-only; no physical prototype is procured, built or used; no use case is executed on hardware; no safety or performance claim is made; physical qualification remains open.

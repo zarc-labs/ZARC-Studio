@@ -1,0 +1,5 @@
+PRO-001 -- Define the physical prototype architecture.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+docs/prototype/physical-prototype-architecture.md: definition artifact per owner decision 11 (docs/governance/owner-decisions-2026-12-17.md). Defines the target class (three zonal controller nodes + gateway mirroring the admitted EV zonal virtual reference), topology and interface boundaries (service prerequisites, network/power links, signal identities, host capability) derived from lab/domain.mjs template('EV','zonal') and lab/architecture-model.mjs inspection.
+Limitations: documentation-only; no hardware selected, procured or built; board/revision/firmware/toolchain selection and all physical qualification remain open (docs/hardware-compatibility-inventory.md keeps every candidate NOT QUALIFIED).

@@ -1,0 +1,8 @@
+DEV-027 -- Implement source history.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+lab/source-history.mjs: createSourceHistory({file}) tracks a per-file revision lineage over caller-supplied retained digests (64-hex SHA-256): record() appends ordered entries with parent/message/timestamp and refuses duplicates, unknown parents, invalid digests/messages/timestamps and overflow (32-entry bound); entries()/head() expose the lineage; diff() reports digest-identity status IDENTICAL/CHANGED/UNKNOWN_REVISION with contentRetained:false; assertCurrent() refuses saving over a moved lineage (staleness refusal, mirrors core/contracts.mjs assertSaveable).
+tests/source-history.test.mjs: lineage ordering, digest-identity diffs, staleness refusal, invalid-input and overflow refusals.
+Executed: node --test tests/source-history.test.mjs -> pass (part of the 21-test run above).
+Executed: python tools/architecture.py -> 14 layers, 864 classified files, 1463 edges; publication consistent (new lab module classified in architecture/boundaries.json domain layer).
+Limitations: distinct from terminal command history (lab/w3-devws-workspace.mjs section 33-11) by design; source content is not retained, so diffs are digest-identity only; digests are caller-supplied (e.g., from the storage service); no physical qualification.

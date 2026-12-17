@@ -1,0 +1,10 @@
+BLD-026 -- Implement linker-map analysis.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+
+Implementation: new tools/linker_map.py. Parses GNU ld `.map` structure: the Memory Configuration block (region name/origin/length rows, column header skipped) and the Linker script and memory map block (section entry rows with address/size/input file, deeply indented wrapped value rows, `/DISCARD/` output sections; symbol lines and `=` symbol assignments excluded from entries). Bounded reads: 4 MiB file budget, 20000-entry ceiling, 64-region ceiling, 1000-entry presentation truncation with an explicit `truncated` flag. Fail-closed refusal with stated reasons: unrecognised map (neither marker), malformed region/entry rows, non-hex addresses, no section entries, oversized input, non-regular file. The summary is an observation of map text only.
+
+Commands run (2026-12-17) and results:
+- `python tests/test_linker_map.py` — 6 tests OK: synthetic fixture map parses regions, 5 entries, per-input totals and mappedBytes; unrecognised text, non-hex addresses, broken rows and header-less config refused; empty map refused; oversized input refused; missing file refused; real gcc 16.2.0 `-Wl,-Map` output parsed with entryCount > 0 (acceptance NOT RUN).
+
+Limitations: GNU ld map text structure only; no archive-member resolution, no cross-linker map formats (e.g. IAR/ARM), no size-budget analysis against a target memory plan; acceptance NOT RUN, no physical hardware.

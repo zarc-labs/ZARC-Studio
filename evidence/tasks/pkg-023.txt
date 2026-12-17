@@ -1,0 +1,11 @@
+PKG-023 -- Test upgrade.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Implementation: the upgrade path is exercised through the same verified update lifecycle as PKG-013/014/015: tools/update-management.mjs check -> apply over a retained previous revision, with Ed25519 signature and payload-tree digest verification against a caller-pinned key before anything is applied.
+Test executed: node --test tests/pkg-023-upgrade.test.mjs -> tests 2, pass 2, fail 0:
+- "end-to-end upgrade: install, check, upgrade, verify state"
+- "a second run with the same inputs reproduces the recorded upgrade result" (deterministic reproduction requirement from the acceptance line)
+CLI run end-to-end in the temporary virtual install root (after installing rev a1a1...a1, candidate rev b2b2...b2 signed with a locally generated key):
+- check with the v2 record -> {"status":"UPDATE_AVAILABLE","candidateRevision":"b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"}
+- apply v2 -> {"status":"APPLIED","revision":"b2b2...b2","previousRevision":"a1a1...a1","payloadSha256":"c590839519d9bba0920fc8ef31bddc9bfbeccd3d425de2f8e58fdb8560423c28","atomic":"directory-rename-same-filesystem","signatureVerified":true,"platformSigning":"NOT_SIGNED","acceptance":"NOT RUN"}; revisions/<rev>/app/entry.txt read back "entry v2".
+Limitations: local/virtual install root upgrade only; no platform auto-updater or production installation claim; acceptance NOT RUN; no physical hardware.

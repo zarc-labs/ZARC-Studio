@@ -1,0 +1,10 @@
+BLD-019 -- Implement dependency locking.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+
+Implementation: new tools/dependency_lock.py. Schema zarc-studio.build-dep-lock/1. `generate_lock(dependencies)` records caller-observed dependencies pinned by name, version and SHA-256 digest (order-stable, sorted by name, optional source revision); it refuses empty/oversized lists, malformed names/versions and anything not digest-pinned, and duplicate names. `write_lock`/`read_lock` do atomic write and schema-validated read-back. `verify_lock(lock, observed)` reconciles observed dependencies against the pins and refuses staleness fail-closed with stated reasons: content-digest drift, version drift, missing pinned dependencies, and unlocked extra dependencies.
+
+Commands run (2026-12-17) and results:
+- `python tests/test_dependency_lock.py` — 7 tests OK: order-stable generation with digest pins; refusal of unpinned/malformed/duplicate/empty inputs; write-read round-trip verifying LOCK_VERIFIED (acceptance NOT RUN); stale content digest refused naming the dependency; version drift and missing pins refused; unlocked extra dependency refused; digest helper bounded to bytes.
+
+Limitations: locking covers caller-supplied observed dependencies only; nothing is downloaded, resolved or installed; no registry integrity attestation; acceptance NOT RUN, no physical hardware.

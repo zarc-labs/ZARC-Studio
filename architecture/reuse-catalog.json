@@ -1679,6 +1679,277 @@
         "tests/de-scene-binary.test.mjs"
       ],
       "rationale": "Reuse the bounded binary scene codec (mission S46-14): deterministic little-endian encoding of validated scene records with a round-trip guarantee and a non-cryptographic integrity fingerprint; size-optimized against JSON with no crypto or authenticity claim."
+    },
+    {
+      "id": "virtual-ota-deployment-surface",
+      "decision": "reuse",
+      "layer": "services",
+      "paths": [
+        "services/ota-deployment-surface.mjs"
+      ],
+      "tests": [
+        "tests/ota-deployment-surface.test.mjs"
+      ],
+      "rationale": "Reuse the virtual loopback/synthetic OTA deployment surface (owner decision 2026-12-17 decision 1); no physical deployment authority is implied."
+    },
+    {
+      "id": "virtual-fleet-management-surface",
+      "decision": "reuse",
+      "layer": "services",
+      "paths": [
+        "services/fleet-management-surface.mjs"
+      ],
+      "tests": [
+        "tests/fleet-management-surface.test.mjs"
+      ],
+      "rationale": "Reuse the bounded virtual fleet-management surface with role-gated commands (owner decision 2026-12-17 decision 1); no physical fleet is claimed."
+    },
+    {
+      "id": "loopback-sso-identity-provider",
+      "decision": "reuse",
+      "layer": "services",
+      "paths": [
+        "services/sso-identity-provider.mjs"
+      ],
+      "tests": [
+        "tests/sso-identity-provider.test.mjs"
+      ],
+      "rationale": "Reuse the synthetic loopback identity provider that maps roles into the existing collaboration credential registry (owner decision 2026-12-17 decision 2); no production IdP is claimed."
+    },
+    {
+      "id": "tco-comparison-model",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/tco-model.mjs"
+      ],
+      "tests": [
+        "tests/tco-model.test.mjs"
+      ],
+      "rationale": "Reuse the deterministic planning-only TCO comparison model; outputs are labelled planning estimates, never quotations."
+    },
+    {
+      "id": "architecture-control-flow-diagrams",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/architecture-control-flow.mjs"
+      ],
+      "tests": [
+        "tests/architecture-control-flow.test.mjs"
+      ],
+      "rationale": "Reuse the deterministic control-flow diagram projection for architecture review documentation (AST-013)."
+    },
+    {
+      "id": "architecture-sequence-diagrams",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/architecture-sequence.mjs"
+      ],
+      "tests": [
+        "tests/architecture-sequence.test.mjs"
+      ],
+      "rationale": "Reuse the deterministic sequence diagram projection for architecture review documentation (AST-014)."
+    },
+    {
+      "id": "cdf-profile",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/cdf-profile.mjs"
+      ],
+      "tests": [
+        "tests/cdf-profile.test.mjs"
+      ],
+      "rationale": "Reuse the strict bounded CDF text profile with parse/export round-trip identity; binary CDF2/FMI honestly uncovered (MCL-033)."
+    },
+    {
+      "id": "asam-osi-xil-surfaces",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/asam-osi.mjs",
+        "lab/asam-xil.mjs"
+      ],
+      "tests": [
+        "tests/asam-interop.test.mjs"
+      ],
+      "rationale": "Reuse draft-level ASAM OSI/XIL-style surfaces per owner decision 2026-12-17 decision 3; no ASAM conformance or certification is claimed (SIM-030/SIM-031)."
+    },
+    {
+      "id": "virtual-vehicle-protocol-surfaces",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/comm-flexray.mjs",
+        "lab/comm-dds.mjs",
+        "lab/comm-isotp.mjs",
+        "lab/comm-j1939.mjs",
+        "lab/fibex-profile.mjs"
+      ],
+      "tests": [
+        "tests/comm-flexray.test.mjs",
+        "tests/comm-dds.test.mjs",
+        "tests/comm-isotp.test.mjs",
+        "tests/comm-j1939.test.mjs",
+        "tests/fibex-profile.test.mjs"
+      ],
+      "rationale": "Reuse bounded virtual FlexRay/DDS/ISO-TP/J1939 protocol surfaces and the draft-level FIBEX reader; simulation-only, no conformance claims (NET-008/014/018/019/035)."
+    },
+    {
+      "id": "postmortem-debug-surfaces",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/core-dump.mjs",
+        "lab/crash-analysis.mjs",
+        "lab/debug-checkpoints.mjs"
+      ],
+      "tests": [
+        "tests/core-dump-analysis.test.mjs",
+        "tests/crash-analysis.test.mjs",
+        "tests/postmortem-checkpoint.test.mjs"
+      ],
+      "rationale": "Reuse bounded crash/core-dump post-mortem and checkpoint surfaces over virtual targets; no live hardware debugging is claimed."
+    },
+    {
+      "id": "hardware-virtual-adapter-surfaces",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/hw-board-registry.mjs",
+        "lab/hw-target-adapters.mjs",
+        "lab/hw-linux-vehicle-computer.mjs",
+        "lab/hw-serial-console.mjs",
+        "lab/hw-device-discovery.mjs",
+        "lab/hw-target-recovery.mjs",
+        "lab/hw-physical-authorization.mjs",
+        "lab/hw-safe-state.mjs"
+      ],
+      "tests": [
+        "tests/hw-board-registry.test.mjs",
+        "tests/hw-target-adapters.test.mjs",
+        "tests/hw-linux-vehicle-computer.test.mjs",
+        "tests/hw-serial-console.test.mjs",
+        "tests/hw-device-discovery.test.mjs",
+        "tests/hw-target-recovery.test.mjs",
+        "tests/hw-physical-authorization.test.mjs",
+        "tests/hw-safe-state.test.mjs"
+      ],
+      "rationale": "Reuse the SHA-pinned virtual hardware adapter family per owner decision 2026-12-17 decision 12; physical flashing and qualification refuse with stated reasons (HW-005/007/008/009/016/017/019/022/023/024)."
+    },
+    {
+      "id": "debug-visualization-surfaces",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/rtos-observation.mjs",
+        "lab/thread-visualization.mjs",
+        "lab/interrupt-visualization.mjs",
+        "lab/systemview-interop.mjs"
+      ],
+      "tests": [
+        "tests/rtos-task-awareness.test.mjs",
+        "tests/thread-visualization.test.mjs",
+        "tests/interrupt-visualization.test.mjs",
+        "tests/systemview-interop.test.mjs"
+      ],
+      "rationale": "Reuse bounded RTOS/thread/interrupt observation and SystemView-style interop surfaces over virtual targets; no licensed tooling is admitted."
+    },
+    {
+      "id": "large-dataset-generator",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/large-dataset-generator.mjs"
+      ],
+      "tests": [
+        "tests/large-dataset.test.mjs"
+      ],
+      "rationale": "Reuse the deterministic synthetic large-dataset generator per owner decision 2026-12-17 decision 10; no customer or OEM data is used (DAT-020)."
+    },
+    {
+      "id": "safety-analysis-surfaces",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/safety-mechanisms.mjs",
+        "lab/safety-fmea.mjs",
+        "lab/safety-fmeda.mjs",
+        "lab/safety-dependent-failure.mjs",
+        "lab/safety-metrics.mjs",
+        "lab/safety-case.mjs",
+        "lab/safety-sotif.mjs",
+        "lab/safety-reference-cases.mjs"
+      ],
+      "tests": [
+        "tests/safety-mechanisms-dependent-failure.test.mjs",
+        "tests/safety-fmea.test.mjs",
+        "tests/safety-metrics.test.mjs",
+        "tests/safety-case-sotif.test.mjs",
+        "tests/safety-reference-cases.test.mjs"
+      ],
+      "rationale": "Reuse internal safety-analysis surfaces (mechanisms, FMEA, FMEDA, CCF, PMHF metrics, safety case, SOTIF, reference cases); all labelled internal analysis, never ISO 26262 conformance or certification (SAF-011/012/013/015/016/019/025/028)."
+    },
+    {
+      "id": "source-navigation-surfaces",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/source-folding.mjs",
+        "lab/source-history.mjs"
+      ],
+      "tests": [
+        "tests/source-folding.test.mjs",
+        "tests/source-history.test.mjs"
+      ],
+      "rationale": "Reuse deterministic code-folding and source-history navigation surfaces over the workspace model (DEV-018/DEV-027)."
+    },
+    {
+      "id": "timing-wcet-estimation",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/timing-stack-analysis.mjs",
+        "lab/wcet-estimation.mjs"
+      ],
+      "tests": [
+        "tests/timing-stack-wcet.test.mjs"
+      ],
+      "rationale": "Reuse bounded high-water timing-stack and conservative WCET estimation per owner decision 2026-12-17 decision 8; no qualified-timing claim is made (TIM-010/TIM-017)."
+    },
+    {
+      "id": "debug-core-surfaces",
+      "decision": "reuse",
+      "layer": "domain",
+      "paths": [
+        "lab/w3-debug-dap.mjs",
+        "lab/w3-debug-adapters.mjs",
+        "lab/w3-debug-registers.mjs",
+        "lab/w3-debug-memory.mjs",
+        "lab/w3-debug-disassembly.mjs",
+        "lab/w3-debug-target-limits.mjs"
+      ],
+      "tests": [
+        "tests/w3-debug-dap.test.mjs",
+        "tests/w3-debug-adapters.test.mjs",
+        "tests/w3-debug-inspection.test.mjs",
+        "tests/w3-debug-target-limits.test.mjs"
+      ],
+      "rationale": "Reuse the DAP state machine, OpenOCD/pyOCD-style adapters, register/memory/disassembly inspection and target-limitation surfaces over virtual ECUs; absent hardware tools refuse with stated reasons (DBG-001/003/004/014/015/016/035)."
+    },
+    {
+      "id": "ecu-update-provider-service",
+      "decision": "reuse",
+      "layer": "services",
+      "paths": [
+        "services/ecu-update-provider.mjs"
+      ],
+      "tests": [
+        "tests/dia-019-ecu-update-provider.test.mjs"
+      ],
+      "rationale": "Reuse the bounded, role-gated virtual ECU update provider surface per owner decisions 2026-12-17 decisions 1 and 12; declared-synthetic providers only, physical-target updates refuse with stated reasons (DIA-019)."
     }
   ]
 }

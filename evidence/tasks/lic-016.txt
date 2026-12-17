@@ -1,0 +1,10 @@
+LIC-016 -- Verify distribution license obligations before release.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Executable distribution-obligation verification implemented in tools/distribution-obligations.mjs (six checks: root LICENSE Apache-2.0 text, NOTICE.md copyright and Apache-2.0 markers, dependency attribution inventory in docs/licences.md, direct dependency notice files in node_modules, install-script policy npm ci --ignore-scripts, bundled runtimes claim count; open obligations reported honestly as OPEN; deterministic artefact evidence/distribution-obligations-report.json; CLI default/--write/--check). NOTICE.md added at the repository root carrying the copyright and Apache License Version 2.0 attribution text.
+Commands run:
+- node tools/distribution-obligations.mjs --write -- wrote evidence/distribution-obligations-report.json
+- node tools/distribution-obligations.mjs --check -- exit 0, stored artefact matches fresh computation
+- node --test tests/distribution-obligations.test.mjs -- all tests passed (including OPEN reporting when NOTICE.md content is wrong)
+Findings (honest): root LICENSE, NOTICE.md, docs/licences.md attribution inventory and the ignore-scripts install policy verify clean; no bundled runtimes are claimed. This is a mechanical file-and-inventory verification, not a legal review; no legal owner was engaged and none is claimed.
+Limitations: mechanical verification only; a release-time legal sign-off remains outside this wave.
