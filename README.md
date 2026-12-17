@@ -18,7 +18,9 @@ remains a separate product with its own scope.
 
 ## Quick start
 
-Requires Node.js 22+ and Python 3.10+.
+Requires Node.js 22+ and Python 3.10+. The admitted-dependency install is
+`npm ci --ignore-scripts` (Babylon.js 7.54.3, Apache-2.0; see [dependency
+licences](docs/licences.md)) and is required before `npm start`.
 
 ```sh
 npm ci --ignore-scripts   # installs the single admitted dependency (Babylon.js 7.54.3)
