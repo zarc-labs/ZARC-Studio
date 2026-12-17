@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 446,
- "testCount": 2860,
+ "testCount": 2861,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -881,10 +881,11 @@
   },
   {
    "file": "tests/dbc-arxml-profiles.test.mjs",
-   "bytes": 9769,
-   "sha256": "76319473fd26664bbdfd3776999c352b06cdf9b5c42aae2b13921e13ab92c58d",
+   "bytes": 10667,
+   "sha256": "3c16fa8d6df54cb958e89f4f1b33a84f3458a195cf0141949081cbfab75a97e9",
    "titles": [
     "DBC decoding admits only the parser subset and never infers physical semantics",
+    "DBC byte-order flag maps @1 to Intel/little-endian and rejects @0/Motorola",
     "ARXML subset extracts the declared CAN metadata and counts ignored elements",
     "ARXML subset refuses unsupported structures, unresolved references and bad layouts",
     "ARXML subset records N-PDU references without extracting them"
@@ -4322,8 +4323,8 @@
   },
   {
    "file": "tests/source-trace.test.mjs",
-   "bytes": 7005,
-   "sha256": "f04727875893e13bfee06328d350cc21439e649912df1013e1358bd9d4baf0b6",
+   "bytes": 7634,
+   "sha256": "5ce6fc2cc24f28fcdf17474913bde6edf38ecb972b99726c270e786aa7ebeace",
    "titles": [
     "direct source trace pins and unique selectors resolve in current checkout",
     "direct trace remains partial and unlinked rows remain visible"

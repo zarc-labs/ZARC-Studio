@@ -74,6 +74,13 @@ test('direct source trace pins and unique selectors resolve in current checkout'
         // carries. The session-state scope claims the design anchored are unchanged.
         assert.equal(gitBlob(execFileSync('git',['cat-file','blob',a.blob])),a.blob);
         assert.equal(gitBlob(b),'8ad5e1b310527cab63992cadae7923599d6c5294',row.requirement_id+' '+a.path);
+      }else if(row.requirement_id==='STU-SAFE-001'&&a.path==='lab/network-observations.mjs'&&a.blob==='60c1f9cac1d5400956cef137974ef418ee6dd404'){
+        // PR #709 (02731517) adds a cited Vector/CANdb++ byte-order convention
+        // comment at the DBC decode site per the MD-D1-01 delegated owner
+        // adjudication (@1 = Intel/little-endian); decode behavior, selectors
+        // and the linked source claims are unchanged.
+        assert.equal(gitBlob(execFileSync('git',['cat-file','blob',a.blob])),a.blob);
+        assert.equal(gitBlob(b),'e00d336e2bc7921593f21edb50b887e0cc854579',row.requirement_id+' '+a.path);
       }else{
         assert.equal(gitBlob(b),a.blob,row.requirement_id+' '+a.path);
       }
