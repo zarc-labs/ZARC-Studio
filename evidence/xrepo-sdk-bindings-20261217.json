@@ -1,0 +1,76 @@
+{
+ "schema": "studio.xrepo-sdk-bindings/1",
+ "scope": "READ_ONLY_DRAFT_CONTRACT_VERIFICATION",
+ "source_authority": "zarc-labs/OAIF",
+ "contract_approval": "PENDING",
+ "normative_admission": false,
+ "semantic_equivalence": "NOT ESTABLISHED OUTSIDE THE ADMITTED SUBSET",
+ "acceptance": "NOT RUN",
+ "physical_qualification": "NOT RUN",
+ "independent_verification": "NOT RUN",
+ "pinned_revision": "f91799e17e83ff5e3c2ffb88a20ac3c97937c6d2",
+ "resolved_revision": "f91799e17e83ff5e3c2ffb88a20ac3c97937c6d2",
+ "checkout": {
+  "root": "C:\\workspace\\OAIF",
+  "source": "default",
+  "specifier": "../../OAIF",
+  "available": true,
+  "reason": null
+ },
+ "checks": [
+  {
+   "id": "checkout-identity-and-pin",
+   "status": "pass",
+   "detail": "clean zarc-labs/OAIF checkout at pinned revision f91799e17e83ff5e3c2ffb88a20ac3c97937c6d2 (resolved via default \"../../OAIF\")"
+  },
+  {
+   "id": "binding-surface-present",
+   "status": "pass",
+   "detail": "6 binding artifacts present and readable at the pinned revision"
+  },
+  {
+   "id": "draft-vector-consumption",
+   "status": "pass",
+   "detail": "test-vectors/draft-observation-v1.json: 9/38 admitted rows; test-vectors/draft-observation-envelope-v1.json: 5/10 admitted rows; test-vectors/draft-resource-measurement-v1.json: 3/7 admitted rows; rows are Studio projections of the pinned draft vectors, not OAIF binding output"
+  },
+  {
+   "id": "registry-agreement",
+   "status": "pass",
+   "detail": "7 Studio-admitted contracts all declared DRAFT in the registry the Studio consumer admits"
+  },
+  {
+   "id": "envelope-field-agreement",
+   "status": "pass",
+   "detail": "field-level agreement on the admitted subset: 13/13 required-field drops refused by Studio, 4 optional-field probes matched the binding-declared optionality, 4 bound-edge probes matched integer_max=9007199254740991/value_max=1000000, 7/7 identity-field refusals matched, identity/revision/unit/contract agree, unknown-field and non-admitted-document probes refused; draft-level, no conformance claim"
+  },
+  {
+   "id": "d07-operation-coverage",
+   "status": "pass",
+   "detail": "9 d07 binding operations cover the 6 mapped Studio-admitted contracts; draft.oaif.observation/1 has no dedicated d07 operation row; its sequence/clock semantics are addressed by the record-sequence and clock-quality contracts, which the Studio consumer does not admit. No equivalence is claimed for observation records beyond the field-level vector consumption checks."
+  },
+  {
+   "id": "unit-scale-agreement",
+   "status": "pass",
+   "detail": "d07 unit \"one\" scale 1/1 and \"ppm\" scale 1/1000000 agree arithmetically with the Studio-admitted observation bound value_ppm <= 1000000 (unit \"1\"); measurement-unit catalog coverage: ns present in the d07 catalog, B, uJ absent — no equivalence claimed for absent units"
+  },
+  {
+   "id": "delivery-experimental-pin",
+   "status": "pass",
+   "detail": "experimental synthetic.one-to-many-delivery/1 (synthetic, SYNTHETIC_HOST evidence class only) byte-pins to the manifest row the Studio consumer projects: sha256 0f47cbf0ce13b20e… matches; no production or wire claim"
+  },
+  {
+   "id": "fail-closed-refusals",
+   "status": "pass",
+   "detail": "malformed vectors refused fail-closed by the Studio consumer (non-JSON artifact, record/contract mismatch) and unknown d07 lookups throw or return null; positive control: the declared quality enum projects"
+  }
+ ],
+ "report_lines": [
+  "sdk-bindings: consumed/verified at revision f91799e17e83ff5e3c2ffb88a20ac3c97937c6d2, draft-level, equivalence bounded to admitted subset"
+ ],
+ "totals": {
+  "checks": 9,
+  "passed": 9,
+  "failed": 0,
+  "skipped": 0
+ }
+}
