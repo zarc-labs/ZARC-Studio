@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
-/* Studio's local, non-target command-line entry point. */
+/* Studio's local, non-target command-line entry point.
+   User-facing messages route through the shared catalog (cli/cli-i18n.mjs);
+   'studio: ' is a product output tag, not prose, and stays untranslated.
+   Command syntax tokens (for example FILE, PROJECT, MANIFEST) are grammar,
+   not prose, and stay literal. */
 import {open} from 'node:fs/promises';
 import {constants} from 'node:fs';
 import {pathToFileURL} from 'node:url';
@@ -14,39 +18,7 @@ import {discoverExtensionsV1,EXTENSION_SDK_V1} from '../lab/extension-sdk-v1.mjs
 import {importP01Campaign,MAX_P01_CAMPAIGN_BYTES} from '../lab/measurement.mjs';
 import {webcrypto} from 'node:crypto';
 import {inspectDelivery,MAX_DELIVERY_BYTES} from './delivery-preview.mjs';
-
-const HELP = `ZARC Studio CLI (local configuration only)
-Usage:
-  node cli/main.mjs --help
-  node cli/main.mjs project create --name NAME --kind KIND --architecture ARCH
-  node cli/main.mjs project validate FILE
-
-  node cli/main.mjs architecture validate FILE
-  node cli/main.mjs architecture report FILE
-  node cli/main.mjs architecture compare BEFORE AFTER
-  node cli/main.mjs package discover MANIFEST [MANIFEST ...]
-  node cli/main.mjs package validate MANIFEST
-  node cli/main.mjs package list PROJECT
-  node cli/main.mjs package install PROJECT MANIFEST
-  node cli/main.mjs package remove PROJECT ID
-  node cli/main.mjs config normalize PROJECT
-  node cli/main.mjs source symbols FILE
-  node cli/main.mjs build diagnostics LOG
-  node cli/main.mjs trace summary FILE CLOCK
-  node cli/main.mjs trace compare BEFORE AFTER CLOCK
-  node cli/main.mjs service list PROJECT
-  node cli/main.mjs p01 create NAME COMMIT [DEMAND_FILE]
-  node cli/main.mjs p01 inspect CAMPAIGN COMMIT SHA256
-  node cli/main.mjs p01 compare BEFORE BEFORE_SHA256 AFTER AFTER_SHA256 COMMIT
-  node cli/main.mjs delivery preview FILE FILE_SHA256 SOURCE_SHA256
-  node cli/main.mjs batch run CONFIG
-
-All data commands print JSON (project changes print a replacement project).
-No command writes input files, executes compilers or providers, or connects to hardware.
-Exit codes: 0 success, 1 invalid input, unsupported command or I/O error.
-Batch config: {"version":1,"commands":[["architecture","report","project.json"]]}.
-Paths are explicit, relative to the process working directory. Batch is nonrecursive.
-`;
+import {t} from './cli-i18n.mjs';
 
 function createOptions(args) {
   const values = {};
@@ -54,11 +26,11 @@ function createOptions(args) {
   for (let i=0; i<args.length; i+=2) {
     const key=args[i], value=args[i+1];
     if (!allowed.has(key) || Object.hasOwn(values,key) || typeof value!=='string' || value.startsWith('--'))
-      throw Error('Expected unique --name, --kind and --architecture options with values');
+      throw Error(t('cliOptionsUnique'));
     values[key]=value;
   }
   if ([...allowed].some(key=>!Object.hasOwn(values,key)))
-    throw Error('Required options: --name, --kind, --architecture');
+    throw Error(t('cliOptionsRequired'));
   return {name:values['--name'],kind:values['--kind'],architecture:values['--architecture']};
 }
 
@@ -66,7 +38,7 @@ async function readBoundedFile(path,limit,message) {
   const handle=await open(path,constants.O_RDONLY | (constants.O_NONBLOCK ?? 0));
   try {
     const info=await handle.stat();
-    if (!info.isFile()) throw Error('Expected a regular project file');
+    if (!info.isFile()) throw Error(t('cliRegularFile'));
     if (info.size>limit) throw Error(message);
     const buffer=Buffer.alloc(limit+1);
     let used=0;
@@ -81,9 +53,9 @@ async function readBoundedFile(path,limit,message) {
 }
 
 const decode=bytes=>new TextDecoder('utf-8',{fatal:true}).decode(bytes);
-const readProjectFile=async path=>decode(await readBoundedFile(path,MAX_PROJECT_BYTES,'Project exceeds the 2,000,000-byte UTF-8 limit'));
+const readProjectFile=async path=>decode(await readBoundedFile(path,MAX_PROJECT_BYTES,t('cliProjectTooLarge')));
 const readCampaign=async(path,commit,sha)=>importP01Campaign(
- await readBoundedFile(path,MAX_P01_CAMPAIGN_BYTES,'P01 campaign exceeds input bound'),
+ await readBoundedFile(path,MAX_P01_CAMPAIGN_BYTES,t('cliCampaignTooLarge')),
  {expectedSourceRevision:commit,expectedSha256:sha,subtle:webcrypto.subtle});
 function campaignSummary({frames,networks,...identity}){
  const zones=Object.fromEntries(['front','rear'].map(role=>{
@@ -100,9 +72,9 @@ function campaignSummary({frames,networks,...identity}){
 function compareCampaigns(before,after){
  if(before.sourceRevision!==after.sourceRevision||before.scenario!==after.scenario||
     before.scenarioSha256!==after.scenarioSha256||before.projectSha256!==after.projectSha256||
-    before.frames.length!==after.frames.length)throw Error('P01 comparison requires matching source, project, scenario and grant count');
+    before.frames.length!==after.frames.length)throw Error(t('cliP01MatchRequired'));
  if(before.artifactSha256===after.artifactSha256||before.runId===after.runId)
-  throw Error('P01 comparison requires distinct retained report and run identities');
+  throw Error(t('cliP01DistinctRequired'));
  const groups={
   reportedValues:[...['front','rear'].flatMap(role=>['adc','demand','output'].map(key=>['outputs',role,key])),
    ['outputs','body','demand'],['outputs','power','demand'],['outputs','hpc','bits']],
@@ -127,7 +99,7 @@ function compareCampaigns(before,after){
 
 function expectArgs(rest,count,usage) {
   if(rest.length!==count || rest.some(x=>typeof x!=='string'||!x.length||x.startsWith('-')))
-    throw Error('Usage: '+usage);
+    throw Error(t('cliUsage',{usage}));
 }
 const readProject=async path=>parseProject(await readProjectFile(path));
 const readManifest=async path=>{
@@ -146,18 +118,18 @@ async function executeBatch(path) {
   const config=JSON.parse(await readProjectFile(path));
   if(!config || Object.keys(config).sort().join(',')!=='commands,version'||config.version!==1||
     !Array.isArray(config.commands)||!config.commands.length||config.commands.length>16)
-    throw Error('Expected batch version 1 with 1-16 command arrays');
+    throw Error(t('cliBatchConfig'));
   const results=[];
   let bytes=0;
   for(const [index,args] of config.commands.entries()){
     if(!Array.isArray(args)||args.length<2||args.length>34||args.some(a=>typeof a!=='string'||!a.length||Buffer.byteLength(a)>4096)||
        !batchCommands.has(args.slice(0,2).join(' ')))
-      throw Error('Invalid or unsupported batch command '+(index+1));
+      throw Error(t('cliBatchCommandInvalid',{index:index+1}));
     let stdout='',stderr='';
     const status=await run(args,{out:{write:s=>{stdout+=s}},err:{write:s=>{stderr+=s}}});
-    if(status!==0)throw Error('Batch command '+(index+1)+' failed: '+stderr.trim());
+    if(status!==0)throw Error(t('cliBatchCommandFailed',{index:index+1,error:stderr.trim()}));
     bytes+=Buffer.byteLength(stdout);
-    if(bytes>4_000_000)throw Error('Batch results exceed 4,000,000 bytes');
+    if(bytes>4_000_000)throw Error(t('cliBatchTooLarge'));
     results.push({index:index+1,command:args.slice(0,2),result:JSON.parse(stdout)});
   }
   return {version:1,scope:'LOCAL OFFLINE ENGINEERING',results};
@@ -166,7 +138,7 @@ async function executeBatch(path) {
 export async function run(args,{out=process.stdout,err=process.stderr}={}) {
   try {
     if (!args.length || (args.length===1 && ['--help','-h','help'].includes(args[0]))) {
-      out.write(HELP);
+      out.write(t('cliHelp'));
       return 0;
     }
     const [group,command,...rest]=args;
@@ -175,7 +147,7 @@ export async function run(args,{out=process.stdout,err=process.stderr}={}) {
       return 0;
     }
     if (group==='project' && command==='validate') {
-      if (rest.length!==1 || rest[0].startsWith('-')) throw Error('Usage: project validate FILE');
+      if (rest.length!==1 || rest[0].startsWith('-')) throw Error(t('cliUsage',{usage:'project validate FILE'}));
       const p=parseProject(await readProjectFile(rest[0]));
       out.write(JSON.stringify({valid:true,version:p.version,name:p.name,kind:p.kind,architecture:p.architecture,scope:'LOCAL CONFIGURATION ONLY'})+'\n');
       return 0;
@@ -198,7 +170,7 @@ export async function run(args,{out=process.stdout,err=process.stderr}={}) {
       return 0;
     }
     if(group==='package' && command==='discover'){
-      if(rest.length<1||rest.length>EXTENSION_SDK_V1.maxDocuments)throw Error('Usage: package discover MANIFEST [MANIFEST ...]');
+      if(rest.length<1||rest.length>EXTENSION_SDK_V1.maxDocuments)throw Error(t('cliUsage',{usage:'package discover MANIFEST [MANIFEST ...]'}));
       expectArgs(rest,rest.length,'package discover MANIFEST [MANIFEST ...]');
       let total=0;
       const documents=[];
@@ -206,7 +178,7 @@ export async function run(args,{out=process.stdout,err=process.stderr}={}) {
         const text=await readProjectFile(path);
         total+=Buffer.byteLength(text);
         if(Buffer.byteLength(text)>EXTENSION_SDK_V1.maxManifestBytes||total>EXTENSION_SDK_V1.maxDiscoveryBytes)
-          throw Error('Extension discovery byte limit exceeded');
+          throw Error(t('cliExtensionLimit'));
         documents.push({source:path,text});
       }
       output(out,discoverExtensionsV1(documents));
@@ -229,7 +201,7 @@ export async function run(args,{out=process.stdout,err=process.stderr}={}) {
       const project=new Project(await readProject(rest[0]));
       if(command==='install')project.install(await readManifest(rest[1]));
       else {
-        if(!project.snapshot().packages.some(m=>m.id===rest[1]))throw Error('Unknown installed package');
+        if(!project.snapshot().packages.some(m=>m.id===rest[1]))throw Error(t('cliUnknownPackage'));
         project.uninstall(rest[1]);
       }
       out.write(serializeProject(project.snapshot())+'\n');
@@ -262,9 +234,9 @@ export async function run(args,{out=process.stdout,err=process.stderr}={}) {
       return 0;
     }
     if(group==='p01' && command==='create'){
-      if(rest.length!==2&&rest.length!==3)throw Error('Usage: p01 create NAME COMMIT [DEMAND_FILE]');
+      if(rest.length!==2&&rest.length!==3)throw Error(t('cliUsage',{usage:'p01 create NAME COMMIT [DEMAND_FILE]'}));
       expectArgs(rest,rest.length,'p01 create NAME COMMIT [DEMAND_FILE]');
-      const scenario=rest.length===3?parseP01DemandSchedule(decode(await readBoundedFile(rest[2],36000,'Demand schedule exceeds input bound'))):null;
+      const scenario=rest.length===3?parseP01DemandSchedule(decode(await readBoundedFile(rest[2],36000,t('cliDemandTooLarge')))):null;
       output(out,createP01NativeProject({name:rest[0],sourceRevision:rest[1],scenario}));
       return 0;
     }
@@ -283,12 +255,12 @@ export async function run(args,{out=process.stdout,err=process.stderr}={}) {
     if(group==='delivery' && command==='preview'){
       expectArgs(rest,3,'delivery preview FILE FILE_SHA256 SOURCE_SHA256');
       const [file,expectedFileSha256,expectedSourceSha256]=rest;
-      const bytes=await readBoundedFile(file,MAX_DELIVERY_BYTES,'Delivery exceeds the 2 MiB input bound');
+      const bytes=await readBoundedFile(file,MAX_DELIVERY_BYTES,t('cliDeliveryTooLarge'));
       const readFile=async rel=>{
         if(rel!=='contracts/integrity.json'&&
            !/^contracts\/zarc-interfaces\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\.json$/.test(rel))
-          throw Error('Contract package path outside local preview scope');
-        return readBoundedFile(new URL('../'+rel,import.meta.url),MAX_DELIVERY_BYTES,'Contract package file exceeds input bound');
+          throw Error(t('cliContractScope'));
+        return readBoundedFile(new URL('../'+rel,import.meta.url),MAX_DELIVERY_BYTES,t('cliContractTooLarge'));
       };
       output(out,await inspectDelivery(bytes,{expectedFileSha256,expectedSourceSha256,readFile,crypto:webcrypto}));
       return 0;
@@ -298,7 +270,7 @@ export async function run(args,{out=process.stdout,err=process.stderr}={}) {
       output(out,await executeBatch(rest[0]));
       return 0;
     }
-    throw Error('Unknown command; use --help');
+    throw Error(t('cliUnknownCommand'));
   } catch (error) {
     err.write('studio: '+error.message+'\n');
     return 1;
