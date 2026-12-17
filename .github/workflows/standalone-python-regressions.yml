@@ -51,6 +51,28 @@ jobs:
       - name: Verify tool confidence declaration gates
         run: python -B -m unittest discover -s tests -p test_tool_confidence.py -v
 
+      # BLD build-suite regressions (issue #466): these eight test_*.py suites
+      # load tools/ modules through importlib and previously had no workflow
+      # invocation route — they ran only as one-off task evidence. They are
+      # pure unittest suites (toolchain-dependent cases skip honestly inside
+      # the suite), verified OK 8/8 locally at e5e25614 before this addition.
+      - name: Verify content-addressed build cache (BLD-018)
+        run: python -B -m unittest discover -s tests -p test_build_cache.py -v
+      - name: Verify retained-artifact ledger browsing (BLD-023)
+        run: python -B -m unittest discover -s tests -p test_artifact_browser.py -v
+      - name: Verify dependency locking generation and staleness refusal (BLD-019)
+        run: python -B -m unittest discover -s tests -p test_dependency_lock.py -v
+      - name: Verify incremental build digest skipping and determinism (BLD-016)
+        run: python -B -m unittest discover -s tests -p test_incremental_build.py -v
+      - name: Verify linker-map parsing and bounded refusals (BLD-026)
+        run: python -B -m unittest discover -s tests -p test_linker_map.py -v
+      - name: Verify memory-map section reporting (BLD-025)
+        run: python -B -m unittest discover -s tests -p test_memory_map_report.py -v
+      - name: Verify cargo/Rust fixture builds (BLD-008)
+        run: python -B -m unittest discover -s tests -p test_source_build_cargo.py -v
+      - name: Verify proprietary toolchain adapter refusals (BLD-012)
+        run: python -B -m unittest discover -s tests -p test_toolchain_adapters.py -v
+
       - name: Record fixture verification scope and exact revision
         if: always()
         run: |
@@ -61,6 +83,6 @@ jobs:
             echo "Node: $(node --version)"
             echo "Packaging tool: $(dpkg-deb --version | head -n 1)"
             echo "Job status: ${{ job.status }}"
-            echo "Scope: offline diagnostic metadata, unsigned native packaging fixtures, candidate hardware inventory and the check-mode/register/safety/tool-confidence gates."
+            echo "Scope: offline diagnostic metadata, unsigned native packaging fixtures, candidate hardware inventory, the check-mode/register/safety/tool-confidence gates and the eight BLD build-suite regressions."
             echo "Product installation, signing and independent qualification: NOT RUN."
           } >> "$GITHUB_STEP_SUMMARY"
