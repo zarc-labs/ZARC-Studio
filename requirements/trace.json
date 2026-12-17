@@ -183,7 +183,7 @@
           {
             "path": "lab/renderer.mjs",
             "selector": "export const bundledStudioEnvironment=Object.freeze({",
-            "blob": "a42f63d56eb79e23bd53da71479c1a8b1341c324"
+            "blob": "f602811d3e00bf515a108b15db907c9fe0c26333"
           },
           {
             "path": "lab/domain.mjs",
@@ -232,7 +232,7 @@
           {
             "path": "lab/renderer.mjs",
             "selector": "export const bundledStudioEnvironment=Object.freeze({",
-            "blob": "a42f63d56eb79e23bd53da71479c1a8b1341c324"
+            "blob": "f602811d3e00bf515a108b15db907c9fe0c26333"
           },
           {
             "path": "lab/domain.mjs",
@@ -315,7 +315,7 @@
           {
             "path": "lab/renderer.mjs",
             "selector": "export const bundledStudioEnvironment=Object.freeze({",
-            "blob": "a42f63d56eb79e23bd53da71479c1a8b1341c324"
+            "blob": "f602811d3e00bf515a108b15db907c9fe0c26333"
           },
           {
             "path": "lab/domain.mjs",
@@ -364,7 +364,7 @@
           {
             "path": "lab/renderer.mjs",
             "selector": "export const bundledStudioEnvironment=Object.freeze({",
-            "blob": "a42f63d56eb79e23bd53da71479c1a8b1341c324"
+            "blob": "f602811d3e00bf515a108b15db907c9fe0c26333"
           },
           {
             "path": "lab/domain.mjs",
@@ -1494,7 +1494,7 @@
           {
             "path": "lab/renderer.mjs",
             "selector": "export const bundledStudioEnvironment=Object.freeze({",
-            "blob": "a42f63d56eb79e23bd53da71479c1a8b1341c324"
+            "blob": "f602811d3e00bf515a108b15db907c9fe0c26333"
           },
           {
             "path": "lab/domain.mjs",
@@ -1895,7 +1895,7 @@
           {
             "path": "lab/renderer.mjs",
             "selector": "export const bundledStudioEnvironment=Object.freeze({",
-            "blob": "a42f63d56eb79e23bd53da71479c1a8b1341c324"
+            "blob": "f602811d3e00bf515a108b15db907c9fe0c26333"
           }
         ],
         "tests": [

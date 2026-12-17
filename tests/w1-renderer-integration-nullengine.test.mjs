@@ -129,7 +129,10 @@ test('feature status never claims ray tracing, motion blur, SSR, GI or path trac
  assert.equal(features.motionBlur.operational,false);
  assert.match(features.motionBlur.reason,/no motion blur/);
  assert.equal(features.screenSpaceReflections.operational,false);
- assert.match(features.screenSpaceReflections.reason,/unwired/);
+ assert.match(features.screenSpaceReflections.reason,/NullEngine fails/);
+ assert.match(features.screenSpaceReflections.reason,/browser runtime verification pending/);
+ assert.equal(features.sceneFog.operational,false);
+ assert.equal(features.volumetricFog.operational,false);
  // Software-minimum configuration: sky/particles/probe-dependent features stay off, decals on.
  assert.equal(features.sky.operational,false);
  assert.equal(features.particleRendering.operational,false);
@@ -141,6 +144,8 @@ test('feature status never claims ray tracing, motion blur, SSR, GI or path trac
  assert.equal(features.gpuInstancing.operational,false,'NullEngine caps reject instanced arrays; merge fallback');
  assert.equal(features.gpuInstancing.fallback,'CPU merge batching');
  assert.equal(features.automotivePaint.mode,'standard');
+ assert.equal(features.parallaxMapping.operational,true,'authored bump roles carry engine-native parallax mapping');
+ assert.match(features.parallaxMapping.note,/occlusion parallax not enabled/);
 }));
 
 test('configuration API validates ids and refuses calls after disposal',async()=>{

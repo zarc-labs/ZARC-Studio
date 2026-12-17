@@ -43,7 +43,9 @@ test('pipeline support probe reports only what the admitted 7.54.3 build exposes
  assert.equal(support.motionBlur.operational,false);
  assert.match(support.motionBlur.reason,/no motion-blur control|object-based/i);
  assert.equal(support.screenSpaceReflections.inEngine,true);
- assert.equal(support.screenSpaceReflections.wired,false,'SSR stays deliberately unwired');
+ assert.equal(support.screenSpaceReflections.wired,true,'SSR is wired as a standalone rig');
+ assert.match(support.screenSpaceReflections.note,/createScreenSpaceReflectionRig/);
+ assert.match(support.screenSpaceReflections.note,/browser runtime verification is pending/);
  assert.equal(support.toneMappingOperators.standard,0);
  assert.equal(support.toneMappingOperators.aces,1);
  assert.equal(support.toneMappingOperators.khrPbrNeutral,2);
@@ -116,7 +118,7 @@ test('pipeline rig applies bloom, DoF, CA, grain, sharpen, tone mapping and FXAA
  // Motion blur is recorded unavailable with the refusal reason, never silently dropped.
  assert.equal(rig.unavailable.length,1);
  assert.equal(rig.unavailable[0].effect,'motion-blur');
- assert.match(rig.unavailable[0].reason,/never reported operational/);
+ assert.match(rig.unavailable[0].reason,/drawBuffersExtension/);
  assert.equal(rig.demotions.length,0);
  scene.render();
  rig.dispose();

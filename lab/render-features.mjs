@@ -7,7 +7,8 @@ import {thinInstanceMatrices} from './render-config.mjs';
 export {thinInstanceMatrices};
 
 // Original analytic sky shader: single-scattering Rayleigh term plus a Henyey-Greenstein
-// Mie phase, horizon density falloff and a bounded sun disc. This is a physically plausible
+// Mie phase, horizon density falloff and a bounded sun disc, plus a bounded second-scatter
+// coupling term (multi-scatter approximation). This is a physically plausible
 // approximation, not a full multiple-scattering atmospheric integration; the inventory
 // records it as such. GLSL is exported so tests can assert the scattering terms exist.
 export const SKY_SHADERS=Object.freeze({
@@ -26,6 +27,7 @@ uniform float sunIntensity;
 uniform float rayleighStrength;
 uniform float mieStrength;
 uniform float turbidity;
+uniform float multiScatterStrength;
 uniform vec3 zenithColor;
 uniform vec3 horizonColor;
 const float PI=3.141592653589793;
@@ -44,6 +46,13 @@ void main(void){
  float miePhase=(1.0-g*g)/(4.0*PI*pow(max(1.0+g*g-2.0*g*sunCos,1.0e-4),1.5));
  vec3 sky=zenithColor*rayleighCoefficient*rayleighCoefficient*rayleighStrength*rayleighPhase*density;
  sky+=vec3(1.0,0.94,0.86)*mieStrength*miePhase*density*(0.35+0.65*pow(sunCos,6.0));
+ // Bounded multiple-scattering approximation: a constant-coefficient second-scatter
+ // coupling term (the product of the two single-scatter phases, density-attenuated
+ // and softly wrapped toward the sun). This is NOT a full multiple-scattering
+ // integration; the inventory records the approximation ceiling.
+ float multiScatter=multiScatterStrength*density*rayleighPhase*miePhase*(0.55+0.45*sunCos);
+ sky+=vec3(0.55,0.68,0.95)*multiScatter*rayleighStrength*0.35;
+ sky+=vec3(1.0,0.93,0.84)*multiScatter*mieStrength*0.22;
  // Horizon whitening and ground-hemisphere darkening.
  sky=mix(horizonColor,sky,clamp(height*3.0+0.18,0.0,1.0));
  sky*=mix(0.32,1.0,clamp(height*4.0+0.45,0.0,1.0));
@@ -62,31 +71,33 @@ export function registerProceduralSkyShaders(B){
 }
 
 export function createProceduralSky(B,scene,options={}){
- const {name='procedural sky',radius=400,sunDirection=[-.45,-1,.7],sunIntensity=1,rayleighStrength=1,mieStrength=.6,turbidity=1,
+ const {name='procedural sky',radius=400,sunDirection=[-.45,-1,.7],sunIntensity=1,rayleighStrength=1,mieStrength=.6,turbidity=1,multiScatterStrength=.35,
   zenithColor=[.16,.42,.9],horizonColor=[.72,.8,.92]}=options;
  if(!Number.isFinite(radius)||radius<10||radius>2000)throw Error('Invalid sky radius');
  if(!Array.isArray(sunDirection)||sunDirection.length!==3||!sunDirection.every(Number.isFinite))throw Error('Invalid sun direction');
  for(const [key,value] of Object.entries({sunIntensity,rayleighStrength,mieStrength,turbidity})){
   if(!Number.isFinite(value)||value<0||value>10)throw Error('Invalid sky parameter '+key);}
+ if(!Number.isFinite(multiScatterStrength)||multiScatterStrength<0||multiScatterStrength>2)throw Error('Invalid sky parameter multiScatterStrength');
  for(const color of [zenithColor,horizonColor]){
   if(!Array.isArray(color)||color.length!==3||!color.every(n=>Number.isFinite(n)&&n>=0&&n<=1))throw Error('Invalid sky colour');}
  registerProceduralSkyShaders(B);
  const mesh=B.MeshBuilder.CreateSphere(name,{diameter:radius*2,segments:24,sideOrientation:B.Mesh.BACKSIDE},scene);
  mesh.isPickable=false;mesh.infiniteDistance=true;mesh.doNotSyncBoundingInfo=true;
  const material=new B.ShaderMaterial(name+' material',scene,{vertex:'zarcSky',fragment:'zarcSky'},
-  {attributes:['position'],uniforms:['worldViewProjection','sunDirection','sunIntensity','rayleighStrength','mieStrength','turbidity','zenithColor','horizonColor']});
+  {attributes:['position'],uniforms:['worldViewProjection','sunDirection','sunIntensity','rayleighStrength','mieStrength','turbidity','multiScatterStrength','zenithColor','horizonColor']});
  const sun=new B.Vector3(...sunDirection).normalize();
  material.setVector3('sunDirection',sun);
  material.setFloat('sunIntensity',sunIntensity);material.setFloat('rayleighStrength',rayleighStrength);
  material.setFloat('mieStrength',mieStrength);material.setFloat('turbidity',turbidity);
+ material.setFloat('multiScatterStrength',multiScatterStrength);
  material.setColor3('zenithColor',new B.Color3(...zenithColor));material.setColor3('horizonColor',new B.Color3(...horizonColor));
  material.backFaceCulling=true;material.fogEnabled=false;
  mesh.material=material;
  return {mesh,material,
   setSun(direction){if(!Array.isArray(direction)||direction.length!==3||!direction.every(Number.isFinite))throw Error('Invalid sun direction');
    material.setVector3('sunDirection',new B.Vector3(...direction).normalize());return this;},
-  setParameter(key,value){if(!['sunIntensity','rayleighStrength','mieStrength','turbidity'].includes(key))throw Error('Unknown sky parameter');
-   if(!Number.isFinite(value)||value<0||value>10)throw Error('Invalid sky parameter value');material.setFloat(key,value);return this;},
+  setParameter(key,value){if(!['sunIntensity','rayleighStrength','mieStrength','turbidity','multiScatterStrength'].includes(key))throw Error('Unknown sky parameter');
+   if(!Number.isFinite(value)||value<0||value>(key==='multiScatterStrength'?2:10))throw Error('Invalid sky parameter value');material.setFloat(key,value);return this;},
   dispose(){mesh.dispose();material.dispose();}};
 }
 
@@ -200,4 +211,116 @@ export function configureAutomotivePaint(B,material,{enhanced=false,clearCoatInt
   if(enhanced){material.sheen.intensity=sheenIntensity;material.sheen.color=B.Color3.FromHexString(sheenColor);}
  }
  return Object.freeze({enhanced:Boolean(enhanced),clearCoatIntensity,clearCoatRoughness,sheenIntensity});
+}
+
+// ---------------------------------------------------------------------------
+// R1 closure (mission S05-16): bounded volumetric fog. Two honest surfaces:
+//  1. native engine fog (scene.fogMode exponential/linear) — the engine's own
+//     distance-fog feature, fully read-back testable on NullEngine;
+//  2. a height-fog + noise screen-space post-process over the render output.
+// This is a bounded approximation: screen-space height banding plus value-noise
+// modulation. It is NOT a raymarched volumetric fog integration and never claims
+// participating-media scattering; light scattering (S05-15) is a separate feature.
+export const FOG_SHADERS=Object.freeze({
+ fragment:`precision highp float;
+varying vec2 vUV;
+uniform sampler2D textureSampler;
+uniform vec3 fogColor;
+uniform float fogDensity;
+uniform float heightFallOff;
+uniform float noiseScale;
+uniform float noiseAmount;
+uniform float time;
+// Bounded value noise (hash lattice + smooth interpolation), two octaves.
+float zarcHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}
+float zarcNoise(vec2 p){
+ vec2 cell=floor(p);vec2 frac=fract(p);frac=frac*frac*(3.0-2.0*frac);
+ return mix(mix(zarcHash(cell),zarcHash(cell+vec2(1.0,0.0)),frac.x),
+            mix(zarcHash(cell+vec2(0.0,1.0)),zarcHash(cell+vec2(1.0,1.0)),frac.x),frac.y);}
+void main(void){
+ vec4 sceneColor=texture2D(textureSampler,vUV);
+ // Screen-space height coordinate: fog denser toward the bottom of the frame.
+ float height=clamp(vUV.y,0.0,1.0);
+ float band=exp(-height*heightFallOff*4.0);
+ // Noise modulation (bounded drift); noiseAmount=0 yields a clean band fog.
+ float n=zarcNoise(vUV*noiseScale+vec2(time*0.015,time*0.007));
+ n=mix(1.0,n,clamp(noiseAmount,0.0,1.0));
+ float fog=clamp(fogDensity*band*n,0.0,1.0);
+ // Approximation ceiling: height-band fog + noise, not raymarched volumetrics.
+ gl_FragColor=vec4(mix(sceneColor.rgb,fogColor,fog),sceneColor.a);
+}`});
+
+export function registerHeightFogShaders(B){
+ if(!B||!B.Effect||!B.Effect.ShadersStore)throw Error('Babylon shader store unavailable');
+ B.Effect.ShadersStore.zarcHeightFogFragmentShader=FOG_SHADERS.fragment;
+ return Object.freeze(['zarcHeightFog']);
+}
+
+const fogColor3=(value)=>{
+ if(!Array.isArray(value)||value.length!==3||!value.every(n=>Number.isFinite(n)&&n>=0&&n<=1))throw Error('Invalid fog colour');
+ return Object.freeze([...value]);};
+
+// Validate a height-fog post-process configuration. Every coefficient is bounded;
+// the returned record states the approximation ceiling.
+export function validateHeightFogConfiguration(config={}){
+ if(!config||typeof config!=='object'||Array.isArray(config))throw Error('Invalid fog configuration');
+ const color=fogColor3(config.color??[.62,.7,.82]);
+ for(const [key,value,min,max] of [
+  ['fog density',config.density??.35,0,1],
+  ['height fall-off',config.heightFallOff??1.2,0,10],
+  ['noise scale',config.noiseScale??6,1,128],
+  ['noise amount',config.noiseAmount??0.45,0,1]]){
+  if(!Number.isFinite(value)||value<min||value>max)throw Error('Invalid '+key);}
+ return Object.freeze({color,density:config.density??.35,heightFallOff:config.heightFallOff??1.2,
+  noiseScale:config.noiseScale??6,noiseAmount:config.noiseAmount??0.45,
+  note:'bounded height-band fog + value-noise approximation; not a raymarched volumetric integration'});
+}
+
+// Build the height-fog + noise post-process on a real camera. Headless-constructible on
+// NullEngine (a plain PostProcess with a registered shader); pixel behaviour is only
+// meaningful on a real WebGL runtime and is never claimed headlessly.
+export function createHeightFogPostProcess(B,camera,options={}){
+ if(!camera||typeof camera!=='object')throw Error('Camera is required');
+ const validated=validateHeightFogConfiguration(options);
+ let density=validated.density;
+ registerHeightFogShaders(B);
+ const postProcess=new B.PostProcess('zarc height fog','zarcHeightFog',['fogColor','fogDensity','heightFallOff','noiseScale','noiseAmount','time'],[1],null,camera);
+ // Babylon 7 binds post-process uniforms through onApplyObservable (onApply is not a settable
+ // property in 7.54.3); the closure reads the mutable density on every apply.
+ postProcess.onApplyObservable.add(effect=>{
+  effect.setColor3('fogColor',new B.Color3(...validated.color));
+  effect.setFloat('fogDensity',density);
+  effect.setFloat('heightFallOff',validated.heightFallOff);
+  effect.setFloat('noiseScale',validated.noiseScale);
+  effect.setFloat('noiseAmount',validated.noiseAmount);
+  effect.setFloat('time',performanceNowSeconds());
+ });
+ return {postProcess,configuration:validated,
+  setDensity(value){if(!Number.isFinite(value)||value<0||value>1)throw Error('Invalid fog density');density=value;},
+  density(){return density;},
+  dispose(){try{postProcess.dispose(camera);}catch{}}};
+}
+
+// Native engine fog (Babylon scene.fogMode): exponential or linear distance fog.
+// Pure engine state with full read-back; testable on NullEngine.
+export function applyNativeSceneFog(B,scene,config={}){
+ if(!scene||typeof scene!=='object')throw Error('Scene is required');
+ const mode=config.mode??'exponential';
+ if(!['exponential','linear','off'].includes(mode))throw Error('Unknown fog mode: '+String(mode));
+ if(mode==='off'){scene.fogMode=B.Scene.FOGMODE_NONE;return Object.freeze({mode:'off',enabled:false});}
+ const color=fogColor3(config.color??[.62,.7,.82]);
+ if(mode==='exponential'){
+  if(!Number.isFinite(config.density??.04)||config.density<0||config.density>.5)throw Error('Invalid fog density');
+  scene.fogMode=B.Scene.FOGMODE_EXP2;scene.fogColor=new B.Color3(...color);scene.fogDensity=config.density??.04;
+  return Object.freeze({mode,enabled:true,color,color3:[...color],density:config.density??.04});
+ }
+ if(!Number.isFinite(config.start??6)||config.start<0||config.start>200)throw Error('Invalid fog start');
+ if(!Number.isFinite(config.end??40)||config.end<=config.start||config.end>500)throw Error('Invalid fog end');
+ scene.fogMode=B.Scene.FOGMODE_LINEAR;scene.fogColor=new B.Color3(...color);
+ scene.fogStart=config.start??6;scene.fogEnd=config.end??40;
+ return Object.freeze({mode,enabled:true,color:[...color],start:config.start??6,end:config.end??40});
+}
+
+function performanceNowSeconds(){
+ try{return typeof performance!=='undefined'&&Number.isFinite(performance.now())?performance.now()/1000:0;}catch{return 0;}
 }

@@ -6,7 +6,9 @@ import {processLocalAsset} from './asset-worker-client.mjs';
 import {createVehicleGeometry} from './vehicle-geometry.mjs';
 import {validateScene} from './scene-model.mjs';
 import {RENDER_CONFIGURATIONS,CONFIGURATION_QUALITY_MODES,describeEngineFeatureSupport,detectGraphicsCapabilities,selectRenderConfiguration,cascadeSplits,thinInstanceMatrices} from './render-config.mjs';
-import {createProceduralSky,configureDepthOfField,createVolumetricScattering,attachReflectionProbe,createContactDecals,configureGlassRefraction,configureSubsurface,configureAutomotivePaint} from './render-features.mjs';
+import {createProceduralSky,configureDepthOfField,createVolumetricScattering,attachReflectionProbe,createContactDecals,configureGlassRefraction,configureSubsurface,configureAutomotivePaint,applyNativeSceneFog,createHeightFogPostProcess} from './render-features.mjs';
+import {createMotionBlurRig,createScreenSpaceReflectionRig} from './w4-render-pipeline.mjs';
+import {configureParallax} from './w4-render-materials.mjs';
 import {buildEnvironmentView,signalPhaseAt} from './de-environment-view.mjs';
 // Pinned local photographic asset; licence is specific to these admitted bytes.
 export const bundledStudioEnvironment=Object.freeze({
@@ -546,7 +548,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
  // never presented as operational.
  let sky=null,skyStatus='off',vls=null,vlsEmitter=null,vlsGlowMaterial=null,vlsStatus='off',dofState=null,
   probeRig=null,probeStatus='off',particles=null,particlesStatus='off',decalRig=null,studMesh=null,studStatus='off',
-  cascadeRig=null,cascadeStatus='off';
+  cascadeRig=null,cascadeStatus='off',heightFog=null,nativeFogState=null,motionBlurRig=null,motionBlurStatus='off',ssrRig=null,ssrStatus='off';
  const shadowCasters=new Set();
  const configurationDefinition=()=>RENDER_CONFIGURATIONS[configuration.configuration];
  function ensureSky(){
@@ -574,6 +576,22 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    probeRig=attachReflectionProbe(B,scene,{size:128,meshes:[ground,dais,...parts.map(p=>p.mesh)]});
    probeStatus='enabled';
   }catch(e){probeStatus='unavailable: '+e.message;}
+ }
+ function ensureMotionBlur(config){
+  if(motionBlurRig||motionBlurStatus.startsWith('unavailable'))return motionBlurRig;
+  try{
+   motionBlurRig=createMotionBlurRig(B,scene,camera,config??{});
+   motionBlurStatus='enabled';
+  }catch(e){motionBlurRig=null;motionBlurStatus='unavailable: '+e.message;}
+  return motionBlurRig;
+ }
+ function ensureScreenSpaceReflections(config){
+  if(ssrRig||ssrStatus.startsWith('unavailable'))return ssrRig;
+  try{
+   ssrRig=createScreenSpaceReflectionRig(B,scene,camera,config??{});
+   ssrStatus='enabled';
+  }catch(e){ssrRig=null;ssrStatus='unavailable: '+e.message;}
+  return ssrRig;
  }
  function bindProbeReflections(enabled){
   const texture=enabled&&probeRig?probeRig.probe.cubeTexture:null;
@@ -689,14 +707,17 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    rayTracing:Object.freeze({operational:false,reason:'Babylon.js 7.54.3 ships no hardware ray-tracing backend; never reported operational'}),
    pathTracing:Object.freeze({operational:false,reason:'No offline path tracer in the admitted engine; offline-cinematic is a real-time capture mode'}),
    globalIllumination:Object.freeze({operational:false,reason:'No GI implementation; reflection probes plus optional SSAO approximate ambient bounce only'}),
-   motionBlur:Object.freeze({operational:false,reason:'DefaultRenderingPipeline 7.54.3 exposes no motion blur; engine MotionBlurPostProcess is object-based and unwired'}),
-   screenSpaceReflections:Object.freeze({operational:false,reason:'Engine post-process present in 7.54.3 but unwired; ReflectionProbe cube capture provides real-time reflections'}),
+   motionBlur:Object.freeze({operational:motionBlurRig!==null,evidence:motionBlurRig?'motion-blur-post-process':'none',reason:motionBlurRig?motionBlurStatus:'DefaultRenderingPipeline 7.54.3 exposes no motion blur; the object-based MotionBlurPostProcess rig is wired via setMotionBlur, velocity derives from scene object motion, gated on WebGL2 MRT support which NullEngine reports absent (never claimed operational headlessly); browser runtime verification pending'}),
+   screenSpaceReflections:Object.freeze({operational:ssrRig!==null,evidence:ssrRig?'screen-space-reflection-post-process':'none',reason:ssrRig?ssrStatus:'Engine SSR post-process present in 7.54.3; wired via setScreenSpaceReflections with validated gating and a WebGL2 MRT probe NullEngine fails; ReflectionProbe cube capture provides real-time reflections meanwhile; browser runtime verification pending'}),
+   volumetricFog:Object.freeze({operational:heightFog!==null,evidence:heightFog?'height-fog-noise-post-process':'none',note:'bounded height-band fog + value-noise approximation; not a raymarched volumetric integration'}),
+   sceneFog:Object.freeze({operational:nativeFogState!==null&&nativeFogState.enabled===true,evidence:nativeFogState?nativeFogState.mode:'none',note:'native engine exponential/linear distance fog'}),
    realTimeReflections:Object.freeze({operational:probeRig!==null,evidence:probeRig?'reflection-probe':'none'}),
    cascadedShadowMaps:Object.freeze({operational:cascadeRig!==null,partial:cascadeRig!==null,reason:cascadeRig?cascadeStatus:'single blurred map only'}),
    depthOfField:Object.freeze({operational:Boolean(dofState),evidence:pipeline?'default-rendering-pipeline':'none'}),
    volumetricLightScattering:Object.freeze({operational:vls!==null,evidence:vls?'volumetric-light-scattering-post-process':'none'}),
    sky:Object.freeze({operational:sky!==null&&sky.mesh.isEnabled(),evidence:sky?'procedural-scattering-shader':'none',note:'analytic single-scattering approximation, not full atmospheric integration'}),
    decals:Object.freeze({operational:decalRig!==null&&decalRig.meshes.some(mesh=>mesh.isEnabled()),evidence:decalRig?'babylon-decal-projection':'none'}),
+   parallaxMapping:Object.freeze({operational:[...authoredMaterials].some(([,entry])=>entry.material.useParallax===true&&entry.material.bumpTexture!==null),evidence:'pbr-parallax-mapping-against-authored-normal-texture',note:'occlusion parallax not enabled: authored normal maps are not depth-encoded; parallax only'}),
    particleRendering:Object.freeze({operational:particles!==null&&particles.isStarted?.()===true,evidence:particles?'babylon-particle-system':'none'}),
    gpuInstancing:Object.freeze({operational:studStatus.startsWith('enabled'),evidence:studStatus,fallback:'CPU merge batching'}),
    subsurfaceScattering:Object.freeze({operational:[...authoredMaterials].some(([role,entry])=>role==='interior'&&entry.material.subSurface?.isTranslucencyEnabled===true),evidence:'pbr-sub-surface-translucency'}),
@@ -755,7 +776,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   if(!sameKind){groupFilter='';componentId='';componentIsolated=false;}
   if(!geometry.components.some(p=>p.id===componentId)){componentId='';componentIsolated=false;}
   if(!geometry.components.some(p=>p.group===groupFilter))groupFilter='';
-  for(const [role,spec] of Object.entries(geometry.materials)){const material=new B.PBRMaterial('authored-'+role,scene);material.albedoColor=new B.Color3(...spec.baseColor.slice(0,3));material.metallic=spec.metallic;material.roughness=spec.roughness;material.backFaceCulling=!spec.doubleSided;material.twoSidedLighting=spec.doubleSided;if(spec.emissive){material.emissiveColor=new B.Color3(...spec.emissive);material.emissiveIntensity=1;}if(role==='paint'){material.clearCoat.isEnabled=true;material.clearCoat.intensity=.7;material.clearCoat.roughness=.09;}if(['paint','rubber','interior','grille','trim'].includes(role)){try{const texture=authoredNormalTexture(B,scene,role);material.bumpTexture=texture;material.bumpTexture.level=role==='paint'?.12:role==='rubber'?.65:.35;authoredTextures.push(texture);}catch{}}authoredMaterials.set(role,{material,alpha:spec.baseColor[3]});}
+  for(const [role,spec] of Object.entries(geometry.materials)){const material=new B.PBRMaterial('authored-'+role,scene);material.albedoColor=new B.Color3(...spec.baseColor.slice(0,3));material.metallic=spec.metallic;material.roughness=spec.roughness;material.backFaceCulling=!spec.doubleSided;material.twoSidedLighting=spec.doubleSided;if(spec.emissive){material.emissiveColor=new B.Color3(...spec.emissive);material.emissiveIntensity=1;}if(role==='paint'){material.clearCoat.isEnabled=true;material.clearCoat.intensity=.7;material.clearCoat.roughness=.09;}if(['paint','rubber','interior','grille','trim'].includes(role)){try{const texture=authoredNormalTexture(B,scene,role);material.bumpTexture=texture;material.bumpTexture.level=role==='paint'?.12:role==='rubber'?.65:.35;authoredTextures.push(texture);const scaleBias=role==='paint'?[.008,.004]:role==='rubber'?[.03,.015]:[.015,.008];configureParallax(B,material,{enabled:true,occlusion:false,scaleBias});}catch{}}authoredMaterials.set(role,{material,alpha:spec.baseColor[3]});}
   for(const part of geometry.components){const mesh=new B.Mesh('authored-'+part.id,scene);applyMirroredSurface(B,mesh,part);const base=new B.Vector3(part.transform.translation[0],part.transform.translation[1],-part.transform.translation[2]),offset=new B.Vector3(part.explodeOffset[0],part.explodeOffset[1],-part.explodeOffset[2]);mesh.position.copyFrom(base);mesh.material=authoredMaterials.get(part.role).material;mesh.parent=part.wheel?root:shell;mesh.receiveShadows=true;mesh.isPickable=false;cast(mesh);authoredParts.push({mesh,base,offset,id:part.id,name:part.name,group:part.group,role:part.role,wheel:part.wheel??null,triangles:part.indices.length/3});}authoredKind=kind;authoredDetail=geometry.detail;applyConfiguration();}
  const opacityTargets=new Map();let walkthrough=false,videoSize=null,videoCapture=null;
  const assetSurfaces=new Map(),assetTextures=new Map(),assetWheels=[],defaultAssetSurface=Object.freeze({name:'default glTF',baseColor:[1,1,1,1],metallic:1,roughness:1,doubleSided:false,texture:null,alphaMode:'OPAQUE'});let assetJob=null,disposed=false;
@@ -1379,6 +1400,39 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    apply();
   },
   setExposure(value){wake();if(!Number.isFinite(value)||value<.5||value>2)throw Error('Invalid exposure');if(pipeline)pipeline.imageProcessing.exposure=value;else scene.imageProcessingConfiguration.exposure=value;},
+  setSceneFog(config){
+   wake();
+   const state=applyNativeSceneFog(B,scene,config);
+   nativeFogState=state;
+   return state;
+  },
+  setHeightFog(config){
+   wake();
+   if(heightFog){try{heightFog.dispose();}catch(e){}heightFog=null;}
+   if(config===null||config===undefined){return null;}
+   heightFog=createHeightFogPostProcess(B,camera,config);
+   return {density:heightFog.density(),configuration:heightFog.configuration};
+  },
+  setMotionBlur(config){
+   wake();
+   if(config===null||config===undefined){
+    if(motionBlurRig){motionBlurRig.dispose();motionBlurRig=null;motionBlurStatus='off';}
+    return null;
+   }
+   const rig=ensureMotionBlur(config);
+   if(!rig)throw Error('Motion blur unavailable: '+motionBlurStatus);
+   return {status:motionBlurStatus,state:rig.state};
+  },
+  setScreenSpaceReflections(config){
+   wake();
+   if(config===null||config===undefined){
+    if(ssrRig){ssrRig.dispose();ssrRig=null;ssrStatus='off';}
+    return null;
+   }
+   const rig=ensureScreenSpaceReflections(config);
+   if(!rig)throw Error('Screen-space reflections unavailable: '+ssrStatus);
+   return {status:ssrStatus,state:rig.state};
+  },
   setReducedMotion(value){wake();userReduced=Boolean(value);if(userReduced)orbit=false;},
   setIdleRendering(value){idleEnabled=Boolean(value);wake();},setContinuous(value){forcedContinuous=Boolean(value);wake();},
   setOrbit(enabled){wake();if(enabled&&(reduced||userReduced||walkthrough))throw Error('Orbit unavailable with reduced motion or walkthrough');orbit=Boolean(enabled);},
@@ -1438,6 +1492,9 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    sky?.dispose();sky=null;skyStatus='off';
    vls?.dispose();vls=null;vlsStatus='off';vlsEmitter?.dispose();vlsEmitter=null;vlsGlowMaterial?.dispose();vlsGlowMaterial=null;
    probeRig?.dispose();probeRig=null;probeStatus='off';
+   if(heightFog){try{heightFog.dispose();}catch(e){}heightFog=null;}
+   if(motionBlurRig){try{motionBlurRig.dispose();}catch(e){}motionBlurRig=null;motionBlurStatus='off';}
+   if(ssrRig){try{ssrRig.dispose();}catch(e){}ssrRig=null;ssrStatus='off';}
    particles?.dispose();particles=null;particlesStatus='off';
    decalRig?.dispose();decalRig=null;
    studMesh?.dispose();studMesh=null;studStatus='off';
