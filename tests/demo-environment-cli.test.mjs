@@ -188,9 +188,15 @@ test('two --demo=all runs regenerate the aggregate byte-identically apart from t
    const report=JSON.parse(text);
    const step=report.reports?.e?.steps?.find(s=>s.id==='S55-13');
    if(step&&step.evidence&&step.evidence.genuineCapture)step.evidence.genuineCapture='RUN-SPECIFIC-STRIPPED';
+   // The per-demo content digest for Demo E covers the genuine-capture record
+   // too, so it is run-specific in exactly the same way; normalise it (its
+   // shape is asserted below, not its value).
+   if(report.perDemo?.e&&step)report.perDemo.e.reportContentSha256='RUN-SPECIFIC-STRIPPED';
    return JSON.stringify(report);
   };
   assert.equal(strip(readFileSync(join(dir,'r1.json'),'utf8')),strip(readFileSync(join(dir,'r2.json'),'utf8')),'the deterministic aggregate content is identical across runs');
+  assert.match(a.perDemo?.e?.reportContentSha256??'',/[0-9a-f]{64}/,'the run-specific Demo E digest is still a sha-256');
+  assert.match(b.perDemo?.e?.reportContentSha256??'',/[0-9a-f]{64}/,'the run-specific Demo E digest is still a sha-256');
   assert.equal(a.reportSha256.length,64);
   assert.equal(b.reportSha256.length,64);
  }finally{rmSync(dir,{recursive:true,force:true});}
