@@ -24,13 +24,23 @@ test('direct source trace pins and unique selectors resolve in current checkout'
       // Preserve historical trace pins. The consolidation changed the workflow
       // invocation and dependency provisioning, not the linked source claims.
       // PR #630 (27382aa) later restored pull_request verification triggers,
-      // so the reviewed successor is trigger-line-only vs the historical pin.
-      // Accept only the reviewed successor and still reproduce the original blob.
+      // and the estate CI model then dropped the per-PR triggers for a single
+      // consolidated run on push to main; the reviewed successors are
+      // trigger-line-only vs the historical pin. Accept only the chained
+      // successors and still reproduce the original blob.
       if(a.path==='.github/workflows/verify.yml'&&a.blob==='dc48dfa37b81517538d4e78b270ec3438d1bd190'){
         const original=execFileSync('git',['cat-file','blob',a.blob]);
         assert.equal(gitBlob(original),a.blob);
-        assert.equal(original.toString('utf8').replace('on: [push, pull_request, workflow_dispatch, workflow_call]','on: [pull_request, workflow_call, workflow_dispatch]'),b.toString('utf8'));
-        assert.equal(gitBlob(b),'9ee92ba3196b656464f8903d07e978e2425bfab9',row.requirement_id+' '+a.path);
+        assert.equal(original.toString('utf8').replace('on: [push, pull_request, workflow_dispatch, workflow_call]','on: [workflow_call, workflow_dispatch]'),b.toString('utf8'));
+        assert.equal(gitBlob(b),'7463bacc6fe64b83cc788b8b85f6e15ffd44a1a6',row.requirement_id+' '+a.path);
+      }else if(a.path==='.github/workflows/verify.yml'&&a.blob==='9ee92ba3196b656464f8903d07e978e2425bfab9'){
+        // The estate CI model (a single consolidated verification run on push
+        // to main) dropped the per-PR triggers, so this successor is again
+        // trigger-line-only; the linked source claims are unchanged.
+        const original=execFileSync('git',['cat-file','blob',a.blob]);
+        assert.equal(gitBlob(original),a.blob);
+        assert.equal(original.toString('utf8').replace('on: [pull_request, workflow_call, workflow_dispatch]','on: [workflow_call, workflow_dispatch]'),b.toString('utf8'));
+        assert.equal(gitBlob(b),'7463bacc6fe64b83cc788b8b85f6e15ffd44a1a6',row.requirement_id+' '+a.path);
       }else if(row.requirement_id==='STU-DATA-001'&&a.path==='lab/project.mjs'&&a.blob==='1612f2c1a648666ae8d0c664f1952f6744037e4e'){
         // Retain the historical pin; admit the blank-name validation successor,
         // then the W1-SCENE scene-persistence successor (scene document rides

@@ -476,8 +476,11 @@ export function bindPluginSurface(host,id,version){
   switch(described.kind){
     case 'visualization':{
       // Mission S45-01: the declared view descriptor is validated through the
-      // real visualization consumer; a non-operational shade mode (photorealistic
-      // on main) is refused with the consumer's own honest reason.
+      // real visualization consumer; a shade mode the consumer reports as
+      // non-operational is refused with the consumer's own honest reason. All
+      // admitted modes are operational today (photorealistic as a
+      // configuration-gated candidate approximation), so the refusal path is
+      // structural, not a photorealistic claim.
       if(!exact(spec,['shadeMode','projection','view']))
         fail('Visualization spec must declare shadeMode, projection and view');
       const shade=shadeModeStatus(spec.shadeMode); // unknown modes throw inside the consumer

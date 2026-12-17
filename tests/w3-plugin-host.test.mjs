@@ -294,10 +294,23 @@ test('visualization bindings dispatch through the real view consumer and refuse 
   assert.equal(result.pose.view,'top');
   assert.equal(result.pose.projection,'orthographic');
   assert.ok(Array.isArray(result.pose.position)&&result.pose.position.length===3);
-  // The photorealistic stack is not operational on main: the consumer refuses it.
+  // R1 merged the configuration-gated photorealistic stack, so the consumer now
+  // admits photorealistic as an honest candidate approximation; the surface must
+  // carry the consumer's own status basis and never a ray-tracing or
+  // certified-imagery claim.
   const photo=createPluginHost({grants:['read-project'],trust});
   photo.admit(boundManifest('visualization',{shadeMode:'photorealistic',projection:'perspective',view:'front'}));
-  assert.throws(()=>bindPluginSurface(photo,'fictional.bound-visualization','1.0.0'),/shade mode refused/);
+  const photoSurface=bindPluginSurface(photo,'fictional.bound-visualization','1.0.0');
+  const photoResult=photoSurface.invoke({distance:12});
+  assert.equal(photoResult.shadeMode,'photorealistic');
+  assert.equal(photoResult.shadeStatus.operational,true);
+  assert.match(photoResult.shadeStatus.basis,/candidate approximation/);
+  assert.doesNotMatch(photoResult.shadeStatus.basis,/ray tracing is operational|path tracing is operational|certified photoreal/);
+  // A shade mode outside the admitted vocabulary is still refused by the real
+  // consumer at bind time.
+  const unknown=createPluginHost({grants:['read-project'],trust});
+  unknown.admit(boundManifest('visualization',{shadeMode:'raytraced',projection:'perspective',view:'front'}));
+  assert.throws(()=>bindPluginSurface(unknown,'fictional.bound-visualization','1.0.0'),/Unknown shade mode/);
   // Vocabulary outside the admitted views refuses at bind time.
   const bogus=createPluginHost({grants:['read-project'],trust});
   bogus.admit(boundManifest('visualization',{shadeMode:'solid',projection:'stereoscopic',view:'front'}));
