@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 378,
- "testCount": 2508,
+ "testCount": 2509,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -130,8 +130,8 @@
   },
   {
    "file": "tests/architecture.test.mjs",
-   "bytes": 9932,
-   "sha256": "fd5a37abe32f02a57bcba06a1b2aae6650ad1246f686d65a59b4a4636f12f338",
+   "bytes": 10007,
+   "sha256": "10eba3be852f3a84d2baca385712e7acbe6a3f88d3389bd80a0ee45bdec81da7",
    "titles": [
     "self-test rejects every mutation class",
     "the manifest, the import graph and the publication agree with this repository",
@@ -1859,8 +1859,8 @@
   },
   {
    "file": "tests/e03-oaif-consumer-source.test.mjs",
-   "bytes": 7936,
-   "sha256": "37753547d952c8240f98728afe172c19094d09d762a838f2bb0b9a26c0fbcd05",
+   "bytes": 8092,
+   "sha256": "193f02a24583c38f31584bf4cac00afc3959d53431716f40c3f07110560ebc16",
    "titles": [
     "the checkout root comes from the environment or the documented default",
     "an absent or non-directory checkout is reported with an actionable reason",
@@ -3764,13 +3764,14 @@
   },
   {
    "file": "tests/test-discovery.test.mjs",
-   "bytes": 2166,
-   "sha256": "a6a06a653b275b2a278762fe819050fa068e8723cf086fc473f5fc344f8dcc18",
+   "bytes": 2560,
+   "sha256": "c6074ea642ce1d7a023313c2fdc9567ba64a0acebcd18a06ed542e5aafa43f00",
    "titles": [
     "discover named suites at all depths and ignore non-test fixtures",
     "runner fails closed for an empty suite tree",
     "runner propagates real nested suite failures",
-    "runner supports repository-relative fixture paths from another caller directory"
+    "runner supports repository-relative fixture paths from another caller directory",
+    "long suite lists preserve order and stay within the command budget"
    ]
   },
   {
