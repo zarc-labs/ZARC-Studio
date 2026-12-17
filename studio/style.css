@@ -134,8 +134,8 @@ button,input,select,textarea,summary{min-height:24px}input[type=checkbox],input[
  }
 }
 /* W3-UX engineering cockpit: menu bar, cockpit dialogs, context menu, notification badge. */
-.menubar{position:relative;display:flex;gap:4px;align-items:center;background:var(--surface);padding:4px 16px;border-bottom:1px solid var(--line)}
-.cockpit-menu-button{background:transparent;border-color:transparent;padding:6px 10px}
+.menubar{position:relative;display:flex;flex-wrap:wrap;gap:4px;align-items:center;background:var(--surface);padding:4px 16px;border-bottom:1px solid var(--line)}
+.cockpit-menu-button{background:transparent;border-color:transparent;padding:6px 10px;white-space:normal;overflow-wrap:anywhere;min-width:0;max-width:100%}
 .cockpit-menu-button[aria-expanded=true]{background:var(--select);border-color:var(--accent)}
 .cockpit-dropdown{position:absolute;top:100%;left:16px;z-index:40;display:flex;flex-direction:column;gap:2px;min-width:260px;max-height:70vh;overflow:auto;background:var(--raised);border:1px solid var(--line);border-radius:8px;padding:6px}
 .cockpit-dropdown button{text-align:left;background:transparent;border-color:transparent}
