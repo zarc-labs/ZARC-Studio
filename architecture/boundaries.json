@@ -33,6 +33,7 @@
         "lab/de-usda-reader.mjs",
         "lab/demo-environment-core.mjs",
         "lab/de-environment-view.mjs",
+        "lab/de-scene-binary.mjs",
         "lab/digital-twin.mjs",
         "lab/domain.mjs",
         "lab/environment-conditions.mjs",
@@ -164,8 +165,7 @@
         "lab/w3-viz-engineering-views.mjs",
         "lab/w3-devws-codegen.mjs",
         "lab/w3-devws-virtual-ecu.mjs",
-        "lab/w3-devws-workspace.mjs",
-        "lab/de-scene-binary.mjs"
+        "lab/w3-devws-workspace.mjs"
       ],
       "may_import": [
         "core"

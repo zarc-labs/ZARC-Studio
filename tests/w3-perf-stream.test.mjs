@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createTaskQueue, createStreamWindow, createLoadCoordinator, STREAM_LIMITS } from '../lab/w3-perf-stream.mjs';
+import { createTaskQueue, createStreamWindow, createLoadCoordinator, createStreamingPipeline, createMemoryBudget, STREAM_LIMITS } from '../lab/w3-perf-stream.mjs';
 
 test('task queue schedules by priority then identifier, bounded and cancellable', () => {
  const queue = createTaskQueue({ limit: 3 });
@@ -96,4 +96,81 @@ test('load coordinator cancellation is explicit and bounded', () => {
  assert.throws(() => coordinator.cancel('never-known'), /unknown task/);
  assert.throws(() => coordinator.enqueue({ id: 'doomed' }), /duplicate/);
  assert.throws(() => coordinator.enqueue({ id: 'x', deadlineMs: STREAM_LIMITS.maxDeadlineMs + 1 }), /invalid deadline/);
+});
+
+test('streaming pipeline wires producer to window to consumer end to end', () => {
+ const loaded = [];
+ const delivered = [];
+ const pipeline = createStreamingPipeline({
+  capacity: 2,
+  load: key => { loaded.push(key); return { key, bytes: key.length * 10 }; },
+  consume: (key, value, meta) => { delivered.push([key, value.bytes, meta.hit, meta.payload.tag]); },
+ });
+ pipeline.push({ key: 'chunk-a', payload: { tag: 'first' } });
+ pipeline.push({ key: 'chunk-b', payload: { tag: 'second' } });
+ assert.equal(pipeline.snapshot().produced, 2);
+ assert.equal(pipeline.drain(), 2);
+ assert.deepEqual(delivered, [
+  ['chunk-a', 70, false, 'first'],
+  ['chunk-b', 70, false, 'second'],
+ ]);
+ assert.deepEqual(loaded, ['chunk-a', 'chunk-b']);
+ // Re-pushing the same key hits the resident window (capacity 2: both resident).
+ pipeline.push({ key: 'chunk-a', payload: { tag: 'again' } });
+ pipeline.drain();
+ assert.equal(delivered[2][2], true, 'second touch of chunk-a is a window hit');
+ assert.equal(delivered[2][3], 'again');
+ const stats = pipeline.snapshot();
+ assert.equal(stats.hits, 1);
+ assert.equal(stats.delivered, 3);
+ assert.equal(stats.buffered, 0);
+});
+
+test('streaming pipeline enforces capacity eviction, buffer bounds and refusals', () => {
+ const pipeline = createStreamingPipeline({
+  capacity: 1,
+  bufferLimit: 2,
+  load: key => ({ key }),
+  consume: () => {},
+ });
+ pipeline.push({ key: 'one', payload: null });
+ pipeline.push({ key: 'two', payload: null });
+ assert.throws(() => pipeline.push({ key: 'three', payload: null }), /buffer exhausted/);
+ assert.throws(() => pipeline.push({ key: 'one', payload: null }), /duplicate buffered chunk/);
+ pipeline.drain(); // 'two' evicts 'one' under capacity 1
+ const stats = pipeline.snapshot();
+ assert.equal(stats.evictions, 1);
+ assert.equal(stats.resident, 1);
+ assert.equal(stats.produced, 2);
+ assert.equal(stats.delivered, 2);
+ assert.throws(() => createStreamingPipeline({ capacity: 0, load: () => 1, consume: () => {} }), /invalid capacity/);
+ assert.throws(() => createStreamingPipeline({ capacity: 4, consume: () => {} }), /invalid loader/);
+ assert.throws(() => createStreamingPipeline({ capacity: 4, load: () => 1 }), /invalid consumer/);
+});
+
+test('memory budget refuses oversized reservations and tracks peak usage', () => {
+ const budget = createMemoryBudget({ maxBytes: 1000, limit: 3 });
+ budget.reserve('frame-a', 400);
+ budget.reserve('frame-b', 500);
+ const snap = budget.snapshot();
+ assert.equal(snap.used, 900);
+ assert.equal(snap.peak, 900);
+ assert.equal(snap.refused, 0);
+ // 200 more bytes would exceed the ceiling: refused, not silently oversized.
+ assert.throws(() => budget.reserve('frame-c', 200), /memory budget exceeded/);
+ assert.equal(budget.snapshot().refused, 1);
+ assert.equal(budget.snapshot().used, 900);
+ assert.throws(() => budget.reserve('frame-a', 10), /duplicate reservation/);
+ budget.release('frame-a');
+ assert.equal(budget.snapshot().used, 500);
+ assert.equal(budget.snapshot().peak, 900, 'peak is retained after release');
+ assert.throws(() => budget.release('frame-a'), /unknown reservation/);
+ assert.throws(() => budget.reserve('frame-c', 0), /invalid reservation size/);
+ assert.throws(() => createMemoryBudget({ maxBytes: 0 }), /invalid memory budget/);
+ assert.throws(() => createMemoryBudget({ maxBytes: (1 << 30) + 1 }), /invalid memory budget/);
+ // A reservation equal to the remaining ceiling is admitted exactly.
+ const freed = createMemoryBudget({ maxBytes: 100 });
+ freed.reserve('only', 100);
+ assert.equal(freed.snapshot().used, 100);
+ assert.throws(() => freed.reserve('extra', 1), /memory budget exceeded/);
 });
