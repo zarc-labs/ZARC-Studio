@@ -473,8 +473,8 @@
   },
   {
    "file": "tests/calibration-environment.test.mjs",
-   "bytes": 9571,
-   "sha256": "dcd3f4ef6004ab591fe925cb2675e027fde7cffc0cf0793e57c2cce0295f5034",
+   "bytes": 9801,
+   "sha256": "d5f1df9770e16eb48a6f3640702964b5c79b15c057925e8280f8872787028d78",
    "titles": [
     "parameter discovery reads declared vehicle model parameters only",
     "virtual roles gate every calibration action",
