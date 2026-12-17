@@ -35,7 +35,7 @@ jobs:
           2> "$RUNNER_TEMP/studio-reference-performance/stderr.txt"'
       - name: Retain reference host performance measurements
         if: always()
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: studio-reference-performance
           path: ${{ runner.temp }}/studio-reference-performance
@@ -50,7 +50,7 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund'
       - name: Retain dependency installation evidence
         if: always()
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: studio-offline-install-evidence
           path: ${{ runner.temp }}/studio-offline-install-evidence

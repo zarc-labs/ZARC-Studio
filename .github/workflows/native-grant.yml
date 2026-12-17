@@ -76,7 +76,7 @@ jobs:
           ZARC_GRANT_CONFIG="$RUNNER_TEMP/grant-arm.json" ZARC_GRANT_EVIDENCE="$RUNNER_TEMP/grant-evidence" node --test --test-reporter=tap --test-name-pattern='actual ARM QEMU grant' tests/native-grant.test.mjs | tee "$RUNNER_TEMP/grant-evidence/arm-grant.tap"
           grep -Eq '^ok [0-9]+ - actual ARM QEMU grant campaign and two independent emulated guests$' "$RUNNER_TEMP/grant-evidence/arm-grant.tap"
           grep -Fx '# skipped 0' "$RUNNER_TEMP/grant-evidence/arm-grant.tap"
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: studio-native-grant-evidence

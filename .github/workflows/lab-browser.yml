@@ -56,7 +56,7 @@ jobs:
           ZARC_VISUAL_MATRIX=1 node tools/qa-browser-controls.mjs 2>&1 | tee build/browser/qa-controls.log || qa_status=$?
           if [ "$qa_status" -ne 0 ]; then exit 1; fi
       - if: always()
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: lab-browser-evidence
           path: |
