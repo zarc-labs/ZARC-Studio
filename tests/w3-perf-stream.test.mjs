@@ -18,6 +18,22 @@ test('task queue schedules by priority then identifier, bounded and cancellable'
  assert.equal(queue.snapshot().cancelled, 1);
 });
 
+test('task queue completion is explicit: only scheduled-then-completed tasks count', () => {
+ const queue = createTaskQueue({ limit: 4 });
+ queue.add({ id: 'alpha' });
+ queue.add({ id: 'beta' });
+ assert.equal(queue.schedule().id, 'alpha');
+ assert.deepEqual(queue.snapshot().running, ['alpha']);
+ assert.equal(queue.snapshot().completed, 0, 'scheduling alone is not completion');
+ assert.throws(() => queue.add({ id: 'alpha' }), /duplicate/, 'a running task id cannot re-enter the queue');
+ queue.complete('alpha');
+ assert.equal(queue.snapshot().completed, 1);
+ assert.deepEqual(queue.snapshot().running, []);
+ assert.throws(() => queue.complete('alpha'), /not running/, 'completion is refused twice');
+ assert.throws(() => queue.complete('ghost'), /not running/);
+ assert.equal(queue.snapshot().cancelled, 0);
+});
+
 test('task queue refuses invalid input and overflow', () => {
  const queue = createTaskQueue({ limit: 1 });
  queue.add({ id: 'only' });

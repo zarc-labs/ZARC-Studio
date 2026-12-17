@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 375,
- "testCount": 2476,
+ "testCount": 2477,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -4520,10 +4520,11 @@
   },
   {
    "file": "tests/w3-perf-stream.test.mjs",
-   "bytes": 8720,
-   "sha256": "fb6dda955116df2710d09aa681c1b2a23ffcd07623dfddc23452c925758a0b24",
+   "bytes": 9538,
+   "sha256": "afd1f3701697a65745b61c6c310c59b13afd429702e581757a59c145e93018fa",
    "titles": [
     "task queue schedules by priority then identifier, bounded and cancellable",
+    "task queue completion is explicit: only scheduled-then-completed tasks count",
     "task queue refuses invalid input and overflow",
     "stream window loads on miss only and evicts beyond capacity",
     "load coordinator honours concurrency, priorities and deadlines",

@@ -1762,9 +1762,13 @@
     {
       "path": "lab/w3-perf-stream.mjs",
       "exports": [
+        "MAX_BUDGET_BYTES",
         "STREAM_LIMITS",
         "createLoadCoordinator",
+        "createMemoryBudget",
+        "createMemoryLedger",
         "createStreamWindow",
+        "createStreamingPipeline",
         "createTaskQueue"
       ]
     },
@@ -2629,7 +2633,7 @@
     },
     {
       "path": "lab/w3-perf-stream.mjs",
-      "sha256": "5d1557c2887a55142c6569e00277573a095554947e03616372510a388b8d6062"
+      "sha256": "31ac2d22aedf84faffbb80b593307e39bd026d7bc174681bce87a924bbe0d528"
     },
     {
       "path": "lab/w3-plugin-host.mjs",
