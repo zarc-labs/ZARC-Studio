@@ -4,8 +4,11 @@
    For every requirement not yet source-traced, the links come only from
    requirements/features.json: the feature that realizes the requirement, the
    test files that feature names, and unique anchor lines that occur exactly
-   once in the pinned files (the repository trace contract). Pins are real
-   Git blob hashes of the tracked files at the recorded basis commit. Nothing
+   once in the pinned files (the repository trace contract). Pins are Git
+   blob hashes of the CURRENT WORKTREE content of the tracked files
+   (blob() runs `git hash-object` with no revision argument), which is also
+   what tests/source-trace.test.mjs enforces; the admitted historical
+   successor pins are recorded in that test. Nothing
    is invented: a requirement whose realizing feature names no uniquely
    anchored lab source or test title is left unlinked, and the tool reports
    what it skipped. The result stays a CANDIDATE trace (maturity.py labels
