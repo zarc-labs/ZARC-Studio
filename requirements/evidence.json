@@ -84,10 +84,10 @@
       "source": {
         "files": {
           "lab/domain.mjs": "e5b9f532b7078b21a5132183ea9bc2d49b84ccca88de1e10ee5b27ddff09b18a",
-          "schemas/extension.schema.json": "dfc93d03aebfeeb98870e393207fc04303ada3d2e7468e081edf47b3a6591162",
+          "schemas/extension.schema.json": "1c993f1cb7daf5e6c8f47147e930db5f20eff12742dbce92ac4a0b87cf58dc4d",
           "tests/evidence.test.mjs": "d8ef98e5737f7e1d453a4b199c50003d3cb2773ae5583ad621961062622b4bb8"
         },
-        "tree": "303646cc8bf0d38035937806c2de55a775188c1bc3717f61cb0f5dd4623b16f8"
+        "tree": "01596f3ca7e707ea3382cbff66d896da8f00d5d632852374b1e50af1f3e90911"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 11",
       "input": "Mutate a valid manifest eleven ways: remove dependencies or capabilities, declare a dependency, a non-admitted or empty capability, a permission, an upper-case or dotless id, a non-semver version and an unknown field. Additionally verify the published signal limit matches the runtime admission boundary at 128/129 signals and that rejection leaves project state unchanged.",
@@ -95,7 +95,7 @@
       "actual": "All eleven mutations are rejected. The published schema now limits signals to 128, matching lab/domain.mjs. A new regression test installs exactly 128 signals, rejects 129 signals with \"Invalid declarative package\" and confirms the project snapshot is unchanged after rejection. The schema and runtime validator agree on reverse-DNS ids, semver, empty permissions and dependencies, the single signal-definitions capability, and the optional protocol, license and ecuTypes metadata.",
       "limitations": "The schema is checked by inspection and by the runtime validator, not by a JSON Schema engine against the fixtures; API range compatibility is limited to apiVersion 1. Remaining schema/runtime differences not reconciled in this increment: the published schema signal-id pattern (^[[a-zA-Z0-9_-]+$]) is less restrictive than the runtime pattern (^[a-zA-Z0-9][a-zA-Z0-9._/-]{0,95}$), the schema caps signal unit length at 32 while the runtime allows up to 100, and the schema forbids unknown signal properties while the runtime does not enforce additionalProperties on signal items. These differences require a controlled migration review before the runtime is tightened or the schema is relaxed.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-16T20:15:52Z"
+      "timestamp": "2026-12-17T08:14:14Z"
     },
     {
       "verification_id": "V-STU-EXT-004",

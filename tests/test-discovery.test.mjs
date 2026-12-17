@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {mkdtempSync,mkdirSync,writeFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {discoverTests,runTests} from '../tools/run-tests.mjs';
+import {discoverTests,runTests,suiteBatches} from '../tools/run-tests.mjs';
 
 function fixture(t){
  const root=mkdtempSync(join(tmpdir(),'studio test discovery '));
@@ -44,4 +44,12 @@ test('runner supports repository-relative fixture paths from another caller dire
  writeFileSync(join(suites,'cwd.test.mjs'),
   "import test from 'node:test'; import assert from 'node:assert/strict'; import {readFileSync} from 'node:fs'; test('relative marker',()=>assert.equal(readFileSync('marker.txt','utf8'),'expected'));\n");
  assert.equal(runTests(suites,{cwd:root}),0);
+});
+
+test('long suite lists preserve order and stay within the command budget',()=>{
+ const paths=Array.from({length:400},(_,i)=>'directory with spaces/'.repeat(5)+i+'.test.mjs');
+ const batches=[...suiteBatches(paths)];
+ assert.ok(batches.length>1);
+ assert.deepEqual(batches.flat(),paths);
+ for(const batch of batches)assert.ok(batch.reduce((n,path)=>n+path.length+3,0)<=28000);
 });
