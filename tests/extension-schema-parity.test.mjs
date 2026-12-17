@@ -20,19 +20,28 @@ test('published extension schema constants match the admitted SDK v1 contract',(
   assert.ok(schema.required.includes(key),'Required field declared: '+key);
 });
 
-test('every SDK-admitted signal id satisfies the published schema pattern',()=>{
- // Containment invariant: no manifest the Studio SDK admits can fail the
- // published schema. (The reverse direction is a known audit gap filed as a
- // C14 integration item: the published pattern is currently looser than the
- // SDK v1 admission profile.)
+test('published signal identifier pattern agrees with SDK v1 admission',()=>{
  const pattern=new RegExp(schema.properties.signals.items.properties.id.pattern);
  const probes=['speed','Speed_1','a'.repeat(96),'9lives',
   '_speed','-speed','speed.rpm','speed rpm','','speed/rpm','a'.repeat(97)];
  for(const id of probes){
-  if(sdkAdmits(id))assert.ok(pattern.test(id),'SDK-admitted signal id rejected by published schema: '+JSON.stringify(id));
+  assert.equal(pattern.test(id),sdkAdmits(id),'Signal identifier parity: '+JSON.stringify(id));
  }
  assert.equal(sdkAdmits('speed'),true);
  assert.equal(sdkAdmits('_speed'),false);
+});
+
+test('published schema version range agrees with SDK safe integer admission',()=>{
+ const bounds=schema.properties.signals.items.properties.schemaVersion;
+ assert.equal(bounds.minimum,1);
+ assert.equal(bounds.maximum,Number.MAX_SAFE_INTEGER);
+ for(const version of [0,1,2,Number.MAX_SAFE_INTEGER,Number.MAX_SAFE_INTEGER+1,-1,1.5]){
+  const doc=JSON.parse(manifest('speed'));
+  doc.signals[0].schemaVersion=version;
+  const admitted=Number.isInteger(version)&&version>=bounds.minimum&&version<=bounds.maximum;
+  if(admitted)assert.doesNotThrow(()=>parseExtensionManifestV1(JSON.stringify(doc)));
+  else assert.throws(()=>parseExtensionManifestV1(JSON.stringify(doc)));
+ }
 });
 
 test('manifests admitted by the SDK satisfy every published schema field constraint',()=>{
