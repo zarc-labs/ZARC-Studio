@@ -50,7 +50,7 @@ const pendingId=()=>{
  return task.id;
 };
 const publishedLine=(root,id)=>{
- const text=readFileSync(join(root,'ZARC_STUDIO_MASTER_TODO.md'),'utf8');
+ const text=readFileSync(join(root,'docs/internal/master-todo.md'),'utf8');
  const line=text.split('\n').find(item=>item.includes(`] ${id} — `));
  assert.ok(line,`the publication must list ${id}`);
  return line;
@@ -65,10 +65,10 @@ test('validator rejects fabricated, unplanned or unverified task states',()=>{
  assert.match(out,/33 negative cases rejected; 3 readiness cases enforced; task register enforced/);
 });
 test('publication generation is byte exact',()=>{
- const todo=readFileSync('ZARC_STUDIO_MASTER_TODO.md','utf8');
+ const todo=readFileSync('docs/internal/master-todo.md','utf8');
  const progress=readFileSync('docs/studio-progress.md','utf8');
  run('--generate');
- assert.equal(readFileSync('ZARC_STUDIO_MASTER_TODO.md','utf8'),todo);
+ assert.equal(readFileSync('docs/internal/master-todo.md','utf8'),todo);
  assert.equal(readFileSync('docs/studio-progress.md','utf8'),progress);
 });
 test('planning coverage is published separately from execution progress',()=>{

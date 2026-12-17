@@ -4461,8 +4461,8 @@
   },
   {
    "file": "tests/tasks.test.mjs",
-   "bytes": 9268,
-   "sha256": "3da221acd8ee9adce31fcb9889672227f2c482af0c2ed59b2245ad0188a10f79",
+   "bytes": 9274,
+   "sha256": "c626062ff30f3e562233b4666658799e49741aa7c5f5e803b7a8825fc252d66d",
    "titles": [
     "task register validates its publications",
     "validator rejects fabricated, unplanned or unverified task states",

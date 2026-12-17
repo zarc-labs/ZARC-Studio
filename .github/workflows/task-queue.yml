@@ -19,7 +19,7 @@ jobs:
         run: |
           set -eu
           python tools/tasks.py --generate
-          git --no-pager diff --no-color --exit-code -- ZARC_STUDIO_MASTER_TODO.md docs/studio-progress.md
+          git --no-pager diff --no-color --exit-code -- docs/internal/master-todo.md docs/studio-progress.md
       - name: Exercise queue regressions and actual controlled register
         run: |
           set -eu

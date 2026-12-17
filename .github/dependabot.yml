@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
+# Weekly dependency update proposals. The npm ecosystem covers the single
+# admitted dependency (package.json / package-lock.json); the
+# github-actions ecosystem covers the SHA-pinned action references in
+# .github/workflows/. New dependencies still require review under the
+# dependency admission policy (docs/licences.md) before adoption.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
