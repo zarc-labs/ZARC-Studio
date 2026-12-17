@@ -4,11 +4,30 @@ All deterministic, versioned artifacts of this repository are documented here.
 **No product has been released.** Nothing below is a release, a qualification
 or an owner acceptance; entries record what was actually built and committed,
 with the evidence that produced it. The package version is `0.3.0-draft`
-(`package.json`) and the only tag is the pre-1.0.0 placeholder `pre-1.0.0`.
+(`package.json`). Tags: `pre-1.0.0` (pre-1.0.0 placeholder) and
+`v0.3.0-candidate` (engineering candidate at `77bfac4e`, 2026-12-17 — not a
+product release; signed with a locally generated key, trust LOCAL ENVIRONMENT
+ONLY; product acceptance NOT RUN; see
+`docs/governance/release-publication-prep-2026-12-17.md`).
 
 ## 0.3.0-draft (unreleased, in progress)
 
 Development base as of 2026-12-16 (main `18abc88` and closure-wave commits).
+
+### Task-register campaign wave 2 and candidate release (2026-12-17)
+- Wave-2 integration merged to main (`e5e25614`): task register at
+  1193/1207 implemented or better, 9 blocked (hardware/simulation gates);
+  at the candidate tag `77bfac4e` the count was 1191/1207 (recorded in
+  `ZARC_STUDIO_MASTER_TODO.md` and `docs/governance/`).
+- PR #709 (`wave/ag4-dbc-studio`) merged; pinned SDK package regenerated
+  from current `lab/` sources.
+- REL-031/REL-034 recorded: `v0.3.0-candidate` tag and GitHub release
+  published (deterministic source distribution, archive SHA-256
+  `ad952690...`, Ed25519-signed candidate record, local trust only);
+  fresh-clone reproduction produced byte-identical artifacts.
+- Readiness fixes merged (EXT-002 evidence, test inventory, maturity
+  publication, render budget); maturity ladder and feature/benchmark
+  publications regenerated against the merged sources.
 
 ### Delivery and governance (closure wave W8, 2026-12-16)
 - Governance registers: ecosystem repository register, cross-repository source

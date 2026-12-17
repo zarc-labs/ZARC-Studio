@@ -2,7 +2,7 @@
   "schema": 1,
   "product": "zarc-studio-sdk",
   "version": "0.3.0-draft",
-  "revision": "02731517b98f50fcbcf3a9cc478c6cf217d00054",
+  "revision": "e5e2561497fa984fcc99c2ba8a0cae49c4d6fcad",
   "generated": "2026-12-17",
   "runtime": "node >=20",
   "publicModules": [
@@ -325,6 +325,15 @@
       ]
     },
     {
+      "path": "lab/architecture-control-flow.mjs",
+      "exports": [
+        "controlFlowDiagram",
+        "renderControlFlowMermaid",
+        "renderControlFlowSvg",
+        "renderControlFlowText"
+      ]
+    },
+    {
       "path": "lab/architecture-model.mjs",
       "exports": [
         "architectureTradeoff",
@@ -343,11 +352,43 @@
       ]
     },
     {
+      "path": "lab/architecture-sequence.mjs",
+      "exports": [
+        "comparisonSequenceDiagram",
+        "renderSequenceMermaid",
+        "renderSequenceSvg",
+        "renderSequenceText",
+        "sequenceDiagram"
+      ]
+    },
+    {
       "path": "lab/architecture-topology.mjs",
       "exports": [
         "ArchitectureProject",
         "compareArchitecture",
         "inspectArchitecture"
+      ]
+    },
+    {
+      "path": "lab/asam-osi.mjs",
+      "exports": [
+        "OSI_LIMITS",
+        "OSI_SCHEMA",
+        "OSI_STORE_SCHEMA",
+        "createOsiDatasetStore",
+        "describeAsamOsiSurface",
+        "projectOsiWorkspace"
+      ]
+    },
+    {
+      "path": "lab/asam-xil.mjs",
+      "exports": [
+        "ADMITTED_EQUIPMENT",
+        "REFUSED_EQUIPMENT",
+        "XIL_LIMITS",
+        "XIL_SCHEMA",
+        "createVirtualXilSurface",
+        "describeAsamXilSurface"
       ]
     },
     {
@@ -400,6 +441,15 @@
         "PLANT_MAP_ID",
         "runClosedLoopCalibration",
         "simulateProbe"
+      ]
+    },
+    {
+      "path": "lab/cdf-profile.mjs",
+      "exports": [
+        "CDF_PROFILE",
+        "describeCdfCoverage",
+        "exportCdfProfile",
+        "parseCdfProfile"
       ]
     },
     {
@@ -482,6 +532,15 @@
       ]
     },
     {
+      "path": "lab/comm-dds.mjs",
+      "exports": [
+        "DDS_LIMITS",
+        "DDS_QOS_POLICIES",
+        "DDS_REFUSALS",
+        "createDdsDomain"
+      ]
+    },
+    {
       "path": "lab/comm-doip.mjs",
       "exports": [
         "DOIP_PAYLOAD_TYPES",
@@ -516,6 +575,40 @@
         "createFaultCampaign",
         "createFaultInjector",
         "verifyIsolationAuthorization"
+      ]
+    },
+    {
+      "path": "lab/comm-flexray.mjs",
+      "exports": [
+        "FLEXRAY_LIMITS",
+        "FLEXRAY_NODE_STATES",
+        "FLEXRAY_VIOLATION_MODEL",
+        "createFlexRayCluster"
+      ]
+    },
+    {
+      "path": "lab/comm-isotp.mjs",
+      "exports": [
+        "ISO_TP_FLOW_STATUS",
+        "ISO_TP_FRAME_TYPES",
+        "ISO_TP_LIMITS",
+        "createIsoTpReceiver",
+        "decodeIsoTpFrame",
+        "encodeIsoTpFrame",
+        "segmentIsoTpMessage",
+        "transferIsoTpMessage"
+      ]
+    },
+    {
+      "path": "lab/comm-j1939.mjs",
+      "exports": [
+        "J1939_COMMON_PGNs",
+        "J1939_LIMITS",
+        "J1939_TP_CONTROL",
+        "createJ1939Fabric",
+        "decodeJ1939Id",
+        "formatJ1939Id",
+        "pgnIsBroadcast"
       ]
     },
     {
@@ -649,6 +742,28 @@
       ]
     },
     {
+      "path": "lab/core-dump.mjs",
+      "exports": [
+        "CORE_DUMP_LIMITS",
+        "CORE_DUMP_SCHEMA",
+        "analyzeCoreDump",
+        "parseCoreDump"
+      ]
+    },
+    {
+      "path": "lab/crash-analysis.mjs",
+      "exports": [
+        "CRASH_CAUSES",
+        "CRASH_CLASSIFICATIONS",
+        "CRASH_LIMITS",
+        "CRASH_REGISTER_SET",
+        "analyzeVirtualCrash",
+        "captureCrashContext",
+        "classifyCrashCause",
+        "projectCrashReport"
+      ]
+    },
+    {
       "path": "lab/dbc-profile.mjs",
       "exports": [
         "exportArxmlProfile",
@@ -702,6 +817,19 @@
         "ISOLATION",
         "USDA_LIMITS",
         "parseUsdaText"
+      ]
+    },
+    {
+      "path": "lab/debug-checkpoints.mjs",
+      "exports": [
+        "CHECKPOINT_CLEANUP",
+        "CHECKPOINT_LIMITS",
+        "CHECKPOINT_SCHEMA",
+        "CHECKPOINT_STATES",
+        "captureVirtualDebugCheckpoint",
+        "refuseNonVirtualTarget",
+        "validateCheckpointCleanup",
+        "verifyCheckpointArtifacts"
       ]
     },
     {
@@ -902,6 +1030,15 @@
       ]
     },
     {
+      "path": "lab/fibex-profile.mjs",
+      "exports": [
+        "FIBEX_NAMESPACE",
+        "FIBEX_PROFILE_LIMITS",
+        "parseFibexProfile",
+        "validateFibexProfile"
+      ]
+    },
+    {
       "path": "lab/gltf.mjs",
       "exports": [
         "assetLimits",
@@ -915,10 +1052,151 @@
       ]
     },
     {
+      "path": "lab/hw-board-registry.mjs",
+      "exports": [
+        "BOARD_LIMITS",
+        "BOARD_MODEL_KIND",
+        "BOARD_REGISTRY_SCHEMA",
+        "ENDIANNESSES",
+        "MEMORY_KINDS",
+        "PERIPHERAL_CLASSES",
+        "SOC_CLASSES",
+        "SYNTHETIC_BOARD_DESCRIPTIONS",
+        "VENDOR_QUALIFICATION",
+        "boardPin",
+        "canonicalJson",
+        "createBoardRegistry",
+        "lookupBoard",
+        "normalizeBoardDescription",
+        "registerBoard",
+        "verifyBoardPin"
+      ]
+    },
+    {
+      "path": "lab/hw-device-discovery.mjs",
+      "exports": [
+        "DISCOVERY_LIMITS",
+        "DISCOVERY_MODEL_KIND",
+        "PHYSICAL_DISCOVERY_REFUSAL",
+        "VIRTUAL_DEVICE_CLASSES",
+        "attachDevice",
+        "createSyntheticDeviceInventory",
+        "discoverDevices",
+        "discoverPhysicalDevices",
+        "resolveDevice"
+      ]
+    },
+    {
+      "path": "lab/hw-linux-vehicle-computer.mjs",
+      "exports": [
+        "CONTAINER_STATEMENT",
+        "LIFECYCLES",
+        "LINUX_COMPUTER_LIMITS",
+        "MODEL_KIND",
+        "PROCESS_KINDS",
+        "RESTART_POLICIES",
+        "createVirtualLinuxVehicleComputer",
+        "initialLinuxComputerState",
+        "linuxComputerLifecycle",
+        "linuxComputerTick",
+        "readLinuxComputerLog"
+      ]
+    },
+    {
+      "path": "lab/hw-physical-authorization.mjs",
+      "exports": [
+        "AUTHORIZATION_DECISIONS",
+        "AUTHORIZATION_LIMITS",
+        "AUTHORIZATION_OPERATIONS",
+        "AUTHORIZATION_SCHEMA",
+        "PHYSICAL_REFUSAL_REASON",
+        "authorizeTarget",
+        "createAuthorizationGate",
+        "lastDecision"
+      ]
+    },
+    {
+      "path": "lab/hw-safe-state.mjs",
+      "exports": [
+        "SAFE_OUTPUTS",
+        "SAFE_STATES",
+        "SAFE_STATE_LIMITS",
+        "SAFE_STATE_MODEL_KIND",
+        "createSafeStateModel",
+        "readSafeStateAudit",
+        "requestRecovery",
+        "triggerEmergencyStop"
+      ]
+    },
+    {
+      "path": "lab/hw-serial-console.mjs",
+      "exports": [
+        "CONSOLE_MODEL_KIND",
+        "FRAMINGS",
+        "SERIAL_LIMITS",
+        "closeVirtualConsole",
+        "createVirtualSerialConsole",
+        "readVirtualConsoleChunk",
+        "readVirtualConsoleLine",
+        "writeVirtualConsole"
+      ]
+    },
+    {
+      "path": "lab/hw-target-adapters.mjs",
+      "exports": [
+        "ADAPTER_FAMILIES",
+        "ADAPTER_MODEL_KIND",
+        "AUTOMOTIVE_MCU_ADAPTER_INTERFACE",
+        "HOST_TOOLING_ROLES",
+        "PHYSICAL_REFUSAL_REASON",
+        "VENDOR_QUALIFICATION",
+        "assertVirtualOnly",
+        "createAutomotiveMcuAdapter",
+        "createTargetAdapter",
+        "describeHostTooling",
+        "requestPhysicalExecution"
+      ]
+    },
+    {
+      "path": "lab/hw-target-recovery.mjs",
+      "exports": [
+        "RECOVERY_LIMITS",
+        "RECOVERY_MODEL_KIND",
+        "SESSION_STATES",
+        "createRecoverySession",
+        "disconnect",
+        "reArmSession",
+        "reconnect"
+      ]
+    },
+    {
       "path": "lab/interaction-budget.mjs",
       "exports": [
         "createBudget",
         "createCpuGovernor"
+      ]
+    },
+    {
+      "path": "lab/interrupt-visualization.mjs",
+      "exports": [
+        "INTERRUPT_CLASSES",
+        "INTERRUPT_CONTEXTS",
+        "INTERRUPT_KINDS",
+        "INTERRUPT_LIMITS",
+        "createVirtualInterruptSurface",
+        "interruptView",
+        "validateInterruptSurface"
+      ]
+    },
+    {
+      "path": "lab/large-dataset-generator.mjs",
+      "exports": [
+        "DATASET_LIMITS",
+        "DATASET_SCHEMA",
+        "datasetRandom",
+        "datasetSignalStatistics",
+        "estimatedDatasetBytes",
+        "generateSignalDataset"
       ]
     },
     {
@@ -1203,6 +1481,82 @@
       ]
     },
     {
+      "path": "lab/rtos-observation.mjs",
+      "exports": [
+        "RTOS_LIMITS",
+        "RTOS_STATES",
+        "RTOS_TRANSITION_REASONS",
+        "rtosObservedEvents",
+        "runVirtualSchedule",
+        "validateRtosObservations"
+      ]
+    },
+    {
+      "path": "lab/safety-case.mjs",
+      "exports": [
+        "LIMITATIONS",
+        "NODE_KINDS",
+        "addSafetyCaseNode",
+        "createSafetyCase",
+        "evaluateSafetyCase",
+        "validateSafetyCase"
+      ]
+    },
+    {
+      "path": "lab/safety-dependent-failure.mjs",
+      "exports": [
+        "LIMITATIONS",
+        "RESOURCE_KINDS",
+        "createDependentFailureModel",
+        "dependentFailureAnalysis",
+        "validateDependentFailureAnalysis",
+        "validateDependentFailureModel"
+      ]
+    },
+    {
+      "path": "lab/safety-fmea.mjs",
+      "exports": [
+        "LIMITATIONS",
+        "addFailureMode",
+        "createSafetyFmea",
+        "fmeaTable",
+        "riskTier",
+        "validateSafetyFmea"
+      ]
+    },
+    {
+      "path": "lab/safety-fmeda.mjs",
+      "exports": [
+        "DC_CLASSES",
+        "LIMITATIONS",
+        "addFmedaMode",
+        "createSafetyFmeda",
+        "fmedaFromFmea",
+        "fmedaReport",
+        "validateSafetyFmeda"
+      ]
+    },
+    {
+      "path": "lab/safety-mechanisms.mjs",
+      "exports": [
+        "LIMITATIONS",
+        "MECHANISM_KINDS",
+        "addEcu",
+        "addMechanism",
+        "createSafetyMechanismModel",
+        "mechanismCoverageReport",
+        "validateSafetyMechanismModel"
+      ]
+    },
+    {
+      "path": "lab/safety-metrics.mjs",
+      "exports": [
+        "LIMITATIONS",
+        "safetyMetricReport",
+        "validateSafetyMetricInput"
+      ]
+    },
+    {
       "path": "lab/safety-project.mjs",
       "exports": [
         "MAX_SAFETY_BYTES",
@@ -1218,6 +1572,31 @@
         "safetyProjectReport",
         "serializeSafetyProject",
         "validateSafetyProject"
+      ]
+    },
+    {
+      "path": "lab/safety-reference-cases.mjs",
+      "exports": [
+        "LIMITATIONS",
+        "referenceDependentModel",
+        "referenceMetricInput",
+        "referenceSafetyFmea",
+        "safetyReferenceCaseIds",
+        "validateSafetyReferenceCases"
+      ]
+    },
+    {
+      "path": "lab/safety-sotif.mjs",
+      "exports": [
+        "EVENT_STATUSES",
+        "EVENT_TRANSITIONS",
+        "LIMITATIONS",
+        "SCENARIO_CATEGORIES",
+        "addSotifRecord",
+        "advanceSotifEvent",
+        "createSafetySotifModel",
+        "sotifReport",
+        "validateSafetySotifModel"
       ]
     },
     {
@@ -1494,11 +1873,82 @@
       ]
     },
     {
+      "path": "lab/source-folding.mjs",
+      "exports": [
+        "FOLDING_SCHEMA",
+        "FOLD_KINDS",
+        "FOLD_STATE_KEY",
+        "FOLD_STATE_SCHEMA",
+        "MAX_FOLD_RANGES",
+        "MAX_FOLD_SOURCE_BYTES",
+        "createFoldStateRetention",
+        "foldStateFor",
+        "foldingRanges",
+        "parseFoldState",
+        "serializeFoldState"
+      ]
+    },
+    {
+      "path": "lab/source-history.mjs",
+      "exports": [
+        "MAX_FILE_ID_LENGTH",
+        "MAX_HISTORY_ENTRIES",
+        "SOURCE_DIFF_SCHEMA",
+        "SOURCE_HISTORY_SCHEMA",
+        "createSourceHistory"
+      ]
+    },
+    {
       "path": "lab/standards-inventory.mjs",
       "exports": [
         "exportComponentInventory",
         "importSbomInventory",
         "importVssFlatCatalog"
+      ]
+    },
+    {
+      "path": "lab/systemview-interop.mjs",
+      "exports": [
+        "SYSTEMVIEW_BOUNDARY",
+        "SYSTEMVIEW_EVENT_KINDS",
+        "SYSTEMVIEW_LIMITS",
+        "SYSTEMVIEW_STREAM_SCHEMA",
+        "ingestSystemViewStyleStream",
+        "systemViewInterruptSurface",
+        "systemViewThreadTimeline"
+      ]
+    },
+    {
+      "path": "lab/tco-model.mjs",
+      "exports": [
+        "TCO_LIMITS",
+        "TCO_SCHEMA",
+        "annuityFactor",
+        "compareTco",
+        "optionTco",
+        "validateTcoOption"
+      ]
+    },
+    {
+      "path": "lab/thread-visualization.mjs",
+      "exports": [
+        "THREAD_VIEW_LIMITS",
+        "THREAD_VIEW_STATES",
+        "createThreadTimeline",
+        "rtosThreadTimeline",
+        "systemViewThreadTimeline",
+        "threadVisualizationView"
+      ]
+    },
+    {
+      "path": "lab/timing-stack-analysis.mjs",
+      "exports": [
+        "BEHAVIOUR_FRAME_BYTES",
+        "STACK_LIMITS",
+        "STACK_SCHEMA",
+        "analyseStackUsage",
+        "describeStackAnalysisBoundary",
+        "projectTaskStackModel"
       ]
     },
     {
@@ -1824,6 +2274,60 @@
         "createAssetCatalog",
         "createDataStore",
         "restoreDataStore"
+      ]
+    },
+    {
+      "path": "lab/w3-debug-adapters.mjs",
+      "exports": [
+        "ADAPTER_COMMANDS",
+        "ADAPTER_LIMITS",
+        "DEBUG_ADAPTER_KINDS",
+        "DEBUG_ADAPTER_TOOLS",
+        "createDebugToolAdapter",
+        "createOpenOcdAdapter",
+        "createPyOcdAdapter",
+        "normalizeDebugToolReport"
+      ]
+    },
+    {
+      "path": "lab/w3-debug-dap.mjs",
+      "exports": [
+        "DAP_LIMITS",
+        "createDapSession",
+        "validateBreakCondition"
+      ]
+    },
+    {
+      "path": "lab/w3-debug-disassembly.mjs",
+      "exports": [
+        "DISASSEMBLY_LIMITS",
+        "DISASSEMBLY_SCOPE",
+        "virtualDisassembly"
+      ]
+    },
+    {
+      "path": "lab/w3-debug-memory.mjs",
+      "exports": [
+        "MEMORY_LIMITS",
+        "readVirtualMemory",
+        "virtualMemoryMap"
+      ]
+    },
+    {
+      "path": "lab/w3-debug-registers.mjs",
+      "exports": [
+        "REGISTER_LIMITS",
+        "REGISTER_SET",
+        "readVirtualRegisters"
+      ]
+    },
+    {
+      "path": "lab/w3-debug-target-limits.mjs",
+      "exports": [
+        "DEBUG_TARGET_CLASSES",
+        "debugLimitationReport",
+        "debugTargetLimitationRecord",
+        "validateDebugTargetLimitations"
       ]
     },
     {
@@ -2248,6 +2752,15 @@
       ]
     },
     {
+      "path": "lab/wcet-estimation.mjs",
+      "exports": [
+        "WCET_LIMITS",
+        "WCET_SCHEMA",
+        "analyseVirtualWcet",
+        "describeWcetBoundary"
+      ]
+    },
+    {
       "path": "requirements/artifact-signature.mjs",
       "exports": [
         "verifyArtifactSignature"
@@ -2417,12 +2930,28 @@
       "sha256": "de27aa8f687a3c3b176a8cc1174b8cc2b6c0079c7e25ba4134ed223f774a5a1d"
     },
     {
+      "path": "lab/architecture-control-flow.mjs",
+      "sha256": "685a31df1f538ab940b3db5ef10fe14223dfe69acd1a0397b9a34f1d6f787554"
+    },
+    {
       "path": "lab/architecture-model.mjs",
       "sha256": "402cebede8057229531788863029f8656585e40bcede843d0e3aef707e859c05"
     },
     {
+      "path": "lab/architecture-sequence.mjs",
+      "sha256": "bd51b58001a37a324b929baaf5aa9e606a7dfa98340a57e4486bbc933bd10f1f"
+    },
+    {
       "path": "lab/architecture-topology.mjs",
       "sha256": "7a9fcee36af5ccea2864fd1ba9a7778af2af3f2198d15901ffd22d95d7944f6a"
+    },
+    {
+      "path": "lab/asam-osi.mjs",
+      "sha256": "ce2faf8cd089e7763fa65c0cb5f53e34f743ab3d86b112136d38da9e7914ae72"
+    },
+    {
+      "path": "lab/asam-xil.mjs",
+      "sha256": "a2478ea1ce14e5a665b1e7059c321b83f6d6865b31f4826589937c0ace9d47b5"
     },
     {
       "path": "lab/calibration-datasets.mjs",
@@ -2445,6 +2974,10 @@
       "sha256": "9b26ed44644d76dce25c7971d3acd1a4ccd6cde64793f53148371353147c0c5d"
     },
     {
+      "path": "lab/cdf-profile.mjs",
+      "sha256": "05be322207930c9933e9a32c8b4444060dbe3c3c6c522b94373ab87d1b425ba0"
+    },
+    {
       "path": "lab/comm-a2l.mjs",
       "sha256": "6623fd328d3701fcca5e3d022367342215af74a226a92ecf03ba3ef55563c941"
     },
@@ -2465,6 +2998,10 @@
       "sha256": "3404975ce363ffed132a9ca2fa455c900099635602d8fe8e497bb42e8bc3bb35"
     },
     {
+      "path": "lab/comm-dds.mjs",
+      "sha256": "ba5e9ec161f52ad595a80a77d1b151d4258c6ba65ede687d843c193f882e7995"
+    },
+    {
       "path": "lab/comm-doip.mjs",
       "sha256": "6a5983a2a5a2da42b684ab8a38692b144051dc879da4ff7af78cfa38898dbe8f"
     },
@@ -2475,6 +3012,18 @@
     {
       "path": "lab/comm-faults.mjs",
       "sha256": "5537d3ee509272faf4a40206d6decc61a6111a3f75da039fbb43c62afeb39e5e"
+    },
+    {
+      "path": "lab/comm-flexray.mjs",
+      "sha256": "0057b5fd266a004c252153b111373ff9d17a428531ddb0970b2825939e21932f"
+    },
+    {
+      "path": "lab/comm-isotp.mjs",
+      "sha256": "3213845503ca818e4b9c23b99a5dfa52300271d771374527830693c28d0bf674"
+    },
+    {
+      "path": "lab/comm-j1939.mjs",
+      "sha256": "448d17222737a8fbe2d233f30703dd1d4c90f0b16c4d6d747c525c573b8271da"
     },
     {
       "path": "lab/comm-lin.mjs",
@@ -2517,6 +3066,14 @@
       "sha256": "5c2e438fc040320ce807911b8c1e6050abe5a085d87c55af8dfc450ee09858ab"
     },
     {
+      "path": "lab/core-dump.mjs",
+      "sha256": "c47c2dc989ad40c92132c5a2b7209dd7d2512fb09a108a0eefaf1e22e35bfaec"
+    },
+    {
+      "path": "lab/crash-analysis.mjs",
+      "sha256": "95a4a762202c3a466d477b3248e99e130e54b2741d302907ba27d26a37d2df52"
+    },
+    {
       "path": "lab/dbc-profile.mjs",
       "sha256": "0bab5576a485d6f931700e1ca11090961920a0ab59fdf9b1f2583f080d086690"
     },
@@ -2535,6 +3092,10 @@
     {
       "path": "lab/de-usda-reader.mjs",
       "sha256": "b721ffff48695290d82928a3b24ff582e013ddba618a4cbbbb48d51345c84cfc"
+    },
+    {
+      "path": "lab/debug-checkpoints.mjs",
+      "sha256": "6a84b4b92833782c0e05855c81f2ec828e746627fba09e710e9dd72d735cf357"
     },
     {
       "path": "lab/demo-environment-core.mjs",
@@ -2593,12 +3154,56 @@
       "sha256": "1e6432d8f4632583882d4b04269fc56cf81f365b73a9fcf98aedbc03eca45663"
     },
     {
+      "path": "lab/fibex-profile.mjs",
+      "sha256": "46baae9eb486969b2255702cb04bafe2bc2bf8c392b6c9114293290f57273030"
+    },
+    {
       "path": "lab/gltf.mjs",
       "sha256": "6f9bea699f23b15835a086ab67338ec3be088d1ea04c0c99087319ea5f83a886"
     },
     {
+      "path": "lab/hw-board-registry.mjs",
+      "sha256": "43afb52f898b8b494b50f64c0b7f843785f9854fdab3c8ed157976798c29f57e"
+    },
+    {
+      "path": "lab/hw-device-discovery.mjs",
+      "sha256": "8a39b97a6eb6e4d420dbab8ec6fe25ec0fce4cb4add2b893f5123ff911b48b01"
+    },
+    {
+      "path": "lab/hw-linux-vehicle-computer.mjs",
+      "sha256": "06e578c694925722f751138d248bcb1601b5f1dfd5eb02a5d540f79958d25681"
+    },
+    {
+      "path": "lab/hw-physical-authorization.mjs",
+      "sha256": "1e66cf8860acaf64f14faa20a0bc9643c0b6c2dd822ffa69818e88f24511299a"
+    },
+    {
+      "path": "lab/hw-safe-state.mjs",
+      "sha256": "b1d0f7c616657e5ae978c49b34faf5c5a6ff72c996f3a1e299c211872d81bad7"
+    },
+    {
+      "path": "lab/hw-serial-console.mjs",
+      "sha256": "835eaa68784f1d6864ca8697389dc1ce5d2e46d87089c217bbc81d89b79de250"
+    },
+    {
+      "path": "lab/hw-target-adapters.mjs",
+      "sha256": "dacd4fb15ed332797c422600ef25cc358afcc2ab6bac372981cb098fee2f71b9"
+    },
+    {
+      "path": "lab/hw-target-recovery.mjs",
+      "sha256": "edd8a91c681733cd9755a4550d3a170d9c0fa6f95201dfe62334b21ebe9fe19f"
+    },
+    {
       "path": "lab/interaction-budget.mjs",
       "sha256": "c3dc97a0b522302d483678747a958843aeb87fe2f9ff3374e684f5aea29bfb43"
+    },
+    {
+      "path": "lab/interrupt-visualization.mjs",
+      "sha256": "17291a50632db6a4556eb13a78acd57db58a4df658ef738438e0d27ad959613b"
+    },
+    {
+      "path": "lab/large-dataset-generator.mjs",
+      "sha256": "6726399a6b5009364aa2754d2d2e600da785004aec465a602de64ef020d0d663"
     },
     {
       "path": "lab/legacy-format-metadata.mjs",
@@ -2673,8 +3278,44 @@
       "sha256": "fd1067b7d988f481616b65cd1e14502ddcbdec3f99b7a5d5e314e0a283d7e177"
     },
     {
+      "path": "lab/rtos-observation.mjs",
+      "sha256": "e4b559e189c17a292552797efc09f385d0b83610d609b10a9e407c609b905e64"
+    },
+    {
+      "path": "lab/safety-case.mjs",
+      "sha256": "e6c599dd0640202e820f8441d3ad0b67aedacbf32d835af52c4f6e8cbdddce94"
+    },
+    {
+      "path": "lab/safety-dependent-failure.mjs",
+      "sha256": "aebd94a40c276574a6f086e5a6d520e5adee15642a0800d3f16ab4a8afa2eea6"
+    },
+    {
+      "path": "lab/safety-fmea.mjs",
+      "sha256": "b566a57bbb83b11651251afad1156e9afc881f8bafe4070861075b1b7bd77edd"
+    },
+    {
+      "path": "lab/safety-fmeda.mjs",
+      "sha256": "ec089b7070db6c26f1c5a7638939dd1394a382d89a9ec60d5ab1bec8eb73c5b6"
+    },
+    {
+      "path": "lab/safety-mechanisms.mjs",
+      "sha256": "7309f54b0484df51db41b2d787bfb15e1761536a500dc612abb8919891131a32"
+    },
+    {
+      "path": "lab/safety-metrics.mjs",
+      "sha256": "0cbe62a17763e6c09b1c28b0a644e37a9584fc8c5bcc41c7bec7dd1caf837b2c"
+    },
+    {
       "path": "lab/safety-project.mjs",
       "sha256": "caf018601cb1eaf108dc2a39a8cdc79edc341c7ee1029d00cdb4bb0238189b3c"
+    },
+    {
+      "path": "lab/safety-reference-cases.mjs",
+      "sha256": "a80b27981c9ab7034c9d658c253f15661bf47d15e2aafba94d7f0494189eb898"
+    },
+    {
+      "path": "lab/safety-sotif.mjs",
+      "sha256": "1793409f76d3829f7ecbc6aaae95763594ad90053153c2b33935da22666856ed"
     },
     {
       "path": "lab/scenario-batch.mjs",
@@ -2773,8 +3414,32 @@
       "sha256": "403a8c47672c305834cb881d9906ad570ce6f6ebb58027cbb322430476a8e61a"
     },
     {
+      "path": "lab/source-folding.mjs",
+      "sha256": "7bd0194d97eb132860c7582fe4dc69d37e49e40799d58cf1fc02c4aae8aa9aa9"
+    },
+    {
+      "path": "lab/source-history.mjs",
+      "sha256": "57799f2104499a45d669836b00f1966698aaaba8e3ae07f7253bd59eff8bf8c7"
+    },
+    {
       "path": "lab/standards-inventory.mjs",
       "sha256": "25b70e3abf94dd55227e011d8d87ffe793e9d1e93d93d683a0dbde8ac82db1c9"
+    },
+    {
+      "path": "lab/systemview-interop.mjs",
+      "sha256": "8828846d6218b40939019e1ab619bf281192e068e87141d95aec0a1f97161216"
+    },
+    {
+      "path": "lab/tco-model.mjs",
+      "sha256": "85957e102793948c07e707a62f0fab5dcd0bbbb84c53a3c2c491d2580c2dd11d"
+    },
+    {
+      "path": "lab/thread-visualization.mjs",
+      "sha256": "b3ae28affc4a2a4c9a3390a73d879ed0dd5e09cd99adccfc19bbb86a42e49461"
+    },
+    {
+      "path": "lab/timing-stack-analysis.mjs",
+      "sha256": "f6894ece2c3cee1bb4b39b7856149b8d580e069378995fd186660710a9091b39"
     },
     {
       "path": "lab/topology-workspace.mjs",
@@ -2865,6 +3530,30 @@
       "sha256": "b7f2cd8978c772e3d143fae12597c5dbe46bf55b597da0457335adffdc3438fe"
     },
     {
+      "path": "lab/w3-debug-adapters.mjs",
+      "sha256": "01146e430e1889b7d23afb4eb73b19f80b223400bbacc179c17288073d74ebd3"
+    },
+    {
+      "path": "lab/w3-debug-dap.mjs",
+      "sha256": "51ec71cd624efd9d36ca633bfcbb7be2bb5792249d1535c14808b8060b52377f"
+    },
+    {
+      "path": "lab/w3-debug-disassembly.mjs",
+      "sha256": "58fb121705badeb381d3432929429da401956e34b6b5a9f8f828aa7e95165dd3"
+    },
+    {
+      "path": "lab/w3-debug-memory.mjs",
+      "sha256": "8f50af02b4869402f056f6a69b32c020200547891e024ffd8b0ba97622f92791"
+    },
+    {
+      "path": "lab/w3-debug-registers.mjs",
+      "sha256": "49e7eb06246506690c1ab94c4f249b5cc36a79c180f94cd47767c5fa08019a8a"
+    },
+    {
+      "path": "lab/w3-debug-target-limits.mjs",
+      "sha256": "1e7218621058e7b083b2c7079a4cfe4d91483fb2a89f15b7da57df0b30ec868f"
+    },
+    {
       "path": "lab/w3-devws-codegen.mjs",
       "sha256": "d79a47daa9e5b43608eed9d260031db868db79ffb1b98722057b1718d07ffb7c"
     },
@@ -2874,7 +3563,7 @@
     },
     {
       "path": "lab/w3-devws-workspace.mjs",
-      "sha256": "eb77649aa3279268804fa98608e6bc500e443dfb141e22651e0df5bdf3af56d2"
+      "sha256": "24a52ab6e7295a68f0d88f16610add820bfd0c4556856428ffae5702e5f76587"
     },
     {
       "path": "lab/w3-ee-architectures.mjs",
@@ -2955,6 +3644,10 @@
     {
       "path": "lab/w4-render-pipeline.mjs",
       "sha256": "503176a9488f7b2128a64f0eb7a67445017814f2fc3b5ca8599a970aa12b0f5e"
+    },
+    {
+      "path": "lab/wcet-estimation.mjs",
+      "sha256": "1ac646707b97869b36c4cdf7bfd1244724e75863144748baf7494d80db81a7f7"
     },
     {
       "path": "requirements/artifact-signature.mjs",
