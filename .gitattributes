@@ -1,0 +1,44 @@
+# Normalise tracked text to LF in the repository and in every checkout, so a
+# Windows-authored file cannot carry CRLF into a gate that reads bytes as
+# committed. Studio's freshness gates compare a committed artefact against
+# output regenerated on an ubuntu-latest runner (precedent:
+# .github/workflows/task-queue.yml `git diff --exit-code`); a committed CRLF
+# file whose generator emits LF can never be fresh there. eol=lf also pins the
+# *checkout*, so the digests that tools/de-test-manifest.mjs and
+# tools/de-sdk-package.mjs compute over readFileSync bytes become
+# host-independent instead of accidentally Windows-shaped.
+* text=auto eol=lf
+
+# Formats that must never be line-ending converted. This is the complete set of
+# binary payloads tracked today (git reports i/-text for exactly these
+# extensions): 16 png, 5 glb, 2 webm, 1 webp, 1 hdr. The remaining entries are
+# the common web/document binaries Studio is likely to add; declaring them here
+# keeps a future commit from being silently line-ending-converted.
+*.docx binary
+*.gif binary
+*.glb binary
+*.gz binary
+*.hdr binary
+*.ico binary
+*.jpg binary
+*.pdf binary
+*.png binary
+*.tar binary
+*.ttf binary
+*.webm binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.zip binary
+
+# Vendored ZARC interface schemas are byte-pinned by contracts/integrity.json
+# (sha256 + git_blob over the exact bytes) and cross-checked against the ZARC
+# repository, which stores them with LF. They are already i/lf, so eol=lf above
+# is a no-op today and a guarantee that the pins cannot drift on a future
+# Windows checkout. No -text carve-out is used: -text would permit CRLF to be
+# committed, which is exactly what breaks the pin.
+contracts/zarc-interfaces/** text eol=lf
+
+# Byte-level test fixtures must stay identical on every host.
+tests/fixtures/** text eol=lf
+runtime/fixtures/** text eol=lf
