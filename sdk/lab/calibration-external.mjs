@@ -1,18 +1,19 @@
 /* SPDX-License-Identifier: MIT */
 // External calibration interface boundaries (mission §31). This module records
 // compatibility honestly and gates physical operations. No external interface
-// is consumed here: A2L support is metadata-only (the existing header sniff in
-// lab/legacy-format-metadata.mjs), XCP/CCP are not supported, and every
-// physical calibration operation is refused with its reasons. Per §31, actual
-// physical calibration requires explicit authorization, compatible hardware
-// and safeguards — none of which exist in this virtual environment.
+// is consumed here: A2L support is bounded content parsing (lab/comm-a2l.mjs,
+// inventory S29-05) with the legacy header sniff remaining metadata-only,
+// XCP/CCP are not supported, and every physical calibration operation is
+// refused with its reasons. Per §31, actual physical calibration requires
+// explicit authorization, compatible hardware and safeguards — none of which
+// exist in this virtual environment.
 const check=(ok,message)=>{if(!ok)throw new TypeError(message);};
 const copy=value=>JSON.parse(JSON.stringify(value));
 const plain=value=>value!==null&&typeof value==='object'&&Object.getPrototypeOf(value)===Object.prototype;
 const fields=(value,keys)=>plain(value)&&Object.keys(value).length===keys.length&&keys.every(k=>Object.hasOwn(value,k));
 
 export const EXTERNAL_INTERFACES=Object.freeze([
- {interface:'A2L',support:'METADATA_ONLY',detail:'ASAP2 header/version sniffing exists (lab/legacy-format-metadata.mjs); A2L content parsing and characteristic consumption are not implemented.'},
+ {interface:'A2L',support:'BOUNDED',detail:'Bounded ASAP2 content parsing and measurement/characteristic metadata extraction exists (lab/comm-a2l.mjs; FORMAT_REGISTRY declares A2L bounded parse/write, inventory S29-05 IMPLEMENTED). The legacy header/version sniff (lab/legacy-format-metadata.mjs) remains metadata-only. No live external A2L calibration session is consumed and characteristic writes to external targets are not implemented.'},
  {interface:'XCP',support:'NOT_SUPPORTED',detail:'No XCP transport, page/segment concept or measurement/calibration list consumption exists.'},
  {interface:'CCP',support:'NOT_SUPPORTED',detail:'No CCP protocol support exists.'},
  {interface:'ODX-D',support:'METADATA_ONLY',detail:'ODX/PDX DTC metadata inspection exists (diagnostics/odx_metadata.py); calibration sections are not consumed.'},

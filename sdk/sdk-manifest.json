@@ -2,7 +2,7 @@
   "schema": 1,
   "product": "zarc-studio-sdk",
   "version": "0.3.0-draft",
-  "revision": "e5e2561497fa984fcc99c2ba8a0cae49c4d6fcad",
+  "revision": "eecedcc5b6654a732c698447a342b6d0b54e8a76",
   "generated": "2026-12-17",
   "runtime": "node >=20",
   "publicModules": [
@@ -2959,7 +2959,7 @@
     },
     {
       "path": "lab/calibration-external.mjs",
-      "sha256": "8f6085d9af910fe51166a59b2d199e332693698b1b29c222750a09ecdbbdfad4"
+      "sha256": "1f9b5110ba4e4ddb42106585a037a13c10c26fdf645a3a4ffa0d567451059a32"
     },
     {
       "path": "lab/calibration-maps.mjs",
