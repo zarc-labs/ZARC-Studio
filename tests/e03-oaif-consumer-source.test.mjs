@@ -29,7 +29,9 @@ const initOaif = root => {
 };
 
 const scratch = () => {
- const directory = mkdtempSync(join(tmpdir(), 'e03-oaif-'));
+ // Sibling discovery scans ancestor directories for names containing OAIF.
+ // Keep our empty Git fixtures out of that search when Studio is under /tmp.
+ const directory = mkdtempSync(join(tmpdir(), 'studio-e03-'));
  temporary.push(directory);
  return directory;
 };

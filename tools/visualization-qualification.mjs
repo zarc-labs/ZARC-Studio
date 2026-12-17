@@ -114,7 +114,8 @@ try{
  report.video=[];
  for(const width of [1920,2560,3840]){
   stage=`video ${width}: capture`;
-  const video=await page.evaluate(async width=>{
+  const budgetMs=width===3840&&process.env.ZARC_GPU_PROFILE==='software'?90000:30000;
+  const video=await page.evaluate(async ({width,budgetMs})=>{
    const r=testRenderer,canvas=document.querySelector('canvas'),size=r.beginVideo(width);
    let stream,recorder,capture;
    try{
@@ -122,14 +123,15 @@ try{
     const recorded=new Promise((resolve,reject)=>{recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};recorder.onerror=()=>reject(Error('Encoder failed'));recorder.onstop=()=>resolve(new Blob(chunks,{type:recorder.mimeType}));});
     // Require observed rendering, not merely a wall-clock sleep. Software rendering can
     // deliver fewer than two frames in the original 1.5 s sample window.
-    const started=performance.now(),firstFrame=r.stats().renderedFrames,deadline=started+30000;
+    const started=performance.now(),firstFrame=r.stats().renderedFrames,deadline=started+budgetMs;
     recorder.start(250);
     while(true){
      if(capture.error)throw capture.error;
      if(recorder.state!=='recording')throw Error('Encoder stopped before frame sample completed');
      const now=performance.now(),enough=now-started>=1500&&r.stats().renderedFrames-firstFrame>=3&&capture.frames>=3;
      if(enough&&(chunks.length||now>=deadline))break;
-     if(now>=deadline)throw Error('Insufficient rendered frames for video sample at '+width);
+     if(now>=deadline)throw Error('Insufficient rendered frames for video sample at '+width+' after '+budgetMs+' ms: rendered='+
+      (r.stats().renderedFrames-firstFrame)+', captured='+capture.frames+', chunks='+chunks.length);
      await new Promise(resolve=>setTimeout(resolve,100));
     }
     if(capture.error)throw capture.error;
@@ -139,7 +141,7 @@ try{
     const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob);});
     return {requested:size,mimeType:blob.type,bytes:blob.size,observedFrames,capturedFrames,recordingElapsedMs,data};
    }finally{if(recorder?.state==='recording')recorder.stop();for(const track of stream?.getTracks()??[])track.stop();r.endVideo();}
-  },width);
+  },{width,budgetMs});
   // Preserve the actual encoded bytes even when metadata decode subsequently fails.
   const data=video.data,bytes=Buffer.from(data.split(',')[1],'base64'),file='cinematic-'+width+'.'+(video.mimeType.includes('mp4')?'mp4':'webm');
   assert.equal(bytes.length,video.bytes);assert.ok(bytes.length>0);writeFileSync(join(output,file),bytes);
