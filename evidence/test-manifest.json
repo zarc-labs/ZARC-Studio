@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 375,
- "testCount": 2475,
+ "suiteCount": 376,
+ "testCount": 2486,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -1300,14 +1300,15 @@
   },
   {
    "file": "tests/de-sim-remote.test.mjs",
-   "bytes": 5230,
-   "sha256": "b911d1616cb3a04e1de987d5e0a5712440293c2283c52f1f239769cd8829016b",
+   "bytes": 6184,
+   "sha256": "70d7d331641a60d4d21171a595fadcafc8e3d0142760b2e56dd811463bcf1e46",
    "titles": [
     "the transport declares loopback-only identity and bounds",
     "a full service lifecycle round-trips over loopback HTTP",
     "service refusals travel as structured bodies, never transport errors",
     "malformed JSON, wrong methods and oversized bodies are refused",
     "non-loopback hosts and endpoints are refused",
+    "a fired request timeout rejects the call, exactly as the documented contract states",
     "identical request sequences over the transport are byte-identical"
    ]
   },
@@ -3160,6 +3161,17 @@
    ]
   },
   {
+   "file": "tests/runtime-bridge-transport.test.mjs",
+   "bytes": 4820,
+   "sha256": "b9b6acc0777c23fcd491c8e0cb8121a0cf283fdbf3dfc44e4ab6b0693b262a5b",
+   "titles": [
+    "the bridge transport refuses untrusted source, commit and output pins",
+    "deploy states the RuntimeSession configuration truthfully and launches nothing",
+    "manager+bridge discover-configure-deploy-start lifecycle on the trusted Linux host",
+    "without a trusted pinned checkout the manager fails closed on bridge discovery"
+   ]
+  },
+  {
    "file": "tests/runtime-bridge.test.mjs",
    "bytes": 22132,
    "sha256": "caf3548316c7ea1f1559ccc7943797f5350a8186277d47b3508ae090610d25f5",
@@ -3264,8 +3276,8 @@
   },
   {
    "file": "tests/runtime-session-manager.test.mjs",
-   "bytes": 7753,
-   "sha256": "dae9b0f2d2ba70ca7deaefe899611b64a4998a8297369d3764344dff1f5e1868",
+   "bytes": 12465,
+   "sha256": "4741d212914dfb6063092688ac2dfc69857e2f73c966338885ff7def59a90c84",
    "titles": [
     "the full discover-configure-deploy-start-observe-stop lifecycle runs over the fixture transport",
     "discovery registers only advertised providers and refuses interactive capabilities",
@@ -3273,19 +3285,24 @@
     "cancellation during execution yields a CANCELLED terminal state",
     "transport failures propagate as FAILED sessions with error evidence",
     "unknown providers and missing run-batch are refused at configuration",
-    "the file ledger persists a verifiable hash chain"
+    "the file ledger persists a verifiable hash chain",
+    "a resumed file ledger continues the retained hash chain and fails closed on a corrupt tail",
+    "a FAILED or CANCELLED session never claims real interop even on a transport that declares it",
+    "the deployment digest is the manager-computed configuration hash and cannot be overwritten by the transport",
+    "cancellation interrupts a running loopback execute between frames"
    ]
   },
   {
    "file": "tests/runtime-typed-communication.test.mjs",
-   "bytes": 6940,
-   "sha256": "c89eb50f6e465582465a7ac324f14cdbdbc077dda6fad6413c5edf5c463a1f3b",
+   "bytes": 7739,
+   "sha256": "a70b4aec16687f1babd2a698540d133c184c362b8e069f539eeb61aaf5c08755",
    "titles": [
     "service registration, activation and discovery with explicit refusals",
     "publication and subscription deliver typed payloads only",
     "event delivery reaches declared event subscribers",
     "request and response complete with correlation and explicit refusals",
     "deadline refusal surfaces as an explicit result",
+    "the deadline timer is cleared once the request settles",
     "the closed session refuses further operations and records evidence"
    ]
   },
@@ -4128,8 +4145,8 @@
   },
   {
    "file": "tests/w2-ux-completion.test.mjs",
-   "bytes": 24453,
-   "sha256": "1ad4769ea3b4c3b527769b7558bb1bedad40e50d87a7ceb2acc016fd9ab51307",
+   "bytes": 25514,
+   "sha256": "ce719af388386c8813136e1ae16ea7ecde21f6630bf8fa66fb1fa532d2be3a03",
    "titles": [
     "S28-01: the declared project becomes a valid admitted network topology",
     "S28-01: an unconnected node is reported, not silently drawn as linked",
@@ -4139,6 +4156,7 @@
     "S38-07: the selection model is bounded, idempotent and retain-safe",
     "S36-04: the asset library persists, dedupes, filters and exports honestly",
     "S36-04: the library is bounded by capacity",
+    "S36-04: a reload after removal never reuses a retained asset id",
     "S38-17: distance and temperature conversions use exact declared factors",
     "S38-17: unit preferences persist and fall back honestly",
     "S38-13: tooltip derivation respects existing titles and stays bounded",
