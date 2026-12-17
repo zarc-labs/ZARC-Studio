@@ -5,9 +5,10 @@
  *     over the declared virtual program model (deployed application identity
  *     and declared ECU behaviour). It is a documented virtual surface, NOT
  *     machine code and NOT the output of any disassembler.
- *  2. Real machine-code disassembly is delegated to the host toolchain
- *     (tools/w3-native-disassembly.mjs, objdump-backed) which refuses with a
- *     stated reason when the tool is absent — never fabricated.
+ *  2. Real machine-code disassembly is delegated to an operator-supplied,
+ *     objdump-backed host toolchain. This repository ships no such tool, so
+ *     the delegation refuses with a stated reason when it is absent — never
+ *     fabricated.
  * No files, no processes, no sockets, no wall clock in this module. */
 import {CODES, expect} from '../core/errors.mjs';
 
