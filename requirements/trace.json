@@ -921,7 +921,7 @@
           {
             "path": "lab/measurement.mjs",
             "selector": "export const QUALITY=Object.freeze(['valid','invalid','stale','missing','unavailable','disconnected','unknown','unverified']);",
-            "blob": "7febc285847341dbdb0b15cf5d5f40e1d8c59e82"
+            "blob": "d42c3517055904f4436ed38978d3216b5652b738"
           },
           {
             "path": "lab/signal-views.mjs",
@@ -1093,12 +1093,12 @@
           {
             "path": "lab/measurement.mjs",
             "selector": "export const QUALITY=Object.freeze(['valid','invalid','stale','missing','unavailable','disconnected','unknown','unverified']);",
-            "blob": "7febc285847341dbdb0b15cf5d5f40e1d8c59e82"
+            "blob": "d42c3517055904f4436ed38978d3216b5652b738"
           },
           {
             "path": "lab/instruments.mjs",
             "selector": "export function mountInstrumentation(root,session){",
-            "blob": "225b955dbcd7432be0e7f155805743e5b2e10ec3"
+            "blob": "774e227a1c33c110a9871999b668e9514902140a"
           },
           {
             "path": "lab/simulation-reference.mjs",
@@ -1504,12 +1504,12 @@
           {
             "path": "lab/measurement.mjs",
             "selector": "export const QUALITY=Object.freeze(['valid','invalid','stale','missing','unavailable','disconnected','unknown','unverified']);",
-            "blob": "7febc285847341dbdb0b15cf5d5f40e1d8c59e82"
+            "blob": "d42c3517055904f4436ed38978d3216b5652b738"
           },
           {
             "path": "lab/instruments.mjs",
             "selector": "export function mountInstrumentation(root,session){",
-            "blob": "225b955dbcd7432be0e7f155805743e5b2e10ec3"
+            "blob": "774e227a1c33c110a9871999b668e9514902140a"
           },
           {
             "path": "lab/simulation-reference.mjs",
