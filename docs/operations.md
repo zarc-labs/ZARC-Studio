@@ -83,7 +83,12 @@ Symptom: `npm run package` or `npm run package:verify` fails.
 Diagnose: the delivery packager hashes the tracked tree; uncommitted changes
 or a dirty revision make two runs differ. Commit or stash first, then re-run.
 `node tools/de-sdk-package.mjs --out sdk` rebuilds the SDK package; the
-`tests/de-sdk-surface.test.mjs` suite verifies committed digests.
+`tests/de-sdk-surface.test.mjs` suite verifies committed digests. The build
+replaces its output directory rather than merging into it, so a module that
+leaves the packaged closure loses its `sdk/` mirror in the same run; the suite
+also rejects any `sdk/` file a fresh build does not emit, byte-diffs the whole
+package against a fresh build, and requires the manifest revision to be an
+ancestor of `HEAD`.
 
 ### Collaboration and secure transport
 Symptom: collaboration host refuses connections or TLS handshake fails.
