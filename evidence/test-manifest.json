@@ -708,8 +708,8 @@
   },
   {
    "file": "tests/comm-modules.test.mjs",
-   "bytes": 24560,
-   "sha256": "d9b4773cc77fda278d519bb77b599f1f2a2b0e12baada18bee4bd2d4cf04b232",
+   "bytes": 23927,
+   "sha256": "49bc0234df8740a6a8857942654d0d8a2064157133ec69c31c15682917cc563c",
    "titles": [
     "bus: synthetic clock is deterministic",
     "bus: message schedule creation",
@@ -834,8 +834,8 @@
   },
   {
    "file": "tests/core.test.mjs",
-   "bytes": 15802,
-   "sha256": "d7994983f0cf8c3445ef429497c550e3119cea5466ab252506d618ba2bf6bcc8",
+   "bytes": 15469,
+   "sha256": "8f38fbe8d579167b785f90dc539df305c657b782dd6d68043c6b4fe074efaf2e",
    "titles": [
     "the error taxonomy refuses an uncatalogued code and an empty message",
     "describe and codeOf never lose a failure, even when it is not a StudioError",
@@ -943,8 +943,8 @@
   },
   {
    "file": "tests/de-comm-ethernet.test.mjs",
-   "bytes": 5507,
-   "sha256": "40ee67c7c2ae0f800bcfb10a9575c5b6339ff912fc2d691856412dd34e1bf83c",
+   "bytes": 5399,
+   "sha256": "cbe269dbbf0215943daeea972bfa20dc6a7bf7df5f29363f7bbb9f06aa027eb6",
    "titles": [
     "802.1Q tag round-trips PCP and VID",
     "VLAN switch delivers within a VLAN and refuses cross-VLAN forwarding",
@@ -956,8 +956,8 @@
   },
   {
    "file": "tests/de-comm-playback.test.mjs",
-   "bytes": 4142,
-   "sha256": "56ece4c0ef5f6ecb962151c67bd316e6ace8ea1f4aa72d98783952396c9ab125",
+   "bytes": 4052,
+   "sha256": "58cb3747d17d3be0d34ec94c9e0733ba694738fb00c51a489b90a320c61c261a",
    "titles": [
     "ASC playback schedules frames in time order and replays deterministically",
     "LIN traces and SocketCAN PCAP sources play through the same engine",
@@ -1132,8 +1132,8 @@
   },
   {
    "file": "tests/de-lsp-client.test.mjs",
-   "bytes": 5950,
-   "sha256": "d14485270d1289ae00999a586cf647aab53696216ebdfc446d3f6904a0506431",
+   "bytes": 5829,
+   "sha256": "6551ba2ea57ce62da068dcd7e39d270ef0fe8c92af9b790abc414e9d4f289019",
    "titles": [
     "the client frames and parses the real LSP wire shape",
     "a full bounded session runs against the pinned native host",
@@ -1533,8 +1533,8 @@
   },
   {
    "file": "tests/de-test-manifest.test.mjs",
-   "bytes": 5027,
-   "sha256": "ae4f74f87ab76b4693a9dcbea161a3586f5935ed8762985aa3c00937f5f73726",
+   "bytes": 4940,
+   "sha256": "5381639c84e0788458095364ff8786f388bfc550554bdef8445c9e0915f1cb0f",
    "titles": [
     "the corpus manifest describes the discovered suite set exactly",
     "the corpus manifest is byte-identical across constructions",
@@ -1682,8 +1682,8 @@
   },
   {
    "file": "tests/demo-comms-ptp.test.mjs",
-   "bytes": 5234,
-   "sha256": "bc740da4bdf9e8e3ca68ab4fef547ec99b7900563d928186e09a025738b58883",
+   "bytes": 5133,
+   "sha256": "370f393fc63f63d6e804021907ed86b9e6d96e59e25ff478cf7758102a987908",
    "titles": [
     "message codec round-trips a bounded 26-byte message",
     "two-way exchange completes every round over real UDP",
@@ -4763,8 +4763,8 @@
   },
   {
    "file": "tests/w2-environment-conditions.test.mjs",
-   "bytes": 8383,
-   "sha256": "56328351fb39813302dd0e15bd27512ac84fff5a96fa27e87fd39de000598db7",
+   "bytes": 8242,
+   "sha256": "9472fdc4a86800d666432cf4171a9ee1652e36a6ec69e5873f4d870726389e94",
    "titles": [
     "solar model classifies day phase and lighting deterministically",
     "surface state derivation follows weather and temperature",
@@ -4778,8 +4778,8 @@
   },
   {
    "file": "tests/w2-environment-generator.test.mjs",
-   "bytes": 10419,
-   "sha256": "63e903f0b7e9bbf97eadd3584ef6aa2356df3018fc0d0d251f87f2dbaf13eab2",
+   "bytes": 10246,
+   "sha256": "d8f7a05b089fd2c5fb2da37b227fa3f3b07325dd3c168428e8b6a3fc0581fc55",
    "titles": [
     "every admitted environment kind generates a validated, deterministic document",
     "generated environments carry the full mission §12 feature vocabulary",
@@ -4795,8 +4795,8 @@
   },
   {
    "file": "tests/w2-environment-serialization.test.mjs",
-   "bytes": 3613,
-   "sha256": "a86f18814d64a6bc28183272f0c03d1d868eae5483fe06727bbf073ce1d631c7",
+   "bytes": 3555,
+   "sha256": "5d22b70660c541cb3e492332ac5887823aacd3654a75f98157ffbb4a020ee156",
    "titles": [
     "scene save, reopen and re-verify are byte-stable",
     "scene round-trips without a scheduler and keeps the initial condition",
@@ -4805,8 +4805,8 @@
   },
   {
    "file": "tests/w2-environment-validation.test.mjs",
-   "bytes": 5671,
-   "sha256": "771f6084a49e20f34b5be47f8d5a81b8621b6ed00bf2e90b7f4e0154ece0b6b4",
+   "bytes": 5579,
+   "sha256": "c4e6bcc7ad72f55ed16c78001d316f638edd2f44fe7087ab1b510e3e2ffbb3da",
    "titles": [
     "the validation campaign is deterministic and consumes the condition contracts",
     "campaign bounds are enforced",
@@ -5025,8 +5025,8 @@
   },
   {
    "file": "tests/w3-camera-cinematic-systems.test.mjs",
-   "bytes": 19787,
-   "sha256": "9e103f82e7b707c69dc881e3716aa843f91dc784888b2fff882aa76bb36d1988",
+   "bytes": 19443,
+   "sha256": "6858c0e8652a29a8bcfc2b48460cffda4c86068722822541808a31faf68023cf",
    "titles": [
     "all eleven camera modes exist and unknown modes are refused",
     "orbit camera is deterministic, bounded and preset-seeded",
@@ -5046,8 +5046,8 @@
   },
   {
    "file": "tests/w3-camera-math.test.mjs",
-   "bytes": 7168,
-   "sha256": "eae5c84e7ce5edaba250c1138d44ee17057077aee867457089ffd23985b1a33e",
+   "bytes": 7035,
+   "sha256": "89e8bac4df319735db96ebe12a14d6bd77def8b77696143341579a68dd8db000",
    "titles": [
     "vector helpers compute exact arithmetic and validate inputs",
     "yaw-pitch-roll matrix is the Ry*Rx*Rz product and rotates -Z forward",
@@ -5062,8 +5062,8 @@
   },
   {
    "file": "tests/w3-camera-nullengine.test.mjs",
-   "bytes": 9468,
-   "sha256": "4d729aede58b6f0392b8c26cf4044fd7729f41593588a0a5831f62510bc881a1",
+   "bytes": 9280,
+   "sha256": "1e2c607f2c11fbb2f706fe9b1af849e73df79a6a5dce1c6b8c9526af77dc850c",
    "titles": [
     "camera rigs drive real Babylon cameras at their computed poses",
     "orthographic engineering cameras wire real Babylon ortho state",
@@ -5448,8 +5448,8 @@
   },
   {
    "file": "tests/w3-project-lifecycle.test.mjs",
-   "bytes": 13530,
-   "sha256": "782fbfd5fc8de13ab04e304c189d90e67af7431973b1693b8e24ccfaacfd263d",
+   "bytes": 13329,
+   "sha256": "8385f24ab219b9ae13d4a6304a0a2b076691b64d72bf93613c6cc576c0cdb867",
    "titles": [
     "W3-PRJ templates create admitted projects and refuse unknown ids",
     "W3-PRJ manifest round-trips canonically and fails closed on drift",
@@ -5646,8 +5646,8 @@
   },
   {
    "file": "tests/w3-viz-engineering-views.test.mjs",
-   "bytes": 22329,
-   "sha256": "91f35728ae3015463f2a26024339996f0aebb755cfbf209e65a272f4e71bc6d2",
+   "bytes": 21963,
+   "sha256": "b150d0890ab4617b9766fb6eca49805a424668ebe4085536beb7e9132c0593a9",
    "titles": [
     "shade modes are honestly gated: photorealistic is an admitted candidate approximation",
     "shade modes compute real material state on a bare material record",
@@ -5672,8 +5672,8 @@
   },
   {
    "file": "tests/w3-viz-nullengine.test.mjs",
-   "bytes": 9769,
-   "sha256": "292aa265f5515dae35eb479c4f41e52fb3b59b07321c4409152ef9a90ef9499c",
+   "bytes": 9580,
+   "sha256": "58e182ba8213626cf843be4a2bf3038fe43b6b68d0407f831120853f68d68caf",
    "titles": [
     "shade modes drive real Babylon material state headlessly",
     "cutaway planes become real Babylon clip planes and clip consistently",

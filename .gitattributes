@@ -1,0 +1,62 @@
+# Normalize text endings repository-wide: blobs and checkouts use LF.
+# Text files are detected by content; the explicit rules below pin the
+# line endings for the source, documentation and configuration types this
+# repository actually contains.
+* text=auto eol=lf
+
+# Source, documentation and configuration: always LF.
+*.mjs text eol=lf
+*.cjs text eol=lf
+*.js text eol=lf
+*.jsx text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.json text eol=lf
+*.jsonl text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.py text eol=lf
+*.sh text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.xml text eol=lf
+*.xodr text eol=lf
+*.xosc text eol=lf
+*.dbc text eol=lf
+*.csv text eol=lf
+.gitattributes text eol=lf
+.gitignore text eol=lf
+.nojekyll text eol=lf
+
+# Binary assets: never normalize line endings, never treat as text.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.bmp binary
+*.tif binary
+*.tiff binary
+*.glb binary
+*.gltf binary
+*.webm binary
+*.mp4 binary
+*.mp3 binary
+*.wav binary
+*.hdr binary
+*.zip binary
+*.gz binary
+*.tar binary
+*.7z binary
+*.pdf binary
+*.docx binary
+*.xlsx binary
+*.pptx binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.eot binary

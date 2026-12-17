@@ -2,7 +2,7 @@
   "schema": 1,
   "product": "zarc-studio-sdk",
   "version": "0.3.0-draft",
-  "revision": "08a3b2c3cb18d8700080a6fb9d510469e38deb0a",
+  "revision": "79d85af1e9fc26a3334bab0ec4563f3af9bd8fa7",
   "generated": "2026-12-17",
   "runtime": "node >=20",
   "publicModules": [
@@ -2851,11 +2851,11 @@
     },
     {
       "path": "core/bus.mjs",
-      "sha256": "a84a4a81cc6f0c5d371e8299b595ec601961092a76d9d3ca2694164853a36d91"
+      "sha256": "1a315a93a950a69ee3eca7848343abff61159d7bb7489a5ac2ad68dad782455a"
     },
     {
       "path": "core/clock.mjs",
-      "sha256": "30a28932f72c2a79a3de03af35d827d03eb3f9d085a263e6d58c059520aeca9b"
+      "sha256": "9f28bd409f4556278d532aa7477dd3d8aa032b20be938542a343c2356f1fd111"
     },
     {
       "path": "core/contracts.mjs",
@@ -2867,7 +2867,7 @@
     },
     {
       "path": "core/errors.mjs",
-      "sha256": "cf0a7f18b547cd7c72d1c5430d0196c251352ebdc4296eaad6115f68a72f42e9"
+      "sha256": "be650e9a93db483f9f76022fbc6a6e12bc743dd35f22438ceea80990c8aa116a"
     },
     {
       "path": "core/portable-project-paths.mjs",
@@ -2883,7 +2883,7 @@
     },
     {
       "path": "core/schema.mjs",
-      "sha256": "9539d9d56b210550c3a13ebd3fb1d897d4a38c8bdd2db4535255be85a3ce8f40"
+      "sha256": "15159285a503c01520b5a5585c22e86c74cb799ef204cb0d84028d9b5073d28a"
     },
     {
       "path": "core/semantic-rename.mjs",
@@ -2983,7 +2983,7 @@
     },
     {
       "path": "lab/comm-asc.mjs",
-      "sha256": "bb3703862f393f603881715d4f7f45b56f8128453a4f7b1f7af67f10fca222f9"
+      "sha256": "a6e6886a532350fa60d0225073a323dbd45a6140465f00c5214ccd0b129b2e98"
     },
     {
       "path": "lab/comm-bus.mjs",
@@ -2991,7 +2991,7 @@
     },
     {
       "path": "lab/comm-can.mjs",
-      "sha256": "6078be480d111f6a05658506afc340669644afccfeda7050ecdf142faf5ffc1f"
+      "sha256": "fc2840e418f1c9fbf810946ce6518c1881840b80f3f42d70d43dc9cfed09a444"
     },
     {
       "path": "lab/comm-compatibility.mjs",
@@ -3027,7 +3027,7 @@
     },
     {
       "path": "lab/comm-lin.mjs",
-      "sha256": "5e5a601a80b4720f6a3867587bb7115341cfd8d3d156730ac76eaec49a6da42b"
+      "sha256": "ab39c849e8596dec704a0c8ef620cbca7f637ea9bac036c981458eaf2c6543d7"
     },
     {
       "path": "lab/comm-mqtt.mjs",
@@ -3035,7 +3035,7 @@
     },
     {
       "path": "lab/comm-network.mjs",
-      "sha256": "3b3dc791b718872e58ade66d4d2616838d8062b633cd2a6434ada586c4704ec7"
+      "sha256": "7b0eb8949070da17e8a558a26c0f22408a70ee0503a86724ecadbbd037cc02d1"
     },
     {
       "path": "lab/comm-pcap.mjs",
@@ -3051,7 +3051,7 @@
     },
     {
       "path": "lab/comm-someip.mjs",
-      "sha256": "2f4344166d37d4f832228d0f6fd0aabbae8e404596247872841cfefeaac79043"
+      "sha256": "7b05475786b0b98adf9dc1357295631b6fce57acc0f4ac29c36d252f91a8254a"
     },
     {
       "path": "lab/comm-transports.mjs",
@@ -3119,11 +3119,11 @@
     },
     {
       "path": "lab/environment-conditions.mjs",
-      "sha256": "90c97905cfd2046d245ee9a113c43ef8d81f7613bdda6fc0340afdffbb986604"
+      "sha256": "9136e0f3c94f60a6712d3dd78125248f8d070c997ec01904e14b7219b7dedfba"
     },
     {
       "path": "lab/environment-generator.mjs",
-      "sha256": "a515b0fa0f4f334093d7fbd9b1553021a97b98c860e6426080b3631f1f836b37"
+      "sha256": "64f41a2e716fb403d6c2a8c0d542d888f58410bd77d588968b577e0297dcbf6a"
     },
     {
       "path": "lab/environment-models.mjs",
@@ -3135,15 +3135,15 @@
     },
     {
       "path": "lab/environment-serialization.mjs",
-      "sha256": "36d750edd1797f177d2ae163e8f1adcbd82fbf6803cd8ad1e4f85c7e743249e9"
+      "sha256": "02c1cf2a304b33fd77cb6ee5c45c612fc5f0dbbd8363a58a0395f75ee649c71b"
     },
     {
       "path": "lab/environment-surfaces.mjs",
-      "sha256": "c5cf47e93089ccd646660c972e041001dba230811615ef82ce6d4c716003cd72"
+      "sha256": "0d3f25eca100a3c01ddc265d432b93a28e52bf23ee374acb59fc56051cd3d48a"
     },
     {
       "path": "lab/environment-validation.mjs",
-      "sha256": "ffa6b08764e89c210f183f01d5ebfacdf0ddb136f96cfcca49e4bbfa1f12559f"
+      "sha256": "0c9425f098e5451fdb6fcda37f195120aef7b83dbf1256c2bfece34a94a295d6"
     },
     {
       "path": "lab/extension-lifecycle.mjs",
@@ -3255,7 +3255,7 @@
     },
     {
       "path": "lab/physics-vehicle.mjs",
-      "sha256": "628a861f3e2b677890631e48c1d65a484e0e71c6ef8a848cf3701f5c74b016aa"
+      "sha256": "29bfb187b0cbaa0e8afd6ea17fb7e2817c8fe57e0f0c87db83f2460850e3bd0b"
     },
     {
       "path": "lab/project.mjs",
@@ -3323,19 +3323,19 @@
     },
     {
       "path": "lab/scenario-document.mjs",
-      "sha256": "7a99fa82bd1f192e18ade1f37fd1aabc67b66f9095776c7eba5ab112aca5c752"
+      "sha256": "8a3e9327118ebf049549bffa55f81e3d5e782827c160921179c4b8aa9a68fe07"
     },
     {
       "path": "lab/scenario-opendrive.mjs",
-      "sha256": "49b9e8aa2a40498d5929a28e103d056eb8eb3278f81c21eb26ab0ae536d93f3b"
+      "sha256": "50bec020b0d95df60271fdd4a5a9003017dd09d2e00e2a1668f3a9901a8f1012"
     },
     {
       "path": "lab/scenario-openscenario.mjs",
-      "sha256": "67476f446ebac70bb069667fad1fb50302a464a525b897aa80096d9ab534fda6"
+      "sha256": "fa71390c1f6716d75dcedae7ceb2a2f1ebe9396fd26985bdf90ad0b055a0adb9"
     },
     {
       "path": "lab/scenario-simulation.mjs",
-      "sha256": "4ffdb002d81b2212b13eefb30603f2985bf3c8e579f96b059cee4f57809ecff0"
+      "sha256": "4b4562ab769462306b8ec3843c27e7a8855c6e3c87c8c0a9b3843e57c20a7e82"
     },
     {
       "path": "lab/scenario-xml.mjs",
@@ -3527,7 +3527,7 @@
     },
     {
       "path": "lab/w3-data-platform.mjs",
-      "sha256": "b7f2cd8978c772e3d143fae12597c5dbe46bf55b597da0457335adffdc3438fe"
+      "sha256": "f8bb71e47993593b3ef887fbed5d1373f50c6e14dc361e43304c7101bfcb158c"
     },
     {
       "path": "lab/w3-debug-adapters.mjs",
@@ -3619,7 +3619,7 @@
     },
     {
       "path": "lab/w3-ux-cockpit.mjs",
-      "sha256": "d56c13a6d13020eb8567e0d9eb193cd289cdab4b0bfcf9b69a79976d90350dae"
+      "sha256": "f56a3f57dcf64be69770c2bcdcf5a8c6b43975eed5d14593af4ae6e06b900419"
     },
     {
       "path": "lab/w3-ux-perspectives.mjs",
@@ -3627,7 +3627,7 @@
     },
     {
       "path": "lab/w3-viz-engineering-views.mjs",
-      "sha256": "38c865d46bfae39336ce0fa74250d6ac6b46904a75398d1c8a923e5e15a6e93f"
+      "sha256": "217615943049da31b47af200f6ef139be3cc9a7f23b9fd8973641585103a7a27"
     },
     {
       "path": "lab/w4-render-effects.mjs",
