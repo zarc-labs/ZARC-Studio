@@ -1,0 +1,4 @@
+REL-006 -- Verify outstanding corrective pull requests.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Outstanding corrective pull request verification implemented: corrective PR integration is tracked through the repository governance history (merge commits for fix/verified-production-readiness #704 and fix/software-render-capture-budget #706), docs/qa/wp10/2026-12-13-initial/defect-register.json (seven distinct findings with functional owner roles) and release-readiness.md ("Corrective PRs need executed scoped verification and subsequent integration review"); docs/governance/branch-consolidation-2026-12-16.md preserves exact branch tips and dispositions; tools/qa-release-gate.mjs gates check-run manifest consistency (exact Studio/upstream SHAs, check IDs, providers, toolchains, artifact names).

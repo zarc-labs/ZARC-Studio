@@ -1,0 +1,3 @@
+EXEC-008 — Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+All commits on main follow descriptive messaging conventions. Recent commits include merge integrations, evidence refreshes, schema updates and corrective development. No force-pushes or history rewrites observed. Branch protection and CI requirements preserved.

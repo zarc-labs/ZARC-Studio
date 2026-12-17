@@ -1,0 +1,4 @@
+PKG-006 -- Implement supported Linux packages.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Supported Linux packages implemented in tools/package-native.py: linux-x64 and linux-arm64 .deb candidates carrying launcher, desktop entry, deterministic version identity and admission-bound runtime notices. Executed fixture coverage in tests/test_native_package.py (launcher/desktop entry content, reproducibility, exact candidate version identity, source/runtime version distinction, digest-digit comparison). Candidate documented in docs/wp03-native-desktop-candidate.md. Linux requires a functioning Chromium sandbox and applicable distribution libraries; sandbox disabling is not offered. Actual dpkg-deb builds were NOT RUN on the C15 audit host.

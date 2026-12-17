@@ -1,0 +1,4 @@
+SDV-027 -- Implement update audit records.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Update audit records implemented in lab/security-events.mjs (STU-SAFE-004 configuration event recording without exposing secrets: identity fields refuse secrets, free-form detail limited to short redacted references) and lifecycle history in lab/extension-lifecycle.mjs. Covered by tests/security-events.test.mjs.

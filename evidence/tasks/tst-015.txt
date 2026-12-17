@@ -1,0 +1,4 @@
+TST-015 -- Implement stress testing
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Stress testing implemented through TEST_KINDS including 'scenario' kind in lab/w3-test-model.mjs. Scenario-based tests can model stress conditions. Scheduler reports budget exhaustion honestly via deferred entries. Tests: tests/w3-test-model.test.mjs validates scenario kind and scheduler deferral.

@@ -1,0 +1,4 @@
+EVD-029 — Implement independent review records.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Independent review records are implemented in tools/safety-review-record.mjs, which inspects safety review records with a declared reviewer, independence declaration, scope and findings (OPEN, RESPONSE_REQUESTED, NO_ISSUE_RECORDED). The record schema (zarc-studio.safety-review-record/1) enforces project identity binding and bounded findings (1-100). The output explicitly states identity 'NOT AUTHENTICATED', independence 'NOT VERIFIED', acceptance 'NOT RUN' and qualification 'NOT QUALIFIED'. tools/measurement-review.mjs provides offline calibration review with reviewer ID, decision (APPROVE/REJECT), reviewed timestamp and Ed25519 key fingerprint, verifying signatures against supplied trust policies without creating owner approvals.

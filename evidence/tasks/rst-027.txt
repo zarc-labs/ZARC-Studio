@@ -1,0 +1,4 @@
+RST-027 -- Implement ReqIF export.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+requirements/reqif.mjs exportReqIF()/importReqIF() implement the canonical-profile ReqIF round trip; studio/requirements.mjs provides the ReqIF download.

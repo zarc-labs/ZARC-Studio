@@ -1,0 +1,4 @@
+TST-041 -- Implement reproducible test package export
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Reproducible test package export enabled by deterministic evidence generation in lab/w3-test-execution.mjs collectEvidence and deterministic report rendering in lab/w3-test-report.mjs. Identical inputs produce byte-identical outputs enabling reproducible packages. Tests: tests/w3-test-report.test.mjs validates pure-function reproducibility.

@@ -1,0 +1,4 @@
+AI-021 -- AI change provenance
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+AI change provenance implemented in core/assistant-policy.mjs (changeProvenance records response identity, provider, timestamp, proposal kind and citation count without storing source or prompt content) with session audit records in studio/assistant-workspace.mjs and the host audit profile digest. Not durable end-to-end artifact provenance or formal evidence.

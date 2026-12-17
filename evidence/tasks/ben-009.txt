@@ -1,0 +1,4 @@
+BEN-009 -- Benchmark dSPACE VEOS and ConfigurationDesk.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Benchmark documented in docs/competitive-benchmark-phase-b.md section 3.2 (dSPACE VEOS and ConfigurationDesk profiles); the family is recorded as PARTIAL in docs/competitive-benchmark.md. Public documentation review only: no vendor product was installed, licensed, measured or benchmarked by execution; no proprietary assets recreated. Vendor neutrality assessed in docs/vendor-neutrality-assessment.md.

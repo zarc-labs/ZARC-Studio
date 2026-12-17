@@ -1,0 +1,4 @@
+AST-019 -- Implement resource allocation.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+lab/w3-swa-model.mjs resource allocation arrays bounded by SWA_LIMITS; EE_LOAD_THRESHOLDS in lab/w3-ee-architectures.mjs bound load claims.

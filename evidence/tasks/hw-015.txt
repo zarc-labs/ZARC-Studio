@@ -1,0 +1,4 @@
+HW-015 -- Implement target health monitoring.
+Internal source-review evidence at the reviewed revision, not acceptance, qualification or physical certification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+runtime/bridge.py discovery and runtime/bridge.mjs providerDescriptors report per-provider health ('unknown' means prerequisites discovered, 'unavailable' with an explicit missing list); lab/virtual-hardware.mjs provides the synthetic health surface for virtual targets (batterySoc, supplyVoltage, current, temperature signals, component availability and isolated shutdown/stale/interruption fault injection). physical-health is an explicitly refused capability. Scope: prerequisite-based provider health plus synthetic virtual-target health signals; no physical health monitoring and no verified execution claim.

@@ -1,0 +1,4 @@
+CLI-011 -- Test execution commands
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Test execution commands implemented as tools/w3-test-run.mjs (headless test campaign runner deriving cases from published native payload contracts, executing them for real and publishing deterministic markdown/JSON reports plus an evidence appendix) and tools/w3-evidence-collect.mjs (real node --test TAP collection into bounded evidence records), over lab/w3-test-execution.mjs.

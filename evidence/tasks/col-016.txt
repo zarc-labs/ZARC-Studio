@@ -1,0 +1,4 @@
+COL-016 -- Synchronization conflict handling
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Synchronization conflict handling implemented as whole-project compare-and-set: expectedSequence and expectedSha256 checks with CONFLICT refusals and manual resubmission in services/collaboration.mjs and services/collaboration-metadata.mjs (appendCollaborationEvent idempotency and conflict detection), plus reconcile on read. Semantic merge UI remains pending per docs/wp08-engineering-collaboration.md.

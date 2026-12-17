@@ -1,0 +1,4 @@
+LIC-008 -- Evaluate open-source alternatives.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+docs/competitive-benchmark.md records BEN-021 Renode and QEMU (EVALUATED) plus open-source tool evaluations against the commercial profiles in docs/competitive-benchmark-phase-b.md.

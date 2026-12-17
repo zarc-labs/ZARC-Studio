@@ -1,0 +1,4 @@
+EXT-018 -- Diagnostic provider SDK
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Diagnostic provider SDK implemented in sdk/diagnostics/ (dtc.mjs, injection.mjs, session.mjs) with the diagnostic lab surfaces packaged in sdk/lab; the plugin host admits read-diagnostics as a bounded permission. No executable diagnostic provider loads.

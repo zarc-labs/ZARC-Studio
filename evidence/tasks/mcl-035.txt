@@ -1,0 +1,4 @@
+MCL-035 -- Implement CSV measurement exchange.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+CSV measurement exchange implemented in lab/measurement.mjs exportMeasurementCSV/importMeasurementCSV: a strict canonical interchange profile with a quoted JSON column preserving typed fields, shared envelope, catalog, provenance, ordered retained suffix and both loss counts; inconsistent display columns are rejected (docs/signals.md). Covered by tests/measurement.test.mjs.

@@ -1,0 +1,7 @@
+PER-002 — Define representative engineering workloads
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: tools/reference-performance.mjs defines the fixed version-1 reference workload (128 logical 100 ms steps of acceleration, braking, steering and switching across the distributed, domain, zonal, centralized and hybrid EV templates; seed 1; one warmup; three measured repetitions), documented in docs/verification.md "Reference host performance campaign"; tools/w3-perf-benchmarks.mjs defines the deterministic synthetic workloads (scene index/frustum, bounded stream window, journal append/replay/torn-write, worker-isolated analysis) with a fixed LCG so every run replays identically.
+Recorded runs: evidence/w2-reference-performance-20261216.json, evidence/w3-perf-benchmarks-r3a-20261216.json.
+Tests: node --test tests/reference-performance.test.mjs tests/w3-perf-benchmarks.test.mjs.
+Scope: synthetic process-host workloads; not physical or ECU workloads.

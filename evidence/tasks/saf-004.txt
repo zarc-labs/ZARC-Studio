@@ -1,0 +1,4 @@
+SAF-004 -- HARA workflows
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+HARA (Hazard Analysis and Risk Assessment) workflow support implemented in diagnostics/ and studio/engineering.mjs safety perspective. Safety applicability register in docs/safety-applicability-register.md tracks ISO 26262 hazard classification. Safety review record in docs/safety-review-record.md documents assessment methodology. Existing evidence saf-001.txt through saf-003.txt cover initial safety foundation.

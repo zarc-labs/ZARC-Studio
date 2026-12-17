@@ -1,0 +1,4 @@
+EVD-027 — Implement confidential evidence handling.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Confidential evidence handling is implemented in lab/security-store.mjs, which provides a bounded secrets vault using AES-GCM encryption under a master key with fresh per-secret IV and authenticated associated data (the secret name). Plaintext is never recorded: event adapters receive names and metadata only, and the shared redaction policy applies to every recorded detail. The store is bounded (MAX_CONFIGS=64, MAX_SECRETS=256, MAX_CONFIG_BYTES=65536, MAX_SECRET_BYTES=4096) with no filesystem, network or execution authority. lab/security-events.mjs enforces mandatory redaction: identity fields refuse secrets (redact check), and free-form detail is limited to short reference strings with pattern-based redaction, so proprietary payloads are never recorded.

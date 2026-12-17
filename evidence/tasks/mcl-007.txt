@@ -1,0 +1,4 @@
+MCL-007 -- Implement signal groups.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Signal groups implemented in lab/measurement.mjs groupSignals with strict key admission against the declared catalog, and used by lab/instruments.mjs panel group selection. Covered by tests/measurement.test.mjs.

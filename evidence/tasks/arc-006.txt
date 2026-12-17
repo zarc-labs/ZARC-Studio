@@ -1,0 +1,4 @@
+ARC-006 -- Engineering domain services
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Defined via core/contracts.mjs protocol version 1 (commands, resources, operations, providers, panels, selections, diagnostics). Implementation in lab/domain.mjs, lab/project.mjs, services/ layer. tests/contracts.test.mjs and tests/core.test.mjs cover contract validation.

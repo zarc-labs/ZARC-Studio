@@ -1,0 +1,4 @@
+AI-022 -- Approval requirements for critical changes
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Approval requirements for critical changes implemented via metadata-only active-project edits (core/assistant-context.mjs admitMetadataChange) and isolated synthetic candidate creation behind separate confirmation (core/assistant-policy.mjs applyConfiguration). No safety approval, native execution or deployment is granted; critical changes require normal human engineering approval.

@@ -1,0 +1,4 @@
+HW-001 -- Common hardware adapter contract
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Hardware abstraction defined through simulation/physical source mode separation in docs/architecture.md Interfaces section. Runtime profiles (qemu-vectors, renode-native, emulated fixtures) in desktop/ipc.mjs RUNTIME_PROFILES provide the hardware adapter contract. Hardware compatibility inventory in docs/hardware-compatibility-inventory.md. Physical ECU deployment excluded from approved scope.

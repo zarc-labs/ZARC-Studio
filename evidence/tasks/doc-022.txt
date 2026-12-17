@@ -1,0 +1,9 @@
+DOC-022 — Implement JSON export
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implement JSON export is implemented as the 'json' exporter of the common report-generation service tools/report_generation.py (sha256:66288852922d7f5a244b5245418d4883d02e2d796165bfd31aebcfeeceee3eda). Generated files are the structured zarc-studio.report/1 model (kind, scope, inputs, sections) for all 15 report kinds.
+Repeat: python tools/report_generation.py --kind requirements --all-formats --out build/reports --run-log evidence/reports/run-log.jsonl
+Generated json outputs (15): build/reports/zarc-requirements.json build/reports/zarc-architecture.json build/reports/zarc-interfaces.json build/reports/zarc-test-spec.json build/reports/zarc-test-results.json build/reports/zarc-coverage.json build/reports/zarc-safety.json build/reports/zarc-cybersecurity.json build/reports/zarc-measurement.json build/reports/zarc-calibration.json build/reports/zarc-diagnostics.json build/reports/zarc-timing.json build/reports/zarc-audit.json build/reports/zarc-release-readiness.json build/reports/zarc-sbom.json
+Example sha256 (build/reports/zarc-requirements.json): b59d76a95bd9412c540e247e7b89953c2e6dddaa244013d7412401cc11fb44cf
+Reproducibility: a second run with the same inputs reproduced every json output byte for byte; the run log records one stable SHA-256 per (kind, format) pair.
+Refusal: an unknown export format is refused with a stated reason and recorded in the run log with exit code 2: runId 199d79c70d1f984c: unknown report kind 'nonexistent-kind'; known kinds: architecture, audit, calibration, coverage, cybersecurity, diagnostics, interfaces, measurement, release-readiness, requirements, safety, sbom, test-results, test-spec, timing; runId 8167be7c5b26c384: unknown export format 'exe'; known formats: csv, docx, html, json, markdown, pdf.

@@ -1,0 +1,7 @@
+TIM-008 — CPU utilization analysis
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: tools/performance-harness.mjs measureTaskCpu performs real per-task process CPU accounting (user/system deltas, repetitions, declared-budget WITHIN/EXCEEDED verdict); studio/runtime-observation.mjs reports process_cpu_ns and host CPU core equivalents; tools/wp09-host-metrics.mjs supplies host-level metrics.
+Recorded runs: evidence/w2-perf-cpu-usage-20261216.json (suiteCpu + referenceCampaign), evidence/w3-perf-benchmarks-r3a-20261216.json cpuUserUs/cpuSystemUs.
+Tests: node --test tests/performance-harness.test.mjs tests/de-perf-cpu.test.mjs.
+Scope: process-wide counters include harness overhead; not per-thread or hardware qualification.

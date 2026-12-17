@@ -1,0 +1,4 @@
+AI-014 -- Evidence search assistance
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Evidence search assistance implemented as the evidence-search handler in core/assistant-engineering.mjs plus corpus search in core/assistant-context.mjs, reporting recorded references and explicitly retaining their stated integrity/status. Recorded references and selected indexed excerpts only.

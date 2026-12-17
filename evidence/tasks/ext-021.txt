@@ -1,0 +1,4 @@
+EXT-021 -- Import/export provider SDK
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Import/export provider SDK implemented as the importer and exporter plugin kinds in lab/w3-plugin-host.mjs bound to admitted formats in lab/twin-imports.mjs (declared byte limit) and lab/comm-exporters.mjs. Exported data only; no plugin code executes.

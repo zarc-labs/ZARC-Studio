@@ -1,0 +1,4 @@
+RST-019 -- Implement change impact analysis.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+requirements/draft-model.mjs impactDraft() computes change impact over drafts; changeDraft() freeze path requires explicit review marked LOCAL REVIEW ONLY.

@@ -1,0 +1,4 @@
+HW-010 -- Implement virtual target support.
+Internal source-review evidence at the reviewed revision, not acceptance, qualification or physical certification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+lab/virtual-hardware.mjs provides the declarative virtual target layer (VIRTUAL_BOARD_TARGETS, normalizeVirtualTarget, virtualFirmwareDeploymentPlan) whose vocabulary mirrors the runtime/bridge.mjs admitted profiles and names the host-owned trustedInputs per profile; the synthetic behavioural fixture (hardwareTick, isolated fault injection, availability) models virtual ECUs without firmware execution. tests/virtual-hardware-deployment.test.mjs pins the deployment-plan layer. All execution fields remain NOT RUN; Studio never emulates, flashes or executes firmware in this layer.

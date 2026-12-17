@@ -1,0 +1,4 @@
+BEN-014 -- Benchmark IBM DOORS and Engineering Lifecycle Management.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Benchmark documented in docs/competitive-benchmark-phase-b.md section 3.11 (IBM DOORS and Engineering Lifecycle Management profile) and the family register in docs/competitive-benchmark.md. Public documentation review only: no vendor product was installed, licensed, measured or benchmarked by execution; no proprietary assets recreated. Vendor neutrality assessed in docs/vendor-neutrality-assessment.md.

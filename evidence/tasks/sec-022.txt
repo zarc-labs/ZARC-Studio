@@ -1,0 +1,10 @@
+SEC-022 -- Extension permissions
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Extension permissions are declarative and deny-by-default.
+- lab/extension-sdk-v1.mjs: executable: false declared and enforced; packages limited to the signal-definitions capability; strict manifest field checking with bounded sizes.
+- lab/w3-plugin-host.mjs: trust gate - a plugin is admitted only with an explicit, authorized trust record from its declared publisher; untrusted or over-permissioned manifests are refused at discovery; no plugin code is loaded, executed or sandboxed because none executes.
+- lab/extension-lifecycle.mjs: bounded install store.
+- schemas/extension.schema.json validates extension manifests; tests/extension-schema-parity.test.mjs passed in the scoped run.
+- docs/extensions.md and docs/extension-sdk-v1.md document the permission model; STU-EXT-* requirements govern admission.
+Limitation: signature verification is only active through admitSigned with a registered trust key (see sec-016 record); the default path is declarative-data admission.

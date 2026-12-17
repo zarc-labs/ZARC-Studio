@@ -1,0 +1,4 @@
+MCL-038 -- Implement live-target authorization and safe parameter boundaries.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Live-target authorization and safe parameter boundaries implemented as an enforced virtual boundary: lab/calibration-external.mjs authorizePhysicalCalibrationOperation refuses every physical calibration operation with stated reasons; tools/measurement-review.mjs verification returns liveTargetAuthorized:false; lab/calibration-datasets.mjs and lab/calibration-maps.mjs enforce inclusive min/max limits and role gates; lab/calibration-simulation.mjs runClosedLoopCalibration keeps calibration execution inside a deterministic virtual plant only. Covered by tests/measurement-review.test.mjs and tests/calibration-environment.test.mjs. STU-SAFE-001 read-only physical paths are preserved.

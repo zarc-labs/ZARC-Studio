@@ -1,0 +1,4 @@
+TST-017 -- Implement recovery testing
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Recovery testing implemented through outcome states including 'errored' in lab/w3-test-execution.mjs OUTCOME_STATES. Errored outcomes are distinguished from failed, enabling recovery path analysis. Skipped outcomes with reasons support recovery scenario documentation. Tests: tests/w3-test-execution.test.mjs validates state handling.

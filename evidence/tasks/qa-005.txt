@@ -1,0 +1,21 @@
+QA-005 — Perform defensive security review.
+PHASE 35 — GLOBAL PRODUCT HARDENING. Implementation record; not acceptance or qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Recorded: 2026-12-17
+
+Implemented artefacts:
+  - lab/security-events.mjs, lab/security-store.mjs — security event recording and store.
+  - lab/w3-security-gate.mjs — security gate for delivery.
+  - tests/security-events.test.mjs, tests/w3-security-gate.test.mjs — security regression.
+  - tests/de-secure-comms.test.mjs, tests/de-secure-config.test.mjs, tests/de-secrets.test.mjs — secure comms/config/secrets review.
+  - docs/security-review-phase-n.md — recorded defensive security review.
+  - docs/wp07-engineering-ai-security-review.md — AI/engineering security review.
+
+Reproduce:
+  node --test tests/security-events.test.mjs tests/w3-security-gate.test.mjs tests/de-secure-comms.test.mjs tests/de-secure-config.test.mjs tests/de-secrets.test.mjs
+
+Recorded evidence already in this repository:
+  - docs/security-review-phase-n.md
+  - docs/wp07-engineering-ai-security-review.md
+
+Scope: this file records that the implementation for the task above exists at the revision stated. Per the task register rules in tools/tasks.py, IMPLEMENTED means code exists; it is not a TESTED verdict, not product acceptance and not physical qualification. Product acceptance remains NOT RUN until a reviewer executes the recorded commands and signs the result.

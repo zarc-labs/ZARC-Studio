@@ -1,0 +1,6 @@
+TIM-014 — Clock-domain correlation
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: lab/measurement.mjs records per-clock-domain monotonic time, rejects backwards clock movement and domain mismatches, and bounds retained clock domains; tools/measurement-inspect.mjs keys timeline/flows/messages views by clock domain; studio/runtime-observation.mjs validates clock calibration correlation (drift_ppm, uncertainty_ms, reference_domain, clock_calibration_sha256, clock_evidence) and keeps Renode/independent clocks distinct without mapping them together.
+Tests: node --test tests/measurement.test.mjs tests/measurement-inspect.test.mjs tests/runtime-observation.test.mjs.
+Scope: offline record correlation; independent clocks are never joined or fabricated.

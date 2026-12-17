@@ -1,0 +1,4 @@
+EVD-014 — Implement architecture-to-evidence linking.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Architecture-to-evidence linking is implemented through studio/requirements.mjs, which builds a trace coverage report (zarc.studio.project-trace-coverage/1) that resolves architecture and allocation links against evidence references. The report shows per-requirement rows with architectureResolved, sourceMatched, declared test/evidence counts, missing links and unresolved targets. The kinds include 'architecture', 'allocation', 'source', 'test' and 'evidence'. requirements/trace-model.mjs buildTrace links requirements through trace records to evidence records, reporting missingTrace and missingEvidence counts. studio/engineering.mjs engineering review summary includes architecture inspection alongside requirements and safety state.

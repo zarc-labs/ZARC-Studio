@@ -1,0 +1,8 @@
+CI-018 -- Implement historical artifact preservation gates
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Historical artefact preservation is implemented through dated records and Git history.
+- evidence/historical/ retains invalidated historical records (20261213-gltf-revalidation.json, 20261213-renderer-revalidation.json); evidence/ root keeps invalidated campaign records (historical-si-motion-invalidated-20261212.json, historical-task-verdicts-invalidated-20261212.json) rather than deleting them.
+- Dated run records (browser-run-*, node-tests-*, phase*-*, w2-*) are preserved alongside current records; successor evidence files refresh against re-executed cases while preserving prior record history in Git (pattern documented in evidence/tasks/arc-001.txt).
+- python tools/tasks.py and tools/maturity.py --generate republish without discarding prior publications; executed this session with consistent publications.
+- tools/register.py staleness marking keeps historical verdicts bound to their pinned revisions.

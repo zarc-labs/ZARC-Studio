@@ -1,0 +1,4 @@
+RST-007 -- Acceptance criteria management
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+draft-model.mjs validates 'acceptance' as required text field (max 10000 chars). studio/requirements.mjs provides draftAcceptance field. index.html includes acceptance criterion textarea. All test records include acceptance field.

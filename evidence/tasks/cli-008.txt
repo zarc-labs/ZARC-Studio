@@ -1,0 +1,4 @@
+CLI-008 -- Build commands
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Build commands implemented in cli/main.mjs: build diagnostics over a supplied build log (core/source-workbench.mjs parseCompilerDiagnostics) and p01 create producing the native P01 project; the saved-project build guard is exercised by tests/c07-project-build-guard.test.mjs and core/saved-project-build.mjs. No command executes compilers.

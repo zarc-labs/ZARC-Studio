@@ -1,0 +1,4 @@
+PRJ-018 -- Artifact browsing
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+cli/project-artifacts.mjs read-only metadata inventory of collaboration ledger with sorted, kind filter, head/historical/pending binding distinction. In-app retained-build artifact panel in studio/project-services.mjs. Labeled tests: tests/project-artifacts.test.mjs (2 PRJ-018 tests). docs/project-artifacts.md present.

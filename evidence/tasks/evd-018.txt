@@ -1,0 +1,4 @@
+EVD-018 — Implement stale evidence detection.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Stale evidence detection is implemented in lab/retention-policy.mjs assessExpiry, which performs bounded expiry review across data classes including 'evidence-records'. The function returns RETAIN or DISPOSAL_CANDIDATE decisions with explicit reason codes: LEGAL_HOLD, REQUIRED_EVIDENCE, ACTIVE (for records still needed), NOT_EXPIRED (within retention period) or EXPIRED (past retention). It validates record fields, retention rules and approval references, and never grants deletion or external transfer authority. The requirements/evidence.json note documents stale records that were withdrawn (V-STU-SAFE-002) rather than repinned, preserving the stale state honestly.

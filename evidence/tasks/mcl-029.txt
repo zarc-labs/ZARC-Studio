@@ -1,0 +1,4 @@
+MCL-029 -- Implement applicable XCP interoperability.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Applicable XCP interoperability is recorded as an honest boundary in lab/calibration-external.mjs: describeExternalCalibrationInterfaces records XCP as NOT_SUPPORTED with stated reasons (no XCP transport, DAQ list or calibration consumption), matching docs/standards-applicability-matrix-phase-l.md section 12.1 (STD-021, edition NOT_SELECTED). No XCP protocol is consumed or emulated; physical operations are refused with reasons by authorizePhysicalCalibrationOperation. Covered by tests/calibration-environment.test.mjs. Full XCP support remains outstanding by design.

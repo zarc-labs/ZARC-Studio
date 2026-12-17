@@ -1,0 +1,4 @@
+PKG-018 -- Implement portable configuration.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Portable configuration implemented in core/portable-project-paths.mjs with the CLI surface cli/project-paths.mjs (PRJ-016): ordered, versioned relative project directory declarations admitting 1-8 distinct declarations with bounded ASCII segments and slash separators, rejecting nonportable punctuation, reserved Windows device names, trailing dots, absolute or parent-relative names, case-insensitive duplicates and nested project directories, with no normalization or silent rewriting. Documented in docs/project-portable-paths.md; portable handling also present in cli/project-autosave.mjs and desktop portable document paths.

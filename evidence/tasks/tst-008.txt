@@ -1,0 +1,4 @@
+TST-008 -- Implement system testing
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+System testing implemented through TEST_KINDS including 'system' kind in lab/w3-test-model.mjs. Test configurations support system-level test selection. Execution accounting categorizes system test outcomes. Tests: tests/w3-test-model.test.mjs, tests/w3-test-execution.test.mjs.

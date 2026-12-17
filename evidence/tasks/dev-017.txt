@@ -1,0 +1,4 @@
+DEV-017 -- Symbol explorer
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Symbol explorer in core/source-workbench.mjs sourceSymbols() with hierarchical symbol display.

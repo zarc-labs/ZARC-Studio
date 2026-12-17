@@ -1,0 +1,4 @@
+BLD-007 -- Implement west integration where applicable.
+Internal source-review evidence at the reviewed revision, not acceptance, qualification or physical certification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+west is admitted as a required, hash-identified tool in the trusted firmware paths: tools/project_build.py requires the west executable and records its SHA-256, runtime/bridge.py `native_firmware` resolves and version-probes west inside the containment namespace and re-verifies its identity after the run, and tools/source_build.py `discover` probes west availability. Scope: west admission and identity verification inside the fixed Zephyr firmware workflows; no general west workflow, manifest or build orchestration.

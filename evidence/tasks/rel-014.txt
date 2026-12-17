@@ -1,0 +1,4 @@
+REL-014 -- Generate supported platform installers.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Supported platform installers generated: tools/package-native.py produces unsigned candidates for all five supported targets — windows-x64 (.exe, NSIS), linux-x64/linux-arm64 (.deb), macos-x64/macos-arm64 (.dmg, hdiutil) — from an operator-reviewed admitted Electron runtime, with admission-bound notices and deterministic inventories; fixture-level generation is covered by tests/test_native_package.py. Actual builds require the target toolchains (makensis, dpkg-deb, hdiutil) and the admitted runtime binary, which are not present in this checkout; docs/governance/prog-c/C15-track-report.md records real builds as NOT RUN and no installer artifact is claimed.

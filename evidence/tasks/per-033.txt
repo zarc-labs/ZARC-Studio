@@ -1,0 +1,7 @@
+PER-033 — Implement performance regression gates
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: tools/wp09-measurement-benchmark.mjs, tools/wp09-overlay-benchmark.mjs and tools/wp09-plot-benchmark.mjs compute median-based regression verdicts and exit non-zero on regression; tools/reference-performance.mjs accepts a caller-selected --max-p95-step-ms candidate budget and exits HOLD (code 2) when a workload regresses or digests mismatch; declared-budget WITHIN/EXCEEDED verdicts are enforced across tools/performance-harness.mjs and the de-* benchmark family; tools/w3-test-harness.mjs provides the deterministic replay/diff regression harness.
+Recorded runs: evidence/w6-twin-search-20261216.json regression field.
+Tests: node --test tests/reference-performance.test.mjs tests/w3-perf-benchmarks.test.mjs tests/performance-harness.test.mjs.
+Scope: local gates on exact revisions; approved regression budgets and CI enforcement remain open items (docs/verification.md).

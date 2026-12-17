@@ -1,0 +1,5 @@
+CTL-012 — Platform support matrix
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Documentation verified: docs/host-support-matrix-report.md, docs/platform-stack.md.
+Platform support: browser-node-loopback (retained-current), Node 22+, Python 3.10+, Ubuntu runner. Electron remains a deferred candidate (not qualified). OS independence is maintained where practical through hardware-independent abstractions.

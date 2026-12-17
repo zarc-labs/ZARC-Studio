@@ -1,0 +1,4 @@
+EVD-009 — Implement evidence metadata schemas.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Evidence metadata schemas are implemented through lab/w3-data-platform.mjs, which defines versioned schemas (DATA_PLATFORM_SCHEMA='zarc-studio.data-platform/1', DATA_RECORD_SCHEMA='zarc-studio.data-record/1', DATA_EXPORT_SCHEMA='zarc-studio.data-export/1') with exact field-set validation per record kind (scenario, measurement, simulation-result, asset-metadata, requirement-metadata, test-evidence, engineering-fact). requirements/evidence.json uses schema 'studio.evidence/1' with structured source pins (file hashes, tree digest), environment, input, expected, actual, limitations, reviewer and timestamp fields. schemas/extension.schema.json and schemas/scenario.schema.json provide JSON Schema definitions for extension packages and scenarios.

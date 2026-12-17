@@ -1,0 +1,4 @@
+PKG-026 -- Verify installation without unnecessary administrative privileges.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Installation without unnecessary administrative privileges verified by design and executed generator regression: the Windows candidate installer installs per-user under the LOCALAPPDATA ZARC-Studio-Candidate candidate tree (no elevation required), asserted by tests/test_native_package.py::test_windows_candidate_installs_are_revision_isolated; the documented clean-install path (npm ci --ignore-scripts, npm start) is user-level and the offline restoration check runs without elevation. Actual installation execution on a target host remains pending (ACC-001 NOT_STARTED), so this verifies the delivered installer design, not a performed installation.

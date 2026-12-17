@@ -1,0 +1,4 @@
+DAT-006 -- Implement streaming data ingestion.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+lab/w3-perf-stream.mjs bounded STREAM_LIMITS task queue and streaming models on a deterministic virtual clock (modelled, never host measurement); lab/measurement.mjs importNativeQueueMeasurement() bounded queue ingestion.

@@ -1,0 +1,6 @@
+PER-017 — Measure parallel test performance
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: tools/w3-perf-benchmarks.mjs runWorkerIsolationWorkload measures worker-thread isolation overhead for analysis/simulation and asserts exact result equivalence between the main thread and the isolated worker (overhead measured, never assumed); tools/run-tests.mjs and tools/w3-test-harness.mjs coordinate test execution.
+Tests: node --test tests/de-perf-workers.test.mjs (equivalence, bounded workload refusal, caveat assertion).
+Scope: single-host worker-thread observation; not a distributed or CI parallelism qualification.

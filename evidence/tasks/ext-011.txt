@@ -1,0 +1,4 @@
+EXT-011 -- Extension signature verification
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Extension signature verification implemented in lab/w3-plugin-host.mjs (PLUGIN_SIGNATURE_V1): real WebCrypto ECDSA P-256/SHA-256 signing and verification over the exact manifest text, anchored only to an explicit trust-record signing key; admitSigned refuses loudly when no key is registered or verification fails. The ordinary admit path and the signal SDK never claim signature verification.

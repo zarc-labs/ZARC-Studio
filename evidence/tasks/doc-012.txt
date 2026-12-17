@@ -1,0 +1,9 @@
+DOC-012 — Implement diagnostics reports
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implement diagnostics reports is implemented as the 'diagnostics' report kind of the common report-generation service tools/report_generation.py (sha256:66288852922d7f5a244b5245418d4883d02e2d796165bfd31aebcfeeceee3eda), projecting recorded repository artefacts only; it never executes a simulation, qualifies hardware or approves a requirement.
+Repeat: python tools/report_generation.py --kind diagnostics --all-formats --out build/reports --run-log evidence/reports/run-log.jsonl
+Outputs (all six export formats): build/reports/zarc-diagnostics.md build/reports/zarc-diagnostics.html build/reports/zarc-diagnostics.json build/reports/zarc-diagnostics.csv build/reports/zarc-diagnostics.pdf build/reports/zarc-diagnostics.docx
+Markdown output sha256:00519c05fc24d3e1e3e11a4a74ff91f78fe147309b35225669bfaede08e569c1; runId ef2ff87ede4f70e08a060b806b23054d in evidence/reports/run-log.jsonl links the recorded run.
+Reproducibility: a second run with the same inputs reproduced the recorded result byte for byte (identical SHA-256 for all six outputs).
+Refusal: the service refuses unknown report kinds and export formats with a stated reason, recorded in the run log with exit code 2: runId 199d79c70d1f984c: unknown report kind 'nonexistent-kind'; known kinds: architecture, audit, calibration, coverage, cybersecurity, diagnostics, interfaces, measurement, release-readiness, requirements, safety, sbom, test-results, test-spec, timing; runId 8167be7c5b26c384: unknown export format 'exe'; known formats: csv, docx, html, json, markdown, pdf.

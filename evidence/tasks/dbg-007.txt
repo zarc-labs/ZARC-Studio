@@ -1,0 +1,4 @@
+DBG-007 -- Breakpoints
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Breakpoints implemented across three surfaces: tools/native_debug_session.py (-break-insert / -break-delete over owned breakpoints only, bounded to 128 entries and validated against the pinned source line count); lab/w3-devws-workspace.mjs normalizeBreakpoints (§33-12..16: validated sorted unique line sets with explicit limits); lab/w3-devws-virtual-ecu.mjs toggleBreakpoint and breakpoint-hit pausing (§35-07: deterministic (ecuId, tick) breakpoints that pause the ECU before stimulus consumption). The studio/development.mjs and desktop/development.mjs debugger channels carry and validate owned breakpoint populations. tests/debug-coordination.test.mjs covers breakpoint state in debug-state recovery refusal. Implementation record only; no execution against this task is claimed.

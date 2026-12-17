@@ -1,0 +1,4 @@
+MCL-034 -- Evaluate ASAM ODS integration.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+ASAM ODS integration evaluated and recorded: docs/agent06-standards.md STD-025 ('ASAM ODS. Open. Measurement data service evaluation; admitted provider/version outstanding.') and docs/standards-applicability-matrix-phase-l.md section 12.3 (edition NOT_SELECTED; all ODS server interface, data model and query API features unsupported). Evaluation outcome: no ODS implementation exists and integration is not admitted in this increment; docs/agent04-offline-analysis.md records full independent ASAM adapters (including ODS) as outstanding.

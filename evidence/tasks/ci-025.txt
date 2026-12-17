@@ -1,0 +1,9 @@
+CI-025 -- Implement release artifact generation
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Release artefact generation is implemented.
+- tools/w3-delivery-package.mjs (npm run package) builds the versioned, checksummed source distribution: zarc-studio-<version>-<revision12>-source.zip (stored ZIP, fixed DOS timestamps), plus .manifest.json and .SHA256SUMS.txt; deterministic byte-identical output for the same tree and revision.
+- --verify (npm run package:verify) re-verifies the newest dist/ artifacts.
+- Release records: lab/release-record.mjs validateReleaseRecord with dependency inventory and explicit limitations ("Unsigned candidate; acceptance NOT RUN.", scope "Windows x64 unsigned candidate bytes only; no physical hardware"); tests/release-record.test.mjs passed in the scoped run.
+- Authoritative exact-main CI: Consolidated main verification run 50009669721, event push, conclusion success, headSha 023870b682ff86aac643420deb23951db187f95c (this exact revision), 2026-12-17T08:24:05Z: https://github.com/zarc-labs/ZARC-Studio/actions/runs/50009669721
+Limitation: source distribution only; no signed binaries and no installation or platform-qualification claim.

@@ -1,0 +1,4 @@
+DIA-016 -- Implement diagnostic regression tests.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+lab/w3-test-model.mjs 'regression' kind; tools/demo-d-live.mjs seven-leg diagnostics-and-recovery run with committed evidence evidence/w2-diag-demo-d-20261217.json (overall PASS).

@@ -1,0 +1,25 @@
+QA-030 — Resolve release-blocking defects.
+PHASE 35 — GLOBAL PRODUCT HARDENING. Implementation record; not acceptance or qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Recorded: 2026-12-17
+
+Implemented artefacts:
+  - tools/qa-release-gate.mjs — manifest-consistent release gate assessment (policy + report SHAs, check rows, artifact digests).
+  - tests/qa-release-gate.test.mjs — release gate regression.
+  - tools/ci-gate.sh, .github/workflows/verify.yml, .github/workflows/main-verification-pilot.yml — CI verification gates.
+  - tools/integration_preflight.py + tests/test_integration_preflight.py, tools/verify.py + tests/test_verify_entrypoint.py — preflight and entrypoint verification.
+  - docs/qa/wp10/2026-12-13-initial/defect-register.json, docs/qa/wp10/2026-12-13-initial/release-readiness.md — defect register and readiness decision (HOLD until gates pass).
+
+Reproduce:
+  node --test tests/qa-release-gate.test.mjs
+  python -B -m unittest tests.test_integration_preflight tests.test_verify_entrypoint -v
+  python tools/verify.py
+
+Recorded evidence already in this repository:
+  - docs/qa/wp10/2026-12-13-initial/release-readiness.md
+
+Executed locally at this revision: python -B -m unittest tests.test_integration_preflight tests.test_verify_entrypoint: OK at this revision.
+
+Note: Gate tooling records manifest consistency only; it is not proof of CI authenticity or approval.
+
+Scope: this file records that the implementation for the task above exists at the revision stated. Per the task register rules in tools/tasks.py, IMPLEMENTED means code exists; it is not a TESTED verdict, not product acceptance and not physical qualification. Product acceptance remains NOT RUN until a reviewer executes the recorded commands and signs the result.

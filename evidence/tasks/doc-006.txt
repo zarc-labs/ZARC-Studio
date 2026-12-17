@@ -1,0 +1,9 @@
+DOC-006 — Implement test result reports
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implement test result reports is implemented as the 'test-results' report kind of the common report-generation service tools/report_generation.py (sha256:66288852922d7f5a244b5245418d4883d02e2d796165bfd31aebcfeeceee3eda), projecting recorded repository artefacts only; it never executes a simulation, qualifies hardware or approves a requirement.
+Repeat: python tools/report_generation.py --kind test-results --all-formats --out build/reports --run-log evidence/reports/run-log.jsonl
+Outputs (all six export formats): build/reports/zarc-test-results.md build/reports/zarc-test-results.html build/reports/zarc-test-results.json build/reports/zarc-test-results.csv build/reports/zarc-test-results.pdf build/reports/zarc-test-results.docx
+Markdown output sha256:d549082b256c528798c8f491ea2e3e8b2675a61b8f6a918394cb5edad90e2665; runId 211d0f09ea0c53e5fad596ea341af1f2 in evidence/reports/run-log.jsonl links the recorded run.
+Reproducibility: a second run with the same inputs reproduced the recorded result byte for byte (identical SHA-256 for all six outputs).
+Refusal: the service refuses unknown report kinds and export formats with a stated reason, recorded in the run log with exit code 2: runId 199d79c70d1f984c: unknown report kind 'nonexistent-kind'; known kinds: architecture, audit, calibration, coverage, cybersecurity, diagnostics, interfaces, measurement, release-readiness, requirements, safety, sbom, test-results, test-spec, timing; runId 8167be7c5b26c384: unknown export format 'exe'; known formats: csv, docx, html, json, markdown, pdf.

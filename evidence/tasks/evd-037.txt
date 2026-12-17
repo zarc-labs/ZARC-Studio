@@ -1,0 +1,4 @@
+EVD-037 — Implement independently executable evidence verification tools.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Independently executable evidence verification tools are implemented across multiple surfaces. tools/register.py validates evidence records (verification IDs, states, source pins, approval scopes) with a self-test that rejects 10 negative cases. tools/w3-evidence-collect.mjs collects test evidence from actual TAP output and admits bounded records. tools/verify.py provides repository verification. tools/safety-review-record.mjs performs offline review-record inspection with bounded byte inputs. tools/measurement-review.mjs verifies Ed25519 calibration signatures against supplied public keys. tools/qa-release-gate.mjs checks release manifest consistency. All tools are independently executable from the command line with no proprietary cloud dependency.

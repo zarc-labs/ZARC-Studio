@@ -1,0 +1,4 @@
+ARC-022 -- Offline-first behavior
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Local install reproduction via tools/verify-offline-install.sh and tests/test_offline_install.py. No-cloud policy in docs/trust.md. Local-first persistence in docs/project-storage.md. Offline analysis documented in docs/agent04-offline-analysis.md. Browser cutover verified in docs/zarc-browser-cutover-verification.md.

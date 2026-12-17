@@ -1,0 +1,4 @@
+PRO-019 -- Demonstrate service communication.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+tools/demo-b-live.mjs ADAS + WS2 transport demonstration; lab/comm-someip.mjs SOME/IP SD registry; loopback transport fixtures (services/runtime-loopback-transport.mjs) tagged as development tests, never real interop.

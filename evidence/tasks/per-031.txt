@@ -1,0 +1,7 @@
+PER-031 — Execute long-duration endurance tests
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: tools/de-soak-benchmark.mjs runs a bounded long-duration soak over the W3 performance benchmark suite inside a declared wall-clock duration (SOAK_LIMITS: 5 s minimum, 600 s maximum, 120 s default), observing per-iteration heap growth and reporting the growth trend with full environment labels.
+Recorded run: evidence/w6-soak-20261216.json (declaredDurationMs, iterations, heapGrowth, caveat, limitations).
+Tests: node tools/de-soak-benchmark.mjs (bounded runtime).
+Scope: bounded runtime with honest durations; explicitly no endurance qualification and no hardware claim.

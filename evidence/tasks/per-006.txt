@@ -1,0 +1,7 @@
+PER-006 — Measure memory consumption
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: process heap and RSS observation in tools/performance-harness.mjs (memoryBefore/after, heapGrowthBytes) and tools/w3-perf-benchmarks.mjs; lab/w2-perf-resources.mjs models bounded GPU resource budgets as a simulated reference model; tools/de-leak-detect.mjs observes heap before/after repeated session batches.
+Recorded runs: evidence/w2-perf-memory-usage-20261216.json, evidence/w2-gpu-memory-budget-model-20261216.json, evidence/w6-leak-detect-20261216.json.
+Tests: node --test tests/de-perf-memory.test.mjs tests/de-perf-resources.test.mjs tests/performance-harness.test.mjs.
+Scope: process snapshots include GC noise; not workload allocation peaks or hardware GPU-memory qualification.

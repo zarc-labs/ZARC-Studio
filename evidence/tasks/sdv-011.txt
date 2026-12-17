@@ -1,0 +1,4 @@
+SDV-011 -- Implement resource discovery.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Resource discovery implemented in core/contracts.mjs (LIST_RESOURCES/READ_RESOURCE methods, RESOURCE_TYPES, resource entity type) and lab/package-discovery.mjs (offline scan of declared local directories for admitted manifests; filesystem reads only, no network, no execution). Covered by tests/package-discovery.test.mjs.

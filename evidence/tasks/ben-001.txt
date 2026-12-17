@@ -1,0 +1,4 @@
+BEN-001 -- Benchmark Vector CANoe
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Competitive benchmarking documented in docs/competitive-benchmark.md, docs/competitive-benchmark-phase-b.md. Vendor neutrality assessed in docs/vendor-neutrality-assessment.md. Benchmark phase tracked through Phase 3 tasks. No proprietary CANoe assets recreated; comparison is based on publicly documented capabilities.

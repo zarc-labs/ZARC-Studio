@@ -1,0 +1,4 @@
+HW-014 -- Implement target identification.
+Internal source-review evidence at the reviewed revision, not acceptance, qualification or physical certification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+runtime/bridge.py binds target identity in the trusted paths: the reported board must equal the admitted --board, the emulator executable is SHA-256 pinned with an ELF magic check for QEMU, tool identities are hashed and version-probed before and after the run, and the ZEPHYR_PIN checkout is verified; the discovery payload carries per-provider identity, mode and origin, and desktop/ipc.mjs reconciles runtime result provenance before publishing. Scope: identification and identity verification of admitted virtual/native targets; no physical probe, serial-number or vendor identification.

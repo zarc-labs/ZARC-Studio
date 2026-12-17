@@ -1,0 +1,4 @@
+CLI-015 -- Evidence verification commands
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Evidence verification commands implemented as python tools/verify.py (register, evidence-record and publication validation), cli/delivery-preview.mjs delivery inspection with explicit FILE_SHA256/SOURCE_SHA256 verification, and tools/measurement-csv-verify.py for measurement exports.

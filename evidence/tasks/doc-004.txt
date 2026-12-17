@@ -1,0 +1,9 @@
+DOC-004 — Implement interface specifications
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implement interface specifications is implemented as the 'interfaces' report kind of the common report-generation service tools/report_generation.py (sha256:66288852922d7f5a244b5245418d4883d02e2d796165bfd31aebcfeeceee3eda), projecting recorded repository artefacts only; it never executes a simulation, qualifies hardware or approves a requirement.
+Repeat: python tools/report_generation.py --kind interfaces --all-formats --out build/reports --run-log evidence/reports/run-log.jsonl
+Outputs (all six export formats): build/reports/zarc-interfaces.md build/reports/zarc-interfaces.html build/reports/zarc-interfaces.json build/reports/zarc-interfaces.csv build/reports/zarc-interfaces.pdf build/reports/zarc-interfaces.docx
+Markdown output sha256:c2fb880aa688e31f6d79f68d4fa579d4431a02d15a5636b193b904141ab0c0f7; runId 7489d0d15e4892a3199b9e44f7ab4d01 in evidence/reports/run-log.jsonl links the recorded run.
+Reproducibility: a second run with the same inputs reproduced the recorded result byte for byte (identical SHA-256 for all six outputs).
+Refusal: the service refuses unknown report kinds and export formats with a stated reason, recorded in the run log with exit code 2: runId 199d79c70d1f984c: unknown report kind 'nonexistent-kind'; known kinds: architecture, audit, calibration, coverage, cybersecurity, diagnostics, interfaces, measurement, release-readiness, requirements, safety, sbom, test-results, test-spec, timing; runId 8167be7c5b26c384: unknown export format 'exe'; known formats: csv, docx, html, json, markdown, pdf.

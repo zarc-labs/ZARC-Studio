@@ -1,0 +1,4 @@
+REL-027 -- Generate remaining external dependency register.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Remaining external dependency register generated: docs/licences.md is produced by tools/licence.mjs from package-lock.json (SPDX allowlist admission policy, install policy, notice obligations, one admitted dependency); docs/software-bill-of-materials.json is the derived dependency inventory; docs/governance/licensing-closure-2026-12-12.json (LC-01, status PARTIAL) records owner declarations with third-party dependencies explicitly excluded; remaining external dependencies are stated plainly — the Electron runtime binary admission is pending owner review (package.json desktopCandidate blocker, docs/platform-stack.md) and no bundled runtime is installed or claimed.

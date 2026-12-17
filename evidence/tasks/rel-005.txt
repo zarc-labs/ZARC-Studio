@@ -1,0 +1,4 @@
+REL-005 -- Verify historical audit obligations.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Historical audit obligations verified: requirements/upstream-baseline.json is pinned to ZARC commit 057cd992 via tools/baseline.py --record (380 requirements / 46 clauses, baseline file digests unchanged, approval PENDING); docs/upstream-baseline.md documents the baseline; historical audit records are preserved unrewritten in evidence/historical/, evidence/historical-task-verdicts-invalidated-20261212.json and docs/governance/audit-metadata-reconciliation.md (STUDIO-REV-000001/000002); docs/repository-audit.md records the reproducibility note for upstream revisions.

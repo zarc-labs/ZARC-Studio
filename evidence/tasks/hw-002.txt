@@ -1,0 +1,4 @@
+HW-002 -- Implement target discovery.
+Internal source-review evidence at the reviewed revision, not acceptance, qualification or physical certification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+runtime/bridge.py `discovery()` enumerates the admitted runtime providers against the pinned checkout, reporting mode, origin, execution_mode, health and the exact missing tools/sources per provider; runtime/bridge.mjs `discoverRuntime` plus providerDescriptors negotiate the provider-bridge protocol and emit closed provider descriptors with capabilities and explicit refusal reasons. Scope: provider/target availability discovery for the admitted runtime profiles only; health 'unknown' means prerequisites were discovered, not verified execution; no physical device or probe discovery.

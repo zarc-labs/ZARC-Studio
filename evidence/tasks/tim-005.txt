@@ -1,0 +1,6 @@
+TIM-005 — Jitter analysis
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: lab/comm-bus.mjs measureJitter produces the zarc-studio.virtual-jitter/1 schema over explicit interval sets, labelled "simulated timing variation; not measured bus jitter"; lab/comm-network.mjs and lab/comm-lin.mjs model master jitter; tools/comm-reference-run.mjs runs the deterministic cross-protocol campaign including jittered LIN schedules.
+Tests: node --test tests/comm-modules.test.mjs.
+Scope: virtual/simulated bus timing models; no physical bus measurement is claimed.

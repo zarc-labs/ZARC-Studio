@@ -125,6 +125,22 @@ All sources accessed December 11–12, 2026 unless otherwise noted.
 **Sources**:
 4. [vTESTstudio product page](https://www.vector.com/en/product/vteststudio/), accessed 2026-12-12.
 
+#### PREEvision
+
+**Core functionality**: Model-based systems engineering platform for electrical/electronic (E/E) architecture development in automotive programs. Supports workflows from architecture design through wiring harness development. [37]
+
+**Key capabilities**:
+- E/E architecture design and variant modeling
+- Wiring harness development and loom design support
+- Network topology and component modeling
+- Requirements traceability across the E/E development flow
+- Collaboration platform for parallel architecture work on a product line
+
+**Studio position**: ZARC Studio implements architecture topology visualization and zonal/domain architecture models (`lab/architecture-topology.mjs`, `lab/architecture-model.mjs`, `lab/w3-ee-architectures.mjs`) but does not implement E/E architecture design, variant management, or wiring harness development. No feature parity is asserted.
+
+**Sources**:
+37. [PREEvision product page](https://www.vector.com/en/product/preevision/), accessed 2026-12-17.
+
 #### Vector SIL Kit (Open Source)
 
 **Core functionality**: Open-source library for connecting SIL (Software-in-the-Loop) environments. Provides data exchange for CAN, CAN FD, CAN XL, Ethernet, FlexRay, and LIN networks. [5]
@@ -195,6 +211,49 @@ All sources accessed December 11–12, 2026 unless otherwise noted.
 **Sources**:
 9. [SystemDesk product page](https://www.dspace.com/en/pub/home/products/sw/system_architecture_software/systemdesk.cfm), accessed 2026-12-12.
 
+#### ControlDesk
+
+**Core functionality**: Experiment and visualization software for seamless ECU development. Handles experiment setup, instrument panels, and online parameter adjustment as a single working environment. [38]
+
+**Key capabilities**:
+- Experiment software for ECU development and testing
+- Instrument panels and real-time visualization
+- Online calibration and parameter adjustment
+- Integration with dSPACE real-time hardware (HIL)
+
+**Studio position**: ZARC Studio implements cockpit views, instruments and measurement presentation (`studio/w3-ux-cockpit.mjs`, `lab/instruments.mjs`, `lab/measurement.mjs`) but does not implement experiment software for HIL racks or online ECU calibration. No feature parity is asserted.
+
+**Sources**:
+38. [ControlDesk product page](https://www.dspace.com/en/pub/home/products/sw/experimentandvisualization/controldesk.cfm), accessed 2026-12-17.
+
+#### AutomationDesk
+
+**Core functionality**: Test authoring and automation tool. Tests can be executed around the clock, increasing test throughput for ECU test automation. [39]
+
+**Key capabilities**:
+- Graphical test authoring
+- Automated, repeatable test execution
+- Integration with dSPACE test hardware and CANoe ecosystems
+
+**Studio position**: ZARC Studio implements test execution and reporting models (`lab/w3-test-execution.mjs`, `lab/w3-test-report.mjs`) but does not implement a graphical test-authoring environment or unattended test automation. No feature parity is asserted.
+
+**Sources**:
+39. [AutomationDesk product page](https://www.dspace.com/en/pub/home/products/sw/test_automation_software/automationdesk.cfm), accessed 2026-12-17.
+
+#### ConfigurationDesk
+
+**Core functionality**: Configuration of dSPACE real-time hardware. Graphically connects Simulink models and Functional Mock-Up Units (FMUs) to input/output channels of dSPACE real-time processing hardware. [40]
+
+**Key capabilities**:
+- Graphical I/O channel mapping for HIL systems
+- Simulink model and FMU integration to real-time hardware
+- Configuration of dSPACE rack hardware
+
+**Studio position**: ZARC Studio implements declarative ECU/bus topology and communication network models (`lab/comm-network.mjs`, `lab/topology-workspace.mjs`) but does not implement graphical HIL rack I/O configuration. No feature parity is asserted.
+
+**Sources**:
+40. [ConfigurationDesk product page](https://www.dspace.com/en/pub/home/products/sw/impsw/configurationdesk.cfm), accessed 2026-12-17.
+
 ### 3.3 ETAS
 
 #### INCA
@@ -263,6 +322,20 @@ All sources accessed December 11–12, 2026 unless otherwise noted.
 **Sources**:
 13. [MATLAB Automotive solutions](https://www.mathworks.com/solutions/automotive.html), accessed 2026-12-12.
 
+#### Stateflow
+
+**Core functionality**: Diagrammatic modeling and simulation of state machines, state-transition logic, and decision logic, used alongside Simulink for reactive system design and generated code workflows. [41]
+
+**Key capabilities**:
+- State/activity diagrams and flow charts for control logic
+- Simulation of state-machine behaviour within Simulink models
+- Code generation workflows for embedded control logic
+
+**Studio position**: ZARC Studio implements logical scenario and behaviour models (`lab/scenario-simulation.mjs`, `lab/w3-swa-model.mjs`) but does not implement state-chart modeling, simulation, or code generation. No feature parity is asserted.
+
+**Sources**:
+41. [Stateflow product page](https://www.mathworks.com/products/stateflow.html), accessed 2026-12-17.
+
 ### 3.5 IPG Automotive
 
 #### CarMaker
@@ -309,6 +382,22 @@ All sources accessed December 11–12, 2026 unless otherwise noted.
 
 **Sources**:
 15. [Simcenter product page](https://www.siemens.com/en-us/products/simcenter/), accessed 2026-12-12.
+
+#### Polarion and Capital
+
+**Core functionality**: Polarion is a browser-based application lifecycle management (ALM) solution for requirements management, project management, and end-to-end traceability. Capital is Siemens' platform for electrical system design, including wiring harness design and engineering. [42][43]
+
+**Key capabilities**:
+- Polarion: requirements definition, tests, and release management in a unified browser-based solution
+- Polarion: end-to-end traceability and visibility across the lifecycle
+- Capital: model-based electrical design and wiring harness engineering
+- Capital: manufacturing-ready harness designs and 3D electrical system workflows
+
+**Studio position**: ZARC Studio maintains a local requirements register with traceability (`requirements/register.json`, `requirements/trace.json`, `studio/requirements.mjs`) but does not implement enterprise ALM, requirements databases, or electrical harness design. No feature parity is asserted.
+
+**Sources**:
+42. [Polarion product page](https://www.siemens.com/en-us/products/polarion/), accessed 2026-12-17.
+43. [Capital wiring harness design product page](https://www.siemens.com/en-us/products/capital/ee-systems-electrical/wiring-harness-design-engineering/), accessed 2026-12-17.
 
 ### 3.7 Ansys
 
@@ -412,6 +501,107 @@ All sources accessed December 11–12, 2026 unless otherwise noted.
 
 **Sources**:
 20. [EB tresos Studio](https://www.st.com/en/partner-products-and-services/eb-tresos-studio-development-tools.html), accessed 2026-12-12.
+
+### 3.11 IBM
+
+#### DOORS and Engineering Lifecycle Management
+
+**Core functionality**: DOORS is a requirements management tool for capturing, analysing, and tracing requirements in safety-critical and regulated programs. Engineering Lifecycle Management (ELM) bundles requirements, design, development, and test tooling with server-based collaboration. [44][45]
+
+**Key capabilities**:
+- DOORS: modular requirements management, review, and baseline comparison
+- ELM: server-based lifecycle collaboration across requirements, architecture, development, and test
+- Traceability and impact analysis across lifecycle artifacts
+
+**Studio position**: ZARC Studio maintains a local, file-based requirements register with dependency and trace records (`requirements/register.json`, `requirements/trace.json`) but does not implement server-based enterprise requirements management or lifecycle collaboration. No feature parity is asserted.
+
+**Sources**:
+44. [IBM DOORS product page](https://www.ibm.com/products/doors), accessed 2026-12-17.
+45. [IBM Engineering Lifecycle Management product page](https://www.ibm.com/products/engineering-lifecycle-management), accessed 2026-12-17.
+
+### 3.12 Lauterbach
+
+#### TRACE32
+
+**Core functionality**: Debug and trace solutions for embedded systems. TRACE32 with PowerView software analyses, optimises, and certifies embedded systems across a wide range of processors. [46]
+
+**Key capabilities**:
+- On-chip debugging and trace via debug probes
+- Broad processor and microcontroller support
+- Integration into ECU development flows (including coverage and safety workflows with partners)
+
+**Studio position**: ZARC Studio does not implement debug-probe integration, on-target debugging, or trace hardware support. Its measurement and observation models cover simulated data only (`lab/measurement.mjs`, `lab/network-observations.mjs`). No feature parity is asserted.
+
+**Sources**:
+46. [Lauterbach TRACE32 product page](https://www.lauterbach.com/), accessed 2026-12-17.
+
+### 3.13 SEGGER
+
+#### Ozone and SystemView
+
+**Core functionality**: Ozone is a debugger and performance analyzer for embedded software, working with SEGGER J-Link debug probes. SystemView provides real-time kernel and execution-time visualization for embedded systems with minimal intrusiveness. [47][48]
+
+**Key capabilities**:
+- Ozone: source-level debugging and performance analysis
+- SystemView: RTOS-aware runtime visualization, works with any CPU/RTOS combination
+- Minimal-intrusiveness trace through debug probe interfaces
+
+**Studio position**: ZARC Studio does not implement debug-probe integration or target-side runtime tracing. Its timing and measurement views operate on recorded or simulated data only. No feature parity is asserted.
+
+**Sources**:
+47. [SEGGER Ozone product page](https://www.segger.com/products/development-tools/ozone-j-link-debugger/), accessed 2026-12-17.
+48. [SEGGER SystemView product page](https://www.segger.com/products/development-tools/systemview/), accessed 2026-12-17.
+
+### 3.14 TASKING and Green Hills Software
+
+#### Embedded compiler and development environments
+
+**Core functionality**: TASKING (Munich, Germany) provides compiler toolsets for safety- and security-critical automotive applications. Green Hills Software is an independent embedded-software provider offering safety-certified compilers, real-time operating systems, and development environments. [49][50]
+
+**Key capabilities**:
+- TASKING: high-quality compilers and development tools for automotive microcontrollers, including RISC-V safety toolsets
+- Green Hills: safety-certified C/C++ compilers, INTEGRITY RTOS, and multi-core development environments
+- Certification support for automotive functional safety standards
+
+**Studio position**: ZARC Studio does not implement embedded compilers, code generation, or RTOS development environments. Its development workspace surfaces are declarative scaffolding and review tools (`lab/w3-devws-workspace.mjs`, `lab/w3-devws-codegen.mjs`, `core/source-workbench.mjs`). No feature parity is asserted.
+
+**Sources**:
+49. [TASKING product page](https://www.tasking.com/), accessed 2026-12-17.
+50. [Green Hills Software product page](https://www.ghs.com/), accessed 2026-12-17.
+
+### 3.15 Synopsys
+
+#### Virtual prototyping tools
+
+**Core functionality**: Synopsys' virtual prototyping solution includes Platform Architect for SoC architecture analysis and optimization, Virtualizer for virtual platform construction, and a portfolio of transaction-level models (TLMs) for early software development. [51][52]
+
+**Key capabilities**:
+- Platform Architect: architecture exploration, multi-core optimization (MCO), performance analysis
+- Virtualizer: virtual platforms as software development targets (Virtualizer Development Kits)
+- Broad TLM model portfolio for processor cores and interfaces
+
+**Studio position**: ZARC Studio does not implement transaction-level virtual prototypes or SoC architecture analysis. Its virtual ECU surfaces are declarative fixtures (`lab/w3-devws-virtual-ecu.mjs`, `services/demo-c-campaign.mjs`). No feature parity is asserted.
+
+**Sources**:
+51. [Synopsys virtual prototyping page](https://www.synopsys.com/verification/virtual-prototyping.html), accessed 2026-12-17.
+52. [Synopsys Platform Architect product page](https://www.synopsys.com/verification/virtual-prototyping/platform-architect.html), accessed 2026-12-17.
+
+### 3.16 Microsoft and Eclipse Foundation
+
+#### VS Code and Eclipse Theia
+
+**Core functionality**: VS Code is Microsoft's source-code editor, widely used as a general development environment. Eclipse Theia is an open-source framework and IDE for building cloud and desktop IDEs with web technologies, positioned as a customizable alternative in the VS Code ecosystem. [53][54]
+
+**Key capabilities**:
+- VS Code: extensible editor ecosystem, language servers, debugging integration
+- Theia: framework for building custom, multi-language cloud and desktop IDEs
+- Both target general software development rather than automotive engineering workflows
+
+**Studio position**: ZARC Studio is a browser-native automotive engineering environment, not a general-purpose code editor or IDE framework. Its source surfaces are purpose-built review and workbench tools (`core/source-workbench.mjs`, `lab/w3-devws-workspace.mjs`). Theia's framework model remains an external option, not an adopted dependency. No feature parity is asserted.
+
+**Sources**:
+53. [Visual Studio Code product page](https://code.visualstudio.com/), accessed 2026-12-17.
+54. [Eclipse Theia product page](https://theia-ide.org/), accessed 2026-12-17.
 
 ## 4. Open-Source Project Profiles
 
@@ -922,7 +1112,30 @@ The following gaps are most critical for ZARC to be taken seriously as an automo
 
 4. **Open-source adoption**: Eclipse SDV, COVESA, AUTOSAR are global initiatives with participation from all regions. ZARC's open-source nature aligns with this trend.
 
-## 11. Conclusions and Recommendations
+## 11. Emerging Global SDV Engineering Requirements (BEN-026)
+
+This section evaluates the emerging engineering requirements that global SDV programs are expected to demand, synthesized from the vendor and open-source profiles above (§3–§4) and the regional landscape (§10). It is a documented evaluation of public information; no conformance, certification, or qualification is claimed.
+
+1. **Software update management**: UN Regulation No. 156 requires a Software Update Management System (SUMS) covering safe, traceable, and compliant vehicle software updates, including OTA update flows. This raises the bar for update packaging, authorization, rollback, and audit records in SDV toolchains. [55]
+
+2. **Cybersecurity and safety by regulation**: UN R155-style cybersecurity management and functional-safety expectations (ISO 26262, ISO/SAE 21434) are becoming type-approval prerequisites in major markets, pushing toolchains toward signed artifacts, recorded events, and qualified workflows.
+
+3. **Cloud-native and Arm-based development**: SOAFEE (§4.4) and Eclipse SDV (§4.1) drive containerized, cloud-native SDV workflows on Arm, making deployment-target abstraction and orchestration interfaces recurring requirements.
+
+4. **Standardized signal semantics**: COVESA VSS (§4.2) is emerging as the common vehicle-signal data model, making admitted, provenance-preserving signal import/export a baseline expectation rather than a differentiator.
+
+5. **Open diagnostics**: Eclipse OpenSOVD and the SOVD standard are emerging as open vehicle-diagnostics interfaces, referenced in §7 and §8 above.
+
+6. **Regional divergence**: §10 records that regulatory regimes (UN ECE in Europe, FMVSS in North America, GB standards in China) and OEM tool preferences differ by region; global SDV toolchains must tolerate regional variation rather than assume uniformity.
+
+7. **AI-assisted engineering**: Vendors are adding AI/MCP workflows (Vector CANoe §3.1) and AI-native IDE tooling (Theia §3.16); SDV engineering tools are expected to expose governed interfaces for assistant workflows without granting execution authority.
+
+**Studio position**: ZARC Studio addresses a subset of these emerging requirements locally and declaratively: release records with hashes and limitations (`lab/release-record.mjs`), signed configuration records and redacted event recording (`lab/security-store.mjs`, `lab/security-events.mjs`), detached artifact-signature verification (`requirements/artifact-signature.mjs`), and VSS catalogue import (`lab/standards-inventory.mjs`). It does not implement SUMS processes, OTA deployment, regulatory conformance, or certified workflows; those remain external or open tasks in this register.
+
+**Sources**:
+55. [UN Regulation No. 156 document page](https://unece.org/transport/documents/2021/03/standards/un-regulation-no-156-software-update-and-software-update), accessed 2026-12-17.
+
+## 12. Conclusions and Recommendations
 
 ### Key conclusions
 

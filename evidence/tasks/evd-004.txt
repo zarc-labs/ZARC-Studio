@@ -1,0 +1,4 @@
+EVD-004 — Implement artifact hashing.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Artifact hashing is implemented across multiple surfaces. lab/adas-sha256.mjs provides a minimal pure-JavaScript SHA-256 (FIPS 180-4) byte-identical to node:crypto createHash('sha256') for UTF-8 input. desktop/build-evidence.mjs hashes build artifacts (zephyr.elf, .hex, .bin, logs) using createHash('sha256') and verifies against retained SHA-256 pins. lab/release-record.mjs requires SHA-256 hashes for every file in a release record (SHA=/^[a-f0-9]{64}$/). lab/security-store.mjs uses HMAC-SHA-256 over canonical JSON for configuration record integrity. tools/qa-visual-artifact.mjs hashes screenshot and inventory bytes for visual artifact identity.

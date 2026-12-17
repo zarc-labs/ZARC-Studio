@@ -1,0 +1,9 @@
+CI-027 -- Implement release SBOM generation
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Release SBOM generation is implemented and published.
+- tools/w3-delivery-sbom.mjs (npm run sbom) derives a deterministic SBOM from the admitted dependency inventory: package-lock.json and the root package.json license declaration; sorted by component name, no run clock, so the same lockfile always yields the same document.
+- Executed this session at revision 023870b682ff86aac643420deb23951db187f95c: 1 component (babylonjs 7.54.3), lockfileVersion 3, lockfileSha256 6b5387086808b8c495f184d898b0b305312dd6fb61a61bdbdaccc5bb89d990ca.
+- Published document: docs/software-bill-of-materials.json (generatedBy tools/w3-delivery-sbom.mjs).
+- tests/w3-delivery-sbom.test.mjs passed in the scoped run (buildSbom derives sorted components, never invents licenses, refuses malformed inputs; the repository SBOM covers the admitted dependency).
+Limitation: lockfile licenses are reported UNDECLARED_IN_LOCKFILE; no release or qualification claim.

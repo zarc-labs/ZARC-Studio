@@ -1,0 +1,4 @@
+ARC-020 -- Security trust boundaries
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Machine-checked layering in tools/architecture.py refusing undeclared edges, built-ins and cycles. Opaque file grants, no renderer authority, closed shapes, prototype-pollution refusal in core/contracts.mjs. Security documentation in docs/trust.md, SECURITY.md. Covered by tests/architecture.test.mjs, tests/runtime-bridge-admission.test.mjs.

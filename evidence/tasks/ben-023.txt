@@ -1,0 +1,4 @@
+BEN-023 -- Study AUTOSAR Classic and Adaptive ecosystems.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Study documented in docs/competitive-benchmark-phase-b.md section 4.3 (AUTOSAR Classic and Adaptive ecosystems), docs/standards-applicability-matrix-phase-l.md section 3 and docs/agent06-standards.md STD-018/STD-019. Public documentation review only: no vendor product was installed, licensed, measured or benchmarked by execution; no proprietary assets recreated. Vendor neutrality assessed in docs/vendor-neutrality-assessment.md.

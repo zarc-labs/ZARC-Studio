@@ -1,0 +1,4 @@
+NET-013 -- Implement SOME/IP Service Discovery support.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+lab/comm-someip.mjs SOME/IP header validation, SD entry parsing and createGenericSdRegistry(); demo-b-live exercises the SD legs over loopback fixtures.

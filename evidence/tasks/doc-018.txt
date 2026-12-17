@@ -1,0 +1,9 @@
+DOC-018 — Implement HTML export
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implement HTML export is implemented as the 'html' exporter of the common report-generation service tools/report_generation.py (sha256:66288852922d7f5a244b5245418d4883d02e2d796165bfd31aebcfeeceee3eda). Generated files are script-free, escaped static HTML documents for all 15 report kinds.
+Repeat: python tools/report_generation.py --kind requirements --all-formats --out build/reports --run-log evidence/reports/run-log.jsonl
+Generated html outputs (15): build/reports/zarc-requirements.html build/reports/zarc-architecture.html build/reports/zarc-interfaces.html build/reports/zarc-test-spec.html build/reports/zarc-test-results.html build/reports/zarc-coverage.html build/reports/zarc-safety.html build/reports/zarc-cybersecurity.html build/reports/zarc-measurement.html build/reports/zarc-calibration.html build/reports/zarc-diagnostics.html build/reports/zarc-timing.html build/reports/zarc-audit.html build/reports/zarc-release-readiness.html build/reports/zarc-sbom.html
+Example sha256 (build/reports/zarc-requirements.html): 269ca5af2019e284aa9356819f3ea52072ba022e8622c08eac43eb6c2ec6d5d9
+Reproducibility: a second run with the same inputs reproduced every html output byte for byte; the run log records one stable SHA-256 per (kind, format) pair.
+Refusal: an unknown export format is refused with a stated reason and recorded in the run log with exit code 2: runId 199d79c70d1f984c: unknown report kind 'nonexistent-kind'; known kinds: architecture, audit, calibration, coverage, cybersecurity, diagnostics, interfaces, measurement, release-readiness, requirements, safety, sbom, test-results, test-spec, timing; runId 8167be7c5b26c384: unknown export format 'exe'; known formats: csv, docx, html, json, markdown, pdf.

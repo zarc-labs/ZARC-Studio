@@ -1,0 +1,4 @@
+SDV-017 -- Implement Linux deployment.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Linux deployment implemented via services/runtime-bridge-transport.mjs: the real-upstream transport delegating to runtime/bridge.py (Linux process-group supervision, fixed profiles, clean-checkout plus exact-revision enforcement, sha256-chained retained evidence); Linux host candidates recorded in docs/host-support-matrix.md. The transport declares its Linux-only platform boundary honestly; documented loopback fixtures remain available on other hosts. Covered by tests/runtime-session-manager.test.mjs.

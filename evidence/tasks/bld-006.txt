@@ -1,0 +1,4 @@
+BLD-006 -- Implement applicable Zephyr SDK integration.
+Internal source-review evidence at the reviewed revision, not acceptance, qualification or physical certification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+tools/project_build.py and runtime/bridge.py `native_firmware` admit only a pinned Zephyr SDK: the workspace must contain .west, the SDK sdk_version must equal 0.17.2, ZEPHYR_BASE/ZEPHYR_SDK_INSTALL_DIR/ZEPHYR_TOOLCHAIN_VARIANT=zephyr are set, the ZEPHYR_PIN checkout is verified before and after, and tool identities are hash-pinned. runtime/README.md documents the provisioning requirements (Ubuntu 24.04, SDK 0.17.2, west 1.4.0). Scope: trusted-bridge admission of the pinned SDK for the fixed firmware workflows; firmware execution requires the provisioned Linux/namespace host and remains NOT RUN on this host.

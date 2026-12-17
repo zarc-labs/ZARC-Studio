@@ -1,0 +1,4 @@
+EVD-013 — Implement test-to-evidence linking.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Test-to-evidence linking is implemented through tools/w3-evidence-collect.mjs, which runs named test files with 'node --test --test-reporter=tap', parses actual per-test TAP outcomes, and admits one bounded 'test-evidence' record per test into the W3 data store (lab/w3-data-platform.mjs). The admitted records carry testId, result (pass/fail), evidence text and provenance with source and derivedFrom fields. The tool exits non-zero on failing tests, ensuring evidence is measured not declared. tests/w3-evidence-collect.test.mjs verifies the collection contract. The w3-data-platform 'test-evidence' record kind has exact field validation (testId, result, evidence) so unsupported fields cannot ride along.

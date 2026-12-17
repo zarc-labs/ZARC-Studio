@@ -1,0 +1,4 @@
+REL-013 -- Verify release build reproducibility.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Release build reproducibility verified: tools/w3-delivery-package.mjs produces byte-identical output for the same tracked tree and revision (sorted POSIX entry names, stored ZIP with fixed 1980-01-01 DOS timestamps, no run clock, host name or path) and --verify re-verifies the newest artifacts (tests/w3-delivery-package.test.mjs); tools/package-native.py uses SOURCE_DATE_EPOCH from the commit epoch, deterministic Linux candidate versioning and staged-payload tree fingerprints (tests/test_native_package.py::test_staged_payload_fingerprint_detects_changes, test_debian_fixture_reproducibility); the C15 audit records dependency locks and reproducible builds with no gap found.

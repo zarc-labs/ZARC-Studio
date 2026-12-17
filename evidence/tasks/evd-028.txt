@@ -1,0 +1,4 @@
+EVD-028 — Implement offline evidence verification.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Offline evidence verification is implemented through tools/safety-review-record.mjs, which performs offline review-record inspection by parsing bounded project and record bytes, validating the closed-shape review record schema (zarc-studio.safety-review-record/1), checking project identity binding (projectId, projectRevision, projectSha256), and returning findings with explicit identity 'NOT AUTHENTICATED', independence 'NOT VERIFIED' and acceptance 'NOT RUN'. tools/measurement-review.mjs verifies offline calibration decisions against explicitly supplied Ed25519 public keys, computing a stable calibration digest and verifying signatures without network or transport authority. Both tools operate on bounded byte inputs with no device I/O.

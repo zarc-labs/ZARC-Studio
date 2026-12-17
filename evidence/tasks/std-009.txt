@@ -1,0 +1,4 @@
+STD-009 -- UNECE R156
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Applicability tracked in docs/standards-applicability-matrix-phase-l.md (sections 1.3 and 2.2, including ISO 24089) and requirements/standards-applicability.json. No SUMS, update packaging or type-approval capability exists.

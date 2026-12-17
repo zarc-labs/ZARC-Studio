@@ -1,0 +1,6 @@
+CTL-004 — Studio product-feature specification
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Documentation verified: docs/features.md (39 features all IMPLEMENTED), docs/feature-status.md (publication consistent).
+python tools/features.py reports: 39 features (IMPLEMENTED 39); 71 requirements in the matrix; publication consistent.
+The feature specification is maintained through the controlled requirements register and feature matrix. No separate standalone specification document exists; features are defined by their requirement traceability and implementation status.

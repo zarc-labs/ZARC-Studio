@@ -1,0 +1,4 @@
+RST-013 -- Implement requirement-to-source linking.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+requirements/draft-model.mjs supports the 'source' link kind; requirements/trace.json records requirement-to-source rows.

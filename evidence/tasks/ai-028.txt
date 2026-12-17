@@ -1,0 +1,4 @@
+AI-028 -- AI behavior and security regression testing
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Regression testing implemented in tests/assistant-policy.test.mjs, tests/assistant-context.test.mjs, tests/assistant-model-admission.test.mjs, tests/assistant-broker.test.mjs, tests/assistant-engineering.test.mjs, tests/assistant-provider-contract.test.mjs and tests/assistant-native-transport.test.mjs. The actual complete suite and independent review remain outstanding.

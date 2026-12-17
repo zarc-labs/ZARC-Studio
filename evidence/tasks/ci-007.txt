@@ -1,0 +1,8 @@
+CI-007 -- Implement integration test gates
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Integration test gates are implemented and run in CI.
+- verify.yml gate integration_preflight: python -B tests/test_integration_preflight.py.
+- tests/integration/agent12-synthetic-exchange.test.mjs executes inside the npm test suite; the agent12-synthetic-integration.yml workflow runs the synthetic Agent 12 integration campaign.
+- runtime-bridge.yml, runtime-host-router.yml and runtime-lockstep.yml integration workflows are called by the consolidated pilot; all passed inAuthoritative exact-main CI: Consolidated main verification run 50009669721, event push, conclusion success, headSha 023870b682ff86aac643420deb23951db187f95c (this exact revision), 2026-12-17T08:24:05Z: https://github.com/zarc-labs/ZARC-Studio/actions/runs/50009669721
+- tests/test_integration_preflight.py is also gated by standalone-python-regressions.yml.

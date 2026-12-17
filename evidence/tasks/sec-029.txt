@@ -1,0 +1,8 @@
+SEC-029 -- Applicable R155/R156 evidence mappings
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+UNECE R155/R156 evidence mapping is recorded in the standards applicability matrix.
+- docs/standards-applicability-matrix-phase-l.md section 2.1 (R155 - Cybersecurity and CSMS) and section 2.2 (R156 - Software updates and SUMS) map each regulation to Studio scope; R156 relates to STD-009; type-approval obligations remain with the manufacturer, and Studio generates no type-approval evidence.
+- Section 3 records that unsupported features span CSMS, type-approval, cybersecurity monitoring and incident response for all regulations.
+- requirements/upstream-applicability.json and tools/upstream_applicability.py track the upstream obligation mapping; requirements/standards-applicability.json holds the machine-readable matrix.
+Limitation: evidence mapping is documentary; no R155/R156 assessment or approval is claimed or performed by this repository.

@@ -1,0 +1,4 @@
+NET-040 -- Implement network protocol conformance tests.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+tests/de-comm-can.test.mjs, de-comm-compat.test.mjs, de-comm-ethernet.test.mjs, de-comm-sd.test.mjs, de-secure-comms.test.mjs, demo-comms-*.test.mjs and comm-modules.test.mjs exercise the protocol modules.

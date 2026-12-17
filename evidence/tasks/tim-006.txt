@@ -1,0 +1,6 @@
+TIM-006 — Deadline monitoring
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: studio/runtime-observation.mjs host timing records enforce candidate_deadline_ns/deadline_misses arithmetic (deadline_missed === elapsed_ns > candidate_deadline_ns, miss counts recomputed) and publish miss-only views; core/contracts.mjs times out over-deadline operations with operation.timeout while keeping cleanup visible; lab/w3-perf-stream.mjs models bounded deadline semantics (STREAM_LIMITS.maxDeadlineMs).
+Tests: node --test tests/runtime-observation.test.mjs tests/contracts.test.mjs tests/w3-perf-stream.test.mjs.
+Scope: candidate host deadlines are explicitly not ECU deadlines.

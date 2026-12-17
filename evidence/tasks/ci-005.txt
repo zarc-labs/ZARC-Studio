@@ -1,0 +1,9 @@
+CI-005 -- Implement static analysis checks
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Static analysis checks are implemented as in-repo analysis tooling gated in CI.
+- tools/source_quality.py: static path, syntax and naming analysis (source_quality gate + tests).
+- tools/architecture.py: static import and layer analysis; executed this session: 14 layers, 736 classified files, 1295 edges; publication consistent. Gated as architecture_validate, architecture_self_test and architecture_publication_drift.
+- tools/manifest_pins.py: compares foundation manifest pins with the commit they claim to describe (manifest_pins_validate + self-test gates).
+- tools/de-test-manifest.mjs and tools/de-source-census.mjs provide additional static inventory.
+Limitation: no third-party linters (eslint, bandit, semgrep) are wired into the pipeline; analysis is repository-owned. Stated honestly; Phase N records the same posture.

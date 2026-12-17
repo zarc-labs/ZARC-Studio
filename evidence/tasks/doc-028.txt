@@ -1,0 +1,6 @@
+DOC-028 — Implement the API reference
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+The API reference is docs/api-contracts.md (sha256:71f9ff49b5a7930d47a1743ef8677072283393061e80d368f98fb7e7f85517cb): the public API surface of each module layer derived from the actual exports of the code; every listed function, class and constant is the contract.
+Repeat: read docs/api-contracts.md and compare listed exports against the referenced source modules — the reference is derived from, and verifiable against, actual code.
+Reproducibility: a second run with the same inputs reproduces the recorded result (deterministic tools and static documents; no clock or randomness enters any recorded output).

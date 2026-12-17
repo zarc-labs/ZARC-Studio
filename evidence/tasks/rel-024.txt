@@ -1,0 +1,4 @@
+REL-024 -- Generate competitive capability matrix.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Competitive capability matrix generated: docs/competitive-benchmark.md is published by tools/benchmark.py from requirements/benchmark.json — every capability is a paraphrased statement from a public source with an access date and every Studio statement is about this repository; docs/competitive-benchmark-phase-b.md records the phase-B increment. The matrix is explicitly not a hands-on evaluation, a measurement of a vendor product, or a ranking.

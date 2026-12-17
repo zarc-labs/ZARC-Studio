@@ -1,0 +1,4 @@
+EXT-014 -- Custom workflow extensions
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Custom workflow extensions implemented as the automation-workflow plugin kind in lab/w3-plugin-host.mjs: a bounded step interpreter over the admitted action vocabulary only. Descriptors are validated data; no plugin code executes.

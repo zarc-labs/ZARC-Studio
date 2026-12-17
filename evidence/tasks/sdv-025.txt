@@ -1,0 +1,4 @@
+SDV-025 -- Implement signed update verification.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Signed update verification implemented in requirements/artifact-signature.mjs (detached RSA-PSS/SHA-256 artifact verification with bounded key profile; trust in the provided key is external), HMAC-SHA-256 signed configuration records in lab/security-store.mjs and file-hash records in lab/release-record.mjs. Covered by tests/release-record.test.mjs. Signature handling is metadata validation only; no executable extension code is loaded.

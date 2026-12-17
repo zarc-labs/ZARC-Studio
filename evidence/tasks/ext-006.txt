@@ -1,0 +1,4 @@
+EXT-006 -- Extension updates
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Extension updates implemented in lab/extension-lifecycle.mjs: side-by-side version admission requiring a strictly newer version, retained baseline, explicit rollback and declarative conversion adapters between version pairs. Covered by tests/extension-lifecycle.test.mjs.

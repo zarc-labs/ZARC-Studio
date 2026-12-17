@@ -1,0 +1,4 @@
+HW-025 -- Implement hardware compatibility reporting.
+Internal executed evidence (recorded local observation 2026-12-17, Windows x64 host), not acceptance, qualification or physical certification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+tools/hardware_compatibility.py projects the owner-directed native hardware portability record into a read-only candidate hardware compatibility view bound to its exact SHA-256 digest, keeping hardware classes, instruction sets and optional accelerators separate; docs/hardware-compatibility-inventory.md documents the view and tests/test_hardware_compatibility.py plus the --check variant pin the refusal paths. Recorded local observation: --check OK with 12 candidates, 0 qualified, execution and acceptance NOT RUN. Scope: candidate category inventory only; every candidate starts unqualified and this is not board, host or physical qualification.

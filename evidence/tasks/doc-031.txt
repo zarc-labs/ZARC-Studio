@@ -1,0 +1,6 @@
+DOC-031 — Create video or interactive tutorial workflows
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+The interactive tutorial workflows are docs/tutorial-workflows.md (sha256:f359b428351e8e07de4a850f1fe413dd3c50c658cd7ab2e0a00f98a53d426d9c), created for this task: four repeatable text-driven workflows (T1 first project, T2 extensions and discovery, T3 measurements and replay, T4 verification and evidence culture), each with commands and expected results. No video production exists in this repository; the interactive written workflows are the honest deliverable and every step is virtual.
+Repeat: run workflow T1 steps (node cli/main.mjs --help, project create, project validate) from the repository root — each step resolves and the recorded expected result reproduces.
+Reproducibility: a second run with the same inputs reproduces the recorded result (deterministic tools and static documents; no clock or randomness enters any recorded output).

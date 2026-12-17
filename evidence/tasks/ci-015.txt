@@ -1,0 +1,10 @@
+CI-015 -- Implement schema validation gates
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Schema validation gates are implemented across project artefacts.
+- schemas/extension.schema.json and schemas/scenario.schema.json validate extension manifests and scenarios.
+- core/schema.mjs enforces registered versioned document contracts (unregistered versions refused; only registered steps migrate).
+- tests/extension-schema-parity.test.mjs, tests/contracts.test.mjs and tests/zarc-contract-package.test.mjs gate schema/manifest parity in npm test; the scoped run this session passed all three files.
+- sdk/sdk-manifest.json pins the public SDK surface (schema 1, revision 9b96916453bd476d151eb0b4da3be8885828d57a).
+- Recent history records "Refresh EXT-002 evidence after 20 passing schema and manifest tests" (commit 457be9a).
+- Authoritative exact-main CI: Consolidated main verification run 50009669721, event push, conclusion success, headSha 023870b682ff86aac643420deb23951db187f95c (this exact revision), 2026-12-17T08:24:05Z: https://github.com/zarc-labs/ZARC-Studio/actions/runs/50009669721

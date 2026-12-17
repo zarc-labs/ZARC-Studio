@@ -1,0 +1,4 @@
+DBG-017 -- Symbol resolution
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Symbol resolution implemented in tools/native_development.py language_symbols: clangd-backed textDocument/documentSymbol resolution over the pinned source (bounded to 100 symbols), served through the 'symbols' development action admitted in desktop/development.mjs and studio/development.mjs. lab/w3-devws-workspace.mjs adds lexical declaration-pair symbol navigation (§33-06) and config-language symbol extractors (§33-30) over the source editor buffers. Implementation record only; no execution against this task is claimed. Scope: source-level symbol resolution for the pinned development sources; binary symbol-table (ELF/PDB) resolution is not implemented.

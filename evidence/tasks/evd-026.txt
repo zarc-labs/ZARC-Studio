@@ -1,0 +1,4 @@
+EVD-026 — Implement recipient-specific permissions.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Recipient-specific permissions are implemented in lab/w3-security-gate.mjs, which provides role-based authorization with four roles (viewer, operator, engineer, integrator) and an action gate table mapping actions to permitted roles. Consequential operations (physical-vehicle-control, external-ecu-programming, production-deployment) additionally require an explicit scoped non-expired grant. Unknown actions, unknown roles and missing grants are refused with a visible reason. core/contracts.mjs defines WORKSPACE_ROLES (explorer, student, engineer, developer, oem, executive). lab/security-events.mjs records authorization decisions with mandatory redaction, refusing secret-bearing identity fields.

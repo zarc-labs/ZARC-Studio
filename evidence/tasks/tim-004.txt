@@ -1,0 +1,6 @@
+TIM-004 — Latency analysis
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: lab/comm-bus.mjs measureLatency computes latency over explicit request/response pairs; lab/interaction-budget.mjs admits telemetry/simulation interaction samples against the declared qualified limit and refuses over-limit batches; tools/browser-smoke.mjs records navigation-to-second-animation-frame p50/p95/max and long-task counts.
+Tests: node --test tests/comm-modules.test.mjs; browser-smoke marks are recorded in evidence/browser-run-* and evidence/README.md runs.
+Scope: DOM-level and simulated-bus latency observations on this host; not input-to-photon or physical network latency.

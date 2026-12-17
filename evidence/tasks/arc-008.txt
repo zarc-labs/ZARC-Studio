@@ -1,0 +1,4 @@
+ARC-008 -- Interprocess communication
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Trusted Node loopback host with IPC envelope PROTOCOL_VERSION=1 in core/contracts.mjs. Desktop composition in desktop/ipc.mjs, transport in services/runtime-loopback-transport.mjs, typed communication in services/runtime-typed-communication.mjs. Contracts in contracts/zarc-interfaces/. Covered by tests/runtime-protocol.test.mjs, tests/runtime-bridge.test.mjs, tests/runtime-host-routing.test.mjs.

@@ -1,0 +1,4 @@
+COL-020 -- Enterprise audit exports
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Enterprise audit exports implemented over existing audited surfaces: commit-audited durable commits with attribution receipts in services/collaboration.mjs and collaboration/client.mjs, the assistant audit sink and session audit export in services/assistant-broker.mjs and studio/assistant-workspace.mjs, portable collaboration package export, and governance audit snapshots under docs/governance/audit-snapshots/. At attribution level this is a receipt, not a durable independent audit record.

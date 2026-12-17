@@ -1,0 +1,4 @@
+RST-031 -- Requirement filtering and advanced search
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+trace-model.mjs filterRows() implements domain filter, gap filter, multi-word text search across all fields. draft-model.mjs projectTrace() implements kind filter, gap filter, text query. studio/requirements.mjs provides coverage filter dropdown. Covered by requirements-explorer.test.mjs filter combination tests.

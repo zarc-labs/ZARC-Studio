@@ -1,0 +1,4 @@
+REL-003 -- Verify all requirement dispositions.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Requirement disposition verification implemented: requirement verdicts live in requirements/register.json and are validated by tools/register.py and tools/verify.py; every task carries a per-dimension disposition (requirements and features) argued when no controlled requirement or feature applies, validated by tools/tasks.py check_planning; tasks can never promote a requirement verdict. The WP10 snapshot (docs/qa/wp10/2026-12-13-initial/release-readiness.md) records the 71 Studio requirements with their recorded statuses and exact source-trace comparisons.

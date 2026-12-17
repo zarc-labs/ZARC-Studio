@@ -1,0 +1,4 @@
+ARC-013 -- Background execution and cancellation
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Operation runner with MAX_OPERATION_TIMEOUT_MS and explicit cancellation semantics in core/contracts.mjs. Session management in services/runtime-session-manager.mjs. Desktop operation runner in desktop/ipc.mjs. Covered by tests/runtime-session-manager.test.mjs, cancellation cases in tests/contracts.test.mjs.

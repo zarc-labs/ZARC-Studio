@@ -1,0 +1,8 @@
+SEC-032 -- Validate security controls using isolated authorized fixtures
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Security controls were validated with isolated authorized synthetic fixtures.
+- All scoped security tests run on isolated fixtures: in-memory bounded stores, fictional publishers (fictional.example-labs), synthetic master keys, temp directories (mkdtempSync), ephemeral openssl certificates; no physical systems, no network exfiltration, no real credentials.
+- Refusal fixtures asserted: unknown roles/actions refused, secrets in identity fields refused, ciphertext bound to one name not portable (AAD), over-permissioned and untrusted manifests refused, gate self-tests (qa-release-gate selfTest 19/19 passed), malformed inputs BLOCKED.
+- Execution: Scoped security/CI test execution this session (node --test tests/security-events.test.mjs w3-security-gate.test.mjs de-secrets.test.mjs de-secure-comms.test.mjs de-secure-config.test.mjs w3-delivery-sbom.test.mjs qa-release-gate.test.mjs native-release.test.mjs release-record.test.mjs ci-main-consolidation.test.mjs collaboration-tls.test.mjs collaboration-credentials.test.mjs collaboration-integrity.test.mjs zarc-contract-package.test.mjs extension-schema-parity.test.mjs licence.test.mjs licence-policy.test.mjs requirement-evidence-chain.test.mjs): 105 passed, 0 failed, 0 skipped.
+Limitation: internal fixture validation only; no independent penetration test, external security qualification or physical validation exists or is claimed.

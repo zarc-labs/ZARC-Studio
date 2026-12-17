@@ -1,0 +1,4 @@
+STD-036 -- Create format compatibility test datasets
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Synthetic compatibility datasets and refusal vectors: DBC and semantic-mapping fixtures in tests/agent06-interoperability.test.mjs, LDF/MDF/BLF/A2L/ASC fixtures in tests/agent06-legacy-formats.test.mjs, SPDX/CycloneDX fixtures in tests/agent06-standards-inventory.test.mjs, XML projection fixtures in tests/agent06-xml-metadata.test.mjs, examples/vehicle-network.dbc, examples/measurement-mdf-fixture.json and tests/fixtures/w2 OpenDRIVE/OpenSCENARIO fixtures.

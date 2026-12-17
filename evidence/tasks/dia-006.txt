@@ -1,0 +1,4 @@
+DIA-006 -- Implement diagnostic service explorer.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+diagnostics/session.mjs VIRTUAL_SERVICES and diagnostics/review.mjs service operations provide the virtual service explorer.

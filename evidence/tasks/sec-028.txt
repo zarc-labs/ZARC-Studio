@@ -1,0 +1,7 @@
+SEC-028 -- Relevant ISO/SAE 21434 process mappings
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+ISO/SAE 21434 process mapping is recorded in the standards applicability matrix.
+- docs/standards-applicability-matrix-phase-l.md section 1.2 maps ISO/SAE 21434:2021: scope (Studio may organise cybersecurity requirements and traceability but performs no TARA, no risk assessment and no cybersecurity qualification), edition NOT_SELECTED as normative pin, related register entry STD-002, unsupported features (TARA, cybersecurity goals, concept development, validation, monitoring, independent assessment) and outstanding qualification items.
+- Machine-readable record: requirements/standards-applicability.json maintained by tools/standards-applicability.py; docs/agent06-standards.md documents the standards inventory tooling.
+Limitation: the mapping is an applicability record for review, not a certification; independent cybersecurity assessment remains a qualified-party activity.

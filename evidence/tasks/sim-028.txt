@@ -1,0 +1,8 @@
+SIM-028 -- Implement applicable OpenDRIVE interoperability.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: lab/scenario-opendrive.mjs bounded ASAM OpenDRIVE .xodr subset import into the ZARC scenario world model (road id/length, line/arc planView geometry resampled to [s,x,y], laneRecord constant widths, speed elem limits, signal positions; PARTIAL_SUBSET_IMPORT compatibility record); lab/scenario-xml.mjs bounded original XML reader; tools/scenario-tool.mjs import-opendrive; tools/standards-xml.py OpenDRIVE 1.6-1.8 straight-road projection (STD-026).
+Refusal: Non-OpenDRIVE roots and unsupported geometry are refused with stated reasons; per-road problems are recorded, nothing is invented.
+Scoped verification (2026-12-17, Node v26.13.0, win32): node --test tests/agent06-xml-metadata.test.mjs -> 3/3 pass (includes OpenDRIVE refusal vectors); node --test tests/w2-scenario-document.test.mjs -> pass (2026-12-17).
+Recorded run: Recorded 2026-12-17: node tools/scenario-tool.mjs import-opendrive tests/fixtures/w2/urban-intersection.xodr -> 2 roads imported, PARTIAL_SUBSET_IMPORT, 0 rejected; poly3 fixture refused with "OpenDRIVE import yielded no usable road: 9 (unsupported geometry subset)" (exit 1).
+Limitations: Partial subset import, not OpenDRIVE compliance; no lane topology, junctions, elevation, export or full schema validation.

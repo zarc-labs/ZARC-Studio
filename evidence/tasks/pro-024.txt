@@ -1,0 +1,4 @@
+PRO-024 -- Demonstrate software-in-the-loop testing.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+lab/si-motion.mjs SI point-mass/kinematic bicycle model (si-motion/1, explicitly uncalibrated scope); tests/si-motion.test.mjs; tools/w3-demo-e.mjs cockpit legs exercise software-in-the-loop runs.

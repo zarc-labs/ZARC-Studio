@@ -1,0 +1,4 @@
+DIA-021 -- Implement read-only defaults and protected-target policies.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+diagnostics/injection.mjs VIRTUAL_ONLY guard; lab/network-observations.mjs declareReadOnlyAdapterBoundary(); diagnostics/session.mjs refuses external programming.

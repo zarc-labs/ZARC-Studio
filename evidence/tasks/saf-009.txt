@@ -1,0 +1,4 @@
+SAF-009 -- Safety requirements
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Safety requirements maintained in requirements/register.json (STU-SAFE-* domain). Traceability from safety requirements to implementation tasks tracked through requirements/trace.json and requirements/evidence.json. Safety requirement allocation links to architecture allocation in lab/architecture-model.mjs.

@@ -1,0 +1,4 @@
+CLI-007 -- Architecture validation commands
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Architecture validation commands implemented in cli/main.mjs: architecture validate, architecture report and architecture compare over lab/architecture-model.mjs. Validation means structural validation of the declared virtual project; warnings remain explicit and are not physical network measurements.

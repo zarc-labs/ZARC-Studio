@@ -1,0 +1,4 @@
+ARC-026 -- Application recovery mechanisms
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Autosave documented in docs/project-autosave.md. Storage recovery preserving corrupt bytes in docs/project-storage.md. Crash recovery in docs/wp03-native-crash-recovery.md, scratch recovery in docs/wp03-scratch-recovery.md. Implementation in core/saved-project-build.mjs, lab/project.mjs session ledger, studio/scratch-recovery.mjs. Covered by tests/de-recovery.test.mjs, tests/native-crash-recovery.test.mjs, tests/project-restart-recovery.test.mjs, tests/scratch-recovery.test.mjs, tests/layout-recovery.test.mjs.

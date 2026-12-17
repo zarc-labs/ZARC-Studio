@@ -1,0 +1,4 @@
+DIA-011 -- Implement diagnostic session status visualization.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+diagnostics/session.mjs SESSION_KINDS state machine; diagnostics/review.mjs session-status operations.

@@ -1,0 +1,9 @@
+DOC-021 — Implement CSV export
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implement CSV export is implemented as the 'csv' exporter of the common report-generation service tools/report_generation.py (sha256:66288852922d7f5a244b5245418d4883d02e2d796165bfd31aebcfeeceee3eda). Generated files are flattened section/heading/entry rows with LF terminators for all 15 report kinds.
+Repeat: python tools/report_generation.py --kind requirements --all-formats --out build/reports --run-log evidence/reports/run-log.jsonl
+Generated csv outputs (15): build/reports/zarc-requirements.csv build/reports/zarc-architecture.csv build/reports/zarc-interfaces.csv build/reports/zarc-test-spec.csv build/reports/zarc-test-results.csv build/reports/zarc-coverage.csv build/reports/zarc-safety.csv build/reports/zarc-cybersecurity.csv build/reports/zarc-measurement.csv build/reports/zarc-calibration.csv build/reports/zarc-diagnostics.csv build/reports/zarc-timing.csv build/reports/zarc-audit.csv build/reports/zarc-release-readiness.csv build/reports/zarc-sbom.csv
+Example sha256 (build/reports/zarc-requirements.csv): 58455e1dea7486a02c524734f1375713b1844bc6c7837dc7ef9c537053cd22c7
+Reproducibility: a second run with the same inputs reproduced every csv output byte for byte; the run log records one stable SHA-256 per (kind, format) pair.
+Refusal: an unknown export format is refused with a stated reason and recorded in the run log with exit code 2: runId 199d79c70d1f984c: unknown report kind 'nonexistent-kind'; known kinds: architecture, audit, calibration, coverage, cybersecurity, diagnostics, interfaces, measurement, release-readiness, requirements, safety, sbom, test-results, test-spec, timing; runId 8167be7c5b26c384: unknown export format 'exe'; known formats: csv, docx, html, json, markdown, pdf.

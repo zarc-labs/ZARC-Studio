@@ -1,0 +1,8 @@
+CI-001 -- Reconcile existing workflows
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Existing workflows are reconciled into one consolidated entry point without removal.
+- 23 workflow files in .github/workflows/. main-verification-pilot.yml ("Consolidated main verification") invokes every existing verification workflow as a reusable workflow_call job on push to main and workflow_dispatch; the estate CI model has no pull_request triggers anywhere.
+- tests/ci-main-consolidation.test.mjs enforces the consolidation invariant (the python gate is reached exactly once through verify.yml's call to standalone-python-regressions.yml; a direct duplicate call would break it). Passed in this session's scoped run.
+- Authoritative exact-main CI: Consolidated main verification run 50009669721, event push, conclusion success, headSha 023870b682ff86aac643420deb23951db187f95c (this exact revision), 2026-12-17T08:24:05Z: https://github.com/zarc-labs/ZARC-Studio/actions/runs/50009669721
+- docs/task-progress-reconciliation-2026-12-11.md and docs/branch-history-reconciliation-2026-12-11.md record the historical reconciliation.

@@ -1,0 +1,4 @@
+SDV-016 -- Implement embedded deployment.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Embedded deployment implemented as declarative deployment targets: bare-metal deployment descriptors in lab/twin-vehicle-classes.mjs, virtual firmware deployment planning in lab/virtual-hardware.mjs (virtualFirmwareDeploymentPlan, virtual board targets), deployment records with configuration hashes in services/runtime-session-manager.mjs and virtual ECU configuration in lab/w3-devws-virtual-ecu.mjs. Covered by tests/virtual-hardware-deployment.test.mjs, tests/runtime-session-manager.test.mjs. Declarative plans only; no physical flashing authority.

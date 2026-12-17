@@ -1,0 +1,4 @@
+BLD-024 -- Implement binary size reporting.
+Internal executed evidence (recorded local observation 2026-12-17, Windows x64 host), not acceptance, qualification or physical certification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+tools/source_build.py records artifactBytes and artifactSha256 for every fixture build result (direct and CMake), reporting the built binary size in the build evidence; lab/w3-devws-virtual-ecu.mjs carries application artifact sizeBytes in the simulated deployment log. Recorded local observation: debug fixture artifact 753 bytes and CMake release artifact 733 bytes reported, acceptance NOT RUN. Scope: byte-size recording within build evidence for fixed fixtures and simulated deployment metadata; no section-wise (text/data/bss) size reports and no physical binary analysis.

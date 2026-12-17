@@ -1,0 +1,4 @@
+AI-018 -- Secret and sensitive-data protection
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Secret and sensitive-data protection implemented via secret-pattern redaction and provider-credential exclusion in core/assistant-policy.mjs (redact), refused sensitive questions and documents in core/assistant-context.mjs, and credential isolation in services/assistant-broker.mjs. Heuristic detection is not comprehensive DLP; users must not select secrets into context.

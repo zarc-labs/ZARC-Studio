@@ -1,0 +1,4 @@
+AST-022 -- Implement safety boundaries.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+lab/safety-project.mjs safety items carry explicit boundary fields validated by validateSafetyProject(); docs/agent04-safety-project.md documents the bounded concept records. Concept-level boundaries only; no certification claim.

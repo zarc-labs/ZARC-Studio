@@ -1,0 +1,4 @@
+DIA-022 -- Implement diagnostic audit trails.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+diagnostics/review.mjs volatile audit operations; lab/security-events.mjs createEventLog; session records.

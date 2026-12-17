@@ -1,0 +1,4 @@
+PRO-020 -- Demonstrate source debugging.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+tools/native_debug_session.py bounded GDB/MI session with tests/test_native_debug_session.py; LSP-backed navigation and rename (tools/native_development.py, core/semantic-rename.mjs).

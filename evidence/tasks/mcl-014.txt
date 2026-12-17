@@ -1,0 +1,4 @@
+MCL-014 -- Implement time-aligned signal comparison.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Time-aligned signal comparison implemented in lab/measurement.mjs compareRuns with explicit caller-declared equivalent elapsed-clock origins, and lab/measurement-advanced.mjs synchronizeSignals and compareSessionSummaries (docs/signals.md). No inferred clock mapping. Covered by tests/measurement-advanced.test.mjs.

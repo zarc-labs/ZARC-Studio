@@ -1,0 +1,4 @@
+EXT-020 -- Test provider SDK
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Test provider SDK implemented as the test-provider plugin kind in lab/w3-plugin-host.mjs, which remains explicitly descriptor-only until a backing runtime surface exists; the executable test surface ships in lab/w3-test-execution.mjs and tools/w3-test-run.mjs. No test plugin code executes.

@@ -1,0 +1,23 @@
+ACC-032 — Generate a final acceptance report.
+PHASE 36 — FINAL END-TO-END ACCEPTANCE. Implementation record; not acceptance or qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Recorded: 2026-12-17
+
+Implemented artefacts:
+  - tools/completion-dashboard.py — deterministic completion/evidence dashboard publication (docs/completion-dashboard.md, evidence/completion-dashboard.json).
+  - docs/e2e-demonstration-assessment-phase-t.md — step-by-step end-to-end demonstration assessment.
+  - docs/integrated-engineering-closure.md — integrated engineering closure report.
+  - docs/qa/wp10/2026-12-13-initial/release-readiness.md — release-readiness report (decision HOLD until gates pass).
+  - docs/governance/engineering-closure-status.md — closure status report.
+
+Reproduce:
+  python tools/completion-dashboard.py --check
+  python tools/maturity.py
+
+Recorded evidence already in this repository:
+  - docs/completion-dashboard.md
+  - evidence/completion-dashboard.json
+
+Note: Report generation is implemented; the final acceptance verdict itself requires owner sign-off and remains NOT RUN.
+
+Scope: this file records that the implementation for the task above exists at the revision stated. Per the task register rules in tools/tasks.py, IMPLEMENTED means code exists; it is not a TESTED verdict, not product acceptance and not physical qualification. Product acceptance remains NOT RUN until a reviewer executes the recorded commands and signs the result.

@@ -1,0 +1,7 @@
+PER-019 — Measure large-artifact handling
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: bounded artifact handling is enforced across the stack — MAX_ASSET_BYTES 8 MiB (lab/renderer.mjs), MAX_PROJECT_BYTES 2 MB (lab/project.mjs), MAX_FILE 16 MB / MAX_TOTAL 128 MB (tools/measurement-archive.mjs), 2 MB scenario cap (tools/simulation-headless.mjs), twin portable byte limit (lab/digital-twin.mjs); tools/de-arch-scale-benchmark.mjs and tools/de-project-load-benchmark.mjs measure the maximum admitted large model/document.
+Recorded runs: evidence/w6-arch-scale-20261216.json, evidence/w6-project-load-20261216.json.
+Tests: node --test tests/measurement-archive.test.mjs tests/de-perf-arch-scale.test.mjs.
+Scope: bounded in-process handling at declared ceilings; not storage-system or hardware qualification.

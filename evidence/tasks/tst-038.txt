@@ -1,0 +1,4 @@
+TST-038 -- Implement test report generation
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Test report generation implemented in lab/w3-test-report.mjs renderReportMarkdown and renderReportJson which produce deterministic byte-identical output from recorded outcomes. Reports carry execution summary, basis breakdown, kind breakdown, per-case outcomes, coverage, and limitations. Tests: tests/w3-test-report.test.mjs validates report purity and honest labelling.

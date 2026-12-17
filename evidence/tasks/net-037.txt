@@ -1,0 +1,4 @@
+NET-037 -- Implement PCAP/PCAPNG interoperability.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+lab/comm-pcap.mjs bounded PCAP reader/writer (CAN/Ethernet link types, microsecond/nanosecond magic, byte-swap handling); FORMAT_REGISTRY records PCAP BOUNDED. PCAPNG is not part of the bounded subset; no full-specification conformance claim.

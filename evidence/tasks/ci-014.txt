@@ -1,0 +1,8 @@
+CI-014 -- Implement secrets protection
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Secrets protection is implemented across CI configuration and code boundaries.
+- Audited this session across all 23 workflow files: every checkout step sets persist-credentials: false (24 checkout occurrences across 22 files; main-verification-pilot.yml performs no checkout); no workflow references the secrets.* context anywhere (grep audit at revision 023870b682ff86aac643420deb23951db187f95c returned zero hits).
+- Workflow-level permissions are contents: read everywhere; the only escalation is the information-site publish job (pages: write, id-token: write), gated by a publication-scope step.
+- In code: core/assistant-policy.mjs redact() withholds pattern-matched sensitive artifacts; lab/security-events.mjs refuses secrets in identity fields; lab/security-store.mjs never records plaintext.
+- tests/de-secrets.test.mjs asserts secret-free records (scoped run passed).

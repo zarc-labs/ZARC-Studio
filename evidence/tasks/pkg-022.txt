@@ -1,0 +1,4 @@
+PKG-022 -- Test clean installation.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Clean installation tested: docs/governance/prog-c/C15-track-report.md records the executed clean-installation audit — npm ci --ignore-scripts run in a clean worktree ("added 1 package in 3m", exit 0) followed by node tools/graphics-dependency.mjs --check against the installed tree (exit 0). The clean-install path is documented in docs/getting-started.md and published in the public-site distribution panel, whose honest wording and reference integrity are enforced by tests/distribution-public-site.test.mjs. Installation on a clean supported end-user system (ACC-001) remains open; this evidence covers the repository clean-install path only.

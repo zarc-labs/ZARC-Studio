@@ -1,0 +1,4 @@
+AST-007 -- Hardware component modeling
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Hardware component modeling in lab/architecture-model.mjs with ECU, sensor and actuator representation.

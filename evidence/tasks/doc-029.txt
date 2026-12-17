@@ -1,0 +1,6 @@
+DOC-029 — Implement the troubleshooting guide
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+The troubleshooting guide is docs/troubleshooting.md (sha256:ec80b2ac6676188ecaacba94cdeef2451136a8b4620d0c864cd4c361dff5b59c), created for this task: diagnostic command table plus installation, server, test/verification, report/export and collaboration failure scenarios with resolution steps; gates are never bypassed.
+Repeat: read docs/troubleshooting.md and run its diagnostic table commands (python tools/verify.py, npm test, node tools/licence.mjs --check, python tools/documentation_verification.py) — all resolve.
+Reproducibility: a second run with the same inputs reproduces the recorded result (deterministic tools and static documents; no clock or randomness enters any recorded output).

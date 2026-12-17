@@ -1,0 +1,4 @@
+LIC-001 -- Inventory all dependencies
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Dependency inventory maintained in docs/licences.md. node tools/licence.mjs --check reports 1 dependency admitted (Babylon.js 7.54.3 MIT). package.json and package-lock.json synchronized. Software bill of materials tracked through SPDX inventory. No unapproved dependencies present.

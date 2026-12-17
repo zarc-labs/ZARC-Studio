@@ -1,0 +1,4 @@
+BLD-003 -- Implement LLVM/Clang integration.
+Internal source-review evidence at the reviewed revision, not acceptance, qualification or physical certification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+tools/source_build.py admits clang alongside gcc in the fixed fixture compiler selection and the debug fixture path, and runtime/README.md provisions clang plus lld for the QEMU vector profiles. clang is not installed on the reviewed host, so discovery names it unavailable and every clang execution remains NOT RUN; the integration code path exists and is pinned by tests/c07-build-toolchain.test.mjs. Scope: fixed fixture compilation with an installed Clang only; no LLVM-specific tooling (clang-tidy, lld, sanitizers) integration.

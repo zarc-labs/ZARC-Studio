@@ -1,0 +1,6 @@
+DOC-030 — Implement hardware compatibility documentation
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+The hardware compatibility documentation is docs/hardware-compatibility-inventory.md (sha256:6abc2621bc4c6838c4deaa65c425aef70075a1f643cb4cf6cc3c591d9cae0604) projected by tools/hardware_compatibility.py (sha256:1b2be950c488954bcdae9b5317d5b4977f00869eb14c88830627a2476989fda9), with docs/host-support-matrix.md (sha256:21cf087a302557b4f8ae61d84f37159cb79c1bc9f5d3d077d03dc83b9f1579df) for platform support. Every candidate starts unqualified; no physical hardware claim is made.
+Repeat: python tools/hardware_compatibility.py — deterministic, read-only; compare its output across runs.
+Reproducibility: a second run with the same inputs reproduces the recorded result (deterministic tools and static documents; no clock or randomness enters any recorded output).

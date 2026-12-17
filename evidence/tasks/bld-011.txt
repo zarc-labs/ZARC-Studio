@@ -1,0 +1,4 @@
+BLD-011 -- Implement target-specific compiler profiles.
+Internal source-review evidence at the reviewed revision, not acceptance, qualification or physical certification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+runtime/bridge.py selects the compiler per admitted board target (ARM vs RV32 cross compilers under the pinned Zephyr variant); lab/virtual-hardware.mjs binds each virtual board to a processorProfile (isa/core/acceleration) and bridgeProfile; lab/w3-devws-workspace.mjs defines closed BUILD_PROFILES (debug/release/test descriptors) with bounded toolchain identifiers and build-task descriptors whose execution stays NOT RUN. Scope: a fixed profile vocabulary mirroring the admitted bridge profiles and workspace descriptors; no general per-target compiler profile editor or arbitrary flag injection.

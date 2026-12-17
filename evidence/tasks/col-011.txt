@@ -1,0 +1,4 @@
+COL-011 -- Activity history
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Activity history implemented as the durable ordered collaboration event ledger in services/collaboration-metadata.mjs (sequence-numbered, idempotent, actor-attributed events with conflict detection) surfaced as activity and workflow history in services/collaboration.mjs and the collaboration UI.

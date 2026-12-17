@@ -1,0 +1,4 @@
+PRO-018 -- Demonstrate application portability.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Portable project lifecycle (named creation, validated open, configuration-only export; docs/feature-status.md, tests/w3-project-lifecycle.test.mjs); tools/project-migration.mjs version admission preview; lab/architecture-model.mjs portableTopology().

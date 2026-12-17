@@ -1,0 +1,4 @@
+EVD-002 — Implement immutable evidence identifiers.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Immutable evidence identifiers are enforced through requirements/evidence.json, where each record carries a unique verification_id (e.g. V-STU-GOV-001, V-STU-GOV-002) pinned to exact source file hashes and tree digests. tools/register.py validates that every evidence record has a well-formed verification_id and rejects duplicate or dangling identifiers. lab/w3-data-platform.mjs enforces immutable record IDs in the in-memory store (ident function rejects malformed or duplicate identifiers). The evidence.json note documents that prior records are preserved in Git history and never overwritten, ensuring identifier immutability across revisions.

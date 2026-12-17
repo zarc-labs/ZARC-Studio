@@ -1,0 +1,4 @@
+NET-001 -- Common communication adapter API
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Communication adapter API implemented across lab/comm-*.mjs modules: comm-can.mjs, comm-lin.mjs, comm-mqtt.mjs, comm-doip.mjs, comm-bus.mjs, comm-network.mjs, comm-a2l.mjs, comm-asc.mjs, comm-pcap.mjs, comm-playback.mjs, comm-compatibility.mjs, comm-exporters.mjs, comm-faults.mjs. Common bus abstraction in lab/comm-bus.mjs with signal semantics, units, timing and conversion support. Covered by tests in tests/ directory.

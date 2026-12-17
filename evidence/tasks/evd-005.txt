@@ -1,0 +1,4 @@
+EVD-005 — Implement artifact provenance.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Artifact provenance is tracked through lab/w3-data-platform.mjs provenance chains: every record carries a provenance object with source and derivedFrom fields (bounded to MAX_DERIVED_FROM=64), and the provenanceOf function walks the derivation graph to return the full ancestor chain. lab/retention-policy.mjs includes 'provenance-licence' as a recognized data class for expiry review. diagnostics/lifecycle.mjs carries a provenance field in lifecycle inspection reports. The w3-data-platform re-import path re-validates provenance on every load, ensuring provenance chains survive serialization round trips.

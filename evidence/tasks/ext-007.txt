@@ -1,0 +1,4 @@
+EXT-007 -- Extension dependency management
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Extension dependency management implemented as a closed policy: schemas/extension.schema.json and lab/extension-sdk-v1.mjs require empty permissions and dependencies for the signal-definitions capability, and lab/extension-lifecycle.mjs provides explicit declarative conversion adapters with validated signal mappings between admitted package versions. No implicit dependency resolution or executable loading exists.

@@ -1,0 +1,8 @@
+SEC-003 -- Threat modeling
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Threat modeling is maintained as documented boundary and risk analysis.
+- docs/trust.md defines the trust model: local synthetic prototype only, no physical vehicle commands, no executable vendor plugins, no remote processing or data upload, default-deny external transfer, schema validity is not package trust.
+- docs/risks.md records 12 risks (R01-R12) each with mitigation and residual state; no residual risk accepted.
+- docs/security-review-phase-n.md assesses the threat surface across core/, lab/, services/, runtime/, desktop/, cli/: input validation, file admission, network security, runtime isolation, dependency integrity, plugin boundaries, audit trails, secret management, error handling and recovery, with a gap analysis against SEC-001..SEC-032.
+Limitation: no executable threat-modeling tool (STRIDE/DREAD automation); the model is document-level and reviewed per phase.

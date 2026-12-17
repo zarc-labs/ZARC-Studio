@@ -1,0 +1,4 @@
+EVD-006 — Implement signature support.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Signature support is implemented in two surfaces. lab/security-store.mjs signs configuration records with HMAC-SHA-256 over canonical JSON (sorted keys at every depth, no whitespace) using the platform WebCrypto subtle API. The canonical serialization ensures two structurally equal configurations always produce byte-identical signatures. requirements/artifact-signature.mjs provides detached RSA-PSS/SHA-256 signature verification (2048-4096 bit profile, saltLength=32) for external artifact signing. studio/digital-twin.mjs imports signed datasets with operator-pinned public-key fingerprints, recording the signature evidence without claiming independent source trust.

@@ -1,0 +1,4 @@
+DAT-017 -- Implement data import and export.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+lab/measurement.mjs JSON/CSV import/export; lab/w3-data-platform.mjs canonical exportText/restoreDataStore (fail-closed).

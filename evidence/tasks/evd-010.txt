@@ -1,0 +1,4 @@
+EVD-010 — Implement evidence versioning.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Evidence versioning is implemented through lab/w3-data-platform.mjs versioned schemas (DATA_RECORD_SCHEMA and DATA_EXPORT_SCHEMA with explicit version numbers). lab/extension-lifecycle.mjs provides version coexistence with explicit conversion adapters and semver-aware ranking (major*1e12+minor*1e6+patch). core/schema.mjs SchemaRegistry enforces that documents are admitted only when their name and integer version are registered, and that they reach a newer version only through a registered step function — there is no best-effort upgrade and unregistered versions are refused. tools/project-migration.mjs uses SchemaRegistry.migrate for explicit offline migration admission with source and candidate SHA-256 digests.

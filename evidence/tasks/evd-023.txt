@@ -1,0 +1,4 @@
+EVD-023 — Implement supplier evidence export.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Supplier evidence export is implemented through lab/w3-data-platform.mjs exportText, which produces canonical JSON with fixed field order and byte-size bounds (MAX_EXPORT_BYTES=8000000). The export is fail-closed: re-import re-validates every field including provenance chains. studio/digital-twin.mjs provides asset registry export (exportText), retained observation export and assembly geometry review export as downloadable JSON files. diagnostics/export.mjs bundleDiagnosticResults exports a bounded diagnostic results bundle (zarc-studio.diagnostic-results/1) with explicit information class per section and provenance notes. All export paths refuse oversized content and never claim acceptance.

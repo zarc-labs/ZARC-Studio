@@ -1,0 +1,8 @@
+SEC-011 -- Dependency vulnerability reporting
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Dependency vulnerability reporting is executed against the admitted dependency surface.
+- npm audit executed this session at revision 023870b682ff86aac643420deb23951db187f95c: "found 0 vulnerabilities".
+- Single admitted production dependency: babylonjs 7.54.3 (docs/licences.md; node tools/licence.mjs --check this session: "1 dependencies admitted; docs/licences.md is current").
+- package-lock.json pins resolved URL and integrity; docs/software-bill-of-materials.json records the lockfile sha256.
+Limitation: no continuous automated scanning workflow (Dependabot/renovate audit job) is wired into CI; docs/security-review-phase-n.md section 4.3 records this as the primary open gap. A Dependabot PR (#1377) exists on the repository.

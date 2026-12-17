@@ -1,0 +1,20 @@
+QA-011 — Perform data integrity review.
+PHASE 35 — GLOBAL PRODUCT HARDENING. Implementation record; not acceptance or qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Recorded: 2026-12-17
+
+Implemented artefacts:
+  - services/storage.mjs — project storage service.
+  - lab/retention-policy.mjs, lab/twin-persistence.mjs — retention and persistence models.
+  - tools/w2-file-store.mjs — bounded, closed-shape persistence helpers (append-only diagnostic history, calibration datasets).
+  - tests/storage.test.mjs, tests/retention-policy.test.mjs, tests/project-artifacts.test.mjs, tests/workspace-persistence-scope.test.mjs, tests/project-autosave.test.mjs, tests/historical-manifest.test.mjs — integrity regression.
+  - docs/project-storage.md, docs/criterion-evidence-provenance.md — storage and provenance documentation.
+  - docs/security-review-phase-n.md — backup/recovery chain preserving data integrity (recorded review).
+
+Reproduce:
+  node --test tests/storage.test.mjs tests/retention-policy.test.mjs tests/project-artifacts.test.mjs tests/workspace-persistence-scope.test.mjs tests/project-autosave.test.mjs tests/historical-manifest.test.mjs
+
+Recorded evidence already in this repository:
+  - docs/project-storage.md
+
+Scope: this file records that the implementation for the task above exists at the revision stated. Per the task register rules in tools/tasks.py, IMPLEMENTED means code exists; it is not a TESTED verdict, not product acceptance and not physical qualification. Product acceptance remains NOT RUN until a reviewer executes the recorded commands and signs the result.

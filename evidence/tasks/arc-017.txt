@@ -1,0 +1,4 @@
+ARC-017 -- Configuration management
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Version-1 config per directory with revision digests, lock, fsync and recovery in services/storage.mjs. Schema registry in core/schema.mjs. Data flow documented in docs/architecture.md (preview then validation then commit then audit then snapshot). Covered by tests/storage.test.mjs.

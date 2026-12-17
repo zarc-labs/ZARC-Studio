@@ -1,0 +1,4 @@
+BLD-029 -- Implement SBOM generation.
+Internal executed evidence (recorded local observation 2026-12-17, Windows x64 host), not acceptance, qualification or physical certification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+tools/w3-delivery-sbom.mjs derives a deterministic SBOM from the admitted package-lock.json inventory plus the root package.json license declaration: components sorted by name, lockfile digest bound, resolved locations and integrity carried, dependency licenses reported UNDECLARED_IN_LOCKFILE rather than invented. Recorded local observation: SBOM generated with 1 component and the lockfile digest bound, no release or qualification claim. Scope: Node dependency inventory only; no SPDX/CycloneDX export and no native toolchain or transitive firmware SBOM.

@@ -1,0 +1,4 @@
+PKG-004 -- Implement Windows installer.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Windows installer implemented in tools/package-native.py as an unsigned NSIS user-level candidate installer: per-revision install directory under the per-user LOCALAPPDATA ZARC-Studio-Candidate tree, refusal of an already existing destination (Abort emitted before any file copy), a per-revision desktop shortcut, and an exact-file uninstaller. Executed generator regression: tests/test_native_package.py::test_windows_candidate_installs_are_revision_isolated (asserts the install directory, the refusal path, shortcut handling and the absence of recursive directory removal). Coexistence rules documented in docs/wp03-native-release-verification.md ("Windows candidate coexistence"). The installer is unsigned and unqualified; actual Windows install execution remains pending (ACC-001 NOT_STARTED).

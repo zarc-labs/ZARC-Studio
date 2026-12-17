@@ -1,0 +1,4 @@
+EVD-024 — Implement OEM evidence import.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+OEM evidence import is implemented through lab/w3-data-platform.mjs fail-closed re-import, which re-validates every field of an exported store including provenance chains, refusing any malformed or unsupported record. studio/digital-twin.mjs provides signed dataset import (verifyArtifactSignature against operator-pinned key), DBC hierarchy import (fromDbc, imports declared participants/messages/signals only), glTF/GLB geometry import (bounded local reader for admitted OEM assets) and KiCad netlist/PCB import. lab/gltf.mjs is a bounded local glTF 2.0/GLB reader for admitted OEM assets. All import paths refuse oversized or malformed input and never infer physical mapping or runtime values.

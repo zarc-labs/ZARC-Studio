@@ -1,0 +1,4 @@
+ARC-025 -- Hardware-independent execution
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Separate simulation/physical source modes documented in docs/architecture.md Interfaces section. Emulated vs native runtime profiles (qemu-vectors, renode-native, emulated fixtures) in desktop/ipc.mjs RUNTIME_PROFILES. Hardware compatibility in docs/hardware-compatibility-inventory.md, docs/host-support-matrix.md.

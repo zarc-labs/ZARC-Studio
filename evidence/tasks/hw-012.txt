@@ -1,0 +1,4 @@
+HW-012 -- Implement firmware verification.
+Internal source-review evidence at the reviewed revision, not acceptance, qualification or physical certification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+runtime/bridge.py `native_firmware` verifies retained firmware: Renode role firmware ELF digests and per-run UART capture digests must match the provider report with logical-state MATCH replay, and the QEMU path verifies retained zephyr.elf and uart.txt SHA-256 against the provider report; desktop/build-evidence.mjs `verifyBuildArtifacts` re-hashes retained ECU artifacts against the pinned manifest under a bounded budget. Scope: digest verification of retained build/capture artifacts within the trusted bridge; not signature-based firmware authentication, and firmware execution remains NOT RUN on this host.

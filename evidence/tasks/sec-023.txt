@@ -1,0 +1,8 @@
+SEC-023 -- Security audit logs
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Security audit logs are implemented as a bounded, redacted event log.
+- lab/security-events.mjs (STU-SAFE-004): records sequence, at, kind (security/configuration), actor, subject, outcome (permitted/refused/failure) and optional detail; capacity bounded (default 256, max 4096) with a dropped counter reported in every snapshot; identity fields refuse secrets; detail values are redacted, limited to reason/reference keys of 512 characters.
+- lab/w3-security-gate.mjs reuses the same log so every gate decision (PERMITTED/REFUSED) is recorded with its reason.
+- tests/security-events.test.mjs passed in the scoped run.
+Limitation: in-memory only; no persistent append-only audit store and no external log shipping (shipping would violate the local-first boundary in docs/trust.md).

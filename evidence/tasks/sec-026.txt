@@ -1,0 +1,8 @@
+SEC-026 -- Remediation tracking
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Remediation tracking is implemented through issue-register snapshots and prioritized review records.
+- tools/de-issue-register.mjs performs a systematic read-only gh issue list survey across zarc-labs/ZARC, zarc-labs/ZARC-Studio and zarc-labs/OAIF; unavailable or unauthenticated surveys are recorded verbatim per repository, never silently skipped. Snapshot: docs/governance/audit-snapshots/issue-register-2026-12-16.json.
+- docs/security-review-phase-n.md section 8 keeps the prioritized remediation plan with SEC item references (Priority 1 critical through Priority 4 backlog).
+- docs/governance/engineering-closure-status.md and the cr-007/008/009 direction JSONs track owner decisions on remediation scope.
+- requirements/tasks.json tracks per-task status including honest blockers (BLOCKED requires a blocker statement; enforced by tools/tasks.py).

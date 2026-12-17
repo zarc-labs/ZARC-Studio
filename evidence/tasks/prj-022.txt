@@ -1,0 +1,4 @@
+PRJ-022 -- Project-sharing packages
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+tools/project-sharing-package.mjs canonical config-only zarc-studio.project-sharing/1 package with independently supplied SHA-256, byte cap, exact-member validation. Labeled tests: tests/project-sharing-package.test.mjs (2 PRJ-022 tests). docs/project-sharing-package.md present.

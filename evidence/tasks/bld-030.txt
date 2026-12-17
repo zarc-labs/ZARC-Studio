@@ -1,0 +1,4 @@
+BLD-030 -- Implement build provenance.
+Internal source-review evidence at the reviewed revision, not acceptance, qualification or physical certification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+tools/project_build.py retains a studio-build.json provenance report (source revision, Studio revision, project/topology/report SHA-256, node counts, tool SHA-256 identities, progress checkpoint digest) and re-verifies input digests before and after; runtime/bridge.py attaches bridge_provenance (Zephyr commit, SDK version, tool identities with versions, containment mode, source commit) to firmware reports; desktop/ipc.mjs reconciles runtime result provenance (profile, source revision, provider digest) before publishing. Scope: provenance recording for trusted local executions; no remote attestation, supply-chain certification or signed provenance.

@@ -1,0 +1,4 @@
+DBG-024 -- Execution timeline
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Execution timeline implemented across three surfaces: lab/measurement.mjs eventTimeline (chronological event sequence within one clock domain, with optional kind filtering, over retained measurement events); diagnostics/view.mjs buildTraceTimeline (chronological trace timeline for synthetic diagnostic datasets that separates timestamped communication events from untimed faults and never fabricates timestamps — covered by tests/trace-timeline.test.mjs); lab/w3-sim-execution.mjs timeline frames (bounded per-step wallDeltaMs, logicalMs and simulationTimeMs records). Implementation record only; no execution against this task is claimed. Scope: deterministic recorded/synthetic timelines; no live wall-clock execution timeline.

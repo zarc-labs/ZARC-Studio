@@ -1,0 +1,4 @@
+PRJ-015 -- Implement project import conflict handling.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+services/collaboration-artifacts.mjs fails closed with CONFLICT on revision/SHA mismatch during shared artifact import and requires explicit compare-and-resolve; services/collaboration-http.mjs maps CONFLICT to HTTP 409; lab/project.mjs rejects workspace snapshot name collisions; cli/project-git-status.mjs counts conflicted entries. Bounded conflict detection with explicit resolution; no automatic merge claim.

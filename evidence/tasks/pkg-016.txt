@@ -1,0 +1,4 @@
+PKG-016 -- Implement uninstallation.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Uninstallation implemented in the generated Windows candidate installer: the NSIS uninstaller removes only its own enumerated files and its own desktop shortcut, each revision keeps its own uninstaller, and conditional association cleanup ensures an older uninstaller never removes a newer candidate (docs/wp03-native-release-verification.md "Windows candidate coexistence"). Executed generator regression asserts the per-revision layout and the absence of recursive directory removal (tests/test_native_package.py::test_windows_candidate_installs_are_revision_isolated). Project-level removal exists in cli/main.mjs (project.uninstall). Actual Windows uninstall execution is not asserted and remains pending.

@@ -1,0 +1,4 @@
+AST-026 -- Implement architecture change impact analysis.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+lab/architecture-model.mjs compareArchitecture(); docs/agent05-architecture-workbench.md coverage (AST-026).

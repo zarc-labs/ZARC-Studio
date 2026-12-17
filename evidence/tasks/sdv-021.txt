@@ -1,0 +1,4 @@
+SDV-021 -- Implement lifecycle event recording.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Lifecycle event recording implemented in lab/security-events.mjs (STU-SAFE-004 security and configuration event recording with mandatory redaction), lifecycle history in lab/extension-lifecycle.mjs and session state events in services/runtime-session-manager.mjs. Covered by tests/security-events.test.mjs.

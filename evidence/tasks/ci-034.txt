@@ -1,0 +1,8 @@
+CI-034 -- Verify all release artifacts against the exact released commit
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Release artifacts are verified against the exact released commit.
+- tools/qa-release-gate.mjs verifyArtifactBytes requires every artifact to declare the exact studioSha and upstreamSha (40-hex) matching the policy, plus a per-artifact sha256 matching the retained bytes; it refuses absent, changed, unsafe or symlinked files (O_RDONLY|O_NOFOLLOW-style opens, fstat size checks). Test passed this session.
+- tools/native-release.mjs enforces artifact filenames embedding the release sourceRevision prefix (zarc-studio-<rev12>-<target>-unsigned.<ext>) and binds the manifest to the 40-hex sourceRevision with sha256+inventorySha256 timing-safe comparison.
+- tests/qa-release-gate.test.mjs, native-release.test.mjs and release-record.test.mjs passed in this session's scoped run.
+Limitation: offline byte/manifest verification of unsigned candidates; CI authenticity attestation and signed releases remain open.

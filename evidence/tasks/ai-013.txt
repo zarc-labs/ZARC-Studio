@@ -1,0 +1,4 @@
+AI-013 -- Traceability gap identification
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Traceability gap identification implemented as the traceability handler in core/assistant-engineering.mjs over admitted requirement/trace records, reporting verification IDs, recorded evidence and declared gaps. Selected trace rows only; independent integrity checks remain required.

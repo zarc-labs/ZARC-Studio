@@ -1,0 +1,4 @@
+TST-012 -- Implement conformance testing
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Conformance testing implemented through contract descriptor generation in lab/w3-test-model.mjs generateCases which derives payload-rejects-unknown, payload-rejects-missing-required, and payload-accepts-empty assertions per contract unit. These probe schema conformance. Tests: tests/w3-test-model.test.mjs validates conformance case derivation.

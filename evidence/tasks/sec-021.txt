@@ -1,0 +1,9 @@
+SEC-021 -- Least-privilege execution
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Least-privilege execution is enforced across runtime, desktop and CI.
+- runtime/bridge.py: bubblewrap containment with --unshare-pid, --unshare-net, --die-with-parent; namespace_ready() verifies actual namespace difference via /proc/self/ns; process-group supervision with SIGTERM then SIGKILL escalation; output directories created 0o700 outside both source checkouts.
+- desktop/main.mjs: loopback-only binding (127.0.0.1), host-header and remote-address checks, same-origin enforcement, strict CSP, bounded body (64KB), connections (16) and timeouts.
+- services/storage.mjs and runtime/bridge.mjs: O_NOFOLLOW, realpath canonicalization, path traversal refusal, size bounds.
+- CI audited this session: every workflow declares permissions contents:read (the sole escalation is the information-site publish job's pages:write/id-token:write); every checkout sets persist-credentials: false; no workflow references secrets.*.
+- Extensions are declarative-only (executable: false).

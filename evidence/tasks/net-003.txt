@@ -1,0 +1,4 @@
+NET-003 -- Implement SocketCAN integration.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+lab/comm-pcap.mjs bounded PCAP reader/writer with SocketCAN packet types; tests/de-comm-playback.test.mjs covers playback. Bounded subset; no live bus claim.

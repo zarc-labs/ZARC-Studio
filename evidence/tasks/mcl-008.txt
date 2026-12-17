@@ -1,0 +1,4 @@
+MCL-008 -- Implement signal filtering.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Signal filtering implemented in lab/measurement-analysis.mjs filterMeasurement (time window and quality filter) and lab/measurement-advanced.mjs filterSeries (moving average and bounded filters); createSignalView applies the same quality filter. Covered by tests/measurement-analysis.test.mjs and tests/measurement-advanced.test.mjs.

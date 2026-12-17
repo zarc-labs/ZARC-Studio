@@ -1,0 +1,4 @@
+TST-037 -- Implement test environment provenance
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Test environment provenance implemented through configuration environment field (lab/w3-test-model.mjs createTestConfiguration) and evidence provenance in collectEvidence which states sourceDigestsAsserted=false with explanatory note. Report carries campaign metadata. Tests: tests/w3-test-execution.test.mjs, tests/w3-test-report.test.mjs validate provenance recording.

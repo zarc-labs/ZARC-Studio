@@ -1,0 +1,20 @@
+QA-026 — Validate every supported export format.
+PHASE 35 — GLOBAL PRODUCT HARDENING. Implementation record; not acceptance or qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Recorded: 2026-12-17
+
+Implemented artefacts:
+  - tests/de-format-csv.test.mjs, tests/de-format-json.test.mjs, tests/de-format-yaml.test.mjs, tests/de-format-xml.test.mjs, tests/de-format-cheader.test.mjs — export round-trip validation.
+  - tests/de-arxml-write.test.mjs — ARXML export.
+  - tests/project-sharing-package.test.mjs — engineering project export package.
+  - tests/w3-delivery-package.test.mjs — delivery package export.
+  - tests/de-scene-binary.test.mjs — binary scene export.
+  - tools/project-sharing-package.mjs, tools/w3-delivery-package.mjs, lab/comm-exporters.mjs — export implementations.
+
+Reproduce:
+  node --test tests/de-format-csv.test.mjs tests/de-format-json.test.mjs tests/de-format-yaml.test.mjs tests/de-format-xml.test.mjs tests/de-format-cheader.test.mjs tests/de-arxml-write.test.mjs tests/project-sharing-package.test.mjs tests/w3-delivery-package.test.mjs tests/de-scene-binary.test.mjs
+
+Recorded evidence already in this repository:
+  - docs/agent06-standards.md
+
+Scope: this file records that the implementation for the task above exists at the revision stated. Per the task register rules in tools/tasks.py, IMPLEMENTED means code exists; it is not a TESTED verdict, not product acceptance and not physical qualification. Product acceptance remains NOT RUN until a reviewer executes the recorded commands and signs the result.

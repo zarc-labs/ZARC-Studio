@@ -1,0 +1,9 @@
+SEC-019 -- Secure update verification
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Secure update verification is implemented through registered migrations and release-manifest binding.
+- core/schema.mjs: versioned document contracts; a document is admitted only when its name and integer version are registered and reaches a newer version only through a registered step. There is no best-effort upgrade: an unregistered version is refused, which keeps a silently reinterpreted file out of the project.
+- tools/native-release.mjs: candidate-channel release manifests require a monotonically bounded sequence, issuedAt/expiresAt (90-day life), a 40-hex sourceRevision and per-artifact sha256+inventorySha256; filenames must embed the release revision prefix.
+- contracts/contract-package.mjs integrity pins.
+- Scoped security/CI test execution this session (node --test tests/security-events.test.mjs w3-security-gate.test.mjs de-secrets.test.mjs de-secure-comms.test.mjs de-secure-config.test.mjs w3-delivery-sbom.test.mjs qa-release-gate.test.mjs native-release.test.mjs release-record.test.mjs ci-main-consolidation.test.mjs collaboration-tls.test.mjs collaboration-credentials.test.mjs collaboration-integrity.test.mjs zarc-contract-package.test.mjs extension-schema-parity.test.mjs licence.test.mjs licence-policy.test.mjs requirement-evidence-chain.test.mjs): 105 passed, 0 failed, 0 skipped. (release-record and native-release cases included).
+Limitation: no automatic update delivery mechanism; artifacts are unsigned candidates and no installation is executed.

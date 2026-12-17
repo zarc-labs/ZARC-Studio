@@ -1,0 +1,4 @@
+AI-026 -- AI provider configuration and cost controls
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Provider configuration and cost controls implemented in services/assistant-broker.mjs (maxRequests, maxOutputTokens, maxInputBytes, timeout, budgetMicros/reservationMicros/currency reservation budget, ZARC_AI_* environment configuration) and core/assistant-model-admission.mjs admission expiry. Provider billing remains provider-reported and is not independently verified.

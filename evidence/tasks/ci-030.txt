@@ -1,0 +1,7 @@
+CI-030 -- Verify branch protection and required review configuration
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Branch protection and required review configuration were verified this session; the result is recorded honestly.
+- In-repo controls implemented: CODEOWNERS automatically requests @zarc-labs/maintainers review for /core/, /lab/, /runtime/, /desktop/, /diagnostics/, /services/, /requirements/, /architecture/, /tests/, /tools/, /.github/workflows/, GOVERNANCE.md, CONTRIBUTING.md, CODE_OF_CONDUCT.md and SECURITY.md; GOVERNANCE.md assigns branch protection and release management to maintainers; .github/pull_request_template.md routes review.
+- Executed this session: gh api repos/zarc-labs/ZARC-Studio/branches/main/protection returned HTTP 404 "Branch not protected" - remote branch protection and required-review configuration are NOT currently enabled on main.
+- Finding recorded: review routing exists in-repo; enabling protection/required reviews on the repository side is an open operational owner action. This record reports the verified state and does not claim protection is active. docs/local-integration-preflight.md likewise records branch protection as outside the local preflight scope.

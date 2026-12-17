@@ -1,0 +1,4 @@
+ARC-030 -- Implement and test the architectural foundation
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+14 layers, 736 classified files, 1295 edges enforced by tools/architecture.py. Refuses illegal imports, undeclared files, cycles, drifted _planned entries. Environment-neutral core/ layer. ADR-001 documents the enforcement model. Covered by tests/architecture.test.mjs including eleven refusal cases. python tools/architecture.py exits 0 with publication consistent.

@@ -1,0 +1,4 @@
+PRO-016 -- Build representative virtual ECUs.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+diagnostics/virtual-ecu.mjs virtual diagnostic ECU models; lab/virtual-hardware.mjs boards qemu-cortex-m3/renode-four-role/nucleo_h743zi/arm64-virt; lab/w3-swa-model.mjs SWA node models.

@@ -1,0 +1,4 @@
+REL-022 -- Generate hardware compatibility matrix.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Hardware compatibility matrix generated: docs/hardware-compatibility-inventory.md (CTL-011) is the deterministic digest-bound view produced by tools/hardware_compatibility.py with refusal-path tests (tests/test_hardware_compatibility.py); docs/host-support-matrix.md plus tools/host-support-matrix.mjs report the six candidate hosts (Linux, Windows, macOS on x86-64 and ARM64) with qualifiedHosts 0; tools/w3-delivery-platform-support.mjs emits the derived platform-support declaration (docs/platform-support-declaration.json, tests/w3-delivery-platform-support.test.mjs). Every candidate starts unqualified; no hardware is selected, accessed or qualified.

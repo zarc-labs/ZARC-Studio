@@ -1,0 +1,4 @@
+REL-004 -- Verify all applicable clause dispositions.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Applicable clause disposition verification implemented: requirements/upstream-applicability.mjs computes an exact-byte-identity applicability view over the upstream snapshot and Studio register (refusing stale or invalid bases); requirements/upstream-applicability.json holds the CANDIDATE_REVIEW ledger; docs/governance/audit-metadata-reconciliation.md records that all 426 upstream requirement and clause identities are represented once, with 47 partial candidate dispositions and 379 pending dispositions and no promotion; requirements/standards-applicability.json carries the standards applicability record.

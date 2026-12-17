@@ -1,0 +1,4 @@
+MCL-017 -- Implement FFT and frequency-domain analysis.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+FFT and frequency-domain analysis implemented in lab/measurement-analysis.mjs frequencySpectrum/measurementSpectrum as a bounded deterministic spectrum projection over admitted series. Covered by tests/measurement-analysis.test.mjs.

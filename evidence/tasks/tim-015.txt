@@ -1,0 +1,6 @@
+TIM-015 — Timing uncertainty reporting
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: studio/runtime-observation.mjs reports clock resolution fields (monotonic_clock_resolution_seconds, process_clock_resolution_seconds), correlation uncertainty_ms/drift_ppm values, and enumerates unmeasured quantities explicitly — physical_timing_uncertainty stays in the UNAVAILABLE list when it was not measured; host timing summaries carry the interpretation "No physical timing or acceptance".
+Tests: node --test tests/runtime-observation.test.mjs.
+Scope: uncertainty is reported from admitted records only; absent measurements remain visibly unavailable, never zero-filled.

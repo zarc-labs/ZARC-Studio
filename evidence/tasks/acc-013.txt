@@ -1,0 +1,17 @@
+ACC-013 — Debug the application.
+PHASE 36 — FINAL END-TO-END ACCEPTANCE. Implementation record; not acceptance or qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Recorded: 2026-12-17
+
+Implemented artefacts:
+  - tools/native_debug_session.py — native debug session workflow.
+  - tests/test_native_debug_session.py, tests/debug-coordination.test.mjs, tests/diag-session-start.test.mjs, tests/diagnostic-session.test.mjs, tests/native-session.test.mjs — debugging regression.
+  - docs/agent12-browser-qa.md — browser QA/debug journeys.
+
+Reproduce:
+  python -B -m unittest tests.test_native_debug_session -v
+  node --test tests/debug-coordination.test.mjs tests/diag-session-start.test.mjs tests/diagnostic-session.test.mjs
+
+Executed locally at this revision: python -B -m unittest tests.test_native_debug_session: OK at this revision (1 platform-dependent case skipped).
+
+Scope: this file records that the implementation for the task above exists at the revision stated. Per the task register rules in tools/tasks.py, IMPLEMENTED means code exists; it is not a TESTED verdict, not product acceptance and not physical qualification. Product acceptance remains NOT RUN until a reviewer executes the recorded commands and signs the result.

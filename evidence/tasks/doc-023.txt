@@ -1,0 +1,6 @@
+DOC-023 — Implement the user manual
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+The user manual is docs/user-guide.md (sha256:0a90a723cec5a3d94f2767f604aa8a3a5b394337826a4bf4d7c31a3db948cc85), with docs/getting-started.md as the entry guide. It describes existing Studio behaviour only (startup, workspaces, projects, signals, replay, collaboration) and makes no qualification claim.
+Repeat: read docs/user-guide.md and follow its commands (npm ci --ignore-scripts, npm start) — the documented behaviour is deterministic and loopback-only.
+Reproducibility: a second run with the same inputs reproduces the recorded result (deterministic tools and static documents; no clock or randomness enters any recorded output).

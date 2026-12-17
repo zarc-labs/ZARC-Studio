@@ -1,0 +1,4 @@
+STD-031 -- SPDX
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+SPDX license identifiers in docs/licences.md and SPDX inventory tracking.

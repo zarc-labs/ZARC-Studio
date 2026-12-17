@@ -1,0 +1,4 @@
+BLD-021 -- Implement compiler diagnostic parsing.
+Internal source-review evidence at the reviewed revision, not acceptance, qualification or physical certification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+desktop/build-evidence.mjs `inspectBuildLog` performs bounded purely textual severity parsing of retained build logs (error/warning/note counts, 8 MiB default cap, truncation flag, acceptance always NOT RUN); lab/w3-devws-workspace.mjs admits validated host/toolchain diagnostic results within bounded ranges; tools/native_development.py plus tools/w3-lsp-client.mjs carry clangd publishDiagnostics through the bounded LSP path. Scope: bounded counts, validation and lexical diagnostics; no full compiler diagnostic protocol parsing with source-range mapping or fix-it application.

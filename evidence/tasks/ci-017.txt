@@ -1,0 +1,9 @@
+CI-017 -- Implement evidence integrity gates
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Evidence integrity gates are implemented in the register and collection tooling.
+- tools/register.py marks an evidence record stale the moment a pinned source file changes; the verdict ladder (docs/verification.md) rejects unsupported acceptance and reserves ACCEPTED for named owner approval with a revision-bound manifest digest.
+- tools/w3-evidence-collect.mjs admits only measured per-test TAP outcomes from real runs; a failing test file exits non-zero; no source-digest binding is claimed there (that stays with the controlled register).
+- services/storage.mjs SHA-256 revision tracking and contracts/contract-package.mjs blob/digest pinning protect artefact integrity.
+- tests/requirement-evidence-chain.test.mjs and tests/safety-evidence-binding.test.mjs gate the chain; the scoped run passed requirement-evidence-chain.
+- Authoritative exact-main CI: Consolidated main verification run 50009669721, event push, conclusion success, headSha 023870b682ff86aac643420deb23951db187f95c (this exact revision), 2026-12-17T08:24:05Z: https://github.com/zarc-labs/ZARC-Studio/actions/runs/50009669721

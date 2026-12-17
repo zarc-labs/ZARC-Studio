@@ -1,0 +1,8 @@
+SIM-029 -- Implement applicable OpenSCENARIO interoperability.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: lab/scenario-openscenario.mjs bounded ASAM OpenSCENARIO 1.x import (entity declarations, Init spawn actions with worldPosition and Speed property, waypoint trajectories, standstill/moving/lessThan/greaterThan/equal Speed triggers; PARTIAL_SUBSET_IMPORT); tools/scenario-tool.mjs import-openscenario; tools/standards-xml.py OpenSCENARIO header metadata (STD-027).
+Refusal: OpenSCENARIO 2.x files (revMajor >= 2) are rejected with the recorded rationale rather than silently mis-parsed; out-of-subset constructs are recorded as ignored.
+Scoped verification (2026-12-17, Node v26.13.0, win32): node --test tests/agent06-xml-metadata.test.mjs -> 3/3 pass (OpenSCENARIO header fixtures) (2026-12-17).
+Recorded run: Recorded 2026-12-17: node tools/scenario-tool.mjs import-openscenario tests/fixtures/w2/mini-story.xosc -> 2 actors, ignored [CatalogReference, ShortOrLongAction]; revMajor=2 fixture refused with the stated 2.x rationale (exit 1).
+Limitations: Bounded 1.x subset, not OpenSCENARIO compliance; imported triggers become observational events with no actuation.

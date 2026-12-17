@@ -1,0 +1,4 @@
+COL-018 -- Optional self-hosted team services
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Optional self-hosted team services implemented in services/collaboration-http.mjs (explicitly enabled, TLS-capable self-hosted HTTP service with closed endpoint table), operator provisioning and configuration in cli/collaboration.mjs with collaboration/operator-config.example.json and credentials.example.json, and deployment regression in tests/collaboration-deployment.test.mjs and tests/collaboration-tls.test.mjs. No hosted availability claim is made.

@@ -1,0 +1,4 @@
+AI-004 -- Engineering-context retrieval
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Engineering-context retrieval implemented in core/assistant-context.mjs: bounded local-only corpus (createEngineeringCorpus) with SHA-256 digests, lexical chunk search and project adapters, with secret redaction on admission. Retrieval is bounded lexical indexing of explicitly imported documents, not arbitrary repository ingestion.

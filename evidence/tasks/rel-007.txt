@@ -1,0 +1,4 @@
+REL-007 -- Verify historical assessment integrity.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Historical assessment integrity verified: invalidated historical verdicts are preserved, not rewritten — evidence/historical-task-verdicts-invalidated-20261212.json, evidence/historical-si-motion-invalidated-20261212.json and evidence/historical/20261213-renderer-revalidation.json; docs/current-source-evidence-reconciliation.md records the exact source-file SHA-256 recheck of pinned evidence, the stale-record preservation and the return of affected requirements to DRAFT / NOT RUN with no criterion, method, digest, authority or approval rewritten and no validation check weakened.

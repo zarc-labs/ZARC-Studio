@@ -1,0 +1,4 @@
+DEV-023 -- Implement project-wide search and replacement.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+core/source-workbench.mjs searchWorkspace()/previewWorkspaceReplacement()/applyWorkspaceReplacement() with diff and line-change tracking; preview-then-apply guard.

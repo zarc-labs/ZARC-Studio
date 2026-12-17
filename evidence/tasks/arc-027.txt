@@ -1,0 +1,4 @@
+ARC-027 -- Scalability and performance budgets
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Benchmark infrastructure exists: tools/de-arch-scale-benchmark.mjs, tools/de-project-load-benchmark.mjs, tools/de-soak-benchmark.mjs, tools/de-startup-benchmark.mjs, tools/benchmark.py. Performance tests in tests/de-perf-*.test.mjs, tests/reference-performance.test.mjs, tests/performance-harness.test.mjs, tests/w3-perf-*.test.mjs. WP-08 performance campaign implemented for all five vehicle architecture templates via synthetic simulation provider. Optimization increments documented in docs/wp09-performance-increment-2.md through increment-9. Explicit budget document tied to STU-PERF-001/002 remains pending; current measurements exist without stated upper limits.

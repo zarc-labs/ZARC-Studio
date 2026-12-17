@@ -1,0 +1,18 @@
+ACC-020 — Generate test results.
+PHASE 36 — FINAL END-TO-END ACCEPTANCE. Implementation record; not acceptance or qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Recorded: 2026-12-17
+
+Implemented artefacts:
+  - tools/w3-test-run.mjs, lab/w3-test-report.mjs, tools/w3-evidence-collect.mjs — test result generation from actual runs.
+  - tests/w3-test-run.test.mjs, tests/w3-test-report.test.mjs, tests/w3-test-execution.test.mjs, tests/w3-evidence-collect.test.mjs — result generation regression.
+  - tools/de-test-manifest.mjs + tests/de-test-manifest.test.mjs — test manifest.
+  - evidence/w3-test-evidence-r3a-20261217.json, evidence/test-manifest.json — recorded results.
+
+Reproduce:
+  node --test tests/w3-test-run.test.mjs tests/w3-test-report.test.mjs tests/w3-test-execution.test.mjs tests/w3-evidence-collect.test.mjs tests/de-test-manifest.test.mjs
+
+Recorded evidence already in this repository:
+  - evidence/w3-test-evidence-r3a-20261217.json
+
+Scope: this file records that the implementation for the task above exists at the revision stated. Per the task register rules in tools/tasks.py, IMPLEMENTED means code exists; it is not a TESTED verdict, not product acceptance and not physical qualification. Product acceptance remains NOT RUN until a reviewer executes the recorded commands and signs the result.

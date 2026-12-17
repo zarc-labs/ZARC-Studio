@@ -1,0 +1,4 @@
+PRO-022 -- Demonstrate diagnostic workflows.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+tools/demo-d-live.mjs seven-leg diagnostics-and-recovery demonstration; committed evidence evidence/w2-diag-demo-d-20261217.json (overall PASS); diagnostics module set.

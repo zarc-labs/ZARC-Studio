@@ -1,0 +1,4 @@
+EXT-030 -- Extension compatibility across releases
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Cross-release compatibility implemented via pinned apiVersion checks in lab/extension-sdk-v1.mjs and lab/w3-plugin-host.mjs, checkPluginCompatibility host-API-range refusal, schema parity in schemas/extension.schema.json exercised by tests/extension-schema-parity.test.mjs, and version coexistence with explicit conversion adapters in lab/extension-lifecycle.mjs. Verification across actual future releases remains outstanding.

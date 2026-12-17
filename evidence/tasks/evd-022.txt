@@ -1,0 +1,4 @@
+EVD-022 — Implement signed evidence packages.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Signed evidence packages are implemented in studio/scenario-regression.mjs buildScenarioRegressionPackage, which bundles baseline, current and comparison JSON records into a bounded package (zarc-studio.synthetic-regression-package/1) with a SHA-256 manifest per file. The package is explicitly classified 'UNSIGNED_LOCAL_SYNTHETIC_RECORDS' — it is not authenticated, independently executed or accepted. requirements/artifact-signature.mjs provides the RSA-PSS/SHA-256 verification primitive that could sign such a package. The verifyScenarioRegressionPackage function verifies embedded SHA-256 digests and recomputes the comparison, returning integrity 'VERIFIED' but authenticity 'NOT VERIFIED' and execution 'NOT VERIFIED'.

@@ -1,0 +1,4 @@
+UI-044 -- Implement favorites and recently accessed resources.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+docs/experience.md workspace activity increment persists up to 4 favorite view IDs with session-only recent views; context actions increment adds favorite shortcuts (enable/hide).

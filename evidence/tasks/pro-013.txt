@@ -1,0 +1,4 @@
+PRO-013 -- Prepare hardware configuration documents.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+tools/hardware_compatibility.py and docs/hardware-compatibility-inventory.md produce the deterministic configuration-bound candidate record with SHA-256 binding; tests/test_hardware_compatibility.py covers refusal paths.

@@ -1,0 +1,4 @@
+DBG-032 -- Trace export
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Trace export implemented in lab/comm-asc.mjs (writeAscTrace and canFramesToAsc write CAN/LIN traces in ASC/ASCII format with timestamp base, plus parseAscTrace and ascToInternalFrames for round-tripping), lab/measurement.mjs exportMeasurementJSON and exportMeasurementCSV (bounded measurement recording export), diagnostics/export.mjs exportDiagnosticResultsJSON and bundleDiagnosticResults (diagnostic result bundles), and lab/comm-exporters.mjs measurement/configuration exporters (XML, YAML, C headers). studio/runtime-observation.mjs and studio/development.mjs additionally export the pinned debug report (zarc-pinned-debug-report.json). Implementation record only; no execution against this task is claimed. Scope: bounded in-memory export subsets with simulated basis labels; no full ASC/MDF/format conformance claims.

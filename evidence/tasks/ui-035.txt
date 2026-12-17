@@ -1,0 +1,4 @@
+UI-035 -- Implement interactive onboarding.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+docs/experience.md workspace activity increment contributes guided onboarding views; docs/getting-started.md and docs/tutorial-workflows.md provide the guided first-run path. Bounded in-product onboarding; no telemetry.

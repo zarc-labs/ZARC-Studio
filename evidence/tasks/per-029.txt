@@ -1,0 +1,7 @@
+PER-029 — Verify storage corruption recovery
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: lab/w3-reliability-runtime.mjs treats digest mismatch as corruption and refuses it explicitly, gates unsupported envelope versions, and handles torn writes on replay; tools/w3-perf-benchmarks.mjs measures the journal-append-replay-and-torn-write workload over these paths.
+Recorded runs: evidence/w3-perf-benchmarks-r3a-20261216.json journal workload.
+Tests: node --test tests/w3-reliability-runtime.test.mjs tests/w3-perf-benchmarks.test.mjs.
+Scope: the journal consistency checksum is for injected-corruption tests, not a cryptographic guarantee; no physical storage claim.

@@ -1,0 +1,4 @@
+EVD-025 — Implement evidence exchange validation.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Evidence exchange validation is implemented in studio/scenario-regression.mjs verifyScenarioRegressionPackage, which validates an unsigned scenario evidence package by checking the exact closed-shape schema, classification ('UNSIGNED_LOCAL_SYNTHETIC_RECORDS'), encoding, manifest entries (name, bytes, SHA-256), embedded byte lengths, recomputed SHA-256 digests and recomputed comparison. It returns integrity 'VERIFIED' but authenticity 'NOT VERIFIED', execution 'NOT VERIFIED' and acceptance 'NOT RUN'. lab/w3-data-platform.mjs provides fail-closed re-import that re-validates every field on load. tools/qa-release-gate.mjs assessGate validates release manifest consistency between policy and report.

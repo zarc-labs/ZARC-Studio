@@ -1,0 +1,4 @@
+DBG-022 -- Stack utilization monitoring
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Stack utilization monitoring implemented in studio/runtime-observation.mjs inspectRuntimeMemorySummary: bounded offline inspection of zarc.runtime-memory-summary/1 records over declared stack and pool memory regions, comparing allocated_bytes against observed_peak_bytes and reporting OBSERVED_WITHIN_BUDGET, OBSERVED_OVER_BUDGET or INCOMPLETE per region and overall, with an independent record SHA-256 pin, canonical-digest verification, sample-timing consistency checks and bounded population (256 regions, 100000 samples). Implementation record only; no execution against this task is claimed. Scope: supplied sampled stack/pool maxima only; not live ECU memory acquisition, not a continuous high-water bound, and source identity is NOT VERIFIED by the inspection.

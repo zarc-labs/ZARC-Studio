@@ -1,0 +1,4 @@
+STD-028 -- ASAM OSI
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+No OSI implementation exists. Applicability tracked in docs/standards-applicability-matrix-phase-l.md (section 6.6) and requirements/standards-applicability.json; schema/version pin and provider selection outstanding.

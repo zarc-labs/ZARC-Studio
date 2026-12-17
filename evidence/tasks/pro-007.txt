@@ -1,0 +1,4 @@
+PRO-007 -- Identify required computing platforms.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+docs/hardware-compatibility-inventory.md (tools/hardware_compatibility.py, zarc-studio.hardware-compatibility-view/1) records candidate hardware classes and instruction sets, all NOT QUALIFIED; docs/host-support-matrix.md and architecture/platform-stack.json record host platforms. Identification only.

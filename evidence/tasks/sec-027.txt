@@ -1,0 +1,8 @@
+SEC-027 -- Cybersecurity reporting
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Cybersecurity reporting is published through bounded exports and the completion publications.
+- lab/security-events.mjs snapshot() exports the bounded, redacted security/configuration event record (version, events, dropped, secrecy statement).
+- tools/completion-dashboard.py and tools/tasks.py publish completion and maturity reports; executed this session: python tools/tasks.py reports 1207 tasks with consistent publications, and requirements_quality.py reports product_acceptance NOT RUN.
+- docs/feature-status.md, docs/studio-progress.md and docs/completion-dashboard.md publish status; SECURITY.md publishes the supported-version and disclosure posture; docs/trust.md publishes the trust boundary statement.
+Limitation: there is no dedicated security dashboard UI inside the Studio shell; reporting is via the repository publications and the event-log export.

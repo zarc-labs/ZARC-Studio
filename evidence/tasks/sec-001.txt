@@ -1,0 +1,4 @@
+SEC-001 -- Studio security architecture
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Security architecture defined in docs/trust.md, SECURITY.md, docs/security-review-phase-n.md. Machine-checked layering in tools/architecture.py. Opaque file grants, no renderer authority, prototype-pollution refusal in core/contracts.mjs. Trusted host boundary in desktop/ipc.mjs. AI assistant advisory-only with explicit authorization in core/assistant-policy.mjs. npm audit reports 0 vulnerabilities.

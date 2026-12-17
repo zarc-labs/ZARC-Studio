@@ -1,0 +1,6 @@
+DOC-033 — Verify documentation against actual executable behavior
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implemented as tools/documentation_verification.py (sha256:9e953bc8f30c4f108b2a84a39cd5cd33fe3fad69de757e1bce2b898ac2ca5815): it scans README.md, docs/*.md, lab/README.md and runtime/README.md; every documented python/node command reference must resolve (executable-behaviour gate) and every backtick repository path reference is classified present or missing (documentation-drift findings, reported never dropped). Recorded run: 158 documents scanned, 184 documented command references checked, gate PASS with 0 unresolved commands, 2281 path references with 167 drift findings (historical or planned references). Report: build/docs-verification.txt, sha256:89ba3abf32a007960714d84175347ecbe75387d6126c4f5e7892f28e9d63078f.
+Repeat: python tools/documentation_verification.py --out build/docs-verification.txt — two consecutive runs produced byte-identical reports (the recorded SHA-256 above); exit code 0 means the executable-behaviour gate passed.
+Reproducibility: a second run with the same inputs reproduces the recorded result (deterministic tools and static documents; no clock or randomness enters any recorded output).

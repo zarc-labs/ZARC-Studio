@@ -1,0 +1,5 @@
+CTL-010 — Interoperability matrix
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Documentation verified: docs/interoperability.md.
+Interoperability coverage includes CAN/CAN FD, LIN, Automotive Ethernet, SOME/IP, MQTT, UDS, DoIP, DBC, A2L, Protocol Buffers, COVESA VSS, OAIF contracts and ZARC native signal contracts. Virtual and offline communication components are implemented in lab/comm-*.mjs modules.

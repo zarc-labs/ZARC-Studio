@@ -1,0 +1,4 @@
+SDV-002 -- Implement service templates.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Service templates implemented as validated service definitions in lab/domain.mjs (service identity, signal, unit, cpu, ECU allocation, version, requires prerequisites with duplicate and cycle rejection) and as the service catalogue in lab/twin-vehicle-classes.mjs; allocation planning in studio/service-allocation.mjs. Covered by tests/project.test.mjs, tests/w2-twin-vehicle-parameters.test.mjs.

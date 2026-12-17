@@ -1,0 +1,9 @@
+CI-031 -- Implement release-readiness validation
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Release-readiness validation is implemented as the QA release gate.
+- tools/qa-release-gate.mjs: usage `node tools/qa-release-gate.mjs policy.json report.json` (and `--self-test`). An independently reviewed policy defines exact Studio/upstream SHAs, required check IDs, providers, toolchains and expected artifact names; the gate verifies manifest consistency, per-row exact SHAs, runId and artifact sha256 entries, and optionally verifies local artifact bytes (refusing absent, changed, unsafe or symlinked files).
+- The gate can never assert acceptance: status is BLOCKED or MANIFEST_CONSISTENT and acceptance is always NOT_RUN, including for malformed input (test 'QA gate cannot assert acceptance even for malformed input' passed this session).
+- selfTest: 19/19 synthetic regression cases passed (tests/qa-release-gate.test.mjs, scoped run).
+- docs/qa/wp10/2026-12-13-initial/master-verification-matrix.json records the gate inventory.
+Limitation: manifest consistency only; it is not proof of CI authenticity, hardware validation or approval.

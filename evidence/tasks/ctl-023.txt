@@ -1,0 +1,5 @@
+CTL-023 — Safety applicability register
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Documentation verified: docs/safety-applicability-register.md.
+Safety applicability is tracked for ISO 26262 functional safety concepts. SAF-* tasks cover HARA, ASIL classification, safety requirements, FMEA/FMEDA, fault tree analysis, dependent failure analysis and safety metrics. Physical ECU deployment and external automotive certification are excluded from approved scope.

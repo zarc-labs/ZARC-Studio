@@ -1,0 +1,4 @@
+EVD-011 — Implement evidence dependency tracking.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Evidence dependency tracking is implemented in lab/w3-data-platform.mjs through provenance chains. Every record carries a provenance object with a source string and a derivedFrom array (bounded to MAX_DERIVED_FROM=64 entries). The checkedProvenance function validates that every derivation ID exists in the store and is not duplicated. The provenanceOf function walks the derivation graph to return the full ancestor chain (id, source, derivedFrom, ancestors). The exportText and re-import paths preserve and re-validate provenance chains, ensuring dependency tracking survives serialization round trips. tools/w3-evidence-collect.mjs admits test-evidence records with derivedFrom tracking.

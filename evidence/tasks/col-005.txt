@@ -1,0 +1,4 @@
+COL-005 -- Role management
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Role management implemented in services/collaboration-metadata.mjs with the four closed roles (viewer, contributor, reviewer, administrator), role-transition rules including administrator-presence and reviewer reassignment constraints, and role-gated operations in services/collaboration.mjs.

@@ -1,0 +1,4 @@
+AI-010 -- Test case suggestions
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Test case suggestions implemented as the test-suggestions handler in core/assistant-engineering.mjs over admitted requirement and trace records. Draft suggestions only; independent test execution remains required.

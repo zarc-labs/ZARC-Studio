@@ -1,0 +1,4 @@
+DBG-013 -- Expression evaluation
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Expression evaluation implemented as a real bounded evaluator: lab/w3-devws-workspace.mjs evaluateWatchExpression parses and evaluates arithmetic, comparison and logical expressions (unary -/!, + - * / %, == != < <= > >=, && ||, parenthesised groups, dotted scope paths up to depth 4) over debug scope data, with bounded nesting depth, explicit division-by-zero refusal, finite-number enforcement and a closed character vocabulary; results are tagged quality 'simulated'. tools/native_debug_session.py additionally validates watch expressions for -break-watch against an identifier/index grammar. Implementation record only; no execution against this task is claimed. Scope: numeric/boolean expressions only; no arbitrary code or side-effecting evaluation.

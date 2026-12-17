@@ -1,0 +1,4 @@
+EXT-016 -- Communication adapter SDK
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Communication adapter SDK implemented as the communication-adapter plugin kind in lab/w3-plugin-host.mjs bound to lab/dbc-profile.mjs and lab/legacy-format-metadata.mjs, with the declarative comm adapter family (lab/comm-*.mjs, packaged in sdk/lab) as the admitted communication surface. Data validation only; no plugin code executes.

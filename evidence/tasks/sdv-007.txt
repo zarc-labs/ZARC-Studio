@@ -1,0 +1,4 @@
+SDV-007 -- Implement vehicle signal abstraction.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Vehicle signal abstraction implemented in the signal catalog of lab/measurement.mjs, lab/signal-views.mjs and lab/sdv-bindings.mjs (virtual sensors, actuators and cockpit widgets bound only to admitted signal definitions; declarative descriptors, no runtime IO). Documented in docs/signals.md. Covered by tests/sdv-bindings.test.mjs, tests/signal-views.test.mjs, tests/measurement.test.mjs.

@@ -1,0 +1,7 @@
+TIM-016 — Worst-observed execution time reporting
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: studio/runtime-observation.mjs recomputes and validates max_elapsed_ns/max_ns over recorded samples; tools/performance-harness.mjs summarizeIntervals and tools/w3-perf-benchmarks.mjs workload reports publish maxMs alongside p50/p95/p99.
+Recorded runs: evidence/w3-perf-benchmarks-r3a-20261216.json and evidence/w2-reference-performance-20261216.json record observed maxima per workload.
+Tests: node --test tests/performance-harness.test.mjs tests/runtime-observation.test.mjs tests/w3-perf-benchmarks.test.mjs.
+Scope: worst OBSERVED on this host during these runs; explicitly not a worst-case bound (see TIM-020).

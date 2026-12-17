@@ -1,0 +1,4 @@
+SDV-008 -- Implement COVESA VSS interoperability.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+COVESA VSS interoperability implemented as an admitted subset: importVssFlatCatalog in lab/standards-inventory.mjs imports an explicit, hash-pinned VSS flat catalogue envelope (schema zarc-studio.vss-flat/1); mapping to VSS semantics is optional and versioned per docs/signals.md; ecosystem study in docs/competitive-benchmark-phase-b.md section 4.2. Official full VSS integration remains open (docs/task-progress-reconciliation-2026-12-11.md section 17).

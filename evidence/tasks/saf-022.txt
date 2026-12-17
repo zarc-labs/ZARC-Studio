@@ -1,0 +1,4 @@
+SAF-022 -- Implement safety review workflows.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+tools/safety-review-record.mjs inspectSafetyReview (refuses approval fields); docs/safety-review-record.md; tools/safety-validation-plan.mjs.

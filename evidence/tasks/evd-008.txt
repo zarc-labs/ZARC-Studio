@@ -1,0 +1,4 @@
+EVD-008 — Implement evidence lifecycle management.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Evidence lifecycle management is implemented through lab/extension-lifecycle.mjs, which provides controlled install/disable/uninstall/update/rollback lifecycle states (enabled, disabled, retained, removed) with bounded history (maxHistory=32) and version coexistence with explicit conversion adapters. lab/retention-policy.mjs provides assessExpiry for bounded expiry review across data classes including 'evidence-records', returning RETAIN or DISPOSAL_CANDIDATE decisions with explicit reason codes (LEGAL_HOLD, REQUIRED_EVIDENCE, ACTIVE, NOT_EXPIRED, EXPIRED). diagnostics/lifecycle.mjs provides read-only lifecycle inspection with regressive counter detection and historical observation projection.

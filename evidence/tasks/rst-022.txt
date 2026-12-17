@@ -1,0 +1,4 @@
+RST-022 -- Review comments
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+draft-model.mjs validates comments with {id, author, text}. changeDraft 'comment' action supported. studio/requirements.mjs addComment handler. index.html provides reviewRequirement, commentAuthor, commentText inputs and draftComments display. Covered by requirements-draft.test.mjs comment action tests.

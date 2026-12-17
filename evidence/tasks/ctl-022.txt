@@ -1,0 +1,5 @@
+CTL-022 — Security control register
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Documentation verified: docs/security-review-phase-n.md, docs/trust.md.
+Security controls include: explicit trusted-host boundaries, authorization enforcement for privileged operations, read-only boundaries for live information, no uncontrolled physical vehicle communication, AI assistant advisory-only with explicit authorization. npm audit reports 0 vulnerabilities.

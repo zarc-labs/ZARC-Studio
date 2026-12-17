@@ -1,0 +1,8 @@
+CI-028 -- Implement release provenance generation
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Release provenance generation binds artefacts to exact commits and runs.
+- tools/qa-release-gate.mjs: an independently reviewed policy defines exact Studio/upstream SHAs (40-hex), required check IDs, providers, toolchains and expected artifact names; report check rows must carry status, exact SHAs, runId and artifacts [{name,sha256}]; optional --artifacts ROOT verifies retained bytes locally.
+- tools/native-release.mjs binds every artifact filename and manifest to the release sourceRevision; requirements/artifact-signature.mjs provides detached RSA-PSS/SHA-256 signature verification and explicitly reports 'KEY TRUST NOT ESTABLISHED' and 'NOT ASSESSED'.
+- tests/qa-release-gate.test.mjs, native-release.test.mjs and release-record.test.mjs passed in the scoped run.
+Limitation: provenance is manifest consistency plus optional byte verification; authenticated cryptographic provenance (signed builds, CI authenticity attestation) remains open.

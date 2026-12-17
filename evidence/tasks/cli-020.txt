@@ -1,0 +1,4 @@
+CLI-020 -- Documented exit codes
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Exit codes documented in cli/ module headers and docs/agent02-engineering-cli.md.

@@ -1,0 +1,4 @@
+LIC-011 -- Preserve offline engineering capabilities
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Offline capabilities preserved: no mandatory cloud dependencies, local-first storage, offline install verified.

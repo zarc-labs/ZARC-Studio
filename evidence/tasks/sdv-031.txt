@@ -1,0 +1,4 @@
+SDV-031 -- Evaluate SOAFEE interoperability.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+SOAFEE interoperability evaluated in docs/competitive-benchmark-phase-b.md section 4.4 with the regional and emerging standards notes in sections 8 and 11 and the cloud-native integration opportunity in section 7. Evaluation is public-documentation based; no formal interoperability claim is made.

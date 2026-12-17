@@ -1,0 +1,4 @@
+STD-017 -- POSIX applicability
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Applicability tracked in docs/standards-applicability-matrix-phase-l.md (section 4.1), docs/host-support-matrix.md, docs/platform-stack.md and requirements/standards-applicability.json. Read-only host projection in tools/host-support-matrix.mjs and tools/platform-stack.py; covered by tests/host-support-matrix.test.mjs and CI workflows. No POSIX conformity claim.

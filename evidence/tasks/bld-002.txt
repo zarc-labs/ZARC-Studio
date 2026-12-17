@@ -1,0 +1,4 @@
+BLD-002 -- Implement GCC integration.
+Internal executed evidence (recorded local observation 2026-12-17, Windows x64 host), not acceptance, qualification or physical certification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+tools/source_build.py `build-fixture`/`verify-fixture` compiles a fixed synthetic C fixture with the installed GCC (-std=c11 -Wall -Wextra -Werror, debug -O0 / release -O2, 30 s compile timeout, temp directory, single-object assertion, source/artifact digests and byte size; the object is never executed). Recorded local observation: verify-fixture --compiler gcc --variant debug produced a 753-byte artifact, acceptance NOT RUN. tests/c07-build-toolchain.test.mjs pins the behaviour. Scope: fixed synthetic host fixture only; no general user-project GCC build orchestration.

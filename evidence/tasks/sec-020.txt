@@ -1,0 +1,9 @@
+SEC-020 -- Role-based access control
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Role-based access control is implemented as a decision-only gate.
+- lab/w3-security-gate.mjs: frozen ROLES (viewer, operator, engineer, integrator) and an ACTIONS gate table mapping each action to allowed roles and a consequential flag. Consequential operations (physical-vehicle-control, external-ecu-programming, production-deployment) additionally require an explicit, scoped, non-expired authorization. Unknown actions, unknown roles and missing grants are refused with a visible reason; the table is never widened at runtime.
+- The gate executes nothing: it refuses or permits only.
+- tests/w3-security-gate.test.mjs passed in this session's scoped run (18 security/CI test files, 105 passed, 0 failed).
+- Workspace display roles (explorer/student/engineer) in lab remain presentation-only; real admission authority is grant-based via core/contracts.mjs opaque host-issued grants and desktop/ipc.mjs.
+Limitation: roles are in-application decisions, not an authentication system; no external identity provider.

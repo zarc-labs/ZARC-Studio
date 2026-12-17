@@ -1,0 +1,4 @@
+SAF-010 -- Safety requirement allocation
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Safety requirement allocation implemented through the architecture model and requirements traceability system. Component dependency view in lab/architecture-model.mjs supports allocation tracking. Evidence linking in requirements/evidence.json connects safety requirements to verification evidence.

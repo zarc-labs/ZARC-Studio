@@ -1,0 +1,6 @@
+PER-028 — Verify application crash recovery
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: lab/w3-reliability-runtime.mjs implements crash-consistent journaling with real replay-with-truncation over checksummed records; recovery diagnostics name the truncation point so an interrupted save stays visible and diagnosable instead of being silently swallowed; bounded retention (RELIABILITY_LIMITS) caps replay size.
+Tests: node --test tests/w3-reliability-runtime.test.mjs.
+Scope: pure in-memory models with no storage authority; this is not power-loss or filesystem crash qualification.

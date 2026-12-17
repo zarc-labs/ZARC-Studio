@@ -1,0 +1,4 @@
+NET-020 -- Network channel configuration
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+lab/comm-network.mjs provides network channel configuration with topology definition and channel binding.

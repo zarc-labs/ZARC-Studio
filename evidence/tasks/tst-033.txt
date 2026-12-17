@@ -1,0 +1,4 @@
+TST-033 -- Implement code coverage
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Code coverage accounting implemented in lab/w3-test-execution.mjs accountCoverage which computes verified/linked/unlinked requirement coverage from recorded links and passed outcomes. Zero denominator yields null not fabricated percentage. Tests: tests/w3-test-execution.test.mjs validates coverage derivation and zero-denominator honesty.

@@ -1,0 +1,4 @@
+PKG-010 -- Implement dependency verification.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Dependency verification implemented: the exact package-lock.json is committed and the install policy is npm ci --ignore-scripts so no recorded install script runs (docs/licences.md); tools/licence.mjs inventories every dependency against a permissive SPDX allowlist with a --check gate; tools/graphics-dependency.mjs --check binds the runtime engine path to the locked dependency. C15 gate results (docs/governance/prog-c/C15-track-report.md) record licence check "1 dependencies admitted; docs/licences.md is current" exit 0 and graphics-dependency check exit 0 after npm ci.

@@ -1,0 +1,4 @@
+PRO-027 -- Demonstrate authorized update and rollback workflows.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+lab/extension-lifecycle.mjs controlled install/update/rollback with explicit authorization attestation (authorized===true required); tests/extension-lifecycle.test.mjs; tools/w3-delivery-package.mjs retains prior packages for rollback. Bounded extension lifecycle; no ECU flashing.

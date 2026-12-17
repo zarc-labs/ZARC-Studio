@@ -1,0 +1,4 @@
+DBG-025 -- Runtime event recording
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Runtime event recording implemented in lab/measurement.mjs MeasurementSession (bounded retained-event recording over the shared execution event envelope with typed signal payloads, execution identity checks, clock-domain-tagged timestamps and explicit drop/eviction accounting); lab/measurement-analysis.mjs createArchive (append-only event archive with overlap/change validation and bounded paging); lab/w3-reliability-runtime.mjs (crash-consistent append-only journal with per-record checksums and visible truncation diagnostics for long-running sessions). Implementation record only; no execution against this task is claimed. Scope: in-memory bounded recording models; no persistent storage authority and no physical acquisition.

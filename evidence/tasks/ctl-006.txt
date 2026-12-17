@@ -1,0 +1,4 @@
+CTL-006 -- Architecture decision register
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Architecture decision register maintained in docs/decisions.md (ADR-STU-001 through ADR-STU-005 with amendments) and docs/adr/ (ADR-001 through ADR-007 plus ADR-WP03). Generated architecture boundary documentation in docs/architecture-boundaries.md. Platform stack decisions in docs/platform-stack.md.

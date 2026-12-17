@@ -1,0 +1,4 @@
+AST-001 -- Graphical architecture editor
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Graphical architecture editor implemented in lab/architecture-model.mjs, lab/architecture-topology.mjs, lab/architecture-viewport.mjs with UI integration in studio/engineering.mjs. Supports all five vehicle architecture families (distributed, domain, zonal, centralized, hybrid). Topology inspection documented in docs/topology-inspection.md. Architecture review in docs/ee-architecture-review-phase-h.md.

@@ -1,0 +1,6 @@
+DOC-026 — Implement the integration manual
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+The integration manual is docs/integration-guide.md (sha256:ab4865f2d43ee9f935cda27a1ca1c225f0b30255edff546104e999e82495b3e6), created for this task, as the reading path over docs/integration-register.md (sha256:85e3f466207e4ec8f172346a145a1b1d5c31b82fb6cdcb8cdc99680f81d5f912), docs/interoperability.md (sha256:5fa00b0d3c430e5b8e5ba980f5e5da6df9c259b37205fb4f8d08a7515473bf36) and docs/local-integration-preflight.md (sha256:c939a28ff15bce7054c190babb6ddc7de8736916490aa83b73a23a9614142386). It records contract-first integration order, ownership map, preflight and interface admission.
+Repeat: read docs/integration-guide.md and run python tools/integration_preflight.py and python tools/verify.py — both resolve; the guide claims no integration approval.
+Reproducibility: a second run with the same inputs reproduces the recorded result (deterministic tools and static documents; no clock or randomness enters any recorded output).

@@ -1,0 +1,7 @@
+TIM-009 — Memory utilization analysis
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: heap/RSS observation in tools/performance-harness.mjs, tools/w3-perf-benchmarks.mjs (heapGrowthBytes) and studio/runtime-observation.mjs (scoped RSS and peak fields); lab/w2-perf-resources.mjs models bounded GPU memory budgets (simulated reference model, hardwareGpuQualification stays NOT ASSERTED).
+Recorded runs: evidence/w2-perf-memory-usage-20261216.json, evidence/w2-gpu-memory-budget-model-20261216.json, evidence/w2-perf-frame-rate-20261216.json.
+Tests: node --test tests/de-perf-memory.test.mjs tests/de-perf-resources.test.mjs tests/performance-harness.test.mjs.
+Scope: process snapshots and lifetime maxima, not workload allocation peaks or GPU memory qualification.

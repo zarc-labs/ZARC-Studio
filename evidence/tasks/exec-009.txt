@@ -1,0 +1,3 @@
+EXEC-009 — Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Pull requests are created through the approved GitHub process. Recent PRs include #704 (verified-production-readiness), #706 (software-render-capture-budget). Integration follows the pre-main then main consolidation model. No bypass of branch protection observed.

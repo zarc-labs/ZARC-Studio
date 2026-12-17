@@ -1,0 +1,9 @@
+CI-019 -- Implement documentation consistency gates
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Documentation consistency gates bind docs to real code.
+- verify.yml documented_start_path gate: node tools/graphics-dependency.mjs --check documentation - the README commands a reader follows must exist and serve the port the app is opened on.
+- graphics_runtime_path gate: the documented runtime engine path literal must be the file the admitted dependency provides.
+- licence_check keeps docs/licences.md current ("1 dependencies admitted; docs/licences.md is current" - executed this session).
+- architecture_publication_drift keeps docs/architecture-boundaries.md identical to the regenerated publication.
+- Authoritative exact-main CI: Consolidated main verification run 50009669721, event push, conclusion success, headSha 023870b682ff86aac643420deb23951db187f95c (this exact revision), 2026-12-17T08:24:05Z: https://github.com/zarc-labs/ZARC-Studio/actions/runs/50009669721 (all four gates passed in that run).

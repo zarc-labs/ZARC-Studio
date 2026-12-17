@@ -1,0 +1,4 @@
+ARC-021 -- Resource management
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Bounded admission model with UTF-8 byte size budgets (2MB import, 8MB asset), interaction budget in lab/interaction-budget.mjs, MAX_OPERATION_TIMEOUT_MS in core/contracts.mjs. These are admission bounds inside the lab, not a general resource-limit mechanism. Covered by tests/interaction-budget.test.mjs, tests/de-perf-resources.test.mjs, tests/de-perf-memory.test.mjs.

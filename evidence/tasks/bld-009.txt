@@ -1,0 +1,4 @@
+BLD-009 -- Implement native host builds.
+Internal source-review evidence at the reviewed revision, not acceptance, qualification or physical certification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+tools/project_build.py executes exact stored-project per-ECU native host builds through the trusted bridge (native host execution PASS_SCOPED, firmware state GENERATED_NOT_BUILT for native runs), tools/source_build.py compiles the fixed synthetic host fixture with installed compilers, and runtime/bridge.py native profiles (native-service, native-core-scenario, native-core, host-guest-pair, host-vehicle, host-socket) compile and execute actual upstream C sources against fixed Studio fixtures. Scope: fixed/upstream fixtures and the stored-project topology build path only; no general arbitrary user-project native build orchestration; acceptance NOT RUN.

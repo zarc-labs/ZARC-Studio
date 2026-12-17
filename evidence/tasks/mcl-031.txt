@@ -1,0 +1,4 @@
+MCL-031 -- Implement MDF/MF4 import.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+MDF/MF4 import implemented in lab/de-mdf-reader.mjs parseMdf4: a bounded, fail-closed MDF 4.x reader (uncompressed DT blocks, little-endian numeric channels, byte-aligned VALUE/MASTER channels) whose block layouts were ground-truthed against files written by asammdf 8.8.35; unsupported layouts are refused rather than guessed. Covered by tests/de-mdf.test.mjs.

@@ -1,0 +1,4 @@
+EXT-026 -- SDK documentation published
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+SDK documentation published in sdk/DEVELOPER-GUIDE.md, docs/extension-sdk-v1.md and docs/extensions.md, with sdk/sdk-manifest.json declaring the public module surface and docs/agent02-engineering-cli.md documenting the CLI package commands.

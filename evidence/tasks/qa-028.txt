@@ -1,0 +1,21 @@
+QA-028 — Validate every public API.
+PHASE 35 — GLOBAL PRODUCT HARDENING. Implementation record; not acceptance or qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Recorded: 2026-12-17
+
+Implemented artefacts:
+  - sdk/sdk-manifest.json, sdk/DEVELOPER-GUIDE.md and sdk subdirectories core/, contracts/, diagnostics/, lab/, requirements/, services/, cli/ — public SDK surface.
+  - contracts/ (zarc-interfaces, contract-package.mjs, integrity.json, schema-subset.mjs) — controlled contract surface.
+  - tests/contracts.test.mjs, tests/zarc-contract-package.test.mjs — contract regression.
+  - tests/de-sdk-surface.test.mjs, tests/extension-sdk-v1.test.mjs, tests/extension-schema-parity.test.mjs, tests/extension-lifecycle.test.mjs — SDK/extension surface regression.
+  - tests/sdv-bindings.test.mjs, tests/xrepo-oaif-bindings.test.mjs — binding validation.
+  - docs/api-contracts.md, docs/extension-sdk-v1.md, docs/extensions.md — public API documentation.
+
+Reproduce:
+  node --test tests/contracts.test.mjs tests/zarc-contract-package.test.mjs tests/de-sdk-surface.test.mjs tests/extension-sdk-v1.test.mjs tests/extension-schema-parity.test.mjs tests/extension-lifecycle.test.mjs tests/sdv-bindings.test.mjs
+
+Recorded evidence already in this repository:
+  - docs/api-contracts.md
+  - docs/extension-sdk-v1.md
+
+Scope: this file records that the implementation for the task above exists at the revision stated. Per the task register rules in tools/tasks.py, IMPLEMENTED means code exists; it is not a TESTED verdict, not product acceptance and not physical qualification. Product acceptance remains NOT RUN until a reviewer executes the recorded commands and signs the result.

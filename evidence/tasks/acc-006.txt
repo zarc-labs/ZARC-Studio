@@ -1,0 +1,19 @@
+ACC-006 — Define application interfaces.
+PHASE 36 — FINAL END-TO-END ACCEPTANCE. Implementation record; not acceptance or qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Recorded: 2026-12-17
+
+Implemented artefacts:
+  - contracts/zarc-interfaces — controlled interface contracts.
+  - lab/w3-swa-model.mjs, lab/sdv-bindings.mjs — software architecture interface models.
+  - tests/service-allocation.test.mjs, tests/de-swa-apps.test.mjs, tests/de-swa-discovery.test.mjs, tests/w3-swa-model.test.mjs — interface/SWA regression.
+  - docs/qa/wp10/service-allocation.md, docs/component-contracts.md — recorded allocation review and contracts.
+
+Reproduce:
+  node --test tests/service-allocation.test.mjs tests/de-swa-apps.test.mjs tests/de-swa-discovery.test.mjs tests/w3-swa-model.test.mjs
+
+Recorded evidence already in this repository:
+  - docs/qa/wp10/service-allocation.md
+  - docs/component-contracts.md
+
+Scope: this file records that the implementation for the task above exists at the revision stated. Per the task register rules in tools/tasks.py, IMPLEMENTED means code exists; it is not a TESTED verdict, not product acceptance and not physical qualification. Product acceptance remains NOT RUN until a reviewer executes the recorded commands and signs the result.

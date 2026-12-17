@@ -1,0 +1,6 @@
+PER-018 — Measure evidence verification performance
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: tools/wp09-native-provider-benchmark.mjs separates runtime discovery, full session wall time and a repeated retained-evidence verification pass, recording nearest-rank p50/p95/p99, maximum and warmup-labelled samples (docs/wp09-performance-increment-9.md); tools/w3-perf-benchmarks.mjs measures journal append/replay with envelope validation; tools/wp09-measurement-benchmark.mjs benchmarks measurement replay and cursor-query performance with regression verdicts.
+Tests: node --test tests/wp09-native-provider-benchmark.test.mjs tests/w3-perf-benchmarks.test.mjs.
+Scope: verification-pass timing on this host; failed sessions and evidence mismatches prevent a measured verdict.

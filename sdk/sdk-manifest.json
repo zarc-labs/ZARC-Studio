@@ -2450,7 +2450,7 @@
     },
     {
       "path": "lab/scenario-batch.mjs",
-      "sha256": "cc134e67d408c0e6d98d2f56c113ffddaa2ac412a97103b10625f55a40027b10"
+      "sha256": "a7157be676a2c4d73719d41ac9cf9dd77179a184b378fab32cd09ecdf3970c67"
     },
     {
       "path": "lab/scenario-document.mjs",

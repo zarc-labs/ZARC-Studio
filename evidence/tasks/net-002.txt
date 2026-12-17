@@ -1,0 +1,4 @@
+NET-002 -- Virtual communication interfaces
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+lab/comm-bus.mjs provides virtual communication interface abstraction. lab/comm-network.mjs implements network topology.

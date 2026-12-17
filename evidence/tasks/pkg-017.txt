@@ -1,0 +1,4 @@
+PKG-017 -- Implement settings and workspace migration.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Settings and workspace migration implemented in tools/project-migration.mjs (PRJ-014): explicit offline migration admission through the existing SchemaRegistry and portable project admission, refusing implicit downgrade or guessed legacy mapping, with exact-field project configuration admission. Documented in docs/project-migration.md and exercised through the CLI project commands (cli/project-paths.mjs and related cli/ tools). User-data migration during application updates is explicitly not claimed (docs/wp03-native-release-verification.md).

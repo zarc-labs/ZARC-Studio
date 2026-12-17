@@ -1,0 +1,6 @@
+DOC-024 — Implement the developer manual
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+The developer manual is docs/developer-guide.md (sha256:a4f98d6580a96ce0124651a8716addc4291503f768c984faeed1d4dbdce01070): repository layout, module conventions, running and testing, CLI surface, extension SDK and architecture pointers, all derived from actual exports.
+Repeat: read docs/developer-guide.md and run its commands (npm test, node cli/main.mjs --help, python tools/verify.py) — they resolve and pass.
+Reproducibility: a second run with the same inputs reproduces the recorded result (deterministic tools and static documents; no clock or randomness enters any recorded output).

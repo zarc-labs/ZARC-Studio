@@ -1,0 +1,4 @@
+EXT-019 -- Calibration provider SDK
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Calibration provider SDK implemented in the calibration surface family packaged in sdk/lab (calibration-datasets.mjs, calibration-external.mjs, calibration-maps.mjs, calibration-parameters.mjs, calibration-simulation.mjs) with exercised boundaries in tests/calibration-environment.test.mjs. Declarative data modules only.

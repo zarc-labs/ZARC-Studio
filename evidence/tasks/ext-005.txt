@@ -1,0 +1,4 @@
+EXT-005 -- Extension removal
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Extension removal implemented in lab/extension-sdk-v1.mjs (removeExtensionV1 with unknown-namespace refusal) and lab/extension-lifecycle.mjs (uninstall transition with retained history), exposed by the CLI package remove command in cli/main.mjs.

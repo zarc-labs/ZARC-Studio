@@ -1,0 +1,4 @@
+PRJ-010 -- File watching
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+cli/project-watch.mjs provides bounded revision observation (1-600 samples, 1h window, no content emission). Native in-app watching via studio/project-services.mjs checkRevision on focus + 3s timer. Labeled tests: tests/project-watch.test.mjs (3 PRJ-010 tests). docs/project-file-watch.md present.

@@ -1,0 +1,6 @@
+TIM-020 — Prevent measured execution times from being mislabeled as proven worst-case bounds
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: every timing harness labels output basis='measured-in-this-environment' with explicit caveats (tools/performance-harness.mjs "not a hardware or ECU claim"; tools/w3-perf-benchmarks.mjs and the de-* family "not hardware qualification"); studio/runtime-observation.mjs states "Candidate host deadlines are not ECU deadlines"; docs/wp09-performance-increment-9.md states native host timing does not establish a physical ECU deadline, WCET or driver qualification; docs/governance/prog-c/C01-track-report.md withholds full WCET as an owner-level claim.
+Tests: node --test tests/de-perf-workers.test.mjs (asserts caveat content) tests/performance-harness.test.mjs; python tools/tasks.py and tools/register.py reject unfounded status and evidence claims.
+Scope: the labelling discipline is enforced in code and tests; no worst-case bound is asserted anywhere.

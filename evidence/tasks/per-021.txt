@@ -1,0 +1,6 @@
+PER-021 — Implement backpressure
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: core/bus.mjs makes backpressure visible — a full bus reports drops instead of unbounded growth; lab/w3-perf-stream.mjs bounded stream windows evict under capacity pressure and the load coordinator bounds loader invocations (eviction counts measured in evidence/w3-perf-benchmarks-r3a-20261216.json); lab/interaction-budget.mjs refuses batches that would exceed the qualified interaction limit; docs/performance-review-phase-p.md §4.4/§6.3 track the design.
+Tests: node --test tests/core.test.mjs tests/w3-perf-stream.test.mjs tests/w3-perf-benchmarks.test.mjs.
+Scope: drop/eviction/refusal visibility is implemented and measured; complete backpressure qualification remains open (docs/task-progress-reconciliation-2026-12-11.md).

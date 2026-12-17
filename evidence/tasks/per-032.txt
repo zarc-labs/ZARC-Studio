@@ -1,0 +1,7 @@
+PER-032 — Execute large-workspace stress tests
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: tools/de-arch-scale-benchmark.mjs stresses the maximum declared domain boundary (128 ECUs, 256 services, 512 links) through architecture-model and topology validation with determinism checks; tools/de-project-load-benchmark.mjs stresses the maximum admitted project document; tools/de-scenario-budget-benchmark.mjs stresses the maximum bounded sweep.
+Recorded runs: evidence/w6-arch-scale-20261216.json, evidence/w6-project-load-20261216.json, evidence/w6-scenario-budget-20261216.json.
+Tests: node --test tests/de-perf-arch-scale.test.mjs tests/w3-perf-benchmarks.test.mjs.
+Scope: host stress at declared scale bounds; measured-in-this-environment labels only.

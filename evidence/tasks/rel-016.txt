@@ -1,0 +1,4 @@
+REL-016 -- Generate CLI distributions.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+CLI distributions generated: tools/de-sdk-package.mjs builds the deterministic sdk/ tree including the CLI entry (sdk/cli/main.mjs, sdk/cli/delivery-preview.mjs) with the transitive relative-import closure, per-module exported symbols and per-file digests pinned in sdk/sdk-manifest.json; sdk/DEVELOPER-GUIDE.md documents the packaged CLI; tests/de-sdk-surface.test.mjs guarantees the export surface. Nothing is published, signed or qualified by the packager.

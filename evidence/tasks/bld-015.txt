@@ -1,0 +1,4 @@
+BLD-015 -- Implement build variants.
+Internal executed evidence (recorded local observation 2026-12-17, Windows x64 host), not acceptance, qualification or physical certification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+tools/source_build.py admits a closed debug/release variant selection for both the direct fixture and the CMake fixture (CMAKE_BUILD_TYPE Debug/Release), and lab/w3-devws-workspace.mjs defines the BUILD_PROFILES vocabulary (debug, release, test) as validated descriptors whose execution stays NOT RUN. Recorded local observation: both debug and release fixture variants executed on this host, acceptance NOT RUN. Scope: the closed variant vocabulary only; no arbitrary user-defined build variants.

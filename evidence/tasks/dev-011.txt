@@ -1,0 +1,4 @@
+DEV-011 -- Implement Device Tree support.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+core/source-workbench.mjs sourceLanguage recognises devicetree dts/dtsi; lab/w3-devws-workspace.mjs LANGUAGE_SUPPORT includes devicetree.

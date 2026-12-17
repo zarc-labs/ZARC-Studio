@@ -1,0 +1,7 @@
+TIM-003 — Execution time measurements
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: tools/performance-harness.mjs measureTaskCpu/measureReferenceWorkload/summarizeIntervals record per-task process CPU and wall time with p50/p95/p99/max summaries; studio/runtime-observation.mjs admits host timing records with per-sample elapsed_ns and validated p50/p95/p99/max summaries.
+Recorded runs: evidence/w2-perf-suite-raw-20261216.json, evidence/w3-perf-benchmarks-r3a-20261216.json (schema zarc.studio-w3-perf-benchmarks/1, basis measured-in-this-environment).
+Tests: node --test tests/performance-harness.test.mjs tests/runtime-observation.test.mjs tests/runtime-native-measurement.test.mjs.
+Scope: process-host observation on the running machine; never ECU or hardware qualification.

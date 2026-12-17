@@ -1,0 +1,8 @@
+CI-004 -- Implement compilation checks
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Compilation checks are implemented across the toolchains present.
+- node --check syntax gates in .github/workflows/lab-browser.yml (studio/app.mjs, lab/renderer.mjs, lab/gltf.mjs, tools/make-asset.mjs, tools/licence.mjs and further named modules).
+- python tools/source_quality.py compiles Python syntax (ast.parse + tokenize) as the source_quality gate.
+- tools/source_build.py compiles a fixed synthetic fixture (trusted operator CLI; no user project, build script, shell command, device or network accepted) with a bounded CMake parallel job count; tests/c07-build-toolchain.test.mjs and tests/c07-cmake-fixture.test.mjs gate it in npm test.
+- node --test parses every ESM module in the suite during the npm test gate; Authoritative exact-main CI: Consolidated main verification run 50009669721, event push, conclusion success, headSha 023870b682ff86aac643420deb23951db187f95c (this exact revision), 2026-12-17T08:24:05Z: https://github.com/zarc-labs/ZARC-Studio/actions/runs/50009669721
