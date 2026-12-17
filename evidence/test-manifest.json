@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 329,
- "testCount": 2246,
+ "suiteCount": 375,
+ "testCount": 2475,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -377,8 +377,8 @@
   },
   {
    "file": "tests/c12-simulation-completion.test.mjs",
-   "bytes": 11525,
-   "sha256": "17b4c17ee0f517e3f3668b4f16ced44a27ca1bf78d7f341d2e18270b9c415824",
+   "bytes": 13584,
+   "sha256": "14c188ed0a76e5a81ddfe88aaca36640c5e35ee7bcc6abdfa66ce39b3ee0f06a",
    "titles": [
     "C12 determinism: identical seed and inputs yield byte-identical snapshots across independent engines",
     "C12 determinism: SI motion model produces identical trajectories across engines",
@@ -389,7 +389,9 @@
     "C12 fault injection confinement: valid declarations admitted, invalid rejected",
     "C12 environment derivation: friction-aware effects are deterministic and bounded",
     "C12 short sustained headless campaign: 100-step run completes deterministically",
-    "C12 timebase conversion: declared mappings are exact and non-inferential"
+    "C12 timebase conversion: declared mappings are exact and non-inferential",
+    "C12 retry policy admission is bounded and honest",
+    "C12 retry executor recovers transient failures and reports terminal failure loudly"
    ]
   },
   {
@@ -612,6 +614,20 @@
    ]
   },
   {
+   "file": "tests/completion-dashboard.test.mjs",
+   "bytes": 7951,
+   "sha256": "40d9e88978e0fde23918569060498dc7e68787da7014d7fdc770b36b10b79263",
+   "titles": [
+    "controlled inventory copy carries provenance and unique ids",
+    "committed dashboard outputs are fresh (generator --check)",
+    "mapping covers every non-excluded inventory item exactly per the declared rule",
+    "per-domain counts reconcile with inventory statuses and proxy predicates",
+    "unmapped streams and excluded sections are disclosed with real counts",
+    "dashboard document carries the exact §63 table, all 28 domains and a separate physical section",
+    "regeneration is deterministic (doc has no volatile content; dry-run reproducible)"
+   ]
+  },
+  {
    "file": "tests/contracts.test.mjs",
    "bytes": 49493,
    "sha256": "deeb9de2c07d07a3e8802fffc86597703b83b24ee77ea61507c402813171fa16",
@@ -701,6 +717,16 @@
    ]
   },
   {
+   "file": "tests/de-arxml-write.test.mjs",
+   "bytes": 6661,
+   "sha256": "643ac76f0128b06ffd7e756737dcb17a435912dfaafb056ed742239db79ec44d",
+   "titles": [
+    "bounded ARXML writer round-trips the declared CAN subset",
+    "bounded ARXML writer refuses profiles outside the declared subset",
+    "bounded ARXML writer output re-parses with no ignored elements"
+   ]
+  },
+  {
    "file": "tests/de-climate.test.mjs",
    "bytes": 5118,
    "sha256": "b818550e1bc2dcb1dd736da5b52d0460e004f98408de5510005f1076d3d5c4ce",
@@ -716,6 +742,64 @@
    ]
   },
   {
+   "file": "tests/de-comm-can.test.mjs",
+   "bytes": 7873,
+   "sha256": "56a37adbe67935371b5994375bd593714cc474ff63e585c977001bf20ec08cab",
+   "titles": [
+    "createCanBus refuses non-string and duplicate nodes (regression for the nodes.every(txt) index bug)",
+    "classical CAN transmit produces a bounded frozen frame with declaration-order serialization",
+    "classical CAN payload limits and CAN FD rules are enforced",
+    "error injection, bus-off and recovery follow the documented counter approximation",
+    "simulateCanTraffic replays a planned list deterministically with definitions",
+    "packDbcMessage packs admitted little-endian signals and refuses bad inputs"
+   ]
+  },
+  {
+   "file": "tests/de-comm-compat.test.mjs",
+   "bytes": 3783,
+   "sha256": "5bccc7c8b07284f1e68bfabb4e6612f12e8ba61b1ba6b6fed7e268e506520ce4",
+   "titles": [
+    "SOME/IP interface versions: major must match, minor must not exceed",
+    "CAN family mixing refuses incompatible node/network combinations",
+    "UDS session and DoIP activation version rules",
+    "dispatch covers every admitted protocol and refuses unknown ones",
+    "rule summary is a bounded simulated declaration"
+   ]
+  },
+  {
+   "file": "tests/de-comm-ethernet.test.mjs",
+   "bytes": 4836,
+   "sha256": "a78f7110ae7dc7613e2b3d6ea0ebef87be34fbf0e80ce067a898381af81b04dc",
+   "titles": [
+    "802.1Q tag round-trips PCP and VID",
+    "VLAN switch delivers within a VLAN and refuses cross-VLAN forwarding",
+    "strict-priority QoS serves class 7 first and WDRR is deterministic",
+    "TSN stream gating replays gate lists deterministically and reports deferrals",
+    "feasibility registry reflects the bounded Ethernet and SD completion"
+   ]
+  },
+  {
+   "file": "tests/de-comm-playback.test.mjs",
+   "bytes": 4142,
+   "sha256": "56ece4c0ef5f6ecb962151c67bd316e6ace8ea1f4aa72d98783952396c9ab125",
+   "titles": [
+    "ASC playback schedules frames in time order and replays deterministically",
+    "LIN traces and SocketCAN PCAP sources play through the same engine",
+    "engine inputs feed the simulation engine through replayScenario",
+    "invalid playback sources and ticks are refused"
+   ]
+  },
+  {
+   "file": "tests/de-comm-sd.test.mjs",
+   "bytes": 2832,
+   "sha256": "5eb9d4498990dd47441a6a7be422f4300a6626e665d3777ae770144e94685ae2",
+   "titles": [
+    "generic SD registry registers, browses and resolves instances deterministically",
+    "retirement removes an instance from browse but keeps the record",
+    "only the registering node retires its instance and invalid inputs are refused"
+   ]
+  },
+  {
    "file": "tests/de-delivery-examples.test.mjs",
    "bytes": 2176,
    "sha256": "6beb9f2111cbfeba87a399076c159537c0ad9dfb8e115e26275a0c6505986f19",
@@ -723,6 +807,41 @@
     "standalone example environment validates and derives effects",
     "example DBC configuration parses and round-trips canonically",
     "example software-architecture project validates and the committed report matches inspection"
+   ]
+  },
+  {
+   "file": "tests/de-devws-diff-panel.test.mjs",
+   "bytes": 3122,
+   "sha256": "19960c2cf233a9c0a0f8532aff6540bd11cd642fa528201dc3dbee513fe8d82e",
+   "titles": [
+    "identical documents produce an empty, identical panel",
+    "a single edit produces one hunk with prefixed render rows",
+    "context size is honoured and rows stay bounded",
+    "multiple separated edits produce separate hunks",
+    "panel model is deterministic",
+    "invalid inputs are refused"
+   ]
+  },
+  {
+   "file": "tests/de-devws-languages.test.mjs",
+   "bytes": 6520,
+   "sha256": "0227a6852bd56de28b869f4a9835d0f58a13017f3e71d9a8f36e03a8101702b5",
+   "titles": [
+    "config languages advertise honest completion and symbol capabilities",
+    "json completion offers document keys and value keywords",
+    "yaml completion offers line keys",
+    "xml completion offers element names",
+    "devicetree completion offers node names and ignores comments",
+    "cmake completion covers commands plus set/option variables",
+    "kconfig completion covers keywords and symbol names",
+    "json symbols are document keys with positions",
+    "yaml symbols are line keys",
+    "xml symbols are element declarations, comments excluded",
+    "devicetree symbols are node declarations, comments excluded",
+    "cmake symbols cover library targets and variables",
+    "kconfig symbols cover config and choice blocks",
+    "symbol extraction stays deterministic and bounded",
+    "highlighting still works for config languages after the extension"
    ]
   },
   {
@@ -767,6 +886,52 @@
    ]
   },
   {
+   "file": "tests/de-format-cheader.test.mjs",
+   "bytes": 2063,
+   "sha256": "11923608ed17e0e7d8d5e195984d3489ced6d90409f857d38d57478114c3b1e8",
+   "titles": [
+    "C-header ingestion round-trips the exported measurement definitions",
+    "C-header ingestion refuses documents outside the declared shape"
+   ]
+  },
+  {
+   "file": "tests/de-format-csv.test.mjs",
+   "bytes": 1971,
+   "sha256": "a6dc2d86a2d713e94824b4f896c39d3c639f9010a2a96a44a69329cf52efcc0d",
+   "titles": [
+    "CSV ingestion decodes headers, quoted fields and CRLF input",
+    "CSV ingestion handles escaped quotes, tabs and trailing records",
+    "CSV ingestion refuses malformed documents and budget breaches"
+   ]
+  },
+  {
+   "file": "tests/de-format-json.test.mjs",
+   "bytes": 1605,
+   "sha256": "4b5d64b4ff399461025c96794b3af327cd8f29caa142d104a6ab5fd053054899",
+   "titles": [
+    "JSON ingestion admits one document and counts nodes",
+    "JSON ingestion refuses invalid documents and depth budget breaches"
+   ]
+  },
+  {
+   "file": "tests/de-format-xml.test.mjs",
+   "bytes": 2122,
+   "sha256": "d001d9262649cdff7b148042709130bd9655d479e4af96c054576b63d68d311f",
+   "titles": [
+    "XML ingestion builds a bounded element tree with entities decoded",
+    "XML ingestion refuses unsupported markup and structure"
+   ]
+  },
+  {
+   "file": "tests/de-format-yaml.test.mjs",
+   "bytes": 1620,
+   "sha256": "cefde38347ea78c492673092fcba424353a5dd7c50fe92accda0dcff4368f2bc",
+   "titles": [
+    "YAML ingestion decodes block mappings, sequences and scalars",
+    "YAML ingestion refuses unsupported constructs and indentation errors"
+   ]
+  },
+  {
    "file": "tests/de-fused-view.test.mjs",
    "bytes": 4655,
    "sha256": "57f0ad243c5f1aa88c58d7bd0734cffbe70d781523d2bdb45b6db888e66f0b7b",
@@ -777,6 +942,37 @@
     "track markers attach with stable identity and validated velocity",
     "the sensor-fusion controller emits a fused view with its objects",
     "running the same inputs twice yields byte-identical fused views"
+   ]
+  },
+  {
+   "file": "tests/de-leak.test.mjs",
+   "bytes": 2172,
+   "sha256": "78550357b2355377152b6f9910849820efe143b4043164539298f4ef63e8a6b9",
+   "titles": [
+    "the leak-detection harness runs bounded sessions and reports honestly",
+    "the leak-detection harness applies a declared per-session growth budget"
+   ]
+  },
+  {
+   "file": "tests/de-lsp-client.test.mjs",
+   "bytes": 5950,
+   "sha256": "d14485270d1289ae00999a586cf647aab53696216ebdfc446d3f6904a0506431",
+   "titles": [
+    "the client frames and parses the real LSP wire shape",
+    "a full bounded session runs against the pinned native host",
+    "protocol violations are reported, not silently ignored",
+    "the client closes a dead server cleanly and refuses unbounded sessions",
+    "didClose releases the document so later queries are refused"
+   ]
+  },
+  {
+   "file": "tests/de-mdf.test.mjs",
+   "bytes": 11209,
+   "sha256": "d8c16a8d7bd4fc318be767576f585c3fbf6413be4d023dd298d32fc7fba4006f",
+   "titles": [
+    "bounded MDF4 reader decodes the asammdf-written reference file",
+    "bounded MDF4 reader refuses out-of-subset input (fail-closed)",
+    "bounded MDF4 reader decodes dedicated per-channel data blocks (synthetic construction)"
    ]
   },
   {
@@ -843,6 +1039,80 @@
    ]
   },
   {
+   "file": "tests/de-perf-arch-scale.test.mjs",
+   "bytes": 2054,
+   "sha256": "f2ded4081f702f071d29d18b3777e00ffe6e38d04e4bfd17ad6b04bab28e062a",
+   "titles": [
+    "the maximum admitted architecture validates at the declared scale bound",
+    "scale-bound inspection stays inside the declared budget on this host",
+    "benchmark bounds refuse invalid configurations"
+   ]
+  },
+  {
+   "file": "tests/de-perf-cpu.test.mjs",
+   "bytes": 3005,
+   "sha256": "627a483620e398dd009512804e6e0e09dc63a6b2fe317a7bb6d77b611cc68ab1",
+   "titles": [
+    "CPU governor admits within budget and refuses loudly beyond it",
+    "harness measures real process CPU against a declared budget on this host"
+   ]
+  },
+  {
+   "file": "tests/de-perf-decoupling.test.mjs",
+   "bytes": 7576,
+   "sha256": "fe03abe1d1259cbc0b61f15f6a4993a435426953465e86e1608b39c63bee09df",
+   "titles": [
+    "the simulation engine never depends on the view layer",
+    "the renderer does not pull the simulation engine in as a hard dependency",
+    "engine snapshots are plain serializable data",
+    "frame pacing is logical, not wall-clock: ticks track steps deterministically",
+    "identical engines replay identically and snapshots repeat across runs",
+    "the simulation engine source carries no Babylon or renderer dependency",
+    "simulation ticks advance independently of rendered frames",
+    "a paused simulation holds its clock while the render loop keeps measuring"
+   ]
+  },
+  {
+   "file": "tests/de-perf-memory.test.mjs",
+   "bytes": 2204,
+   "sha256": "55299a5b5f8f773b86966de2a73c68e989b8b1c524bb8965d3333c7ef2019516",
+   "titles": [
+    "memory ledger charges, replaces, releases and refuses beyond the budget",
+    "memory ledger enforces the key budget and validates every bound"
+   ]
+  },
+  {
+   "file": "tests/de-perf-resources.test.mjs",
+   "bytes": 6738,
+   "sha256": "b8e882b88d5c8dea2e096ac969eba2169bf554e9fcf8079644aaa961f28fce7a",
+   "titles": [
+    "the GPU budget estimator is arithmetic over declared inputs and never qualifies hardware",
+    "the release policy is deterministic and refuses unknown resource kinds",
+    "the cell visibility solver is a declared-geometry segment estimate",
+    "the instancing plan gates thin instances on the real caps probe",
+    "the streaming plan bounds residency through the LRU window model",
+    "the GPU usage probe reports unavailability headlessly and counters only where exposed"
+   ]
+  },
+  {
+   "file": "tests/de-perf-scenario-budget.test.mjs",
+   "bytes": 2005,
+   "sha256": "b28adabf9db99e582e155edca5dc071995e861b1028aef6921fc76261c62e7ad",
+   "titles": [
+    "the large-scenario budget runner builds the maximum admitted sweep shape",
+    "the maximum bounded sweep validates deterministically inside the declared budget on this host"
+   ]
+  },
+  {
+   "file": "tests/de-perf-workers.test.mjs",
+   "bytes": 1091,
+   "sha256": "2a87ff67fdab39e566cf77a71a6f11765d90860ecd5ae9e0f811b9629053a775",
+   "titles": [
+    "worker-thread analysis matches the main thread exactly on this host",
+    "worker workload bounds refuse oversized requests"
+   ]
+  },
+  {
    "file": "tests/de-physics-ccd.test.mjs",
    "bytes": 4997,
    "sha256": "5099649735f77e1fa28c340f0557bab7b0c0e415c5d66e9168fbf76668c40dde",
@@ -853,6 +1123,134 @@
     "a fast sphere sweeps against a moving dynamic sphere (relative-motion quadratic)",
     "slow movers skip the CCD path and keep discrete behaviour",
     "identical fast-body setups produce identical states (determinism)"
+   ]
+  },
+  {
+   "file": "tests/de-reconnect.test.mjs",
+   "bytes": 3378,
+   "sha256": "7889b27082ba95c1ff3f60128ae312ca935bb3791f1f8721e325456c671b9d3f",
+   "titles": [
+    "reconnection recovers after transient failures with bounded backoff",
+    "exhausted attempts end in a loud failed state, never a silent drop",
+    "controller validates every bound and rejects illegal transitions"
+   ]
+  },
+  {
+   "file": "tests/de-recovery.test.mjs",
+   "bytes": 3975,
+   "sha256": "2cf9a400a2010673084a4eaa87e4ee93576a68a94a1980d75fe7f75d440f471c",
+   "titles": [
+    "unadmitted declarations degrade to an admitted fallback, never silently",
+    "recovery never launder an unadmitted runtime into admission",
+    "package discovery keeps per-file isolation and surfaces rejections"
+   ]
+  },
+  {
+   "file": "tests/de-render-fog.test.mjs",
+   "bytes": 9472,
+   "sha256": "f3f850a0efac6607a227e8ff87ac94ac0e9428f634bd9af99ccf5dbe106821ff",
+   "titles": [
+    "height fog fragment shader is registered and states its approximation ceiling",
+    "height fog configuration validates every coefficient bound and records the ceiling",
+    "height fog post-process constructs headlessly with bound uniforms and safe dispose",
+    "native scene fog applies exponential, linear and off modes with read-back",
+    "renderer wires scene fog and height fog through its public API with honest feature status",
+    "renderer refuses motion blur and SSR headlessly with the honest engine reason"
+   ]
+  },
+  {
+   "file": "tests/de-render-materials.test.mjs",
+   "bytes": 6803,
+   "sha256": "ccb25b7172b8a41be5a8affdcba2da42ef70f6dfa34a401365e91985390b29d3",
+   "titles": [
+    "every admitted material family constructs on NullEngine with honest presets and read-back",
+    "family presets encode the expected surface-class physics",
+    "family creation refuses unknown families and validates caller overrides",
+    "automotive paint stack composes clear coat, sheen and anisotropy with honest ceiling"
+   ]
+  },
+  {
+   "file": "tests/de-render-motionblur.test.mjs",
+   "bytes": 4635,
+   "sha256": "05676719ca6401f243b7719f5ccbf11f56396276efd8a17bc0b001bd0b18eba1",
+   "titles": [
+    "motion blur configuration validates every bound and defaults to object-based sampling",
+    "NullEngine refuses motion blur construction with the honest never-operational reason",
+    "the pipeline surface keeps refusing motion blur even with the standalone rig wired"
+   ]
+  },
+  {
+   "file": "tests/de-render-paint.test.mjs",
+   "bytes": 3990,
+   "sha256": "3db7c25882505a5b579c90676475a2d2ba64bbc9daaa2ae0319c7956be106287",
+   "titles": [
+    "GGX distribution and Smith visibility are validated and bounded",
+    "Schlick-Fresnel is bounded and endpoint-exact",
+    "lobe evaluation is symmetric in view/light and honours geometry",
+    "flip-flop blend weight is geometry-driven and bounded",
+    "dual-lobe paint evaluation is deterministic, bounded and validated",
+    "engine-side configuration never claims a second rendered lobe"
+   ]
+  },
+  {
+   "file": "tests/de-render-sky.test.mjs",
+   "bytes": 4343,
+   "sha256": "45fbcfed4af7bdbbbc1bab21bf19f5be00c9f8e6dde5d34c5305e7b450848aaf",
+   "titles": [
+    "sky shader carries the bounded multiple-scatter approximation term",
+    "createProceduralSky validates and binds the multi-scatter parameter"
+   ]
+  },
+  {
+   "file": "tests/de-render-ssr.test.mjs",
+   "bytes": 4654,
+   "sha256": "3254d9e21651244f808468956bf6554d842927a5c29e85c15f5641b0e6bd6f0a",
+   "titles": [
+    "SSR configuration validates every bound and states the reflection-method ceiling",
+    "NullEngine refuses SSR construction with the honest never-operational reason",
+    "the support probe reports SSR as wired with verification pending, not as pipeline control"
+   ]
+  },
+  {
+   "file": "tests/de-render-wiring.test.mjs",
+   "bytes": 6108,
+   "sha256": "5252c6224505bccb9045e3e46eaf229323663881eeb873f57f3277f15768dca6",
+   "titles": [
+    "stats carry the simulated GPU budget model, release plan and usage probe",
+    "motion blur and SSR toggles refuse honestly on a non-WebGL2 runtime",
+    "volumetric fog and parallax report real state under software-minimum",
+    "ultra configuration falls back on WebGL1 and keeps every ceiling honest"
+   ]
+  },
+  {
+   "file": "tests/de-renderer-recovery.test.mjs",
+   "bytes": 3566,
+   "sha256": "403de66702881ff6f6a3b93c3c69e729f3288fe9819ec2b3fe7d32e5f91a3862",
+   "titles": [
+    "renderer failure detection and bounded recovery follow the declared state machine",
+    "renderer recovery exhausts into a loud fallback, never a silent drop"
+   ]
+  },
+  {
+   "file": "tests/de-scene-binary.test.mjs",
+   "bytes": 4990,
+   "sha256": "704624f4f9038d659333b02976c189c4c48a6fa1227b76aba7ffcde431a14e5b",
+   "titles": [
+    "a scene round-trips through the binary format exactly",
+    "the binary form is smaller than JSON for float-heavy geometry",
+    "encoding is deterministic: the same scene always yields the same bytes",
+    "decoding refuses drifted, truncated or tampered documents",
+    "the encoder refuses non-Float32 geometry and budget violations"
+   ]
+  },
+  {
+   "file": "tests/de-scene-editor-tags.test.mjs",
+   "bytes": 3696,
+   "sha256": "ea98226d54900a3175abd1e33152c6d36467adca05e5c48b331dfc8549801179",
+   "titles": [
+    "tag and metadata editing controls exist in the workspace markup",
+    "every tag/metadata control is wired to a live handler in the scene editor",
+    "tag and metadata operations validate, bound and round-trip through the scene model"
    ]
   },
   {
@@ -961,6 +1359,17 @@
     "title extraction reads declarations only and nests describe titles",
     "a manifest document is admitted strictly and never claims a run result",
     "corpus search matches declared paths and titles and stays bounded"
+   ]
+  },
+  {
+   "file": "tests/de-usda.test.mjs",
+   "bytes": 4919,
+   "sha256": "4cae3630207dbcf9f6a6f612a60b4184d1e91ddecfa513d830766e6f12148de9",
+   "titles": [
+    "bounded USDA reader decodes the declared subset fixture",
+    "bounded USDA reader refuses composition arcs and non-subset blocks",
+    "bounded USDA reader refuses types, paths and malformed tokens fail-closed",
+    "bounded USDA reader honours declared budgets"
    ]
   },
   {
@@ -1080,12 +1489,15 @@
   },
   {
    "file": "tests/demo-comms-ptp.test.mjs",
-   "bytes": 2506,
-   "sha256": "1bd423cf48a3b8bc6a7740996f25c3605929f147b4612b8abdefe53c0cf0fb58",
+   "bytes": 5234,
+   "sha256": "bc740da4bdf9e8e3ca68ab4fef547ec99b7900563d928186e09a025738b58883",
    "titles": [
     "message codec round-trips a bounded 26-byte message",
     "two-way exchange completes every round over real UDP",
-    "structure digest is deterministic while live estimates are excluded"
+    "structure digest is deterministic while live estimates are excluded",
+    "lock controller transitions FREERUN → LOCKING → LOCKED deterministically",
+    "BMCA-lite selects by priority1, then clockClass, then identity",
+    "two-step 1588 exchange completes announce, sync/follow-up and delay rounds"
    ]
   },
   {
@@ -1135,21 +1547,22 @@
   },
   {
    "file": "tests/demo-e-live.test.mjs",
-   "bytes": 4245,
-   "sha256": "1e6ac8f7321a99a69dea813c94bce4efbd8cb97384e9de3c25be6cb19639dd40",
+   "bytes": 7641,
+   "sha256": "771ca854ea0a8ccc537713cc2c34ac27443f5fbd062e26b12863f9e581c8ca43",
    "titles": [
     "Demo E live runs all 14 legs with no refusals",
     "S55-05 executes the day/night bridge across all seven phases with engine read-back",
     "S55-11 derives coverage from the live sensor suite behind the provenance gate",
-    "S55-13 labels the capture surface truthfully until a real browser capture runs",
+    "S55-13 labels the capture surface truthfully in explicit contract-test mode",
+    "S55-13 default (auto) mode labels a genuine capture or an honestly named stub fallback",
     "the twelve retained legs keep the admitted w3-demo-e behaviour exactly",
-    "Demo E live is deterministic: repeated runs are byte-identical"
+    "Demo E live is deterministic in contract-test mode: repeated runs are byte-identical"
    ]
   },
   {
    "file": "tests/demo-environment-aggregate.test.mjs",
-   "bytes": 6804,
-   "sha256": "ae8fbaad3e588d5a1279d79cd61b0deb2bbd3b0b9d2d2509ac42efa7bb299644",
+   "bytes": 7478,
+   "sha256": "bef4e192764d485fd3cca73405fa3857aae3512d0f3436bf349bc12cfa36feef",
    "titles": [
     "the committed aggregate evidence file is digest-pinned",
     "the aggregate carries schema /2, one process, all five demos in blueprint order",
@@ -1160,8 +1573,8 @@
   },
   {
    "file": "tests/demo-environment-cli.test.mjs",
-   "bytes": 9778,
-   "sha256": "492fec6795596b93fce52e9199f53687c706c03e97f70999488571a7414afa79",
+   "bytes": 11996,
+   "sha256": "00b9875c9c301eff1891da3dab011a4229e9fe6dd026f245e6332435d4c439da",
    "titles": [
     "argument parsing admits exactly the documented flags",
     "the full Demo A run exits 0 and writes a 20-leg PASS report",
@@ -1169,7 +1582,7 @@
     "per-demo flags genuinely drive the sibling demos with honest tallies",
     "the bridge transport is refused with its Linux/CI reason",
     "--demo=all drives all five demos in one process under schema /2",
-    "two --demo=all runs regenerate the aggregate byte-identically",
+    "two --demo=all runs regenerate the aggregate byte-identically apart from the run-specific genuine browser-capture record",
     "--help exits 0 without running the environment"
    ]
   },
@@ -2600,6 +3013,17 @@
    ]
   },
   {
+   "file": "tests/r3b-browser-verification.test.mjs",
+   "bytes": 3496,
+   "sha256": "27213878cf439212dc5155a11e6522fad5a1ccdacd45525f39c5f4e00e867145",
+   "titles": [
+    "the committed browser-run report is digest-pinned",
+    "the report carries the honest boundary fields of a headless browser run",
+    "every assigned mission leg is present and PASS with recorded evidence",
+    "every recorded artifact digest reproduces from the committed files"
+   ]
+  },
+  {
    "file": "tests/reference-performance.test.mjs",
    "bytes": 1057,
    "sha256": "7b57d2bc2be84964f3fc5ae18f1a9f6074d55afd62f04ff8ed37d1e7a4c2bcad",
@@ -3197,6 +3621,15 @@
    ]
   },
   {
+   "file": "tests/simulation-result-admission.test.mjs",
+   "bytes": 3276,
+   "sha256": "3cf6411e980aa3fa947ce88c23f0090eabe16e37e242a37ad75dda4ca0b89847",
+   "titles": [
+    "a stopped engine run admits as a complete simulation-result with clock-derived metrics",
+    "admission refuses malformed engine output and bad provenance"
+   ]
+  },
+  {
    "file": "tests/simulation-sweep.test.mjs",
    "bytes": 3376,
    "sha256": "0db2cdc2f507cd142c3a334dae5814ec363824ed56419747b87a88616996f007",
@@ -3209,8 +3642,8 @@
   },
   {
    "file": "tests/source-trace.test.mjs",
-   "bytes": 6164,
-   "sha256": "f0a15680f5cad5380b803d1ec8dc074016d0e08fe70500051f2cda92635c005e",
+   "bytes": 7005,
+   "sha256": "f04727875893e13bfee06328d350cc21439e649912df1013e1358bd9d4baf0b6",
    "titles": [
     "direct source trace pins and unique selectors resolve in current checkout",
     "direct trace remains partial and unlinked rows remain visible"
@@ -3475,8 +3908,8 @@
   },
   {
    "file": "tests/w1-render-configurations.test.mjs",
-   "bytes": 13490,
-   "sha256": "8e1ee844c1032c5011d252353e98ac6c391e492b60ba6418ba64f6c4eb8e68e3",
+   "bytes": 14142,
+   "sha256": "9b7ffe8fb291ae8db7185af44a0512e16adf630b2ba506b67548881198a38a55",
    "titles": [
     "seven mission configurations exist with complete, frozen definitions",
     "quality-select aliases cover every legacy mode and map to valid configurations",
@@ -3508,8 +3941,8 @@
   },
   {
    "file": "tests/w1-renderer-integration-nullengine.test.mjs",
-   "bytes": 9981,
-   "sha256": "5c2a5b6246e15a6afe180655ba1605aae2bf1f436bafed5528bae45f51615600",
+   "bytes": 10389,
+   "sha256": "caa1651b70000b906917c1f0e4ca7cec6a281dbf0aa5532a8b67d76cf5968b32",
    "titles": [
     "renderer constructs headlessly and honestly auto-selects software-minimum on WebGL1",
     "photorealistic view renders and every §7 engineering view is available",
@@ -3571,6 +4004,27 @@
     "campaign bounds are enforced",
     "the committed campaign artifact is present, well-formed and re-verifiable",
     "the campaign CLI runs headless and writes a verifiable artifact"
+   ]
+  },
+  {
+   "file": "tests/w2-render-fog.test.mjs",
+   "bytes": 3658,
+   "sha256": "5684b75655c90a4a69226222a6b4f80204d2925da979b0e6142065f1a841d851",
+   "titles": [
+    "fog plan validation refuses out-of-range coefficients",
+    "height-fog GLSL carries the density integral, height falloff and bounded noise",
+    "scene-fog approximation folds the height factor into an effective density",
+    "the fog rig reports its real construction state and never claims headless pixels"
+   ]
+  },
+  {
+   "file": "tests/w2-render-material-families.test.mjs",
+   "bytes": 3053,
+   "sha256": "f179231911f763e0b71ec536b0241fc334a376230c96226f1bb343300173e07b",
+   "titles": [
+    "every family is authored, bounded and honestly labelled",
+    "each family constructs a real engine material with its kernel configuration",
+    "unknown families and invalid overrides are refused"
    ]
   },
   {
@@ -3673,6 +4127,30 @@
    ]
   },
   {
+   "file": "tests/w2-ux-completion.test.mjs",
+   "bytes": 24453,
+   "sha256": "1ad4769ea3b4c3b527769b7558bb1bedad40e50d87a7ceb2acc016fd9ab51307",
+   "titles": [
+    "S28-01: the declared project becomes a valid admitted network topology",
+    "S28-01: an unconnected node is reported, not silently drawn as linked",
+    "S36-09: the scrub plan is bounded and rejects non-integer or far targets",
+    "S36-09: deterministic scrub reproduces direct fixed-step execution exactly",
+    "S38-05: property search matches inspector values across every ECU",
+    "S38-07: the selection model is bounded, idempotent and retain-safe",
+    "S36-04: the asset library persists, dedupes, filters and exports honestly",
+    "S36-04: the library is bounded by capacity",
+    "S38-17: distance and temperature conversions use exact declared factors",
+    "S38-17: unit preferences persist and fall back honestly",
+    "S38-13: tooltip derivation respects existing titles and stays bounded",
+    "S35-15: the external message envelope is strictly validated",
+    "S35-15: the feed queues validated messages and counts rejections",
+    "S35-15: an external stimulus reaches the virtual ECU tagged quality external",
+    "S35-15: sensor stimuli stay valid-tagged and separate from external ones",
+    "the shell page declares every W2 control the module binds",
+    "W2 completion surfaces work in the real shell"
+   ]
+  },
+  {
    "file": "tests/w3-ai-scenario.test.mjs",
    "bytes": 7432,
    "sha256": "1dee15c7d950a1aee4af6a878a9392e7d439216ee80b66d5fafce197910ae83a",
@@ -3690,9 +4168,18 @@
    ]
   },
   {
+   "file": "tests/w3-asset-catalog.test.mjs",
+   "bytes": 3482,
+   "sha256": "b5de555e102e868272d298915157baa80684e3dbee3312c053e3f8a88bf038d1",
+   "titles": [
+    "the asset catalog binds identities to metadata records and groups duplicate content",
+    "test-evidence admission stores real outcomes and refuses invented ones"
+   ]
+  },
+  {
    "file": "tests/w3-assets-pipeline.test.mjs",
-   "bytes": 18216,
-   "sha256": "b7bbb5b60c8e666e04c8a6a7e8fdd109b6b0eb4cc63ea31270e828066811a45b",
+   "bytes": 29714,
+   "sha256": "117ae5d556e8ec9ba37728c07252b87560491f64ee445b77e9b3bccc2b625676",
    "titles": [
     "OBJ import triangulates polygons, honours negative indices and splits materials",
     "OBJ round-trips through encode and re-import",
@@ -3713,7 +4200,18 @@
     "registry validation catches unknown references, cycles and duplicates",
     "thumbnails are deterministic PNGs with the requested dimensions",
     "animation inspection reads bounded LINEAR tracks and refuses foreign interpolation",
-    "the whole export chain is byte-reproducible"
+    "the whole export chain is byte-reproducible",
+    "LAS 1.4 PDRF 6 points decode with scale and offset applied",
+    "LAS 1.5 PDRF 7 points carry normalized RGB",
+    "LAS refusals fail closed: signature, legacy version, PDRF, record length, header size, truncation",
+    "LAS refuses LASzip compression via the laszip VLR user id",
+    "PCD 0.7 ASCII points decode with packed rgb split into channels",
+    "PCD 0.7 binary points decode little-endian from the byte offset after the header",
+    "PCD refusals fail closed: binary_compressed, missing z, POINTS mismatch, truncated body, wrong version",
+    "the blob store content-addresses identical blobs and groups duplicate identities",
+    "blob removal physically releases the blob only when unreferenced",
+    "blob diff reports prefix, suffix and changed bytes deterministically",
+    "blob store refusals fail closed on bad inputs and budgets"
    ]
   },
   {
@@ -3951,6 +4449,16 @@
    ]
   },
   {
+   "file": "tests/w3-evidence-collect.test.mjs",
+   "bytes": 1908,
+   "sha256": "74096c58f5f13d3d29ca0e73195dab96a180d0eadb1f7e32455454b32a57262b",
+   "titles": [
+    "TAP parsing extracts real outcomes and summary counters",
+    "slugs are deterministic and identifier-safe",
+    "collectEvidence runs real tests and admits one record per outcome"
+   ]
+  },
+  {
    "file": "tests/w3-interop-fmi.test.mjs",
    "bytes": 21277,
    "sha256": "c1d6e473d5a55f5d047a806178b43b816283c81541846b6233fb977613c8d4a1",
@@ -3994,8 +4502,8 @@
   },
   {
    "file": "tests/w3-perf-scene.test.mjs",
-   "bytes": 5114,
-   "sha256": "02d06b7fec21ce1636890481eb3557937f39903338237b07d71d3dacff978b53",
+   "bytes": 10389,
+   "sha256": "a52494f57b06bf423b5fbb8198564dacb6583bced24d7b8b4010f4d4cc4700ba",
    "titles": [
     "spatial index returns exact intersecting candidates and nothing else",
     "spatial index refuses malformed geometry and duplicates",
@@ -4003,13 +4511,16 @@
     "frustum rejects degenerate camera parameters",
     "lod selection picks the finest admitted band and falls back to coarsest",
     "instancing batches group by geometry key deterministically",
-    "segment occlusion reports declared-occluder blocking, labelled as an estimate"
+    "segment occlusion reports declared-occluder blocking, labelled as an estimate",
+    "cell visibility flood-fills from the eye cell around declared occluders",
+    "GPU memory budget estimator accounts declared resources and refuses over-budget scenes",
+    "screen-space LOD planning selects bands from the pinhole projection"
    ]
   },
   {
    "file": "tests/w3-perf-stream.test.mjs",
-   "bytes": 5031,
-   "sha256": "d292a34d18b5172a0722f9df82004b04c34dd9cd639cadd20983ad36003bc40b",
+   "bytes": 8720,
+   "sha256": "fb6dda955116df2710d09aa681c1b2a23ffcd07623dfddc23452c925758a0b24",
    "titles": [
     "task queue schedules by priority then identifier, bounded and cancellable",
     "task queue refuses invalid input and overflow",
@@ -4017,13 +4528,16 @@
     "load coordinator honours concurrency, priorities and deadlines",
     "load coordinator keeps timeouts and failures visible",
     "load coordinator surfaces loader failures instead of hiding them",
-    "load coordinator cancellation is explicit and bounded"
+    "load coordinator cancellation is explicit and bounded",
+    "streaming pipeline wires producer to window to consumer end to end",
+    "streaming pipeline enforces capacity eviction, buffer bounds and refusals",
+    "memory budget refuses oversized reservations and tracks peak usage"
    ]
   },
   {
    "file": "tests/w3-plugin-host.test.mjs",
-   "bytes": 10876,
-   "sha256": "1c42598a7c3a76156648940372aaf159144d72f87806c83ca83ecc5b9a34b3fa",
+   "bytes": 26195,
+   "sha256": "8a89f47560dcc124df52fd1ce3cb0dd595b47d5370160090dd2481180589ed8f",
    "titles": [
     "host declares honest declarative-only scope and all twelve mission kinds",
     "sample manifests parse, verify and admit under explicit trust",
@@ -4036,7 +4550,15 @@
     "discovery isolates per-plugin errors without contaminating the batch",
     "lifecycle transitions are explicit, bounded and audited",
     "descriptor surfaces and capabilities are frozen honest declarations",
-    "verification fingerprint detects changes and is honestly non-cryptographic"
+    "verification fingerprint detects changes and is honestly non-cryptographic",
+    "ECDSA P-256 signatures verify real manifests and refuse tampering",
+    "admitSigned admits only with a trust-registered signing key and a valid signature",
+    "bound kinds dispatch admitted descriptors through the real consumer modules",
+    "descriptor-only kinds and disabled plugins refuse to bind",
+    "visualization bindings dispatch through the real view consumer and refuse non-operational modes",
+    "engineering-panel bindings build a data-only menu model with no executable behaviour",
+    "dashboard bindings dispatch through the real perspective consumer",
+    "runtime-integration bindings validate providers through the real bridge protocol"
    ]
   },
   {
@@ -4168,6 +4690,15 @@
    ]
   },
   {
+   "file": "tests/w3-test-harness.test.mjs",
+   "bytes": 3606,
+   "sha256": "e91173b7cf955b80aa5b526bdb0d042ee607e776561654d7387859d5e783947a",
+   "titles": [
+    "S41-05 graphical execution renders bounded rows and reports the browser path honestly",
+    "harness campaigns are deterministic across repeated runs"
+   ]
+  },
+  {
    "file": "tests/w3-test-model.test.mjs",
    "bytes": 7709,
    "sha256": "e4fd42277bbea75b735d1871321d0b7311ba4516086f8a64a9a5c70c08654eac",
@@ -4229,10 +4760,10 @@
   },
   {
    "file": "tests/w3-viz-engineering-views.test.mjs",
-   "bytes": 21499,
-   "sha256": "be9f4f47fb5274455ba4bd226c4e31d5e79c8ab9a1623106db322e1596093c21",
+   "bytes": 22329,
+   "sha256": "91f35728ae3015463f2a26024339996f0aebb755cfbf209e65a272f4e71bc6d2",
    "titles": [
-    "shade modes are honestly gated: photorealistic is refused with its reason",
+    "shade modes are honestly gated: photorealistic is an admitted candidate approximation",
     "shade modes compute real material state on a bare material record",
     "projections compute the documented matrices and reject invalid parameters",
     "standard views are exact deterministic orthographic poses",
@@ -4255,8 +4786,8 @@
   },
   {
    "file": "tests/w3-viz-nullengine.test.mjs",
-   "bytes": 9021,
-   "sha256": "3955bdc10c72a5c0cfeacc7380c2ee4e6d1e530ea3962d040b0cbcc9a3971cb9",
+   "bytes": 9769,
+   "sha256": "292aa265f5515dae35eb479c4f41e52fb3b59b07321c4409152ef9a90ef9499c",
    "titles": [
     "shade modes drive real Babylon material state headlessly",
     "cutaway planes become real Babylon clip planes and clip consistently",
@@ -4305,8 +4836,8 @@
   },
   {
    "file": "tests/w4-render-pipeline.test.mjs",
-   "bytes": 9345,
-   "sha256": "73a6c8570ac923d76f4ac1c9a4e122938d1dc53e3b4f15fd96300912f5202372",
+   "bytes": 9519,
+   "sha256": "7435e5977c42ce01a632df21d7172f281b806793e78b9b9ad119f9ee649d2031",
    "titles": [
     "pipeline support probe reports only what the admitted 7.54.3 build exposes",
     "pipeline configuration validates every bound and refuses motion blur, SMAA and TAA",
@@ -4531,6 +5062,26 @@
    "titles": [
     "immutable historical range reuses calculations with exact gaps, extrema and histogram counts",
     "native diagnostics opt in and normalize counters without sensitive source fields"
+   ]
+  },
+  {
+   "file": "tests/xrepo-oaif-bindings.test.mjs",
+   "bytes": 17327,
+   "sha256": "b494ceda2756627bf48a1d68fa69eb0918c4ffe1ffe27cbd0408cf49705fe138",
+   "titles": [
+    "the binding verification report is bounded, read-only and draft-level",
+    "the sibling checkout is gated to the pinned OAIF revision or skipped with a reason",
+    "the OAIF binding surface is present and the same draft vectors the Studio consumer admits are consumed",
+    "the envelope binding and the Studio projection agree field-for-field on the admitted subset",
+    "the d07 operation catalog covers the mapped Studio-admitted contract surface",
+    "the ratio-unit scales agree arithmetically with the Studio-admitted ppm bound",
+    "the experimental one-to-many-delivery contract byte-pins to the manifest the Studio consumer projects",
+    "malformed vectors and unknown binding lookups fail closed at both layers",
+    "the Python binding agrees with the JavaScript binding at the pinned revision",
+    "an absent checkout skips every check with the checkout reason instead of failing",
+    "a checkout at an unpinned revision fails closed and never evaluates bindings",
+    "the command line report skips cleanly on an unresolved checkout",
+    "the committed evidence artifact records the acceptance report line at the pinned revision"
    ]
   },
   {
