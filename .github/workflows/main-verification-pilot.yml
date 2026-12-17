@@ -10,9 +10,12 @@ concurrency:
   group: studio-main-verification-${{ github.ref }}
   cancel-in-progress: true
 # All existing verification jobs remain reusable and manually runnable.
-# The foundation workflow (verify.yml) also calls standalone-python-regressions;
-# it is called directly here as well so the python gate is an explicit admitted
-# call of this pilot and is enumerated by the required-verdict aggregation job.
+# The foundation workflow (verify.yml) calls standalone-python-regressions, so
+# the python gate is reached exactly once through that call; a direct call here
+# as well would duplicate its execution and break the consolidation invariant
+# enforced by tests/ci-main-consolidation.test.mjs. verify.yml's own summary
+# gate requires every declared python gate to pass, so the required-verdict
+# aggregation below still fails if the python suites fail.
 # Estate CI model: no pull_request triggers anywhere; this runs on push to main.
 jobs:
   actual-native-measurement:
@@ -56,8 +59,6 @@ jobs:
     uses: ./.github/workflows/runtime-host-router.yml
   runtime-lockstep:
     uses: ./.github/workflows/runtime-lockstep.yml
-  standalone-python-regressions:
-    uses: ./.github/workflows/standalone-python-regressions.yml
   task-queue:
     uses: ./.github/workflows/task-queue.yml
   upstream-candidate-plan:
@@ -89,7 +90,6 @@ jobs:
       - runtime-bridge
       - runtime-host-router
       - runtime-lockstep
-      - standalone-python-regressions
       - task-queue
       - upstream-candidate-plan
       - upstream-obligations
@@ -107,7 +107,7 @@ jobs:
           import json
           import os
           results = json.loads(os.environ["CALL_RESULTS"])
-          if len(results) != 22:
+          if len(results) != 21:
               raise SystemExit("Incomplete consolidated verification inventory")
           incomplete = {name: result.get("result") for name, result in results.items()
                         if result.get("result") != "success"}
