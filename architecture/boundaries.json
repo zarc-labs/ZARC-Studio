@@ -125,6 +125,7 @@
         "lab/comm-lin.mjs",
         "lab/comm-mqtt.mjs",
         "lab/comm-network.mjs",
+        "lab/comm-playback.mjs",
         "lab/comm-pcap.mjs",
         "lab/comm-protobuf.mjs",
         "lab/comm-someip.mjs",
@@ -685,6 +686,21 @@
       "from": "lab/w3-plugin-host.mjs",
       "to": "runtime/bridge.mjs",
       "reason": "Mission S45-10: the runtime-integration plugin kind validates declared provider integrations through the real bridge protocol vocabulary (providerDescriptors); data validation only, no session launch and no native process from a plugin declaration."
+    },
+    {
+      "from": "tools/w3-test-harness.mjs",
+      "to": "services/runtime-session-manager.mjs",
+      "reason": "The mission §41 W5 test harness builds the in-memory hash-chained evidence ledger and re-verifies its chain end to end as committed evidence."
+    },
+    {
+      "from": "tools/w3-test-harness.mjs",
+      "to": "services/runtime-loopback-transport.mjs",
+      "reason": "The mission §41 W5 test harness drives the documented loopback FIXTURE transport for deterministic runs; every execution is tagged as a fixture and never claims real interop."
+    },
+    {
+      "from": "tools/w3-test-harness.mjs",
+      "to": "diagnostics/injection.mjs",
+      "reason": "The mission §41 W5 test harness uses the virtual diagnostic fault environment to drive bounded fault-injection test cases entirely inside the simulated boundary."
     }
   ]
 }

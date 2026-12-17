@@ -378,7 +378,217 @@ def execute(root, revision, action, query=None):
     return report
 
 
+# --- Bounded in-repo LSP server (JSON-RPC over stdio) -----------------------
+# Self-contained lexical subset: no external language server is spawned and no
+# semantic analysis is claimed. Supported language ids are c, cpp and python.
+LSP_MESSAGE_LIMIT = 256 * 1024
+LSP_HEADER_LIMIT = 8192
+LSP_MESSAGE_BUDGET = 1000
+LSP_DOCUMENT_LIMIT = 512 * 1024
+LSP_COMPLETION_LIMIT = 128
+LSP_KEYWORDS = {
+    "c": "struct enum union typedef int char float double void const static return if else for while".split(),
+    "cpp": "class struct enum namespace template public private protected const static return if else for while auto".split(),
+    "python": "def class return if else for while import from None True False pass lambda".split(),
+}
+LSP_DECLARATIONS = {
+    "c": (("struct", "type"), ("enum", "type"), ("union", "type"), ("typedef", "type")),
+    "cpp": (("class", "class"), ("struct", "type"), ("enum", "type"), ("namespace", "namespace")),
+    "python": (("def", "function"), ("class", "class")),
+}
+LSP_SYMBOL_KINDS = {"type": 5, "class": 5, "namespace": 3, "function": 12}
+LSP_SERVER_INFO = {"name": "zarc-bounded-lsp", "version": "1.0.0"}
+
+
+class LspProtocolError(Exception):
+    pass
+
+
+class LspBudgetError(LspProtocolError):
+    # Raised once when the message budget is exhausted; the server then
+    # reports the refusal and terminates instead of looping on the dead client.
+    pass
+
+
+class LspClientClosed(Exception):
+    # The client closed its pipe or stdin. The server terminates quietly.
+    pass
+
+
+def lsp_word_at(text, line, character):
+    lines = text.split("\n")
+    if not (0 <= line < len(lines)):
+        raise LspProtocolError("Position outside document")
+    row = lines[line]
+    if not (0 <= character <= len(row)):
+        raise LspProtocolError("Position outside document")
+    end = character
+    while end > 0 and (row[end - 1].isalnum() or row[end - 1] == "_"):
+        end -= 1
+    return row[:end], row[end:character], end  # before-word, prefix, prefix-end
+
+
+def lsp_server():
+    """Run the bounded stdio LSP server loop. Returns the process exit code."""
+    documents = {}
+    messages = 0
+
+    def write(message):
+        raw = json.dumps(dict(jsonrpc="2.0", **message), separators=(",", ":")).encode()
+        require(len(raw) <= LSP_MESSAGE_LIMIT, "LSP response exceeds bound")
+        try:
+            sys.stdout.buffer.write(f"Content-Length: {len(raw)}\r\n\r\n".encode() + raw)
+            sys.stdout.buffer.flush()
+        except OSError as error:
+            raise LspClientClosed("Client closed the output pipe") from error
+
+    # Persistent stream buffer: clients may pipeline frames, so bytes beyond
+    # the current message stay buffered for the next read instead of being
+    # refused as trailing data.
+    stream = bytearray()
+
+    def read():
+        nonlocal messages
+        messages += 1
+        if messages > LSP_MESSAGE_BUDGET:
+            raise LspBudgetError("LSP message budget exhausted")
+        while True:
+            end = stream.find(b"\r\n\r\n")
+            if end >= 0:
+                header = bytes(stream[:end]).decode("ascii").split("\r\n")
+                lengths = [x.split(":", 1)[1].strip() for x in header if x.lower().startswith("content-length:")]
+                require(len(lengths) == 1 and lengths[0].isdigit(), "Invalid LSP framing")
+                size = int(lengths[0])
+                require(0 < size <= LSP_MESSAGE_LIMIT, "LSP message exceeds bound")
+                start = end + 4
+                while len(stream) < start + size:
+                    chunk = sys.stdin.buffer.read1(min(65536, start + size - len(stream)))
+                    if not chunk:
+                        raise LspClientClosed("Client closed before message body")
+                    stream.extend(chunk)
+                value = json.loads(bytes(stream[start:start + size]))
+                del stream[:start + size]
+                require(type(value) is dict and value.get("jsonrpc") == "2.0", "Invalid LSP message")
+                return value
+            require(len(stream) <= LSP_HEADER_LIMIT, "LSP header exceeds bound")
+            chunk = sys.stdin.buffer.read1(4096)
+            if not chunk:
+                raise LspClientClosed("Client closed before headers")
+            stream.extend(chunk)
+
+    def respond(message_id, result):
+        write({"id": message_id, "result": result})
+
+    def fail(message_id, code, text):
+        write({"id": message_id, "error": {"code": code, "message": text}})
+
+    def handle(message):
+        method = message.get("method")
+        params = message.get("params") or {}
+        message_id = message.get("id")
+        if method == "initialize":
+            respond(message_id, {"capabilities": {
+                "textDocumentSync": 1,
+                "completionProvider": {},
+                "definitionProvider": {},
+                "documentSymbolProvider": {},
+            }, "serverInfo": LSP_SERVER_INFO})
+            return True
+        if method == "initialized" or method == "note":
+            return True
+        if method == "textDocument/didOpen":
+            doc = params.get("textDocument") or {}
+            require(type(doc.get("uri")) is str and len(doc["uri"]) <= 512, "Invalid document uri")
+            require(doc.get("languageId") in LSP_KEYWORDS, "Unsupported language id")
+            text = doc.get("text")
+            require(type(text) is str and len(text.encode("utf-8")) <= LSP_DOCUMENT_LIMIT, "Document exceeds bound")
+            require(len(documents) < 16, "Document limit exceeded")
+            documents[doc["uri"]] = (doc["languageId"], text)
+            return True
+        if method == "textDocument/didClose":
+            documents.pop((params.get("textDocument") or {}).get("uri"), None)
+            return True
+        if method == "shutdown":
+            respond(message_id, None)
+            return True
+        if method == "exit":
+            return False
+        # Text-document queries below.
+        uri = ((params.get("textDocument") or {}).get("uri"))
+        require(uri in documents, "Document is not open")
+        language, text = documents[uri]
+        if method == "textDocument/documentSymbol":
+            # Document symbols are position-free; serve them before the
+            # position requirement below.
+            symbols = []
+            for index, row in enumerate(text.split("\n")):
+                for keyword, kind in LSP_DECLARATIONS[language]:
+                    match = re.search(rf"\b{keyword}\s+([A-Za-z_][A-Za-z0-9_]*)", row)
+                    if match:
+                        symbols.append({"name": match.group(1), "kind": LSP_SYMBOL_KINDS[kind],
+                                        "range": {"start": {"line": index, "character": match.start(1)},
+                                                  "end": {"line": index, "character": match.end(1)}}})
+            respond(message_id, symbols[:128])
+            return True
+        position = params.get("position") or {}
+        line, character = position.get("line"), position.get("character")
+        require(type(line) is int and type(character) is int, "Invalid position")
+        if method == "textDocument/completion":
+            before, prefix, _ = lsp_word_at(text, line, character)
+            items, seen = [], set()
+            for word in LSP_KEYWORDS[language]:
+                if word.startswith(prefix) and word not in seen:
+                    seen.add(word)
+                    items.append({"label": word, "kind": 14})
+            for match in re.finditer(r"[A-Za-z_][A-Za-z0-9_]*", text):
+                word = match.group(0)
+                if word.startswith(prefix) and word not in seen:
+                    seen.add(word)
+                    items.append({"label": word, "kind": 5})
+                    if len(items) >= LSP_COMPLETION_LIMIT:
+                        break
+            respond(message_id, {"isIncomplete": len(items) >= LSP_COMPLETION_LIMIT, "items": items})
+            return True
+        if method == "textDocument/definition":
+            _, name, _ = lsp_word_at(text, line, character)
+            locations = []
+            for index, row in enumerate(text.split("\n")):
+                for keyword, _kind in LSP_DECLARATIONS[language]:
+                    pattern = rf"\b{keyword}\s+({re.escape(name)})\b"
+                    match = re.search(pattern, row)
+                    if match:
+                        locations.append({"uri": uri, "range": {
+                            "start": {"line": index, "character": match.start(1)},
+                            "end": {"line": index, "character": match.end(1)}}})
+            respond(message_id, locations[:8])
+            return True
+        require(False, f"Unsupported LSP method: {method}")
+
+    while True:
+        current_id = None
+        try:
+            message = read()
+            current_id = message.get("id")
+            if not handle(message):
+                return 0
+        except LspClientClosed:
+            # The client went away; terminate quietly instead of writing errors
+            # into a closed pipe forever.
+            return 0
+        except (LspProtocolError, RuntimeError, ValueError, json.JSONDecodeError) as error:
+            # Report the protocol error against the current request when one exists.
+            try:
+                write({"id": current_id, "error": {"code": -32603, "message": str(error)[:500]}})
+            except LspClientClosed:
+                return 0
+            if isinstance(error, LspBudgetError):
+                # The budget is a hard bound: refuse once more and terminate.
+                return 1
+
+
 def main():
+    if "--lsp" in sys.argv[1:]:
+        return lsp_server()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("symbols", "compile", "debug", "documents", *SEMANTIC_ACTIONS))
     parser.add_argument("--query", help="Bounded exact-document semantic query JSON")

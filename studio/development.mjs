@@ -1,6 +1,7 @@
 /* Native development: bounded actions on the explicitly authorized pinned host. */
 import {requestNativeDevelopment} from '../ui/runtime-client.mjs';
 import {applySemanticRename} from '../core/semantic-rename.mjs';
+import {buildDiffPanel} from '../lab/w3-devws-workspace.mjs';
 export function mountDevelopment($,notify,download,local){
  const t=local.t;
  let token=null,scope=null,actions=[],inventory=[],busy=false,result=null,epoch=0,debugAuthorized=false,debugState=null,rename=null,undo=null;
@@ -75,5 +76,11 @@ export function mountDevelopment($,notify,download,local){
  if(debugExportReport)debugExportReport.onclick=()=>{if(!busy&&debugReport)download('zarc-pinned-debug-report.json',JSON.stringify(debugReport,null,2),'application/json');};
  $('devApplyRename').onclick=async()=>{if(busy||debugState||!rename||!local)return;const proposal=rename;busy=true;controls();try{if(local.identity()!==proposal.project)throw Error(t('previewOtherProject'));const before=local.documents(),next=await applySemanticRename(before,proposal.report,proposal.identifier,digest);if(local.identity()!==proposal.project||JSON.stringify(local.documents())!==JSON.stringify(before))throw Error('Local documents changed while validating the preview.');if(!confirm('Apply '+proposal.report.totalEdits+' reviewed edits to imported local copies only?'))return;local.replace(next.map((d,i)=>({...d,dirty:d.text!==before[i].text||d.dirty})));undo={project:proposal.project,before,after:local.documents()};rename=null;$('devRenameStatus').textContent='Local rename applied. Host source unchanged.';}catch(e){notify(e.message);$('devRenameStatus').textContent=e.message;}finally{busy=false;controls();}};
  $('devUndoRename').onclick=()=>{if(busy||!undo||!local)return;try{if(local.identity()!==undo.project||JSON.stringify(local.documents())!==JSON.stringify(undo.after))throw Error('Documents changed after rename; undo refused to prevent data loss.');local.replace(undo.before);undo=null;$('devRenameStatus').textContent='Local copies restored.';}catch(e){notify(e.message);}finally{controls();}};
- $('devExport').onclick=()=>{if(result)download('zarc-native-development.json',JSON.stringify(result,null,2));};controls();return {active:()=>busy||Boolean(debugState),invalidate(){rename=null;undo=null;clearLocations();controls();},close(){epoch++;scope=null;token=null;rename=null;undo=null;clearLocations();}};
+ $('devExport').onclick=()=>{if(result)download('zarc-native-development.json',JSON.stringify(result,null,2));};
+ // §33-20 workspace diff panel: local-text comparison over the LCS engine; guarded so the page keeps working if the markup is absent.
+ const diffOld=$('diffOld'),diffNew=$('diffNew');
+ if(diffOld&&diffNew&&$('diffRun')){let diffModel=null;const runDiff=()=>{const context=Number($('diffContext').value);try{diffModel=buildDiffPanel(diffOld.value,diffNew.value,context);const lines=diffModel.identical?['No differences — documents are identical.']:diffModel.hunks.flatMap(h=>['@@ old line '+(h.oldStart??0)+' · new line '+(h.newStart??0)+' @@',...h.rows.map(r=>r.prefix+r.text)]);$('diffResult').textContent=lines.join('\n');$('diffStatus').textContent=diffModel.identical?'Identical documents. Local text only, no VCS action.':'+'+diffModel.counts.added+' added · -'+diffModel.counts.removed+' removed · '+diffModel.hunks.length+' hunk(s). Local text only, no VCS action.';}catch(e){diffModel=null;$('diffResult').textContent='';$('diffStatus').textContent=e.message;}$('diffExport').disabled=!diffModel;};
+  $('diffRun').onclick=runDiff;
+  $('diffExport').onclick=()=>{if(diffModel)download('zarc-workspace-diff.json',JSON.stringify(diffModel,null,2),'application/json');};}
+ controls();return {active:()=>busy||Boolean(debugState),invalidate(){rename=null;undo=null;clearLocations();controls();},close(){epoch++;scope=null;token=null;rename=null;undo=null;clearLocations();}};
 }

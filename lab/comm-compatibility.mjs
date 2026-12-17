@@ -472,3 +472,85 @@ export function parseMeasurementsCHeader(text){
   ignoredLineCount:ignored.length,
   basis:BASIS,isolation:ISOLATION});
 }
+// ---------------------------------------------------------------------------
+// Protocol-version compatibility rules (mission §28, S28-18; W5-owned region).
+// Bounded, deterministic rules over declared version/capability descriptors.
+// These are modelling rules, not certification: they never claim standards
+// conformance and never measure anything on a wire.
+// ---------------------------------------------------------------------------
+
+export const COMPAT_PROTOCOLS=Object.freeze(['someip-interface','can-family','uds-session','doip-activation']);
+
+const ver=(x,label)=>{check(Number.isSafeInteger(x)&&x>=0&&x<=255,label+' must be a small integer version');return x;};
+
+/** SOME/IP interface-version rule: major versions must match exactly (implicit
+ * major-version conversion is forbidden, matching the fabric refusal); a
+ * requested minor version must not exceed the offered minor version, so a
+ * newer client never silently depends on behaviour the provider lacks. */
+export function checkSomeIpInterfaceVersion({offeredMajor,offeredMinor,requestedMajor,requestedMinor}){
+ ver(offeredMajor,'offeredMajor');ver(offeredMinor,'offeredMinor');
+ ver(requestedMajor,'requestedMajor');ver(requestedMinor,'requestedMinor');
+ const majorMatch=offeredMajor===requestedMajor;
+ const minorOk=requestedMinor<=offeredMinor;
+ const compatible=majorMatch&&minorOk;
+ return Object.freeze({schema:'zarc-studio.protocol-compat-someip/1',interpretation:'bounded SOME/IP interface-version rule; not AUTOSAR conformance',
+  protocol:'someip-interface',compatible,
+  reason:compatible?'Major versions match and the requested minor version is offered':
+   (!majorMatch?'Interface major-version mismatch; implicit conversion forbidden':'Requested minor version exceeds the offered minor version')});
+}
+
+/** CAN-family mixing rule over a declared network format: a CAN FD network
+ * admits only FD-capable nodes; a classic CAN network admits only classic
+ * nodes; FD nodes on a classic network are refused rather than downgraded. */
+export function checkCanFamilyMixing({networkFormat,nodes}){
+ check(networkFormat==='can'||networkFormat==='can-fd','Invalid CAN network format');
+ check(Array.isArray(nodes)&&nodes.length>=1&&nodes.length<=64,'Invalid node list');
+ const problems=[];
+ for(const node of nodes){
+  check(txt(node.id,64)&&typeof node.canFdCapable==='boolean','Invalid node descriptor');
+  if(networkFormat==='can-fd'&&!node.canFdCapable)problems.push({nodeId:node.id,problem:'classic-CAN-only node on a CAN FD network'});
+  if(networkFormat==='can'&&node.canFdCapable&&!node.classicMode)problems.push({nodeId:node.id,problem:'FD node on a classic CAN network without declared classic mode'});
+ }
+ return Object.freeze({schema:'zarc-studio.protocol-compat-can/1',interpretation:'bounded CAN/CAN FD mixing rule; not ISO 11898 conformance',
+  protocol:'can-family',networkFormat,compatible:problems.length===0,problems:copy(problems),
+  reason:problems.length===0?'Every node admits the declared network format':'Node/network format mixing refused'});
+}
+
+/** UDS session-layer rule: the tester's declared session version must be
+ * offered by the ECU (bounded descriptor comparison, no ISO 14229 claim). */
+export function checkUdsSessionVersion({ecuVersion,testerVersion}){
+ ver(ecuVersion,'ecuVersion');ver(testerVersion,'testerVersion');
+ const compatible=testerVersion<=ecuVersion;
+ return Object.freeze({schema:'zarc-studio.protocol-compat-uds/1',interpretation:'bounded UDS session-version rule; not ISO 14229 conformance',
+  protocol:'uds-session',compatible,
+  reason:compatible?'Tester session version is offered by the ECU':'Tester session version exceeds the ECU version'});
+}
+
+/** DoIP routing-activation rule: the declared protocol year must match on both
+ * sides of the activation (bounded subset, no ISO 13400 claim). */
+export function checkDoIpActivationVersion({vehicleProtocolYear,testerProtocolYear}){
+ ver(vehicleProtocolYear,'vehicleProtocolYear');ver(testerProtocolYear,'testerProtocolYear');
+ const compatible=vehicleProtocolYear===testerProtocolYear;
+ return Object.freeze({schema:'zarc-studio.protocol-compat-doip/1',interpretation:'bounded DoIP activation-version rule; not ISO 13400 conformance',
+  protocol:'doip-activation',compatible,
+  reason:compatible?'Protocol years match':'Protocol-year mismatch; activation refused'});
+}
+
+/** Dispatch one bounded protocol-version compatibility check. */
+export function checkProtocolVersionCompatibility({protocol,...params}){
+ check(COMPAT_PROTOCOLS.includes(protocol),'Unknown protocol for version-compatibility check');
+ switch(protocol){
+  case 'someip-interface':return checkSomeIpInterfaceVersion(params);
+  case 'can-family':return checkCanFamilyMixing(params);
+  case 'uds-session':return checkUdsSessionVersion(params);
+  case 'doip-activation':return checkDoIpActivationVersion(params);
+ }
+}
+
+/** Deterministic summary of the protocol-version rule surface. */
+export function protocolVersionRuleSummary(){
+ return Object.freeze({schema:'zarc-studio.protocol-version-rules/1',interpretation:'bounded protocol-version compatibility rule summary',
+  protocols:copy(COMPAT_PROTOCOLS),ruleCount:COMPAT_PROTOCOLS.length,
+  basis:BASIS,isolation:ISOLATION,
+  note:'Rules model declared version/capability compatibility only; no standards conformance or wire measurement is claimed.'});
+}
