@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {cpSync,mkdtempSync,mkdirSync,appendFileSync,readFileSync,writeFileSync} from 'node:fs';
+import {cpSync,rmSync,mkdtempSync,mkdirSync,appendFileSync,readFileSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 
@@ -12,8 +12,9 @@ const run=(root,...args)=>spawnSync(python,[join(repo,'tools/architecture.py'),.
 });
 /* A fixture is a byte copy of every covered tree plus the publication, so a
    single mutation is the only difference between it and this repository. */
-const copyRoot=()=>{
+const copyRoot=t=>{
  const root=mkdtempSync(join(tmpdir(),'zarc-architecture-'));
+ t.after(()=>rmSync(root,{recursive:true,force:true,maxRetries:3}));
  const manifest=JSON.parse(readFileSync(join(repo,'architecture/boundaries.json'),'utf8'));
  const roots=new Set(['architecture',...manifest.layers.flatMap(layer=>layer.files.map(path=>path.split('/')[0]))]);
  for(const path of roots){try{cpSync(join(repo,path),join(root,path),{recursive:true})}catch(error){if(error.code!=='ENOENT')throw error}}
@@ -56,8 +57,8 @@ const editManifest=(root,mutate)=>{
  write(root,'architecture/boundaries.json',JSON.stringify(manifest,null,2)+'\n');
 };
 
-test('a concrete file a layer declares but the tree does not have is rejected',()=>{
- const root=copyRoot();
+test('a concrete file a layer declares but the tree does not have is rejected',t=>{
+ const root=copyRoot(t);
  /* The audited defect, reproduced: four frontend modules named by the ui layer that
     the composition root studio/app.mjs replaced. */
  editManifest(root,manifest=>{
@@ -68,8 +69,8 @@ test('a concrete file a layer declares but the tree does not have is rejected',(
  assert.match(result.stderr,/layer ui pattern 'ui\/shell\.mjs' does not exist on disk/);
 });
 
-test('a wildcard layer pattern with no file behind it is rejected',()=>{
- const root=copyRoot();
+test('a wildcard layer pattern with no file behind it is rejected',t=>{
+ const root=copyRoot(t);
  editManifest(root,manifest=>{
   manifest.layers.find(layer=>layer.id==='core').files=['core-archived/*.mjs'];
  });
@@ -78,48 +79,48 @@ test('a wildcard layer pattern with no file behind it is rejected',()=>{
  assert.match(result.stderr,/layer core pattern 'core-archived\/\*\.mjs' matches no file on disk/);
 });
 
-test('a planned file that has appeared on disk is rejected',()=>{
- const root=copyRoot();
+test('a planned file that has appeared on disk is rejected',t=>{
+ const root=copyRoot(t);
  write(root,'services/workspace.mjs','export const workspace=true;\n');
  const result=run(root);
  assert.notEqual(result.status,0);
  assert.match(result.stderr,/_planned entry 'services\/workspace\.mjs' exists on disk; declare it in a layer instead/);
 });
 
-test('a relative import the source layer does not declare is rejected',()=>{
- const root=copyRoot();
+test('a relative import the source layer does not declare is rejected',t=>{
+ const root=copyRoot(t);
  write(root,'core/bus.mjs',"import {validate} from '../lab/domain.mjs';\n");
  const result=run(root);
  assert.notEqual(result.status,0);
  assert.match(result.stderr,/core\/bus\.mjs \(core\) imports lab\/domain\.mjs \(domain\), which core may not import/);
 });
 
-test('a file added to a covered tree without a layer is rejected',()=>{
- const root=copyRoot();
+test('a file added to a covered tree without a layer is rejected',t=>{
+ const root=copyRoot(t);
  write(root,'lab/loose.mjs','export const loose=true;\n');
  const result=run(root);
  assert.notEqual(result.status,0);
  assert.match(result.stderr,/lab\/loose\.mjs belongs to no layer/);
 });
 
-test('a Node built-in imported outside the tooling layers is rejected',()=>{
- const root=copyRoot();
+test('a Node built-in imported outside the tooling layers is rejected',t=>{
+ const root=copyRoot(t);
  write(root,'core/clock.mjs',"import {readFileSync} from 'node:fs';\n"+source('core/clock.mjs'));
  const result=run(root);
  assert.notEqual(result.status,0);
  assert.match(result.stderr,/core\/clock\.mjs imports the Node built-in node:fs outside the tooling layers/);
 });
 
-test('a bare specifier admitted for another file is rejected here',()=>{
- const root=copyRoot();
+test('a bare specifier admitted for another file is rejected here',t=>{
+ const root=copyRoot(t);
  write(root,'studio/app.mjs',"import {Engine} from 'babylonjs';\n"+source('studio/app.mjs'));
  const result=run(root);
  assert.notEqual(result.status,0);
  assert.match(result.stderr,/studio\/app\.mjs imports bare specifier babylonjs that is not admitted for it/);
 });
 
-test('an import cycle is rejected',()=>{
- const root=copyRoot();
+test('an import cycle is rejected',t=>{
+ const root=copyRoot(t);
  write(root,'core/errors.mjs',"import {Bus} from './bus.mjs';\n"+source('core/errors.mjs'));
  const result=run(root);
  assert.notEqual(result.status,0);
@@ -130,16 +131,16 @@ test('an import cycle is rejected',()=>{
  assert.match(result.stderr,/import cycle: core\/bus\.mjs -> core\/errors\.mjs -> core\/bus\.mjs/);
 });
 
-test('a hand-edited publication is rejected as stale',()=>{
- const root=copyRoot();
+test('a hand-edited publication is rejected as stale',t=>{
+ const root=copyRoot(t);
  appendFileSync(join(root,'docs/architecture-boundaries.md'),'\nhand edit\n');
  const result=run(root);
  assert.notEqual(result.status,0);
  assert.match(result.stderr,/docs\/architecture-boundaries\.md is stale: run python tools\/architecture\.py --generate/);
 });
 
-test('generating the publication from an invalid graph is refused',()=>{
- const root=copyRoot();
+test('generating the publication from an invalid graph is refused',t=>{
+ const root=copyRoot(t);
  write(root,'lab/loose.mjs','export const loose=true;\n');
  const result=run(root,'--generate');
  assert.notEqual(result.status,0);
