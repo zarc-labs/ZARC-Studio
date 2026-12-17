@@ -227,9 +227,11 @@ export function compareSyntheticServiceInterfaces(expected,actual){
 }
 
 // Decode caller-supplied bytes with an admitted little-endian DBC profile.
-// Only the parser's @1 (intel) signals are representable; Motorola, multiplexed
-// and attributed records never reach this decoder. Declared metadata over
-// caller bytes only: no wire timing, protocol conformance or physical semantics.
+// Per the Vector/CANdb++ DBC text convention the byte-order flag is @1 = Intel
+// (little-endian) and @0 = Motorola (big-endian); only the parser's @1 (intel)
+// signals are representable here, so Motorola/@0, multiplexed and attributed
+// records never reach this decoder. Declared metadata over caller bytes only:
+// no wire timing, protocol conformance or physical semantics.
 export function decodeDbcMessage(profileText,messageId,bytes){
  const profile=parseDbcProfile(profileText);
  check(Number.isSafeInteger(messageId)&&messageId>=0&&messageId<=0x1fffffff,'Invalid DBC message identifier');

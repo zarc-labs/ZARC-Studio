@@ -143,6 +143,25 @@ test('DBC decoding admits only the parser subset and never infers physical seman
  assert.equal(parseDbcProfile(dbcProfile).messages[0].signals.length,2);
 });
 
+test('DBC byte-order flag maps @1 to Intel/little-endian and rejects @0/Motorola',()=>{
+ // Standard Vector/CANdb++ text convention: @0 = Motorola (big-endian),
+ // @1 = Intel (little-endian). Locks parse -> layout end-to-end against the
+ // inverted MD-D1-01 "adjacent finding" (see estate-waves/ag4-adjudication.md).
+ const orderDbc=`VERSION ""
+NS_ :
+BS_:
+BU_: ECU_A ECU_B
+BO_ 200 OrderMsg: 4 ECU_A
+ SG_ IntelSig : 0|16@1+ (1,0) [0|65535] "" ECU_B
+`;
+ const signal=parseDbcProfile(orderDbc).messages[0].signals[0];
+ assert.equal(signal.byteOrder,'intel');
+ const decoded=decodeDbcMessage(orderDbc,200,[0x34,0x12,0x00,0x00]);
+ assert.equal(decoded.signals[0].raw,0x1234);   // bytes 34 12 -> little-endian
+ assert.notEqual(decoded.signals[0].raw,0x3412); // a flipped flag would yield this
+ assert.throws(()=>parseDbcProfile(orderDbc.replace('@1+','@0+')),/Motorola byte order unsupported/);
+});
+
 test('ARXML subset extracts the declared CAN metadata and counts ignored elements',()=>{
  const before=arxmlFixture;
  const profile=parseArxmlProfile(arxmlFixture);
