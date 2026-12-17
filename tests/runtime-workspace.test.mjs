@@ -247,7 +247,12 @@ for(const profile of ['renode-native','qemu-zephyr-native']){
  });
 }
 
-test('requirements studio browser: explicit local save, reload, stale save refusal and ReqIF roundtrip',{skip:browserGate,timeout:60000},async()=>{
+// Timeout budget is calibrated for the batch context this gate runs in, not
+// for an isolated run: measured 18.5-21.3s alone, but 55.3s inside a parallel
+// full-suite batch (browser launch contends for CPU) and >60s on the loaded
+// host that timed out at the old fixed 60000ms budget (audit 2026-12-17).
+// 180000ms is 3x the worst observed wall time; assertions are unchanged.
+test('requirements studio browser: explicit local save, reload, stale save refusal and ReqIF roundtrip',{skip:browserGate,timeout:180000},async()=>{
  const host=await fixture();let browser;
  try{browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});const context=await browser.newContext({acceptDownloads:true});
   const open=async()=>{const p=await context.newPage();p.on('dialog',d=>d.accept());await p.goto(host.origin+'/');await p.locator('#nav button[data-page-id=requirements]').click();await p.locator('details').filter({hasText:'Explicit local draft storage'}).locator('summary').click();await p.locator('#draftSlot').fill('browser-test');await p.locator('#draftLoad').click();await p.waitForFunction(()=>!document.querySelector('#draftSave').disabled);return p;};
