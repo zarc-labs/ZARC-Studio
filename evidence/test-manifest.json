@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 378,
- "testCount": 2509,
+ "testCount": 2510,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -1970,11 +1970,12 @@
   },
   {
    "file": "tests/extension-schema-parity.test.mjs",
-   "bytes": 3835,
-   "sha256": "d194e95a6a415cabaf480d967da680c2846660e499846d652cc86df0c595245b",
+   "bytes": 4222,
+   "sha256": "c967fa6100667e192f293c4f471633a7a400cfbe3a0f23906e97e16ad9f78697",
    "titles": [
     "published extension schema constants match the admitted SDK v1 contract",
-    "every SDK-admitted signal id satisfies the published schema pattern",
+    "published signal identifier pattern agrees with SDK v1 admission",
+    "published schema version range agrees with SDK safe integer admission",
     "manifests admitted by the SDK satisfy every published schema field constraint"
    ]
   },
