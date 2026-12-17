@@ -19,7 +19,7 @@
 // defines it.
 
 import {createHash} from 'node:crypto';
-import {appendFileSync} from 'node:fs';
+import {appendFileSync,existsSync,readFileSync} from 'node:fs';
 
 export const SESSION_SCHEMA='zarc-studio.runtime-service-session/1';
 export const MESSAGE_SCHEMA='zarc-studio.runtime-session-message/1';
@@ -77,9 +77,23 @@ export function createMemoryLedger(){
 
 export function createFileLedger(path,{appendEntry}={}){
  // The writer is injected so the manager itself holds no filesystem policy;
- // the default writer appends one canonical JSON line and re-reads nothing.
+ // the default writer appends one canonical JSON line.
  const write=appendEntry??(line=>{appendFileSync(path,line,'utf8');});
  const entries=[];let previous=null;
+ // Resume: seed the chain from the retained file so a resumed run continues
+ // the same hash chain instead of silently starting a new one. Fail closed on
+ // a corrupt tail or a broken chain.
+ if(existsSync(path)){
+  const lines=readFileSync(path,'utf8').split('\n').filter(line=>line.length>0);
+  for(const [index,line] of lines.entries()){
+   let entry;
+   try{entry=JSON.parse(line);}catch{fail('file ledger tail is corrupt at line '+index);}
+   if(!plain(entry)||entry.ordinal!==index||entry.prev_sha256!==previous||!digest(entry.sha256))fail('file ledger chain is broken at line '+index);
+   const {sha256:self,...rest}=entry;
+   if(sha256(rest)!==self)fail('file ledger entry digest mismatch at line '+index);
+   entries.push(Object.freeze(entry));previous=self;
+  }
+ }
  return {
   kind:'file',path,
   entries:()=>entries.slice(),
@@ -214,7 +228,10 @@ export function createRuntimeSessionManager({transport,ledger=createMemoryLedger
    require(typeof transport.deploy==='function','transport cannot deploy');
    const record=await transport.deploy(Object.freeze({provider_id:configuration.provider_id,profile:configuration.profile,parameters:configuration.parameters}));
    require(plain(record),'deployment record must be a plain object');
-   deployment=Object.freeze({deployment_id:typeof record.deployment_id==='string'?record.deployment_id:'deployment',config_sha256:sha256(configuration),transport:transport.evidence_class,...record});
+   // The manager-computed provenance fields are applied AFTER the transport
+   // record so a transport can contribute fields but can never overwrite the
+   // configuration digest or the evidence-class attestation.
+   deployment=Object.freeze({...record,deployment_id:typeof record.deployment_id==='string'?record.deployment_id:'deployment',config_sha256:sha256(configuration),transport:transport.evidence_class});
    transition('DEPLOYED');
    emit('state',{from:'CONFIGURED',to:'DEPLOYED',deployment_id:deployment.deployment_id,config_sha256:deployment.config_sha256});
    return {state,deployment};
@@ -235,7 +252,11 @@ export function createRuntimeSessionManager({transport,ledger=createMemoryLedger
    }
    require(plain(terminal),'terminal result must be a plain object');
    if(!['COMPLETED','FAILED','CANCELLED'].includes(terminal.state))fail('unknown terminal state: '+String(terminal.state));
-   result=Object.freeze({state:terminal.state,error:terminal.error??null,origin:terminal.origin??null,observations:terminal.observations??null,evidence_class:terminal.evidence_class??transport.evidence_class,real_interop:terminal.real_interop===true||transport.real_interop});
+   // Honesty: only a completed success may claim real interop. A FAILED or
+   // CANCELLED session never does, even on a transport that declares the
+   // capability; the declaration stays visible as transport_real_interop.
+   result=Object.freeze({state:terminal.state,error:terminal.error??null,origin:terminal.origin??null,observations:terminal.observations??null,evidence_class:terminal.evidence_class??transport.evidence_class,
+    real_interop:terminal.state==='COMPLETED'&&(terminal.real_interop===true||transport.real_interop===true),transport_real_interop:transport.real_interop});
    transition(result.state==='FAILED'?'FAILED':'STOPPED');
    emit('state',{from:'RUNNING',to:state,terminal:result.state,error:result.error,origin:result.origin});
    return {state,result};

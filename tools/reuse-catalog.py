@@ -39,8 +39,9 @@ def validate_catalog(document, owner):
             if path in seen:
                 raise ValueError(f"duplicate component path {path}")
             seen.add(path)
-            if owner[path] == "legacy" and decision != "retain-only":
-                raise ValueError(f"{path}: legacy must be retain-only")
+            # No "legacy" layer exists in architecture/boundaries.json, so a
+            # legacy retain-only guard would be dead code; layer correctness
+            # is already enforced by the owner[path] check above.
         if len(set(tests)) != len(tests) or any(owner.get(path) != "test" for path in tests):
             raise ValueError(f"{ident}: unknown or duplicate review test")
     if seen != expected:

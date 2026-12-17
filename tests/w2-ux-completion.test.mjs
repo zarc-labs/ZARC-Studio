@@ -160,6 +160,26 @@ test('S36-04: the library is bounded by capacity',()=>{
  for(let i=0;i<10;i++)lib.add({kind:'imported-asset',name:'asset-'+i});
  assert.equal(lib.size,3);
 });
+test('S36-04: a reload after removal never reuses a retained asset id',()=>{
+ const storage=fakeStorage();
+ const lib=createAssetLibrary({storage});
+ const first=lib.add({kind:'imported-asset',name:'a.glb'});
+ lib.add({kind:'imported-asset',name:'b.glb'});
+ lib.add({kind:'reference-geometry',name:'c'});
+ assert.equal(lib.remove(first.id),true);
+ // Reload from the same storage: the restored sequence must exceed the
+ // greatest retained numeric suffix (entries.length would reuse freed id
+ // space and collide across kinds), so ids stay unique and remove() and
+ // entry() keep addressing exactly one entry.
+ const reloaded=createAssetLibrary({storage});
+ const added=reloaded.add({kind:'imported-asset',name:'d.glb'});
+ assert.notEqual(added.id,first.id);
+ const ids=reloaded.list().map(e=>e.id);
+ assert.equal(new Set(ids).size,ids.length,'ids stay unique across categories after reload');
+ assert.equal(reloaded.remove(added.id),true,'remove targets exactly one entry');
+ assert.equal(reloaded.size,2);
+ assert.equal(reloaded.entry(added.id),null);
+});
 
 // ------------------------------------------------------------------ S38-17 units
 test('S38-17: distance and temperature conversions use exact declared factors',()=>{

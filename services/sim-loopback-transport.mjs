@@ -102,8 +102,11 @@ export async function startLoopbackSimService({service, host = '127.0.0.1'} = {}
  * @param {string} url — endpoint URL from startLoopbackSimService.
  * @param {object} request — {action, payload} service request.
  * @param {object} options — {timeoutMs=5000}.
- * @returns {Promise<object>} the structured service response (or a transport
- *   refusal record when the timeout fires).
+ * @returns {Promise<object>} the structured service response body. Service-side
+ *   admission/runtime problems arrive as structured refusals inside the body
+ *   ({ok:false, error}); a fired request timeout makes fetch REJECT (the
+ *   AbortSignal.timeout abort), so the caller receives a thrown AbortError —
+ *   not a refusal record.
  */
 export async function callLoopbackSimService(url, request, {timeoutMs = 5000} = {}) {
   if (typeof url !== 'string' || !/^http:\/\/(127\.0\.0\.1|localhost):\d+\/sim$/.test(url)) fail(500, 'Only loopback /sim endpoints are admitted');
@@ -111,7 +114,5 @@ export async function callLoopbackSimService(url, request, {timeoutMs = 5000} = 
   const body = JSON.stringify(request);
   if (Buffer.byteLength(body) > SIM_TRANSPORT_LIMITS.maxBodyBytes) fail(500, 'Request body exceeds the published bound');
   const response = await fetch(url, {method: 'POST', headers: {'content-type': 'application/json'}, body, signal: AbortSignal.timeout(timeoutMs)});
-  const value = await response.json();
-  if (!response.ok || value?.ok !== true) return value;
-  return value;
+  return response.json();
 }

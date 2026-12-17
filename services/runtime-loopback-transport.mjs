@@ -62,6 +62,11 @@ export function createLoopbackTransport({profiles=['native-service','native-core
     onEvent?.({kind:'metric',metric:'fixture_grants',value:ORACLE_FRAMES.length});
     const frames=[];
     for(const frame of ORACLE_FRAMES){
+     // Yield once per frame so a cancellation request arriving while this
+     // fixture session runs is observed between frames; without the await
+     // point the fully synchronous replay would make cancel() unreachable
+     // during execution.
+     await new Promise(resolve=>setImmediate(resolve));
      if(cancelled)return {state:'CANCELLED',origin:LOOPBACK_ORIGIN,evidence_class:'FIXTURE',real_interop:false,observations:{frames,cancelled_at:frames.length}};
      frames.push({...frame});
      onEvent?.({kind:'communication',topic:'zarc.runtime.guest-lifecycle',payload:frame});

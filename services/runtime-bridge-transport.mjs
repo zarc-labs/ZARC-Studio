@@ -39,7 +39,17 @@ export function createBridgeTransport({source,commit,profile,output,timeout=120,
    return discoverRuntime({...base});
   },
   async deploy(configuration){
-   fail('bridge deployment is the RuntimeSession configuration itself; configure the manager with profile '+String(configuration.profile));
+   // The bridge has no separate deployment stage: native compilation and
+   // execution happen inside the single RuntimeSession start (the bridge
+   // 'run' launch). This record states that truthfully — it is the admitted
+   // RuntimeSession configuration record consumed by execute(), not a
+   // fabricated deployment artifact and no process is launched here.
+   const profile=typeof configuration.profile==='string'&&configuration.profile?configuration.profile:configuration.provider_id;
+   if(typeof profile!=='string'||!profile)fail('bridge deployment requires an admitted profile or provider id');
+   return Object.freeze({deployment_id:'bridge-session-'+profile,profile,provider_id:configuration.provider_id,
+    deployment_model:'runtime-session-configuration',
+    note:'bridge deployment is the RuntimeSession configuration itself; native build and run execute at start() through runtime/bridge.mjs',
+    evidence_class:'REAL-UPSTREAM'});
   },
   async execute(deployment,{onEvent=null}={}){
    cancelRequested=false;

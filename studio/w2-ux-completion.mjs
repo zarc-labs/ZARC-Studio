@@ -171,7 +171,12 @@ export function createAssetLibrary({storage=null,capacity=LIMITS.assetCapacity}=
  const persist=()=>{try{storage?.setItem(ASSET_LIBRARY_KEY,JSON.stringify({version:1,entries}));}catch{}};
  try{
   const raw=storage?.getItem(ASSET_LIBRARY_KEY);
-  if(raw){const doc=JSON.parse(raw);if(doc?.version===1&&Array.isArray(doc.entries)){entries=doc.entries.filter(e=>e&&ASSET_KINDS.includes(e.kind)&&typeof e.name==='string'&&e.name.length>0).slice(0,capacity);sequence=entries.length;}}
+  if(raw){const doc=JSON.parse(raw);if(doc?.version===1&&Array.isArray(doc.entries)){entries=doc.entries.filter(e=>e&&ASSET_KINDS.includes(e.kind)&&typeof e.name==='string'&&e.name.length>0).slice(0,capacity);
+   // Restore the sequence as the maximum persisted numeric suffix so new ids
+   // can never collide with retained asset-N ids after a reload that followed
+   // any removal (entries.length would reuse freed id space).
+   const suffix=e=>{const m=/^asset-(\d+)$/.exec(e.id);return m?Number(m[1]):0;};
+   sequence=entries.reduce((max,e)=>Math.max(max,suffix(e)),0);}}
  }catch{}
  const add=({kind,name,provenance=null}={})=>{
   if(!ASSET_KINDS.includes(kind))throw new RangeError('Unknown asset kind');
@@ -503,8 +508,12 @@ export function mountW2UxCompletion($,hooks={}){
  });
  $('w2MixedTick').onclick=()=>guard(()=>{
   if(!mixedSession)throw new Error('Connect the supported interface before advancing ticks.');
-  const sensorValue=Number($('w2MixedSensor').value);
-  const sensor=Number.isFinite(sensorValue)?{[W2_EXTERNAL_PORT]:Math.max(-1000,Math.min(1000,sensorValue))}:{};
+  // Only a non-empty, finite input means "send this sensor value"; an empty
+  // or invalid field sends no sensor value at all — Number('')===0 must
+  // never inject a fabricated zero stimulus on the external port.
+  const raw=String($('w2MixedSensor').value??'').trim();
+  const sensorValue=Number(raw);
+  const sensor=raw!==''&&Number.isFinite(sensorValue)?{[W2_EXTERNAL_PORT]:Math.max(-1000,Math.min(1000,sensorValue))}:{};
   mixedSession.tick({sensor});
   renderMixed();
  });

@@ -656,6 +656,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/response-text.test.mjs` imports: ui/response-text.mjs
 - `tests/retention-policy.test.mjs` imports: lab/retention-policy.mjs
 - `tests/runtime-bridge-admission.test.mjs` imports: lab/virtual-hardware.mjs, runtime/bridge.mjs
+- `tests/runtime-bridge-transport.test.mjs` imports: services/runtime-bridge-transport.mjs, services/runtime-session-manager.mjs
 - `tests/runtime-bridge.test.mjs` imports: runtime/bridge.mjs
 - `tests/runtime-host-routing.test.mjs` imports: core/contracts.mjs, desktop/ipc.mjs
 - `tests/runtime-native-measurement.test.mjs` imports: core/contracts.mjs, desktop/ipc.mjs, lab/measurement.mjs

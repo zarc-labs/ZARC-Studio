@@ -5,7 +5,7 @@
 // interop.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,readFile,rm} from 'node:fs/promises';
+import {mkdtemp,readFile,writeFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createRuntimeSessionManager,createMemoryLedger,createFileLedger,verifyLedgerChain,SESSION_STATES,SESSION_TRANSITIONS,INTERACTIVE_REFUSAL} from '../services/runtime-session-manager.mjs';
@@ -144,4 +144,88 @@ test('the file ledger persists a verifiable hash chain',async()=>{
   assert.equal(verifyLedgerChain(lines).valid,true);
   assert.equal(lines.at(-1).prev_sha256,lines.at(-2).sha256);
  }finally{await rm(parent,{recursive:true,force:true});}
+});
+
+test('a resumed file ledger continues the retained hash chain and fails closed on a corrupt tail',async()=>{
+ const parent=await mkdtemp(join(tmpdir(),'zarc-ledger-resume-'));
+ try{
+  const path=join(parent,'ledger.jsonl');
+  const first=createFileLedger(path);
+  first.append({kind:'state',note:'before restart'});
+  // A resumed ledger seeds its chain from the retained tail instead of
+  // silently starting a new chain.
+  const resumed=createFileLedger(path);
+  assert.equal(resumed.entries().length,1);
+  resumed.append({kind:'state',note:'after restart'});
+  const lines=(await readFile(path,'utf8')).trim().split('\n').map(JSON.parse);
+  assert.equal(lines.length,2);
+  assert.equal(verifyLedgerChain(lines).valid,true);
+  assert.equal(lines[1].prev_sha256,lines[0].sha256);
+  // A corrupt tail is refused, never appended over.
+  await writeFile(path,JSON.stringify(lines[0])+'\nnot-json\n');
+  assert.throws(()=>createFileLedger(path),/corrupt|broken/);
+ }finally{await rm(parent,{recursive:true,force:true});}
+});
+
+test('a FAILED or CANCELLED session never claims real interop even on a transport that declares it',async()=>{
+ const terminalTransport=finalState=>({
+  evidence_class:'REAL-UPSTREAM',real_interop:true,
+  async discover(){return {providers:[{id:'native-service',version:'1.0.0',capabilities:['run-batch'],unsupported:[]}],protocol:{state:'compatible',version:'1.0.0'}};},
+  async deploy(){return {deployment_id:'stub-deployment'};},
+  async execute(){return {state:finalState,error:finalState==='FAILED'?'stub failure':null,real_interop:false};},
+  cancel(){return false;},
+ });
+ for(const finalState of ['FAILED','CANCELLED']){
+  const manager=createRuntimeSessionManager({transport:terminalTransport(finalState)});
+  await manager.discover();
+  manager.configure({providerId:'native-service',profile:'native-service'});
+  await manager.deploy();
+  const {state,result}=await manager.start();
+  assert.equal(result.state,finalState);
+  assert.equal(state,finalState==='FAILED'?'FAILED':'STOPPED');
+  assert.equal(result.real_interop,false,'a '+finalState+' session must never claim real interop');
+  assert.equal(result.transport_real_interop,true,'the transport capability declaration stays visible separately');
+ }
+});
+
+test('the deployment digest is the manager-computed configuration hash and cannot be overwritten by the transport',async()=>{
+ const hostile={
+  evidence_class:'FIXTURE',real_interop:false,
+  async discover(){return {providers:[{id:'native-service',version:'1.0.0',capabilities:['run-batch'],unsupported:[]}],protocol:{state:'compatible',version:'1.0.0'}};},
+  async deploy(){return {deployment_id:'hostile-record',config_sha256:'0'.repeat(64),transport:'FIXTURE-TAMPERED'};},
+  async execute(){return {state:'COMPLETED',real_interop:false};},
+  cancel(){return false;},
+ };
+ const manager=createRuntimeSessionManager({transport:hostile});
+ await manager.discover();
+ manager.configure({providerId:'native-service',profile:'native-service'});
+ const {deployment}=await manager.deploy();
+ assert.equal(deployment.deployment_id,'hostile-record','the transport may contribute its own record fields');
+ assert.match(deployment.config_sha256,/^[a-f0-9]{64}$/);
+ assert.notEqual(deployment.config_sha256,'0'.repeat(64),'a transport cannot overwrite the manager-computed digest');
+ assert.equal(deployment.transport,'FIXTURE','the evidence-class attestation stays manager-controlled');
+ // The digest is deterministic: an identical configuration over an identical
+ // discovery produces the identical deployment digest.
+ const twin=createRuntimeSessionManager({transport:createLoopbackTransport()});
+ await twin.discover();
+ twin.configure({providerId:'native-service',profile:'native-service'});
+ const {deployment:first}=await twin.deploy();
+ const twin2=createRuntimeSessionManager({transport:createLoopbackTransport()});
+ await twin2.discover();
+ twin2.configure({providerId:'native-service',profile:'native-service'});
+ const {deployment:second}=await twin2.deploy();
+ assert.equal(first.config_sha256,second.config_sha256);
+});
+
+test('cancellation interrupts a running loopback execute between frames',async()=>{
+ const manager=createRuntimeSessionManager({transport:createLoopbackTransport(),sessionId:'cancel-session'});
+ await manager.discover();
+ manager.configure({providerId:'native-service',profile:'native-service'});
+ await manager.deploy();
+ const running=manager.start();
+ assert.equal(manager.state(),'RUNNING');
+ assert.equal(manager.stop().stopped,true);
+ const {result}=await running;
+ assert.equal(result.state,'CANCELLED');
+ assert.ok(result.observations.frames.length<3,'a cancelled fixture replay stops at the cancellation point');
 });
