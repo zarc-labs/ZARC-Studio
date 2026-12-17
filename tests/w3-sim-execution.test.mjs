@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {EXECUTION_LIMITS, runTimedExecution, runVariableStepSession, runSequentialBatch, createSimulationService} from '../lab/w3-sim-execution.mjs';
+import {EXECUTION_LIMITS, runTimedExecution, runVariableStepSession, runAdaptiveStepSession, runSequentialBatch, createSimulationService} from '../lab/w3-sim-execution.mjs';
 import {SimulationEngine} from '../lab/simulation-engine.mjs';
 import {createReferenceSimulation} from '../lab/simulation-reference.mjs';
 import {Project} from '../lab/domain.mjs';
@@ -144,4 +144,60 @@ test('service interface answers refusals structurally instead of throwing', () =
   const badShape = service.handle('nonsense');
   assert.equal(badShape.ok, false);
   assert.equal(service.handle({action: 'open', payload: {seed: -1}}).ok, false);
+});
+// W4 S18-09 — error-controlled adaptive integration (RK4 step-doubling).
+
+test('adaptive session integrates exponential decay close to the analytic solution', () => {
+  const k = 0.5; // y' = -k y over ms
+  const result = runAdaptiveStepSession(
+    {derivatives: state => [state[0] * 0]}
+      , {initialState: [0], endTimeMs: 10, dtMs: 1}); // sanity: zero dynamics stays at 0
+  assert.equal(result.integration, 'rk4-step-doubling/1');
+  assert.equal(result.adaptive, true);
+  assert.deepEqual(result.state, [0]);
+
+  const decay = runAdaptiveStepSession(
+    {derivatives: state => [-k / 1000 * state[0]]},
+    {initialState: [1], endTimeMs: 2000, dtMs: 5, errorTol: 1e-6});
+  const analytic = Math.exp(-k * 2); // y(2 s) with k=0.5 per second
+  assert.ok(Math.abs(decay.state[0] - analytic) < 1e-4, 'adaptive state near analytic: ' + decay.state[0] + ' vs ' + analytic);
+  assert.ok(decay.steps > 0);
+  assert.ok(decay.statistics.rejected >= 0);
+});
+
+test('adaptive session refuses invalid providers and parameters', () => {
+  assert.throws(() => runAdaptiveStepSession({}, {initialState: [0], endTimeMs: 10}), /derivatives/);
+  assert.throws(() => runAdaptiveStepSession({derivatives: s => s}, {initialState: [], endTimeMs: 10}), /initial state/i);
+  assert.throws(() => runAdaptiveStepSession({derivatives: s => s}, {initialState: [NaN], endTimeMs: 10}), /finite numbers/);
+  assert.throws(() => runAdaptiveStepSession({derivatives: s => s}, {initialState: [0], endTimeMs: 0}), /end time outside/);
+  assert.throws(() => runAdaptiveStepSession({derivatives: s => s}, {initialState: [0], endTimeMs: 10, errorTol: 0}), /tolerance outside/);
+  assert.throws(() => runAdaptiveStepSession({derivatives: s => s}, {initialState: [0], endTimeMs: 10, hMaxMs: 1e-4, hMinMs: 1}), /hMax outside/);
+  assert.throws(() => runAdaptiveStepSession({derivatives: s => [0]}, {initialState: [0, 0, 0], endTimeMs: 10}), /dimension|derivatives/i);
+});
+
+test('adaptive step control keeps steps inside the declared bounds and shrinks under tight tolerance', () => {
+  const loose = runAdaptiveStepSession({derivatives: s => [-s[0] / 100]}, {initialState: [10], endTimeMs: 1000, dtMs: 10, hMinMs: 1, hMaxMs: 50, errorTol: 1e-3});
+  assert.ok(loose.statistics.observedMaxHMs <= 50 + 1e-9);
+  const tight = runAdaptiveStepSession({derivatives: s => [-s[0] / 100]}, {initialState: [10], endTimeMs: 1000, dtMs: 10, hMinMs: 0.01, hMaxMs: 50, errorTol: 1e-9});
+  assert.ok(tight.steps > loose.steps, 'tighter tolerance needs more steps');
+  for (const entry of tight.timeline) {
+    if (entry.accepted) assert.ok(entry.dtMs >= 0.01 - 1e-9 && entry.dtMs <= 50 + 1e-9);
+  }
+});
+
+test('adaptive input timeline is applied at declared times', () => {
+  // Piecewise-constant drive: x' = u(t)/1000 (u = 1 for t<100 ms, then 0),
+  // so the integral over the drive window is 0.1 state units per second.
+  const result = runAdaptiveStepSession(
+    {derivatives: (state, timeMs) => [(timeMs < 100 ? 1 : 0) / 1000]},
+    {initialState: [0], endTimeMs: 200, dtMs: 10});
+  assert.ok(Math.abs(result.state[0] - 0.1) < 1e-3, 'integral of unit drive over 100 ms = 0.1, got ' + result.state[0]);
+  assert.equal(result.totalMs, 200);
+});
+
+test('adaptive runs are byte-identical for identical inputs', () => {
+  const run = () => JSON.stringify(runAdaptiveStepSession(
+    {derivatives: s => [s[1], -s[0]]}, // harmonic oscillator
+    {initialState: [1, 0], endTimeMs: 500, dtMs: 5, errorTol: 1e-7}));
+  assert.equal(run(), run());
 });

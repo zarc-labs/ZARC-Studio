@@ -19,21 +19,33 @@ test('the catalog covers exactly the 22 mission functions with unique S11 refere
  assert.equal(functionDefinition('steering').id,'steering');
  assert.throws(()=>functionDefinition('no-such-function'));
 });
-test('connection honesty: UNCONNECTED functions declare no owning model, the rest declare one',()=>{
+test('connection honesty: every function declares an owning model or contract',()=>{
  for(const kind of CONNECTION_KINDS)assert.ok(typeof kind==='string');
  const unconnected=functionCatalog().filter(f=>f.connection==='UNCONNECTED');
- assert.deepEqual(unconnected.map(f=>f.id).sort(),['climate','suspension']);
- for(const f of unconnected)assert.equal(f.owningModel,null);
- for(const f of functionCatalog())if(f.connection!=='UNCONNECTED')assert.ok(typeof f.owningModel==='string'&&f.owningModel.length>0,f.id+' must declare an owning model');
+ // S11-10/S11-18 closed: suspension and climate now declare owning models.
+ assert.deepEqual(unconnected.map(f=>f.id).sort(),[]);
+ for(const f of functionCatalog())assert.ok(typeof f.owningModel==='string'&&f.owningModel.length>0,f.id+' must declare an owning model');
 });
-test('UNCONNECTED actuation is refused rather than faked',()=>{
- const {runtime}=ev();
- for(const id of ['suspension','climate']){
-  let message=null;
-  try{runtime.actuate(id,'set-stiffness',{stiffness:2});}catch(error){message=error.message;}
-  assert.notEqual(message,null,id+' actuation must be refused');
-  assert.ok(message.includes('UNCONNECTED'));
- }
+test('suspension and climate actuate against their owning models with published-limit validation',()=>{
+ const {runtime,components}=ev();
+ runtime.actuate('suspension','set-mode',{mode:'sport'});
+ assert.equal(runtime.function('suspension').state,'sport');
+ runtime.actuate('suspension','set-ride-height',{offsetM:0.02});
+ assert.equal(runtime.function('suspension').values.rideHeightOffsetM,0.02);
+ assert.throws(()=>runtime.actuate('suspension','set-mode',{mode:'racing'}));
+ assert.throws(()=>runtime.actuate('suspension','set-ride-height',{offsetM:1}));
+ const suspension=components.document().components.find(c=>c.kind==='suspension');
+ assert.equal(components.component(suspension.id).liveState.values.dampingMode,'sport');
+ runtime.actuate('climate','enable');
+ runtime.actuate('climate','set-setpoint',{setpointC:22.5});
+ runtime.actuate('climate','set-blower',{blowerPct:60});
+ assert.equal(runtime.function('climate').state,'auto');
+ assert.equal(runtime.function('climate').values.setpointC,22.5);
+ runtime.actuate('climate','disable');
+ assert.throws(()=>runtime.actuate('climate','set-setpoint',{setpointC:22}));
+ assert.throws(()=>runtime.actuate('climate','set-blower',{blowerPct:140}));
+ const thermal=components.document().components.find(c=>c.kind==='thermal-management');
+ assert.equal(components.component(thermal.id).liveState.values.powered,false);
 });
 test('doors, gear selection and steering honour interlocks',()=>{
  const {runtime,components}=ev();
@@ -106,8 +118,8 @@ test('availability is per vehicle: motorcycles have no doors, ICE trucks have no
  const truck=createFunctionRuntime(classBaseline('truck'),instantiateComponents(classBaseline('truck')));
  assert.throws(()=>truck.actuate('charging','plug-in'));
  assert.throws(()=>truck.actuate('battery-state','set-soc',{socPct:50}));
- // suspension and climate are UNCONNECTED on every class — refusal, not unavailability
- assert.throws(()=>motorcycle.actuate('suspension','set-stiffness',{stiffness:2}),/UNCONNECTED/);
+ // suspension and climate are connected on every class; unknown events are refused
+ assert.throws(()=>motorcycle.actuate('suspension','set-stiffness',{stiffness:2}),/suspension events/);
 });
 test('snapshots round-trip, restore state and re-verify by exact re-serialization',()=>{
  const parameters=classBaseline('electric-vehicle');

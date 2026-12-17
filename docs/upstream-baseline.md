@@ -1,10 +1,10 @@
 # Upstream requirements baseline
 
-Recorded from [zarc-labs/ZARC](https://github.com/zarc-labs/ZARC) at commit `9800eea6666e158f48b291eda43d99078f0bb36e`, baseline `requirements-v5.0.0-terminology-draft.1` in `docs/requirements/5.0.0`. Change request: https://github.com/zarc-labs/ZARC/issues/345.
+Recorded from [zarc-labs/ZARC](https://github.com/zarc-labs/ZARC) at commit `057cd9924db1937137b57ab36bf8e46653d74887`, baseline `requirements-v5.0.0-terminology-draft.1` in `docs/requirements/5.0.0`. Change request: https://github.com/zarc-labs/ZARC/issues/345.
 
 This report is published by `tools/baseline.py` from `requirements/upstream-baseline.json`. Edit the snapshot through `--record`; hand edits fail validation.
 
-Recorded with reason: add identifier sets, SRS text coverage and the recording reason used for offline mapping checks.
+Recorded with reason: closure-w8 re-pin: refresh upstream commit pin from 9800eea to current ZARC main checkout 057cd992 (baseline file digests unchanged; approval still PENDING).
 
 ## Counts
 
