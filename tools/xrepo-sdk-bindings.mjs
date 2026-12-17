@@ -49,7 +49,7 @@ import { createOaifConsumer } from '../studio/oaif-consumer.mjs';
 import { createSiblingReader, inspectOaifRoot } from './oaif-consumer-source.mjs';
 
 export const REPORT_SCHEMA = 'studio.xrepo-sdk-bindings/1';
-export const PINNED_OAIF_REVISION = 'f91799e17e83ff5e3c2ffb88a20ac3c97937c6d2';
+export const PINNED_OAIF_REVISION = 'd5e841f82bcedac9b63a7b71b7390f444e53927f';
 
 // The OAIF binding surface consumed by this verification (read-only).
 export const BINDING_ARTIFACTS = Object.freeze([

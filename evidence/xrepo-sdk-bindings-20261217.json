@@ -8,12 +8,12 @@
  "acceptance": "NOT RUN",
  "physical_qualification": "NOT RUN",
  "independent_verification": "NOT RUN",
- "pinned_revision": "f91799e17e83ff5e3c2ffb88a20ac3c97937c6d2",
- "resolved_revision": "f91799e17e83ff5e3c2ffb88a20ac3c97937c6d2",
+ "pinned_revision": "d5e841f82bcedac9b63a7b71b7390f444e53927f",
+ "resolved_revision": "d5e841f82bcedac9b63a7b71b7390f444e53927f",
  "checkout": {
   "root": "C:\\workspace\\OAIF",
-  "source": "default",
-  "specifier": "../../OAIF",
+  "source": "sibling",
+  "specifier": "OAIF (sibling discovery under C:\\workspace)",
   "available": true,
   "reason": null
  },
@@ -21,7 +21,7 @@
   {
    "id": "checkout-identity-and-pin",
    "status": "pass",
-   "detail": "clean zarc-labs/OAIF checkout at pinned revision f91799e17e83ff5e3c2ffb88a20ac3c97937c6d2 (resolved via default \"../../OAIF\")"
+   "detail": "clean zarc-labs/OAIF checkout at pinned revision d5e841f82bcedac9b63a7b71b7390f444e53927f (resolved via sibling \"OAIF (sibling discovery under C:\\workspace)\")"
   },
   {
    "id": "binding-surface-present",
@@ -65,7 +65,7 @@
   }
  ],
  "report_lines": [
-  "sdk-bindings: consumed/verified at revision f91799e17e83ff5e3c2ffb88a20ac3c97937c6d2, draft-level, equivalence bounded to admitted subset"
+  "sdk-bindings: consumed/verified at revision d5e841f82bcedac9b63a7b71b7390f444e53927f, draft-level, equivalence bounded to admitted subset"
  ],
  "totals": {
   "checks": 9,
