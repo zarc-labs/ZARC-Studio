@@ -87,15 +87,23 @@ test('the GPU usage probe reports unavailability headlessly and counters only wh
  assert.equal(headless.available,false);
  assert.match(headless.reason,/never invented/);
  assert.equal(headless.summary().available,false);
- // Stub GL context exposing the WebGL2 disjoint timer query extension.
- const queries=[{id:1}];
+ // Stub GL context exposing the WebGL2 disjoint timer query extension. The mock pins the
+ // EXT_disjoint_timer_query[_webgl2] spec constants independently of the implementation:
+ // QUERY_RESULT_AVAILABLE=0x8767, QUERY_RESULT=0x8766, and TIME_ELAPSED=0x8376 as the
+ // beginQuery/endQuery target. Echoing the implementation's own constants here would be
+ // self-confirming; a wrong enum in the probe must fail this test, not be mirrored by it.
+ const queriedParams=[];
+ let deletedQueries=0;
  const gl={
   getSupportedExtensions:()=>['EXT_disjoint_timer_query_webgl2'],
   createQuery:()=>({}),
-  beginQuery(target,query){this._active=query;},
-  endQuery() {},
-  getQueryParameter(query,param){return param===0x8376?true:1234;},
-  deleteQuery(){}};
+  beginQuery(target,query){assert.equal(target,0x8376,'beginQuery target must be TIME_ELAPSED');this._active=query;},
+  endQuery(target){assert.equal(target,0x8376,'endQuery target must be TIME_ELAPSED');},
+  getQueryParameter(query,param){queriedParams.push(param);
+   if(param===0x8767)return true; // QUERY_RESULT_AVAILABLE
+   if(param===0x8766)return 1234; // QUERY_RESULT
+   return null;}, // any other enum (e.g. TIME_ELAPSED 0x8376) is not a result query
+  deleteQuery(){deletedQueries++;}};
  const probe=createGpuUsageProbe({gl});
  assert.equal(probe.available,true);
  assert.equal(probe.mode,'EXT_disjoint_timer_query_webgl2');
@@ -103,6 +111,8 @@ test('the GPU usage probe reports unavailability headlessly and counters only wh
  const poll=probe.poll();
  assert.equal(poll.pending,false);
  assert.equal(poll.sampleNs,1234);
+ assert.deepEqual(queriedParams,[0x8767,0x8766],'the probe must query the spec QUERY_RESULT_AVAILABLE/QUERY_RESULT enums');
+ assert.equal(deletedQueries,1,'the completed query is deleted exactly once');
  assert.equal(probe.summary().meanNs,1234);
  assert.equal(probe.summary().hardwareGpuQualification,'NOT ASSERTED');
  // Engine-instrumentation fallback when no timer-query extension is exposed.

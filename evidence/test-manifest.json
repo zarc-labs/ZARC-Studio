@@ -1083,8 +1083,8 @@
   },
   {
    "file": "tests/de-perf-resources.test.mjs",
-   "bytes": 6738,
-   "sha256": "b8e882b88d5c8dea2e096ac969eba2169bf554e9fcf8079644aaa961f28fce7a",
+   "bytes": 7684,
+   "sha256": "10fa86888c64976618a5deb1e4a9f6b67491bf8618ad69c6c8f4639df7e960ed",
    "titles": [
     "the GPU budget estimator is arithmetic over declared inputs and never qualifies hardware",
     "the release policy is deterministic and refuses unknown resource kinds",
