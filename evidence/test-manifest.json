@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 377,
- "testCount": 2505,
+ "suiteCount": 378,
+ "testCount": 2508,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -1704,6 +1704,16 @@
     "whole-window reattachment rejects self, unknown, collision, and invalid ratio",
     "display recovery updates every window atomically without changing layout trees",
     "shared desktop perspective catalog supports all eleven tabs and assistant detachment"
+   ]
+  },
+  {
+   "file": "tests/diag-session-start.test.mjs",
+   "bytes": 5781,
+   "sha256": "7a32fbb5b9e23f1b4e6e654d63845def9e234b844593b263769a5b1becb4773b",
+   "titles": [
+    "the session model admits the closed diagnosticTarget surface the studio wiring now passes",
+    "the session model still refuses a whole environment as target (the old silent-noop wiring)",
+    "the virtual session start control reports an actionable state in the real shell"
    ]
   },
   {

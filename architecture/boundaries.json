@@ -433,6 +433,13 @@
       "reason": "Guarded browser regression for the measurement install path in the existing browser verification environment."
     },
     {
+      "specifier": "playwright",
+      "files": [
+        "tests/diag-session-start.test.mjs"
+      ],
+      "reason": "Guarded browser regression for the diagnostics virtual-session start control in the existing browser verification environment."
+    },
+    {
       "specifier": "electron",
       "files": [
         "desktop/native-shell.mjs"
