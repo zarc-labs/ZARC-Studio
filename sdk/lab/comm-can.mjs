@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: MIT */
 // Virtual CAN / CAN FD bus simulator. In-process only: no sockets, no physical
 // bus access, no hardware claims. Fidelity is documented, approximate and
-// deterministic: identifier-priority arbitration, declared bit timing, an
-// approximate error-frame model and an error-counter/bus-off state machine.
+// deterministic: identifier bounds, declared bit timing, an approximate
+// error-frame model and an error-counter/bus-off state machine.
 // Nothing here is ISO 11898 conformance.
 import {bitsPerNanosecond, canFrameBitLayout, canFrameDurationNs, canonicalFdLength, BASIS, ISOLATION} from './comm-bus.mjs';
 import {parseDbcProfile} from './dbc-profile.mjs';
@@ -23,7 +23,7 @@ export function createCanBus({channel,protocol='can',arbitrationRateBps=500_000,
  bitsPerNanosecond(arbitrationRateBps);
  if(protocol==='can-fd')bitsPerNanosecond(dataRateBps);
  check([11,29].includes(idBits),'Invalid identifier width');
- check(Array.isArray(nodes)&&nodes.length>=1&&nodes.length<=64&&nodes.every(txt)&&new Set(nodes).size===nodes.length,'Invalid node population');
+ check(Array.isArray(nodes)&&nodes.length>=1&&nodes.length<=64&&nodes.every(node=>txt(node))&&new Set(nodes).size===nodes.length,'Invalid node population');
  const nodeState=new Map(nodes.map(n=>[n,{nodeId:n,tec:0,rec:0,state:'error-active',busOffAtNs:null,recoveredAtNs:null}]));
  let freeNs=0,sequence=0;
  const frames=[],errors=[];
@@ -36,20 +36,22 @@ export function createCanBus({channel,protocol='can',arbitrationRateBps=500_000,
  function durationFor(layout,brs){
   return canFrameDurationNs(layout,{arbitrationRateBps,dataRateBps:protocol==='can-fd'&&brs?dataRateBps:arbitrationRateBps});
  }
- // Arbitration approximation: transmissions declared at the same instant are
- // ordered by identifier (lower wins, as on a real bus); later identifiers are
- // deferred until the bus is free. Deferral is recorded, never silent.
+ // Serialization approximation: transmissions occupy the bus in declaration
+ // order; a transmission declared before the bus is free is deferred until the
+ // bus frees and the deferral is recorded on the frame, never silent. This is
+ // not identifier-priority arbitration: no reordering of already-declared
+ // frames is performed.
  function transmit({nodeId,messageId,bytes=[],atNs=0,dlcBytes=null,brs=false,fdDlcBytes=null}){
   check(nodeState.has(nodeId),'Unknown transmitting node');
   const state=nodeState.get(nodeId);
   check(state.state!=='bus-off','Transmit refused: node '+nodeId+' is bus-off');
   check(ns(atNs),'Invalid transmit instant');
-  const payload=Array.isArray(bytes)&&bytes.every(b=>Number.isSafeInteger(b)&&b>=0&&b<=255);
-  check(payload,'Invalid payload bytes');
-  const declared=dlcBytes??payload.length;
+  const payloadOk=Array.isArray(bytes)&&bytes.every(b=>Number.isSafeInteger(b)&&b>=0&&b<=255);
+  check(payloadOk,'Invalid payload bytes');
+  const declared=dlcBytes??bytes.length;
   check(ns(declared),'Invalid declared DLC');
-  if(protocol==='can'){check(declared<=8&&payload.length===declared,'Classical CAN payload limit');}
-  else{check(declared<=64,'CAN FD payload limit');if(fdDlcBytes!==null)canonicalFdLength(fdDlcBytes);check(payload.length===(fdDlcBytes??declared),'CAN FD payload length mismatch');}
+  if(protocol==='can'){check(declared<=8&&bytes.length===declared,'Classical CAN payload limit');}
+  else{check(declared<=64,'CAN FD payload limit');if(fdDlcBytes!==null)canonicalFdLength(fdDlcBytes);check(bytes.length===(fdDlcBytes??declared),'CAN FD payload length mismatch');}
   const numericId=Number(messageId);
   check(Number.isSafeInteger(numericId)&&numericId>=0&&numericId<=(idBits===11?0x7ff:0x1fffffff),'Identifier outside the declared width');
   const layout=layoutFor(numericId,declared,brs,fdDlcBytes);
@@ -60,7 +62,7 @@ export function createCanBus({channel,protocol='can',arbitrationRateBps=500_000,
   const deferredNs=startNs-atNs;
   const frame=Object.freeze({schema:'zarc-studio.virtual-can-frame/1',interpretation:'simulated CAN frame; declared timing model, not wire evidence',
    measurementBasis:BASIS,isolation:ISOLATION,sequence:sequence++,channel,nodeId,messageId,identifier:numericId,dlcBytes:declared,
-   payload:copy(payload),brs:protocol==='can-fd'?brs:false,startNs,endNs,durationNs,deferredNs,
+   payload:copy(bytes),brs:protocol==='can-fd'?brs:false,startNs,endNs,durationNs,deferredNs,
    receivers:nodes.filter(n=>n!==nodeId)});
   frames.push(frame);
   // Documented counter approximation: a successful transmission decrements
@@ -126,12 +128,12 @@ export function createCanBus({channel,protocol='can',arbitrationRateBps=500_000,
 export function simulateCanTraffic({bus,plan,definitions=[],atOffsetNs=0}){
  check(bus&&typeof bus.transmit==='function','Invalid CAN bus');
  check(Array.isArray(plan)&&plan.length<=4096,'Invalid plan');
- const defs=new Map(definitions.map(d=>{
+ const defs=new Map();
+ for(const d of definitions){
   check(txt(d.messageId)&&ns(d.dlcBytes),'Invalid message definition');
   check(!defs.has(d.messageId),'Duplicate message definition');
   defs.set(d.messageId,{dlcBytes:d.dlcBytes,brs:d.brs??false,fdDlcBytes:d.fdDlcBytes??null,payload:d.payload??null});
-  return [d.messageId,defs.get(d.messageId)];
- }));
+ }
  const emitted=[];
  for(const p of plan){
   const def=defs.get(p.messageId);

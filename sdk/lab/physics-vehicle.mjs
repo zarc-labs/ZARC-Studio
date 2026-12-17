@@ -192,12 +192,23 @@ function mergePowertrainConfig(override) {
 }
 
 class DynamicVehicleProviderBase {
-  constructor(model, { physics = {}, terrain = null, environment = null, powertrainConfig = null, chargingPowerKw = 0 } = {}) {
+  constructor(model, { physics = {}, terrain = null, environment = null, wind = null, powertrainConfig = null, chargingPowerKw = 0 } = {}) {
     if (![PLANAR_MODEL, FULL_MODEL].includes(model)) fail('Unknown dynamic vehicle model');
     this.model = model;
     this.params = resolvePhysicsParams(model, physics);
     this.terrain = terrain; // kernel heightfield or null
     this.environment = environment;
+    // §13 wind input (environmental conditions -> physics aerodynamics). The
+    // wind is declared in the studio world frame: directionDeg is the compass
+    // bearing the wind blows TOWARD (0 deg = +y/north, 90 deg = +x/east) and
+    // speedMps is bounded like the §13 condition contract. Zero wind keeps the
+    // still-air behaviour of the model unchanged.
+    if (wind !== null) {
+      if (!plain(wind) || !finite(wind.speedMps, 0, 60) || !finite(wind.directionDeg, 0, 360)) fail('Wind outside published limits');
+      this.envWind = {speedMps: wind.speedMps, directionDeg: wind.directionDeg};
+    } else {
+      this.envWind = {speedMps: 0, directionDeg: 0};
+    }
     if (environment !== null) {
       const validated = validateEnvironment(environment);
       const effects = deriveEnvironmentEffects(validated);
@@ -247,6 +258,16 @@ class DynamicVehicleProviderBase {
     return this.envGrade;
   }
 
+  // Signed §13 wind component along the travel direction (m/s): positive when
+  // the wind blows toward the way the vehicle points (a tailwind). Vehicle
+  // heading is CCW from +x (east); the wind bearing is CW from north (+y), so
+  // the projection onto the travel direction reduces to speed*sin(bearing+heading).
+  windAlongHeadingMps() {
+    const {speedMps, directionDeg} = this.envWind;
+    if (speedMps === 0) return 0;
+    return speedMps * Math.sin((directionDeg + this.heading * 180 / Math.PI) * Math.PI / 180);
+  }
+
   step(p, input) {
     const { throttle, brake, steering, friction = 1 } = input ?? {};
     if (!finite(throttle, 0, 1) || !finite(brake, 0, 1) || !finite(steering, -1, 1) || !finite(friction, 0.1, 1)) fail('Dynamic vehicle input outside published domain');
@@ -285,7 +306,8 @@ export class PlanarDynamicProvider extends DynamicVehicleProviderBase {
     // Longitudinal accelerations in force terms.
     const fDrive = cmd.t * traction * mass * cmd.mu; // traction is a published max-acceleration parameter
     const fBrake = cmd.b * par.brakeDecelerationMps2 * mass * Math.min(cmd.mu, 1);
-    const fAero = 0.5 * par.airDensityKgM3 * drag * this.vx * Math.abs(this.vx);
+    const airSpeed = this.vx - this.windAlongHeadingMps();
+    const fAero = 0.5 * par.airDensityKgM3 * drag * airSpeed * Math.abs(airSpeed);
     const fRoll = Math.abs(this.vx) > 0.05 ? par.rollingResistanceCoefficient * mass * G * Math.sign(this.vx) : 0;
     const gradeAccel = this.gradeAlongHeading();
     const fGrade = -mass * gradeAccel;
@@ -470,7 +492,8 @@ export class FullDynamicProvider extends DynamicVehicleProviderBase {
     // ---- provisional longitudinal acceleration for the load-transfer split ----
     const fDriveProv = cmd.t * traction * mass * cmd.mu;
     const fBrakeProv = cmd.b * par.brakeDecelerationMps2 * mass * Math.min(cmd.mu, 1);
-    const fAeroProv = 0.5 * par.airDensityKgM3 * drag * this.vx * Math.abs(this.vx);
+    const airSpeedProv = this.vx - this.windAlongHeadingMps();
+    const fAeroProv = 0.5 * par.airDensityKgM3 * drag * airSpeedProv * Math.abs(airSpeedProv);
     const fRollProv = Math.abs(this.vx) > 0.05 ? par.rollingResistanceCoefficient * mass * G * Math.sign(this.vx) : 0;
     const axEst = (fDriveProv - fBrakeProv - fAeroProv - fRollProv - mass * gradeAccel) / mass;
     const ayEst = lowSpeed ? 0 : this.vx * this.yawRate;
@@ -613,7 +636,8 @@ export class FullDynamicProvider extends DynamicVehicleProviderBase {
     }));
 
     // ---- body integration -------------------------------------------------------
-    const fAero = 0.5 * par.airDensityKgM3 * drag * this.vx * Math.abs(this.vx);
+    const airSpeed = this.vx - this.windAlongHeadingMps();
+    const fAero = 0.5 * par.airDensityKgM3 * drag * airSpeed * Math.abs(airSpeed);
     const fRoll = Math.abs(this.vx) > 0.05 ? par.rollingResistanceCoefficient * mass * G * Math.sign(this.vx) : 0;
     const frontFx = fx[0] + fx[1], frontFy = fy[0] + fy[1], rearFx = fx[2] + fx[3], rearFy = fy[2] + fy[3];
     // Front-wheel steer projection: front forces are rotated by delta into the

@@ -23,7 +23,9 @@ export const ASC_LINE_TYPES=Object.freeze({
 
 /** Parse an ASC-format trace (bounded subset). */
 export function parseAscTrace({content,protocol='can'}){
- check(txt(content),'Invalid trace content');
+ // Trace content is multi-line text: newlines and carriage returns are part of
+ // the format, so the control-character refusal admits exactly those.
+ check(typeof content==='string'&&content.length>0&&content.length<=65536&&!/[^\x09\x0a\x0d\x20-\x7e]/.test(content),'Invalid trace content');
  check(['can','canfd','lin'].includes(protocol),'Invalid protocol');
  const lines=content.split('\n').filter(l=>l.trim().length>0);
  const frames=[];

@@ -32,6 +32,12 @@ const POWER_CONSUMERS=Object.freeze([...ECU_KINDS,...DEVICE_KINDS]);
 const LIMITS=Object.freeze({elements:256,connections:512,traffic:256,minPorts:2,maxPorts:64,maxBytes:65535,maxRateHz:1e6,maxBandwidthBps:1e12});
 export const EE_LOAD_THRESHOLDS=Object.freeze({high:0.8,exceeded:1.0});
 export const EE_VIEWS=Object.freeze(['logical','physical','network','deployment','functional']);
+// Bounded switch-policy vocabulary: VLAN membership, QoS queue reservation and
+// time-triggered (TT) cycle fit are declared arithmetic over the declared
+// members and the declared bus bandwidth. No arbitration or scheduling is run.
+export const EE_SWITCH_POLICY_KINDS=Object.freeze(['vlan','qos','time-triggered']);
+export const EE_VLAN_MODES=Object.freeze(['tagged','untagged']);
+export const EE_SWITCH_POLICY_LIMITS=Object.freeze({policies:64,vlanMembers:64,vlanId:4094,queues:8,priority:7,streams:64,cycleMs:3600000});
 
 function unionFind(ids){
  const parent=new Map(ids.map(id=>[id,id]));
@@ -48,7 +54,7 @@ function segmentsOver(ids,pairs){
  return [...groups.values()].map(g=>g.sort(order));
 }
 
-export function createEeArchitecture({snapshot,elements=[],connections=[],traffic=[]}={}){
+export function createEeArchitecture({snapshot,elements=[],connections=[],traffic=[],switchPolicies=[]}={}){
  if(!snapshot)fail('Architecture snapshot required');
  validate(snapshot);
  // The authoritative connectivity, dependency and CPU inspection of the same
@@ -58,6 +64,7 @@ export function createEeArchitecture({snapshot,elements=[],connections=[],traffi
  if(!Array.isArray(elements)||elements.length>LIMITS.elements)fail('Invalid element declarations');
  if(!Array.isArray(connections)||connections.length>LIMITS.connections)fail('Invalid connection declarations');
  if(!Array.isArray(traffic)||traffic.length>LIMITS.traffic)fail('Invalid traffic declarations');
+ if(!Array.isArray(switchPolicies)||switchPolicies.length>EE_SWITCH_POLICY_LIMITS.policies)fail('Invalid switch policy declarations');
 
  const declared=new Map();
  for(const raw of elements){
@@ -137,13 +144,13 @@ export function createEeArchitecture({snapshot,elements=[],connections=[],traffi
   return {gateway:g.id,bridgedSegments:segs.length,neighbors,provenance:'inferred'};
  });
 
- // Switch rules: fan-out against the declared port count, and duplicate
- // declared connections. VLAN, QoS and time-triggered merging are not modelled.
+ // Switch rules: fan-out against the declared port count, duplicate declared
+ // connections, and the declared VLAN / QoS / time-triggered policies below.
  const switchRules=rows.filter(r=>r.kind==='switch').map(s=>{
   const neighbors=neighborsOf(s.id);
   const duplicates=[...pairCounts.entries()].filter(([k,n])=>n>1&&(k.split('|').includes(s.id))).map(([k])=>k.split('|')).sort(order);
   return {switch:s.id,ports:s.ports,fanout:neighbors.length,neighbors,duplicates,
-   oversubscribed:s.ports!==null&&neighbors.length>s.ports,provenance:'inferred'};
+   oversubscribed:s.ports!==null&&neighbors.length>s.ports,policies:[],provenance:'inferred'};
  });
 
  // Bus-load arithmetic: utilization = Σ bytes·8·rate(Hz) / bandwidth(bps).
@@ -162,6 +169,104 @@ export function createEeArchitecture({snapshot,elements=[],connections=[],traffi
   const status=utilization>EE_LOAD_THRESHOLDS.exceeded?'over':utilization>=EE_LOAD_THRESHOLDS.high?'high':'ok';
   return {bus:b.id,bandwidthBps:b.bandwidthBps,messages:rowsOn.length,bitsPerSecond,utilization,status,provenance:'inferred'};
  });
+
+ // Declared switch policies: VLAN membership, QoS queue reservation and
+ // time-triggered cycle fit. Every rule is bounded declared arithmetic; a
+ // policy that references unknown, non-neighbouring or over-capacity declared
+ // data is refused at construction rather than silently tolerated.
+ const componentsWithout=exclude=>{
+  const uf=unionFind(ids.filter(id=>id!==exclude));
+  for(const [a,b] of dataPairs)if(a!==exclude&&b!==exclude)uf.union(a,b);
+  return uf.find;
+ };
+ const policyFields=p=>Object.keys(p).filter(k=>p[k]!==undefined&&p[k]!==null).sort(order);
+ const policyWarnings=[];
+ const policies=[];
+ for(const p of switchPolicies){
+  if(!p||typeof p!=='object'||Array.isArray(p))fail('Invalid switch policy declaration');
+  if(!idSet.has(p.switch)||kindOf.get(p.switch)!=='switch')fail('A switch policy must target a declared switch element');
+  const kinds=policyFields(p).filter(k=>k!=='switch');
+  if(kinds.length===0)fail('A switch policy must declare a vlan, qos or time-triggered rule');
+  for(const k of kinds)if(!EE_SWITCH_POLICY_KINDS.includes(k))fail('Unknown switch policy kind: '+k);
+  const owner=switchRules.find(s=>s.switch===p.switch);
+  const neighbours=new Set(neighborsOf(p.switch));
+  const busOf=name=>{
+   if(!idSet.has(name)||kindOf.get(name)!=='bus')fail('A switch policy bus must be a declared bus element');
+   const load=busLoads.find(b=>b.bus===name);
+   if(!load)fail('A switch policy bus must carry declared bus-load arithmetic');
+   return load;
+  };
+  if(p.vlan!==undefined&&p.vlan!==null){
+   const v=p.vlan;
+   if(!v||typeof v!=='object'||Array.isArray(v))fail('Invalid VLAN policy declaration');
+   const keys=policyFields(v);
+   if(keys.join(',')!=='id,members,mode')fail('A VLAN policy declares exactly id, members and mode');
+   if(!Number.isSafeInteger(v.id)||v.id<1||v.id>EE_SWITCH_POLICY_LIMITS.vlanId)fail('Invalid VLAN identifier');
+   if(!EE_VLAN_MODES.includes(v.mode))fail('Unknown VLAN mode: '+v.mode);
+   if(!Array.isArray(v.members)||v.members.length<1||v.members.length>EE_SWITCH_POLICY_LIMITS.vlanMembers)fail('Invalid VLAN member set');
+   const members=[...new Set(v.members)];
+   if(members.length!==v.members.length)fail('Duplicate VLAN member declared');
+   for(const m of members){
+    if(!idSet.has(m))fail('VLAN member is not a declared element');
+    if(!neighbours.has(m))fail('A VLAN member must be a direct data neighbour of the switch: '+m);
+   }
+   members.sort(order);
+   // Members that only meet through this switch are bridge-only members.
+   const find=componentsWithout(p.switch);
+   const bridgeOnly=members.filter(m=>members.every(o=>o===m||find(m)!==find(o)));
+   const row={kind:'vlan',switch:p.switch,id:v.id,mode:v.mode,members,bridgeOnly,
+    degenerate:members.length<2,provenance:'declared'};
+   policies.push(row);owner.policies.push(row);
+   if(row.degenerate)policyWarnings.push({code:'VLAN_SINGLE_MEMBER',element:p.switch,vlan:v.id});
+  }
+  if(p.qos!==undefined&&p.qos!==null){
+   const q=p.qos;
+   if(!q||typeof q!=='object'||Array.isArray(q))fail('Invalid QoS policy declaration');
+   if(policyFields(q).join(',')!=='bus,priorities,queues,reservationBps')fail('A QoS policy declares exactly bus, queues, priorities and reservationBps');
+   if(!Number.isSafeInteger(q.queues)||q.queues<1||q.queues>EE_SWITCH_POLICY_LIMITS.queues)fail('Invalid QoS queue count');
+   if(!Array.isArray(q.priorities)||q.priorities.length<1)fail('Invalid QoS priority set');
+   const priorities=[...new Set(q.priorities)];
+   if(priorities.length!==q.priorities.length)fail('Duplicate QoS priority declared');
+   for(const n of priorities)if(!Number.isSafeInteger(n)||n<0||n>EE_SWITCH_POLICY_LIMITS.priority)fail('Invalid QoS priority value');
+   priorities.sort(order);
+   if(priorities.length>q.queues)fail('Declared QoS priorities exceed the switch queue count');
+   if(!(typeof q.reservationBps==='number'&&Number.isFinite(q.reservationBps)&&q.reservationBps>0))fail('Invalid QoS reservation');
+   const load=busOf(q.bus);
+   const availableBps=load.bandwidthBps-load.bitsPerSecond;
+   const row={kind:'qos',switch:p.switch,queues:q.queues,priorities,reservationBps:q.reservationBps,bus:q.bus,
+    availableBps,satisfied:q.reservationBps<=availableBps,
+    share:availableBps>0?q.reservationBps/availableBps:null,provenance:'declared'};
+   policies.push(row);owner.policies.push(row);
+   if(!row.satisfied)policyWarnings.push({code:'QOS_RESERVATION_UNAVAILABLE',element:p.switch,bus:q.bus,reservationBps:q.reservationBps,availableBps});
+  }
+  if(p['time-triggered']!==undefined&&p['time-triggered']!==null){
+   const t=p['time-triggered'];
+   if(!t||typeof t!=='object'||Array.isArray(t))fail('Invalid time-triggered policy declaration');
+   if(policyFields(t).join(',')!=='bus,cycleMs,guardMs,offsetMs,streams')fail('A time-triggered policy declares exactly bus, cycleMs, offsetMs, guardMs and streams');
+   if(!Number.isSafeInteger(t.cycleMs)||t.cycleMs<=0||t.cycleMs>EE_SWITCH_POLICY_LIMITS.cycleMs)fail('Invalid time-triggered cycle');
+   if(!Number.isSafeInteger(t.offsetMs)||t.offsetMs<0||t.offsetMs>=t.cycleMs)fail('Invalid time-triggered offset');
+   if(!Number.isSafeInteger(t.guardMs)||t.guardMs<0)fail('Invalid time-triggered guard time');
+   if(!Array.isArray(t.streams)||t.streams.length<1||t.streams.length>EE_SWITCH_POLICY_LIMITS.streams)fail('Invalid time-triggered stream set');
+   const load=busOf(t.bus);
+   let bits=0;
+   for(const s of t.streams){
+    if(!s||typeof s!=='object'||Array.isArray(s))fail('Invalid time-triggered stream');
+    if(policyFields(s).join(',')!=='bytes')fail('A time-triggered stream declares exactly bytes');
+    if(!Number.isSafeInteger(s.bytes)||s.bytes<1||s.bytes>LIMITS.maxBytes)fail('Invalid time-triggered frame size');
+    bits+=s.bytes*8;
+   }
+   // Every declared frame is transmitted once per cycle: the occupied time is
+   // bits / bandwidth, compared against the declared cycle window.
+   const scheduleMs=bits/load.bandwidthBps*1000;
+   const occupiedMs=t.offsetMs+scheduleMs;
+   const row={kind:'time-triggered',switch:p.switch,bus:t.bus,cycleMs:t.cycleMs,offsetMs:t.offsetMs,guardMs:t.guardMs,
+    streams:t.streams.map(s=>({bytes:s.bytes})),bits,scheduleMs,occupiedMs,
+    fits:occupiedMs+t.guardMs<=t.cycleMs,utilization:occupiedMs/t.cycleMs,provenance:'declared'};
+   policies.push(row);owner.policies.push(row);
+   if(!row.fits)policyWarnings.push({code:'TT_CYCLE_OVERSUBSCRIBED',element:p.switch,bus:t.bus,cycleMs:t.cycleMs,occupiedMs:t.occupiedMs+t.guardMs});
+  }
+ }
+ policies.sort((a,b)=>order(a.switch+JSON.stringify(a),b.switch+JSON.stringify(b)));
 
  // Power feeds: multi-source breadth-first reachability over declared power
  // connections; the chain is the shortest declared feed path to a source.
@@ -213,10 +318,12 @@ export function createEeArchitecture({snapshot,elements=[],connections=[],traffi
   if(b.status==='over')warnings.push({code:'BUS_LOAD_EXCEEDED',element:b.bus,utilization:b.utilization});
  }
  for(const f of powerFeeds)if(f.source===null)warnings.push({code:'NO_POWER_FEED',element:f.consumer});
+ for(const w of policyWarnings)warnings.push(w);
  for(const v of styleViolations)warnings.push(v);
  for(const w of report.warnings)warnings.push(w);
  warnings.sort((a,b)=>order(a.code+JSON.stringify(a),b.code+JSON.stringify(b)));
 
+ const copyPolicy=p=>{const c={...p};if(c.members)c.members=[...c.members];if(c.priorities)c.priorities=[...c.priorities];if(c.streams)c.streams=c.streams.map(s=>({...s}));return c};
  // Five views of the same authoritative model.
  const views={
   logical:{schema:'zarc-studio.ee-view/1',view:'logical',
@@ -243,13 +350,14 @@ export function createEeArchitecture({snapshot,elements=[],connections=[],traffi
   name:snapshot.name,architecture:style,kind:snapshot.kind,
   elements:rows.map(r=>({...r})),connections:connections.map(c=>({...c,provenance:'declared'})),
   attachments:attachments.map(a=>({...a})),gatewayBridges:gatewayBridges.map(g=>({...g})),
-  switchRules:switchRules.map(s=>({...s})),busLoads:busLoads.map(b=>({...b})),powerFeeds:powerFeeds.map(f=>({...f})),
+  switchRules:switchRules.map(s=>({...s,policies:s.policies.map(copyPolicy)})),
+  switchPolicies:policies.map(copyPolicy),busLoads:busLoads.map(b=>({...b})),powerFeeds:powerFeeds.map(f=>({...f})),
   styleViolations:styleViolations.map(v=>({...v})),views,warnings,
   conformance:Object.freeze({autosar:'not-claimed',opcua:'not-claimed'}),
   limitations:Object.freeze([
    'Declarative virtual design only: no wiring, cable routing, physical placement, EMC or thermal claims.',
    'Bus load is declared traffic arithmetic (Σ bytes·8·rate / bandwidth); no bus arbitration, scheduling or timing simulation.',
-   'Switch rules cover fan-out and duplicate-connection checks only; VLAN, QoS and time-triggered merging are not modelled.',
+   'Switch rules cover fan-out, duplicate-connection checks and declared VLAN/QoS/time-triggered arithmetic; no bus arbitration, scheduling or timing simulation is run and no real-time conformance is claimed.',
    'No AUTOSAR or OPC UA conformance is claimed; only the bounded declared subset is modelled.'
   ])};
 }

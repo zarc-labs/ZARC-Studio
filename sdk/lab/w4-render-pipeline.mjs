@@ -12,15 +12,18 @@ export {configureDepthOfField};
 // operational status always comes from the engine probes at wiring time.
 export const POST_PROCESS_EFFECT_IDS=Object.freeze(['bloom','depth-of-field','motion-blur','chromatic-aberration','grain','sharpen','anti-aliasing','tone-mapping']);
 
-// Honest refusal facts for motion blur, verified against the installed package:
-// DefaultRenderingPipeline 7.54.3 exposes no motion-blur property (probe: undefined) and
-// MotionBlurPostProcess exists but is object-based and cannot be constructed headlessly
-// (NullEngine probe: createDrawContext missing). No screen-velocity source exists in this
-// product, so motion blur stays non-operational exactly as W1-RENDER recorded it.
+// Honest refusal facts for pipeline-level motion blur, verified against the installed package:
+// DefaultRenderingPipeline 7.54.3 exposes no motion-blur property (probe: undefined). The engine
+// MotionBlurPostProcess is object-based; R1 wires it as a standalone rig (createMotionBlurRig)
+// whose velocity derives from scene object motion, gated on WebGL2 multiple-render-target
+// support (drawBuffersExtension) which NullEngine reports absent, so the pipeline surface never
+// reports motion blur operational and rig status comes from the engine probe at wiring time.
 export const MOTION_BLUR_REFUSAL=Object.freeze({
  operational:false,
- reason:'DefaultRenderingPipeline 7.54.3 exposes no motion-blur control and MotionBlurPostProcess '
-  +'is object-based with no screen-velocity source in this product; motion blur is never reported operational.'});
+ reason:'DefaultRenderingPipeline 7.54.3 exposes no motion-blur control, so pipeline-level motion '
+  +'blur is refused; the engine MotionBlurPostProcess is object-based and is wired only as a '
+  +'standalone rig (createMotionBlurRig) gated on WebGL2 multiple-render-target support '
+  +'(drawBuffersExtension), which NullEngine headlessly reports absent.'});
 
 // Probe the installed engine namespace for the post-processing facts this kernel relies on.
 // Every fact is derived from the package object; nothing is assumed.
@@ -42,9 +45,12 @@ export function describePipelineSupport(B){
   taa:Object.freeze({inEngine:has('TTAARenderingPipeline'),wired:false,
    note:'No TAA pipeline exists in the admitted build; anti-aliasing is FXAA plus optional MSAA.'}),
   motionBlur:MOTION_BLUR_REFUSAL,
-  screenSpaceReflections:Object.freeze({inEngine:has('ScreenSpaceReflectionPostProcess'),wired:false,
-   note:'Present in the package but deliberately unwired by this product, as W1-RENDER recorded; '
-    +'real-time reflections use reflection probes instead.'}),
+  screenSpaceReflections:Object.freeze({inEngine:has('ScreenSpaceReflectionPostProcess'),wired:true,
+   note:'Present in the package and wired as a standalone ScreenSpaceReflectionPostProcess rig '
+    +'(R1, createScreenSpaceReflectionRig) with validated gating and read-back; the '
+    +'DefaultRenderingPipeline surface itself exposes no SSR control; NullEngine reports no '
+    +'WebGL2 MRT support (drawBuffersExtension absent) and the rig refuses headless construction; '
+    +'browser runtime verification is pending; real-time reflections use reflection probes meanwhile.'}),
   toneMappingOperators:toneOperators,
   toneMappingNote:'ImageProcessingConfiguration exposes TONEMAPPING_STANDARD, TONEMAPPING_ACES and '
    +'TONEMAPPING_KHR_PBR_NEUTRAL in this build (probe values above; null means the constant is absent).'});
@@ -204,4 +210,105 @@ export function createPipelineRig(B,scene,{cameras,configuration,capabilities={}
   demotions:Object.freeze(demotions),unavailable:Object.freeze(unavailable),
   support:describePipelineSupport(B),
   dispose(){try{pipeline.dispose();}catch{}}});
+}
+
+// ---------------------------------------------------------------------------
+// R1 closure (mission S05-21): the engine's own object-based MotionBlurPostProcess as a
+// standalone rig. Pipeline-level facts are unchanged (DefaultRenderingPipeline 7.54.3 exposes
+// no motion-blur control and validatePipelineConfiguration still refuses it); this rig wires
+// the post-process directly. Object-based mode derives per-object velocity from scene object
+// motion through the engine's own prepass/geometry buffers — no external velocity buffer is
+// required, and none is claimed. NullEngine cannot construct this post-process (probe:
+// createDrawContext absent), so the headless path refuses honestly and browser runtime
+// verification stays pending; nothing is claimed operational without a real engine probe.
+export function validateMotionBlurConfiguration(config={}){
+ if(!config||typeof config!=='object'||Array.isArray(config))throw Error('Invalid motion-blur configuration');
+ const strength=finite('motion strength',config.motionStrength??1,0,4);
+ const samples=integer('motion blur samples',config.motionBlurSamples??32,8,128);
+ if(typeof config.objectBased!=='undefined'&&typeof config.objectBased!=='boolean')throw Error('Invalid object-based flag');
+ return Object.freeze({motionStrength:strength,motionBlurSamples:samples,objectBased:config.objectBased??true,
+  note:'object-based engine motion blur; velocity derives from scene object motion via the engine prepass'});
+}
+
+export function createMotionBlurRig(B,scene,camera,config={}){
+ if(!B||typeof B.MotionBlurPostProcess!=='function')throw Error('Engine lacks MotionBlurPostProcess in this build');
+ if(!scene||typeof scene!=='object')throw Error('Scene is required');
+ if(!camera||typeof camera!=='object')throw Error('Camera is required');
+ const validated=validateMotionBlurConfiguration(config);
+ // Object-based motion blur needs WebGL2 multiple-render-target geometry buffers; the engine
+ // itself logs "Multiple Render Target support needed" without them. NullEngine reports
+ // drawBuffersExtension=false, so the headless path refuses honestly instead of faking status.
+ const caps=scene.getEngine()?.getCaps?.()??{};
+ if(caps.drawBuffersExtension!==true){
+  throw Error('Motion blur post-process cannot be constructed on this engine: object-based '
+   +'MotionBlurPostProcess requires a real WebGL render target with WebGL2 multiple-render-target '
+   +'geometry buffers (drawBuffersExtension absent); the NullEngine headless probe reports no MRT '
+   +'support. Motion blur is never claimed operational headlessly.');
+ }
+ let postProcess;
+ try{
+  postProcess=new B.MotionBlurPostProcess('zarc motion blur',scene,1,camera,B.Texture.BILINEAR_SAMPLINGMODE,scene.getEngine(),false);
+ }catch(e){
+  throw Error('Motion blur post-process cannot be constructed on this engine ('+e.message+'): object-based '
+   +'MotionBlurPostProcess requires a real WebGL render target; the NullEngine headless probe refuses '
+   +'construction (createDrawContext absent). Motion blur is never claimed operational headlessly.');
+ }
+ postProcess.motionStrength=validated.motionStrength;
+ postProcess.motionBlurSamples=validated.motionBlurSamples;
+ postProcess.isObjectBased=validated.objectBased;
+ return Object.freeze({postProcess,configuration:validated,
+  state:Object.freeze({motionStrength:postProcess.motionStrength,motionBlurSamples:postProcess.motionBlurSamples,
+   objectBased:postProcess.isObjectBased}),
+  note:validated.note+'; browser runtime verification pending',
+  dispose(){try{postProcess.dispose(camera);}catch{}}});
+}
+
+// ---------------------------------------------------------------------------
+// R1 closure (mission S05-24): the engine's own ScreenSpaceReflectionPostProcess as a
+// standalone rig with validated gating and read-back, alongside the shipped pipeline screen-space
+// effects (chromatic aberration, grain, sharpen, bloom, DoF). SSR samples the screen depth/normal
+// buffers through the engine's own geometry/prepass rendering; the DefaultRenderingPipeline surface
+// exposes no SSR control. NullEngine refuses headless construction, so the headless path refuses
+// honestly and browser runtime verification stays pending; reflection probes remain the shipped
+// real-time reflection path meanwhile.
+export function validateScreenSpaceReflectionConfiguration(config={}){
+ if(!config||typeof config!=='object'||Array.isArray(config))throw Error('Invalid screen-space-reflection configuration');
+ if(typeof config.enableSmoothReflections!=='undefined'&&typeof config.enableSmoothReflections!=='boolean')throw Error('Invalid smooth-reflections flag');
+ const samples=integer('reflection samples',config.reflectionSamples??4,1,64);
+ const steps=integer('smooth steps',config.smoothSteps??8,1,128);
+ return Object.freeze({enableSmoothReflections:config.enableSmoothReflections??true,reflectionSamples:samples,smoothSteps:steps,
+  note:'screen-space reflections from the engine geometry/prepass buffers; not a hybrid or ray-traced reflection method'});
+}
+
+export function createScreenSpaceReflectionRig(B,scene,camera,config={}){
+ if(!B||typeof B.ScreenSpaceReflectionPostProcess!=='function')throw Error('Engine lacks ScreenSpaceReflectionPostProcess in this build');
+ if(!scene||typeof scene!=='object')throw Error('Scene is required');
+ if(!camera||typeof camera!=='object')throw Error('Camera is required');
+ const validated=validateScreenSpaceReflectionConfiguration(config);
+ // SSR samples screen depth/normal buffers through the engine prepass; without WebGL2 MRT the
+ // engine itself logs "PrePassRenderer needs WebGL 2 support". NullEngine reports
+ // drawBuffersExtension=false, so the headless path refuses honestly.
+ const caps=scene.getEngine()?.getCaps?.()??{};
+ if(caps.drawBuffersExtension!==true){
+  throw Error('Screen-space reflection post-process cannot be constructed on this engine: SSR '
+   +'requires a real WebGL render target with WebGL2 prepass geometry buffers (drawBuffersExtension '
+   +'absent); the NullEngine headless probe reports no MRT support. SSR is never claimed operational '
+   +'headlessly.');
+ }
+ let postProcess;
+ try{
+  postProcess=new B.ScreenSpaceReflectionPostProcess('zarc screen-space reflections',scene,1,camera,B.Texture.BILINEAR_SAMPLINGMODE,scene.getEngine(),false);
+ }catch(e){
+  throw Error('Screen-space reflection post-process cannot be constructed on this engine ('+e.message+'): SSR requires a '
+   +'real WebGL render target (geometry/prepass buffers); the NullEngine headless probe refuses construction. '
+   +'SSR is never claimed operational headlessly.');
+ }
+ postProcess.enableSmoothReflections=validated.enableSmoothReflections;
+ postProcess.reflectionSamples=validated.reflectionSamples;
+ postProcess.smoothSteps=validated.smoothSteps;
+ return Object.freeze({postProcess,configuration:validated,
+  state:Object.freeze({enableSmoothReflections:postProcess.enableSmoothReflections,
+   reflectionSamples:postProcess.reflectionSamples,smoothSteps:postProcess.smoothSteps}),
+  note:validated.note+'; browser runtime verification pending',
+  dispose(){try{postProcess.dispose(camera);}catch{}}});
 }

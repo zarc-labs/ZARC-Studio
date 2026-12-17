@@ -259,6 +259,82 @@ export function createDataStore(){
  });
 }
 
+/* Test-evidence admission helper: the platform-side entry point for turning
+   a real test outcome into a bounded 'test-evidence' record. The caller must
+   supply the honest result and evidence text; this helper never invents
+   outcomes and never downgrades a 'fail' to a 'pass'. */
+export function admitTestEvidence(store,{id,testId,result,evidence,recordedAtMs,tags=[],source,derivedFrom=[]}){
+ need(store&&typeof store.put==='function','A data store is required');
+ need(['pass','fail','not-run'].includes(result),'Invalid test result');
+ need(text(evidence,2000),'Invalid evidence text');
+ return store.put('test-evidence',{id,recordedAtMs,tags:[...tags,'test-evidence'],data:{testId,result,evidence},provenance:{source,derivedFrom}});
+}
+
+/* Unified asset catalog: binds asset identities to 'asset-metadata' records in
+   a data store and keeps a digest index, so duplicate content across asset
+   identities is visible as a group. The catalog adds identity uniqueness and
+   the digest grouping on top of the record store; it never rewrites records. */
+export function createAssetCatalog(store){
+ need(store&&typeof store.put==='function'&&typeof store.get==='function','A data store is required');
+ const byId=new Map(),byDigest=new Map();
+ return Object.freeze({
+  count:()=>byId.size,
+  register({assetId,format,bytes,sha256=null,recordedAtMs,id=null,tags=[],source,derivedFrom=[]}={}){
+   need(ident(assetId),'Asset id must be an identifier');
+   need(text(format,64)&&integer(bytes),'Invalid asset format or byte count');
+   need(sha256===null||sha(sha256),'Invalid asset digest');
+   need(!byId.has(assetId),'Duplicate asset identity: '+assetId);
+   const recordId=id??('asset.'+assetId);
+   const record=store.put('asset-metadata',{id:recordId,recordedAtMs,tags:[...tags,'asset'],data:{assetId,bytes,format,sha256},provenance:{source,derivedFrom}});
+   const entry=Object.freeze({assetId,recordId:record.id,format,bytes,sha256});
+   byId.set(assetId,entry);
+   if(sha256!==null){
+    if(!byDigest.has(sha256))byDigest.set(sha256,[]);
+    byDigest.get(sha256).push(assetId);
+   }
+   return {...entry};
+  },
+  get(assetId){
+   need(byId.has(assetId),'Unknown asset: '+JSON.stringify(assetId));
+   return {...byId.get(assetId)};
+  },
+  duplicates(){
+   return [...byDigest.entries()].filter(([,ids])=>ids.length>1)
+    .map(([digest,ids])=>Object.freeze({sha256:digest,assetIds:Object.freeze([...ids].sort())}))
+    .sort((a,b)=>a.sha256<b.sha256?-1:1);
+  },
+  list(){
+   return [...byId.values()].sort((a,b)=>a.assetId<b.assetId?-1:1).map(entry=>({...entry}));
+  },
+ });
+}
+
+/* Producer-side wiring for simulation result management: turn a
+   SimulationEngine snapshot ({version,status,clock,model}, see
+   lab/simulation-engine.mjs) into a bounded 'simulation-result' record.
+   Metrics are derived from the engine clock (ticks, stepMs) plus optional
+   caller-supplied finite scalars; the model name and provenance are the
+   caller's honest declaration. Runs that never reached 'stopped' are
+   admitted as 'incomplete' — nothing here fabricates provider output. */
+export function admitSimulationResult(store,snapshot,{id,recordedAtMs,model,source,derivedFrom=[],metrics={}}={}){
+ need(store&&typeof store.put==='function','A data store is required');
+ need(snapshot&&typeof snapshot==='object'&&!Array.isArray(snapshot)&&snapshot.version===1,'Simulation engine snapshot required');
+ need(['ready','running','paused','stopped'].includes(snapshot.status),'Invalid engine snapshot status');
+ const clock=snapshot.clock;
+ need(clock&&Number.isSafeInteger(clock.ticks)&&clock.ticks>=0&&Number.isSafeInteger(clock.stepMs)&&clock.stepMs>0,'Invalid engine clock');
+ need(text(model,120),'Invalid simulation model name');
+ const extra=metrics&&typeof metrics==='object'&&!Array.isArray(metrics)?metrics:{};
+ const extraKeys=Object.keys(extra);
+ need(extraKeys.length+2<=32,'Simulation metrics limit is 32');
+ const derived={ticks:clock.ticks,stepMs:clock.stepMs};
+ for(const key of extraKeys){
+  need(ident(key),'Invalid simulation metric key');
+  need(finite(extra[key]),'Invalid simulation metric value');
+  derived[key]=extra[key];
+ }
+ return store.put('simulation-result',{id,recordedAtMs,tags:['simulation'],data:{metrics:derived,model,status:snapshot.status==='stopped'?'complete':'incomplete'},provenance:{source,derivedFrom}});
+}
+
 /* Re-import: build a fresh store from export text. Every record, series and
    provenance reference is re-validated before anything is admitted, so a
    tampered or drifted export fails closed instead of loading silently. */
