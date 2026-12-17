@@ -1,6 +1,6 @@
 // W2-CLOSURE §5 (S05-16): bounded volumetric fog kernels against the installed Babylon.js
-// 7.54.3 NullEngine. Plan validation, GLSL height-integration terms and the honest degradation
-// path are pinned; pixel output is never claimed headlessly.
+// 7.54.3 NullEngine. Plan validation, GLSL density and per-frame height-factor terms and the
+// honest degradation path are pinned; pixel output is never claimed headlessly.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';

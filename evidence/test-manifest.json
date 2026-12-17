@@ -4009,8 +4009,8 @@
   },
   {
    "file": "tests/w2-render-fog.test.mjs",
-   "bytes": 3658,
-   "sha256": "5684b75655c90a4a69226222a6b4f80204d2925da979b0e6142065f1a841d851",
+   "bytes": 3675,
+   "sha256": "1e6e693b5b782847baf52cc86b665538e1b54fed54bb3172671bad657b1dd61a",
    "titles": [
     "fog plan validation refuses out-of-range coefficients",
     "height-fog GLSL carries the density integral, height falloff and bounded noise",
