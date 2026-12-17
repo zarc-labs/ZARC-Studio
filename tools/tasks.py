@@ -54,7 +54,7 @@ DIRECTIVE = ROOT / 'requirements/studio-directive.md'
 TASKS = ROOT / 'requirements/tasks.json'
 REQUIREMENTS = ROOT / 'requirements/register.json'
 FEATURES = ROOT / 'requirements/features.json'
-TODO = ROOT / 'ZARC_STUDIO_MASTER_TODO.md'
+TODO = ROOT / 'docs/internal/master-todo.md'
 PROGRESS = ROOT / 'docs/studio-progress.md'
 
 STATUSES = (
