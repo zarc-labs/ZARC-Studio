@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Isolated browser component regression on the normal local Studio origin.
  * Requires reviewed Playwright/Chromium and npm start. No physical qualification. */
 import {chromium} from 'playwright';

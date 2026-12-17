@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 import {inspectPinnedReview} from '../lab/oaif-review-inspection.mjs';
 
 export const MAX_REVIEW_BYTES=2*1024*1024;

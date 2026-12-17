@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* S50-02: packaged versioned SDK distribution. Builds a deterministic SDK
    directory from the tracked tree: every public module (core/, contracts/,
    the CLI entry and the domain-layer lab modules) plus the transitive

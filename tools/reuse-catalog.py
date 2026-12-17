@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """Validate and publish the reviewed component reuse inventory (ARC-002)."""
 import argparse
 import copy

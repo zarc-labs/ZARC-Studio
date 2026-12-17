@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createTaskQueue, createStreamWindow, createLoadCoordinator, createStreamingPipeline, createMemoryBudget, STREAM_LIMITS } from '../lab/w3-perf-stream.mjs';

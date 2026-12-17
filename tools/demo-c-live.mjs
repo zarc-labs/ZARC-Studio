@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Demo C live run (mission §53): the thirteen-leg SDV development lifecycle
 // executed headless over the admitted runtime-session stack.
 //

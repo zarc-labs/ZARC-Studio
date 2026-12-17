@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // SIM-030 / SIM-031: draft-level virtual ASAM OSI and XIL surfaces per owner
 // decision 3. Bounded synthetic structures only; no conformance claim exists.
 import { test } from 'node:test';

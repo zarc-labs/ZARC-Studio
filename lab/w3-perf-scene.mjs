@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* STU-PERF (mission §46): deterministic scene-performance primitives over
    synthetic reference geometry. Pure math over plain descriptors: no GPU, no
    renderer authority, no Node built-ins. Every result is a computation over

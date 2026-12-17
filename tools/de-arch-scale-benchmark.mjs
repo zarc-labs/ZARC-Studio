@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Mission S46-17: large-model scale-bound performance measurement over
    architecture-model / topology validation. The scale bound is the declared
    domain boundary itself (128 ECUs, 256 services, 512 links): the maximum

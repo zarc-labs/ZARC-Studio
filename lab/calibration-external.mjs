@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // External calibration interface boundaries (mission §31). This module records
 // compatibility honestly and gates physical operations. No external interface
 // is consumed here: A2L support is bounded content parsing (lab/comm-a2l.mjs,

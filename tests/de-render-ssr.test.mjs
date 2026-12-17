@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // R1 closure (mission S05-24): the engine's own ScreenSpaceReflectionPostProcess wired as a
 // standalone rig with validated gating and read-back. NullEngine refuses headless construction,
 // so the headless path refuses honestly and browser runtime verification stays pending;

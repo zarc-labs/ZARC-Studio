@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Read-only consumption of OAIF contract artifacts for the Studio integration
 // surface (plan section 7.3). Every artifact named here is a DRAFT review
 // artifact or the experimental review candidate 0.1.0-candidate.1, so contract

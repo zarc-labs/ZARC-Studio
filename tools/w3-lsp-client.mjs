@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Bounded LSP client over stdio (mission §33, S33-04, W5 closure).
 
    This tooling module speaks the real LSP wire shape (Content-Length framed

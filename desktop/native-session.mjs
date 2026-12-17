@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Native display preferences only; never persists a credential or project. */
 import {randomUUID} from 'node:crypto';
 import {fstatSync,readSync,lstatSync,openSync,writeFileSync,fsyncSync,closeSync,renameSync,unlinkSync,constants} from 'node:fs';

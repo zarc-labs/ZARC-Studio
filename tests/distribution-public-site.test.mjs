@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // C15 distribution readiness: the public site is a static, script-free surface that
 // documents the clean-install path, the offline restoration check and the unsigned
 // native packaging candidates, and every reference it makes must resolve in-repo.

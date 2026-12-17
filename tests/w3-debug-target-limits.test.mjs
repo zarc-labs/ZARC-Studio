@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* DBG-035: per-target debug/trace limitation registry validated for each
  * declared target class and surfaced through the compatibility/limitation
  * reporting convention. */

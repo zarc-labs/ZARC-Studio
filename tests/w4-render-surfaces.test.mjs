@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // W4-RENDER §5: the studio wiring surface. Descriptors and the wiring plan are pure and
 // deterministic; applySurfaceWiring maps configurations onto real Babylon objects under the
 // capability gates and reports honest per-surface status. Nothing here may claim a surface

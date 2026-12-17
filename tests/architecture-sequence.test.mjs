@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* AST-014 tests: sequence diagrams are deterministic projections of retained
    measurement traces. Participants, messages and lifelines come from
    eventTimeline rows (communication events become sender/receiver messages,

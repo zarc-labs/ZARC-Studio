@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Bounded offline candidate profiles. No bus access, payload decoding, or inferred semantics.
 export function parseDbcProfile(text){
   const fail=(n,why)=>{throw new TypeError(`DBC line ${n}: ${why}`);};

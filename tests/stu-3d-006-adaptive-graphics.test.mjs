@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // STU-3D-006 / V-STU-3D-006 — "Studio SHALL support adaptive graphics and a non-3D fallback."
 // Acceptance: "Exercise both on reference hosts; inspect equivalent component controls."
 //

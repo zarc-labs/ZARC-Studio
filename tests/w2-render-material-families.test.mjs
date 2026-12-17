@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // W2-CLOSURE §5 (S05-34): distinct material families authored on the validated W4 kernels,
 // verified against the installed Babylon.js 7.54.3 NullEngine. Every family is procedurally
 // authored; no scanned assets and no measured material data are claimed.

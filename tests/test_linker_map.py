@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """Linker-map parsing tests (BLD-026) with synthetic fixtures and bounded refusals."""
 import importlib.util
 from pathlib import Path

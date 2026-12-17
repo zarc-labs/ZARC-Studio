@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Dynamic vehicle provider tests (mission §16): bounded parameter resolution,
    terrain declaration parsing and identity, both fidelity tiers' published
    dynamics (planar 3-DOF and full 4-wheel), service/ECU gating, honesty

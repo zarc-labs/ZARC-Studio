@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Fault-tree visualization data model (mission §32): a genuine tree structure
 // of root cause -> branches -> observable symptoms with deterministic node
 // states and a layout projection for a view. No rendering, no runtime access.

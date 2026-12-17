@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Demo D live run (mission §54): the seven-leg diagnostics-and-recovery
 // demonstration executed headless over the admitted diagnostics stack, with
 // the D-03 workspace gap closed — the fault-tree layout, DTC panel and

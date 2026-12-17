@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import {template,validate} from './domain.mjs';
 import {createScene} from './scene-model.mjs';
 import {validateEnvironmentDocument} from './environment-generator.mjs';

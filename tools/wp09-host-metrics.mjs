@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Host-only benchmark observation helpers. No device writes, privilege elevation,
  * network requests or app-level attribution of device-wide GPU metrics. */
 import {readFileSync,readdirSync} from 'node:fs';

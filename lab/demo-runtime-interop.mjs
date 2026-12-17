@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // WS3 runtime/diagnostics interop — genuine ZARC Python peers (mission §53
 // runtime surface). Both peers are invoked as subprocesses against the
 // read-only ZARC checkout with PYTHONPATH=src set EXPLICITLY in every

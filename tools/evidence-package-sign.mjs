@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // ACC-023 — Signed evidence package generation (owner decision 2026-12-17,
 // decision 4: Ed25519 signing with locally generated keys, following the
 // requirements/artifact-signature.mjs and tools/measurement-review.mjs

@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* WS2 demo comms: WebSocket RFC 6455 transport tests — from-scratch server
    frame codec, native client exchange and raw masked client phase over real
    loopback TCP sockets. Every record is loopback-labelled; no network or

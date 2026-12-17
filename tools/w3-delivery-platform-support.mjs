@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // W3-DELIVERY: honest platform-support declaration (mission §49).
 //
 // Emits a machine-readable declaration of which platform targets the

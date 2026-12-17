@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Deterministic rule-based scenario drafting (mission S44-06).
    No language model, no network, no execution, no authority to attest results.
    Every output is an explicitly labelled reviewable draft: it must pass human

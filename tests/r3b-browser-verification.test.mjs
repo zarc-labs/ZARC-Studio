@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* R3b browser-verification evidence pin (mission §51/§55 legs S51-12,
    S55-02, S55-07, S55-08, S55-12, S55-13). These tests statically pin the
    COMMITTED browser-run evidence directory — they never re-launch a browser,

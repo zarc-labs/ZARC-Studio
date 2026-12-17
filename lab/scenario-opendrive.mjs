@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Bounded ASAM OpenDRIVE (.xodr) import into the ZARC scenario world model.
 // This is a PARTIAL SUBSET import, not OpenDRIVE compliance. Everything that
 // cannot be represented honestly is recorded in the compatibility output and

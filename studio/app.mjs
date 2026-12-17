@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Clean-sheet application composition. Existing engineering services are reused directly. */
 import {Project,ecu,availability} from '../lab/domain.mjs';
 import {createProject,parseProject,serializeProject,MAX_PROJECT_BYTES,createProjectWorkspace,createWorkspaceRecovery,MAX_WORKSPACE_BYTES,exportArchitectureSnapshot,parseArchitectureSnapshot,stageArchitectureRestore,resolveArchitectureRestore,MAX_ARCHITECTURE_SNAPSHOT_BYTES,describeUnsavedSessionState,workspaceScopeStatement} from '../lab/project.mjs';

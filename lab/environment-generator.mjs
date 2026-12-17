@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* W2-ENVIRONMENT: procedural, deterministic environment generation
    (mission §12). Every admitted environment kind produces a validated
    environment document carrying terrain, road and lane geometry, markings,

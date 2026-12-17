@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Offline inspection only: this tool never starts a provider or claims live data.
 import {openSync, fstatSync, readSync, closeSync} from 'node:fs';
 import {resolve, extname} from 'node:path';

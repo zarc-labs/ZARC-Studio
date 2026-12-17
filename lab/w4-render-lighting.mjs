@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // W4-RENDER: shadow configuration kernels for the admitted Babylon.js 7.54.3 build.
 // PCF/PCSS-style filtering, honest bias/normal-bias parameters and resolution gating are
 // mapped onto the engine's own ShadowGenerator filters and constants. Cascaded shadow maps

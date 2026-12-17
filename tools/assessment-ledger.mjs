@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // QA-034 — Record assessment results without alteration (owner decision
 // 2026-12-17, decision 5: results recorded without alteration, including
 // negative results).

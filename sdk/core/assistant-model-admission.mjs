@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Studio's engineering-only model admission record; not a native runtime gate.
    Operator assertions are references to review records, not proof of authenticity. */
 import {TASKS,redact} from './assistant-policy.mjs';

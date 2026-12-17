@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Shared parameter schema, validation and simulation-only boundary labels for
 // the ZARC-Studio virtual sensor framework (mission §20). Every sensor model
 // consumes vehicle-state and scene data through the documented contracts in

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Virtual environment contracts for STU-SIM-006: declarative road, traffic,
    weather, friction and sensor model descriptors admitted according to a
    selected fidelity tier, with bounded deterministic derivation and published

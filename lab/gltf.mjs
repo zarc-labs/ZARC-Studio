@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Bounded local glTF 2.0 / GLB reader for admitted OEM assets.
 // Declarative only: no external buffers, scripts or texture fetch; narrowly admitted material extensions.
 // Produces engine-neutral geometry so the domain and browser tests never require a GPU.

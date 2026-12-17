@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* DBG-014 register inspection, DBG-015 memory inspection and DBG-016
  * disassembly view over virtual ECU targets — bounded, honest, fail closed. */
 import {test} from 'node:test';

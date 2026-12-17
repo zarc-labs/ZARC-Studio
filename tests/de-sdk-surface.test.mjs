@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* S50-02: the packaged SDK must honour its own API-surface guarantee: every
    public module listed in the manifest exports the recorded symbols, the
    packaged closure is complete, and the committed sdk/ digests match. */

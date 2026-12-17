@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* S61-13: extend the §42 requirement-to-release chain with candidate design,
    source and test-case links derived from the tracked realization record.
    For every requirement not yet source-traced, the links come only from

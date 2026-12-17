@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Bounded ASAM OpenSCENARIO 1.x import into a ZARC scenario document.
 // PARTIAL SUBSET import, not OpenSCENARIO compliance. OpenSCENARIO 2.x is
 // deliberately not parsed: it reorganises catalogs, objects and actions, and

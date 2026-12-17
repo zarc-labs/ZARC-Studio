@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // STU-3D-002 / V-STU-3D-002 — "Studio SHALL provide transparent, isolated, exploded and
 // architecture overlay views." Acceptance: "Toggle each mode and check visibility and
 // unchanged engineering state."

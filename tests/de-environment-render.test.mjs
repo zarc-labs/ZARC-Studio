@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* W1-ENV-WORLD (mission §12): the generated environment consumption wiring.
    Every admitted environment kind must produce a consumable renderer view;
    terrain, elevation, road/lane geometry, markings, signs, signals, buildings,

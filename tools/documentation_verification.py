@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """Documentation verification against actual executable behaviour (task DOC-033).
 
 Deterministic, offline, read-only check of the Studio documentation corpus:

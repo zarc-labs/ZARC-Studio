@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Test-only stub harness for the native-shell composition root.
    Electron stays a candidate-only dependency and is NOT installed on this host; this harness
    answers the bare 'electron' import inside desktop/native-shell.mjs with recorded in-process

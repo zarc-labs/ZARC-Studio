@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Programme E05 — five-architecture vehicle qualification campaign harness.
 
    Iterates the five admitted architecture templates from the read-only lab

@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Trusted desktop/CLI host only. Never pass renderer-controlled paths or argv. */
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';

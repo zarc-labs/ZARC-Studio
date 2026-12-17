@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* STU-REL (mission §47): crash-consistent journaling, bounded retention,
    degradation visibility and cancellation for long-running studio sessions.
    Pure in-memory models: no storage authority, no host processes. Recovery is

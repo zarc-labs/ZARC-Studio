@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Deterministic test-engineering model tests (mission §41, W3-TESTING). Every
    assertion is against the module's own published behaviour: closed shapes,
    bounded values, deterministic generation from a contract descriptor, and a

@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Virtual Protocol Buffers codec for bounded message encoding/decoding.
 // Implements varint, length-delimited, and fixed-width field types.
 // Bounded subset: no conformance claim for full protobuf specification.

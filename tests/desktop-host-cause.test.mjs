@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* STUDIO-REV-000006: host refusals carry a machine-readable cause category in
    the response and a cause-bearing line in the operator log. Explicit fixtures;
    no native execution is claimed. */

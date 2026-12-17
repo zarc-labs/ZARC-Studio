@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Typed communication surface tests (mission §25: publication/subscription,
 // request/response, event delivery, service registration/discovery/lifecycle).
 // These prove the Studio session contract only; the discovery/refusal

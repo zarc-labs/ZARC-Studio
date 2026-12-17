@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {validateLabel,createFocusOrder,TEXT_SCALE_STEPS,resolveTextScale,MOTION_FEATURES,resolveReducedMotion,assertMotion,STATUS_ENCODINGS,encodeStatus} from '../lab/accessibility-model.mjs';

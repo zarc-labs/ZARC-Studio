@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Reference run tool for W2-COMMS workstream: demonstrates deterministic
 // communication network simulation with committed artifacts. Runs a complete
 // campaign across CAN, LIN, SOME/IP, DoIP, UDS, MQTT protocols with fault

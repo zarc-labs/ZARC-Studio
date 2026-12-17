@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // WS3 Demo D diagnostics workspace view (mission §54, D-03 gap). Pure view
 // layer: no Node built-ins, no engineering state of its own. The panels bind
 // to REAL diagnostic state produced by the admitted diagnostics modules —

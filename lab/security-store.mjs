@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* STU-SAFE-004/005 (closure W8, S48-01/S48-02): signed configuration store and
    bounded secrets vault. Platform WebCrypto only (globalThis.crypto.subtle and
    the base64 globals) - no node built-ins, so the domain layer stays

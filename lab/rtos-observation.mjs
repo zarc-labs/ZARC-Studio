@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 import {createExecutionIdentity} from '../core/contracts.mjs';
 /* DBG-019 RTOS task awareness: a bounded, deterministic virtual RTOS task
    model over caller-declared ticks. Fixed-priority preemptive scheduling with

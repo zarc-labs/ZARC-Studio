@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // W2-CLOSURE §5/§46 renderer wiring on Babylon's NullEngine: parallax/multi-lobe paint state,
 // fog/motion-blur/SSR honest gating, the generalized instancing plan surface, the GPU memory
 // budget reference model, the resource-release plan and the GPU usage probe. Every assertion

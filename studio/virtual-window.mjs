@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Bounded continuous-scroll windows. The normal paginated native table/tree
  * remains available as a complete, wrapping and screen-reader-friendly alternative. */
 export function virtualRange(count,scrollTop,viewportHeight,rowHeight,overscan=5){

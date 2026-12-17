@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Size-optimized binary scene serialization (mission §46, efficient scene
    serialization). Pure domain code: a deterministic little-endian binary
    encoder/decoder with strict budgets, no Node built-ins, no filesystem and

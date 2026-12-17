@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* WAVE W4 / S21-09 — multi-frame data-association tracker (lab/sensor-tracker.mjs).
    These tests prove stable track association across detection frames, tentative
    confirmation, coast deletion, gating refusals and byte-identical determinism.

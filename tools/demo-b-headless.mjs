@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Demo B headless runner (mission §52): executes an ADAS virtual validation
 // campaign and prints the simulated evidence JSON, following the bounded-file
 // and exit-code conventions of tools/simulation-headless.mjs. No networking,

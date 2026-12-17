@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Bounded USDA reader tests — closure wave W7, item S40-07 ("USD where
 // feasible"). Synthetic USDA fixtures only; no OpenUSD distribution is present
 // or fetched. The reader module under test (lab/de-usda-reader.mjs) is

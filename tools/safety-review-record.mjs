@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0
+ * SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
  * Offline review-record inspection. Declared identity is not authentication. */
 import {createHash} from 'node:crypto';
 import {openSync,readSync,closeSync,fstatSync,constants} from 'node:fs';

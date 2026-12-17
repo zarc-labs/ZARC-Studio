@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // W3-DELIVERY: deterministic source-distribution packaging (mission §49/§50).
 //
 // Builds a versioned, checksummed source distribution of the tracked tree:

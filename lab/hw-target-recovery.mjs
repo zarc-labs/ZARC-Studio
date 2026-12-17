@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT
+/* SPDX-License-Identifier: Apache-2.0
+ * SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
  * HW-022 Virtual target connection recovery. A recovery session reconnects a
  * virtual target with bounded retries, re-verifies the target identity on
  * every successful probe, and refuses on any identity mismatch (conflict)

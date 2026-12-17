@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // WS1 core-environment kernel tests: the orchestrator must execute the fixed
 // build order over the admitted stacks, emit the 20 Demo A legs with honest
 // statuses, and produce a byte-identical deterministic report. No wall-clock,

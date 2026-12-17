@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import {Recorder,validatePackage} from './domain.mjs';
 // Authorized vendor supplies a declarative package AND recorded JSON data.
 // No transport acquisition, arbitrary code, reverse engineering or raw bus decoding.

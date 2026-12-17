@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Owner decision 10 (docs/governance/owner-decisions-2026-12-17.md): DAT-020
    adopts a synthetic representative dataset protocol. This module generates
    deterministic, multi-megabyte synthetic signal datasets in the shape the

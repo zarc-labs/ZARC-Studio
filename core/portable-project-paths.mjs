@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0
+ * SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
  * PRJ-016: portable directory declarations only. Never resolves or opens files. */
 export const PORTABLE_PROJECT_PATHS_SCHEMA='zarc-studio.project-directory-paths/1';
 const MAX_PATHS=8,MAX_LENGTH=240,MAX_SEGMENTS=12,MAX_SEGMENT=64;

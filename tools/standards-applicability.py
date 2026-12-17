@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """Draft standards inventory validation and deterministic, read-only reporting."""
 import argparse
 import copy

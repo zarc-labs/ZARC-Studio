@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT
+/* SPDX-License-Identifier: Apache-2.0
+ * SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
  * W3-DEVWS §34 Engineering code generation: validated, reproducible generation
  * from one authoritative engineering model. Every artifact carries the digest
  * of its input model; identical inputs always produce byte-identical outputs.

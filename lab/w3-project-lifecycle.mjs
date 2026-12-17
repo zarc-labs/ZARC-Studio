@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Wave W3 project-lifecycle support: templates, duplication, recent-project
 // registry, dependency resolution over explicit external asset references,
 // version compatibility, archiving and integrity checking. Pure data and

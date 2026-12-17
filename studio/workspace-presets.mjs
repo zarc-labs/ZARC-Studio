@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Presentation presets only: never alter project data, authorization or evidence.
 const definitions = Object.freeze({
   explorer: {page:'vehicle',tabs:['vehicle','architecture'],secondary:null,panels:[true,true,false]},

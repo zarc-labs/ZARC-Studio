@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // W4-RENDER §5: shadow configuration kernels against the installed Babylon.js 7.54.3
 // NullEngine. PCF/PCSS filters are applied through the engine setters; when the engine
 // demotes them (no shadow samplers under NullEngine) the rig must record the demotion, and

@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* WS2 demo comms: CAN XL transport tests — the ABI record codec mirrors ZARC
    communication_canxl.py (struct =IBBHI, XLF bit, <=2048 B payload) and the
    exchange runs over the admitted in-process loopback transport. Every record

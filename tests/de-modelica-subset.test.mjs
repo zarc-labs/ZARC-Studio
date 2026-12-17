@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* WAVE W4 / S19-03 — bounded linear/affine Modelica subset interpretation
    (lab/w3-interop-models.mjs parseModelicaLinearAffine + linearAffineProvider
    + runLinearAffine over the fixed-step SimulationEngine). These tests prove

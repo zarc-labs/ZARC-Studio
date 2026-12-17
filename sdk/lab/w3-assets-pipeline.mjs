@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Bounded, deterministic 3D asset pipeline for mission §40 (wave W3-ASSETS).
 // Pure domain code: no Node built-ins, no wall clock, no network, no random
 // source. Every parser is fail-closed and every transform is reproducible, so

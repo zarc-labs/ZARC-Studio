@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // OS-level IPC transport for the integrated demo environment (mission §C,
 // workstream WS2): real IPC via node:net — Windows named pipes
 // (\\.\pipe\...) as the primary endpoint, Unix domain sockets where the host

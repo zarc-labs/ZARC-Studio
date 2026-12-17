@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Same-origin collaboration transport and portable, explicitly submitted outbox. */
 const ID=/^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/;
 const HEX=/^[a-f0-9]{64}$/;

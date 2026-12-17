@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // C06 track: semantic rename correctness hardening (rename safety and
 // cross-file consistency for the explicitly confirmed clangd rename preview).
 import {test} from 'node:test';

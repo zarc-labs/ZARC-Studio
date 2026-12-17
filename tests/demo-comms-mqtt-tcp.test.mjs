@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* WS2 demo comms: MQTT transport tests — packet-level MQTT 3.1.1 subset over
    a real TCP broker: varint remaining length, CONNECT/CONNACK, PUBLISH QoS0/1,
    SUBSCRIBE/SUBACK, PINGREQ. Simulated payloads; no conformance claim. */

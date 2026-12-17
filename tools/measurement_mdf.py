@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """Optional offline MDF 4.10 measurement exchange. No runtime or device access.
 
 The canonical Studio JSON is authoritative. Numeric channels are a projection,

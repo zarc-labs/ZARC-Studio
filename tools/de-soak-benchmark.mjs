@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Mission S47-01 / S46-28: bounded long-duration soak over the W3 performance
    benchmark suite. Runs the deterministic benchmark workloads repeatedly inside
    a declared wall-clock duration, observes process heap growth per iteration on

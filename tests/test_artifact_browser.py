@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """Retained-artifact ledger browsing tests (BLD-023)."""
 import hashlib
 import importlib.util

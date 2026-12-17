@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Demo D live-run tests (mission §54): seven legs over the admitted
 // diagnostics stack plus the D-03 workspace binding. Every panel must bind to
 // real diagnostic state through the admitted view module; refusals are tested,

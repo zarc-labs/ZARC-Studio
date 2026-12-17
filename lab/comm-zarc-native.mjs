@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // ZARC-native communication connector for batch contract exchange validation.
 // Uses the existing contract package infrastructure (contracts/contract-package.mjs)
 // for interface validation. No real ZARC repository access; all exchange is

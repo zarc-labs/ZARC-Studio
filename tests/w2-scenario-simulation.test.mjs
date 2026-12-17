@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // W2-SCENARIO: deterministic traffic-agent simulation and rule checks (§14 goal 3, §18-08..11).
 import test from 'node:test';
 import assert from 'node:assert/strict';

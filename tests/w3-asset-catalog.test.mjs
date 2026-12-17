@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Acceptance tests for the unified asset catalog and test-evidence admission
 // (mission §43 asset metadata / test evidence).
 import test from 'node:test';

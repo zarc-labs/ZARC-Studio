@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Mission §24 tests: the software-architecture designer validates a bounded
    declarative document — data types, interfaces, ports and satisfaction,
    dependency DAGs, state machines, lifecycle tables, fixed-period scheduling

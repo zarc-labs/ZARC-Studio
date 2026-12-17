@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Mission S46-25: project-loading timer. Measures the real admitted project
    load path (lab/project.mjs serializeProject -> parseProject validation) over
    the maximum admitted synthetic project document (128 ECUs, 256 services,

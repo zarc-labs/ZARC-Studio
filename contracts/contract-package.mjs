@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Governed consumption of the ZARC interface package.
 
    The published contract lives in the ZARC repository under `interfaces/schemas/`. Studio is a

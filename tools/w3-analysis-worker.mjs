@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Mission S46-05: worker-thread execution of admitted offline simulation
    analysis. The worker runs the reviewed reference-model sweep in an isolated
    thread and posts the result back; the parent compares it against the

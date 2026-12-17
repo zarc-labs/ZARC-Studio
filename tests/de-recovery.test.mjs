@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Mission S47-08: graceful missing-dependency recovery. Degraded mode carries
    the loud refusal reason plus an admitted fallback provider; the admission
    boundary is preserved — the fallback itself must pass the real adapter gate.

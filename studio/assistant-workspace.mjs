@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Modern workspace; only an explicitly configured trusted host may contact a model. */
 import {createAssistant,createMockProvider,validateRequest,TASKS} from '../core/assistant-policy.mjs';
 import {createEngineeringCorpus} from '../core/assistant-context.mjs';

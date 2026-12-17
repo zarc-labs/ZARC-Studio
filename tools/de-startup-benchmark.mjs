@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Mission S46-24: browser-workspace startup timer. Measures the real studio
    workspace startup marks ('studio-interactive-ready', 'studio-renderer-ready')
    in headless Chromium against a local static server, with a 60 s timeout guard

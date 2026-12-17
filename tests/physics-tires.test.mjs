@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Bounded educational tire models (mission §16): magic-formula-lite validity
    range and friction cap, slip ratio with the published standstill floor,
    single-track slip angle, friction-circle combination and utilization. */

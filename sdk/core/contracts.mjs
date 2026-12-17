@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Shared contracts, protocol version 1.
 
    This module owns the shapes a desktop host, a workspace service, the

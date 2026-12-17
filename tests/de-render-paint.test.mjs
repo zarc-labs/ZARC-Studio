@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // W2-CLOSURE §5 (S05-33): bounded flip-flop multi-lobe automotive paint BRDF. The kernel
 // mathematics are pinned numerically; the engine-side configuration must never claim a second
 // rendered lobe.

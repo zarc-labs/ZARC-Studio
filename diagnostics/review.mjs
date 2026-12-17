@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Synthetic, offline diagnostic review. No transport, devices or commands.
 const schema='zarc-studio.synthetic-diagnostics/1';
 const operations=Object.freeze(['catalog','inventory','faults','freeze-frames','communication-log','session-status','report']);

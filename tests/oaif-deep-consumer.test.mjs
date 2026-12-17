@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Extended OAIF draft consumption tests (mission §26). Fixtures mirror the
 // shapes the OAIF repository genuinely publishes (verified against the
 // sibling checkout); every result is REVIEW_ONLY / NON-NORMATIVE because OAIF

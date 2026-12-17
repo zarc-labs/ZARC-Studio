@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Virtual SAE J1939-21 surface: 29-bit identifier decomposition into
 // priority/EF/DP/PF/PS/SA with PGN derivation, and connection-mode transfer
 // (TP.CM RTS/CTS and broadcast announcement BAM) with TP.DT data packets.

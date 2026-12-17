@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // WS1 demo shell tests: the view-model composition and the Babylon scene mount
 // run against the real admitted Babylon 7.54.3 on its headless NullEngine
 // (scene-graph parity only — NO pixel claims), and the shell server enforces an

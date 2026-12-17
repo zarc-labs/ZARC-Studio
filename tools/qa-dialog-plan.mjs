@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Strict, single-use dialog decisions for synthetic browser journeys only.
 import assert from 'node:assert/strict';
 export function createDialogPlan() {

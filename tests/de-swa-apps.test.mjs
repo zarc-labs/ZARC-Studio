@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* WAVE W4 / S24-02 — application instance + start/stop/execution semantics
    over the virtual runtime (lab/w3-swa-model.mjs createApplicationInstances +
    services/runtime-session-manager.mjs createApplicationSupervisor). These

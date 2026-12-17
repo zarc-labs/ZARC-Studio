@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // W2-TWIN §9 — Parametric vehicle model (the contract W1-PHYSICS consumes).
 // Pure, deterministic, engine-neutral ESM: no DOM, no fetch, no clock, no Math.random.
 //

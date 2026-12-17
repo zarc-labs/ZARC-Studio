@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Virtual LIN schedule-table simulator over the admitted bounded LDF subset.
 // In-process only; deterministic timing from the declared LIN speed. The
 // master header delay uses a deterministic pattern bounded by the declared

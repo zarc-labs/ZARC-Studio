@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Deterministic engineering analysis over explicitly admitted context.
    No network, execution, persistence or authority to attest verification. */
 const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);

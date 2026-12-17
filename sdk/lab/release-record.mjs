@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* STU-GOV-005: release record manifest model. Records approval status,
    scope, file hashes, dependency inventory and limitations, and refuses
    incomplete records. Never signs, approves or accepts: approval is a

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // STU-3D-007 / V-STU-3D-007 — "Studio SHALL support cockpit, chase and engineering cameras
 // and optional XR." Acceptance: "Verify camera transitions; qualify XR separately."
 //

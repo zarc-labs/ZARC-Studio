@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* W3-UX workspace perspectives: dedicated presentation views over the SAME shared
    project data. A perspective never copies, forks or mutates engineering data; it only
    selects which existing workspace pages, tabs, split layout and panel sizes are shown.

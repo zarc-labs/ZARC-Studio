@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* New single-frontend browser smoke. Requires the local static server on port 8760. */
 import {chromium} from 'playwright';
 import {snapshotControls} from './qa-control-snapshot.mjs';

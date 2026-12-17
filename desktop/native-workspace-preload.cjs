@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Only explicitly authorized owned-host shared workspace windows use this preload. */
 'use strict';
 const {contextBridge,ipcRenderer}=require('electron');

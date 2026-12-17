@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Virtual A2L (ASAP2) format parser for bounded metadata extraction.
 // Extracts measurement, characteristic, and memory layout metadata from
 // A2L files. Bounded subset: no conformance claim for full A2L specification.

@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT
+/* SPDX-License-Identifier: Apache-2.0
+ * SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
  * DBG-016 Disassembly view for the virtual ECU debug surface. Two honest
  * scopes are provided and never conflated:
  *  1. virtualDisassembly — a deterministic synthetic instruction projection

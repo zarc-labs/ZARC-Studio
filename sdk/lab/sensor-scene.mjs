@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Virtual scene contract for the sensor framework (mission §20): a bounded,
 // deterministic description of ground, lane markings and scene objects that
 // sensor models raycast against. Scenes are supplied by the caller (scenario,

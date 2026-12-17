@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* STU-PERF (mission §46): bounded task scheduling and streaming models over a
    deterministic virtual clock. Pure state machines: no timers, no threads, no
    host measurement. "Async" behaviour is modelled explicitly so cancellation,

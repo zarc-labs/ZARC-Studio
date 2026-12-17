@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* W5 closure: virtual CAN / CAN FD bus simulator coverage for lab/comm-can.mjs.
    Regression focus: the createCanBus node-population check (nodes.every(txt)
    passed the array index as the second argument, so any non-string node slipped

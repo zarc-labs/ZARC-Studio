@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Virtual UDS diagnostic service simulator (ISO 14229-1 subset). In-process
 // only; no physical ECU, no real diagnostic link. Every exchange is tagged
 // simulated basis and virtual-only isolation. Documented subset; no

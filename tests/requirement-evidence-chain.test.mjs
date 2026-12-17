@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Requirement → recorded test → retained evidence chain under one project
    identity. Synthetic rows plus the real controlled registers pin the join
    contract; every result stays a declaration, never an execution or verdict. */

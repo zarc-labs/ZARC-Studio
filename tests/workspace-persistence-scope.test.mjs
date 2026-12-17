@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* STUDIO-REV-000007: workspace persistence scope is declared once and Studio warns
    about the session state that declaration excludes. No browser is needed: the
    persisted document, the scope helper, the application wiring and the written

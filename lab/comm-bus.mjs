@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Deterministic in-process virtual communication core. No sockets, no physical
 // bus access, no wall-clock time. Every emitted artifact is tagged simulated.
 // All timing uses integer nanoseconds so results are exactly reproducible.

@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT
+/* SPDX-License-Identifier: Apache-2.0
+ * SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
  * HW-005 / HW-007 / HW-008 Virtual hardware support adapters. Adapter classes
  * for ARM Cortex-A, x86/x86-64 and automotive microcontroller (Cortex-M/R)
  * families are implemented as virtual target adapters only: each adapter binds

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Acceptance tests for simulation-result admission: the real SimulationEngine
 // producer feeds the real data-store consumer (mission §43 simulation result
 // management). No mocks: the engine runs headless with a deterministic provider.

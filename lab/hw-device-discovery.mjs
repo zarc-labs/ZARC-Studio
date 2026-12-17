@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT
+/* SPDX-License-Identifier: Apache-2.0
+ * SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
  * HW-017 Virtual device discovery surface. Discovery enumerates a declared,
  * synthetic device inventory only: every device must be declared before it
  * can be discovered or resolved, undeclared devices and undeclared classes are

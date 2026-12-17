@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT
+/* SPDX-License-Identifier: Apache-2.0
+ * SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
  * DBG-035 Per-target debug/trace limitation validation. A registry of declared
  * debug/trace target classes, each validated to carry a complete limitation
  * record before it can be surfaced. The report shape follows the existing

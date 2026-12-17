@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* W3-SIM-INTEROP — bounded parallel scenario batch execution (mission §18).
 
    Each scenario runs as an isolated child process of the existing headless

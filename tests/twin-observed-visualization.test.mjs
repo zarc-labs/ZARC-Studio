@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // C03 track tests: the digital twin must display admitted observation values,
 // not illustrative animation. These tests exercise the pure projection and the
 // renderer indication maths only; no browser, GPU or Babylon runtime is used.

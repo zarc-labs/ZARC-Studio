@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Presentation-only worker lifecycle for admitted local geometry. */
 import {parseAssetAndDigest,assetLimits} from './gltf.mjs';
 const fail=message=>{throw Error(message);};

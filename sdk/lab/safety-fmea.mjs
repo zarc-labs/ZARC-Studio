@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // SAF-012 FMEA workflows: bounded virtual failure-mode effect analysis over
 // synthetic item declarations. The scoring rules below are an internal, fully
 // documented convention for offline engineering exercises. They are NOT the

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* WAVE W4 / S11-10 — suspension owning model (lab/physics-suspension.mjs).
    Quarter-car steps run the admitted suspension fixture; these tests prove the
    deterministic owning surface, mode damping ordering, slew-limited ride-height

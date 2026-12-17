@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Wave W3 engineering data platform: a bounded, in-memory record store with
 // versioned schemas, typed engineering records, time-series channels, search,
 // an index summary, canonical export with fail-closed re-import, retention

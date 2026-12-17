@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* S48-10: the secure-communication surface is enforced, not just documented.
    Verifies against the real transport in services/collaboration-http.mjs:
    TLS 1.3-only handshakes, HSTS on every TLS response, credential

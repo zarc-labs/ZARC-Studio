@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import {importDraftJSON} from './draft-model.mjs';
 
 /* One explicit local draft slot per browser origin. No operator credentials,

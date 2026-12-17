@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // R3b closure-wave browser verification for mission §51/§55 demonstration legs.
 // This tool drives the REAL product surface (index.html + studio/app.mjs over
 // the documented loopback static server) in a headless Chromium and records

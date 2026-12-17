@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import {catalogs} from './i18n-catalogs.mjs';
 export const languages=Object.freeze({"en":"English","de":"Deutsch","fr":"Français","es":"Español","it":"Italiano","pt":"Português","zh-Hans":"简体中文","zh-Hant":"繁體中文","ja":"日本語","ko":"한국어","hi":"हिन्दी","ml":"മലയാളം","ar":"العربية"});
 export const preferenceKey='zarc.studio.language.v1';

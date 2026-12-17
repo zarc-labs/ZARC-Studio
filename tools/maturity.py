@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """Mission §42 requirement realization maturity ladder (L0-L7), computed honestly.
 
 The ladder classifies every authoritative Studio requirement by the realization

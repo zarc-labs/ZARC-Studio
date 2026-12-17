@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 import {signalSeries,signalKey,importMeasurementJSON,exportMeasurementJSON} from './measurement.mjs';
 
 // Analysis products are not canonical measurement recordings. No clock conversion or target writes.

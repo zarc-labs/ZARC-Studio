@@ -1,5 +1,6 @@
 """Check portable tracked paths and Python syntax; report naming candidates."""
 # SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import ast
 import json
 from pathlib import Path, PurePosixPath

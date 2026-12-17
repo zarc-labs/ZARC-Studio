@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Integrated project review tools; no host authority, network access, or qualification inference. */
 import {parseDbcProfile,exportDbcProfile,validateSemanticMapping} from '../lab/dbc-profile.mjs';
 import {createSafetyProject,parseSafetyProject,serializeSafetyProject,parseSafetyEdits,editSafetyRecords,safetyProjectReport,haraReviewReport} from '../lab/safety-project.mjs';

@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT
+/* SPDX-License-Identifier: Apache-2.0
+ * SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
  * DBG-001 Debug Adapter Protocol support for virtual ECU targets. A bounded,
  * deterministic DAP request state machine (Debug Adapter Protocol v1 framing
  * lives in the transport layer, tools/w3-dap-server.mjs). The target surface

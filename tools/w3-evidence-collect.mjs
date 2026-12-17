@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Test-evidence auto-collection (mission §43 test evidence, W3 data platform).
 
    This tool closes the manual-admission gap: it runs the named test files for

@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Virtual FlexRay cluster simulator: static/dynamic segment scheduling, cycle
 // accounting and a documented violation-state model. In-process only: no
 // sockets, no physical bus access, no hardware claims. Fidelity is documented,

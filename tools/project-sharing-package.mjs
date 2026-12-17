@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // PRJ-022: local configuration-only sharing, not an exchange-conformance record.
 import {createHash} from 'node:crypto';
 import {openSync,readSync,closeSync,fstatSync,constants} from 'node:fs';

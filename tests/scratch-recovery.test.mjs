@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createScratchRecovery,validateScratchCheckpoint,SCRATCH_RECOVERY_KEY} from '../studio/scratch-recovery.mjs';

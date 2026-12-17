@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Public, versioned declarative extension SDK. No file, network, process or device authority.
 import {Project,validatePackage} from './domain.mjs';
 

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {SCENARIO_GENERATOR_V1,generateScenario,generateFaultScenario,generateVariants,validateScenario} from '../lab/w3-ai-scenario.mjs';

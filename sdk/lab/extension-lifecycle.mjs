@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Declarative extension lifecycle store: controlled install/disable/uninstall/update/rollback,
 // version coexistence with explicit conversion adapters, and proprietary closed-source
 // attestation metadata. Admission reuses the runtime validatePackage boundary unchanged;

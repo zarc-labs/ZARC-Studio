@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // W2-TWIN §9 — Vehicle class catalog and authored synthetic baselines.
 // All values are REPOSITORY-AUTHORED ILLUSTRATIVE data. No manufacturer data,
 // no proprietary assets, no physical-accuracy claims. Baselines exist so every

@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Bounded BLF-style measurement container for the integrated demo environment
 // (mission §C / §29, workstream WS2): a from-scratch binary reader/writer for
 // a bounded subset modelled on the Vector BLF object layout — CAN frames,

@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Mission §46 performance measurement harness. Runs deterministic synthetic
    workloads through the W3 scene/stream/reliability primitives and records
    actual host observations (wall time, process CPU, process memory) in this

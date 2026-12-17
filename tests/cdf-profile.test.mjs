@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // MCL-033: CDF interoperability over the bounded text subset with round-trip
 // fidelity. No Vector tooling, no binary CDF claim.
 import { test } from 'node:test';

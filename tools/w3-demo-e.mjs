@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Reference demonstration E harness (mission §55): a headless, deterministic
 // campaign over the admitted main-branch cockpit/view stacks — reference
 // vehicle exterior geometry, interior viewpoint contracts, image-based lighting

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Bounded local-only retrieval and non-safety configuration admission. */
 import {redact} from './assistant-policy.mjs';
 const MAX_DOCUMENTS=64,MAX_DOCUMENT_CHARS=128000,MAX_CORPUS_CHARS=2000000;

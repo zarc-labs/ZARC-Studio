@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT
+/* SPDX-License-Identifier: Apache-2.0
+ * SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
  * HW-009 Linux vehicle-computer integration (virtual). A Linux vehicle
  * computer is modelled as a process/container-backed virtual target lifecycle
  * in the house pattern of the bounded, caller-driven fixed-step modules

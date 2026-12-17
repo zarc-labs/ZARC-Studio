@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // W4-RENDER §5: post-processing configuration kernel exercised against the installed
 // Babylon.js 7.54.3 on its headless NullEngine. Every applied value is read back from the
 // real pipeline; effects the admitted build cannot execute (motion blur, SMAA, TAA) must be

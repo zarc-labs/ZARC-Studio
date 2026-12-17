@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* WP06 / STU-UX-002 (DRAFT): studio/style.css gives every pre a max-height with overflow:auto,
    so each one is a scrollable region. A scrollable region with no focusable descendant cannot be
    scrolled by keyboard, which axe-core reports as a serious violation. axe only flags the regions

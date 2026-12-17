@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Configurable powertrain and energy models for mission §17 (S17-01..15).
 
    EV, ICE and rule-based hybrid powertrains with transmission, regenerative

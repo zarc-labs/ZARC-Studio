@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // W2-CLOSURE (S05-16): bounded from-scratch volumetric fog for the admitted Babylon.js 7.54.3
 // build. This module is distinct from light scattering (S05-15 / createVolumetricScattering,
 // which is a god-ray post-process): it is atmospheric fog — exponential density scaled by a

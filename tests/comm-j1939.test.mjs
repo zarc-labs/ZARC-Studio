@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Tests for the virtual J1939 surface (lab/comm-j1939.mjs).
 import {test} from 'node:test';
 import assert from 'node:assert/strict';

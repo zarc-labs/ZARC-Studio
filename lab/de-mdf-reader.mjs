@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Bounded from-scratch MDF 4.x (MF4) reader — closure wave W7, item S29-06.
 // Declared bounded subset (fail-closed; never a full MDF implementation):
 //   * MDF 4.x files only (ID block magic "MDF     ", version string "4.*",

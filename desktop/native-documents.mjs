@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* One-shot native document handoff. No renderer path or operating-system API. */
 import {isAbsolute,extname} from 'node:path';
 import {parseArgs} from 'node:util';

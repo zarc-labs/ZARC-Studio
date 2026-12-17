@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import {Project} from './domain.mjs';
 import {MAX_SCENARIO_STEPS,replayScenario} from './simulation-engine.mjs';
 import {createReferenceSimulation,REFERENCE_DESCRIPTOR} from './simulation-reference.mjs';

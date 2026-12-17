@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Accessibility contract model (STU-UX-002, STU-UX-003). Pure, testable logic
    behind the browser bindings in studio/app.mjs, lab/instruments.mjs and
    lab/renderer.mjs: meaningful label validation, focus-order traversal,

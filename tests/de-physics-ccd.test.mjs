@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* WAVE W4 / S15-12 — swept-volume continuous collision detection over the
    bounded physics kernel (lab/physics-kernel.mjs). Proves tunnelling safety
    for fast spheres against planes, AABB boxes, the heightfield and dynamic

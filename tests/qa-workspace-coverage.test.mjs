@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {REQUIRED_WORKSPACES,REVIEW_VIEWPORTS,reconcileWorkspaces,assessVisualMatrix} from '../tools/qa-workspace-coverage.mjs';

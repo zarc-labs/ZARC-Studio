@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // S59-07 cross-repository SDK binding verification (mission section 59).
 // Spec: closures/u2/findings.md "IMPLEMENTATION-REQUIRED spec — S59-07".
 //

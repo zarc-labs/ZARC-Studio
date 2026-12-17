@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Deterministic report tests (mission §41, W3-TESTING). These assert that the
    report layer is a pure function of recorded outcomes: identical inputs render
    byte-identical output, a zero denominator renders as an explicit "not assessed"

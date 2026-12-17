@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Bounded deterministic physics kernel tests (mission §15). Every assertion is
    against the kernel's own published arithmetic (semi-implicit Euler, fixed
    iteration order, published combination rules); no tolerance is widened to

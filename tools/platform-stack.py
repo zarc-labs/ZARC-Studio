@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """Repeatable source-level stack assessment for ARC-003 and ARC-004.
 
 This is a read-only development check, not a platform benchmark or release gate

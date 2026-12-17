@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Virtual exporters for automotive data formats: XML, YAML, and C headers.
 // Bounded subset: supports basic export patterns for network configuration,
 // signal definitions, and measurement data. No conformance claim for full
@@ -94,7 +95,7 @@ export function exportMeasurementsCHeader({measurements,headerGuard=null}){
  check(Array.isArray(measurements),'Measurements must be an array');
  const guard=headerGuard||`ZARC_MEASUREMENTS_H`;
  const lines=[];
- lines.push(`/* SPDX-License-Identifier: MIT */`);
+ lines.push(`/* SPDX-License-Identifier: Apache-2.0 */`);
  lines.push(`// Auto-generated measurement definitions (simulated)`);
  lines.push(`#ifndef ${guard}`);
  lines.push(`#define ${guard}`);

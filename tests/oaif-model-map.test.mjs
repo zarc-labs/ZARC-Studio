@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Mission S26-10: bounded engineering-model -> OAIF mapping tool tests.
 import test from 'node:test';
 import assert from 'node:assert/strict';

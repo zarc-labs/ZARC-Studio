@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // W2-TWIN §11 — Interactive vehicle functions with explicit ownership.
 // Every mission function is declared with an owning service, signal contract,
 // state machine or simulation model — or is explicitly marked UNCONNECTED.

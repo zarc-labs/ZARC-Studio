@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 import {openSync, fstatSync, closeSync, readSync} from 'node:fs';
 import {inspectPinnedReview} from '../lab/oaif-review-inspection.mjs';
 const [file,pin,...extra]=process.argv.slice(2);

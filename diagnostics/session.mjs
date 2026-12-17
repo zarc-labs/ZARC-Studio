@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Virtual diagnostic session model (mission §32). A closed, deterministic
 // state machine over an injected virtual diagnostic target. No transport, no
 // device I/O, no external ECU programming: the "programming" session kind is

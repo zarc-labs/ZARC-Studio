@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Mission S47-11: tested renderer-crash/failure recovery path. The bounded
    recovery controller in lab/renderer.mjs is exercised headlessly on a virtual
    clock: detection, bounded retry with deterministic backoff, quality

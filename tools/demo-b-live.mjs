@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Demo B LIVE runner (mission §52 + WS2 transports): executes one ADAS virtual
 // validation campaign over the ONE live orchestrator session (lab/demo-environment-core.mjs
 // createDemoEnvironmentSession — issue #694 fix: legs B-02/B-06/B-12 consume the

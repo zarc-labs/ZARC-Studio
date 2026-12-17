@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // LIC-015 — Total-cost-of-ownership comparison model (pure calculation code).
 //
 // The methodology document is docs/licensing/tco-comparison-methodology.md; this

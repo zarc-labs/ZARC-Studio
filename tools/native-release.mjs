@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Offline release verification. Never downloads, installs, launches or signs. */
 import {createHash,timingSafeEqual} from 'node:crypto';
 import {open,lstat} from 'node:fs/promises';

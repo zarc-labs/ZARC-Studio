@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Read-only physical adapter boundary declarations: frozen offline descriptors
 // for future virtual verification. Physical compatibility, certification,
 // live access, transmit and write authority are never claimed or representable.

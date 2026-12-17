@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* W2-CLOSURE interaction-quality completion: headless proof of the pure engineering
  * surfaces plus a guarded browser journey over the real shell. Every claim here is
  * simulated/software evidence only; acceptance remains NOT RUN. */

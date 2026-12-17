@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Workspace discovery is inventory, not acceptance. Baseline perspectives may not disappear.
 import assert from 'node:assert/strict';
 export const REQUIRED_WORKSPACES=Object.freeze(['vehicle','architecture','hardware','software','simulation','measurement','diagnostics','requirements','verification','project']);

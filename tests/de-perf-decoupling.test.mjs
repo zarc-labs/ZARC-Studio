@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Decoupling contract tests (mission §46 simulation/rendering decoupling).
 // These tests assert the structural contract between the headless simulation
 // engine (domain layer) and the renderer (view layer): one-directional

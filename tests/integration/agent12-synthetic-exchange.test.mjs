@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Agent 12: actual synthetic engine -> checkpoint -> measurement -> offline exchange.
 // No native execution, hardware or physical timing claim.
 import {test} from 'node:test';

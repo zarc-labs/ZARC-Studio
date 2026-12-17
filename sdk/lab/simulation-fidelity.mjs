@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Simulation fidelity contracts:
    STU-SIM-003 — admitted declarative advanced-dynamics model descriptors
    (tire, suspension, powertrain, energy, thermal) with published limits and

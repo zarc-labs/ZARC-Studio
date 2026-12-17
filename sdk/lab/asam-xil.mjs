@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Owner decision 3 (docs/governance/owner-decisions-2026-12-17.md): SIM-031 is
    unblocked at DRAFT level. This module implements a draft-level virtual ASAM
    XIL-style test-equipment surface: bus measurement access over the bounded

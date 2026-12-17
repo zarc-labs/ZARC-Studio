@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // W2-CLOSURE (S05-34): distinct interior/exterior material families authored on top of the
 // validated W4 metallic-roughness kernels (createMetallicRoughnessMaterial / configureTransparency /
 // configureAnisotropy / configureParallax). Every family is a procedurally authored, bounded

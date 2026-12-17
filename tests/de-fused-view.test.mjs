@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* WAVE W4 / S21-15 — dedicated fused-view visualization surface
    (lab/sensor-views.mjs buildFusedView over the gated radar-LiDAR association
    outputs of the sensor-fusion controller). These tests prove the fused view

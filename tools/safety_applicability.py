@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """Read-only CTL-023 safety applicability register from existing controlled inputs."""
 import hashlib
 import json

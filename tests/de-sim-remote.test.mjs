@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* WAVE W4 / S18-21 — bounded loopback network transport over the simulation
    service JSON protocol (services/sim-loopback-transport.mjs). These tests
    prove a genuine loopback HTTP session against createSimulationService:

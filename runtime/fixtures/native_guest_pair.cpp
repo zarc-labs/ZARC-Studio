@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Actual upstream host guest provider, no QEMU or physical timing claim. */
 #include "provider.hpp"
 #include <iostream>

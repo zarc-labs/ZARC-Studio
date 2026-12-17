@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Renderer candidate: locally installed Babylon.js only; never reads physical inputs.
 // WebGL 2 is used deliberately: WebGPU in the UMD build pulls external wasm, which this offline
 // candidate must not request. Imported assets are parsed by lab/gltf.mjs before any GPU work.

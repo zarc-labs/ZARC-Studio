@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Demo B harness (mission §52): ADAS virtual validation campaign — road
 // scenario, ego vehicle, traffic actors, virtual sensors, a sample ADAS
 // controller, execution, sensor feeds, detections, controller-behavior

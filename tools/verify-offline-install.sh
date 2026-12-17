@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 # Exact-source dependency install followed by an npm-offline install in a new directory.
 # Invoke from repository root with a new evidence directory; requires Bash and GNU tools.
 set -euo pipefail

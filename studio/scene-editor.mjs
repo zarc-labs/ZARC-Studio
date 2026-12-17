@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Scene editor panel (W1-SCENE). DOM controller for the authoritative scene
    document that lives inside the project (lab/scene-model.mjs via
    lab/domain.mjs Project). Every operation runs through the caller's mutate()

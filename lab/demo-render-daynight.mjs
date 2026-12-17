@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // WS4 Demo E (mission §55, S55-05): the day/night bridge that resolves the
 // honest refusal recorded by tools/w3-demo-e.mjs. It bridges the admitted
 // environment-conditions solar model (solarProfile / DAY_PHASES, merged on the

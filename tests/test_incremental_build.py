@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """Incremental build tests (BLD-016): digest-keyed skipping, dependent rebuilds, determinism."""
 import importlib.util
 from pathlib import Path

@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT
+/* SPDX-License-Identifier: Apache-2.0
+ * SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
  * DBG-014 Register inspection for the virtual ECU debug surface. A bounded,
  * deterministic projection of the simulated ECU internals onto a declared
  * 32-bit register set. No files, no processes, no sockets, no wall clock:

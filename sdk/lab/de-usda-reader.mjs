@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Bounded from-scratch USDA (ASCII USD) text reader — closure wave W7, item
 // S40-07 ("USD where feasible"). The mission qualifies USD as feasible-only;
 // this module implements the feasible text subset and refuses everything else

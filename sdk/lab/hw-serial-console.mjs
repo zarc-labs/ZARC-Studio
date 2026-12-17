@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT
+/* SPDX-License-Identifier: Apache-2.0
+ * SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
  * HW-016 Virtual serial console surface for virtual targets. The console is a
  * loopback-backed stream: bytes written into the console come back out on the
  * read side, which is honest about being a loopback and never claims a real

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // SAF-028 validate safety calculations using documented reference cases.
 // Synthetic reference cases carry hand-computed expected results; the real
 // FMEDA / dependent-failure / metric pipeline runs against them and the

@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Mission §23 tests: bounded VLAN, QoS and time-triggered switch policies.
    Every asserted number is recomputed here from the declared inputs and the
    module's own published arithmetic (bytes*8/bandwidth, reservation against

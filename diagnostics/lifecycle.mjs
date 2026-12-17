@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Read-only projection of an admitted Studio runtime report. No device I/O.
 const SHA=/^[a-f0-9]{40}$/, DIGEST=/^[a-f0-9]{64}$/;
 const profiles=Object.freeze({

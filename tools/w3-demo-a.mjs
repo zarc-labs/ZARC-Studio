@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Reference demonstration A harness (mission §51): a headless, deterministic
 // end-to-end campaign over the admitted main-branch stacks — project creation,
 // reference vehicle geometry, physical parameters, twin components, zonal E/E

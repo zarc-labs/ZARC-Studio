@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // SAF-015 dependent failure analysis: common-cause/coupled failure modelling
 // over shared virtual resources (bus, clock, power, thermal, sensor supply).
 // The beta-factor model below is an internal, documented approximation for

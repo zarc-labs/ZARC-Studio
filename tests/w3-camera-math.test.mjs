@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // W3-VIZ-CAM: the shared deterministic math kernel is pinned against hand-computed
 // values. Every assertion below is exact arithmetic on the published conventions
 // (column-major matrices, right-handed perspective, glMatrix layout) — no tolerance

@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Documented loopback FIXTURE transport for the runtime service-session
 // manager (mission §25). This transport exists so the session protocol can be
 // implemented and unit-tested on any host, including this Windows development

@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Demo-environment orchestrator CLI (blueprint §B.1): runs the integrated demo
 // environment headlessly and writes the deterministic report.
 //

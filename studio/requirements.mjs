@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* New local project requirement editor; no controlled baseline mutation. */
 import {newDraft,changeDraft,importDraftJSON,exportDraftCSV,draftReport,validateDraft,importDraftCSV,impactDraft,historicalDraft,compareDraft} from '../requirements/draft-model.mjs';
 import {importReqIF,exportReqIF} from '../requirements/reqif.mjs';

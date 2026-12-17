@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Virtual SOME/IP codec, service-discovery state machine and RPC/event fabric.
 // In-process loopback only: no sockets, no external traffic. The byte layout
 // follows a documented subset of the SOME/IP wire format and SOME/IP-SD entry

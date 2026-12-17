@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Scene editor model (W1-SCENE). Pure, DOM-free document logic for the
    authoritative scene graph carried inside a portable project document:
    hierarchy, transforms, layers, tags/metadata, material overrides,

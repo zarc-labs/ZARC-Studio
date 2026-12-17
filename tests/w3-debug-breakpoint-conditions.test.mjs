@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* DBG-008 (workspace side): conditional breakpoints in the breakpoint
  * normalization surface — bounded conditions with a closed vocabulary,
  * fail-closed rejection of malformed conditions, backward-compatible plain

@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Demo B harness tests (mission §52): end-to-end ADAS virtual validation
    campaigns over the virtual sensor framework — execution, sensor feeds,
    detections, controller-behavior measurement, expected-vs-actual criteria,

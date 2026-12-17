@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // SAF-017: operator-authored offline validation planning, not execution evidence.
 import {createHash} from 'node:crypto';
 import {openSync,readSync,closeSync,fstatSync,constants} from 'node:fs';

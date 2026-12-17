@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Apply an explicitly confirmed clangd rename to imported copies only.
 export async function applySemanticRename(documents, report, identifier, digest) {
   const fail = () => { throw Error('Invalid, incomplete or stale semantic rename'); };

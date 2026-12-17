@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // W2-TWIN §9–11 integration — the three contracts compose into one portable
 // dataset: parameters → components → function runtime → twin dataset →
 // parse → re-verification by exact re-serialization. Synthetic baselines only;

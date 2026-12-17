@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Ed25519 release-candidate artifact and manifest signing
 // (PKG-011, CI-026, REL-019; owner decision 2026-12-17 item 4).
 //

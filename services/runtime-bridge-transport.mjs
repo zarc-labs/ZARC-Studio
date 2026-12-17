@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Real-upstream transport for the runtime service-session manager. This is the
 // ONLY transport that produces real_interop evidence: it delegates to the
 // existing runtime/bridge.mjs mechanisms (fixed profiles, clean-checkout +

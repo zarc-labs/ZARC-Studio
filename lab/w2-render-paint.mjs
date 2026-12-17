@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // W2-CLOSURE (S05-33): bounded flip-flop multi-lobe automotive paint BRDF for the admitted
 // Babylon.js 7.54.3 build. The engine's PBRMaterial renders a single reflection lobe; this
 // module implements the multi-lobe mathematics as a pure, testable kernel (dual GGX lobes with

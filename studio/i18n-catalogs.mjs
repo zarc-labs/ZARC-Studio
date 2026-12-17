@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Provisional engineering UI translations; not normative translations. */
 export const catalogs = {
   "en": {

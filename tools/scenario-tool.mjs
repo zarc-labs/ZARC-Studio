@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Headless scenario tool: validate, import ASAM subsets, execute, sweep,
 // batch, statistics and campaign comparison. Local files only; no networking.
 import {readFileSync} from 'node:fs';

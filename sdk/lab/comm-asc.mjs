@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Virtual ASC (ASCII Trace) format parser and writer for CAN/LIN bus traces.
 // Bounded subset: supports standard CAN frames with basic metadata. No
 // conformance claim for full ASC specification. All parsing is in-memory

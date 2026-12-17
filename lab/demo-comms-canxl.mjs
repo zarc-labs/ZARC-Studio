@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // CAN XL transport for the integrated demo environment (mission §C, workstream
 // WS2): a real ABI record codec mirroring the ZARC selected Linux CAN XL
 // codec (src/engineering/simulation/communication_canxl.py, struct '=IBBHI',

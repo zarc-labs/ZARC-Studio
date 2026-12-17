@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Local offline archive; no live provider, target writes, or authentication claim.
 import {mkdirSync,openSync,closeSync,writeFileSync,readSync,fstatSync,fsyncSync,constants} from 'node:fs';
 import {join,resolve} from 'node:path';

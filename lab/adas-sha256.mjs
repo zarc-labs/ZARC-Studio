@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Minimal pure-JavaScript SHA-256 (FIPS 180-4) for deterministic evidence
 // digests that must also run in the browser studio, where node:crypto is not
 // available. Byte-identical to node:crypto createHash('sha256') for UTF-8

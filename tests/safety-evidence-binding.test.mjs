@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Safety goal evidence-reference binding against project-retained evidence
    metadata under one project identity. Synthetic declarations only; no
    artifact, execution or safety verdict is asserted anywhere. */

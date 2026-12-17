@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // R1 closure (mission S05-16): bounded height fog + noise post-process kernel and native engine
 // scene fog. The kernel is honest about its approximation ceiling (height band + value noise, not
 // raymarched volumetrics); native fog is pure engine state with full read-back on NullEngine.

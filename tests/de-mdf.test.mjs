@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Bounded MDF4 reader tests — closure wave W7, item S29-06.
 // Provenance: REF_HEX below is the exact byte content of a 1680-byte MDF 4.10
 // file written by asammdf 8.8.35 in a throwaway virtualenv. asammdf is used

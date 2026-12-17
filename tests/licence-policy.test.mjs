@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {PERMITTED, APPROVED_EXCEPTIONS, LIMITS, BINARY_FIELDS, plannedBinaries, parseLicenceExpression, evaluateLicenceExpression, validateBinaryAdmission} from '../tools/licence-policy.mjs';

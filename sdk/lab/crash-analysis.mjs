@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* DBG-027 Crash analysis: target crash analysis on the virtual surface.
    A crash context is captured from declared virtual fault observations
    (register set, stack window, bounded memory snapshot), classified against

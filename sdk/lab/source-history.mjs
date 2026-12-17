@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // DEV-027: source history — per-file revision lineage over retained digests.
 // This is deliberately distinct from terminal command history: it tracks the
 // revision lineage of one source file using caller-supplied retained digests

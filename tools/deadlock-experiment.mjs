@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* PER-026: bounded deadlock-detection experiments over the queue-based
    structures this repository actually ships: the bounded core Bus
    (core/bus.mjs) and the reliability runtime (lab/w3-reliability-runtime.mjs).

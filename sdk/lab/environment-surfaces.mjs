@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Road-surface friction vocabulary (W2-ENVIRONMENT). Extends the admitted
    STU-SIM-006 surface bands from lab/environment-models.mjs with unpaved
    surfaces for off-road and rural tracks. The additional bands are

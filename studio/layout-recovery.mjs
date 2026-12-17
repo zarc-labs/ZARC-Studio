@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Explicitly enabled presentation-only current-layout retention. */
 export const CURRENT_LAYOUT_KEY='zarc.next.current-layout.v1';
 const limit=65536;

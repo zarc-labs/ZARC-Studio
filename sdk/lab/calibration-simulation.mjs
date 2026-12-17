@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Simulated calibration execution (mission §31): a small closed-loop virtual
 // plant in which a calibration edit produces an observable simulation
 // response. Deterministic and fully virtual — the response is computed by a

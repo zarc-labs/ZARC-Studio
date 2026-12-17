@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // SAF-011 safety mechanism modeling: virtual safety mechanisms (watchdogs,
 // plausibility checks, redundancy) attached to virtual ECU state models of the
 // offline safety project surface. State coverage is a declared set arithmetic

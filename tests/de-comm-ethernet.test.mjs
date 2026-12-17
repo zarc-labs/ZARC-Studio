@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* W5 closure (mission §27, S27-05): bounded automotive-Ethernet completion —
    802.1Q VLAN tagging/filtering, priority QoS scheduling and TSN-style stream
    gating over the virtual switch. Deterministic in-process models only; no

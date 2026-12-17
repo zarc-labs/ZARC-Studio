@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* W5 closure (mission §41, S41-05..S41-17): the per-kind test harnesses in
    tools/w3-test-harness.mjs are executed for real here. Each harness must
    schedule through the shipped bounded test model, execute every selected

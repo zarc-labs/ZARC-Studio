@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* WAVE W4 / S11-18 — cabin HVAC owning model (lab/physics-climate.mjs).
    Cabin temperature integrates on the admitted thermal fixture; these tests
    prove setpoint tracking, power gating, AC heating removal, energy

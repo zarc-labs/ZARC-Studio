@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Virtual PCAP (Packet Capture) format reader and writer for CAN/Ethernet traces.
 // Bounded subset: supports standard PCAP file format with CAN and Ethernet
 // packet types. No conformance claim for full PCAP specification. All parsing

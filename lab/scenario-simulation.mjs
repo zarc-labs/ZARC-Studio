@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Deterministic traffic-agent simulation over the W2 scenario document.
 // Kinematic, fixed-step, seeded; an educational behavioural fixture, not a
 // physical simulation. Implements the provider contract of

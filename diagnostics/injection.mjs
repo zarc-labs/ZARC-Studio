@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Controlled virtual diagnostic environment (mission §32): a deterministic
 // virtual plant with parameterized fault injection, ECU health monitoring,
 // DTC detection with freeze-frame capture and recovery verification.

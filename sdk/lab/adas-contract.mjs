@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // ADAS sample-controller contract (mission §22). Every controller in this
 // programme is an explicitly SIMULATION-ONLY SAMPLE: illustrative algorithms
 // with stated validity ranges, for educational virtual validation inside

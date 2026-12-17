@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """SAF-024: bounded, offline tool-confidence declarations, not qualification."""
 import argparse
 import hashlib

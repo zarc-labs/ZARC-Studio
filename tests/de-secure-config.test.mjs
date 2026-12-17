@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* S48-01: signed configuration store - signature integrity, key rotation,
    event auditing and bounded refusal behaviour. */
 import {test} from 'node:test';

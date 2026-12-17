@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Bounded C-header ingestion (closure wave W7, item S29-15): recognises
 // exactly the shape emitted by exportMeasurementsCHeader; unknown directives
 // are counted, never interpreted. Simulated basis only.

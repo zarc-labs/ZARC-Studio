@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Explicit operator-only launcher, provisioning and portable backup/recovery. */
 import {readFile,lstat,realpath,open,stat,readdir} from 'node:fs/promises';
 import {isAbsolute,join} from 'node:path';

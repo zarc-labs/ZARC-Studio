@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """Upstream requirements baseline: reconcile, record and re-verify.
 
 PHASE 1 of the master directive established the authoritative baseline by hand.

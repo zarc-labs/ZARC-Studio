@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // OAIF conformance-testing hook (mission §26, item S26-08). This tooling-layer
 // hook enumerates and optionally executes the conformance checks that the OAIF
 // repository itself publishes under conformance/, against the sibling OAIF

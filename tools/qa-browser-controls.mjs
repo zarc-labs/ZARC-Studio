@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Static inventory for the single active Studio; literal references are not runtime evidence. */
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';

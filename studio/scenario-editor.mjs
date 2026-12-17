@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // W2 scenario editor surface. The core (validation, timeline computation,
 // edit operations) is DOM-free and testable in Node; createScenarioEditorPanel
 // is a thin browser adapter ready for the orchestrator's app.mjs integration

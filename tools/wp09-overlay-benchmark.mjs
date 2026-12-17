@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Opt-in comparative microbenchmark. Run from a full checkout; not hardware acceptance. */
 import {execFileSync} from 'node:child_process';
 import {performance} from 'node:perf_hooks';

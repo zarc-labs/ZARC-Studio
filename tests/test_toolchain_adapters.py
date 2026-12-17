@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """Proprietary toolchain adapter refusal and interface contract tests (BLD-012)."""
 import importlib.util
 from pathlib import Path

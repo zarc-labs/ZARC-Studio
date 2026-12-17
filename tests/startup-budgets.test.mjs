@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // PER-003: startup budget derivation logic and campaign (owner decision 9).
 // Every limit is a PROPOSAL until owner product acceptance.
 import { test } from 'node:test';

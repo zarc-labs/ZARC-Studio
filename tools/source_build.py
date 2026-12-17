@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """Trusted operator CLI: discover installed tools or compile a fixed synthetic fixture.
 No user project, build script, shell command, device, process attachment or network is accepted.
 The optional debugger only runs the fixed local synthetic program. The optional

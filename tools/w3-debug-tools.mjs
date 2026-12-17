@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-/* SPDX-License-Identifier: MIT
+/* SPDX-License-Identifier: Apache-2.0
+ * SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
  * DBG-003 / DBG-004 / DBG-016 host-side tool probes. Bounded, fail-closed
  * detection of the declared debug-server tools (OpenOCD, pyOCD) on the host
  * PATH and a bounded objdump-backed disassembly of a caller-owned executable.

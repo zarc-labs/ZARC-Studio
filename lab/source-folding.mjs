@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // DEV-018: code folding — deterministic folding-range model over source text.
 // Indentation-, brace- and symbol-based ranges plus a persisted fold state for
 // the workspace surface. Pure text projection: no language server, no editor

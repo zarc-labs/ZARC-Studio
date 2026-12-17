@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // R1 closure (missions S05-34 material families and S05-33 paint lobe composition): authored
 // family presets and the automotive paint stack kernel, exercised against the installed
 // Babylon.js 7.54.3 on NullEngine with full read-back. Every preset is a procedurally authored

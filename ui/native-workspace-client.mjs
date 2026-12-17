@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Renderer-side typed transport; native main owns all storage authorization. */
 import {validateSelectionRequest,validateSelectionResponse} from '../core/workspace-selection.mjs';
 const SHA=/^[a-f0-9]{64}$/,MAX=8000000;

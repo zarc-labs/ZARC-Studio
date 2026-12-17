@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 import {pathToFileURL} from 'node:url';
 import {createPortableProjectPaths} from '../core/portable-project-paths.mjs';
 export function runProjectPaths(args,{out=process.stdout,err=process.stderr}={}){

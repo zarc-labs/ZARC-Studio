@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """Memory-map section reporting tests (BLD-025). Skipped honestly without gcc/size."""
 import importlib.util
 from pathlib import Path

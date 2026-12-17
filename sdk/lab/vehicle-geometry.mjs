@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Premium procedural vehicle geometry kernel. Pure, deterministic, engine-neutral ESM:
 // no dependencies, no DOM, no fetch, no GPU objects, no Math.random and no clock reads.
 

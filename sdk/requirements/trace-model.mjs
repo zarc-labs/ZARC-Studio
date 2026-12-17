@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 export function buildTrace(register, trace, evidence, features, baseline, applicability=null) {
   function index(items,key,label) {
     if(!Array.isArray(items)) throw Error(`${label}: expected array`);

@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """Regression tests for the tracked-source quality gate."""
 from pathlib import Path
 import tempfile

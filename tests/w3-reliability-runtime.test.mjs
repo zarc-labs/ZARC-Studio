@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createJournal, replayJournal, createRetentionWindow, createDegradationMonitor, createCancellationToken, validateEnvelope, sealEnvelope, recordChecksum, RELIABILITY_LIMITS } from '../lab/w3-reliability-runtime.mjs';

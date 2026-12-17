@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // WS1/demo-orchestrator CLI tests: the headless runner must exit 0 only on an
 // overall PASS run, write the deterministic report artifact, regenerate it
 // byte-identically, and record honest refusals for the Linux-only bridge

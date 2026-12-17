@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Release artifact signing gate (CI-026, owner decision 2026-12-17 item 4).
 //
 // Signs every release artifact and the aggregate artifact manifest with a
@@ -103,7 +104,7 @@ export async function selfCheck(){
 
 export function emitStep(){
  return [
-  '# SPDX-License-Identifier: MIT',
+  '# SPDX-License-Identifier: Apache-2.0',
   '# Release artifact signing step definition (CI-026, owner decision 2026-12-17 item 4).',
   '# Signing keys are generated per environment and never committed; remote CI',
   '# execution happens on push in the repository workflow environment. This step',

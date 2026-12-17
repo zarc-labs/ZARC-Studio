@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Explicit local checkpoint of configuration and source/notes only. */
 export const SCRATCH_RECOVERY_KEY='zarc.next.scratch-recovery.v1';
 const limit=3000000, size=s=>new TextEncoder().encode(s).length;

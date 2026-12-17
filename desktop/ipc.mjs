@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Trusted host composition: no renderer paths, commands or provider fallback. */
 import {randomUUID,createHash} from 'node:crypto';
 import {isAbsolute,join} from 'node:path';

@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Calibration map kernel (mission §31): calibrated parameter validation and
 // 1D/2D/3D interpolation with a documented extrapolation policy. Virtual
 // calibration only; no physical operation exists in this environment.

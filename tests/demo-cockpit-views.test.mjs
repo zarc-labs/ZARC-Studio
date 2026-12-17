@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // WS4 demo-shell cockpit surface: every view maps onto an admitted W3-UX
 // perspective with its honest coverage note preserved, the wiring plan is
 // deterministic, the DOM-free session runs on host-injected logical time only,

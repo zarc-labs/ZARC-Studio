@@ -1,5 +1,6 @@
 """Synthetic positive and refusal cases for the exact Studio register validator."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import copy
 import importlib.util
 import pathlib

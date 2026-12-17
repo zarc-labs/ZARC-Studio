@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Trusted-host runtime service-session manager for ZARC runtime integration
 // (mission §25). The manager owns the discover → configure → deploy → start →
 // observe → stop lifecycle over an INJECTED transport. Two transports ship:

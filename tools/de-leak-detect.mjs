@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Mission S47-02: leak-detection harness over repeated sessions of the bounded
    runtime structures (journals, stream windows, plugin hosts, lifecycle
    stores). Each session is created, exercised and released; heap usage is

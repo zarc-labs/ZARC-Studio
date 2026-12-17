@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """Known-limitations register: deterministic generation and verification.
 
 The register is the honest inventory of every gap this repository records for

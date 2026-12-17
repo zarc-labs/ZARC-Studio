@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """Independent Chromium DOM fixture; no network navigation or external assets."""
 from pathlib import Path
 import shutil

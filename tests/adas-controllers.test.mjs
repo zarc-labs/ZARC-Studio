@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* ADAS sample controller tests (mission §22): contract boundaries, action
    domain validation, criteria evaluation and deterministic behavior of every
    one of the fifteen simulation-only sample controllers over synthetic

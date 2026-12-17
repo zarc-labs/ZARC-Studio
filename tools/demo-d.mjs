@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Reference demonstration D harness (mission §54): an isolated virtual scenario
 // in which a controlled simulation fault is introduced, detected, made visible
 // in the diagnostic workspace data, recorded as measurements, and its recovery

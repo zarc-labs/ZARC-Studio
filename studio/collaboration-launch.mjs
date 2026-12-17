@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Optional collaboration navigation only. No project data or runtime token leaves Studio. */
 export function collaborationOrigin(value) {
  if(typeof value!=='string'||value.length>512||value!==value.trim()||/[\u0000-\u0020\u007f\\]/.test(value))

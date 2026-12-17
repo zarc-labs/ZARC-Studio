@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // W4-RENDER §5: metallic-roughness PBR / IBL material kernels against the installed
 // Babylon.js 7.54.3 NullEngine. Every coefficient is validated and read back; environment
 // lighting must be honestly labelled a probe/HDRI approximation and never claim GI.

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // SAF-025 SOTIF workflow support: insufficient-performance and foreseeable-
 // misuse scenario workflow structures on the virtual simulation surface. The
 // categories follow the publicly documented SOTIF vocabulary as an internal

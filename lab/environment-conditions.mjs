@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* W2-ENVIRONMENT: environmental conditions (mission §13). Configurable,
    reproducible condition states — day/night, sunrise/sunset, rain, snow,
    fog, wet surfaces, ice, wind, dust, temperature, visibility, road

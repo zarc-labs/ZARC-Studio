@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // QA-033 — Internal assessment framework (owner decision 2026-12-17, decision 5).
 //
 // An external independent assessor was NOT engaged. This module implements the

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // W1-RENDER: Babylon.js 7.54.3 feature helpers for the photorealistic stack.
 // Every helper validates its inputs and throws an honest error when the installed engine
 // lacks the capability, so callers can never present an unsupported feature as operational.

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Read-only applicability view. Git blob identity is not authentication.
 async function blob(bytes, cryptoProvider) {
   const head = new TextEncoder().encode("blob " + bytes.length + "\0");

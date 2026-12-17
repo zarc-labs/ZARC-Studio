@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // ADAS sample controllers (mission §22): fifteen explicitly SIMULATION-ONLY
 // sample workflows over the virtual sensor framework. Every algorithm here is
 // an illustrative educational implementation with a stated validity range;

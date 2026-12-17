@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // W2-TWIN §10 — Vehicle component representation.
 // Deterministic instantiation of a configurable component inventory from the
 // §9 parameter contract. Every component carries: unique engineering identity

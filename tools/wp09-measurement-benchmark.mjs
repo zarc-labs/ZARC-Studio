@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Run with a separate clean checkout of the exact baseline as argv[2]. */
 import {execFileSync} from 'node:child_process';
 import {resolve} from 'node:path';

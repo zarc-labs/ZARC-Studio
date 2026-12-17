@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // W3-ASSETS pipeline demonstration (mission §40). Runs the bounded,
 // deterministic asset pipeline over the repository-authored reference GLBs and
 // writes a reproducible report, thumbnails and interchange exports to an

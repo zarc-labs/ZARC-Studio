@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Mission §30 independent scaling pipeline: declared unit scaling over signal
    catalog units and calibration-map axis units, never a silent re-basing. */
 import {test} from 'node:test';

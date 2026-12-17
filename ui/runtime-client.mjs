@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Browser-facing same-origin transport only; authority remains in host. */
 import {createWorkspaceProjectBinding,serializeProject} from '../lab/project.mjs';
 import {createRequest,assertEcho,validateResult,validateBoundedJson,validateSustainedHostUsage,validateGrantHostTiming,validateNativeBatchHostUsage,validateProjectBuildProgress,validateOperation,createProvider,IPC} from '../core/contracts.mjs';

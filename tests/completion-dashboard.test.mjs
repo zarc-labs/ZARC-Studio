@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Mission §63 completion-dashboard tests: mapping coverage, count reconciliation,
 // committed-output freshness, determinism, physical-qualification separation and
 // honest-disclosure guards. The generator is python (tools/completion-dashboard.py);

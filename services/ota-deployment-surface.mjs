@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // SDV-024 — Authorized OTA deployment interfaces (owner decision 2026-12-17, decision 1).
 //
 // VIRTUAL OTA DEPLOYMENT SURFACE, LOOPBACK/SYNTHETIC ONLY. A campaign manifest, a staged

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // W2-CLOSURE §46: GPU resource budgeting (S46-02), cell visibility solving (S46-08),
 // generalized instancing planning (S46-11), texture-streaming planning (S46-12) and the
 // browser-runtime GPU usage probe (S46-22). Every figure is a simulated reference model or a

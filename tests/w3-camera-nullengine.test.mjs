@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // W3-VIZ-CAM §8 against the installed Babylon.js 7.54.3 on its headless
 // NullEngine: camera rigs drive real Babylon cameras, cinematic paths and
 // capture sessions stay deterministic, and the suite claims no pixels — the

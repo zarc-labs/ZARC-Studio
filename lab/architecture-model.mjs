@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import {Project, validate, availability, template, architectures} from './domain.mjs';
 
 const key=(...v)=>JSON.stringify(v);

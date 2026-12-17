@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Owner decision 9 (PER-003): startup performance budgets established as
    measured, documented artifacts derived from the existing de-startup
    benchmark family. Every limit in the artifact is a PROPOSAL derived from

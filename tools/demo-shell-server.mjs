@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // WS1 demo shell server (blueprint §B.1): serves the deterministic shell page
 // and streams the demo-environment snapshot to the admitted Babylon 7.54.3
 // renderer. Tooling layer: Node built-ins admitted; may import domain.

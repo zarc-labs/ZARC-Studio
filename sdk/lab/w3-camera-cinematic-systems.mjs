@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // W3-VIZ-CAM (mission §8): camera and cinematic systems — camera modes,
 // animation, deterministic cinematic paths, sequence state machines,
 // synchronized viewports, split layouts, capture sessions and reproducible

@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* DBG-001: Debug Adapter Protocol over virtual ECU targets — the bounded
  * session state machine and the JSON-over-stdio server driven end to end. */
 import {test} from 'node:test';

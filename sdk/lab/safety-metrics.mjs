@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // SAF-016 safety metric calculation support: PMHF-style and spurious-trip
 // style aggregates over FMEDA results and dependent-failure rates, with
 // documented deterministic formulas. These are internal exercise metrics for

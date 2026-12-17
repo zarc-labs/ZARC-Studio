@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Error taxonomy for the headless core. Codes are stable strings so that a
    caller, a log reader and a test can agree without parsing prose. */
 

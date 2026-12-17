@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """CTL-011: read-only candidate target hardware inventory, not qualification."""
 import argparse
 import hashlib
