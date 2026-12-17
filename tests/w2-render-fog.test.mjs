@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // W2-CLOSURE §5 (S05-16): bounded volumetric fog kernels against the installed Babylon.js
 // 7.54.3 NullEngine. Plan validation, GLSL density and per-frame height-factor terms and the
 // honest degradation path are pinned; pixel output is never claimed headlessly.

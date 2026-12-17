@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* W5 closure (mission §28, S28-15): trace playback / timeline engine re-feeding
    parsed ASC and SocketCAN PCAP traces to a simulation consumer at scheduled
    rates. Deterministic logical-time replay; no physical bus-timing claim. */

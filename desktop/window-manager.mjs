@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Native candidate lifecycle; optional one-shot document delivery, no runtime grant. */
 import {randomUUID} from 'node:crypto';
 import {recoverWindowBounds,desktopWorkspacePages} from './workspace-layout.mjs';

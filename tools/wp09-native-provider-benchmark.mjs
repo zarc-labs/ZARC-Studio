@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Operator-authorized synthetic native host benchmarks only. Reuses the actual
  * admitted RuntimeSession and evidence verifier. No physical target operations. */
 import {parseArgs} from 'node:util';

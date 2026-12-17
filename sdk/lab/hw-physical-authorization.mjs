@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT
+/* SPDX-License-Identifier: Apache-2.0
+ * SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
  * HW-023 Physical target authorization gate. Per owner decision 12
  * (docs/governance/owner-decisions-2026-12-17.md) all hardware surfaces are
  * virtual: this gate admits virtual target operations only and refuses every

@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* STUDIO-REV-000009: the native 3D twin must take its structure from the loaded
    project architecture. These tests drive the real composition-root handlers from
    studio/runtime.mjs with a fixture renderer, so they prove the DATA and TOPOLOGY

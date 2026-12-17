@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // WS1 demo shell (blueprint §B.1): deterministic view-model composition and a
 // Babylon 7.54.3 scene mount for the integrated demo environment. Studio layer:
 // no Node built-ins, no imports — the Babylon UMD global is passed in by the

@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Read-only structural inspection; semantic verification remains upstream.
 import {loadContractPackage,admitDeliveryRecord,DELIVERY_SCHEMA_PATH} from '../contracts/contract-package.mjs';
 import {validateBoundedJson} from '../core/contracts.mjs';

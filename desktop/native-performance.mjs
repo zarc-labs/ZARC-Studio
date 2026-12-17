@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Host-only opt-in measurements. Never read project data or expose renderer IPC. */
 import os from 'node:os';
 import {performance} from 'node:perf_hooks';

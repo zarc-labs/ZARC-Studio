@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Bounded offline FIBEX (ASAM MCD-2 NET / FBX) read-and-validate profile in
 // the house style of lab/dbc-profile.mjs and tools/standards-xml.py. Draft
 // level only: the root element, namespace and declared version are identified

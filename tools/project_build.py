@@ -1,5 +1,6 @@
 """Trusted local bridge for exact stored-project per-ECU host builds."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import argparse
 import json
 import os

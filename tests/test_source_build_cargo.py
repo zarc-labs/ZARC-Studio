@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """Cargo/Rust fixture build tests (BLD-008). Skipped honestly when cargo is absent."""
 import importlib.util
 from pathlib import Path

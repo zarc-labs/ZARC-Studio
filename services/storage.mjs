@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Trusted local operator storage. No renderer, network, provider, or implicit path access. */
 import {constants} from 'node:fs';
 import {open,lstat,realpath,rename,unlink} from 'node:fs/promises';

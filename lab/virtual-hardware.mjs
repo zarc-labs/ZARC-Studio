@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import {CODES, expect} from '../core/errors.mjs';
 const check = (v,m) => expect(v,CODES.INVALID_INPUT,m);
 const clamp = (v,lo,hi) => Math.min(hi,Math.max(lo,v));

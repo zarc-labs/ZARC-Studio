@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import {importDraftJSON} from '../requirements/draft-model.mjs';
 // Offline functional safety engineering records; no qualification or approval inference.
 const SCHEMA='zarc-studio.safety-project/1';

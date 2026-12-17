@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Configurable powertrain models (mission §17): bounded configuration
    validation, deterministic EV/ICE/hybrid state machines, honesty labels on
    every emitted result, published arithmetic identities (SoH fade, bus power,

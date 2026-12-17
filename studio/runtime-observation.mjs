@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Read-only projection of already admitted native runtime reports.
    No sampling, clock conversion, transport authority or qualification. */
 import {createProvider,validateSustainedHostUsage,validateGrantHostTiming,validateNativeBatchHostUsage,validateReferenceHostFrame,createExecutionIdentity,validateBoundedJson} from '../core/contracts.mjs';

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DYNAMICS_MODELS,DYNAMICS_FIDELITY,dynamicsCatalog,admitDynamicsSelection,evaluateDynamics,createCoSimulation,convertTimebase,validateFaultInjection,FAULT_CONTEXTS} from '../lab/simulation-fidelity.mjs';

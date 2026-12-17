@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // W4-RENDER: post-processing configuration kernel for the admitted Babylon.js 7.54.3 build.
 // Pure logic plus optional engine wiring: every effect is a declarative, validated
 // configuration mapped onto DefaultRenderingPipeline properties that this build actually

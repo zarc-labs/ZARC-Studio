@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Bounded smoke for the Programme E05 five-architecture qualification campaign.
    Only a two-template subset runs, so the suite stays fast; the full 5×13
    campaign is executed and published by tools/e05-architecture-campaign.mjs. */

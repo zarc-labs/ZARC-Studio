@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // WS4 Demo E S55-05: the day/night bridge is deterministic across all seven
 // declared day phases, every engine-facing claim is grounded by a real
 // Babylon.js 7.54.3 NullEngine read-back, and the honesty constants cap the

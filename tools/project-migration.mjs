@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // PRJ-014: explicit offline migration admission; no implicit downgrade or guessed legacy mapping.
 // Schema-shape detection distinguishes the current 11-field configuration from
 // the legacy 9-field configuration (no scene/environment) and migrates the

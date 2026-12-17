@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Runtime service-session manager tests. The loopback transport is a
 // documented FIXTURE (mission §25: development test, never evidence of real
 // runtime integration); these tests prove the session protocol, not ZARC

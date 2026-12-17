@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """Synthetic unit tests; do not represent actual Studio Foundation results."""
 import importlib.util
 from pathlib import Path

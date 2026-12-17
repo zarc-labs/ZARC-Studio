@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Bounded CSV ingestion (closure wave W7, item S29-10): RFC 4180 quoting
 // subset, header + uniform records, admitted budgets. Simulated basis only.
 import {test} from 'node:test';

@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 import {signalKey,groupSignals,eventTimeline,signalSeries} from './measurement.mjs';
 
 // Mountable read-only panel. Host owns subscription and session switching.

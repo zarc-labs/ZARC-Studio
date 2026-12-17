@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Build-time unit-test corpus manifest (mission §36 test explorer).
 
    The repository's unit-test suite is a build-time artefact: the running app

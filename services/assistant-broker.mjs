@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Trusted operator-only provider broker. No tool calls, file reads or execution. */
 import {createHash,randomUUID} from 'node:crypto';
 import {appendFileSync,openSync,closeSync,fstatSync,fsyncSync,constants} from 'node:fs';

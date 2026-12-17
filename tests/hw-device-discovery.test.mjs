@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createSyntheticDeviceInventory, discoverDevices, resolveDevice, attachDevice, discoverPhysicalDevices, VIRTUAL_DEVICE_CLASSES, DISCOVERY_LIMITS, DISCOVERY_MODEL_KIND, PHYSICAL_DISCOVERY_REFUSAL} from '../lab/hw-device-discovery.mjs';

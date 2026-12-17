@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Isolated synthetic scenario calculation. No host transport, filesystem or native authority. */
 import {createReferenceSimulation} from '../lab/simulation-reference.mjs';
 import {expandScenario} from './analysis.mjs';

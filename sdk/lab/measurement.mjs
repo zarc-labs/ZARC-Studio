@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 import {createExecutionIdentity,createExecutionEvent,createExecutionCursor} from '../core/contracts.mjs';
 import {importVendorCapture} from './vendor.mjs';
 import {REFERENCE_DESCRIPTOR,REFERENCE_METADATA} from './simulation-reference.mjs';

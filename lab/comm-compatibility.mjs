@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Format compatibility records and validation for automotive data formats.
 // Tracks supported formats, parse/write capabilities, and compatibility status.
 // All operations are in-memory with simulated basis labels.

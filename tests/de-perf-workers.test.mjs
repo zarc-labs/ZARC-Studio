@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Mission S46-05: worker-thread isolation for analysis/simulation. The same
    bounded sweep must produce identical results on the main thread and inside
    an isolated worker thread; overhead is measured, never assumed. */

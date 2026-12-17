@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import {createPresentationLatch} from './analysis.mjs';
 import {nativeRoleObservation,nativeMeasurementHierarchy} from '../lab/native-twin-observations.mjs';
 /* New native execution view. Direct use of the trusted host protocol, no old UI. */

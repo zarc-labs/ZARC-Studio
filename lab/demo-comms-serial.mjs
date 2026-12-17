@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Serial transport fixture for the integrated demo environment (mission §C,
 // workstream WS2): a serial-over-TCP loopback fixture with genuine 8N1 framing
 // (start bit 0, 8 data bits LSB-first, stop bit 1) and a deterministic baud

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // W2-TWIN — Twin dataset persistence following the lab/project.mjs conventions:
 // configuration-only, explicit versioned schema, bounded UTF-8 size,
 // deterministic serialization, full re-validation on reopen. No session state,

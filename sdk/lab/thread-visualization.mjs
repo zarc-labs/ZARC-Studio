@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* DBG-020 Thread visualization: bounded thread/task visualization data and
    view projections over admitted task-state timelines. Reuses the measurement
    view conventions of lab/instruments.mjs: explicit scope, bounded lanes and

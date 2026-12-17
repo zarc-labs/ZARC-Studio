@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createExtensionLifecycleStore,EXTENSION_LIFECYCLE_V1} from '../lab/extension-lifecycle.mjs';

@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Mission §23 tests: the E/E architecture designer computes real rules over
    the validated domain snapshot — attachment, gateway segment bridging,
    switch fan-out, bus-load arithmetic, power feeds and per-style structural

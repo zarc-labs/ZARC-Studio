@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """Digest-keyed incremental build support (BLD-016).
 
 Units declare source bytes and dependencies on other units. A persisted state

@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* DBG-021 Interrupt visualization: a bounded virtual interrupt/exception
    surface modelling declared interrupt sources, per-entry latency against a
    caller-declared assertion clock and explicit nesting depth. This is a

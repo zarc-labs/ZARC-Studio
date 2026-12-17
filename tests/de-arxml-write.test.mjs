@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Bounded ARXML writer (closure wave W7, item S29-03): parse(export(profile))
 // stability over the declared AUTOSAR r4.0 default-namespace CAN subset.
 // Offline declared-metadata fixtures only; no schema conformance is claimed.

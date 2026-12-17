@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* WS2 Demo B LIVE tests: the twelve mission §52 legs over the admitted WS1
    core session shape, real WS2 transports carrying sensor-derived payloads,
    and the honest PROTOCOL_FEASIBILITY record with gRPC/DDS/FIBEX refusals.

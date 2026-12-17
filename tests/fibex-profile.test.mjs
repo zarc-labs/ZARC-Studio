@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Tests for the bounded FIBEX read/validate profile (lab/fibex-profile.mjs).
 import {test} from 'node:test';
 import assert from 'node:assert/strict';

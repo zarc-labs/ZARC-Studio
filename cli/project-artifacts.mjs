@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // PRJ-018: read-only metadata inventory of explicitly selected collaboration ledger.
 import {openSync,readSync,closeSync,fstatSync,constants} from 'node:fs';
 import {resolve} from 'node:path';

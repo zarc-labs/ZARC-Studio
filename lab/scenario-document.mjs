@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Authoritative versioned scenario document for the W2 scenario workstream.
 // DOM-free, dependency-free, deterministic. The validator is authoritative;
 // schemas/scenario.schema.json documents the same shape for tooling.

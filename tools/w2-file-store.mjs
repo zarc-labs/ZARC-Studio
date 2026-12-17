@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Node-side persistence helpers for the W2 diagnostics workstream (tooling
 // layer: Node built-ins are admitted here). Bounded, closed-shape files only.
 //  * diagnostic history: append-only JSONL, one validated entry per line

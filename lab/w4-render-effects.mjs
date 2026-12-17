@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // W4-RENDER: reflection, particle and decal configuration kernels for the admitted
 // Babylon.js 7.54.3 build. Reflections are honestly labelled real-time planar (mirror) and
 // reflection-probe approximations — never ray-traced screen-space reflections. Particle

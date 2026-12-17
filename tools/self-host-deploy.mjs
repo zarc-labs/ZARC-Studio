@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Optional self-hosted deployment of a verified source distribution (PKG-020).
 //
 // Grounded in the existing offline-install evidence pattern

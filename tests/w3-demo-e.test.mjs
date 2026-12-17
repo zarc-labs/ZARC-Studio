@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Reference demonstration E (mission §55): the headless cockpit campaign runs
 // every admitted capability contract, records explicit refusals for the
 // capabilities the main-branch stack does not contain, and is deterministic.

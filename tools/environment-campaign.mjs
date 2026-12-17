@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* W2-ENVIRONMENT headless validation campaign (mission §12/§13).
    Generates a reference environment, packs it with a deterministic
    day/night + dynamic-weather scheduler into a versioned scene document,

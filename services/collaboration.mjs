@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Optional trusted-service collaboration boundary. Not a network endpoint. */
 import {appendCollaborationEvent,collaborationState,serializeCollaborationMetadata,assertCollaborationRevision} from './collaboration-metadata.mjs';
 import {assertEntityBinding,validArtifactTarget,artifactTargetCurrent,entityId} from './collaboration-artifacts.mjs';

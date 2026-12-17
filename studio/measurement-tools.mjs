@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Local analysis and annotations over admitted immutable recording snapshots. */
 import {signalKey,signalSeries} from '../lab/measurement.mjs';
 import {measurementReport} from '../lab/measurement-analysis.mjs';

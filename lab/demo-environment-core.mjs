@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // WS1 integrated demo-environment kernel (mission §51 Demo A, blueprint §B.1).
 // The live-car session kernel: ONE synthetic clock (core/clock.mjs, explicit
 // increments only — never wall time), the project → twin → physics → sensor →

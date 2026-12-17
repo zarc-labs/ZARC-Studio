@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* S02-18: systematic issue register. Read-only `gh issue list` survey across
    the ecosystem repositories. If gh is unavailable or unauthenticated the
    failure is recorded verbatim per repository - never silently skipped.

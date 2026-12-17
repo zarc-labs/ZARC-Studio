@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // PKG-019 headless container distribution: the definition pins exact input
 // bytes and the verification refuses tampering, missing inputs, unsafe
 // Dockerfiles and any push claim. The build attempt records an honest refusal

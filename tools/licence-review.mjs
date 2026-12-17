@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // QA-008 — Licensing review execution (owner decision wave 2026-12-17).
 //
 // Executes the actual licensing review: the committed-lockfile dependency scan

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // W1-RENDER §5: pure tests for the seven named rendering configurations, honest capability
 // detection, configuration selection, cascade planning and thin-instance matrix packing.
 // No DOM, no GPU. Engine-fact assertions run against the installed Babylon.js 7.54.3 UMD build.

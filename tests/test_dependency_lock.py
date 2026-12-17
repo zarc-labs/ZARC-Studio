@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """Dependency locking tests (BLD-019): generation, verification, staleness refusal."""
 import importlib.util
 from pathlib import Path

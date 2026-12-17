@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* WP06: exact-source browser accessibility candidate, never a conformance claim. */
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* W2-TWIN — deterministic headless validation campaign.
    Exercises parameter validation, component instantiation, function-state
    transitions and serialization round-trips across all ten vehicle classes,

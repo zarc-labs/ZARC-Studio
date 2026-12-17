@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """Studio product features: identifiers, mappings and the test matrix.
 
 ZARC requirements and Studio features are different things. A feature is a

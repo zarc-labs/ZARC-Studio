@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* SAF-WP-08 tool-confidence review exercise: the owned tools/tool_confidence.py
    runs against a synthetic assessment and the real owner direction, and every
    result must remain a declaration — never qualification or approval. */

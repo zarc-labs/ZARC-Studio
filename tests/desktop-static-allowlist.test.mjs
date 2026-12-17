@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Browser static-serving regression guard (W1-ENV-WORLD).
 
    The workspace server in desktop/main.mjs serves the browser module graph

@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Trace playback / timeline engine (mission §28, S28-15): re-feeds parsed
 // CAN / CAN FD / LIN traces (ASC) and SocketCAN PCAP captures to a simulation
 // consumer at scheduled rates. Deterministic and pure: logical time only, no

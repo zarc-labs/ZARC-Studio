@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Mission §36 tests: the build-time unit-test corpus manifest and the cockpit
    corpus surface that reads it. The manifest is a declared corpus, so every
    assertion here is about structure, determinism and honest non-claims. */

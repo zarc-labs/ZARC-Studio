@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // ACC-024 — Independent verification path for the signed evidence package
 // (owner decision 2026-12-17, decision 4 for signing, decision 5 for the
 // verification label).

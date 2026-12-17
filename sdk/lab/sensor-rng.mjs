@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Deterministic per-sensor random streams for virtual sensor noise, dropout and
 // fault simulation. Every stream is derived from the run seed plus a stable
 // sensor identity, so the same seed and configuration always produce byte

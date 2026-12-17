@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import {CODES,expect} from './errors.mjs';
 
 /* Deterministic fixed-step time. Wall time is an input, never a source: the

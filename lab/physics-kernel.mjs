@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Bounded deterministic rigid-body physics kernel (mission §15).
 
    Original in-house solver, chosen over external libraries for the reasons

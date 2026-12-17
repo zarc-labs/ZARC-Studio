@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {ENVIRONMENT_FIDELITIES,SURFACES,FACET_MINIMUM,validateEnvironment,deriveEnvironmentEffects,compareEnvironmentFixture,ENVIRONMENT_FIXTURES} from '../lab/environment-models.mjs';

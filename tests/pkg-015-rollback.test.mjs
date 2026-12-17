@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // PKG-015 safe application rollback: only a retained previous revision whose
 // identity re-verifies against its retained record can be restored, with
 // cleanup validation afterwards. Missing or inconsistent retained state is

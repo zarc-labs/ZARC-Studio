@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* DBG-026 SystemView interoperability: ingest and parse a documented,
    synthetic "SystemView-style" event stream. Honest boundary: this module
    performs format ingestion and projection only. It does not read SEGGER's

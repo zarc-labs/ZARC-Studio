@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Headless test campaign runner (mission §41, W3-TESTING).
 
    This tool is the headless execution surface. It derives a test campaign from

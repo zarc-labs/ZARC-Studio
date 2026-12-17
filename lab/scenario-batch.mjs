@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Scenario batch execution, parameter sweeps, run statistics and campaign
 // comparison over the deterministic scenario runner. Sequential and bounded;
 // every run is an isolated engine instance, so results are reproducible per

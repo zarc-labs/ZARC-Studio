@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* The ZARC interface-package validation subset, ported keyword for keyword.
    `src/engineering/local_exchange/json_schema.py` in the ZARC repository is the platform-side
    counterpart of this module: same closed keyword set, same semantics for every keyword it does

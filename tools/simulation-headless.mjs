@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import {openSync, closeSync, readSync, fstatSync} from 'node:fs';
 import {Project} from '../lab/domain.mjs';
 import {replayScenario} from '../lab/simulation-engine.mjs';

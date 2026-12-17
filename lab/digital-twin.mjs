@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import {parseDbcProfile} from './dbc-profile.mjs';
 // Versioned portable hierarchy. No provider authentication or runtime inference.
 function createTwinAPI(){

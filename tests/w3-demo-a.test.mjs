@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Reference demonstration A (mission §51): the headless campaign executes the
 // full scripted journey, reports honestly on every leg, and is deterministic —
 // two independent runs produce byte-identical reports.

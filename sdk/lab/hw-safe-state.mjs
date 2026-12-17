@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT
+/* SPDX-License-Identifier: Apache-2.0
+ * SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
  * HW-024 Virtual safe-state and emergency-stop integration. A virtual
  * safe-state model plus an e-stop command path for virtual targets: triggering
  * the e-stop transitions the target into SAFE_STATE and zeroes its modelled

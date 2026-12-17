@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Print the read-only Studio consumption report over a sibling OAIF checkout.
 // Usage: node tools/oaif-consume.mjs
 //

@@ -1,5 +1,6 @@
 """Trusted local host adapter for fixed upstream ZARC execution profiles."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import argparse
 import hashlib
 import json

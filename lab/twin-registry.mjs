@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Portable operator-maintained cross-dataset identity registry.
 // Identity association is explicit and never evidence of physical equivalence.
 export const REGISTRY_SCHEMA='studio.twin-asset-registry/1';

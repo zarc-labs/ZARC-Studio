@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Studio-side draft revision comparison for OAIF compatibility analysis
 // (mission §26, item S26-07). This is plain Studio logic over semver-shaped
 // draft revisions: it orders revisions and summarises declared contract

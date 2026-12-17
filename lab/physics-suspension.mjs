@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Suspension owning model (mission §16 vehicle-dynamics depth and §11 S11-10).
 
    This is the owning simulation model behind the twin 'suspension' function.

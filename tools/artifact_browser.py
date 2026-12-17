@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """Artifact browsing over the retained-artifact ledger (BLD-023).
 
 The retained-artifact ledger is a JSON document listing artifacts with a

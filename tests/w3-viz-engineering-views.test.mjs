@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // W3-VIZ-CAM mission §7: every engineering-visualization computation is pinned
 // against hand-derived arithmetic. Overlays must declare provenance and refuse
 // invalid or illustrative data; stress and flow overlays refuse to invent fields.

@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Mission S47-02: leak-detection harness test. Exercises tools/de-leak-detect.mjs
    at a small bounded session count and verifies the honest report shape:
    measured-in-this-environment labels, host environment record, per-session

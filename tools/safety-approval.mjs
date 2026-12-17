@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0
+ * SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
  * SAF-027 safety approval authorization: role-gated INTERNAL approval records
  * for safety analyses. The role matrix is a virtual permission model only (the
  * pattern of lab/calibration-parameters.mjs); signature verification follows

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // WS4 Demo E S55-11: coverage geometry is derived exclusively from validated
 // §20 sensor configurations through the admitted sensor-views builders, the
 // provenance gate fails closed on fabricated or out-of-range coverage, and the

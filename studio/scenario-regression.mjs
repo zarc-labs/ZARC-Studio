@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Local synthetic regression review. No qualification, signatures or native control. */
 import {validate} from '../lab/domain.mjs';
 import {expandScenario,validateScenarioAssertions,evaluateScenarioAssertions} from './analysis.mjs';

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import {createVehicleGeometry} from './vehicle-geometry.mjs';
 
 // A separate read-only view over authored geometry. Engineering state remains in Project.

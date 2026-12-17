@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* WAVE W4 / S18-21 — bounded loopback network transport for the
    transport-neutral simulation service JSON protocol (mission §18).
 

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """Competitive benchmark: sourced claims only, and no invented measurements.
 
 BEN-001 to BEN-026 describe tool families to compare. This tool refuses the

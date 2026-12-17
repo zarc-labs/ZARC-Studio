@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """Read bounded offline XML metadata. Never resolve external references or execute models."""
 import json
 import math

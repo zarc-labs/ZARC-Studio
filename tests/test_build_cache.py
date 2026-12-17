@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """Content-addressed build cache tests (BLD-018): hit/miss correctness and eviction."""
 import importlib.util
 from pathlib import Path

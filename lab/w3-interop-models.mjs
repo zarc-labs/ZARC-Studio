@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* W3-SIM-INTEROP — model interoperability boundaries (mission §19).
 
    Two honest surfaces:

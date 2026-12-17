@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Bounded engineering-model -> OAIF mapping tool (mission S26-10).
 // Projects the typed service surfaces of a declared engineering model
 // (publications, requests, events) onto two targets:

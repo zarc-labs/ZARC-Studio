@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Explicit presentation handoff between granted saved-workspace windows. */
 import {randomUUID} from 'node:crypto';
 import {desktopWorkspacePages} from '../core/desktop-layout.mjs';

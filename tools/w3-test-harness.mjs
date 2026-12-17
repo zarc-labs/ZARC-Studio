@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Bounded per-kind test harnesses (mission §41, S41-05..S41-17, W5 closure).
 
    Each harness builds a campaign from the shipped bounded test-engineering

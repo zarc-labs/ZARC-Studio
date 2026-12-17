@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* S50-07/09/10: the committed delivery examples must keep validating against
    the real consuming modules. These tests bind the example artifacts to the
    parsers/validators so an example can never drift into an invalid state. */

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Explicit local workspace grant: existing durable store, never arbitrary file or runtime authority. */
 import {createWorkspaceSelection,validateSelectionRequest} from '../core/workspace-selection.mjs';
 const SHA=/^[a-f0-9]{64}$/,MAX_WORKSPACE_BYTES=8000000;

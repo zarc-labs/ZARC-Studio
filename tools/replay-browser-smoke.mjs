@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {MeasurementSession,signalKey,exportMeasurementJSON,exportMeasurementCSV} from '../lab/measurement.mjs';

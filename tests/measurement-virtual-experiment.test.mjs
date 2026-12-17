@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Key C11 acceptance: one complete virtual experiment from in-repo ECU signal
 // generation through recording, exchange and reproducible analysis. Everything
 // runs on the offline synthetic reference engine; no live ECU feed exists in

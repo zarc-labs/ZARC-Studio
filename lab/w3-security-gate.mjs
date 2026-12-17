@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* STU-SEC (mission §48): authorization gates, input validation and controlled
    operation decisions. Decision-only: this module refuses or permits, it never
    executes, never touches physical systems and never infers approval.

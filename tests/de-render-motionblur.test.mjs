@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // R1 closure (mission S05-21): the engine's object-based MotionBlurPostProcess wired as a
 // standalone rig with validated gating. NullEngine refuses headless construction (the engine
 // itself throws), so the headless path refuses honestly and browser runtime verification stays

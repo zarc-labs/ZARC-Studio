@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Regression coverage for the sibling OAIF checkout resolution: the documented
 // default must not silently depend on one fixed workspace layout. Resolution is
 // environment override first, then the documented default, then git-remote-

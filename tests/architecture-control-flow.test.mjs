@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* AST-013 tests: control-flow diagrams are deterministic projections of declared
    virtual architecture analysis data. Topology reports yield service nodes and
    dependency edges with fork/join branches and (by admission) no loops;

@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Mission S46-16: large-scenario budget test in CI. Runs the maximum bounded
    reference-model sweep (tools/de-scenario-budget-benchmark.mjs at the declared
    SWEEP_LIMITS ceilings) inside a generous declared budget and asserts the

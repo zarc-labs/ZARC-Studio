@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """C08: --check mode of tools/hardware_compatibility.py (read-only inventory)."""
 import contextlib
 import io

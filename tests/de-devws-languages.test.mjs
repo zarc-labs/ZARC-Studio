@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* §33-30 config-language completion and symbol navigation. Lexical, bounded,
  * deterministic — no schema or semantic inference is claimed. */
 import {test} from 'node:test';

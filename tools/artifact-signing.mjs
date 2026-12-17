@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Ed25519 signing of build artifacts (BLD-028), per owner decision 2026-12-17 (#4).
 // Keys are generated locally per environment and are NEVER committed; this module
 // generates, signs and verifies only, and refuses to admit a committed-key policy.

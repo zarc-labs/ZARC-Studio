@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Simulation fidelity adapter declarations (STU-TEST-003). SIL, MIL and HIL
    interfaces are admitted as validated metadata descriptors, never as
    executable drivers or connected hardware. HIL entries describe read-only

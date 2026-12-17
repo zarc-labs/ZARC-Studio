@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT
+/* SPDX-License-Identifier: Apache-2.0
+ * SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
  * W3-DEVWS §35 Virtual ECU development: a bounded, deterministic, synthetic
  * behavioural model of virtual ECUs. There is no firmware execution, no host
  * I/O, no sockets and no wall clock: the caller drives fixed steps and supplies

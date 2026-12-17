@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // W2-TWIN §10 — Procedural parametric component geometry references.
 // Author-original primitive envelopes (boxes/cylinders) derived from declared
 // parameters only. These are illustrative engineering envelopes for layout,

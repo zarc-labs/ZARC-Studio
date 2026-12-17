@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* STUDIO-REV-000002: the package manifest must never advertise an entry that the
  admitted dependency inventory cannot run. Derives the rule from package.json,
  package-lock.json and the entry source instead of hard-coding the electron case,

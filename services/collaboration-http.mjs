@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Explicit loopback test transport or configured TLS collaboration host. No runtime authority. */
 import {createServer} from 'node:http';
 import {createServer as createHttpsServer} from 'node:https';

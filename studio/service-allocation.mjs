@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Validated virtual allocation candidate, not deployment or safety qualification.
 import {Project,availability} from '../lab/domain.mjs';
 import {inspectArchitecture} from '../lab/architecture-model.mjs';

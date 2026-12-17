@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // PKG-024 rollback test: the rollback path (PKG-015) exercised end-to-end —
 // upgrade to a second revision, roll back to the retained first revision with
 // identity re-verification, and confirm a corrupted retained revision is

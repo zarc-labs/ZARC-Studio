@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // PKG-013 update checking: the installed revision is compared against an
 // admitted, digest-pinned signed candidate manifest. Unpinned, malformed or
 // untrusted sources are refused with a stated reason. Fixture payloads only.

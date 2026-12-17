@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* W3-UX engineering cockpit models: bounded, deterministic, DOM-free logic for the
    console log, notification center, terminal command dispatch, menu-bar keyboard
    navigation, configuration problem derivation and the in-app test explorer.

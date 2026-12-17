@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Headless container distribution definition and verification (PKG-019).
 //
 // Produces an OCI-style artifact definition for the headless container

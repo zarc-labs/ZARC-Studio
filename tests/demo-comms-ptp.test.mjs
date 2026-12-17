@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* WS2 demo comms: PTP-style time-sync transport tests — bounded two-way sync
    over real UDP datagrams with host-clock readings. Structure digests are
    deterministic (timestamps zeroed); live offset estimates are excluded from

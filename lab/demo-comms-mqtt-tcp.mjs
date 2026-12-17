@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // MQTT transport for the integrated demo environment (mission §C, workstream
 // WS2): a packet-level MQTT 3.1.1 broker over real TCP (node:net) plus raw TCP
 // clients. Bounded subset: CONNECT/CONNACK/PUBLISH(QoS 0+1)/PUBACK/SUBSCRIBE/

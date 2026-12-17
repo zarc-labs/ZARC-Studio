@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Restricted offline engineering imports. No execution, network lookup or
 // inferred physical allocation. Sources remain user-supplied.
 import {model} from './digital-twin.mjs';

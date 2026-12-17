@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Viewport camera contract (STU-3D-007) and graphics fallback resolution
    (STU-3D-006). Pure preset math, deterministic transition frames and XR /
    viewport-mode decisions that mirror the Babylon bindings in lab/renderer.mjs

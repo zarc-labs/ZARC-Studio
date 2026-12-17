@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Demo C campaign tests (mission §53). The campaign runs headless over the
 // documented loopback FIXTURE transport: these tests prove the campaign
 // protocol and its honesty tags, never real ZARC interop (mission §25).

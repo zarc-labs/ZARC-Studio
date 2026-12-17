@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Shared bounded UTF-8 response reader for local host transports.
 export async function readResponseText(response,limit,limitMessage='Host response exceeds contract limit'){
  const length=response.headers.get('content-length');

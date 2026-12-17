@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* W2-ENVIRONMENT: versioned scene serialization. An environment scene packs
    a generated environment document, its initial condition state and the
    weather scheduler into one bounded, validated JSON document following the

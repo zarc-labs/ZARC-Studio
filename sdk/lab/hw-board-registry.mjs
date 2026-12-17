@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT
+/* SPDX-License-Identifier: Apache-2.0
+ * SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
  * HW-019 Board-description registry: a versioned, SHA-pinned registry of
  * synthetic board descriptions (id, SoC class, memory map, peripherals) that
  * backs the virtual hardware adapters (HW-005, HW-007, HW-008, HW-009). Every

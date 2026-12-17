@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* S48-02: bounded secrets vault - encrypted storage, authenticated retrieval,
    credential rotation, expiry and refusal behaviour. */
 import {test} from 'node:test';

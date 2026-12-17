@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Composition-root lifecycle coverage for desktop/native-shell.mjs against a stubbed Electron
    API. Electron is candidate-only and not installed; these tests qualify the wiring of the
    composition root (menu construction, grant propagation, will-quit ordering, change debounce)

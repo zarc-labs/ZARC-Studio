@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Mission S46-16: large-scenario budget measurement. Runs the maximum bounded
    reference-model sweep (lab/simulation-sweep.mjs SWEEP_LIMITS: up to 32 runs,
    10 000 total steps, 32 axis values) at the declared ceilings and compares the

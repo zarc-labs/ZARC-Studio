@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Bounded tire models for mission §16 (S16-10, S16-11, S16-15).
 
    Two published models, both educational and uncalibrated:

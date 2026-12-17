@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* W1-ENV-WORLD (mission §12/§13): the consumption adapter that wires the
    admitted environment documents and environmental conditions into the live
    product path — renderer view data (lab/renderer.mjs), physics-kernel

@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* TIM-017 / owner decision 8 (docs/governance/owner-decisions-2026-12-17.md):
    no qualified external WCET provider exists or is admitted. This module
    implements a bounded virtual WCET estimation surface: path and loop bound

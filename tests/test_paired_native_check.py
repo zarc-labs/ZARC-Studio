@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """C08: --check readiness mode of tools/paired_native.py (no native campaign)."""
 import contextlib
 import importlib.util

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // W2-TWIN §10 — component representation (studio.twin-components/1).
 // Synthetic reference components; electrical/physical fields stay null with
 // honest notes wherever no measured or authored value exists.

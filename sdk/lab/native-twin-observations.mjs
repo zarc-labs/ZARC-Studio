@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Read-only projection of an admitted P01 measurement, not an authentication mechanism.
 import {exportMeasurementJSON,signalKey} from './measurement.mjs';
 

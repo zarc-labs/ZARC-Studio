@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createAuthorizationGate, authorizeTarget, lastDecision, AUTHORIZATION_OPERATIONS, AUTHORIZATION_SCHEMA, PHYSICAL_REFUSAL_REASON, AUTHORIZATION_LIMITS} from '../lab/hw-physical-authorization.mjs';

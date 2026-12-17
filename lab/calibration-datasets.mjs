@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Versioned calibration datasets (mission §31): scalar parameters and
 // 1D/2D/3D maps with range/unit validation, change tracking, snapshot and
 // restoration, bounded version history and JSON import/export. Virtual only;

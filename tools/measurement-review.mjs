@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Verifies an offline decision against explicitly supplied public keys.
 // It does not create owner approvals, authenticate the trust policy or grant target access.
 import {createHash,createPublicKey,verify} from 'node:crypto';

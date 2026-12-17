@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Offline local/private package discovery: scan a declared local directory for
 // declarative extension manifests and return admitted candidates with licensing
 // metadata. Filesystem reads only; no network, no execution, no signature trust.

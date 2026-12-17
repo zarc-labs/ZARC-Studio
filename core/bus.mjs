@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import {CODES,describe,expect} from './errors.mjs';
 
 /* Ordered, bounded notification. Delivery is breadth-first from the queue, so

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Optional nested presentation workbench; existing live panels are moved, never cloned. */
 import {validateDesktopLayout,editDesktopLayout} from '../core/desktop-layout.mjs';
 const bounds={x:0,y:0,width:1200,height:800};

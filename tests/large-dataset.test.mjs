@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // DAT-020: synthetic representative large-signal dataset generator and the
 // performance benchmark over it (owner decision 10). Not reference-hardware
 // qualification; PER-001 stays open.

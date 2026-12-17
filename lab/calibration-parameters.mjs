@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Calibration parameter discovery and the virtual access-permission model
 // (mission §31). Discovery reads declared vehicle/E-E model parameters; the
 // permission model is a virtual role matrix only — it is not authentication

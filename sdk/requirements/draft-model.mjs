@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 const clone=x=>JSON.parse(JSON.stringify(x));
 export function validateDraft(d){
  const fail=m=>{throw Error(m)};

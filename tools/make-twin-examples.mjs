@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* W2-TWIN — deterministic generation of the committed parametric reference
    vehicle examples. Author-original synthetic data only; no proprietary
    assets; physical accuracy NOT ASSERTED. Run: node tools/make-twin-examples.mjs */

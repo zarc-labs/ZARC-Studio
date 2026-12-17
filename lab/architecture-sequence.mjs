@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // AST-014: sequence diagram representation over retained measurement traces.
 // Participants, messages and lifelines are derived deterministically from the
 // rows produced by eventTimeline (communication/simulation traces) or from

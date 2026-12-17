@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Programme C / C02 acceptance: a project must survive application restart
    and supported failure/recovery scenarios without losing data that the
    persistence contract promises to preserve (the current revision, the

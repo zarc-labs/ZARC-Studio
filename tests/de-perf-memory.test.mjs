@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Mission S46-04: bounded byte-accounted memory ledger. Structural byte
    accounting over caller-declared sizes is the honest JS maximum; the ledger
    refuses rather than silently shedding, and measures nothing itself. */

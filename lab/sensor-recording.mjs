@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Sensor-data recording and replay (mission §21), extending the existing
 // lab recording conventions (bounded capacity, dropped-frame accounting,
 // sourceKind 'simulated', strict import validation). Timestamp alignment

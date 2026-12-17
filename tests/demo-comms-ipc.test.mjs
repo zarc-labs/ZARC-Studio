@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* WS2 demo comms: OS-level IPC transport tests — Windows named pipes (or unix
    domain sockets), length-prefixed message framing, two-client relay proof.
    Real loopback IPC objects; simulated payloads only. */

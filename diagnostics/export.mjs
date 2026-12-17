@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Diagnostic result export (mission §32): one bounded, closed-shape bundle of
 // the virtual diagnostic environment's artifacts with an explicit information
 // class per section. Export never upgrades a class and never claims acceptance.

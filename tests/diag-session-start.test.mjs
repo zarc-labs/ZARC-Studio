@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Diagnostics virtual-session start control regression (audit 2026-12-17 item 5).
  * The studio surface used to hand the whole virtual environment to the session
  * state machine; the session model's exact-shape target check refused it, so

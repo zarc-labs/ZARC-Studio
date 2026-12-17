@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { authorize, createControlledOperations, validateImportedDocument, requestPhysicalOperation, ROLES, ACTIONS, CONSEQUENTIAL_OPERATIONS, SECURITY_LIMITS } from '../lab/w3-security-gate.mjs';

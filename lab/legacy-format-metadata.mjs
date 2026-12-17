@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Metadata only; does not parse payloads, execute models or claim conformance.
 export function inspectLegacyFormat(input,format){
  const fail=why=>{throw new TypeError(`${format}: ${why}`);};

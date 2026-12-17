@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* W5 closure (mission §28, S28-18): bounded protocol-version compatibility
    rules (SOME/IP interface versions, CAN vs CAN FD mixing, UDS session and
    DoIP activation versions). Modelling rules only; no standards conformance. */

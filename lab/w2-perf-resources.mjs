@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // W2-CLOSURE (§46 performance engineering): bounded GPU resource budgeting, cell visibility
 // solving, generalized instancing planning, texture-streaming planning and a browser-runtime
 // GPU usage probe for the admitted Babylon.js 7.54.3 build.

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* tools/qa-browser-controls.mjs is the control-wiring inventory that lab-browser.yml runs. It used
    to read a hand-written list of nine modules, so a control wired in any module added afterwards
    looked unreferenced and the gate failed for the inventory's own drift rather than for a defect.

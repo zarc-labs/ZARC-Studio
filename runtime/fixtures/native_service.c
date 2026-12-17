@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Fixed host scenario: actual candidate runtime APIs, no physical ECU claim. */
 #include "zarc/guest_lifecycle.h"
 #include "zarc/someip_service.h"

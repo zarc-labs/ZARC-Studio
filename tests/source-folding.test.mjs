@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* DEV-018 tests: folding ranges are deterministic text projections (indentation,
    brace and symbol regions), the fold state round-trips through canonical JSON,
    and opt-in retention persists fold state in the workspace surface with

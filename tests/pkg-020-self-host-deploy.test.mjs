@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // PKG-020 optional self-hosted deployment: a deterministic source
 // distribution is verified against its manifest and sums BEFORE the layout is
 // materialised, the deployment records evidence files, and post-deployment

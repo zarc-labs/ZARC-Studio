@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // W1-RENDER §5/§7: end-to-end renderer integration on Babylon's NullEngine. The renderer must
 // construct the real scene graph headlessly, select configurations from real probes, refuse
 // unattainable configurations with recorded reasons, and never claim an unsupported feature.

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* STU-SAFE-004: security and configuration event recording with mandatory
    redaction. Pure in-memory model: no storage, transfer or execution
    authority. Identity fields refuse secrets; free-form detail is limited to

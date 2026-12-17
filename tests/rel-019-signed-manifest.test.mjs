@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // REL-019 signed artifact manifests: an Ed25519 signature over the canonical
 // digest list of release artifacts (zarc-studio.artifact-manifest/1), with a
 // verification round trip, tamper detection, wrong-key refusal and byte-for-byte

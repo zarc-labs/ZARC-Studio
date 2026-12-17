@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Explicit operator-approved launch of the actual trusted local host.
  * No runtime invocation or token publication. Measures host startup and admitted local assets. */
 import {parseArgs} from 'node:util';

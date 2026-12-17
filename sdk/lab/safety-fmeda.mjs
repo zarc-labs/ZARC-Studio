@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // SAF-013 FMEDA workflows: failure modes, effects and diagnostic analysis.
 // Extends the SAF-012 FMEA document with per-mode failure rates and diagnostic
 // coverage. All formulas are internal, documented and deterministic; they are

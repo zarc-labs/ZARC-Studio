@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* WAVE W4 / S21-09 — multi-frame data-association object tracker over the
    sensor detection stream (mission §21).
 

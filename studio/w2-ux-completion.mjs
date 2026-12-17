@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* W2-CLOSURE interaction-quality and cockpit completion (mission §28, §35, §36, §38).
  *
  * Delivered surfaces, each wired to real admitted behaviour and honestly labelled:

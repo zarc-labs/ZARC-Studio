@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // TIM-010 / TIM-017: virtual stack-usage analysis and bounded virtual WCET
 // estimation. Synthetic planning surfaces only; no physical or qualified claim.
 import { test } from 'node:test';

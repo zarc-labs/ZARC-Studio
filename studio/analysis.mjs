@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import {validateNestedDock,dockGroups} from './nested-docking.mjs';
 /* Local presentation calculations. No physical measurement, runtime authority or external services. */
 export function rankSearch(entries,query,limit=60){

@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* DBG-029 Post-mortem debugging: an admitted debug-checkpoint contract for
    VIRTUAL targets only. A checkpoint pins the post-mortem state identity and
    SHA-256 digests of its artifacts, and requires an explicit cleanup

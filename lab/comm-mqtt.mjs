@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Virtual in-process MQTT broker and client simulator. No network sockets;
 // all message exchange is in-memory with deterministic ordering. Supports
 // QoS 0 and QoS 1 (at-least-once) with retained messages and topic filters.

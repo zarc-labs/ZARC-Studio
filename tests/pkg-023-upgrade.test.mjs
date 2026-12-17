@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // PKG-023 upgrade test: the verified update path (PKG-014) exercised
 // end-to-end in a local virtual install root — first install, then a checked
 // upgrade to a second revision, with a tampered candidate refused and a

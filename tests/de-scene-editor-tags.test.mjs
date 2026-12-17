@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // R1 closure (mission S06-20): tags and metadata in the scene editor.
 // The dedicated tag/metadata editing UI is wired: index.html carries the controls,
 // studio/scene-editor.mjs binds them to the validated scene-model operations, and the

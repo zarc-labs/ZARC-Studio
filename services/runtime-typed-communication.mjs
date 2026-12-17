@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Typed communication surface over the runtime service-session contract
 // (mission §25: typed communication, publication/subscription, request/
 // response, event delivery, service registration/discovery/lifecycle).

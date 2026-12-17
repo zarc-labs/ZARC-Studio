@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Run against the local static server on 8760; no GPU result is inferred. */
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';

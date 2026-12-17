@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // W3-VIZ-CAM mission §8: camera rigs, animation, cinematic paths, sequence
 // state machines, bookmarks, persistence, viewport sync, split layouts and
 // capture sessions are pinned on a synthetic clock. Every pose is a pure

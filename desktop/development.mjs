@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Explicit operator-authorized fixed local source development, not arbitrary execution. */
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';

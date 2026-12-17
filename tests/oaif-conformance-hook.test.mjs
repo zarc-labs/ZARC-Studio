@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // OAIF conformance-hook tests (mission §26, S26-08). Hermetic: a fixture
 // checkout root with an injected runner. The hook executes the OAIF
 // repository's own check scripts; passing them is REVIEW_ONLY evidence about

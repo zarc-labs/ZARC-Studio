@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Network design and observation orchestration layer. Combines protocol
 // simulators (CAN, LIN, SOME/IP, DoIP, UDS, MQTT) into a cohesive virtual
 // network with topology, scheduling, statistics, and fault observation.

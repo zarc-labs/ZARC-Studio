@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """Digest-pinned build dependency locking (BLD-019).
 
 A lockfile pins every build dependency by name, version and content digest

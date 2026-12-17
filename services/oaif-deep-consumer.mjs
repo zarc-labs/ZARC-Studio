@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Extended read-only consumption of the OAIF draft interface surface for the
 // Studio integration deepening work (mission §26). The base consumer
 // (studio/oaif-consumer.mjs) covers the six plan section 7.3 areas; this

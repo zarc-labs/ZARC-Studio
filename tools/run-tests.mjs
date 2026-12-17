@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // HONESTY NOTE: `npm test` (this runner) discovers and executes ONLY `.test.mjs`
 // JavaScript suites. The python gate tests under tests/ (e.g. test_diagnostic_odx.py,
 // test_hardware_compatibility_check.py, test_tool_confidence.py, ...) are NOT run

@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // PKG-014 verified application updates: signature and digest are verified
 // BEFORE anything is applied; application swaps the staged tree in with a
 // same-filesystem directory rename and rewrites state atomically. Any mismatch

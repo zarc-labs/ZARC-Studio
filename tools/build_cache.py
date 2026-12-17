@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """Bounded content-addressed build cache (BLD-018).
 
 Cache key = SHA-256 over the names and digests of all build inputs (source

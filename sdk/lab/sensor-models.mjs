@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Virtual sensor models (mission §20): deterministic, seeded, bounded sensor
 // simulation over the documented scene and vehicle-state contracts. Every
 // model is an educational fixture — parameter values, noise statistics and

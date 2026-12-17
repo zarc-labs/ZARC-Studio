@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 import {execFileSync} from 'node:child_process';
 import {arch,platform,release,cpus,totalmem,availableParallelism} from 'node:os';
 import {fileURLToPath,pathToFileURL} from 'node:url';

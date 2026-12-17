@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import {Clock, MAX_STEP_MS, runSteps} from '../core/clock.mjs';
 import {CODES, expect} from '../core/errors.mjs';
 

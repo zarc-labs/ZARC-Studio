@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // PKG-025 uninstallation test: removal of the managed virtual install layout
 // with residue validation, plus refusals for unmanaged roots and absent roots.
 // A repeat run reproduces the recorded result.

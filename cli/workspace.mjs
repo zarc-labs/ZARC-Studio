@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Separate trusted local project-store command; no target or runtime execution. */
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';

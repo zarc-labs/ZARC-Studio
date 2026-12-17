@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Read-only live DOM inventory. A discovered control is not a passed test.
 export function snapshotControls(root = document) {
   const selector = 'button,input,select,textarea,summary,dialog,canvas,a[href],[role],[contenteditable=true],[tabindex]';

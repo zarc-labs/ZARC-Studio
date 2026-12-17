@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Declarative plugin and extension host (mission S45).
    Honest scope: a plugin is validated, permission-bounded, compatibility-checked,
    trust-gated DATA. No plugin code is loaded, executed or sandboxed, because no

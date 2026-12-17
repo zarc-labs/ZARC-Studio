@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* DBG-028 Core dump analysis: a bounded core-dump surface over a synthetic
    memory image plus metadata. A core dump here is a documented JSON envelope
    with named memory sections (lowercase hex), not a platform ELF core file;

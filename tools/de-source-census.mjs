@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* S02-06: cross-repository source census. Walks every Git repository under a
    root directory and counts files and lines per language, including Python,
    HTML and CSS which sit outside the Studio production-module catalog scope.

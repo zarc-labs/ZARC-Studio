@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // W4-RENDER: studio wiring module. Exposes the W4 rendering kernels as declarative
 // scene-surface descriptors and a config-to-Babylon-object wiring plan consumed by the app
 // shell. There are no UI controls here: every surface is a validated configuration plus an

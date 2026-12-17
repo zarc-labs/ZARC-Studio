@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {MODELICA_LIMITS, INTEROP_SUPPORT_LEVELS, MODEL_INTEROP_REGISTRY, parseModelicaDeclaration, validateInteropRegistry} from '../lab/w3-interop-models.mjs';

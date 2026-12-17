@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 
 // Detached RSA-PSS/SHA-256 verification. Trust in the provided key is external.
 export async function verifyArtifactSignature(data,spki,signature,cryptoProvider=globalThis.crypto){

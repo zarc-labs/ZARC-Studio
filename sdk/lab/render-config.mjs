@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // W1-RENDER: the seven mission §5 scalable rendering configurations, honest runtime
 // capability detection and configuration selection. Pure logic only: no DOM, no GPU.
 // Every capability claim here is derived from probes that the caller actually ran;

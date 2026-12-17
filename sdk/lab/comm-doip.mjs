@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Virtual DoIP entity identification and routing activation state machine,
 // plus a minimal diagnostic-message routing layer. In-process only; no
 // sockets. Documented subset of ISO 13400 behaviour; no conformance claim.

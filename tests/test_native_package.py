@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """Packaging mechanics tests; fixture bytes are not an Electron distribution."""
 import importlib.util
 import json

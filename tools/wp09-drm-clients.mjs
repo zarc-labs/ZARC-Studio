@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Optional Linux DRM client observations; read-only, scoped to benchmark-owned process IDs.
  * https://docs.kernel.org/gpu/drm-usage-stats.html
  * Shared DRM handles are deduplicated; shared memory objects may still overlap between clients.

@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* WS2 demo comms: bounded BLF-style binary container tests — from-scratch
    reader/writer subset (CAN frames + comments + time attributes) with a
    deterministic byte-identical round-trip. Not full BLF; no conformance claim. */

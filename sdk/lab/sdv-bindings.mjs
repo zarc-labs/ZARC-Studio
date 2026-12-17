@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Virtual sensors, actuators and cockpit widgets bound to admitted signal
    definitions. Bindings and widgets are declarative descriptors only: no
    runtime IO, no executable widget code, no physical or qualification claim.

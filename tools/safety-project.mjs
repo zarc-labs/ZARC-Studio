@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Read-only local JSON inspection; no signature, approval, or physical action.
 import {openSync,readSync,closeSync,fstatSync,constants} from 'node:fs';
 import {createHash} from 'node:crypto';

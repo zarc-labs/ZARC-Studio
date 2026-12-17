@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Deterministic generator for the fictional OEM demonstrator asset (examples/lab-asset.glb).
 // No proprietary CAD, no downloaded content: the geometry, materials and texture below are
 // authored here and dedicated to this repository's synthetic lab. Run: node tools/make-asset.mjs

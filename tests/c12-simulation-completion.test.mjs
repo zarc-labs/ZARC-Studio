@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* C12 simulation completion tests: determinism stress, execution recovery,
    co-simulation with reference provider, and short sustained campaign. */
 import test from 'node:test';

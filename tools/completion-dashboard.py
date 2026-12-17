@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """Mission §63 mandatory completion dashboard generator.
 
 Reads the controlled inventory copy (requirements/mission-inventory.json,

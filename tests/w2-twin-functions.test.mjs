@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // W2-TWIN §11 — interactive functions (studio.twin-functions/1).
 // Every function declares its owning model or is visibly UNCONNECTED;
 // actuation of an UNCONNECTED function is refused, never faked.

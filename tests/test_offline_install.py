@@ -1,5 +1,6 @@
 """Linux/Bash regression for the offline dependency installation evidence runner."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import base64
 import functools
 import hashlib

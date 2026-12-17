@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {sourceLanguage,findSource,previewReplacement,parseCompilerDiagnostics,parseRecordedTrace,filterRecordedTrace,exportRecordedTrace,searchWorkspace,previewWorkspaceReplacement,applyWorkspaceReplacement,lineChange,generateSource,compareRecordedTraces,bindCompilerDiagnostics,sourceTokens,sourceSymbols,sourceCompletions,formatSourceWhitespace,conflictMarkers,summarizeRecordedTrace} from '../core/source-workbench.mjs';

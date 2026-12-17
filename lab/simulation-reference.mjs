@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import {ReferenceProvider, Project, availability, samples, validate} from './domain.mjs';
 import {CODES, expect} from '../core/errors.mjs';
 import {SimulationEngine} from './simulation-engine.mjs';

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Environment-neutral, bounded text workbench primitives. No file or process access.
 const MAX_BYTES = 2_000_000;
 const MAX_ROWS = 10_000;

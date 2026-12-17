@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Sensor + ADAS simulation-only boundary enforcement: frozen labels on every
    sensor reading and controller output, bounded actuation domains, simulated-
    only recording admission, and source scans proving no code path in the

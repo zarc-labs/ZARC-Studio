@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """The foundation manifest pins bytes; this proves which tree those bytes came from.
 
 `manifest.json` is not an inventory of this repository. It declares

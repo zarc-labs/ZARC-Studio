@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* WS2 demo comms: serial transport tests — genuine 8N1 bit framing plus a
    deterministic baud timing model, carried over a serial-over-TCP fixture.
    Fixture-grade only: never a physical port; timing modeled, never measured. */

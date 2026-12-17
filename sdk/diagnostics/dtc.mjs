@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Diagnostic trouble code representation and a bounded virtual DTC memory
 // (mission §32). Codes, status bits and occurrence counters are a virtual
 // representation for the virtual environment; no standard fault-code meaning

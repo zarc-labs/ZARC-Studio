@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Acceptance tests for the bounded deterministic 3D asset pipeline (mission §40).
 import test from 'node:test';
 import assert from 'node:assert/strict';

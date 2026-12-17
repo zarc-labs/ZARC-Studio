@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Bounded deterministic test-engineering model (mission §41, W3-TESTING).
 
    This module owns the shapes a test campaign is built from: test cases, test

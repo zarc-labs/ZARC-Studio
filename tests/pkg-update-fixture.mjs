@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Shared fixtures for the packaging update-lifecycle tests. Fixture bytes are
 // not a real installation; every root is a temporary virtual install root.
 import {mkdirSync,writeFileSync} from 'node:fs';

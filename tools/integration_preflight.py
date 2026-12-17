@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """Run the local Foundation checks against one clean Studio revision.
 
 This is local candidate evidence, not hosted CI, independent QA or acceptance.

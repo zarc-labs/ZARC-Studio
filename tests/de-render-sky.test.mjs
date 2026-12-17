@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // R1 closure (mission S05-17): the bounded multiple-scattering approximation term in the
 // analytic sky shader, exercised against the installed Babylon.js 7.54.3 NullEngine.
 // The term is a constant-coefficient second-scatter coupling, NOT a full multiple-scattering

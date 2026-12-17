@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // WS4 Demo E (mission §55, S55-11): the sensor-coverage overlay that resolves
 // the honest refusal recorded by tools/w3-demo-e.mjs. Coverage geometry is
 // computed exclusively through the admitted sensor-views builders

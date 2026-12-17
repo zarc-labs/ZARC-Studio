@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """Common report-generation service (task DOC-001 and the DOC-002..DOC-022 report kinds).
 
 One deterministic, offline, read-only service projects controlled repository

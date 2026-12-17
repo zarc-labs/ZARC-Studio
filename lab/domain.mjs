@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Lab domain model: virtual vehicle reference, project validation, simulation
    provider and recording. The domain is self-contained — every export is
    created inside a closure factory and destructured at the module boundary,

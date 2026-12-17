@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """Layering that is checked rather than asserted.
 
 `architecture/boundaries.json` declares which layer each source file belongs

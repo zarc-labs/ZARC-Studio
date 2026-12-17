@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Governed-consumption gate for the vendored ZARC interface package.
 
    The package is a published contract owned by the ZARC repository. Studio keeps a byte-identical

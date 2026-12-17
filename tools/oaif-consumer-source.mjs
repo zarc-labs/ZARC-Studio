@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Read-only access to a sibling OAIF checkout for the Studio consumption layer.
 // The studio layer holds no filesystem authority, so root discovery and file
 // reads live here in the tooling layer and are handed to the consumer as an

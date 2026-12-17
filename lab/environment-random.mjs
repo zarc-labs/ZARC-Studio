@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Deterministic pseudo-random helpers shared by the W2-ENVIRONMENT modules.
    Every generator and scheduler derives its stream from an explicit integer
    seed so environment and weather products are byte-reproducible. These are

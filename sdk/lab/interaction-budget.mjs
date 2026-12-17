@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* STU-PERF-002: interaction latency admission for telemetry and simulation
    work. The qualified limit is declared by the host profile; this module only
    compares observed samples against it and refuses batches that would exceed

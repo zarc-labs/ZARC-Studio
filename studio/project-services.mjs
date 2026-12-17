@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Direct trusted storage/build integration for the new workbench. */
 import {createRuntimeClient} from '../ui/runtime-client.mjs';
 import {createNativeWorkspaceClient} from '../ui/native-workspace-client.mjs';

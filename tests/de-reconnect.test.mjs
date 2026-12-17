@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Mission S47-12: automatic reconnection/recovery flow. Bounded attempts,
    deterministic exponential backoff, loud terminal failure, full transition
    history — all on a caller-supplied virtual clock, labelled as modelled. */

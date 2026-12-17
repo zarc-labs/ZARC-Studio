@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // W3-VIZ-CAM §7 against the installed Babylon.js 7.54.3 on its headless
 // NullEngine: view-mode material states, cutaway clip planes, standard-view
 // camera wiring and projection-matrix parity with the engine's own helpers.

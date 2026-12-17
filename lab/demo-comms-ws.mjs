@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // WebSocket transport for the integrated demo environment (mission §C, workstream
 // WS2): a native globalThis.WebSocket client plus a from-scratch RFC 6455 server
 // over node:http upgrade (frame masking, opcode handling, close handshake,

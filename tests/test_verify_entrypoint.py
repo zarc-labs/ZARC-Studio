@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """Verify the documented wrapper remains importable and preserves exit codes."""
 import contextlib
 import io

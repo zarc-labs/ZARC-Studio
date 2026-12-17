@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createConsoleLog,createNotificationCenter,parseTerminalLine,createTerminal,createMenuBarModel,deriveProjectProblems,summarizeProblems,createTestExplorer,MAX_TERMINAL_LINE} from '../lab/w3-ux-cockpit.mjs';

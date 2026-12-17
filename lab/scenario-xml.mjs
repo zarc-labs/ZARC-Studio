@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Minimal original XML reader for bounded ASAM format imports. No DOM, no
 // dependencies, no external entities. Supports elements, attributes, text,
 // comments, processing instructions, doctype skip and CDATA sections.

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* CR-006 / STU-DATA-003: pure expiry review, never storage or transfer authority. */
 const CLASSES=new Set(['engineering-facts','configuration-records','runtime-observations',
  'evidence-records','model-ai-data','calibration-policy','provenance-licence']);

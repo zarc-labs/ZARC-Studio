@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* TIM-010: a virtual stack-usage analysis surface. It estimates task stack
    high-water marks from the synthetic virtual ECU runtime observation surface
    (the lab/w3-devws-virtual-ecu behavioural model and bounded caller-supplied

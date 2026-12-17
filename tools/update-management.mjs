@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Verified virtual/local application update lifecycle (PKG-013/014/015/025).
 //
 // Manages a directory-based virtual install root:

@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Owner decision 10 (DAT-020): performance verification over a synthetic
    representative large automotive dataset. Generates a documented multi-MB
    deterministic signal dataset (lab/large-dataset-generator.mjs), then runs

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Real renderer capture and diagnostic matrix; requires npm dependencies, local static server
  * (npm start), and Playwright Chromium. No GPU or visual acceptance is inferred from execution.
  * Run with ZARC_GPU_PROFILE=software for a forced SwiftShader comparison; default is actual observed renderer. */

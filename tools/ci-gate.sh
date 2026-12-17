@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 # Record the outcome of one declared CI gate without ending the job, so a failing
 # gate cannot hide whether the gates after it passed. Run one gate with
 # `bash tools/ci-gate.sh <gate-id> <command> [...]`, then reconcile every declared

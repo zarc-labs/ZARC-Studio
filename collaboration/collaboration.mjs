@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import {createCollaborationClient,createCollaborationOutbox} from './client.mjs';
 import {parseProject,serializeProject} from '/lab/project.mjs';
 import {compareArchitecture} from '/lab/architecture-model.mjs';

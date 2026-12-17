@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // WS4 Demo E live harness: all 14 legs execute on the merged stacks (the two
 // former refusals now genuinely run), the twelve retained legs keep the admitted
 // w3-demo-e behaviour, and the media leg labels its capture surface truthfully.

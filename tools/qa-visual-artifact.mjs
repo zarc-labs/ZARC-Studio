@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Evidence identity only: never treats PNG headers or matching bytes as visual acceptance.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';

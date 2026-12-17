@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """Optional toolchain adapter surface (BLD-012).
 
 Owner decision 2026-12-17 (#7): the adapter interface is adopted, but no

@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Virtual ISO 15765-2 (ISO-TP) segmentation, reassembly and flow control over
 // the classical 8-byte CAN payload. In-process only: no sockets, no physical
 // bus, no timers — every separation is a declared integer millisecond value on

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Bounded deterministic test-execution accounting (mission §41, W3-TESTING).
 
    This module turns a scheduled campaign and the outcomes of running it into an

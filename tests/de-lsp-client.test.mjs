@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* W5 closure (mission §33, S33-04): bounded LSP client over stdio speaking the
    real LSP wire shape to the pinned in-repo native host
    (tools/native_development.py --lsp). These tests are also the server smoke

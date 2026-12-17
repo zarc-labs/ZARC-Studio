@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* DBG-003 / DBG-004: bounded OpenOCD and pyOCD adapter surfaces — tool
  * detection, stated-reason refusal when the tool is absent, and working
  * virtual-target operation paths. */

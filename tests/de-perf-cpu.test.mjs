@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Mission S46-03: CPU governor admission + real per-task CPU accounting.
    The governor is a pure accounting model over caller-supplied observations;
    the harness measures actual process CPU on this host and compares it against

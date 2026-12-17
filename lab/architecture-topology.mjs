@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Compatibility projection over the shared declared-topology analysis.
 // Keep the original API and omit layout/extended service metadata.
 import {Project as BaseProject} from './domain.mjs';

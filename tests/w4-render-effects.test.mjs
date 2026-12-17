@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // W4-RENDER §5: reflection, particle and decal configuration kernels against the installed
 // Babylon.js 7.54.3 NullEngine. Mirrors and probes are labelled real-time approximations,
 // particles are deterministic parameter sets with no replay claim, and decals use the engine

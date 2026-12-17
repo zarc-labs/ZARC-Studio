@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Vehicle dynamics models for mission §16 (S16-01..19), wired into the
    existing deterministic provider contract.
 

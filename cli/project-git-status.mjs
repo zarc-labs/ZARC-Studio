@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0
+ * SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
  * Explicit, trusted local Git status. No mutation, fetch or remote access. */
 import {execFileSync} from 'node:child_process';
 import {realpathSync,statSync} from 'node:fs';

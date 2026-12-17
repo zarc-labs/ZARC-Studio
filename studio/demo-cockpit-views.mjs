@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // WS4 Demo E (mission §55): the demo-shell cockpit/perspective wiring surface.
 // It composes the admitted W3-UX stacks — the 20 mission workspace perspectives
 // (lab/w3-ux-perspectives.mjs) and the bounded DOM-free cockpit models

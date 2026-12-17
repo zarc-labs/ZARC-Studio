@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Sensor visualization geometry (mission §21): pure, deterministic builders
 // for frustums, coverage volumes, point-cloud projections, bounding boxes,
 // occupancy grids and trajectory polylines. These produce plain numeric data

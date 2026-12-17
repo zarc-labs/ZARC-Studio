@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // DIA-019 — Authorized ECU update provider interfaces (owner decisions 1 and 12,
 // docs/governance/owner-decisions-2026-12-17.md).
 //

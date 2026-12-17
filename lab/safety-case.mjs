@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // SAF-019 safety case management: a structured claims/arguments/evidence graph
 // (GSN-style) bound to a project revision, with SHA-256 pinned evidence
 // references. Stale evidence (pinned against a different project revision than

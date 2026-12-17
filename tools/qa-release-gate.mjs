@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Agent 12 QA candidate. No workflow changes or product acceptance.
 // Usage: node tools/qa-release-gate.mjs --self-test
 // Usage: node tools/qa-release-gate.mjs policy.json report.json

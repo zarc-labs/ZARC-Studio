@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Demo E live harness (mission §55): the 14-leg integrated cockpit campaign on
 // the merged stacks. It reuses the admitted w3-demo-e harness for the 12 legs
 // that already pass, retargets the two honest refusals to the stacks that now

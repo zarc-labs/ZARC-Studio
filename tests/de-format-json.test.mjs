@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Bounded JSON ingestion (closure wave W7, item S29-11): single document,
 // depth/node budgets, no coercion. Simulated basis only.
 import {test} from 'node:test';

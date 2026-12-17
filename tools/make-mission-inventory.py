@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """Create/refresh the controlled mission-inventory copy used by the §63 completion dashboard.
 
 The authoritative mission inventory lives outside the repository

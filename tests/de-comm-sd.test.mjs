@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* W5 closure (mission §27, S27-07): generic service discovery beyond SOME/IP-SD
    — a bounded DNS-SD-style instance registry (register/browse/resolve/retire).
    Deterministic in-process model; no mDNS wire or multicast conformance claim. */

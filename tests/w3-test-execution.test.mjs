@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Test-execution accounting tests (mission §41, W3-TESTING). These assert that
    the accounting layer aggregates only outcomes that were actually supplied,
    refuses an incomplete run instead of reporting it complete, keeps evidence

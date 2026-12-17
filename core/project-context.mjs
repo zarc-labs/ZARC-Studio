@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Shared immutable saved-project identity; not a runtime authorization grant.
 const SHA=/^[a-f0-9]{40}$/, DIGEST=/^[a-f0-9]{64}$/;
 const keys=['workspaceSha256','projectSha256','projectIndex','name','architecture','kind','sourceRevision'];

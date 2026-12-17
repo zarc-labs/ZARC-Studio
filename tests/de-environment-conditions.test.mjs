@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* W1-ENV-WORLD (mission §13): environmental conditions consumption wiring.
    The condition states and the dynamic-weather scheduler must feed the live
    consumers — the renderer view lighting/fog/tints, the tyre friction chain,

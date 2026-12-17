@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // AST-013: control-flow diagram representation over declared virtual architecture
 // analysis data. Deterministic projection only: nodes, edges, branches and loops
 // are derived from an admitted topology inspection report or a validated software

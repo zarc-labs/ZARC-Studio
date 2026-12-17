@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import {readBoardPolygon,triangulateBoardRegion} from './twin-imports.mjs';
 // Repository-authored schematic geometry. Dimensions are display units, not PCB/CAD measurements.
 export function referenceAssemblyParts(ecuId){

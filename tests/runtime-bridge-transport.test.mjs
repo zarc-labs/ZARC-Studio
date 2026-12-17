@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Bridge-transport contract tests (services/runtime-bridge-transport.mjs).
 // The transport's deploy stage is the admitted RuntimeSession configuration
 // record: the bridge has no separate deployment artifact, so deploy() states

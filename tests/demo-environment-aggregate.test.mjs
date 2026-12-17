@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Demo-orchestrator aggregate evidence pin (mission §51–§55 in ONE integrated
    environment). These tests pin the COMMITTED aggregate evidence file and its
    evidence/README.md entry statically — they never re-execute the demos, so

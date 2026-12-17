@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import {CODES,StudioError,fail} from './errors.mjs';
 
 /* Versioned document contracts. A document is admitted only when its name and

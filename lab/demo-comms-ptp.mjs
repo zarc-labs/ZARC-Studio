@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Bounded time-synchronization transport for the integrated demo environment
 // (mission §C / §28, workstream WS2): a PTP-style two-way time exchange over
 // real UDP datagrams (node:dgram) on 127.0.0.1. HOST-CLOCK readings only —

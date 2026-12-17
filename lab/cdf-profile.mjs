@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* MCL-033: an applicable CDF (Vector CAN Database Format) read/write surface
    following the lab/dbc-profile.mjs pattern: a strict, bounded, text-serialized
    subset of the CDF database structure (network -> CAN bus -> message ->

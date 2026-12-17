@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-/* SPDX-License-Identifier: MIT
+/* SPDX-License-Identifier: Apache-2.0
+ * SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
  * DBG-001 Debug Adapter Protocol transport: JSON-over-stdio with the standard
  * DAP Content-Length framing, driving the bounded virtual-target DAP session
  * state machine (lab/w3-debug-dap.mjs). The server is authorized per session

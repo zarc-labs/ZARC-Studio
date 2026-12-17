@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Bounded XML ingestion (closure wave W7, item S29-12): elements, attributes,
 // text and the five predefined entities; comments/CDATA/DOCTYPE refused.
 // Simulated basis only.

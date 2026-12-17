@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Signal view contracts for STU-SIG-004: one shared, domain-local plot
    window, bounded catalog search and deterministic event marker ordering
    over retained measurement recordings. Exact retained observations only —

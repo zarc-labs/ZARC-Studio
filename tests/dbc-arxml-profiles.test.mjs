@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Selected DBC/ARXML interoperability: little-endian DBC decoding over the
 // admitted parser subset, and the strict AUTOSAR r4.0 ARXML CAN profile reader.
 // Offline declared-metadata fixtures only; no physical semantics are claimed.

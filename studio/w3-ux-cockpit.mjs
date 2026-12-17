@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* W3-UX engineering cockpit wiring: menu bar, console, terminal, problem explorer,
    test explorer, notification center, the 20 workspace perspectives and the workspace
    tab context menu. Every control is bound to real admitted behaviour of the host

@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // CI-026 release artifact signing gate: Ed25519 signing of every release
 // artifact plus the aggregate manifest, with a verified round trip before the
 // gate reports pass. Empty releases, missing keys (when generation is

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // C06 track: supported language scope (C, C++, Rust, Python), lexical syntax
 // highlighting, symbol navigation and multi-ECU source context on the bounded
 // workbench primitives. Language servers remain the source of semantic truth;

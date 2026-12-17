@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* S02-04: authoritative ecosystem-repository register. Read-only survey of the
    local C:/workspace estate: every Git repository (or linked worktree) found at
    the top level is recorded with its origin remote, checked-out commit, branch,

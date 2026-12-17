@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* WAVE W4 / S24-18 — bounded runtime service discovery: the in-process
    loopback broker (services/runtime-typed-communication.mjs
    createLoopbackDiscoveryBroker) resolving the declarative discovery entries

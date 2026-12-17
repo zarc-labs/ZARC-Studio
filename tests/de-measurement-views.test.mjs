@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Mission §30 measurement view surfaces: bounded read-only view models and
    their DOM rendering over a retained measurement recording. */
 import {test} from 'node:test';

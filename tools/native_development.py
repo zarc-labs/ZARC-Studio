@@ -1,5 +1,6 @@
 """Trusted source-development actions for the exact upstream portable runtime."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import argparse
 import json
 import os

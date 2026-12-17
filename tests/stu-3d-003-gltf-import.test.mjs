@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // STU-3D-003 / V-STU-3D-003 — "Studio SHALL import admitted glTF/GLB assets with units and
 // component mappings." Acceptance: "Import valid asset, reject missing mapping and enforce limits."
 //

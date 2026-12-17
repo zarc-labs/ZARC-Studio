@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Measurement environment extensions (mission §30 gaps): histograms, scatter,
 // signal filtering, thresholds, event markers, data synchronization, session
 // comparison, overlay against simulation results and bucketed aggregation for

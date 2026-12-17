@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0
+ * SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
  * Explicit local, bounded revision observation; no file content is emitted. */
 import {setTimeout as delay} from 'node:timers/promises';
 import {resolve} from 'node:path';

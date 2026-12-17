@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Virtual DDS surface: domains, participants, topics and QoS policies with
 // in-process publish/subscribe over the bounded Studio transport pattern.
 // No sockets, no RTPS, no discovery protocol and no wall-clock time: delivery

@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // WS3 runtime/diagnostics interop tests (mission §53 runtime surface).
 // Fail-closed honesty is the contract under test: unavailable ZARC peers are
 // recorded NOT RUN with exact reasons and never faked; PYTHONPATH=src is set

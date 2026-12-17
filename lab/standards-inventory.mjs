@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Offline, intentionally lossy inventory and explicitly normalized semantic catalogue profiles.
 export function importSbomInventory(text){
   const fail=why=>{throw new TypeError(`SBOM inventory: ${why}`);};

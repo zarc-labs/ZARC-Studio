@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Virtual transport-layer emulation for automotive network protocols.
 // Provides in-process loopback for TCP/UDP-style request-response patterns,
 // plus a feasibility registry for protocols requiring external verification

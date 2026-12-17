@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import {performance} from 'node:perf_hooks';
 import {writeFileSync,mkdirSync,mkdtempSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';

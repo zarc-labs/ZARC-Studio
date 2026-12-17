@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Mission S46-17: scale-bound performance test over architecture validation.
    The maximum admitted model (domain ceilings: 128 ECUs, 256 services, 512
    links) must validate deterministically inside a generous declared budget.

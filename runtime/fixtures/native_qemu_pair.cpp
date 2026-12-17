@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Actual upstream QEMU guest provider: fixed two-guest logical grant scenario. */
 #include "provider.hpp"
 #include <iostream>

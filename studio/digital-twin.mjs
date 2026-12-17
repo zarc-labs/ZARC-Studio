@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Direct composition with the modern shell; no legacy adapter or runtime authority.
 import {reference,parse,model,diff,MAX_BYTES,fromDbc} from '../lab/digital-twin.mjs';
 import {verifyArtifactSignature} from '../requirements/artifact-signature.mjs';

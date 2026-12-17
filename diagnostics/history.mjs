@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Append-only diagnostic event history and diagnostic logs (mission §32).
 // Persistence is delegated to an injected sink so the module stays free of
 // Node built-ins and works in browser and tooling contexts alike. Every entry

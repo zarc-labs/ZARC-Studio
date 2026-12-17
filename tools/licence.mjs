@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Dependency admission: deterministic licence inventory for the committed lockfile.
 // Run `node tools/licence.mjs` to regenerate docs/licences.md, add --check to verify it in CI.
 // The expression rules and the binary admission validator live in tools/licence-policy.mjs; this

@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT
+/* SPDX-License-Identifier: Apache-2.0
+ * SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
  * W3-DEVWS §33 Native development workspace: bounded, deterministic models for
  * the editor-facing workspace surface. Everything here is a validated data
  * model or a lexical/structural computation over text the caller already owns.

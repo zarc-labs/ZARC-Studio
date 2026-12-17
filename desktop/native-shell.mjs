@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Optional native candidate. Only owned-host document windows get one-shot data delivery. */
 import {app,BrowserWindow,dialog,Menu,screen,ipcMain} from 'electron';
 import {randomBytes,randomUUID} from 'node:crypto';

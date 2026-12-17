@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Explicit comparative calculation benchmark; not application qualification. */
 import {execFileSync} from 'node:child_process';
 import {performance} from 'node:perf_hooks';

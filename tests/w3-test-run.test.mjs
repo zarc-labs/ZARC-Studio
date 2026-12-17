@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* Headless runner tests (mission §41, W3-TESTING). These assert that the runner
    derives its campaign from the published contract table (so it cannot drift),
    executes each generated case for real (basis 'measured'), accounts the result

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """Memory-map section reporting for build outputs (BLD-025).
 
 Honest scope: this derives a per-section size summary (text/data/bss and every

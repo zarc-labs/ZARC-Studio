@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* W2-ENVIRONMENT: headless validation harness. Runs a deterministic tick
    sequence that consumes the simulation-condition contract exported by
    conditions.mjs — the same contract the physics and sensor workstreams are

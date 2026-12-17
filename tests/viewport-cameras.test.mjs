@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {CAMERA_PRESETS,INTERIOR_EYE,validateViewpoint,interiorPose,cameraPreset,transition,PROBE_STATES,resolveViewportMode,xrMode} from '../lab/viewport-cameras.mjs';

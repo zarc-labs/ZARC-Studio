@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Deterministic test report generation (mission §41, W3-TESTING).
 
    This module renders a test campaign into a stable markdown report and a stable

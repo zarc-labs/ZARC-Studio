@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Trusted-operator credential registry; no network or renderer-controlled paths. */
 import {constants} from 'node:fs';
 import {open,lstat} from 'node:fs/promises';

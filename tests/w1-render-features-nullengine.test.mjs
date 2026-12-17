@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // W1-RENDER §5: photorealistic-stack helpers exercised against the installed Babylon.js
 // 7.54.3 running on its headless NullEngine. Every helper must either wire the real engine
 // capability or throw an honest error; nothing here fabricates an operational claim.

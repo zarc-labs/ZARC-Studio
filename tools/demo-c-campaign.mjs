@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Demo C campaign CLI (mission §53): runs the SDV development lifecycle
 // campaign headless and writes the honest evidence report.
 //

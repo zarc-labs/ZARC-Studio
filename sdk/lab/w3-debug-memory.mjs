@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT
+/* SPDX-License-Identifier: Apache-2.0
+ * SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
  * DBG-015 Memory inspection for the virtual ECU debug surface. Bounded target
  * memory reads over an admitted virtual memory map derived from the declared
  * ECU configuration, optionally backed by a caller-supplied bounded

@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 /* STUDIO-REV-000008: the digital twin loads its 3D engine from node_modules at runtime, which is
  gitignored, so a bare `npm start` after a clean clone used to fall through to the graphics fallback
  with no mention of the skipped install step. These tests prove three things and no more: the

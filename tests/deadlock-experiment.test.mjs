@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // PER-026: bounded deadlock-detection experiments over core/bus.mjs and the
 // reliability runtime, with a watchdog self-test proving the harness can
 // demonstrate a real stall.

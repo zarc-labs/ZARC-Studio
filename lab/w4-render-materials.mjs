@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // W4-RENDER: metallic-roughness PBR / IBL material kernels for the admitted Babylon.js
 // 7.54.3 build. Materials are procedurally authored configurations with validated bounds and
 // a per-material capability matrix; environment lighting is honestly labelled as a

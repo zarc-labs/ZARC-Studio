@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 
 import {newDraft,validateDraft} from './draft-model.mjs';
 const NS='http://www.omg.org/spec/ReqIF/20110401/reqif.xsd';

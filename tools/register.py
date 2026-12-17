@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 """Register validation, evidence ladder and publication for ZARC Studio.
 
 The ladder is deliberate:
