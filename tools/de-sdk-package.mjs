@@ -6,7 +6,7 @@
    per-module exported symbols and per-file digests, and the developer guide.
    Nothing is published, signed or qualified here: the SDK is the repository's
    development base packaged for reuse, and the manifest says so. */
-import {readFileSync,writeFileSync,mkdirSync,readdirSync,statSync,existsSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdirSync,readdirSync,rmSync,statSync,existsSync} from 'node:fs';
 import {join,resolve,dirname,relative} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
@@ -77,11 +77,21 @@ export async function buildSdk({root=ROOT,out}={}){
   publicModules.push({path:relative(root,seed).replaceAll('\\','/'),exports:Object.keys(mod).sort()});
  }
 
- mkdirSync(out,{recursive:true});
+ // Committed output must be a replacement, not an accumulation. Without the
+ // prune, a module that leaves the public closure keeps its stale mirror in
+ // sdk/ forever and every manifest digest still matches, because the manifest
+ // only lists what this build emitted. That is precisely how
+ // sdk/lab/w3-interop-fmi.mjs survived as a capability-lying phantom after
+ // lab/w3-interop-fmi.mjs moved on; tests/de-sdk-surface.test.mjs now rejects
+ // any sdk/ file the generator does not emit.
+ const packageDir=resolve(out);
+ if(packageDir===ROOT||packageDir===dirname(ROOT))throw new Error(`Refusing to prune ${packageDir}`);
+ rmSync(packageDir,{recursive:true,force:true});
+ mkdirSync(packageDir,{recursive:true});
  const files=[];
  for(const [file,text] of [...included].sort()){
   const rel=relative(root,file).replaceAll('\\','/');
-  const dest=join(out,rel);
+  const dest=join(packageDir,rel);
   mkdirSync(dirname(dest),{recursive:true});
   writeFileSync(dest,text);
   files.push({path:rel,sha256:sha256(text)});
@@ -92,11 +102,11 @@ export async function buildSdk({root=ROOT,out}={}){
    const guidePath=join(root,'docs','developer-guide.md');
    let guide=readFileSync(guidePath,'utf8');
    guide=guide.replace(/\]\((?!https?:\/\/|\.\.\/|mailto:)([^)\s]+?\.md)(?:#[^)]*)?\)/g,(whole,target)=>{
-    if(existsSync(join(out,target)))return whole;
+    if(existsSync(join(packageDir,target)))return whole;
     if(!existsSync(join(root,'docs',target)))return whole;
     return `](../docs/${target})`;
    });
-   writeFileSync(join(out,'DEVELOPER-GUIDE.md'),guide);
+   writeFileSync(join(packageDir,'DEVELOPER-GUIDE.md'),guide);
  const manifest={
   schema:1,product:'zarc-studio-sdk',version:pkg.version,revision:rev,
   generated:new Date().toISOString().slice(0,10),
@@ -112,7 +122,7 @@ export async function buildSdk({root=ROOT,out}={}){
   ],
   honestNote:'Not a released or signed product. No product has been released; this packages the current development base at the recorded revision.',
  };
- writeFileSync(join(out,'sdk-manifest.json'),JSON.stringify(manifest,null,2)+'\n');
+ writeFileSync(join(packageDir,'sdk-manifest.json'),JSON.stringify(manifest,null,2)+'\n');
  return {out,version:manifest.version,revision:rev,publicModules:publicModules.length,internalFiles:manifest.internalFiles.length,bareSpecifiers:manifest.bareSpecifiers};
 }
 

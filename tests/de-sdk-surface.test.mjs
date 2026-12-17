@@ -4,7 +4,7 @@
    packaged closure is complete, and the committed sdk/ digests match. */
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync,readFileSync,rmSync,existsSync} from 'node:fs';
+import {mkdtempSync,readFileSync,readdirSync,rmSync,existsSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {spawnSync} from 'node:child_process';
@@ -14,10 +14,27 @@ import {createHash} from 'node:crypto';
 const ROOT=join(fileURLToPath(new URL('.',import.meta.url)),'..');
 const sha256=data=>createHash('sha256').update(data).digest('hex');
 
+// sdk-manifest.json and DEVELOPER-GUIDE.md are authored by the generator
+// itself, so they are package output that fileDigests never lists. They are
+// the only paths exempt from the listing rule, and the rebuild gate below
+// still requires DEVELOPER-GUIDE.md to match a fresh build byte-for-byte.
+const GENERATOR_AUTHORED=new Set(['sdk-manifest.json','DEVELOPER-GUIDE.md']);
+
 function buildInto(dir){
  const r=spawnSync(process.execPath,[join(ROOT,'tools','de-sdk-package.mjs'),'--out',dir],{cwd:ROOT,encoding:'utf8'});
  assert.equal(r.status,0,r.stderr);
  return JSON.parse(r.stdout);
+}
+
+// Sorted package-root-relative path list, for set comparison.
+function listPackage(directory,prefix=''){
+ const out=[];
+ for(const entry of readdirSync(directory,{withFileTypes:true})){
+  const rel=prefix===''?entry.name:prefix+'/'+entry.name;
+  if(entry.isDirectory())out.push(...listPackage(join(directory,entry.name),rel));
+  else out.push(rel);
+ }
+ return out.sort();
 }
 
 test('fresh SDK build packages every public module with a matching export surface',t=>{
@@ -66,4 +83,54 @@ test('committed sdk/ manifest digests match the tracked files',()=>{
  for(const entry of manifest.fileDigests){
   assert.equal(sha256(readFileSync(join(ROOT,'sdk',entry.path))),entry.sha256,`committed digest drift: ${entry.path}`);
  }
+});
+
+// The three gates above only prove the package is internally consistent: they
+// walk the manifest's own fileDigests, so a file sitting in the committed sdk/
+// that the manifest never lists is invisible to every one of them. That is
+// exactly how sdk/lab/w3-interop-fmi.mjs survived — a 17,699-byte mirror of a
+// source that had grown to 29,015 bytes, shipping FMI/ZIP capability levels the
+// implementation had already moved past. The gates below close all three drift
+// modes: extra files, content divergence and a stale revision pin.
+test('committed sdk/ lists every file it holds in fileDigests (no stale mirror)',()=>{
+ const manifest=JSON.parse(readFileSync(join(ROOT,'sdk','sdk-manifest.json'),'utf8'));
+ const listed=new Set(manifest.fileDigests.map(e=>e.path));
+ const present=listPackage(join(ROOT,'sdk'));
+ const unlisted=present.filter(p=>!listed.has(p)&&!GENERATOR_AUTHORED.has(p));
+ assert.deepEqual(unlisted,[],`sdk/ holds ${unlisted.length} file(s) absent from sdk/sdk-manifest.json fileDigests — a stale mirror the generator no longer emits: ${unlisted.join(', ')}. Run: node tools/de-sdk-package.mjs --out sdk`);
+ for(const exempt of GENERATOR_AUTHORED)assert.ok(present.includes(exempt),`generator-authored package file sdk/${exempt} is missing`);
+});
+
+test('committed sdk/ is byte-identical to a fresh build of the current sources',t=>{
+ const dir=mkdtempSync(join(tmpdir(),'de-sdk-rebuild-'));
+ try{
+  buildInto(dir);
+  const committed=listPackage(join(ROOT,'sdk'));
+  const built=listPackage(dir);
+  assert.deepEqual(committed,built,`committed sdk/ tree differs from a fresh build; extra: ${committed.filter(p=>!built.includes(p)).join(', ')}; missing: ${built.filter(p=>!committed.includes(p)).join(', ')}`);
+  let compared=0;
+  for(const rel of built){
+   // The manifest records the generation revision and date, so it necessarily
+   // differs from a build made now; every other packaged file must not.
+   if(rel==='sdk-manifest.json')continue;
+   assert.equal(sha256(readFileSync(join(ROOT,'sdk',rel))),sha256(readFileSync(join(dir,rel))),`sdk/${rel} differs from a fresh build of its source — regenerate with: node tools/de-sdk-package.mjs --out sdk`);
+   compared+=1;
+  }
+  t.diagnostic(`rebuild diff clean over ${compared} packaged files (${built.length} including the manifest)`);
+ }finally{rmSync(dir,{recursive:true,force:true})}
+});
+
+test('committed sdk manifest revision is an ancestor of HEAD',()=>{
+ // Manifest.revision can never EQUAL HEAD by construction: buildSdk pins
+ // `git rev-parse HEAD` at generation time, and the manifest is committed in a
+ // later commit, so the recorded revision is necessarily at least one commit
+ // behind the commit that stores it. Ancestry is the strongest truthful
+ // property available here; content freshness is proven by the rebuild gate
+ // above, which is what actually catches drift within the same history.
+ const manifest=JSON.parse(readFileSync(join(ROOT,'sdk','sdk-manifest.json'),'utf8'));
+ assert.match(manifest.revision,/^[0-9a-f]{40}$/,`sdk manifest revision is not a full commit id: ${manifest.revision}`);
+ const known=spawnSync('git',['-C',ROOT,'cat-file','-e',`${manifest.revision}^{commit}`],{encoding:'utf8'});
+ assert.equal(known.status,0,`sdk manifest revision ${manifest.revision} is not a commit in this history`);
+ const ancestor=spawnSync('git',['-C',ROOT,'merge-base','--is-ancestor',manifest.revision,'HEAD'],{encoding:'utf8'});
+ assert.equal(ancestor.status,0,`sdk manifest revision ${manifest.revision.slice(0,12)} is not an ancestor of HEAD — sdk/ was generated from an unrelated revision: ${(ancestor.stderr??'').trim()}`);
 });
