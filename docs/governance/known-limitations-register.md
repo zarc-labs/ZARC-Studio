@@ -6,7 +6,7 @@ This register is the honest inventory of every limitation this repository record
 
 Pinned inputs (regeneration basis):
 
-- `requirements/tasks.json` SHA-256 `5b03b1e0116875ee09d2a6581e7565f511734512e69aee4636e961e9124e6e0b`
+- `requirements/tasks.json` SHA-256 `0ebab5d1ff30ebcd7d4f3e2f92dcf6b289a05779e9d4a1dc20aab2de4adfae1d`
 - `docs/governance/owner-decisions-2026-12-17.md` SHA-256 `e00e43674a622e6b05d2825f5666e6c3451425f45f93110b3aeccf50b2c4cebd`
 
 ## 1. Hardware-excluded tasks (13, remain open)
@@ -47,9 +47,9 @@ Every task currently recorded BLOCKED in `requirements/tasks.json` (9 tasks). Ea
 
 ## 3. Remaining NOT_STARTED tasks
 
-6 tasks remain NOT_STARTED: no sufficient direct contribution was recorded for them. NOT_STARTED means the work is not yet done, not proof that no related code exists. IDs:
+4 tasks remain NOT_STARTED: no sufficient direct contribution was recorded for them. NOT_STARTED means the work is not yet done, not proof that no related code exists. IDs:
 
-`HW-011`, `DBG-005`, `PER-001`, `PRO-035`, `REL-031`, `REL-034`
+`HW-011`, `DBG-005`, `PER-001`, `PRO-035`
 
 ## 4. IN_PROGRESS tasks (partial or bounded development)
 

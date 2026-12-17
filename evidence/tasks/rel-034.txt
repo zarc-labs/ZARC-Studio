@@ -1,0 +1,21 @@
+REL-034 -- Verify the final release can be reproduced from its exact tag.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 77bfac4ee7658e85426a9f62a9c225fc1ad2ef37
+Authority: delegated owner decision 6 (docs/governance/owner-decisions-2026-12-17.md); procedure per docs/governance/release-publication-prep-2026-12-17.md section 5. Product acceptance remains NOT RUN.
+
+Commands executed (all exit 0)
+1. git clone --depth 1 --branch v0.3.0-candidate https://github.com/zarc-labs/ZARC-Studio.git <fresh dir> — fresh checkout at the published tag
+2. git rev-parse HEAD → 77bfac4ee7658e85426a9f62a9c225fc1ad2ef37 (exactly the published commit C)
+3. npm ci (pinned lockfile install)
+4. npm run package → reproduced distribution:
+   - archiveSha256 ad952690504d9e668c80da8632133122bf7a555d898d0df73e89d4618c59d7cc
+   - treeSha256 c73055a2b185d255ec10193340f3ebbc398c634862a50c175e742868f3ad77fb
+   - files 2719, totalBytes 33,946,353
+5. npm run package:verify → re-verification passes with identical digests
+6. Validators inside the reproduction clone: python tools/verify.py (71 unique requirements; 9 tested; 0 accepted; publication consistent), python tools/tasks.py (1207 tasks; 1191 implemented or better; 82 tested or better; 9 blocked; publications consistent), python tools/maturity.py (L1 14, L4 51, L5 6; chain and publications consistent), python tools/architecture.py (14 layers, 874 classified files, 1484 edges; publication consistent)
+
+Reproduction proof: the archive SHA-256 produced from the fresh tag clone is BYTE-IDENTICAL to the published SHA256SUMS entry (ad952690...). Two independent constructions — the build at the repository working tree and the build from the fresh tag clone — produced the same bytes, satisfying the acceptance criterion "a second run with the same inputs reproduces the recorded result". No silent re-pin and no refreshed digest was used; a mismatch would have refused the claim.
+
+Honest limitations
+- The reproduction verifies source-distribution determinism and tag fidelity only. It is not platform signing (NOT_SIGNED), not product acceptance (NOT RUN), and not a qualified build on any target hardware.
+- The reproduction directory was a temporary fresh clone outside the repository; no reproduction artifacts were committed.

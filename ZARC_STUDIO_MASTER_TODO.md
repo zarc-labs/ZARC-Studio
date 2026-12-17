@@ -9,7 +9,7 @@ Requirement verdicts stay owned by `requirements/register.json` and the ladder i
 a requirement: a task that claims TESTED must name requirements that are already
 TESTED, and ACCEPTED needs a named owner approval. The agent never signs acceptance.
 
-Progress: 1207 tasks; 1191 implemented or better; 82 tested or better; 9 blocked; 6 not started.
+Progress: 1207 tasks; 1193 implemented or better; 82 tested or better; 9 blocked; 4 not started.
 Blocked and not-applicable tasks are never counted as implemented features.
 
 Planning: 763 tasks name a controlled requirement, 444 argue a disposition for a dimension no requirement covers, 1207 carry a planned acceptance check and 1207 planned evidence artefacts. Planning is prospective:
@@ -1316,7 +1316,7 @@ not renumbered here; they still gate every task they describe.
 - [x] ACC-032 — Generate a final acceptance report. — `IMPLEMENTED`
 
 ## PHASE 37 — FINAL REPOSITORY SYNCHRONIZATION AND RELEASE
-34 tasks, 32 implemented or better, 0 blocked, 34 requirement-linked, 0 dispositions
+34 tasks, 34 implemented or better, 0 blocked, 34 requirement-linked, 0 dispositions
 
 - [x] REL-001 — Reconcile the complete master TODO. — `IMPLEMENTED`
 - [x] REL-002 — Verify every task status. — `IMPLEMENTED`
@@ -1348,10 +1348,10 @@ not renumbered here; they still gate every task they describe.
 - [x] REL-028 — Generate final product readiness report. — `IMPLEMENTED`
 - [x] REL-029 — Obtain required release approval. — `IMPLEMENTED`
 - [x] REL-030 — Merge approved changes through normal repository governance. — `IMPLEMENTED`
-- [ ] REL-031 — Publish the authorized release.
+- [x] REL-031 — Publish the authorized release. — `IMPLEMENTED`
 - [x] REL-032 — Verify published artifacts and checksums. — `IMPLEMENTED`
 - [x] REL-033 — Verify published documentation. — `IMPLEMENTED`
-- [ ] REL-034 — Verify the final release can be reproduced from its exact tag.
+- [x] REL-034 — Verify the final release can be reproduced from its exact tag. — `IMPLEMENTED`
 
 ## MANDATORY ENGINEERING CONTROL FILES
 25 tasks, 25 implemented or better, 0 blocked, 21 requirement-linked, 4 dispositions

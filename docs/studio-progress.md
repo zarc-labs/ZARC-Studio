@@ -8,9 +8,9 @@ different claims; blocked and not-applicable work is excluded from both.
 | Measure | Count |
 |---|---|
 | Tasks imported from the directive | 1207 |
-| Not started | 6 |
+| Not started | 4 |
 | In progress | 0 |
-| Implemented, not yet tested | 1109 |
+| Implemented, not yet tested | 1111 |
 | Tested | 82 |
 | Verified | 0 |
 | Awaiting independent review | 0 |
@@ -59,7 +59,7 @@ different claims; blocked and not-applicable work is excluded from both.
 | PHASE 34 — PHYSICAL PROTOTYPE AND DEMONSTRATION | 36 | 30 | 5 | 1 |
 | PHASE 35 — GLOBAL PRODUCT HARDENING | 34 | 34 | 0 | 0 |
 | PHASE 36 — FINAL END-TO-END ACCEPTANCE | 32 | 31 | 1 | 0 |
-| PHASE 37 — FINAL REPOSITORY SYNCHRONIZATION AND RELEASE | 34 | 32 | 0 | 2 |
+| PHASE 37 — FINAL REPOSITORY SYNCHRONIZATION AND RELEASE | 34 | 34 | 0 | 0 |
 | MANDATORY ENGINEERING CONTROL FILES | 25 | 25 | 0 | 0 |
 
 ## Planning traceability

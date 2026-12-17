@@ -1,0 +1,31 @@
+REL-031 -- Publish the authorized release.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 77bfac4ee7658e85426a9f62a9c225fc1ad2ef37
+Authority: delegated owner decision 6 (docs/governance/owner-decisions-2026-12-17.md) and owner decision 4 (Ed25519 candidate signing, locally generated keys, never committed); approval record docs/governance/release-approval-2026-12-17.md; prepared procedure docs/governance/release-publication-prep-2026-12-17.md. Product acceptance remains NOT RUN; requirements remain DRAFT; no requirement-level verdicts changed.
+
+Published artifact
+- Tag: v0.3.0-candidate (annotated, object 51a4e8f97bb3987334b201c6659fe663574f4f96) pointing at exactly commit 77bfac4ee7658e85426a9f62a9c225fc1ad2ef37 (git ls-remote --tags confirms refs/tags/v0.3.0-candidate^{{}) == 77bfac4e...).
+- Release: https://github.com/zarc-labs/ZARC-Studio/releases/tag/v0.3.0-candidate — "ZARC Studio 0.3.0-draft candidate (77bfac4ee765)".
+- Assets: zarc-studio-0.3.0-draft-77bfac4ee765-source.zip (34,316,547 bytes; 2719 files), .manifest.json, .SHA256SUMS.txt, rc-20261217-record.json (signed candidate manifest record), rc-20261217-private.public.pem.
+
+Digests (recorded as executed)
+- Archive SHA-256: ad952690504d9e668c80da8632133122bf7a555d898d0df73e89d4618c59d7cc
+- Tree SHA-256: c73055a2b185d255ec10193340f3ebbc398c634862a50c175e742868f3ad77fb
+- SHA256SUMS.txt SHA-256: c51aa10afe8f2887332b878cbcc1fe2f05cc4657cc388ed67e3e54ad36a09bcd
+
+Commands executed (all exit 0)
+1. git status --porcelain (empty — clean tree at the exact commit)
+2. npm run package (tools/w3-delivery-package.mjs — deterministic source distribution)
+3. npm run package:verify (re-verification of produced artifacts)
+4. node tools/release-candidate-signing.mjs keygen <private.pem> — first attempt refused inside the repository ("Refusing to write a signing key inside the repository; keys are never committed"); keys generated OUTSIDE the repo at C:\workspace\signing-keys-studio\ (gitignored paths dist/ and signing-keys/ never contain key material in any commit)
+5. node tools/release-candidate-signing.mjs gen-manifest dist <private.pem> — signed candidate record
+6. node tools/release-candidate-signing.mjs verify-manifest dist <record.json> <public.pem> — channel "candidate", keySha256 48aa975f83579f85dd0cfd0d014340ef86c4db25eaf6e23e7a9e50028664f6be, trust "LOCAL ENVIRONMENT ONLY", platformSigning "NOT_SIGNED", acceptance "NOT RUN"
+7. git tag -a v0.3.0-candidate 77bfac4e... && git push origin v0.3.0-candidate
+8. gh release create v0.3.0-candidate <assets> --title ... --notes ... (candidate posture, local-trust signing statement, acceptance NOT RUN, verification commands recorded in the release notes)
+
+Signing posture (owner decision 4): Ed25519 keys were generated locally per environment; the private key is never committed and never published; only the public key and the signed record are published. Signing establishes integrity and authorship within the local environment — not a public trust chain. The candidate is labelled CANDIDATE throughout.
+
+Honest limitations
+- This is an engineering release candidate for the repository's own governance workflow, executed under delegated owner approval; it is not product acceptance and grants no requirement-level verdict.
+- Platform signing is NOT_SIGNED; ubuntu-latest remains the only declared platform support target.
+- Reproduction from the exact tag is proven separately in evidence/tasks/rel-034.txt.
