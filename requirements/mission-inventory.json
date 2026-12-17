@@ -15445,7 +15445,7 @@
       "stream": "36",
       "status": "IMPLEMENTED",
       "evidence": "Commit 9260c6b: tools/de-sdk-package.mjs builds the versioned sdk/ package (public modules, CLI entry) with export-surface manifest and per-file digests; sdk/DEVELOPER-GUIDE.md; tests/de-sdk-surface.test.mjs verifies fresh builds against committed digests.",
-      "notes": "Versioned 0.3.0-draft distribution; API-surface guarantee is digest-verified, nothing released.",
+      "notes": "Versioned 0.3.0-draft distribution; API-surface guarantee is digest-verified, nothing released. [wave1 sdk-integrity, 2026-12-17] Removed the stale mirror sdk/lab/w3-interop-fmi.mjs (17,699 B; one commit ever, 9260c6b6; the only sdk/ file absent from sdk-manifest.json fileDigests): it declared deflatedZip, encryptedZip and zip64 as 'pending' while the 29,015 B source lab/w3-interop-fmi.mjs declares all three subset-implemented, so it under-reported FMI/ZIP capability to SDK consumers. After the removal and a fresh `node tools/de-sdk-package.mjs` regeneration no file under sdk/ declares FMI support levels at all, so the packaged SDK makes no FMI/ZIP capability claim in either direction: the module is in the tooling layer (architecture/boundaries.json) and is not part of the packaged public surface. Status unchanged at IMPLEMENTED for the packaged surface; no other row re-dated.",
       "assessed": "2026-12-17"
     },
     {
