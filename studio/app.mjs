@@ -1108,7 +1108,11 @@ function ensureDiagnosticSession(){
  if(!ecus.length)throw Error('The active project declares no ECUs; open a project with a virtual ECU inventory first.');
  const channels=ecus.map((e,index)=>({id:'ch-'+index,ecuId:e.id,unit:['m/s','kWh','%'][index%3],nominal:[10,1,80][index%3],tolerance:2,dtcCode:['100001','200002','300003'][index%3]}));
  diagEnvironment=createVirtualDiagnosticEnvironment({environmentId:'studio-diag-'+projectId,ecus,channels});
- diagSession=createDiagnosticSession({sessionId:'studio-session',target:diagEnvironment,informationClass:'SIMULATED'});
+ // The session only ever sees the closed diagnostic target surface
+ // (listFaultMemory/clearFaultMemory/health); handing it the whole environment
+ // would be refused by the session model's exact-shape check, so the control
+ // must pass diagnosticTarget() like tools/demo-d.mjs does.
+ diagSession=createDiagnosticSession({sessionId:'studio-session',target:diagEnvironment.diagnosticTarget(),informationClass:'SIMULATED'});
  return diagSession;
 }
 function renderDiagnosticSession(){
@@ -1121,7 +1125,11 @@ function renderDiagnosticSession(){
  else log.append(text('p','No requests logged yet.','hint'));
 }
 function diagnosticRequest(service,params){
- const session=ensureDiagnosticSession();
+ let session;
+ // A refused session creation must never read as a silent no-op: the status
+ // line carries the refusal reason as well as the guard notice.
+ try{session=ensureDiagnosticSession();}
+ catch(e){$('diagSessionStatus').textContent='Virtual session not started: '+(e?.message??String(e));throw e;}
  const timeMs=Number($('diagSessionClock').value);
  if(!Number.isSafeInteger(timeMs)||timeMs<0)throw Error('The declared session clock must be a non-negative integer number of milliseconds.');
  const response=session.request(service,params,timeMs);
