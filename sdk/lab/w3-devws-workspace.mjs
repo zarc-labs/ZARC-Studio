@@ -522,17 +522,39 @@ export function detectDependencyCycles(graph) {
   return Object.freeze({acyclic: cycles.length === 0, cycles: Object.freeze(cycles.map(c => Object.freeze([...c])))});
 }
 
-/* §33-12..16 Debugging surface: validated breakpoints, call stacks and a real
+/* §33-12..16 Debugging surface: validated breakpoints (plain lines or lines
+ * carrying a bounded break condition, DBG-008), call stacks and a real
  * bounded arithmetic evaluator for watch expressions over debug scope data. */
+const BREAK_CONDITION_VOCABULARY = /^[A-Za-z0-9_ .+\-*/%()<>=!&|]+$/;
+/** DBG-008: a break condition is a bounded, balanced, closed-vocabulary
+ * expression fragment; anything else is refused (fail closed). */
+function normalizeBreakCondition(condition) {
+  check(typeof condition === 'string' && condition.trim().length > 0 && condition.length <= WORKSPACE_LIMITS.watchExpressionLength, 'Break condition must be a bounded non-empty string');
+  check(BREAK_CONDITION_VOCABULARY.test(condition), 'Break condition contains characters outside the admitted vocabulary');
+  let depth = 0;
+  for (const ch of condition) {
+    if (ch === '(') depth++;
+    if (ch === ')') { check(depth > 0, 'Break condition has an unmatched closing parenthesis'); depth--; }
+  }
+  check(depth === 0, 'Break condition has an unmatched opening parenthesis');
+  check(/==|!=|<=|>=|<|>/.test(condition), 'Break condition contains no comparison operator');
+  return condition;
+}
 export function normalizeBreakpoints(report) {
   check(shape(report, ['document', 'lines'], ['document', 'lines']) && typeof report.document === 'string' && report.document.length <= WORKSPACE_LIMITS.pathLength, 'Invalid breakpoint report');
   if (!Array.isArray(report.lines) || report.lines.length > WORKSPACE_LIMITS.breakpoints) limit('Breakpoint limit exceeded');
   const seen = new Set();
-  const lines = Object.freeze(report.lines.map(l => {
-    check(safeInt(l, 1, 2 ** 20) && !seen.has(l), 'Invalid or duplicate breakpoint line');
-    seen.add(l); return l;
-  }).sort((x, y) => x - y));
-  return Object.freeze({document: report.document, lines, acceptance: 'NOT RUN'});
+  const entries = report.lines.map(l => {
+    const line = safeInt(l, 1, 2 ** 20) ? l
+      : shape(l, ['line', 'condition'], ['line']) && safeInt(l.line, 1, 2 ** 20) ? l.line
+      : check(false, 'Invalid or duplicate breakpoint line');
+    check(!seen.has(line), 'Invalid or duplicate breakpoint line');
+    seen.add(line);
+    return Object.freeze({line, condition: l && typeof l === 'object' && l.condition !== undefined ? normalizeBreakCondition(l.condition) : null});
+  }).sort((a, b) => a.line - b.line);
+  const lines = Object.freeze(entries.map(e => e.line));
+  const conditions = Object.freeze(Object.fromEntries(entries.filter(e => e.condition !== null).map(e => [e.line, e.condition])));
+  return Object.freeze({document: report.document, lines, conditions, acceptance: 'NOT RUN'});
 }
 export function normalizeCallStack(report) {
   check(shape(report, ['frames'], ['frames']) && Array.isArray(report.frames), 'Invalid call stack report'); limitIf(report.frames.length > WORKSPACE_LIMITS.callStackFrames, 'Call stack limit exceeded');

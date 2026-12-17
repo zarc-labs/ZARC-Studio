@@ -6,7 +6,7 @@
    per-module exported symbols and per-file digests, and the developer guide.
    Nothing is published, signed or qualified here: the SDK is the repository's
    development base packaged for reuse, and the manifest says so. */
-import {readFileSync,writeFileSync,mkdirSync,readdirSync,statSync,copyFileSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdirSync,readdirSync,statSync,existsSync} from 'node:fs';
 import {join,resolve,dirname,relative} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
@@ -86,7 +86,17 @@ export async function buildSdk({root=ROOT,out}={}){
   writeFileSync(dest,text);
   files.push({path:rel,sha256:sha256(text)});
  }
- copyFileSync(join(root,'docs','developer-guide.md'),join(out,'DEVELOPER-GUIDE.md'));
+ // The developer guide lives in docs/ and links to its sibling documents;
+   // those links are valid there but break once the guide is copied to the
+   // package root, so rebare them onto ../docs/ for the packaged copy.
+   const guidePath=join(root,'docs','developer-guide.md');
+   let guide=readFileSync(guidePath,'utf8');
+   guide=guide.replace(/\]\((?!https?:\/\/|\.\.\/|mailto:)([^)\s]+?\.md)(?:#[^)]*)?\)/g,(whole,target)=>{
+    if(existsSync(join(out,target)))return whole;
+    if(!existsSync(join(root,'docs',target)))return whole;
+    return `](../docs/${target})`;
+   });
+   writeFileSync(join(out,'DEVELOPER-GUIDE.md'),guide);
  const manifest={
   schema:1,product:'zarc-studio-sdk',version:pkg.version,revision:rev,
   generated:new Date().toISOString().slice(0,10),
