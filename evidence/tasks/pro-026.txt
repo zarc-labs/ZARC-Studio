@@ -1,4 +1,4 @@
 PRO-026 -- Demonstrate evidence exchange.
 Internal executed evidence, not acceptance or physical qualification.
 Source revision: 023870b682ff86aac643420deb23951db187f95c
-OAIF toolchain (tools/oaif-consume.mjs, tools/oaif-model-map.mjs, tools/inspect-oaif-review.mjs); demo-c --oaif-out export; docs/oaif-offline-review-inspection.md; evidence/oaif-review-manifest.json.
+OAIF toolchain (tools/oaif-consume.mjs, tools/oaif-model-map.mjs, tools/inspect-oaif-review.mjs); demo-c --oaif-out export; docs/oaif-offline-review-inspection.md; docs/oaif-review-manifest.json.
