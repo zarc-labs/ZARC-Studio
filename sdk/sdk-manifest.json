@@ -2186,11 +2186,11 @@
     },
     {
       "path": "diagnostics/dtc.mjs",
-      "sha256": "9b630232df5688b6c90ef7f560495070f9a54203b481a9313f18eabc50921b89"
+      "sha256": "b2d54889b78e06ec059e372cc768adc6e3bbb8e6320acdfdbedb170a8c9b4421"
     },
     {
       "path": "diagnostics/injection.mjs",
-      "sha256": "dd7ec49f4a5776084c7496209ccb3a835f644c6bc7085fbf139a4c26ac4c2099"
+      "sha256": "a3fe193c0bb6175260f3ede9aa90a61368dfafceeeafe8f9c5fbdc31d1493005"
     },
     {
       "path": "diagnostics/session.mjs",

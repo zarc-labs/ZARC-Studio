@@ -46,6 +46,17 @@ test('steps produce deterministic observations per fault kind',()=>{
  const coolant=result.observations.find(o=>o.channelId==='coolant');
  assert.equal(coolant.quality,'valid'); // plausible-looking, plausibility-checked later
  assert.ok(Math.abs(coolant.value-CHANNEL.nominal)>CHANNEL.tolerance);
+ // Even the minimum declared severity must breach tolerance: the deviation is
+ // floored above the channel tolerance so a logic fault is never silently
+ // inside the defined state.
+ const low=environment();
+ low.injectFault({faultId:'l2',kind:'logic-fault',target:'coolant',timeMs:0,severity:0.01});
+ result=low.step({timeMs:100});
+ const lowCoolant=result.observations.find(o=>o.channelId==='coolant');
+ assert.ok(Math.abs(lowCoolant.value-CHANNEL.nominal)>CHANNEL.tolerance,'minimum severity still breaches tolerance');
+ const lowDetection=low.detect({timeMs:100});
+ assert.equal(lowDetection.raised.length,1);
+ assert.equal(lowDetection.raised[0].reason,'signal-implausible');
 });
 
 test('detection raises DTCs with freeze frames and measured latency',()=>{

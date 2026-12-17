@@ -1712,8 +1712,8 @@
   },
   {
    "file": "tests/diagnostic-injection-recovery.test.mjs",
-   "bytes": 8536,
-   "sha256": "b6850996c073039026c205bbd240644fb215106cc4c0e80daa7a555b3b5bae70",
+   "bytes": 9219,
+   "sha256": "63bb50185ebeeff8bbceeb78efd85ccef558a050c6cf8b27214cc3244b63d24c",
    "titles": [
     "fault kinds are parameterized and hard-isolated to the virtual environment",
     "steps produce deterministic observations per fault kind",
@@ -1756,8 +1756,8 @@
   },
   {
    "file": "tests/diagnostic-session.test.mjs",
-   "bytes": 5590,
-   "sha256": "3161ddb7c22247afe3d20fb3ed39906ca569acc8085b4c85a9ab9278fa5d2a92",
+   "bytes": 6030,
+   "sha256": "d51ce4d566e818bb6f7dfdc18447e160eb276719ff315b1c9a0f022f208eb00c",
    "titles": [
     "session kinds and states are the virtual equivalents only",
     "virtual service requests follow the session sequence rules",

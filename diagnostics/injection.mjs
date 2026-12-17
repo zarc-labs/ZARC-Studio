@@ -80,9 +80,13 @@ export function createVirtualDiagnosticEnvironment({environmentId,ecus,channels,
    if(comm){value=null;quality='unavailable';}
    else if(dropout){value=null;quality='disconnected';}
    else if(logic){
-    // A logic fault drives a plausible-looking value beyond tolerance,
-    // proportional to severity. Detection is by plausibility, not quality.
-    const deviation=Math.max(channel.tolerance*1.5,1)*logic.severity;
+    // A logic fault drives a plausible-looking value beyond tolerance, growing
+    // with severity. The floor guarantees that even the minimum declared
+    // severity (0.01) breaches the channel tolerance, so an injected logic
+    // fault is never silently inside the defined state. Detection is by
+    // plausibility, not quality.
+    const proportional=Math.max(channel.tolerance*1.5,1)*logic.severity;
+    const deviation=Math.max(proportional,channel.tolerance*1.05);
     value=channel.nominal+deviation;quality='valid';
    }
    latestObservations.set(channel.id,{channelId:channel.id,ecuId:channel.ecuId,timeMs,value,quality});
