@@ -5,20 +5,21 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {openProjectStore,openWorkspaceStore} from '../services/storage.mjs';
+import {t} from './cli-i18n.mjs';
 
 export function validateWatchBounds(samples,intervalMs){
- if(!Number.isInteger(samples)||samples<1||samples>600)throw Error('Samples must be an integer from 1 to 600');
- if(!Number.isInteger(intervalMs)||intervalMs<100||intervalMs>60000)throw Error('Interval must be an integer from 100 to 60000 ms');
- if((samples-1)*intervalMs>3600000)throw Error('Observation window exceeds one hour');
+ if(!Number.isInteger(samples)||samples<1||samples>600)throw Error(t('cliWatchSamples'));
+ if(!Number.isInteger(intervalMs)||intervalMs<100||intervalMs>60000)throw Error(t('cliWatchInterval'));
+ if((samples-1)*intervalMs>3600000)throw Error(t('cliWatchWindow'));
 }
 export async function* observeRevisions(store,{samples=1,intervalMs=1000,wait=delay}={}){
  validateWatchBounds(samples,intervalMs);
- if(typeof store?.read!=='function'||typeof wait!=='function')throw Error('Valid local store and wait function required');
+ if(typeof store?.read!=='function'||typeof wait!=='function')throw Error(t('cliWatchStore'));
  let previous=null;
  for(let index=0;index<samples;index++){
   if(index)await wait(intervalMs);
   const {state,sha256}=await store.read();
-  if(!['MISSING','VALID','CORRUPT'].includes(state)||(state==='MISSING'?sha256!==null:typeof sha256!=='string'||!/^[a-f0-9]{64}$/.test(sha256)))throw Error('Invalid store revision observation');
+  if(!['MISSING','VALID','CORRUPT'].includes(state)||(state==='MISSING'?sha256!==null:typeof sha256!=='string'||!/^[a-f0-9]{64}$/.test(sha256)))throw Error(t('cliWatchObservation'));
   if(!previous||previous.state!==state||previous.sha256!==sha256){
    const event={sample:index+1,state,sha256};
    previous={state,sha256};
@@ -29,9 +30,9 @@ export async function* observeRevisions(store,{samples=1,intervalMs=1000,wait=de
 export async function runProjectWatch(args,{out=process.stdout,err=process.stderr}={}){
  let store,failed;
  try{
-  if(args.length!==4||!['project','workspace'].includes(args[0])||!args[1]||args[1].startsWith('-'))throw Error('Usage: project-watch project|workspace DIRECTORY SAMPLES INTERVAL_MS');
+  if(args.length!==4||!['project','workspace'].includes(args[0])||!args[1]||args[1].startsWith('-'))throw Error(t('cliWatchUsage'));
   const [kind,directory,count,interval]=args;
-  if(!/^\d+$/.test(count)||!/^\d+$/.test(interval))throw Error('Samples and interval must be decimal integers');
+  if(!/^\d+$/.test(count)||!/^\d+$/.test(interval))throw Error(t('cliWatchIntegers'));
   const samples=Number(count),intervalMs=Number(interval);
   validateWatchBounds(samples,intervalMs);
   store=await (kind==='project'?openProjectStore:openWorkspaceStore)(resolve(directory));

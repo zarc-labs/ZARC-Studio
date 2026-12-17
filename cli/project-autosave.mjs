@@ -5,20 +5,21 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {openProjectStore,openWorkspaceStore,readPortableProjectFile,readPortableWorkspaceFile} from '../services/storage.mjs';
+import {t} from './cli-i18n.mjs';
 const digest=/^[a-f0-9]{64}$/;
 function bounds(samples,intervalMs){
- if(!Number.isInteger(samples)||samples<1||samples>600||!Number.isInteger(intervalMs)||intervalMs<100||intervalMs>60000||(samples-1)*intervalMs>3600000)throw Error('Invalid autosave sample count, interval or window');
+ if(!Number.isInteger(samples)||samples<1||samples>600||!Number.isInteger(intervalMs)||intervalMs<100||intervalMs>60000||(samples-1)*intervalMs>3600000)throw Error(t('cliAutosaveBounds'));
 }
 export async function* autosaveRevisions(store,readInput,{expectedSha256,samples=1,intervalMs=1000,wait=delay}={}){
  bounds(samples,intervalMs);
- if(expectedSha256!==null&&(typeof expectedSha256!=='string'||!digest.test(expectedSha256)))throw Error('Explicit expected SHA-256 or null required');
- if(typeof store?.save!=='function'||typeof readInput!=='function'||typeof wait!=='function')throw Error('Valid local store and input reader required');
+ if(expectedSha256!==null&&(typeof expectedSha256!=='string'||!digest.test(expectedSha256)))throw Error(t('cliAutosaveExpectedNull'));
+ if(typeof store?.save!=='function'||typeof readInput!=='function'||typeof wait!=='function')throw Error(t('cliAutosaveStore'));
  let expected=expectedSha256;
  for(let index=0;index<samples;index++){
   if(index)await wait(intervalMs);
   const input=await readInput();
   const result=await store.save(input,expected);
-  if(result.state!=='VALID'||typeof result.sha256!=='string'||!digest.test(result.sha256)||typeof result.changed!=='boolean')throw Error('Invalid save result; reload before continuing');
+  if(result.state!=='VALID'||typeof result.sha256!=='string'||!digest.test(result.sha256)||typeof result.changed!=='boolean')throw Error(t('cliAutosaveInvalidResult'));
   expected=result.sha256;
   yield {sample:index+1,sha256:expected,changed:result.changed,durability:result.durability};
  }
@@ -26,12 +27,12 @@ export async function* autosaveRevisions(store,readInput,{expectedSha256,samples
 export async function runProjectAutosave(args,{out=process.stdout,err=process.stderr}={}){
  let store,failed;
  try{
-  if(args.length!==6||!['project','workspace'].includes(args[0])||!args[1]||args[1].startsWith('-')||!args[2]||args[2].startsWith('-'))throw Error('Usage: project-autosave project|workspace DIRECTORY INPUT_FILE EXPECTED_SHA256_OR_none SAMPLES INTERVAL_MS');
+  if(args.length!==6||!['project','workspace'].includes(args[0])||!args[1]||args[1].startsWith('-')||!args[2]||args[2].startsWith('-'))throw Error(t('cliAutosaveUsage'));
   const [kind,directory,input,pin,count,interval]=args;
-  if(!/^\d+$/.test(count)||!/^\d+$/.test(interval))throw Error('Samples and interval must be decimal integers');
+  if(!/^\d+$/.test(count)||!/^\d+$/.test(interval))throw Error(t('cliAutosaveIntegers'));
   const samples=Number(count),intervalMs=Number(interval),expectedSha256=pin==='none'?null:pin;
   bounds(samples,intervalMs);
-  if(expectedSha256!==null&&!digest.test(expectedSha256))throw Error('Explicit expected SHA-256 or none required');
+  if(expectedSha256!==null&&!digest.test(expectedSha256))throw Error(t('cliAutosaveExpectedNone'));
   const readInput=kind==='project'?readPortableProjectFile:readPortableWorkspaceFile;
   store=await (kind==='project'?openProjectStore:openWorkspaceStore)(resolve(directory));
   for await(const event of autosaveRevisions(store,()=>readInput(resolve(input)),{expectedSha256,samples,intervalMs}))out.write(JSON.stringify(event)+'\n');

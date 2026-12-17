@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 447,
- "testCount": 2871,
+ "suiteCount": 448,
+ "testCount": 2874,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -2461,9 +2461,19 @@
    ]
   },
   {
+   "file": "tests/i18n-lint.test.mjs",
+   "bytes": 6828,
+   "sha256": "b966b242059768e99f3c903c3128f9666b425b563ae8a4186bb7e46eff829158",
+   "titles": [
+    "externalized cli + workspace files carry no bare user-facing prose",
+    "deferred studio prose stays within its ratchet ceiling",
+    "ratchet entries still correspond to real files"
+   ]
+  },
+  {
    "file": "tests/i18n.test.mjs",
-   "bytes": 12094,
-   "sha256": "71bfbd9cc50b4e5b7eecadf219fbd7370c2fbf7a2e5d595dfb546e0fa1492163",
+   "bytes": 12374,
+   "sha256": "828e0f55da6e71a4dfff28f78082125fc691a7fe7e8d4d95b087a4e770644621",
    "titles": [
     "13 complete provisional catalogs: exact keys and placeholder parity",
     "locale detection, script distinction and fallback",

@@ -183,15 +183,17 @@
       "paths": [
         "cli/main.mjs",
         "cli/workspace.mjs",
-        "cli/delivery-preview.mjs"
+        "cli/delivery-preview.mjs",
+        "cli/cli-i18n.mjs"
       ],
       "tests": [
         "tests/cli.test.mjs",
         "tests/storage.test.mjs",
         "tests/agent02-engineering-cli.test.mjs",
-        "tests/extension-sdk-v1.test.mjs"
+        "tests/extension-sdk-v1.test.mjs",
+        "tests/i18n-lint.test.mjs"
       ],
-      "rationale": "Extend existing CLI entry point and reuse domain functions."
+      "rationale": "Extend existing CLI entry point and reuse domain functions; cli-i18n is the shared Node-side catalog loader that externalizes CLI prose into the 13-locale i18n catalogs."
     },
     {
       "id": "native-host",
