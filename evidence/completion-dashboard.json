@@ -50,9 +50,9 @@
       "verified_proxy": 0
     },
     "AI and plugins": {
-      "completion_percent": 59.4,
-      "implemented": 19,
-      "integrated_proxy": 19,
+      "completion_percent": 90.6,
+      "implemented": 29,
+      "integrated_proxy": 29,
       "item_ids": [
         "S44-01",
         "S44-02",
@@ -87,21 +87,21 @@
         "S45-20",
         "S45-21"
       ],
-      "remaining": 13,
+      "remaining": 3,
       "required_features": 32,
       "status_breakdown": {
         "DEFERRED": 3,
         "DOC_ONLY": 0,
-        "IMPLEMENTED": 19,
+        "IMPLEMENTED": 29,
         "MISSING": 0,
         "MOCK": 0,
-        "PARTIAL": 10,
+        "PARTIAL": 0,
         "UNASSESED": 0
       },
       "streams": [
         "30"
       ],
-      "verified_proxy": 16
+      "verified_proxy": 26
     },
     "Calibration": {
       "completion_percent": 100.0,
@@ -141,9 +141,9 @@
       "verified_proxy": 14
     },
     "Communication": {
-      "completion_percent": 73.7,
-      "implemented": 28,
-      "integrated_proxy": 28,
+      "completion_percent": 86.8,
+      "implemented": 33,
+      "integrated_proxy": 33,
       "item_ids": [
         "S27-01",
         "S27-02",
@@ -184,26 +184,26 @@
         "S28-18",
         "S28-19"
       ],
-      "remaining": 10,
+      "remaining": 5,
       "required_features": 38,
       "status_breakdown": {
         "DEFERRED": 4,
         "DOC_ONLY": 0,
-        "IMPLEMENTED": 28,
+        "IMPLEMENTED": 33,
         "MISSING": 0,
         "MOCK": 0,
-        "PARTIAL": 6,
+        "PARTIAL": 1,
         "UNASSESED": 0
       },
       "streams": [
         "20"
       ],
-      "verified_proxy": 6
+      "verified_proxy": 11
     },
     "Development environment": {
-      "completion_percent": 61.5,
-      "implemented": 48,
-      "integrated_proxy": 46,
+      "completion_percent": 87.2,
+      "implemented": 68,
+      "integrated_proxy": 66,
       "item_ids": [
         "S02-01",
         "S02-02",
@@ -284,27 +284,27 @@
         "S59-15",
         "S59-16"
       ],
-      "remaining": 30,
+      "remaining": 10,
       "required_features": 78,
       "status_breakdown": {
-        "DEFERRED": 4,
-        "DOC_ONLY": 1,
-        "IMPLEMENTED": 48,
+        "DEFERRED": 10,
+        "DOC_ONLY": 0,
+        "IMPLEMENTED": 68,
         "MISSING": 0,
         "MOCK": 0,
-        "PARTIAL": 9,
-        "UNASSESED": 16
+        "PARTIAL": 0,
+        "UNASSESED": 0
       },
       "streams": [
         "24",
         "02"
       ],
-      "verified_proxy": 34
+      "verified_proxy": 48
     },
     "Diagnostics": {
-      "completion_percent": 92.9,
-      "implemented": 13,
-      "integrated_proxy": 13,
+      "completion_percent": 100.0,
+      "implemented": 14,
+      "integrated_proxy": 14,
       "item_ids": [
         "S32-01",
         "S32-02",
@@ -321,26 +321,26 @@
         "S32-13",
         "S32-14"
       ],
-      "remaining": 1,
+      "remaining": 0,
       "required_features": 14,
       "status_breakdown": {
         "DEFERRED": 0,
         "DOC_ONLY": 0,
-        "IMPLEMENTED": 13,
+        "IMPLEMENTED": 14,
         "MISSING": 0,
         "MOCK": 0,
-        "PARTIAL": 1,
+        "PARTIAL": 0,
         "UNASSESED": 0
       },
       "streams": [
         "23"
       ],
-      "verified_proxy": 9
+      "verified_proxy": 10
     },
     "Digital vehicle twin": {
-      "completion_percent": 97.8,
-      "implemented": 89,
-      "integrated_proxy": 89,
+      "completion_percent": 100.0,
+      "implemented": 91,
+      "integrated_proxy": 91,
       "item_ids": [
         "S09-01",
         "S09-02",
@@ -434,13 +434,13 @@
         "S11-21",
         "S11-22"
       ],
-      "remaining": 2,
+      "remaining": 0,
       "required_features": 91,
       "status_breakdown": {
         "DEFERRED": 0,
         "DOC_ONLY": 0,
-        "IMPLEMENTED": 89,
-        "MISSING": 2,
+        "IMPLEMENTED": 91,
+        "MISSING": 0,
         "MOCK": 0,
         "PARTIAL": 0,
         "UNASSESED": 0
@@ -448,12 +448,12 @@
       "streams": [
         "07"
       ],
-      "verified_proxy": 3
+      "verified_proxy": 5
     },
     "E/E architecture": {
-      "completion_percent": 92.3,
-      "implemented": 12,
-      "integrated_proxy": 12,
+      "completion_percent": 100.0,
+      "implemented": 13,
+      "integrated_proxy": 13,
       "item_ids": [
         "S23-01",
         "S23-02",
@@ -469,26 +469,26 @@
         "S23-12",
         "S23-13"
       ],
-      "remaining": 1,
+      "remaining": 0,
       "required_features": 13,
       "status_breakdown": {
         "DEFERRED": 0,
         "DOC_ONLY": 0,
-        "IMPLEMENTED": 12,
+        "IMPLEMENTED": 13,
         "MISSING": 0,
         "MOCK": 0,
-        "PARTIAL": 1,
+        "PARTIAL": 0,
         "UNASSESED": 0
       },
       "streams": [
         "16"
       ],
-      "verified_proxy": 12
+      "verified_proxy": 13
     },
     "Environment": {
-      "completion_percent": 95.9,
-      "implemented": 47,
-      "integrated_proxy": 44,
+      "completion_percent": 100.0,
+      "implemented": 49,
+      "integrated_proxy": 46,
       "item_ids": [
         "S12-01",
         "S12-02",
@@ -540,26 +540,26 @@
         "S13-15",
         "S13-16"
       ],
-      "remaining": 2,
+      "remaining": 0,
       "required_features": 49,
       "status_breakdown": {
         "DEFERRED": 0,
         "DOC_ONLY": 0,
-        "IMPLEMENTED": 47,
+        "IMPLEMENTED": 49,
         "MISSING": 0,
         "MOCK": 0,
-        "PARTIAL": 2,
+        "PARTIAL": 0,
         "UNASSESED": 0
       },
       "streams": [
         "08"
       ],
-      "verified_proxy": 43
+      "verified_proxy": 45
     },
     "Import/export": {
-      "completion_percent": 41.2,
-      "implemented": 7,
-      "integrated_proxy": 7,
+      "completion_percent": 82.4,
+      "implemented": 14,
+      "integrated_proxy": 14,
       "item_ids": [
         "S29-01",
         "S29-02",
@@ -579,26 +579,26 @@
         "S29-16",
         "S29-17"
       ],
-      "remaining": 10,
+      "remaining": 3,
       "required_features": 17,
       "status_breakdown": {
         "DEFERRED": 3,
         "DOC_ONLY": 0,
-        "IMPLEMENTED": 7,
-        "MISSING": 1,
+        "IMPLEMENTED": 14,
+        "MISSING": 0,
         "MOCK": 0,
-        "PARTIAL": 6,
+        "PARTIAL": 0,
         "UNASSESED": 0
       },
       "streams": [
         "28"
       ],
-      "verified_proxy": 0
+      "verified_proxy": 7
     },
     "Interface integration": {
-      "completion_percent": 70.0,
-      "implemented": 7,
-      "integrated_proxy": 7,
+      "completion_percent": 80.0,
+      "implemented": 8,
+      "integrated_proxy": 8,
       "item_ids": [
         "S26-01",
         "S26-02",
@@ -611,26 +611,26 @@
         "S26-09",
         "S26-10"
       ],
-      "remaining": 3,
+      "remaining": 2,
       "required_features": 10,
       "status_breakdown": {
-        "DEFERRED": 1,
+        "DEFERRED": 2,
         "DOC_ONLY": 0,
-        "IMPLEMENTED": 7,
+        "IMPLEMENTED": 8,
         "MISSING": 0,
         "MOCK": 0,
-        "PARTIAL": 1,
-        "UNASSESED": 1
+        "PARTIAL": 0,
+        "UNASSESED": 0
       },
       "streams": [
         "19"
       ],
-      "verified_proxy": 2
+      "verified_proxy": 3
     },
     "Measurement": {
-      "completion_percent": 73.1,
-      "implemented": 19,
-      "integrated_proxy": 19,
+      "completion_percent": 100.0,
+      "implemented": 26,
+      "integrated_proxy": 26,
       "item_ids": [
         "S30-01",
         "S30-02",
@@ -659,21 +659,21 @@
         "S30-25",
         "S30-26"
       ],
-      "remaining": 7,
+      "remaining": 0,
       "required_features": 26,
       "status_breakdown": {
         "DEFERRED": 0,
         "DOC_ONLY": 0,
-        "IMPLEMENTED": 19,
-        "MISSING": 6,
+        "IMPLEMENTED": 26,
+        "MISSING": 0,
         "MOCK": 0,
-        "PARTIAL": 1,
+        "PARTIAL": 0,
         "UNASSESED": 0
       },
       "streams": [
         "21"
       ],
-      "verified_proxy": 7
+      "verified_proxy": 14
     },
     "Packaging": {
       "completion_percent": 60.0,
@@ -713,9 +713,9 @@
       "verified_proxy": 5
     },
     "Performance": {
-      "completion_percent": 39.5,
-      "implemented": 17,
-      "integrated_proxy": 17,
+      "completion_percent": 90.7,
+      "implemented": 39,
+      "integrated_proxy": 39,
       "item_ids": [
         "S46-01",
         "S46-02",
@@ -761,26 +761,26 @@
         "S47-14",
         "S47-15"
       ],
-      "remaining": 26,
+      "remaining": 4,
       "required_features": 43,
       "status_breakdown": {
-        "DEFERRED": 0,
+        "DEFERRED": 1,
         "DOC_ONLY": 0,
-        "IMPLEMENTED": 17,
-        "MISSING": 2,
+        "IMPLEMENTED": 39,
+        "MISSING": 0,
         "MOCK": 0,
-        "PARTIAL": 24,
+        "PARTIAL": 3,
         "UNASSESED": 0
       },
       "streams": [
         "31"
       ],
-      "verified_proxy": 15
+      "verified_proxy": 37
     },
     "Photorealistic visualization": {
-      "completion_percent": 65.9,
-      "implemented": 27,
-      "integrated_proxy": 26,
+      "completion_percent": 70.7,
+      "implemented": 29,
+      "integrated_proxy": 28,
       "item_ids": [
         "S05-01",
         "S05-02",
@@ -824,26 +824,26 @@
         "S05-40",
         "S05-41"
       ],
-      "remaining": 14,
+      "remaining": 12,
       "required_features": 41,
       "status_breakdown": {
-        "DEFERRED": 6,
+        "DEFERRED": 7,
         "DOC_ONLY": 0,
-        "IMPLEMENTED": 27,
-        "MISSING": 2,
+        "IMPLEMENTED": 29,
+        "MISSING": 0,
         "MOCK": 0,
-        "PARTIAL": 6,
+        "PARTIAL": 5,
         "UNASSESED": 0
       },
       "streams": [
         "04"
       ],
-      "verified_proxy": 8
+      "verified_proxy": 10
     },
     "Physics": {
-      "completion_percent": 93.3,
-      "implemented": 14,
-      "integrated_proxy": 14,
+      "completion_percent": 100.0,
+      "implemented": 15,
+      "integrated_proxy": 15,
       "item_ids": [
         "S15-01",
         "S15-02",
@@ -861,21 +861,21 @@
         "S15-14",
         "S15-15"
       ],
-      "remaining": 1,
+      "remaining": 0,
       "required_features": 15,
       "status_breakdown": {
         "DEFERRED": 0,
         "DOC_ONLY": 0,
-        "IMPLEMENTED": 14,
+        "IMPLEMENTED": 15,
         "MISSING": 0,
         "MOCK": 0,
-        "PARTIAL": 1,
+        "PARTIAL": 0,
         "UNASSESED": 0
       },
       "streams": [
         "09"
       ],
-      "verified_proxy": 12
+      "verified_proxy": 13
     },
     "Powertrain": {
       "completion_percent": 100.0,
@@ -915,9 +915,9 @@
       "verified_proxy": 15
     },
     "Project management": {
-      "completion_percent": 95.5,
-      "implemented": 21,
-      "integrated_proxy": 21,
+      "completion_percent": 100.0,
+      "implemented": 22,
+      "integrated_proxy": 22,
       "item_ids": [
         "S39-01",
         "S39-02",
@@ -942,26 +942,26 @@
         "S39-21",
         "S39-22"
       ],
-      "remaining": 1,
+      "remaining": 0,
       "required_features": 22,
       "status_breakdown": {
         "DEFERRED": 0,
         "DOC_ONLY": 0,
-        "IMPLEMENTED": 21,
+        "IMPLEMENTED": 22,
         "MISSING": 0,
         "MOCK": 0,
-        "PARTIAL": 1,
+        "PARTIAL": 0,
         "UNASSESED": 0
       },
       "streams": [
         "26"
       ],
-      "verified_proxy": 19
+      "verified_proxy": 20
     },
     "Rendering": {
-      "completion_percent": 65.9,
-      "implemented": 27,
-      "integrated_proxy": 26,
+      "completion_percent": 70.7,
+      "implemented": 29,
+      "integrated_proxy": 28,
       "item_ids": [
         "S05-01",
         "S05-02",
@@ -1005,26 +1005,26 @@
         "S05-40",
         "S05-41"
       ],
-      "remaining": 14,
+      "remaining": 12,
       "required_features": 41,
       "status_breakdown": {
-        "DEFERRED": 6,
+        "DEFERRED": 7,
         "DOC_ONLY": 0,
-        "IMPLEMENTED": 27,
-        "MISSING": 2,
+        "IMPLEMENTED": 29,
+        "MISSING": 0,
         "MOCK": 0,
-        "PARTIAL": 6,
+        "PARTIAL": 5,
         "UNASSESED": 0
       },
       "streams": [
         "03"
       ],
-      "verified_proxy": 8
+      "verified_proxy": 10
     },
     "Runtime integration": {
-      "completion_percent": 76.4,
-      "implemented": 42,
-      "integrated_proxy": 42,
+      "completion_percent": 83.6,
+      "implemented": 46,
+      "integrated_proxy": 46,
       "item_ids": [
         "S18-01",
         "S18-02",
@@ -1082,22 +1082,22 @@
         "S25-19",
         "S25-20"
       ],
-      "remaining": 13,
+      "remaining": 9,
       "required_features": 55,
       "status_breakdown": {
         "DEFERRED": 9,
         "DOC_ONLY": 0,
-        "IMPLEMENTED": 42,
+        "IMPLEMENTED": 46,
         "MISSING": 0,
         "MOCK": 0,
-        "PARTIAL": 4,
+        "PARTIAL": 0,
         "UNASSESED": 0
       },
       "streams": [
         "18",
         "15"
       ],
-      "verified_proxy": 27
+      "verified_proxy": 31
     },
     "Scenario management": {
       "completion_percent": 100.0,
@@ -1145,9 +1145,9 @@
       "verified_proxy": 9
     },
     "Scene editing": {
-      "completion_percent": 74.4,
-      "implemented": 58,
-      "integrated_proxy": 57,
+      "completion_percent": 78.2,
+      "implemented": 61,
+      "integrated_proxy": 60,
       "item_ids": [
         "S06-01",
         "S06-02",
@@ -1228,27 +1228,27 @@
         "S40-25",
         "S40-26"
       ],
-      "remaining": 20,
+      "remaining": 17,
       "required_features": 78,
       "status_breakdown": {
-        "DEFERRED": 5,
+        "DEFERRED": 15,
         "DOC_ONLY": 0,
-        "IMPLEMENTED": 58,
-        "MISSING": 2,
+        "IMPLEMENTED": 61,
+        "MISSING": 0,
         "MOCK": 0,
-        "PARTIAL": 13,
+        "PARTIAL": 2,
         "UNASSESED": 0
       },
       "streams": [
         "05",
         "06"
       ],
-      "verified_proxy": 43
+      "verified_proxy": 45
     },
     "Sensors": {
-      "completion_percent": 91.5,
-      "implemented": 65,
-      "integrated_proxy": 65,
+      "completion_percent": 94.4,
+      "implemented": 67,
+      "integrated_proxy": 67,
       "item_ids": [
         "S07-01",
         "S07-02",
@@ -1322,26 +1322,26 @@
         "S21-16",
         "S21-17"
       ],
-      "remaining": 6,
+      "remaining": 4,
       "required_features": 71,
       "status_breakdown": {
-        "DEFERRED": 3,
+        "DEFERRED": 4,
         "DOC_ONLY": 0,
-        "IMPLEMENTED": 65,
+        "IMPLEMENTED": 67,
         "MISSING": 0,
         "MOCK": 0,
-        "PARTIAL": 3,
+        "PARTIAL": 0,
         "UNASSESED": 0
       },
       "streams": [
         "12"
       ],
-      "verified_proxy": 35
+      "verified_proxy": 37
     },
     "Software architecture": {
-      "completion_percent": 26.6,
-      "implemented": 34,
-      "integrated_proxy": 34,
+      "completion_percent": 74.2,
+      "implemented": 95,
+      "integrated_proxy": 89,
       "item_ids": [
         "S01-01",
         "S01-02",
@@ -1472,27 +1472,27 @@
         "S59-15",
         "S59-16"
       ],
-      "remaining": 94,
+      "remaining": 33,
       "required_features": 128,
       "status_breakdown": {
-        "DEFERRED": 14,
+        "DEFERRED": 33,
         "DOC_ONLY": 0,
-        "IMPLEMENTED": 34,
-        "MISSING": 4,
+        "IMPLEMENTED": 95,
+        "MISSING": 0,
         "MOCK": 0,
-        "PARTIAL": 17,
-        "UNASSESED": 59
+        "PARTIAL": 0,
+        "UNASSESED": 0
       },
       "streams": [
         "17",
         "01"
       ],
-      "verified_proxy": 18
+      "verified_proxy": 46
     },
     "Testing": {
-      "completion_percent": 42.9,
-      "implemented": 9,
-      "integrated_proxy": 9,
+      "completion_percent": 95.2,
+      "implemented": 20,
+      "integrated_proxy": 20,
       "item_ids": [
         "S41-01",
         "S41-02",
@@ -1516,21 +1516,21 @@
         "S41-20",
         "S41-21"
       ],
-      "remaining": 12,
+      "remaining": 1,
       "required_features": 21,
       "status_breakdown": {
-        "DEFERRED": 0,
+        "DEFERRED": 1,
         "DOC_ONLY": 0,
-        "IMPLEMENTED": 9,
+        "IMPLEMENTED": 20,
         "MISSING": 0,
         "MOCK": 0,
-        "PARTIAL": 12,
+        "PARTIAL": 0,
         "UNASSESED": 0
       },
       "streams": [
         "33"
       ],
-      "verified_proxy": 9
+      "verified_proxy": 20
     },
     "Traceability": {
       "completion_percent": 100.0,
@@ -1605,9 +1605,9 @@
       "verified_proxy": 12
     },
     "Virtual ECUs": {
-      "completion_percent": 86.7,
-      "implemented": 13,
-      "integrated_proxy": 13,
+      "completion_percent": 93.3,
+      "implemented": 14,
+      "integrated_proxy": 14,
       "item_ids": [
         "S35-01",
         "S35-02",
@@ -1625,21 +1625,21 @@
         "S35-14",
         "S35-15"
       ],
-      "remaining": 2,
+      "remaining": 1,
       "required_features": 15,
       "status_breakdown": {
         "DEFERRED": 0,
         "DOC_ONLY": 0,
-        "IMPLEMENTED": 13,
+        "IMPLEMENTED": 14,
         "MISSING": 0,
         "MOCK": 0,
-        "PARTIAL": 2,
+        "PARTIAL": 1,
         "UNASSESED": 0
       },
       "streams": [
         "25"
       ],
-      "verified_proxy": 13
+      "verified_proxy": 14
     }
   },
   "excluded_sections": {
@@ -1658,23 +1658,23 @@
     ],
     "total_excluded": 72
   },
-  "generated_at": "2026-12-16T22:53:36+00:00",
-  "generated_by_commit": "454b5fdedde5d89a3f5129659fa650eb946e5025",
+  "generated_at": "2026-12-17T06:34:03+00:00",
+  "generated_by_commit": "7bbb478a0264548dfff3fc2bca4e9fc9cae96ab8",
   "generator": "tools/completion-dashboard.py",
   "generator_version": "1.0",
   "inventory": {
-    "controlled_copy_sha256": "452f6fad8db5a15ad34961369774569e74af0681b9c90eb7cc21b8a1f6f327ec",
+    "controlled_copy_sha256": "1cf1437119dae999add4e58981337b59c67d9c826f4726dad8f059efa0ed0185",
     "path": "requirements/mission-inventory.json",
     "source_path": "C:\\workspace\\studio-program\\mission-inventory.json",
-    "source_sha256": "88cd09a85bdafae7705fa9deeb2d413599da11ac384fc14b41fb9402a3f91642",
+    "source_sha256": "bb667e4cb3df2bef58b0a0aed0afce8a1d126e2e64a70f90ea3d29bd6d1a3719",
     "status_totals": {
-      "DEFERRED": 63,
-      "DOC_ONLY": 1,
-      "IMPLEMENTED": 822,
-      "MISSING": 20,
+      "DEFERRED": 126,
+      "DOC_ONLY": 0,
+      "IMPLEMENTED": 1084,
+      "MISSING": 0,
       "MOCK": 0,
-      "PARTIAL": 162,
-      "UNASSESED": 160
+      "PARTIAL": 17,
+      "UNASSESED": 1
     },
     "total_items": 1228,
     "version": "1.0"
@@ -1690,42 +1690,42 @@
   "physical_qualification": [
     {
       "id": "S62-01",
-      "status": "UNASSESED",
+      "status": "DEFERRED",
       "text": "Software implementation completion."
     },
     {
       "id": "S62-02",
-      "status": "UNASSESED",
+      "status": "DEFERRED",
       "text": "Software verification completion."
     },
     {
       "id": "S62-03",
-      "status": "UNASSESED",
+      "status": "DEFERRED",
       "text": "Virtual system validation."
     },
     {
       "id": "S62-04",
-      "status": "UNASSESED",
+      "status": "DEFERRED",
       "text": "External interoperability validation."
     },
     {
       "id": "S62-05",
-      "status": "UNASSESED",
+      "status": "DEFERRED",
       "text": "Physical hardware verification."
     },
     {
       "id": "S62-06",
-      "status": "UNASSESED",
+      "status": "DEFERRED",
       "text": "Independent safety assessment."
     },
     {
       "id": "S62-07",
-      "status": "UNASSESED",
+      "status": "DEFERRED",
       "text": "Regulatory qualification."
     },
     {
       "id": "S62-08",
-      "status": "UNASSESED",
+      "status": "DEFERRED",
       "text": "Production release approval."
     }
   ],
@@ -1743,10 +1743,10 @@
       "status_breakdown": {
         "DEFERRED": 1,
         "DOC_ONLY": 0,
-        "IMPLEMENTED": 63,
+        "IMPLEMENTED": 74,
         "MISSING": 0,
         "MOCK": 0,
-        "PARTIAL": 12,
+        "PARTIAL": 1,
         "UNASSESED": 0
       },
       "total": 76
@@ -1756,10 +1756,10 @@
       "status_breakdown": {
         "DEFERRED": 0,
         "DOC_ONLY": 0,
-        "IMPLEMENTED": 12,
+        "IMPLEMENTED": 15,
         "MISSING": 0,
         "MOCK": 0,
-        "PARTIAL": 3,
+        "PARTIAL": 0,
         "UNASSESED": 0
       },
       "total": 15
@@ -1769,10 +1769,10 @@
       "status_breakdown": {
         "DEFERRED": 2,
         "DOC_ONLY": 0,
-        "IMPLEMENTED": 8,
+        "IMPLEMENTED": 11,
         "MISSING": 0,
         "MOCK": 0,
-        "PARTIAL": 3,
+        "PARTIAL": 0,
         "UNASSESED": 0
       },
       "total": 13
@@ -1782,10 +1782,10 @@
       "status_breakdown": {
         "DEFERRED": 1,
         "DOC_ONLY": 0,
-        "IMPLEMENTED": 13,
-        "MISSING": 1,
+        "IMPLEMENTED": 19,
+        "MISSING": 0,
         "MOCK": 0,
-        "PARTIAL": 5,
+        "PARTIAL": 0,
         "UNASSESED": 0
       },
       "total": 20
@@ -1793,12 +1793,12 @@
     "37": {
       "name": "End-to-end demonstrations",
       "status_breakdown": {
-        "DEFERRED": 2,
+        "DEFERRED": 7,
         "DOC_ONLY": 0,
-        "IMPLEMENTED": 52,
+        "IMPLEMENTED": 59,
         "MISSING": 0,
         "MOCK": 0,
-        "PARTIAL": 12,
+        "PARTIAL": 0,
         "UNASSESED": 0
       },
       "total": 66
@@ -1806,13 +1806,13 @@
     "38": {
       "name": "Final independent engineering review",
       "status_breakdown": {
-        "DEFERRED": 1,
+        "DEFERRED": 9,
         "DOC_ONLY": 0,
-        "IMPLEMENTED": 0,
+        "IMPLEMENTED": 24,
         "MISSING": 0,
         "MOCK": 0,
-        "PARTIAL": 7,
-        "UNASSESED": 29
+        "PARTIAL": 4,
+        "UNASSESED": 0
       },
       "total": 37
     }
