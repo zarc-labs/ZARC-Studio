@@ -3338,8 +3338,8 @@
   },
   {
    "file": "tests/runtime-workspace.test.mjs",
-   "bytes": 46903,
-   "sha256": "ffbc35b366bdd87b89ef1feb752804125fd8324d498dbeea261566e604345edd",
+   "bytes": 47286,
+   "sha256": "96dd22c121b90e15e2c0a2245b1303615018312013cc8fc44ff0f926890a4405",
    "titles": [
     "loopback transport rejects missing token, foreign origin and non-admitted files",
     "real local HTTP transport carries authorized operations and provenance through client contract",
