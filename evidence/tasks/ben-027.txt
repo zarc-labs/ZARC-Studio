@@ -1,0 +1,4 @@
+BEN-027 -- Create a feature-by-feature competitive matrix.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Feature-by-feature competitive matrix documented in docs/competitive-benchmark-phase-b.md section 5 (Capability Comparison Matrix across commercial and open-source tools plus ZARC Studio) with gap analysis in section 6. Public documentation review only: no vendor product was installed, licensed, measured or benchmarked by execution; no proprietary assets recreated. Vendor neutrality assessed in docs/vendor-neutrality-assessment.md.

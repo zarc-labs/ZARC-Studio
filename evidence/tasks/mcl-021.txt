@@ -1,0 +1,4 @@
+MCL-021 -- Implement dropped-sample detection.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Dropped-sample detection implemented in lab/measurement.mjs MeasurementSession dropped and droppedSignals counters, exposed in exports, replay/inspect views (firstRetainedSequence/lastConsumedSequence) and signal views. Covered by tests/measurement.test.mjs.

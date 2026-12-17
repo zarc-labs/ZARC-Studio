@@ -1,0 +1,4 @@
+HW-004 -- Implement ARM Cortex-M support adapters.
+Internal source-review evidence at the reviewed revision, not acceptance, qualification or physical certification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+lab/virtual-hardware.mjs admits the qemu-cortex-m3 board target with an arm32/cortex-m3 processorProfile bound to the qemu-zephyr-native bridge profile; runtime/bridge.py selects arm-zephyr-eabi-gcc, admits qemu-system-arm ELF executables by SHA-256 pin, runs the qemu_cortex_m3/nucleo_h743zi boards and carries ARM fixed vectors in the qemu-vectors profile. Scope: the fixed admitted Cortex-M boards, vector sets and cross toolchain only; execution requires the provisioned Linux namespace host and remains NOT RUN on this host; no physical Cortex-M board support.

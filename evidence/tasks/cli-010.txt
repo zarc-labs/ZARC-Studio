@@ -1,0 +1,4 @@
+CLI-010 -- Simulation commands
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Simulation commands implemented in cli/main.mjs (p01 create/inspect/compare campaign commands over lab/measurement.mjs importP01Campaign with revision and SHA-256 pinning) and the headless simulation command tools/simulation-headless.mjs (replayScenario, reference simulation and parameter sweeps over lab/simulation-engine.mjs). No command connects to hardware or claims physical timing.

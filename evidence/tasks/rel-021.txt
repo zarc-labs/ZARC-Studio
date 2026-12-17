@@ -1,0 +1,21 @@
+REL-021 -- Generate known limitations register.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Artifacts:
+- docs/governance/known-limitations-register.md (generated register; regenerated deterministically)
+- tools/known_limitations.py (deterministic generator + verifier; Python tooling is outside the .mjs layer coverage of architecture/boundaries.json, so no manifest classification applies)
+Commands run and results:
+- python tools/known_limitations.py --generate -> wrote docs/governance/known-limitations-register.md (exit 0)
+- python tools/known_limitations.py --verify -> "register verified — 22 BLOCKED tasks, 13 hardware exclusions and 11 documented gaps all present; the on-disk document matches the regenerated content" (exit 0)
+- python tools/known_limitations.py --generate (second run) -> byte-identical output; both runs SHA-256 74301a3f4c38061d33b8a9def721207549db8e3a9f62912d8ed8bfebb1710cfb (deterministic reproduction for the same inputs)
+Register content (every honest gap enumerated):
+- The 13 hardware-excluded tasks, parsed from docs/governance/owner-decisions-2026-12-17.md "Excluded" section (HW-011, HW-026, DBG-005, SIM-037, TST-019, PER-001, PRO-017, PRO-028, PRO-029, PRO-030, PRO-031, PRO-035, ACC-029).
+- All 22 BLOCKED tasks with their recorded blockers (read live from requirements/tasks.json at generation time).
+- All remaining NOT_STARTED and IN_PROGRESS task IDs (counts computed at generation; regenerate after register changes).
+- CI/SEC tooling gaps recorded in evidence: no automated dependency scanning in CI (GAP-CI-SCAN; evidence/tasks/sec-011.txt, ci-012.txt, docs/security-review-phase-n.md section 4.3), no repository-wide secret scanner (GAP-SEC-SECRET-SCAN; evidence/tasks/sec-013.txt), ubuntu-latest-only build matrix with all other targets PENDING (GAP-CI-MATRIX; evidence/tasks/ci-022.txt).
+- Unsigned/unsigned-candidate posture: signing NOT_SIGNED, qualification NOT_RUN, no authorized code-signing identity (GAP-UNSIGNED, GAP-NO-INSTALL; evidence/tasks/ci-023.txt, ci-025.txt, ci-034.txt, sec-017.txt, lab/release-record.mjs).
+- Virtual-only boundaries and governance limits: virtual hardware/OTA/SSO/WCET surfaces, product acceptance NOT RUN, authority DRAFT / owner_approval null / OAIF PENDING (GAP-VIRTUAL, GAP-ACCEPTANCE).
+- Outstanding owner items: legal/license review ownership, external independent assessor, ASAM admission (GAP-LEGAL, GAP-INDEPENDENT, GAP-ASAM) and the integration-owned full-suite state (GAP-INTEGRATION).
+Verification: --verify proves every BLOCKED task ID and hardware-exclusion ID appears as a register row, every curated gap ID appears, every gap source path exists, and the on-disk document is current.
+Limitations: the register is a generated snapshot; task statuses change as the wave proceeds, so rerun --generate after register changes (the pinned input SHA-256 digests inside the document make any drift visible). NOT_STARTED here means no recorded direct contribution, not proof that no related code exists. This register is internal evidence only; it changes no verdict and claims no acceptance.
+Post-update note: after the four release-governance rows were set IMPLEMENTED, python tools/known_limitations.py --generate was rerun (tasks.json input digest changed, so the register content and pinned digests updated) and --verify passed again on the final content; final register SHA-256 530185c35de0a2d3714c4397226d0c91875a0e6106a7ad0c1a31381a2a15479b. The 74301a3f... digest quoted above is the determinism proof at the pre-update inputs; the 22/13/11 counts and all verifications hold for the final content.

@@ -1,0 +1,6 @@
+PER-022 — Implement resource limits
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: declared limit families are enforced in code — STREAM_LIMITS (lab/w3-perf-stream.mjs), SCENE_LIMITS (lab/w3-perf-scene.mjs), RELIABILITY_LIMITS (lab/w3-reliability-runtime.mjs), MAX_STEP_MS/MAX_TICKS (core/clock.mjs), bounded harness inputs and repetition counts (tools/performance-harness.mjs), bounded workspace notes/undo/export caps (docs/performance-review-phase-p.md §4), bounded file reads in the inspection and archive tools.
+Tests: node --test tests/core.test.mjs tests/w3-perf-stream.test.mjs tests/w3-perf-benchmarks.test.mjs tests/de-perf-resources.test.mjs.
+Scope: process-local resource discipline; not OS-level or hardware resource governance.

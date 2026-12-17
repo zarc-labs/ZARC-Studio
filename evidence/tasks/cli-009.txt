@@ -1,0 +1,4 @@
+CLI-009 -- Authorized target-management commands
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Authorized target management implemented in services/runtime-session-manager.mjs: the trusted-host runtime service-session lifecycle (discover, configure, deploy, start, observe, stop) over injected authorized transports, with bridge-transport as the only real-upstream path. The CLI surface deliberately remains non-target (cli/main.mjs and cli/workspace.mjs headers): target commands from the CLI are refused with a stated reason; no CLI command connects to hardware.

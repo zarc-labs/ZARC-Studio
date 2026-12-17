@@ -1,0 +1,6 @@
+CTL-008 — License inventory
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Documentation verified: docs/licences.md (current).
+node tools/licence.mjs --check reports: 1 dependencies admitted; docs/licences.md is current.
+The sole runtime dependency (Babylon.js 7.54.3, MIT) is admitted and inventoried. No unlicensed or restricted dependencies present.

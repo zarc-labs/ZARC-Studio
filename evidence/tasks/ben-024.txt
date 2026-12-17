@@ -1,0 +1,4 @@
+BEN-024 -- Study COVESA and SOAFEE ecosystems.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Study documented in docs/competitive-benchmark-phase-b.md sections 4.2 and 4.4 (COVESA VSS and SOAFEE profiles). Public documentation review only: no vendor product was installed, licensed, measured or benchmarked by execution; no proprietary assets recreated. Vendor neutrality assessed in docs/vendor-neutrality-assessment.md.

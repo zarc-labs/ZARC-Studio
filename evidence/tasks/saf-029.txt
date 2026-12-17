@@ -1,0 +1,4 @@
+SAF-029 -- Document limitations and independent qualification needs
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Limitations documented across governance documents: engineering-closure-status.md records outstanding evidence per work package. Authority.json shows DRAFT status with null owner approval. Tool confidence declarations specify verification boundaries. Independent qualification needs identified: external assessor assignment (QA-033), legal review (LIC-003/LIC-016), code signing (CI-026/PKG-011), hardware qualification (multiple PRO-* and HW-* tasks).

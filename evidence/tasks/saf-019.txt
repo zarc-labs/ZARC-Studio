@@ -1,0 +1,8 @@
+SAF-019 -- Implement safety case management.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Implementation: lab/safety-case.mjs (createSafetyCase, validateSafetyCase, addSafetyCaseNode, evaluateSafetyCase). GSN-style claims/arguments/evidence graph bound to a project revision (caseId, projectId, projectRevision, projectSha256). Evidence nodes require SHA-256 pinned references (evidencePin {sha256, revision}). Evaluation verdicts: SUPPORTED; REFUSED_STALE_EVIDENCE when any required evidence pin references a revision other than the bound project revision; REFUSED_UNSUPPORTED for unresolved children, missing top-level claim, or empty justification.
+Tests: tests/safety-case-sotif.test.mjs (SAF-019 cases including stale-evidence refusal: evidence pinned at revision 2 while the case is bound at revision 3 -> REFUSED_STALE_EVIDENCE with staleEvidence list; rebinding the case to the evidence revision restores SUPPORTED; unsupported-node, unresolved-child and support-cycle refusals).
+Commands: node --test tests/safety-case-sotif.test.mjs -> 5 tests, 5 passed, 0 failed. python tools/architecture.py -> 14 layers, 864 classified files, 1463 edges, exit 0 (no violations for this module); --self-test -> 27 negative cases rejected.
+Refusals verified by tests: stale revisions, invalid node kinds, evidence nodes with children, non-hex or missing SHA-256 pins, forged binding fields, unsupported schema.
+Limitations: internal safety-case structure over virtual declarations. Not certification, not ISO 26262 conformance. Physical qualification is out of scope. No external assessor involvement.

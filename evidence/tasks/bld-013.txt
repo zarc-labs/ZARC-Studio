@@ -1,0 +1,4 @@
+BLD-013 -- Implement debug configurations.
+Internal executed evidence (recorded local observation 2026-12-17, Windows x64 host), not acceptance, qualification or physical certification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+tools/source_build.py builds the fixed fixture in the debug variant (-O0; the debug fixture additionally uses -g -O0 and runs under GDB behind --authorize-local-debug), lab/w3-devws-workspace.mjs defines the debug build profile (no optimization, debug symbols), and the CMake path maps debug to CMAKE_BUILD_TYPE=Debug. Recorded local observation: verify-fixture --compiler gcc --variant debug executed, acceptance NOT RUN. Scope: fixed fixture and closed descriptor profiles only; no arbitrary user debug configuration.

@@ -1,0 +1,20 @@
+QA-031 — Identify and document remaining noncritical defects.
+PHASE 35 — GLOBAL PRODUCT HARDENING. Implementation record; not acceptance or qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Recorded: 2026-12-17
+
+Implemented artefacts:
+  - docs/qa/wp10/2026-12-13-initial/defect-register.json — severity-classified defect register (P0/P1 findings with owner roles, closure and status).
+  - docs/qa/2026-12-16-exact-main-review-register.json — dated source review supplement (review input, not acceptance).
+  - tools/de-issue-register.mjs — systematic read-only issue register survey across ecosystem repositories.
+  - docs/risks.md — recorded risk register.
+
+Reproduce:
+  node tools/de-issue-register.mjs  # requires authenticated gh; failures recorded verbatim
+  review docs/qa/wp10/2026-12-13-initial/defect-register.json
+
+Recorded evidence already in this repository:
+  - docs/qa/wp10/2026-12-13-initial/defect-register.json
+  - docs/risks.md
+
+Scope: this file records that the implementation for the task above exists at the revision stated. Per the task register rules in tools/tasks.py, IMPLEMENTED means code exists; it is not a TESTED verdict, not product acceptance and not physical qualification. Product acceptance remains NOT RUN until a reviewer executes the recorded commands and signs the result.

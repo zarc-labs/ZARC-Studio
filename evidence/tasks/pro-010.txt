@@ -1,0 +1,4 @@
+PRO-010 -- Identify required debugging interfaces.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+tools/native_debug_session.py bounded GDB/MI debugger for the operator's own pinned harness (tests/test_native_debug_session.py); clangd LSP path (tools/native_development.py).

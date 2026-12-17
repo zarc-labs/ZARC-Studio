@@ -1,0 +1,14 @@
+DBG-028 -- Implement core dump analysis
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+
+Implementation locations:
+- lab/core-dump.mjs (new): bounded core-dump surface over a synthetic memory image plus metadata (schema zarc-studio.core-dump/1, SYNTHETIC origin, virtual target class only). parseCoreDump() enforces explicit size limits (input characters, section count, per-section and total byte budgets) and refuses malformed JSON, bad schema or origin, undeclared metadata, malformed hex, duplicate names and unordered/overlapping sections with stated reasons. analyzeCoreDump() provides an ordered region inventory, honest byte statistics and an address lookup that reports UNKNOWN_SECTION / ADDRESS_OUTSIDE_SECTION absence instead of guessing; interpretation is INVENTORY_AND_BYTE_STATISTICS_ONLY.
+- tests/core-dump-analysis.test.mjs (new): 3 tests with synthetic fixtures created in-test, lookup presence/absence and refusal negatives including the per-section byte limit.
+
+Commands run and results:
+- node --test tests/core-dump-analysis.test.mjs -> 3/3 pass
+- python tools/architecture.py -> new lab module classified in the domain layer; no violation attributed to this task
+
+Honest limitations:
+- Not a platform core format (no Linux elfcore, no vendor symbol decoding); synthetic bounded dumps only, no physical target claim, and absence is reported rather than inferred.

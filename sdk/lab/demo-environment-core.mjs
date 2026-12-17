@@ -430,3 +430,166 @@ export function createDemoEnvironment({seed=7,stepMs=100,contractPackage=null,se
   }
  });
 }
+
+/* ============================================================================================================================================
+ * Read-only live-session API (DEMO-ST-01 / issue #694): Demo B legs B-02/B-06/B-12 consume the ONE live
+ * orchestrator session through `createDemoEnvironmentSession` below. The session owns the live vehicle
+ * (the same admitted full-dynamic EV provider wiring as the Demo A kernel), the actor/traffic model
+ * below, and the validated sensor configurations. The returned object is a frozen READ-ONLY surface:
+ * consumers may execute the scripted campaign over the exposed simulation-engine handle and query
+ * state via `read()`, but they can never mutate the session identity, seed, vehicle definition,
+ * actor script or sensor configurations (frozen fields, no setters, no reconfiguration methods).
+ * ================================================================================ */
+export const DEMO_ENVIRONMENT_SESSION_SCHEMA='zarc-studio.demo-environment-session/1';
+
+// Actor/traffic model (the one new capability DEMO-ST-01 requires): deterministic scripted traffic
+// actors advanced on the session's 100 ms logical step. The kinematics mirror the admitted Demo B
+// lead-vehicle profile of lab/adas-demo-b.mjs (constant speed, then linear deceleration to
+// standstill) — pure scripted kinematics over the session clock, no new physics.
+const ACTOR_KINDS=Object.freeze(['vehicle','obstacle']);
+function parseActorScript(script){
+ if(!Array.isArray(script)||script.length>16)throw Error('Actor script must be a bounded array');
+ return Object.freeze(script.map(actor=>{
+  if(!actor||typeof actor.id!=='string'||!ACTOR_KINDS.includes(actor.kind))throw Error('Actor script entry outside published domain');
+  if(!Number.isInteger(actor.lane)||actor.lane<0||actor.lane>3)throw Error('Actor lane outside published domain');
+  if(!Number.isFinite(actor.startX))throw Error('Actor startX must be finite');
+  if(!Array.isArray(actor.size)||actor.size.length!==3||!actor.size.every(v=>Number.isFinite(v)&&v>0))throw Error('Actor size must be three positive finite extents');
+  const profile=actor.profile??{};
+  const parsed=Object.freeze({initialSpeedMps:Number.isFinite(profile.initialSpeedMps)?profile.initialSpeedMps:0,
+   decelStartMs:Number.isFinite(profile.decelStartMs)?profile.decelStartMs:0,
+   decelMps2:Number.isFinite(profile.decelMps2)?profile.decelMps2:0});
+  if(parsed.initialSpeedMps<0||parsed.initialSpeedMps>90||parsed.decelStartMs<0||parsed.decelMps2<0||parsed.decelMps2>10)throw Error('Actor profile outside published domain');
+  return Object.freeze({id:actor.id,kind:actor.kind,lane:actor.lane,startX:actor.startX,size:Object.freeze([...actor.size]),profile:parsed});
+ }));
+}
+// Scripted lead-vehicle profile: constant speed, then linear deceleration to standstill
+// (identical kinematics to the admitted Demo B lead profile — deterministic, wall-time free).
+function actorProfile(tMs,{initialSpeedMps,decelStartMs,decelMps2}){
+ const t=tMs/1000,t0=decelStartMs/1000;
+ if(decelMps2<=0||initialSpeedMps<=0)return{speedMps:initialSpeedMps,distance:initialSpeedMps*t};
+ if(t<=t0)return{speedMps:initialSpeedMps,distance:initialSpeedMps*t};
+ const brakeTime=Math.min(t-t0,initialSpeedMps/decelMps2);
+ const speed=Math.max(0,initialSpeedMps-decelMps2*brakeTime);
+ const distance=initialSpeedMps*t0+initialSpeedMps*brakeTime-0.5*decelMps2*brakeTime*brakeTime;
+ return{speedMps:speed,distance};
+}
+class TrafficActorModel{
+ #script;#actors;#timeMs=0;
+ constructor(script){this.#script=script;this.#actors=script.map(actor=>({...actor,x:actor.startX,speedMps:actor.profile.initialSpeedMps}));}
+ reset(){this.#timeMs=0;this.#actors=this.#script.map(actor=>({...actor,x:actor.startX,speedMps:actor.profile.initialSpeedMps}));}
+ advance(dtMs){
+  if(dtMs!==100)throw Error('Traffic actor model requires a 100 ms logical step');
+  for(const actor of this.#actors){
+   const profile=actorProfile(this.#timeMs,actor.profile);
+   actor.x=actor.startX+profile.distance;
+   actor.speedMps=profile.speedMps;
+  }
+  this.#timeMs+=dtMs;
+ }
+ states(){return this.#actors.map(actor=>Object.freeze({id:actor.id,kind:actor.kind,lane:actor.lane,x:actor.x,speedMps:actor.speedMps,size:Object.freeze([...actor.size])}));}
+}
+
+// Campaign provider: wraps the ONE live vehicle (the admitted full-dynamic EV provider wiring of
+// this kernel) plus the actor/traffic model, and emits the Demo-B-compatible model shape
+// {timeMs, vehicle, actors}. The campaign initial speed is applied to the live provider's
+// published state fields at reset (vx/speed/wheel speeds kept mutually consistent for rolling
+// start); this is deterministic initial-condition injection inside the session implementation —
+// consumers never touch provider internals and no physics is added or altered.
+class LiveCampaignProvider{
+ #spec;#vehicle=null;#actors=null;#project=null;
+ constructor({actorScript,terrainDeclaration,initialSpeedMps}){
+  this.#spec=Object.freeze({actorScript,terrainDeclaration,initialSpeedMps});
+ }
+ initialize(config,seed){
+  if(this.#vehicle)throw Error('Provider already initialized');
+  if(!config||typeof config!=='object')throw Error('Invalid live campaign configuration');
+  if(!Number.isSafeInteger(seed)||seed<0||seed>0xffffffff)throw Error('Seed must be uint32');
+  const terrain=parseTerrainDeclaration(this.#spec.terrainDeclaration);
+  this.#vehicle=createDynamicVehicleProvider(FULL_MODEL,{terrain,powertrainConfig:POWERTRAIN});
+  this.#actors=new TrafficActorModel(this.#spec.actorScript);
+  // The campaign runs over the admitted default project domain (the same empty
+  // project snapshot the base Demo B campaign uses), so campaign parameters and
+  // availability semantics are identical to the base stack.
+  this.#project=new Project().snapshot();
+  return this.reset();
+ }
+ reset(){
+  const state=this.#vehicle.reset();
+  this.#actors.reset();
+  const v=this.#spec.initialSpeedMps;
+  if(v>0){
+   const R=this.#vehicle.params.wheelRadiusM;
+   if(!(v>=0&&v<=this.#vehicle.params.maxSpeedMps))throw Error('Ego initial speed outside the live vehicle published domain');
+   this.#vehicle.vx=v;this.#vehicle.vy=0;this.#vehicle.speed=v;
+   this.#vehicle.wheelSpeeds=this.#vehicle.wheelSpeeds.map(()=>v/R);
+  }
+  return state;
+ }
+ validateInput(input){
+  const {throttle,brake,steering,friction=1}=input??{};
+  const finite=(v,lo,hi)=>typeof v==='number'&&Number.isFinite(v)&&v>=lo&&v<=hi;
+  if(!finite(throttle,0,1)||!finite(brake,0,1)||!finite(steering,-1,1)||!finite(friction,.1,1))throw Error('Live campaign input outside published domain');
+ }
+ step(dtMs,input){
+  if(dtMs!==100)throw Error('Live campaign requires a 100 ms logical step');
+  this.#vehicle.step(this.#project,input);
+  this.#actors.advance(dtMs);
+  const s=this.#vehicle.snapshot();
+  return {timeMs:s.timeMs,
+   vehicle:{timeMs:s.timeMs,x:s.x,y:s.y,z:s.z,heading:s.heading,speed:s.speed,acceleration:s.acceleration,
+    yawRate:s.yawRate,steering:s.steering,brake:s.brake,position:s.position,energy:s.energy},
+   actors:this.#actors.states()};
+ }
+ snapshot(){
+  const s=this.#vehicle.snapshot();
+  return {timeMs:s.timeMs,
+   vehicle:{timeMs:s.timeMs,x:s.x,y:s.y,z:s.z,heading:s.heading,speed:s.speed,acceleration:s.acceleration,
+    yawRate:s.yawRate,steering:s.steering,brake:s.brake,position:s.position,energy:s.energy},
+   actors:this.#actors.states()};
+ }
+ close(){this.#vehicle=null;this.#actors=null;this.#project=null;}
+}
+
+/**
+ * Create ONE read-only live orchestrator session: the full-dynamic EV live
+ * vehicle of this kernel, the scripted actor/traffic model and validated sensor
+ * configurations, all on the session's 100 ms logical step. The returned surface
+ * is frozen and read-only with respect to configuration; `engine` is the live
+ * orchestrator simulation-engine handle admitted for scripted campaign execution
+ * (issue #694 fix), and `read()` is the state query surface. Deterministic: same
+ * inputs always produce byte-identical state.
+ */
+export function createDemoEnvironmentSession({seed=7,sessionId='ws1-demo-live-session',actorScript=[],sensorConfigs=[],ego={initialSpeedMps:0},terrainDeclaration=null}={}){
+ if(!Number.isSafeInteger(seed)||seed<0||seed>0xffffffff)throw Error('Seed must be uint32');
+ if(typeof sessionId!=='string'||sessionId.length===0)throw Error('Session id must be a non-empty string');
+ const finiteSpeed=Number.isFinite(ego?.initialSpeedMps)&&ego.initialSpeedMps>=0&&ego.initialSpeedMps<=90;
+ if(!finiteSpeed)throw Error('Ego initial speed outside published domain');
+ const frozenActors=parseActorScript(actorScript);
+ // Validate the sensor configurations through the admitted suite builder once at
+ // creation; the frozen configurations below are exactly what every consumer gets.
+ const validationSuite=createSensorSuite(sensorConfigs,{seed:seed^0x5a5a});
+ const frozenSensors=Object.freeze(validationSuite.configs.map(config=>structuredClone(config)));
+ const terrain=terrainDeclaration??TERRAIN_DECLARATION;
+ const provider=new LiveCampaignProvider({actorScript:frozenActors,terrainDeclaration:terrain,initialSpeedMps:ego.initialSpeedMps});
+ const engine=new SimulationEngine(provider,{scenario:'demo-environment-session',seed,sessionId},{seed,stepMs:100});
+ return Object.freeze({
+  schema:DEMO_ENVIRONMENT_SESSION_SCHEMA,
+  sessionId,seed,
+  informationClass:'SIMULATED',basis:'simulated',
+  vehicle:Object.freeze({providerId:'zarc-ws1-virtual',model:FULL_METADATA.vehicleModel,fidelity:FULL_METADATA.fidelity,initialSpeedMps:ego.initialSpeedMps}),
+  ego:Object.freeze({initialSpeedMps:ego.initialSpeedMps}),
+  actorScript:frozenActors,
+  sensorConfigs:frozenSensors,
+  terrainChecksum:terrainIdentity(parseTerrainDeclaration(terrain)).checksum,
+  // Live orchestrator simulation-engine handle: admitted for scripted campaign
+  // execution and replay only; the session configuration above is immutable.
+  engine,
+  read(){
+   const frame=engine.snapshot();
+   return Object.freeze({status:frame.status,timeMs:frame.model.timeMs,
+    vehicle:Object.freeze(structuredClone(frame.model.vehicle)),actors:Object.freeze(frame.model.actors.map(a=>Object.freeze({...a})))});
+  },
+  createSensorSuite(){return createSensorSuite(frozenSensors,{seed:seed^0x5a5a});},
+  close(){if(engine.status==='running')engine.stop();engine.close();}
+ });
+}

@@ -1,0 +1,4 @@
+SDV-019 -- Implement application manifests.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Application manifests implemented as a validated declarative package model in validatePackage of lab/domain.mjs (apiVersion, identity, semver version, permissions, dependencies, capabilities, signals, protocol, license, ecuTypes; executable capabilities not admitted), schemas/extension.schema.json and sdk/sdk-manifest.json for the public SDK. Covered by tests/extension-sdk-v1.test.mjs.

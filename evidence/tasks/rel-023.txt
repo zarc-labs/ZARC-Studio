@@ -1,0 +1,4 @@
+REL-023 -- Generate standards applicability matrix.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Standards applicability matrix generated: requirements/standards-applicability.json is the controlled applicability record and docs/standards-applicability-matrix-phase-l.md is the Phase L candidate research matrix (2026-12-12) — explicitly a candidate, not an approved applicability decision, conformance claim, normative interpretation or certification; lab/standards-inventory.mjs and docs/agent04-standards-applicability.md carry the standards inventory and analysis; requirements/upstream-applicability.mjs provides the exact-byte-identity applicability view over upstream clauses.

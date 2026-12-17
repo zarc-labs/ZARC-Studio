@@ -1,0 +1,11 @@
+PKG-025 -- Test uninstallation.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Implementation: tools/update-management.mjs uninstall() (CLI `uninstall --root DIR`) removes the managed install layout (state.json + revisions/) and validates that no residue remains; unmanaged content and absent roots are refused with a stated reason.
+Test executed: node --test tests/pkg-025-uninstall.test.mjs -> tests 3, pass 3, fail 0:
+- "uninstallation removes the managed layout and validates no residue"
+- "uninstallation refuses unmanaged content and absent roots"
+- "a second run with the same inputs reproduces the recorded uninstall result" (deterministic reproduction requirement from the acceptance line)
+CLI run end-to-end in the temporary virtual install root (after the recorded apply/rollback cycle):
+- uninstall --root <tmp>/root -> {"status":"UNINSTALLED","residue":[],"residueValidated":true,"platformSigning":"NOT_SIGNED","acceptance":"NOT RUN"}; the root directory was then empty (ls returned nothing).
+Limitations: local/virtual install root uninstallation only; no platform package-removal or OS-level uninstall claim; acceptance NOT RUN; no physical hardware.

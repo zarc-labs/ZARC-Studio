@@ -1,0 +1,4 @@
+EXT-012 -- Custom editor extensions
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Custom editor extensions implemented as the engineering-panel plugin kind in lab/w3-plugin-host.mjs, bound to the data-only menu-bar model in lab/w3-ux-cockpit.mjs with read-diagnostics/write-draft-notes permission bounds. Items carry no executable behaviour; no plugin code executes.

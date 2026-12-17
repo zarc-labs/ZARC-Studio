@@ -1,0 +1,15 @@
+ACC-025 — Export the complete engineering project.
+PHASE 36 — FINAL END-TO-END ACCEPTANCE. Implementation record; not acceptance or qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Recorded: 2026-12-17
+
+Implemented artefacts:
+  - tools/project-sharing-package.mjs — complete engineering project export package.
+  - tests/project-sharing-package.test.mjs — export regression.
+  - tools/w3-delivery-package.mjs + tests/w3-delivery-package.test.mjs — delivery package export.
+  - cli/project-artifacts.mjs — artifact export surface.
+
+Reproduce:
+  node --test tests/project-sharing-package.test.mjs tests/w3-delivery-package.test.mjs
+
+Scope: this file records that the implementation for the task above exists at the revision stated. Per the task register rules in tools/tasks.py, IMPLEMENTED means code exists; it is not a TESTED verdict, not product acceptance and not physical qualification. Product acceptance remains NOT RUN until a reviewer executes the recorded commands and signs the result.

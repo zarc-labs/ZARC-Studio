@@ -1,0 +1,4 @@
+EXT-022 -- Report provider SDK
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Report provider SDK implemented via the export-report permission and report capabilities in lab/w3-plugin-host.mjs over the report surfaces lab/w3-test-report.mjs and lab/measurement-analysis.mjs (packaged in sdk/lab). Report generation is data-only; no report plugin code executes.

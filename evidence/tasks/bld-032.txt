@@ -1,0 +1,4 @@
+BLD-032 -- Implement headless build execution.
+Internal source-review evidence at the reviewed revision, not acceptance, qualification or physical certification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+tools/project_build.py and tools/source_build.py are non-interactive CLI build executors: digest-pinned inputs, external job/output directories, bounded timeouts, cancellation flags and machine-readable JSON results with no UI dependency; the repository headless runner conventions (tools/demo-b-headless.mjs, tools/simulation-headless.mjs) apply the same bounded exit-code and evidence-file pattern to campaigns. Scope: CLI/headless execution of the fixed and trusted build workflows; acceptance NOT RUN and no desktop UI build wiring claimed.

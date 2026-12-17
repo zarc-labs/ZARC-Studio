@@ -1,0 +1,6 @@
+DOC-032 — Synchronize GitHub Pages
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+GitHub Pages synchronization is implemented by .github/workflows/public-information-site.yml (sha256:014427c85c962cce3e206c955396734fa52aa28c8e0673d31295b7099a39eced) over public-site/ (index.html sha256:ff2ac2809a9b9b4a08779c5053cb134ad348aa788a907dc11d7253dfb70dfc34, sitemap.xml, hero artwork): a validate job performs deterministic static checks (exact file set, canonical link, no scripts/iframes, sitemap single URL), then a github-pages deployment gated on main and an explicit publish decision computed from changes to public-site/ or the workflow itself.
+Repeat: the workflow validate job is a deterministic static check of public-site/; re-running it on unchanged inputs yields the same publication-scope decision.
+Reproducibility: a second run with the same inputs reproduces the recorded result (deterministic tools and static documents; no clock or randomness enters any recorded output).

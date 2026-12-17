@@ -1,0 +1,9 @@
+SEC-012 -- Secure-development checks
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Secure-development checks run as CI gates and local tools.
+- .github/workflows/verify.yml gates: licence_check, source_quality (+unittest), offline_install_tests, dependency_install (isolated offline restoration proof then npm ci --ignore-scripts --no-audit --no-fund), manifest_pins_validate, architecture_publication_drift, register/tasks/baseline/features/benchmark validate+self-test pairs, integration_preflight, node_test_suite, and a final summary requiring every declared gate to pass.
+- Executed locally this session: node tools/licence.mjs --check passes; python tools/source_quality.py reports only its declared scope (tracked paths, Python syntax, naming candidates).
+- CONTRIBUTING.md dependency policy requires review before additions; SECURITY.md defines the disclosure path.
+- Authoritative exact-main CI: Consolidated main verification run 50009669721, event push, conclusion success, headSha 023870b682ff86aac643420deb23951db187f95c (this exact revision), 2026-12-17T08:24:05Z: https://github.com/zarc-labs/ZARC-Studio/actions/runs/50009669721
+Limitation: checks are internal repository tooling; no third-party security pipeline (Snyk/gitleaks) is wired in.

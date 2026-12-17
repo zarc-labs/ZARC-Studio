@@ -1,0 +1,5 @@
+CTL-011 — Hardware compatibility matrix
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Documentation verified: docs/hardware-compatibility-inventory.md, docs/host-support-matrix.md.
+Hardware compatibility is scoped to virtual targets only within the approved engineering boundary. Physical ECU deployment is excluded from the approved work package scope. Browser-node-loopback is the retained platform selection per architecture/platform-stack.json.

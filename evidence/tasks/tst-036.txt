@@ -1,0 +1,4 @@
+TST-036 -- Implement test evidence generation
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Test evidence generation implemented in lab/w3-test-execution.mjs collectEvidence which binds cases to outcomes and states provenance explicitly without asserting source digests. Evidence appendix carries recordCount, records array, and provenance note. Tests: tests/w3-test-execution.test.mjs validates evidence collection and provenance honesty.

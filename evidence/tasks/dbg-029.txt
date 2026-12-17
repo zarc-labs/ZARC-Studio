@@ -1,0 +1,16 @@
+DBG-029 -- Implement post-mortem debugging
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+
+Implementation locations:
+- lab/debug-checkpoints.mjs (new): admitted debug-checkpoint contract for VIRTUAL targets only. captureVirtualDebugCheckpoint() refuses non-virtual target classes with a stated reason, pins SHA-256 digests and sizes of bounded artifacts (WebCrypto globalThis.crypto.subtle; no new dependency) and starts cleanup at PENDING. validateCheckpointCleanup() moves a checkpoint to VERIFIED only on a performed cleanup with no residual state and confirmed verification, otherwise returning the stated PENDING reason. verifyCheckpointArtifacts() re-hashes supplied bytes against the pinned digests and refuses altered, missing, extra or resized artifacts.
+- diagnostics/lifecycle.mjs: recoverDebugState(session, stateSnapshot, checkpoint) now admits a compatible virtual checkpoint (closed record, matching profile, virtual target class, pinned SHA-256 artifact digests, cleanup VERIFIED) as VIRTUAL_POST_MORTEM_STATE_ADMITTED with snapshotAccepted true; without a checkpoint it still refuses with NO_ADMITTED_DEBUG_CHECKPOINT_CONTRACT, and a physical target is refused with PHYSICAL_TARGET_REQUIRES_HARDWARE_CHECKPOINT_CONTRACT. The lifecycle view admits pinned digests structurally and states that cryptographic re-hashing lives in lab/debug-checkpoints.mjs and is not performed there.
+- tests/postmortem-checkpoint.test.mjs (new): 6 tests covering capture, cleanup validation paths, digest re-verification refusals, physical refusal, admit path and refuse paths (profile mismatch, unverified cleanup, bad digest, garbage record).
+
+Commands run and results:
+- node --test tests/postmortem-checkpoint.test.mjs -> 6/6 pass
+- node --test tests/debug-coordination.test.mjs -> existing refusal-path tests still pass (no checkpoint supplied keeps the stated refusal)
+- python tools/architecture.py -> new lab module classified in the domain layer; no violation attributed to this task
+
+Honest limitations:
+- Virtual targets only; physical targets remain refused because no physical checkpoint contract exists. Admission is a contract check within this repository, not an authentication of any external debugger state, and the lifecycle view does not re-hash artifact bytes itself.

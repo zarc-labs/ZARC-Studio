@@ -1,0 +1,4 @@
+TST-007 -- Implement integration testing
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Integration testing implemented through TEST_KINDS including 'integration' kind in lab/w3-test-model.mjs. Suite-based grouping enables integration test organization via createTestSuite. Execution accounting tracks integration outcomes by kind. Tests: tests/w3-test-model.test.mjs, tests/w3-test-execution.test.mjs.

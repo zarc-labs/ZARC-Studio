@@ -1,0 +1,8 @@
+HW-008 -- Implement automotive microcontroller adapter interfaces.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Implementation: lab/hw-target-adapters.mjs defines AUTOMOTIVE_MCU_ADAPTER_INTERFACE (zarc-studio.automotive-mcu-adapter-interface/1) covering Cortex-M (m3/m4/m7/m33) and Cortex-R (r5/r52) variants, with per-operation honest implementation labels: identify, readCapabilities, requestVirtualExecution, requestRecovery, requestSafeState are virtual; flashFirmware and verifyOnHardware are declared refused with stated reasons citing HW-011/HW-026 (owner decision 12). createAutomotiveMcuAdapter provides the virtual implementation bound to registered synthetic MCU boards (lab/hw-board-registry.mjs); every adapter and interface statement carries vendorQualification NOT QUALIFIED and the explicit statement that no vendor qualification is claimed.
+Commands run (Windows, Git Bash, Node v24.22.1, from repository root):
+- node --test tests/hw-target-adapters.test.mjs -> 7 pass, 0 fail (includes negative cases: core/board mismatch, Cortex-A family on MCU board refused, refused physical operations enumerated).
+- python tools/architecture.py -> module classified, 0 violations for this task's files.
+Limitations: virtual surface only. No vendor toolchain, no vendor qualification, no physical MCU support; the interface definition is planning metadata, not a qualified automotive adapter.

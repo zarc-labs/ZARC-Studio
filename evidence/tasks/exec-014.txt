@@ -1,0 +1,3 @@
+EXEC-014 — Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Git history preserved throughout. Published tags retained. Controlled requirements register (requirements/register.json) unchanged in structure. Historical evidence files preserved in evidence/. No history rewrites or force-pushes performed.

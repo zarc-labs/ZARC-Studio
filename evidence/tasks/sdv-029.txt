@@ -1,0 +1,4 @@
+SDV-029 -- Evaluate Eclipse SDV interoperability.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Eclipse SDV interoperability evaluated as documented study in docs/competitive-benchmark-phase-b.md section 4.1 (S-CORE, OpenSOVD, TSF, LMOS) with the admission checklist in docs/interoperability.md and integration opportunities in sections 7 and 8 of the benchmark document. Evaluation is public-documentation based; no formal interoperability or compatibility claim is made.

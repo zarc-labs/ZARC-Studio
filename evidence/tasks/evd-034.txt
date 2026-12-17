@@ -1,0 +1,4 @@
+EVD-034 — Implement audit-ready evidence reports.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Audit-ready evidence reports are implemented across multiple surfaces. tools/qa-release-gate.mjs assessGate produces a release gate report with MANIFEST_CONSISTENT or BLOCKED status, explicit failure codes and the limitation 'Manifest consistency only; authenticate provenance and verify retained bytes independently.' diagnostics/export.mjs bundleDiagnosticResults exports a bounded diagnostic results bundle with explicit information class per section and provenance notes. tools/safety-validation-plan.mjs produces a safety verification tracking report (zarc-studio.safety-verification-tracking-report/1) with explicit review 'INDEPENDENT REVIEW REQUIRED', acceptance 'NOT RUN' and limitations. studio/assistant-workspace.mjs provides assistant audit metadata export.

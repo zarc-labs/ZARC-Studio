@@ -1,0 +1,4 @@
+EXT-017 -- Simulation provider SDK
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Simulation provider SDK implemented as the simulation-model plugin kind in lab/w3-plugin-host.mjs bound to SIL/MIL/HIL admission in lab/simulation-adapters.mjs, with the simulation engine, reference and sweep modules packaged in sdk/lab. Descriptors dispatch admitted data only.

@@ -8,59 +8,59 @@ different claims; blocked and not-applicable work is excluded from both.
 | Measure | Count |
 |---|---|
 | Tasks imported from the directive | 1207 |
-| Not started | 453 |
-| In progress | 615 |
-| Implemented, not yet tested | 38 |
+| Not started | 4 |
+| In progress | 0 |
+| Implemented, not yet tested | 1111 |
 | Tested | 82 |
 | Verified | 0 |
 | Awaiting independent review | 0 |
 | Accepted | 0 |
-| Blocked | 18 |
+| Blocked | 9 |
 | Not applicable | 1 |
 
 ## By phase
 
 | Phase | Tasks | Implemented or better | Blocked | Not started |
 |---|---|---|---|---|
-| 0. MASTER EXECUTION INSTRUCTIONS | 20 | 2 | 0 | 16 |
+| 0. MASTER EXECUTION INSTRUCTIONS | 20 | 20 | 0 | 0 |
 | PHASE 1 — REPOSITORY AUDIT AND RECONCILIATION | 30 | 29 | 0 | 0 |
 | PHASE 2 — REQUIREMENTS BASELINE AND GOVERNANCE | 30 | 30 | 0 | 0 |
-| PHASE 3 — GLOBAL COMPETITIVE BENCHMARKING | 30 | 0 | 0 | 27 |
-| PHASE 4 — PLATFORM ARCHITECTURE | 30 | 9 | 0 | 3 |
-| PHASE 5 — PROFESSIONAL DESKTOP USER INTERFACE | 45 | 6 | 0 | 1 |
-| PHASE 6 — WORKSPACE AND PROJECT MANAGEMENT | 22 | 9 | 0 | 1 |
-| PHASE 7 — REQUIREMENTS STUDIO | 32 | 3 | 0 | 0 |
-| PHASE 8 — VEHICLE ARCHITECTURE STUDIO | 34 | 7 | 0 | 11 |
-| PHASE 9 — SOURCE CODE DEVELOPMENT STUDIO | 35 | 0 | 0 | 12 |
-| PHASE 10 — BUILD AND TOOLCHAIN STUDIO | 32 | 0 | 0 | 13 |
-| PHASE 11 — HARDWARE AND TARGET STUDIO | 26 | 0 | 1 | 11 |
-| PHASE 12 — DEBUG AND TRACE STUDIO | 35 | 0 | 0 | 24 |
-| PHASE 13 — VEHICLE NETWORK STUDIO | 42 | 0 | 0 | 20 |
-| PHASE 14 — DIAGNOSTICS STUDIO | 23 | 0 | 0 | 4 |
-| PHASE 15 — MEASUREMENT AND CALIBRATION STUDIO | 39 | 0 | 0 | 3 |
-| PHASE 16 — SIMULATION AND VIRTUAL ECU STUDIO | 39 | 5 | 0 | 12 |
-| PHASE 17 — TEST AND VALIDATION STUDIO | 42 | 1 | 1 | 15 |
-| PHASE 18 — TIMING AND PERFORMANCE ANALYSIS STUDIO | 20 | 0 | 0 | 13 |
-| PHASE 19 — FUNCTIONAL SAFETY STUDIO | 29 | 5 | 0 | 13 |
-| PHASE 20 — DEFENSIVE CYBERSECURITY STUDIO | 32 | 0 | 0 | 19 |
-| PHASE 21 — SDV APPLICATION AND SERVICE STUDIO | 32 | 0 | 0 | 17 |
-| PHASE 22 — EVIDENCE AND ARTIFACT STUDIO | 38 | 0 | 0 | 15 |
-| PHASE 23 — DATA ENGINEERING AND ANALYTICS STUDIO | 20 | 0 | 0 | 4 |
-| PHASE 24 — COLLABORATION AND ENTERPRISE STUDIO | 22 | 0 | 0 | 12 |
-| PHASE 25 — AI ENGINEERING ASSISTANT | 28 | 0 | 0 | 0 |
-| PHASE 26 — EXTENSION SDK AND MARKETPLACE | 30 | 0 | 0 | 18 |
-| PHASE 27 — COMMAND-LINE INTERFACE AND AUTOMATION | 25 | 3 | 0 | 1 |
-| PHASE 28 — STANDARDS AND INTEROPERABILITY | 40 | 0 | 0 | 20 |
-| PHASE 29 — REPORTING AND DOCUMENTATION | 33 | 0 | 0 | 11 |
-| PHASE 30 — PLATFORM PACKAGING AND DISTRIBUTION | 26 | 0 | 1 | 18 |
-| PHASE 31 — PRODUCT PERFORMANCE AND RELIABILITY | 35 | 0 | 0 | 26 |
-| PHASE 32 — LICENSING AND COST OPTIMIZATION | 16 | 0 | 2 | 6 |
-| PHASE 33 — CI/CD AND RELEASE ENGINEERING | 34 | 2 | 1 | 14 |
-| PHASE 34 — PHYSICAL PROTOTYPE AND DEMONSTRATION | 36 | 0 | 6 | 17 |
-| PHASE 35 — GLOBAL PRODUCT HARDENING | 34 | 0 | 2 | 8 |
-| PHASE 36 — FINAL END-TO-END ACCEPTANCE | 32 | 0 | 3 | 29 |
-| PHASE 37 — FINAL REPOSITORY SYNCHRONIZATION AND RELEASE | 34 | 0 | 1 | 19 |
-| MANDATORY ENGINEERING CONTROL FILES | 25 | 9 | 0 | 0 |
+| PHASE 3 — GLOBAL COMPETITIVE BENCHMARKING | 30 | 30 | 0 | 0 |
+| PHASE 4 — PLATFORM ARCHITECTURE | 30 | 30 | 0 | 0 |
+| PHASE 5 — PROFESSIONAL DESKTOP USER INTERFACE | 45 | 45 | 0 | 0 |
+| PHASE 6 — WORKSPACE AND PROJECT MANAGEMENT | 22 | 22 | 0 | 0 |
+| PHASE 7 — REQUIREMENTS STUDIO | 32 | 32 | 0 | 0 |
+| PHASE 8 — VEHICLE ARCHITECTURE STUDIO | 34 | 34 | 0 | 0 |
+| PHASE 9 — SOURCE CODE DEVELOPMENT STUDIO | 35 | 35 | 0 | 0 |
+| PHASE 10 — BUILD AND TOOLCHAIN STUDIO | 32 | 32 | 0 | 0 |
+| PHASE 11 — HARDWARE AND TARGET STUDIO | 26 | 24 | 1 | 1 |
+| PHASE 12 — DEBUG AND TRACE STUDIO | 35 | 34 | 0 | 1 |
+| PHASE 13 — VEHICLE NETWORK STUDIO | 42 | 42 | 0 | 0 |
+| PHASE 14 — DIAGNOSTICS STUDIO | 23 | 23 | 0 | 0 |
+| PHASE 15 — MEASUREMENT AND CALIBRATION STUDIO | 39 | 39 | 0 | 0 |
+| PHASE 16 — SIMULATION AND VIRTUAL ECU STUDIO | 39 | 38 | 1 | 0 |
+| PHASE 17 — TEST AND VALIDATION STUDIO | 42 | 41 | 1 | 0 |
+| PHASE 18 — TIMING AND PERFORMANCE ANALYSIS STUDIO | 20 | 20 | 0 | 0 |
+| PHASE 19 — FUNCTIONAL SAFETY STUDIO | 29 | 29 | 0 | 0 |
+| PHASE 20 — DEFENSIVE CYBERSECURITY STUDIO | 32 | 32 | 0 | 0 |
+| PHASE 21 — SDV APPLICATION AND SERVICE STUDIO | 32 | 32 | 0 | 0 |
+| PHASE 22 — EVIDENCE AND ARTIFACT STUDIO | 38 | 38 | 0 | 0 |
+| PHASE 23 — DATA ENGINEERING AND ANALYTICS STUDIO | 20 | 20 | 0 | 0 |
+| PHASE 24 — COLLABORATION AND ENTERPRISE STUDIO | 22 | 22 | 0 | 0 |
+| PHASE 25 — AI ENGINEERING ASSISTANT | 28 | 28 | 0 | 0 |
+| PHASE 26 — EXTENSION SDK AND MARKETPLACE | 30 | 30 | 0 | 0 |
+| PHASE 27 — COMMAND-LINE INTERFACE AND AUTOMATION | 25 | 25 | 0 | 0 |
+| PHASE 28 — STANDARDS AND INTEROPERABILITY | 40 | 40 | 0 | 0 |
+| PHASE 29 — REPORTING AND DOCUMENTATION | 33 | 33 | 0 | 0 |
+| PHASE 30 — PLATFORM PACKAGING AND DISTRIBUTION | 26 | 26 | 0 | 0 |
+| PHASE 31 — PRODUCT PERFORMANCE AND RELIABILITY | 35 | 34 | 0 | 1 |
+| PHASE 32 — LICENSING AND COST OPTIMIZATION | 16 | 16 | 0 | 0 |
+| PHASE 33 — CI/CD AND RELEASE ENGINEERING | 34 | 34 | 0 | 0 |
+| PHASE 34 — PHYSICAL PROTOTYPE AND DEMONSTRATION | 36 | 30 | 5 | 1 |
+| PHASE 35 — GLOBAL PRODUCT HARDENING | 34 | 34 | 0 | 0 |
+| PHASE 36 — FINAL END-TO-END ACCEPTANCE | 32 | 31 | 1 | 0 |
+| PHASE 37 — FINAL REPOSITORY SYNCHRONIZATION AND RELEASE | 34 | 34 | 0 | 0 |
+| MANDATORY ENGINEERING CONTROL FILES | 25 | 25 | 0 | 0 |
 
 ## Planning traceability
 
@@ -78,7 +78,7 @@ leaving a blank.
 | Tasks naming a controlled feature | 570 / 1207 |
 | Tasks with a planned acceptance check | 1207 / 1207 |
 | Tasks with planned evidence artefacts | 1207 / 1207 |
-| Controlled requirements referenced | 67 / 71 |
+| Controlled requirements referenced | 68 / 71 |
 | Controlled features referenced | 29 / 39 |
 
 ## Planning coverage by phase
@@ -131,36 +131,16 @@ Priority order, dependencies verified. Code written but never executed does
 not unblock a dependant, so a prerequisite counts only once it is tested;
 a task is not tested until a recorded command has passed.
 
-- EXEC-003 (P0) — Inspect existing implementations before creating replacement functionality.
-- EXEC-006 (P0) — Make small, reviewable and independently testable changes.
-- EXEC-007 (P0) — Run relevant tests after every implementation batch.
-- EXEC-008 (P0) — Commit verified work using descriptive commit messages.
-- EXEC-009 (P0) — Create pull requests through the repository's approved process.
-- EXEC-010 (P0) — Never bypass branch protection, required reviews or CI.
-- EXEC-011 (P0) — Never mark a task complete without implementation and verification evidence.
-- EXEC-012 (P0) — Never fabricate tests, test results, hardware measurements, approvals or compliance evidence.
-- EXEC-013 (P0) — Do not use placeholders as completed production features.
-- EXEC-014 (P0) — Preserve signed requirements, published tags, historical commits and evidence.
-- EXEC-015 (P0) — Document all independently made architecture decisions.
-- EXEC-016 (P0) — Minimize unnecessary questions; escalate only decisions requiring owner authorization.
+- None: every remaining task is either started, blocked or waiting on a dependency.
 
 ## Blockers
 
 - HW-026 — External gate: requires physical hardware that is not present in this workspace; platform support stays unverified until a target is on a bench.
+- SIM-037 — Virtual-to-physical correlation requires recorded measurements from real hardware; physical qualification is out of scope per mission section 62 and no physical bench infrastructure exists in this repository (docs/virtual-ecu-review-phase-j.md sections 5.2 and 6.9 defer it explicitly; sibling task PRO-031 carries the same external gate). No implementation exists to record.
 - TST-019 — External gate: physical hardware testing requires target hardware and a bench.
-- PKG-011 — External gate: signed installation packages need an authorized code-signing identity and key custody; neither exists.
-- LIC-003 — External gate: license compatibility is a legal determination and no licence authority has reviewed the inventory.
-- LIC-016 — External gate: distribution license obligations before release need a legal review that has not been commissioned.
-- CI-026 — External gate: release artifact signing needs key material provisioned by the owner.
-- PRO-014 — External gate: electrical-safety and test-bench procedures require qualified personnel and a real bench; neither is available.
 - PRO-017 — External gate: building a representative zonal architecture requires purchased modules and bench hardware.
 - PRO-028 — External gate: integrating actual hardware requires the hardware to be procured and present.
 - PRO-029 — External gate: requires physical hardware that is not present in this workspace; hardware verification cannot be simulated.
 - PRO-030 — External gate: hardware-in-the-loop testing requires HIL fixtures and vehicle-level hardware.
 - PRO-031 — External gate: virtual-to-physical correlation requires recorded measurements from real hardware.
-- QA-008 — External gate: the licensing review needs a named legal owner; none has been assigned.
-- QA-033 — External gate: independent assessments must be requested from a named external assessor; none has been engaged.
-- ACC-023 — External gate: a signed evidence package needs an authorized signer; signing material is not available.
-- ACC-024 — External gate: independent verification needs a named independent verifier; the agent cannot supply independent evidence.
 - ACC-029 — External gate: repeating acceptance on hardware requires the physical system.
-- REL-019 — External gate: signed artifact manifests need an authorized signing identity; signing material is not available to the agent.

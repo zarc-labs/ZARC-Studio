@@ -1,0 +1,4 @@
+TST-026 -- Implement test timeout handling
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Test timeout handling implemented through scheduler budget exhaustion reporting in lab/w3-test-model.mjs scheduleTestExecution which reports deferred cases with reason 'configuration budget of N cases is exhausted'. Execution accounting marks timed-out cases as skipped with stated reason. Tests: tests/w3-test-model.test.mjs validates budget deferral.

@@ -1,0 +1,4 @@
+RST-002 -- Hierarchical requirements editing
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+draft-model.mjs implements parent/children hierarchy with cycle detection (validateDraft BFS dependency cycle). studio/requirements.mjs provides draftParent dropdown populated from records. tests/requirements-draft.test.mjs test 1 covers hierarchy depth, cycle refusal, missing parent refusal. tests/requirements-engineering-completion.test.mjs test 3 covers 300-record hierarchy roundtrip.

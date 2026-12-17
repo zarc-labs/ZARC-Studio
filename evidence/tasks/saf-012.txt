@@ -1,0 +1,8 @@
+SAF-012 -- Implement FMEA workflows.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Implementation: lab/safety-fmea.mjs (createSafetyFmea, validateSafetyFmea, addFailureMode, fmeaTable, riskTier). Failure-mode catalog with function/effect/cause structures and bounded scoring rules documented in the module header: S,O,D in 1..10; RPN=S*O*D; tiers LOW<=20, MEDIUM<=100, HIGH<=300, else CRITICAL; ranking by RPN desc then id; detection priority by D asc, S desc, then id.
+Tests: tests/safety-fmea.test.mjs (SAF-012 cases with hand-computed expectations: RPN 7*5*3=105 -> HIGH; ranking FM-A(729) > FM-C(81) > FM-B(8); detection priority FM-C(1) < FM-B(2) < FM-A(9)).
+Commands: node --test tests/safety-fmea.test.mjs -> 5 tests, 5 passed, 0 failed. python tools/architecture.py -> 14 layers, 864 classified files, 1463 edges, exit 0 with the module classified in the domain layer of architecture/boundaries.json; --self-test -> 27 negative cases rejected.
+Refusals verified by tests: scores outside 1..10, duplicate or lowercase ids, forged approval fields, stale revisions, unsupported schema, invalid analysis identity.
+Limitations: internal bounded FMEA exercise on virtual data. The scoring rules are an internal convention, not the ISO 26262-3 risk ranking. Not certification, not ISO 26262 conformance. Physical qualification is out of scope.

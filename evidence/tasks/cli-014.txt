@@ -1,0 +1,4 @@
+CLI-014 -- Evidence export commands
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Evidence export commands implemented as tools/w3-evidence-collect.mjs (runs named test files for real, admits bounded test-evidence records into the W3 data store and writes the canonical store export) and the collaboration export surfaces in cli/collaboration.mjs and services/collaboration.mjs exportProject.

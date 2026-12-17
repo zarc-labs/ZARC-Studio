@@ -1,0 +1,10 @@
+CI-029 -- Verify CI permissions are least privilege
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+CI permissions were audited for least privilege this session.
+- All 23 workflow files in .github/workflows/ declare workflow-level permissions: contents: read (grep audit at revision 023870b682ff86aac643420deb23951db187f95c).
+- Every checkout step sets persist-credentials: false (24 occurrences across the 22 files that check out code; main-verification-pilot.yml performs no checkout).
+- No workflow references the secrets.* context (zero grep hits).
+- The only permission escalations: public-information-site.yml publish job (pages: write, id-token: write - required for Pages publishing and gated by its publication-scope selection step) and actual-renode-measurement (actions: read - read-only).
+- runtime-bridge.yml narrows further per job.
+Conclusion: CI tokens are read-only by default with a single scoped, justified escalation; verified by direct audit, not assumed.

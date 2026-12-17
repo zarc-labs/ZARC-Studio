@@ -1,0 +1,4 @@
+SDV-015 -- Implement application dependency management.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Application dependency management implemented in lab/domain.mjs (requires prerequisite graph with duplicate and cycle rejection; package dependency fields), lab/w3-project-lifecycle.mjs (dependency resolution over explicit external asset references with version compatibility) and lab/extension-lifecycle.mjs (version coexistence adapters). Covered by tests/w3-project-lifecycle.test.mjs.

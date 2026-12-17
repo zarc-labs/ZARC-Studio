@@ -1,0 +1,4 @@
+PRJ-003 -- Import external projects
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Multiple admission paths: desktop/native-documents.mjs (.zarc-project/.zarc-workspace native handoff with strict kind/limit validation), services/storage.mjs (readPortableProjectFile/readPortableWorkspaceFile), lab/project.mjs (parseProject version-1 admission), studio/app.mjs switchProject(parseProject(data)). Covered by tests/native-documents.test.mjs, tests/project.test.mjs, tests/storage.test.mjs, tests/native-project-switch.test.mjs.

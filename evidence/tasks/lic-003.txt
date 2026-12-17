@@ -1,0 +1,10 @@
+LIC-003 -- Validate license compatibility.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Executable license-compatibility validation implemented in tools/licence-compatibility.mjs (evaluateLicenceExpression over the committed dependency inventory from tools/licence.mjs; project licence Apache-2.0; compatibilityClass compatible or incompatible-pending-review; deterministic artefact evidence/license-compatibility-report.json; CLI default/--write/--check). SPDX-style compatibility logic is executed, not asserted.
+Commands run:
+- node tools/licence-compatibility.mjs --write -- wrote evidence/license-compatibility-report.json
+- node tools/licence-compatibility.mjs --check -- exit 0, stored artefact matches fresh computation
+- node --test tests/licence-compatibility.test.mjs -- all tests passed
+Findings (honest): the mechanical scan classifies the current inventory (Apache-2.0 direct and transitive) as compatible for redistribution of this repository's own Apache-2.0 code.
+Limitations: mechanical compatibility check only; a legal determination remains with a named legal authority, which has not been engaged. The report states this explicitly.

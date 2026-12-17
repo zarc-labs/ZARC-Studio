@@ -1,0 +1,9 @@
+CI-021 -- Implement reproducibility gates
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Reproducibility gates are implemented through deterministic packaging.
+- tools/w3-delivery-package.mjs (npm run package): the same tracked tree and revision always produce byte-identical output - entries sorted by POSIX name, ZIP store method with a fixed 1980-01-01 timestamp, no run clock, host name or path in the archive; --verify (npm run package:verify) re-verifies the newest dist/ artifacts.
+- tools/w3-delivery-sbom.mjs is likewise clock-free and deterministic (sorted components).
+- tests/w3-delivery-package.test.mjs and tests/w3-delivery-platform-support.test.mjs executed in isolation this session: 14 passed, 0 failed. The full suite is gated by npm test; Authoritative exact-main CI: Consolidated main verification run 50009669721, event push, conclusion success, headSha 023870b682ff86aac643420deb23951db187f95c (this exact revision), 2026-12-17T08:24:05Z: https://github.com/zarc-labs/ZARC-Studio/actions/runs/50009669721
+- tools/de-test-manifest.mjs and evidence/test-manifest.json record executed suites.
+Limitation: the real-tree packaging case is load-sensitive locally (one concurrent full-suite failure; isolated re-run passed); the exact-main CI run passed the same gate.

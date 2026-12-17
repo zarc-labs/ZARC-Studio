@@ -1,0 +1,20 @@
+ACC-017 — Execute authorized diagnostic verification.
+PHASE 36 — FINAL END-TO-END ACCEPTANCE. Implementation record; not acceptance or qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Recorded: 2026-12-17
+
+Implemented artefacts:
+  - lab/comm-uds.mjs, lab/comm-doip.mjs, lab/comm-faults.mjs, diagnostics/ — authorized diagnostic implementation.
+  - tests/diagnostic-lifecycle.test.mjs, tests/diagnostic-session.test.mjs, tests/diagnostic-virtual.test.mjs, tests/diagnostic-injection-recovery.test.mjs, tests/diagnostic-fault-tree.test.mjs — diagnostic regression.
+  - tests/test_diagnostic_odx.py — bounded offline ODX/PDX metadata fixtures.
+  - tools/native_debug_session.py — debug session workflow.
+
+Reproduce:
+  node --test tests/diagnostic-lifecycle.test.mjs tests/diagnostic-session.test.mjs tests/diagnostic-virtual.test.mjs tests/diagnostic-fault-tree.test.mjs
+  python -B -m unittest tests.test_diagnostic_odx -v
+
+Executed locally at this revision: python -B -m unittest tests.test_diagnostic_odx: OK at this revision.
+
+Note: Authorization gates are part of the diagnostic model; no physical actuation is claimed.
+
+Scope: this file records that the implementation for the task above exists at the revision stated. Per the task register rules in tools/tasks.py, IMPLEMENTED means code exists; it is not a TESTED verdict, not product acceptance and not physical qualification. Product acceptance remains NOT RUN until a reviewer executes the recorded commands and signs the result.

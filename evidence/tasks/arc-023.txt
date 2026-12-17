@@ -1,0 +1,4 @@
+ARC-023 -- Cross-platform abstraction
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Browser/Node split defined as the primary abstraction boundary per architecture/platform-stack.json selection browser-node-loopback. Toolchain pins (node 22, python 3.12, ubuntu-latest) documented in platform-stack.json. Host support matrix in docs/host-support-matrix.md and docs/host-support-matrix-report.md. Platform support declaration in docs/platform-support-declaration.json. Hardware compatibility inventory in docs/hardware-compatibility-inventory.md. Native workspace docs in docs/wp03-native-*. OS independence maintained where practical through hardware-independent abstractions.

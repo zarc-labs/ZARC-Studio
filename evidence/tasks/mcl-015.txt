@@ -1,0 +1,4 @@
+MCL-015 -- Implement derived mathematical signals.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Derived mathematical signals implemented in lab/measurement-analysis.mjs deriveSeries/deriveMeasurement and deriveExpression/deriveMeasurementExpression over admitted signal series. Covered by tests/measurement-analysis.test.mjs.

@@ -1,0 +1,8 @@
+HW-017 -- Implement USB and supported device discovery.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Implementation: lab/hw-device-discovery.mjs provides a virtual device discovery surface over a declared synthetic inventory: createSyntheticDeviceInventory (bounded, closed virtual device class vocabulary: virtual-can-adapter, virtual-debug-probe, virtual-serial-console, virtual-block-storage, virtual-network-interface), discoverDevices (deterministic sorted enumeration of declared devices only, honest scope statement), resolveDevice (undeclared devices refused with unknown-identifier), attachDevice (bounded append; duplicates/overruns refused) and discoverPhysicalDevices (always refuses with the stated owner-decision reason). No USB stack, host enumeration or physical probe is touched.
+Commands run (Windows, Git Bash, Node v24.22.1, from repository root):
+- node --test tests/hw-device-discovery.test.mjs -> 6 pass, 0 fail (includes negative cases: undeclared device refused, undeclared class refused, physical device refused, duplicate/overrun refusals, physical discovery refusal).
+- python tools/architecture.py -> module classified, 0 violations for this task's files.
+Limitations: synthetic declarations only. Real USB device discovery (enumeration, descriptors, hotplug) is not implemented and not claimed; physical device discovery remains excluded per owner decision 12.

@@ -1,0 +1,4 @@
+CLI-012 -- Measurement processing commands
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Measurement processing commands implemented in cli/main.mjs (p01 inspect/compare over imported P01 measurement campaigns with bounded inputs and digest pinning) and the measurement tooling tools/measurement-inspect.mjs, tools/measurement-archive.mjs and tools/measurement-csv-verify.py over lab/measurement.mjs and lab/measurement-analysis.mjs.

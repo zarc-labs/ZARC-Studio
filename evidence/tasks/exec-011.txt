@@ -1,0 +1,3 @@
+EXEC-011 — Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Task status transitions require corresponding evidence files in evidence/tasks/. Expected evidence paths are declared per task in requirements/tasks.json. No task marked TESTED or VERIFIED without recorded evidence. Product acceptance remains NOT RUN; owner approval is null.

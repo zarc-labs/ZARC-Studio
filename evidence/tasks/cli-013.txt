@@ -1,0 +1,4 @@
+CLI-013 -- Reporting commands
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Reporting commands implemented in cli/main.mjs (architecture report, delivery preview, p01 campaign summaries and comparisons as bounded JSON reports) and tools/w3-test-run.mjs deterministic report publication; report generators in lab/w3-test-report.mjs and lab/measurement-analysis.mjs.

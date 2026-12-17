@@ -1,0 +1,4 @@
+STD-011 -- ISO 14229 family
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Virtual UDS diagnostic service simulator in lab/comm-uds.mjs (session control, security access, tester present, routine control, DTC and transfer-data subsets with negative responses). Covered by tests/comm-modules.test.mjs UDS checks. In-process only; no physical ECU and no conformance claim.

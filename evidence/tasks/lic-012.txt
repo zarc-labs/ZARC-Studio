@@ -1,0 +1,4 @@
+LIC-012 -- Avoid mandatory subscription dependencies.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+docs/licences.md inventory shows only local permissively licensed dependencies; no subscription service is required; tools/licence-policy.mjs default-deny blocks undisclosed licensing.

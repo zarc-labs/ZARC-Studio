@@ -1,0 +1,8 @@
+HW-005 -- Implement ARM Cortex-A support adapters.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Implementation: lab/hw-target-adapters.mjs adds the virtual 'arm-cortex-a' adapter family (cores cortex-a53/a72/a78ae, MMU required). createTargetAdapter binds an adapter to a registered synthetic board from lab/hw-board-registry.mjs (HW-019), declares the closed virtual capability vocabulary, and refuses physical claims: requestPhysicalExecution always refuses with the owner-decision reason (docs/governance/owner-decisions-2026-12-17.md decision 12; HW-011/HW-026 remain open). assertVirtualOnly returns the honest virtual-only statement; execution and vendor qualification stay NOT RUN / NOT QUALIFIED.
+Commands run (Windows, Git Bash, Node v24.22.1, from repository root):
+- node --test tests/hw-target-adapters.test.mjs -> 7 pass, 0 fail (includes negative cases: unknown family/core, unbound board, board/core mismatch, physical execution refusal).
+- python tools/architecture.py -> lab/hw-target-adapters.mjs classified in the domain layer, 0 violations for this module (remaining manifest violations belong to concurrent non-hardware work, not this task).
+Limitations: virtual surface only. No physical Cortex-A silicon, board, emulator execution or qualification is claimed; no firmware is executed or flashed by these adapters.

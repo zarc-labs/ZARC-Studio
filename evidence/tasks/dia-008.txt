@@ -1,0 +1,4 @@
+DIA-008 -- Implement diagnostic trouble code interpretation.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+diagnostics/dtc.mjs validateDtcCode/createDtcMemory; diagnostics/review.mjs faults operations.

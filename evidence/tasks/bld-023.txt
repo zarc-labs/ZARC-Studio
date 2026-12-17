@@ -1,0 +1,10 @@
+BLD-023 -- Implement artifact browsing.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+
+Implementation: new tools/artifact_browser.py. Browsing/explorer surface over a retained-artifact ledger (schema zarc-studio.artifact-ledger/1: id, relative path, bytes, SHA-256 pin, provenance). `ArtifactBrowser.listing()` presents every retained artifact with digest, size and provenance; `read(id, limit)` performs a bounded read (16 MiB ceiling, per-artifact recorded size) that re-verifies the ledger pin and refuses mismatches; `verify()` reconciles every entry (matched/missing/mismatched). Ledger validation refuses schema drift, path escape (absolute paths, drive letters, `..`), duplicate ids, unpinned digests, missing provenance and oversized ledgers (1 MiB, 512 artifacts).
+
+Commands run (2026-12-17) and results:
+- `python tests/test_artifact_browser.py` — 6 tests OK: listing presents digests/sizes/provenance (acceptance NOT RUN); bounded read returns verified bytes and refuses over-limit/unknown ids; tampered artifact refused on read and reported mismatched by verify; missing artifact reported; path escape, short digest and foreign schema refused; full MATCHED verification.
+
+Limitations: ledger-driven browsing of locally retained build artifacts only; no archive formats, no remote artifact stores, no content qualification; acceptance NOT RUN, no physical hardware.

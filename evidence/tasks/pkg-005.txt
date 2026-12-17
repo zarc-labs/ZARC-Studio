@@ -1,0 +1,4 @@
+PKG-005 -- Implement Windows portable distribution.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Portable Windows distribution implemented as the deterministic source distribution of tools/w3-delivery-package.mjs: zarc-studio-<version>-<revision12>-source.zip plus manifest and SHA256SUMS, extracted and run on Windows from a clean checkout with the documented user-level path npm ci --ignore-scripts then npm start (docs/getting-started.md, docs/developer-guide.md, public-site/index.html "Installation and distribution" panel). The archive is byte-identical for the same tracked tree and revision (stored ZIP, fixed 1980-01-01 timestamps, no run clock, host name or path) and re-verifiable with --verify. No installer, no elevation, unsigned and not qualified; tests/w3-delivery-package.test.mjs covers the packaging.

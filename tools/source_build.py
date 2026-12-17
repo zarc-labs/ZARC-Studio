@@ -8,6 +8,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -177,6 +178,71 @@ def verify_cmake_fixture(compiler, variant, jobs):
             "acceptance": "NOT RUN"}
 
 
+CARGO_MANIFEST = ("[package]\n"
+                  "name = \"zarc_fixture\"\n"
+                  "version = \"0.1.0\"\n"
+                  "edition = \"2021\"\n"
+                  "\n"
+                  "[lib]\n"
+                  "crate-type = [\"rlib\"]\n"
+                  "path = \"src/lib.rs\"\n").encode("utf-8")
+CARGO_LIB = (b"pub fn zarc_example_add(a: i32, b: i32) -> i32 {\n"
+             b"    a + b\n"
+             b"}\n")
+MAX_CARGO_TIMEOUT = 300
+
+
+def cargo_fixture(variant):
+    """Build the fixed synthetic Rust fixture offline through Cargo in a temp directory.
+    The crate has no dependencies, so --offline needs no registry and touches no network."""
+    if variant not in ("debug", "release"):
+        raise ValueError("Unsupported fixture profile")
+    cargo = shutil.which("cargo")
+    if not cargo:
+        raise RuntimeError("Cargo not installed; Rust fixture NOT RUN")
+    rustc = shutil.which("rustc")
+    with tempfile.TemporaryDirectory(prefix="zarc-cargo-build-") as directory:
+        root = Path(directory)
+        (root / "src").mkdir()
+        (root / "Cargo.toml").write_bytes(CARGO_MANIFEST)
+        (root / "src" / "lib.rs").write_bytes(CARGO_LIB)
+        command = [cargo, "build", "--offline"]
+        if variant == "release":
+            command.append("--release")
+        environment = dict(os.environ, CARGO_NET_OFFLINE="true")
+        result = subprocess.run(command, cwd=root, stdin=subprocess.DEVNULL, env=environment,
+                                capture_output=True, timeout=MAX_CARGO_TIMEOUT, check=False)
+        if result.returncode:
+            raise RuntimeError("Cargo build failed: " +
+                               result.stderr[:4096].decode("utf-8", "replace"))
+        profile = "release" if variant == "release" else "debug"
+        libraries = sorted((root / "target" / profile).glob("*.rlib"))
+        if len(libraries) != 1:
+            raise RuntimeError("Expected exactly one fixture rlib, found %d" % len(libraries))
+        artifact = libraries[0].read_bytes()
+        if not artifact or len(artifact) > 64 * 1024 * 1024:
+            raise RuntimeError("Invalid fixture artifact")
+        return {"schema": 1, "profile": "fixed-synthetic-cargo-rlib",
+                "cargoVersion": tool_version(cargo), "rustcVersion": tool_version(rustc),
+                "variant": variant, "offline": True,
+                "cargoManifestSha256": digest(CARGO_MANIFEST),
+                "sourceSha256": digest(CARGO_LIB),
+                "artifactName": libraries[0].name, "artifactSha256": digest(artifact),
+                "artifactBytes": len(artifact),
+                "acceptance": "NOT RUN", "physicalHardware": False}
+
+
+def verify_cargo_fixture(variant):
+    """Rebuild the fixed Rust fixture; rlib digests are recorded as an observation only,
+    since an rlib may embed compiler metadata that is not asserted to be stable."""
+    first = cargo_fixture(variant)
+    second = cargo_fixture(variant)
+    return {"schema": 1, "profile": "fixed-synthetic-cargo-rebuild",
+            "first": first, "second": second,
+            "identicalRlib": first["artifactSha256"] == second["artifactSha256"],
+            "acceptance": "NOT RUN"}
+
+
 DEBUG_FIXTURE = b"""static int fixture_point(int value) {
     return value + 1;
 }
@@ -250,6 +316,12 @@ def main():
     debug = sub.add_parser("debug-fixture")
     debug.add_argument("--compiler", choices=("gcc", "clang"), required=True)
     debug.add_argument("--authorize-local-debug", action="store_true", required=True)
+    cargo_build = sub.add_parser("cargo-fixture")
+    cargo_build.add_argument("--variant", choices=("debug", "release"), required=True)
+    cargo_build.add_argument("--authorize-local-toolchain", action="store_true", required=True)
+    cargo_repeat = sub.add_parser("verify-cargo-fixture")
+    cargo_repeat.add_argument("--variant", choices=("debug", "release"), required=True)
+    cargo_repeat.add_argument("--authorize-local-toolchain", action="store_true", required=True)
     args = parser.parse_args()
     try:
         if args.action == "discover":
@@ -262,6 +334,10 @@ def main():
             result = verify_cmake_fixture(args.compiler, args.variant, args.jobs)
         elif args.action == "debug-fixture":
             result = debug_fixture(args.compiler)
+        elif args.action == "cargo-fixture":
+            result = cargo_fixture(args.variant)
+        elif args.action == "verify-cargo-fixture":
+            result = verify_cargo_fixture(args.variant)
         else:
             result = build_fixture(args.compiler, args.variant)
         print(json.dumps(result, indent=2, sort_keys=True))

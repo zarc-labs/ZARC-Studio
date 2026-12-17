@@ -1,0 +1,4 @@
+RST-011 -- Implement traceability matrix visualization.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+studio/requirements.mjs renders the traceability coverage dashboard with filter controls; requirements/trace-model.mjs exportCsv() exports the matrix.

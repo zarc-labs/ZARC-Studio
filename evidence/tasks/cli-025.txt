@@ -1,0 +1,4 @@
+CLI-025 -- GUI and CLI share underlying engineering services
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Shared-service guarantee implemented by construction: cli/main.mjs imports the same admitted core and domain services as the GUI (lab/domain.mjs, lab/project.mjs, lab/architecture-model.mjs, lab/measurement.mjs, lab/extension-sdk-v1.mjs, core/source-workbench.mjs) used by studio/ modules; recorded in docs/agent02-engineering-cli.md and sdk/DEVELOPER-GUIDE.md. Both surfaces present identical validation semantics; no CLI-only engineering logic exists.

@@ -38,6 +38,11 @@ export function parseDbcProfile(text){
       if(!message)fail(n,"signal before message");
       const start=Number(m[2]),length=Number(m[3]),factor=Number(m[6]),offset=Number(m[7]),min=Number(m[8]),max=Number(m[9]);
       const receivers=m[11].split(/\s*,\s*/);
+      // DBC byte-order flag (m[4], from `start|length@order sign`): per the
+      // Vector/CANdb++ text convention @0 = Motorola (big-endian) and
+      // @1 = Intel (little-endian). This bounded profile is little-endian only:
+      // it admits @1 (labelled byteOrder:"intel" below) and refuses @0. Do NOT
+      // invert the flag (matches ZARC studio_provider_inputs.py and the C codec).
       if(m[4]!=="1")fail(n,"Motorola byte order unsupported");
       if(length<1||start+length>message.dlc*8||!Number.isFinite(factor)||factor===0||![offset,min,max].every(Number.isFinite)||min>max||receivers.length>128||new Set(receivers).size!==receivers.length||receivers.some(x=>!nodeOk(x))||message.signals.some(x=>x.name===m[1])||++total>512)fail(n,"invalid signal, bounds, receiver or capacity");
       for(let bit=start;bit<start+length;bit++){if(used.has(bit))fail(n,"overlapping signal");used.add(bit);}

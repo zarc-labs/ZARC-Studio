@@ -1,0 +1,4 @@
+MCL-005 -- Implement gauges.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Gauges implemented in lab/instruments.mjs gaugeView (S30-07): a bounded needle/bar gauge over the latest retained sample with declared or observed scale basis and explicit out-of-range reporting; mountInstrumentation renders an accessible meter element. Covered by tests/signal-views.test.mjs and the instrumentation panel tests.

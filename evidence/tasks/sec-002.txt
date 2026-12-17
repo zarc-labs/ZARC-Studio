@@ -1,0 +1,9 @@
+SEC-002 -- Studio asset inventory
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Software asset inventory is derived from the admitted dependency inventory and the classified source tree.
+- docs/software-bill-of-materials.json: component inventory (componentCount 1: babylonjs 7.54.3) with rootLicense Apache-2.0, lockfileVersion 3 and lockfileSha256 6b5387086808b8c495f184d898b0b305312dd6fb61a61bdbdaccc5bb89d990ca; generatedBy tools/w3-delivery-sbom.mjs.
+- Executed this session: node tools/w3-delivery-sbom.mjs prints the deterministic inventory from package-lock.json.
+- Source-asset inventory: python tools/architecture.py executed this session reports 14 layers, 736 classified files, 1295 edges; publication consistent.
+- lab/package-discovery.mjs discovers project packages for admission.
+Limitation: a formal cybersecurity asset register with named owners is not implemented; the inventory covers software/dependency assets and classified source assets.

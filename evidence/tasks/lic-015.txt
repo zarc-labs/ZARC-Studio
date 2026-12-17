@@ -1,0 +1,8 @@
+LIC-015 -- Create a total-cost-of-ownership comparison methodology.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Methodology artefact written to docs/licensing/tco-comparison-methodology.md (cost categories, inputs, horizon and discounting, annuity/NPV/annualised formula definitions, deterministic ranking rules) with an executable domain implementation in lab/tco-model.mjs (schema zarc-studio.tco-model/1; validateTcoOption, optionTco, compareTco with 1-8 same-currency options and estimate class "PLANNING ESTIMATE - not a quotation and not a procurement commitment"). lab/tco-model.mjs classified in architecture/boundaries.json domain layer.
+Commands run:
+- node --test tests/tco-model.test.mjs -- all tests passed (validation refusals, undiscounted and discounted arithmetic, deterministic ranking, currency mismatch refusal)
+- node comparison runs of compareTco at rates 0, 0.08 and 0.12 produced the worked-example numbers reproduced verbatim in the document (e.g. rate 0.08, horizon 5: option-b NPV 39732.93 annualized 7946.59; option-a NPV 49945.33 annualized 9989.07)
+Limitations: the worked example uses synthetic planning inputs, not procurement figures; the model excludes risk, tax, inflation, residual value and staff time; outputs are planning estimates only.

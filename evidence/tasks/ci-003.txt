@@ -1,0 +1,7 @@
+CI-003 -- Implement formatting checks
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Formatting and source-hygiene checks are implemented as the source_quality gate.
+- python tools/source_quality.py (verify.yml gate source_quality): checks portable tracked paths, reserved Windows device names, invalid path characters, Python syntax via ast/tokenize, and reports naming candidates for caller review. Executed this session; output scope: "Tracked checkout paths and Python syntax; naming candidates require caller review."
+- Its unittest gate source_quality_tests runs in verify.yml; the exact-main run above passed both.
+Limitation: there is no JS/TS prettier or eslint formatting gate; formatting enforcement covers Python syntax plus path and naming hygiene only. This is stated honestly rather than claimed as full-repo formatting.

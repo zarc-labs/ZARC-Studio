@@ -1,0 +1,7 @@
+PER-016 — Measure simulation performance
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: tools/de-scenario-budget-benchmark.mjs runs the maximum bounded reference-model sweep (lab/simulation-sweep.mjs SWEEP_LIMITS: up to 32 runs, 10,000 total steps, 32 axis values) at the declared ceilings against a declared budget; tools/simulation-headless.mjs executes bounded offline scenarios (2 MB cap) through the reference provider; the reference campaign measures simulation step time per architecture.
+Recorded runs: evidence/w6-scenario-budget-20261216.json (wallClockMs, deterministic, budget), evidence/w2-reference-performance-20261216.json.
+Tests: node --test tests/w3-perf-benchmarks.test.mjs tests/reference-performance.test.mjs.
+Scope: offline simulated reference model only; no hardware, ECU or physical qualification.

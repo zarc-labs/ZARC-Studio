@@ -1,0 +1,5 @@
+CTL-018 — Risk register
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Documentation verified: docs/risks.md.
+Key risks tracked: DNS resolution blocking full checkout in CI environments, external hardware dependencies for physical qualification, legal review pending for licensing, independent assessment required for formal verification. No unmanaged software risks identified at current baseline.

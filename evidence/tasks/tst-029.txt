@@ -1,0 +1,4 @@
+TST-029 -- Implement pass/fail/blocked/error/not-run states
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Five-state model implemented in lab/w3-test-execution.mjs OUTCOME_STATES=['passed','failed','errored','skipped']. Skipped serves as not-run/blocked with mandatory reason. Errored distinguished from failed. Execution totals track all five states. Tests: tests/w3-test-execution.test.mjs validates state enumeration and skipped reason enforcement.

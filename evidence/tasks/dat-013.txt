@@ -1,0 +1,4 @@
+DAT-013 -- Implement data quality checks.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+lab/measurement.mjs QUALITY vocabulary (valid/invalid/stale/missing/unavailable/disconnected/unknown/unverified); lab/measurement-analysis.mjs filterMeasurement(quality).

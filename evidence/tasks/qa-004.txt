@@ -1,0 +1,23 @@
+QA-004 — Perform accessibility review.
+PHASE 35 — GLOBAL PRODUCT HARDENING. Implementation record; not acceptance or qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Recorded: 2026-12-17
+
+Implemented artefacts:
+  - lab/accessibility-model.mjs — labels, focus order, text scale, reduced motion, status encoding.
+  - tools/accessibility-browser.mjs — browser accessibility scan.
+  - tests/ux-accessibility.test.mjs, tests/wp06-accessibility.test.mjs — accessibility regression.
+  - docs/wp06-accessibility-matrix.md — WCAG 2.2 criterion matrix.
+  - docs/wp06-accessibility-report.md, docs/wp06-manual-qualification.md — report and repeatable manual qualification protocol.
+  - .github/workflows/wp06-accessibility.yml — CI accessibility workflow.
+
+Reproduce:
+  node --test tests/ux-accessibility.test.mjs tests/wp06-accessibility.test.mjs
+
+Recorded evidence already in this repository:
+  - docs/wp06-accessibility-report.md
+  - docs/wp06-manual-qualification.md
+
+Note: Manual qualification protocol is a procedure (NOT RUN by definition until executed with assistive technology); the automated model and regression suites are the implemented review.
+
+Scope: this file records that the implementation for the task above exists at the revision stated. Per the task register rules in tools/tasks.py, IMPLEMENTED means code exists; it is not a TESTED verdict, not product acceptance and not physical qualification. Product acceptance remains NOT RUN until a reviewer executes the recorded commands and signs the result.

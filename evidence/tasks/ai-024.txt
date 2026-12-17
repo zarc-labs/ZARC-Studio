@@ -1,0 +1,4 @@
+AI-024 -- Prevent autonomous approval of safety and verification evidence
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Prevention implemented by absence of any safety/evidence acceptance adapter: model output is advisory text with no execution or attestation tools (core/assistant-engineering.mjs header, core/assistant-policy.mjs validateOutput); applied changes record UNVERIFIED_ASSISTANCE provenance only. Independent security acceptance remains outstanding.

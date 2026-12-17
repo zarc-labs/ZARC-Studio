@@ -1,0 +1,4 @@
+PRJ-016 -- Portable relative paths
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+core/portable-project-paths.mjs declaration-only module. CLI at cli/project-paths.mjs. Labeled tests: tests/project-paths.test.mjs (3 PRJ-016 tests incl. CLI refusal). docs/project-portable-paths.md present.

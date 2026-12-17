@@ -1,0 +1,4 @@
+NET-009 -- Implement Automotive Ethernet support.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+lab/comm-transports.mjs PROTOCOL_FEASIBILITY records Automotive Ethernet PARTIAL; lab/w3-ee-architectures.mjs network view and switch policies model the Ethernet domain. Partial implementation; no conformance claim.

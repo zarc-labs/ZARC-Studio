@@ -129,7 +129,7 @@ test('self-test rejects every mutation class', () => {
 test('the recorded snapshot and report agree with this repository', () => {
   const result = run(repo);
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /380 requirements; 46 clauses; 54 needs; 131 vocabulary entries/);
+  assert.match(result.stdout, /382 requirements; 46 clauses; 54 needs; 132 vocabulary entries/);
   assert.match(result.stdout, /approval PENDING/);
   assert.match(result.stdout, /report consistent/);
 });

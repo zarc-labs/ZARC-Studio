@@ -1,0 +1,6 @@
+PER-027 — Implement robust process failure handling
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: runtime/bridge.py Runner handles Cancelled, Deadline and CommandFailed outcomes without swallowing them; core/contracts.mjs enforces operation deadlines and emits operation.timeout while keeping cleanup flags visible; lab/w3-reliability-runtime.mjs provides cooperative cancellation tokens, degradation visibility and diagnosable failure paths; tools/de-startup-benchmark.mjs and the wp09 host benchmarks use explicit timeout guards and refuse loudly on missing dependencies.
+Tests: node --test tests/diagnostic-injection-recovery.test.mjs tests/runtime-session-manager.test.mjs tests/contracts.test.mjs.
+Scope: in-process failure handling models; no OS process-supervision or hardware failover claim.

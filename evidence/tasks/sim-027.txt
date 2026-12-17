@@ -1,0 +1,8 @@
+SIM-027 -- Implement FMI/FMU interoperability.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: lab/w3-interop-fmi.mjs bounded FMI 2.0/3.0 import boundary (FMI_LIMITS; readZipContainer accepting stored, deflated and PKWARE-encrypted ZIP entries with CRC verification; parseModelDescription declaration-subset scanner; importFmuArchive; exportCoSimulationDescriptor non-qualified skeleton); lab/w3-interop-models.mjs MODEL_INTEROP_REGISTRY entries "fmi"/"fmu" (subset-implemented); tools/standards-xml.py FMI scalar model-variable projection (STD-029).
+Refusal: WinZip AES entries are refused as pending, never silently parsed; anything outside the admitted XML subset is reported in unsupported.
+Scoped verification (2026-12-17, Node v26.13.0, win32): node --test tests/w3-interop-fmi.test.mjs -> pass; node --test tests/agent06-xml-metadata.test.mjs -> 3/3 pass (FMI/OpenDRIVE/OpenSCENARIO fixtures and refusal vectors) (2026-12-17).
+Recorded run: Container reader and manifest scanner are deterministic over committed fixtures.
+Limitations: No FMI execution: no doStep, no FMU binary loading, no third-party conformance or qualification claim.

@@ -1,0 +1,10 @@
+BLD-028 -- Implement artifact signing.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+
+Implementation: new tools/artifact-signing.mjs (tooling layer), per owner decision 2026-12-17 (#4): Ed25519 signing with locally generated keys following the bounded verification shape of requirements/artifact-signature.mjs and the Ed25519 admission pattern of tools/measurement-review.mjs. `generateSigningKeyPair()` generates a per-environment Ed25519 pair (keys are never committed; the module only generates/signs/verifies and states the local-key policy). `signArtifact` binds a canonical payload (schema zarc-studio.artifact-signature/1: artifact SHA-256, label, ISO signing time) so a signature cannot be replayed onto another artifact, labels every record CANDIDATE, and refuses any other label. `verifyArtifactSignature` re-derives the canonical bytes, checks the recorded artifact digest, admits only Ed25519 public-key PEMs (bounded 4096 chars, 5 MB artifacts, canonical 88-char base64 signatures) and reports validity with the stated trust: "LOCAL KEY TRUST ONLY — not a public trust chain". Signing establishes integrity and authorship within the local environment only.
+
+Commands run (2026-12-17) and results:
+- `node --test tests/artifact-signing.test.mjs` — 5 tests OK: generated key pairs have distinct SHA-256 fingerprints and Ed25519 PEMs; sign/verify round-trip on a CANDIDATE-labelled record; tampered artifact content fails with "digest differs"; wrong key reports signature invalid; non-Ed25519 PEMs, empty/oversized artifacts, non-canonical signatures, RELEASE labels and missing public keys all refused.
+
+Limitations: local-environment Ed25519 only; no key hierarchy, no timestamp authority, no public trust chain, no HSM/smartcard support; signed artifacts remain candidate and acceptance stays NOT ASSESSED; no physical hardware.

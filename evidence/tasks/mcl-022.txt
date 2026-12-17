@@ -1,0 +1,4 @@
+MCL-022 -- Implement calibration dataset management.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Calibration dataset management implemented in lab/calibration-datasets.mjs createCalibrationDataset/validateCalibrationDataset with parameter and map editing, snapshot/restore, exact comparison and JSON round-trip. Covered by tests/calibration-environment.test.mjs.

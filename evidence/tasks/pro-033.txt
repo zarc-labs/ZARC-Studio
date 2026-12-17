@@ -1,0 +1,4 @@
+PRO-033 -- Document limitations.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+docs/architecture-boundaries.md, docs/trust.md and docs/feature-status.md record bounded scope, limitations and honest labels (Planned/Prototype/Verified/Released); per-task evidence files state their limitations.

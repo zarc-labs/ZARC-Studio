@@ -1,0 +1,8 @@
+PRJ-014 -- Implement project migration.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+tools/project-migration.mjs: shape-based schema/version detection distinguishes the current 11-field configuration from the legacy 9-field configuration (no scene/environment); legacy documents migrate deterministically by materializing scene/environment defaults through parseProject (studio admission) and canonicalising; previewProjectMigration() (dry-run) and applyProjectMigration() (bounded apply: preview first, refuse existing output via exclusive create, write canonical candidate, verify written-file digest against the preview candidate, re-parse) are both exported; CLI supports PROJECT_JSON TARGET_VERSION [--apply OUTPUT_PATH]. Incompatible sources (unknown shape, version != 1, malformed, oversize, target != 1) are refused, never silently discarded.
+tests/project-migration.test.mjs: existing v1 preservation and refusal tests retained; added legacy migration preview, apply with digest verification and overwrite refusal, and CLI preview/apply/usage-error tests.
+Executed: node --test tests/project-migration.test.mjs -> pass (part of the 21-test run above).
+Executed: node tools/project-migration.mjs (CLI preview and --apply smoke) -> MIGRATION_PREVIEW with steps materialize-scene-default,materialize-environment-default; verified:true; written digest equals candidate digest.
+Limitations: only target version 1 is admitted (no higher project schema exists); migration materializes defaults only, no field is invented; dry-run writes nothing; apply refuses an existing output; no physical qualification.

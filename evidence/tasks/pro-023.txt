@@ -1,0 +1,4 @@
+PRO-023 -- Demonstrate measurement and calibration.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+lab/measurement.mjs MeasurementSession with quality vocabulary; lab/measurement-analysis.mjs validateCalibration (zarc-studio.offline-calibration/1); docs/measurement-inspection.md.

@@ -1,0 +1,4 @@
+TST-005 -- Implement parameterized testing
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Parameterized testing implemented via seed field in test cases (lab/w3-test-model.mjs createTestCase accepts optional seed integer) and deterministic generation from contract descriptors with per-unit parameters. Tests: tests/w3-test-model.test.mjs validates bounded seed values and parameterized generation.

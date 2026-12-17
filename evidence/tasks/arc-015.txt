@@ -1,0 +1,4 @@
+ARC-015 -- Logging and observability
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Error taxonomy (7 codes) in core/errors.mjs, documented in docs/error-propagation.md and ADR-005. Diagnostics session pipeline in diagnostics/. No dedicated structured logging module yet; current observability relies on error taxonomy and diagnostics session export. This is the defined architecture at current scope.

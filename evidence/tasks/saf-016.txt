@@ -1,0 +1,8 @@
+SAF-016 -- Implement safety metric calculation support.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Implementation: lab/safety-metrics.mjs (validateSafetyMetricInput, safetyMetricReport) over SAF-013 FMEDA results and SAF-015 dependent-failure rates. Documented deterministic formulas (rounded to 6 decimals): residualFIT = sum(lambda*(1-DC)); PMHF FIT = residualFIT + totalCommonCauseRateFIT; spurious FIT = sum of declared diagnostic spurious rates; verdict WITHIN_TARGET when value <= caller-declared target else EXCEEDS_TARGET; null targets report NO TARGET DECLARED.
+Tests: tests/safety-metrics.test.mjs (hand-computed: residual 100*(1-0.6)+200*(1-0.9)=60; PMHF=60+15=75; spurious 5+10=15; targets 100/20 -> WITHIN_TARGET; PMHF 120 -> EXCEEDS_TARGET; deterministic rerun deep-equal).
+Commands: node --test tests/safety-metrics.test.mjs -> 3 tests, 3 passed, 0 failed. python tools/architecture.py -> 14 layers, 864 classified files, 1463 edges, exit 0 with the module classified in the domain layer of architecture/boundaries.json; --self-test -> 27 negative cases rejected.
+Refusals verified by tests: analysis identity mismatch against the FMEDA, negative rates, duplicate spurious-trip ids, non-numeric targets, forged approval fields, invalid FMEDA input.
+Limitations: internal metric exercise over virtual data. PMHF/spurious formulas are internal documented approximations, not the ISO 26262-5 metric definitions; targets are caller-declared virtual thresholds. Not certification, not ISO 26262 conformance. Physical qualification is out of scope.

@@ -1,0 +1,4 @@
+TST-022 -- Implement test scheduling
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Test scheduling implemented in lab/w3-test-model.mjs scheduleTestExecution which filters by configured kinds, orders stably, caps at budget, and reports deferred cases with reasons. Configuration specifies maxCases, parallelism, and environment. Tests: tests/w3-test-model.test.mjs validates scheduling determinism and deferral honesty.

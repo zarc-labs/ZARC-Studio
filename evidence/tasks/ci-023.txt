@@ -1,0 +1,7 @@
+CI-023 -- Implement installer validation
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Installer and artifact validation is implemented as offline release verification.
+- tools/native-release.mjs: never downloads, installs, launches or signs. validateReleaseManifest enforces schema 1, product "ZARC Studio", candidate channel, bounded sequence, issuedAt/expiresAt (90-day life), 40-hex sourceRevision and 1-5 artifacts with exact field sets; artifact filenames must be zarc-studio-<rev12>-<target>-unsigned.<ext> for a declared target; bytes, sha256 and inventorySha256 are checked with timingSafeEqual against bounded file reads (O_NOFOLLOW-style lstat/open checks, 2GB cap, 32KB metadata limit).
+- tests/native-release.test.mjs passed in this session's scoped run.
+Limitation: unsigned candidate bytes only; no installation execution, no platform qualification, no acceptance claim.

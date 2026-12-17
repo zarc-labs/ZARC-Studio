@@ -1,0 +1,22 @@
+PER-026 -- Eliminate demonstrated deadlocks
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+
+Implementation:
+  tools/deadlock-experiment.mjs — withWatchdog, runDeadlockExperiment (4 experiments: bus reentrant publish, fail-closed guards, reliability runtime interleaving, watchdog self-test)
+  tests/deadlock-experiment.test.mjs — 4 tests (watchdog catch, refusal inputs, bounded experiments clean/demonstrated, parameter bounds)
+
+Commands executed:
+  node --test tests/deadlock-experiment.test.mjs → 4 pass, 0 fail
+  node tools/deadlock-experiment.mjs →
+    result: CLEAN_NO_DEADLOCK_DEMONSTRATED
+    trials: 8, queueLimit: 64, operations: 2000, watchdogMs: 5000
+    busReentrantPublish: 8 trials, 0 drops, 16008 isolated handler errors
+    busFailClosedGuards: 8 trials completed
+    reliabilityRuntimeInterleaving: 8 trials completed
+    watchdogSelfTest: PASS
+    deadlocksDemonstrated: 0, elapsedMs: 101.17
+
+Limitations:
+  Bounded in-process experiments over shipped queue structures; zero demonstrated is this run's recorded outcome, not a universal proof.
+  Single-threaded JavaScript structures cannot form lock-order cycles, but reentrancy, reentrant drains and unbounded growth were probed for real under a watchdog.

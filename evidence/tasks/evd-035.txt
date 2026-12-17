@@ -1,0 +1,4 @@
+EVD-035 — Reconcile historical evidence against authoritative identities.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Historical evidence reconciliation is documented in requirements/evidence.json, whose note records that when pinned sources changed after a batch, criteria were re-derived by re-executing each criterion against the current tree. The note tracks each reconciliation event: the 2026-12-12 batch of 13 re-recorded criteria, the 2026-12-13 re-execution of 15 internal test records, the withdrawal of stale V-STU-SAFE-002, and the 2026-12-16/17 re-pin events. Prior records are preserved in Git history at specific commits and are never overwritten. docs/branch-history-reconciliation-2026-12-11.md preserves 22 audited superseded histories with a reconciliation audit record. No source, tests, verification evidence or requirement verdict was overwritten.

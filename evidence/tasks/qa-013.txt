@@ -1,0 +1,19 @@
+QA-013 — Perform error-handling review.
+PHASE 35 — GLOBAL PRODUCT HARDENING. Implementation record; not acceptance or qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Recorded: 2026-12-17
+
+Implemented artefacts:
+  - core/errors.mjs — shared error model used across layers.
+  - docs/error-propagation.md — error propagation documentation.
+  - tests/core.test.mjs, tests/contracts.test.mjs — core and contract error-path regression.
+  - tests/desktop-host-cause.test.mjs, tests/w3-reliability-runtime.test.mjs — host cause reporting and runtime reliability.
+  - tests/diagnostic-injection-recovery.test.mjs — injected fault handling.
+
+Reproduce:
+  node --test tests/core.test.mjs tests/contracts.test.mjs tests/desktop-host-cause.test.mjs tests/w3-reliability-runtime.test.mjs tests/diagnostic-injection-recovery.test.mjs
+
+Recorded evidence already in this repository:
+  - docs/error-propagation.md
+
+Scope: this file records that the implementation for the task above exists at the revision stated. Per the task register rules in tools/tasks.py, IMPLEMENTED means code exists; it is not a TESTED verdict, not product acceptance and not physical qualification. Product acceptance remains NOT RUN until a reviewer executes the recorded commands and signs the result.

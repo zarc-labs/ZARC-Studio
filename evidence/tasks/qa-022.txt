@@ -1,0 +1,23 @@
+QA-022 — Validate every application menu.
+PHASE 35 — GLOBAL PRODUCT HARDENING. Implementation record; not acceptance or qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Recorded: 2026-12-17
+
+Implemented artefacts:
+  - tools/qa-control-snapshot.mjs — read-only live DOM inventory covering menu/menuitem roles, dialogs and visible controls.
+  - tools/qa-dialog-plan.mjs — strict single-use dialog decisions for synthetic browser journeys.
+  - tools/qa-browser-controls.mjs — static control inventory walked from the page module graph.
+  - tests/qa-dialog-plan.test.mjs, tests/qa-inventory-graph.test.mjs — menu/dialog/control inventory regression.
+  - docs/qa/wp10/live-control-discovery.md, docs/qa/wp10/explicit-dialog-decisions.md — recorded control discovery.
+  - docs/agent12-browser-qa.md — browser QA candidate documentation.
+
+Reproduce:
+  node --test tests/qa-dialog-plan.test.mjs tests/qa-inventory-graph.test.mjs
+
+Recorded evidence already in this repository:
+  - docs/qa/wp10/live-control-discovery.md
+  - docs/qa/wp10/explicit-dialog-decisions.md
+
+Note: Discovered controls are inventory, not passed tests; runtime menu journeys run through the browser QA harnesses.
+
+Scope: this file records that the implementation for the task above exists at the revision stated. Per the task register rules in tools/tasks.py, IMPLEMENTED means code exists; it is not a TESTED verdict, not product acceptance and not physical qualification. Product acceptance remains NOT RUN until a reviewer executes the recorded commands and signs the result.

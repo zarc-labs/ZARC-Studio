@@ -1,0 +1,4 @@
+TST-018 -- Implement simulation-based testing
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Simulation-based testing implemented through BASES including 'simulated' in lab/w3-test-model.mjs. Outcome basis distinguishes simulated results from measured. Report layer carries basis through without upgrading simulated to measured. Tests: tests/w3-test-execution.test.mjs, tests/w3-test-report.test.mjs validate basis honesty.

@@ -1,0 +1,4 @@
+DIA-012 -- Implement ODX import.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+diagnostics/odx_metadata.py bounded ODX 2.2.0 metadata import marked LOCAL_IMPORTED_UNVERIFIED.

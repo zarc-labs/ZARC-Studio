@@ -1,0 +1,6 @@
+PER-035 — Document remaining performance limits
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: limitations arrays travel with every benchmark report (tools/reference-performance.mjs, tools/w3-perf-benchmarks.mjs, tools/de-*-benchmark.mjs, tools/de-soak-benchmark.mjs); docs/performance-review-phase-p.md records the full gap analysis and open instrumentation items; docs/world-class-reconciliation.md lists every performance target as NOT RUN on reference hardware; docs/wp09-performance-increment-*.md enumerate remaining GPU/native/physical qualification; docs/verification.md marks candidate targets "proposed, not measurements".
+Tests: documentation is validated by python tools/tasks.py and the publication gates.
+Scope: honest limit documentation; no performance qualification is asserted by these records.

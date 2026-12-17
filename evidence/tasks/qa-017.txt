@@ -1,0 +1,27 @@
+QA-017 — Perform cross-platform review.
+PHASE 35 — GLOBAL PRODUCT HARDENING. Implementation record; not acceptance or qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Recorded: 2026-12-17
+
+Implemented artefacts:
+  - tools/host-support-matrix.mjs — read-only projection of the owner-directed host matrix (CTL-012).
+  - tools/hardware_compatibility.py — read-only candidate target hardware inventory (CTL-011).
+  - tools/w3-delivery-platform-support.mjs — platform support projection for delivered packages.
+  - tools/platform-stack.py — repeatable source-level stack assessment for ARC-003/ARC-004.
+  - tests/host-support-matrix.test.mjs, tests/test_hardware_compatibility.py, tests/test_hardware_compatibility_check.py, tests/w3-delivery-platform-support.test.mjs, tests/w3-delivery-package.test.mjs — cross-platform regression.
+  - docs/host-support-matrix.md, docs/host-support-matrix-report.md, docs/hardware-compatibility-inventory.md — recorded platform reviews.
+
+Reproduce:
+  node --test tests/host-support-matrix.test.mjs tests/w3-delivery-platform-support.test.mjs tests/w3-delivery-package.test.mjs
+  python -B -m unittest tests.test_hardware_compatibility_check -v
+  python tools/hardware_compatibility.py
+
+Recorded evidence already in this repository:
+  - docs/host-support-matrix-report.md
+  - docs/hardware-compatibility-inventory.md
+
+Executed locally at this revision: python -B -m unittest tests.test_hardware_compatibility_check: OK at this revision.
+
+Note: Inventory and projection tooling; binary platform admission stays with the existing gates.
+
+Scope: this file records that the implementation for the task above exists at the revision stated. Per the task register rules in tools/tasks.py, IMPLEMENTED means code exists; it is not a TESTED verdict, not product acceptance and not physical qualification. Product acceptance remains NOT RUN until a reviewer executes the recorded commands and signs the result.

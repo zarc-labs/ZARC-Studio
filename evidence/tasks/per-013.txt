@@ -1,0 +1,7 @@
+PER-013 — Measure signal throughput
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: tools/w3-perf-benchmarks.mjs runs the bounded-stream-window-and-coordinator workload (bounded FIFO touch-interval percentiles over thousands of chunks with eviction counts); core/bus.mjs provides the ordered bounded notification bus (MAX_QUEUE 1024, MAX_DRAIN 256) whose drain behaviour bounds dispatch time; lab/measurement.mjs records bounded signal events with explicit drop counters.
+Recorded runs: evidence/w3-perf-benchmarks-r3a-20261216.json (touchIntervalMs percentiles, evictions).
+Tests: node --test tests/w3-perf-stream.test.mjs tests/core.test.mjs tests/measurement.test.mjs.
+Scope: synthetic chunk/stream throughput on this host; not physical signal or bus throughput.

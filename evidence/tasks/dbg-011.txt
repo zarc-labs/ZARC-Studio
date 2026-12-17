@@ -1,0 +1,4 @@
+DBG-011 -- Call-stack inspection
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Call-stack inspection implemented in tools/native_debug_session.py (stack action maps to GDB/MI -stack-list-frames 0 15; frame action maps to -stack-select-frame with frame index bounded 0..15); lab/w3-devws-workspace.mjs normalizeCallStack (§33-12..16: bounded 64-frame validation with function/location/line shape checks); lab/w3-devws-virtual-ecu.mjs readCallStack (§35-07: dataflow provenance walk over the declared connection graph, explicitly interpreted as graph producers and never a firmware stack). studio/development.mjs provides the debugStack control and a stack-frame index selector; desktop/development.mjs validates the frame parameter. Implementation record only; no execution against this task is claimed.

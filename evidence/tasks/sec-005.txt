@@ -1,0 +1,7 @@
+SEC-005 -- TARA workflows
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+TARA-style workflow implemented at the documented review level: identify (docs/risks.md R01-R12), assess (docs/security-review-phase-n.md section 7 rates every SEC directive item), mitigate (per-risk mitigation column), track residual state, and re-review per phase.
+- docs/standards-applicability-matrix-phase-l.md section 1.2 explicitly scopes TARA out of Studio: "Studio may organise cybersecurity requirements and traceability but performs no TARA, no risk assessment and no cybersecurity qualification." TARA scope is listed as an outstanding qualification for qualified parties.
+- requirements/tasks.json dispositions map each SEC task against STU-SAFE-003 (extension privilege, validation and isolation) as the nearest controlled requirement.
+Limitation: no runnable TARA tool; independent risk assessment and cybersecurity qualification remain open activities for qualified parties.

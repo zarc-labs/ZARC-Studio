@@ -1,0 +1,4 @@
+AI-020 -- Human review of generated changes
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Human review of generated changes implemented in core/assistant-policy.mjs and studio/assistant-workspace.mjs: separate preview approval, before/after proposal review, freshness revalidation against the approved context, explicit per-write grants and guarded rollback. Full browser workflow acceptance remains outstanding.

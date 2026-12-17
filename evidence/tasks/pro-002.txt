@@ -1,0 +1,5 @@
+PRO-002 -- Define prototype objectives.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+docs/prototype/prototype-objectives.md: definition artifact per owner decision 11 (docs/governance/owner-decisions-2026-12-17.md). Six measurable-but-unverified objectives (service order, compute budgets, declared topology, signal mapping, bench safety, virtual-to-physical correlation) each stated with the quantity that would be measured and the evidence that would be recorded; every objective is marked UNVERIFIED.
+Limitations: documentation-only; no prototype exists, no measurement is executed, no performance or safety claim is made; product acceptance stays NOT RUN.

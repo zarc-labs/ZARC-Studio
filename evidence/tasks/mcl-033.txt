@@ -1,0 +1,17 @@
+MCL-033 -- CDF (Vector CAN Database Format) read/write surface
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+
+Implementation:
+  lab/cdf-profile.mjs — parseCdfProfile, exportCdfProfile, describeCdfCoverage
+  tests/cdf-profile.test.mjs — 5 tests (parse, round-trip identity, refusals, non-canonical export, coverage boundary)
+
+Commands executed:
+  node --test tests/cdf-profile.test.mjs → 5 pass, 0 fail
+  python tools/architecture.py → publication consistent
+
+Limitations:
+  Bounded text subset only (FORMAT 200 UTF8, one CAN bus per network, messages, signals).
+  Binary CDF2/FMI containers are NOT read or written.
+  No Vector tooling dependency, no format-conformance claim.
+  Round-trip identity holds over the admitted subset only.

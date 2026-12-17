@@ -1,0 +1,4 @@
+DBG-009 -- Watchpoints
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Watchpoints implemented in tools/native_debug_session.py (watch action maps to GDB/MI -break-watch with a validated identifier/index expression bounded to 256 characters, and the session confirms GDB-reported owned watchpoints) and in lab/w3-devws-virtual-ecu.mjs readWatchpoints (§35-07: bounded snapshot of declared ECU internals over the declared watch fields lastInput, output, outputQuality, accumulator, cpuTicks, overrun and lifecycle, each tagged quality 'simulated' with acceptance 'NOT RUN'). Implementation record only; no execution against this task is claimed. Scope: expression watchpoints on the pinned harness and declared-internals snapshots on the virtual ECU model; no hardware memory watchpoint support.

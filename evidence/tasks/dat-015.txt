@@ -1,0 +1,4 @@
+DAT-015 -- Implement configurable analytics workflows.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+lab/measurement-analysis.mjs calibration operations, createMeasurementCursor, deriveExpression.

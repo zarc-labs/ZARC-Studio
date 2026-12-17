@@ -1,0 +1,4 @@
+DEV-015 -- Implement go-to-definition.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+tools/native_development.py clangd definition lookup; studio/development.mjs 'definition' semantic action; tools/w3-lsp-client.mjs.

@@ -1,0 +1,4 @@
+PKG-008 -- Implement development environment bootstrap.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Development environment bootstrap implemented as a documented deterministic path: docs/developer-guide.md and docs/getting-started.md specify npm ci --ignore-scripts, npm test (tools/run-tests.mjs) and npm start; package.json scripts encode the bootstrap commands. docs/local-integration-preflight.md plus tools/integration_preflight.py provide the local Foundation preflight runner for review when hosted job logs are unavailable, and tools/verify-offline-install.sh validates locked-dependency restoration. The path was exercised in the clean worktree recorded in docs/governance/prog-c/C15-track-report.md (npm ci exit 0).

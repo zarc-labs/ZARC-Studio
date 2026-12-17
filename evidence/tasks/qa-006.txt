@@ -1,0 +1,27 @@
+QA-006 — Perform functional safety workflow review.
+PHASE 35 — GLOBAL PRODUCT HARDENING. Implementation record; not acceptance or qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Recorded: 2026-12-17
+
+Implemented artefacts:
+  - lab/safety-project.mjs + tools/safety-project.mjs — safety project model, HARA review report, change impact (read-only inspection).
+  - tools/safety-review-record.mjs — offline review-record inspection.
+  - tools/safety-validation-plan.mjs — operator-authored offline validation planning (SAF-017).
+  - tools/safety_applicability.py — read-only CTL-023 safety applicability register.
+  - tests/safety-project.test.mjs, tests/safety-review-record.test.mjs, tests/safety-validation-plan.test.mjs, tests/safety-evidence-binding.test.mjs, tests/test_safety_applicability.py — safety regression.
+  - docs/agent04-safety-project.md, docs/safety-review-record.md, docs/safety-validation-plan.md, docs/standards-applicability-matrix-phase-l.md — safety workflow documentation.
+
+Reproduce:
+  node --test tests/safety-project.test.mjs tests/safety-review-record.test.mjs tests/safety-validation-plan.test.mjs tests/safety-evidence-binding.test.mjs
+  python -B -m unittest tests.test_safety_applicability -v
+  python tools/safety_applicability.py
+
+Recorded evidence already in this repository:
+  - docs/agent04-safety-project.md
+  - docs/standards-applicability-matrix-phase-l.md
+
+Executed locally at this revision: python -B -m unittest tests.test_safety_applicability: OK at this revision.
+
+Note: Workflow review tooling only; no safety verdict or physical validation is claimed.
+
+Scope: this file records that the implementation for the task above exists at the revision stated. Per the task register rules in tools/tasks.py, IMPLEMENTED means code exists; it is not a TESTED verdict, not product acceptance and not physical qualification. Product acceptance remains NOT RUN until a reviewer executes the recorded commands and signs the result.

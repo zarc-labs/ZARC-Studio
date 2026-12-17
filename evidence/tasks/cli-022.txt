@@ -1,0 +1,4 @@
+CLI-022 -- Configuration-file driven automation
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Configuration-file driven automation implemented as the batch command in cli/main.mjs: a local version-1 JSON batch config with 1-16 admitted command arrays, bounded output, no partial results on failure, nonrecursive execution and refusal of nested batches or shell/process execution.

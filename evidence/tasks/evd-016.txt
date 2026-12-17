@@ -1,0 +1,4 @@
+EVD-016 — Implement historical evidence preservation.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Historical evidence preservation is documented in requirements/evidence.json, whose note records that prior records are preserved in Git history at specific commits (e8808f58, dbb81f3c, adabfe68, 184c3ea8, 6b7e343d, 9b12f582) and are never overwritten. The note documents each re-recording event: when pinned sources changed after a batch, criteria were re-derived by re-executing against the current tree. docs/branch-history-reconciliation-2026-12-11.md preserves 22 audited superseded histories with a reconciliation audit record. The evidence.json explicitly states 'No owner acceptance is claimed' and preserves the distinction between original and re-recorded evidence.

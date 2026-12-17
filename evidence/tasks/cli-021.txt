@@ -1,0 +1,4 @@
+CLI-021 -- Noninteractive execution
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Noninteractive execution implemented in cli/main.mjs: every command is noninteractive with documented exit codes (0 success, 1 invalid input/unsupported command/I/O error), bounded reads and JSON stdout only; batch mode refuses interactive actions. Documented in docs/agent02-engineering-cli.md.

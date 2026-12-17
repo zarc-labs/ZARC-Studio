@@ -1,0 +1,4 @@
+EVD-033 — Implement evidence dashboards.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Evidence dashboards are implemented through tools/completion-dashboard.py, which generates a machine-readable completion dashboard (evidence/completion-dashboard.json) with domain counts, item reconciliation, mapped/excluded/unmapped totals and a generated_by_commit field. The tool materializes evidence/completion-dashboard.json and docs/studio-progress.md from the task register. tools/maturity.py generates docs/maturity-ladder.md and docs/maturity-ladder.json with the requirement realization maturity ladder (L0-L7) and chain-gap report. tools/tasks.py --generate rewrites ZARC_STUDIO_MASTER_TODO.md and docs/studio-progress.md from requirements/tasks.json. All dashboards are generated, never hand-edited, and counts are computed from the register.

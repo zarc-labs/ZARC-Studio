@@ -1,0 +1,8 @@
+DEV-018 -- Implement code folding.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+lab/source-folding.mjs: foldingRanges() computes deterministic indentation-, brace- and symbol-based (#region/#endregion) folding ranges over source text (200,000-byte bound, 2048-range bound); foldStateFor()/serializeFoldState()/parseFoldState() provide a canonical fold-state document; createFoldStateRetention(storage) persists fold state in the workspace surface with opt-in enable, stale-copy refusal and no implicit overwrite (mirrors lab/project.mjs createWorkspaceRecovery).
+tests/source-folding.test.mjs: range computation and determinism, state round-trip, malformed-state refusal, retention lifecycle with stale-copy refusal.
+Executed: node --test tests/source-folding.test.mjs -> pass (part of the 21-test run above).
+Executed: python tools/architecture.py -> 14 layers, 864 classified files, 1463 edges; publication consistent (new lab module classified in architecture/boundaries.json domain layer).
+Limitations: pure text projection; no language server, editor behaviour or physical qualification; brace scanner skips line/block comments and single-line strings but does not resolve multi-line template literals; fold-state ids are positional (edits shift ranges); retention storage is caller-injected.

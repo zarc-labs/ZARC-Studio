@@ -1,0 +1,4 @@
+DEV-025 -- Implement source diffs.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+core/source-workbench.mjs diff/lineChange; lab/w3-devws-workspace.mjs diffLines/buildDiffPanel (LCS); studio/development.mjs diff panel UI.

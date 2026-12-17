@@ -1,0 +1,7 @@
+PER-025 — Eliminate demonstrated memory leaks
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: tools/de-leak-detect.mjs runs repeated sessions of the bounded runtime structures (journals, stream windows, plugin hosts, lifecycle stores) and observes heap before/after per session batch; bounded capacities prevent unbounded growth by construction.
+Recorded run: evidence/w6-leak-detect-20261216.json — verdict WITHIN the declared 1 MiB per-session budget (heapDeltaBytes 762,152; perSessionBytes 38,107.6).
+Tests: node --test tests/de-perf-resources.test.mjs; leak harness executed via tools/de-leak-detect.mjs.
+Scope: heap snapshots include GC noise (no forced collection claimed without --expose-gc); this is not a leak-freedom proof and docs/task-progress-reconciliation-2026-12-11.md keeps full leak closure open.

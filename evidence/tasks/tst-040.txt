@@ -1,0 +1,4 @@
+TST-040 -- Implement headless test execution
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Headless test execution implemented through environment field in test configurations (lab/w3-test-model.mjs createTestConfiguration) supporting 'headless' value. Scheduler and execution accounting are inherently headless (pure functions, no UI dependency). Tests: tests/w3-test-model.test.mjs validates headless configuration.

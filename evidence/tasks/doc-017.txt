@@ -1,0 +1,9 @@
+DOC-017 — Implement PDF export
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implement PDF export is implemented as the 'pdf' exporter of the common report-generation service tools/report_generation.py (sha256:66288852922d7f5a244b5245418d4883d02e2d796165bfd31aebcfeeceee3eda). Generated files are valid PDF 1.4 documents (verified: %PDF-1.4 header, xref table, %%EOF trailer) for all 15 report kinds.
+Repeat: python tools/report_generation.py --kind requirements --all-formats --out build/reports --run-log evidence/reports/run-log.jsonl
+Generated pdf outputs (15): build/reports/zarc-requirements.pdf build/reports/zarc-architecture.pdf build/reports/zarc-interfaces.pdf build/reports/zarc-test-spec.pdf build/reports/zarc-test-results.pdf build/reports/zarc-coverage.pdf build/reports/zarc-safety.pdf build/reports/zarc-cybersecurity.pdf build/reports/zarc-measurement.pdf build/reports/zarc-calibration.pdf build/reports/zarc-diagnostics.pdf build/reports/zarc-timing.pdf build/reports/zarc-audit.pdf build/reports/zarc-release-readiness.pdf build/reports/zarc-sbom.pdf
+Example sha256 (build/reports/zarc-requirements.pdf): c4afa20a72de99980d2378bc36cd7b94d4432967c13e27e914626c29b51bd4fd
+Reproducibility: a second run with the same inputs reproduced every pdf output byte for byte; the run log records one stable SHA-256 per (kind, format) pair.
+Refusal: an unknown export format is refused with a stated reason and recorded in the run log with exit code 2: runId 199d79c70d1f984c: unknown report kind 'nonexistent-kind'; known kinds: architecture, audit, calibration, coverage, cybersecurity, diagnostics, interfaces, measurement, release-readiness, requirements, safety, sbom, test-results, test-spec, timing; runId 8167be7c5b26c384: unknown export format 'exe'; known formats: csv, docx, html, json, markdown, pdf.

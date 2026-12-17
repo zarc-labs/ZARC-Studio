@@ -1,0 +1,21 @@
+QA-010 — Perform performance review.
+PHASE 35 — GLOBAL PRODUCT HARDENING. Implementation record; not acceptance or qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Recorded: 2026-12-17
+
+Implemented artefacts:
+  - tools/performance-harness.mjs, tools/w3-perf-benchmarks.mjs, tools/reference-performance.mjs — performance harness and benchmarks.
+  - tools/de-arch-scale-benchmark.mjs, tools/de-project-load-benchmark.mjs, tools/de-scenario-budget-benchmark.mjs, tools/de-soak-benchmark.mjs, tools/de-leak-detect.mjs, tools/de-startup-benchmark.mjs — benchmark harnesses.
+  - tests/de-perf-cpu.test.mjs, tests/de-perf-memory.test.mjs, tests/de-perf-resources.test.mjs, tests/de-perf-scenario-budget.test.mjs, tests/de-perf-workers.test.mjs, tests/de-perf-decoupling.test.mjs, tests/de-perf-arch-scale.test.mjs, tests/w3-perf-benchmarks.test.mjs, tests/performance-harness.test.mjs, tests/reference-performance.test.mjs, tests/benchmark.test.mjs, tests/interaction-budget.test.mjs, tests/wp09-overlay-performance.test.mjs, tests/wp09-host-metrics.test.mjs — performance regression.
+  - docs/wp09-performance-optimization.md and wp09-performance-increment-*.md — recorded performance reviews.
+  - evidence/w2-perf-*.json, evidence/w3-perf-benchmarks-r3a-20261216.json, evidence/w6-*.json — measured performance records.
+
+Reproduce:
+  node --test tests/de-perf-cpu.test.mjs tests/de-perf-memory.test.mjs tests/de-perf-resources.test.mjs tests/de-perf-scenario-budget.test.mjs tests/w3-perf-benchmarks.test.mjs tests/performance-harness.test.mjs tests/reference-performance.test.mjs tests/interaction-budget.test.mjs
+
+Recorded evidence already in this repository:
+  - evidence/w2-perf-suite-raw-20261216.json
+  - evidence/w3-perf-benchmarks-r3a-20261216.json
+  - docs/wp09-performance-optimization.md
+
+Scope: this file records that the implementation for the task above exists at the revision stated. Per the task register rules in tools/tasks.py, IMPLEMENTED means code exists; it is not a TESTED verdict, not product acceptance and not physical qualification. Product acceptance remains NOT RUN until a reviewer executes the recorded commands and signs the result.

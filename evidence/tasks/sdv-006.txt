@@ -1,0 +1,4 @@
+SDV-006 -- Implement publish/subscribe integration.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Publish/subscribe integration implemented in core/bus.mjs (ordered, bounded notification bus with visible backpressure), lab/comm-mqtt.mjs (in-process MQTT broker/client simulator, QoS 0/1, retained messages, topic filters) and services/runtime-typed-communication.mjs (typed publications and events). Covered by tests/demo-c-campaign.test.mjs. In-process simulation only; no network sockets.

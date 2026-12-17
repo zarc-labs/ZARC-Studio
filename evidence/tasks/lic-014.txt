@@ -1,0 +1,7 @@
+LIC-014 -- Document hardware and toolchain costs.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Documentation artefact written to docs/licensing/hardware-toolchain-costs.md: cost categories (development targets, verification rigs, toolchain licences, cloud/simulation capacity, support and maintenance, qualification and compliance), public list-price references expressed as ranges with source-class notes, and explicit boundary statements that no figure is a quotation, no vendor was contacted, and NDA-dependent items carry no invented number.
+Commands run:
+- none (documentation artefact; no executable code introduced)
+Limitations: prices are public list-price observations as of 2026-12 and must be re-verified at the source before any budget decision; no vendor quotation, purchase or partner commitment exists or is implied; per owner decision 2026-12-17 decision 1 no hardware is purchased in this wave.

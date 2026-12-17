@@ -1,0 +1,4 @@
+EXT-015 -- Hardware adapter SDK
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Hardware adapter SDK implemented over lab/virtual-hardware.mjs (declared peripheral I/O behaviour model) and the sdk/lab packaging of virtual-hardware and physical-adapter surfaces; hardware permission is forbidden for plugins in lab/w3-plugin-host.mjs and the boundary is exercised by tests/physical-adapter-boundary.test.mjs. No native hardware access is granted.

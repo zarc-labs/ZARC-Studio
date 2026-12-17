@@ -1,0 +1,4 @@
+RST-004 -- Stakeholder needs management
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+draft-model.mjs line 6 declares 'need' as a valid kind alongside system/software/hardware/component. UI dropdown offers all five kinds. All kinds share identical validation path. Covered generically by requirements-draft.test.mjs and requirements-explorer.test.mjs trace rows.

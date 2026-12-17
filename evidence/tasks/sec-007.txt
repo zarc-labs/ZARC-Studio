@@ -1,0 +1,8 @@
+SEC-007 -- Security requirement allocation
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Security requirement allocation is recorded in the trace and disposition records.
+- requirements/trace.json allocates the 71 STU requirements with per-record status (62 NOT RUN, 6 INTERNAL TEST, 3 INTERNAL REVIEW); upstream_allocation is NOT ASSESSED pending the approved ZARC SRS 5.0.0 baseline.
+- Every SEC task in requirements/tasks.json carries a disposition naming the nearest controlled requirement (for example SEC-002 is planned against STU-SAFE-003) and states that no admitted feature claims the task.
+- requirements/trace-model.mjs and tools/register.py enforce the allocation records.
+Limitation: allocation is candidate-level; normative upstream allocation requires the cross-repo TR-18 gate named in requirements/mission-inventory.json.

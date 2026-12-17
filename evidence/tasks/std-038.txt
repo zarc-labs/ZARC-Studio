@@ -1,0 +1,4 @@
+STD-038 -- Verify compatibility using independent implementations where available
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Bounded compatibility validation in lab/comm-compatibility.mjs (protocol-version rules, format support summary, round-trip validation) exercised by tests/de-comm-compat.test.mjs and the compatibility groups in tests/comm-modules.test.mjs, plus the deterministic reference campaign in tools/comm-reference-run.mjs. Independent third-party parser comparison remains open; self-round-trip is not independent evidence.

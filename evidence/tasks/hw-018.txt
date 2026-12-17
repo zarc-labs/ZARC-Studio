@@ -1,0 +1,4 @@
+HW-018 -- Implement target profiles.
+Internal source-review evidence at the reviewed revision, not acceptance, qualification or physical certification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+desktop/ipc.mjs RUNTIME_PROFILES is the closed set of 15 operator-configured runtime profiles (native-host, emulated and recorded modes with fixed origins) admitted by the trusted host composition; runtime/bridge.py carries the matching PROFILES table with execution modes and dependencies; lab/virtual-hardware.mjs binds each virtual board to a processorProfile and bridgeProfile. Renderer requests cannot choose tool paths or digests. Scope: the fixed closed profile vocabulary; no arbitrary user-defined target profiles.

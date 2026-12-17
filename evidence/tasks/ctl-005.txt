@@ -1,0 +1,4 @@
+CTL-005 -- Requirements traceability matrix.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+requirements/trace-model.mjs buildTrace()/exportCsv() produce the traceability matrix; requirements/trace.json records it; studio/requirements.mjs renders coverage.

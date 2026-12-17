@@ -1,0 +1,4 @@
+REL-011 -- Verify source and generated artifact consistency.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Source and generated artifact consistency verified: generated publications are deterministic regenerations from controlled sources — python tools/tasks.py --generate (ZARC_STUDIO_MASTER_TODO.md, docs/studio-progress.md), python tools/maturity.py --generate (docs/maturity-ladder.md/.json), tools/benchmark.py (docs/competitive-benchmark.md from requirements/benchmark.json), node tools/licence.mjs (docs/licences.md from package-lock.json); docs/current-source-evidence-reconciliation.md and docs/task-progress-reconciliation-2026-12-11.md record source/generated reconciliation with exact revisions; the validators fail when publications drift from their generators.

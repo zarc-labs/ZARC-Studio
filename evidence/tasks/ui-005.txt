@@ -1,0 +1,4 @@
+UI-005 -- Implement an engineering activity sidebar.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+docs/experience.md workspace activity increment implements the engineering activity sidebar (left/right/hidden placement, up to 4 persisted favorite view IDs, session-only recent views, 24-entry status list).

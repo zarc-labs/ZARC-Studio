@@ -1,0 +1,4 @@
+TST-034 -- Implement requirements coverage
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Requirements coverage implemented in lab/w3-test-execution.mjs accountCoverage which derives verified/linked/unlinked status per requirement from recorded case-to-requirement links and passed outcomes. Coverage ratio labelled as computed; unlinked requirements explicitly reported. Tests: tests/w3-test-execution.test.mjs validates requirement-level coverage accounting.

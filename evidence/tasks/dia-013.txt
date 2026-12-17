@@ -1,0 +1,4 @@
+DIA-013 -- Implement PDX import where supported.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+diagnostics/odx_metadata.py bounded PDX DTC metadata handling, LOCAL_IMPORTED_UNVERIFIED.

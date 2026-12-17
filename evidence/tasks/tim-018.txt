@@ -1,0 +1,7 @@
+TIM-018 — Timing regression comparison
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: lab/measurement.mjs compareRuns compares retained recordings; tools/wp09-measurement-benchmark.mjs, tools/wp09-overlay-benchmark.mjs and tools/wp09-plot-benchmark.mjs compute median-based regression verdicts (PASS/FAIL) and exit non-zero on regression; tools/w3-test-harness.mjs provides the deterministic replay/diff regression harness.
+Recorded runs: evidence/w6-twin-search-20261216.json carries a regression verdict.
+Tests: node --test tests/w3-perf-benchmarks.test.mjs and the wp09 benchmark self-checks.
+Scope: local host-to-host comparison on exact revisions; no cross-hardware regression claim.

@@ -1,0 +1,4 @@
+MCL-006 -- Implement configurable instrument panels.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Configurable instrument panels implemented in lab/instruments.mjs mountInstrumentation with setGroup signal selection, and studio/measurement-tools.mjs admitTrackLayout/mountMeasurementTools, which validate any imported layout against the loaded recording identity, provenance, clock domain and numeric catalog before display. Covered by tests/de-measurement-views.test.mjs.

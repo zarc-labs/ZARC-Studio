@@ -1,0 +1,4 @@
+LIC-007 -- Keep proprietary integrations optional where possible.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+No proprietary runtime dependency is required; the extension ecosystem is controlled and optional (docs/extensions.md, docs/extension-sdk-v1.md); vendor artifacts are declarative admissions (docs/vendor-guide.md).

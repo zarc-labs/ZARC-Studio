@@ -1,0 +1,6 @@
+DOC-027 — Implement the extension development manual
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+The extension development manual is docs/extensions.md (sha256:fa2c309fade118fc076805bd036d03ebab421a3428e720aab1b84e53e1ba5e81) with the full contract in docs/extension-sdk-v1.md (sha256:e11ff5976c23da31842cb9e5bd328c0af84d05f9ab29cd785891635112c3bd5f): declarative manifests, lifecycle, plugin host, vendor onboarding and honest ecosystem status.
+Repeat: node cli/main.mjs package discover examples/alpha.json examples/beta.json — the documented discovery command resolves and lists both manifests.
+Reproducibility: a second run with the same inputs reproduces the recorded result (deterministic tools and static documents; no clock or randomness enters any recorded output).

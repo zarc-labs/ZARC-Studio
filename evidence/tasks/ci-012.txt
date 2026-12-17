@@ -1,0 +1,8 @@
+CI-012 -- Implement dependency security gates
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Dependency security gates are implemented in the foundation workflow.
+- dependency_install gate: bash tools/verify-offline-install.sh proves isolated offline restoration in a fresh directory, then npm ci --ignore-scripts --no-audit --no-fund (no postinstall scripts execute).
+- licence_check, manifest_pins_validate, graphics_runtime_path (binds the runtime engine path literal to the admitted dependency) and offline_install_tests gates.
+- npm audit executed locally this session at revision 023870b682ff86aac643420deb23951db187f95c: found 0 vulnerabilities (single admitted dependency babylonjs 7.54.3).
+Limitation: no continuous vulnerability-scanning workflow (scheduled audit, Dependabot alerts job) is wired in; docs/security-review-phase-n.md section 4.3 records this gap. A Dependabot PR (#1377) is open on the repository.

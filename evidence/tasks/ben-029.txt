@@ -1,0 +1,4 @@
+BEN-029 -- Identify licensing and integration restrictions.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Licensing and integration restrictions identified in docs/competitive-benchmark-phase-b.md section 9 (commercial tools, open-source projects, ZARC licensing, legal considerations for ZARC integration). Public documentation review only: no vendor product was installed, licensed, measured or benchmarked by execution; no proprietary assets recreated. Vendor neutrality assessed in docs/vendor-neutrality-assessment.md.

@@ -1,0 +1,4 @@
+DBG-031 -- Trace filtering and search
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Trace filtering and search implemented in studio/runtime-observation.mjs filterRuntimeReportRows (bounded component and free-query filtering over runtime report view rows, matching kind, component and serialized values); lab/measurement.mjs eventTimeline (optional event-kind filtering over retained events); lab/measurement-advanced.mjs filterSeries (moving-average filtering), thresholdCrossings (threshold crossing search) and measurementEventMarkers (marker search over event records). Implementation record only; no execution against this task is claimed. Scope: bounded in-memory filtering and search over recorded/synthetic traces; no indexed persistent trace database.

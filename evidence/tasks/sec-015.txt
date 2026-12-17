@@ -1,0 +1,8 @@
+SEC-015 -- Certificate management
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Certificate management for the collaboration service is explicit-operator controlled.
+- services/collaboration-http.mjs refuses to start HTTPS without an explicit TLS certificate, key, IP bind address and port ("Explicit TLS certificate, key, IP bind address and port required"); there is no implicit or bundled certificate.
+- tests/collaboration-tls.test.mjs exercises the HTTPS server with an ephemeral openssl-generated certificate in a temp directory (passed in the scoped run; skips with a stated reason when OpenSSL is unavailable).
+- docs/wp08-collaboration-local-verification.json records the local TLS verification campaign.
+Limitation: no certificate lifecycle tooling (CA management, rotation, expiry automation); certificate trust is the operator's responsibility.

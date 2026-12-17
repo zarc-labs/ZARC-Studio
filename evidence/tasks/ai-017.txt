@@ -1,0 +1,4 @@
+AI-017 -- User-controlled context sharing
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+User-controlled context sharing implemented in core/assistant-policy.mjs and studio/assistant-workspace.mjs: assistant disabled by default, explicit per-category grants (notes/source/configuration), exact context and destination preview with SHA-256 consent fingerprint, two-minute preview expiry, revalidation before dispatch and immediate consent revocation on any configuration change. Full application network verification remains outstanding.

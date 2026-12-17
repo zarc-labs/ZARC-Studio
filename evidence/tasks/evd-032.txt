@@ -1,0 +1,4 @@
+EVD-032 — Implement evidence search.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Evidence search is implemented in lab/w3-data-platform.mjs search function, which supports querying the in-memory record store with an optional kind filter. The search traverses all records and returns matching entries by content. The requirements/trace-model.mjs provides a searchRows function that filters trace rows by domain, gap and word tokens across requirement IDs, domains, statements, acceptance criteria, verification IDs, feature IDs, tests, docs and evidence inputs. Both search surfaces are pure data queries with no filesystem or network authority.

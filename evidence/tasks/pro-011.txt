@@ -1,0 +1,5 @@
+PRO-011 -- Identify required measurement equipment.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+docs/prototype/measurement-equipment.md: definition artifact per owner decision 11 (docs/governance/owner-decisions-2026-12-17.md). Equipment categories with measurement purposes (oscilloscope/logic analyser, bus analyser, regulated bench supply, current clamp/shunt + DAQ, DAQ front end, thermal imaging, insulation/resistance tester), each tied to the virtual element or objective it would observe (six declared signal identities, PRO-001 power boundary, PRO-002 O-2/O-4, PRO-014 procedures). The document is tied to SIM-037 virtual-to-physical correlation, which is hardware-excluded (owner decision 11 excluded list) and remains open.
+Limitations: documentation-only; no instrument is owned, calibrated, used or qualified; no measurement value or accuracy claim is made; physical qualification remains open.

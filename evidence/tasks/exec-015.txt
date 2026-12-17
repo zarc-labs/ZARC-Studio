@@ -1,0 +1,3 @@
+EXEC-015 — Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Architecture decisions documented in docs/decisions.md and docs/adr/. ADR-001 (layer enforcement), ADR-002 (platform selection), ADR-003 (Babylon.js renderer), ADR-007 (local storage) present. Architecture boundary verification at current revision found zero violations with 14 layers, 736 classified files, 1295 edges.

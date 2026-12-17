@@ -1,0 +1,4 @@
+DEV-028 -- Implement source code templates.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+core/source-workbench.mjs generateSource() templates (c-component, python-test, json-config, markdown-doc) with templateVersion:1.

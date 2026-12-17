@@ -1,0 +1,4 @@
+STD-006 -- ISO/IEC/IEEE 29148
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Applicability tracked in docs/standards-applicability-matrix-phase-l.md (section 1.8) and requirements/standards-applicability.json. Machine-readable register (requirements/register.json, evidence.json, authority.json) with stable IDs, verification methods and generated publication; no process conformity claim.

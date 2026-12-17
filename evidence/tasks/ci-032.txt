@@ -1,0 +1,8 @@
+CI-032 -- Execute the applicable authoritative exact-main verification process
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+The authoritative exact-main verification process was executed and its result verified.
+- Process definition: .github/workflows/main-verification-pilot.yml "Consolidated main verification" runs on every push to main, invoking all existing verification workflows as reusable jobs; tests/ci-main-consolidation.test.mjs guards the consolidation invariant (passed in this session's scoped run).
+- Verified this session via gh: run 50009669721, event push, conclusion success, headSha 023870b682ff86aac643420deb23951db187f95c - exactly this revision - 2026-12-17T08:24:05Z, duration 10m21s: https://github.com/zarc-labs/ZARC-Studio/actions/runs/50009669721
+- Local re-executions at the same revision: scoped 105 security/CI tests passed; python tools/register.py, architecture.py, tasks.py and requirements_quality.py all report consistent publications.
+- Local full npm test at this revision: 2538 tests, 2492 passed, 8 failed, 38 skipped. The 8 local failures are environment-gated: 6 xrepo-oaif-bindings cases require the sibling ZARC checkout at the pinned OAIF revision (reported skipped-with-reason here), 1 run-tests discovery fixture ran from a temp directory, and 1 real-tree packaging case failed under concurrent suite load while passing in isolated re-run (14/14 with w3-delivery-platform-support). The exact-main CI run above passed the same npm test gate; no local full-suite pass is claimed.

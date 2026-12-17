@@ -1,0 +1,4 @@
+RST-017 -- Implement orphan requirement detection.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+requirements/trace-model.mjs rejects orphan rows during buildTrace(); requirements/draft-model.mjs projectTrace() flags gap entries.

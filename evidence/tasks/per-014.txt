@@ -1,0 +1,7 @@
+PER-014 — Measure trace recording throughput
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: tools/w3-perf-benchmarks.mjs runs the journal-append-replay-and-torn-write workload over bounded records; lab/measurement.mjs records bounded event streams with sequence, retention and dropped-event diagnostics; tools/measurement-archive.mjs writes checksum-verified, fsynced archives within MAX_FILE 16 MB / MAX_TOTAL 128 MB; lab/comm-exporters.mjs exports traces (JSON/ASC/PCAP).
+Recorded runs: evidence/w3-perf-benchmarks-r3a-20261216.json journal workload.
+Tests: node --test tests/measurement-archive.test.mjs tests/measurement.test.mjs tests/w3-perf-benchmarks.test.mjs.
+Scope: in-process recording throughput on this host; not a storage or network throughput qualification.

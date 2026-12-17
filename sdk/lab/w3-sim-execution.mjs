@@ -21,6 +21,16 @@ export const EXECUTION_LIMITS = Object.freeze({
   variableSteps: 10000,
   /** Declared variable-step duration domain, milliseconds (integer). */
   variableStepMs: Object.freeze({min: 1, max: MAX_STEP_MS}),
+  /** Maximum accepted+rejected substeps in one adaptive session. */
+  adaptiveSteps: 100000,
+  /** Adaptive state-vector dimension bound. */
+  adaptiveStateDim: 16,
+  /** Adaptive session end-time domain, milliseconds. */
+  adaptiveEndTimeMs: Object.freeze({min: 1, max: 3600000}),
+  /** Local-error tolerance domain (max-norm, state units). */
+  adaptiveErrorTol: Object.freeze({min: 1e-9, max: 10}),
+  /** Step-size bounds domain, milliseconds (hMax >= hMin required). */
+  adaptiveStepBoundsMs: Object.freeze({min: 1e-4, max: 10000}),
   /** Maximum scenarios in one sequential batch. */
   batchRuns: 32,
   /** Maximum admitted requests per simulation service session. */
@@ -139,6 +149,142 @@ export function runVariableStepSession(provider, {durationsMs, inputs = []} = {}
     limitations: Object.freeze([
       'Declared step sequence only; no error-controlled adaptive integration',
       'Provider decides its own interpretation of each duration; no accuracy claim'
+    ])
+  };
+}
+
+const ADAS_SAFETY = 0.9;
+const ADAS_POWER = 0.2; // classical 1/(order+1) step controller for RK4: 1/5
+
+const rk4State = (derivatives, state, timeMs, dtMs, input, dim) => {
+  const d = (s, t) => {
+    const out = derivatives(s, t, input);
+    expect(validDerivative(out, dim), CODES.INVALID_INPUT, 'derivatives must return ' + dim + ' finite numbers');
+    return out;
+  };
+  const k1 = d(state, timeMs);
+  const k2 = d(state.map((v, i) => v + dtMs / 2 * k1[i]), timeMs + dtMs / 2);
+  const k3 = d(state.map((v, i) => v + dtMs / 2 * k2[i]), timeMs + dtMs / 2);
+  const k4 = d(state.map((v, i) => v + dtMs * k3[i]), timeMs + dtMs);
+  return state.map((v, i) => v + dtMs / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]));
+};
+
+const maxAbsDiff = (a, b) => a.reduce((worst, v, i) => Math.max(worst, Math.abs(v - b[i])), 0);
+
+const validDerivative = (d, dim) => Array.isArray(d) && d.length === dim && d.every(v => typeof v === 'number' && Number.isFinite(v));
+
+/**
+ * Error-controlled adaptive integration session (mission §18 / W4 S18-09).
+ *
+ * Classical RK4 with step-doubling error estimation: each candidate step is
+ * integrated once with the full step and once with two half steps; the max-norm
+ * difference is the local-error estimate. Steps are accepted inside the local
+ * tolerance and the step size is then controlled by the classical
+ * h * safety * (tol/err)^(1/5) law, bounded by the declared [hMin, hMax].
+ * Everything is deterministic: no clock is read and the same provider,
+ * initial state and options produce byte-identical records.
+ *
+ * The provider exposes a smooth ODE surface: derivatives(state, timeMs, input)
+ * -> number[] of the same dimension as the state. The error estimate is an
+ * estimate, not a certified error bound; no physical accuracy is claimed.
+ *
+ * @param {object} provider — object exposing derivatives(state, timeMs, input).
+ * @param {object} options — {initialState, endTimeMs, dtMs=1, hMinMs=1e-3,
+ *   hMaxMs=100, errorTol=1e-6, inputs=[], inputTimesMs=[]}.
+ * @returns {object} version-1 adaptive session record with adaptive: true.
+ */
+export function runAdaptiveStepSession(provider, options = {}) {
+  const {
+    initialState,
+    endTimeMs,
+    dtMs = 1,
+    hMinMs = 1e-3,
+    hMaxMs = 100,
+    errorTol = 1e-6,
+    inputs = [],
+    inputTimesMs = []
+  } = options;
+  expect(provider && typeof provider.derivatives === 'function', CODES.INVALID_INPUT, 'Adaptive provider must expose derivatives(state, timeMs, input)');
+  expect(Array.isArray(initialState) && initialState.length > 0 && initialState.length <= EXECUTION_LIMITS.adaptiveStateDim, CODES.INVALID_INPUT, 'Invalid initial state');
+  expect(initialState.every(v => typeof v === 'number' && Number.isFinite(v)), CODES.INVALID_INPUT, 'Initial state must be finite numbers');
+  expect(typeof endTimeMs === 'number' && Number.isFinite(endTimeMs) && endTimeMs >= EXECUTION_LIMITS.adaptiveEndTimeMs.min && endTimeMs <= EXECUTION_LIMITS.adaptiveEndTimeMs.max, CODES.INVALID_INPUT, 'Adaptive end time outside published domain');
+  expect(typeof dtMs === 'number' && Number.isFinite(dtMs) && dtMs >= EXECUTION_LIMITS.adaptiveStepBoundsMs.min && dtMs <= EXECUTION_LIMITS.adaptiveStepBoundsMs.max, CODES.INVALID_INPUT, 'Nominal step outside published domain');
+  expect(typeof hMinMs === 'number' && Number.isFinite(hMinMs) && hMinMs >= EXECUTION_LIMITS.adaptiveStepBoundsMs.min && hMinMs <= EXECUTION_LIMITS.adaptiveStepBoundsMs.max, CODES.INVALID_INPUT, 'hMin outside published domain');
+  expect(typeof hMaxMs === 'number' && Number.isFinite(hMaxMs) && hMaxMs >= hMinMs && hMaxMs <= EXECUTION_LIMITS.adaptiveStepBoundsMs.max, CODES.INVALID_INPUT, 'hMax outside published domain');
+  expect(typeof errorTol === 'number' && Number.isFinite(errorTol) && errorTol >= EXECUTION_LIMITS.adaptiveErrorTol.min && errorTol <= EXECUTION_LIMITS.adaptiveErrorTol.max, CODES.INVALID_INPUT, 'Error tolerance outside published domain');
+  expect(Array.isArray(inputs) && inputs.length <= 1024 && Array.isArray(inputTimesMs) && inputTimesMs.length === inputs.length, CODES.INVALID_INPUT, 'Invalid input timeline');
+  expect(inputTimesMs.every((t, i) => typeof t === 'number' && Number.isFinite(t) && (i === 0 || t >= inputTimesMs[i - 1])), CODES.INVALID_INPUT, 'Input timeline must be time-ordered');
+
+  const dim = initialState.length;
+  const inputAt = timeMs => {
+    let chosen = null;
+    for (let i = 0; i < inputTimesMs.length; i += 1) {
+      if (inputTimesMs[i] <= timeMs) chosen = inputs[i];
+      else break;
+    }
+    return chosen;
+  };
+
+  let state = [...initialState];
+  let timeMs = 0;
+  let h = Math.min(Math.max(dtMs, hMinMs), hMaxMs);
+  let accepted = 0, rejected = 0;
+  let observedMinH = h, observedMaxH = h;
+  let sumError = 0;
+  const timeline = [];
+  for (;;) {
+    if (timeMs >= endTimeMs) break;
+    if (accepted + rejected >= EXECUTION_LIMITS.adaptiveSteps) {
+      expect(false, CODES.LIMIT_EXCEEDED, 'Adaptive step budget exceeded; a fresh session is required');
+    }
+    const step = Math.min(h, endTimeMs - timeMs);
+    const input = inputAt(timeMs);
+    const full = rk4State(provider.derivatives, state, timeMs, step, input, dim);
+    const halfA = rk4State(provider.derivatives, state, timeMs, step / 2, input, dim);
+    const halfB = rk4State(provider.derivatives, halfA, timeMs + step / 2, step / 2, input, dim);
+    const error = maxAbsDiff(full, halfB);
+    const controllerDriven = step === h;
+    if (error <= errorTol || step <= hMinMs * (1 + 1e-9)) {
+      state = halfB;
+      timeMs += step;
+      accepted += 1;
+      sumError += error;
+      if (controllerDriven) {
+        h = Math.min(hMaxMs, Math.max(hMinMs, h * ADAS_SAFETY * Math.pow(errorTol / Math.max(error, 1e-12), ADAS_POWER)));
+      }
+      observedMinH = Math.min(observedMinH, step);
+      observedMaxH = Math.max(observedMaxH, step);
+      timeline.push({index: accepted - 1, dtMs: step, timeMs, error, accepted: true});
+    } else {
+      rejected += 1;
+      h = Math.max(hMinMs, h * ADAS_SAFETY * Math.pow(errorTol / error, ADAS_POWER));
+      observedMinH = Math.min(observedMinH, hMinMs);
+      timeline.push({index: accepted, dtMs: step, timeMs, error, accepted: false});
+    }
+  }
+  return {
+    version: 1,
+    sourceKind: 'simulated',
+    integration: 'rk4-step-doubling/1',
+    adaptive: true,
+    stateDimension: dim,
+    endTimeMs,
+    totalMs: timeMs,
+    state,
+    steps: accepted,
+    timeline,
+    statistics: Object.freeze({
+      accepted,
+      rejected,
+      meanAcceptedError: accepted > 0 ? sumError / accepted : null,
+      observedMinHMs: observedMinH,
+      observedMaxHMs: observedMaxH
+    }),
+    parameters: Object.freeze({dtMs, hMinMs, hMaxMs, errorTol}),
+    limitations: Object.freeze([
+      'RK4 step-doubling error estimate is an estimate, not a certified error bound',
+      'Smooth-ODE provider surface only; discrete-event physics kernels keep their fixed-step semantics',
+      'Deterministic scheduling over declared inputs; no physical accuracy is asserted'
     ])
   };
 }

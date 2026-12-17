@@ -1,0 +1,7 @@
+QA-034 -- Record external assessment results without alteration.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Append-only digest-chained assessment ledger implemented in tools/assessment-ledger.mjs (entryDigest over canonical field order with prevDigest chaining; constructor verifies any supplied chain and refuses to load a tampered store; verification codes SEQUENCE_BREAK/CHAIN_BREAK/DIGEST_MISMATCH/INVALID_ENTRY; classification must be INTERNAL; no mutate or delete API exists; CLI append/verify).
+Commands run:
+- node --test tests/assessment-ledger.test.mjs -- all tests passed (including tamper refusal: DIGEST_MISMATCH on edited entry, CHAIN_BREAK on reordered entries, EXTERNAL classification refused)
+Limitations: per owner decision 2026-12-17 decision 5 no external assessor was engaged, so the ledger records INTERNAL assessment results only; it refuses EXTERNAL/INDEPENDENT classification. The chain proves append-only integrity within this repository, not external custody.

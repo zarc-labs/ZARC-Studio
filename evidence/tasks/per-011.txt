@@ -1,0 +1,7 @@
+PER-011 — Measure search performance
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: tools/wp09-twin-search-benchmark.mjs is an opt-in exact-revision microbenchmark of digital-twin search (lab/digital-twin.mjs) with index construction measured separately, warmups, repetitions and a regression verdict; the benchmark requires a clean tracked checkout and pins baseRevision/revision.
+Recorded runs: evidence/w6-twin-search-20261216.json (initializationMs, samples, summary, regression).
+Tests: node tools/wp09-twin-search-benchmark.mjs (opt-in); twin search behaviour is covered by the Node suite.
+Scope: local Node search microbenchmark in milliseconds; not a product search qualification.

@@ -1,0 +1,4 @@
+STD-027 -- ASAM OpenSCENARIO
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+OpenSCENARIO XML header version metadata inspection in tools/standards-xml.py. Covered by tests/agent06-xml-metadata.test.mjs fixtures including tests/fixtures/w2/mini-story.xosc. Header inspection only; no scenario content execution claim.

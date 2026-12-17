@@ -1,0 +1,8 @@
+SAF-013 -- Implement FMEDA workflows.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Implementation: lab/safety-fmeda.mjs (createSafetyFmeda, validateSafetyFmeda, fmedaFromFmea extending the SAF-012 FMEA surface, addFmedaMode, fmedaReport). Documented deterministic diagnostic coverage classes LOW=0.60, MEDIUM=0.90, HIGH=0.99; formulas lambda_detected=sum(lambda*DC), lambda_residual=sum(lambda*(1-DC)), coverage=detected/total (0 if total=0), stated in module header and report.
+Tests: tests/safety-fmea.test.mjs (SAF-013 cases, hand-computed: lambda 100 LOW + 200 MEDIUM -> detected 60+180=240, residual 40+20=60, total 300, coverage 0.8; three-mode residual 10*0.4+5*0.4+50*0.01=6.5).
+Commands: node --test tests/safety-fmea.test.mjs -> 5 tests, 5 passed, 0 failed. python tools/architecture.py -> 14 layers, 864 classified files, 1463 edges, exit 0 with the module classified in the domain layer of architecture/boundaries.json; --self-test -> 27 negative cases rejected.
+Refusals verified by tests: supplement count/duplicate/missing per FMEA mode, unknown DC class, rate outside 0..1e9 FIT, severity outside 1..10, forged fields, stale revisions, unsupported schema.
+Limitations: internal bounded FMEDA exercise on virtual data. Coverage classes and formulas are an internal documented convention, not the ISO 26262-5 metric definitions. Not certification, not ISO 26262 conformance. Physical qualification is out of scope.

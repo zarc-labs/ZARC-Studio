@@ -1,0 +1,4 @@
+DBG-023 -- CPU load analysis
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+CPU load analysis implemented in lab/w3-devws-virtual-ecu.mjs readResourceMonitoring (§35-11): per-ECU declared CPU budget (cpuBudgetTicks) versus consumed ticks (cpuTicksUsed), utilizationRatio and overrun accounting over deterministic simulated internals, plus inspectVirtualEcu exposing cpuTicks and overrun per ECU. Every report is tagged quality 'simulated' and acceptance 'NOT RUN'. Implementation record only; no execution against this task is claimed. Scope: virtual ECU load monitoring on the deterministic model; no physical target CPU measurement and no wall-clock profiling.

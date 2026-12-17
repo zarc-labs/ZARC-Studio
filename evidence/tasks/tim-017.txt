@@ -1,0 +1,17 @@
+TIM-017 -- Qualified WCET providers
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+
+Implementation:
+  lab/wcet-estimation.mjs — estimateTaskWcet, describeWcetBoundary (conservative formula: WCET = callDepthLimit * (callOverheadTicks + sum(costTicks * loopBound)))
+  tests/timing-stack-wcet.test.mjs — 5 tests (formula verification, unbounded→INCONCLUSIVE, budget exceedance/missing, refusal inputs, boundary record)
+
+Commands executed:
+  node --test tests/timing-stack-wcet.test.mjs → 9 pass, 0 fail (4 TIM-010 + 5 TIM-017 tests combined)
+  python tools/architecture.py → publication consistent
+
+Limitations:
+  Bounded virtual WCET estimation only; no qualified-timing claim (owner decision 8).
+  Loop bound must be declared; unbounded loops produce INCONCLUSIVE, never guessed.
+  Conservative formula is a documented estimate over virtual task parameters, not a real WCET analysis tool output.
+  No hardware measurement, no real ECU timing probe.

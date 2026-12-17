@@ -1,0 +1,4 @@
+TST-032 -- Implement failure analysis
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Failure analysis implemented through outcome detail and reason fields in lab/w3-test-execution.mjs createOutcome. Failed outcomes carry detail text; errored outcomes distinguished. Evidence appendix in collectEvidence binds cases to failure details. Tests: tests/w3-test-execution.test.mjs validates failure detail capture.

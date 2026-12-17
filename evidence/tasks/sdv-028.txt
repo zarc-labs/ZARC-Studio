@@ -1,0 +1,7 @@
+SDV-028 -- Implement fleet-compatible management interfaces with proper authorization.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Virtual fleet management surface implemented in services/fleet-management-surface.mjs (createFleetManagementService; bounded inventory of 64 virtual targets with per-target state IDLE/ACTIVE/OFFLINE, command authorization gates: registerTarget [contributor/reviewer/administrator], admitCommand/runBatch [reviewer/administrator], markOffline [administrator]; bounded atomic batch operations of at most 16 targets with pre-validation of the whole batch). Classified in architecture/boundaries.json services layer; docs/architecture-boundaries.md regenerated.
+Commands run:
+- node --test tests/fleet-management-surface.test.mjs -- all tests passed (including role refusal, unknown target refusal, batch limit refusal, atomic batch rejection)
+Limitations: virtual targets only (kind must be 'virtual') per owner decision 2026-12-17 decision 1; no physical fleet, no real command execution against devices. Internal interface implementation only.

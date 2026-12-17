@@ -1,0 +1,4 @@
+NET-041 -- Connection authorization and read-only defaults
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Authorization in core/contracts.mjs opaque file grants and desktop/ipc.mjs trust boundary. Read-only defaults enforced for live information.

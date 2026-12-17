@@ -1,0 +1,4 @@
+TST-006 -- Implement unit test integration
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Unit test integration implemented through TEST_KINDS including 'unit' kind in lab/w3-test-model.mjs. Test configurations can select unit tests specifically. Execution accounting tracks unit test outcomes in lab/w3-test-execution.mjs recordExecution. Tests: tests/w3-test-model.test.mjs, tests/w3-test-execution.test.mjs.

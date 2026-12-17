@@ -1,0 +1,8 @@
+SAF-015 -- Implement dependent failure analysis.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Implementation: lab/safety-dependent-failure.mjs (validateDependentFailureModel, createDependentFailureModel, dependentFailureAnalysis, validateDependentFailureAnalysis). CCF modelling over shared virtual resources (bus, clock, power, thermal, sensor-supply). Documented deterministic model: for each resource group with >=2 members lambda_ccf = beta * sum(lambda_i) with caller-supplied beta in (0,1]; coupled element pairs sharing >=1 resource enumerated; single-member groups contribute 0.
+Tests: tests/safety-mechanisms-dependent-failure.test.mjs (SAF-015 cases, hand-computed: shared clock group {100,50} FIT with beta 0.1 -> 15 FIT, pair ECU-A~MEAS-B; beta 0.25 on {10,20} -> 7.5 FIT).
+Commands: node --test tests/safety-mechanisms-dependent-failure.test.mjs -> 4 tests, 4 passed, 0 failed. python tools/architecture.py -> 14 layers, 864 classified files, 1463 edges, exit 0 with the module classified in the domain layer of architecture/boundaries.json; --self-test -> 27 negative cases rejected.
+Refusals verified by tests: beta outside (0,1] (including 0, >1 and non-number), unresolved resource references, duplicate resources/elements, invalid analysis identity.
+Limitations: internal dependent-failure modelling over shared virtual resources. The beta-factor approximation is an internal convention, not the ISO 26262-9 dependent-failure analysis. Not certification, not ISO 26262 conformance. Physical qualification is out of scope.

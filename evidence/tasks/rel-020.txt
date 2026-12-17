@@ -1,0 +1,4 @@
+REL-020 -- Generate release notes.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Release notes generated: CHANGELOG records all deterministic, versioned artifacts of the repository with the evidence that produced them, states plainly that no product has been released and that nothing in it is a release, qualification or owner acceptance, and declares the package version 0.3.0-draft and the only tag the pre-1.0.0 placeholder.

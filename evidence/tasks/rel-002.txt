@@ -1,0 +1,4 @@
+REL-002 -- Verify every task status.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Task status verification implemented in tools/tasks.py: every status is validated against the directive identity, the dependency graph (unknown, self, repeated and cyclic dependencies rejected), the evidence rule (TESTED or better requires a recorded test command and evidence; non-evidenced statuses must claim none), BLOCKED blocker statements and ACCEPTED owner-only approval. python tools/tasks.py validates the register and its publications; --self-test proves the validator rejects reworded, dropped, fabricated and self-signed tasks.

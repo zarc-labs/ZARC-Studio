@@ -1,0 +1,9 @@
+SEC-016 -- Signing-key interfaces
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Signing-key interfaces exist for plugins and release artifacts, with trust explicitly external.
+- lab/w3-plugin-host.mjs: a trust record may carry an optional signingKey (EC P-256 public JWK); it is the only trust anchor admitSigned accepts for cryptographic verification (PLUGIN_SIGNATURE_V1). Absent or untrusted records refuse; over-permissioned manifests refuse.
+- requirements/artifact-signature.mjs verifyArtifactSignature: detached RSA-PSS/SHA-256 verification, bounded inputs (data 5MB, key/signature 8KB), key profile enforced to 2048-4096 bits, returns algorithm, artifactSha256, keySha256 and the explicit statements 'KEY TRUST NOT ESTABLISHED' and 'NOT ASSESSED'.
+- tools/native-release.mjs consumes verifyArtifactSignature for release manifests.
+- Scoped security/CI test execution this session (node --test tests/security-events.test.mjs w3-security-gate.test.mjs de-secrets.test.mjs de-secure-comms.test.mjs de-secure-config.test.mjs w3-delivery-sbom.test.mjs qa-release-gate.test.mjs native-release.test.mjs release-record.test.mjs ci-main-consolidation.test.mjs collaboration-tls.test.mjs collaboration-credentials.test.mjs collaboration-integrity.test.mjs zarc-contract-package.test.mjs extension-schema-parity.test.mjs licence.test.mjs licence-policy.test.mjs requirement-evidence-chain.test.mjs): 105 passed, 0 failed, 0 skipped. (native-release and zarc-contract-package cases included).
+Limitation: no key generation, storage or rotation service; signing-key trust must be registered explicitly by the operator.

@@ -1,0 +1,7 @@
+PER-009 — Measure large-project scalability
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: tools/de-arch-scale-benchmark.mjs measures architecture-model and topology validation at the declared domain boundary itself (128 ECUs, 256 services, 512 links — the maximum model the validator admits), with warmups, repetitions and determinism checks; tools/w3-perf-benchmarks.mjs scales synthetic scene workloads up to 20,000 items.
+Recorded runs: evidence/w6-arch-scale-20261216.json (inspectionMs, topologyProjectionMs, deterministic, budget).
+Tests: node --test tests/de-perf-arch-scale.test.mjs tests/w3-perf-benchmarks.test.mjs.
+Scope: host observations at declared scale bounds; not hardware scalability qualification.

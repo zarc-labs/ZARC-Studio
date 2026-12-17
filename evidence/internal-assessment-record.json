@@ -1,0 +1,37 @@
+{
+ "schema": "zarc-studio.internal-assessment/1",
+ "classification": "INTERNAL",
+ "externalAssessorEngaged": false,
+ "ownerDecision": {
+  "source": "docs/governance/owner-decisions-2026-12-17.md",
+  "decision": 5,
+  "statement": "External independent assessor NOT engaged. An internal assessment framework is implemented instead; recorded assessment results are explicitly labelled INTERNAL and must never be presented as external or independent."
+ },
+ "assessment": {
+  "ok": true,
+  "assessmentId": "qa-033-internal-wave",
+  "subject": "Wave-2026-12-17 licensing, SSO, OTA/fleet and acceptance surfaces: internal assessment of the delivered virtual implementations.",
+  "requestedAt": "2026-12-17T00:00:00.000Z",
+  "requestedBy": "qa-requester",
+  "state": "RECORDED",
+  "intake": {
+   "intakeAt": "2026-12-17T00:00:01.000Z",
+   "assignedTo": "internal-assessor-wave",
+   "classification": "INTERNAL"
+  },
+  "result": {
+   "verdict": "PASS",
+   "result": "The wave-2026-12-17 implementations (OTA and fleet virtual surfaces, synthetic SSO provider, licensing review, evidence package signing and verification, TCO methodology, distribution obligations) executed their recorded test suites and tool paths. INTERNAL assessment only: no external assessor was engaged and no independence is claimed.",
+   "recordedAt": "2026-12-17T00:00:02.000Z",
+   "recordedBy": "internal-assessor-wave",
+   "classification": "INTERNAL"
+  },
+  "ownerDecision": {
+   "source": "docs/governance/owner-decisions-2026-12-17.md",
+   "decision": 5,
+   "statement": "External independent assessor NOT engaged. An internal assessment framework is implemented instead; recorded assessment results are explicitly labelled INTERNAL and must never be presented as external or independent."
+  },
+  "classification": "INTERNAL"
+ },
+ "refusalLog": []
+}

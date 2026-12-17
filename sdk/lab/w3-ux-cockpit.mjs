@@ -223,3 +223,61 @@ export function createTestExplorer({capacity=200}={}){
  };
  return api;
 }
+/* Repository unit-test corpus (mission §36). The running app cannot execute
+   node:test suites, so the corpus arrives as the build-time manifest emitted by
+   tools/de-test-manifest.mjs. Admission is strict and the surface never claims
+   a run result: a suite is listed with its declared titles only. */
+export const CORPUS_SCHEMA='zarc-studio.test-manifest/1';
+export const MAX_CORPUS_SUITES=2000;
+export const MAX_CORPUS_TITLES=400;
+
+export function admitTestManifest(document,{maxSuites=MAX_CORPUS_SUITES}={}){
+ boundedInteger(maxSuites,'maxSuites',1,MAX_CORPUS_SUITES);
+ if(!document||typeof document!=='object'||Array.isArray(document))throw new RangeError('Test manifest must be an object');
+ if(document.schema!==CORPUS_SCHEMA)throw new RangeError('Unsupported test manifest schema');
+ if(document.acceptance!=='NOT RUN')throw new RangeError('A test manifest is a declared corpus, never a run result');
+ if(!Array.isArray(document.suites)||document.suites.length>maxSuites)throw new RangeError('Test manifest suites must be an array');
+ const files=new Set(),suites=[];
+ for(const suite of document.suites){
+  if(!suite||typeof suite!=='object')throw new RangeError('Invalid test manifest suite');
+  if(typeof suite.file!=='string'||!suite.file.endsWith('.test.mjs'))throw new RangeError('Test manifest suite file must be a .test.mjs path');
+  if(files.has(suite.file))throw new RangeError('Duplicate test manifest suite: '+suite.file);
+  files.add(suite.file);
+  if(typeof suite.sha256!=='string'||!/^[a-f0-9]{64}$/.test(suite.sha256))throw new RangeError('Invalid test manifest suite checksum');
+  if(!Number.isInteger(suite.bytes)||suite.bytes<0)throw new RangeError('Invalid test manifest suite size');
+  if(!Array.isArray(suite.titles)||suite.titles.length>MAX_CORPUS_TITLES)throw new RangeError('Invalid test manifest title inventory');
+  const titles=[];
+  for(const title of suite.titles){
+   if(typeof title!=='string'||!title.trim()||title.length>200)throw new RangeError('Invalid test manifest title');
+   titles.push(title);
+  }
+  suites.push(Object.freeze({file:suite.file,sha256:suite.sha256,bytes:suite.bytes,titles:Object.freeze(titles)}));
+ }
+ suites.sort((a,b)=>a.file<b.file?-1:a.file>b.file?1:0);
+ const testCount=suites.reduce((n,suite)=>n+suite.titles.length,0);
+ if(document.suiteCount!==suites.length||document.testCount!==testCount)throw new RangeError('Test manifest counts disagree with its suites');
+ return Object.freeze({schema:CORPUS_SCHEMA,suiteCount:suites.length,testCount,
+  suites:Object.freeze(suites.map(suite=>({...suite,titles:[...suite.titles]}))),
+  generatedBy:typeof document.generatedBy==='string'?document.generatedBy:null,
+  acceptance:'NOT RUN'});
+}
+
+/* Bounded corpus search over declared titles and suite paths. A query matches
+   a suite when its path or any of its declared titles contains the trimmed,
+   case-folded query; an empty query lists every suite. Nothing is executed and
+   no pass/fail state is invented here. */
+export function searchCorpus(corpus,{query='',limit=50}={}){
+ if(!corpus||!Array.isArray(corpus.suites))throw new RangeError('A corpus index requires an admitted manifest');
+ boundedInteger(limit,'limit',1,500);
+ const needle=typeof query==='string'?query.trim().toLowerCase():'';
+ if(typeof query!=='string')throw new RangeError('Query must be text');
+ const matches=[];
+ for(const suite of corpus.suites){
+  const hit=suite.file.toLowerCase().includes(needle)||suite.titles.some(title=>title.toLowerCase().includes(needle));
+  if(hit)matches.push(suite);
+  if(matches.length>=limit)break;
+ }
+ return Object.freeze({query:needle,limit,matched:matches.length,
+  suites:Object.freeze(matches.map(suite=>({...suite,titles:[...suite.titles]}))),
+  acceptance:'NOT RUN'});
+}

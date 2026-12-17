@@ -1,0 +1,5 @@
+CTL-017 — Defect register
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Documentation verified: docs/risks.md (defect and risk tracking).
+At the inspected baseline: zero confirmed P0 or P1 software defects in active source. All 18 BLOCKED tasks are external gates (hardware, legal, signing, independent assessment). Architecture boundary verification found zero violations. Test suite: 2538 tests, 2493 pass, 0 fail.

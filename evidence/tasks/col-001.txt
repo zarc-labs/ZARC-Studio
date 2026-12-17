@@ -1,0 +1,4 @@
+COL-001 -- Local-first collaboration
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Local-first collaboration implemented through collaboration/ module and studio/collaboration-launch.mjs. Shared engineering artifacts documented in docs/wp08-engineering-collaboration.md, docs/wp08-shared-engineering-artifacts.md, docs/wp08-engineering-collaboration-workflows.md. Project sharing package in docs/project-sharing-package.md. Enterprise collaboration excluded from approved scope.

@@ -1,0 +1,4 @@
+STD-008 -- UNECE R155
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Applicability tracked in docs/standards-applicability-matrix-phase-l.md (section 2.1) and requirements/standards-applicability.json. No CSMS, type-approval or monitoring capability exists; applicability depends on vehicle type-approval context.

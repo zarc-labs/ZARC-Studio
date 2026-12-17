@@ -1,0 +1,4 @@
+MCL-020 -- Implement large-file handling.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Large-file handling implemented in lab/measurement.mjs MAX_FILE exchange limits enforced on JSON, CSV and trigger-window import/export, createArchive paging in lab/measurement-analysis.mjs and aggregateTimeSeries bucketing in lab/measurement-advanced.mjs. Oversized inputs are refused with a stated reason. Covered by tests/measurement.test.mjs and tests/measurement-archive.test.mjs.

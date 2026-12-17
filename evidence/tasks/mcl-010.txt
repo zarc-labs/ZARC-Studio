@@ -1,0 +1,4 @@
+MCL-010 -- Implement trigger-based recording.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Trigger-based recording implemented in lab/measurement.mjs createTriggeredCapture with an edge-threshold trigger over admitted signals, plus strict trigger-window JSON exchange (exportTriggerWindowJSON/importTriggerWindowJSON) and sequence-preserving replayTriggerWindow. Covered by tests/measurement.test.mjs.

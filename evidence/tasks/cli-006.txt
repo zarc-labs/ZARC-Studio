@@ -1,0 +1,4 @@
+CLI-006 -- Traceability commands
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Traceability commands implemented in cli/main.mjs: trace summary and trace compare over recorded traces with one declared clock, index alignment and explicit unknown-timestamp accuracy (core/source-workbench.mjs summarizeRecordedTrace/compareRecordedTraces), plus the requirement trace models in sdk/requirements/trace-model.mjs.

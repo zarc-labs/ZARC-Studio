@@ -1,0 +1,19 @@
+SIM-031 -- ASAM XIL: draft-level virtual XIL surface
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+
+Implementation:
+  lab/asam-xil.mjs — createVirtualXilSurface, describeAsamXilSurface
+  tests/asam-interop.test.mjs — 5 tests (channels/triggers, refusals, truncation, applicability record, budget constants)
+
+Commands executed:
+  node --test tests/asam-interop.test.mjs → all pass (10 tests combined with SIM-030)
+  python tools/architecture.py → publication consistent
+  python tools/architecture.py --self-test → 27 negative cases rejected
+
+Limitations:
+  Draft-level virtual XIL surface per owner decision 3 only.
+  Only bus-measurement equipment class admitted; oscilloscope, CAN interface, power supply, DMM all refused.
+  No ASAM XIL licence, conformance or certification claim.
+  Virtual bench only; no real test equipment interaction.
+  formalConformance and independentCertification remain NOT_ASSESSED.

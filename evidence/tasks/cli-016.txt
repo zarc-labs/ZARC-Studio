@@ -1,0 +1,4 @@
+CLI-016 -- Artifact signing and verification commands
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Artifact signing and verification implemented in sdk/requirements/artifact-signature.mjs (detached RSA-PSS/SHA-256 verification with bounded key profile) consumed by the release verification command tools/native-release.mjs, plus ECDSA P-256 manifest signing/verification in lab/w3-plugin-host.mjs. The CLI package validate path honestly reports signatureVerified:false; key trust is external and not established by these tools.

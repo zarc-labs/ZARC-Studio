@@ -1,0 +1,4 @@
+BEN-025 -- Study relevant engineering platforms from Europe, North America, China, Japan, South Korea and India.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Study documented in docs/competitive-benchmark-phase-b.md section 10 (Regional Tools and Standards: Europe, North America, Japan, South Korea, China, India, with regional considerations for ZARC). Public documentation review only: no vendor product was installed, licensed, measured or benchmarked by execution; no proprietary assets recreated. Vendor neutrality assessed in docs/vendor-neutrality-assessment.md.

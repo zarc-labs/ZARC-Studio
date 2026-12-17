@@ -1,0 +1,4 @@
+DIA-010 -- Implement diagnostic communication logs.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+diagnostics/history.mjs createDiagnosticLog/createDiagnosticHistory; diagnostics/review.mjs communication-log operations.

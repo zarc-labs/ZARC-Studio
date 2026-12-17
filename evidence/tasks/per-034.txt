@@ -1,0 +1,7 @@
+PER-034 — Generate reproducible benchmark reports
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: tools/reference-performance.mjs requires a clean tracked checkout, pins the exact source revision, re-verifies the revision after the run and emits schema zarc.studio-reference-performance/1 with provider digests, host block and limitations; tools/w3-perf-benchmarks.mjs, tools/de-*-benchmark.mjs and tools/de-startup-benchmark.mjs emit schema-versioned reports with host, basis, deterministic workload parameters and caveats; wp09 benchmarks pair baseRevision/revision.
+Recorded reports: evidence/w2-reference-performance-20261216.json, evidence/w3-perf-benchmarks-r3a-20261216.json, evidence/w6-*.json, evidence/w2-perf-*.json; reproducible campaign commands are documented in docs/verification.md.
+Tests: node --test tests/reference-performance.test.mjs tests/w3-perf-benchmarks.test.mjs.
+Scope: reports are reproducible on the same class of host; every report keeps acceptance:'NOT RUN'.

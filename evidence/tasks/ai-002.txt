@@ -1,0 +1,4 @@
+AI-002 -- Optional local AI integration
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Optional local AI integration implemented as a loopback-only broker mode in services/assistant-broker.mjs (ZARC_AI_ENDPOINT must resolve to 127.0.0.1, no credential) plus the deterministic local engineering provider in core/assistant-engineering.mjs and admission in core/assistant-model-admission.mjs. Contract in docs/ai-provider-contract.md and docs/wp07-engineering-ai-security-review.md. Local provider output is bounded, cited advisory text; no actual admitted local model was evaluated during development verification.

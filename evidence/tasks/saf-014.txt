@@ -1,0 +1,4 @@
+SAF-014 -- Implement fault tree analysis.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+diagnostics/fault-tree.mjs createFaultTree/evaluateFaultTree/faultTreeLayout; tests/diagnostic-fault-tree.test.mjs.

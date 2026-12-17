@@ -1,0 +1,18 @@
+ACC-009 — Develop an example SDV application.
+PHASE 36 — FINAL END-TO-END ACCEPTANCE. Implementation record; not acceptance or qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Recorded: 2026-12-17
+
+Implemented artefacts:
+  - lab/sdv-bindings.mjs — SDV bindings implementation.
+  - tests/sdv-bindings.test.mjs, tests/de-swa-apps.test.mjs, tests/w3-swa-model.test.mjs — SDV application regression.
+  - tools/native_development.py + tests/test_native_development.py — native development workflow.
+  - examples/ — example assets and scenarios.
+
+Reproduce:
+  node --test tests/sdv-bindings.test.mjs tests/de-swa-apps.test.mjs tests/w3-swa-model.test.mjs
+  python -B -m unittest tests.test_native_development -v
+
+Executed locally at this revision: python -B -m unittest tests.test_native_development: OK at this revision (3 platform-dependent cases skipped).
+
+Scope: this file records that the implementation for the task above exists at the revision stated. Per the task register rules in tools/tasks.py, IMPLEMENTED means code exists; it is not a TESTED verdict, not product acceptance and not physical qualification. Product acceptance remains NOT RUN until a reviewer executes the recorded commands and signs the result.

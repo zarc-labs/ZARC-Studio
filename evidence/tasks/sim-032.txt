@@ -1,0 +1,8 @@
+SIM-032 -- Evaluate CARLA and other open vehicle simulation integrations.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: Evaluation artefacts: docs/competitive-benchmark-phase-b.md section 4.5 CARLA assessment (MIT licence, capability profile, ADAS/sensor-simulation routes) within the 10+ open-source survey (Eclipse SDV, COVESA, AUTOSAR, SOAFEE, CARLA, Project Chrono, OpenModelica, Renode, QEMU, Foxglove, PlotJuggler, Vector SIL Kit); docs/governance/multi-provider-digital-twin-direction-2026-12-13.json reviewed_routes "Additional native tools" finding ("Existing scoped native fixtures described; CARLA observation-only; full orchestration and correlation outstanding"); lab/w3-interop-models.mjs MODEL_INTEROP_REGISTRY entry "external-simulation-engines" (support: pending - no external engine admitted or integrated).
+Refusal: The registry refuses any claim that an external engine is admitted or integrated; CARLA-class qualification is explicitly disclaimed (lab/w3-ux-perspectives.mjs).
+Scoped verification (2026-12-17, Node v26.13.0, win32): Documentary evaluation; no executable test applies. The evaluation derives from pinned sources (CARLA site accessed 2026-12-12; competitor repository commit pins recorded in the governance JSON), so a second derivation from the same pinned inputs reproduces the recorded findings.
+Recorded run: Re-read docs/competitive-benchmark-phase-b.md section 4.5 and the 2026-12-13 governance record; findings are stable against the pinned inputs.
+Limitations: Documentary evaluation only: CARLA is not installed, admitted or integrated; no vehicle-simulation integration or qualification is claimed.

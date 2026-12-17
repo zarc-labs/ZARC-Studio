@@ -1,0 +1,11 @@
+PKG-015 -- Implement safe application rollback.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Implementation: tools/update-management.mjs (tooling) rollbackUpdate() plus the CLI `node tools/update-management.mjs rollback --root DIR --target REV`. Rollback restores a retained previous revision only after re-verifying its retained identity (digest re-check against the retained record), validates cleanup, and refuses missing, inconsistent or unretained state, an empty install root, and staging residue (leftover .staging-* directories are treated as inconsistency and refused).
+Test executed: node --test tests/pkg-015-rollback.test.mjs -> tests 3, pass 3, fail 0:
+- "rollback restores a retained previous revision with identity re-verification"
+- "rollback refuses missing, inconsistent or unretained state"
+- "rollback refuses an empty root and staging residue"
+CLI run end-to-end in the same temporary virtual install root used for the apply evidence (after upgrading to rev b2b2...b2):
+- rollback --target a1a1...a1 -> {"status":"ROLLED_BACK","revision":"a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1","previousRevision":"b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2","payloadSha256":"aa052e5893a8739e558f4995bb633deea111c0447447b750783b3f1f3a102c2c","identityReverified":true,"cleanupValidated":true,"platformSigning":"NOT_SIGNED","acceptance":"NOT RUN"}; the restored revisions/<rev>/app/entry.txt read back "entry v1".
+Limitations: rollback works only for revisions retained by the local install root; local/virtual lifecycle only; no platform rollback or OS-level restore claim; acceptance NOT RUN; no physical hardware.

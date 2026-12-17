@@ -1,0 +1,9 @@
+SEC-024 -- Sensitive-data redaction
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Sensitive-data redaction is implemented as a shared policy.
+- core/assistant-policy.mjs redact(): pattern-matched sensitive artifacts are replaced with "[REDACTED: potentially sensitive artifact; entire item withheld]"; the entire item is withheld rather than partially masked.
+- lab/security-events.mjs applies redaction to every recorded detail value and refuses secrets in actor/subject identity fields.
+- lab/security-store.mjs records names and metadata only; plaintext secrets are never recorded and the shared redaction policy applies to every recorded detail.
+- Error handling withholds stack traces and truncates messages (core/errors.mjs typed taxonomy; docs/security-review-phase-n.md section 6).
+- tests/security-events.test.mjs and de-secrets.test.mjs passed in this session's scoped run (18 security/CI test files, 105 passed, 0 failed).

@@ -1,0 +1,7 @@
+PER-007 — Measure CPU consumption
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: tools/performance-harness.mjs measureTaskCpu performs real per-task CPU accounting on this host (process.cpuUsage deltas, repetitions, declared-budget WITHIN/EXCEEDED); suite-level CPU is recorded by tools/w3-perf-benchmarks.mjs; tools/wp09-host-metrics.mjs supplies host metrics without privilege elevation.
+Recorded runs: evidence/w2-perf-cpu-usage-20261216.json (suiteCpu + referenceCampaign, sourceRevision-pinned, neverClaim fields).
+Tests: node --test tests/de-perf-cpu.test.mjs tests/performance-harness.test.mjs.
+Scope: process-wide counters include harness overhead; measured-in-this-environment only.

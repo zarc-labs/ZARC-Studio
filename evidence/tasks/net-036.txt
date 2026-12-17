@@ -1,0 +1,4 @@
+NET-036 -- Implement applicable ARXML interoperability.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+lab/dbc-profile.mjs parseArxmlProfile()/exportArxmlProfile() bounded ARXML CAN-subset round trip; tools/standards-xml.py ARXML metadata triage.

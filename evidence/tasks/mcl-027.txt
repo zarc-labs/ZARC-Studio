@@ -1,0 +1,4 @@
+MCL-027 -- Implement parameter range validation.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Parameter range validation implemented in lab/calibration-maps.mjs validateMapParameter and lab/calibration-datasets.mjs validateCalibrationDataset: finite strictly increasing axes, row-major flat values and explicit inclusive min/max limits; edits are range-, unit- and role-checked. Covered by tests/calibration-environment.test.mjs.

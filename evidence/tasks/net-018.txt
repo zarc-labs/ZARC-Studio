@@ -1,0 +1,6 @@
+NET-018 -- Implement ISO-TP support.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Implementation: lab/comm-isotp.mjs — virtual ISO 15765-2 segmentation/reassembly over the classical 8-byte CAN payload: single/first/consecutive/flow-control frame encoding and decoding, bounded flow-control parameters (block size 0..255, STmin 0..127 ms, bounded WAIT retry budget), a strict-sequence receiver state machine and a deterministic handshake driver with explicit abort. Tests: tests/comm-isotp.test.mjs. Architecture: lab/comm-isotp.mjs classified in the domain layer of architecture/boundaries.json.
+Executed: `node --test tests/comm-isotp.test.mjs` — 5 tests, 5 pass, 0 fail (Node v24.22.1). Coverage includes fail-closed cases: messages over 4095 bytes refused, unknown PCI types refused, sequence errors and orphan consecutive frames refused, sender-side flow control fed to a receiver refused, and FLOW_CONTROL_TIMEOUT abort when the receiver never clears the WAIT budget.
+Limitations: virtual in-process simulation only; no sockets, no physical CAN, no timers — separations are declared integer milliseconds on a logical clock. Classical CAN DLC 8 only: CAN FD extended single/first frames and the STmin 100..900 ms extended encoding are not modelled. No ISO 15765-2 conformance claim.

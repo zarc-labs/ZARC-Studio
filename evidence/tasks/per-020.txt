@@ -1,0 +1,6 @@
+PER-020 — Implement bounded queues
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: core/bus.mjs enforces an ordered bounded notification queue (MAX_QUEUE 1024, MAX_DRAIN 256, bounded error ring) with breadth-first delivery so a publishing handler cannot starve waiting handlers; lab/w3-perf-stream.mjs enforces STREAM_LIMITS (maxQueue 256, maxCapacity 1024, maxConcurrency 16); lab/measurement.mjs bounds retained events and reports drops explicitly.
+Tests: node --test tests/core.test.mjs tests/w3-perf-stream.test.mjs tests/measurement.test.mjs.
+Scope: in-process bounded structures; a full queue reports drops rather than growing without limit.

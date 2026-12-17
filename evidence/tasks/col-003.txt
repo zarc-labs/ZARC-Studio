@@ -1,0 +1,4 @@
+COL-003 -- Optional team workspaces
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Optional team workspaces implemented in services/collaboration-metadata.mjs: project-scoped teams on members (subject, role, team) with team membership events, opt-in project sharing and per-project isolation in services/collaboration.mjs. Teams are durable metadata within explicitly shared projects; no hosted workspace service exists.

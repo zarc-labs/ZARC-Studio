@@ -1,0 +1,6 @@
+TIM-013 — Timing constraint validation
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: declared-budget comparison (WITHIN/EXCEEDED/NOT SET) is enforced in tools/performance-harness.mjs, tools/w3-perf-benchmarks.mjs and the tools/de-*-benchmark.mjs family; core/contracts.mjs enforces operation deadlines (operation.timeout); core/clock.mjs clamps wall-time deltas (MAX_STEP_MS) and bounds fixed steps (MAX_TICKS) with explicit dropped-time diagnostics.
+Tests: node --test tests/performance-harness.test.mjs tests/contracts.test.mjs tests/core.test.mjs tests/w3-perf-stream.test.mjs.
+Scope: budgets are declared comparisons on this host; never hardware or ECU qualification.

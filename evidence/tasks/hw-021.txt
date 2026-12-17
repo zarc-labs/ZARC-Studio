@@ -1,0 +1,4 @@
+HW-021 -- Implement multi-target management.
+Internal source-review evidence at the reviewed revision, not acceptance, qualification or physical certification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Multiple targets are managed within bounded fixed topologies: runtime/bridge.mjs emits multiple provider descriptors from one discovery; runtime/bridge.py runs the four-role (sensor/gateway/body/observer) Renode firmware topology with per-role firmware and capture inventories; lab/virtual-hardware.mjs supports multi-ECU virtual targets (up to four roles) and a peripheral topology (64 ports, 64 connections); tools/project_build.py and desktop/build-evidence.mjs reconcile native builds across 1..128 topology nodes. Scope: bounded fixed multi-target topologies; no general unlimited target fleet management.

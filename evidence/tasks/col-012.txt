@@ -1,0 +1,4 @@
+COL-012 -- Supplier work packages
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Supplier work packages implemented within the approved scope as project-scoped task assignments: task and task-state events with assign/reassign role rules in services/collaboration-metadata.mjs and administrator-gated, revision-pinned, audited asset-registry merges in services/collaboration.mjs. The recorded boundary is explicit: these do not establish supplier trust or physical identity.

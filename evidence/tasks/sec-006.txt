@@ -1,0 +1,8 @@
+SEC-006 -- Cybersecurity requirements
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Cybersecurity requirements are carried in the controlled STU register and policy documents.
+- requirements/register.json: 71 STU-* requirements. Executed this session: python tools/register.py reports 71 unique requirements; 9 tested; 0 accepted; publication consistent.
+- Security-relevant statements include the STU register clause "Studio SHALL NOT claim certified safety, cybersecurity or product acceptance without approved evidence." and STU-SAFE-003/004/005 covering extension privilege, validation, isolation and security event recording (referenced by lab/security-events.mjs and lab/security-store.mjs headers).
+- docs/trust.md and SECURITY.md encode the security policy requirements (local-first, default-deny transfer, responsible disclosure).
+Limitation: security requirements are traced inside the STU register rather than as a separately numbered cybersecurity requirement class.

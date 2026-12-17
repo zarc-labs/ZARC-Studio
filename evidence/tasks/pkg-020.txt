@@ -1,0 +1,15 @@
+PKG-020 -- Implement optional self-hosted deployment.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Implementation:
+- tools/self-host-deploy.mjs (tooling): deployDistribution() verifies a deterministic source distribution (archive digest against the manifest, SHA256SUMS coverage) BEFORE materialising anything, extracts into a static app/ layout, records evidence files (deployment-receipt.json, exit-code.txt) and re-verifies every deployed file digest afterwards; verifyDeployment() re-checks the deployed tree. Refusals observed/implemented: missing distribution, sums not covering the archive, tampered archives, broken sums, drifted layouts, and a non-empty existing deployment root.
+- docs/self-hosted-deployment.md: operator documentation for the optional self-hosted path.
+No daemon, service registration, network fetch or platform claim: this materialises a verified static layout an operator can serve themselves.
+Test executed: node --test tests/pkg-020-self-host-deploy.test.mjs -> tests 2, pass 2, fail 0:
+- "deployment verifies before materialising and validates after"
+- "deployment refuses tampered archives, broken sums and drifted layouts"
+CLI run end-to-end (fixture distribution built with tools/w3-delivery-package.mjs buildDistribution, version 0.3.0-selfhost, revision a88aca2f...):
+- deploy --dist <tmp>/dist2 --root <tmp>/deploy -> {"status":"DEPLOYED_VERIFIED","fileCount":2,"archiveSha256":"7a86a1fef48df16e0c3128f14463cc2f7b182bf6e4876684eb77ea8ae9a7124b","treeSha256":"e32d5e4c0af435dfa5e2054b23cc84feac4f9352129152f43140a9e53a03c4d8","signing":"NOT_SIGNED","qualification":"NOT_RUN"}
+- verify --root <tmp>/deploy -> {"verified":true,"fileCount":2,"acceptance":"NOT RUN"}
+- Refusal observed while recording: a first attempt with mismatched sums file naming was refused ("Self-hosted deployment refused: SHA256SUMS does not cover the archive", exit 1) before the fixture was corrected — the fail-closed behaviour is exercised by the recorded run.
+Limitations: static verified layout only; distribution itself is labelled NOT_SIGNED (signing is covered by PKG-011/CI-026 tooling); no service, platform or product acceptance claim; acceptance NOT RUN.

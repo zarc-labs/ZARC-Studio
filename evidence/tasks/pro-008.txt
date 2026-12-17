@@ -1,0 +1,4 @@
+PRO-008 -- Identify required development boards.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+docs/hardware-compatibility-inventory.md records candidate board classes (explicitly NOT QUALIFIED); lab/virtual-hardware.mjs records virtual board targets (qemu-cortex-m3, renode-four-role, nucleo_h743zi, arm64-virt). Identification only; no board selection or qualification.

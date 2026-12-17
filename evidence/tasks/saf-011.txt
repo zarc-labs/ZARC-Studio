@@ -1,0 +1,9 @@
+SAF-011 -- Implement safety mechanism modeling.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Implementation: lab/safety-mechanisms.mjs (createSafetyMechanismModel, validateSafetyMechanismModel, addEcu, addMechanism, mechanismCoverageReport); virtual safety mechanisms (watchdog, plausibility, redundancy) attach to virtual ECU state models; state coverage is union set arithmetic over declared virtual states with percent = covered/state*100 rounded to 2 decimals.
+Tests: tests/safety-mechanisms-dependent-failure.test.mjs (SAF-011 cases, hand-computed 3-of-4-state = 75% coverage expectation).
+Commands: node --test tests/safety-mechanisms-dependent-failure.test.mjs -> 4 tests, 4 passed, 0 failed. node --test (six new SAF suites together) -> 23 tests, 23 passed, 0 failed.
+Refusals verified by tests: unknown mechanism kind, unresolved ECU reference, covered state not declared by the ECU, diagnostic coverage outside 0..1, duplicate ids, stale revisions, forged approval fields, unsupported schema.
+python tools/architecture.py: this module is classified in the domain layer of architecture/boundaries.json with no violations for this file; python tools/architecture.py --self-test -> 27 negative cases rejected.
+Limitations: virtual mechanism and state-coverage model on synthetic ECU declarations only. Not certification, not ISO 26262 conformance. Physical qualification is out of scope. No ASIL determination or hardware coverage claim.

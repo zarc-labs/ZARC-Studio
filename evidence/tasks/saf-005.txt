@@ -1,0 +1,4 @@
+SAF-005 -- ASIL classification support
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+ASIL (Automotive Safety Integrity Level) classification supported through the safety applicability register and requirement traceability. Requirements register includes STU-SAFE-001 through STU-SAFE-005 covering functional safety concepts. Safety validation plan in docs/safety-validation-plan.md defines qualification approach. Physical ECU deployment and external automotive certification excluded from approved scope.

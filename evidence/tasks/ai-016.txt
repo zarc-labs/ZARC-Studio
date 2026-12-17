@@ -1,0 +1,4 @@
+AI-016 -- Configuration assistance
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Configuration assistance implemented as the configuration-review and configuration-proposal handlers in core/assistant-engineering.mjs with admission in core/assistant-context.mjs (admitMetadataChange: only a changed project display name may modify the active project) and isolated synthetic candidate creation in core/assistant-policy.mjs. No production configuration authority.

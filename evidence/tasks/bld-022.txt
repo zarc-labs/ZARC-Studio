@@ -1,0 +1,10 @@
+BLD-022 -- Implement build log navigation.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+
+Implementation: new tools/build-log-navigation.mjs (tooling layer). Structured build-log capture and navigation: `captureBuildLog(events)` normalizes bounded structured events (severity info/warning/error/note, unit, message, optional file/line) into indexed events with a capture SHA-256; `indexBuildLog(text)` parses retained JSONL logs under a bounded byte budget (8 MiB default, 10000-event cap, 4096-char messages) and refuses malformed JSON lines fail-closed; `filterBySeverity(log, severities)` returns admitted event indices; `jumpToError(log, from)` implements jump-to-error navigation to the first error at or after a position (null when none); `windowAround(log, index, span)` gives bounded viewer windows. Acceptance is always NOT RUN; nothing here evaluates or claims build success.
+
+Commands run (2026-12-17) and results:
+- `node --test tests/build-log-navigation.test.mjs` — 6 tests OK: indexed capture with counts and stable digest; refusal of unknown severity/bad message/empty list/bad unit/negative line; JSONL parsing plus malformed-line and byte-budget refusals; severity filtering indices; jump-to-error at positions 0/3/5 and null cases; bounded windows with range refusals.
+
+Limitations: structured-event logs only (the existing textual `inspectBuildLog` in desktop/build-evidence.mjs covers raw compiler text separately); no live log tailing, no compiler-protocol diagnostic mapping; acceptance NOT RUN.

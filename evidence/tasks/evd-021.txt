@@ -1,0 +1,4 @@
+EVD-021 — Implement audit manifests.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Audit manifests are implemented in lab/release-record.mjs, which defines a release record manifest model (zarc.studio.release-record/1) with closed-shape validation of schema, release identity, scope, source revision, approval status (PENDING or APPROVED), file list with SHA-256 hashes, dependency inventory derived from lockfile, and limitations. It refuses incomplete records and never signs, approves or accepts — approval is a reference to a review record. tools/qa-release-gate.mjs assessGate enforces manifest consistency by comparing an independently reviewed policy (exact SHAs, required check IDs, providers, toolchains, expected artifact names) against a report, refusing revision mismatches, undeclared checks, missing artifacts and digest mismatches.

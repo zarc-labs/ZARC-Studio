@@ -1,0 +1,4 @@
+DAT-007 -- Implement large-file processing.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+lab/w3-data-platform.mjs record caps with canonical fail-closed restore; lab/de-mdf-reader.mjs bounded MF4 reader; lab/w3-perf-stream.mjs bounded queues. Bounded large-input handling with explicit caps; no unbounded-file claim.

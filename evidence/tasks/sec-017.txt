@@ -1,0 +1,9 @@
+SEC-017 -- Software signature verification
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Software signature and integrity verification is implemented across three layers.
+- requirements/artifact-signature.mjs: detached RSA-PSS/SHA-256 signature verification with bounded inputs and explicit trust/acceptance limitations.
+- tools/native-release.mjs: offline release verification with SHA-256 artifact digests and timingSafeEqual comparisons; never downloads, installs, launches or signs.
+- contracts/contract-package.mjs: blob and sha256 pin checking for contract packages.
+- Scoped security/CI test execution this session (node --test tests/security-events.test.mjs w3-security-gate.test.mjs de-secrets.test.mjs de-secure-comms.test.mjs de-secure-config.test.mjs w3-delivery-sbom.test.mjs qa-release-gate.test.mjs native-release.test.mjs release-record.test.mjs ci-main-consolidation.test.mjs collaboration-tls.test.mjs collaboration-credentials.test.mjs collaboration-integrity.test.mjs zarc-contract-package.test.mjs extension-schema-parity.test.mjs licence.test.mjs licence-policy.test.mjs requirement-evidence-chain.test.mjs): 105 passed, 0 failed, 0 skipped. (native-release, zarc-contract-package, release-record cases included; qa-release-gate artifact byte verification rejects absent, changed, unsafe or linked files).
+Limitation: release artifacts are unsigned candidates; cryptographic signature trust remains external and not established by this repository.

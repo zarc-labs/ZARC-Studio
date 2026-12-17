@@ -1,0 +1,4 @@
+EVD-007 — Implement signature verification.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Signature verification is implemented across multiple surfaces. lab/security-store.mjs verifies HMAC-SHA-256 signatures on configuration records using WebCrypto subtle.verify, refusing records whose signature does not match the canonical JSON. requirements/artifact-signature.mjs verifies detached RSA-PSS/SHA-256 signatures (verifyArtifactSignature), returning the artifact SHA-256, key SHA-256, and explicitly stating 'KEY TRUST NOT ESTABLISHED' and 'NOT ASSESSED'. tools/measurement-review.mjs verifies Ed25519 signatures against explicitly supplied public keys for offline calibration review, admitting only ed25519 asymmetric keys. studio/digital-twin.mjs verifies imported dataset signatures against operator-pinned SHA-256 fingerprints, refusing mismatches.

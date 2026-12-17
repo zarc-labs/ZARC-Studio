@@ -1,0 +1,4 @@
+CLI-001 -- Unified ZARC CLI
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Unified CLI implemented in cli/ directory: cli/workspace.mjs, cli/project-paths.mjs, cli/project-git-status.mjs, cli/project-watch.mjs, cli/delivery-preview.mjs. Engineering CLI documented in docs/agent02-engineering-cli.md. CLI tools integrated with project services and workspace management.

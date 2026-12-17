@@ -1,0 +1,13 @@
+BLD-008 -- Implement Rust/Cargo integration.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+
+Implementation: tools/source_build.py adds `cargo_fixture(variant)` and `verify_cargo_fixture(variant)` plus the CLI subcommands `cargo-fixture` and `verify-cargo-fixture` (each requiring --authorize-local-toolchain). Cargo discovery was already part of the bounded tool inventory (TOOLS cargo/rustc entries, `discover`). The build path compiles one fixed synthetic dependency-free Rust crate (Cargo.toml + src/lib.rs, `pub fn zarc_example_add`) fully offline (`cargo build --offline`, CARGO_NET_OFFLINE=true) in a bounded temp directory with a 300 s cap, records cargo/rustc versions, the rlib name/digest/size, and refuses unsupported variants, a missing cargo, or a missing/oversized artifact.
+
+Commands run (Windows x64 host, 2026-12-17) and results:
+- `python tools/source_build.py discover` — cargo available: "cargo 1.100.0 (3acc79c0c 2026-11-05)"; rustc available: "rustc 1.100.0 (0ef1bc386 2026-11-09)"; gcc 16.2.0, cmake 4.4.4, ninja 1.13.2, gdb 18.1 also observed.
+- `python tools/source_build.py cargo-fixture --variant debug --authorize-local-toolchain` — built libzarc_fixture.rlib, 5212 bytes, offline true, acceptance NOT RUN.
+- `python tools/source_build.py verify-cargo-fixture --variant release --authorize-local-toolchain` — release rebuild succeeded, 3176 bytes; identicalRlib observed false (an rlib embeds build metadata; digests are recorded as observations, never asserted stable).
+- `python tests/test_source_build_cargo.py` — 4 tests OK (discovery, variant refusal, offline debug build + rebuild, release build).
+
+Limitations: fixed synthetic fixture only; no user projects, no registry access, no cross/toolchain-target Rust, no crate graph; rlib byte determinism across rebuilds is not claimed (observed false); acceptance NOT RUN, no physical hardware.

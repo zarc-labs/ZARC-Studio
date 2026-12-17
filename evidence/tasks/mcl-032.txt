@@ -1,0 +1,4 @@
+MCL-032 -- Implement MDF/MF4 export.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+MDF/MF4 export implemented in tools/measurement_mdf.py export: a development-only offline MDF 4.10 numeric projection bundle (authoritative recording.json, measurement.mf4 projection, manifest.json with SHA-256 digests) written with the pinned asammdf==8.8.26 writer in an explicitly provisioned environment (docs/measurement-mdf.md). Dependency-free projection tests in tests/test_measurement_mdf.py. Not part of the shipped application; production admission remains an owner decision.

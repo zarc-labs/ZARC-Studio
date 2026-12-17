@@ -1,0 +1,4 @@
+RST-028 -- CSV import and export
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+draft-model.mjs exportDraftCSV() implements RFC-style quoting with JSON encoding for text columns to prevent formula injection. importDraftCSV() implements full CSV parser with quote handling and schema validation. Covered by requirements-draft.test.mjs roundtrip test, requirements-exchange.test.mjs empty draft CSV test, requirements-explorer.test.mjs formula escaping test.

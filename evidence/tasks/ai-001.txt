@@ -1,0 +1,4 @@
+AI-001 -- Provider-independent AI interfaces
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Provider-independent AI interfaces defined in core/assistant-model-admission.mjs, core/assistant-policy.mjs, core/assistant-context.mjs, core/assistant-engineering.mjs. AI provider contract in docs/ai-provider-contract.md. Studio assistant workspace in studio/assistant-workspace.mjs. AI is optional, clearly disclosed, subject to explicit authorization, advisory rather than authoritative.

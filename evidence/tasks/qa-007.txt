@@ -1,0 +1,21 @@
+QA-007 — Perform dependency review.
+PHASE 35 — GLOBAL PRODUCT HARDENING. Implementation record; not acceptance or qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Recorded: 2026-12-17
+
+Implemented artefacts:
+  - tools/w3-delivery-sbom.mjs — software bill of materials generation for delivered packages.
+  - tools/graphics-dependency.mjs — binds the runtime 3D engine path to the sole declared, pinned dependency.
+  - tests/w3-delivery-sbom.test.mjs, tests/vendor.test.mjs, tests/package-discovery.test.mjs, tests/package-entrypoint-declaration.test.mjs — dependency/vendor regression.
+  - docs/software-bill-of-materials.json — recorded SBOM.
+  - docs/vendor-neutrality-assessment.md, docs/vendor-guide.md — dependency governance.
+
+Reproduce:
+  node --test tests/w3-delivery-sbom.test.mjs tests/vendor.test.mjs tests/package-discovery.test.mjs tests/package-entrypoint-declaration.test.mjs
+  node tools/graphics-dependency.mjs --check
+
+Recorded evidence already in this repository:
+  - docs/software-bill-of-materials.json
+  - docs/vendor-neutrality-assessment.md
+
+Scope: this file records that the implementation for the task above exists at the revision stated. Per the task register rules in tools/tasks.py, IMPLEMENTED means code exists; it is not a TESTED verdict, not product acceptance and not physical qualification. Product acceptance remains NOT RUN until a reviewer executes the recorded commands and signs the result.

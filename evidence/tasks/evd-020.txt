@@ -1,0 +1,4 @@
+EVD-020 — Implement evidence comparison.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Evidence comparison is implemented in two surfaces. diagnostics/lifecycle.mjs compareLifecycle inspects two lifecycle reports, validates that their profiles and origins match, then compares frame-by-frame field values to produce a DIFFERENT_OBSERVATIONS or MATCHING_OBSERVATIONS result with explicit per-field change records. It explicitly states acceptance 'NOT RUN' and does not authenticate provenance. studio/scenario-regression.mjs compareScenarioRuns admits two distinct scenario runs, validates that serialized project configuration, expanded stimuli and assertion definitions match exactly, then compares retained frame suffixes and final snapshots to produce MATCH, DIFFERENT or NOT RUN status with per-field delta analysis.

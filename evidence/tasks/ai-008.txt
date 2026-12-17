@@ -1,0 +1,4 @@
+AI-008 -- Code generation suggestions
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Code generation suggestions implemented as the source-proposal handler in core/assistant-engineering.mjs with exact scratch-only application, staleness checks and guarded rollback in core/assistant-policy.mjs (applySource/rollback). Proposals edit the active scratch document only after separate explicit permission and approval; never executed, saved, built or merged.

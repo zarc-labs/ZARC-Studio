@@ -1,0 +1,4 @@
+PKG-012 -- Implement version metadata.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Version metadata implemented across the delivery chain: package.json carries version 0.3.0-draft; tools/native-release.mjs enforces a release manifest schema with product "ZARC Studio", channel "candidate", integer monotonically increasing sequence, bounded issuedAt/expiresAt and full 40-hex sourceRevision; tools/w3-delivery-package.mjs names artifacts by version and revision12; tools/de-sdk-package.mjs pins version and revision in sdk/sdk-manifest.json; Debian candidate versions derive from commit timestamp, source revision and runtime digest (tests/test_native_package.py). CHANGELOG states the package version and that no product has been released.

@@ -3,11 +3,11 @@
   "generated_by": "tools/maturity.py",
   "inputs": {
     "requirements/register.json": "3cdcbf5b3368d177ecb80e682281b75ba0c247b18bf840dee8fe32ac915ecbe5",
-    "requirements/trace.json": "fa9cb23ff2191e4d8951e1a0d41aedfef9c586d631fe85998279741aed787d7f",
+    "requirements/trace.json": "c615ea6a2523c21afc33f3957ccb48f3b29881008807c2809881405042eae13f",
     "requirements/features.json": "61e605c3151ade1277886b146cf73b9bf879b011961a6f783712e239f50741e1",
-    "requirements/tasks.json": "26ba851b890ff31f7ead3732e3167c7d6cebcc28ea9bbf41eb9833989d2ec9d2",
+    "requirements/tasks.json": "0ebab5d1ff30ebcd7d4f3e2f92dcf6b289a05779e9d4a1dc20aab2de4adfae1d",
     "requirements/evidence.json": "96912138ee5f2960e42977fd11f319f282b1b2ce075755b03c33ecfc59f0d3a0",
-    "sdk/sdk-manifest.json": "5e03d6ecd36639aab24ef5846a11b60c18a88a034392df707a2f7d27ed050c3c"
+    "sdk/sdk-manifest.json": "c05e5e88ab7dcd1bbfae49db86b481a750c5bb5dfab22827cdb1a8773bc1412d"
   },
   "ladder": [
     {
@@ -674,7 +674,9 @@
       "features": [
         "STU-FEAT-003"
       ],
-      "tasks": [],
+      "tasks": [
+        "AST-002"
+      ],
       "chain": {
         "requirement": "LINKED",
         "architecture": "MISSING",

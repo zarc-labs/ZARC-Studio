@@ -1,0 +1,4 @@
+REL-018 -- Generate release SBOM.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Release SBOM generated: tools/w3-delivery-sbom.mjs derives a deterministic SBOM from the admitted dependency inventory (package-lock.json plus the root package.json Apache-2.0 declaration; npm run sbom), sorted by component name with no run clock; the committed output is docs/software-bill-of-materials.json; tests/w3-delivery-sbom.test.mjs covers it; licenses absent from the lockfile are reported as UNDECLARED_IN_LOCKFILE rather than invented. lab/standards-inventory.mjs additionally exports SPDX 2.3 / CycloneDX 1.5 component-inventory candidates (not independently schema-validated complete SBOMs).

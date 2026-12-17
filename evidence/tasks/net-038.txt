@@ -1,0 +1,4 @@
+NET-038 -- Network measurement export
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Export in lab/comm-exporters.mjs supporting JSON, CSV and MDF formats for network measurements.

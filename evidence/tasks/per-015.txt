@@ -1,0 +1,6 @@
+PER-015 — Measure measurement recording integrity
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: lab/measurement.mjs import validates sequence ordering, per-clock-domain monotonic time, quality/value consistency and identity/provenance; tools/measurement-inspect.mjs performs offline inspection (summary/series/timeline/flows/messages/correlate/compare/replay/convert) with bounded file reads; tools/measurement-csv-verify.py is an independent Python CSV/JSON exchange check (formula-injection guarded); tools/measurement-archive.mjs verifies sha256 digests over archived recordings.
+Tests: node --test tests/measurement.test.mjs tests/measurement-inspect.test.mjs tests/measurement-archive.test.mjs.
+Scope: offline integrity checking of retained records; no live provider, storage authority or cryptographic qualification claim.

@@ -1,0 +1,4 @@
+DAT-003 -- Implement physical unit handling.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+lab/measurement.mjs signal catalog units; lab/measurement-analysis.mjs unit-checked calibration axes and parameters.

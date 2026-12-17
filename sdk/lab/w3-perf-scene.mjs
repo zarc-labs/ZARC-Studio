@@ -163,6 +163,41 @@ export function selectLod({ projectedHeightPx, bands }) {
  return coarsest.lod;
 }
 
+/* Screen-space projection: the declared projected height in pixels of a
+   world-space object at a declared distance, from the pinhole relation
+   h_px = viewportHeightPx * worldHeight / (2 * distance * tan(fovYRad/2)).
+   Pure math over declared camera and object descriptors — never a measured
+   host render result. */
+export function projectedHeightPx({ worldHeight, distance, viewportHeightPx, fovYRad }) {
+ if (typeof worldHeight !== 'number' || !Number.isFinite(worldHeight) || worldHeight < 0) fail('invalid world height');
+ if (typeof distance !== 'number' || !Number.isFinite(distance) || !(distance > 0)) fail('invalid distance');
+ if (!Number.isSafeInteger(viewportHeightPx) || viewportHeightPx < 1 || viewportHeightPx > 8192) fail('invalid viewport height');
+ if (typeof fovYRad !== 'number' || !Number.isFinite(fovYRad) || !(fovYRad > 0) || fovYRad >= Math.PI) fail('invalid vertical field of view');
+ return viewportHeightPx * worldHeight / (2 * distance * Math.tan(fovYRad / 2));
+}
+
+/* Per-object screen-space LOD plan: for each declared entry, compute its
+   projected screen height and feed the existing band selector (selectLod).
+   This is the screen-space selection layer over cumulative LOD levels — a
+   deterministic planning result over declared descriptors, not a measured
+   frame-budget decision. */
+export function screenSpaceLodPlan({ camera, entries, bands }) {
+ if (!plain(camera)) fail('invalid camera');
+ const viewportHeightPx = camera.viewportHeightPx, fovYRad = camera.fovYRad;
+ if (!Array.isArray(entries) || !entries.length || entries.length > SCENE_LIMITS.maxItems) fail('invalid entry budget');
+ const seen = new Set();
+ const plan = [];
+ for (const entry of entries) {
+  if (!plain(entry)) fail('invalid entry');
+  const name = item(entry.id);
+  if (seen.has(name)) fail('duplicate entry id ' + name);
+  seen.add(name);
+  const projected = projectedHeightPx({ worldHeight: entry.worldHeight, distance: entry.distance, viewportHeightPx, fovYRad });
+  plan.push({ id: name, projectedHeightPx: projected, lod: selectLod({ projectedHeightPx: projected, bands }) });
+ }
+ return Object.freeze(plan.sort((a, b) => a.id < b.id ? -1 : 1));
+}
+
 /* Instancing batches: entries sharing a geometry key collapse into one batch.
    A planning primitive over declared descriptors; the renderer decides how to
    draw, this only computes the grouping. */
@@ -180,6 +215,97 @@ export function instanceBatches(entries) {
  }
  return [...batches.entries()].map(([geometryKey, instanceIds]) => ({ geometryKey, count: instanceIds.length, instanceIds: instanceIds.sort() }))
   .sort((a, b) => a.geometryKey < b.geometryKey ? -1 : 1);
+}
+
+/* Cell visibility solver: flood-fill over a declared uniform cell grid from
+   the eye cell through non-occluder cells (6-neighbourhood). Occluder cells
+   block propagation; unreachable non-occluder cells are reported as occluded.
+   A deterministic planning model over declared geometry — labelled, never a
+   hardware occlusion query and never a measured visibility result. */
+export function solveCellVisibility({ dimensions, eyeCell, occluderCells }) {
+ if (!Array.isArray(dimensions) || dimensions.length !== 3 || dimensions.some(dimension => !Number.isSafeInteger(dimension) || dimension < 1 || dimension > SCENE_LIMITS.maxCellsPerAxis)) fail('invalid grid dimensions');
+ const [nx, ny, nz] = dimensions;
+ const total = nx * ny * nz;
+ if (total > SCENE_LIMITS.maxItems) fail('grid exceeds the cell budget');
+ const cellOf = value => {
+  if (!Array.isArray(value) || value.length !== 3 || value.some((component, axis) => !Number.isSafeInteger(component) || component < 0 || component >= dimensions[axis])) fail('cell outside the grid');
+  return value[0] + nx * (value[1] + ny * value[2]);
+ };
+ const eye = cellOf(eyeCell);
+ if (!Array.isArray(occluderCells) || occluderCells.length > SCENE_LIMITS.maxItems) fail('invalid occluder budget');
+ const blocked = new Set();
+ for (const occluder of occluderCells) {
+  const index = cellOf(occluder);
+  if (blocked.has(index)) fail('duplicate occluder cell');
+  blocked.add(index);
+ }
+ if (blocked.has(eye)) fail('the eye cell cannot be an occluder');
+ const visible = new Set([eye]);
+ const stack = [eye];
+ const decode = index => [index % nx, Math.floor(index / nx) % ny, Math.floor(index / (nx * ny))];
+ while (stack.length) {
+  const [x, y, z] = decode(stack.pop());
+  for (const [dx, dy, dz] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) {
+   const nextX = x + dx, nextY = y + dy, nextZ = z + dz;
+   if (nextX < 0 || nextX >= nx || nextY < 0 || nextY >= ny || nextZ < 0 || nextZ >= nz) continue;
+   const next = nextX + nx * (nextY + ny * nextZ);
+   if (blocked.has(next) || visible.has(next)) continue;
+   visible.add(next);
+   stack.push(next);
+  }
+ }
+ const cells = [...visible].map(index => decode(index))
+  .sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2])
+  .map(([x, y, z]) => `${x},${y},${z}`);
+ return Object.freeze({
+  visible: Object.freeze(cells),
+  visibleCells: visible.size,
+  occludedCells: total - blocked.size - visible.size,
+  occluderCells: blocked.size,
+  basis: 'declared-cell flood-fill visibility; not a hardware occlusion query',
+ });
+}
+
+/* GPU memory budget estimator: declared-resource byte accounting for meshes
+   and textures with a hard ceiling. Mesh bytes count position (12 B/vertex),
+   optional normals (12 B) and uvs (8 B), plus 12 B per triangle of uint32
+   indices; texture bytes count RGBA8 (4 B/px) with a 4/3 mip-chain factor.
+   This is a planning estimate over declared descriptors — labelled, never a
+   measured GPU allocation and never a hardware qualification. */
+export function estimateGpuMemoryBudget({ meshes, textures, maxBytes }) {
+ if (typeof maxBytes !== 'number' || !Number.isSafeInteger(maxBytes) || maxBytes < 1) fail('invalid memory budget');
+ if (!Array.isArray(meshes) || meshes.length > SCENE_LIMITS.maxItems) fail('invalid mesh budget');
+ if (!Array.isArray(textures) || textures.length > SCENE_LIMITS.maxItems) fail('invalid texture budget');
+ let meshBytes = 0;
+ const meshIds = new Set();
+ for (const mesh of meshes) {
+  if (!plain(mesh)) fail('invalid mesh');
+  const name = item(mesh.id);
+  if (meshIds.has(name)) fail('duplicate mesh ' + name);
+  meshIds.add(name);
+  const vertices = mesh.vertices, triangles = mesh.triangles;
+  if (!Number.isSafeInteger(vertices) || vertices < 0 || !Number.isSafeInteger(triangles) || triangles < 0) fail('invalid mesh counts');
+  const withNormals = mesh.withNormals === true, withUvs = mesh.withUvs === true;
+  meshBytes += vertices * (12 + (withNormals ? 12 : 0) + (withUvs ? 8 : 0)) + triangles * 12;
+ }
+ let textureBytes = 0;
+ const textureIds = new Set();
+ for (const texture of textures) {
+  if (!plain(texture)) fail('invalid texture');
+  const name = item(texture.id);
+  if (textureIds.has(name)) fail('duplicate texture ' + name);
+  textureIds.add(name);
+  const width = texture.width, height = texture.height;
+  if (!Number.isSafeInteger(width) || width < 1 || !Number.isSafeInteger(height) || height < 1) fail('invalid texture size');
+  textureBytes += Math.ceil(width * height * 4 * 4 / 3);
+ }
+ const totalBytes = meshBytes + textureBytes;
+ if (totalBytes > maxBytes) fail('declared GPU resources exceed the budget: ' + totalBytes + ' > ' + maxBytes);
+ return Object.freeze({
+  totalBytes, meshBytes, textureBytes, maxBytes,
+  meshes: meshIds.size, textures: textureIds.size,
+  basis: 'declared-resource estimate; not a measured GPU allocation',
+ });
 }
 
 /* Coarse occlusion estimate: does the eye-to-target segment cross any declared

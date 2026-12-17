@@ -1,0 +1,4 @@
+REL-015 -- Generate portable distributions.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Portable distributions generated: tools/w3-delivery-package.mjs builds the versioned, checksummed portable source distribution (zarc-studio-<version>-<revision12>-source.zip plus manifest and SHA256SUMS) with deterministic byte-identical output, re-verifiable via npm run package:verify; tests/w3-delivery-package.test.mjs covers packaging and verification. The distribution is unsigned, makes no installation or platform-qualification claim and travels with its manifest and sums for reproducible-build and rollback support.

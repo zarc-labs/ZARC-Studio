@@ -1,0 +1,6 @@
+PER-023 — Implement efficient data streaming
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: lab/w3-perf-stream.mjs implements the end-to-end bounded streaming pipeline (producer → bounded FIFO buffer → load coordinator) with eviction, bounded concurrency, cancellation and timeout semantics over a deterministic virtual clock; lab/measurement.mjs provides bounded JSON/CSV measurement export paths; tools/w2-file-store.mjs persists bounded, closed-shape append-only history lines.
+Tests: node --test tests/w3-perf-stream.test.mjs tests/measurement.test.mjs.
+Scope: modelled and in-process streaming; every pipeline outcome is labelled modelled, never measured host behaviour.

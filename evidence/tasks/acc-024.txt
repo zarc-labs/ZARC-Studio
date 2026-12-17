@@ -1,0 +1,7 @@
+ACC-024 -- Verify the package independently.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Separate independent verification tool implemented in tools/evidence-package-verify.mjs; it deliberately shares no code with the signing tool (self-contained digest and Ed25519 signature re-check, DER SPKI key fingerprint check). Refusal codes cover malformed package, schema/label mismatch, missing manifest/signature/public key, manifest and artefact digest mismatches, signer mismatch, path violations and oversized artefacts. CLI exits 1 on any refusal. Success results are labelled "verification: INTERNAL -- ...no external independent verifier was engaged (owner decision 5)".
+Commands run:
+- node --test tests/evidence-package.test.mjs -- verification-side tests passed (valid round-trip, tampered artefact refused with ARTEFACT_DIGEST_MISMATCH, tampered signature refused with SIGNATURE_INVALID, tampered manifest refused with MANIFEST_MISMATCH)
+Limitations: labelled INTERNAL per owner decision 2026-12-17 decision 5; the agent cannot supply independent evidence, so this tool provides a second implementation checking digests and signatures within this repository, not external independent verification.

@@ -1,0 +1,10 @@
+BLD-016 -- Implement incremental builds.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+
+Implementation: new tools/incremental_build.py. `IncrementalBuilder` keys every unit on an order-stable SHA-256 aggregate of its named source bytes and persists {sourcesSha256, outputSha256} per unit in a state file. Unchanged units whose recorded output still exists and whose dependencies were not rebuilt are skipped; changed sources, missing outputs or rebuilt dependencies rebuild the unit and its dependents transitively (topological order). Determinism is preserved and reported: a rebuild of unchanged inputs is checked against the recorded output digest (`deterministic` flag). Refusals: malformed/duplicate unit ids, unknown or self dependencies, dependency cycles, unbounded or non-bytes sources, empty outputs. `compile_with_gcc` provides a real bounded host compilation (gcc -c, 60 s cap) as an observation path; the default compiler is a deterministic in-process synthesis so graph tests are hermetic.
+
+Commands run (2026-12-17) and results:
+- `python tests/test_incremental_build.py` — 7 tests OK: first run builds all three units then second run skips all; changing bridge.c rebuilds only bridge+app (core skipped); reverted source rebuilds all; deleting an output forces rebuild; cycles/unknown deps/malformed ids/duplicates/unbounded sources refused; source digest order-stable; real gcc 16.2.0 compile of a unit produced deterministic 64-hex digests across two runs.
+
+Limitations: digest-keyed unit graph only; no compiler-level dependency scanning (headers), no job server, no distributed cache; the compiled units are small synthetic C fixtures; acceptance NOT RUN, no physical hardware.

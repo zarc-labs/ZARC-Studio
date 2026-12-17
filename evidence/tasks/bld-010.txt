@@ -1,0 +1,4 @@
+BLD-010 -- Implement cross-compilation.
+Internal source-review evidence at the reviewed revision, not acceptance, qualification or physical certification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+runtime/bridge.py `native_firmware` performs board-bound cross-compilation with the pinned Zephyr cross toolchains: arm-zephyr-eabi-gcc for ARM boards (qemu_cortex_m3, nucleo_h743zi) and riscv64-zephyr-elf-gcc for qemu_riscv32, with ZEPHYR_TOOLCHAIN_VARIANT=zephyr, hash-pinned tool identities and namespace containment. tools/project_build.py exposes the same trusted path via --target-emulation. Scope: the pinned Zephyr cross toolchains for admitted boards only; execution requires the provisioned Linux namespace host and remains NOT RUN on this Windows host.

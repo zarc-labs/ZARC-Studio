@@ -5,3 +5,4 @@ build/
 *.local
 .ci-gates/
 dist/
+signing-keys/

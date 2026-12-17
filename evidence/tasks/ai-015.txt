@@ -1,0 +1,4 @@
+AI-015 -- Engineering report drafting
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Engineering report drafting implemented as the documentation and review-summary handlers in core/assistant-engineering.mjs, producing cited draft text with explicit uncertainty. Drafts require human review and are never accepted as engineering conclusions.

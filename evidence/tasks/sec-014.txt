@@ -1,0 +1,9 @@
+SEC-014 -- Secure credential storage
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Secure credential storage is implemented in lab/security-store.mjs.
+- Secrets vault: AES-256-GCM under a 32-byte master key with a fresh per-secret IV and authenticated associated data bound to the secret name (a secret cannot be decrypted under another name); bounded capacities (256 secrets, 4KB each); plaintext is never recorded; exportEncrypted() exposes only ciphertext, IV and metadata.
+- Configuration store: HMAC-SHA-256 signature over canonical JSON (64 configs, 64KB each); unsigned or tampered records are refused.
+- Platform WebCrypto only (globalThis.crypto.subtle); no node built-ins; no filesystem, network or execution authority.
+- Scoped security/CI test execution this session (node --test tests/security-events.test.mjs w3-security-gate.test.mjs de-secrets.test.mjs de-secure-comms.test.mjs de-secure-config.test.mjs w3-delivery-sbom.test.mjs qa-release-gate.test.mjs native-release.test.mjs release-record.test.mjs ci-main-consolidation.test.mjs collaboration-tls.test.mjs collaboration-credentials.test.mjs collaboration-integrity.test.mjs zarc-contract-package.test.mjs extension-schema-parity.test.mjs licence.test.mjs licence-policy.test.mjs requirement-evidence-chain.test.mjs): 105 passed, 0 failed, 0 skipped. (de-secrets and de-secure-config cases included).
+Limitation: in-memory bounded stores; no OS keychain integration. localStorage recovery data remains unencrypted display text (docs/security-review-phase-n.md section 6.3 observation).

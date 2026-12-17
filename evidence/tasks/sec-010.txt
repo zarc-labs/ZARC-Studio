@@ -1,0 +1,9 @@
+SEC-010 -- SBOM browsing
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+SBOM browsing and generation are implemented.
+- tools/w3-delivery-sbom.mjs (npm run sbom) derives a deterministic SBOM from package-lock.json and the root license declaration; executed this session it prints 1 component (babylonjs 7.54.3) with resolved URL and sha512 integrity.
+- Published document: docs/software-bill-of-materials.json (lockfileSha256 6b5387086808b8c495f184d898b0b305312dd6fb61a61bdbdaccc5bb89d990ca).
+- lab/standards-inventory.mjs importSbomInventory projects top-level components from SPDX 2.3 JSON and CycloneDX 1.5 JSON (duplicates, unsupported versions, ambiguous roots refused); exportComponentInventory emits component-only SPDX/CycloneDX candidates.
+- Scoped security/CI test execution this session (node --test tests/security-events.test.mjs w3-security-gate.test.mjs de-secrets.test.mjs de-secure-comms.test.mjs de-secure-config.test.mjs w3-delivery-sbom.test.mjs qa-release-gate.test.mjs native-release.test.mjs release-record.test.mjs ci-main-consolidation.test.mjs collaboration-tls.test.mjs collaboration-credentials.test.mjs collaboration-integrity.test.mjs zarc-contract-package.test.mjs extension-schema-parity.test.mjs licence.test.mjs licence-policy.test.mjs requirement-evidence-chain.test.mjs): 105 passed, 0 failed, 0 skipped. (w3-delivery-sbom cases included).
+Limitation: lockfile licenses are reported UNDECLARED_IN_LOCKFILE rather than invented; the inventory is deliberately lossy and is not a schema-validated complete SBOM.

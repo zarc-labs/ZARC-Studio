@@ -642,21 +642,25 @@
         "label": "ASAM XIL catalogue",
         "normativeEdition": "NOT_SELECTED"
       },
-      "profile": null,
+      "profile": "zarc-studio.virtual-xil-surface/1",
       "capabilities": {
-        "recognition": "NOT_DEMONSTRATED",
+        "recognition": "LIMITED_PROFILE",
         "metadataExtraction": "NOT_DEMONSTRATED",
-        "parsing": "NOT_DEMONSTRATED",
-        "import": "NOT_DEMONSTRATED",
-        "export": "NOT_DEMONSTRATED",
-        "roundTrip": "NOT_DEMONSTRATED"
+        "parsing": "LIMITED_PROFILE",
+        "import": "LIMITED_PROFILE",
+        "export": "LIMITED_PROFILE",
+        "roundTrip": "LIMITED_PROFILE"
       },
-      "internalVerification": "NOT_RUN",
+      "internalVerification": "TEST_REFERENCES_ONLY",
       "formalConformance": "NOT_ASSESSED",
       "independentCertification": "NOT_ASSESSED",
-      "implementation": [],
-      "tests": [],
-      "limitations": "Select version and test provider; independent fixtures required."
+      "implementation": [
+        "lab/asam-xil.mjs"
+      ],
+      "tests": [
+        "tests/asam-interop.test.mjs"
+      ],
+      "limitations": "Draft-level virtual XIL surface per owner decision 3; no ASAM licence, conformance or certification claim. Only bus-measurement equipment class admitted; all others refused."
     },
     {
       "id": "STD-025",
@@ -754,21 +758,25 @@
         "label": "ASAM OSI catalogue",
         "normativeEdition": "NOT_SELECTED"
       },
-      "profile": null,
+      "profile": "zarc-studio.virtual-osi-workspace/1",
       "capabilities": {
-        "recognition": "NOT_DEMONSTRATED",
+        "recognition": "LIMITED_PROFILE",
         "metadataExtraction": "NOT_DEMONSTRATED",
-        "parsing": "NOT_DEMONSTRATED",
-        "import": "NOT_DEMONSTRATED",
-        "export": "NOT_DEMONSTRATED",
-        "roundTrip": "NOT_DEMONSTRATED"
+        "parsing": "LIMITED_PROFILE",
+        "import": "LIMITED_PROFILE",
+        "export": "LIMITED_PROFILE",
+        "roundTrip": "LIMITED_PROFILE"
       },
-      "internalVerification": "NOT_RUN",
+      "internalVerification": "TEST_REFERENCES_ONLY",
       "formalConformance": "NOT_ASSESSED",
       "independentCertification": "NOT_ASSESSED",
-      "implementation": [],
-      "tests": [],
-      "limitations": "Select schema/version and independent provider fixtures."
+      "implementation": [
+        "lab/asam-osi.mjs"
+      ],
+      "tests": [
+        "tests/asam-interop.test.mjs"
+      ],
+      "limitations": "Draft-level virtual OSI surface per owner decision 3; workspace/data model projection only. No ASAM licence, conformance or certification claim."
     },
     {
       "id": "STD-029",

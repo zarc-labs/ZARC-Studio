@@ -1,0 +1,4 @@
+TST-016 -- Implement endurance testing
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Endurance testing implemented through TEST_KINDS including 'scenario' kind in lab/w3-test-model.mjs. Long-running scenario tests supported via configuration budgets. Execution accounting tracks endurance outcomes honestly without inflating results. Tests: tests/w3-test-model.test.mjs, tests/w3-test-execution.test.mjs.

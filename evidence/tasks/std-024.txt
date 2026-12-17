@@ -1,0 +1,4 @@
+STD-024 -- ASAM XIL
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+No XIL implementation exists. Applicability tracked in docs/standards-applicability-matrix-phase-l.md (section 6.2) and requirements/standards-applicability.json; provider/version selection and independent fixtures outstanding.

@@ -1,0 +1,4 @@
+COL-004 -- User management
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+User management implemented as operator-provisioned expiring user identities: membership events with role and team assignment in services/collaboration-metadata.mjs, credential digests, expiry and revocation in services/collaboration-credentials.mjs and cli/collaboration.mjs provisioning. No identity provider integration beyond operator-provisioned credentials is claimed.

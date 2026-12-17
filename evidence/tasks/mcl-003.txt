@@ -1,0 +1,4 @@
+MCL-003 -- Implement oscilloscope-style plots.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Oscilloscope-style plots implemented in lab/instruments.mjs MEASUREMENT_VIEWS ('oscilloscope') as bounded read-only lanes over exact retained samples; invalid/missing/stale samples stay explicit quality markers and are never interpolated. Studio track charts with sample paging in studio/measurement-tools.mjs. Covered by tests/measurement-plot-projection.test.mjs and tests/signal-views.test.mjs.

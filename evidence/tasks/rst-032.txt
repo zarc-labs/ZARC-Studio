@@ -1,0 +1,4 @@
+RST-032 -- Implement baseline-integrity protection.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+requirements/draft-model.mjs verifyInventoryFile() verifies inventory integrity against recorded digests; baseline-reference link kind pins baseline comparisons.

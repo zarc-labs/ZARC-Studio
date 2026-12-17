@@ -1,0 +1,9 @@
+DOC-003 — Implement architecture reports
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implement architecture reports is implemented as the 'architecture' report kind of the common report-generation service tools/report_generation.py (sha256:66288852922d7f5a244b5245418d4883d02e2d796165bfd31aebcfeeceee3eda), projecting recorded repository artefacts only; it never executes a simulation, qualifies hardware or approves a requirement.
+Repeat: python tools/report_generation.py --kind architecture --all-formats --out build/reports --run-log evidence/reports/run-log.jsonl
+Outputs (all six export formats): build/reports/zarc-architecture.md build/reports/zarc-architecture.html build/reports/zarc-architecture.json build/reports/zarc-architecture.csv build/reports/zarc-architecture.pdf build/reports/zarc-architecture.docx
+Markdown output sha256:c0cd53b400989dbc831535e440bf970d424bcfa796588ec500959decfc8c3bd5; runId 4636e16fac741097a65e74b55ff4d937 in evidence/reports/run-log.jsonl links the recorded run.
+Reproducibility: a second run with the same inputs reproduced the recorded result byte for byte (identical SHA-256 for all six outputs).
+Refusal: the service refuses unknown report kinds and export formats with a stated reason, recorded in the run log with exit code 2: runId 199d79c70d1f984c: unknown report kind 'nonexistent-kind'; known kinds: architecture, audit, calibration, coverage, cybersecurity, diagnostics, interfaces, measurement, release-readiness, requirements, safety, sbom, test-results, test-spec, timing; runId 8167be7c5b26c384: unknown export format 'exe'; known formats: csv, docx, html, json, markdown, pdf.

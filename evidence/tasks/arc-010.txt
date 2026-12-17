@@ -1,0 +1,4 @@
+ARC-010 -- Project and workspace schemas
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+P01 project schemas in lab/project.mjs with createSessionLedger and replacement identity rules. Workspace schema in contracts/zarc-interfaces/local-engineering/workspace.schema.json. Portable paths in core/portable-project-paths.mjs. Documented in docs/project-storage.md, docs/project-artifacts.md. Covered by tests/project.test.mjs, tests/runtime-workspace.test.mjs, tests/storage.test.mjs.

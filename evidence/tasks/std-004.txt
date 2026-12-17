@@ -1,0 +1,4 @@
+STD-004 -- ISO/IEC/IEEE 15288
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Applicability tracked in docs/standards-applicability-matrix-phase-l.md (section 1.6) and requirements/standards-applicability.json. Project lifecycle, architecture topology (lab/architecture-topology.mjs) and the requirements register with evidence ladder are the supporting artefacts; no process conformity claim.

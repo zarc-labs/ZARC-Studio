@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {mkdtempSync,mkdirSync,writeFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {discoverTests,runTests,suiteBatches} from '../tools/run-tests.mjs';
+import {discoverTests,runTests,runTestsCaptured,suiteBatches} from '../tools/run-tests.mjs';
 
 function fixture(t){
  const root=mkdtempSync(join(tmpdir(),'studio test discovery '));
@@ -32,9 +32,15 @@ test('runner propagates real nested suite failures',t=>{
  writeFileSync(join(root,'root.test.mjs'),"import test from 'node:test'; test('root fixture',()=>{});\n");
  const path=join(nested,'nested.test.mjs');
  writeFileSync(path,"import test from 'node:test'; test('nested fixture',()=>{});\n");
- assert.equal(runTests(root),0);
+ // Captured (not inherited) so the deliberate failing fixture's ✖ line and its
+ // nested `ℹ fail 1` summary never leak into this outer suite's log (#466);
+ // the captured output is asserted on instead, keeping the failure-detection
+ // semantics under test.
+ assert.equal(runTestsCaptured(root).status,0);
  writeFileSync(path,"import test from 'node:test'; test('nested fixture',()=>{throw Error('fixture failure')});\n");
- assert.notEqual(runTests(root),0);
+ const failing=runTestsCaptured(root);
+ assert.notEqual(failing.status,0);
+ assert.match(failing.output,/fixture failure/);
 });
 
 test('runner supports repository-relative fixture paths from another caller directory',t=>{
@@ -43,7 +49,7 @@ test('runner supports repository-relative fixture paths from another caller dire
  writeFileSync(join(root,'marker.txt'),'expected');
  writeFileSync(join(suites,'cwd.test.mjs'),
   "import test from 'node:test'; import assert from 'node:assert/strict'; import {readFileSync} from 'node:fs'; test('relative marker',()=>assert.equal(readFileSync('marker.txt','utf8'),'expected'));\n");
- assert.equal(runTests(suites,{cwd:root}),0);
+ assert.equal(runTestsCaptured(suites,{cwd:root}).status,0);
 });
 
 test('long suite lists preserve order and stay within the command budget',()=>{

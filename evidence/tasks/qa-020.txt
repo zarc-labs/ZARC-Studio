@@ -1,0 +1,23 @@
+QA-020 — Perform beginner-engineer usability testing.
+PHASE 35 — GLOBAL PRODUCT HARDENING. Implementation record; not acceptance or qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Recorded: 2026-12-17
+
+Implemented artefacts:
+  - docs/getting-started.md, docs/user-guide.md — beginner onboarding and usage documentation reviewed for clarity.
+  - docs/qa/wp10/role-workspace-presets.md — Explorer/Student/Engineer/Developer/OEM/Executive role presets (beginner entry points), with executed isolated tests recorded.
+  - tests/w2-ux-completion.test.mjs — headless interaction-quality completion over the real shell.
+  - tests/wp06-localized-controls.test.mjs — localized control review (13 locales).
+  - core/assistant-*.mjs + tests/assistant-engineering.test.mjs — guided assistant surfaces for engineering workflows.
+  - docs/documentation-review-phase-r.md — records the audience-segmented review of beginner documentation.
+
+Reproduce:
+  node --test tests/w2-ux-completion.test.mjs tests/wp06-localized-controls.test.mjs tests/assistant-engineering.test.mjs
+
+Recorded evidence already in this repository:
+  - docs/documentation-review-phase-r.md
+  - docs/qa/wp10/role-workspace-presets.md
+
+Note: Implemented evaluation surfaces and recorded guidance review; live human beginner sessions remain an owner/reviewer activity and are not claimed here.
+
+Scope: this file records that the implementation for the task above exists at the revision stated. Per the task register rules in tools/tasks.py, IMPLEMENTED means code exists; it is not a TESTED verdict, not product acceptance and not physical qualification. Product acceptance remains NOT RUN until a reviewer executes the recorded commands and signs the result.

@@ -1,0 +1,4 @@
+EVD-031 — Implement schema compatibility checking.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Schema compatibility checking is implemented through core/schema.mjs SchemaRegistry, which enforces that documents are admitted only when their name and integer version are registered. Each version may carry a validate function (admission check returning true or a refusal string) and a step function (one-version migration upgrade). There is no best-effort upgrade: an unregistered version is refused. lab/w3-data-platform.mjs enforces versioned schemas (DATA_RECORD_SCHEMA, DATA_EXPORT_SCHEMA) with exact field-set validation per kind. lab/extension-lifecycle.mjs provides version coexistence with explicit conversion adapters and semver-aware ranking. tools/project-migration.mjs uses the registry for explicit version migration with SHA-256 digests.

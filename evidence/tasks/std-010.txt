@@ -1,0 +1,4 @@
+STD-010 -- ISO 11898 family
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Virtual CAN/CAN FD bus simulator in lab/comm-can.mjs (identifier bounds, declared bit timing, approximate error-frame model, error-counter/bus-off state machine) and bounded DBC profile import/export in lab/dbc-profile.mjs. Covered by tests/comm-modules.test.mjs, tests/agent06-interoperability.test.mjs and examples/vehicle-network.dbc. Documented approximations only; no ISO 11898 conformance claim.

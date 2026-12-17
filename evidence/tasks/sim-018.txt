@@ -1,0 +1,8 @@
+SIM-018 -- Implement simulation start, pause and stop.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: lab/simulation-engine.mjs SimulationEngine start/pause/resume/stop state machine with CONFLICT refusals outside admitted states, reset and close; lab/w3-sim-execution.mjs service interface round-trips the full lifecycle over a real engine.
+Refusal: Operations not admitted in the current state are refused ("Operation not admitted in <state>").
+Scoped verification (2026-12-17, Node v26.13.0, win32): node --test tests/simulation-engine.test.mjs tests/c12-simulation-completion.test.mjs tests/w3-sim-execution.test.mjs -> pass (recorded 32-file scoped simulation suite run (simulation-engine, simulation-fidelity, simulation-adapters, simulation-sweep, simulation-checkpoint-boundary, simulation-result-admission, c12-simulation-completion, w2-scenario-document, w2-scenario-simulation, w3-sim-batch, w3-sim-execution, w3-devws-virtual-ecu, virtual-hardware-deployment, native-twin-observations, de-sim-remote, w3-interop-fmi, w3-interop-models, environment-models, sensor-framework, sensor-boundary, runtime-bridge-admission, runtime-bridge-transport, scenario-assertions, scenario-regression, digital-twin, comm-modules, w3-ee-architectures, si-motion, measurement-virtual-experiment, diagnostic-virtual, wp06-scenario-input, w3-ai-scenario): 309 tests, 308 pass, 1 Linux-only skip, 0 fail).
+Recorded run: Service interface answers refusals structurally instead of throwing (recorded test names).
+Limitations: Logical lifecycle control; physical timing is explicitly not asserted.

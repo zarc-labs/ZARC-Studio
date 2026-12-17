@@ -1,0 +1,6 @@
+TIM-012 — End-to-end timing analysis
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: lab/w3-perf-stream.mjs implements the end-to-end data streaming pipeline (producer → bounded FIFO buffer → load coordinator) over a deterministic virtual clock with bounded concurrency, timeout and cancellation semantics; tools/demo-environment.mjs runs the five end-to-end demonstrations as one integrated environment.
+Tests: node --test tests/w3-perf-stream.test.mjs.
+Scope: modelled end-to-end flow over a virtual clock; every outcome is labelled modelled, never measured host behaviour.

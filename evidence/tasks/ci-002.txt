@@ -1,0 +1,8 @@
+CI-002 -- Preserve authoritative verification gates
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Authoritative verification gates are preserved, not replaced.
+- Every existing verification workflow remains individually reusable and manually runnable; the consolidated pilot calls them without removing any (main-verification-pilot.yml header comment: "All existing verification jobs remain reusable and manually runnable").
+- .github/workflows/verify.yml runs its gates through tools/ci-gate.sh, which records each gate outcome without ending the job, and its final step requires every declared gate to report a pass; ci-gate.sh --summary refuses absent and failed gates (self-tested in verify.yml via gate_recorder_self_test).
+- tests/ci-main-consolidation.test.mjs passed in the scoped run this session; Authoritative exact-main CI: Consolidated main verification run 50009669721, event push, conclusion success, headSha 023870b682ff86aac643420deb23951db187f95c (this exact revision), 2026-12-17T08:24:05Z: https://github.com/zarc-labs/ZARC-Studio/actions/runs/50009669721
+- The preserved gate chain spans reference_performance, dependency_install, offline_install_tests, licence_check, graphics_runtime_path, documented_start_path, source_quality, register/tasks/baseline/features/benchmark validation, architecture drift, integration_preflight, node_test_suite and the summary.

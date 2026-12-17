@@ -1,0 +1,8 @@
+CI-010 -- Implement requirements traceability gates
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Requirements traceability gates are implemented in verify.yml and the register tooling.
+- Gates: register_validate (python tools/verify.py), register_self_test, requirements_quality (+ its unittest), tasks_validate, tasks_self_test.
+- requirements/trace.json records per-requirement trace status; requirements/trace-model.mjs enforces its shape.
+- tests/requirement-evidence-chain.test.mjs passed in this session's scoped run; requirement-evidence binding is further gated by tests/safety-evidence-binding.test.mjs in npm test.
+- Executed this session: python tools/register.py reports 71 unique requirements; 9 tested; 0 accepted; publication consistent. python tools/requirements_quality.py reports product_acceptance NOT RUN.

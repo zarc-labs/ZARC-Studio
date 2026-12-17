@@ -1,0 +1,4 @@
+ARC-012 -- Provider and adapter interfaces
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Provider protocol with exact_major_within_supported_range compatibility in contracts/zarc-interfaces/studio-bridge/provider-protocol.json. Transport in services/runtime-bridge-transport.mjs, session management in services/runtime-session-manager.mjs. AI provider contract in docs/ai-provider-contract.md. Covered by tests/runtime-bridge-admission.test.mjs, tests/runtime-bridge.test.mjs.

@@ -1,0 +1,4 @@
+HW-006 -- Implement RISC-V support adapters.
+Internal source-review evidence at the reviewed revision, not acceptance, qualification or physical certification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+lab/virtual-hardware.mjs admits the qemu-riscv32 board target with a riscv32/generic-rv32 processorProfile; runtime/bridge.py selects riscv64-zephyr-elf-gcc for qemu_riscv32, carries RV32 fixed vectors in qemu-vectors and the synchronized lockstep campaign accepts operator-pinned RISC-V toolchain identities. Scope: the fixed admitted RV32 board, vector set and cross toolchain only; execution requires the provisioned host and remains NOT RUN here; no physical RISC-V board support.

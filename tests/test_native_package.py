@@ -254,6 +254,49 @@ class NativePackageTest(unittest.TestCase):
         self.assertEqual({d['LSHandlerRank'] for d in metadata['CFBundleDocumentTypes']}, {'Alternate'})
         self.assertEqual({d['UTTypeTagSpecification']['public.filename-extension'][0] for d in metadata['UTExportedTypeDeclarations']}, {'zarc-project', 'zarc-workspace'})
 
+    @unittest.skipUnless(shutil.which('node'), 'node unavailable')
+    def test_signed_candidate_round_trip_and_refusals(self):
+        """PKG-011: Ed25519 signing of package artifacts with a locally
+        generated key; signed and unsigned candidate paths stay distinct."""
+        signing_tool = package.ROOT / 'tools' / 'release-candidate-signing.mjs'
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            key_path = root / 'local-signing-private.pem'
+            generated = subprocess.run(['node', str(signing_tool), 'keygen', str(key_path)],
+                                       check=True, capture_output=True, text=True)
+            self.assertTrue(key_path.is_file())
+            self.assertTrue((root / 'local-signing-private.public.pem').is_file())
+            self.assertEqual(len(json.loads(generated.stdout)['keySha256']), 64)
+            candidate = root / 'zarc-studio-fixture-target-unsigned.exe'
+            candidate.write_bytes(b'fixture candidate bytes')
+            receipt = package.sign_candidate(candidate, key_path)
+            self.assertEqual(receipt['signing'], 'ED25519_LOCAL_CANDIDATE')
+            self.assertEqual(receipt['platformSigning'], 'NOT_SIGNED')
+            signature = candidate.with_name(candidate.name + '.sig')
+            self.assertTrue(signature.is_file())
+            proof = package.verify_signed_candidate(candidate, key_path)
+            self.assertTrue(proof['verified'])
+            self.assertEqual(proof['platformSigning'], 'NOT_SIGNED')
+            # Tampered artifact: verification round trip fails closed.
+            candidate.write_bytes(b'tampered candidate bytes!!')
+            with self.assertRaises(subprocess.CalledProcessError):
+                package.verify_signed_candidate(candidate, key_path)
+            # Signed and unsigned paths stay distinct: a fresh unsigned
+            # candidate carries no sidecar and cannot be verified as signed.
+            unsigned = root / 'zarc-studio-fixture-target-unsigned-other.exe'
+            unsigned.write_bytes(b'unsigned fixture')
+            self.assertFalse(unsigned.with_name(unsigned.name + '.sig').exists())
+            with self.assertRaises(ValueError):
+                package.verify_signed_candidate(unsigned, key_path)
+            # Refusals: missing key, existing sidecar, missing artifact.
+            with self.assertRaises(ValueError):
+                package.sign_candidate(unsigned, root / 'missing-key.pem')
+            candidate.write_bytes(b'fixture candidate bytes')
+            with self.assertRaises(ValueError):
+                package.sign_candidate(candidate, key_path)
+            with self.assertRaises(FileNotFoundError):
+                package.sign_candidate(root / 'absent.exe', key_path)
+
 
 if __name__ == '__main__':
     unittest.main()

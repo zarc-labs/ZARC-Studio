@@ -94,7 +94,7 @@ const METRIC_FIELDS=['maxSpeed','finalSpeed','finalX','finalY','distanceTravelle
 export function compareScenarioResults(baseline,current){
   require(baseline&&Array.isArray(baseline.runs)&&current&&Array.isArray(current.runs),'Comparison requires two batch results');
   const index=runs=>new Map(runs.filter(r=>r.status==='completed').map(r=>[r.report.scenarioId,r]));
-  const left=index(baseline),right=index(current);
+  const left=index(baseline.runs),right=index(current.runs);
   const ids=[...new Set([...left.keys(),...right.keys()])].sort();
   const rows=ids.map(id=>{
     const a=left.get(id),b=right.get(id);

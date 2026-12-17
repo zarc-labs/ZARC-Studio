@@ -1,0 +1,4 @@
+EVD-017 — Implement evidence validity checking.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Evidence validity checking is implemented in tools/register.py, which validates evidence records for well-formed verification IDs, states, source pins and approval scopes. The register self-test rejects 10 negative cases including DRAFT with evidence, unsupported evidence kinds, legacy ACCEPTED, absent owner approval and changed approval scope. lab/w3-data-platform.mjs validates records on re-import through fail-closed re-validation of every field, including provenance chains. The validate function in w3-data-platform enforces exact field sets, bounded sizes and type constraints per record kind, refusing any unsupported or malformed evidence.

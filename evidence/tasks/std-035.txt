@@ -1,0 +1,4 @@
+STD-035 -- MQTT interoperability
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Virtual in-process MQTT broker/client in lab/comm-mqtt.mjs (QoS 0/1, retained messages, topic filters) and a packet-level MQTT 3.1.1 broker over loopback TCP in lab/demo-comms-mqtt-tcp.mjs. Covered by tests/comm-modules.test.mjs MQTT checks. Documented subset; no OASIS conformance claim.

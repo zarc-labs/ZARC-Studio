@@ -1,0 +1,4 @@
+SDV-014 -- Implement platform service adapters.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Platform service adapters implemented as admitted metadata descriptors in lab/simulation-adapters.mjs (SIL/MIL/HIL interfaces, never executable drivers or connected hardware) and concrete session transports: services/runtime-bridge-transport.mjs (real upstream), services/runtime-loopback-transport.mjs and services/sim-loopback-transport.mjs (documented fixtures with honest evidence classes). Covered by tests/simulation-adapters.test.mjs, tests/runtime-session-manager.test.mjs.

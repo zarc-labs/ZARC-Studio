@@ -1,0 +1,4 @@
+REL-008 -- Verify all applicable exact-main gates.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Exact-main gates verified: .github/workflows/verify.yml and .github/workflows/main-verification-pilot.yml implement the consolidated main verification path; tests/ci-main-consolidation.test.mjs asserts exactly one automatic main workflow reaches every standalone verification workflow; tools/qa-release-gate.mjs enforces exact Studio/upstream SHAs, required check IDs, providers, toolchains and expected artifact names against a check-run report; docs/qa/wp10/2026-12-13-initial records exact-revision CI observations and their limits.

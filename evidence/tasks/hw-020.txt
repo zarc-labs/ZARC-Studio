@@ -1,0 +1,4 @@
+HW-020 -- Implement hardware capability discovery.
+Internal source-review evidence at the reviewed revision, not acceptance, qualification or physical certification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+runtime/bridge.mjs providerDescriptors emit per-provider capability lists (run-batch, import-recorded, observe, cancel, batch-stimulus, host-batch-resource-observation) plus explicit unsupported refusals with distinct causes (protocol state, missing tools/sources, refused interactive capabilities); runtime/bridge.py discovery reports the exact missing tools and containment state per provider. Scope: capability advertisement and negotiation for the admitted providers; no physical hardware capability probing and no qualified hardware support claim.

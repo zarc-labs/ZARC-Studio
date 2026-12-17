@@ -1,0 +1,4 @@
+REL-017 -- Generate extension SDK distributions.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Extension SDK distributions generated: sdk/ carries the packaged versioned SDK (public core/ modules, contracts/, domain lab modules, CLI entry) built deterministically by tools/de-sdk-package.mjs (S50-02) with sdk/sdk-manifest.json pinning version, revision, per-module export surface and per-file digests; the public declarative contract is lab/extension-sdk-v1.mjs documented in docs/extension-sdk-v1.md; the surface is guaranteed by tests/de-sdk-surface.test.mjs. The SDK is the repository development base packaged for reuse: nothing is published, signed or qualified.

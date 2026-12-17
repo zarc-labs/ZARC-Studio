@@ -1,0 +1,4 @@
+MCL-039 -- Verify export-format interoperability with independent readers.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Export-format interoperability verified with independent readers: tools/measurement_mdf.py verify re-reads generated bundles with the independently pinned mdfreader==4.5 reader in a separate environment and compares every channel's type, unit, data and relative time against the projection of the validated canonical recording, rejecting mismatched bundles (docs/measurement-mdf.md). This is cross-library verification of the defined projection, not ASAM certification or physical qualification. Dependency-free projection tests in tests/test_measurement_mdf.py.

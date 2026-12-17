@@ -1,0 +1,4 @@
+BEN-030 -- Define measurable competitive product targets.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Measurable competitive product targets defined in docs/competitive-benchmark.md (Product targets table: T1-T6 with target statement, measure, acceptance, requirement and honest not-measured status), published by tools/benchmark.py from requirements/benchmark.json. Public documentation review only: no vendor product was installed, licensed, measured or benchmarked by execution; no proprietary assets recreated. Vendor neutrality assessed in docs/vendor-neutrality-assessment.md.

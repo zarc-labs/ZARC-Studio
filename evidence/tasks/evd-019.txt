@@ -1,0 +1,4 @@
+EVD-019 — Implement tamper detection.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Tamper detection is implemented across multiple surfaces. desktop/build-evidence.mjs verifyBuildArtifacts recomputes SHA-256 hashes of retained build artifacts and refuses any mismatch with the recorded pin, detecting byte-level tampering. lab/security-store.mjs signs configuration records with HMAC-SHA-256 over canonical JSON and verifies the signature on every load, refusing records whose content has been altered. tools/qa-release-gate.mjs assessGate checks manifest consistency by comparing policy-declared artifact SHA-256 digests against report-declared digests, refusing any mismatch. lab/w3-data-platform.mjs fail-closed re-import re-validates every field including provenance, detecting structural tampering.

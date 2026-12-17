@@ -1,0 +1,4 @@
+EVD-015 — Implement build-to-evidence linking.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Build-to-evidence linking is implemented in desktop/build-evidence.mjs. The verifyBuildArtifacts function checks retained ECU artifact manifests by recomputing SHA-256 hashes of build outputs (zephyr.elf, .hex, .bin, composition.c, observed.json, logs) against retained pins, with a bounded byte budget. The reconcileBuildOutcomes function cross-checks the summary, native topology and per-node firmware states (EMULATED_PASS_SCOPED, GENERATED_NOT_BUILT) for consistency. The validateBuildProgress function reconciles progress checkpoints against the native build evidence and summary. All functions refuse inconsistent or tampered build evidence and never invent progress states.

@@ -1,0 +1,4 @@
+SEC-030 -- Dependency and package integrity verification
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Integrity verification in contracts/contract-package.mjs with blob and sha256 pin checking.

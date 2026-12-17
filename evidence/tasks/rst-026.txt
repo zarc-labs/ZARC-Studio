@@ -1,0 +1,4 @@
+RST-026 -- ReqIF import
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+requirements/reqif.mjs importReqIF() implements full XML parsing with DOM-free fallback parser, canonical profile enforcement, hierarchy reconstruction, round-trip equality check. Refuses DTDs, comments, prefixed names, foreign profiles. Covered by requirements-engineering-completion.test.mjs DOM-free roundtrip, malformed refusal (7 cases), 300-record hierarchy, depth limit tests.

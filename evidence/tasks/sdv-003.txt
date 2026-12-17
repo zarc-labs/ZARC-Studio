@@ -1,0 +1,4 @@
+SDV-003 -- Implement service interface modeling.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Service interface modeling implemented as closed shared contracts in core/contracts.mjs (closed shapes for commands, resources, operations, providers) and typed service interfaces (publications, requests, events) in services/demo-c-campaign.mjs; vendored interface schemas in contracts/zarc-interfaces/. Covered by tests/contracts.test.mjs, tests/demo-c-campaign.test.mjs.

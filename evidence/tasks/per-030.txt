@@ -1,0 +1,6 @@
+PER-030 — Verify interrupted-operation recovery
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: lab/w3-reliability-runtime.mjs cancellation tokens refuse further work instead of half-finishing it ("A cancelled token refuses further work instead of half-finishing it"), and interrupted-save/torn-record diagnostics keep the truncation point visible; runtime/bridge.py exposes Cancelled/Deadline paths that stop process groups cleanly; core/contracts.mjs late-settlement handling keeps the cleanup flag honest after a deadline.
+Tests: node --test tests/w3-reliability-runtime.test.mjs tests/runtime-session-manager.test.mjs tests/contracts.test.mjs.
+Scope: cooperative in-process cancellation and recovery models; no OS-level kill or power-loss qualification.

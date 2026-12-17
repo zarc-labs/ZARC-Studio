@@ -1,0 +1,22 @@
+QA-024 — Validate every visible button.
+PHASE 35 — GLOBAL PRODUCT HARDENING. Implementation record; not acceptance or qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Recorded: 2026-12-17
+
+Implemented artefacts:
+  - tools/qa-browser-controls.mjs — static inventory of every button/control in the loaded module graph.
+  - tools/qa-control-snapshot.mjs — live visible-control snapshot (buttons, inputs, roles, visibility).
+  - tools/qa-visual-artifact.mjs — visual artifact identity binding (evidence identity, not visual acceptance).
+  - tests/qa-inventory-graph.test.mjs, tests/qa-visual-artifact.test.mjs — inventory and artifact regression.
+  - docs/qa/wp10/live-control-discovery.md, docs/qa/wp10/visual-artifact-identity.md — recorded discovery.
+
+Reproduce:
+  node --test tests/qa-inventory-graph.test.mjs tests/qa-visual-artifact.test.mjs
+
+Recorded evidence already in this repository:
+  - docs/qa/wp10/live-control-discovery.md
+  - docs/qa/wp10/visual-artifact-identity.md
+
+Note: Static inventory is bounded and not runtime proof; live journeys use the browser QA harnesses.
+
+Scope: this file records that the implementation for the task above exists at the revision stated. Per the task register rules in tools/tasks.py, IMPLEMENTED means code exists; it is not a TESTED verdict, not product acceptance and not physical qualification. Product acceptance remains NOT RUN until a reviewer executes the recorded commands and signs the result.

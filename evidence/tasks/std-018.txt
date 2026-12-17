@@ -1,0 +1,4 @@
+STD-018 -- AUTOSAR Classic interoperability
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Bounded AUTOSAR r4.0 ARXML CAN profile reader/writer (parseArxmlProfile/exportArxmlProfile in lab/dbc-profile.mjs) plus ARXML namespace metadata triage in tools/standards-xml.py. Covered by tests/dbc-arxml-profiles.test.mjs, tests/de-arxml-write.test.mjs and tests/agent06-xml-metadata.test.mjs. Declared-metadata fixtures only; no licensed schema or full-platform interoperability claim.

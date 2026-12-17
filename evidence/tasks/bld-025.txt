@@ -1,0 +1,11 @@
+BLD-025 -- Implement memory-map reporting.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+
+Implementation: new tools/memory_map_report.py. Honest scope: derives a per-section size summary of a built binary from the already-installed binutils `size -A` tool (30 s cap, 64 KiB output cap, 64 MiB binary cap, 256-section ceiling). `parse_size_output` extracts section name/size rows (skipping the column header) and refuses output with no rows or unparseable rows; `memory_map_report` returns sections, text/data/bss totals, allocated total, binary digest and size, with an explicit scope statement that this is a host-binary section summary and not a target memory map or physical memory layout. A missing `size` tool, non-regular or oversized input and tool failure are refused.
+
+Commands run (2026-12-17, Windows x64 host) and results:
+- Recorded local observation on a gcc-built fixture executable: totals text 9168, data 176, bss 448 across 19 sections, binary 60509 bytes, tool "GNU size (Binutils for MinGW-W64 x86_64) 2.47.20260726", acceptance NOT RUN.
+- `python tests/test_memory_map_report.py` — 3 tests OK: section parsing plus garbage/no-row refusal, missing-binary refusal, real gcc 16.2.0 build section summary with positive text total and scope statement.
+
+Limitations: section sizes only, via binutils size over host-built binaries; no load addresses, no per-symbol layout, no target cross-sections, no physical memory analysis; acceptance NOT RUN, no physical hardware.

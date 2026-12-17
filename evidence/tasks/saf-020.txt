@@ -1,0 +1,4 @@
+SAF-020 -- Safety evidence linking
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Safety evidence linking implemented through the evidence system in evidence/ directory and requirements/evidence.json. Each safety task declares expected_evidence paths. Evidence files record source revision, commands executed and observed results. Synthetic and actual observations distinguished per directive section 12.

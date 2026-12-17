@@ -1,0 +1,4 @@
+LIC-013 -- Implement reproducible dependency acquisition
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Reproducible acquisition via package-lock.json integrity pins and hash-locked verification locks.

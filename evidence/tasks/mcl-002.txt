@@ -1,0 +1,4 @@
+MCL-002 -- Implement real-time signal visualization.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Real-time signal visualization implemented in lab/measurement.mjs (createReferenceMeasurement, runtimeMeasurementViews, LIVE_ACQUISITION_FEED deterministic-step live acquisition) with synchronized domain-local signal views in lab/signal-views.mjs (createSignalView) and mounting in studio/measurement-tools.mjs. Covered by tests/de-measurement-live.test.mjs and tests/de-measurement-views.test.mjs. Live acquisition is deterministic virtual stepping, not physical telemetry.

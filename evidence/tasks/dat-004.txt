@@ -1,0 +1,4 @@
+DAT-004 -- Implement time-series storage.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+lab/w3-data-platform.mjs createDataStore series channels with retention and canonical export.

@@ -1,0 +1,6 @@
+DBG-015 -- Implement memory inspection.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Implementation: lab/w3-debug-memory.mjs — virtualMemoryMap declares the admitted bounded virtual memory map for an ECU (RAM region sized from the declared memory budget; code region from the deployed application artifact, capped), and readVirtualMemory performs bounded reads (max 4096 bytes per read) entirely inside one admitted region, backed either by a caller-supplied bounded memory-map descriptor (validated 0..255 bytes, bounded region count/total) or by a deterministic synthetic derivation over the simulated internals. Address ranges outside admitted regions are refused with a stated reason; oversized reads are refused with a limit error. Exposed through the adapter command set ('read-memory', 'memory-map'; lab/w3-debug-adapters.mjs).
+Commands executed: node --test tests/w3-debug-inspection.test.mjs -> 8 tests, 0 failures (memory map declaration, derived and supplied-backing reads, determinism, outside-range refusal, straddling-range refusal, oversize/invalid refusals).
+Limitations: derived backing is synthetic and never claimed to be real target RAM; no host file backing is performed by this module; reads are bounded and virtual only; acceptance NOT RUN.

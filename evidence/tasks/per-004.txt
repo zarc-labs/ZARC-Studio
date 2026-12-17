@@ -1,0 +1,6 @@
+PER-004 — Measure application startup
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: tools/de-startup-benchmark.mjs measures the real studio startup marks (studio-interactive-ready, studio-renderer-ready) in headless Chromium against a bounded local static server, with bounded repetitions (1-10) and a 60 s timeout guard, emitting schema zarc.studio-w6-startup/1 with median/max summaries; tools/browser-smoke.mjs records the same marks scoped "Browser navigation-relative marks; not reference hardware qualification". The tool refuses loudly when Playwright is absent instead of inventing a number.
+Tests: node tools/de-startup-benchmark.mjs (requires the admitted Playwright dependency); startup marks are also captured by tools/browser-smoke.mjs runs.
+Scope: measurement tooling and browser-navigation-relative marks on this host; no startup qualification or cold-machine claim.

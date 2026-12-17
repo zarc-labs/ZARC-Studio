@@ -1,0 +1,4 @@
+EXT-001 -- Stable public extension APIs
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Stable public extension APIs defined in lab/extension-sdk-v1.mjs with lifecycle management in lab/extension-lifecycle.mjs. Schema in schemas/extension.schema.json. SDK manifest in sdk/sdk-manifest.json declaring publicModules. Developer guide in sdk/DEVELOPER-GUIDE.md. Documentation in docs/extension-sdk-v1.md, docs/extensions.md. Covered by tests/extension-sdk-v1.test.mjs, tests/extension-lifecycle.test.mjs.

@@ -1,0 +1,8 @@
+HW-019 -- Implement board-description registry.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Implementation: lab/hw-board-registry.mjs is a versioned, SHA-pinned registry of synthetic board descriptions (id, SoC class with closed ISA/core vocabulary, non-overlapping memory map regions, closed peripheral classes) backing the virtual adapters (HW-005/007/008/009): createBoardRegistry (seeded with four synthetic boards, registry pin commits to version + per-board pins), registerBoard (immutable, version-bumping, duplicate refused), lookupBoard (unknown boards refused with unknown-identifier), verifyBoardPin (mismatch refused with conflict), normalizeBoardDescription (physical boards and vendor-qualification claims refused; overlapping memory maps refused), canonicalJson/boardPin (SHA-256 pins via lab/adas-sha256.mjs, re-derivable independently).
+Commands run (Windows, Git Bash, Node v24.22.1, from repository root):
+- node --test tests/hw-board-registry.test.mjs -> 8 pass, 0 fail. Pins were cross-checked against node:crypto SHA-256 over the canonical JSON (independent of the module's own digest path). Includes negative cases: unknown-board refusal, pin mismatch, physical board refusal, qualification claim refusal, overlap refusal, duplicate registration refusal.
+- python tools/architecture.py -> module classified, 0 violations for this task's files.
+Limitations: every entry is a synthetic virtual description; no real board, revision, memory map or vendor datasheet is encoded, and nothing here qualifies hardware.

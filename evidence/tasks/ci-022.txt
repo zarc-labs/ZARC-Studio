@@ -1,0 +1,8 @@
+CI-022 -- Implement multi-platform build matrix
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Multi-platform support is declared honestly rather than asserted.
+- tools/w3-delivery-platform-support.mjs (npm run platform-support) emits a machine-readable declaration derived, never asserted: a local probe verifies only the target the tool runs on; CI evidence must name a workflow file, its SHA-256 and the runner it declares (verify.yml on ubuntu-latest is the recorded Linux path); everything else stays PENDING. No target is ever reported as QUALIFIED, signed, installed or generally supported.
+- tools/native-release.mjs defines candidate targets: windows-x64 (.exe), linux-x64 (.deb), linux-arm64 (.deb), macos-x64 (.dmg), macos-arm64 (.dmg).
+- tests/w3-delivery-platform-support.test.mjs passed in this session's isolated run (14/14 with w3-delivery-package).
+Limitation: the GitHub Actions matrix currently executes on ubuntu-latest only; other targets are declared pending, not built. A cross-platform runner matrix is an open action.

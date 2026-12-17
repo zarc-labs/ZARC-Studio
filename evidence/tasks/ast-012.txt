@@ -1,0 +1,4 @@
+AST-012 -- Implement data-flow diagrams.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+docs/agent05-architecture-workbench.md records bounded v1 data-flow candidate coverage (AST-012); lab/architecture-model.mjs componentDependencyView() projects dependencies; lab/w3-ee-architectures.mjs provides logical/functional EE views.

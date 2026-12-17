@@ -1,0 +1,4 @@
+EVD-036 — Verify historical hashes remain unchanged.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Historical hash verification is implemented in desktop/build-evidence.mjs verifyBuildArtifacts, which recomputes SHA-256 hashes of retained build artifacts (zephyr.elf, .hex, .bin, logs, configuration files) against retained pins and refuses any mismatch. tools/qa-release-gate.mjs assessGate compares policy-declared artifact SHA-256 digests against report-declared digests, refusing revision mismatches and digest mismatches. requirements/evidence.json pins each evidence record to exact source file hashes (SHA-256) and tree digests, and the note documents that prior records are preserved in Git history, allowing hash verification across revisions. The evidence.json explicitly preserves the distinction between original and re-recorded records.

@@ -1,0 +1,8 @@
+AST-013 -- Implement control-flow diagrams.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+lab/architecture-control-flow.mjs: controlFlowDiagram() projects a declared virtual architecture analysis source (topology inspection report or validated software-architecture state machines) into uniform nodes/edges/branches/loops with deterministic text, mermaid and SVG renderers (renderControlFlowText/Mermaid/Svg). Topology reports yield service nodes, dependency edges, fork/join branches and (acyclic by admission) no loops; state machines yield state nodes with real branches, self-loops and back-edge loops plus the lifecycle table.
+tests/architecture-control-flow.test.mjs: topology projection, state-machine projection (branch + loop + lifecycle), deterministic renderer equality, refusal paths.
+Executed: node --test tests/architecture-control-flow.test.mjs tests/architecture-sequence.test.mjs tests/source-folding.test.mjs tests/source-history.test.mjs tests/project-migration.test.mjs -> 21 tests, 21 pass, 0 fail.
+Executed: python tools/architecture.py -> 14 layers, 864 classified files, 1463 edges; publication consistent (new lab module classified in architecture/boundaries.json domain layer).
+Limitations: projection of declared virtual analysis data only; no executable control flow, runtime behaviour or physical qualification; topology loops are empty by admission (acyclic dependency graphs); node/edge bounds (512/1024) refuse oversized diagrams.

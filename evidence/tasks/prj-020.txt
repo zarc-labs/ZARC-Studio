@@ -1,0 +1,4 @@
+PRJ-020 -- Git-aware project status
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+cli/project-git-status.mjs read-only porcelain-v1 status (HEAD/branch/ahead-behind/staged/unstaged/untracked/conflict counts, sanitized env, no mutation/network). Covered by tests/project-git-status.test.mjs (4 tests incl. real local checkout and CLI refusal). docs/project-git-status.md present.

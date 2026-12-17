@@ -1,0 +1,4 @@
+AI-007 -- Code explanation
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Code explanation implemented as the code-explanation handler in core/assistant-engineering.mjs over explicitly admitted source excerpts (core/source-workbench.mjs lexical surface). Offline excerpts only; semantic language-server explanation is not claimed.

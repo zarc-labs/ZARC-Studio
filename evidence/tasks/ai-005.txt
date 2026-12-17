@@ -1,0 +1,4 @@
+AI-005 -- Requirements explanation
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Requirements explanation implemented as the requirement-explanation handler in core/assistant-engineering.mjs, citing admitted requirement records with declared acceptance and verification method. Offline deterministic analysis; real model quality and representative requirements evaluation remain outstanding.

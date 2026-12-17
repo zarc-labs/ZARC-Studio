@@ -1,0 +1,4 @@
+BLD-001 -- Implement toolchain discovery.
+Internal executed evidence (recorded local observation 2026-12-17, Windows x64 host), not acceptance, qualification or physical certification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+tools/source_build.py `discover` reports a bounded versioned inventory of gcc, clang, cmake, ninja, cargo, rustc, west, gdb, openocd and pyocd via shutil.which with parallel --version probes (3 s timeout, 4-worker pool); discovery never fails on a probe. runtime/bridge.py `discovery()` additionally reports per-provider availability, missing tools, health and execution mode against the pinned checkout. Recorded local observation: gcc 16.2.0 (MinGW-W64 ucrt-posix-seh), cmake 4.4.4, ninja 1.13.2, cargo 1.100.0 and gdb 18.1 present; clang reported unavailable by name. Scope: availability discovery only, not toolchain qualification; acceptance NOT RUN.

@@ -1,0 +1,8 @@
+AST-014 -- Implement sequence diagrams.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+lab/architecture-sequence.mjs: sequenceDiagram() projects eventTimeline rows (participants, messages, lifelines; communication events become sender/receiver messages, lifecycle events become self observations, signal samples excluded and counted); comparisonSequenceDiagram() projects compareRuns rows as two run lifelines with co-temporal sample correlation. Deterministic text, mermaid (sequenceDiagram) and SVG renderers (renderSequenceText/Mermaid/Svg).
+tests/architecture-sequence.test.mjs: timeline projection, kind filter, comparison projection, deterministic renderer equality, refusal paths (bad rows, mixed clocks, invalid filter, non-diagram).
+Executed: node --test tests/architecture-control-flow.test.mjs tests/architecture-sequence.test.mjs tests/source-folding.test.mjs tests/source-history.test.mjs tests/project-migration.test.mjs -> 21 tests, 21 pass, 0 fail.
+Executed: python tools/architecture.py -> 14 layers, 864 classified files, 1463 edges; publication consistent (new lab module classified in architecture/boundaries.json domain layer).
+Limitations: retained measurement trace only; no execution, network route or physical qualification inferred; comparison rows are co-temporal signal samples, not communication events; message bound 4096 refuses oversized traces.

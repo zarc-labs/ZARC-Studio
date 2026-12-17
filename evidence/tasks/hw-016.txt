@@ -1,0 +1,8 @@
+HW-016 -- Implement serial console.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Implementation: lab/hw-serial-console.mjs provides a loopback-backed virtual serial console for virtual targets: createVirtualSerialConsole (closed framing vocabulary line/raw, bounded buffer and per-write bounds), writeVirtualConsole (fail-closed: overrunning or oversized writes are refused whole and counted, never partially applied), readVirtualConsoleChunk (bounded raw chunk reads), readVirtualConsoleLine (line framing with CR stripping, partial-line bound refusal instead of silent truncation) and closeVirtualConsole (closed consoles refuse all further reads/writes). The console states its loopback transport honestly: no physical UART, cable or port is touched. Physical console claims are refused with the owner-decision reason.
+Commands run (Windows, Git Bash, Node v24.22.1, from repository root):
+- node --test tests/hw-serial-console.test.mjs -> 9 pass, 0 fail (includes negative cases: buffer overrun refusals, bound validation, raw-console line-read refusal, closed-console refusals, partial-line limit refusal, physical claim refusal).
+- python tools/architecture.py -> module classified, 0 violations for this task's files.
+Limitations: loopback simulation only. No baud rate, wire timing, flow control or physical serial behaviour is emulated or claimed; no host serial I/O is performed.

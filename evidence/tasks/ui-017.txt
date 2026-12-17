@@ -1,0 +1,4 @@
+UI-017 -- Context menus
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Context menu in studio/w3-ux-cockpit.mjs with role=menu and keyboard support.

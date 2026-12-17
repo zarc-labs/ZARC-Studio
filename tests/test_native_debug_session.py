@@ -8,7 +8,7 @@ import subprocess
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from tools.native_debug_session import command_for, stop_state
+from tools.native_debug_session import command_for, stop_state, validate_break_condition
 
 
 class DebugContractTests(unittest.TestCase):
@@ -21,6 +21,29 @@ class DebugContractTests(unittest.TestCase):
         self.assertEqual(command_for("continue", {}, 20, {1}), ("-exec-continue", True))
         self.assertEqual(command_for("stack", {}, 20, {1}), ("-stack-list-frames 0 15", False))
         self.assertEqual(command_for("frame", {"frame": 0}, 20, {1}), ("-stack-select-frame 0", False))
+
+    def test_conditional_and_hardware_breaks(self):
+        # DBG-008: GDB/MI parses long-style "--condition" as the unknown
+        # option "-condition" (verified against GDB 18.1); the admitted
+        # conditional form is the quoted "-c" option, and "-h" carries
+        # hardware-breakpoint (hbreak) semantics.
+        self.assertEqual(command_for("break", {"line": 10, "condition": "frame_count > 3"}, 20, {1}),
+                         ('-break-insert -c "frame_count > 3" "core.c:10"', False))
+        self.assertEqual(command_for("break", {"line": 10, "hardware": True}, 20, {1}),
+                         ('-break-insert -h "core.c:10"', False))
+        self.assertEqual(command_for("break", {"line": 10, "hardware": True, "condition": "(x + y) >= 2"}, 20, {1}),
+                         ('-break-insert -h -c "(x + y) >= 2" "core.c:10"', False))
+        self.assertEqual(validate_break_condition("counter == 7"), "counter == 7")
+
+    def test_malformed_break_conditions_are_refused(self):
+        for condition in ("", "x; rm -rf /", 'a"b', "counter = 3", "speed > (3",
+                          "speed) > (3", "x" * 257, "a\\b", 5, True, "no comparison here"):
+            with self.assertRaises(ValueError):
+                validate_break_condition(condition)
+        for request in ({"line": 5, "condition": "x; y"}, {"line": 5, "condition": "counter"},
+                        {"line": 5, "hardware": "yes"}, {"line": 5, "condition": 5}):
+            with self.assertRaises(ValueError):
+                command_for("break", request, 20, {1})
 
     def test_refusals(self):
         for action, request in (("break", {"line": 0}), ("break", {"line": 21}),

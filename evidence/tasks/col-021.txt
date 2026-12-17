@@ -1,0 +1,4 @@
+COL-021 -- Project backup and disaster recovery
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Project backup and disaster recovery implemented in cli/collaboration.mjs: backupCollaborationProject writes a bounded owner-private backup package (zarc.studio-collaboration-backup/1 with project digest) and recoverCollaborationIntoNewDirectory restores into a new empty directory with credential-rotation acknowledgement and a recovery-review marker requiring independent membership review before serving; covered by tests/collaboration-operator.test.mjs.

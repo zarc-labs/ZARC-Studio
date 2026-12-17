@@ -1,0 +1,18 @@
+QA-014 — Perform recovery review.
+PHASE 35 — GLOBAL PRODUCT HARDENING. Implementation record; not acceptance or qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Recorded: 2026-12-17
+
+Implemented artefacts:
+  - tests/project-restart-recovery.test.mjs, tests/scratch-recovery.test.mjs, tests/scratch-recovery-consistency.test.mjs, tests/layout-recovery.test.mjs, tests/native-crash-recovery.test.mjs — recovery regression.
+  - tests/de-recovery.test.mjs, tests/de-renderer-recovery.test.mjs, tests/wp06-assembly-recovery.test.mjs, tests/diagnostic-injection-recovery.test.mjs, tests/project-autosave.test.mjs — recovery journeys.
+  - docs/wp03-scratch-recovery.md, docs/wp03-native-crash-recovery.md, docs/wp03-current-layout-recovery.md, docs/wp03-window-reattach-display-recovery.md — recorded recovery work packages.
+
+Reproduce:
+  node --test tests/project-restart-recovery.test.mjs tests/scratch-recovery.test.mjs tests/scratch-recovery-consistency.test.mjs tests/layout-recovery.test.mjs tests/native-crash-recovery.test.mjs tests/de-recovery.test.mjs tests/wp06-assembly-recovery.test.mjs
+
+Recorded evidence already in this repository:
+  - docs/wp03-scratch-recovery.md
+  - docs/wp03-native-crash-recovery.md
+
+Scope: this file records that the implementation for the task above exists at the revision stated. Per the task register rules in tools/tasks.py, IMPLEMENTED means code exists; it is not a TESTED verdict, not product acceptance and not physical qualification. Product acceptance remains NOT RUN until a reviewer executes the recorded commands and signs the result.

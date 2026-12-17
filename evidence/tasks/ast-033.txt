@@ -1,0 +1,4 @@
+AST-033 -- Implement graphical and textual model synchronization where reliable.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+docs/agent05-architecture-workbench.md records AST-033 coverage within the bounded v1 model; lab/architecture-model.mjs inspectArchitecture()/compareArchitecture() keep textual and projected views consistent by construction (single model source).

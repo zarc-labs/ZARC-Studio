@@ -1,0 +1,4 @@
+AI-003 -- Optional remote AI integration
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Optional remote AI integration implemented as the HTTPS operator-configured cloud broker mode in services/assistant-broker.mjs (ZARC_AI_API_KEY only through the host environment, never browser input) with closed model admission in core/assistant-model-admission.mjs. Contract in docs/ai-provider-contract.md; regression in tests/assistant-provider-contract.test.mjs and tests/assistant-native-transport.test.mjs. No actual authorized cloud model has been contacted or qualified during development verification.

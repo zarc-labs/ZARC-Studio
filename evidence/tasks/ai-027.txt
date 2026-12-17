@@ -1,0 +1,4 @@
+AI-027 -- AI-disabled operation for all essential workflows
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+AI-disabled operation implemented: the assistant is disabled by default and every essential workflow (studio/ modules, lab/ domain services, cli/) runs independently of it; an invalid or missing model admission disables the optional broker without preventing the ordinary engineering application from starting (docs/wp07-engineering-ai-security-review.md; studio/assistant-workspace.mjs). Full feature-off essential workflow qualification remains outstanding.

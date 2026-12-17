@@ -1,0 +1,18 @@
+QA-023 — Validate every toolbar action.
+PHASE 35 — GLOBAL PRODUCT HARDENING. Implementation record; not acceptance or qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Recorded: 2026-12-17
+
+Implemented artefacts:
+  - tools/qa-workspace-coverage.mjs — reconciles required workspace navigation/panel coverage across review viewports (baseline perspectives may not disappear).
+  - tests/qa-workspace-coverage.test.mjs — workspace coverage regression.
+  - docs/qa/wp10/workspace-coverage-regressions.md — recorded workspace coverage regressions.
+  - tools/browser-smoke.mjs — browser smoke over the real shell.
+
+Reproduce:
+  node --test tests/qa-workspace-coverage.test.mjs
+
+Recorded evidence already in this repository:
+  - docs/qa/wp10/workspace-coverage-regressions.md
+
+Scope: this file records that the implementation for the task above exists at the revision stated. Per the task register rules in tools/tasks.py, IMPLEMENTED means code exists; it is not a TESTED verdict, not product acceptance and not physical qualification. Product acceptance remains NOT RUN until a reviewer executes the recorded commands and signs the result.

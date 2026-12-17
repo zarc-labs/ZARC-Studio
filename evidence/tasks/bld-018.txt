@@ -1,0 +1,10 @@
+BLD-018 -- Implement build caching.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+
+Implementation: new tools/build_cache.py. `cache_key(inputs)` is an order-stable SHA-256 over the names and content digests of all build inputs (sources, toolchain identity, flags). `BuildCache` stores entries under `<cache>/entries/<key[:2]>/<key>/` with atomically written artifact + metadata sidecar carrying the artifact SHA-256. `get` returns stored bytes on a hit (verifying the recorded artifact digest; a corrupt entry is removed fail-closed, never served) and None on a miss; any changed input yields a different key. The cache is bounded: max_entries and max_bytes with ceilings (256 entries / 256 MiB), LRU eviction by last-used time on every put, and an artifact larger than the whole budget is refused rather than admitted.
+
+Commands run (2026-12-17) and results:
+- `python tests/test_build_cache.py` — 7 tests OK: key order-stability and input sensitivity; non-bytes/empty inputs refused; hit returns identical bytes + caller meta while a changed-input key misses; tampered entry removed and refused; entry-count eviction bounded with LRU touch; byte-budget eviction bounded; oversized artifact, bad key, and out-of-range limits refused.
+
+Limitations: local filesystem cache for build artifacts only; no remote/shared cache, no content trust beyond the recorded digest, no partial/link-time caching; acceptance NOT RUN, no physical hardware.

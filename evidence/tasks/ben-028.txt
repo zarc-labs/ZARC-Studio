@@ -1,0 +1,4 @@
+BEN-028 -- Identify open-source alternatives.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Open-source alternatives identified in docs/competitive-benchmark-phase-b.md section 4 (Eclipse SDV, COVESA, AUTOSAR, SOAFEE, CARLA, Project Chrono, OpenModelica, Renode, QEMU, PlotJuggler, Foxglove) with licensing analysis in section 9. Public documentation review only: no vendor product was installed, licensed, measured or benchmarked by execution; no proprietary assets recreated. Vendor neutrality assessed in docs/vendor-neutrality-assessment.md.

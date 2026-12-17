@@ -1,0 +1,4 @@
+NET-015 -- Implement MQTT integration.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+lab/comm-mqtt.mjs bounded MQTT model; tests/demo-comms-mqtt-tcp.test.mjs covers the transport.

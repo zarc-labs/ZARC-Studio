@@ -1,0 +1,4 @@
+ARC-029 -- Document architecture decisions
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+ADR-001 (layer enforcement), ADR-002 (browser-node loopback), ADR-003 (BabylonJS renderer), ADR-004 (ES modules), ADR-005 (error taxonomy), ADR-006 (clock contracts), ADR-007 (local storage), ADR-WP03 (native workspaces) in docs/adr/. Amendments in docs/decisions.md (ADR-STU-001..005). Generated boundary doc in docs/architecture-boundaries.md. Platform stack in docs/platform-stack.md.

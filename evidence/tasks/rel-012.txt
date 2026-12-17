@@ -1,0 +1,4 @@
+REL-012 -- Verify release candidate version.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Release candidate version verified: package.json carries 0.3.0-draft; tools/native-release.mjs enforces the candidate release manifest (product "ZARC Studio", channel "candidate", integer monotonic sequence, bounded issue/expiry window, full 40-hex sourceRevision, per-target artifact names and digests); tools/w3-delivery-package.mjs and tools/de-sdk-package.mjs bind artifacts and the SDK manifest to version and revision; CHANGELOG states the package version, that no product has been released and that the only tag is the pre-1.0.0 placeholder.

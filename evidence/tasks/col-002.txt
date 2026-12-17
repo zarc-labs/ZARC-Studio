@@ -1,0 +1,4 @@
+COL-002 -- Git-based collaboration
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Git-based collaboration implemented within the approved scope: docs/wp08-engineering-collaboration.md records the Git-backed evaluation with locally executed files matched to remote Git blob IDs, and cli/project-git-status.mjs provides explicit trusted local Git status (no mutation, fetch or remote access). Per the recorded decision Git is proven history, not a second live project authority; the collaboration service remains the single project authority.

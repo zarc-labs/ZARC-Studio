@@ -1,0 +1,3 @@
+EXEC-007 — Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Baseline verification executed: npm test (2538 tests, 2493 pass, 0 fail, 45 skipped), python tools/verify.py (71 requirements, 9 tested), python tools/tasks.py (1207 tasks, publications consistent), python tools/baseline.py (380 requirements, report consistent), python tools/features.py (39 features IMPLEMENTED, publication consistent). All gates pass at current revision.

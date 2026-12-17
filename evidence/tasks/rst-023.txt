@@ -1,0 +1,4 @@
+RST-023 -- Approval workflows
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+draft-model.mjs implements three-state machine DRAFT/IN_REVIEW/FROZEN. submit requires nonempty DRAFT. freeze requires IN_REVIEW + reviewer + reason with LOCAL REVIEW ONLY scope. reopen returns to DRAFT. Frozen state refuses edits. Covered by requirements-draft.test.mjs full submit-freeze-reopen cycle test.

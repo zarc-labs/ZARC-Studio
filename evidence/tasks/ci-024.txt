@@ -1,0 +1,9 @@
+CI-024 -- Implement update and rollback validation
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Update and rollback validation is implemented through release records and registered migrations.
+- tools/native-release.mjs binds each release manifest to a monotonic sequence, issue/expiry window and exact sourceRevision, so an update is only valid against its named commit; superseded manifests and SHA256SUMS are retained with each artifact set.
+- tools/w3-delivery-package.mjs keeps the manifest and sums with each artifact to support rollback claims (header comment states this explicitly; it is NOT a signed release).
+- core/schema.mjs admits document evolution only through registered migration steps and refuses unregistered versions, preventing silently reinterpreted updates.
+- tests/release-record.test.mjs passed in the scoped run: a complete pending record validates and honestly reports approval PENDING/approved false.
+Limitation: no automatic update channel or installer-driven rollback test exists; rollback is artifact-retention based.

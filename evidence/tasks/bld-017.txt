@@ -1,0 +1,4 @@
+BLD-017 -- Implement parallel builds.
+Internal executed evidence (recorded local observation 2026-12-17, Windows x64 host), not acceptance, qualification or physical certification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+tools/source_build.py `cmake_fixture` drives `cmake --build --parallel` with a bounded job count validated to the integer range 1..16 (MAX_PARALLEL_JOBS), and the discovery version probes run through a bounded 4-worker ThreadPoolExecutor. Recorded local observation: verify-cmake-fixture --jobs 2 executed with identicalObject true, acceptance NOT RUN. Scope: bounded parallel job counts behind the fixed CMake fixture; no general parallel build orchestration or job-server integration.

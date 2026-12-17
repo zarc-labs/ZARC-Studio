@@ -1,0 +1,8 @@
+SEC-008 -- Mitigation tracking
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Mitigation tracking is implemented through the risk register and governance records.
+- docs/risks.md: each of R01-R12 carries a mitigation and residual state column; "No residual risk accepted. Owners and scope must be assigned in formal review."
+- docs/security-review-phase-n.md section 8 keeps a prioritized improvement plan (Priority 1-4) referencing SEC item ids.
+- docs/governance/cr-007-device-trust-direction.json, cr-008-ai-policy-direction.json and cr-009-evidence-scope-direction.json record owner-approved directions that constrain mitigations.
+- tools/de-issue-register.mjs snapshots the cross-repository issue register (docs/governance/audit-snapshots/issue-register-2026-12-16.json); failures are recorded verbatim, never silently skipped.

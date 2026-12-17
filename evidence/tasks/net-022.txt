@@ -1,0 +1,4 @@
+NET-022 -- Signal decoding
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Signal decoding in lab/comm-can.mjs with DBC-based signal extraction, byte ordering and scaling.

@@ -1,0 +1,6 @@
+PER-010 — Measure editor responsiveness
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: tools/browser-smoke.mjs measures per-page activation to second-animation-frame (p50/p95/max) across all workspace pages including the editor views, and captures long-task durations via PerformanceObserver; lab/interaction-budget.mjs keeps telemetry/simulation work inside the declared interaction limit so editing stays responsive under load.
+Tests: browser-smoke runs retained under evidence/browser-run-*; core editor behaviour is covered by node --test tests/source-workbench.test.mjs.
+Scope: browser DOM-level responsiveness observations on this host; no editor-specific qualification or input-to-photon claim.

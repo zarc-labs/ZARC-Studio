@@ -1,0 +1,4 @@
+AST-015 -- Implement state-machine diagrams.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+lab/w3-swa-model.mjs stateMachines with lifecycle transition tables bounded by SWA_LIMITS.

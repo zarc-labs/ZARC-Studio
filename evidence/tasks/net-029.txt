@@ -1,0 +1,4 @@
+NET-029 -- Message filtering
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Filtering in lab/comm-bus.mjs with configurable message/signal filter expressions.

@@ -1,0 +1,16 @@
+TIM-010 -- Stack usage analysis
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+
+Implementation:
+  lab/timing-stack-analysis.mjs — projectTaskStackModel, analyseStackUsage, describeStackAnalysisBoundary
+  tests/timing-stack-wcet.test.mjs — 4 tests (model projection, high-water determinism, over-budget/inconclusive, boundary record)
+
+Commands executed:
+  node --test tests/timing-stack-wcet.test.mjs → 9 pass, 0 fail (4 TIM-010 + 5 TIM-017 tests combined)
+  python tools/architecture.py → publication consistent
+
+Limitations:
+  Virtual stack-usage high-water estimation from virtual ECU runtime observation surface only.
+  Deterministic frame model (BEHAVIOUR_FRAME_BYTES constants) is a documented virtual estimate, not a real compiler/linker stack analysis.
+  No hardware measurement, no real ECU stack probing.

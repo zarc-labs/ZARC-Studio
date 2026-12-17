@@ -1,0 +1,4 @@
+STD-013 -- ISO 15765 family
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+No ISO-TP implementation exists. Applicability tracked in docs/standards-applicability-matrix-phase-l.md (section 9.4) and requirements/standards-applicability.json; segmentation, flow control and multi-frame transport remain open pending a version pin and authorized fixtures.

@@ -1,0 +1,10 @@
+SEC-009 -- Security evidence management
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Security evidence management uses the controlled evidence tree and register tooling.
+- evidence/ tree: per-task evidence (evidence/tasks/*.txt, this batch adds sec-002..sec-032 and ci-001..ci-034 records), evidence/historical/ for invalidated historical records, dated run records, and evidence/README.md documenting executed internal checks.
+- tools/register.py marks any evidence record stale the moment its pinned source file changes (docs/verification.md verdict ladder DRAFT/TESTED/ACCEPTED; the agent never writes ACCEPTED).
+- tools/w3-evidence-collect.mjs admits only measured TAP outcomes from real test runs into bounded evidence records; a failing test file exits non-zero.
+- python tools/register.py executed this session: publication consistent.
+Local execution environment: Windows x64, Node v26.13.0, Python 3.14.10, GitHub CLI authenticated.
+Limitation: internal executed evidence only; independent review and owner acceptance remain separate.

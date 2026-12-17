@@ -1,0 +1,4 @@
+SDV-026 -- Implement rollback and recovery.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Rollback and recovery implemented in controlled rollback of lab/extension-lifecycle.mjs, replay-with-truncation recovery over checksummed journal records in lab/w3-reliability-runtime.mjs (tested against injected corruption) and local backup/restore in services/storage.mjs. Covered by tests/w3-reliability-runtime.test.mjs, tests/storage.test.mjs.

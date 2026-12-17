@@ -1,0 +1,4 @@
+PKG-009 -- Implement offline installation.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Offline installation implemented in tools/verify-offline-install.sh: exact-source dependency install followed by an npm offline install in a new directory from a seeded cache, comparing both installed trees and recording the final stage and exit code as evidence. Executed end-to-end per docs/governance/prog-c/C15-track-report.md (exit 0, final stage "complete", including a fixed Windows Git Bash path-portability bug). The script states plainly that it is a scoped restoration check, not a network-isolation or product acceptance claim. The public site links the check in its distribution panel.

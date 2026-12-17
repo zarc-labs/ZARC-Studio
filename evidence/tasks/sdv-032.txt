@@ -1,0 +1,4 @@
+SDV-032 -- Verify portability across supported execution environments.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Portability verified as a reproducible candidate inventory: tools/host-support-matrix.mjs projects the six selected Linux, Windows and macOS x86-64/ARM64 candidate combinations with exact source digests, declared allocations and unallocated fields (docs/host-support-matrix.md, docs/host-support-matrix-report.md). Covered by tests/host-support-matrix.test.mjs. The matrix is explicitly not a declaration of supported hosts; measured host compatibility, clean-machine installation and timing remain open.

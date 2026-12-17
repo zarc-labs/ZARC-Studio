@@ -1,0 +1,4 @@
+ARC-011 -- Extension interfaces
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+SDK v1 in lab/extension-sdk-v1.mjs with lifecycle management in lab/extension-lifecycle.mjs. Schema in schemas/extension.schema.json. Packaging via sdk/ and tools/de-sdk-package.mjs. Documented in docs/extension-sdk-v1.md, docs/extensions.md. Covered by tests/extension-sdk-v1.test.mjs, tests/extension-lifecycle.test.mjs, tests/extension-schema-parity.test.mjs.

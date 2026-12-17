@@ -1,0 +1,4 @@
+BLD-020 -- Implement build cancellation.
+Internal source-review evidence at the reviewed revision, not acceptance, qualification or physical certification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+tools/project_build.py installs SIGTERM/SIGINT handlers that flip a cancellation flag polled by the bounded Runner; runtime/bridge.py implements cooperative cancellation (Cancelled, stop_group process-group termination, Runner cancel predicate) and runtime/bridge.mjs RuntimeSession.cancel() requests cancellation of a running session; desktop/ipc.mjs admits cancellation through the trusted host routing only. A cancellation request is not a terminal verdict (runtime/README.md). Scope: cooperative cancellation of supervised trusted local processes; no forceful kill of arbitrary processes and no interactive UI cancel wiring claimed.

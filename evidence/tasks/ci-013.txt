@@ -1,0 +1,9 @@
+CI-013 -- Implement license compliance gates
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+License compliance gates are implemented and passing.
+- verify.yml licence_check gate: node tools/licence.mjs --check. Executed this session: "1 dependencies admitted; docs/licences.md is current".
+- docs/licences.md is the admitted dependency and asset licence inventory; CONTRIBUTING.md dependency policy requires review before any addition.
+- tests/licence.test.mjs and tests/licence-policy.test.mjs passed in this session's scoped run (included in the 105-test result).
+- The SBOM (docs/software-bill-of-materials.json) reports the root Apache-2.0 declaration honestly and marks lockfile licenses UNDECLARED_IN_LOCKFILE rather than assuming compatibility.
+- Authoritative exact-main CI: Consolidated main verification run 50009669721, event push, conclusion success, headSha 023870b682ff86aac643420deb23951db187f95c (this exact revision), 2026-12-17T08:24:05Z: https://github.com/zarc-labs/ZARC-Studio/actions/runs/50009669721

@@ -1,0 +1,7 @@
+PER-005 — Measure project loading
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: tools/de-project-load-benchmark.mjs measures the real admitted project load path (lab/project.mjs serializeProject → parseProject validation) over the maximum admitted synthetic project document (128 ECUs, 256 services, 512 links) with warmups, repetitions and declared-budget verdicts.
+Recorded runs: evidence/w6-project-load-20261216.json (generationMs, parseMs, fullLoadCycleMs, deterministic, budget, caveat).
+Tests: node --test tests/de-perf-*.test.mjs (project load shares the de-arch-scale snapshot builder).
+Scope: host wall-clock observations labelled measured-in-this-environment; never hardware qualification.

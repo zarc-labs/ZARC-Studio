@@ -1,0 +1,4 @@
+MCL-011 -- Implement pre-trigger and post-trigger recording.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Pre-trigger and post-trigger recording implemented in lab/measurement.mjs createTriggeredCapture preEvents/postEvents retained budgets around the trigger edge; admission verifies trigger position, threshold and any retained prior edge sample (docs/signals.md: an intentionally omitted edge prefix cannot independently prove the crossing). Covered by tests/measurement.test.mjs.

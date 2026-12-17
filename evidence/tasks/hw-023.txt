@@ -1,0 +1,8 @@
+HW-023 -- Implement physical target authorization.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Implementation: lab/hw-physical-authorization.mjs is the authorization gate for target requests (lab/hw-safe-state.mjs consumes its decisions for recovery authorization): createAuthorizationGate (bounded audit trail, operator label optional), authorizeTarget (closed operation vocabulary connect/observe/console/recovery/safe-state). Virtual targets with a known operation are ADMITTED with honest virtual-only wording (qualification NOT QUALIFIED, execution NOT RUN); physical targets are REFUSED on every operation with the stated reason citing owner decision 12 (docs/governance/owner-decisions-2026-12-17.md) — HW-011 firmware programming and HW-026 physical verification remain open, so no physical target is authorized in this wave; unknown operations, kinds and malformed requests are refused as invalid input. lastDecision reads the audit trail. There is no override path.
+Commands run (Windows, Git Bash, Node v24.22.1, from repository root):
+- node --test tests/hw-physical-authorization.test.mjs -> 4 pass, 0 fail (both paths pinned: virtual admitted, physical refused with the stated reason for every operation; negative cases for unknown operations/kinds and audit bounds).
+- python tools/architecture.py -> module classified, 0 violations for this task's files.
+Limitations: the gate authorizes virtual targets only; physical target authorization stays unimplemented until real hardware exists, by owner decision, and no admission here is a qualification.

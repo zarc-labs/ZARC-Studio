@@ -1,0 +1,8 @@
+HW-022 -- Implement target connection recovery.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Implementation: lab/hw-target-recovery.mjs implements virtual target connection recovery as pure frozen state machines: createRecoverySession (bounded retry budget 1..8, SHA-256 identity over the canonical target identity), reconnect (caller-supplied probe results; failed probes consume the bounded budget and move the session to FAILED once spent; successful probes re-verify identity mandatorily — a probe without identity is refused, and an identity mismatch is refused with conflict and the session is left untouched, never silently adopting a different target), reArmSession (bounded re-arm, never relaxes identity) and disconnect. No sockets, no wall clock, no physical reconnect.
+Commands run (Windows, Git Bash, Node v24.22.1, from repository root):
+- node --test tests/hw-target-recovery.test.mjs -> 7 pass, 0 fail (includes negative cases: budget exhaustion -> FAILED, failed-session reconnect refused, identity mismatch refused, missing identity refused, re-arm limit, physical target refused, malformed probes refused).
+- python tools/architecture.py -> module classified, 0 violations for this task's files.
+Limitations: virtual reconnect logic only. No physical link, probe hardware or transport-level recovery is implemented or claimed.

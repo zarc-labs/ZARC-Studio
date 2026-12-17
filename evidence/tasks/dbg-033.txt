@@ -1,0 +1,4 @@
+DBG-033 -- Trace comparison
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Trace comparison implemented in lab/measurement.mjs compareRuns (aligned or unaligned comparison of two recorded runs per signal key), lab/measurement-advanced.mjs compareSessionSummaries and overlayAgainstSimulation (joined delta rows with mean and maximum absolute delta, clock-aligned simulation overlay), diagnostics/view.mjs compareDatasets (comparison of two synthetic diagnostic datasets) and diagnostics/lifecycle.mjs compareLifecycle (per-frame, per-field change report between admitted runtime reports, yielding DIFFERENT_OBSERVATIONS or MATCHING_OBSERVATIONS). Covered by tests/measurement-advanced.test.mjs and tests/debug-coordination.test.mjs. Implementation record only; no execution against this task is claimed. Scope: deterministic recorded/synthetic trace comparison; no live parallel acquisition.

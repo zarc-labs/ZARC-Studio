@@ -1,0 +1,4 @@
+DEV-024 -- Implement Git integration.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+lab/w3-devws-workspace.mjs normalizeGitStatus(); cli/project-git-status.mjs report; docs/project-git-status.md.

@@ -1,0 +1,4 @@
+PRO-036 -- Prepare technical material for OEMs, suppliers, universities and potential sponsors.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+docs/vendor-guide.md (supplier/OEM admission material, no partner claims) and docs/vendor-neutrality-assessment.md; docs/competitive-benchmark.md and docs/competitive-benchmark-phase-b.md stakeholder comparisons.

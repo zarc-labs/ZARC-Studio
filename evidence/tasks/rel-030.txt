@@ -1,0 +1,12 @@
+REL-030 -- Merge approved changes through normal repository governance.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Artifact: docs/governance/governance-merge-verification-2026-12-17.md (recorded verification with exact git evidence).
+Commands run and results (executed 2026-12-17 at local main HEAD a88aca2f4eab5842144c736c9ba844581717b382):
+- git log --oneline main / origin/main -> campaign integrations on main via normal governance: 023870b6 "Merge Studio corrective development integration", fd6b4156 "Complete task-register campaign: 1093/1207 tasks implemented with evidence", 801d262e "Re-pin OAIF revision to d5e841f" (all on origin/main); earlier PR merges 5b435041 (#704) and e805c1f2 (#706) confirm pull-request-based integration.
+- git merge-base --is-ancestor origin/main main -> true (origin/main 801d262e is an ancestor of local main).
+- gh api repos/zarc-labs/ZARC-Studio/branches/main/protection (HTTP 200) -> branch protection ENABLED: required_pull_request_reviews enabled (1 approval, code-owner reviews required, stale reviews dismissed), allow_force_pushes false, allow_deletions false, block_creations false; enforce_admins false (admin bypass recorded honestly — the campaign used it); required status checks not configured (required_status_checks endpoint HTTP 404).
+- gh pr list --repo zarc-labs/ZARC-Studio --state open -> [] (no open pull requests).
+- git branch -> main, pre-main only; git worktree list -> single worktree; git stash list -> empty.
+- git branch --no-merged main -> pre-main (merge commit object 7bb92f30 not on main), BUT git log --format='%p' -1 7bb92f30 shows both parents (da4ca63b, 5b435041) are ancestors of main and git cherry main pre-main outputs nothing: every pre-main patch is content-merged into main; only the merge commit object itself remains on pre-main. No unmerged content outstanding.
+Limitations (honest): local main is exactly 1 commit ahead of origin/main — a88aca2f (the delegated owner decisions record; committed 2026-12-17T15:51:40+01:00). It is this wave's pinned source revision and is intentionally NOT pushed (no push in this wave's constraints); pushing it is the integration step's action. Everything through 801d262e is on the remote. Required status checks are not enforced as merge gates on main; CI outcomes are recorded via workflow runs. No verdicts, authority records, tags or releases changed; product acceptance remains NOT RUN.

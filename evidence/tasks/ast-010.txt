@@ -1,0 +1,4 @@
+AST-010 -- Implement interface and port modeling.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+lab/w3-swa-model.mjs models interfaces and ports (provided/required) with port satisfaction checks under SWA_LIMITS.

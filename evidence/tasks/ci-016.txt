@@ -1,0 +1,9 @@
+CI-016 -- Implement API compatibility gates
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+API compatibility gates are implemented over the pinned SDK and contract surfaces.
+- sdk/sdk-manifest.json records the pinned public module export surface per path.
+- tools/xrepo-sdk-bindings.mjs exposes compatibility.negotiate for draft OAIF compatibility analysis; services/oaif-compatibility.mjs performs draft revision comparison explicitly tagged non-normative - it establishes NO compatibility because OAIF draft contracts are REVIEW_ONLY and unapproved.
+- tests/de-sdk-surface.test.mjs and tests/extension-schema-parity.test.mjs gate surface drift in npm test; tests/xrepo-oaif-bindings.test.mjs gates the cross-repo binding surface (its 6 local failures are sibling-checkout-gated; see the ci-009 record for the honest local full-suite attribution).
+- contracts/contract-package.mjs keeps the explicit extension inventory for backward-compatible pins.
+Limitation: no normative compatibility certification; draft comparisons are non-normative by design.

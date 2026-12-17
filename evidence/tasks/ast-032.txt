@@ -1,0 +1,4 @@
+AST-032 -- Evaluate and implement applicable AUTOSAR model interoperability.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+lab/dbc-profile.mjs parseArxmlProfile()/exportArxmlProfile() implement a bounded ARXML CAN-subset round trip; docs/standards-applicability-matrix records the bounded scope. No AUTOSAR conformance claim.

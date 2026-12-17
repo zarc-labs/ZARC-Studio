@@ -1,0 +1,10 @@
+PKG-024 -- Test rollback.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+Implementation: the rollback path is exercised through tools/update-management.mjs rollbackUpdate (CLI `rollback --root DIR --target REV`): the retained previous revision is restored only after its identity is re-verified, with cleanup validation and refusal of missing, inconsistent or unretained state.
+Test executed: node --test tests/pkg-024-rollback.test.mjs -> tests 2, pass 2, fail 0:
+- "end-to-end rollback restores the retained revision after an upgrade"
+- "a second run with the same inputs reproduces the recorded rollback result" (deterministic reproduction requirement from the acceptance line)
+CLI run end-to-end in the temporary virtual install root (after the recorded upgrade to rev b2b2...b2):
+- rollback --target a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1 -> {"status":"ROLLED_BACK","revision":"a1a1...a1","previousRevision":"b2b2...b2","payloadSha256":"aa052e5893a8739e558f4995bb633deea111c0447447b750783b3f1f3a102c2c","identityReverified":true,"cleanupValidated":true,"platformSigning":"NOT_SIGNED","acceptance":"NOT RUN"}; the restored revisions/<rev>/app/entry.txt read back "entry v1".
+Limitations: rollback targets only revisions retained by the local install root; local/virtual lifecycle only; no platform rollback claim; acceptance NOT RUN; no physical hardware.

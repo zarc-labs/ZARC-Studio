@@ -1,0 +1,6 @@
+PER-012 — Measure build orchestration overhead
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: tools/project_build.py is the trusted local bridge for exact stored-project per-ECU host builds and reports hostElapsedS with source/input digest verification (nativeHostExecution PASS_SCOPED); tools/source_build.py compiles the fixed synthetic fixture with a bounded parallel job count; core/saved-project-build.mjs orchestrates the one-action build (stage ordering, stale-selection and active-job refusal, uncertain-save handling).
+Tests: node --test tests/saved-project-build.test.mjs tests/build-evidence.test.mjs tests/native-development.test.mjs.
+Scope: scoped host execution timing per run; no build-system benchmark, toolchain qualification or acceptance claim.

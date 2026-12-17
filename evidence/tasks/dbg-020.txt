@@ -1,0 +1,14 @@
+DBG-020 -- Implement thread visualization
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: a88aca2f4eab5842144c736c9ba844581717b382
+
+Implementation locations:
+- lab/thread-visualization.mjs (new): thread/task visualization data plus view projection, reusing the measurement view conventions of lab/instruments.mjs (explicit scope, bounded lanes and segments, visible truncation, no interpolation, open segments stay open). createThreadTimeline() admits caller-declared task/state segments on one clock domain with overlap and ordering refusal; rtosThreadTimeline() builds a timeline from admitted virtual RTOS observations (lab/rtos-observation.mjs); systemViewThreadTimeline() builds one from an ingested SystemView-style stream (lab/systemview-interop.mjs) via documented derivation; threadVisualizationView() projects bounded lanes with window/anchor and per-lane truncation flags.
+- tests/thread-visualization.test.mjs (new): 5 tests including RTOS and SystemView projections, visible truncation, empty-lane honesty and refusal negatives.
+
+Commands run and results:
+- node --test tests/thread-visualization.test.mjs -> 5/5 pass
+- python tools/architecture.py -> new lab module classified in the domain layer; no violation attributed to this task
+
+Honest limitations:
+- Virtual observation data only; no host thread introspection, no scheduler authority and no physical timing claim. Out-of-window segments are excluded, never interpolated.

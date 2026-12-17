@@ -1,0 +1,4 @@
+STD-014 -- Applicable LIN standards
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Virtual LIN schedule-table simulator in lab/comm-lin.mjs over the admitted bounded LDF subset (parseLdfProfile/exportLdfProfile in lab/legacy-format-metadata.mjs). Covered by tests/agent06-legacy-formats.test.mjs (18 LDF check groups) and tests/comm-modules.test.mjs. Documented bit-budget approximation; no LIN 2.x conformance claim.

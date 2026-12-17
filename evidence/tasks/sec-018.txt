@@ -1,0 +1,8 @@
+SEC-018 -- Secure boot configuration support
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Secure boot configuration support was assessed and recorded as not applicable to this product scope.
+- docs/security-review-phase-n.md section 7 rates SEC-018 "N/A - Not applicable to desktop application": ZARC Studio is a local engineering tool, not bootable firmware or ECU software, and no boot chain is part of the product.
+- docs/trust.md records that future native/WASM providers require independent isolation, least privilege, publisher identity, revocation and secure update review before admission.
+- docs/standards-applicability-matrix-phase-l.md keeps boot/firmware obligations with qualified upstream parties (ISO/SAE 21434 and UNECE scopes are mapped, not performed by Studio).
+This record documents the applicability determination and the boundary that would reopen it; no secure-boot control is implemented or claimed.

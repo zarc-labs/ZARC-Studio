@@ -1,0 +1,4 @@
+DBG-010 -- Step execution
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Step execution implemented in tools/native_debug_session.py (next/step/continue actions map to GDB/MI -exec-next, -exec-step and -exec-continue with stop-event and state validation) and in lab/w3-devws-virtual-ecu.mjs debugStep (§35-07: advances exactly one deterministic tick and reports which ECUs entered the paused state, with breakpoint hits pausing before stimulus consumption). studio/development.mjs exposes debugNext, debugStep and debugContinue controls enabled only while the session state is STOPPED; desktop/development.mjs forwards the same bounded action set to the debug worker. Implementation record only; no execution against this task is claimed. Scope: single-step/step-over/continue over the pinned harness and the deterministic virtual ECU model; no wall-clock or hardware stepping.

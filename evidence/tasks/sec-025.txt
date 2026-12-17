@@ -1,0 +1,8 @@
+SEC-025 -- Incident documentation
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Incident documentation is established through the security policy process.
+- SECURITY.md defines the incident intake and disclosure process: no public GitHub issues for vulnerabilities; private report to security@zarc-labs.org with description, impact, reproduction steps and affected component; acknowledgment within 5 business days; triage, private-branch resolution and coordinated public disclosure timeline.
+- CODEOWNERS routes SECURITY.md and security-relevant path changes to @zarc-labs/maintainers; GOVERNANCE.md assigns responsibility.
+- SUPPORT.md documents support channels distinct from the security path.
+Limitation: no formal incident template, severity taxonomy or post-mortem tooling yet; docs/security-review-phase-n.md section 8 (Priority 4, item 13) records the incident-response template as an open backlog item. This record states the implemented process honestly and does not claim a completed incident-response system.

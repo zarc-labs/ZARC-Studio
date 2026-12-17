@@ -1,0 +1,4 @@
+ARC-024 -- Public API compatibility rules
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Versioned refusal: documents written by another schema version are refused in core/contracts.mjs. Provider protocol uses exact_major_within_supported_range in contracts/zarc-interfaces/studio-bridge/provider-protocol.json. SDK public modules declared in sdk/sdk-manifest.json with developer guide in sdk/DEVELOPER-GUIDE.md. API contracts documented in docs/api-contracts.md. Integrity pins in contracts/integrity.json with blob and sha256 verification via contracts/contract-package.mjs.

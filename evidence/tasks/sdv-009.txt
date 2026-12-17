@@ -1,0 +1,4 @@
+SDV-009 -- Implement hardware-independent application interfaces.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Hardware-independent application interfaces implemented as declarative peripheral models in lab/virtual-hardware.mjs (bounded GPIO/ADC/DAC/PWM/timer descriptors and virtual board targets) and ECU capability models in lab/domain.mjs; host independence recorded in docs/host-support-matrix.md. Covered by tests/virtual-hardware-deployment.test.mjs.

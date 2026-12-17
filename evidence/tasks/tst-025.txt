@@ -1,0 +1,4 @@
+TST-025 -- Implement test cancellation
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Test cancellation implemented through skipped outcome state in lab/w3-test-execution.mjs createOutcome which requires a reason for skipped cases. Skipped outcomes are honest non-results never counted as passes. Execution record distinguishes cancelled/skipped from passed/failed. Tests: tests/w3-test-execution.test.mjs validates skipped reason enforcement.

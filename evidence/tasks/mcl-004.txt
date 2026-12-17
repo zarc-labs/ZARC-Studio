@@ -1,0 +1,4 @@
+MCL-004 -- Implement numerical displays.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Numerical displays implemented in lab/instruments.mjs MEASUREMENT_VIEWS ('numeric' and 'digital') and studio/measurement-tools.mjs displayNumber formatting over the admitted catalog; widget 'readout' in lab/sdv-bindings.mjs. Covered by tests/measurement-presentation-range.test.mjs.

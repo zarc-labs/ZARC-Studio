@@ -1,0 +1,4 @@
+HW-003 -- Implement board configuration.
+Internal source-review evidence at the reviewed revision, not acceptance, qualification or physical certification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+lab/virtual-hardware.mjs `normalizeVirtualTarget`/VIRTUAL_BOARD_TARGETS validate declarative board selection with bounded memory configuration (ramKib/flashKib), the pinned Zephyr operating-system profile only, and per-board virtual ECU roles; runtime/bridge.py admits the concrete board targets (qemu_cortex_m3, qemu_riscv32, nucleo_h743zi) as trusted host-owned arguments. tests/virtual-hardware-deployment.test.mjs pins the selection layer. Scope: declarative planning metadata bound to the admitted bridge vocabulary; Studio never emulates, flashes or executes firmware in this layer and every plan execution field stays NOT RUN.

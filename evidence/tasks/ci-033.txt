@@ -1,0 +1,9 @@
+CI-033 -- Prevent publishing unsupported or unverified production claims
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Publishing unsupported or unverified production claims is prevented at every publication layer.
+- tools/qa-release-gate.mjs cannot assert acceptance under any input (malformed input yields BLOCKED with acceptance NOT_RUN - test passed this session).
+- tools/register.py rejects unsupported acceptance; the verdict ladder (docs/verification.md) reserves ACCEPTED for a named owner approval with a revision-bound manifest digest, and "the coding agent never writes this state".
+- .github/workflows/public-information-site.yml gates public publication behind a validate job and a publication-scope selection step before the publish job runs.
+- The STU register states "Studio SHALL NOT claim certified safety, cybersecurity or product acceptance without approved evidence."; docs/roadmap.md reconciles directive counts against verified upstream evidence; requirements_quality.py reports product_acceptance NOT RUN (executed this session).
+- Evidence files in this batch follow the same rule: internal executed evidence, never acceptance or physical qualification.

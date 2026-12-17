@@ -1,0 +1,4 @@
+STD-032 -- CycloneDX
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Component-only CycloneDX 1.5 import (importSbomInventory) and export (exportComponentInventory) in lab/standards-inventory.mjs with deterministic component-identity round-trip. Covered by tests/agent06-standards-inventory.test.mjs (23 focused check groups). Not an SBOM validator; no full schema claim.

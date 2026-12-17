@@ -1,0 +1,4 @@
+PKG-021 -- Implement package integrity tests.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Package integrity tests implemented and executed: tests/test_native_package.py (archive path and link-escape refusal, regular-archive lock inventory, Debian launcher/desktop entry, admission bound to runtime and notice bytes, staged-payload fingerprint change detection, timestamp-ignoring fingerprint, executable-state fingerprint, Debian reproducibility, exact Linux candidate version identity, source/runtime version distinction, digest-digit comparison, Windows revision-isolated installs, Windows/macOS association metadata); tests/w3-delivery-package.test.mjs and tools/w3-delivery-package.mjs --verify; tests/native-release.test.mjs; tests/w3-delivery-sbom.test.mjs; tests/project-sharing-package.test.mjs. C15 records tests.test_native_package "Ran 13 tests in 7.690s, OK (skipped=5)".

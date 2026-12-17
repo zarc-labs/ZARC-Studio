@@ -1,0 +1,9 @@
+CI-009 -- Implement regression test gates
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Regression test gates are implemented.
+- verify.yml node_test_suite gate: npm test (tools/run-tests.mjs discovers every tests/**/*.test.mjs and executes them in bounded batches; its honesty note records that python gate tests run only via standalone-python-regressions.yml).
+- Authoritative exact-main CI: Consolidated main verification run 50009669721, event push, conclusion success, headSha 023870b682ff86aac643420deb23951db187f95c (this exact revision), 2026-12-17T08:24:05Z: https://github.com/zarc-labs/ZARC-Studio/actions/runs/50009669721
+- linked-unit-campaign.yml provides the linked unit campaign; studio/scenario-regression.mjs provides scenario regression.
+- qa-release-gate selfTest (19 synthetic regression cases) passed this session within tests/qa-release-gate.test.mjs.
+- Local full npm test at this revision: 2538 tests, 2492 passed, 8 failed, 38 skipped. The 8 local failures are environment-gated: 6 xrepo-oaif-bindings cases require the sibling ZARC checkout at the pinned OAIF revision (reported skipped-with-reason here), 1 run-tests discovery fixture ran from a temp directory, and 1 real-tree packaging case failed under concurrent suite load while passing in isolated re-run (14/14 with w3-delivery-platform-support). The exact-main CI run above passed the same npm test gate; no local full-suite pass is claimed.

@@ -1,0 +1,4 @@
+DIA-015 -- Implement diagnostic test authoring.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+lab/w3-test-model.mjs TEST_KINDS include 'virtual-fault'; generateCases()/scheduleTestExecution() author diagnostic test cases.

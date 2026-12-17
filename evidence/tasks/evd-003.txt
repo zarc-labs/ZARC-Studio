@@ -1,0 +1,4 @@
+EVD-003 — Implement content-addressed storage.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Content-addressed storage is implemented through canonical, deterministic serialization. lab/w3-data-platform.mjs provides exportText with fixed field order everywhere so the same logical store always serializes to the same bytes, with fail-closed re-import that re-validates every field on load. lab/adas-sha256.mjs provides a pure-JavaScript SHA-256 (FIPS 180-4) implementation for deterministic content digests that must run in the browser studio. desktop/build-evidence.mjs verifies build artifacts by recomputing SHA-256 hashes against retained pins, refusing any mismatch. Together these provide content-addressed integrity without a filesystem or network authority.

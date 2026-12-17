@@ -1,0 +1,4 @@
+TST-009 -- Implement regression testing
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Regression testing implemented through TEST_KINDS including 'regression' kind in lab/w3-test-model.mjs. Deterministic report generation in lab/w3-test-report.mjs enables byte-identical output across runs for regression detection. Tests: tests/w3-test-model.test.mjs, tests/w3-test-report.test.mjs.

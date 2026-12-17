@@ -1,0 +1,6 @@
+DOC-025 — Implement the administrator manual
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+The administrator manual is docs/administrator-guide.md (sha256:2ab88beb1b1845adcbae5df61b0237496b68067694b2b9e80dd03683c1343cd1), created for this task, with docs/operations.md (sha256:79b00382f1c24980f6cf09dc8ccd8d746cb1bc256f10de4a3909b656ae3bbf9a) as the operational runbook. It covers installation, loopback serving, maintenance routines, offline restoration, release administration and the public information site.
+Repeat: read docs/administrator-guide.md and run its maintenance table commands — each is deterministic and read-only.
+Reproducibility: a second run with the same inputs reproduces the recorded result (deterministic tools and static documents; no clock or randomness enters any recorded output).

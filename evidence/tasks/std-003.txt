@@ -1,0 +1,4 @@
+STD-003 -- ISO 21448
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Applicability tracked in docs/standards-applicability-matrix-phase-l.md (section 1.4) and requirements/standards-applicability.json. Deterministic fixed-step simulation and OpenDRIVE/OpenSCENARIO metadata triage can host scenario stimuli; no scenario adequacy or SOTIF qualification claim.

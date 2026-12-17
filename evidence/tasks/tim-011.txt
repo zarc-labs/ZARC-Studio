@@ -1,0 +1,6 @@
+TIM-011 — Communication latency analysis
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: lab/comm-bus.mjs measureLatency/measureJitter/measureBusLoad; lab/comm-transports.mjs QoS schedule and feasibility summaries (labelled "simulated deterministic QoS schedule; not measured latency"); tools/comm-reference-run.mjs runs the deterministic campaign across CAN, LIN, SOME/IP, DoIP, UDS and MQTT with fault injection and format export.
+Tests: node --test tests/comm-modules.test.mjs tests/de-comm-can.test.mjs.
+Scope: all communication timing is simulated/virtual (BASIS=simulated, ISOLATION=VIRTUAL-ONLY); no physical bus latency claim.

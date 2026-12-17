@@ -1,0 +1,7 @@
+PER-024 — Implement efficient indexing
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: lab/w3-perf-scene.mjs provides the grid spatial index (createSpatialIndex/insert/query with frustum culling) measured by tools/w3-perf-benchmarks.mjs (buildMs, query percentiles); lab/digital-twin.mjs builds byId/children/incoming/outgoing index maps with windowed paged search and impact traversal; tools/wp09-twin-search-benchmark.mjs measures index construction separately from queries.
+Recorded runs: evidence/w6-twin-search-20261216.json, evidence/w3-perf-benchmarks-r3a-20261216.json.
+Tests: node --test tests/w3-perf-benchmarks.test.mjs; twin search covered by the Node suite.
+Scope: in-process index structures; no persistent or distributed index qualification.

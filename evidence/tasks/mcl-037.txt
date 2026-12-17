@@ -1,0 +1,4 @@
+MCL-037 -- Implement calibration approval controls.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Calibration approval controls implemented in lab/calibration-parameters.mjs (ROLES viewer/engineer/lead authorize every calibration action) and tools/measurement-review.mjs: deterministic signing-byte preparation and Ed25519 verification of calibration dataset revisions against a caller-supplied trust policy with scope, validity interval, revocation and exact dataset digest. The tool never stores or creates private keys. Covered by tests/measurement-review.test.mjs and tests/calibration-environment.test.mjs.

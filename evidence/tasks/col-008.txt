@@ -1,0 +1,4 @@
+COL-008 -- Approval workflows
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Approval workflows implemented as the review decision state machine in services/collaboration-metadata.mjs: bounded APPROVED/CHANGES_REQUESTED/REJECTED decisions with mandatory reasons, recorded by the assigned reviewer only against the current revision. Approval receipts are collaboration records, not safety certification.

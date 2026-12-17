@@ -1,0 +1,4 @@
+DEV-020 -- Implement refactoring.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+core/semantic-rename.mjs applySemanticRename() performs clangd-backed semantic rename; studio/development.mjs 'rename-preview' action previews before apply.

@@ -1,0 +1,18 @@
+ACC-007 — Configure communication networks.
+PHASE 36 — FINAL END-TO-END ACCEPTANCE. Implementation record; not acceptance or qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Recorded: 2026-12-17
+
+Implemented artefacts:
+  - lab/comm-network.mjs, lab/comm-can.mjs, lab/comm-a2l.mjs, lab/comm-lin.mjs, lab/comm-mqtt.mjs, lab/dbc-profile.mjs — network configuration implementation.
+  - tests/comm-modules.test.mjs, tests/de-comm-can.test.mjs, tests/de-comm-compat.test.mjs, tests/de-comm-ethernet.test.mjs, tests/de-comm-sd.test.mjs, tests/de-comm-playback.test.mjs — network regression.
+  - tests/demo-comms-blf.test.mjs, tests/demo-comms-canxl.test.mjs, tests/demo-comms-ipc.test.mjs, tests/demo-comms-mqtt-tcp.test.mjs, tests/demo-comms-ptp.test.mjs, tests/demo-comms-serial.test.mjs, tests/demo-comms-ws.test.mjs — live communication demos.
+  - docs/vehicle-network-review-phase-i.md — recorded network review.
+
+Reproduce:
+  node --test tests/comm-modules.test.mjs tests/de-comm-can.test.mjs tests/de-comm-compat.test.mjs tests/de-comm-ethernet.test.mjs tests/de-comm-sd.test.mjs
+
+Recorded evidence already in this repository:
+  - docs/vehicle-network-review-phase-i.md
+
+Scope: this file records that the implementation for the task above exists at the revision stated. Per the task register rules in tools/tasks.py, IMPLEMENTED means code exists; it is not a TESTED verdict, not product acceptance and not physical qualification. Product acceptance remains NOT RUN until a reviewer executes the recorded commands and signs the result.

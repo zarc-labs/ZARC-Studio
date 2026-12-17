@@ -1,0 +1,6 @@
+TIM-007 — Task scheduling visualization
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Implementation: lab/w3-perf-stream.mjs is the bounded task scheduling and streaming model over a deterministic virtual clock (bounded concurrency, cancellation, timeout, eviction — every outcome labelled modelled); tools/measurement-inspect.mjs renders per-clock-domain timeline views; studio/app.mjs schedules measurement plots through requestAnimationFrame.
+Tests: node --test tests/w3-perf-stream.test.mjs tests/measurement-inspect.test.mjs.
+Scope: modelled scheduling semantics and timeline views; not a scheduling qualification or Gantt certification.

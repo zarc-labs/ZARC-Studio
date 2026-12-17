@@ -1,0 +1,4 @@
+LIC-010 -- Optimize for commodity hardware.
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+docs/host-support-matrix.md and docs/platform-stack.md target commodity browser/node hosts; software-rendering capture fallback keeps the studio usable without a discrete GPU.

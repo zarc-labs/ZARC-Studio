@@ -1,0 +1,4 @@
+UI-002 -- Welcome and project-start screen
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Quick-start dialog in studio/app.mjs with quick navigation and new project creation workflow.

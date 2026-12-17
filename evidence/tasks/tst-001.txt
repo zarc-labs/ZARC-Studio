@@ -1,0 +1,4 @@
+TST-001 -- Define test execution provider interfaces
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Test execution provider interfaces defined in lab/w3-test-model.mjs (TEST_ENGINE, createTestCase, createTestSuite, createTestConfiguration) and lab/w3-test-execution.mjs (EXECUTION_ACCOUNTING, recordExecution, collectEvidence). Core provider protocol referenced via core/contracts.mjs executionAvailability. Tests: tests/w3-test-model.test.mjs, tests/w3-test-execution.test.mjs.

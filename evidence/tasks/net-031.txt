@@ -1,0 +1,4 @@
+NET-031 -- Gateway modeling
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Gateway modeling in lab/comm-network.mjs with cross-network message routing and translation.

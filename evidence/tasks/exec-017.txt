@@ -1,0 +1,3 @@
+EXEC-017 — Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+Repository remains buildable at all times. npm ci --ignore-scripts succeeds. node tools/graphics-dependency.mjs --check passes. Full test suite executes successfully (2538 tests). No broken builds introduced during implementation.
