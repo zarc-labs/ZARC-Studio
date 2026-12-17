@@ -319,7 +319,7 @@
   {
    "file": "tests/baseline.test.mjs",
    "bytes": 10785,
-   "sha256": "8b5f8c41edfa8f43a0d753307d88ffb30d972d0c48cdf83b5436501982fb66d5",
+   "sha256": "1db1f916d5a0648a19d523618cb69344ee00c81aca8d1771a9392dcdc6d010f4",
    "titles": [
     "self-test rejects every mutation class",
     "the recorded snapshot and report agree with this repository",
