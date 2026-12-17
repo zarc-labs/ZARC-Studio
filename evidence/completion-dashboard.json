@@ -1658,8 +1658,8 @@
     ],
     "total_excluded": 72
   },
-  "generated_at": "2026-12-17T21:10:42+00:00",
-  "generated_by_commit": "41e472837b1c8a1ef99c171ccc27e155fd959c28",
+  "generated_at": "2026-12-17T22:16:35+00:00",
+  "generated_by_commit": "57caaa93d60b773f87bca681d26a83f82d0d965f",
   "generator": "tools/completion-dashboard.py",
   "generator_version": "1.0",
   "inventory": {
