@@ -10,9 +10,12 @@
 import { performance } from 'node:perf_hooks';
 import { platform, release, arch, cpus, totalmem } from 'node:os';
 import { pathToFileURL } from 'node:url';
+import { Worker } from 'node:worker_threads';
 import { createSpatialIndex, extractFrustum, cullAabbs, instanceBatches } from '../lab/w3-perf-scene.mjs';
 import { createStreamWindow, createLoadCoordinator } from '../lab/w3-perf-stream.mjs';
 import { createJournal, replayJournal, sealEnvelope, validateEnvelope } from '../lab/w3-reliability-runtime.mjs';
+import { runParameterSweep } from '../lab/simulation-sweep.mjs';
+import { Project } from '../lab/domain.mjs';
 import { summarizeIntervals } from './performance-harness.mjs';
 
 // The shared harness bounds sample batches at 1024; the W3 workloads record
@@ -130,6 +133,38 @@ export function runReliabilityWorkload({ records = 2000 } = {}) {
   budget: { status: 'NOT SET', basis: 'simulated-budget-unset', declaredMs: null },
   caveat: 'In-memory journal; checksum is a consistency guard, not a cryptographic claim.',
  };
+}
+
+/* Mission S46-05: worker-thread isolation for offline simulation analysis. The
+   same bounded reference-model sweep runs on the main thread and inside an
+   isolated worker thread; the results must be identical and the overhead is
+   measured on this host. Simulated reference model only; no physical claims. */
+export function runWorkerIsolationWorkload({ inputs = 100, axes = { mass: [1200, 1500] } } = {}) {
+ if (!Number.isSafeInteger(inputs) || inputs < 1 || inputs > 2000) throw Error('Invalid worker workload size');
+ const project = new Project().snapshot();
+ const scenario = Array.from({ length: inputs }, () => ({ throttle: 0.5, brake: 0, steering: 0 }));
+ const configuration = { project, seed: 1, hardware: {}, inputs: scenario, axes, vehicleModel: 'legacy' };
+ const mainStart = performance.now();
+ const mainResult = runParameterSweep(configuration);
+ const mainMs = performance.now() - mainStart;
+ return new Promise((resolve, reject) => {
+  const worker = new Worker(new URL('./w3-analysis-worker.mjs', import.meta.url), { workerData: configuration });
+  const start = performance.now();
+  worker.once('message', message => {
+   const workerMs = performance.now() - start;
+   worker.terminate();
+   if (!message?.ok) { reject(Error('Worker analysis failed: ' + message?.error)); return; }
+   const equivalent = JSON.stringify(message.result) === JSON.stringify(mainResult);
+   resolve({
+    workload: 'worker-isolated-simulation-analysis/1', basis: 'measured-in-this-environment',
+    inputs, mainThreadMs: mainMs, workerThreadMs: workerMs,
+    isolationOverheadMs: workerMs - mainMs, resultsEquivalent: equivalent,
+    runs: mainResult.runs.length, sourceKind: mainResult.sourceKind,
+    caveat: 'Offline reference-model sweep in an isolated thread; not physical execution or hardware qualification.',
+   });
+  });
+  worker.once('error', error => { worker.terminate(); reject(error); });
+ });
 }
 
 export function runBenchmarkSuite({ items = 500, queries = 100, chunks = 1000, capacity = 64, records = 1000, budgets = {} } = {}) {

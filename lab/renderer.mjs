@@ -274,6 +274,84 @@ export function disposeNamedRenderPipeline(manager,name,pipeline,disableGeometry
  try{pipeline?.dispose(disableGeometryBuffer);}finally{manager.removePipeline(name);}
 }
 
+/* Mission S47-11: tested renderer-crash/failure recovery path. A bounded
+   recovery controller for the studio viewport: failure detection, deterministic
+   bounded retry with exponential backoff on a caller-supplied virtual clock,
+   quality degradation between attempts, and a loud terminal 'fallback' state when
+   the attempt budget is exhausted — never a silent drop. Honest scope: this is a
+   modelled recovery control, not a GPU-crash simulator; no live context loss is
+   injected and every record is labelled measuredHere:false. makeRenderer already
+   wakes the loop on engine context restore (onContextRestoredObservable); this
+   controller is the bounded decision layer around such events. */
+export const RENDERER_RECOVERY_LIMITS=Object.freeze({maxAttempts:5,baseBackoffMs:1000,backoffFactor:4,maxBackoffMs:30000,maxHistory:64});
+const RECOVERY_FAILURE_KINDS=Object.freeze(['context-lost','frame-error','engine-disposed','asset-failure']);
+export function createRendererFailureRecovery({rendererId='studio-viewport',maxAttempts=3,baseBackoffMs=250,backoffFactor=2,maxBackoffMs=8000,historyLimit=32}={}){
+ const bad=m=>{throw RangeError(m);};
+ if(typeof rendererId!=='string'||!rendererId.length||rendererId.length>120)bad('Invalid renderer id');
+ if(!Number.isInteger(maxAttempts)||maxAttempts<1||maxAttempts>RENDERER_RECOVERY_LIMITS.maxAttempts)bad('Invalid attempt budget');
+ if(!Number.isInteger(baseBackoffMs)||baseBackoffMs<1||baseBackoffMs>RENDERER_RECOVERY_LIMITS.baseBackoffMs)bad('Invalid base backoff');
+ if(!Number.isInteger(backoffFactor)||backoffFactor<1||backoffFactor>RENDERER_RECOVERY_LIMITS.backoffFactor)bad('Invalid backoff factor');
+ if(!Number.isInteger(maxBackoffMs)||maxBackoffMs<baseBackoffMs||maxBackoffMs>RENDERER_RECOVERY_LIMITS.maxBackoffMs)bad('Invalid backoff ceiling');
+ if(!Number.isInteger(historyLimit)||historyLimit<1||historyLimit>RENDERER_RECOVERY_LIMITS.maxHistory)bad('Invalid history budget');
+ let state='healthy',attempts=0,backoffMs=baseBackoffMs,nextAttemptAt=null,seq=0,failure=null;
+ const history=[];
+ const at=x=>{if(!Number.isFinite(x)||x<0)bad('Invalid virtual time');return x;};
+ const transition=(action,to,detail,time)=>{
+  history.push({seq:++seq,action,from:state,to,detail:detail??null,at:time});
+  if(history.length>historyLimit)history.shift();
+  state=to;
+ };
+ const snapshot=()=>Object.freeze({rendererId,state,attempts,maxAttempts,backoffMs,nextAttemptAt,failure,
+  history:Object.freeze(history.map(e=>({...e}))),
+  basis:'modelled-recovery-control',measuredHere:false,
+  notice:'Bounded modelled recovery decisions on a virtual clock; no live GPU-crash injection and no hardware claim.'});
+ return Object.freeze({
+  rendererId,
+  // Detection: only a healthy viewport can fail; the failure stays visible.
+  detectFailure(time,kind,reason){
+   at(time);
+   if(state!=='healthy')bad('Failure detected outside a healthy viewport');
+   if(!RECOVERY_FAILURE_KINDS.includes(kind))bad('Unknown renderer failure kind: '+String(kind));
+   attempts=0;backoffMs=baseBackoffMs;nextAttemptAt=null;
+   failure={kind,reason:typeof reason==='string'?reason.slice(0,200):'renderer failure',at:time};
+   transition('detect','failed',failure.kind,time);
+   return snapshot();
+  },
+  // Recovery decision: restart the render loop first, degrade quality between
+  // later attempts; the budget exhausts into the loud terminal fallback state.
+  attemptRecovery(time){
+   at(time);
+   if(state!=='failed'&&state!=='backoff')bad('Recovery attempted outside a failure or backoff');
+   if(attempts>=maxAttempts)bad('Attempt budget exhausted; viewport is in fallback');
+   const action=attempts===0?'restart-render-loop':'degrade-quality';
+   transition('attempt','recovering',action,time);
+   return Object.freeze({action,attempt:attempts+1,at:time});
+  },
+  confirmRecovery(time){
+   at(time);
+   if(state!=='recovering')bad('Recovery confirmed outside an attempted recovery');
+   attempts=0;backoffMs=baseBackoffMs;nextAttemptAt=null;failure=null;
+   transition('recovered','healthy',null,time);
+   return snapshot();
+  },
+  failRecovery(time){
+   at(time);
+   if(state!=='recovering')bad('Recovery failure reported outside an attempted recovery');
+   attempts+=1;
+   if(attempts>=maxAttempts){
+    nextAttemptAt=null;
+    transition('exhausted','fallback','attempt budget exhausted after '+attempts+' attempts',time);
+   }else{
+    backoffMs=Math.min(backoffMs*backoffFactor,maxBackoffMs);
+    nextAttemptAt=time+backoffMs;
+    transition('backoff','backoff','attempt '+attempts+' failed; next attempt at '+nextAttemptAt,time);
+   }
+   return snapshot();
+  },
+  snapshot,
+ });
+}
+
 // Authored low-resolution procedural studio lighting. LDR approximation, not an HDR scan.
 function studioEnvironment(B,scene,hdr=false){
  const size=hdr?128:64,faces=[];

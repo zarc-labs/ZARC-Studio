@@ -64,4 +64,78 @@ function createInteractionBudget(){
  return Object.freeze({createBudget});
 }
 
+/* STU-PERF (mission S46-03): per-task CPU accounting and admission governor.
+   Pure accounting over caller-supplied, host-observed CPU durations (for
+   example process.cpuUsage deltas collected by a tooling-layer harness). This
+   module measures nothing itself: every figure is labelled as recorded
+   observation, and admission refuses tasks that would exceed declared budgets
+   instead of silently shedding them. */
+function createCpuGovernorFactory(){
+ const fail=m=>{throw new Error(m)};
+ const MAX_TASKS=64,MAX_BUDGET_MS=60000,MAX_SAMPLE_MS=60000;
+ const ident=x=>typeof x==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$/.test(x);
+
+ function createGovernor({perTaskBudgetMs=1000,envelopeBudgetMs=10000}={}){
+  for(const [name,value] of [['perTaskBudgetMs',perTaskBudgetMs],['envelopeBudgetMs',envelopeBudgetMs]]){
+   if(!Number.isSafeInteger(value)||value<1||value>MAX_BUDGET_MS)fail('Invalid CPU budget: '+name);
+  }
+  if(envelopeBudgetMs<perTaskBudgetMs)fail('Envelope budget must cover at least one task budget');
+  const tasks=new Map();let envelopeUsedMs=0,admitted=0,refused=0,seq=0;
+
+  function beginTask(taskId){
+   if(!ident(taskId))fail('Invalid task id');
+   if(tasks.has(taskId))fail('Task already open: '+taskId);
+   if(tasks.size>=MAX_TASKS)fail('Open task limit exceeded');
+   tasks.set(taskId,{id:taskId,startedSeq:++seq,cpuMs:0,finished:false});
+   return {taskId,open:true};
+  }
+  // recordCpu accepts a host-observed CPU duration for an open task; the
+  // governor accumulates it and refuses nothing here (recording stays honest),
+  // admission is where refusal happens.
+  function recordCpu(taskId,cpuMs){
+   const task=tasks.get(taskId);
+   if(!task)fail('Unknown task: '+taskId);
+   if(task.finished)fail('Task already finished: '+taskId);
+   if(!Number.isSafeInteger(cpuMs)||cpuMs<0||cpuMs>MAX_SAMPLE_MS)fail('Invalid observed CPU duration');
+   task.cpuMs+=cpuMs;
+   envelopeUsedMs+=cpuMs;
+   return {taskId,taskCpuMs:task.cpuMs,envelopeCpuMs:envelopeUsedMs};
+  }
+  // Admission: a task may start only while its projected CPU total and the
+  // shared envelope both stay inside the declared budgets.
+  function admitTask(taskId,projectedCpuMs){
+   if(!ident(taskId))fail('Invalid task id');
+   if(!Number.isSafeInteger(projectedCpuMs)||projectedCpuMs<0||projectedCpuMs>MAX_BUDGET_MS)fail('Invalid projected CPU duration');
+   const existing=tasks.get(taskId);
+   const projected=(existing&&!existing.finished?existing.cpuMs:0)+projectedCpuMs;
+   const reasons=[];
+   if(projected>perTaskBudgetMs)reasons.push('projected task CPU exceeds the per-task budget');
+   if(envelopeUsedMs+projected>envelopeBudgetMs)reasons.push('projected CPU exceeds the envelope budget');
+   if(reasons.length){
+    refused++;
+    return {admitted:false,taskId,reasons,projectedCpuMs,envelopeCpuMs:envelopeUsedMs};
+   }
+   admitted++;
+   return {admitted:true,taskId,projectedCpuMs,envelopeCpuMs:envelopeUsedMs};
+  }
+  function finishTask(taskId){
+   const task=tasks.get(taskId);
+   if(!task)fail('Unknown task: '+taskId);
+   if(task.finished)fail('Task already finished: '+taskId);
+   task.finished=true;
+   return {taskId,cpuMs:task.cpuMs};
+  }
+  function summary(){
+   return {version:1,basis:'recorded-host-observation',measuredHere:false,
+    perTaskBudgetMs,envelopeBudgetMs,
+    tasks:[...tasks.values()].map(t=>({id:t.id,cpuMs:t.cpuMs,finished:t.finished})),
+    envelopeCpuMs:envelopeUsedMs,admitted,refused,
+    notice:'CPU figures are caller-supplied host observations; this module performs no measurement and makes no hardware claim.'};
+  }
+  return Object.freeze({beginTask,recordCpu,admitTask,finishTask,summary});
+ }
+ return Object.freeze({createGovernor});
+}
+
 export const {createBudget}=createInteractionBudget();
+export const {createGovernor:createCpuGovernor}=createCpuGovernorFactory();

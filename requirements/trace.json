@@ -183,7 +183,7 @@
           {
             "path": "lab/renderer.mjs",
             "selector": "export const bundledStudioEnvironment=Object.freeze({",
-            "blob": "2379f3236103f4cf802084d07fd0733020e2890e"
+            "blob": "a42f63d56eb79e23bd53da71479c1a8b1341c324"
           },
           {
             "path": "lab/domain.mjs",
@@ -232,7 +232,7 @@
           {
             "path": "lab/renderer.mjs",
             "selector": "export const bundledStudioEnvironment=Object.freeze({",
-            "blob": "2379f3236103f4cf802084d07fd0733020e2890e"
+            "blob": "a42f63d56eb79e23bd53da71479c1a8b1341c324"
           },
           {
             "path": "lab/domain.mjs",
@@ -315,7 +315,7 @@
           {
             "path": "lab/renderer.mjs",
             "selector": "export const bundledStudioEnvironment=Object.freeze({",
-            "blob": "2379f3236103f4cf802084d07fd0733020e2890e"
+            "blob": "a42f63d56eb79e23bd53da71479c1a8b1341c324"
           },
           {
             "path": "lab/domain.mjs",
@@ -364,7 +364,7 @@
           {
             "path": "lab/renderer.mjs",
             "selector": "export const bundledStudioEnvironment=Object.freeze({",
-            "blob": "2379f3236103f4cf802084d07fd0733020e2890e"
+            "blob": "a42f63d56eb79e23bd53da71479c1a8b1341c324"
           },
           {
             "path": "lab/domain.mjs",
@@ -1151,7 +1151,7 @@
         "scope": "Local declarative install/uninstall and namespaced packages; no executable or remote discovery.",
         "design": {
           "path": "docs/extensions.md",
-          "blob": "f03c0bd4531f3c997e111bfb9cc5945a3817f269"
+          "blob": "342ace2c9ee4c01736027a090312d44e377e70dd"
         },
         "source": [
           {
@@ -1494,7 +1494,7 @@
           {
             "path": "lab/renderer.mjs",
             "selector": "export const bundledStudioEnvironment=Object.freeze({",
-            "blob": "2379f3236103f4cf802084d07fd0733020e2890e"
+            "blob": "a42f63d56eb79e23bd53da71479c1a8b1341c324"
           },
           {
             "path": "lab/domain.mjs",
@@ -1895,7 +1895,7 @@
           {
             "path": "lab/renderer.mjs",
             "selector": "export const bundledStudioEnvironment=Object.freeze({",
-            "blob": "2379f3236103f4cf802084d07fd0733020e2890e"
+            "blob": "a42f63d56eb79e23bd53da71479c1a8b1341c324"
           }
         ],
         "tests": [
@@ -2045,8 +2045,8 @@
         "source": [
           {
             "path": "lab/simulation-adapters.mjs",
-            "selector": "export const {FIDELITIES,CAPABILITIES,RUNTIMES,admitSimulationAdapter,admitAdapterCatalog}=createSimulationAdapters();",
-            "blob": "aa6a58fa475a9e4f3b2f8b4069efb92d5fb34449"
+            "selector": "resolveAdapterWithFallback,admitRetryPolicy,planRetrySequence,executeWithRetry}=createSimulationAdapters();",
+            "blob": "68e597ae149903d57207dd0ee8893ddcad90efcd"
           }
         ],
         "tests": [
@@ -2262,7 +2262,7 @@
           {
             "path": "lab/network-observations.mjs",
             "selector": "import {MeasurementSession, importMeasurementJSON, exportMeasurementJSON, exportMeasurementCSV, QUALITY} from './measurement.mjs';",
-            "blob": "34f215e71843292a56407c99853f4c9295008561"
+            "blob": "60c1f9cac1d5400956cef137974ef418ee6dd404"
           },
           {
             "path": "lab/domain.mjs",
@@ -2406,7 +2406,7 @@
           {
             "path": "lab/interaction-budget.mjs",
             "selector": "export const {createBudget}=createInteractionBudget();",
-            "blob": "f3e85c04ea6f5623a4fbf52cebec1246ba383e9e"
+            "blob": "124d4fa1f15df716f9996ed5e931b14cf7da6db3"
           }
         ],
         "tests": [
@@ -2450,7 +2450,7 @@
           {
             "path": "lab/interaction-budget.mjs",
             "selector": "export const {createBudget}=createInteractionBudget();",
-            "blob": "f3e85c04ea6f5623a4fbf52cebec1246ba383e9e"
+            "blob": "124d4fa1f15df716f9996ed5e931b14cf7da6db3"
           }
         ],
         "tests": [

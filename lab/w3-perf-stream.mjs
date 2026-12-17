@@ -89,6 +89,86 @@ export function createStreamWindow({ capacity, load }) {
  });
 }
 
+/* Bounded byte-accounted memory ledger (mission S46-04, STU-PERF §46).
+   Honest scope: structural byte accounting over caller-declared record sizes.
+   JavaScript exposes no allocator-level control; this ledger is the bounded-
+   structure discipline the platform honestly allows. It refuses (never
+   silently sheds) when the declared byte budget would be exceeded, and it
+   measures nothing: every figure is a recorded declaration, not host
+   introspection. Heap-level observation lives in the tooling-layer harnesses. */
+export function createMemoryLedger({ maxBytes, maxKeys = 64 } = {}) {
+ if (!Number.isSafeInteger(maxBytes) || maxBytes < 1 || maxBytes > 1_073_741_824) fail('invalid byte budget');
+ if (!Number.isSafeInteger(maxKeys) || maxKeys < 1 || maxKeys > STREAM_LIMITS.maxCapacity) fail('invalid key budget');
+ const charged = new Map();
+ let totalBytes = 0, refused = 0, released = 0;
+ function record(rawKey, byteLength) {
+  const name = ident(rawKey);
+  if (!Number.isSafeInteger(byteLength) || byteLength < 0 || byteLength > maxBytes) fail('invalid byte length');
+  const existing = charged.get(name) ?? 0;
+  if (!charged.has(name) && charged.size >= maxKeys) { fail('ledger key budget exhausted'); }
+  if (totalBytes - existing + byteLength > maxBytes) { refused++; throw Object.assign(new Error('memory ledger budget exceeded for ' + name), { refused: true }); }
+  charged.set(name, byteLength);
+  totalBytes += byteLength - existing;
+  return { key: name, bytes: byteLength, totalBytes };
+ }
+ function release(rawKey) {
+  const name = ident(rawKey);
+  if (!charged.has(name)) fail('uncharged key ' + name);
+  totalBytes -= charged.get(name);
+  charged.delete(name);
+  released++;
+  return { key: name, totalBytes };
+ }
+ return Object.freeze({
+  record, release,
+  snapshot: () => ({ maxBytes, totalBytes, keys: charged.size, refused, released,
+   entries: [...charged.entries()].map(([key, bytes]) => ({ key, bytes })).sort((a, b) => (a.key < b.key ? -1 : 1)),
+   basis: 'recorded-declarations', measuredHere: false }),
+ });
+}
+
+/* End-to-end producer-to-consumer streaming pipeline (mission S46-13).
+   Wires the bounded window model to a deterministic producer/consumer pair:
+   produced records enter a bounded queue, pump() delivers them through the
+   bounded stream window (dedup + LRU residency) to the declared consumer, and
+   every outcome — delivered, deduplicated, evicted, refused — stays visible.
+   Pure state machine on caller-supplied records; no timers, no IO. */
+export function createStreamingPipeline({ capacity = 16, queueLimit = 64, load } = {}) {
+ if (!Number.isSafeInteger(capacity) || capacity < 1 || capacity > STREAM_LIMITS.maxCapacity) fail('invalid capacity');
+ if (!Number.isSafeInteger(queueLimit) || queueLimit < 1 || queueLimit > STREAM_LIMITS.maxQueue) fail('invalid queue limit');
+ if (typeof load !== 'function') fail('invalid loader');
+ const window = createStreamWindow({ capacity, load });
+ const queue = [];
+ let produced = 0, delivered = 0, deduplicated = 0, refused = 0;
+ const seen = new Set();
+ function produce(record) {
+  if (!plain(record) || typeof record.id !== 'string' || !record.id.length || record.id.length > STREAM_LIMITS.maxKeyLength) fail('invalid produced record');
+  if (seen.has(record.id)) { deduplicated++; return { produced: false, reason: 'duplicate record id ' + record.id }; }
+  if (queue.length >= queueLimit) { refused++; throw Object.assign(new Error('pipeline queue budget exhausted'), { refused: true }); }
+  seen.add(record.id);
+  produced++;
+  queue.push(record);
+  return { produced: true, queued: queue.length };
+ }
+ function pump({ deliver, limit = 16 } = {}) {
+  if (typeof deliver !== 'function') fail('invalid consumer');
+  if (!Number.isSafeInteger(limit) || limit < 1 || limit > queueLimit) fail('invalid pump limit');
+  const outcomes = [];
+  while (queue.length && outcomes.length < limit) {
+   const record = queue.shift();
+   const touched = window.touch(record.id);
+   const value = touched.value;
+   deliver(record, value);
+   delivered++;
+   outcomes.push({ id: record.id, hit: touched.hit });
+  }
+  return { delivered: outcomes.length, outcomes, stats: window.stats(), queueDepth: queue.length };
+ }
+ return Object.freeze({
+  produce, pump,
+  snapshot: () => ({ capacity, queueLimit, produced, delivered, deduplicated, refused, queueDepth: queue.length, window: window.stats() }),
+ });
+}
 /* Bounded-concurrency load coordinator on a virtual clock: models asynchronous
    asset loading admission. Tasks enter as queued, start when a slot frees,
    resolve or fail through the declared loader, and expire as timed out at

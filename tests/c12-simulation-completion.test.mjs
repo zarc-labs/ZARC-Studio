@@ -252,3 +252,42 @@ test('C12 timebase conversion: declared mappings are exact and non-inferential',
   // Negative source time rejected
   assert.throws(() => convertTimebase(mapping, -1));
 });
+/* Mission S47-13: external-simulator provider failure/retry handling. Bounded
+   retry policies, deterministic backoff planning, and a retry executor that
+   keeps every attempt visible. HIL read-only rules are untouched: no actuation,
+   no physical claims, no process authority. */
+import {admitRetryPolicy,planRetrySequence,executeWithRetry} from '../lab/simulation-adapters.mjs';
+
+test('C12 retry policy admission is bounded and honest', () => {
+  const policy = admitRetryPolicy({maxAttempts: 3, backoffBaseMs: 10});
+  assert.equal(policy.maxAttempts, 3);
+  assert.deepEqual(planRetrySequence(policy), [10, 20]);
+  assert.throws(() => admitRetryPolicy({maxAttempts: 0, backoffBaseMs: 10}), /admitted bound/);
+  assert.throws(() => admitRetryPolicy({maxAttempts: 6, backoffBaseMs: 10}), /admitted bound/);
+  assert.throws(() => admitRetryPolicy({maxAttempts: 3, backoffBaseMs: 0}), /admitted bound/);
+  assert.throws(() => admitRetryPolicy({maxAttempts: 3, backoffBaseMs: 10001}), /admitted bound/);
+  assert.throws(() => admitRetryPolicy({maxAttempts: 3, backoffBaseMs: 10, extra: 1}), /Unsupported/);
+});
+
+test('C12 retry executor recovers transient failures and reports terminal failure loudly', () => {
+  let calls = 0;
+  const recovered = executeWithRetry({maxAttempts: 3, backoffBaseMs: 5}, attempt => {
+    calls += 1;
+    if (attempt < 2) throw new Error('transient provider fault ' + attempt);
+    return 'ok';
+  });
+  assert.equal(recovered.succeeded, true);
+  assert.equal(recovered.attempts, 3);
+  assert.equal(calls, 3);
+  assert.equal(recovered.value, 'ok');
+  assert.deepEqual(recovered.delaysPlannedMs, [5, 10]);
+
+  const failed = executeWithRetry({maxAttempts: 2, backoffBaseMs: 5}, () => {
+    throw new Error('permanent provider fault');
+  });
+  assert.equal(failed.succeeded, false);
+  assert.equal(failed.attempts, 2);
+  assert.match(failed.failure, /permanent provider fault/);
+  assert.equal(failed.value, null);
+  assert.throws(() => executeWithRetry({maxAttempts: 2, backoffBaseMs: 5}, null), /Invalid provider operation/);
+});

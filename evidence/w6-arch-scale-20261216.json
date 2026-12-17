@@ -1,0 +1,43 @@
+{
+  "schema": "zarc.studio-w6-arch-scale/1",
+  "basis": "measured-in-this-environment",
+  "host": {
+    "platform": "win32",
+    "release": "10.0.26300",
+    "arch": "x64",
+    "nodeVersion": "v26.13.0",
+    "cpuModel": "13th Gen Intel(R) Core(TM) i7-1355U",
+    "totalMemoryBytes": 16876888064
+  },
+  "scaleBound": {
+    "ecus": 128,
+    "services": 256,
+    "links": 512
+  },
+  "model": {
+    "ecus": 128,
+    "services": 256,
+    "links": 512
+  },
+  "repetitions": 5,
+  "warmups": 1,
+  "inspectionMs": {
+    "samples": [
+      46.047799999999995,
+      26.91550000000001,
+      15.585300000000018,
+      26.55110000000002,
+      23.13930000000005
+    ],
+    "medianMs": 26.55110000000002,
+    "maxMs": 46.047799999999995
+  },
+  "topologyProjectionMs": 25.082599999999957,
+  "deterministic": true,
+  "budget": {
+    "declaredMs": 5000,
+    "status": "WITHIN",
+    "basis": "declared-budget-vs-measurement"
+  },
+  "caveat": "Host wall-clock over the maximum admitted synthetic architecture; not a hardware, GPU or physical qualification claim."
+}

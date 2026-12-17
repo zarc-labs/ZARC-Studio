@@ -163,7 +163,8 @@
         "lab/w3-viz-engineering-views.mjs",
         "lab/w3-devws-codegen.mjs",
         "lab/w3-devws-virtual-ecu.mjs",
-        "lab/w3-devws-workspace.mjs"
+        "lab/w3-devws-workspace.mjs",
+        "lab/de-scene-binary.mjs"
       ],
       "may_import": [
         "core"
@@ -530,6 +531,13 @@
         "tools/demo-e-live.mjs"
       ],
       "reason": "Browser-origin import of the admitted W1 render features inside the Demo E live capture fixture page."
+    },
+    {
+      "specifier": "playwright",
+      "files": [
+        "tools/de-startup-benchmark.mjs"
+      ],
+      "reason": "Browser-workspace startup timer (mission S46-24): optional browser measurement provisioned outside the lockfile by the workflow that runs it; the tool refuses loudly when Playwright or Chromium is absent."
     }
   ],
   "admitted_edges": [
@@ -672,6 +680,11 @@
       "from": "lab/demo-diagnostics-view.mjs",
       "to": "diagnostics/injection.mjs",
       "reason": "The diagnostics workspace view binds its injection, recovery and defined-state panels to the admitted injection/recovery reports, keeping every panel hard-labelled VIRTUAL_ONLY."
+    },
+    {
+      "from": "lab/w3-plugin-host.mjs",
+      "to": "runtime/bridge.mjs",
+      "reason": "Mission S45-10: the runtime-integration plugin kind validates declared provider integrations through the real bridge protocol vocabulary (providerDescriptors); data validation only, no session launch and no native process from a plugin declaration."
     }
   ]
 }

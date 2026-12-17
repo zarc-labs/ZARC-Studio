@@ -1,0 +1,59 @@
+{
+  "schema": "zarc.studio-w6-scenario-budget/1",
+  "basis": "measured-in-this-environment",
+  "host": {
+    "platform": "win32",
+    "release": "10.0.26300",
+    "arch": "x64",
+    "nodeVersion": "v26.13.0",
+    "cpuModel": "13th Gen Intel(R) Core(TM) i7-1355U",
+    "totalMemoryBytes": 16876888064
+  },
+  "sweep": {
+    "runs": 32,
+    "stepsPerRun": 312,
+    "totalSteps": 9984,
+    "axes": {
+      "mass": [
+        1200,
+        1400,
+        1600,
+        1800,
+        2000,
+        2200,
+        2400,
+        2600
+      ],
+      "drag": [
+        0.24,
+        0.28,
+        0.32,
+        0.36
+      ]
+    },
+    "limits": {
+      "runs": 32,
+      "totalSteps": 10000,
+      "axisValues": 32
+    },
+    "sourceKind": "simulated"
+  },
+  "repetitions": 3,
+  "deterministic": true,
+  "wallClockMs": {
+    "samples": [
+      30413.4271,
+      20299.6528,
+      11732.120000000003
+    ],
+    "medianMs": 20299.6528,
+    "maxMs": 30413.4271,
+    "perRunMs": 634.36415
+  },
+  "budget": {
+    "declaredMs": 60000,
+    "status": "WITHIN",
+    "basis": "declared-budget-vs-measurement"
+  },
+  "caveat": "Offline educational reference-model sweep on this host; synthetic scenario inputs, not measured vehicle performance. Wall-clock timings are host observations, never hardware or ECU qualification claims."
+}

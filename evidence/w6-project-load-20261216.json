@@ -1,0 +1,61 @@
+{
+  "schema": "zarc.studio-w6-project-load/1",
+  "basis": "measured-in-this-environment",
+  "host": {
+    "platform": "win32",
+    "release": "10.0.26300",
+    "arch": "x64",
+    "nodeVersion": "v26.13.0",
+    "cpuModel": "13th Gen Intel(R) Core(TM) i7-1355U",
+    "totalMemoryBytes": 16876888064
+  },
+  "document": {
+    "ecus": 128,
+    "services": 256,
+    "links": 512,
+    "bytes": 133268,
+    "maxProjectBytes": 2000000
+  },
+  "generationMs": 16.466800000000006,
+  "parseMs": {
+    "samples": [
+      13.242800000000017,
+      11.481099999999998,
+      6.099400000000003,
+      7.040800000000019,
+      7.542900000000003,
+      9.488500000000016,
+      11.55080000000001,
+      10.028199999999998,
+      4.778899999999993,
+      5.497199999999992
+    ],
+    "medianMs": 7.542900000000003,
+    "maxMs": 13.242800000000017
+  },
+  "fullLoadCycleMs": {
+    "samples": [
+      20.879599999999982,
+      15.460899999999981,
+      14.202300000000037,
+      19.870900000000006,
+      15.86930000000001,
+      22.407899999999984,
+      13.745900000000006,
+      12.811800000000005,
+      11.195400000000006,
+      14.577200000000005
+    ],
+    "medianMs": 14.577200000000005,
+    "maxMs": 22.407899999999984
+  },
+  "repetitions": 10,
+  "warmups": 1,
+  "deterministic": true,
+  "budget": {
+    "declaredMs": 2000,
+    "status": "WITHIN",
+    "basis": "declared-budget-vs-measurement"
+  },
+  "caveat": "Host wall-clock over the maximum admitted synthetic project document; parse validation is deterministic CPU work. Not a hardware, GPU or physical qualification claim, and not a portable benchmark."
+}

@@ -279,3 +279,70 @@ export function declareReadOnlyAdapterBoundary(declaration){
  check(Array.isArray(declaration.capabilities)&&declaration.capabilities.length>=1&&declaration.capabilities.length<=16&&new Set(declaration.capabilities).size===declaration.capabilities.length&&declaration.capabilities.every(c=>ADAPTER_CAPABILITIES.includes(c)),'Invalid or duplicate adapter capability; write, transmit or transport capabilities are not admissible');
  return Object.freeze({schema:'zarc-studio.physical-adapter-boundary/1',adapterId:declaration.adapterId,interface:'read-only-observation',capabilities:Object.freeze(copy(declaration.capabilities)),declaredFor:declaration.declaredFor,physicalCompatibility:'NOT CLAIMED',adapterCertification:'NOT CLAIMED',liveAccess:false,transmitAuthority:false,writeAuthority:false,endpoints:Object.freeze([]),acceptance:'NOT RUN',interpretation:'frozen offline boundary descriptor for future virtual verification; no physical adapter is represented, compatible or certified'});
 }
+
+/* Mission S47-12: automatic reconnection/recovery flow for runtime
+   disconnections. Detection already exists; this adds the bounded automatic
+   recovery state machine on a caller-supplied virtual clock: every transition
+   is recorded, backoff is deterministic and bounded, exhausted attempts end in
+   a loud 'failed' state — never a silent drop. Pure model: no sockets, no
+   physical bus behaviour, labelled as modelled. */
+export const RECONNECTION_LIMITS=Object.freeze({maxAttempts:8,baseBackoffMs:600000,backoffFactor:16,maxBackoffMs:600000,maxHistory:64});
+export function createReconnectionController({connectionId,maxAttempts=5,baseBackoffMs=100,backoffFactor=2,maxBackoffMs=30000,historyLimit=32}={}){
+ check(text(connectionId),'Invalid connection id');
+ check(integer(maxAttempts)&&maxAttempts>=1&&maxAttempts<=RECONNECTION_LIMITS.maxAttempts,'Invalid attempt budget');
+ check(integer(baseBackoffMs)&&baseBackoffMs>=1&&baseBackoffMs<=RECONNECTION_LIMITS.baseBackoffMs,'Invalid base backoff');
+ check(Number.isSafeInteger(backoffFactor)&&backoffFactor>=1&&backoffFactor<=RECONNECTION_LIMITS.backoffFactor,'Invalid backoff factor');
+ check(integer(maxBackoffMs)&&maxBackoffMs>=baseBackoffMs&&maxBackoffMs<=RECONNECTION_LIMITS.maxBackoffMs,'Invalid backoff ceiling');
+ check(integer(historyLimit)&&historyLimit>=1&&historyLimit<=RECONNECTION_LIMITS.maxHistory,'Invalid history budget');
+ let state='connected',attempts=0,backoffMs=baseBackoffMs,nextAttemptAt=null,seq=0;
+ const history=[];
+ const transition=(action,to,detail=null)=>{
+  history.push({seq:++seq,action,from:state,to,detail});
+  if(history.length>historyLimit)history.shift();
+  state=to;
+ };
+ const virtualAt=x=>{check(integer(x),'Invalid virtual time');return x;};
+ const snapshot=()=>Object.freeze({connectionId,state,attempts,maxAttempts,backoffMs,nextAttemptAt,
+  history:Object.freeze(copy(history)),basis:'modelled-virtual-clock',measuredHere:false});
+ return Object.freeze({
+  connectionId,
+  detectDisconnection(at,reason='disconnection detected'){
+   virtualAt(at);
+   check(state==='connected','Disconnection detected outside an established connection');
+   attempts=0;backoffMs=baseBackoffMs;nextAttemptAt=null;
+   transition('detect','disconnected',text(reason)?String(reason).slice(0,200):'disconnection detected');
+   return snapshot();
+  },
+  scheduleReconnection(at){
+   virtualAt(at);
+   check(attempts<maxAttempts,'Attempt budget exhausted; controller is failed');
+   check(state==='disconnected','Reconnection scheduled outside a disconnection');
+   nextAttemptAt=at+backoffMs;
+   transition('schedule','reconnecting','next attempt at '+nextAttemptAt+' (backoff '+backoffMs+'ms)');
+   return snapshot();
+  },
+  completeReconnection(at){
+   virtualAt(at);
+   check(state==='reconnecting','Completion reported outside a reconnection');
+   attempts+=1;
+   transition('recovered','connected',null);
+   nextAttemptAt=null;backoffMs=baseBackoffMs;
+   return snapshot();
+  },
+  failReconnection(at){
+   virtualAt(at);
+   check(state==='reconnecting','Failure reported outside a reconnection');
+   attempts+=1;
+   if(attempts>=maxAttempts){
+    transition('failed','failed','attempt budget exhausted after '+attempts+' attempts');
+    nextAttemptAt=null;
+   }else{
+    backoffMs=Math.min(backoffMs*backoffFactor,maxBackoffMs);
+    transition('backoff','disconnected','attempt '+attempts+' failed; next backoff '+backoffMs+'ms');
+    nextAttemptAt=null;
+   }
+   return snapshot();
+  },
+  snapshot,
+ });
+}

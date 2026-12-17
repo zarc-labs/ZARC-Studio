@@ -1,0 +1,28 @@
+{
+  "schema": "zarc.studio-w6-leak-detect/1",
+  "basis": "measured-in-this-environment",
+  "host": {
+    "platform": "win32",
+    "release": "10.0.26300",
+    "arch": "x64",
+    "nodeVersion": "v26.13.0",
+    "cpuModel": "13th Gen Intel(R) Core(TM) i7-1355U",
+    "totalMemoryBytes": 16876888064
+  },
+  "forcedGcAvailable": false,
+  "sessions": 20,
+  "sessionRecords": 512,
+  "heapBeforeBytes": 6246336,
+  "heapAfterBytes": 7008488,
+  "heapDeltaBytes": 762152,
+  "perSessionBytes": 38107.6,
+  "sessionSamplesBytes": [
+    8570360,
+    7008248
+  ],
+  "budget": {
+    "maxGrowthPerSessionBytes": 1048576,
+    "verdict": "WITHIN"
+  },
+  "caveat": "heapUsed snapshots include GC timing noise; with no forced GC available the delta is an upper bound contaminated by allocation timing, not a leak measurement. Structural bounds (journal limits, LRU capacity, ledger budgets, host record caps) prevent unbounded growth by construction."
+}
