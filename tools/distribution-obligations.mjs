@@ -73,6 +73,9 @@ export function verifyDistributionObligations() {
   }));
 
   // 4. Installed notice files for the admitted direct dependency.
+  // Report paths use forward slashes on every platform so the committed report
+  // is byte-identical whether it was written on Windows or Linux CI.
+  const rel = target => path.relative(root, target).split(path.sep).join('/');
   const installed = direct.map(entry => {
     const packageDir = exists('node_modules', entry.name);
     const licence = packageDir && existsSync(exists('node_modules', entry.name, 'license.md')) ? exists('node_modules', entry.name, 'license.md')
@@ -81,8 +84,8 @@ export function verifyDistributionObligations() {
     return {
       name: entry.name,
       version: entry.version,
-      licenceFile: licence ? path.relative(root, licence) : null,
-      noticeFile: notice ? path.relative(root, notice) : null,
+      licenceFile: licence ? rel(licence) : null,
+      noticeFile: notice ? rel(notice) : null,
       licenceSha256: licence ? sha256(licence) : null
     };
   });

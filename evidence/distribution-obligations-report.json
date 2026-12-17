@@ -31,7 +31,7 @@
    "obligation": "Direct dependency notice files in the installed tree",
    "basis": "The licence and notice text of direct dependency bytes must travel with any redistribution of those bytes.",
    "status": "SATISFIED",
-   "detail": "babylonjs 7.54.3: licence node_modules\\babylonjs\\license.md, notice node_modules\\babylonjs\\NOTICE.md"
+   "detail": "babylonjs 7.54.3: licence node_modules/babylonjs/license.md, notice node_modules/babylonjs/NOTICE.md"
   },
   {
    "obligation": "Install scripts do not execute",
@@ -50,8 +50,8 @@
   {
    "name": "babylonjs",
    "version": "7.54.3",
-   "licenceFile": "node_modules\\babylonjs\\license.md",
-   "noticeFile": "node_modules\\babylonjs\\NOTICE.md",
+   "licenceFile": "node_modules/babylonjs/license.md",
+   "noticeFile": "node_modules/babylonjs/NOTICE.md",
    "licenceSha256": "9362ea9ea17cb221a20cbbd63f404710834cc273d2a9a7b60314fd68ab702cd6"
   }
  ],
