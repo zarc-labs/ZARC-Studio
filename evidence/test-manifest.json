@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 375,
- "testCount": 2477,
+ "testCount": 2478,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -558,8 +558,8 @@
   },
   {
    "file": "tests/comm-modules.test.mjs",
-   "bytes": 22952,
-   "sha256": "f2769d780087542a54bf20df39b0d93c9ab66c972a9bb2d85d6cc884e8e68d4b",
+   "bytes": 24560,
+   "sha256": "d9b4773cc77fda278d519bb77b599f1f2a2b0e12baada18bee4bd2d4cf04b232",
    "titles": [
     "bus: synthetic clock is deterministic",
     "bus: message schedule creation",
@@ -611,6 +611,7 @@
     "compatibility: validate format support",
     "compatibility: round-trip validation",
     "compatibility: not-supported format",
+    "compatibility: feasibility-pending is never counted as supported",
     "all modules export BASIS and ISOLATION"
    ]
   },

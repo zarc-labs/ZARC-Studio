@@ -460,10 +460,23 @@
       "path": "lab/comm-compatibility.mjs",
       "exports": [
         "BASIS",
+        "COMPAT_PROTOCOLS",
         "FORMAT_REGISTRY",
+        "INGEST_LIMITS",
         "ISOLATION",
         "SUPPORT_LEVELS",
+        "checkCanFamilyMixing",
+        "checkDoIpActivationVersion",
+        "checkProtocolVersionCompatibility",
+        "checkSomeIpInterfaceVersion",
+        "checkUdsSessionVersion",
         "formatCompatibilitySummary",
+        "parseCsvText",
+        "parseJsonText",
+        "parseMeasurementsCHeader",
+        "parseXmlText",
+        "parseYamlText",
+        "protocolVersionRuleSummary",
         "roundTripValidation",
         "validateFormatSupport"
       ]
@@ -2249,7 +2262,7 @@
     },
     {
       "path": "lab/comm-compatibility.mjs",
-      "sha256": "1985f6ddff1919829ce7d949940082de61733fdb1bb40f1d279e51d11d7a8e28"
+      "sha256": "3404975ce363ffed132a9ca2fa455c900099635602d8fe8e497bb42e8bc3bb35"
     },
     {
       "path": "lab/comm-doip.mjs",

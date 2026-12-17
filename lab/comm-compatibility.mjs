@@ -64,10 +64,14 @@ export function formatCompatibilitySummary(){
   byCategory[format.category].push(format.name);
  }
 
- const supported=FORMAT_REGISTRY.filter(f=>f.parse!==SUPPORT_LEVELS.NOT_SUPPORTED||f.write!==SUPPORT_LEVELS.NOT_SUPPORTED);
- const parseOnly=FORMAT_REGISTRY.filter(f=>f.parse!==SUPPORT_LEVELS.NOT_SUPPORTED&&f.write===SUPPORT_LEVELS.NOT_SUPPORTED);
- const writeOnly=FORMAT_REGISTRY.filter(f=>f.parse===SUPPORT_LEVELS.NOT_SUPPORTED&&f.write!==SUPPORT_LEVELS.NOT_SUPPORTED);
+ // FEASIBILITY_PENDING means feasibility verification is still outstanding:
+ // it is never counted as supported in any bucket.
+ const admitted=level=>level!==SUPPORT_LEVELS.NOT_SUPPORTED&&level!==SUPPORT_LEVELS.FEASIBILITY_PENDING;
+ const supported=FORMAT_REGISTRY.filter(f=>admitted(f.parse)||admitted(f.write));
+ const parseOnly=FORMAT_REGISTRY.filter(f=>admitted(f.parse)&&f.write===SUPPORT_LEVELS.NOT_SUPPORTED);
+ const writeOnly=FORMAT_REGISTRY.filter(f=>f.parse===SUPPORT_LEVELS.NOT_SUPPORTED&&admitted(f.write));
  const notSupported=FORMAT_REGISTRY.filter(f=>f.parse===SUPPORT_LEVELS.NOT_SUPPORTED&&f.write===SUPPORT_LEVELS.NOT_SUPPORTED);
+ const pending=FORMAT_REGISTRY.filter(f=>f.parse===SUPPORT_LEVELS.FEASIBILITY_PENDING||f.write===SUPPORT_LEVELS.FEASIBILITY_PENDING);
 
  return Object.freeze({schema:'zarc-studio.format-compatibility/1',interpretation:'format compatibility summary',
   totalFormats:FORMAT_REGISTRY.length,
@@ -75,6 +79,8 @@ export function formatCompatibilitySummary(){
   parseOnlyCount:parseOnly.length,
   writeOnlyCount:writeOnly.length,
   notSupportedCount:notSupported.length,
+  feasibilityPendingCount:pending.length,
+  feasibilityPending:copy(pending.map(f=>f.name)),
   byCategory:copy(byCategory),
   supported:copy(supported.map(f=>f.name)),
   notSupported:copy(notSupported.map(f=>f.name)),
@@ -91,10 +97,12 @@ export function validateFormatSupport({formatName,operation}){
    formatName,operation,supported:false,reason:'Format not in registry'});
  }
  const supportLevel=operation==='parse'?format.parse:format.write;
- const supported=supportLevel!==SUPPORT_LEVELS.NOT_SUPPORTED;
+ // A feasibility-pending format is not supported: verification is still
+ // outstanding, so the honest answer is 'no' with the pending state stated.
+ const supported=supportLevel!==SUPPORT_LEVELS.NOT_SUPPORTED&&supportLevel!==SUPPORT_LEVELS.FEASIBILITY_PENDING;
  return Object.freeze({schema:'zarc-studio.format-validation/1',interpretation:'format support validation',
   formatName,operation,supported,supportLevel,
-  reason:supported?'Supported':'Not supported',
+  reason:supported?'Supported':supportLevel===SUPPORT_LEVELS.FEASIBILITY_PENDING?'Feasibility pending; not yet supported':'Not supported',
   notes:format.notes});
 }
 
@@ -106,7 +114,10 @@ export function roundTripValidation({formatName}){
   return Object.freeze({schema:'zarc-studio.round-trip-validation/1',interpretation:'round-trip validation',
    formatName,valid:false,reason:'Format not in registry'});
  }
- const canRoundTrip=format.parse!==SUPPORT_LEVELS.NOT_SUPPORTED&&format.write!==SUPPORT_LEVELS.NOT_SUPPORTED;
+ // Round-trip needs admitted parse AND write support; feasibility-pending is
+ // never counted as supported.
+ const admitted=level=>level!==SUPPORT_LEVELS.NOT_SUPPORTED&&level!==SUPPORT_LEVELS.FEASIBILITY_PENDING;
+ const canRoundTrip=admitted(format.parse)&&admitted(format.write);
  return Object.freeze({schema:'zarc-studio.round-trip-validation/1',interpretation:'round-trip validation',
   formatName,valid:canRoundTrip,
   parseSupport:format.parse,writeSupport:format.write,

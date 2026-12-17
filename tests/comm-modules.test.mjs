@@ -45,7 +45,7 @@ import { encodeVarint, decodeVarint, encodeMessage, decodeMessage,
 import { exportNetworkXml, exportSignalsYaml, exportMeasurementsCHeader,
  exportMeasurementsCsv, exportTraceJson } from '../lab/comm-exporters.mjs';
 import { formatCompatibilitySummary, validateFormatSupport,
- roundTripValidation, FORMAT_REGISTRY, parseCsvText } from '../lab/comm-compatibility.mjs';
+ roundTripValidation, FORMAT_REGISTRY, SUPPORT_LEVELS, parseCsvText } from '../lab/comm-compatibility.mjs';
 
 // ============================================================================
 // Bus primitives
@@ -595,6 +595,33 @@ test('compatibility: round-trip validation',()=>{
 test('compatibility: not-supported format',()=>{
  const result=validateFormatSupport({formatName:'FIBEX',operation:'parse'});
  assert.equal(result.supported,false);
+});
+
+test('compatibility: feasibility-pending is never counted as supported',()=>{
+ // FEASIBILITY_PENDING means verification is outstanding; the summary keeps a
+ // separate pending population and the validation/round-trip rules treat it as
+ // non-supported. No registry entry uses the status today, so the pending
+ // population is pinned empty here until a producer emits it.
+ const summary=formatCompatibilitySummary();
+ const pendingNames=FORMAT_REGISTRY
+  .filter(f=>f.parse===SUPPORT_LEVELS.FEASIBILITY_PENDING||f.write===SUPPORT_LEVELS.FEASIBILITY_PENDING)
+  .map(f=>f.name);
+ assert.deepEqual([...summary.feasibilityPending],[...pendingNames]);
+ assert.equal(summary.feasibilityPendingCount,pendingNames.length);
+ // Every format the summary calls supported must hold at least one admitted
+ // (non-not-supported, non-pending) level for the requested capability.
+ for(const name of summary.supported){
+  const format=FORMAT_REGISTRY.find(f=>f.name===name);
+  const admitted=level=>level!==SUPPORT_LEVELS.NOT_SUPPORTED&&level!==SUPPORT_LEVELS.FEASIBILITY_PENDING;
+  assert.ok(admitted(format.parse)||admitted(format.write),name+' is listed supported without an admitted level');
+ }
+ // And a format with no admitted level is never listed supported.
+ for(const name of summary.notSupported){
+  assert.equal(summary.supported.includes(name),false);
+ }
+ const unknown=validateFormatSupport({formatName:'NO-SUCH-FORMAT',operation:'parse'});
+ assert.equal(unknown.supported,false);
+ assert.equal(roundTripValidation({formatName:'NO-SUCH-FORMAT'}).valid,false);
 });
 
 // ============================================================================
