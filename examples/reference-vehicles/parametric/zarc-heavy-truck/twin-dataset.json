@@ -948,7 +948,10 @@
     },
     "liveState": {
      "state": "nominal",
-     "values": {}
+     "values": {
+      "dampingMode": "sport",
+      "rideHeightOffsetM": 0.02
+     }
     },
     "faultState": {
      "fault": null,
@@ -1225,7 +1228,10 @@
     },
     "liveState": {
      "state": "nominal",
-     "values": {}
+     "values": {
+      "dampingMode": "sport",
+      "rideHeightOffsetM": 0.02
+     }
     },
     "faultState": {
      "fault": null,
@@ -1502,7 +1508,10 @@
     },
     "liveState": {
      "state": "nominal",
-     "values": {}
+     "values": {
+      "dampingMode": "sport",
+      "rideHeightOffsetM": 0.02
+     }
     },
     "faultState": {
      "fault": null,
@@ -1779,7 +1788,10 @@
     },
     "liveState": {
      "state": "nominal",
-     "values": {}
+     "values": {
+      "dampingMode": "sport",
+      "rideHeightOffsetM": 0.02
+     }
     },
     "faultState": {
      "fault": null,
@@ -2056,7 +2068,10 @@
     },
     "liveState": {
      "state": "nominal",
-     "values": {}
+     "values": {
+      "dampingMode": "sport",
+      "rideHeightOffsetM": 0.02
+     }
     },
     "faultState": {
      "fault": null,
@@ -2333,7 +2348,10 @@
     },
     "liveState": {
      "state": "nominal",
-     "values": {}
+     "values": {
+      "dampingMode": "sport",
+      "rideHeightOffsetM": 0.02
+     }
     },
     "faultState": {
      "fault": null,
@@ -2608,7 +2626,11 @@
     },
     "liveState": {
      "state": "nominal",
-     "values": {}
+     "values": {
+      "powered": true,
+      "setpointC": 22,
+      "blowerPct": 55
+     }
     },
     "faultState": {
      "fault": null,
@@ -4296,13 +4318,31 @@
     ]
    },
    "suspension": {
-    "state": null,
-    "values": {},
+    "state": "sport",
+    "values": {
+     "mode": "sport",
+     "rideHeightOffsetM": 0.02
+    },
     "availability": {
      "available": true,
      "reason": null
     },
-    "log": []
+    "log": [
+     {
+      "seq": 0,
+      "event": "set-mode",
+      "from": "standard",
+      "to": "sport",
+      "summary": "mode=sport"
+     },
+     {
+      "seq": 1,
+      "event": "set-ride-height",
+      "from": "sport",
+      "to": "sport",
+      "summary": "offsetM=0.02"
+     }
+    ]
    },
    "headlights": {
     "state": "on",
@@ -4376,13 +4416,38 @@
     "log": []
    },
    "climate": {
-    "state": null,
-    "values": {},
+    "state": "auto",
+    "values": {
+     "setpointC": 22,
+     "blowerPct": 55
+    },
     "availability": {
      "available": true,
      "reason": null
     },
-    "log": []
+    "log": [
+     {
+      "seq": 0,
+      "event": "enable",
+      "from": "off",
+      "to": "auto",
+      "summary": null
+     },
+     {
+      "seq": 1,
+      "event": "set-setpoint",
+      "from": "auto",
+      "to": "auto",
+      "summary": "setpointC=22"
+     },
+     {
+      "seq": 2,
+      "event": "set-blower",
+      "from": "auto",
+      "to": "auto",
+      "summary": "blowerPct=55"
+     }
+    ]
    },
    "charging": {
     "state": null,
@@ -4522,9 +4587,34 @@
   },
   {
    "id": "suspension",
+   "event": "set-mode",
+   "status": "applied"
+  },
+  {
+   "id": "suspension",
+   "event": "set-ride-height",
+   "status": "applied"
+  },
+  {
+   "id": "climate",
+   "event": "enable",
+   "status": "applied"
+  },
+  {
+   "id": "climate",
+   "event": "set-setpoint",
+   "status": "applied"
+  },
+  {
+   "id": "climate",
+   "event": "set-blower",
+   "status": "applied"
+  },
+  {
+   "id": "suspension",
    "event": "set-height",
    "status": "refused",
-   "reason": "Function suspension is UNCONNECTED: no owning service, signal, state machine or simulation model exists yet (No suspension dynamics model, service or signal contract exists in the repository yet. Declared UNCONNECTED on purpose: actuation is refused rather than faked. Target owner when built: the W1-PHYSICS suspension model.) — actuation refused rather than faked"
+   "reason": "suspension events: set-mode | set-ride-height"
   }
  ]
 }

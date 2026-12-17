@@ -11,24 +11,24 @@
    "name": "zarc-ev-sedan",
    "vehicleClass": "electric-vehicle",
    "path": "examples/reference-vehicles/parametric/zarc-ev-sedan/twin-dataset.json",
-   "bytes": 155999,
-   "sha256": "8fc47f3fb79a5416d31549ec4d2d293a445f9a4f2ad1174f7eb0592f1ba6f9b9",
+   "bytes": 157204,
+   "sha256": "f53f5b1392b3489bf8aa92b1fc50ee1096f6bae4c94be2f15176b43f6060fc1e",
    "description": "Battery-electric passenger car (synthetic authored baseline)"
   },
   {
    "name": "zarc-heavy-truck",
    "vehicleClass": "truck",
    "path": "examples/reference-vehicles/parametric/zarc-heavy-truck/twin-dataset.json",
-   "bytes": 114577,
-   "sha256": "894593c49e6fb395eab92df4302ef8491b4b02a877a5c24aec83e907307048a2",
+   "bytes": 115918,
+   "sha256": "a7918f99a64744e41ca3cc84d25ec581f20d32e5495861d4cf45168a84e66a23",
    "description": "Rigid distribution truck (synthetic authored baseline)"
   },
   {
    "name": "zarc-electric-motorcycle",
    "vehicleClass": "motorcycle",
    "path": "examples/reference-vehicles/parametric/zarc-electric-motorcycle/twin-dataset.json",
-   "bytes": 96392,
-   "sha256": "3972ef1717d65f05fa682cee7d1608f6b7edcc25a1d5e97c218eb7d11800111a",
+   "bytes": 97461,
+   "sha256": "c874a5f614f29ec1f83cba2b4829624ed714ba39f5e7026b8892275056932541",
    "description": "Electric motorcycle, two wheels (synthetic authored baseline)"
   }
  ]
