@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 377,
- "testCount": 2504,
+ "testCount": 2505,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -1001,8 +1001,8 @@
   },
   {
    "file": "tests/de-measurement-views.test.mjs",
-   "bytes": 12292,
-   "sha256": "feda93a58caed095ce4cd36caa80bdfd56e3a301a373fe9d4961d0f343785e2d",
+   "bytes": 17924,
+   "sha256": "37af7bb91d017ab7866820be012b31b7640a82efb750c44b5a0d3758cae90aed",
    "titles": [
     "view surface vocabulary and limits are bounded and explicit",
     "multi-axis view keeps one independent scale per numeric signal and explicit gaps",
@@ -1010,7 +1010,8 @@
     "digital view draws admitted boolean levels and explicit unknown markers",
     "numeric tiles report the latest retained sample with explicit quality rules",
     "gauge view reports the scale basis and never hides an out-of-range value",
-    "view surfaces render into the host document without HTML injection"
+    "view surfaces render into the host document without HTML injection",
+    "installing a boolean-first recording keeps the measurement workspace operable"
    ]
   },
   {

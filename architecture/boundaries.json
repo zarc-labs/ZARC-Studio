@@ -426,6 +426,13 @@
       "reason": "New vehicle-centric frontend browser journey in the existing browser verification environment."
     },
     {
+      "specifier": "playwright",
+      "files": [
+        "tests/de-measurement-views.test.mjs"
+      ],
+      "reason": "Guarded browser regression for the measurement install path in the existing browser verification environment."
+    },
+    {
       "specifier": "electron",
       "files": [
         "desktop/native-shell.mjs"

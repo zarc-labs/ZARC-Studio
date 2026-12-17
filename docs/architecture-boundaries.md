@@ -484,7 +484,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/de-mdf.test.mjs` imports: lab/de-mdf-reader.mjs
 - `tests/de-measurement-live.test.mjs` imports: diagnostics/injection.mjs, lab/measurement.mjs
 - `tests/de-measurement-scaling.test.mjs` imports: lab/measurement.mjs
-- `tests/de-measurement-views.test.mjs` imports: lab/instruments.mjs, lab/measurement.mjs
+- `tests/de-measurement-views.test.mjs` imports: desktop/main.mjs, lab/instruments.mjs, lab/measurement.mjs
 - `tests/de-modelica-subset.test.mjs` imports: lab/simulation-engine.mjs, lab/w3-interop-models.mjs
 - `tests/de-object-tracking.test.mjs` imports: lab/sensor-tracker.mjs
 - `tests/de-perf-arch-scale.test.mjs` imports: lab/architecture-model.mjs, tools/de-arch-scale-benchmark.mjs
@@ -807,6 +807,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `playwright` in `tests/runtime-workspace.test.mjs`: Optional browser integration fixture test in the existing browser verification environment.
 - `playwright` in `tools/qa-browser-controls.mjs`: Agent 12 synthetic browser controls and renderer fallback regression runner.
 - `playwright` in `tests/next-studio.test.mjs`: New vehicle-centric frontend browser journey in the existing browser verification environment.
+- `playwright` in `tests/de-measurement-views.test.mjs`: Guarded browser regression for the measurement install path in the existing browser verification environment.
 - `electron` in `desktop/native-shell.mjs`: Optional operator-supplied native candidate; not an admitted default runtime dependency or release qualification.
 - `playwright` in `tests/i18n-browser.test.mjs`, `tools/accessibility-browser.mjs`, `tools/qa-control-snapshot-fixture.mjs`, `tools/visualization-qualification.mjs`, `tools/wp09-browser-benchmark.mjs`: Optional browser verification runners already introduced by concurrent work packages.
 - `axe-core` in `tools/accessibility-browser.mjs`: Optional accessibility verification runner, not a renderer dependency.

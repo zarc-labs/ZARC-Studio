@@ -1008,12 +1008,27 @@ function redrawMeasurementViews(){
  const clockDomain=definition?.clockDomain??'simulation';
  let nowMs=0;
  for(let i=recording.events.length-1;i>=0;i--){const e=recording.events[i];if(e.timestamp?.clockDomain===clockDomain&&Number.isFinite(e.timestamp.timeMs)){nowMs=e.timestamp.timeMs;break;}}
- const result=renderMeasurementViews(host,recording,{view,clockDomain,keys:keys.slice(0,8),key:primary||keys[0]||null,windowMs:10000,nowMs,connected:true});
+ // The view models refuse selections they cannot honour (e.g. multi-axis over
+ // a boolean signal). A refusal is a status-line fact, never a crash: this
+ // runs unguarded inside installRecording, where a throw would strand the
+ // workspace on the previous page.
+ let result;
+ try{
+  result=renderMeasurementViews(host,recording,{view,clockDomain,keys:keys.slice(0,8),key:primary||keys[0]||null,windowMs:10000,nowMs,connected:true});
+ }catch(e){
+  host.replaceChildren();
+  status.textContent='View refused: '+(e?.message??String(e))+'. Choose a signal this view admits; the recording stays retained.';
+  return;
+ }
  status.textContent=result.status;
 }
 function setupMeasurementViews(next){
  const select=$('measurementViewSignals');
  select.replaceChildren(...next.catalog.map(d=>{const o=document.createElement('option');o.value=signalKey(d);o.textContent=d.localId+' / '+d.sourceId+' ('+d.unit+')';return o;}));
+ // Default the view selection to the first numeric signal so the default
+ // multi-axis surface renders instead of opening on a refusal.
+ const firstNumeric=next.catalog.find(d=>d.type==='number'||d.type==='integer');
+ if(firstNumeric)select.value=signalKey(firstNumeric);
  select.disabled=false;$('measurementViewApply').disabled=false;
  redrawMeasurementViews();
 }
