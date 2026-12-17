@@ -28,7 +28,9 @@ npm start                 # loopback host for the browser workspace
 Open `http://127.0.0.1:8760/` for the workspace. The browser loads its 3D
 engine at runtime from `node_modules/babylonjs/babylon.js`, so the install
 step is required before `npm start`. The trusted local host additionally
-provides admitted runtime and native storage operations:
+provides admitted runtime and native storage operations (the runtime engine
+is never vendored, and the dependency step above is
+`npm ci --ignore-scripts`):
 `npm run start:workspace`. Usage boundaries and server-safety qualifications
 are collected in [status and claims](docs/status-and-claims.md).
 
