@@ -1,4 +1,10 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+// HONESTY NOTE: `npm test` (this runner) discovers and executes ONLY `.test.mjs`
+// JavaScript suites. The python gate tests under tests/ (e.g. test_diagnostic_odx.py,
+// test_hardware_compatibility_check.py, test_tool_confidence.py, ...) are NOT run
+// here; they execute only in CI via .github/workflows/standalone-python-regressions.yml
+// (called directly by main-verification-pilot.yml and by verify.yml). A green
+// `npm test` therefore does NOT imply the python gate passed.
 import {readdirSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';

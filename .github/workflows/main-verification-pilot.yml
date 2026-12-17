@@ -10,7 +10,10 @@ concurrency:
   group: studio-main-verification-${{ github.ref }}
   cancel-in-progress: true
 # All existing verification jobs remain reusable and manually runnable.
-# The foundation workflow already calls standalone-python-regressions.
+# The foundation workflow (verify.yml) also calls standalone-python-regressions;
+# it is called directly here as well so the python gate is an explicit admitted
+# call of this pilot and is enumerated by the required-verdict aggregation job.
+# Estate CI model: no pull_request triggers anywhere; this runs on push to main.
 jobs:
   actual-native-measurement:
     uses: ./.github/workflows/actual-native-measurement.yml
@@ -53,6 +56,8 @@ jobs:
     uses: ./.github/workflows/runtime-host-router.yml
   runtime-lockstep:
     uses: ./.github/workflows/runtime-lockstep.yml
+  standalone-python-regressions:
+    uses: ./.github/workflows/standalone-python-regressions.yml
   task-queue:
     uses: ./.github/workflows/task-queue.yml
   upstream-candidate-plan:
@@ -65,3 +70,48 @@ jobs:
     uses: ./.github/workflows/wp06-accessibility.yml
   zarc-browser-cutover:
     uses: ./.github/workflows/zarc-browser-cutover.yml
+  required-verdict:
+    name: Required consolidated verification verdict
+    if: always()
+    needs:
+      - actual-native-measurement
+      - actual-native-workspace
+      - actual-renode-measurement
+      - agent12-synthetic-integration
+      - automotive-visualization
+      - lab-browser
+      - linked-unit-campaign
+      - measurement-mdf
+      - native-grant
+      - paired-native
+      - public-information-site
+      - replay-browser
+      - runtime-bridge
+      - runtime-host-router
+      - runtime-lockstep
+      - standalone-python-regressions
+      - task-queue
+      - upstream-candidate-plan
+      - upstream-obligations
+      - verify
+      - wp06-accessibility
+      - zarc-browser-cutover
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      CALL_RESULTS: ${{ toJSON(needs) }}
+    steps:
+      - name: Require every admitted verification call to succeed
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          results = json.loads(os.environ["CALL_RESULTS"])
+          if len(results) != 22:
+              raise SystemExit("Incomplete consolidated verification inventory")
+          incomplete = {name: result.get("result") for name, result in results.items()
+                        if result.get("result") != "success"}
+          if incomplete:
+              raise SystemExit("Consolidated verification incomplete: " + json.dumps(incomplete, sort_keys=True))
+          print("All admitted verification calls succeeded; product acceptance NOT RUN")
+          PY
