@@ -26,17 +26,22 @@
 //    committed deterministic inputs (Demo B: scenario acc-leading-deceleration,
 //    seed 20261216; C/D/E: seedless deterministic harnesses). The effective
 //    inputs of every demo are recorded in the report — nothing is invented;
-//  - Demo B's ws1Integration status stays 'PENDING_WS1': the core exposes no
-//    read-only session API and runDemoB has no injection seam, so B-02/B-06/
-//    B-12 genuinely cannot consume the shared session yet. The precise
-//    remaining dependency is recorded at the aggregate top level, not faked;
+//  - Demo B legs B-02/B-06/B-12 consume the ONE live orchestrator session
+//    (issue #694 fix): the Demo B runner creates the read-only kernel session
+//    (lab/demo-environment-core.mjs createDemoEnvironmentSession) and injects
+//    it into its campaign; the ws1Integration record reports status 'CONSUMED'.
+//    Demos C/D/E still run their own harnesses — that boundary stays recorded,
+//    never faked;
 //  - every honest label is preserved: FIXTURE evidence_class, real_interop
 //    false, bridge/ZARC-mailbox NOT-RUN with reasons, acceptance NOT RUN,
 //    SIMULATION_ONLY boundaries, gRPC/DDS/FIBEX refusals inside Demo B's
 //    embedded feasibility record;
 //  - the bridge transport is refused with its Linux/CI reason on non-Linux
 //    hosts (refusal recorded, never skipped);
-//  - same seeds/clocks → byte-identical aggregated report across runs.
+//  - same seeds/clocks → byte-identical aggregated report across runs (Demo E's
+//    genuine browser-capture artifact digests are run-specific real-pixel
+//    records and are excluded from the determinism scope, exactly like Demo B's
+//    host-clock PTP estimates).
 import {createHash} from 'node:crypto';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -57,14 +62,12 @@ export const DEMO_ORDER=Object.freeze(['a','b','c','d','e']);
 // defaults; recorded per demo in the report so nothing is implicit).
 const DEMO_B_COMMITTED_INPUTS=Object.freeze({scenarioId:'acc-leading-deceleration',seed:20261216});
 
-// The Demo B orchestrator-consumption dependency, recorded precisely (the
-// sibling runner's own ws1Integration block carries the runner-side view; this
-// is the orchestrator-side record for the aggregate).
-const WS1_CONSUMPTION_REFUSAL=Object.freeze({
- id:'ws1-consumption-b',
- reason:'Demo B legs B-02/B-06/B-12 still execute over the base stacks instead of the ONE live orchestrator session: lab/demo-environment-core.mjs exposes no read-only session API (createDemoEnvironment returns only its frozen report; engine/provider/sensor-suite internals are module-private) and lab/adas-demo-b.mjs runDemoB constructs its provider/engine/sensor suite internally with no injection seam. Wiring them requires a core session API plus an admitted injection seam plus an actor/traffic model in the core session — a new capability, recorded here and in the Demo B ws1Integration block, never faked.',
- informationClass:'SIMULATED'
-});
+// The Demo B orchestrator consumption (issue #694) is RESOLVED: the Demo B
+// runner creates the read-only kernel session and injects it into its campaign
+// (ws1Integration status 'CONSUMED' inside the embedded Demo B report). The
+// former 'ws1-consumption-b' refusal is retired with that fix; Demos C/D/E
+// still run their own harnesses and that boundary is recorded in each
+// embedded report, never faked.
 
 export function parseArguments(argv){
  const options={demo:'a',out:null,seed:7,transport:'loopback',help:false};
@@ -109,7 +112,7 @@ async function runDemoSection(demo,{seed,contractPackage}){
   }
   case 'e':{
    const report=await runDemoELive({});
-   return {demo,schema:report.schema,seed:null,inputs:{browserCapture:false,captureSurface:'INJECTED-STUB unless --browser-capture is requested in the sibling runner',suiteSeed:7},report};
+   return {demo,schema:report.schema,seed:null,inputs:{browserCapture:'auto (default: genuine browser capture when the admitted Playwright/Chromium tooling is provisioned; otherwise the explicitly labelled INJECTED-STUB contract fallback, recorded per run)',captureSurface:'BROWSER-PLAYWRIGHT by default when available; INJECTED-STUB only as the labelled headless contract path',suiteSeed:7},report};
   }
   default:throw Error('Unknown demo section: '+demo);
  }
@@ -199,7 +202,6 @@ export async function runCli({argv=[],stdout=console.log}={}){
    reportContentSha256:SHA256(JSON.stringify(section.report))};
  }
  const aggregateRefusals=[...refusals];
- if(demos.includes('b'))aggregateRefusals.push(WS1_CONSUMPTION_REFUSAL);
  const overallFailures=sections.filter(s=>!isPassing(demoOverall(s.demo,s.report))).map(s=>s.demo);
  const report=Object.freeze({
   schema:DEMO_ENVIRONMENT_AGGREGATE_SCHEMA,
@@ -214,7 +216,7 @@ export async function runCli({argv=[],stdout=console.log}={}){
   refusals:aggregateRefusals,
   reports:Object.freeze(Object.fromEntries(sections.map(s=>[s.demo,s.report]))),
   overall:overallFailures.length===0?'PASS':'FAIL',
-  interpretation:'ONE process drives all five mission §51–§55 demonstrations in the blueprint demo order (a→b→c→d→e) over the admitted stacks of this branch: Demo A rides the WS1 kernel session (lab/demo-environment-core.mjs, report /1 embedded unchanged); Demos B–E are the sibling runners\' exported live runs embedded with their own report schemas. "One integrated demo environment against ONE live virtual car" is honest at the process/stack level: every demo executes against the same admitted modules in one deterministic process, but Demos B–E still run their own campaign sessions — Demo B\'s B-02/B-06/B-12 cannot consume the kernel live session yet and the precise remaining dependency is recorded in the refusals block, never faked. A passing leg means the scripted journey executed against admitted contracts with honest status reporting; it is not physical qualification, measured performance or acceptance. Runtime session artifacts are FIXTURE-class (real_interop:false). Virtual-only, no physical hardware, acceptance NOT RUN.'
+  interpretation:'ONE process drives all five mission §51–§55 demonstrations in the blueprint demo order (a→b→c→d→e) over the admitted stacks of this branch: Demo A rides the WS1 kernel session (lab/demo-environment-core.mjs, report /1 embedded unchanged); Demo B legs B-02/B-06/B-12 consume the ONE live orchestrator session through the read-only session API (createDemoEnvironmentSession) and the admitted runDemoB injection seam (ws1Integration status CONSUMED inside the embedded Demo B report); Demos C/D/E are the sibling runners\' exported live runs embedded with their own report schemas and still run their own harnesses — that boundary is recorded, never faked. "One integrated demo environment against ONE live virtual car" is honest at the process/stack level: Demo A and Demo B now genuinely share the WS1 kernel live-vehicle machinery in one deterministic process. A passing leg means the scripted journey executed against admitted contracts with honest status reporting; it is not physical qualification, measured performance or acceptance. Runtime session artifacts are FIXTURE-class (real_interop:false). Virtual-only, no physical hardware, acceptance NOT RUN.'
  });
  const text=JSON.stringify(report,null,2)+'\n';
  if(options.out)writeFileSync(resolve(options.out),text,'utf8');

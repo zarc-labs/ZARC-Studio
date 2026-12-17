@@ -130,12 +130,39 @@ export function demoBScene(scenario, actorStates) {
 /**
  * Run one Demo B campaign. Deterministic: same seed and scenario always
  * produce byte-identical measurements and evidence digests.
+ *
+ * Injection seam (issue #694): `session` admits a read-only live orchestrator
+ * session created by lab/demo-environment-core.mjs createDemoEnvironmentSession.
+ * When provided, the campaign executes over the ONE live vehicle, the session
+ * actor/traffic model and the session sensor suite instead of the internally
+ * constructed base-stack provider/suite. The session surface is read-only: this
+ * campaign only executes over it and never reconfigures it. Without a session the
+ * admitted base-stack campaign runs unchanged (explicitly recorded as
+ * execution.mode 'base-stack' in the evidence).
  */
-export function runDemoB({scenarioId, seed = 20261216, captureLimit = 0} = {}) {
+export function runDemoB({scenarioId, seed = 20261216, captureLimit = 0, session = null} = {}) {
   check(Object.hasOwn(DEMO_B_SCENARIOS, scenarioId), 'Unknown Demo B scenario: ' + String(scenarioId));
   check(Number.isSafeInteger(seed) && seed >= 0 && seed <= 0xffffffff, 'Seed must be uint32');
   const scenario = DEMO_B_SCENARIOS[scenarioId];
   check(scenario.steps >= 1 && scenario.steps <= MAX_SCENARIO_STEPS, 'Scenario step count outside published limits');
+  const usingSession = session !== null && session !== undefined;
+  let engine;
+  let suite;
+  let execution;
+  if (usingSession) {
+    check(session.schema === 'zarc-studio.demo-environment-session/1', 'Invalid demo-environment session');
+    check(session.seed === seed, 'Session seed must equal the campaign seed');
+    check(session.ego?.initialSpeedMps === scenario.ego.initialSpeedMps, 'Session ego initial speed must equal the scenario ego initial speed');
+    check(JSON.stringify(session.actorScript) === JSON.stringify(scenario.actors), 'Session actor script must equal the scenario traffic actors');
+    const sessionSensorIds = new Set(session.sensorConfigs.map(s => s.id));
+    check(scenario.sensors.every(s => sessionSensorIds.has(s.id)), 'Session sensor suite must cover the scenario sensors');
+    if (scenario.controller.params.radarSensorId !== undefined) check(sessionSensorIds.has(scenario.controller.params.radarSensorId), 'Session sensor suite must cover the controller radar sensor');
+    engine = session.engine;
+    suite = session.createSensorSuite();
+    execution = Object.freeze({mode: 'kernel-session', sessionId: session.sessionId, providerId: session.vehicle.providerId, vehicleModel: session.vehicle.model, sensorSource: 'kernel-session'});
+  } else {
+    execution = Object.freeze({mode: 'base-stack'});
+  }
   const project = new Project().snapshot();
   const ego = new SIMotionProvider();
   ego.state.speed = scenario.ego.initialSpeedMps;
@@ -164,9 +191,11 @@ export function runDemoB({scenarioId, seed = 20261216, captureLimit = 0} = {}) {
     close() { this.#closed = true; }
   }
 
-  const provider = new DemoBProvider();
-  const engine = new SimulationEngine(provider, {scenario: scenarioId, seed}, {seed, stepMs: 100});
-  const suite = createSensorSuite(scenario.sensors, {seed: seed ^ 0x5a5a});
+  if (!usingSession) {
+    const provider = new DemoBProvider();
+    engine = new SimulationEngine(provider, {scenario: scenarioId, seed}, {seed, stepMs: 100});
+    suite = createSensorSuite(scenario.sensors, {seed: seed ^ 0x5a5a});
+  }
   const controller = createAdasController(scenario.controller.id, scenario.controller.params);
   const fcwObserver = scenarioId === 'aeb-stationary-obstacle' ? createAdasController('fcw', {radarSensorId: 'front-radar'}) : null;
   const recorder = createSensorRecorder(Math.min(512, scenario.steps));
@@ -223,13 +252,14 @@ export function runDemoB({scenarioId, seed = 20261216, captureLimit = 0} = {}) {
     measurements.minGap = measurements.gaps.length ? Math.min(...measurements.gaps) : null;
     const criteria = evaluateCriteria(scenario.criteria(measurements));
     const recording = recorder.export();
-    const digestSource = JSON.stringify({scenarioId, seed, steps: scenario.steps, measurements, criteria, inputs: recordedInputs.map(i => [i.throttle, i.brake, i.steering])});
+    const digestSource = JSON.stringify({scenarioId, seed, steps: scenario.steps, measurements, criteria, inputs: recordedInputs.map(i => [i.throttle, i.brake, i.steering]), execution});
     const digest = sha256Hex(digestSource);
     return Object.freeze({
       schema: 'zarc-studio.demo-b-evidence/1',
       classification: 'SIMULATION_ONLY',
       sourceKind: 'simulated',
       boundary: ADAS_BOUNDARY,
+      execution,
       scenario: Object.freeze({id: scenario.id, description: scenario.description, steps: scenario.steps, seed,
         controller: adasControllerDescriptor(scenario.controller.id), sensors: scenario.sensors.map(s => ({id: s.id, kind: s.kind}))}),
       measurements: Object.freeze(measurements),
@@ -249,24 +279,32 @@ export function runDemoB({scenarioId, seed = 20261216, captureLimit = 0} = {}) {
       ])
     });
   } finally {
-    engine.close();
+    // A session-provided engine belongs to the orchestrator session lifetime;
+    // only an internally constructed engine is closed here.
+    if (!usingSession) engine.close();
   }
 }
 
 /**
  * Replay verification: re-run the identical campaign and compare evidence
- * digests, then replay the recorded sensor stream deterministically.
+ * digests, then replay the recorded sensor stream deterministically. When the
+ * evidence was produced over a kernel session, the same session must be passed
+ * so the replay runs through the ONE orchestrator simulation-engine session
+ * (issue #694 leg B-12); a mode mismatch is refused, never silently mixed.
  */
-export function verifyDemoBReplay(evidence, {replayFrames = 0} = {}) {
+export function verifyDemoBReplay(evidence, {replayFrames = 0, session = null} = {}) {
   check(evidence && evidence.schema === 'zarc-studio.demo-b-evidence/1', 'Invalid Demo B evidence');
   check(evidence.classification === 'SIMULATION_ONLY' && evidence.sourceKind === 'simulated', 'Demo B evidence must be simulated');
-  const rerun = runDemoB({scenarioId: evidence.scenario.id, seed: evidence.scenario.seed});
+  const kernelMode = evidence.execution?.mode === 'kernel-session';
+  check(kernelMode === Boolean(session), 'Replay mode must match the evidence execution mode (kernel-session evidence requires the session)');
+  const rerun = runDemoB({scenarioId: evidence.scenario.id, seed: evidence.scenario.seed, session});
   const digestMatch = rerun.evidenceDigestSha256 === evidence.evidenceDigestSha256;
   const sensorReplay = replaySensorRecording(evidence.recording, {fromFrame: 0, toFrame: replayFrames || evidence.recording.frames.length});
   const alignment = alignSensorTimestamps(evidence.recording);
   return Object.freeze({
     schema: 'zarc-studio.demo-b-replay/1', classification: 'SIMULATION_ONLY', sourceKind: 'simulated',
     deterministicReplay: digestMatch, evidenceDigest: evidence.evidenceDigestSha256, rerunDigest: rerun.evidenceDigestSha256,
+    executionMode: evidence.execution?.mode ?? 'base-stack', replayEngine: kernelMode ? 'orchestrator simulation-engine session' : 'internal campaign engine',
     criteriaVerdict: rerun.verdict, criteriaMatch: rerun.verdict === evidence.verdict,
     sensorReplayFrames: sensorReplay.replayedFrames, alignmentGroups: alignment.groups.length,
     note: 'Deterministic re-execution and recorded sensor-stream replay; simulated evidence only.'

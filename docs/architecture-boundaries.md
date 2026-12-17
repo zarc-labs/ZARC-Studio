@@ -314,7 +314,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/de-startup-benchmark.mjs` imports: none
 - `tools/de-trace-source-links.mjs` imports: none
 - `tools/demo-b-headless.mjs` imports: lab/adas-demo-b.mjs
-- `tools/demo-b-live.mjs` imports: lab/adas-demo-b.mjs, lab/adas-sha256.mjs, lab/comm-transports.mjs, lab/demo-comms-blf.mjs, lab/demo-comms-canxl.mjs, lab/demo-comms-ipc.mjs, lab/demo-comms-mqtt-tcp.mjs, lab/demo-comms-ptp.mjs, lab/demo-comms-serial.mjs, lab/demo-comms-ws.mjs, lab/sensor-views.mjs
+- `tools/demo-b-live.mjs` imports: lab/adas-demo-b.mjs, lab/adas-sha256.mjs, lab/comm-transports.mjs, lab/demo-comms-blf.mjs, lab/demo-comms-canxl.mjs, lab/demo-comms-ipc.mjs, lab/demo-comms-mqtt-tcp.mjs, lab/demo-comms-ptp.mjs, lab/demo-comms-serial.mjs, lab/demo-comms-ws.mjs, lab/demo-environment-core.mjs, lab/physics-vehicle.mjs, lab/sensor-views.mjs
 - `tools/demo-c-campaign.mjs` imports: services/demo-c-campaign.mjs, services/runtime-bridge-transport.mjs, services/runtime-loopback-transport.mjs
 - `tools/demo-c-live.mjs` imports: lab/demo-runtime-interop.mjs, services/demo-c-campaign.mjs, services/runtime-loopback-transport.mjs, services/runtime-session-manager.mjs, tools/oaif-consumer-source.mjs
 - `tools/demo-d-live.mjs` imports: diagnostics/export.mjs, lab/demo-diagnostics-view.mjs, tools/demo-d.mjs

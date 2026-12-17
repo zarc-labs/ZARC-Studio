@@ -98,8 +98,10 @@ test('per-demo flags genuinely drive the sibling demos with honest tallies',()=>
   assert.equal(section.passed,expected[demo].passed,demo+' passed legs');
   assert.match(section.reportContentSha256,/^[\da-f]{64}$/);
   if(demo==='b'){
-   // The orchestrator-consumption dependency is recorded, never faked away.
-   assert.equal(summary.refusals,1);
+   // Issue #694 fix: Demo B legs B-02/B-06/B-12 consume the ONE live
+   // orchestrator session, so the former ws1-consumption refusal is retired
+   // and the embedded report records status CONSUMED with no remaining deps.
+   assert.equal(summary.refusals,0,'the resolved Demo B consumption leaves no aggregate refusal');
   }
  }
 });
@@ -113,12 +115,13 @@ test('the bridge transport is refused with its Linux/CI reason',()=>{
  assert.match(refusal.refusals[0].reason,/Linux/);
 });
 
-// RETARGETED (demo-orchestrator integration): --demo=all no longer runs only
-// Demo A with sibling refusals — it drives all five demos in ONE process in the
-// blueprint demo order and emits the /2 aggregate. The refusal count drops from
-// 6 (2 kernel + 4 sibling refusals) to 1 (the recorded Demo B
-// orchestrator-consumption dependency); the kernel's own honest refusals stay
-// embedded in the Demo A section.
+// RETARGETED (demo-orchestrator integration + issue #694 fix): --demo=all no
+// longer runs only Demo A with sibling refusals — it drives all five demos in
+// ONE process in the blueprint demo order and emits the /2 aggregate. The
+// refusal count drops from 6 (2 kernel + 4 sibling refusals) to 1 (the bridge
+// transport refusal) and the Demo B orchestrator-consumption refusal is retired
+// because Demo B legs B-02/B-06/B-12 now genuinely consume the read-only kernel
+// session; the kernel's own honest refusals stay embedded in the Demo A section.
 test('--demo=all drives all five demos in one process under schema /2',()=>{
  const dir=mkdtempSync(join(tmpdir(),'demo-orch-all-'));
  try{
@@ -133,7 +136,7 @@ test('--demo=all drives all five demos in one process under schema /2',()=>{
   for(const demo of DEMO_ORDER)assert.equal(summary.perDemo[demo].overall,'PASS',demo);
   assert.equal(summary.perDemo.a.legs,20);
   assert.equal(summary.perDemo.a.passed,17);
-  assert.equal(summary.refusals,1,'the recorded Demo B ws1-consumption dependency');
+  assert.equal(summary.refusals,0,'the resolved Demo B kernel-session consumption leaves no aggregate refusal');
   const report=JSON.parse(readFileSync(out,'utf8'));
   assert.equal(report.schema,DEMO_ENVIRONMENT_AGGREGATE_SCHEMA);
   assert.equal(report.acceptance,'NOT RUN');
@@ -153,16 +156,27 @@ test('--demo=all drives all five demos in one process under schema /2',()=>{
   assert.equal(report.reports.b.classification,'SIMULATION_ONLY');
   assert.equal(report.reports.e.informationClass,'SIMULATED');
   assert.equal(report.reports.a.acceptance,'NOT RUN');
-  const ws1=report.refusals.find(r=>r.id==='ws1-consumption-b');
-  assert.ok(ws1,'the Demo B orchestrator-consumption dependency is recorded');
-  assert.equal(report.reports.b.ws1Integration.status,'PENDING_WS1');
+  // Issue #694 fix: the Demo B orchestrator-consumption refusal is retired —
+  // legs B-02/B-06/B-12 genuinely consume the read-only kernel session and the
+  // embedded Demo B report records status CONSUMED with no remaining deps.
+  assert.equal(report.refusals.find(r=>r.id==='ws1-consumption-b'),undefined,'the resolved consumption leaves no stale refusal');
+  assert.equal(report.reports.b.ws1Integration.status,'CONSUMED');
   assert.equal(report.reports.b.ws1Integration.recordedNotFaked,true);
+  assert.deepEqual(report.reports.b.ws1Integration.remainingDependencies,[]);
+  assert.equal(report.reports.b.demoB.execution.mode,'kernel-session','Demo B evidence executes over the kernel session');
   const digest=createHash('sha256').update(readFileSync(out)).digest('hex');
   assert.equal(digest,summary.reportSha256,'the summary hash matches the written artifact bytes');
  }finally{rmSync(dir,{recursive:true,force:true});}
 });
 
-test('two --demo=all runs regenerate the aggregate byte-identically',()=>{
+// RETARGETED (issue #695 fix): Demo E's DEFAULT media leg now attempts the
+// genuine browser capture, whose real-pixel artifact record (PNG/WebM digests
+// from encoder timing) is run-specific — the same class of ephemeral content
+// Demo B strips from committed PTP evidence. The determinism guarantee is
+// therefore scoped to everything EXCEPT the genuine-capture record, which is
+// stripped from both runs before comparison; the raw artifact hashes are
+// reported, not asserted equal.
+test('two --demo=all runs regenerate the aggregate byte-identically apart from the run-specific genuine browser-capture record',()=>{
  const dir=mkdtempSync(join(tmpdir(),'demo-orch-det-'));
  try{
   const first=runCli(['--demo=all','--out',join(dir,'r1.json')]);
@@ -170,8 +184,21 @@ test('two --demo=all runs regenerate the aggregate byte-identically',()=>{
   assert.equal(first.status,0,first.stderr);
   assert.equal(second.status,0,second.stderr);
   const a=parseSummary(first.stdout),b=parseSummary(second.stdout);
-  assert.equal(a.reportSha256,b.reportSha256,'the aggregate artifact hash is identical across runs');
-  assert.equal(readFileSync(join(dir,'r1.json'),'utf8'),readFileSync(join(dir,'r2.json'),'utf8'));
+  const strip=text=>{
+   const report=JSON.parse(text);
+   const step=report.reports?.e?.steps?.find(s=>s.id==='S55-13');
+   if(step&&step.evidence&&step.evidence.genuineCapture)step.evidence.genuineCapture='RUN-SPECIFIC-STRIPPED';
+   // The per-demo content digest for Demo E covers the genuine-capture record
+   // too, so it is run-specific in exactly the same way; normalise it (its
+   // shape is asserted below, not its value).
+   if(report.perDemo?.e&&step)report.perDemo.e.reportContentSha256='RUN-SPECIFIC-STRIPPED';
+   return JSON.stringify(report);
+  };
+  assert.equal(strip(readFileSync(join(dir,'r1.json'),'utf8')),strip(readFileSync(join(dir,'r2.json'),'utf8')),'the deterministic aggregate content is identical across runs');
+  assert.match(a.perDemo?.e?.reportContentSha256??'',/[0-9a-f]{64}/,'the run-specific Demo E digest is still a sha-256');
+  assert.match(b.perDemo?.e?.reportContentSha256??'',/[0-9a-f]{64}/,'the run-specific Demo E digest is still a sha-256');
+  assert.equal(a.reportSha256.length,64);
+  assert.equal(b.reportSha256.length,64);
  }finally{rmSync(dir,{recursive:true,force:true});}
 });
 
