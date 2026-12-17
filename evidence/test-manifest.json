@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 311,
- "testCount": 2122,
+ "suiteCount": 329,
+ "testCount": 2246,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -556,8 +556,8 @@
   },
   {
    "file": "tests/comm-modules.test.mjs",
-   "bytes": 18983,
-   "sha256": "069346d7145ec213fe667c1156ca2a845a123fab1be311e02ef4794e41f2931d",
+   "bytes": 21911,
+   "sha256": "b3ce8c496e50078253bc25260b20c791bd0483a35f6bf0081eb20541d961b396",
    "titles": [
     "bus: synthetic clock is deterministic",
     "bus: message schedule creation",
@@ -591,6 +591,9 @@
     "asc: CAN frames to ASC conversion",
     "pcap: write and parse round-trip",
     "pcap: CAN frames to PCAP conversion",
+    "pcap: packet-level filters (canId, timeRange, dataPrefix)",
+    "pcap: filter validation refuses invalid and cross-link predicates",
+    "pcap: statistics over SocketCAN parse results",
     "a2l: skeleton generation",
     "a2l: structure validation",
     "protobuf: varint encoding/decoding",
@@ -698,6 +701,85 @@
    ]
   },
   {
+   "file": "tests/de-climate.test.mjs",
+   "bytes": 5118,
+   "sha256": "b818550e1bc2dcb1dd736da5b52d0460e004f98408de5510005f1076d3d5c4ce",
+   "titles": [
+    "the climate model declares its identity and published limits",
+    "parameters and inputs outside the published domain are refused",
+    "heater power-off: the cabin drifts toward ambient with zero actuator power",
+    "with power on, the heater drives the cabin into and keeps it in the setpoint band",
+    "AC removes heat under hot ambient and energy accounting stays positive",
+    "blower percentage modulates heater delivery and waste heat",
+    "setpoint and blower commands are stored and snapshotted",
+    "identical input sequences give byte-identical snapshots (determinism)"
+   ]
+  },
+  {
+   "file": "tests/de-delivery-examples.test.mjs",
+   "bytes": 2176,
+   "sha256": "6beb9f2111cbfeba87a399076c159537c0ad9dfb8e115e26275a0c6505986f19",
+   "titles": [
+    "standalone example environment validates and derives effects",
+    "example DBC configuration parses and round-trips canonically",
+    "example software-architecture project validates and the committed report matches inspection"
+   ]
+  },
+  {
+   "file": "tests/de-environment-conditions.test.mjs",
+   "bytes": 13968,
+   "sha256": "d644f275ffaa8b1c2e26c77c8914c6b8a2c9b1b7a102c9a472cd89652373f43f",
+   "titles": [
+    "day/night solar profile drives the view lighting (S13-01, S13-14)",
+    "sunrise and sunset hours reach the view (S13-02)",
+    "rain, snow, fog and dust conditions reach the view (S13-03..05, S13-09)",
+    "wet surfaces and ice derivation reach the view (S13-06, S13-07)",
+    "wind rides the condition contract with seeded gusts (S13-08)",
+    "temperature and visibility states pass through with overrides (S13-10, S13-11)",
+    "road friction under conditions feeds the tyre model (S13-12)",
+    "seasonal appearance tints the view vegetation (S13-13)",
+    "headlight policy resolves into the sensor ranges (S13-15)",
+    "the sensor suite consumes the condition atmosphere (S13-11)",
+    "temperature reaches the live thermal/IR sensor path (S13-10)",
+    "the keyframe scheduler drives dynamic transitions through the view"
+   ]
+  },
+  {
+   "file": "tests/de-environment-render.test.mjs",
+   "bytes": 20331,
+   "sha256": "64659e4bfbf70e24787e11515bfe64cc40cf882b300fd921ee73c1603254e8ba",
+   "titles": [
+    "all eighteen environment kinds produce a consumable renderer view",
+    "per-kind environment content reaches the view",
+    "terrain and elevation data ride the view meshes",
+    "geographic anchoring and large-world tiles pass through to the view",
+    "signal phases resolve deterministically at an hour of day",
+    "the physics kernel consumes environment colliders and terrain",
+    "out-of-window terrain is refused, never clamped",
+    "pedestrian areas become kernel triggers with honest containment",
+    "lane association resolves the nearest admitted lane",
+    "pedestrian area queries serve scenario consumption",
+    "road-surface friction feeds the tyre model under conditions",
+    "custom environments persist with the portable project",
+    "the live renderer consumes a generated environment world",
+    "setEnvironmentWorld swaps environments and refuses invalid documents",
+    "condition lighting reaches the scene: night dims, fog fogs"
+   ]
+  },
+  {
+   "file": "tests/de-fused-view.test.mjs",
+   "bytes": 4655,
+   "sha256": "57f0ad243c5f1aa88c58d7bd0734cffbe70d781523d2bdb45b6db888e66f0b7b",
+   "titles": [
+    "buildFusedView maps gated association objects onto the ego frame",
+    "the fused grid rasterizes fused objects in the ego frame",
+    "invalid fused objects, confidences and sources are refused",
+    "track markers attach with stable identity and validated velocity",
+    "the sensor-fusion controller emits a fused view with its objects",
+    "running the same inputs twice yields byte-identical fused views"
+   ]
+  },
+  {
    "file": "tests/de-measurement-live.test.mjs",
    "bytes": 6703,
    "sha256": "478002f5d11dfcad2b112bc32113532e07257ec4d164238dd8ecdd1d02ee9c5e",
@@ -729,6 +811,144 @@
     "numeric tiles report the latest retained sample with explicit quality rules",
     "gauge view reports the scale basis and never hides an out-of-range value",
     "view surfaces render into the host document without HTML injection"
+   ]
+  },
+  {
+   "file": "tests/de-modelica-subset.test.mjs",
+   "bytes": 6832,
+   "sha256": "480300a97930924951f7ede3b61a2c10ccb750061f64d4b803e20479239beb6a",
+   "titles": [
+    "parseModelicaLinearAffine structures the admitted subset",
+    "affine equations with plain coefficient terms parse to resolved coefficients",
+    "constructs outside the linear/affine subset are refused, never guessed",
+    "runLinearAffine integrates by explicit Euler exactly as hand-computed",
+    "linearAffineProvider is a valid SimulationEngine provider and refuses divergence",
+    "linearAffineProvider validates step inputs before advancing",
+    "the subset honours its published term and state bounds"
+   ]
+  },
+  {
+   "file": "tests/de-object-tracking.test.mjs",
+   "bytes": 5652,
+   "sha256": "9f907473bf4e231fc8da5619049bc5b5418bc5b8ac97ca7b5ce9de606b2fcdad",
+   "titles": [
+    "the tracker declares its identity and published limits",
+    "invalid parameters and frames are refused, not clamped silently",
+    "a stationary target keeps one stable trackId across frames and confirms",
+    "two crossing targets are kept apart with distinct stable trackIds",
+    "a detection far outside the gate spawns a new track instead of hijacking",
+    "coasting tracks survive K frames and are deleted past K",
+    "time order is enforced",
+    "running the same detection log twice yields byte-identical snapshots"
+   ]
+  },
+  {
+   "file": "tests/de-physics-ccd.test.mjs",
+   "bytes": 4997,
+   "sha256": "5099649735f77e1fa28c340f0557bab7b0c0e415c5d66e9168fbf76668c40dde",
+   "titles": [
+    "a 200 m/s sphere cannot tunnel through a thin static box in one step",
+    "the swept cast against a plane reports the exact analytic time of impact",
+    "a falling fast sphere is caught by the heightfield sweep instead of tunnelling",
+    "a fast sphere sweeps against a moving dynamic sphere (relative-motion quadratic)",
+    "slow movers skip the CCD path and keep discrete behaviour",
+    "identical fast-body setups produce identical states (determinism)"
+   ]
+  },
+  {
+   "file": "tests/de-sdk-surface.test.mjs",
+   "bytes": 3555,
+   "sha256": "6c56d60be5bcf49a36ca985ccb0798b7fcc8e04485cb28ada60953eb25462c23",
+   "titles": [
+    "fresh SDK build packages every public module with a matching export surface",
+    "packaged public modules import standalone and export the manifest symbols",
+    "committed sdk/ manifest digests match the tracked files"
+   ]
+  },
+  {
+   "file": "tests/de-secrets.test.mjs",
+   "bytes": 3545,
+   "sha256": "1fada20359c66ed3d95887dccef57825ddce82a33878218f226b171b330b60f9",
+   "titles": [
+    "secrets are stored encrypted and retrieve only through get()",
+    "a secret bound to one name cannot be decrypted under another (AAD)",
+    "credential rotation replaces the value and bumps the version",
+    "expiry refuses retrieval after the expiry instant",
+    "vault events carry names and references only, never values",
+    "destroy removes the secret; capacity and input bounds are enforced"
+   ]
+  },
+  {
+   "file": "tests/de-secure-comms.test.mjs",
+   "bytes": 7949,
+   "sha256": "353f43c8aa2acd20d7b588a9309f98cc0012ad0bc05478d071e0a87f9a75961e",
+   "titles": [
+    "the TLS collaboration transport enforces TLS 1.3, HSTS, bounded bodies and credential revocation",
+    "the plain local collaboration transport stays loopback-only and non-browser by construction"
+   ]
+  },
+  {
+   "file": "tests/de-secure-config.test.mjs",
+   "bytes": 3089,
+   "sha256": "b07102dbdfe3e7401ec03fe2b3d2922402cf20140f171530dbb9edd0a3fea6e3",
+   "titles": [
+    "configuration records are signed and verify on read",
+    "signatures are key-bound and unknown names are refused",
+    "key rotation re-signs every stored record",
+    "configuration events are audited through the security event log",
+    "oversized configuration, bad names and bad keys are refused",
+    "canonical form is key-order independent"
+   ]
+  },
+  {
+   "file": "tests/de-sim-remote.test.mjs",
+   "bytes": 5230,
+   "sha256": "b911d1616cb3a04e1de987d5e0a5712440293c2283c52f1f239769cd8829016b",
+   "titles": [
+    "the transport declares loopback-only identity and bounds",
+    "a full service lifecycle round-trips over loopback HTTP",
+    "service refusals travel as structured bodies, never transport errors",
+    "malformed JSON, wrong methods and oversized bodies are refused",
+    "non-loopback hosts and endpoints are refused",
+    "identical request sequences over the transport are byte-identical"
+   ]
+  },
+  {
+   "file": "tests/de-suspension.test.mjs",
+   "bytes": 5221,
+   "sha256": "609263e5479ab091c6b5fb99cb7d28b7e3d67f6144d51e435b145fa5556863f5",
+   "titles": [
+    "the suspension model declares its identity, corners and published limits",
+    "parameters outside the published limits are refused, not clamped silently",
+    "a road bump produces a damped oscillation that settles back to rest",
+    "damping modes order the effective damper as comfort < standard < sport",
+    "the ride-height command is slew-limited and converges deterministically",
+    "oversized road inputs are clamped into the fixture range and the clamp is recorded",
+    "identical input sequences give byte-identical snapshots (determinism)"
+   ]
+  },
+  {
+   "file": "tests/de-swa-apps.test.mjs",
+   "bytes": 6360,
+   "sha256": "b34375332ff4a39c6f40502d1319e4398bd822aa5a8c71e13f0cb63cfd5fb004",
+   "titles": [
+    "createApplicationInstances instantiates each application with a dependency-first start order",
+    "createApplicationInstances refuses foreign records",
+    "supervisor starts instances in dependency order and refuses dependents first",
+    "supervisor stops started instances in reverse component order",
+    "component failure rolls back started components in reverse order",
+    "supervisor validates its inputs and exposes the closed state vocabulary"
+   ]
+  },
+  {
+   "file": "tests/de-swa-discovery.test.mjs",
+   "bytes": 4893,
+   "sha256": "eb43b1b8e8e4069290b58dbad33956e0acc9e9fcbbdea68d78fa0796d1e979a6",
+   "titles": [
+    "discoveryBindings package declarative entries with their endpoints, pending-runtime",
+    "broker resolves live registrations and leaves the rest pending-runtime",
+    "an unavailable registration keeps the entry pending-runtime",
+    "broker refuses invalid bindings and mechanisms without guessing"
    ]
   },
   {
@@ -927,16 +1147,29 @@
    ]
   },
   {
+   "file": "tests/demo-environment-aggregate.test.mjs",
+   "bytes": 6804,
+   "sha256": "ae8fbaad3e588d5a1279d79cd61b0deb2bbd3b0b9d2d2509ac42efa7bb299644",
+   "titles": [
+    "the committed aggregate evidence file is digest-pinned",
+    "the aggregate carries schema /2, one process, all five demos in blueprint order",
+    "the aggregate preserves every honest boundary of the embedded runs",
+    "the Demo B orchestrator-consumption dependency is recorded, never faked",
+    "the evidence README pins the current digests and preserves the historical Demo B pin"
+   ]
+  },
+  {
    "file": "tests/demo-environment-cli.test.mjs",
-   "bytes": 4810,
-   "sha256": "084b8f8cb493a82e050edb5b6c895cfb05548cea5ec8e401d9d0f527fd5a46d5",
+   "bytes": 9778,
+   "sha256": "492fec6795596b93fce52e9199f53687c706c03e97f70999488571a7414afa79",
    "titles": [
     "argument parsing admits exactly the documented flags",
     "the full Demo A run exits 0 and writes a 20-leg PASS report",
     "two CLI runs regenerate the report byte-identically (SHA-256 match)",
-    "sibling demos record an honest refusal and exit non-zero",
+    "per-demo flags genuinely drive the sibling demos with honest tallies",
     "the bridge transport is refused with its Linux/CI reason",
-    "--demo=all runs A and records the four sibling refusals",
+    "--demo=all drives all five demos in one process under schema /2",
+    "two --demo=all runs regenerate the aggregate byte-identically",
     "--help exits 0 without running the environment"
    ]
   },
@@ -1026,6 +1259,14 @@
     "refusal response carries no underlying detail; the log keeps it",
     "workspace storage refusal reports the store cause through http",
     "deterministic guard refusals keep their existing fixed bodies and statuses"
+   ]
+  },
+  {
+   "file": "tests/desktop-static-allowlist.test.mjs",
+   "bytes": 3079,
+   "sha256": "cfd26a77a856570ab71ab26be6eb4270a3ec01233d09ccf5323abf4c9160592f",
+   "titles": [
+    "every module in the browser import graph is on the workspace-server allowlist"
    ]
   },
   {
@@ -1553,8 +1794,8 @@
   },
   {
    "file": "tests/maturity-ladder.test.mjs",
-   "bytes": 4676,
-   "sha256": "33f035e0886344636c1267b70b0c10a68c57acbda0f4a67d4077fd0b61099f01",
+   "bytes": 5429,
+   "sha256": "c105ae7ddf73e1347424421d7178f2517efbaa19fb13f1a6ca636eed93391168",
    "titles": [
     "the maturity self-test rejects every inflation class",
     "the ladder assessment and its publications agree with this repository",
@@ -2260,8 +2501,8 @@
   },
   {
    "file": "tests/project.test.mjs",
-   "bytes": 23844,
-   "sha256": "86735ba9576891c801f78fbb23d3d04b595bfb2516cedf13c3b1e1be8c7a5421",
+   "bytes": 23858,
+   "sha256": "ce8d2b320ee11f9892f085e73dcc5200afb9772edceb49331b3d1fe9dfd1bab8",
    "titles": [
     "every admitted kind and architecture combination creates a named project",
     "new project names are trimmed and bounded at 100 characters",
@@ -2968,8 +3209,8 @@
   },
   {
    "file": "tests/source-trace.test.mjs",
-   "bytes": 5232,
-   "sha256": "f50c9f336a1eca909001be0ab8d0779b8059165e559ef94e108a8a2972192955",
+   "bytes": 6164,
+   "sha256": "f0a15680f5cad5380b803d1ec8dc074016d0e08fe70500051f2cda92635c005e",
    "titles": [
     "direct source trace pins and unique selectors resolve in current checkout",
     "direct trace remains partial and unlinked rows remain visible"
@@ -3065,8 +3306,8 @@
   },
   {
    "file": "tests/topology-workspace.test.mjs",
-   "bytes": 2062,
-   "sha256": "38e29f70cc2a74af7d29590a8fb75dbae3efbb5d5e1fbacb20359c70faaa4e17",
+   "bytes": 2084,
+   "sha256": "c811b528feabadbacc639897589bf3fee5d56e2cc6259093d5d34b3237fcdfb4",
    "titles": [
     "configuration changes are reversible and report declared paths only",
     "failed edits and rejected replacement preserve the active configuration",
@@ -3393,12 +3634,12 @@
   },
   {
    "file": "tests/w2-twin-functions.test.mjs",
-   "bytes": 7805,
-   "sha256": "d96fc299f8f675addcdfc6c612da711c78619b5197067825b24cb236a5c6fbcd",
+   "bytes": 8761,
+   "sha256": "e8177a57d87174748734b7bcd510f0e4e0dd91d60366e72edd3d501aef5048c0",
    "titles": [
     "the catalog covers exactly the 22 mission functions with unique S11 references",
-    "connection honesty: UNCONNECTED functions declare no owning model, the rest declare one",
-    "UNCONNECTED actuation is refused rather than faked",
+    "connection honesty: every function declares an owning model or contract",
+    "suspension and climate actuate against their owning models with published-limit validation",
     "doors, gear selection and steering honour interlocks",
     "wheel rotation advances from distance through the derived wheel radius",
     "charging walks its state machine and drives the charging-port live state",
@@ -3711,12 +3952,16 @@
   },
   {
    "file": "tests/w3-interop-fmi.test.mjs",
-   "bytes": 7889,
-   "sha256": "1f8beaa9d29191e8af79e57c67a3bc36c6108507f76fb9089a1b10ab28125a8f",
+   "bytes": 21277,
+   "sha256": "c1d6e473d5a55f5d047a806178b43b816283c81541846b6233fb977613c8d4a1",
    "titles": [
     "bounded manifest subset parse extracts the admitted declaration only",
     "stored-only container import round-trips the embedded manifest",
     "deflated, corrupt and traversal archives are refused with explicit reasons",
+    "deflated entries decompress through the bounded container reader",
+    "ZIP64 directories and entries are parsed from sentinels and extra fields",
+    "encrypted entries decrypt only with an explicit password and refuse WinZip AES",
+    "unknown compression methods and oversized inflation are refused with bounds",
     "exported skeleton is NOT_QUALIFIED and round-trips through the bounded reader",
     "export refuses invalid identifiers, causalities and oversized variable lists",
     "support levels state pending truthfully for every execution capability"
@@ -3853,8 +4098,8 @@
   },
   {
    "file": "tests/w3-sim-execution.test.mjs",
-   "bytes": 7546,
-   "sha256": "d61713999a6b4b6f09987a1ebd64cf1831d93dfc9d0bc9d9bf43ad0fa51be7af",
+   "bytes": 11067,
+   "sha256": "18dfbee95bdef5d5b3968268aca11018766ffd96d4ba69adfbe947274c77507d",
    "titles": [
     "real-time rate maps declared wall deltas one-to-one onto logical steps",
     "faster-than-real-time fires extra steps from the declared rate",
@@ -3867,7 +4112,12 @@
     "sequential batch isolates failures and keeps scenario order",
     "sequential batch refuses oversized or malformed batches",
     "service interface round-trips a full lifecycle over a real engine",
-    "service interface answers refusals structurally instead of throwing"
+    "service interface answers refusals structurally instead of throwing",
+    "adaptive session integrates exponential decay close to the analytic solution",
+    "adaptive session refuses invalid providers and parameters",
+    "adaptive step control keeps steps inside the declared bounds and shrinks under tight tolerance",
+    "adaptive input timeline is applied at declared times",
+    "adaptive runs are byte-identical for identical inputs"
    ]
   },
   {
